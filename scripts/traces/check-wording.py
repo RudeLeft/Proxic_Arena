@@ -58,6 +58,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from collections import Counter
 
 FRAMES = {"DECISION_REQUEST", "MATCH_SNAPSHOT", "GAME_ENDED", "ERROR"}
@@ -99,6 +100,25 @@ class CardText:
         self.index = None
         self.texts = {}
         self.printed = set()
+        self.forge_names = None
+
+    def without_forge_names(self, text):
+        """[text] with the real cards named with the word (Anax, Hardened in the Forge) as placeholders."""
+        if not self.res or not re.search(r"\bforge\b", text, re.I):
+            return text
+        if self.forge_names is None:
+            self.forge_names = []
+            for root, _, files in os.walk(self.res):
+                for f in files:
+                    if "forge" not in f:
+                        continue
+                    with open(os.path.join(root, f), encoding="utf-8", errors="replace") as fh:
+                        self.forge_names += [line[5:].strip() for line in fh if line.startswith("Name:")]
+            self.forge_names = sorted((n for n in self.forge_names if re.search(r"\bforge\b", n, re.I)),
+                                      key=len, reverse=True)
+        for name in self.forge_names:
+            text = text.replace(name, "«N»")
+        return text
 
     def _file(self, name):
         stem = re.sub(r"[^a-z0-9 _]", "", name.lower().replace("-", " ")).strip().replace(" ", "_")
@@ -245,7 +265,7 @@ def check_frames(frames, cards, label="trace"):
     rx = re.compile("|".join(re.escape(n) for n in names)) if names else None
     hits = []
     for number, path, text in found:
-        swapped = rx.sub("«N»", text) if rx else text
+        swapped = cards.without_forge_names(rx.sub("«N»", text) if rx else text)
         quoted = lambda s, at: cards.quoted(s, at, names)  # noqa: E731
         is_printed = path.rsplit(".", 1)[-1] in RULES_TEXT_KEYS
         for rule, detail in rules(swapped, text, quoted, is_printed):
@@ -375,6 +395,16 @@ def self_test():
         ok = got == want
         failed += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {got}{'' if ok else f' (wanted {want})'}")
+    # GitHub run 52334062769: a card made up in the game, offered by its name alone.
+    with tempfile.TemporaryDirectory() as res:
+        os.makedirs(os.path.join(res, "cardsfolder", "a"))
+        with open(os.path.join(res, "cardsfolder", "a", "anax_hardened_in_the_forge.txt"), "w", encoding="utf-8") as fh:
+            fh.write("Name:Anax, Hardened in the Forge\nTypes:Creature\n")
+        frames = [(1, ask("Choose a card.", ["Anax, Hardened in the Forge"])), (2, ask("Forge asks."))]
+        got = [h[1] for h in check_frames(frames, CardText(res))[0]]
+        ok = got == [2]
+        failed += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} a card named with the word, but not the word itself: {got}")
     print("self-test", "PASSED" if not failed else f"FAILED ({failed})")
     return 1 if failed else 0
 
@@ -678,7 +708,6 @@ def resolution_strings(path):
 
 def source_self_test():
     """One case per source rule and exemption, on files written to a temporary tree."""
-    import tempfile
     cases = []
     with tempfile.TemporaryDirectory() as tmp:
         def write(rel, text):
