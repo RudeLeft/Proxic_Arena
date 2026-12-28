@@ -178,7 +178,7 @@ final class CardPicks {
         com.google.gson.JsonObject how = null;
         if (sa != null && sa.getApi() == forge.game.ability.ApiType.TwoPiles) {
             how = MatchController.layout("split", "piles");
-            seat.pilesSay(sa, how);
+            seat.ordering.pilesSay(sa, how);
         } else {
             String zone = seat.zoneToShow(list);
             if (zone != null) {
