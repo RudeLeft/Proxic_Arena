@@ -98,7 +98,7 @@ class LoudFailureTest {
     @Test
     void theRecordedFailureNamesTheForgeMethod() {
         GameHost host = new GameHost();
-        host.failUnsupported("chooseCounterType");
+        host.gameEnd.failUnsupported("chooseCounterType");
 
         Throwable recorded = host.failure();
         assertNotNull(recorded, "a reached stub must leave a reason behind");
@@ -118,11 +118,11 @@ class LoudFailureTest {
     @Test
     void theFirstReasonSurvivesALaterOne() {
         GameHost host = new GameHost();
-        host.failUnsupported("chooseCounterType");
+        host.gameEnd.failUnsupported("chooseCounterType");
         // What the game thread catches afterwards. Forge's own
         // exception out of a half-resolved effect arrives here, and
         // it is the less useful of the two.
-        host.recordCrash(new IllegalStateException("something went wrong"));
+        host.gameEnd.recordCrash(new IllegalStateException("something went wrong"));
 
         assertTrue(
                 host.failure().getMessage().contains("chooseCounterType"),

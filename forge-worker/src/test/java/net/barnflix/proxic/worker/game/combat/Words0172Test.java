@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.GameEnd;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 
@@ -52,12 +52,12 @@ class Words0172Test {
     @Test
     void theFailureRecordSaysWhere() {
         // Decision 33: the turn, the step, the card and the whole stack.
-        String where = GameHost.whereWords(7, "RudeLeft", "MAIN1",
+        String where = GameEnd.whereWords(7, "RudeLeft", "MAIN1",
                 List.of("Boggart Shenanigans's trigger (RudeLeft)", "Shock (Bob)"), true, "Boggart Shenanigans");
         assertEquals(" -- turn 7, RudeLeft's MAIN1, while resolving Boggart Shenanigans's trigger (RudeLeft);"
                 + " the stack, top first: Boggart Shenanigans's trigger (RudeLeft); Shock (Bob);"
                 + " the last question was about Boggart Shenanigans", where);
         assertEquals(" -- turn 2, Bob's COMBAT_DECLARE_BLOCKERS, the stack empty",
-                GameHost.whereWords(2, "Bob", "COMBAT_DECLARE_BLOCKERS", List.of(), false, null));
+                GameEnd.whereWords(2, "Bob", "COMBAT_DECLARE_BLOCKERS", List.of(), false, null));
     }
 }

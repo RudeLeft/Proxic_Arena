@@ -4,7 +4,6 @@ import forge.LobbyPlayer;
 import forge.deck.Deck;
 import forge.game.Game;
 import forge.game.GameRules;
-import forge.game.GameStage;
 import forge.game.GameType;
 import forge.game.Match;
 import forge.game.player.Player;
@@ -64,6 +63,8 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class GameHost {
 
+    public final GameEnd gameEnd = new GameEnd(this);
+
     public final MovesWatch movesWatch = new MovesWatch(this);
 
     final DamageWatch damageWatch = new DamageWatch(this);
@@ -76,7 +77,7 @@ public final class GameHost {
     private final CountDownLatch running = new CountDownLatch(1);
     private final CountDownLatch finished = new CountDownLatch(1);
     private final AtomicReference<String> outcome = new AtomicReference<>();
-    private final AtomicReference<Throwable> failure = new AtomicReference<>();
+    final AtomicReference<Throwable> failure = new AtomicReference<>();
 
     volatile Game game;
     /**
@@ -114,7 +115,7 @@ public final class GameHost {
      * available on request and nothing ever requested it, so a
      * finished game sat claiming to be running.
      */
-    private volatile java.util.function.Consumer<Result> endSink = result -> { };
+    volatile java.util.function.Consumer<Result> endSink = result -> { };
 
     public void onEnded(java.util.function.Consumer<Result> sink) {
         this.endSink = sink;
@@ -191,7 +192,7 @@ public final class GameHost {
         // A reached stub must fail THIS match, whatever Forge does
         // with the exception. Set per start, so the host that is
         // actually playing is the one that hears about it.
-        GeneratedControllerBase.onStubReached(this::failUnsupported);
+        GeneratedControllerBase.onStubReached(gameEnd::failUnsupported);
 
         List<RegisteredPlayer> registered = new ArrayList<>();
         for (Seat seat : seats) {
@@ -278,9 +279,9 @@ public final class GameHost {
                         () -> {
                             try {
                                 match.startGame(created, null);
-                                outcome.set(describeOutcome(created));
+                                outcome.set(GameEnd.describeOutcome(created));
                             } catch (Throwable t) {
-                                recordCrash(t);
+                                gameEnd.recordCrash(t);
                             } finally {
                                 // Both latches, always. A game that
                                 // threw during mulligans would
@@ -294,7 +295,7 @@ public final class GameHost {
                                 // waiting on them is already free:
                                 // the sink writes to a pipe and a
                                 // slow reader must not hold them.
-                                publishEnd(created);
+                                gameEnd.publishEnd(created);
                             }
                         },
                         "proxic-game-" + matchName);
@@ -305,157 +306,6 @@ public final class GameHost {
 
     private final java.util.Set<String> unsupported =
             java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
-
-    /**
-     * §6.189 — the game is spinning rather than progressing.
-     *
-     * Recorded as a failure before the controller throws, so the
-     * reason survives: a bare exception out of the game thread
-     * says "IllegalStateException" and nothing about why.
-     */
-    public void failRunaway(String detail) {
-        if (failure.compareAndSet(null, new IllegalStateException(detail))) {
-            failedWhere.compareAndSet(null, whereNow());
-        }
-    }
-
-    /**
-     * Spec 0172 (Decision 33) -- where the FIRST failure happened (whereNow at
-     * that moment), for the record: a crash's or a runaway's own message does
-     * not say it (failUnsupported writes it into its message).
-     */
-    private final java.util.concurrent.atomic.AtomicReference<String> failedWhere =
-            new java.util.concurrent.atomic.AtomicReference<>();
-
-    /**
-     * The game thread died — §6.15, §6.162.
-     *
-     * A crashed game is a reported result, never a silent hang.
-     *
-     * FIRST recorded reason wins, and a method rather than two
-     * lines inside the thread's lambda so a test can reach it. A
-     * plain `set` here would overwrite the reason the adapter took
-     * care to record before throwing, which is the whole point of
-     * failRunaway and failUnsupported: "mana payment made no
-     * progress in 8 choices" and "Forge asked for
-     * chooseCounterType" say why, and whatever exception surfaces
-     * next out of Forge usually does not.
-     */
-    public void recordCrash(Throwable t) {
-        if (failure.compareAndSet(null, t)) {
-            failedWhere.compareAndSet(null, whereNow());
-            // Spec 0236 (E12) -- the record keeps one line; the log keeps where
-            // in the code (admins only). Not for a game a player conceded.
-            if (!gate().closed()) {
-                t.printStackTrace();
-            }
-        }
-    }
-
-    /**
-     * §6.105, §6.106 — Forge asked for an interaction this
-     * adapter cannot represent.
-     *
-     * Recorded rather than relied upon to propagate. The adapter
-     * throws as well, but Forge's effect and trigger code catches
-     * exceptions in places this project does not control, and when
-     * it does the game plays on with that rule silently skipped.
-     * `publishEnd` reads this BEFORE the winner, so such a game is
-     * reported FAILED with the method name instead of as a win.
-     *
-     * It does not stop the game where it stands: the remaining
-     * decisions are still asked and answered, and the match fails
-     * when the game thread finishes. Interrupting mid-effect would
-     * unwind Forge from inside its own resolution, and a controller
-     * that then threw at every subsequent decision is the §6.189
-     * spin this project measures rather than invites.
-     */
-    public void failUnsupported(String method) {
-        failure.compareAndSet(null, new UnsupportedOperationException(
-                "Forge asked for " + method + ", which this adapter does not implement" + whereNow()));
-    }
-
-    /**
-     * When and from what a failure came, for the record (owner 2026-10-22).
-     *
-     * A game that stopped at Eldrazi Monument's upkeep trigger said only
-     * "choosePermanentsToSacrifice"; finding the card took the game log.
-     * Admins and logs only -- never the players' screen (owner). Nothing
-     * hidden: the turn, the step, and what is on the stack, which both
-     * players can see.
-     */
-    private String whereNow() {
-        Game g = game;
-        if (g == null) {
-            return "";
-        }
-        try {
-            forge.game.phase.PhaseHandler phase = g.getPhaseHandler();
-            forge.game.zone.MagicStack stack = g.getStack();
-            java.util.List<String> entries = new java.util.ArrayList<>();
-            for (forge.game.spellability.SpellAbilityStackInstance instance : stack) {
-                forge.game.spellability.SpellAbility sa = instance.getSpellAbility();
-                if (sa != null) {
-                    entries.add(stackEntryWords(sa));
-                }
-            }
-            String asked = null;
-            com.google.gson.JsonObject about = questionFacts.subject;
-            if (about != null && about.has("name")) {
-                asked = about.get("name").getAsString();
-            }
-            return whereWords(phase.getTurn(),
-                    phase.getPlayerTurn() == null ? null : phase.getPlayerTurn().getName(),
-                    String.valueOf(phase.getPhase()), entries, stack.isResolving(), asked);
-        } catch (RuntimeException e) {
-            // A description must never hide the failure it describes.
-            return " (where: unknown)";
-        }
-    }
-
-    /** Spec 0172 -- one stack entry for the failure record: "Boggart Shenanigans's trigger (Bob)". */
-    private static String stackEntryWords(forge.game.spellability.SpellAbility sa) {
-        StringBuilder b = new StringBuilder(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName());
-        if (sa.isTrigger()) {
-            b.append("'s trigger");
-        } else if (sa.isActivatedAbility()) {
-            b.append("'s ability");
-        }
-        if (sa.getActivatingPlayer() != null) {
-            b.append(" (").append(sa.getActivatingPlayer().getName()).append(')');
-        }
-        return b.toString();
-    }
-
-    /**
-     * Spec 0172 (Phase 12 Standard 3, Decision 33: "Makes sure that the
-     * logging on the issue is good so that the admin can determine the
-     * problem later") -- where a failure happened, for the admins' record:
-     * the turn and whose it was, the step, the card (the one resolving or on
-     * top, and the card the last question was about), and the whole stack,
-     * top first. Was (owner 2026-10-22) the top of the stack only. Admins and
-     * logs only, never a player's screen.
-     */
-    public static String whereWords(int turn, String activePlayer, String step, java.util.List<String> stack,
-            boolean resolving, String asked) {
-        StringBuilder b = new StringBuilder(" -- turn ").append(turn);
-        if (activePlayer != null) {
-            b.append(", ").append(activePlayer).append("'s");
-        }
-        b.append(' ').append(step);
-        if (stack.isEmpty()) {
-            b.append(", the stack empty");
-        } else {
-            b.append(resolving ? ", while resolving " : ", with on top of the stack ").append(stack.get(0));
-            if (stack.size() > 1) {
-                b.append("; the stack, top first: ").append(String.join("; ", stack));
-            }
-        }
-        if (asked != null && !asked.isBlank()) {
-            b.append("; the last question was about ").append(asked);
-        }
-        return b.toString();
-    }
 
     // Spec 0124 (A5, owner 2026-11-27, Q4 "Remove both") -- the grey "GAME"
     // notices (P6-AM's per-seat list, GameHost#note) are gone: their last
@@ -777,7 +627,7 @@ public final class GameHost {
         }
     }
 
-    private final DecisionGate gate = new DecisionGate();
+    final DecisionGate gate = new DecisionGate();
 
     /** Where a published decision goes. Set by the worker's protocol. */
     private volatile java.util.function.BiConsumer<DecisionGate.Pending,
@@ -883,7 +733,7 @@ public final class GameHost {
      * against payManaCost at 2." No error, no stub, no log line;
      * just two numbers that did not belong together.
      */
-    private final java.util.Map<String, Integer> decisionCounts =
+    final java.util.Map<String, Integer> decisionCounts =
             java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
 
     /**
@@ -894,7 +744,7 @@ public final class GameHost {
      * A handful is ordinary; thousands is the runaway that
      * section was written about.
      */
-    private final java.util.concurrent.atomic.AtomicInteger declinedActions =
+    final java.util.concurrent.atomic.AtomicInteger declinedActions =
             new java.util.concurrent.atomic.AtomicInteger();
 
     public void noteDeclinedAction() {
@@ -1160,7 +1010,7 @@ public final class GameHost {
                 // Recorded first, so the reason survives; Guava swallows a
                 // subscriber's exception, so the dice throw at Forge's next
                 // draw instead, on the game thread (LabDice#nextInt).
-                failRunaway(wrong);
+                gameEnd.failRunaway(wrong);
             }
         }
     }
@@ -1827,142 +1677,6 @@ public final class GameHost {
         questionFacts.responseWindow = false;
     }
 
-    /**
-     * Tell whoever is listening how it finished.
-     *
-     * Never throws into the game thread's finally: a transport
-     * problem must not become the reason the latches are the last
-     * thing that happened.
-     */
-    private void publishEnd(Game finishedGame) {
-        Result result;
-        if (failure.get() != null && conceded && finishedGame.isGameOver()) {
-            // §7.55 — Forge had already ended the game when something
-            // threw on the way out (a question answered "no" while
-            // the game unwound). The result is Forge's; the throw is
-            // evidence, kept in stderr, not a reason to call a
-            // finished game FAILED.
-            System.err.println("proxic: after the concession: " + describeFailure());
-            failure.set(null);
-        }
-        if (failure.get() != null) {
-            // §6.154 — a crashed RUNNING game is FAILED_RUNTIME,
-            // not a loss for anybody. Do not record a fake winner.
-            //
-            // §6.105, §6.106 — AND RECORD WHY. The commonest
-            // cause by far is the adapter's deliberate loud
-            // failure: Forge asked for an interaction this
-            // protocol cannot represent, and the exception
-            // message names the method. Without it the server
-            // can only say "the game stopped", which is true,
-            // useless, and indistinguishable from a crash.
-            result = new Result("FAILED", 0, turn(), describeFailure());
-        } else if (finishedGame.getOutcome() == null) {
-            result = new Result("NONE", 0, turn(), null);
-        } else if (finishedGame.getOutcome().isDraw()) {
-            result = new Result("DRAW", 0, turn(), null);
-        } else {
-            String reason = null;
-            int concededSeat = 0;
-            String lossReason = null;
-            for (Player each : finishedGame.getRegisteredPlayers()) {
-                // Spec 0045 -- the loser's reason, Forge's own record.
-                if (each.getOutcome() != null && each.getOutcome().lossState != null) {
-                    lossReason = each.getOutcome().lossState.name();
-                }
-                if (each.getOutcome() != null && each.getOutcome().hasWon()
-                        && each.getOutcome().altWinSourceName != null) {
-                    reason = String.valueOf(each.getOutcome());
-                }
-                // §7.55 — by SEAT, from Forge's own record of why
-                // this player lost.
-                // By the ORIGINAL lobby player: getLobbyPlayer() is the
-                // current controller's, so a concession during a Mindslaver
-                // turn was filed under the master's seat (2026-12-07).
-                if (each.conceded()) {
-                    concededSeat = seatOf(each.getOriginalLobbyPlayer());
-                }
-            }
-            result = new Result(
-                    "WINNER",
-                    seatOf(finishedGame.getOutcome().getWinningLobbyPlayer()),
-                    turn(),
-                    null,
-                    reason,
-                    concededSeat,
-                    reason == null && concededSeat == 0 ? lossReason : null);
-        }
-        if (failure.get() == null) {
-            // The board as the game ENDED, before the result. Snapshots
-            // otherwise go out only with a question, so whatever
-            // happened after the last one never reached the players:
-            // the mill that emptied the library before Laboratory
-            // Maniac's draw, or the combat damage that took a player
-            // to zero -- the final board showed the loser alive.
-            // Found by e2e/match-alternate-win.spec.ts in CI. Not for
-            // a crash: that game's state is not something to show.
-            try {
-                publishSnapshots();
-            } catch (RuntimeException e) {
-                System.err.println("proxic: final board not delivered: " + e);
-            }
-        }
-        try {
-            flushGameLog();
-        } catch (RuntimeException e) {
-            System.err.println("proxic: final game log not recorded: " + e);
-        }
-        try {
-            endSink.accept(result);
-        } catch (RuntimeException e) {
-            // Nothing useful to do here: the server will notice the
-            // worker has stopped talking either way.
-            System.err.println("proxic: could not publish the result: " + e);
-        }
-    }
-
-    /**
-     * §6.106 — safe technical evidence, and nothing else.
-     *
-     * The exception's CLASS and MESSAGE. For the adapter's own
-     * loud failure that message is "... does not implement
-     * <method>", which is exactly §6.106's "source Forge
-     * method/message" and is the single most useful fact there
-     * is. No stack trace and no game state: §6.99 keeps Forge's
-     * internals out of anything a player could see, and the
-     * stack trace is in the worker's stderr log for whoever
-     * needs it.
-     */
-    private String describeFailure() {
-        Throwable failed = failure.get();
-        if (failed == null) {
-            return null;
-        }
-        String message = failed.getMessage();
-        String detail = failed.getClass().getSimpleName()
-                + (message == null ? "" : ": " + message);
-        // Spec 0172 -- where it happened, when the message does not say it.
-        String where = failedWhere.get();
-        if (where != null && !where.isEmpty() && (message == null || !message.contains(" -- turn "))) {
-            detail = detail + where;
-        }
-        // §6.189 — the counts, because the ratio between them is
-        // what names a runaway that reached no stub at all.
-        if (!decisionCounts.isEmpty()) {
-            detail = detail + " [asked: " + decisionCounts() + "]";
-        }
-        if (declinedActions.get() > 0) {
-            detail = detail + " [declined: " + declinedActions.get() + "]";
-        }
-        // And which stubs were reached, since a game may touch
-        // several before the one that threw.
-        if (!GeneratedControllerBase.REACHED_STUBS.isEmpty()) {
-            detail = detail + " [stubs reached: "
-                    + String.join(", ", GeneratedControllerBase.REACHED_STUBS.keySet()) + "]";
-        }
-        return detail;
-    }
-
     /** Called by the controller when a seat is first offered priority. */
     public void markRunning() {
         running.countDown();
@@ -1994,66 +1708,6 @@ public final class GameHost {
     public int turn() {
         Game g = game;
         return g == null ? 0 : g.getPhaseHandler().getTurn();
-    }
-
-    /** Whether a concession ended this game (§7.55). */
-    private volatile boolean conceded;
-
-    /**
-     * PHASE_07 §7.55 — `seat` concedes: FORGE's concession, so Forge
-     * declares the winner.
-     *
-     * What Forge's own client does (PlayerControllerHuman.concede):
-     * Player.concede, then checkGameOverCondition, then release every
-     * input still waiting. Here it runs on Forge's thread, at the
-     * question that thread is blocked on (DecisionGate.interject), and
-     * the release is the gate closing.
-     *
-     * Returns null when it will happen, or why not. Refused before
-     * the game proper starts, as Forge's client refuses it during the
-     * mulligan: Abandon is the way out of a game that has not begun.
-     */
-    public String concede(int seat) {
-        Game g = game;
-        if (g == null) {
-            return "NO_GAME";
-        }
-        if (g.isGameOver()) {
-            return "GAME_OVER";
-        }
-        if (g.getAge() != GameStage.Play) {
-            return "NOT_STARTED";
-        }
-        Player player = null;
-        // The seat's OWN player, by its ORIGINAL lobby player. Owner
-        // 2026-12-07: a concession counts for the player who pressed it.
-        // getLobbyPlayer() is the CURRENT controller's: during Bob's
-        // Mindslaver turn Bob was filed under Alice's seat, so Alice
-        // conceding conceded Bob (and Alice won), and Bob conceding was
-        // refused NO_SEAT. Measured: check-concede.py mindslaver-*.
-        for (Player each : g.getRegisteredPlayers()) {
-            if (seatOf(each.getOriginalLobbyPlayer()) == seat) {
-                player = each;
-            }
-        }
-        if (player == null) {
-            return "NO_SEAT";
-        }
-        Player conceding = player;
-        // Spec 0105 -- a rest on the stack runs this within 20 ms (StackRests#piece
-        // runs the interjections as it waits) and then ends: the game is over.
-        gate.interject(() -> {
-            if (g.isGameOver()) {
-                return;
-            }
-            conceding.concede();
-            g.getAction().checkGameOverCondition();
-            if (g.isGameOver()) {
-                conceded = true;
-                gate.close();
-            }
-        });
-        return null;
     }
 
     /**
@@ -2103,23 +1757,6 @@ public final class GameHost {
         if (t != null) {
             t.interrupt();
         }
-    }
-
-    /**
-     * §6.149 — what FORGE said, not what Arena concluded.
-     *
-     * `getRegisteredPlayers` rather than `getPlayers`: a player who
-     * has lost and left is dropped from the latter, so the loser
-     * would vanish from the report that exists to name them.
-     */
-    private static String describeOutcome(Game finishedGame) {
-        if (finishedGame.getOutcome() == null) {
-            return "none";
-        }
-        if (finishedGame.getOutcome().isDraw()) {
-            return "draw";
-        }
-        return "winner:" + finishedGame.getOutcome().getWinningLobbyPlayer().getName();
     }
 
     /** A seat as the server hands it over. */

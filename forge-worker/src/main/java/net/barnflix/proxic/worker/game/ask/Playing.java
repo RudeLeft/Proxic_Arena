@@ -69,7 +69,7 @@ final class Playing {
         // full CPU with no error and no log line. This match had
         // exactly that, for four minutes, stuck on turn 1.
         if (seat.priorityWindows.get() > MAX_PRIORITY_WINDOWS) {
-            seat.host.failRunaway(
+            seat.host.gameEnd.failRunaway(
                     player.getName() + " was offered priority "
                             + seat.priorityWindows.get() + " times; the game is not progressing");
             throw new IllegalStateException("priority loop guard tripped");

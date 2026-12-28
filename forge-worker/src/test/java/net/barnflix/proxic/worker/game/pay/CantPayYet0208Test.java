@@ -111,7 +111,7 @@ class CantPayYet0208Test {
         // As the test deal's cantPayYet sets it (LabDeal, behind spec 0098's switch).
         host.labCantPayYet(java.util.Set.of("Royal Herbalist"));
         // A cost that still stops the match reaches the host, as in a real game.
-        GeneratedControllerBase.onStubReached(host::failUnsupported);
+        GeneratedControllerBase.onStubReached(host.gameEnd::failUnsupported);
         alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
     }
 

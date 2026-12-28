@@ -775,7 +775,7 @@ public final class WorkerMain {
                     break;
                 }
                 int seat = request.get("seat").getAsInt();
-                String refused = GAME.concede(seat);
+                String refused = GAME.gameEnd.concede(seat);
                 if (refused == null) {
                     JsonObject ok = frame("CONCEDE_ACCEPTED", messageId);
                     ok.addProperty("seat", seat);

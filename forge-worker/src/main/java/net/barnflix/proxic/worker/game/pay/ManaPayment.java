@@ -263,7 +263,7 @@ public final class ManaPayment {
             stalled = nowRemaining.equals(lastRemaining) ? stalled + 1 : 0;
             lastRemaining = nowRemaining;
             if (stalled >= MAX_STALLED_ROUNDS) {
-                host.failRunaway(
+                host.gameEnd.failRunaway(
                         "mana payment made no progress in " + MAX_STALLED_ROUNDS
                                 + " choices; still owing " + nowRemaining);
                 throw new IllegalStateException("mana payment is not progressing");
