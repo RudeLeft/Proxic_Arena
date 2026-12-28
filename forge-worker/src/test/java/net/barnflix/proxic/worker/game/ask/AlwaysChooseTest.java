@@ -11,6 +11,7 @@ import com.google.gson.JsonObject;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlayLog;
 
@@ -30,21 +31,21 @@ class AlwaysChooseTest {
     @Test
     void aHandExileIsToldToTheHandsOwnerOnlyNeverTheChooser() {
         // F-0104-D: Alice's Appetite for Brains takes Bob's Hill Giant.
-        assertTrue(ActionReports.tells(ActionReports.Kind.HAND_EXILE, BOB, ALICE, BOB, ALICE));
-        assertFalse(ActionReports.tells(ActionReports.Kind.HAND_EXILE, ALICE, ALICE, BOB, ALICE));
+        assertTrue(ReportWords.tells(ActionReports.Kind.HAND_EXILE, BOB, ALICE, BOB, ALICE));
+        assertFalse(ReportWords.tells(ActionReports.Kind.HAND_EXILE, ALICE, ALICE, BOB, ALICE));
         // Her own card, by her own effect: nobody.
-        assertFalse(ActionReports.tells(ActionReports.Kind.HAND_EXILE, ALICE, ALICE, ALICE, ALICE));
-        assertFalse(ActionReports.tells(ActionReports.Kind.HAND_EXILE, BOB, ALICE, ALICE, ALICE));
+        assertFalse(ReportWords.tells(ActionReports.Kind.HAND_EXILE, ALICE, ALICE, ALICE, ALICE));
+        assertFalse(ReportWords.tells(ActionReports.Kind.HAND_EXILE, BOB, ALICE, ALICE, ALICE));
     }
 
     @Test
     void theVictimsWords() {
         assertEquals("Alice exiled your Hill Giant.",
-                ActionReports.handExileWords("Alice", "your", "Hill Giant", ZoneType.Exile));
+                ReportWords.handExileWords("Alice", "your", "Hill Giant", ZoneType.Exile));
         assertEquals("Alice exiled your Lightning Bolt.",
-                ActionReports.handExileWords("Alice", "your", "Lightning Bolt", null));
+                ReportWords.handExileWords("Alice", "your", "Lightning Bolt", null));
         assertEquals("Alice put your Hill Giant into your graveyard.",
-                ActionReports.handExileWords("Alice", "your", "Hill Giant", ZoneType.Graveyard));
+                ReportWords.handExileWords("Alice", "your", "Hill Giant", ZoneType.Graveyard));
     }
 
     @Test

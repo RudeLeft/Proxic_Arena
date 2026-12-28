@@ -27,38 +27,38 @@ import org.junit.jupiter.api.Test;
  */
 class Words0113Test {
 
-    private static ActionReports.Went went(String name, String place) {
-        return new ActionReports.Went(name, place, false);
+    private static ReportWords.Went went(String name, String place) {
+        return new ReportWords.Went(name, place, false);
     }
 
     // --- Part 3: report windows ---------------------------------------------------------
 
     @Test
     void w1_141_theOwnersExample() {
-        String putting = ActionReports.putting(List.of(
+        String putting = ReportWords.putting(List.of(
                 went("Island", "into their graveyard"), went(null, "into their hand")), 0);
         assertEquals("RudeLeft looked at the top 2 cards of their library, putting an Island into their graveyard "
                 + "and the other card into their hand.",
-                ActionReports.topWords("RudeLeft", "looked at", "their", 2, putting));
+                ReportWords.topWords("RudeLeft", "looked at", "their", 2, putting));
     }
 
     @Test
     void w1_142_revealedTheTop() {
         assertEquals("Bob revealed the top 4 cards of their library, putting Goblin Matron into their hand and "
                 + "the other 3 on the bottom.",
-                ActionReports.topWords("Bob", "revealed", "their", 4,
-                        ActionReports.putting(List.of(went("Goblin Matron", "into their hand")), 3)));
+                ReportWords.topWords("Bob", "revealed", "their", 4,
+                        ReportWords.putting(List.of(went("Goblin Matron", "into their hand")), 3)));
         assertEquals("Bob revealed the top card of their library.",
-                ActionReports.topWords("Bob", "revealed", "their", 1, ""));
+                ReportWords.topWords("Bob", "revealed", "their", 1, ""));
     }
 
     @Test
     void w1_140_searched() {
         assertEquals("putting a Forest onto the battlefield and a Forest into their hand",
-                ActionReports.putting(List.of(went("Forest", "onto the battlefield"), went("Forest", "into their hand")),
+                ReportWords.putting(List.of(went("Forest", "onto the battlefield"), went("Forest", "into their hand")),
                         0));
         assertEquals("putting 2 Forests onto the battlefield",
-                ActionReports.putting(List.of(went("Forest", "onto the battlefield"),
+                ReportWords.putting(List.of(went("Forest", "onto the battlefield"),
                         went("Forest", "onto the battlefield")), 0));
     }
 
@@ -66,8 +66,8 @@ class Words0113Test {
     void w1_337_aFaceDownExile() {
         assertEquals("Alice looked at the top 4 cards of their library, exiling one face down and putting the "
                 + "other 3 cards on the bottom of their library.",
-                ActionReports.topWords("Alice", "looked at", "their", 4, ActionReports.putting(List.of(
-                        new ActionReports.Went(null, "into exile", true),
+                ReportWords.topWords("Alice", "looked at", "their", 4, ReportWords.putting(List.of(
+                        new ReportWords.Went(null, "into exile", true),
                         went(null, "on the bottom of their library"), went(null, "on the bottom of their library"),
                         went(null, "on the bottom of their library")), 0)));
     }
@@ -75,85 +75,85 @@ class Words0113Test {
     @Test
     void w1_143_reordered() {
         assertEquals("Bob looked at the top 3 cards of their library and put them back in the order they chose.",
-                ActionReports.reorderWords("Bob", "their", 3, false, false));
+                ReportWords.reorderWords("Bob", "their", 3, false, false));
         assertEquals("Bob looked at the top card of their library and put it back.",
-                ActionReports.reorderWords("Bob", "their", 1, false, false));
+                ReportWords.reorderWords("Bob", "their", 1, false, false));
     }
 
     @Test
     void w1_144_145_scry() {
-        assertEquals("Bob scried 2 and kept both on top.", ActionReports.scryWords("Bob", 2, 2, 0));
+        assertEquals("Bob scried 2 and kept both on top.", ReportWords.scryWords("Bob", 2, 2, 0));
         assertEquals("Bob scried 3, keeping one on top and putting 2 on the bottom.",
-                ActionReports.scryWords("Bob", 3, 1, 2));
+                ReportWords.scryWords("Bob", 3, 1, 2));
     }
 
     @Test
     void w1_146_surveil() {
         assertEquals("Bob surveilled 2, putting an Island into their graveyard and keeping the other card on top.",
-                ActionReports.surveilWords("Bob", "their", 2, ActionReports.cardWords(List.of("Island"), 0), 1));
-        assertEquals("Bob surveilled 1 and kept it on top.", ActionReports.surveilWords("Bob", "their", 1, null, 1));
+                ReportWords.surveilWords("Bob", "their", 2, ReportWords.cardWords(List.of("Island"), 0), 1));
+        assertEquals("Bob surveilled 1 and kept it on top.", ReportWords.surveilWords("Bob", "their", 1, null, 1));
     }
 
     @Test
     void w1_147_148_153_counts() {
         assertEquals("3 cards", PlainWords.some(3, "card"));
         assertEquals("a card", PlainWords.some(1, "card"));
-        assertEquals("2 cards", ActionReports.cardWords(List.of(), 2));
+        assertEquals("2 cards", ReportWords.cardWords(List.of(), 2));
     }
 
     @Test
     void w1_149_aHiddenCounteredSpell() {
-        assertEquals("Alice countered a spell of yours.", ActionReports.counteredWords("Alice", "your", null));
+        assertEquals("Alice countered a spell of yours.", ReportWords.counteredWords("Alice", "your", null));
         assertEquals("Alice countered your Grizzly Bears.",
-                ActionReports.counteredWords("Alice", "your", "Grizzly Bears"));
+                ReportWords.counteredWords("Alice", "your", "Grizzly Bears"));
     }
 
     @Test
     void w1_150_151_returned() {
         assertEquals("You exiled 10 cards from Bob's graveyard.",
-                ActionReports.exiledWords("You", ActionReports.cardWords(List.of(), 10), "Bob's graveyard"));
+                ReportWords.exiledWords("You", ReportWords.cardWords(List.of(), 10), "Bob's graveyard"));
         assertEquals("Bob returned Grizzly Bears to their hand and exiled Lightning Bolt.",
-                ActionReports.returnedWords("Bob", List.of(went("Grizzly Bears", "to their hand"),
-                        went("Lightning Bolt", ActionReports.EXILED))));
-        assertEquals("Bob returned Grizzly Bears.", ActionReports.returnedWords("Bob", List.of(went("Grizzly Bears",
+                ReportWords.returnedWords("Bob", List.of(went("Grizzly Bears", "to their hand"),
+                        went("Lightning Bolt", ReportWords.EXILED))));
+        assertEquals("Bob returned Grizzly Bears.", ReportWords.returnedWords("Bob", List.of(went("Grizzly Bears",
                 null))));
         assertEquals("Bob returned 2 cards to your hand.",
-                ActionReports.returnedWords("Bob", List.of(went(null, "to your hand"), went(null, "to your hand"))));
+                ReportWords.returnedWords("Bob", List.of(went(null, "to your hand"), went(null, "to your hand"))));
     }
 
     @Test
     void w1_152_bounced() {
-        assertEquals("Bob moved your Grizzly Bears.", ActionReports.bouncedWords("Bob",
+        assertEquals("Bob moved your Grizzly Bears.", ReportWords.bouncedWords("Bob",
                 List.<String[]>of(new String[] {"moved", "your", "", "Grizzly Bears", "0"})));
-        assertEquals("Bob put 2 cards on top of your library.", ActionReports.bouncedWords("Bob",
+        assertEquals("Bob put 2 cards on top of your library.", ReportWords.bouncedWords("Bob",
                 List.<String[]>of(new String[] {"put", "your", "on top of your library", "", "2"})));
     }
 
     @Test
     void w1_154_157_cardWords() {
-        assertEquals("Grizzly Bears and 2 other cards", ActionReports.cardWords(List.of("Grizzly Bears"), 2));
-        assertEquals("Island and another card", ActionReports.cardWords(List.of("Island"), 1).replace("an Island",
+        assertEquals("Grizzly Bears and 2 other cards", ReportWords.cardWords(List.of("Grizzly Bears"), 2));
+        assertEquals("Island and another card", ReportWords.cardWords(List.of("Island"), 1).replace("an Island",
                 "Island"));
-        assertEquals("3 Goblin Pikers", ActionReports.named("Goblin Piker", 3));
-        assertEquals("2 Grizzly Bears", ActionReports.named("Grizzly Bears", 2));
-        assertEquals("2 copies of Light Up the Stage", ActionReports.named("Light Up the Stage", 2));
-        assertEquals("an Island", ActionReports.named("Island", 1));
-        assertEquals("Goblin Matron", ActionReports.named("Goblin Matron", 1));
-        assertEquals("the other 2 cards", ActionReports.hiddenWords(2, true, true));
+        assertEquals("3 Goblin Pikers", ReportWords.named("Goblin Piker", 3));
+        assertEquals("2 Grizzly Bears", ReportWords.named("Grizzly Bears", 2));
+        assertEquals("2 copies of Light Up the Stage", ReportWords.named("Light Up the Stage", 2));
+        assertEquals("an Island", ReportWords.named("Island", 1));
+        assertEquals("Goblin Matron", ReportWords.named("Goblin Matron", 1));
+        assertEquals("the other 2 cards", ReportWords.hiddenWords(2, true, true));
     }
 
     @Test
     void w1_155_zoneWords() {
-        assertEquals("command zone", ActionReports.zoneWords(forge.game.zone.ZoneType.Command));
-        assertEquals("hand", ActionReports.zoneWords(forge.game.zone.ZoneType.Hand));
+        assertEquals("command zone", ReportWords.zoneWords(forge.game.zone.ZoneType.Command));
+        assertEquals("hand", ReportWords.zoneWords(forge.game.zone.ZoneType.Hand));
     }
 
     @Test
     void w1_156_skip() {
         assertEquals("Bob's Fatespinner: you skip your next combat.",
-                ActionReports.skipWords("Bob", "Fatespinner", null, Skips.stepWords("BeginCombat"), 0));
+                ReportWords.skipWords("Bob", "Fatespinner", null, Skips.stepWords("BeginCombat"), 0));
         assertEquals("Bob's Time Walk: you skip your next 2 turns.",
-                ActionReports.skipWords("Bob", "Time Walk", null, null, 2));
+                ReportWords.skipWords("Bob", "Time Walk", null, null, 2));
         assertEquals("declare attackers step", Skips.stepWords("COMBAT_DECLARE_ATTACKERS"));
     }
 
@@ -277,8 +277,8 @@ class Words0113Test {
 
     @Test
     void w1_172_fizzleWhy() {
-        assertEquals("its targets were gone", ActionReports.fizzleWhy(true, true));
-        assertEquals("its target could no longer be chosen", ActionReports.fizzleWhy(false, false));
+        assertEquals("its targets were gone", ReportWords.fizzleWhy(true, true));
+        assertEquals("its target could no longer be chosen", ReportWords.fizzleWhy(false, false));
     }
 
     @Test

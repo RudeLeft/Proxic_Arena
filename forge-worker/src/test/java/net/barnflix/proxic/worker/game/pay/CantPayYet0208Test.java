@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.ask.MatchController;
@@ -174,7 +175,7 @@ class CantPayYet0208Test {
         assertEquals("Proxic can't do this yet: exile the top card of your library. Nothing happened, "
                 + "and your {W}{W} is back.", t.said());
         assertEquals("Proxic can't do this yet: exile the top card of your library. Nothing happened.",
-                ActionReports.cantPayYetWords("exile the top card of your library", ""));
+                ReportWords.cantPayYetWords("exile the top card of your library", ""));
         assertFalse(t.said().toLowerCase(java.util.Locale.ROOT).contains("forge"), "no engine name in player text");
     }
 

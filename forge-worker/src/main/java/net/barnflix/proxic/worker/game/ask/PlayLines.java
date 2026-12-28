@@ -3,7 +3,7 @@ package net.barnflix.proxic.worker.game.ask;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
@@ -142,7 +142,7 @@ public final class PlayLines {
         // Spec 0113 (W1-219, W1-262, W1-331, W1-332, W1-350) -- never Forge's
         // "Creature 3 / 1", "by Courser of Kruphix (50)" or " - ".
         forge.game.card.Card host = sa.getHostCard();
-        String zone = host == null || host.getZone() == null ? null : ActionReports.zoneWords(host.getZone().getZoneType());
+        String zone = host == null || host.getZone() == null ? null : ReportWords.zoneWords(host.getZone().getZoneType());
         String other = host != null && host.isAdventureCard()
                 ? host.getState(forge.card.CardStateName.Secondary).getName() : null;
         String cast = castLine(sa, what);

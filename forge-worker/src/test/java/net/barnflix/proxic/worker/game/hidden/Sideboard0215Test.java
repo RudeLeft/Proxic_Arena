@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
@@ -150,7 +151,7 @@ class Sideboard0215Test {
         assertEquals("Burning Wish found nothing: your sideboard has no card it can take.",
                 host.lastFoundNothing().said());
         assertEquals("Burning Wish found nothing: this deck has no sideboard.",
-                ActionReports.foundNothingWords("Burning Wish", false), "Decision 88's words stay for no sideboard");
+                ReportWords.foundNothingWords("Burning Wish", false), "Decision 88's words stay for no sideboard");
     }
 
     /** F-0215-E -- the sideboard's ids are hidden from the other seat, shown to the owner (R4). */

@@ -6,6 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 
@@ -180,7 +181,7 @@ final class Reveals {
         {
             // Spec 0113 (W1-161, W1-328..W1-330, W1-366, W1-367) -- our own
             // zone words, and Forge's reveal messages in ours.
-            String said = PlainWords.revealTitle(message, addSuffix, whose, ActionReports.zoneWords(zone));
+            String said = PlainWords.revealTitle(message, addSuffix, whose, ReportWords.zoneWords(zone));
             text = said + ": " + String.join(", ", names);
             // Spec 0057, item 7 -- a reveal paid as a cost (Wren's Run
             // Vanquisher's Elf): who, what and why, as a report.
@@ -235,7 +236,7 @@ final class Reveals {
         if (spell == null) {
             return null;
         }
-        String where = zone == null ? "hand" : ActionReports.zoneWords(zone);
+        String where = zone == null ? "hand" : ReportWords.zoneWords(zone);
         String said = PlainWords.revealSaid(paid.payer().getName(), names, where);
         String paidPrice = null;
         String instead = null;

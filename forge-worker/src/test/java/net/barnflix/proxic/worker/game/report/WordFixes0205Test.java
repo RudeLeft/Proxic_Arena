@@ -248,11 +248,11 @@ class WordFixes0205Test {
         assertEquals("top", ActionReports.putBackPlace(changeZoneOf(brainstorm), chainOf(brainstorm)));
 
         assertEquals("Alice put a card from their hand on the bottom of their library.",
-                ActionReports.putBackWords("Alice", "their", "a card", 0, "bottom"));
+                ReportWords.putBackWords("Alice", "their", "a card", 0, "bottom"));
         assertEquals("Bob shuffled a card from your hand into your library.",
-                ActionReports.putBackWords("Bob", "your", "a card", 0, "shuffled"));
+                ReportWords.putBackWords("Bob", "your", "a card", 0, "shuffled"));
         assertEquals("You drew 3 cards, then put 2 cards from your hand on top of your library.",
-                ActionReports.putBackWords("You", "your", "2 cards", 3, "top"));
+                ReportWords.putBackWords("You", "your", "2 cards", 3, "top"));
     }
 
     // --- 6. B4-D1: dash and blitz leave at end of turn ------------------------------------------

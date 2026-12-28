@@ -19,6 +19,7 @@ import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.pay.Payments;
 import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlayLog;
@@ -514,7 +515,7 @@ public final class GameHost {
         if (player == null) {
             return;
         }
-        String said = ActionReports.cantPayYetWords(cost, paidMana(ability));
+        String said = ReportWords.cantPayYetWords(cost, paidMana(ability));
         lastTakenBack = new TakenBack(player, source, said);
         ActionReports reports = actions();
         if (reports != null) {
@@ -543,7 +544,7 @@ public final class GameHost {
             return;
         }
         // Spec 0215 -- with a sideboard, the words say none of it fits.
-        String said = ActionReports.foundNothingWords(
+        String said = ReportWords.foundNothingWords(
                 source == null ? null : source.isFaceDown() ? "Your face-down card" : source.getName(),
                 !player.getCardsIn(forge.game.zone.ZoneType.Sideboard).isEmpty());
         lastFoundNothing = new FoundNothing(player, source, said);

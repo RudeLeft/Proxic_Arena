@@ -1,6 +1,6 @@
 package net.barnflix.proxic.worker.game.ask;
 
-import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +32,7 @@ public final class VoteWords {
             cards += one.getValue();
             // The first of several names, or of one: "your two Ballot Brokers".
             names.add(one.getValue() == 1 ? one.getKey()
-                    : "your " + number(one.getValue()) + " " + ActionReports.pluralName(one.getKey()));
+                    : "your " + number(one.getValue()) + " " + ReportWords.pluralName(one.getKey()));
         }
         String who = names.size() == 1 ? names.get(0)
                 : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);

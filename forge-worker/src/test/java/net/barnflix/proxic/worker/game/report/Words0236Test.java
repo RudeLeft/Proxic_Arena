@@ -19,7 +19,7 @@ class Words0236Test {
     private static String bounced(String names, int hidden) {
         List<String[]> parts = new ArrayList<>();
         parts.add(new String[] {"returned", "your", "to your hand", names, String.valueOf(hidden)});
-        return ActionReports.bouncedWords("Bob", parts);
+        return ReportWords.bouncedWords("Bob", parts);
     }
 
     @Test
@@ -27,9 +27,9 @@ class Words0236Test {
         assertEquals("Bob returned your Island to your hand.", bounced("Island", 0));
         assertEquals("Bob returned your Grizzly Bears and Island to your hand.", bounced("Grizzly Bears\u0000Island", 0));
         assertEquals("Bob returned your 2 Islands to your hand.", bounced("Island\u0000Island", 0));
-        assertEquals("Island", ActionReports.owned("an Island"));
-        assertEquals("card", ActionReports.owned("a card"));
+        assertEquals("Island", ReportWords.owned("an Island"));
+        assertEquals("card", ReportWords.owned("a card"));
         // A name that only begins with the letter is left alone.
-        assertEquals("Ancestral Recall", ActionReports.owned("Ancestral Recall"));
+        assertEquals("Ancestral Recall", ReportWords.owned("Ancestral Recall"));
     }
 }

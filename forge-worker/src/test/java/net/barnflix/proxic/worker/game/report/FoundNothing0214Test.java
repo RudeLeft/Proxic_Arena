@@ -205,7 +205,7 @@ class FoundNothing0214Test {
         newGame();
         ActionReports reports = new ActionReports(game, new AtomicLong());
         Card wish = put(alice, "Burning Wish", ZoneType.Exile);
-        reports.foundNothing(alice, wish, ActionReports.foundNothingWords("Burning Wish"));
+        reports.foundNothing(alice, wish, ReportWords.foundNothingWords("Burning Wish"));
         JsonObject forAlice = reports.reportFor(alice, id -> true, c -> {
             JsonObject o = new JsonObject();
             o.addProperty("name", c.getName());

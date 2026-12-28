@@ -125,18 +125,18 @@ class SurvivorsTest {
     @Test
     void phasedOutBobsBoardIsToldToBothButNotToBobAlone() {
         // F-0080-B: Bob's Teferi's Protection -- Alice's window; Bob did it to himself.
-        assertTrue(ActionReports.tells(ActionReports.Kind.PHASE, "Alice", "Bob", "Bob", "Bob"));
-        assertFalse(ActionReports.tells(ActionReports.Kind.PHASE, "Bob", "Bob", "Bob", "Bob"));
+        assertTrue(ReportWords.tells(ActionReports.Kind.PHASE, "Alice", "Bob", "Bob", "Bob"));
+        assertFalse(ReportWords.tells(ActionReports.Kind.PHASE, "Bob", "Bob", "Bob", "Bob"));
         // Alice phases Bob's creature out: Bob only (spec 0097, item 7).
-        assertTrue(ActionReports.tells(ActionReports.Kind.PHASE, "Bob", "Alice", "Bob", "Alice"));
-        assertFalse(ActionReports.tells(ActionReports.Kind.PHASE, "Alice", "Alice", "Bob", "Alice"));
+        assertTrue(ReportWords.tells(ActionReports.Kind.PHASE, "Bob", "Alice", "Bob", "Alice"));
+        assertFalse(ReportWords.tells(ActionReports.Kind.PHASE, "Alice", "Alice", "Bob", "Alice"));
     }
 
     @Test
     void lifeThatCannotChangeIsSaidInTheReadersWords() {
         // Teferi's Protection: Alice reads Bob's; Bob would read his own.
-        assertEquals("Bob's life can't change.", ActionReports.lifeWords("Bob"));
-        assertEquals("Your life can't change.", ActionReports.lifeWords(null));
+        assertEquals("Bob's life can't change.", ReportWords.lifeWords("Bob"));
+        assertEquals("Your life can't change.", ReportWords.lifeWords(null));
     }
 
     @Test

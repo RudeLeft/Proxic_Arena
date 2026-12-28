@@ -6,7 +6,7 @@ import forge.game.cost.PaymentDecision;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
@@ -700,7 +700,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         if ("All".equals(type)) {
             // Spec 0113 (W1-228) -- "Exile all 5 cards from your graveyard?"
             if (confirm("Exile all " + PlainWords.count(list.size(), "card") + " from "
-                    + PlainWords.yourZone(ActionReports.zoneWords(cost.from.get(0))) + "?")) {
+                    + PlainWords.yourZone(ReportWords.zoneWords(cost.from.get(0))) + "?")) {
                 return PaymentDecision.card(list);
             }
             return null;
@@ -766,7 +766,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
                     payable.add(p);
                 }
             }
-            String zoneWords = ActionReports.zoneWords(cost.from.get(0));
+            String zoneWords = ReportWords.zoneWords(cost.from.get(0));
             String kindWord = cost.getDescriptiveType();
             // In a graveyard they are cards: "2 creature cards".
             if (!kindWord.toLowerCase(java.util.Locale.ROOT).contains("card")) {
@@ -800,7 +800,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         String said = "Exile " + PlainWords.counted(needed, cost.getDescriptiveType());
         if (cost.from.size() == 1 && !said.contains(" from ")) {
-            said += " from " + PlainWords.yourZone(ActionReports.zoneWords(cost.from.get(0)));
+            said += " from " + PlainWords.yourZone(ReportWords.zoneWords(cost.from.get(0)));
         }
         // Spec 0243 -- picked as every cost is: Cancel stays through Done (the
         // window for an effect's picks takes a pass there as "that's all").

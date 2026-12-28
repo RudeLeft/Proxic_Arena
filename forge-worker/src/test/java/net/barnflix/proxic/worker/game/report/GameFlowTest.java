@@ -27,17 +27,17 @@ class GameFlowTest {
     @Test
     void anExtraCombatIsToldOnlyToThePlayerWhoDidNotPlayTheCard() {
         // F-0089-C, Amendment 1 (owner 2026-11-15): Alice's Aurelia -- Bob's window, not hers.
-        assertFalse(ActionReports.tells(ActionReports.Kind.EXTRA_COMBAT, ALICE, ALICE, ALICE, ALICE));
-        assertTrue(ActionReports.tells(ActionReports.Kind.EXTRA_COMBAT, BOB, ALICE, ALICE, ALICE));
+        assertFalse(ReportWords.tells(ActionReports.Kind.EXTRA_COMBAT, ALICE, ALICE, ALICE, ALICE));
+        assertTrue(ReportWords.tells(ActionReports.Kind.EXTRA_COMBAT, BOB, ALICE, ALICE, ALICE));
         // A combat Alice gave Bob's turn: Bob is told, Alice (who played it) is not.
-        assertTrue(ActionReports.tells(ActionReports.Kind.EXTRA_COMBAT, BOB, BOB, BOB, ALICE));
-        assertFalse(ActionReports.tells(ActionReports.Kind.EXTRA_COMBAT, ALICE, BOB, BOB, ALICE));
+        assertTrue(ReportWords.tells(ActionReports.Kind.EXTRA_COMBAT, BOB, BOB, BOB, ALICE));
+        assertFalse(ReportWords.tells(ActionReports.Kind.EXTRA_COMBAT, ALICE, BOB, BOB, ALICE));
     }
 
     @Test
     void theExtraCombatSentenceIsTheCanvasOneInTheReadersWords() {
-        assertEquals("Extra combat: Alice attacks again.", ActionReports.extraCombatWords("Alice"));
-        assertEquals("Extra combat: you attack again.", ActionReports.extraCombatWords(null));
+        assertEquals("Extra combat: Alice attacks again.", ReportWords.extraCombatWords("Alice"));
+        assertEquals("Extra combat: you attack again.", ReportWords.extraCombatWords(null));
     }
 
     @Test

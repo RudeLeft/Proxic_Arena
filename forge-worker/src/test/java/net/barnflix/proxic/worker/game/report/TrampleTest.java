@@ -21,8 +21,8 @@ class TrampleTest {
     @Test
     void aKeptSplitIsToldToTheDefenderOnlyNeverTheAttacker() {
         // F-0107-B: Bob (attacking) kept all of it on Alice's Bears.
-        assertTrue(ActionReports.tells(ActionReports.Kind.TRAMPLE_KEPT, ALICE, BOB, ALICE, BOB));
-        assertFalse(ActionReports.tells(ActionReports.Kind.TRAMPLE_KEPT, BOB, BOB, ALICE, BOB));
+        assertTrue(ReportWords.tells(ActionReports.Kind.TRAMPLE_KEPT, ALICE, BOB, ALICE, BOB));
+        assertFalse(ReportWords.tells(ActionReports.Kind.TRAMPLE_KEPT, BOB, BOB, ALICE, BOB));
     }
 
     @Test

@@ -348,7 +348,7 @@ public final class PlayLog {
                 // Spec 0113 -- one basic land is a kind of card: "an Island", "a Forest"
                 // (a run of them stays a list of names: "Island, Island and Forest").
                 if (named.size() == 1 && element.isJsonObject() && element.getAsJsonObject().has("name")
-                        && ActionReports.isBasic(element.getAsJsonObject().get("name").getAsString())) {
+                        && ReportWords.isBasic(element.getAsJsonObject().get("name").getAsString())) {
                     String article = PlainWords.article(element.getAsJsonObject().get("name").getAsString());
                     text(out, (out.isEmpty() ? PlainWords.capital(article) : article) + " ");
                 }
@@ -986,7 +986,7 @@ public final class PlayLog {
                 gone = false;
             }
         }
-        String why = ActionReports.fizzleWhy(gone || aimed == 0, aimed > 1);
+        String why = ReportWords.fizzleWhy(gone || aimed == 0, aimed > 1);
         fact.phrase = (s, items) -> {
             JsonArray out = new JsonArray();
             out.add(player(by));
