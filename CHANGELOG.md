@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.145.0 — 2026-12-28
+
+- **Hidden cards stay hidden in more places.** In a few rare games, a report or a copied face-down card could give the other player a hint about a card they should not know.
+- **Shuffled cards say so.** After Feldon's Cane, the report says the cards were shuffled into the library.
+- **Paying for spells:**
+  - You can no longer pay with life you don't have, for example for Dismember after Mana Confluence took your last life.
+  - Tapping many lands whose mana can't pay for the spell (Contamination makes it all black) no longer ends the game. You can go on paying or cancel.
+  - Mana that can only pay for some things (Mishra's Workshop) is no longer offered where it can't be used.
+- **Choosing X:** the numbers now count all the mana a permanent makes (Gaea's Cradle), and paying life for X offers higher numbers when you have the life (Toxic Deluge).
+- **Reports:** an ability that did nothing because its target was gone no longer says it did (Field of Ruin).
+- **The scripts, checks and guides behind Arena are sorted into folders.** The rules engine itself is not touched.
+- **For whoever runs the server:** nothing to do, and no setting changes.
+
 ## 1.144.0 — 2026-12-28
 
 - **Our code around the rules engine is sorted into folders and small files.** The engine itself is not touched, and nothing looks or plays differently.
