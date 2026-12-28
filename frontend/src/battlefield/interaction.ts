@@ -20,7 +20,7 @@
 //   library) are listed, so every answer stays reachable (§7.29, §7.33).
 
 import type { Decision, DecisionOption } from "../match/decision";
-import { isDoneId } from "./choosing";
+import { isDoneId } from "./casting/choosing";
 
 /** Forge's main question: what to do with priority. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";

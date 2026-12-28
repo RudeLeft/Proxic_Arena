@@ -24,7 +24,7 @@
 
 import { Component, useEffect, useLayoutEffect, useRef } from "react";
 import type { ManaRun, Snapshot, SnapshotPlayer } from "../match/board";
-import { ballBackground, ballColour, ballPath, BALL_MS, BALL_LAG_MS } from "./manaBalls";
+import { ballBackground, ballColour, ballPath, BALL_MS, BALL_LAG_MS } from "./casting/manaBalls";
 import { curveOf, paced, hurry } from "./motion";
 import { symbolUrl } from "./card/ManaCost";
 import { pillFrames, COUNT_PILL_MS } from "./plate/playerMarks";

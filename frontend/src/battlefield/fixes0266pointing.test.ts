@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { geometry, TAPPED_ORIGIN, TAPPED_TILT } from "./layout";
-import { NOTCH_GAP, placeWindow, tableFor, type Card, type Point } from "./pointing";
+import { NOTCH_GAP, placeWindow, tableFor, type Card, type Point } from "./casting/pointing";
 
 /** The card as drawn: its corners turned by its lean about TAPPED_ORIGIN (the board's transform). */
 function drawnCorners(c: Card): Point[] {

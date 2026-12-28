@@ -17,7 +17,7 @@ import { STACK_READ_SCALE } from "./effects";
 import { boardFromSnapshot } from "./fromSnapshot";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
-import type { PayPip } from "./manaBalls";
+import type { PayPip } from "./casting/manaBalls";
 
 const size = { width: 1920, height: 1080 };
 const calls: {

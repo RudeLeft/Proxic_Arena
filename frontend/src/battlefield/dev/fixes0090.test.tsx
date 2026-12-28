@@ -13,7 +13,7 @@ import { Board, type BoardCard, type BoardHandCard, type StackView } from "../Bo
 import { BUDGETS, SCENES } from "./benchBudgets";
 import { REPORTS, STORM_COPIES, benchScene } from "./benchScenes";
 import { FLY_SYNC_AT, bobInStep, followCards, pauseFlyers } from "../breathMotion";
-import type { PayMark } from "../payPicks";
+import type { PayMark } from "../casting/payPicks";
 import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

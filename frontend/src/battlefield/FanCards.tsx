@@ -9,7 +9,7 @@
 // the gap) on the board's clock, so a click hurries it (A-00).
 
 import { Breath } from "./Breath";
-import { TargetPointer } from "./TargetPointer";
+import { TargetPointer } from "./casting/TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layout";
 import { type FanCard, type FanMore, type FanZone } from "./pileFan";

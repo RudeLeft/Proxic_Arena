@@ -32,9 +32,9 @@ import { Tray, WindowButton, type TrayBeside } from "./GameWindow";
 import { capital, countWords, numberWord } from "../base/words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
-import { payMarks } from "./payPicks";
-import { doneOf, doneWords, pickGems } from "./choosing";
-import { PickGem } from "./PickGem";
+import { payMarks } from "./casting/payPicks";
+import { doneOf, doneWords, pickGems } from "./casting/choosing";
+import { PickGem } from "./casting/PickGem";
 import { askedTitle, shortAsk } from "../match/questionWords";
 import {
   askingName,
@@ -46,7 +46,7 @@ import {
   rowSteps,
   splitSteps,
   type PlanStep,
-} from "./cardPlans";
+} from "./casting/cardPlans";
 
 interface TrayProps {
   decision: Decision;

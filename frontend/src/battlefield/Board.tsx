@@ -85,7 +85,7 @@ import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { NextLabel } from "./NextLabel";
 import { ManaCost, costChange, manaSymbols, symbolUrl } from "./card/ManaCost";
 import { RulesWords } from "./card/RulesWords";
-import { litShadow, type PayPip } from "./manaBalls";
+import { litShadow, type PayPip } from "./casting/manaBalls";
 import { orList, pictureSymbol, signed, someWords, symbolWords } from "../base/words";
 import {
   ASIDE_MS,
@@ -94,11 +94,11 @@ import {
   castingStackBox,
   chooseUnderStack,
   covers,
-} from "./stepAside";
+} from "./casting/stepAside";
 import { nextSaid, type Named, type Speaker } from "./stackRead";
 import { SharpCard, closeUpOf } from "../cards/closeUp";
-import { AbilityPaying } from "./AbilityPaying";
-import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
+import { AbilityPaying } from "./casting/AbilityPaying";
+import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./casting/leaving";
 import {
   inCombat,
   HAND_ORIGIN,
@@ -167,8 +167,8 @@ import {
   type AnchorId,
   type Point,
 } from "./motion";
-import { FireArrow, TargetBeam } from "./Arrows";
-import { fireArrow, type FireShape } from "./fireArrow";
+import { FireArrow, TargetBeam } from "./casting/Arrows";
+import { fireArrow, type FireShape } from "./casting/fireArrow";
 import {
   beamToBanner,
   centreOf,
@@ -202,7 +202,7 @@ import {
   type TargetRef,
 } from "./effects";
 import { ensureLayerStyles, INSIDE, LAYER, LEAVING_LIFT, LEVEL } from "./look/layers";
-import { AimLayerContext } from "./AimPointer";
+import { AimLayerContext } from "./casting/AimPointer";
 import {
   FIGHT_DIM,
   FIGHT_FOCUS_MS,
@@ -319,9 +319,9 @@ import {
   type SurviveMark,
 } from "./survive";
 import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "./umbra";
-import { type PayMark, type PayTone } from "./payPicks";
-import { PaySign } from "./PaySign";
-import { PickGem } from "./PickGem";
+import { type PayMark, type PayTone } from "./casting/payPicks";
+import { PaySign } from "./casting/PaySign";
+import { PickGem } from "./casting/PickGem";
 import { actHandlers } from "./cardClicks";
 import {
   HasteSigil,
@@ -372,7 +372,7 @@ import {
   followStarted,
   pauseFlyers,
 } from "./breathMotion";
-import { TargetPointer } from "./TargetPointer";
+import { TargetPointer } from "./casting/TargetPointer";
 import { XMedallion, modeLines, xmedRight } from "./card/SpellMarks";
 import { useGoneAfter } from "./goneAfter";
 import {

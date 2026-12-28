@@ -8,7 +8,7 @@
 // lines on the card: no words over its picture; the Next label and its note
 // name the chosen modes, and the close-up lists every mode.
 
-import { NOTCH_GAP } from "../pointing";
+import { NOTCH_GAP } from "../casting/pointing";
 import { UI_BASE_HEIGHT } from "../uiScale";
 import { timesWord } from "../../base/words";
 

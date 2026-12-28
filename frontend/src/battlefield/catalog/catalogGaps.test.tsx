@@ -14,7 +14,7 @@ import { MemoryRouter } from "react-router";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import DevCatalogPage from "./DevCatalogPage";
 import { COLOUR } from "../look/colours";
-import { SIGN_COLOUR } from "../PaySign";
+import { SIGN_COLOUR } from "../casting/PaySign";
 import { gameText } from "../../testing/gameFiles";
 
 const GAME = withLookTokens(gameText("game.css"));

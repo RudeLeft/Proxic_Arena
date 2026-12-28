@@ -46,7 +46,7 @@ import {
 } from "./layout";
 import { handReadBox } from "./motion";
 import { fanBoxes, fanMore, fanReach, type FanCard } from "./pileFan";
-import { castingStackBox, UNDER } from "./stepAside";
+import { castingStackBox, UNDER } from "./casting/stepAside";
 import { uiScaleFor } from "./uiScale";
 import { companionSides } from "./GameScreen";
 import { gameText } from "../testing/gameFiles";

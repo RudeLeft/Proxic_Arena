@@ -13,7 +13,7 @@ import { anchors, paced, type AnchorId } from "./motion";
 import { geometry } from "./layout";
 import type { TileMove } from "./fromSnapshot";
 import { COUNTER_MS, counterPose } from "./graves";
-import { AbilityPaying } from "./AbilityPaying";
+import { AbilityPaying } from "./casting/AbilityPaying";
 import {
   ABILITY_PAY_SCALE,
   LIFT_GROW,
@@ -21,9 +21,9 @@ import {
   liftFrames,
   PAY_LINGER_MS,
   payingAbility,
-} from "./leaving";
+} from "./casting/leaving";
 import { STACK_READ_SCALE, STACK_SCALE } from "./effects";
-import type { PayPip } from "./manaBalls";
+import type { PayPip } from "./casting/manaBalls";
 import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

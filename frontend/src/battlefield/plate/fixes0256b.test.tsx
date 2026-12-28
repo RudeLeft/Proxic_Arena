@@ -12,7 +12,7 @@ import { reduceMatch, type MatchState } from "../../match/state";
 import { cornerButtons } from "./cornerButtons";
 import { geometry, layout, type Rect } from "../layout";
 import { endLifeSteps } from "../lifeTicks";
-import { placeWindow, tableFor, windowAsk } from "../pointing";
+import { placeWindow, tableFor, windowAsk } from "../casting/pointing";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

@@ -22,7 +22,7 @@ import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "./gra
 import { ROWS, layoutOf, openReports } from "./reports";
 import { RevealTray } from "./RevealTray";
 import { pileW } from "./plate/plate";
-import { POINTER_GAP, POINTER_H, POINTER_W } from "./TargetPointer";
+import { POINTER_GAP, POINTER_H, POINTER_W } from "./casting/TargetPointer";
 import {
   TOP_HOLD_MS,
   TOP_RISE_MS,

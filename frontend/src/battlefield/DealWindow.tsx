@@ -6,7 +6,7 @@
 
 import type { Geometry } from "./layout";
 import { Bubble, WindowButton, type Anchor } from "./GameWindow";
-import { dealLine, dealReady, dealTitle, dealWhy, type Dealing } from "./dealing";
+import { dealLine, dealReady, dealTitle, dealWhy, type Dealing } from "./casting/dealing";
 
 export function DealWindow({
   dealing,

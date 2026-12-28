@@ -26,7 +26,7 @@ import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { headingFor } from "../../match/questionWords";
 import { cancelWords } from "../../match/cancelWords";
 import { ACT_ROOM, actWidth, fitsAct, type ActFace } from "./actFit";
-import { discardWords } from "../discard";
+import { discardWords } from "../casting/discard";
 import { endLifeSteps } from "../lifeTicks";
 import { withLookTokens } from "../look/lookTokens";
 import { LONGEST_CLOCK, PauseAct, type PauseLook } from "../pause";

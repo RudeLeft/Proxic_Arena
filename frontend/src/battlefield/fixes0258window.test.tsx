@@ -13,7 +13,7 @@ import type { Decision } from "../match/decision";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { geometry as tableGeometryOf } from "./layout";
-import { placeWindow, tableFor, windowAsk } from "./pointing";
+import { placeWindow, tableFor, windowAsk } from "./casting/pointing";
 import { NameWindow } from "./QuestionWindows";
 
 const tableGeometry = (width: number, height: number) => tableGeometryOf({ width, height });

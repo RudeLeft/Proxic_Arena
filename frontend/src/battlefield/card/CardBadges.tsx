@@ -25,7 +25,7 @@ import {
   type NoteText,
 } from "../sigils/SigilParts";
 import { SigilTile } from "../sigils/SigilTile";
-import { pointerFoot } from "../TargetPointer";
+import { pointerFoot } from "../casting/TargetPointer";
 import {
   BADGE_GROW_MS,
   BADGE_OUT_MS,

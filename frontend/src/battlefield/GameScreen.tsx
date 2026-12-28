@@ -15,8 +15,8 @@ import { useFocusBy, useKeyOwner } from "./keys";
 import { useGoneAfter } from "./goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
 import { PopOut } from "./plate/PopOut";
-import { AimPointer } from "./AimPointer";
-import { CombatAim } from "./CombatAim";
+import { AimPointer } from "./casting/AimPointer";
+import { CombatAim } from "./casting/CombatAim";
 import { ReportButton, whoseTurnWords, type ReportGame } from "../report/ReportDialog";
 import {
   memo,
@@ -45,7 +45,7 @@ import { avatarOf, rankOf, roomOf } from "../lobby/lobbyView";
 import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../lobby/voice";
 import { FitName, useFit } from "../ui/FitName";
-import { TargetPointer } from "./TargetPointer";
+import { TargetPointer } from "./casting/TargetPointer";
 import { extraWords } from "./card/SpellMarks";
 import {
   ControlNotes,
@@ -102,7 +102,7 @@ import { fanCards, pileGlows } from "./pileFan";
 import { sameProps } from "./sameProps";
 import { preparedMarkBox } from "./copies";
 import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction";
-import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
+import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./casting/discard";
 import {
   NO_MARKS,
   PAY_HOLD_MS,
@@ -111,8 +111,8 @@ import {
   withPick,
   withoutPick,
   type PayMark,
-} from "./payPicks";
-import { GemTone, PickGem } from "./PickGem";
+} from "./casting/payPicks";
+import { GemTone, PickGem } from "./casting/PickGem";
 import { DealWindow } from "./DealWindow";
 import {
   dealClick,
@@ -122,7 +122,7 @@ import {
   dealSteps,
   dealTakeBack,
   dealtCounts,
-} from "./dealing";
+} from "./casting/dealing";
 import {
   actCancel,
   cancelsCast,
@@ -138,10 +138,10 @@ import {
   WRONG_NOTE_MS,
   nothingWords,
   wrongWords,
-} from "./choosing";
+} from "./casting/choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 import { STACK_READ_SCALE, stackSpotBoxes } from "./effects";
-import { payingAbility, watchedAbility } from "./leaving";
+import { payingAbility, watchedAbility } from "./casting/leaving";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
 import { PACE, paced, anchors, boxAt } from "./motion";
 import {
@@ -151,9 +151,9 @@ import {
   hiddenInHand,
   preparedOn,
   type CastOrigin,
-} from "./theirCast";
-import { theirRing } from "./theirRing";
-import type { TheirGlide } from "./CastingCard";
+} from "./casting/theirCast";
+import { theirRing } from "./casting/theirRing";
+import type { TheirGlide } from "./casting/CastingCard";
 import { cardOf } from "./windowParts";
 import {
   actingMs,
@@ -163,7 +163,7 @@ import {
   type Acting,
   type AsideRun,
   type Offset,
-} from "./stepAside";
+} from "./casting/stepAside";
 import {
   CastingCard,
   CastingFlight,
@@ -175,7 +175,7 @@ import {
   keepPaying,
   costPips,
   type Paying,
-} from "./CastingCard";
+} from "./casting/CastingCard";
 import {
   BALLS_LONGEST_MS,
   ManaBalls,
@@ -186,7 +186,7 @@ import {
   paymentFor,
   pending,
   type PayPip,
-} from "./manaBalls";
+} from "./casting/manaBalls";
 import {
   ChoiceWindow,
   ListTray,
@@ -278,10 +278,10 @@ import {
   WindowShell,
   type Anchor,
 } from "./GameWindow";
-import { handSubjectId, stackKeep, subjectOf, windowAsk, type PointAsk } from "./pointing";
+import { handSubjectId, stackKeep, subjectOf, windowAsk, type PointAsk } from "./casting/pointing";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
-import { stepAnswer, trayOf, type PlanStep } from "./cardPlans";
+import { stepAnswer, trayOf, type PlanStep } from "./casting/cardPlans";
 import {
   afterAuto,
   autoAnswer,
@@ -334,7 +334,7 @@ import {
   planFor,
   toggleSelected,
   type CombatPlan,
-} from "./combatPlan";
+} from "./casting/combatPlan";
 import { useVoiceClick } from "../lobby/voiceClick";
 import "./game.css";
 import { COLOUR, tint } from "./look/colours";

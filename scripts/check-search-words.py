@@ -51,7 +51,7 @@ st = {"last": None}
 
 
 def tray_line(prompt, asking):
-    """battlefield/cardPlans.ts plainPrompt, mirrored: what the search tray says."""
+    """battlefield/casting/cardPlans.ts plainPrompt, mirrored: what the search tray says."""
     if not prompt:
         return None
     words = re.sub(r"\s*-?\s*(Looking at cards in|You are looking at:?)[\s\S]*$", "", prompt).strip()

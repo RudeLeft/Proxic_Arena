@@ -16,9 +16,9 @@ import { headingFor, hintFor } from "../match/questionWords";
 import { cancelWords } from "../match/cancelWords";
 import { targetWords } from "../match/targetWords";
 import { AwayWindow } from "./AwayWindow";
-import { dealLine, dealTitle, dealWhy, dealingOf } from "./dealing";
+import { dealLine, dealTitle, dealWhy, dealingOf } from "./casting/dealing";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
-import { placeWords } from "./cardPlans";
+import { placeWords } from "./casting/cardPlans";
 import {
   CrankWindow,
   DiceWindow,
@@ -28,7 +28,7 @@ import {
   modesTitle,
   diceWords,
 } from "./DiceWindows";
-import { discardWords } from "./discard";
+import { discardWords } from "./casting/discard";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { OpeningHand, times } from "./OpeningHand";

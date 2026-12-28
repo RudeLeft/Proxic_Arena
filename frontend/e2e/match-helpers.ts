@@ -29,7 +29,7 @@ import { basename, extname, join } from "node:path";
 import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { motionOver, until } from "./waits";
 import { geometry } from "../src/battlefield/layout";
-import { castingStackBox } from "../src/battlefield/stepAside";
+import { castingStackBox } from "../src/battlefield/casting/stepAside";
 import { STACK_READ_SCALE } from "../src/battlefield/effects";
 import { WholeBoards } from "../src/testing/test-boards";
 

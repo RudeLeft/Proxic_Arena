@@ -43,7 +43,7 @@ import {
   windowWidth,
   type Placed,
   type PointAsk,
-} from "./pointing";
+} from "./casting/pointing";
 import { useKeyOwner } from "./keys";
 import { useHoldsFocus } from "./focusHold";
 import { ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";

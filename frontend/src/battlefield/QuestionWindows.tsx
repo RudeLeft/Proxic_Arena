@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Snapshot, SnapshotCard, StackEntry } from "../match/board";
 import type { Decision, DecisionEarlier, DecisionOption, NotNowRow } from "../match/decision";
-import { entryCard } from "./theirCast";
+import { entryCard } from "./casting/theirCast";
 import { hintFor, promptOf } from "../match/questionWords";
 import { costLine, targetWords } from "../match/targetWords";
 import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";
@@ -32,9 +32,9 @@ import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { ManaText, symbolUrl } from "./card/ManaCost";
-import { payMarks, type PayTone } from "./payPicks";
-import { PaySign, SIGN_COLOUR } from "./PaySign";
-import { PickGem } from "./PickGem";
+import { payMarks, type PayTone } from "./casting/payPicks";
+import { PaySign, SIGN_COLOUR } from "./casting/PaySign";
+import { PickGem } from "./casting/PickGem";
 import { noteAttrs } from "./sigils/ControlNote";
 import { BigCard, Picture, cardNote, cardOf } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
@@ -52,7 +52,7 @@ import {
   pickGems,
   targetTakeBack,
   type TargetTray,
-} from "./choosing";
+} from "./casting/choosing";
 import { Titled } from "./Titled";
 
 // Spec 0222 (F-WIN-23) -- written once in windowParts.tsx; kept importable from here.

@@ -33,11 +33,11 @@ import {
   sigilH,
 } from "../sigils/SigilParts";
 import type { CardMark } from "../sigils/marks";
-import { GemTone, PickGem } from "../PickGem";
-import { PaySign } from "../PaySign";
-import { PAY_TONES } from "../payPicks";
-import { TargetPointer } from "../TargetPointer";
-import { AimPointer } from "../AimPointer";
+import { GemTone, PickGem } from "../casting/PickGem";
+import { PaySign } from "../casting/PaySign";
+import { PAY_TONES } from "../casting/payPicks";
+import { TargetPointer } from "../casting/TargetPointer";
+import { AimPointer } from "../casting/AimPointer";
 import {
   ChoiceWindow,
   ListTray,
@@ -64,9 +64,9 @@ import { Bubble, PeekButton } from "../GameWindow";
 import { RevealTray } from "../RevealTray";
 import { PlateList, PlateNote, PlateSheets, MarkTile } from "../plate/PlateRows";
 import { plateMarks, plateWho } from "../plate/plateMarks";
-import { ABILITY_PAY_SCALE } from "../leaving";
-import { AbilityPaying } from "../AbilityPaying";
-import { CastingCard, castingStackBox } from "../CastingCard";
+import { ABILITY_PAY_SCALE } from "../casting/leaving";
+import { AbilityPaying } from "../casting/AbilityPaying";
+import { CastingCard, castingStackBox } from "../casting/CastingCard";
 import { CloseMark } from "../CloseMark";
 import {
   ActionPopup,
@@ -97,7 +97,7 @@ import { OpeningHand } from "../OpeningHand";
 import { Avatar } from "../../ui/avatars";
 import { PICTURE_M } from "../../ui/pictureSizes";
 import { RESTING_WORDS } from "../plate/stops";
-import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
+import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
 import { NO_LABEL } from "../QuestionWindows";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
@@ -857,7 +857,7 @@ const MARKS: EntryDef[] = [
     id: "marks-pick-gem",
     name: "The gold pick gem",
     what: "Chosen, and in what order: a cut gold gem with its number, or a tick.",
-    file: "battlefield/PickGem.tsx",
+    file: "battlefield/casting/PickGem.tsx",
     component: "<PickGem>",
     example: "1, 2 and a tick",
     same: true,
@@ -873,7 +873,7 @@ const MARKS: EntryDef[] = [
     id: "marks-damage-gem",
     name: "The orange damage gem",
     what: 'Damage you assign, on its creature: orange, with a "−" to take one back.',
-    file: "battlefield/PickGem.tsx",
+    file: "battlefield/casting/PickGem.tsx",
     component: '<PickGem> in GemTone "damage"',
     example: "3 damage",
     same: true,
@@ -898,7 +898,7 @@ const MARKS: EntryDef[] = [
     id: "marks-pay-signs",
     name: "Pay signs",
     what: "A cost's corner sign in its colour: tap, untap, sacrifice, exile, hand, library, discard, reveal. On the table a card tapped to pay wears no tap sign since spec 0211 (its gold edge and the tap mark); the tap sign stays in windows.",
-    file: "battlefield/PaySign.tsx",
+    file: "battlefield/casting/PaySign.tsx",
     component: "<PaySign>",
     example: "every tone",
     same: true,
@@ -1155,7 +1155,7 @@ const ARROWS: EntryDef[] = [
     id: "attack-blade",
     name: "Attack arrow",
     what: "The fire arrow from the attackers to what they attack, joined into one; shown as the attack is declared and when an attacker is pointed at.",
-    file: "battlefield/Arrows.tsx",
+    file: "battlefield/casting/Arrows.tsx",
     component: "<FireArrow> (through Board)",
     example: "Hill Giant attacks you",
     draw: () => (
@@ -1171,7 +1171,7 @@ const ARROWS: EntryDef[] = [
     id: "block-tether",
     name: "Block tether",
     what: "A short blue line from each blocker's foot to a small blue shield above its attacker (Decision 56).",
-    file: "battlefield/Arrows.tsx, battlefield/layout.ts",
+    file: "battlefield/casting/Arrows.tsx, battlefield/layout.ts",
     component: "<Board combat> (block lines)",
     example: "Grizzly Bears blocks Hill Giant",
     draw: () => (
@@ -1186,7 +1186,7 @@ const ARROWS: EntryDef[] = [
     id: "target-pointer",
     name: "Target pointer",
     what: "A small glowing arrow inside what a stack item targets, just under its name, in the item owner's colour (Decisions 62 and 86; above a stack card).",
-    file: "battlefield/TargetPointer.tsx",
+    file: "battlefield/casting/TargetPointer.tsx",
     component: "<TargetPointer>",
     example: "Lightning Bolt at Grizzly Bears",
     draw: (ctx) => (
@@ -1237,7 +1237,7 @@ const ARROWS: EntryDef[] = [
     id: "aim-beam",
     name: "Aim beam while choosing",
     what: "While you choose a target, a gold beam from the card to where you point.",
-    file: "battlefield/AimPointer.tsx",
+    file: "battlefield/casting/AimPointer.tsx",
     component: "<AimPointer>",
     example: "your Shock, pointing at their Hill Giant",
     draw: () => (
@@ -2989,7 +2989,7 @@ const STACK: EntryDef[] = [
     id: "stack-casting-card",
     name: "The card being cast",
     what: "Your spell raised beside the stack while you pay and choose, its cost under it.",
-    file: "battlefield/CastingCard.tsx",
+    file: "battlefield/casting/CastingCard.tsx",
     component: "<CastingCard>",
     example: "Lightning Bolt, owing {R}",
     same: true,
@@ -3020,7 +3020,7 @@ const STACK: EntryDef[] = [
     id: "stack-ability-paying",
     name: "An ability being paid",
     what: "An activated ability's card raised while its cost is paid.",
-    file: "battlefield/AbilityPaying.tsx",
+    file: "battlefield/casting/AbilityPaying.tsx",
     component: "<AbilityPaying>",
     example: "Bonesplitter's equip",
     same: true,
@@ -3892,7 +3892,7 @@ const WORDS: EntryDef[] = [
     id: "words-list",
     name: "The word list",
     what: '"Choose" for every decision, "battlefield" for the zone, names never "Seat N", straight apostrophes, one middle dot (Decision 29). The retired words are ci/check-words.mjs RULES.',
-    file: "battlefield/choosing.ts, battlefield/stops.ts, battlefield/GameScreen.tsx, battlefield/QuestionWindows.tsx",
+    file: "battlefield/casting/choosing.ts, battlefield/stops.ts, battlefield/GameScreen.tsx, battlefield/QuestionWindows.tsx",
     component: "the fixed sentences",
     example: "every fixed sentence, read from the code",
     same: true,

@@ -757,7 +757,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   2026-12-11, Phase 12 Standard 4 item 1, Decisions 35 and 43, spec
   0173): the question, choice, number, name, choose-one, dice, sector,
   sprocket, crank, dungeon, yes/no and copies windows and the action
-  pop-up are placed by ONE rule (`frontend/src/battlefield/pointing.ts`):
+  pop-up are placed by ONE rule (`frontend/src/battlefield/casting/pointing.ts`):
   a hand card (lifted), the casting card, the resolving stack card, a
   trigger's source; no card, the middle of the table with no notch. In
   order: beside the card, above or below it, over cards it isn't asking

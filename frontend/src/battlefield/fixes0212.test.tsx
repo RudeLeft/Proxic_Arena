@@ -35,7 +35,7 @@ import {
   stripPlace,
   tapPlace,
 } from "./sigils/SigilParts";
-import { pointerBoxes, pointerFoot, pointerTop } from "./TargetPointer";
+import { pointerBoxes, pointerFoot, pointerTop } from "./casting/TargetPointer";
 import { screenZoom, uiScaleFor, uiScaleStyle, unzoomRect } from "./uiScale";
 import { gameFiles, gameText } from "../testing/gameFiles";
 

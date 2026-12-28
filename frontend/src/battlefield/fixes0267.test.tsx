@@ -22,10 +22,10 @@ import { geometry, type Geometry } from "./layout";
 import type { Question } from "./interaction";
 import { ChoiceWindow, ListTray, perTargetLine, TableQuestionWindow } from "./QuestionWindows";
 import { ActionPopup } from "./GameScreen";
-import { NO_TRAY } from "./choosing";
+import { NO_TRAY } from "./casting/choosing";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
-import { NOTCH_DEPTH } from "./pointing";
+import { NOTCH_DEPTH } from "./casting/pointing";
 import { useScreenTabOrder } from "./tabOrder";
 
 const size = { width: 1920, height: 1080 };

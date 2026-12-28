@@ -35,7 +35,7 @@ import {
   MARK_H,
 } from "../card/CardBadges";
 import { cardMarks, columnSigils, keywordSigil, middleSigils, stripSigils } from "./marks";
-import { PickGem } from "../PickGem";
+import { PickGem } from "../casting/PickGem";
 import {
   CARD_W,
   COLUMN_LEFT,

@@ -11,7 +11,7 @@ import type { Decision } from "../match/decision";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../base/words";
 import { cardNoteAttrs } from "./sigils/ControlNote";
 import { PeekHint, WindowButton, WindowFactLines, WindowShell } from "./GameWindow";
-import { PickGem } from "./PickGem";
+import { PickGem } from "./casting/PickGem";
 import {
   DEAL_FROM,
   DEAL_MS,

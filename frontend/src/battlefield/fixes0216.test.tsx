@@ -29,7 +29,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import { Board, type BoardHandCard } from "./Board";
-import { CastingCard, CastingFlight, FLIGHT_END_OPACITY } from "./CastingCard";
+import { CastingCard, CastingFlight, FLIGHT_END_OPACITY } from "./casting/CastingCard";
 import DevCatalogPage from "./catalog/DevCatalogPage";
 import { snapshot } from "./catalog/madeUp";
 import { castGoneTile, combatTone, libraryWarning } from "./GameScreen";

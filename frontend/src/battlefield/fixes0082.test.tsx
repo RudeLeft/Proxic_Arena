@@ -21,7 +21,7 @@ import { reduceMatch, type MatchState } from "../match/state";
 import { BESIDE, copyKey, preparedMarkBox } from "./copies";
 import { boardFromSnapshot, exilePile } from "./fromSnapshot";
 import { geometry as layoutGeometry } from "./layout";
-import { castOrigin } from "./theirCast";
+import { castOrigin } from "./casting/theirCast";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

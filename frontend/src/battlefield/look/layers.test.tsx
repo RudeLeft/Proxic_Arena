@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AimLayerContext, AimPointer } from "../AimPointer";
+import { AimLayerContext, AimPointer } from "../casting/AimPointer";
 import { Board } from "../Board";
 import { combatScript } from "../dev/fixture";
 import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "../keys";
