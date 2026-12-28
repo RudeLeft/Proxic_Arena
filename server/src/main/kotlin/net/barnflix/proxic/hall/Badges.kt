@@ -3,13 +3,13 @@ package net.barnflix.proxic.hall
 import java.time.Instant
 import java.util.UUID
 
-// The Hall's badges -- spec 0018 H4 (today's six), spec 0135 (fifteen more,
+// The Hall's badges (today's six), spec 0135 (fifteen more,
 // and a tier for every one), spec 0136 (ten from each game's numbers), spec
 // 0141 (17 more, 48 in all, 12 in each tier).
 //
 // Each badge has a tier the page draws as its medallion's ring: bronze for
 // Common, silver for Rare, violet for Epic, glowing gold for Legendary
-// (owner decision 3, "drawn medallions"), and says in words.
+// (the owner's choice: "drawn medallions"), and says in words.
 //
 // Belt Holder and On Fire are "right now" badges, and Giant Slayer and Speed
 // Demon are this season's; Never Conceded is lost by a concession, and
@@ -27,7 +27,7 @@ enum class BadgeKind(
     val title: String,
     val tier: Tier,
 ) {
-    // Spec 0141 -- tiers re-set by difficulty, 12 in each (canvas
+    // Tiers re-set by difficulty, 12 in each (canvas
     // redesign-1203-8-badges48): Nemesis, Iron Wall, Back from the Brink and
     // Against the Odds up to Legendary; Speed Demon, Giant Slayer, Loyal and
     // Library Burner up to Epic; On Fire down to Rare; Never Conceded,
@@ -54,7 +54,7 @@ enum class BadgeKind(
     IRON_MAN("iron-man", "Iron Man", Tier.COMMON),
     PEACEMAKER("peacemaker", "Peacemaker", Tier.RARE),
 
-    // Spec 0136 -- from each game's numbers (games before they were kept earn none).
+    // From each game's numbers (games before they were kept earn none).
     HAYMAKER("haymaker", "Haymaker", Tier.EPIC),
     OVERKILL("overkill", "Overkill", Tier.RARE),
     FLAWLESS("flawless", "Flawless", Tier.LEGENDARY),
@@ -66,7 +66,7 @@ enum class BadgeKind(
     SPELLSLINGER("spellslinger", "Spellslinger", Tier.EPIC),
     AGAINST_THE_ODDS("against-the-odds", "Against the Odds", Tier.LEGENDARY),
 
-    // Spec 0141 -- twelve from data already saved (they count past games at once)...
+    // Twelve from data already saved (they count past games at once)...
     PERFECT_SEASON("perfect-season", "Perfect Season", Tier.LEGENDARY),
     GRAND_SLAM("grand-slam", "Grand Slam", Tier.LEGENDARY),
     DYNASTY("dynasty", "Dynasty", Tier.LEGENDARY),
@@ -141,12 +141,12 @@ class BadgeLedger {
 }
 
 /**
- * Spec 0136 -- the badges a played-out game's numbers earn: Haymaker,
- * Fountain of Youth, Swarm, Spellslinger to anyone who did it; Overkill (spec
- * 0141: to the winner, as its words now say),
+ * The badges a played-out game's numbers earn: Haymaker,
+ * Fountain of Youth, Swarm, Spellslinger to anyone who did it; Overkill
+ * (to the winner, as its words now say),
  * Flawless, Back from the Brink, Venomous, Library Burner and Against the
  * Odds to the winner. A game without numbers (from before) earns none.
- * Spec 0141 -- Infinite, Blackjack, and from the board counts Board Wipe
+ * Infinite, Blackjack, and from the board counts Board Wipe
  * (both players: the creatures died in their game) and Domain, to anyone; By
  * a Thread, Life to Spare, and from the board counts Pacifist, Mana Screwed
  * and Mana Flooded, to the winner. A game without board counts (from before
@@ -186,7 +186,7 @@ private fun BadgeLedger.winner(
     who: UUID,
     at: Instant,
 ) {
-    // Spec 0141 (decision 2): "Won with your opponent at -10 life or below" -- the winner.
+    // The owner's choice: "Won with your opponent at -10 life or below" -- the winner.
     if (n.opponentLifeAtEnd <= NumberLines.OVERKILL) earn(who, BadgeKind.OVERKILL, at)
     if (n.lifeAtEnd == NumberLines.BY_A_THREAD) earn(who, BadgeKind.BY_A_THREAD, at)
     if (n.lifeAtEnd >= NumberLines.LIFE_TO_SPARE) earn(who, BadgeKind.LIFE_TO_SPARE, at)
@@ -198,7 +198,7 @@ private fun BadgeLedger.winner(
     if (n.mulligans >= NumberLines.AGAINST_THE_ODDS) earn(who, BadgeKind.AGAINST_THE_ODDS, at)
 }
 
-/** Spec 0141 -- the board counts' badges a winner earns: Pacifist, Mana Screwed, Mana Flooded. */
+/** The board counts' badges a winner earns: Pacifist, Mana Screwed, Mana Flooded. */
 private fun BadgeLedger.won(
     board: HallBoard,
     who: UUID,
@@ -209,7 +209,7 @@ private fun BadgeLedger.won(
     if (board.landsAtEnd >= NumberLines.MANA_FLOODED) earn(who, BadgeKind.MANA_FLOODED, at)
 }
 
-/** Spec 0136 -- where each numbers badge starts. */
+/** Where each numbers badge starts. */
 object NumberLines {
     // Spec 0136's lines.
     const val HAYMAKER = 15

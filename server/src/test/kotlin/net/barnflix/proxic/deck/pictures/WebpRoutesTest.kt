@@ -33,10 +33,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Spec 0121, F-0121-D: a picture answers as `image/webp` at its one address
- * (spec 0052), its close-up and the old per-deck address, under the same
+ * A picture answers as `image/webp` at its one address
+ * , its close-up and the old per-deck address, under the same
  * cache rule; no session is refused and an unknown picture is not found, as
- * before. Spec 0165: the close-up is the WebP original, the table its WebP
+ * before. The close-up is the WebP original, the table its WebP
  * copy or else the original; the older JPEG and PNG copies are no longer
  * served, even when left on disk (`ArtStore.fileFor`, `respondPicture`).
  *
@@ -153,7 +153,7 @@ class WebpRoutesTest {
     ): HttpResponse = client.get(path) { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }
 
     @Test
-    fun `F-0121-D every picture address answers WebP with the same cache rule`() =
+    fun `every picture address answers WebP with the same cache rule`() =
         testApplication {
             val deck = deckWithPicture()
             val original = art("original", "webp", ORIGINAL, 1)

@@ -49,7 +49,7 @@ final class LabHands {
                     }
                     forge.game.zone.PlayerZone library = player.getZone(forge.game.zone.ZoneType.Library);
                     List<forge.game.card.Card> now = new ArrayList<>(library.getCards());
-                    // Spec 0195 -- the battlefield cards leave the library first.
+                    // The battlefield cards leave the library first.
                     List<forge.game.card.Card> onTable = deal.takeBattlefield(now, forge.game.card.Card::getName);
                     List<forge.game.card.Card> dead = deal.takeGraveyard(now, forge.game.card.Card::getName);
                     library.setCards(deal.arrange(now, forge.game.card.Card::getName,
@@ -57,7 +57,7 @@ final class LabHands {
                     putOntoBattlefield(onTable);
                     putIntoGraveyard(dead);
                     putCounters(player, deal.counters);
-                    // Spec 0219 -- the Contraption and Attraction decks' tops
+                    // The Contraption and Attraction decks' tops
                     // (Player.initVariantsZones shuffled them already).
                     onTop(player.getZone(forge.game.zone.ZoneType.ContraptionDeck), deal.contraptions);
                     onTop(player.getZone(forge.game.zone.ZoneType.AttractionDeck), deal.attractions);
@@ -68,7 +68,7 @@ final class LabHands {
             }
         }
 
-        /** Spec 0219 -- [names] on top of [zone], in order; the rest as Forge shuffled it. */
+        /** [names] on top of [zone], in order; the rest as Forge shuffled it. */
         private void onTop(forge.game.zone.PlayerZone zone, List<String> names) {
             if (names.isEmpty()) {
                 return;
@@ -77,7 +77,7 @@ final class LabHands {
         }
 
         /**
-         * Spec 0195 -- the dealt cards onto their owner's battlefield before
+         * The dealt cards onto their owner's battlefield before
          * the opening hands, as if they had been there all along: Forge's
          * public GameAction.moveTo with every trigger suppressed (no
          * enters-the-battlefield triggers; what Forge's own puzzle mode,
@@ -103,7 +103,7 @@ final class LabHands {
             }
         }
 
-        /** Spec 0243 -- the dealt cards into their owner's graveyard, with no trigger. */
+        /** The dealt cards into their owner's graveyard, with no trigger. */
         private void putIntoGraveyard(List<forge.game.card.Card> cards) {
             forge.game.trigger.TriggerHandler triggers = gameHost.game.getTriggerHandler();
             triggers.setSuppressAllTriggers(true);
@@ -116,7 +116,7 @@ final class LabHands {
             }
         }
 
-        /** Spec 0243 -- "Ior Ruin Expedition:QUEST:3" on the first such permanent, "me:ENERGY:4" on the player. */
+        /** "Ior Ruin Expedition:QUEST:3" on the first such permanent, "me:ENERGY:4" on the player. */
         private void putCounters(Player player, List<String> counters) {
             for (String one : counters) {
                 String[] parts = one.split(":");
@@ -135,7 +135,7 @@ final class LabHands {
     }
 
     /**
-     * TEST ONLY (spec 0219) -- after each die Forge rolls, a roll the Lab's
+     * TEST ONLY -- after each die Forge rolls, a roll the Lab's
      * dice served must show what the deal planned; otherwise the game fails
      * at Forge's next draw (a Forge update changed how a die is rolled:
      * LabDice, VEND-004).

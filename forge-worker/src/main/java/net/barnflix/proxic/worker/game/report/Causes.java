@@ -12,7 +12,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.view.Marks;
 
 /**
- * Spec 0045 -- what caused what, read from Forge's own events as they
+ * What caused what, read from Forge's own events as they
  * happen, never worked out afterwards from the board.
  *
  * Three things a player could not see before:
@@ -39,7 +39,7 @@ public final class Causes {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Spec 0187 -- who made a resolved change (Forge's static id 0) and how
+     * Who made a resolved change (Forge's static id 0) and how
      * long it lasts, as recorded when Forge made it; both null when it was
      * made outside a resolution or before the record began (said as "an
      * effect", never guessed).
@@ -53,7 +53,7 @@ public final class Causes {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Spec 0187 -- Forge's timestamp when a board was last read: a change
+     * Forge's timestamp when a board was last read: a change
      * stamped at or before it existed then, so a later resolution cannot
      * claim it.
      */
@@ -72,16 +72,16 @@ public final class Causes {
         final java.util.List<Integer> cards;
         /** Where each card went, fixed once the revealing effect finished. */
         java.util.Map<Integer, String> settled;
-        /** Spec 0236 -- each card's face as this seat was first shown it. */
+        /** Each card's face as this seat was first shown it. */
         java.util.Map<Integer, JsonObject> faces;
 
-        /** Spec 0057, item 7 -- who revealed them and why, for a reveal paid as a cost. */
+        /** Who revealed them and why, for a reveal paid as a cost. */
         final Told told;
 
-        /** Spec 0083 (17) -- the turn it was made in: 0 before the game began. */
+        /** The turn it was made in: 0 before the game began. */
         final int turn;
 
-        /** Spec 0097, item 7 -- the cards are this seat's own (it revealed them). */
+        /** The cards are this seat's own (it revealed them). */
         final boolean own;
 
         Reveal(long key, String title, java.util.List<Integer> cards, Told told, int turn, boolean own) {
@@ -95,11 +95,11 @@ public final class Causes {
     }
 
     /**
-     * Spec 0057, item 7 -- a reveal with its sentence: the seat that
+     * A reveal with its sentence: the seat that
      * revealed, the card it was for, "Pat revealed Llanowar Elves from their
      * hand", and why ("to cast Wren's Run Vanquisher for {1}{G} instead of
-     * {4}{G}"). The page shows it as a report (Phase 9 Amendment 12).
-     * Spec 0207 (Decision 76): [colour] a colour the report shows as its
+     * {4}{G}"). The page shows it as a report.
+     * The owner's choice: [colour] a colour the report shows as its
      * plate ("white", a Specialize card's chosen colour), or null; [inPlace]
      * the cards changed where they are (specialized, flipped, turned face
      * up), so no card carries a "where it went" tag.
@@ -115,7 +115,7 @@ public final class Causes {
 
     private final Game game;
 
-    /** Phase 9 Amendment 12 -- who did what, with this reveal's numbering. */
+    /** Who did what, with this reveal's numbering. */
     private final ActionReports actions;
 
     public Causes(Game game) {
@@ -130,7 +130,7 @@ public final class Causes {
     /** Forge showed this seat this card in its latest reveal. */
     public boolean revealedTo(int seat, int cardId) {
         Reveal reveal = reveals.get(seat);
-        // Spec 0104: a reveal now stays on screen past its turn; what it lets a
+        // A reveal now stays on screen past its turn; what it lets a
         // report name is still only this turn's (as when it was cleared then).
         return reveal != null && reveal.cards.contains(cardId)
                 && (reveal.turn == game.getPhaseHandler().getTurn() || reveal.turn == 0);
@@ -155,7 +155,7 @@ public final class Causes {
                 settleReveals();
             } else if (event instanceof forge.game.event.GameEventTurnBegan) {
                 settleReveals();
-                // Spec 0104 -- a plain reveal is no longer cleared at the turn
+                // A plain reveal is no longer cleared at the turn
                 // line: it stays until its seat closes it (#closed), as the
                 // report windows have since spec 0088. Appetite for Brains on a
                 // hand with nothing to take showed Alice Bob's hand, and her
@@ -221,7 +221,7 @@ public final class Causes {
     }
 
     /**
-     * Spec 0187 -- Forge changed these cards' power, toughness or abilities:
+     * Forge changed these cards' power, toughness or abilities:
      * each resolved change (static id 0) not seen before is recorded with
      * the spell or ability resolving now (PumpEffect, ProtectEffect and the
      * rest fire this event as they apply) -- or as unknown outside a
@@ -257,7 +257,7 @@ public final class Causes {
     }
 
     /**
-     * Spec 0187 -- who made [card]'s resolved change stamped [stamp], or null
+     * Who made [card]'s resolved change stamped [stamp], or null
      * when not known. A change seen first here (made without the event) is
      * kept as unknown, so no later resolution claims it; records of changes
      * Forge has since ended are dropped.
@@ -269,7 +269,7 @@ public final class Causes {
         return by == null || by == UNKNOWN ? null : by;
     }
 
-    /** Spec 0187 -- a board is being read: drop ended changes and raise the floor. */
+    /** A board is being read: drop ended changes and raise the floor. */
     public void boardRead() {
         floor = game.getTimestamp();
         made.forEach((id, kept) -> {
@@ -312,7 +312,7 @@ public final class Causes {
         try {
             Object player = sa.getTriggeringObject(AbilityKey.Player);
             Object card = sa.getTriggeringObject(AbilityKey.Card);
-            // Spec 0207 (Decision 74's open point) -- a move into a hand or a
+            // (Decision 74's open point) a move into a hand or a
             // library, or of a face-down card, is no one else's to read: the
             // engine's note names the card ("Zone Changer: ..."), and this
             // sentence is sent to both seats. Said not at all.
@@ -368,7 +368,7 @@ public final class Causes {
             }
             // Forge's card numbers ("Soul Warden (65)") are not for players.
             String plain = forge.replaceAll("\\s*\\(\\d+\\)", "").trim();
-            // Spec 0113 (W1-163, W1-265, W1-321..W1-327) -- never Forge's labels.
+            // (W1-163, W1-265, W1-321..W1-327) never Forge's labels.
             Player controller = sa.getActivatingPlayer();
             return whyWords(sa.getTrigger().getMode().name(), labelled(plain),
                     "True".equalsIgnoreCase(sa.getTrigger().getParam("CombatDamage")),
@@ -381,7 +381,7 @@ public final class Causes {
     }
 
     /**
-     * Spec 0207 -- whether a zone-change trigger's cause would name a card
+     * Whether a zone-change trigger's cause would name a card
      * that is hidden from someone: the card ([moved], the trigger's
      * Card object) face down, as it moved or now, or now in a hand or a
      * library having come from a zone nobody else sees ([origin], the
@@ -413,7 +413,7 @@ public final class Causes {
                 && (where.getZone().is(ZoneType.Hand) || where.getZone().is(ZoneType.Library));
     }
 
-    /** Spec 0113 (W1-160) -- a reveal tray's title: "Revealed by Goblin Ringleader". */
+    /** A reveal tray's title: "Revealed by Goblin Ringleader". */
     static String revealedBy(String card) {
         return "Revealed by " + card;
     }
@@ -451,7 +451,7 @@ public final class Causes {
     }
 
     /**
-     * Spec 0113 (W1-163, W1-321..W1-327) -- why a trigger triggered, from the
+     * (W1-163, W1-321..W1-327) why a trigger triggered, from the
      * objects Forge stored, in our words: "Grizzly Bears dealt combat damage
      * to Bob", "A counter was removed from Invasion of Zendikar", "Alice
      * unlocked a door of Grand Entryway", "Bob took the initiative", "It is
@@ -543,7 +543,7 @@ public final class Causes {
     }
 
     /**
-     * Spec 0083 (17) -- identical replacement effects that applied without a
+     * Identical replacement effects that applied without a
      * question (two Leylines of the Void exiling a card): their permanents,
      * which the page pulses gold as the card moves. The latest only; a new
      * key each time. Was a grey notice ("they do the same thing here...").
@@ -592,7 +592,7 @@ public final class Causes {
 
     /**
      * A seat was shown these cards. The title is a cost reveal's sentence
-     * ([told], spec 0057), else names what showed them -- the card
+     * ([told]), else names what showed them -- the card
      * resolving -- or, outside a resolution, Forge's own words.
      */
     public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
@@ -607,18 +607,18 @@ public final class Causes {
         if (cardIds.isEmpty()) {
             return;
         }
-        // Spec 0109, item 7 (test 3) -- a card shown while an effect resolves:
+        // (test 3) a card shown while an effect resolves:
         // that effect's report window carries a hidden fact and stays.
         actions.revealedNow();
         String by = resolvingName();
-        // Spec 0113 (W1-160) -- "Revealed by Goblin Ringleader".
+        // "Revealed by Goblin Ringleader".
         String title = told != null ? told.said() : by != null ? revealedBy(by) : forgeWords;
         reveals.put(seat, new Reveal(revealKeys.incrementAndGet(), title, java.util.List.copyOf(cardIds), told,
                 game.getPhaseHandler().getTurn(), own));
     }
 
     /**
-     * Spec 0097, item 7 (owner) -- a plain reveal of [seat]'s own cards that
+     * The owner's choice: a plain reveal of [seat]'s own cards that
      * another seat was shown too (Goblin Ringleader's four: Forge reveals to
      * every player) is the other player's tray only; the one who revealed
      * them sees them on the table. A look shown to this seat alone (a peek)
@@ -646,7 +646,7 @@ public final class Causes {
     }
 
     /**
-     * Spec 0104 -- [seat] closed its window, which showed everything up to
+     * [seat] closed its window, which showed everything up to
      * [upTo] (the stamp reveals share with the reports): its reveal, when no
      * newer, is gone from its next boards.
      */
@@ -654,7 +654,7 @@ public final class Causes {
         reveals.computeIfPresent(seat, (at, reveal) -> closes(reveal.key, upTo) ? null : reveal);
     }
 
-    /** Spec 0245 -- the newest stamp given to a reveal or a report so far. */
+    /** The newest stamp given to a reveal or a report so far. */
     public long latestStamp() {
         return revealKeys.get();
     }
@@ -726,7 +726,7 @@ public final class Causes {
         }
         JsonObject out = new JsonObject();
         out.addProperty("key", "reveal:" + reveal.key);
-        // Amendment 12 -- the newer of a reveal and a report is the one shown.
+        // The newer of a reveal and a report is the one shown.
         out.addProperty("stamp", reveal.key);
         out.addProperty("title", reveal.title);
         if (reveal.told != null) {
@@ -736,7 +736,7 @@ public final class Causes {
             if (reveal.told.why() != null) {
                 out.addProperty("why", reveal.told.why());
             }
-            // Spec 0207 (Decision 76) -- the chosen colour's plate (spec 0075's picture).
+            // The owner's choice: the chosen colour's plate (spec 0075's picture).
             if (reveal.told.colour() != null) {
                 JsonArray marks = new JsonArray();
                 JsonObject mark = new JsonObject();
@@ -749,7 +749,7 @@ public final class Causes {
         boolean inPlace = reveal.told != null && reveal.told.inPlace();
         JsonArray cards = new JsonArray();
         int n = 0;
-        // Spec 0236 (E11, HID-001) -- the faces as they were SHOWN, read once:
+        // (E11, HID-001) the faces as they were SHOWN, read once:
         // read again at every board, they would follow the cards (one put back
         // and played face down, or changed, since).
         if (reveal.faces == null) {
@@ -775,7 +775,7 @@ public final class Causes {
             // (the hidden-hand gate caught it, 2026-10-31). The tray needs
             // only its face and where it went.
             entry.addProperty("id", "revealed:" + reveal.key + ":" + n++);
-            // Spec 0207 -- a card that changed in place went nowhere: no "-> battlefield".
+            // A card that changed in place went nowhere: no "-> battlefield".
             String to = reveal.settled == null || inPlace ? null : reveal.settled.get(id);
             if (to != null) {
                 entry.addProperty("to", to);

@@ -33,7 +33,7 @@ final class Ordering {
         boolean firstShown = "False".equals(faceUp);
         boolean secondShown = !"True".equals(faceUp);
         String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
-        // Phase 9 W-10 -- the two piles as pictures: each pile's cards
+        // The two piles as pictures: each pile's cards
         // this player may see, by id, and its size (a face-down pile is
         // only counted).
         java.util.List<forge.game.card.Card> seen = new java.util.ArrayList<>();
@@ -83,7 +83,7 @@ final class Ordering {
      * Undercity's Lost Well (White Plume Adventurer, 2026-10-20) -- and
      * by every scry card there is.
      *
-     * Spec 0001 D3 (owner 2026-10-22): the cards are shown as pictures,
+     * The owner's choice: the cards are shown as pictures,
      * to the scrying player alone, and clicked -- the same look as
      * surveil.
      */
@@ -94,7 +94,7 @@ final class Ordering {
                     ? org.apache.commons.lang3.tuple.ImmutablePair.of(topN, null)
                     : org.apache.commons.lang3.tuple.ImmutablePair.of(null, topN);
         }
-        // Phase 9 W-08 -- the tray's second row is the bottom.
+        // The tray's second row is the bottom.
         return seat.looking.arranged(MatchController.layout("to", "bottom"), () -> arrange("arrangeForScry", topN,
                 "Scry " + topN.size() + ": choose any cards to put on the bottom of your library."));
     }
@@ -102,7 +102,7 @@ final class Ordering {
     /**
      * Top or bottom of the library, for one card -- Forge's own question.
      * At the pin the engine asks it only from ClashEffect, after revealing
-     * both players' top cards to both (spec 0204): the tray says so. A
+     * both players' top cards to both: the tray says so. A
      * scry of one card asks it too, from {@link #arrangeForScry}, through
      * {@link #topOrBottom} with no clash.
      */
@@ -112,10 +112,10 @@ final class Ordering {
 
     private boolean topOrBottom(forge.game.card.Card card, boolean clash) {
         java.util.List<forge.game.card.Card> one = java.util.List.of(card);
-        // Phase 9 W-08 -- the tray's two rows: top, and the bottom.
+        // The tray's two rows: top, and the bottom.
         com.google.gson.JsonObject how = MatchController.layout("to", "bottom");
         if (clash) {
-            // Spec 0204 (Decision 73, Canvas 29 A): "Clash: top or bottom?",
+            // The owner's choice: "Clash: top or bottom?",
             // "both players saw these cards".
             how.addProperty("clash", true);
         }
@@ -129,7 +129,7 @@ final class Ordering {
     }
 
     /**
-     * Spec 0103, item 4 -- this player chose these cards, top first, for the
+     * This player chose these cards, top first, for the
      * top of its OWN library (KnownTops): remembered for its own snapshot. Not
      * when another seat answers for it (Mindslaver), not for another player's
      * cards: what the other player's effect puts on top is not this player's
@@ -160,7 +160,7 @@ final class Ordering {
      */
     public org.apache.commons.lang3.tuple.ImmutablePair<forge.game.card.CardCollection, forge.game.card.CardCollection>
             arrangeForSurveil(forge.game.card.CardCollection topN) {
-        // Phase 9 W-08 -- the tray's second row is the graveyard.
+        // The tray's second row is the graveyard.
         com.google.gson.JsonObject how = MatchController.layout("to", "graveyard");
         if (topN.size() == 1) {
             forge.game.card.Card card = topN.get(0);
@@ -199,13 +199,13 @@ final class Ordering {
             java.util.List<forge.game.card.Card> next = looking(left, () -> seat.picks.pickSeveral(kind, left, 1, 1,
                     "Which goes on top of your library" + under + "?", ""));
             if (next.isEmpty()) {
-                break; // spec 0236 (E5) -- the game ended while this was asked: the rest stay as they are
+                break; // The game ended while this was asked: the rest stay as they are
             }
             toTop.add(next.get(0));
             remaining.remove(toTop.get(toTop.size() - 1));
         }
         toTop.addAll(remaining);
-        // Spec 0103, item 4 -- first chosen = top card (a copy: Forge's scry
+        // First chosen = top card (a copy: Forge's scry
         // reverses the list it is handed, in place).
         knownOnTop(new java.util.ArrayList<>(toTop));
         return org.apache.commons.lang3.tuple.ImmutablePair.of(toTop.isEmpty() ? null : toTop,
@@ -213,7 +213,7 @@ final class Ordering {
     }
 
     /**
-     * Ask while this player is LOOKING at [cards] (spec 0001 D3): Forge
+     * Ask while this player is LOOKING at [cards]: Forge
      * lets them see the cards for the question (as its own desktop does,
      * tempShowCard), the question carries them as pictures, and both end
      * with it -- in a finally, so a question that fails leaves nothing
@@ -231,7 +231,7 @@ final class Ordering {
     }
 
     /**
-     * Spec 0239 (G12) -- what becomes of the two piles, in the card's own
+     * What becomes of the two piles, in the card's own
      * words (Liliana of the Veil's are sacrificed, Steam Augury's chosen by an
      * opponent): the whole ability's sentence, as the card prints it; for a
      * reader who isn't the caster, what PileWords is sure of, or nothing.
@@ -242,7 +242,7 @@ final class Ordering {
         }
         String says = PlainWords.named(String.valueOf(sa.getRootAbility().getDescription()),
                 sa.getHostCard().getName()).trim();
-        // Spec 0245 (Decision 107 S10) -- "your hand" is the caster's: whoever else reads it is told whose.
+        // The owner's choice: "your hand" is the caster's: whoever else reads it is told whose.
         Player caster = sa.getActivatingPlayer() != null ? sa.getActivatingPlayer() : sa.getHostCard().getController();
         if (caster != null && seat.seatOfPlayer(caster) != seat.authorisedSeat) {
             java.util.List<String> texts = new java.util.ArrayList<>();
@@ -259,7 +259,7 @@ final class Ordering {
     }
 
     /**
-     * What order do these go in — PHASE_06 §6.50, FORGE-RULE.
+     * What order do these go in §6.50, FORGE-RULE.
      *
      * Brainstorm puts two cards back on top of your library, and
      * which of them you draw next turn is the whole card. Ponder,
@@ -305,7 +305,7 @@ final class Ordering {
             return cards;
         }
 
-        // Spec 0236 (COOLNESS) -- effects, not cards, leaving the command zone
+        // (COOLNESS) effects, not cards, leaving the command zone
         // (Rainbow Dash's badges when the score starts again): no order to choose.
         if (destinationZone == forge.game.zone.ZoneType.Exile
                 && cards.stream().allMatch(forge.game.card.Card::isImmutable)) {
@@ -313,7 +313,7 @@ final class Ordering {
         }
 
         boolean topOfDeck = seat.toTopOfOwnLibrary(destinationZone, source);
-        // Phase 9 W-07 -- Impulse's "the rest on the bottom": Forge's
+        // Impulse's "the rest on the bottom": Forge's
         // orderedMoveToTopOfLibrary reads LibraryPosition (or
         // RevealedLibraryPosition), never LibraryPosition2, so Dig's
         // rest (LibraryPosition2, the bottom by default) counts as the
@@ -348,7 +348,7 @@ final class Ordering {
         cards.forEach(remaining::add);
         forge.game.card.CardCollection ordered = new forge.game.card.CardCollection();
 
-        // Phase 9 W-07 -- the tray: the cards as pictures, where they go,
+        // The tray: the cards as pictures, where they go,
         // which end the first pick lands at, and Ponder's shuffle after.
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         boolean library = destinationZone == forge.game.zone.ZoneType.Library;
@@ -367,7 +367,7 @@ final class Ordering {
                     new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (forge.game.card.Card card : remaining) {
-                // §6.46 — typed, like every other object id.
+                // Typed, like every other object id.
                 String id = "order:card:" + card.getId();
                 byId.put(id, card);
                 labels.put(id, CardNames.nameFor(card, player.getView()));
@@ -406,7 +406,7 @@ final class Ordering {
         }
         boolean answered = remaining.size() <= 1;
         ordered.addAll(remaining);
-        // Spec 0103, item 4 -- the player's own order for the top of its own
+        // The player's own order for the top of its own
         // library (Brainstorm's put back, a look-and-reorder), top first.
         if (answered && library && topOfDeck && !underneath && ownLibrary) {
             knownOnTop(new java.util.ArrayList<>(ordered));
@@ -435,7 +435,7 @@ final class Ordering {
             return "Which card do you want to draw " + (firstPick ? "first" : "next")
                     + "? (" + PlainWords.capitalNumber(left) + " left.)";
         }
-        // Phase 9 W-07: Impulse's rest, the first pick at the very bottom.
+        // Impulse's rest, the first pick at the very bottom.
         if ("at the very bottom".equals(end)) {
             return (firstPick ? "Which goes at the very bottom of " + (ownLibrary ? "your" : "the") + " library?"
                     : "Which goes next, above it?")
@@ -445,7 +445,7 @@ final class Ordering {
     }
 
     /**
-     * Phase 9 W-07 -- a Dig (Impulse, Anticipate) putting the rest on the
+     * A Dig (Impulse, Anticipate) putting the rest on the
      * BOTTOM: its LibraryPosition2, the bottom (-1) when it has none.
      */
     private static boolean digsToBottom(SpellAbility source) {

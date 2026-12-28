@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0202 (Phase 12 Decision 70, Canvas 24 A; Gate 9 defect G9-B3-D01) --
-// the screen says who is choosing. While the top of the stack resolves and
+// The owner's choice (Canvas 24 A; Gate 9 defect G9-B3-D01): the screen says who is choosing. While the top of the stack resolves and
 // asks its question (scry, search, discard...), the act button (since spec
 // 0256 the one place whose move it is stands) reads "Your move" on the asked
 // player's screen and "<name>'s move" on the other -- never from the priority
@@ -9,9 +8,9 @@
 // screen, its socket replaced, handed the boards and questions the worker
 // sends (TEST-003).
 //
-// F-0202-A: the asked player's screen, both pass orders.
-// F-0202-B: the other player's screen, both pass orders.
-// F-0202-C: a plain priority question is unchanged on both screens.
+// The asked player's screen, both pass orders.
+// The other player's screen, both pass orders.
+// A plain priority question is unchanged on both screens.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -253,7 +252,7 @@ describe('F-0202-B · the other player reads "Alice\'s move"', () => {
   }
 });
 
-describe("F-0202-C · a priority question is read as before", () => {
+describe("a priority question is read as before", () => {
   it('Alice has priority: "Resolve" on hers', () => {
     const mine = open("u-1");
     optOnStack(1, 1);

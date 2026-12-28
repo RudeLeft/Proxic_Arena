@@ -103,15 +103,15 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
   const pick = <T>(list: readonly T[]): T => list[Math.floor(rnd() * list.length)]!;
   const pool = [...CREATURES, ...OTHERS.map(([n]) => n), ...NONBASICS].slice(0, Math.max(1, faces));
   let id = 1;
-  // Spec 0076: the cards with counters take turns at one, two and four
+  // The cards with counters take turns at one, two and four
   // kinds (badges, and the "··· N" fold), drawn without another rnd().
   let countered = 0;
-  /** Spec 0080 -- the squares a synthetic creature may wear. */
+  /** The squares a synthetic creature may wear. */
   const MARKS: readonly Partial<BoardCard>[] = [
     { indestructible: true, keywords: ["Indestructible"] },
     { shields: 1 },
     { phasedOut: true },
-    // Spec 0085: protection and gained-ability squares, lost abilities.
+    // Protection and gained-ability squares, lost abilities.
     {
       keywords: ["Hexproof", "Protection from red", "Trample", "Haste"],
       gained: ["Trample", "Haste"],
@@ -123,7 +123,7 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
       unblockable: true,
     },
   ];
-  /** Spec 0085 -- every third enchantment, artifact or planeswalker holds an exiled card (a tab). */
+  /** Every third enchantment, artifact or planeswalker holds an exiled card (a tab). */
   let othersNo = 0;
   const KINDS = [
     [{ name: "P1P1", count: 2 }],
@@ -196,7 +196,7 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
         counters: rnd() < 0.1 ? KINDS[countered++ % KINDS.length]! : [],
       };
       if (card.attacking) card.tapped = true;
-      // Spec 0080: every fifth creature wears one of the new squares in
+      // Every fifth creature wears one of the new squares in
       // turn (indestructible, a regeneration shield, phased out; spec 0085's
       // three after them, MARKS), so the
       // e2e sweep measures them; no draw from rnd(), so boards stay as they were.
@@ -432,7 +432,7 @@ export function applyChanges(start: SyntheticBoard, n: number, seed: number): Sy
   return last;
 }
 
-// --- the combat script (§7 step 5) ---------------------------------------------
+// --- the combat script ---------------------------------------------
 
 /** What the board is told about besides the cards: combat, the stack, an
  * attachment being chosen, and damage just dealt (§7.61 B2-B4, B13). */
@@ -613,7 +613,7 @@ export function combatScript(n: number): SyntheticScene {
       blocks: [],
     };
   }
-  // As the game sends it (Phase 10 A-13): each damage step's wave says
+  // As the game sends it: each damage step's wave says
   // which step and who fought whom, and the dead are gone in the same
   // update -- the board then plays the fights before they shatter.
   if (step >= 2 && step <= 4) {
@@ -689,7 +689,7 @@ export function combatScript(n: number): SyntheticScene {
     source: null,
     targets: [{ object: knight.id }],
   };
-  // Spec 0028: an activated ability on top at step 9 -- from a permanent
+  // An activated ability on top at step 9 -- from a permanent
   // on the table, so its faint line runs back to it.
   const ability: StackView = {
     id: "stack:3",
@@ -734,7 +734,7 @@ export function combatScript(n: number): SyntheticScene {
 }
 
 /**
- * Spec 0087 -- a fan of cards from the piles beside each plate, for the
+ * A fan of cards from the piles beside each plate, for the
  * dev board's `&fans=V,O` (the battlefield sweep): [viewer] by your plate,
  * [opponent] by theirs, one of each kind the fan draws (a graveyard cast, an
  * exile cast, a foretold back, an ability, a suspended card).
@@ -773,7 +773,7 @@ export function syntheticFans(viewer: number, opponent: number): FanCard[] {
       square: null,
       time: 3,
     },
-    // Spec 0106 Amendment 1 -- real flashback names, to see them whole.
+    // Real flashback names, to see them whole.
     { zone: "graveyard", how: "cast", name: "Deep Analysis", types: "Sorcery", square: null },
     { zone: "graveyard", how: "cast", name: "Dream Twist", types: "Instant", square: null },
   ].map((k) => ({
@@ -800,7 +800,7 @@ export function syntheticFans(viewer: number, opponent: number): FanCard[] {
         id: `card:fan-${side}-${i}`,
         side,
         mine: side === "viewer",
-        // Spec 0106: each arrived after the one before (the newest last).
+        // Each arrived after the one before (the newest last).
         at: i,
       });
   return out;

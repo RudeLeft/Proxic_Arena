@@ -35,7 +35,7 @@ let newer = false;
 const told = new Set<() => void>();
 
 /**
- * Spec 0260 item 9: a live connection was sent a frame of another protocol
+ * A live connection was sent a frame of another protocol
  * version, so the server was updated under this page. The page's update
  * notice asks for a reload (shell/PageNotices.tsx).
  */

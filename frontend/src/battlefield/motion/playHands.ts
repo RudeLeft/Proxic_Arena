@@ -36,12 +36,12 @@ export function readHands(update: TableUpdate, { hold }: { hold: number }) {
         : { from: onStack!.box, origin: { x: 0, y: 0 }, delay: hold },
     );
   }
-  // Spec 0073 -- when each card joining a pile lands on it, and when each
+  // When each card joining a pile lands on it, and when each
   // one leaving lifts off it: the pile's number changes then, never before.
   const landAt = new Map<string, number>();
   const leaveAt = new Map<string, number>();
-  // Spec 0072 -- the backs of the other player's hidden hand. Spec 0073:
-  // their land played from it leaves from the middle of the fan, as their
+  // The backs of the other player's hidden hand.
+  // Their land played from it leaves from the middle of the fan, as their
   // casts do (theirCast.ts) -- which hidden card it was is never known.
   const isBack = (id: string) => id.startsWith("hidden-hand:");
   const backsBefore = [...before.mounted].filter(isBack);

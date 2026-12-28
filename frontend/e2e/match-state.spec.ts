@@ -1,4 +1,4 @@
-// Player state on the board — PHASE_06 §6.96, P6-AO.
+// Player state on the board.
 //
 // The worker-level check (scripts/lab/check-player-state.py) proves the
 // protocol carries Forge's player and global state. This proves a
@@ -65,7 +65,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
 
   try {
     const deckName = await sharedDeck(host, guest, statePackage);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, an infect
+    // DEALT (P11 test sweep, habit 2). Undealt, an infect
     // creature, an energy card and a Palace card had to be drawn by luck,
     // and nobody blocks, so the game could end on poison before the monarch
     // showed. Each seat opens with Glistener Elf, Servant of the Conduit and
@@ -84,7 +84,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
     };
     await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
-    // Poison, energy and the monarch are rows on the player's plate (spec 0250).
+    // Poison, energy and the monarch are rows on the player's plate.
     const seen = async (selector: string) =>
       (await matchPanel(host).locator(selector).count()) > 0 ||
       (await matchPanel(guest).locator(selector).count()) > 0;

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Spec 0113 F-0113-B -- safety net 2, the worker cleanup
+ * Safety net 2, the worker cleanup
  * ({@link PlainWords#tidy}), and the number-and-article helper it and
  * every sentence builder share.
  */
@@ -20,7 +20,7 @@ class TidyTest {
         assertEquals("Pay for Monitor Monitor", PlainWords.tidy("Pay for Monitor Monitor (38)\n"));
         assertEquals("Change the target of Lightning Bolt?", PlainWords.tidy("Change the target of Lightning Bolt (9)?"));
         assertEquals("Hazmat Suit (Used) enters.", PlainWords.tidy("Hazmat Suit (Used) enters."));
-        // Spec 0236: a kept name at either end (it became "0").
+        // A kept name at either end (it became "0").
         assertEquals("Hazmat Suit (Used) · {2}",
                 PlainWords.tidy(" Hazmat Suit (Used) · {2}", java.util.List.of("Hazmat Suit (Used)")));
         assertEquals("Crew Hazmat Suit (Used)",

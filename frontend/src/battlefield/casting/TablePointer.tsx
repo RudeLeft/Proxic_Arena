@@ -6,7 +6,7 @@ import type { CombatView } from "../board/boardTypes";
 import { UntilSizeShows } from "../board/tableCard";
 
 /**
- * Spec 0222 (F-LAY-13) -- the attacker pointed at, while it is still one of
+ * (F-LAY-13) the attacker pointed at, while it is still one of
  * this combat's attackers; else none.
  */
 export function liveAimed(
@@ -24,7 +24,7 @@ interface PointerLook {
 }
 
 /**
- * Spec 0253 -- a table card's target pointer. When the spell or ability that
+ * A table card's target pointer. When the spell or ability that
  * targeted it changes its size (a +1/+1 counter), the pointer stays until the
  * new size shows; it once went as the spell left the stack, the counter still
  * to come.

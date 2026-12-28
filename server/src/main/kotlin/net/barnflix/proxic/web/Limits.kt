@@ -4,7 +4,7 @@ import io.ktor.server.request.path
 import java.io.IOException
 
 /**
- * Infrastructure limits — PHASE_01 §1.99, §1.100.
+ * Infrastructure limits
  *
  * §1.100 asks for "reasonable infrastructure limits", explicitly not
  * sophisticated public-service rate limiting. These are the four it
@@ -53,7 +53,7 @@ object Limits {
     const val WS_TIMEOUT_SECONDS: Long = 30
 
     /**
-     * Spec 0120 (owner Q7 B) -- a PLAYER's game connection is pinged this
+     * The owner's choice: a PLAYER's game connection is pinged this
      * often, and closed when a ping has had no pong for this long: at least
      * 5 s of real silence is a drop, and the game pauses. Ktor sends a ping 2 s
      * after the last pong and waits 5 s for its answer, so a line that dies
@@ -105,7 +105,7 @@ object Limits {
     private val ROUTE_LIMITS: List<Pair<String, Long>> =
         listOf(
             "/api/decks/import" to 150L * 1024 * 1024,
-            // Spec 0086, Amendment 2 (owner 2026-11-14) -- a problem report:
+            // The owner's choice: a problem report:
             // its screen picture (now a JPEG) and its log, with room to spare;
             // 32 MiB since 2026-12-06 (a picture of up to 10 MB).
             "/api/reports" to REPORT_BODY_BYTES,
@@ -116,7 +116,7 @@ object Limits {
             ?: MAX_HTTP_BODY_BYTES
 }
 
-/** Spec 0118 -- what a body that passed its route's limit is failed with, mid-read. */
+/** What a body that passed its route's limit is failed with, mid-read. */
 class BodyTooLargeException(
     val limit: Long,
 ) : IOException("request body over $limit bytes")

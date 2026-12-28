@@ -16,7 +16,7 @@ import type { TableUpdate } from "./tableUpdate";
 export function playAlive(update: TableUpdate) {
   const { living, aliveSeen, before, positions, elements, setMarks } = update;
 
-  // Spec 0084 (6 B) -- coming alive, and back: the marks, the breath, the number.
+  // Coming alive, and back: the marks, the breath, the number.
   if (living.length > 0) {
     aliveSeen.current = before;
     const marks: FightMark[] = [];

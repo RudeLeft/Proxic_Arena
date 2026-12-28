@@ -15,7 +15,7 @@ import net.barnflix.proxic.web.respondError
 
 @Serializable
 data class CreateAccountRequest(
-    /** Spec 0154 — what the account will sign in with. */
+    /** What the account will sign in with. */
     val email: String = "",
     val displayName: String = "",
     val password: String = "",
@@ -46,7 +46,7 @@ internal suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: 
         try {
             admin.adminAccounts.accounts.createUser(body.email, body.password, role, body.displayName)
         } catch (e: AccountRefused) {
-            // The email, name and password rules explain themselves (§3.30, spec 0154).
+            // The email, name and password rules explain themselves.
             val taken = e.code == "EMAIL_TAKEN" || e.code == "DISPLAY_NAME_TAKEN"
             return call.respondError(
                 if (taken) HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0067 -- a spectator is nobody's "you". Every word the game screen
+// A spectator is nobody's "you". Every word the game screen
 // says to a spectator names the players: the fights' captions, the stack's
 // line, the move pill and its step, the step ladder, the trays, the plates,
 // the result -- before and after Switch sides. A
@@ -197,7 +197,7 @@ function playMoments(spectator: boolean) {
     spectator,
   );
   send({ type: "MATCH_ASKING", seat: 1 });
-  // Spec 0086, Amendment 3 -- the line under the stack waits for its card to
+  // The line under the stack waits for its card to
   // land (its rise's own end; here the fall-back, a rise's 20 times over).
   act(() => {
     vi.advanceTimersByTime(11_000);
@@ -224,7 +224,7 @@ function playMoments(spectator: boolean) {
   );
 }
 
-describe("a spectator is nobody's you (spec 0067)", () => {
+describe("a spectator is nobody's you", () => {
   it("names the players through a cast, a trigger, combat and the end -- both sides round", () => {
     const view = render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />);
     heard.length = 0;
@@ -266,7 +266,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     expect(ended).not.toMatch(PLAYER_WORDS);
   });
 
-  it("F-0238-A: Switch sides turns the table at once with reduced motion, under its fade without", () => {
+  it("Switch sides turns the table at once with reduced motion, under its fade without", () => {
     const bottom = (c: HTMLElement) =>
       c.querySelector(".gs-seat-viewer")?.getAttribute("data-seat");
     for (const reduce of [false, true]) {

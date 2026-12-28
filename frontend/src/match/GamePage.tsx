@@ -1,4 +1,4 @@
-// The game's own page — spec 0013 (owner 2026-10-25).
+// The game's own page (owner 2026-10-25).
 //
 // The board used to be drawn over the lobby page, so a refresh drew the
 // lobby first and covered it once the server said "you are in a game".
@@ -48,7 +48,7 @@ export default function GamePage() {
     };
   }, [match, setLobby]);
 
-  // Spec 0122 -- the early game connection goes with the page: no game, or the
+  // The early game connection goes with the page: no game, or the
   // page left before its table took it (the game screen takes it first).
   useEffect(() => {
     if (none) endEarlyGame();

@@ -273,7 +273,7 @@ hidden hands, pictures, a reload mid-game, a normal finish -- run from
 the repository on your PC:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run-production-check.ps1
+powershell -ExecutionPolicy Bypass -File scripts\upkeep\run-production-check.ps1
 ```
 
 It asks for RudeLeft's and Pat's sign-in emails (since spec 0154; or

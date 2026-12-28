@@ -11,8 +11,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0142 -- the Belt's clock is three days (F-0142-A), and a season is two
- * months from December 2026 (F-0142-C, F-0142-D); the Hall's kept walk is
+ * The Belt's clock is three days, and a season is two
+ * months from December 2026; the Hall's kept walk is
  * worked out again when a two-month season ends (Phase 11 limits).
  */
 class HallSeasons0142Test {
@@ -69,10 +69,10 @@ class HallSeasons0142Test {
             .orEmpty()
             .map { name(it.userId) to it.at }
 
-    // --- F-0142-A: the Belt's three days ---------------------------------------
+    // --- the Belt's three days ---------------------------------------
 
     @Test
-    fun `F-0142-A an idle holder hands the Belt on after three days, not at two days and 23 hours`() {
+    fun `an idle holder hands the Belt on after three days, not at two days and 23 hours`() {
         assertEquals(Duration.ofDays(3), Belt.IDLE)
         val taken = Instant.parse("2026-12-07T20:00:00Z")
         val played =
@@ -93,7 +93,7 @@ class HallSeasons0142Test {
     }
 
     @Test
-    fun `F-0142-A a game in time keeps the Belt and moves the date on three days`() {
+    fun `a game in time keeps the Belt and moves the date on three days`() {
         val taken = Instant.parse("2026-12-07T20:00:00Z")
         val again = taken.plus(Duration.ofDays(2))
         val played =
@@ -105,7 +105,7 @@ class HallSeasons0142Test {
         assertEquals(again.plus(Duration.ofDays(3)).toString(), view.belt.defendBy)
     }
 
-    // --- Amendment 1: the three days count from 4 December 2026 -----------------
+    // --- The three days count from 4 December 2026 -----------------
 
     @Test
     fun `Amendment 1 when the Belt falls due -- seven days before the switch, never past three days after it`() {
@@ -190,10 +190,10 @@ class HallSeasons0142Test {
         assertEquals(asBuilt.reigns.maxOf { it.defences.size }, defences.value)
     }
 
-    // --- F-0142-C: two-month seasons ----------------------------------------------
+    // --- two-month seasons ----------------------------------------------
 
     @Test
-    fun `F-0142-C months to seasons -- one month through November 2026, then pairs from December`() {
+    fun `months to seasons -- one month through November 2026, then pairs from December`() {
         fun start(month: String) = Seasons.startOf(YearMonth.parse(month)).toString()
         assertEquals(YearMonth.of(2026, 12), Seasons.TWO_MONTHS_FROM)
         assertEquals("2026-10", start("2026-10"))
@@ -227,7 +227,7 @@ class HallSeasons0142Test {
             games("Bree", "Ash", "2027-02-03T10:00:00Z", count = 1)
 
     @Test
-    fun `F-0142-C December and January are one season, numbered on from November, with its trophies`() {
+    fun `December and January are one season, numbered on from November, with its trophies`() {
         val hall = hall(acrossTheChange)
         val january = hall.view(Instant.parse("2027-01-25T12:00:00Z"), id("Pat"))
         assertEquals(3, january.season.number, "October 1, November 2, December and January 3")
@@ -255,17 +255,17 @@ class HallSeasons0142Test {
     }
 
     @Test
-    fun `F-0142-C a November view is the one-month season it always was`() {
+    fun `a November view is the one-month season it always was`() {
         val november = hall(acrossTheChange).view(Instant.parse("2026-11-20T12:00:00Z"), id("Pat"))
         assertEquals(2 to "2026-11", november.season.number to november.season.month)
         assertNull(november.season.lastMonth)
         assertEquals("2026-12-01T00:00:00Z", november.season.endsAt)
     }
 
-    // --- F-0142-D: season badges and records --------------------------------------
+    // --- season badges and records --------------------------------------
 
     @Test
-    fun `F-0142-D Podium and the other season badges are earned at the end of January, not December`() {
+    fun `Podium and the other season badges are earned at the end of January, not December`() {
         // Cole and Dee play only in December: one-month seasons would have
         // handed out their trophies on 1 January.
         val hall = hall(acrossTheChange + games("Cole", "Dee", "2026-12-10T10:00:00Z"))
@@ -287,7 +287,7 @@ class HallSeasons0142Test {
     }
 
     @Test
-    fun `F-0142-D Most wins in a season counts both months, and Speed Demon this season reaches back to December`() {
+    fun `Most wins in a season counts both months, and Speed Demon this season reaches back to December`() {
         val games =
             games("Pat", "Ash", "2026-12-05T10:00:00Z", count = 4, turn = 4) +
                 games("Pat", "Ash", "2027-01-05T10:00:00Z", count = 4)

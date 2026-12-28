@@ -28,7 +28,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0080 (Q2 A, with the window) -- "Bob's permanents phased out until
+     * (Q2 A, with the window) "Bob's permanents phased out until
      * Bob's next turn.": whose they were (the first that is not the actor's,
      * else the actor's), and each one, public on the battlefield. They phase
      * in at their controller's next untap step (CR 702.26b).
@@ -60,7 +60,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0080 -- whether an effect [host] made (Forge's effect card, whose
+     * Whether an effect [host] made (Forge's effect card, whose
      * effect source is [host]) holds a static ability of mode CantChangeLife
      * that applies to [player] now: Forge's own test (its conditions, and
      * StaticAbilityCantGainLosePayLife#applyCommonAbility's ValidPlayer).
@@ -86,7 +86,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0086 (10 B) -- the cards that gave each player an extra turn, the
+     * The cards that gave each player an extra turn, the
      * newest last (Forge's extra turns are a stack too:
      * PhaseHandler#addExtraTurn). Kept as each AddTurn effect resolves, for
      * the players it names (Forge's own Defined, "You" when unsaid).
@@ -104,9 +104,9 @@ public final class TurnReports {
     record Gift(Card card, Player by) {}
 
     /**
-     * Spec 0086 (10 B) -- the turn that just began is an extra one (Forge's
+     * The turn that just began is an extra one (Forge's
      * Player#isExtraTurn, set as it began): "Extra turn: this is Alice's turn
-     * again.", to every player but whoever played the card (Amendment 4), with the card that gave it where it is now.
+     * again.", to every player but whoever played the card, with the card that gave it where it is now.
      */
     void extraTurn() {
         Player active = reports.game.getPhaseHandler().getPlayerTurn();
@@ -128,7 +128,7 @@ public final class TurnReports {
         }
         ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), active, host == null ? "" : host.getName(),
                 ActionReports.Kind.EXTRA_TURN, active, shown.size(), shown, where, false, -1, 0);
-        // Amendment 4 (0086): whoever played the card is not told.
+        // Whoever played the card is not told.
         report.chooser = gift != null && gift.by() != null ? gift.by() : active;
         if (host != null) {
             report.cards.put(host.getId(), host);
@@ -137,7 +137,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0089 (Q3 A) -- the cards that gave each player an extra combat,
+     * The cards that gave each player an extra combat,
      * the newest last: kept as each AddPhase effect that adds a combat phase
      * resolves (Forge's own "ExtraPhase$ Combat" on the ability: Aurelia's
      * trigger, Relentless Assault), for the player who made it.
@@ -161,7 +161,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0089 (Q3 A) -- a combat phase begins and the turn has had one
+     * A combat phase begins and the turn has had one
      * already (Forge's PhaseHandler#getNumCombat: Forge counts a combat as it
      * begins, after this event): an extra combat. "Extra combat: Alice
      * attacks again.", to every player but whoever played the card (0089 Amendment 1), with the card that gave it where it is now.
@@ -187,7 +187,7 @@ public final class TurnReports {
         }
         ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), active, host == null ? "" : host.getName(),
                 ActionReports.Kind.EXTRA_COMBAT, active, shown.size(), shown, where, false, -1, 0);
-        // Amendment 1 (0089): whoever played the card is not told.
+        // Whoever played the card is not told.
         report.chooser = gift != null && gift.by() != null ? gift.by() : active;
         if (host != null) {
             report.cards.put(host.getId(), host);
@@ -196,12 +196,12 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0102, item 2 -- the cards that will make another player control
+     * The cards that will make another player control
      * each player (Mindslaver), the newest last: kept as each ControlPlayer
      * effect resolves, for the players it targets, with who played it.
      */
     final java.util.Map<Player, java.util.Deque<Gift>> controlsFrom = new java.util.HashMap<>();
-    /** Spec 0102, item 2 -- the card that made each controlled player's controller, while it lasts. */
+    /** The card that made each controlled player's controller, while it lasts. */
     private final java.util.Map<Player, Card> controlSources = new java.util.concurrent.ConcurrentHashMap<>();
     /**
      * The controlled player last told, while that control lasts (once per
@@ -211,7 +211,7 @@ public final class TurnReports {
     private volatile Player controlToldFor;
 
     /**
-     * Spec 0236 (AGENT-WORDS) -- [player] is controlled only while searching
+     * (AGENT-WORDS) [player] is controlled only while searching
      * (Opposition Agent), not for a turn: the chain round the plate, "X is
      * playing this turn", isn't theirs.
      */
@@ -219,7 +219,7 @@ public final class TurnReports {
         return player.getControlledWhileSearching() != null && controlToldFor != player;
     }
 
-    /** Spec 0242 (S9 B) -- one player's searches another player controlled, while one effect resolves. */
+    /** One player's searches another player controlled, while one effect resolves. */
     static final class SearchedFor {
         final Player searcher;
         final Player controller;
@@ -241,7 +241,7 @@ public final class TurnReports {
     final List<SearchedFor> searches = new ArrayList<>();
 
     /**
-     * Spec 0242 (Phase 12 Decision 105 S9 B) -- [player]'s control changed
+     * The owner's choice: [player]'s control changed
      * while an effect resolves. Forge gives whoever has Opposition Agent
      * control as the search begins and takes it back as it ends
      * (ChangeZoneEffect), a GameEventPlayerControl each time. A player already
@@ -321,7 +321,7 @@ public final class TurnReports {
         return out;
     }
 
-    /** Spec 0242 (S9 B) -- what each player whose search another controlled is told, now that it is over. */
+    /** What each player whose search another controlled is told, now that it is over. */
     List<ActionReports.Report> searchedFor(SpellAbility root) {
         List<ActionReports.Report> out = new ArrayList<>();
         java.util.Set<Player> done = new java.util.HashSet<>();
@@ -378,7 +378,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0102, item 2 -- the card that made [player] controlled by another
+     * The card that made [player] controlled by another
      * player now (Mindslaver, where it is now), or null: for the chain round
      * that player's plate.
      */
@@ -395,7 +395,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0102, item 2 (owner, missed Q7 A) -- the turn that began (or the
+     * The owner's choice: the turn that began (or the
      * control that came during it) is played by another player (Forge's
      * Player#isControlled): "Bob is playing your turn.", to the controlled
      * player only, with the card that did it as it was. Once a turn.
@@ -411,7 +411,7 @@ public final class TurnReports {
             return;
         }
         if (active.getControlledWhileSearching() != null && reports.game.getStack().isResolving()) {
-            // Spec 0236 (AGENT-WORDS) -- Opposition Agent controls this one search
+            // (AGENT-WORDS) Opposition Agent controls this one search
             // (CR 724.2): nobody else plays the turn, so nobody is told so.
             return;
         }
@@ -434,11 +434,11 @@ public final class TurnReports {
         reports.tell(report);
     }
 
-    /** Spec 0102, item 3 -- the effect cards of skips made while this effect resolved. */
+    /** The effect cards of skips made while this effect resolved. */
     final List<Card> skipEffects = new ArrayList<>();
 
     /**
-     * Spec 0102, item 3 (owner, Decided 2) -- a skip effect resolved: Forge
+     * (owner, Decided 2) a skip effect resolved: Forge
      * put a turn or step replacement into the skipping player's command zone
      * (SkipTurnEffect, SkipPhaseEffect). "Bob's Fatespinner: you skip your
      * next combat.", "Bob's Meditate: Bob skips their next turn.", told now, to
@@ -465,11 +465,11 @@ public final class TurnReports {
         return report;
     }
 
-    /** Spec 0086 (8) -- how many dungeons each player had completed, as last seen. */
+    /** How many dungeons each player had completed, as last seen. */
     private final java.util.Map<Player, Integer> dungeonsDone = new java.util.HashMap<>();
 
     /**
-     * Spec 0086 (8) -- a player completed a dungeon (Forge's
+     * A player completed a dungeon (Forge's
      * Player#getCompletedDungeons grew, GameAction#completeDungeon): a report
      * to the other player, "Alice completed Tomb of Annihilation.", with the
      * dungeon's map as its picture. Forge sends no event for it, so it is
@@ -495,7 +495,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0097, item 4 (owner) -- [who] restarted the game, which is now
+     * The owner's choice: [who] restarted the game, which is now
      * game [number] of the match: "Bob restarted the game. This is game 2.",
      * to the other player only, with the card that did it (the ability last
      * seen on top of the stack: Karn Liberated).
@@ -529,11 +529,11 @@ public final class TurnReports {
         reports.tell(report);
     }
 
-    /** Spec 0124 -- the ante cards taken out, by owner, until the opening hands are kept (releaseAnte). */
+    /** The ante cards taken out, by owner, until the opening hands are kept (releaseAnte). */
     final Map<Player, List<forge.item.PaperCard>> anteWaiting = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Spec 0124 (A5, owner Q3 "Report window") -- Forge took [cards] out of
+     * (A5, owner Q3 "Report window") Forge took [cards] out of
      * [owner]'s deck before the game (MatchController#revealAnte, before the
      * opening hand): kept until the game's first turn (releaseAnte), so the
      * window never covers the opening hand's.
@@ -554,7 +554,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0124 -- the game has reached its first turn (every opening hand
+     * The game has reached its first turn (every opening hand
      * kept, every "start in play" asked): each waiting ante report is made,
      * for its deck's owner alone (ReportBook's onlyFor). Cheap when none wait.
      */
@@ -579,14 +579,14 @@ public final class TurnReports {
         }
     }
 
-    /** Spec 0214 -- the companion check is made once a game, at its first turn (a restart does not repeat it). */
+    /** The companion check is made once a game, at its first turn (a restart does not repeat it). */
     private volatile boolean companionsChecked;
 
     /**
-     * Spec 0214 (Phase 12 Decision 88) -- a companion starts outside the game
+     * The owner's choice: a companion starts outside the game
      * (CR 702.139a, 103.2b), and the engine looks for companions in the sideboard
      * alone (Match#prepareAllZones, Player#assignCompanion). A deck with no
-     * sideboard (spec 0215: optional, FMT-002 as amended) whose own cards hold one
+     * sideboard (optional, FMT-002 as amended) whose own cards hold one
      * with the companion keyword is told, once, with its picture: "Lurrus of the
      * Dream-Den can't be your companion: this deck has no sideboard." It plays as
      * the card it is. Never told to the other player (it is in the owner's library
@@ -596,7 +596,7 @@ public final class TurnReports {
     void tellCompanions() {
         for (Player owner : reports.game.getRegisteredPlayers()) {
             chosenCompanions(owner);
-            // Spec 0215: a deck with a sideboard, or a companion chosen from it
+            // A deck with a sideboard, or a companion chosen from it
             // (its sideboard may now be empty), is never told this.
             if (!owner.getCardsIn(ZoneType.Sideboard).isEmpty() || hasCompanion(owner)) {
                 continue;
@@ -621,7 +621,7 @@ public final class TurnReports {
         }
     }
 
-    /** Spec 0215 -- the owner has a chosen companion waiting in the command zone. */
+    /** The owner has a chosen companion waiting in the command zone. */
     private static boolean hasCompanion(Player owner) {
         for (Card card : owner.getCardsIn(ZoneType.Command)) {
             if (CardFacts.isCompanion(card)) {
@@ -632,7 +632,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0215 (Phase 12 Decision 90, S2 B) -- [owner] chose a companion
+     * The owner's choice: [owner] chose a companion
      * before the opening hands (the engine moved it to the command zone,
      * Player#assignCompanion): every other player is told, once, "Pat's
      * companion is Lurrus of the Dream-Den.", with the card itself (public:
@@ -660,7 +660,7 @@ public final class TurnReports {
     }
 
     /**
-     * Spec 0124 -- one ante card as the report shows it: face up (it is the
+     * One ante card as the report shows it: face up (it is the
      * reader's own deck's), by its printing, never an id from the game (it
      * was never in it). MatchArt gives it its picture from the owner's deck.
      */

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-// Spec 0268, Decision 145 -- the Scryfall words Arena knows, one committed file
+// The owner's choice: the Scryfall words Arena knows, one committed file
 // (resources/cards/scryfall-known.json). The server reads which catalogs it
 // keeps and which card shapes are tokens, emblems or art cards; the weekly
 // GitHub check (scripts/upkeep/scryfall-weekly.py) reports any word Scryfall uses

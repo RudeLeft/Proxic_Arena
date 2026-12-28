@@ -36,7 +36,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Spec 0246 -- the daily check clears what a killed server left of a send, and never a send in progress. */
+/** The daily check clears what a killed server left of a send, and never a send in progress. */
 class UploadCleanupTest {
     private val root = Files.createTempDirectory("upload-cleanup").toFile()
     private val now: Instant = Instant.now()
@@ -98,7 +98,7 @@ class UploadCleanupTest {
     }
 
     @Test
-    fun `spec 0279 -- the proxy sheets' pictures and PDFs a day old go, today's stay`() {
+    fun `the proxy sheets' pictures and PDFs a day old go, today's stay`() {
         val gone =
             listOf(
                 file("temp/print-png/${UUID.randomUUID()}-0.png", 25),

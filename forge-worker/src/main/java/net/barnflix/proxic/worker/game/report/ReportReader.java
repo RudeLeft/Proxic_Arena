@@ -23,7 +23,7 @@ public final class ReportReader {
     }
 
     /**
-     * Spec 0236 (E11) -- the cards in a hand that came there out of a library
+     * The cards in a hand that came there out of a library
      * or from outside the game: nobody but their owner knows they are there.
      */
     private final java.util.Set<Integer> drawnUnseen = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -34,7 +34,7 @@ public final class ReportReader {
             "faceDown", "known", "seat", "owner", "id", "enteredAt", "tapped", "name");
 
     /**
-     * Spec 0200 -- a card returned out of a graveyard, or out of exile while
+     * A card returned out of a graveyard, or out of exile while
      * face up there, was public as it left. Asked of the move as it happened
      * ([faceDownThere], the moving card's own view), never of the card now:
      * back in a hand it is a new, face-up object (Bottled Cloister,
@@ -58,22 +58,22 @@ public final class ReportReader {
                 continue;
             }
             boolean keep = switch (kind) {
-                // Spec 0074, Amendment 1: the spell it countered (not itself).
+                // The spell it countered (not itself).
                 case COUNTER -> move.from() == ZoneType.Stack && (host == null || move.cardId() != host.getId());
                 case RETURN -> move.from() == ZoneType.Graveyard || move.from() == ZoneType.Exile;
-                // Spec 0075: off the table or the stack, into a hand or a library (not the spell itself).
+                // Off the table or the stack, into a hand or a library (not the spell itself).
                 case BOUNCE -> (move.from() == ZoneType.Battlefield || move.from() == ZoneType.Stack)
                         && (move.to() == ZoneType.Hand || move.to() == ZoneType.Library)
                         && (host == null || move.cardId() != host.getId());
                 case SEARCH, DIG, REVEAL_TOP -> move.from() == ZoneType.Library;
                 case PUT_BACK -> move.from() == ZoneType.Hand && move.to() == ZoneType.Library;
-                // Spec 0236 (E16) -- or exiled instead (Rest in Peace, madness): it was discarded all the same.
+                // Or exiled instead (Rest in Peace, madness): it was discarded all the same.
                 case CHOOSE_DISCARD, DISCARD -> move.from() == ZoneType.Hand
                         && (move.to() == ZoneType.Graveyard || move.to() == ZoneType.Exile);
                 case MILL, SURVEIL -> move.from() == ZoneType.Library && move.to() == ZoneType.Graveyard;
-                // Spec 0102, item 3: every spell exiled off the stack (Time Stop itself too).
+                // Every spell exiled off the stack (Time Stop itself too).
                 case END_TURN -> move.from() == ZoneType.Stack && move.to() == ZoneType.Exile;
-                // Spec 0104: out of a hand (or, Covetous Urge, its graveyard) to where the effect put it.
+                // Out of a hand (or, Covetous Urge, its graveyard) to where the effect put it.
                 case HAND_EXILE -> (move.from() == ZoneType.Hand || move.from() == ZoneType.Graveyard)
                         && move.to() != move.from() && (host == null || move.cardId() != host.getId());
                 default -> false;
@@ -140,7 +140,7 @@ public final class ReportReader {
         if (reader == null) {
             return null;
         }
-        // Spec 0088 (Q3 C) -- every report this reader has not closed, each
+        // Every report this reader has not closed, each
         // in their words: the newest in full, the older ones gathered with
         // it (oldest first), each with its own key, stamp and cards.
         List<JsonObject> open = new ArrayList<>();
@@ -153,7 +153,7 @@ public final class ReportReader {
         if (open.isEmpty()) {
             return null;
         }
-        // Spec 0258 item 23 (Decision 125) -- the last 10; the older ones still
+        // The owner's choice: the last 10; the older ones still
         // open are named as `earlierCards`, in this reader's words, for the
         // footer "Earlier: Ponder and Opt -- in the play log".
         JsonArray earlier = new JsonArray();
@@ -173,7 +173,7 @@ public final class ReportReader {
         return newest;
     }
 
-    /** Spec 0258 item 23 -- a report as the footer names it: its card, else its heading without the colon. */
+    /** A report as the footer names it: its card, else its heading without the colon. */
     public static String nameOf(JsonObject report) {
         if (report.has("source") && !report.get("source").isJsonNull()
                 && !report.get("source").getAsString().isBlank()) {
@@ -187,7 +187,7 @@ public final class ReportReader {
     private JsonObject render(ActionReports.Report report, boolean personal, Player reader,
             java.util.function.Predicate<Integer> revealedTo,
             java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
-        // Spec 0075 -- the other player's choices and flips this reader was told.
+        // The other player's choices and flips this reader was told.
         List<ActionReports.Value> told = new ArrayList<>();
         for (ActionReports.Value value : report.values.getOrDefault(reader, List.of())) {
             if (ReportWords.showsValue(reader, value.who(), value.mark())) {
@@ -196,7 +196,7 @@ public final class ReportReader {
         }
         boolean main = ReportWords.tells(report.kind, reader, report.actor, report.subject, report.chooser)
                 || (report.emptyHand && reader == report.chooser);
-        // Spec 0075 -- an empty look, made for this reader alone.
+        // An empty look, made for this reader alone.
         if (personal) {
             main = true;
             told = List.of();
@@ -204,9 +204,9 @@ public final class ReportReader {
         if (!main && told.isEmpty()) {
             return null;
         }
-        // Spec 0124 -- the game's own report: no player did it ("by" 0, the
+        // The game's own report: no player did it ("by" 0, the
         // page's shield medallion), the deck it is about in the by-line.
-        // Spec 0214 -- the companion check is the same kind of report: the deck's, by printing.
+        // The companion check is the same kind of report: the deck's, by printing.
         if (report.kind == ActionReports.Kind.ANTE || report.kind == ActionReports.Kind.NO_COMPANION) {
             if (reader != report.subject) {
                 return null; // its owner's alone (HID-001)
@@ -222,7 +222,7 @@ public final class ReportReader {
             for (forge.item.PaperCard paper : report.ante) {
                 JsonObject card = TurnReports.anteCard(paper, seatOf.applyAsInt(report.subject), "action:" + report.key + ":" + n++);
                 if (report.kind == ActionReports.Kind.NO_COMPANION) {
-                    card.remove("to"); // spec 0214: still in the deck, never "out of the game"
+                    card.remove("to"); // Still in the deck, never "out of the game"
                 }
                 cards.add(card);
             }
@@ -237,12 +237,12 @@ public final class ReportReader {
         out.addProperty("stamp", report.key);
         out.addProperty("by", seatOf.applyAsInt(report.actor));
         out.addProperty("source", report.source);
-        // Spec 0236 (E11) -- the cards and the sentence as this reader was first told them.
+        // The cards and the sentence as this reader was first told them.
         final boolean says = main;
         ActionReports.AsTold once = report.asTold.computeIfAbsent(reader,
                 who -> readOnce(report, says, who, w, revealedTo, shown, seatOf));
         out.add("cards", cardsNow(once, shown));
-        // Spec 0075 -- the pictures that are not cards: a colour chosen, a coin flipped.
+        // The pictures that are not cards: a colour chosen, a coin flipped.
         JsonArray marks = new JsonArray();
         List<String> words = new ArrayList<>();
         if (once.said != null && !once.said.isEmpty()) {
@@ -264,7 +264,7 @@ public final class ReportReader {
         if (words.isEmpty()) {
             return null;
         }
-        // Spec 0086 (8) -- a completed dungeon's picture is its map.
+        // A completed dungeon's picture is its map.
         if (main && report.kind == ActionReports.Kind.DUNGEON) {
             JsonObject mark = new JsonObject();
             mark.addProperty("kind", "dungeon");
@@ -279,9 +279,9 @@ public final class ReportReader {
     }
 
     /**
-     * Spec 0236 (E11) -- the cards as they were told, and what may still be
+     * The cards as they were told, and what may still be
      * read from the game: the link to the card on the reader's own board
-     * (spec 0103; only one the reader can identify now: a card this report
+     * (only one the reader can identify now: a card this report
      * named that lies face down today stays a back), and where a fizzled
      * spell went once it has left the stack.
      */
@@ -306,7 +306,7 @@ public final class ReportReader {
         return cards;
     }
 
-    /** Spec 0236 (E11) -- [report]'s cards and sentence for [reader], read from the game once. */
+    /** [report]'s cards and sentence for [reader], read from the game once. */
     private ActionReports.AsTold readOnce(ActionReports.Report report, boolean main, Player reader, ReportWords.Words w,
             java.util.function.Predicate<Integer> revealedTo,
             java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
@@ -319,7 +319,7 @@ public final class ReportReader {
         for (ActionReports.Move move : report.moves) {
             Card card = reports.game.findById(move.cardId());
             String to = report.where.get(move.cardId());
-            // Spec 0079 -- a fizzle: the spell (a copy has ceased to exist: as
+            // A fizzle: the spell (a copy has ceased to exist: as
             // it was), then each card it aimed at, where it is now, only while
             // this reader may see it -- its owner, a public place, or a hand it
             // went to face up (the reader watched it go there).
@@ -327,7 +327,7 @@ public final class ReportReader {
                 boolean spell = n == 0 && (move.from() == ZoneType.Stack || report.unpaid != null);
                 Card shownCard = card != null ? card : report.cards.get(move.cardId());
                 String place = card == null ? null : whereIs(move.cardId());
-                // Spec 0097, item 3 -- an unpaid trigger's card, face up where
+                // An unpaid trigger's card, face up where
                 // the reader may see it (on the table, its owner's own).
                 boolean visible = shownCard != null && (report.unpaid != null
                         ? !move.faceDown() && (move.owner() == reader || publicZone(place))
@@ -364,36 +364,36 @@ public final class ReportReader {
                 cards.add(entry);
                 continue;
             }
-            // Spec 0074, Amendment 1: out of a graveyard or face-up exile, a
+            // Out of a graveyard or face-up exile, a
             // card was public as it moved -- shown as it was there, never by
             // its id (into the other player's hand it is hidden from now on).
             boolean wasPublic = report.kind == ActionReports.Kind.RETURN && card != null && returnedInSight(move.from(), move.faceDown());
-            // Spec 0075: off the table or the stack face up, a bounced card was
+            // Off the table or the stack face up, a bounced card was
             // public as it left -- shown as it was, under the report's own id.
             if (report.kind == ActionReports.Kind.BOUNCE && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
-            // Spec 0075: a choice's card is kept only when it was public then
+            // A choice's card is kept only when it was public then
             // (Voice of All on the table; Stitch in Time on the stack, now in
             // a graveyard) -- shown as it was.
             if (report.kind == ActionReports.Kind.CHOICE && card != null) {
                 wasPublic = true;
             }
-            // Spec 0080: phased out on the battlefield, public (a face-down one stays a back).
+            // Phased out on the battlefield, public (a face-down one stays a back).
             if (report.kind == ActionReports.Kind.PHASE && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
-            // Spec 0100, item 8: the spell on the stack and its new target were
+            // The spell on the stack and its new target were
             // in view as it changed (a face-down one stays a back).
             if (report.kind == ActionReports.Kind.RETARGET && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
-            // Spec 0102, item 3: the card that ended the turn or made a skip
+            // The card that ended the turn or made a skip
             // was in view as it did (a face-down one stays a back).
             if ((report.kind == ActionReports.Kind.END_TURN || report.kind == ActionReports.Kind.SKIP) && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
-            // Spec 0107: the attacker and its blockers were on the table as
+            // The attacker and its blockers were on the table as
             // they fought (a face-down one stays a back).
             if (report.kind == ActionReports.Kind.TRAMPLE_KEPT) {
                 if (card == null) {
@@ -401,12 +401,12 @@ public final class ReportReader {
                 }
                 wasPublic = card != null && !move.faceDown();
             }
-            // Spec 0097, item 4 and spec 0102, item 2: the card that restarted
+            // The card that restarted
             // the game, or made a player controlled, was on the table as it
             // did -- shown as it was, never where it is now.
-            // Spec 0215: a chosen companion is revealed (CR 702.139a) and waits
+            // A chosen companion is revealed (CR 702.139a) and waits
             // face up in the command zone -- shown as it was.
-            // Spec 0218: the stickered permanent, on the table as it is now.
+            // The stickered permanent, on the table as it is now.
             if (report.kind == ActionReports.Kind.RESTART || report.kind == ActionReports.Kind.CONTROL || report.kind == ActionReports.Kind.COMPANION
                     || report.kind == ActionReports.Kind.SEARCH_CONTROL
                     || report.kind == ActionReports.Kind.STICKER) {
@@ -416,7 +416,7 @@ public final class ReportReader {
             }
             boolean visible = card != null
                     && (move.owner() == reader || publicZone(to) || wasPublic || revealedTo.test(move.cardId()));
-            // Spec 0242: what another player found for this reader, only where the reader
+            // What another player found for this reader, only where the reader
             // sees it now: a public place face up, or their own hand.
             if (report.kind == ActionReports.Kind.SEARCHED_FOR) {
                 visible = card != null && (publicZone(to) ? !card.isFaceDown() : "hand".equals(to));
@@ -424,9 +424,9 @@ public final class ReportReader {
             JsonObject entry;
             if (visible) {
                 entry = shown.apply(card);
-                // Spec 0218 -- a merged (mutated) permanent's cards, what it is
+                // A merged (mutated) permanent's cards, what it is
                 // attached to, its pair are other cards' ids, which a report
-                // never carries (spec 0045; spec 0236: every report's cards).
+                // never carries (every report's cards).
                 ActionReports.withoutCardIds(entry);
                 // Returned in sight but face down (Missy): a plain back, as
                 // every hidden card of a report is.
@@ -442,7 +442,7 @@ public final class ReportReader {
                 entry.addProperty("seat", seatOf.applyAsInt(move.owner()));
                 hidden++;
             }
-            // Never the card's own id: a reader could follow it (spec 0045).
+            // Never the card's own id: a reader could follow it.
             entry.addProperty("id", "action:" + report.key + ":" + n++);
             if (to != null) {
                 entry.addProperty("to", to);

@@ -25,7 +25,7 @@ final class DamageWatch {
      * Damage dealt since the last snapshot round, as Forge reported it.
      * Snapshots go out with every question and each combat damage step
      * gives priority, so one round's hits are one wave: the first-strike
-     * step and the regular step arrive separately (PHASE 7 AMENDMENT 7).
+     * step and the regular step arrive separately.
      */
     final java.util.List<com.google.gson.JsonObject> damageDealt =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
@@ -46,11 +46,11 @@ final class DamageWatch {
                         || phase == forge.game.phase.PhaseType.COMBAT_END;
                 if (combatStep || !damageDealt.isEmpty() || !lifeChanges.isEmpty()) {
                     gameHost.boardSender.publishSnapshots();
-                    // Phase 10 A-13: a damage step begins -- Forge's combat as
+                    // A damage step begins -- Forge's combat as
                     // it stands now, before anyone dies, is who fights whom.
                     beginDamageStep(CombatDamage.stepOf(phase));
                 } else if (gameHost.stops.active()) {
-                    // AMENDMENT 13: with stops, most steps ask nobody, so each
+                    // With stops, most steps ask nobody, so each
                     // step is announced -- the step bar walks through them
                     // instead of jumping from one question to the next. Just
                     // the step, not the whole board (publishStep).
@@ -79,7 +79,7 @@ final class DamageWatch {
                 if (hit.type() == forge.game.event.GameEventCardDamaged.DamageType.Deathtouch) {
                     entry.addProperty("deathtouch", true);
                 }
-                // Spec 0084, item 4 -- a fight or bite spell's hit, as the
+                // A fight or bite spell's hit, as the
                 // spell resolving says (never a combat step's).
                 String fight = damageStep == null ? Spent.fightKind(gameHost.game, hit.source()) : null;
                 if (fight != null && hit.source() != null) {
@@ -91,7 +91,7 @@ final class DamageWatch {
             } else if (event instanceof forge.game.event.GameEventPlayerLivesChanged lives) {
                 lifeChanged(lives);
             } else if (event instanceof forge.game.event.GameEventPlayerPoisoned poisoned) {
-                // Spec 0077 -- poison, told as poison (never as life).
+                // Poison, told as poison (never as life).
                 Integer seat = gameHost.seatOfPlayer(poisoned.receiver());
                 if (seat != null) {
                     lifeChanges.poisoned(seat, poisoned.amount(), damageStep != null);
@@ -107,7 +107,7 @@ final class DamageWatch {
                         com.google.gson.JsonObject target = new com.google.gson.JsonObject();
                         target.addProperty("player", seat == null ? 0 : seat);
                         com.google.gson.JsonObject entry = record(hit.source(), target, hit.amount());
-                        // Spec 0077 (the bug): Forge marks an infect hit, which
+                        // (the bug) Forge marks an infect hit, which
                         // gives poison and takes no life (CR 120.3b). The page
                         // must not count it off the life total.
                         if (hit.infect()) {
@@ -122,7 +122,7 @@ final class DamageWatch {
         }
 
         /**
-         * Spec 0077 -- every life change, with its kind and source (LifeChanges);
+         * Every life change, with its kind and source (LifeChanges);
          * and, in a combat damage step, lifelink's gains for the fights (A-13).
          */
         private void lifeChanged(forge.game.event.GameEventPlayerLivesChanged lives) {
@@ -148,7 +148,7 @@ final class DamageWatch {
         }
 
         private void combatGain(forge.game.event.GameEventPlayerLivesChanged lives) {
-            // Phase 10 A-13: lifelink -- Forge gains the life right after
+            // Lifelink -- Forge gains the life right after
             // the lifelinker's own damage (GameAction.dealDamage), so the
             // source is the last hit's, when its controller gained exactly
             // what it dealt; otherwise the gain is told without a source.
@@ -202,7 +202,7 @@ final class DamageWatch {
     }
 
     /**
-     * Phase 10 A-13 (Amendment 15) -- the combat damage step under way:
+     * The combat damage step under way:
      * "first-strike" or "regular" from the moment it begins until its damage
      * is sent, else null. Its damage is the first wave sent after it begins
      * (the step deals all of it at once, before anyone gets priority); the
@@ -216,7 +216,7 @@ final class DamageWatch {
     /** Life gained while the step's damage was dealt (lifelink). */
     final java.util.List<com.google.gson.JsonObject> lifeGained =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    /** Spec 0077 -- every life and poison change since the last round. */
+    /** Every life and poison change since the last round. */
     final LifeChanges lifeChanges = new LifeChanges();
     /** The source of the last hit recorded: a lifelink gain follows its source's hits. */
     private volatile forge.game.card.CardView lastSource;
@@ -257,7 +257,7 @@ final class DamageWatch {
     }
 
     /**
-     * Phase 10 A-13 -- combat damage to a planeswalker or battle that is not a
+     * Combat damage to a planeswalker or battle that is not a
      * creature, from each of its attackers' damage history (Forge's record:
      * CardDamageHistory.getAllDmgInstances, and Game.getDamageLKI for what
      * each instance hit). Public API, no reflection. A creature (a

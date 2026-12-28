@@ -1,4 +1,4 @@
-// Spec 0250 -- for tests: one player's marks as the game screen's plate draws
+// For tests: one player's marks as the game screen's plate draws
 // them, with the list and the sheets they open, without the rest of the screen.
 
 import { useRef, useState } from "react";

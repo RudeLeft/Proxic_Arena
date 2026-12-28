@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0189 (Phase 12 Decision 57, Canvas 15 A) -- the ring on the waiting
-// player's screen while the other player chooses (spec 0173, Decision 39) is
+// The owner's choice: the ring on the waiting
+// player's screen while the other player chooses (the owner's choice) is
 // red, their colour, and absent on a card shown on the stack, which
-// already wears its red outline (spec 0181). The real game screen, its
+// already wears its red outline. The real game screen, its
 // socket replaced, with spec 0112's Lab frames (fixes0112.round.json): on
 // Bob's board (seat 2) at revision 139, Alice's Barter in Blood is
 // "stack:17" (its card "card:5") and her Walking Corpse "card:60" is on the
@@ -125,7 +125,7 @@ const open = (me: string) =>
 const ring = (c: ParentNode) => c.querySelector<HTMLElement>(".gs-their-ring");
 const css = withLookTokens(gameText("game.css"));
 
-describe("F-0189-A · the ring is red, their colour", () => {
+describe("the ring is red, their colour", () => {
   it("on a battlefield card they are choosing for: the red ring, not gold", () => {
     const c = open("u-2");
     frame(snap(ROUND.barter.seat2, 139));
@@ -137,7 +137,7 @@ describe("F-0189-A · the ring is red, their colour", () => {
   });
 });
 
-describe("F-0189-B · no ring on a card shown on the stack", () => {
+describe("no ring on a card shown on the stack", () => {
   it("their stack item (it wears its red outline), and the spell's own card", () => {
     const c = open("u-2");
     frame(snap(ROUND.barter.seat2, 139));
@@ -156,7 +156,7 @@ describe("F-0189-B · no ring on a card shown on the stack", () => {
   });
 });
 
-describe("F-0173-D · the waiting line never names their spell shown as its back", () => {
+describe("the waiting line never names their spell shown as its back", () => {
   it("their spell rising as a back while they choose: the waiting line and its note name no card", () => {
     const s = snap(ROUND.barter.seat2, 139);
     const state = s["state"] as Rec;
@@ -174,7 +174,7 @@ describe("F-0173-D · the waiting line never names their spell shown as its back
   });
 });
 
-describe("F-0189-C · a spectator: spec 0181's rule", () => {
+describe("a spectator: spec 0181's rule", () => {
   const watching = (viewFrom: number) => {
     const s = snap(ROUND.barter.seat2, 139);
     const state: Rec = { ...(s["state"] as Rec), spectator: true, viewFrom };
@@ -196,7 +196,7 @@ describe("F-0189-C · a spectator: spec 0181's rule", () => {
   });
 });
 
-describe("F-0189-B · what counts as shown on the stack", () => {
+describe("what counts as shown on the stack", () => {
   const entry = (id: string, kind: string, source: string | null, copyingId?: string) =>
     ({ id, kind, source, ...(copyingId ? { copyingId } : {}) }) as never;
   const stack = [
@@ -225,7 +225,7 @@ describe("F-0189-B · what counts as shown on the stack", () => {
 
 // --- Decision 59 ---------------------------------------------------------------------------
 
-describe("F-0189-E · Decision 59: the words when a clicked card can't do anything", () => {
+describe("the words when a clicked card can't do anything", () => {
   const asked = (unavailable: Record<string, string>) => ({ unavailable }) as never;
   it("their move: wait for your turn; your own: this card can't; the game's reason wins", () => {
     expect(nothingWords(null, "card:75", true)).toBe("Wait for your turn to act");
@@ -267,7 +267,7 @@ describe("F-0189-E · Decision 59: the words when a clicked card can't do anythi
 
 // --- Decision 60 ---------------------------------------------------------------------------
 
-describe("F-0189-F · Decision 60: the life shield glows in its own shape and breathes", () => {
+describe("the life shield glows in its own shape and breathes", () => {
   const flat = css.replace(/\r\n/g, "\n").replace(/\/\*[\s\S]*?\*\//g, "");
   const reducedBlocks = /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/g;
   /** Every rule (selector list and body) naming the choosable life banner, outside reduced motion. */

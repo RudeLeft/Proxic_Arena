@@ -1,4 +1,4 @@
-// Spec 0265 (Decisions 131-133, Canvases 63 and 64) -- no words over card
+// The owner's choice: no words over card
 // pictures, and the trigger popup, in a real game page on the real server
 // (TEST-012), read with the real mouse:
 //
@@ -146,7 +146,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
       await expect(p.name).toHaveClass(/bf-said-mine/);
       expect(p.words).toBe(STORM);
       // Its pointer's tip 8 px (1080 units) from the strip's badges, its number and
-      // caster's picture left of the card (spec 0267 item 1: never over them): the box
+      // caster's picture left of the card (never over them): the box
       // stands the gap plus the notch (8 root 2, at the side column's scale) off them.
       const scale = height / 900;
       const badges = (await trigger

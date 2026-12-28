@@ -13,7 +13,7 @@ const css = ["./hallChips.css", "./hall.css"]
 
 /**
  * Every rule whose selector names a medallion, with its body: the wall's and
- * the leaderboard's medallions, and (spec 0141) the tier sections' ring dots,
+ * the leaderboard's medallions, and the tier sections' ring dots,
  * the mini medallions' tooltips and the wall's faces, drawn many at a time.
  */
 function medalRules(): { selector: string; body: string }[] {

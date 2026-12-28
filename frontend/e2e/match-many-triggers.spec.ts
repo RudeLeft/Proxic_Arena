@@ -1,4 +1,4 @@
-// Many triggers at once, in the browser — PHASE_09 group 1 (W-04, W-05,
+// Many triggers at once, in the browser group 1 (W-04, W-05,
 // W-06; owner 2026-10-30, "answer once for all the copies").
 //
 // The host builds a board of Goblins with Boggart Shenanigans out, then
@@ -6,7 +6,7 @@
 // triggers once for each. Copies of one trigger are not an order question;
 // if a Goblin Arsonist died too, the order tray shows two cards, the
 // Boggart copies as one. The first copy's target is asked in one window for
-// all of them (spec 0172: "Choose each one" beside it, no tick box); the
+// all of them ("Choose each one" beside it, no tick box); the
 // first yes offers "Yes to all N". After those clicks the page answers the rest itself, and
 // the opponent loses a life for each copy.
 
@@ -69,8 +69,8 @@ const BOGGART = "Boggart Shenanigans";
 
 /**
  * The card a yes/no bubble asks about: its "from" line, "<name>: seven
- * copies on the stack" (spec 0113). Null when the bubble went before it was
- * read (it was there when counted): the loop looks again. Spec 0131: never
+ * copies on the stack". Null when the bubble went before it was
+ * read (it was there when counted): the loop looks again. Never
  * a 60 s wait on a window gone a few ms later (CI run 46824747098) -- a
  * window that should not have been drawn at all is the page's watcher's to
  * report (`watchBoggartWindows`).
@@ -81,7 +81,7 @@ async function bubbleCard(page: Page): Promise<string | null> {
     .first()
     .textContent({ timeout: 2_000 })
     .catch(() => null);
-  // Spec 0172 (Decision 32): "NAME · 4 triggers" / "NAME · trigger 1 of 4".
+  // The owner's choice: "NAME · 4 triggers" / "NAME · trigger 1 of 4".
   return from === null
     ? null
     : from
@@ -89,11 +89,11 @@ async function bubbleCard(page: Page): Promise<string | null> {
         .trim();
 }
 
-/** Spec 0131 -- what the page's watcher saw: a Boggart Shenanigans yes window drawn after Yes to all. */
+/** What the page's watcher saw: a Boggart Shenanigans yes window drawn after Yes to all. */
 type Blink = { how: "added" | "frame"; at: number; from: string };
 
 /**
- * Spec 0131 (the "Yes to all" blink) -- from the click on "Yes to all", every
+ * (the "Yes to all" blink) from the click on "Yes to all", every
  * Boggart Shenanigans yes window the page draws is noted, frame by frame
  * (requestAnimationFrame) and as it is put in (a MutationObserver's records,
  * so one drawn and taken away between two frames is caught too). The window
@@ -173,10 +173,10 @@ async function goblins(page: Page): Promise<number> {
 }
 
 async function life(page: Page, side: "opponent" | "viewer"): Promise<number> {
-  await lifeSettled(page); // spec 0067: the plate steps with the fights
+  await lifeSettled(page); // The plate steps with the fights
   return Number((await page.locator(`.gs-seat-${side} .gs-life-n`).first().textContent()) ?? NaN);
 }
-/** Spec 0113: "Yes to all seven"; spec 0172: "Yes to both", "Yes to all 17" (digits). */
+/** "Yes to all seven"; "Yes to both", "Yes to all 17" (digits). */
 const NUMBER_WORDS = [
   "zero",
   "one",
@@ -192,7 +192,7 @@ const NUMBER_WORDS = [
 ];
 const countIn = (text: string | null | undefined): number => {
   const last = (text ?? "").trim().split(/\s+/).pop() ?? "";
-  // Spec 0172 (Decision 32): "Yes to both" for two.
+  // The owner's choice: "Yes to both" for two.
   if (last.toLowerCase() === "both") return 2;
   const word = NUMBER_WORDS.indexOf(last.toLowerCase());
   return word >= 0 ? word : Number(/\d+/.exec(last)?.[0] ?? 0);
@@ -212,7 +212,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
   await clearEverything(guest);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, the host had to
+    // DEALT (P11 test sweep, habit 2). Undealt, the host had to
     // draw Boggart Shenanigans, three Goblins and a wipe (4 of 60 each) by
     // luck inside 13 minutes. The host opens with the lands, Boggart
     // Shenanigans, two Goblin makers and Pyroclasm, and draws more lands, a
@@ -265,14 +265,14 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     while (watch.running() && !(await settled())) {
       if (await ended()) break;
       await watch.check();
-      // Spec 0131 -- a blink fails at once, with what was drawn.
+      // A blink fails at once, with what was drawn.
       const blinked = await boggartBlinks(actPage);
       expect(blinked, "a Boggart Shenanigans yes window was drawn after Yes to all").toEqual([]);
       if (cast && !died && (await goblins(host)) === 0) died = true;
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
 
         // W-05: the order tray -- click its cards in order, then Done.
@@ -291,7 +291,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           continue;
         }
 
-        // W-06: the first copy's target -- spec 0172 (Decision 32): one window
+        // W-06: the first copy's target (the owner's choice): one window
         // for all of them ("BOGGART SHENANIGANS · 7 TRIGGERS", "Deal 1 damage,
         // 7 times"), "Choose each one" beside it, no tick box.
         const target = page.locator(
@@ -343,7 +343,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           }
           await page.screenshot({ path: `${SEEN}/yes-to-all.png` });
           yesToAll = countIn(await all.textContent());
-          // Spec 0058, item 5 -- from here the page answers the copies: the
+          // From here the page answers the copies: the
           // act button's words, every one shown, are recorded as they change.
           await page.evaluate(() => {
             const seen: string[] = [];
@@ -487,12 +487,12 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     expect(yesToAll, "the first yes offered Yes to all").toBe(copies);
     // The page answered the rest: every copy hit the opponent (or killed them).
     expect(await settled(), "every copy dealt 1 after one Yes to all").toBe(true);
-    // Spec 0131 -- not one frame of a copy's yes window after Yes to all.
+    // Not one frame of a copy's yes window after Yes to all.
     const blinks = await boggartBlinks(actPage);
     console.log(`Boggart windows drawn after Yes to all: ${JSON.stringify(blinks)}`);
     expect(blinks, "a Boggart Shenanigans yes window was drawn after Yes to all").toEqual([]);
     await host.screenshot({ path: `${SEEN}/after-yes-to-all.png` });
-    // Spec 0058, item 5 -- while the copies went on the stack the button
+    // While the copies went on the stack the button
     // said so, rather than cycling through each question's own words.
     const words = actPage
       ? await actPage.evaluate(() => (window as unknown as { actWords?: string[] }).actWords ?? [])

@@ -23,7 +23,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0241 item 1 (F-0241-A) -- an address means the same thing to the two
+ * An address means the same thing to the two
  * sign-in gates as to the routes, however it is written.
  *
  * The routes read an address one part at a time, its codes decoded and its
@@ -194,7 +194,7 @@ class DecodedPathTest {
         assertEquals("private, no-store", server.ask("/%61pi/decks", headers = cookies).header("Cache-Control"))
     }
 
-    /** F-0291-D: the Windows app's addresses are gone, for a player and for a computer's old token. */
+    /** The Windows app's addresses are gone, for a player and for a computer's old token. */
     @Test
     fun `no address is left for a linked computer`() {
         val cookies = mapOf("Cookie" to signIn())

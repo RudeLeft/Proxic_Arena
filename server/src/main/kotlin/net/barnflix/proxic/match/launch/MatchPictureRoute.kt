@@ -13,7 +13,7 @@ import java.util.UUID
 // The route of a game's pictures.
 
 /**
- * §6.122 — the match-scoped artwork route, on its own.
+ * The match-scoped artwork route, on its own.
  *
  * Extracted because matchRoutes was over detekt's complexity
  * ceiling with it inlined, and because it is a different kind of
@@ -24,7 +24,7 @@ internal fun Route.matchAssetRoute(
     assets: MatchAssets,
     artStore: ArtStore?,
 ) {
-    // §6.122 — match-scoped artwork.
+    // Match-scoped artwork.
     //
     // A player may legally see an opponent's card during a
     // match without gaining any access to that opponent's
@@ -33,7 +33,7 @@ internal fun Route.matchAssetRoute(
     // viewer's own snapshots have already shown them, which is
     // §6.129: seeing one card does not open the package.
     //
-    // §6.123 — the reference is a content hash, never a path,
+    // The reference is a content hash, never a path,
     // a deck id or an index into anything. The shape is
     // validated before it is used, so traversal is impossible
     // whatever arrives.
@@ -58,8 +58,8 @@ internal fun Route.matchAssetRoute(
         val store =
             artStore
                 ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
-        // The table gets the 384-px copy made at import (§2.134); the close-up
-        // asks for the full scan (?size=full, PHASE_07 AMENDMENT 8), under the
+        // The table gets the 384-px copy made at import; the close-up
+        // asks for the full scan (?size=full), under the
         // same authorisation -- a size is no more visible than its picture.
         val full = call.request.queryParameters["size"] == "full"
         val file =
@@ -73,7 +73,7 @@ internal fun Route.matchAssetRoute(
         // browser may keep it, because an asset id is a content
         // hash and those bytes cannot come to mean something
         // else.
-        // Spec 0121: the same answer as /api/pictures (its type and this
+        // The same answer as /api/pictures (its type and this
         // cache rule), WebP for a picture that has its WebP copy.
         call.respondPicture(file)
     }

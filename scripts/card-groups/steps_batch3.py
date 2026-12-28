@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9, Batch 3 (family EF) -- the batch's own recipe steps (scripts/lab/lab_groups.py).
+"""(family EF) the batch's own recipe steps (scripts/lab/lab_groups.py).
 
     {"custom": "expect", "check": [...]}           the effect itself, on the boards
     {"custom": "castWith", "name": X, "contains": Y, "phase": "MAIN1"}   cast X by the option whose

@@ -7,7 +7,7 @@ import java.time.ZoneId
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
-// Spec 0136 -- spec 0135's fallback, "kept with the Hall's cached generation".
+// Spec 0135's fallback, "kept with the Hall's cached generation".
 //
 // Everything worked out from the finished games alone -- the one walk (the
 // tables, every badge and record), the Belt, the badge wall, the records and
@@ -52,7 +52,7 @@ class HallKept(
     private val zone: ZoneId,
     private val resets: List<Instant>,
     private val counted: (UUID) -> Boolean,
-    /** Spec 0141 (Generous) -- when each player first shared a deck. */
+    /** (Generous) when each player first shared a deck. */
     private val shares: Map<UUID, Instant> = emptyMap(),
 ) {
     private val kept = AtomicReference<Walked?>(null)
@@ -84,7 +84,7 @@ class HallKept(
             }?.let { return it }
         val upToNow = games.subList(0, count)
         val belt = Belt(upToNow, seasons, resets).at(now)
-        // Spec 0135 -- the one walk: the season's and all time's tables, the
+        // The one walk: the season's and all time's tables, the
         // finished seasons, Latest's gains, and every badge's and record's counts.
         val walk = HallWalk(upToNow, seasons, season, zone, counted)
         walk.seasonBadges()
@@ -95,7 +95,7 @@ class HallKept(
             belt.reigns.lastOrNull()?.takeIf { it.to == null }?.let { reign ->
                 reign.from.plus(Duration.ofDays(Duration.between(reign.from, now).toDays() + 1))
             }
-        // Spec 0142 -- the season's end is its own: a two-month season's is the end of its second month.
+        // The season's end is its own: a two-month season's is the end of its second month.
         val until = listOfNotNull(seasons.endsAt(season), belt.defendBy?.takeIf { it.isAfter(now) }, nextDay).min()
         val fresh = Walked(now to until, count, belt, walk, Highlights(upToNow, walk, belt), counted)
         kept.set(fresh)

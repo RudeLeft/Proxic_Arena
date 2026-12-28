@@ -1,4 +1,4 @@
-# Spec 0268, Decision 145 -- the weekly check for new Scryfall words: a card
+# The owner's choice: the weekly check for new Scryfall words: a card
 # type, keyword, card shape, legality word, format, rarity, set type or mana
 # symbol Arena doesn't know yet. It reads Scryfall's catalogs and its
 # default_cards file (Scryfall's own rules, AGENTS CARD-002) and keeps one

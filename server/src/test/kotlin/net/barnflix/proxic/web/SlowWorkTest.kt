@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * F-0241-H (C27) -- a request waiting for the database holds no request
+ * A request waiting for the database holds no request
  * thread. A real server with ONE of each thread: the accounts table is held
  * so a sign-in waits, and another request must be answered meanwhile.
  */

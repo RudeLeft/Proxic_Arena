@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0292 (Phase 13 step 15, Decision 169, Canvas 92) -- the Deck Builder's
+// Spec 0292 (the owner's choice) -- the Deck Builder's
 // filters as a player uses them: typed numbers, a backwards range, Colorless
 // beside a color, the name list by the arrow keys, what to take off when
 // nothing fits, a pick its list no longer has; the search kept for the next
@@ -67,7 +67,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("spec 0292: the filters", () => {
+describe("the filters", () => {
   it("takes -1 and 0.5 typed a key at a time", () => {
     const c = show();
     const [least, most] = power(c);
@@ -183,7 +183,7 @@ describe("spec 0292: the filters", () => {
   });
 });
 
-describe("spec 0292: the search when the player comes back", () => {
+describe("the search when the player comes back", () => {
   it("is as it was left, and a search this browser can't read is empty", () => {
     expect(keptSearch().criteria).toEqual(DEFAULT_CRITERIA);
     const criteria = { ...DEFAULT_CRITERIA, colors: ["R"], cmcMax: 3 };
@@ -209,7 +209,7 @@ describe("spec 0292: the search when the player comes back", () => {
   });
 });
 
-describe("spec 0292: what a + adds", () => {
+describe("what a + adds", () => {
   const printing = (id: string, more: Partial<WindowPrinting> = {}): WindowPrinting => ({
     id,
     set: id,
@@ -268,7 +268,7 @@ describe("spec 0292: what a + adds", () => {
   });
 });
 
-describe("spec 0292: the close-up", () => {
+describe("the close-up", () => {
   const card = (name: string, backArtUrl?: string) => ({
     lineNumber: 0,
     quantity: 1,

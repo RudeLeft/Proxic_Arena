@@ -1,4 +1,4 @@
-"""Spec 0243 (Phase 12 Decision 106, S3 C): a cost is one move. CR 601.2b, 601.2h, 602.2b.
+"""The owner's choice: a cost is one move. CR 601.2b, 601.2h, 602.2b.
 
     python -I scripts/lab/check-one-move.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 

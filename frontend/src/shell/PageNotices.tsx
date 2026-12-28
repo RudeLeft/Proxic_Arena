@@ -1,4 +1,4 @@
-// Spec 0050 — every notice on a signed-in page, as one list.
+// Every notice on a signed-in page, as one list.
 //
 // Built from the live lobby connection: the questions (an invitation, a
 // request to join) and the problems stay while they are true; news (a
@@ -76,7 +76,7 @@ function useNewVersion(): boolean {
   const [stale, setStale] = useState(false);
   useEffect(() => {
     let alive = true;
-    // P11-E16: the page says which build served it (the server's
+    // The page says which build served it (the server's
     // `<meta name="proxic-build">`, a hash of the build id), so opening a
     // page asks nothing; the check runs on the minute and on focus. Without
     // it (Vite, a build with no id, no Web Crypto) the page asks on opening,
@@ -92,8 +92,8 @@ function useNewVersion(): boolean {
       else if (isNewBuild(loadedWith.current, now)) setStale(true);
     };
     if (servedBy === null) void check();
-    // P11-E7: not while the tab is hidden (nobody sees the notice); on
-    // coming back, at once. P11-E15: the timer itself rests while hidden.
+    // Not while the tab is hidden (nobody sees the notice); on
+    // coming back, at once. The timer itself rests while hidden.
     const stop = everyWhileShown(() => void check(), VERSION_CHECK_MS);
     const onFocus = () => void check();
     window.addEventListener("focus", onFocus);
@@ -106,10 +106,10 @@ function useNewVersion(): boolean {
   return stale;
 }
 
-/** Spec 0259 item 9 -- the deck check's code for cards Deck Depot marks (room/MatchPreflight.kt). */
+/** The deck check's code for cards Deck Depot marks (room/MatchPreflight.kt). */
 const NOT_PLAYABLE_YET = "NOT_PLAYABLE_YET";
 
-/** The deck you chose in your room, if any: only your own seat carries one (§5.47). */
+/** The deck you chose in your room, if any: only your own seat carries one. */
 function myDeckId(room: LobbyState["room"]): string | null {
   return room?.members.find((member) => member.selectedDeckId)?.selectedDeckId ?? null;
 }
@@ -132,7 +132,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const stale = useNewVersion();
-  // Spec 0260 item 9: a live connection heard a newer protocol, so even a game
+  // A live connection heard a newer protocol, so even a game
   // cannot go on in this page: the notice shows at once, a game included.
   const [newer, setNewer] = useState(false);
   useEffect(() => onServerNewer(() => setNewer(true)), []);
@@ -167,7 +167,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     }));
   }, [lobby.news, lobby.invitationGone, lobby.notice, setLobby]);
 
-  // Spec 0041 Amendment 3 — renamed by an administrator: your own account
+  // Renamed by an administrator: your own account
   // shows the new name at once (the notice itself came as news, above).
   useEffect(() => {
     if (lobby.renamedTo === null) return;
@@ -175,7 +175,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     setLobby((previous) => ({ ...previous, renamedTo: null }));
   }, [lobby.renamedTo, auth, setUser, setLobby]);
 
-  // Spec 0259 item 11 (B-N3): "The server could not be reached" from a click
+  // (B-N3) "The server could not be reached" from a click
   // made while the connection was down goes once it is back.
   const wasDown = useRef(false);
   useEffect(() => {
@@ -208,7 +208,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
           {
             label: "Sign In Again",
             primary: true,
-            // Spec 0240: Sign in then says the session ended.
+            // Sign in then says the session ended.
             run: () => void signOut("expired").then(() => navigate("/login", { replace: true })),
           },
         ],
@@ -226,7 +226,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       });
     }
     const invitation = lobby.invitation;
-    // Spec 0133 — on the Lobby the invitation is its gold room card only.
+    // On the Lobby the invitation is its gold room card only.
     if (invitation && asideInvite !== invitation.roomId && invitationPopUpOn(pathname)) {
       list.push({
         key: `invited-${invitation.roomId}`,
@@ -272,8 +272,8 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       });
     }
     if (lobby.setupProblem) {
-      // §5.100 — about YOUR deck, sent only to you; goes when the room changes.
-      // Spec 0259 item 9: cards that can't be played yet are marked in Deck
+      // About YOUR deck, sent only to you; goes when the room changes.
+      // Cards that can't be played yet are marked in Deck
       // Depot, and the button opens it on your deck.
       const deckId = myDeckId(lobby.room);
       const marked = lobby.setupProblem.errorCode === NOT_PLAYABLE_YET && deckId !== null;
@@ -362,7 +362,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     toLobby,
   ]);
 
-  // Spec 0050 — a question waiting chimes once and counts in the tab's title.
+  // A question waiting chimes once and counts in the tab's title.
   const questions = (lobby.invitation ? 1 : 0) + (lobby.askedBy ? 1 : 0);
   const waiting = questionKey(lobby.invitation?.roomId ?? null, lobby.askedBy?.from.userId ?? null);
   const heard = useRef(questionKey(null, null));

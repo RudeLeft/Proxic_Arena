@@ -8,10 +8,10 @@ import java.time.Instant
 import java.util.ArrayDeque
 
 /**
- * Spec 0039 — the server's recent log lines, kept in memory so a report
+ * The server's recent log lines, kept in memory so a report
  * can carry the ones about its game and its player.
  *
- * The lines already carry their match and player (LogContext, §1.41);
+ * The lines already carry their match and player (LogContext);
  * they only went to the container's output, where a report could not
  * reach them. This keeps the newest [CAPACITY] of them, oldest dropped
  * first. Registered in logback.xml beside STDOUT.
@@ -24,7 +24,7 @@ class RecentLogLines : AppenderBase<ILoggingEvent>() {
                 at = event.timeStamp,
                 matchId = mdc[LogContext.MATCH_ID],
                 playerId = mdc[LogContext.PLAYER_ID],
-                // Spec 0246 — no whole address in a report either.
+                // No whole address in a report either.
                 text =
                     hideAddresses(
                         buildString {

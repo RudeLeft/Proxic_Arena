@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0233 (owner 2026-12-18) -- the words the Deck Depot shows when a
+ * The owner's choice: the words the Deck Depot shows when a
  * card's picture fails to load come from Forge at import (ARCH-001): each
  * resolved card's printed type line and rules text, one paragraph a line, a
  * split card's halves together; nothing for a card Forge does not know.
@@ -42,7 +42,7 @@ class Words0233ResolveTest {
         return runtime.resolve(name, null, null);
     }
 
-    /** F-0233-W1 -- a creature's type line and its printed rules text. */
+    /** A creature's type line and its printed rules text. */
     @Test
     void aCardCarriesItsTypeLineAndRulesText() {
         ForgeRuntime.Resolution giant = of("Bonecrusher Giant");
@@ -51,7 +51,7 @@ class Words0233ResolveTest {
                 giant.rulesText);
     }
 
-    /** F-0233-W2 -- one paragraph a line (Forge's "\n" escapes), a split card's two halves together. */
+    /** One paragraph a line (Forge's "\n" escapes), a split card's two halves together. */
     @Test
     void paragraphsAreLinesAndASplitCardHasBothHalves() {
         ForgeRuntime.Resolution split = of("Fire // Ice");
@@ -61,7 +61,7 @@ class Words0233ResolveTest {
         assertTrue(!split.rulesText.contains("\\n"), "no escape is left in the words");
     }
 
-    /** F-0233-W4 -- an adventure's and a flip card's other half is printed on the same side: its words follow. */
+    /** An adventure's and a flip card's other half is printed on the same side: its words follow. */
     @Test
     void theOtherHalfOnTheSameSideFollows() {
         assertEquals("Whenever Bonecrusher Giant becomes the target of a spell, Bonecrusher Giant deals 2 damage"
@@ -72,7 +72,7 @@ class Words0233ResolveTest {
         assertTrue(!of("Delver of Secrets").rulesText.contains("Flying"), of("Delver of Secrets").rulesText);
     }
 
-    /** F-0233-W3 -- a vanilla creature has a type line and no words; an unknown card has neither. */
+    /** A vanilla creature has a type line and no words; an unknown card has neither. */
     @Test
     void noWordsWhereThereAreNone() {
         ForgeRuntime.Resolution hill = of("Hill Giant");

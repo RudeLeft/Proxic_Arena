@@ -29,8 +29,8 @@ recipe's routine. The browser half has the same names in frontend/e2e/groups-ste
     {"custom": "castOnTurn", "name": "Grizzly Bears", "active": 2}
         Cast from hand only while that seat's turn is on (flash given by another card).
     {"custom": "asked", "kind": "declareBlockers", "seat": 1}
-        Over when that seat is asked that question (answered the routine way). Spec 0203:
-        with "about": {"<key>": "<value>"} only a question whose subject holds those values
+        Over when that seat is asked that question (answered the routine way).
+        With "about": {"<key>": "<value>"} only a question whose subject holds those values
         (Lab), with "contains" only one whose prompt (Lab) or window (page) holds the words.
     {"custom": "offered", "name": "Grizzly Bears", "contains": "Add one mana"}
         Over when the seat is offered that ability of that permanent (one another card gave it).
@@ -138,7 +138,7 @@ def asked(runner, game, frame, step):
 
 
 def says(frame, step):
-    """Spec 0203 -- the question's subject holds the step's "about" values and its prompt the
+    """The question's subject holds the step's "about" values and its prompt the
     step's "contains" words (each when given)."""
     about = frame.get("about") or {}
     if any(about.get(k) != v for k, v in (step.get("about") or {}).items()):
@@ -229,7 +229,7 @@ def _targets(frame):
 
 
 def must_target(runner, game, frame, step):
-    """Spec 0206: the target question offers the named card and nothing else."""
+    """The target question offers the named card and nothing else."""
     seat = step.get("seat", 1)
     if frame.get("kind") != "chooseTargetsFor" or frame["authorisedSeat"] != seat:
         return NOT_MINE
@@ -241,7 +241,7 @@ def must_target(runner, game, frame, step):
 
 
 def wrong_click(runner, game, frame, step):
-    """Spec 0206: the reason the target question gives for the named card holds the words."""
+    """The reason the target question gives for the named card holds the words."""
     seat = step.get("seat", 1)
     if frame.get("kind") != "chooseTargetsFor" or frame["authorisedSeat"] != seat:
         return NOT_MINE
@@ -264,7 +264,7 @@ def change_split(runner, game, frame, step):
 
 
 def click(runner, game, frame, step):
-    """Spec 0236: a card on the table clicked for what it offers this seat, whoever controls it."""
+    """A card on the table clicked for what it offers this seat, whoever controls it."""
     if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != step.get("seat", 1):
         return NOT_MINE
     option = game.option(frame, name=step["name"], zone="battlefield", land=False)

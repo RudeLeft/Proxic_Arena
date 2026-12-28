@@ -1,10 +1,10 @@
 /* The end of the game, and a player who is away. */
 
-/* Phase 9 W-24 (owner 2026-11-02, option B) -- the result in a banner
+/* The owner's choice: the result in a banner
    across the table (drawn in Board's top slot), which dims behind it;
    the column is left clear. Gold
    for a win, silver otherwise. */
-/* Phase 9 W-26 (Amendment 20) -- the other player has been gone the away
+/* The other player has been gone the away
    time: a game window at the table's right edge, pointing at their plate
    (the column's top, 26 to 225 in its units). */
 .gs-away-win {
@@ -19,7 +19,7 @@
   display: grid;
   place-items: center;
 }
-/* Spec 0128 (owner 2026-11-29) -- the away window's own layer, placed as
+/* The owner's choice: the away window's own layer, placed as
    .bf-top is (the play area's top left) but above the game windows (.gs-win,
    .gs-opening), so it is in front of the player's own opening question. */
 .gs-away-front {

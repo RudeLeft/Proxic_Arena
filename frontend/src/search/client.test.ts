@@ -1,4 +1,4 @@
-// Spec 0302 A2 -- a card search that cannot start, or cannot answer, says so
+// A card search that cannot start, or cannot answer, says so
 // to the page instead of leaving it waiting.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

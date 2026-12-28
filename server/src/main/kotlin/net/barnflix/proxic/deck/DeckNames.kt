@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck
 import java.sql.Connection
 import java.util.UUID
 
-// Deck names — PHASE_07 §7.65, owner decision 18.
+// Deck names (the owner's choice).
 //
 // A player's deck names are unique to that player: an import or a
 // rename that would repeat one of their names is refused and asks for
@@ -20,7 +20,7 @@ object DeckNames {
     /** Long enough for any real deck name, short enough for a list row. */
     const val MAX_LENGTH = 80
 
-    /** Spec 0114 (W2-137): what a deck name may be, as a player reads it. */
+    /** What a deck name may be, as a player reads it. */
     const val RULE = "A deck name can be up to $MAX_LENGTH characters, on one line."
 
     /**
@@ -67,7 +67,7 @@ object DeckNames {
 
     /**
      * Whether [ownerUserId] already has a deck called [name]: a Deck Depot
-     * deck other than [except], or (spec 0272, Decision 140 Q9) a working
+     * deck other than [except], or (the owner's choice) a working
      * deck of the Deck Builder other than [exceptWorking]. A Depot deck and
      * its own working deck are one deck to the player, so a caller names
      * both when it renames either.
@@ -106,7 +106,7 @@ object DeckNames {
             }
 
     /**
-     * Spec 0272 (Decision 140 Q9) -- the name a page offers when [name] is
+     * The owner's choice: the name a page offers when [name] is
      * taken: "Goblins 2", "Goblins 3"... the first one free ([name] itself
      * when it is free). A name that already ends in a number counts on from it.
      */

@@ -1,5 +1,4 @@
-// From an empty lobby to a prepared match — PHASE_05 §5.40–§5.44,
-// §5.58, §5.91–§5.101, §5.116, §5.117.
+// From an empty lobby to a prepared match.
 //
 // The only test that walks the whole phase: import, share, invite,
 // choose a deck, ready up, prepare. Everything it touches has unit
@@ -11,7 +10,7 @@
 // one of their own. That is the more interesting path and it is a
 // rule this phase could quietly break: §5.41 says the selectable
 // library is owned decks PLUS shared ones, §5.42 says `canUseDeck`
-// decides, and the preflight asks again at preparation (§5.51). A
+// decides, and the preflight asks again at preparation. A
 // test where both players own their decks would never notice if
 // shared ones stopped working.
 //
@@ -115,22 +114,22 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await openRoom(host);
     await inviteIn(host, guest, secondUser);
 
-    // --- decks, chosen in the room (§7.64) ------------------------
+    // --- decks, chosen in the room ------------------------
     //
     // Both players pick the deck BY NAME, never "the first one": the
     // suite shares accounts across files, and "whatever is first" is
     // a dependency on what the previous file left behind.
     //
-    // §4.59 — the guest's copy says whose it is, and §5.41 says a
+    // The guest's copy says whose it is, and §5.41 says a
     // shared deck is selectable.
     await chooseDeck(host, deckName);
     await chooseDeck(guest, deckName, testUser);
 
-    // §5.46, §5.47 — the host's page does NOT carry what the guest
+    // The host's page does NOT carry what the guest
     // chose. This assertion stands for the §5.228 audit's leak:
     // every member's deck name once reached the whole table.
     await expect(seatOf(host, secondUser)).not.toContainText(deckName);
-    // And the room list, which everybody sees, carries no deck at all (§7.68).
+    // And the room list, which everybody sees, carries no deck at all.
     await expect(
       host.locator("article.pa-room:not(.pa-room-mine)", { hasText: deckName }),
     ).toHaveCount(0);
@@ -147,7 +146,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await expectReady(seatOf(guest, testUser));
 
     // --- prepared, not started ------------------------------------
-    // Start game (§7.64) prepares and launches in one press, so the
+    // Start game prepares and launches in one press, so the
     // in-between state is reached through the API: a host whose tab
     // died between the two steps leaves exactly this behind.
     const roomId = (
@@ -160,14 +159,14 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     });
     expect(prepared.status()).toBe(200);
 
-    // §5.91 — the room is frozen and NOTHING has started. The guest
+    // The room is frozen and NOTHING has started. The guest
     // learns over the socket, without touching anything.
-    // Spec 0016 (5) — both players' Start says the decks are being checked.
+    // Both players' Start says the decks are being checked.
     await expect(
       guest.locator(".pa-start-box").filter({ hasText: "Checking both decks…" }),
     ).toBeVisible();
 
-    // §5.116 — ordinary configuration is blocked while prepared.
+    // Ordinary configuration is blocked while prepared.
     //
     // Two halves, because they can fail independently. The page
     // stops offering the controls...
@@ -183,7 +182,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     });
     expect(whileLocked.status()).toBe(409);
 
-    // The setup exists, and says who is playing what (§5.102).
+    // The setup exists, and says who is playing what.
     const setup = (await (await host.request.get(`/api/rooms/${roomId}/match-setup`)).json()) as {
       setup: { status: string; players: { displayName: string; deckId: string }[] } | null;
     };

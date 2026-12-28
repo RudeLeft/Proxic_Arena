@@ -62,7 +62,7 @@ class LabDealTest {
         assertEquals(shuffled.size(), out.size());
     }
 
-    /** Spec 0195 -- a seat whose deal is only a battlefield still carries a deal, so a worker without --lab-deal refuses it. */
+    /** A seat whose deal is only a battlefield still carries a deal, so a worker without --lab-deal refuses it. */
     @Test
     void aBattlefieldOnlyDealIsStillADeal() {
         LabDeal deal = LabDeal.read(seat("{\"labDeal\":{\"battlefield\":[\"Grizzly Bears\"]}}"));
@@ -73,7 +73,7 @@ class LabDealTest {
         assertNull(LabDeal.read(seat(SERVER_SEAT)));
     }
 
-    /** Spec 0195 -- the battlefield cards leave the library before the hand is dealt from it. */
+    /** The battlefield cards leave the library before the hand is dealt from it. */
     @Test
     void theBattlefieldCardsLeaveTheLibrary() {
         List<String> shuffled = new java.util.ArrayList<>(List.of("I1", "B1", "I2", "S1", "B2", "I3"));
@@ -92,7 +92,7 @@ class LabDealTest {
 
     @Test
     void aTwoFacedCardIsDealtByItsFrontName() {
-        // Spec 0271: the deck lists "Delver of Secrets // Insectile Aberration";
+        // The deck lists "Delver of Secrets // Insectile Aberration";
         // the card in the library answers to "Delver of Secrets".
         Map<String, Integer> counts = new java.util.HashMap<>();
         LabDeal.count(counts, "Delver of Secrets // Insectile Aberration", 4);
@@ -116,7 +116,7 @@ class LabDealTest {
         assertThrows(IllegalArgumentException.class,
                 () -> deal.arrange(List.of("Island"), s -> s, 7));
     }
-    /** Spec 0219 -- the Contraption and Attraction decks' tops, and the dice, are a deal too (refused without --lab-deal). */
+    /** The Contraption and Attraction decks' tops, and the dice, are a deal too (refused without --lab-deal). */
     @Test
     void theRandomPicksAndTheDiceAreADeal() {
         LabDeal deal = LabDeal.read(seat("{\"labDeal\":{\"contraptions\":[\"Goblin Slingshot\"],"
@@ -136,7 +136,7 @@ class LabDealTest {
         assertNotNull(deal.problem(Map.of("Goblin Slingshot", 1, "Pick-a-Beeble", 1), 7));
     }
 
-    /** Spec 0219 -- the named cards go on top of their deck, in order; the rest as shuffled. */
+    /** The named cards go on top of their deck, in order; the rest as shuffled. */
     @Test
     void theNamedPicksGoOnTop() {
         List<String> shuffled = List.of("A1", "G1", "B1", "C1");

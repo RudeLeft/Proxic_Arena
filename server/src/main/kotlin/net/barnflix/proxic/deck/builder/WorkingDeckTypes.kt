@@ -24,9 +24,9 @@ data class WorkingDeck(
     val originDeckId: UUID?,
     val revision: Long,
     val lines: List<WorkingLine>,
-    /** Spec 0287 -- the format it is built for, by Scryfall's key; null for any format. */
+    /** The format it is built for, by Scryfall's key; null for any format. */
     val format: String? = null,
-    /** Spec 0294 -- the pictures picked for the tokens it brings. */
+    /** The pictures picked for the tokens it brings. */
     val tokens: List<WorkingLine> = emptyList(),
 )
 
@@ -37,11 +37,11 @@ data class WorkingDeckSummary(
     val displayName: String,
     val cards: Int,
     val updatedAt: String,
-    /** Spec 0284 -- its place among the open tabs; null while it is put away. */
+    /** Its place among the open tabs; null while it is put away. */
     val tab: Int? = null,
     /** It came from a Deck Depot deck, or was put there. */
     val inDepot: Boolean = false,
-    /** Cards changed since (Decision 149 Q5); counted for an open tab only. */
+    /** Cards changed since (the owner's choice); counted for an open tab only. */
     val changed: Int = 0,
 )
 

@@ -14,7 +14,7 @@ import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 /**
- * What a cost decides — PHASE_06 §6.91, §6.105.
+ * What a cost decides
  *
  * Forge asks this while paying for something. The generated base
  * refuses every cost type loudly, and this overrides only the ones
@@ -55,7 +55,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         this.authorisedSeat = authorisedSeat;
     }
 
-    // ---- spec 0243 (Decision 106, S3 C): a cost is one move --------------------------------
+    // ---- spec 0243 (the owner's choice): a cost is one move --------------------------------
 
     /**
      * What a visit is for. LIVE: one part, asked and paid at once. SCOUT: what
@@ -426,7 +426,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         return null;
     }
 
-    /** Spec 0057, item 7 -- Forge reveals these to the other players next: who revealed what, and for what. */
+    /** Forge reveals these to the other players next: who revealed what, and for what. */
     void revealingNow(PaymentDecision decided) {
         if (!decided.cards.isEmpty()) {
             host.questionFacts.payingByReveal(decided.cards, player, ability);
@@ -686,7 +686,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Spec 0199 -- choose a colour as a cost: Specialize (Skanos, Dragon
+     * Choose a colour as a cost: Specialize (Skanos, Dragon
      * Vassal and the other 18 Alchemy Baldur's Gate cards). Forge builds
      * the cost from the keyword (CardFactoryUtil, "ChooseColor<1>"), not
      * from a card script. Asked as Forge's own human path asks it
@@ -700,7 +700,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     public PaymentDecision visit(forge.game.cost.CostChooseColor cost) {
         int n = cost.getAbilityAmount(ability);
         forge.card.ColorSet picked = choice("choose a color", () -> {
-            // The window points at the card being specialized (spec 0173).
+            // The window points at the card being specialized.
             host.questionFacts.offerSubject(ability);
             return player.getController().chooseColors(
                     source.getName() + ": choose a color.", ability, n, n, forge.card.ColorSet.WUBRG);
@@ -708,7 +708,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         return picked == null || picked.countColors() < n ? null : PaymentDecision.colors(picked);
     }
 
-    // --- spec 0208 (Phase 12 Decision 81): the selection rules ---------------------------
+    // --- The owner's choice: the selection rules ---------------------------
 
     /** Cards chosen, or null (the cost backed out of) as Forge's "could not pay". */
     static PaymentDecision paid(java.util.List<Card> chosen) {
@@ -722,7 +722,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Phase 9 Amendment 13 (item 3) -- the question names whose cost it is:
+     * The question names whose cost it is:
      * "Wirewood Symbiote: return an Elf to its owner's hand to pay its cost."
      */
     String costPrompt(String prompt) {
@@ -738,7 +738,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Spec 0208 (Phase 12 Decision 81, safety net A) -- a cost this adapter
+     * The owner's choice (safety net A): a cost this adapter
      * cannot answer yet. On a player's own spell or ability (not an effect,
      * not a trigger) not paying is always a legal answer: it returns null,
      * as a Cancel does, so Forge takes the spell or ability back and refunds
@@ -747,7 +747,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * the other player is told nothing; admins get the loud line and the
      * REACHED_COSTS record. A cost paid as an effect or a trigger (an
      * "unless", cumulative upkeep) still stops the match loudly: there, not
-     * paying has consequences the player did not choose (§6.105, STUB-002).
+     * paying has consequences the player did not choose (STUB-002).
      */
     @Override
     protected PaymentDecision refuse(String costType) {
@@ -807,14 +807,13 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     @Override
     public PaymentDecision visit(forge.game.cost.CostRollDice cost) {
         int amount = cost.getAbilityAmount(ability);
-        // Spec 0113 (W1-238) -- "Roll a six-sided die for Clay Golem?", "Roll 2 six-sided dice ..."
+        // "Roll a six-sided die for Clay Golem?", "Roll 2 six-sided dice ..."
         return confirm("Roll " + diceWords(amount, cost.getType()) + " for "
                 + source.getName() + "?") ? PaymentDecision.number(amount) : null;
     }
 
     /**
-     * Spec 0113 (W1-238) -- "a 6-sided die", "2 dice with 6 sides" ([sides] Forge's "6"); spec 0232:
-     * digits, and two numbers never side by side ("2 6-sided dice").
+     * "a 6-sided die", "2 dice with 6 sides" ([sides] Forge's "6"); digits, and two numbers never side by side ("2 6-sided dice").
      */
     public static String diceWords(int amount, String sides) {
         int faces;
@@ -873,7 +872,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Spec 0070 -- one pick of a cost paid card by card: a card, a card
+     * One pick of a cost paid card by card: a card, a card
      * picked before taken back ([back]), or neither (a pass, or Done).
      */
     record Pick(Card card, Card back, boolean done) {
@@ -883,7 +882,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Spec 0236 (E7, Decision 37) -- cards of [list] one at a time until they
+     * The owner's choice: cards of [list] one at a time until they
      * are [enough], then more or Done (crew, collect evidence, "tap any
      * number"). Null when the player backs out, at any point: Cancel never
      * pays. The last card left is no Done either: several picked wait for it,
@@ -928,7 +927,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * cards picked for it ([chosen] so far; [pay] null: a single pick with
      * nothing picked before it). With [done], "Done" may end the picking.
      *
-     * Spec 0070 -- the question carries the cards picked so far and what
+     * The question carries the cards picked so far and what
      * the cost does to them (QuestionFacts.offerPicking; to this seat only, as
      * the whole question goes), and accepts a take-back of any of them.
      */
@@ -938,7 +937,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * The same; spec 0175 (Decision 36): with [needed] above zero the
+     * The same; spec 0175 (the owner's choice): with [needed] above zero the
      * picking says how many the cost needs ("1 of 2" in the window).
      */
     Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
@@ -947,7 +946,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * The same; spec 0208 -- [why]: the cards a selection rule refuses now,
+     * The same; [why]: the cards a selection rule refuses now,
      * by object id, with the reason (a click on one shakes and says it).
      */
     Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
@@ -955,7 +954,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         java.util.LinkedHashMap<String, Card> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (Card card : cards) {
-            // §6.46 -- typed, like every other object id.
+            // Typed, like every other object id.
             String id = "cost:card:" + card.getId();
             byId.put(id, card);
             labels.put(id, CardNames.nameFor(card, player.getView()));
@@ -1034,14 +1033,14 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * Exactly N cards out of a list Forge built, one question each.
      *
      * One at a time for the same reason every multi-select is
-     * (§6.105): each answer is one option the gate can check. A
+     * : each answer is one option the gate can check. A
      * pass at any point cancels the cost, as Forge's own input
      * allows.
      */
     java.util.List<Card> pickCards(CostPicks.Pay pay,
             forge.game.card.CardCollectionView cards, int needed, String kind, String prompt) {
         return choice(CostWords.which(prompt), cards, needed, leaves(pay),
-                // Spec 0243 -- a card another part of this cost can't do without is refused, with the reason.
+                // A card another part of this cost can't do without is refused, with the reason.
                 () -> leaves(pay) && wantedLater(cards)
                         ? cardCosts.askByRule(cards, needed, pay, kind, prompt, this::neededLater)
                         : askCards(pay, cards, needed, kind, prompt),
@@ -1050,16 +1049,16 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
     private java.util.List<Card> askCards(CostPicks.Pay pay,
             forge.game.card.CardCollectionView cards, int needed, String kind, String prompt) {
-        // Phase 9 Amendment 13 (item 3) -- say whose cost this is and that it
+        // Say whose cost this is and that it
         // is one: "Wirewood Symbiote: return an Elf to its owner's hand to
         // pay its cost." A target asked just before was for something else.
         prompt = costPrompt(prompt);
         java.util.List<Card> chosen = new java.util.ArrayList<>();
         while (true) {
             while (chosen.size() < needed) {
-                // Spec 0070 -- what is left is the list less what is picked: a
-                // card taken back is offered again. Spec 0267 (Decision 138, A-06):
-                // the window shows its own count ("0 of 2"), so the line says no
+                // What is left is the list less what is picked: a
+                // card taken back is offered again.
+                // The owner's choice: the window shows its own count ("0 of 2"), so the line says no
                 // "(1 of 2)" of its own.
                 Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt, false, needed);
                 if (next.back() != null) {
@@ -1071,7 +1070,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
                 }
                 chosen.add(next.card());
             }
-            // Spec 0175 (Decision 37) -- several cards: never paid at the count by
+            // The owner's choice: several cards: never paid at the count by
             // themselves. "Done" pays; a click on a picked card takes it back; a
             // pass still backs out of the cost, as on every question before it.
             if (!CostPicks.waitsForDone(needed, chosen.size(), true)) {
@@ -1092,7 +1091,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Spec 0236 (E6) -- a cost that must be paid: "When you cast a spell,
+     * A cost that must be paid: "When you cast a spell,
      * sacrifice Standstill. If you do, ..." (CR 118.12; Forge's
      * Cost#isMandatory, as its own human path reads it). Nothing to agree to,
      * and no Cancel on which card pays it.
@@ -1104,7 +1103,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * A yes/no the player actually answers.
      *
-     * Spec 0057, item 3 -- by the card, with what the ability does as its
+     * By the card, with what the ability does as its
      * line and the cost's own action as the yes ("Sacrifice"); the pass is
      * the page's "Cancel".
      */

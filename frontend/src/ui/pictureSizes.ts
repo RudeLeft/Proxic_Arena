@@ -1,4 +1,4 @@
-// Spec 0168 (owner 2026-12-07, by prompt) -- one size standard for player
+// The owner's choice: one size standard for player
 // pictures and deck icons, AGENTS.md UI-008.
 //
 // Every player picture (avatar) and deck icon in the Arena is one of these
@@ -12,7 +12,7 @@
 // The game screen is drawn as one picture that scales with the screen's
 // height (the right-hand column in 900-pixel units, ×1.2 at 1080). Its faces
 // are the standard size at 1920×1080 and grow with the table above that
-// (spec 0168 Q5 A): inRail() turns a standard size into the column's units.
+// : inRail() turns a standard size into the column's units.
 
 /** XS 28 -- chat faces, report-window rows. */
 export const PICTURE_XS = 28;
@@ -25,9 +25,9 @@ export const PICTURE_L = 80;
 /** XL 120 -- the Account profile picture and the open deck's header icon. */
 export const PICTURE_XL = 120;
 
-/** Spec 0019 F2 — the one size for pictures in lists, and deck icons in rooms. */
+/** The one size for pictures in lists, and deck icons in rooms. */
 export const ICON = PICTURE_S;
-/** Spec 0020 — the one size for featured pictures: lobby seats, the Hall's places and belt. */
+/** The one size for featured pictures: lobby seats, the Hall's places and belt. */
 export const SEAT_AVATAR = PICTURE_M;
 
 /** The five, smallest first. */

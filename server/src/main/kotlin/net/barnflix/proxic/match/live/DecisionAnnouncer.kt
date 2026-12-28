@@ -17,7 +17,7 @@ import net.barnflix.proxic.match.worker.WorkerEvent
  */
 interface DecisionAnnouncer {
     /**
-     * Spec 0047 — to whoever is watching (the public view, a step):
+     * To whoever is watching (the public view, a step):
      * never anything addressed to a player.
      */
     suspend fun spectate(
@@ -25,7 +25,7 @@ interface DecisionAnnouncer {
         message: kotlinx.serialization.json.JsonObject,
     ) = Unit
 
-    /** §6.40 — the viewer's own state, to that viewer alone. */
+    /** The viewer's own state, to that viewer alone. */
     suspend fun snapshot(
         matchId: java.util.UUID,
         userId: java.util.UUID,
@@ -61,7 +61,7 @@ interface DecisionAnnouncer {
      * The gate said no, after the server had said yes.
      *
      * Only reachable by the authorised user: anybody else was
-     * stopped before the worker was troubled (§6.102).
+     * stopped before the worker was troubled.
      */
     suspend fun refused(
         matchId: java.util.UUID,
@@ -71,7 +71,7 @@ interface DecisionAnnouncer {
     )
 
     /**
-     * P6-AG — search results, to the user who searched.
+     * Search results, to the user who searched.
      *
      * A default rather than abstract: most announcers in tests do
      * not care, and nothing is lost by a result that goes nowhere.
@@ -83,11 +83,11 @@ interface DecisionAnnouncer {
     ) = Unit
 
     /**
-     * P11-D6 (spec 0119) -- a board or step message already made (stamped
+     * A board or step message already made (stamped
      * `sentAt`, kept for a resume: SeatReplay), to that viewer alone. A
      * default that sends it as [snapshot] or [step] would (the tests'
      * announcers); the hub sends the message itself, its id and time kept.
-     * Spec 0127 -- also an AWAY_END_REFUSED, to the player who pressed End
+     * Also an AWAY_END_REFUSED, to the player who pressed End
      * the game (MatchDecisions): sent as it is, nothing kept.
      */
     suspend fun deliver(
@@ -102,14 +102,14 @@ interface DecisionAnnouncer {
         }
     }
 
-    /** AMENDMENT 13 — a step change, to every participant. A default, like [options]. */
+    /** A step change, to every participant. A default, like [options]. */
     suspend fun step(
         matchId: java.util.UUID,
         userId: java.util.UUID,
         state: kotlinx.serialization.json.JsonObject,
     ) = Unit
 
-    /** §7.55 — Forge would not take this player's concession, and why. A default, like [options]. */
+    /** Forge would not take this player's concession, and why. A default, like [options]. */
     suspend fun concedeRefused(
         matchId: java.util.UUID,
         userId: java.util.UUID,
@@ -117,7 +117,7 @@ interface DecisionAnnouncer {
     ) = Unit
 
     /**
-     * Spec 0002 — which seat is being asked now, or null: nobody is, the
+     * Which seat is being asked now, or null: nobody is, the
      * rules engine is working. Public, to every participant: who is
      * thinking is what a real table shows, and nothing about the question
      * travels. A default, like [options].

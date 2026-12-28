@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0277 (Phase 13 step 7, Decision 153) -- the deck stats' numbers equal
+// The owner's choice: the deck stats' numbers equal
 // the Windows app's: its tests of mtgdb/deck/analysis.py
 // (Proxic_Deck_Builder/tests/test_deck_architecture.py: the double-faced
 // statistics, the probability guards and main()'s domain deck;
@@ -46,7 +46,7 @@ function card(
 const comb = (n: number, k: number): number => (k === 0 ? 1 : (comb(n, k - 1) * (n - k + 1)) / k);
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 12);
 
-describe("F-0277-A the Windows app's analysis tests, ported", () => {
+describe("the Windows app's analysis tests, ported", () => {
   it("a card is classified by the face it is played from, not both faces", () => {
     const deck = [
       card("Growing Rites of Itlimoc", 4, {
@@ -197,7 +197,7 @@ const rakdos: StatLine[] = RAKDOS.map(
 );
 const rakdosCards = rakdos.map((l) => l.card);
 
-describe("F-0277-B Rakdos Goblins (Canvas 79) gives the canvas's numbers", () => {
+describe("Rakdos Goblins gives the canvas's numbers", () => {
   it("types, curve, average, colors, lands and Krenko's odds", () => {
     const a = analyzeDeck(rakdosCards);
     expect(a.types).toEqual({ Creatures: 26, Instants: 10, Sorceries: 4, Lands: 20 });
@@ -218,7 +218,7 @@ describe("F-0277-B Rakdos Goblins (Canvas 79) gives the canvas's numbers", () =>
   });
 });
 
-describe("F-0277-C the window, as a player reads it", () => {
+describe("the window, as a player reads it", () => {
   const open = () =>
     render(<BuilderStats name="Rakdos Goblins" lines={rakdos} onClose={() => {}} />);
   const section = (title: string) => screen.getByText(title).closest("section")!;

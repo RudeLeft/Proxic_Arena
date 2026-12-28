@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0089 -- the parts that are the game screen's: the end of the game
-// (F-0089-A: the banner held until the last hit has landed, the loser's
+// The parts that are the game screen's: the end of the game
+// (the banner held until the last hit has landed, the loser's
 // shield breaking or the poison ring closing, the winner's plate flaring),
-// the opening-hand window lasting the whole opening (F-0089-B), the turn
-// ladder gliding back for an extra combat and its report (F-0089-C). The
+// the opening-hand window lasting the whole opening, the turn
+// ladder gliding back for an extra combat and its report. The
 // real game screen, its socket replaced, handed the boards the worker sends.
 // (Harness as fixes0088screen's.)
 
@@ -179,9 +179,9 @@ const bob = (over: Record<string, unknown> = {}) => ({
 });
 const alice = { seat: 1, name: "Alice", life: 20, handCount: 3, libraryCount: 41 };
 
-// --- F-0089-A: the end of the game ---------------------------------------------------------------
+// --- the end of the game ---------------------------------------------------------------
 
-describe("F-0089-A · the game ends: banner after the last hit; the shield breaks; the winner flares", () => {
+describe("the game ends: banner after the last hit; the shield breaks; the winner flares", () => {
   it("the result is read from the game's outcome, never from life totals", () => {
     const board = reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",
@@ -361,13 +361,13 @@ describe("F-0089-A · the game ends: banner after the last hit; the shield break
   });
 });
 
-// --- F-0089-C: an extra combat ---------------------------------------------------------------------
+// --- an extra combat ---------------------------------------------------------------------
 
-describe("F-0089-C · an extra combat: the report window, the ladder's light gliding back", () => {
+describe("an extra combat: the report window, the ladder's light gliding back", () => {
   it("Relentless Assault: Main 2 back to Combat glides (not placed); the window says so with the card", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
-    // Amendment 1: the window is the other player's -- Alice watching Bob's extra combat.
+    // The window is the other player's -- Alice watching Bob's extra combat.
     send(state({ turn: 8, phase: "MAIN2", activeSeat: 2 }));
     expect(c.querySelector(".gs-steps")!.getAttribute("data-step")).toBe("Main 2");
     send(
@@ -404,9 +404,9 @@ describe("F-0089-C · an extra combat: the report window, the ladder's light gli
   });
 });
 
-// --- F-0089-B: one opening-hand window for the whole opening ---------------------------------------
+// --- one opening-hand window for the whole opening ---------------------------------------
 
-describe("F-0089-B · the opening-hand window deals, sweeps back, deals again and lasts the whole opening", () => {
+describe("the opening-hand window deals, sweeps back, deals again and lasts the whole opening", () => {
   let asked = 100;
   const hand = (from: number) =>
     Array.from({ length: 7 }, (_, i) => ({

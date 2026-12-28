@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0254 item 7 (owner 2026-12-20, Canvas 51 section 5, "fix both"):
+// Spec 0254 item 7 (the owner's choice: "fix both"):
 // nothing gold rises off a card when a counter lands. Mushroom Watchdogs'
 // ability puts a +1/+1 counter on it and gives it vigilance: the vigilance
 // square grows in place in its own tile (no gold square rising off the
@@ -169,7 +169,7 @@ function resolve() {
   return { view, el };
 }
 
-describe("F-0254-G · a new mark grows in place; nothing rises off the card", () => {
+describe("a new mark grows in place; nothing rises off the card", () => {
   it("vigilance: no square drawn off the card, its own tile grows in as the ability arrives", () => {
     const { view } = resolve();
     const c = view.container;
@@ -197,7 +197,7 @@ describe("F-0254-G · a new mark grows in place; nothing rises off the card", ()
   });
 });
 
-describe("F-0254-H · the counter's number changes when the ability arrives", () => {
+describe("the counter's number changes when the ability arrives", () => {
   it("shows 1 while the ability travels, 2 from the moment its change plays", () => {
     const { view, el } = resolve();
     const c = view.container;
@@ -212,7 +212,7 @@ describe("F-0254-H · the counter's number changes when the ability arrives", ()
     view.rerender(cloneElement(el));
     act(() => redrawSizes());
     expect(shownCount(c)).toBe("2");
-    // Its number pops right then (spec 0078), not before.
+    // Its number pops right then, not before.
     const n = cardOf(c, WATCHDOGS.id).querySelector('[data-counter="P1P1"] .bf-badge-n')!;
     expect(calls.find((x) => x.element === n)!.options.delay).toBe(arrives);
   });
@@ -224,7 +224,7 @@ describe("F-0254-H · the counter's number changes when the ability arrives", ()
   });
 });
 
-describe("F-0254-I · pointing at the stack lights its cards where they are", () => {
+describe("pointing at the stack lights its cards where they are", () => {
   const css = gameText("battlefield.css");
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
     selector: m[1]!.trim(),

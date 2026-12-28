@@ -41,7 +41,7 @@ async function open(): Promise<void> {
       return;
     }
     const text = await readAll(response.body, (arrived) =>
-      // Spec 0274 -- how much has arrived, in the gzipped bytes the page names.
+      // How much has arrived, in the gzipped bytes the page names.
       post({
         type: "progress",
         received: unpacked > 0 ? Math.round((arrived / unpacked) * bytes) : 0,
@@ -100,7 +100,7 @@ async function readAll(
   return parts.join("");
 }
 
-/** Spec 0274 -- the last Search's results, read a stretch at a time. */
+/** The last Search's results, read a stretch at a time. */
 let held: { id: number; results: Int32Array } | null = null;
 
 /** Answers [ask] by [work]; one that goes wrong is answered as failed, so nothing waits for ever. */

@@ -1,4 +1,4 @@
-// The chat's emoji — spec 0007 (owner 2026-10-24).
+// The chat's emoji (owner 2026-10-24).
 //
 // Two short lists, chosen rather than a library: nothing to download,
 // and the reactions are the server's list too (ChatDesk.kt's

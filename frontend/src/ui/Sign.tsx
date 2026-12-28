@@ -1,4 +1,4 @@
-// Spec 0288 -- the small signs neither of the app's two faces has a letter
+// The small signs neither of the app's two faces has a letter
 // for, drawn as lines in the words' own colour and size (1em), so they are the
 // same on every computer. A sign Inter has (a tick, an arrow, a diamond, a
 // times) stays a letter.

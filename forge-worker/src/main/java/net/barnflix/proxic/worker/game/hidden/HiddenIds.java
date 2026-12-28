@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  * public); its id goes.
  *
  * Hidden here means what the board cannot show this viewer: every library,
- * every sideboard but the viewer's own (spec 0215), and every hand but the viewer's own -- less any card the snapshot's own
+ * every sideboard but the viewer's own, and every hand but the viewer's own -- less any card the snapshot's own
  * lists do show it (`otherHands`: Forge's own permission, Mindslaver or a
  * revealed hand). A card that no longer exists (a token gone from the
  * battlefield) is in no hidden zone, and keeps its id: the page still flies
@@ -60,9 +60,9 @@ public final class HiddenIds {
      */
     private static final List<String> BOARD = List.of(
             "battlefield", "hand", "otherHands", "casting", "graveyard", "exile", "command",
-            // Spec 0088 (Q4 C) -- a library's top card, sent only to a viewer Forge lets see it.
+            // A library's top card, sent only to a viewer Forge lets see it.
             "libraryTop",
-            // Spec 0215 -- the viewer's own sideboard (sent to its owner alone) and
+            // The viewer's own sideboard (sent to its owner alone) and
             // the chosen companions (public, in the command zone).
             "sideboard", "companions");
 
@@ -78,7 +78,7 @@ public final class HiddenIds {
         Set<String> out = new HashSet<>();
         for (Map.Entry<Integer, Map<String, List<Integer>>> player : players.entrySet()) {
             for (Map.Entry<String, List<Integer>> zone : player.getValue().entrySet()) {
-                // Spec 0215 -- a sideboard is hidden as a hand is: from all but its owner.
+                // A sideboard is hidden as a hand is: from all but its owner.
                 boolean hidden = "library".equals(zone.getKey())
                         || (("hand".equals(zone.getKey()) || "sideboard".equals(zone.getKey()))
                                 && !player.getKey().equals(viewer));
@@ -113,7 +113,7 @@ public final class HiddenIds {
     }
 
     /**
-     * Spec 0103, items 1-2 (owner option A, 2026-11-18) -- a report card's
+     * The owner's choice: a report card's
      * link to the card on the table (`table`, ActionReports) stays only while
      * THIS snapshot's own board lists show that card: the [BOARD] lists'
      * cards' own ids (battlefield, hand, otherHands, casting, graveyard,
@@ -212,7 +212,7 @@ public final class HiddenIds {
     }
 
     /**
-     * The cards Forge showed this viewer (`reveal`, spec 0045: Goblin
+     * The cards Forge showed this viewer (`reveal`, Goblin
      * Ringleader's four) stay in the tray when they have gone on to a hand
      * or a library -- that is the reveal's point -- but under a stand-in id,
      * "reveal:KEY:I", never the card's own: the way Phase 9 Amendment 12's

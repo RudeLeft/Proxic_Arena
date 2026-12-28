@@ -22,7 +22,7 @@ public final class GameEnd {
     }
 
     /**
-     * §6.189 — the game is spinning rather than progressing.
+     * The game is spinning rather than progressing.
      *
      * Recorded as a failure before the controller throws, so the
      * reason survives: a bare exception out of the game thread
@@ -35,7 +35,7 @@ public final class GameEnd {
     }
 
     /**
-     * Spec 0172 (Decision 33) -- where the FIRST failure happened (whereNow at
+     * The owner's choice: where the FIRST failure happened (whereNow at
      * that moment), for the record: a crash's or a runaway's own message does
      * not say it (failUnsupported writes it into its message).
      */
@@ -43,7 +43,7 @@ public final class GameEnd {
             new java.util.concurrent.atomic.AtomicReference<>();
 
     /**
-     * The game thread died — §6.15, §6.162.
+     * The game thread died
      *
      * A crashed game is a reported result, never a silent hang.
      *
@@ -59,7 +59,7 @@ public final class GameEnd {
     public void recordCrash(Throwable t) {
         if (gameHost.failure.compareAndSet(null, t)) {
             failedWhere.compareAndSet(null, whereNow());
-            // Spec 0236 (E12) -- the record keeps one line; the log keeps where
+            // The record keeps one line; the log keeps where
             // in the code (admins only). Not for a game a player conceded.
             if (!gameHost.gate().closed()) {
                 t.printStackTrace();
@@ -68,7 +68,7 @@ public final class GameEnd {
     }
 
     /**
-     * §6.105, §6.106 — Forge asked for an interaction this
+     * Forge asked for an interaction this
      * adapter cannot represent.
      *
      * Recorded rather than relied upon to propagate. The adapter
@@ -128,7 +128,7 @@ public final class GameEnd {
         }
     }
 
-    /** Spec 0172 -- one stack entry for the failure record: "Boggart Shenanigans's trigger (Bob)". */
+    /** One stack entry for the failure record: "Boggart Shenanigans's trigger (Bob)". */
     private static String stackEntryWords(forge.game.spellability.SpellAbility sa) {
         StringBuilder b = new StringBuilder(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName());
         if (sa.isTrigger()) {
@@ -143,9 +143,9 @@ public final class GameEnd {
     }
 
     /**
-     * Spec 0172 (Phase 12 Standard 3, Decision 33: "Makes sure that the
+     * The owner's choice ("Makes sure that the
      * logging on the issue is good so that the admin can determine the
-     * problem later") -- where a failure happened, for the admins' record:
+     * problem later"): where a failure happened, for the admins' record:
      * the turn and whose it was, the step, the card (the one resolving or on
      * top, and the card the last question was about), and the whole stack,
      * top first. Was (owner 2026-10-22) the top of the stack only. Admins and
@@ -182,7 +182,7 @@ public final class GameEnd {
     void publishEnd(Game finishedGame) {
         GameHost.Result result;
         if (gameHost.failure.get() != null && conceded && finishedGame.isGameOver()) {
-            // §7.55 — Forge had already ended the game when something
+            // Forge had already ended the game when something
             // threw on the way out (a question answered "no" while
             // the game unwound). The result is Forge's; the throw is
             // evidence, kept in stderr, not a reason to call a
@@ -191,10 +191,10 @@ public final class GameEnd {
             gameHost.failure.set(null);
         }
         if (gameHost.failure.get() != null) {
-            // §6.154 — a crashed RUNNING game is FAILED_RUNTIME,
+            // A crashed RUNNING game is FAILED_RUNTIME,
             // not a loss for anybody. Do not record a fake winner.
             //
-            // §6.105, §6.106 — AND RECORD WHY. The commonest
+            // AND RECORD WHY. The commonest
             // cause by far is the adapter's deliberate loud
             // failure: Forge asked for an interaction this
             // protocol cannot represent, and the exception
@@ -211,7 +211,7 @@ public final class GameEnd {
             int concededSeat = 0;
             String lossReason = null;
             for (Player each : finishedGame.getRegisteredPlayers()) {
-                // Spec 0045 -- the loser's reason, Forge's own record.
+                // The loser's reason, Forge's own record.
                 if (each.getOutcome() != null && each.getOutcome().lossState != null) {
                     lossReason = each.getOutcome().lossState.name();
                 }
@@ -219,7 +219,7 @@ public final class GameEnd {
                         && each.getOutcome().altWinSourceName != null) {
                     reason = String.valueOf(each.getOutcome());
                 }
-                // §7.55 — by SEAT, from Forge's own record of why
+                // By SEAT, from Forge's own record of why
                 // this player lost.
                 // By the ORIGINAL lobby player: getLobbyPlayer() is the
                 // current controller's, so a concession during a Mindslaver
@@ -267,7 +267,7 @@ public final class GameEnd {
     }
 
     /**
-     * §6.106 — safe technical evidence, and nothing else.
+     * Safe technical evidence, and nothing else.
      *
      * The exception's CLASS and MESSAGE. For the adapter's own
      * loud failure that message is "... does not implement
@@ -286,12 +286,12 @@ public final class GameEnd {
         String message = failed.getMessage();
         String detail = failed.getClass().getSimpleName()
                 + (message == null ? "" : ": " + message);
-        // Spec 0172 -- where it happened, when the message does not say it.
+        // Where it happened, when the message does not say it.
         String where = failedWhere.get();
         if (where != null && !where.isEmpty() && (message == null || !message.contains(" -- turn "))) {
             detail = detail + where;
         }
-        // §6.189 — the counts, because the ratio between them is
+        // The counts, because the ratio between them is
         // what names a runaway that reached no stub at all.
         if (!gameHost.decisionCounts.isEmpty()) {
             detail = detail + " [asked: " + gameHost.decisionCounts() + "]";
@@ -308,11 +308,11 @@ public final class GameEnd {
         return detail;
     }
 
-    /** Whether a concession ended this game (§7.55). */
+    /** Whether a concession ended this game. */
     private volatile boolean conceded;
 
     /**
-     * PHASE_07 §7.55 — `seat` concedes: FORGE's concession, so Forge
+     * `seat` concedes: FORGE's concession, so Forge
      * declares the winner.
      *
      * What Forge's own client does (PlayerControllerHuman.concede):
@@ -352,7 +352,7 @@ public final class GameEnd {
             return "NO_SEAT";
         }
         Player conceding = player;
-        // Spec 0105 -- a rest on the stack runs this within 20 ms (StackRests#piece
+        // A rest on the stack runs this within 20 ms (StackRests#piece
         // runs the interjections as it waits) and then ends: the game is over.
         gameHost.gate.interject(() -> {
             if (g.isGameOver()) {
@@ -369,7 +369,7 @@ public final class GameEnd {
     }
 
     /**
-     * §6.149 — what FORGE said, not what Arena concluded.
+     * What FORGE said, not what Arena concluded.
      *
      * `getRegisteredPlayers` rather than `getPlayers`: a player who
      * has lost and left is dropped from the latter, so the loser

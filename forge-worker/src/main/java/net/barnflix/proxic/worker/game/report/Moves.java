@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Phase 10 A-00 (Amendments 1 and 3) -- every card that changed zone since
+ * Every card that changed zone since
  * the last snapshot round, as Forge moved it: where from, where to, and why
  * it left the battlefield (destroyed or sacrificed). The page animated by
  * comparing two boards and GUESSED where a card went: a card put into a
@@ -23,7 +23,7 @@ import java.util.Map;
  * draw a card back travelling. (A mill ends in a public graveyard, so it is
  * named.)
  *
- * Phase 10 A-10 (Amendment 13): a card that MERGED into another this round
+ * A card that MERGED into another this round
  * -- melded (Graf Rats with Midnight Scavengers: the Scavengers exiled, the
  * Rats back as Chittering Host) or mutated (Gemrazer from the stack into
  * the merged zone, over or under Grizzly Bears) -- carries `into`, the
@@ -63,7 +63,7 @@ public final class Moves {
         }
 
         /**
-         * Spec 0078, item 4 -- a creature leaving the battlefield: its power
+         * A creature leaving the battlefield: its power
          * and toughness as it last was there (Forge's last-known information
          * for it), so the page can shrink a creature killed by -4/-4 to 0/0
          * before it shatters. The board already showed both numbers while it
@@ -75,10 +75,10 @@ public final class Moves {
         }
 
         /**
-         * Spec 0061, item 4 -- why it went to a graveyard (`why`: "cycled",
+         * Why it went to a graveyard (`why`: "cycled",
          * "discarded", "countered", "died"...), and the card's name for what
          * the game tells the players. The name is never sent with the move
-         * itself: the board names cards by id. Spec 0097, item 9: the word
+         * itself: the board names cards by id. The word
          * tag it once carried ("Countered by Counterspell") is gone -- no page
          * showed it since 0074/0075.
          */
@@ -88,19 +88,19 @@ public final class Moves {
         }
     }
 
-    /** Spec 0061, item 4 -- Forge's facts about one card going to a graveyard, as MovesWatch#graveFacts reads them. */
+    /** Forge's facts about one card going to a graveyard, as MovesWatch#graveFacts reads them. */
     public record GraveFacts(String from, boolean discarded, boolean cycled, boolean cleanup, String counteredBy,
             boolean sacrificed, boolean destroyed, boolean creature) {
     }
 
     /**
-     * Spec 0061, item 4 -- why a card went to a graveyard, from Forge's facts.
+     * Why a card went to a graveyard, from Forge's facts.
      * From the hand: discarded for its cycling cost ("cycled"), any other
      * discard ("discarded"). From the stack, while another card's spell or
      * ability resolves: "countered". From the battlefield: sacrificed, a
      * creature that died (why "destroyed" kept when Forge destroyed it, as
      * Phase 10 A-00 has it), any other destroyed permanent. Null when none of
-     * these is known (a spell that resolved, a mill). Spec 0097, item 9: the
+     * these is known (a spell that resolved, a mill). The
      * word tag each once carried ("Countered by Counterspell") is gone.
      */
     public static String graveReason(GraveFacts f) {
@@ -118,8 +118,8 @@ public final class Moves {
                 return f.counteredBy() == null ? null : "countered";
             }
             case "battlefield" -> {
-                // Spec 0066, item 6 -- no words from the battlefield: the
-                // shatter (Phase 10 A-04) already shows a card dying, so no
+                // No words from the battlefield: the
+                // shatter already shows a card dying, so no
                 // "Died", "Destroyed" or "Sacrificed" tag and no message.
                 // The why stays (A-00 and A-04 play from it).
                 if (f.sacrificed()) {
@@ -137,7 +137,7 @@ public final class Moves {
     }
 
     /**
-     * Phase 10 A-14 (Amendment 17) -- where in a library a card landed, as
+     * Where in a library a card landed, as
      * Forge put it there: "top" (index 0 of Forge's library list, which is
      * its top) or "bottom" (the last index), read from Forge's own library
      * at the moment Forge reports the move (the event bus is synchronous,
@@ -155,7 +155,7 @@ public final class Moves {
     }
 
     /**
-     * Phase 10 A-14 -- Forge shuffled `seat`'s library: every card that went
+     * Forge shuffled `seat`'s library: every card that went
      * into that library this round is now "shuffled" in (Chaos Warp's
      * card, a tutor's shuffle after a card was put back). Its place is no
      * longer known to anyone, so a top or bottom said earlier is replaced.
@@ -175,7 +175,7 @@ public final class Moves {
     }
 
     /**
-     * Phase 10 A-10 -- each move that merged its card into a permanent,
+     * Each move that merged its card into a permanent,
      * given `into`. `hostOf` maps a card id to the permanent it is part of
      * now (Forge's state as the round is sent). Only a move INTO a merge
      * qualifies -- mutating (to the merged zone), or a meld partner leaving
@@ -201,7 +201,7 @@ public final class Moves {
     }
 
     /**
-     * Spec 0080, item 2 (Q1 A) -- a flicker: a permanent exiled and returned
+     * A flicker: a permanent exiled and returned
      * to the battlefield in one go (Ephemerate, Cloudshift). Forge keeps the
      * card's id through both moves (GameAction#changeZone copies the card
      * with the same id), so the page saw the same card still on the table
@@ -246,14 +246,14 @@ public final class Moves {
             case Stack -> "stack";
             case Command -> "command";
             case Merged -> "merged";
-            // Spec 0215 -- a wish's card out of the sideboard, Wizened Arbiter's into it.
+            // A wish's card out of the sideboard, Wizened Arbiter's into it.
             case Sideboard -> "sideboard";
             default -> "other";
         };
     }
 
     /**
-     * Spec 0082 -- a token spell (a prepared spell, a "cast a copy") put into
+     * A token spell (a prepared spell, a "cast a copy") put into
      * a graveyard as it leaves the stack ceases to exist there at once (CR
      * 704.5d): it goes nowhere, as a copied spell does.
      */
@@ -280,7 +280,7 @@ public final class Moves {
     }
 
     /**
-     * The moves as `viewer` may know them. Spec 0084 -- `spent`: the cards
+     * The moves as `viewer` may know them. `spent`: the cards
      * sacrificed this round that were spent (Spent.isSpent: a cost, their
      * own ability, a Saga's end): their move off the battlefield says
      * `spent: true`, with the card only, so the page folds them away
@@ -307,12 +307,12 @@ public final class Moves {
             if (named && move.into() != null) {
                 entry.addProperty("into", "card:" + move.into());
             }
-            // Spec 0080 -- a flicker went by way of this exile (public: the
+            // A flicker went by way of this exile (public: the
             // card was on the table at both ends).
             if ("flickered".equals(move.why()) && move.via() != null) {
                 entry.add("via", place("exile", move.via()));
             }
-            // Spec 0078, item 4 -- a creature's last power and toughness on
+            // A creature's last power and toughness on
             // the battlefield, with the card only (the board showed them).
             if (named && "battlefield".equals(move.from()) && move.power() != null && move.toughness() != null) {
                 JsonObject last = new JsonObject();
@@ -320,7 +320,7 @@ public final class Moves {
                 last.addProperty("toughness", move.toughness());
                 entry.add("last", last);
             }
-            // Phase 10 A-14: where in the library it went. Public, as the
+            // Where in the library it went. Public, as the
             // move into a library is (Griptide puts it on top for both
             // players to see; the other player's Brainstorm puts two cards
             // on top, which both players see too): sent with or without

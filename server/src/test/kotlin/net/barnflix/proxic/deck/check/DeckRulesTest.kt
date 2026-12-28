@@ -14,7 +14,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0021 — the deck rules: read once per Forge, from the worker. */
+/** The deck rules: read once per Forge, from the worker. */
 class DeckRulesTest {
     private val pool =
         Json
@@ -74,7 +74,7 @@ class DeckRulesTest {
     }
 
     /**
-     * Specs 0023 and 0024 (F-0023-E, F-0024-E) — neither changes the Forge
+     * Neither changes the Forge
      * commit, so the pool revision is what makes a server holding the
      * revision-2 pool ask its worker again: the kept file is not read.
      */
@@ -92,7 +92,7 @@ class DeckRulesTest {
                 asked++
                 pool
             }, forgeCommit = "ffff").document()!!
-        // Spec 0218: revision 5 (sticker cards in the pool); revision 2 is still never served.
+        // Revision 5 (sticker cards in the pool); revision 2 is still never served.
         assertEquals(5, DeckRules.POOL_REVISION)
         assertEquals(1, asked, "the revision-2 pool is not served")
         assertEquals(listOf(listOf("M10 146")), printings(document))

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ErrorBoundary } from "./ErrorBoundary";
 
 /**
- * Error boundary — PHASE_01 §1.109.
+ * Error boundary
  *
  * The failure being prevented is a WHITE PAGE: without a boundary, a
  * render error unmounts the whole tree and the user gets an empty
@@ -42,7 +42,7 @@ describe("ErrorBoundary", () => {
     expect(screen.getByRole("button", { name: "Reload the Page" })).toBeDefined();
     // The heading proves the page is still a page, not an empty body.
     expect(screen.getByRole("heading", { name: "Something Went Wrong" })).toBeDefined();
-    // Spec 0244: the sign-in pages' look, with the logo.
+    // The sign-in pages' look, with the logo.
     expect(document.querySelector(".pa-signin .pa-signin-logo img")).not.toBeNull();
   });
 

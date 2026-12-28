@@ -6,7 +6,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.path
 import io.ktor.util.AttributeKey
 
-// Spec 0241 -- the address a request asks for, read once, as the routes
+// The address a request asks for, read once, as the routes
 // read it.
 //
 // Ktor's routing takes an address one part at a time: it decodes each

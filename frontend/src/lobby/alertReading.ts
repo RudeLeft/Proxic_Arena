@@ -1,4 +1,4 @@
-// The reading behind Admin's red dot -- spec 0298: one for the card list
+// The reading behind Admin's red dot: one for the card list
 // (cardList.ts) and one for the picture copy (pictureCopy.ts). The header and
 // the Admin page share it: read at most every five minutes while a page is
 // seen, and at once by the Admin page's own reads (so the dot goes as soon

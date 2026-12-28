@@ -1,10 +1,10 @@
-// The Admin page's Discord box (spec 0155): its settings, and the line that says how Discord is.
+// The Admin page's Discord box: its settings, and the line that says how Discord is.
 
 import { counted } from "../base/words";
 import { adminAct, adminRead } from "./adminCall";
 import type { Tone } from "./tone";
 
-/** Spec 0155 — Discord's voice channels: connected, not set up, or the problem, and the last error. */
+/** Discord's voice channels: connected, not set up, or the problem, and the last error. */
 export interface DiscordStatus {
   state: "NOT_SET_UP" | "CONNECTING" | "CONNECTED" | "PROBLEM";
   detail?: string | null;
@@ -12,7 +12,7 @@ export interface DiscordStatus {
   lastErrorAt?: string | null;
 }
 
-/** Spec 0155 — the Discord line's words: what it says, and its state word with its tone. */
+/** The Discord line's words: what it says, and its state word with its tone. */
 export function discordLine(
   status: DiscordStatus | undefined,
   now: number = Date.now(),
@@ -36,7 +36,7 @@ export function discordLine(
       };
     default:
       return {
-        // Spec 0155 Amendment 1 — the box beside it is where they go now.
+        // The box beside it is where they go now.
         value:
           "Voice channels for each table. Follow the steps in the Discord setup guide, then paste the 4 things here.",
         state: ["Not set up", "plain"],
@@ -62,9 +62,9 @@ export interface DiscordSettingsView {
   /** ADMIN (this box), SERVER (the settings file on Unraid, the box never saved) or NONE. */
   source: "ADMIN" | "SERVER" | "NONE";
   status: DiscordStatus;
-  /** Spec 0156 — the app's Client Secret is saved (never the secret); absent from an older server. */
+  /** The app's Client Secret is saved (never the secret); absent from an older server. */
   secretSaved?: boolean;
-  /** Spec 0156 — the address for the Developer Portal's OAuth2 Redirects. */
+  /** The address for the Developer Portal's OAuth2 Redirects. */
   redirectUrl?: string;
 }
 
@@ -73,7 +73,7 @@ interface DiscordSettingsInput {
   key: string | null;
   serverId: string;
   inviteUrl: string;
-  /** Spec 0156 — a null secret keeps the saved one. */
+  /** A null secret keeps the saved one. */
   clientSecret: string | null;
 }
 

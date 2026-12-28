@@ -19,8 +19,8 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Every card Forge can play, and every printing of it Forge accepts —
- * spec 0021.
+ * Every card Forge can play, and every printing of it Forge accepts.
+ *
  *
  * The Deck Builder warns about a card Arena cannot play and picks a
  * printing Arena accepts. It used to do both from a list it rebuilt
@@ -43,18 +43,17 @@ import java.util.TreeSet;
  * <p>Spec 0024: import accepts any printing of a listed card, so the
  * printings matter only for a card marked {@code printingMatters}, whose
  * printing changes what it does; for the rest they are what Forge has.
- * Spec 0023: the order is real now that Forge reads each edition's own
+ * The order is real now that Forge reads each edition's own
  * type (it read every one as a custom set).
  *
  * <p>Contraptions and Attractions are filed with Forge's variant cards;
  * they are included, as {@code ForgeRuntime.lookup} includes them, and
  * no other variant card is (a plane or a scheme stays unplayable).
  *
- * <p>Spec 0129 left a card that uses stickers out; spec 0218 (Phase 12
- * Decision 92) puts them back: Arena gives a sticker deck its sheets, so the
+ * <p>Spec 0129 left a card that uses stickers out; spec 0218 (the owner's choice) puts them back: Arena gives a sticker deck its sheets, so the
  * 45 cards are playable and the Deck Builder learns it from the pool.
  *
- * <p>Spec 0215: {@code sideboard} on a card that uses one -- USES (it reaches
+ *<p>Spec 0215: {@code sideboard} on a card that uses one -- USES (it reaches
  * outside the game, or puts a card there) or COMPANION -- so the Deck Builder
  * sends a deck's sideboard only when something in the deck can use it.
  */
@@ -126,7 +125,7 @@ final class CardPool {
         return pool;
     }
 
-    /** The preference whose order the printings follow (spec 0022). */
+    /** The preference whose order the printings follow. */
     static final CardDb.CardArtPreference ORDER = CardDb.CardArtPreference.LATEST_ART_CORE_EXPANSIONS_REPRINT_ONLY;
 
     /** Forge's own preference between editions, then the printing's code and number. */
@@ -173,7 +172,7 @@ final class CardPool {
         final TreeSet<String> faces = new TreeSet<>();
         final String section;
         final boolean printingMatters;
-        /** Spec 0215 -- USES or COMPANION ({@code Resolution.sideboardUse}), else null. */
+        /** USES or COMPANION ({@code Resolution.sideboardUse}), else null. */
         final String sideboard;
         final TreeSet<String> seen = new TreeSet<>();
         final List<Printing> printings = new ArrayList<>();
@@ -200,12 +199,12 @@ final class CardPool {
             if (section != null) {
                 one.addProperty("section", section);
             }
-            // Spec 0024: any printing of a card is accepted, except one
+            // Any printing of a card is accepted, except one
             // whose printing changes what it does; that one must be listed.
             if (printingMatters) {
                 one.addProperty("printingMatters", true);
             }
-            // Spec 0215: how the card uses a sideboard, so the Deck Builder
+            // How the card uses a sideboard, so the Deck Builder
             // sends one only when something in the deck can use it.
             if (sideboard != null) {
                 one.addProperty("sideboard", sideboard);

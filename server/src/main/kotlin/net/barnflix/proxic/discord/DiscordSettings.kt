@@ -5,8 +5,8 @@ import net.barnflix.proxic.auth.mail.SecretBox
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0155 Amendment 1 (owner, by prompt, 2026-12-06: "Build the Admin
-// box") — the Discord bot's settings, typed into Admin → Server and Checks
+// (owner, by prompt, 2026-12-06: "Build the Admin
+// box") the Discord bot's settings, typed into Admin → Server and Checks
 // rather than the server's settings file, so switching Discord on needs no
 // terminal, no restart and no Update.
 //
@@ -28,9 +28,9 @@ data class DiscordSettingsView(
     val source: String = "NONE",
     /** The Discord line: connected, not set up, or the problem. */
     val status: DiscordStatusView = DiscordStatusView("NOT_SET_UP"),
-    /** Spec 0156 — the app's Client Secret is kept (never the secret itself). */
+    /** The app's Client Secret is kept (never the secret itself). */
     val secretSaved: Boolean = false,
-    /** Spec 0156 — the address to paste into the Developer Portal's OAuth2 Redirects. */
+    /** The address to paste into the Developer Portal's OAuth2 Redirects. */
     val redirectUrl: String = "",
 )
 
@@ -40,7 +40,7 @@ data class DiscordSettingsInput(
     val key: String? = null,
     val serverId: String = "",
     val inviteUrl: String = "",
-    /** Spec 0156 — the app's Client Secret; null or blank keeps the saved one. */
+    /** The app's Client Secret; null or blank keeps the saved one. */
     val clientSecret: String? = null,
 )
 
@@ -48,7 +48,7 @@ sealed interface DiscordSave {
     data class Saved(
         /** A new key was pasted (never the key itself). */
         val keyReplaced: Boolean,
-        /** Spec 0156 — a new Client Secret was pasted (never the secret itself). */
+        /** A new Client Secret was pasted (never the secret itself). */
         val secretReplaced: Boolean = false,
     ) : DiscordSave
 
@@ -66,7 +66,7 @@ class DiscordSettings(
 ) {
     private val box = secret?.takeIf { it.isNotBlank() }?.let { SecretBox(it, PURPOSE) }
 
-    /** Spec 0156 — the Client Secret's own key, not the bot key's or the email password's. */
+    /** The Client Secret's own key, not the bot key's or the email password's. */
     private val secretBox = secret?.takeIf { it.isNotBlank() }?.let { SecretBox(it, SECRET_PURPOSE) }
 
     private class Row(
@@ -131,7 +131,7 @@ class DiscordSettings(
                 // Blank keeps the key in use: the box's, or the settings file's while the box was never saved.
                 else -> keptKey(sealer) ?: return DiscordSave.Refused(NO_KEY)
             }
-        // Spec 0156 — blank keeps the Client Secret saved before (when it can still be opened).
+        // Blank keeps the Client Secret saved before (when it can still be opened).
         val secretSealed =
             clientSecret?.let(secretSealer::seal)
                 ?: stored()?.secretSealed?.takeIf { secretSealer.open(it) != null }
@@ -232,7 +232,7 @@ class DiscordSettings(
         /** Its own key, not the email password's. */
         const val PURPOSE = "proxic discord settings v1"
 
-        /** Spec 0156 — the Client Secret's own key. */
+        /** The Client Secret's own key. */
         const val SECRET_PURPOSE = "proxic discord client secret v1"
         const val BAD_CLIENT_SECRET =
             "That doesn't look like a Client Secret. Copy it again: Discord Developer Portal → your app → " +

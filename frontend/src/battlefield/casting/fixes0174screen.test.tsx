@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0174 -- Phase 12 Gate 7a, step 1: the five plain bugs of Canvas 11 E0
-// (Standard 5 item 10, Decisions 45-48). The real game screen, its socket
+// The five plain bugs of Canvas 11 E0
+// (the owner's choice). The real game screen, its socket
 // replaced, handed the boards and questions the worker sends.
 //
-// F-0174-A (0.1): the flight lands solid, and its stack card is drawn whole
+// (0.1) the flight lands solid, and its stack card is drawn whole
 //   UNDER it before it goes: never a frame with neither.
-// F-0174-B (0.2): the response countdown (ring and 5 s) starts when the stack
+// (0.2) the response countdown (ring and 5 s) starts when the stack
 //   card has landed, not when the question came; the auto-pass is 5 s after.
-// F-0174-C (0.3): the other player's waiting card is placed for the stack this
+// (0.3) the other player's waiting card is placed for the stack this
 //   viewer sees: beside the readable stack, never over the card it answers.
-// F-0174-D (0.4): a modal spell is the big casting card from its mode question
+// (0.4) a modal spell is the big casting card from its mode question
 //   on; the hand card is not drawn twice; the window points at the big card;
 //   the same element carries on once the game casts it.
 
@@ -264,9 +264,9 @@ function aliceCastsShock(c: HTMLElement) {
   return animations.filter((a) => a.element === leaving(c)).at(-1)!;
 }
 
-// --- F-0174-A -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0174-A (E0 0.1) · no blank frame: the stack card is drawn whole under the flight before it goes", () => {
+describe("(E0 0.1) · no blank frame: the stack card is drawn whole under the flight before it goes", () => {
   it("the flight lands solid; on landing the stack card shows at once (no fade from 0), the flight goes a frame later", () => {
     const c = open("u-1");
     const flight = aliceCastsShock(c);
@@ -304,9 +304,9 @@ describe("F-0174-A (E0 0.1) · no blank frame: the stack card is drawn whole und
   });
 });
 
-// --- F-0174-B -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0174-B (E0 0.2) · the response countdown starts when the card has landed", () => {
+describe("(E0 0.2) · the response countdown starts when the card has landed", () => {
   it("no ring and no 'Resolves in' while the card is in the air; then a whole 5 s, and the pass only after it", () => {
     const c = open("u-1");
     const flight = aliceCastsShock(c);
@@ -337,9 +337,9 @@ describe("F-0174-B (E0 0.2) · the response countdown starts when the card has l
   });
 });
 
-// --- F-0174-C -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0174-C (E0 0.3) · the other player's waiting card, for the stack the viewer sees", () => {
+describe("(E0 0.3) · the other player's waiting card, for the stack the viewer sees", () => {
   it("castingStackBox at the readable size: beside the stack, clear of every card and badge, for 1-5 items", () => {
     for (let n = 1; n <= 5; n += 1) {
       const box = castingStackBox(g, n, STACK_READ_SCALE);
@@ -379,9 +379,9 @@ describe("F-0174-C (E0 0.3) · the other player's waiting card, for the stack th
   });
 });
 
-// --- F-0174-D -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0174-D (E0 0.4) · a modal spell is the big casting card from its mode question on", () => {
+describe("(E0 0.4) · a modal spell is the big casting card from its mode question on", () => {
   const abrade = spell("card:9", 1, "Abrade", { manaCost: "{1}{R}" });
   const modes = {
     prompt: "Choose a mode for Abrade.",
@@ -421,7 +421,7 @@ describe("F-0174-D (E0 0.4) · a modal spell is the big casting card from its mo
     });
     expect(c.querySelector(".bf-read")).toBeNull();
     expect(handSlot.style.transform).toBe(raisedBefore);
-    // The window beside the big card, pointing at it (Decision 35).
+    // The window beside the big card, pointing at it (the owner's choice).
     const bubble = c.querySelector<HTMLElement>(".gs-bubble")!;
     expect(bubble).not.toBeNull();
     const b = styleBox(bubble);

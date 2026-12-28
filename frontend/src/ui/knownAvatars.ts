@@ -1,5 +1,5 @@
-// Who wears which avatar, known before the lobby connection says -- PHASE_11
-// P11-E2 (the owner's report, 2026-11-19: "avatar icons take a few seconds
+// Who wears which avatar, known before the lobby connection says
+// (the owner's report, 2026-11-19: "avatar icons take a few seconds
 // to load on Chrome but load instantly on Firefox").
 //
 // A player's avatar name used to reach a page only with the lobby socket's

@@ -40,8 +40,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Renaming decks and one name per owner — PHASE_07 §7.65, owner
- * decisions 17 and 18. Split from [DeckDepotApiTest] when detekt
+ * Renaming decks and one name per owner (the owner's choice).
+ * Split from [DeckDepotApiTest] when detekt
  * found that class too large; the harness is the same.
  */
 class DeckDepotPhase7ApiTest {
@@ -211,7 +211,7 @@ class DeckDepotPhase7ApiTest {
         path: String,
     ): HttpResponse = client.get(path) { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}") }
 
-    // --- rename and unique names (PHASE_07 §7.65) ---------------------
+    // --- rename and unique names ---------------------
 
     private suspend fun ApplicationTestBuilder.renameAs(
         session: Session,
@@ -289,7 +289,7 @@ class DeckDepotPhase7ApiTest {
     @Test
     fun `existing duplicates stay, but nothing can be renamed into one`() =
         testApplication {
-            // Imported before the rule: left as they are (§7.65).
+            // Imported before the rule: left as they are.
             val first = insertDeck("Twin", "RudeLeft")
             val second = insertDeck("Twin", "RudeLeft")
             val third = insertDeck("Other", "RudeLeft")
@@ -312,7 +312,7 @@ class DeckDepotPhase7ApiTest {
             val recipient = renameAs(signIn("RudeLeft"), deck, "Mine now")
             assertEquals(HttpStatusCode.Forbidden, recipient.status)
             assertTrue(recipient.bodyAsText().contains("DECK_OWNER_REQUIRED"))
-            // §4.65: a stranger's answer is the same as a deck that does not exist.
+            // A stranger's answer is the same as a deck that does not exist.
             assertEquals(HttpStatusCode.NotFound, renameAs(signIn("Casey"), deck, "Mine now").status)
             assertEquals(HttpStatusCode.NotFound, renameAs(signIn("Casey"), UUID.randomUUID(), "x").status)
             assertEquals("Pats_Deck", nameOf(deck))
@@ -350,7 +350,7 @@ class DeckDepotPhase7ApiTest {
             assertEquals("Fine", nameOf(deck))
         }
 
-    // --- the Share list and counts (PHASE_07 Amendment 10) -----------
+    // --- the Share list and counts -----------
 
     @Test
     fun `the owner's share list offers every active player except themselves and current holders`() =
@@ -364,7 +364,7 @@ class DeckDepotPhase7ApiTest {
             val candidates = body.substringAfter("\"candidates\"")
             // Sam can be offered; Pat already holds it, Casey is
             // disabled, and you do not share with yourself.
-            // Spec 0154: an id and the display name, never an email or a username.
+            // An id and the display name, never an email or a username.
             assertTrue(candidates.contains("{\"userId\":\"${userId("Sam")}\",\"displayName\":\"Sam\"}"), body)
             assertFalse(body.contains("@") || body.contains("username"), body)
             assertFalse(candidates.contains("\"Pat\""), body)
@@ -408,7 +408,7 @@ class DeckDepotPhase7ApiTest {
                         ?.let { count -> (count as kotlinx.serialization.json.JsonPrimitive).content }
                 }
             assertEquals(listOf("2"), counts("mine"), body)
-            // Who else holds Pat's deck is Pat's business (§4.99): Pat's
+            // Who else holds Pat's deck is Pat's business: Pat's
             // deck is held by two, and RudeLeft is told 0 (the field is
             // always sent, encodeDefaults). Until 2026-12-07 this asserted
             // only that the lent section lacked "shareCount":1, which the
@@ -416,7 +416,7 @@ class DeckDepotPhase7ApiTest {
             assertEquals(listOf("0"), counts("sharedWithMe"), body)
         }
 
-    // --- deck icons (spec 0012) ----------------------------------------
+    // --- deck icons ----------------------------------------
 
     private suspend fun ApplicationTestBuilder.iconAs(
         session: Session,
@@ -430,7 +430,7 @@ class DeckDepotPhase7ApiTest {
             setBody(body)
         }
 
-    /** F-0012-C — the owner picks an icon, the holder sees it, nobody else changes it. */
+    /** The owner picks an icon, the holder sees it, nobody else changes it. */
     @Test
     fun `only the owner sets a deck's icon, from the set, and the holder sees it`() =
         testApplication {
@@ -454,7 +454,7 @@ class DeckDepotPhase7ApiTest {
             assertFalse(getAs(owner, "/api/decks").bodyAsText().contains("\"icon\":\""))
         }
 
-    /** F-0241-E (C31) -- what can't be read is refused; it used to count as "none" and clear the icon. */
+    /** What can't be read is refused; it used to count as "none" and clear the icon. */
     @Test
     fun `an icon request that cannot be read is refused and the icon stays`() =
         testApplication {

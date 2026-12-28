@@ -2,17 +2,17 @@ package net.barnflix.proxic.room
 
 import java.util.UUID
 
-// A member's own deck and ready tick -- PHASE_05 §5.40-§5.51, §5.56. As in
+// A member's own deck and ready tick. As in
 // RoomService: each is one transaction that re-reads the room first.
 
 /**
- * §5.40–§5.44 — choose MY deck. Never anybody else's.
+ * Choose MY deck. Never anybody else's.
  *
  * The deck is checked with `canUseDeck`, which is Phase 4's
- * single answer (§4.46): computed from the database on the
+ * single answer: computed from the database on the
  * asking, so a share revoked a second ago is already false. A
  * host cannot call this for another member — there is no
- * parameter for it (§5.44).
+ * parameter for it.
  */
 fun RoomService.selectDeck(
     roomId: UUID,
@@ -63,7 +63,7 @@ fun RoomService.selectDeck(
     }
 
 /**
- * §5.56 — ready up, or stand down.
+ * Ready up, or stand down.
  *
  * Readying re-checks deck access rather than trusting the
  * selection made a minute ago: §5.50 says access can change, and
@@ -84,7 +84,7 @@ fun RoomService.setReady(
             room.member(userId)
                 ?: return@inTransaction RoomResult.Refused(RoomError.NotFound)
 
-        // §6.152 — nor is the ready tick of a game being played: it was
+        // Nor is the ready tick of a game being played: it was
         // accepted and changed nothing (owner 2026-11-04: refuse it).
         if (room.status == RoomStatus.IN_MATCH) {
             return@inTransaction RoomResult.Refused(RoomError.MatchInProgress)
@@ -105,7 +105,7 @@ fun RoomService.setReady(
                 member.selectedDeckId
                     ?: return@inTransaction RoomResult.Refused(RoomError.DeckRequired)
             if (!deckAuthorization.canUseDeck(connection, userId, deckId)) {
-                // §5.51 — access went away under them. Clear the
+                // Access went away under them. Clear the
                 // selection rather than leaving a seat pointing
                 // at a deck they may not use.
                 connection

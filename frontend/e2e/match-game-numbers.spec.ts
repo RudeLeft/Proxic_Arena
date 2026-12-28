@@ -1,4 +1,4 @@
-// Spec 0136 (F-0136-B, AGENTS TEST-012) -- a real game played to its end by
+// (AGENTS TEST-012) a real game played to its end by
 // life, through the page: the host REALLY casts Lightning Bolt and Lava Axe
 // at the guest (and Boggart Brute, attacking with it if the game asks for
 // attackers), until the guest is at 0. (On stack B, 2026-12-03: four Bolts and
@@ -7,7 +7,7 @@
 // lost (match.loss_reason "LifeReachedZero"); the rows are read from the
 // database after the run (the As built has them).
 //
-// Dealt (spec 0098: the stack runs with PROXIC_TEST_DEALS): the host's
+// Dealt (the stack runs with PROXIC_TEST_DEALS): the host's
 // lands, three Bolts and the Brute in hand, a fourth Bolt to draw; the guest
 // has lands only and passes. The deck is protocol/fixtures/
 // menace-prevention-deck; CI builds it; locally:

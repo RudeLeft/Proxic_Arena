@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spec 0064 -- the play log: what happened, in plain English, written for
+ * The play log: what happened, in plain English, written for
  * EACH SEAT from only what that seat may see.
  *
  * Never from Forge's own game log (GAME_LOG, which can name hidden cards
@@ -51,7 +51,7 @@ public final class PlayLog {
     /** At most this many lines in one round; the rest is one OVERFLOW line (flush). */
     public static final int ROUND_LIMIT = 300;
 
-    /** Spec 0267 (Decision 138 Q3 A) -- the line in place of what is past ROUND_LIMIT in one round. */
+    /** The owner's choice: the line in place of what is past ROUND_LIMIT in one round. */
     static final String OVERFLOW = "Lots more happened this round, too much to list here.";
 
     /** What one seat reads for one fact; null when the fact says nothing to that seat. */
@@ -79,7 +79,7 @@ public final class PlayLog {
         Integer only;
         /** A card gone from a library to a hand, until we know whether it was drawn. */
         Integer unsettled;
-        /** Spec 0245 -- it went from a hand to exile: named only while exile shows it (hideTurnedDown). */
+        /** It went from a hand to exile: named only while exile shows it (hideTurnedDown). */
         boolean outOfHandIntoExile;
         Integer unsettledSeat;
         /** A life loss that a damage event may yet explain (seat, amount). */
@@ -107,7 +107,7 @@ public final class PlayLog {
     /** Cards public where they are now, as every seat may name them. */
     final Map<Integer, JsonObject> publicNames = new HashMap<>();
     final Set<Integer> sacrificing = new HashSet<>();
-    /** Spec 0129 -- the card Forge is destroying (forge-2.0.16 no longer marks it). */
+    /** The card Forge is destroying (forge-2.0.16 no longer marks it). */
     final DestroyWatch destroying = new DestroyWatch();
     final Set<Integer> landsPlayed = new HashSet<>();
 
@@ -232,8 +232,8 @@ public final class PlayLog {
     }
 
     /**
-     * The card as [viewer] may know it now: a name part, or null. Spec 0067
-     * -- a null viewer is the public seat (spectators): named only when
+     * The card as [viewer] may know it now: a name part, or null.
+     * A null viewer is the public seat (spectators): named only when
      * EVERY player may identify it (isPublic), as the public board is.
      */
     JsonObject cardFor(Card card, CardView view, Player viewer) {
@@ -248,7 +248,7 @@ public final class PlayLog {
     }
 
     /**
-     * Spec 0067 -- every reader of the log: each player, then the public
+     * Every reader of the log: each player, then the public
      * seat (null, read by spectators). The public seat is told only what
      * every player may see, and nothing Forge showed one seat alone.
      */
@@ -263,7 +263,7 @@ public final class PlayLog {
         return reader == null ? PUBLIC_SEAT : seat(reader);
     }
 
-    /** Spec 0067 -- the seat the public log is written for (GameHost.PUBLIC_SEAT). */
+    /** The seat the public log is written for (GameHost.PUBLIC_SEAT). */
     public static final int PUBLIC_SEAT = GameHost.PUBLIC_SEAT;
 
     Card find(CardView view) {
@@ -351,7 +351,7 @@ public final class PlayLog {
             }
             Object each = all.get(i);
             if (each instanceof JsonElement element) {
-                // Spec 0113 -- one basic land is a kind of card: "an Island", "a Forest"
+                // One basic land is a kind of card: "an Island", "a Forest"
                 // (a run of them stays a list of names: "Island, Island and Forest").
                 if (named.size() == 1 && element.isJsonObject() && element.getAsJsonObject().has("name")
                         && ReportWords.isBasic(element.getAsJsonObject().get("name").getAsString())) {
@@ -374,7 +374,7 @@ public final class PlayLog {
     }
 
     /**
-     * Spec 0113 (W1-164) -- hidden cards in a list: "a card", "7 cards";
+     * Hidden cards in a list: "a card", "7 cards";
      * beside named ones "another card", "2 other cards" (as the report
      * windows' ReportWords#cardWords say it).
      */
@@ -385,7 +385,7 @@ public final class PlayLog {
         return hidden == 1 ? one.replaceFirst("^an? ", "another ") : PlainWords.number(hidden) + " other " + many;
     }
 
-    /** Spec 0113 (W1-167) -- "rolled 4 on a six-sided die", "rolled 4, 5 and 6 on six-sided dice". */
+    /** "rolled 4 on a six-sided die", "rolled 4, 5 and 6 on six-sided dice". */
     static String rolledWords(List<Integer> results, int sides) {
         List<String> each = new ArrayList<>();
         results.forEach(n -> each.add(String.valueOf(n)));
@@ -394,7 +394,7 @@ public final class PlayLog {
     }
 
     /**
-     * Spec 0113 (W1-169, W1-170) -- " scried 3, keeping one on top and
+     * " scried 3, keeping one on top and
      * putting two on the bottom", " surveilled 2 and kept both on top" (the
      * zero half never said). [away] the cards that went to [awayPlace].
      */
@@ -513,7 +513,7 @@ public final class PlayLog {
             Fact rest = fact("other");
             rest.phrase = (seat, items) -> {
                 JsonArray words = new JsonArray();
-                // Spec 0267 (Decision 138 Q3 A, B-04) -- no count: "And 12 more
+                // The owner's choice: no count: "And 12 more
                 // things happened" went (the owner's rule: no "N more" wording).
                 words.add(OVERFLOW);
                 return words;
@@ -523,7 +523,7 @@ public final class PlayLog {
         }
         List<Integer> seats = new ArrayList<>();
         all.forEach(viewer -> seats.add(seat(viewer)));
-        // Spec 0067 -- and the public log, for spectators.
+        // And the public log, for spectators.
         seats.add(PUBLIC_SEAT);
         hideTurnedDown();
         out.putAll(lines(pending, seats, revision, numbered));
@@ -565,7 +565,7 @@ public final class PlayLog {
                     } catch (NumberFormatException e) {
                         continue;
                     }
-                    // Spec 0245 -- Scroll Rack exiles cards of the hand, turns
+                    // Scroll Rack exiles cards of the hand, turns
                     // them face down and puts them on the library, all within
                     // one round: they are face up again by now, where nobody
                     // sees them, and nobody was shown one.
@@ -574,7 +574,7 @@ public final class PlayLog {
                     if (card == null || (!card.isFaceDown() && !gone)) {
                         continue;
                     }
-                    // Spec 0200 -- and its name is no longer every seat's.
+                    // And its name is no longer every seat's.
                     publicNames.remove(card.getId());
                     boolean may = readerSeat == PUBLIC_SEAT
                             ? isPublic(card, card.getView())
@@ -608,7 +608,7 @@ public final class PlayLog {
                     said.put(seat, capital(words));
                 }
             }
-            // Spec 0067 -- the public seat's line names no more than any
+            // The public seat's line names no more than any
             // player's; "private" is still measured between the players.
             int fewest = said.entrySet().stream().filter(e -> e.getKey() != PUBLIC_SEAT)
                     .mapToInt(e -> namedIn(e.getValue())).min().orElse(0);

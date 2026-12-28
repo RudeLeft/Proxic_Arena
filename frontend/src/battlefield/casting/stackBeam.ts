@@ -9,16 +9,16 @@ import { lightGiven } from "../sigils/SigilParts";
 
 export const refKey = (ref: TargetRef) => ("player" in ref ? `player:${ref.player}` : ref.object);
 
-/** Spec 0066, item 2 -- where a stack card's arrows leave: its stud, on its left edge. */
+/** Where a stack card's arrows leave: its stud, on its left edge. */
 export function studAtOf(spot: readonly Box[], index: number, cardH: number): Point | null {
   const box = spot[index];
   return box ? { x: box.x - box.h * 0.02, y: studY(spot, index, cardH) } : null;
 }
 
 /**
- * Spec 0069, item 4 -- a beam from a stack card's stud (`from`) to another
+ * A beam from a stack card's stud (`from`) to another
  * stack card (`to`, its place): the ripple beside that card's name, left of
- * its badges. Spec 0074: a countering spell's beam strikes along this.
+ * its badges. A countering spell's beam strikes along this.
  */
 export function stackBeam(
   spot: readonly Box[],
@@ -45,7 +45,7 @@ export function stackBeam(
   };
 }
 
-/** Spec 0182 -- a tab's pointing: light the host's sigils and number that name it. */
+/** A tab's pointing: light the host's sigils and number that name it. */
 export function givenPointing(id: string) {
   return {
     onPointerEnter: (event: PointerEvent<HTMLElement>) => {

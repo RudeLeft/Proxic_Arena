@@ -140,7 +140,7 @@ export function playStack({
     return;
   }
   const still0 = reducedMotion();
-  // Spec 0082 (owner C) -- copies put straight onto the stack: each card
+  // (owner C) copies put straight onto the stack: each card
   // of them peels off the entry it copies (0079's peel, gold mark) and
   // waits beside it while targets are picked, its "xN" counting up as each
   // copy peels on; landing, it glides to its place on the stack (the same
@@ -285,7 +285,7 @@ export function playStack({
   if (peelGhosts.length > 0) setGhosts((list) => [...list, ...peelGhosts]);
   remember();
   const seen = new Set(before.stack.flatMap((was) => [was.s.id, ...(was.s.members ?? [])]));
-  // Spec 0079 (Q3 B) -- an "xN" copy card's number: up as more copies peel
+  // An "xN" copy card's number: up as more copies peel
   // onto it, down as each resolves (the one resolving breaks off it).
   const wasCount = new Map<string, number>();
   for (const was of before.stack) {
@@ -305,7 +305,7 @@ export function playStack({
     paid = false,
   ) => {
     const k0 = from.h / g.cardH;
-    // Spec 0184 (E7 b) -- from the ability's own paying card: solid all the
+    // From the ability's own paying card: solid all the
     // way, a short glide with a slight grow (no rise out of nothing).
     const lift = g.cardH * (paid ? 0.08 : 0.4);
     const at = (f: number) =>
@@ -330,7 +330,7 @@ export function playStack({
     if (done !== undefined) void done.then(arrived, arrived);
   };
   /**
-   * Spec 0088 (Q1 A) -- where the middle back of the other player's fan
+   * Where the middle back of the other player's fan
    * was drawn (the card they cycled left from there: spec 0072's rule, by
    * place only, never an id).
    */
@@ -341,7 +341,7 @@ export function playStack({
   };
   const resolvedNow = before.stack.some((e) => !(stack ?? []).some((x) => x.id === e.s.id));
   /**
-   * Spec 0088 (Q1 A) -- a trigger whose card is in a graveyard or exile
+   * A trigger whose card is in a graveyard or exile
    * tile: once the card has landed there (its fate off the table, or its
    * drop out of a hand, when it went there now), the tile glows and the
    * card rises out of it and is shown (0074's rise and show); the trigger
@@ -429,7 +429,7 @@ export function playStack({
   (stack ?? []).slice(0, spots.length).forEach((s, i) => {
     if (handledKeys.has(s.id)) return;
     const el0 = stackEls.current.get(s.id);
-    // Spec 0079 (Q2 A, Q3 B) -- a copied spell peels off the original
+    // A copied spell peels off the original
     // stack card, see-through, and settles in front of it, solid, its
     // gold mark growing in; more copies of a storm peel onto the same
     // card one after another, its "xN" counting up as each lands.
@@ -511,7 +511,7 @@ export function playStack({
       if (changes.length > 0) tickMany(el0, fresh ? 1 : had, changes);
       return;
     }
-    // Spec 0079 (Q3 B) -- one of an "xN" copy card resolved: the number
+    // One of an "xN" copy card resolved: the number
     // drops as it breaks off (the resolve glow, then its motes).
     if (s.copy && had > n && !still && el0) {
       tickMany(el0, had, [{ at: RESOLVE_MS, by: n - had }]);
@@ -519,7 +519,7 @@ export function playStack({
     }
     if (seen.has(s.id) || s.id === hiddenStack || quietStack?.has(s.id)) return;
     const el = stackEls.current.get(s.id);
-    // Spec 0086, Amendment 1 -- its picture in the rail came with this
+    // Its picture in the rail came with this
     // very board (the initiative taken and its venture at once, the
     // dungeon entered with its first room): it is there now, so the
     // trigger rises from it instead of sliding in.
@@ -541,7 +541,7 @@ export function playStack({
     }
     const rises = rose.current.has(s.id);
     const ms = still ? 0 : rises ? RISE_MS : STACK_IN_MS;
-    // Spec 0088 (owner Q1 A) -- a trigger of a card in a graveyard or exile
+    // The owner's choice: a trigger of a card in a graveyard or exile
     // tile lifts off it once it has risen and been shown; an ability of a
     // card the other player cycled lifts off the middle of their fan.
     const shown = rises && !still && s.showFrom ? showTrigger(s, peels) : undefined;
@@ -567,7 +567,7 @@ export function playStack({
       !still && !rises && el && typeof el.getAnimations === "function"
         ? el.getAnimations().find((a) => a instanceof CSSAnimation)
         : undefined;
-    // Spec 0086 -- fights still to play (this update's own, started just
+    // Fights still to play (this update's own, started just
     // above, or an older wave's): a card that arrives with them waits until
     // their blows have landed. A trigger the hit caused (the monarch's, a
     // "deals combat damage" trigger) never rises before the hit.
@@ -579,7 +579,7 @@ export function playStack({
     );
     if (sliding) void sliding.finished.then(arrived, arrived);
     if (!rises || !from || !el || typeof el.animate !== "function") return;
-    // Spec 0088 (Q1 A) -- a trigger of the spell being cast (cascade) lifts
+    // A trigger of the spell being cast (cascade) lifts
     // off that spell: when the spell is still flying onto the stack (it
     // arrived with this very board), the trigger waits, unseen, until the
     // spell has landed, then lifts off it there.

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pageTitleOf, setTitleCount, setTitlePage } from "./tabTitle";
 
-/** Spec 0244 (Decision 107 S3) -- the browser tab says its page first, then the app. */
+/** The owner's choice: the browser tab says its page first, then the app. */
 describe("the tab's name", () => {
   afterEach(() => {
     setTitleCount("chat", 0);

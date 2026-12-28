@@ -26,15 +26,15 @@ export function PlayersPanel({
   me: string;
   onInvite: (row: PlayerRow) => void;
   onWithdraw: () => void;
-  /** Spec 0267 item 7 -- the player an invitation waits for a room for: asked under their row. */
+  /** The player an invitation waits for a room for: asked under their row. */
   needRoomFor: string | null;
   onOpenRoomAndInvite: () => void;
   onNoRoom: () => void;
 }) {
-  // Spec 0009: "Away 7 min" counts on by itself.
+  // "Away 7 min" counts on by itself.
   const now = useMinute();
   const rows = useMemo(() => playerRows(lobby, me, now), [lobby, me, now]);
-  // Spec 0133 (2) -- you, marked "(you)", in your place among the others online.
+  // You, marked "(you)", in your place among the others online.
   const you = useMemo<PlayerRow | null>(() => {
     const user =
       lobby.players.find((p) => p.userId === me) ?? lobby.presence.find((p) => p.userId === me);
@@ -102,7 +102,7 @@ export function PlayersPanel({
           onInvite={() => onInvite(row)}
           onWithdraw={onWithdraw}
         />
-        {/* Spec 0267 item 7 (Decision 138 Q6, B-10) -- asked in place, as every page asks. */}
+        {/* The owner's choice: asked in place, as every page asks. */}
         {needRoomFor === row.user.userId && (
           <Ask
             ask="You need a room before you can invite anyone."
@@ -125,7 +125,7 @@ export function PlayersPanel({
           Players
         </h2>
       </div>
-      {/* Spec 0133 (2) -- two titled groups, always open: nothing to fold. */}
+      {/* Two titled groups, always open: nothing to fold. */}
       <div className="pa-player-groups">
         <h3 className="pa-group">
           Online <span className="pa-group-n">{online.length}</span>
@@ -194,7 +194,7 @@ function InviteButton({
         </button>
       );
     case "blocked":
-      // Spec 0133 (review #3) -- a word, not a faded button: "In a room",
+      // (review #3) a word, not a faded button: "In a room",
       // "In a game". A reason of your own (no free seat) shows nothing here;
       // the row's tooltip says it.
       return row.control.word ? (

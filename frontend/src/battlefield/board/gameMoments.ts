@@ -4,7 +4,7 @@ import type { LifeChanges, Snapshot, SnapshotCard } from "../../match/board";
 import { isBetweenGames } from "../windows/restart";
 import type { Opening, OpeningSide, RestartSweep, TileFace, TileMove, TileZone } from "./boardData";
 
-/** Spec 0102, item 1 -- the restart's sweep, from [previous] (game 1's last board) to [snapshot] (the empty table). */
+/** The restart's sweep, from [previous] (game 1's last board) to [snapshot] (the empty table). */
 export function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep {
   const viewer = snapshot.seat;
   const side = (seat: number): "viewer" | "opponent" => (seat === viewer ? "viewer" : "opponent");
@@ -52,7 +52,7 @@ export function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep 
   };
 }
 
-/** Spec 0102, item 1 -- both lives back to the starting life, as rising numbers (the game's numbers). */
+/** Both lives back to the starting life, as rising numbers (the game's numbers). */
 export function restartLife(snapshot: Snapshot, previous: Snapshot): LifeChanges | null {
   const changes: LifeChanges["changes"] = [];
   for (const now of snapshot.players) {
@@ -67,10 +67,10 @@ export function restartLife(snapshot: Snapshot, previous: Snapshot): LifeChanges
   return changes.length > 0 ? { key: `restart-life:${snapshot.stateRevision}`, changes } : null;
 }
 
-/** Spec 0089 (Q2 A) -- the update's opening moves (null after the first turn, or none). */
+/** The update's opening moves (null after the first turn, or none). */
 export function openingOf(snapshot: Snapshot, previous: Snapshot | null): Opening | null {
   if (snapshot.turn !== 0 || !previous) return null;
-  // Spec 0102, item 1 -- game 2's deal after a restart: its board follows the
+  // Game 2's deal after a restart: its board follows the
   // sweep's empty table, one epoch before it. Any other change of epoch: none.
   const dealtAfterRestart =
     snapshot.gameEpoch === previous.gameEpoch + 1 && isBetweenGames(previous);
@@ -116,7 +116,7 @@ export function faceOf(card: SnapshotCard): TileFace {
 const TILE_ZONES: readonly string[] = ["library", "graveyard", "exile"];
 
 /**
- * Spec 0074 -- the round's discards, mills, and cards out of a graveyard or
+ * The round's discards, mills, and cards out of a graveyard or
  * exile, in the order the game made them. Each has the face this viewer saw
  * (graveyards are public; face-up exile too). A move into a place this
  * viewer cannot see carries no card: it is paired with the card gone from
@@ -128,7 +128,7 @@ export function tileMovesOf(
   previous: Snapshot | null,
   moves: NonNullable<Snapshot["moves"]>,
 ): TileMove[] {
-  // P11-C2 -- no moves, nothing to pair: the table is not read.
+  // No moves, nothing to pair: the table is not read.
   if (!previous || previous.gameEpoch !== snapshot.gameEpoch || moves.length === 0) return [];
   const viewer = snapshot.seat;
   const side = (seat: number) => (seat === viewer ? "viewer" : "opponent");
@@ -153,7 +153,7 @@ export function tileMovesOf(
     if (from.seat === null || to.seat === null) continue;
     const fromTile = TILE_ZONES.includes(from.zone);
     // Discarded (a hand to a graveyard) or milled (a library to a graveyard).
-    // Spec 0081 -- or exiled straight from a hand (Force of Will's cost) or
+    // Or exiled straight from a hand (Force of Will's cost) or
     // a library (cascade, Karn): the same lift and stream, to the exile pile.
     // Its face is the exile's as this viewer is sent it: a card exiled face
     // down stays a back.

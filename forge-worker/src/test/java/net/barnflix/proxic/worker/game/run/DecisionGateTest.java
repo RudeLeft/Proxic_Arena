@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The decision boundary — PHASE_06 §6.101–§6.104, PHASE_0A §0A.8.
+ * The decision boundary §6.101–§6.104, PHASE_0A §0A.8.
  *
  * Every test here is a measured failure from Phase 0A rather than a
  * hypothetical. The requirement is that a response is rejected
@@ -127,7 +127,7 @@ class DecisionGateTest {
         assertEquals("action:0:card:7", asker.answer.get());
     }
 
-    /** §6.102 — User B cannot answer User A's decision. */
+    /** User B cannot answer User A's decision. */
     @Test
     void the_wrong_seat_is_refused() throws Exception {
         DecisionGate gate = new DecisionGate();
@@ -144,7 +144,7 @@ class DecisionGateTest {
     }
 
     /**
-     * §6.103 — the first valid answer wins and a duplicate does not
+     * The first valid answer wins and a duplicate does not
      * execute twice.
      *
      * Written for the SINGLE-SLOT defence, while the waiter has not
@@ -243,7 +243,7 @@ class DecisionGateTest {
         assertEquals(1, second.done.getCount(), "a stale answer leaked into the next question");
     }
 
-    /** §6.104 — an answer composed against an older board. */
+    /** An answer composed against an older board. */
     @Test
     void a_stale_state_version_is_refused() throws Exception {
         DecisionGate gate = new DecisionGate();
@@ -270,7 +270,7 @@ class DecisionGateTest {
                 gate.submit(new DecisionGate.Response(1, ALICE, 1, "action:0:card:7")));
     }
 
-    /** §6.101 — the choice must be one this decision offered. */
+    /** The choice must be one this decision offered. */
     @Test
     void an_action_that_was_not_offered_is_refused() throws Exception {
         DecisionGate gate = new DecisionGate();
@@ -285,7 +285,7 @@ class DecisionGateTest {
     }
 
     /**
-     * §6.37, §6.38 — MINDSLAVER. The decision is ABOUT Alice; the
+     * MINDSLAVER. The decision is ABOUT Alice; the
      * human allowed to answer it is Bob.
      *
      * The two assertions are the whole rule. Bob answers because
@@ -384,7 +384,7 @@ class DecisionGateTest {
     }
 
     /**
-     * PHASE_07 §7.55 — a concession runs on the WAITING thread, and
+     * A concession runs on the WAITING thread, and
      * closing withdraws the question: Forge is told "no", and the
      * answer the player was about to send is refused.
      */

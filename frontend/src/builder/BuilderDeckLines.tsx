@@ -1,5 +1,4 @@
-// The deck column's list -- spec 0275 (Phase 13 step 6, Decision 151, Canvas
-// 78). The main deck in Deck Depot's own groups (Creatures, Spells, Lands,
+// The deck column's list (the owner's choice). The main deck in Deck Depot's own groups (Creatures, Spells, Lands,
 // each by mana value then name; Q2 A), scrolling under the column's fixed top
 // with the heading of the group in view staying at the top (Q6 A). A line is
 // a text row, 32 high: number, name and mana cost; pointing at it puts six
@@ -35,7 +34,7 @@ export interface LineActions {
   move: (line: WorkingLine) => void;
   change: (shown: Shown) => void;
   remove: (line: WorkingLine) => void;
-  /** Spec 0283 -- pick the line's printing for comparing, or take it out; [compared] are the picked ones. */
+  /** Pick the line's printing for comparing, or take it out; [compared] are the picked ones. */
   compare: (shown: Shown) => void;
   compared: ReadonlySet<string>;
 }
@@ -93,7 +92,7 @@ function entriesOf(shown: Shown[]): DeckEntryView[] {
     }));
 }
 
-/** Spec 0277 -- the main deck's lines in the column's own order (groups, then mana value, then name). */
+/** The main deck's lines in the column's own order (groups, then mana value, then name). */
 export const mainOrder = (shown: Shown[]): Shown[] =>
   bandsOf(entriesOf(shown), ORDER).flatMap((band) => band.entries.map((e) => shown[e.lineNumber]!));
 
@@ -262,11 +261,11 @@ export interface FoldParts {
   sections: Record<"ATTRACTIONS" | "CONTRAPTIONS", Shown[]>;
   brought: BroughtCard[];
   sideboardLeftOut: boolean;
-  /** Spec 0287 -- the deck's own format's check; null for any format. */
+  /** The deck's own format's check; null for any format. */
   format: FormatCheck | null;
 }
 
-/** A folded bar's height (Canvas 78: 42). */
+/** A folded bar's height (42). */
 const FOLD_H = 42;
 
 const FOLD_NAMES: Record<Exclude<Fold, "format">, string> = {
@@ -283,7 +282,7 @@ function FormatResult({ check }: { check: FormatCheck }) {
   return <b className="pa-builder-fold-ok">✓</b>;
 }
 
-/** Spec 0287 (Decision 164 Q4 A): what is wrong for the deck's format, and Commander's Game Changers in it. */
+/** The owner's choice: what is wrong for the deck's format, and Commander's Game Changers in it. */
 function FormatReasons({ check }: { check: FormatCheck }) {
   const { problems, notes, gameChangers: changers } = check;
   const reason = (text: string, stops: boolean) => (
@@ -322,7 +321,7 @@ export function Folds({
   pointed: string | null;
   onPoint: (p: Pointed | null) => void;
   actions: LineActions;
-  /** Spec 0294 -- Change Picture beside a token. */
+  /** Change Picture beside a token. */
   onToken: (token: BroughtCard) => void;
 }) {
   const [open, setOpen] = useState<Fold | null>(null);

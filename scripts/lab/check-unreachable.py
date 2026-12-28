@@ -1,4 +1,4 @@
-"""Forge questions that cannot arise in Proxic -- the proofs that need Forge's cards. PHASE_08 P8-D.
+"""Forge questions that cannot arise in Proxic -- the proofs that need Forge's cards.
 
     python -I scripts/lab/check-unreachable.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -22,8 +22,8 @@ a real game:
   ante          revealAnte -- reachable after all, and now TOLD: a deck with
                 Contract from Below starts (it was a loud stop, so it could
                 not), its owner is told the ante cards were taken out, the
-                other player is told nothing about them. Spec 0124 (owner
-                Q3 "Report window", F-0124-D): told in the report window
+                other player is told nothing about them. (owner
+                Q3 "Report window") told in the report window
                 (the board's `action`: by 0, byWords "Your deck", the card
                 face up by its printing), only once the game's first turn
                 has begun (never over the opening hand), to the owner's

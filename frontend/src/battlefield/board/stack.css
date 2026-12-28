@@ -2,7 +2,7 @@
 
 /* The stack, as cards (owner 2026-10-21): a spell waiting to resolve is
  * drawn large at the right edge of the play area, the next under it.
- * Spec 0216 (Decision 91 Q1 F1) -- a stack card with nothing flying it in
+ * The owner's choice: a stack card with nothing flying it in
  * slides in solid (bf-stack-in moves it, never fades it). */
 .bf-stack-slot {
   animation: bf-stack-in calc(var(--t-260) * var(--pa-pace, 1)) var(--ease-settle);
@@ -14,7 +14,7 @@
 .bf-stack-top {
   box-shadow: var(--shadow-stack-top);
 }
-/* Phase 9 W-20 (owner 2026-11-02, option A) -- the stack readable: the
+/* The owner's choice: the stack readable: the
    card's whole picture, as the close-up shows it. A trigger or ability
    has its own words over the card's text box (the card has several). */
 .bf-stack-whole {
@@ -26,7 +26,7 @@
   border-radius: inherit;
   pointer-events: none;
 }
-/* Amendment 13 (item 8) -- the mana still due for the trigger or ability
+/* The mana still due for the trigger or ability
    being paid for. Spec 0254 (Decision 120, Canvas 51 section 4 A) -- small
    circles under its own card, a casting spell's cost row (`.gs-cast-cost`,
    `.gs-cast-pip`: the same size, spacing and frame on the screen), no words;
@@ -49,7 +49,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-/* Spec 0184 (Decision 47 E7 b) -- an activated ability paid like a spell: its
+/* (Decision 47 E7 b) an activated ability paid like a spell: its
    own card at the stack's next spot (ABILITY_PAY_SCALE), swaying with sparks
    (CastingCard's sway and embers), its cost pips under it, no words. */
 .bf-pay-ability,
@@ -58,7 +58,7 @@
   position: absolute;
   inset: 0;
 }
-/* Spec 0203 (Phase 12 Decision 72, Canvas 25 v2 A) -- a tax's coins at the
+/* The owner's choice: a tax's coins at the
    foot of the creature paid for, centred under it; the window points at the
    creature beside them. */
 .bf-owe-foot {
@@ -67,7 +67,7 @@
   pointer-events: none;
 }
 
-/* Spec 0062 -- every symbol of the cost kept, each lit as it is paid (look C):
+/* Every symbol of the cost kept, each lit as it is paid (look C):
    unlit dim, lit full in the colour of the mana that paid it (set inline).
    Spec 0254 -- a paid generic circle shows that mana's symbol (Board's PayPips). */
 .bf-owe-pip {
@@ -92,7 +92,7 @@
   transform: scale(calc(1.5 / var(--stack-scale, 1.5)));
   transform-origin: right top;
 }
-/* Spec 0028 — the cascade. Whose it is: a gold edge for yours, red for
+/* The cascade. Whose it is: a gold edge for yours, red for
    theirs. Its place: a numbered badge (1 resolves next). Its caster: a
    small picture on the other corner. Pointing at one lights its source and
    targets (bf-lifted, spec 0100 item 9); nothing on the stack fades.
@@ -106,14 +106,14 @@
   outline: var(--border-2) solid var(--c-gold-edge);
   outline-offset: -1px;
 }
-/* Spec 0181 (Decision 46 side answer) -- theirs red, as their aim is. */
+/* (Decision 46 side answer) theirs red, as their aim is. */
 .bf-stack-theirs {
   outline: var(--border-2) solid var(--c-theirs);
   outline-offset: -1px;
 }
 .bf-stack-tag {
   position: absolute;
-  /* Spec 0181b -- over the outline of a targeted stack card (.bf-tpointer,
+  /* Over the outline of a targeted stack card (.bf-tpointer,
      inside-low): its number is never half hidden. */
   z-index: var(--inside-high);
   right: 100%;
@@ -143,7 +143,7 @@
   font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.1);
 }
-/* Spec 0043 — identical triggers drawn as one card: how many. */
+/* Identical triggers drawn as one card: how many. */
 .bf-stack-many {
   display: grid;
   place-items: center;
@@ -156,7 +156,7 @@
   background: var(--c-gold-edge);
   color: var(--c-gold-6);
 }
-/* Spec 0168 (Q5 A, owner 2026-12-07: S 40; AGENTS UI-008) -- who cast it:
+/* (Q5 A, owner 2026-12-07: S 40; AGENTS UI-008) who cast it:
    S 40 on a 1080-high screen, growing with the table. The tag is drawn at 1.5
    times its own size whatever the card's (.bf-stack-tag: the slot's scale
    times 1.5 over it), so the face is sized at a third less inside it. Its
@@ -210,7 +210,7 @@
 .bf-said-theirs {
   color: var(--c-theirs-text);
 }
-/* Spec 0267 (A-04) -- the keyboard ring on a stack card goes round the part of
+/* The keyboard ring on a stack card goes round the part of
    it that shows (its band: from its top to the card in front of it), inside
    it, so it reaches over no other strip; nothing moves. The one white ring
    (game.css), at its 2 px on the screen however big the stack card is drawn. */
@@ -227,7 +227,7 @@
   outline-offset: calc(var(--border-2) / var(--stack-scale, 1) * -1);
   pointer-events: none;
 }
-/* Spec 0245 (Phase 12 Decision 107 S8) -- a stack longer than fits rolls
+/* The owner's choice: a stack longer than fits rolls
    behind its front card: the ones out of sight stand right behind the card
    that covers them, and are drawn until they have glided there (their
    shadows and glows would add up round it). Nothing fades. */

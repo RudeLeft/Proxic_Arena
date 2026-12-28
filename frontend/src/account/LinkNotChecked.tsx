@@ -1,4 +1,4 @@
-// An emailed link the page could not check -- spec 0240. The server did not
+// An emailed link the page could not check. The server did not
 // answer (or answered that it could not say), so the link may be perfectly
 // good: say that, and offer to try again, never "no longer valid".
 

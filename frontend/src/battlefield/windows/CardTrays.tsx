@@ -7,7 +7,7 @@
 //       Impulse's rest): click them in the order they go -- a gold number
 //       each; a numbered card clicked again is taken back, with the ones
 //       after it. Ponder: "Shuffle instead". The bottom: "Any order".
-//       Spec 0177 (Decision 42): the number is the gold gem, "2 of 3",
+//       The owner's choice: the number is the gold gem, "2 of 3",
 //       Start over, and the last card is clicked too.
 // W-08  scry and surveil: two rows, top and bottom (or graveyard); a click
 //       moves a card across; two or more on top are numbered in draw
@@ -15,7 +15,7 @@
 //       order.
 // W-09  choosing from a hidden zone (a search, the top few, another
 //       player's hand): one picture per card with a count, lands last,
-//       All / Spells / Lands for a mixed library (spec 0251: no search box); cards that can't be chosen
+//       All / Spells / Lands for a mixed library (no search box); cards that can't be chosen
 //       dimmed, with why.
 // W-10  Fact or Fiction: the split (click a card to move it between the
 //       piles) and the choice (the two piles, "Take this pile").
@@ -58,7 +58,7 @@ interface TrayProps {
   onAnswer: (actionId: string | null) => void;
   /** Answers for this question and the ones that follow from it. */
   onPlan: (steps: PlanStep[]) => void;
-  /** Spec 0264 item 2 -- the resolving stack card the question is about, when it is one. */
+  /** The resolving stack card the question is about, when it is one. */
   beside?: TrayBeside | null;
 }
 
@@ -88,7 +88,7 @@ function Tile({
   small?: boolean;
   disabled?: boolean;
   pressed?: boolean;
-  /** Spec 0104 -- an offered card among dimmed ones: it breathes gold, the choosable look. */
+  /** An offered card among dimmed ones: it breathes gold, the choosable look. */
   lit?: boolean;
   onClick?: () => void;
 }) {
@@ -100,7 +100,7 @@ function Tile({
       data-object-id={card.id}
       onClick={onClick}
     >
-      {/* Spec 0177 (Decision 42) -- an order's number is the gold gem. */}
+      {/* The owner's choice: an order's number is the gold gem. */}
       {num != null && <PickGem n={num} />}
       {many != null && many > 1 && <span className="gs-win-tile-many">×{many}</span>}
       <BigCard card={card} artUrl={artUrl} small={small ?? false} named />
@@ -144,7 +144,7 @@ function QuietButton({
   );
 }
 
-/** Spec 0177 (Decisions 38, 41, 42) -- clears every number or point; Esc presses it. */
+/** The owner's choice: clears every number or point; Esc presses it. */
 function StartOver({
   busy,
   disabled,
@@ -173,7 +173,7 @@ export function OrderCardsTray(props: TrayProps) {
   const first = ordering ? (decision.arrange?.first ?? "top") : "top";
   const shuffle = decision.arrange?.shuffle === true;
   const name = askingName(board, decision);
-  // Spec 0177 (Decision 42) -- each card clicked in turn, the last one too
+  // The owner's choice: each card clicked in turn, the last one too
   // (Done only when every card has its number); a numbered one clicked
   // again takes it back with the ones after it.
   const click = (id: string) =>
@@ -288,10 +288,10 @@ export function RowsTray(props: TrayProps) {
   const surveil = decision.kind === "arrangeForSurveil" || decision.arrange?.to === "graveyard";
   const other = surveil ? "Graveyard" : "Bottom of library";
   const name = askingName(board, decision);
-  // Spec 0204 (Decision 73, Canvas 29 A) -- a clash's top or bottom: both
+  // The owner's choice: a clash's top or bottom: both
   // players saw the revealed cards, and the line is the game's own question.
   const clash = decision.kind === "willPutCardOnTop" && decision.arrange?.clash === true;
-  // Spec 0221 (Decision 95 S6) -- the question the tray answers.
+  // The owner's choice: the question the tray answers.
   const title = clash
     ? "Clash: top or bottom?"
     : surveil
@@ -396,12 +396,12 @@ export function HiddenZoneTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const { cards, open } = cardsOf(decision);
   const offered = cards.filter((c) => open.has(c.id));
-  // Spec 0071, item 3 -- the cards picked so far stay, dimmed and signed.
+  // The cards picked so far stay, dimmed and signed.
   const marks = payMarks(decision);
   const picked = cards.filter((c) => !open.has(c.id) && marks.has(c.id));
   const zone = decision.arrange?.zone ?? "library";
   // Another player's hand: the cards it showed that are not offered, dimmed.
-  // Spec 0104 -- they come with the question itself (its `looking`, beside
+  // They come with the question itself (its `looking`, beside
   // the offered ones), each with the game's reason in `arrange.why`; the
   // page infers none (UI-001).
   const shownOnly = useMemo(() => {
@@ -434,16 +434,16 @@ export function HiddenZoneTray(props: TrayProps) {
   const shown = groups.filter(
     (g) => filter === "all" || (filter === "lands") === /\bLand\b/.test(g.card.types),
   );
-  // Spec 0251 -- filtered to fewer cards, the window keeps its size: the
+  // Filtered to fewer cards, the window keeps its size: the
   // button just clicked stays under the pointer.
   const list = useRef<HTMLDivElement | null>(null);
   const [held, setHeld] = useState<CSSProperties | undefined>(undefined);
   const name = askingName(board, decision);
   const several = decision.kind === "chooseEntitiesForEffect";
-  // Spec 0176 (Standard 4 item 2) -- each picked tile's gold gem, in the order picked.
+  // Each picked tile's gold gem, in the order picked.
   const gems = pickGems(decision);
   const done = doneOf(decision);
-  // Spec 0104 (canvas Q1) -- "Look at Bob's hand.": whose hand, from the game.
+  // (canvas Q1) "Look at Bob's hand.": whose hand, from the game.
   const ownerName =
     zone === "hand" && decision.arrange?.owner != null
       ? (board.players.find((p) => p.seat === decision.arrange?.owner)?.name ?? null)
@@ -454,13 +454,13 @@ export function HiddenZoneTray(props: TrayProps) {
     decision.arrange.owner !== decision.actedForSeat
       ? (board.players.find((p) => p.seat === decision.arrange?.owner)?.name ?? null)
       : null;
-  // Spec 0215 (Phase 12 Decision 90) -- the engine's companion question
+  // The owner's choice: the engine's companion question
   // before the opening hands (S2), and a wish reaching into your sideboard (S1 A).
-  // Spec 0227 (Decision 98 S6 A): the companion title asks, from the card's name.
+  // The owner's choice: the companion title asks, from the card's name.
   const companion = zone === "sideboard" && decision.arrange?.companion === true;
   const lone = companion && offered.length === 1 ? offered[0] : null;
   const loneOption = lone ? decision.options.find((o) => o.objectId === lone.id) : undefined;
-  // Spec 0221 (Decision 95 S7, F-WIN-06) -- a few cards: the game's own
+  // The owner's choice (F-WIN-06): a few cards: the game's own
   // question for this card is the title ("Choose a card to put into your
   // hand"), not "Choose from these"; the rest of it stays the line.
   const said = plainPrompt(decision.prompt, name);
@@ -480,7 +480,7 @@ export function HiddenZoneTray(props: TrayProps) {
           : "Choose a card from their hand"
         : few || zone === "other"
           ? (asked?.title ?? "Choose from these")
-          : // Spec 0239 (G13) -- Bribery searches theirs: whose, from the game.
+          : // Bribery searches theirs: whose, from the game.
             libraryOf
             ? `Search ${libraryOf}'s library`
             : "Search your library";
@@ -501,7 +501,7 @@ export function HiddenZoneTray(props: TrayProps) {
           : zone === "library" && !few && !several
             ? "Find nothing"
             : "Pass";
-  // Spec 0215 (S2) -- the companion's rule, in plain words (CR 702.139).
+  // The companion's rule, in plain words (CR 702.139).
   const companionWords = companion
     ? `Your deck meets ${lone ? `${lone.name}'s` : "a companion's"} condition. It starts outside the game, shown to both players; once per game, pay {3} any time you could cast a sorcery to put it into your hand.`
     : null;
@@ -522,12 +522,12 @@ export function HiddenZoneTray(props: TrayProps) {
       kind={decision.kind}
       prompt={companionWords ?? (asked ? asked.rest : said)}
       wide={zone === "hand"}
-      // Spec 0264 item 2 -- a library search stands left of its stack card (Demonic Tutor).
+      // A library search stands left of its stack card (Demonic Tutor).
       beside={zone === "library" ? (props.beside ?? null) : null}
       // Spec 0264 item 5b -- another player's hand: the act button says the game's question.
       asked={zone === "hand" && said && shortAsk(said) ? said : null}
       actions={
-        // Spec 0215 (S2) -- one companion: "Not this game" and "Use Lurrus".
+        // One companion: "Not this game" and "Use Lurrus".
         loneOption && lone ? (
           <>
             {!decision.mandatory && (
@@ -544,7 +544,7 @@ export function HiddenZoneTray(props: TrayProps) {
               {`Use ${lone.name}`}
             </WindowButton>
           </>
-        ) : // Spec 0176 (Standard 4 item 3) -- once something is picked, the gold
+        ) : // Once something is picked, the gold
         // Done with the count, as every question needing several picks.
         done ? (
           <WindowButton
@@ -668,7 +668,7 @@ export function SplitTray(props: TrayProps) {
       }
       title="Split these into 2 piles"
       kind={decision.kind}
-      // Spec 0239 (G12) -- what becomes of the piles, in the card's own words:
+      // What becomes of the piles, in the card's own words:
       // only Fact or Fiction puts them into a hand and a graveyard.
       prompt={`Choose a card to move it to the other pile.${decision.arrange?.says ? ` ${decision.arrange.says}` : ""}`}
       actions={
@@ -719,7 +719,7 @@ export function PilesTray(props: TrayProps) {
           return (
             <div key={label} className="gs-win-pile">
               <span className="gs-win-row-name">
-                {/* Spec 0113 (W1-069, W1-361): "Pile 1: 3 cards, one face down". */}
+                {/* "Pile 1: 3 cards, one face down". */}
                 {label}: {countWords(pile.count, "card")}
                 {hidden > 0 ? `, ${numberWord(hidden)} face down` : ""}
               </span>

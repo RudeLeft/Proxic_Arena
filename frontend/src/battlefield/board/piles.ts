@@ -1,4 +1,4 @@
-// Spec 0073 (owner 2026-11-12, on the canvas "piles-1112") -- cards and
+// (owner 2026-11-12, on the canvas "piles-1112") cards and
 // tokens visibly join a pile, and peel off it.
 //
 // Pure, like motion.ts: the numbers of the approved canvas and the frames
@@ -36,7 +36,7 @@ export function peelOffset(i: number, n: number): { x: number; y: number } {
   return { x: 0.3 + 0.36 * k, y: -0.26 + 0.18 * k };
 }
 
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeOut = curveOf(EASE.cubicOut);
 
 /**
@@ -111,7 +111,7 @@ export const SPARK_MS = paced(T[400]);
 /** It starts this small (of the card) and Glides from its full size. */
 const TOKEN_FROM = 0.3;
 
-// --- Spec 0089 (Q5 B) -- many at once: waves of 8 -----------------------------
+// --- Many at once: waves of 8 -----------------------------
 
 /** Up to this many tokens at once come one by one, as before; more come in waves of this many. */
 const WAVE = 8;
@@ -125,7 +125,7 @@ export const WAVE_NUMBER_AT = paced(T[50]);
 
 /**
  * When the [i]th of [n] tokens made at once sets off, from the first: one
- * after another [beat] apart up to WAVE of them (spec 0073, unchanged), else
+ * after another [beat] apart up to WAVE of them (unchanged), else
  * in waves of WAVE, WAVE_MS apart.
  */
 export function tokenStart(i: number, n: number, beat: number): number {
@@ -173,7 +173,7 @@ export function tokenFrames(
   cardW: number,
   cardH: number,
   toOrigin: { x: number; y: number },
-  /** Spec 0089 (Q5 B) -- a wave's token bows out this far mid-flight (waveSpread), back by landing. */
+  /** A wave's token bows out this far mid-flight (waveSpread), back by landing. */
   spread: { x: number; y: number } = { x: 0, y: 0 },
 ): Keyframe[] {
   const ox = toOrigin.x * cardW;

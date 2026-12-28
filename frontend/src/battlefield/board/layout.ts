@@ -1,13 +1,13 @@
-// The battlefield layout — PHASE_07 §7.5–§7.12, §7.52a, §7.58;
+// The battlefield layout §7.5–§7.12, §7.52a, §7.58;
 // docs/architecture/BATTLEFIELD_LAYOUT_CONTRACT.md as amended by spec 0040;
 // docs/architecture/BATTLEFIELD_RENDERING.md §3–§4.
 //
 //   layout(input, viewport) -> where every object sits
 //
 // PURE. No DOM, no clock, no randomness, no stored state: the same
-// (state, viewport, viewer) always gives the same boxes (§7.6). It
+// (state, viewport, viewer) always gives the same boxes. It
 // positions what it is handed and decides nothing about the game
-// (§6.50): which line a card is in follows Forge's own `kind`, and the
+// : which line a card is in follows Forge's own `kind`, and the
 // order within a line follows Forge's own entry timestamp.
 //
 // The renderer applies it, the overlays read it, the tests assert it.
@@ -60,7 +60,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   const overcrowded: string[] = [];
 
   const byId = new Map(input.battlefield.map((card) => [card.id, card]));
-  // Arrival order (§7.52a L6): Forge's timestamp, else Forge's zone order.
+  // Arrival order: Forge's timestamp, else Forge's zone order.
   const arrived = new Map(
     input.battlefield.map((card, index) => [card.id, [card.enteredAt ?? index, index] as const]),
   );
@@ -70,8 +70,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     return ta - tb || ia - ib;
   };
 
-  // Attachments ride with their host (§7.52a L7) when the host is here. Spec
-  // 0239 (G7) -- a chain (an Aura on an Equipment a creature wears) is all
+  // Attachments ride with their host when the host is here.
+  // A chain (an Aura on an Equipment a creature wears) is all
   // gathered onto the card at its foot: only that card has a place of its own.
   const hostOf = (card: LayoutCard): LayoutCard | undefined =>
     card.attachedTo !== null && card.attachedTo !== card.id ? byId.get(card.attachedTo) : undefined;
@@ -90,15 +90,15 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   }
   for (const list of attachmentsOf.values()) list.sort(arrival);
   const hosts = new Set(attachmentsOf.keys());
-  /** Its tabs: the Auras and Equipment on it, then (spec 0085) the cards it holds. */
+  /** Its tabs: the Auras and Equipment on it, then the cards it holds. */
   const tabsOf = (card: LayoutCard): number =>
     (attachmentsOf.get(card.id)?.length ?? 0) + (card.holding?.length ?? 0);
   const isAttachment = (card: LayoutCard): boolean =>
     card.attachedTo !== null && byId.has(card.attachedTo) && card.attachedTo !== card.id;
 
-  // Phase 10 A-12 (Amendment 15, replacing spec 0037's riding): a blocker
+  // (replacing spec 0037's riding) a blocker
   // stands facing the attacker it blocks, in its own side's front line --
-  // never on it. (Spec 0037: an attacker's twins blocked by twins stack.)
+  // never on it. (an attacker's twins blocked by twins stack.)
   const ridersOf = new Map<string, LayoutCard[]>();
   for (const card of [...input.battlefield].sort(arrival)) {
     const host = card.blocks ? byId.get(card.blocks) : undefined;
@@ -111,11 +111,11 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   const riding = new Set([...ridersOf.values()].flat().map((card) => card.id));
 
   // Group the free-standing permanents into slots, per side and kind; a
-  // side's attackers are its front line (Phase 10 A-11).
+  // side's attackers are its front line.
   type Group = { side: Side; kind: LineKind; slots: LayoutCard[][] };
   const groups = new Map<string, Group>();
   const piles = new Map<string, LayoutCard[]>();
-  // Spec 0093: each slot's key in its land row -- "p:" an untapped pile's
+  // Each slot's key in its land row -- "p:" an untapped pile's
   // place, "e:" one in the tapped group (tapped, or picked to pay).
   const slotKey = new Map<LayoutCard[], string>();
   const pileCount = new Map<string, number>();
@@ -140,7 +140,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     }
     const key = pileKey(card, hosts, ridersOf.get(card.id));
     const pile = key === null ? undefined : piles.get(key);
-    // Spec 0036: a full stack stays full; the next twin starts another.
+    // A full stack stays full; the next twin starts another.
     if (pile && pile.length < PILE_MAX) {
       pile.push(card);
       // Its k-th blockers are the pile's: twins of the first card's, in that order.
@@ -157,7 +157,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       if (kind !== "land") ordered[side].push({ key: base, ids: [], members: slot });
     }
   }
-  // Spec 0256 (item 7): the piles in the order they stood in, not by who is now
+  // The piles in the order they stood in, not by who is now
   // the oldest of each -- so a card that taps or leaves moves out beside them.
   const order = {} as Record<Side, PilePlace[]>;
   for (const side of ["viewer", "opponent"] as const) {
@@ -169,9 +169,9 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       groups.get(`${side}:${kind}`)?.slots.sort((a, b) => at.get(a)! - at.get(b)!);
   }
 
-  // Spec 0040 — each side's lines and size, then every slot's box. The
+  // Each side's lines and size, then every slot's box. The
   // attacking side first: the other side's blockers stand facing its
-  // attackers (Phase 10 A-12).
+  // attackers.
   const lines: Line[] = [];
   const scales: Record<Side, number> = { viewer: 1, opponent: 1 };
   const sharing: Record<Side, Sharing | null> = { viewer: null, opponent: null };
@@ -211,7 +211,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     const tapped = new Map(
       [...kinds].map(([kind, list]) => [kind, list.map((members) => members[0]!.tapped)]),
     );
-    // Phase 10 A-17: a host's tabs need room beside it. A-12: an attacker
+    // A host's tabs need room beside it. A-12: an attacker
     // needs room for the blockers standing side by side facing it, half
     // each side of it, so they stand centred on it.
     const facingRoom = (kind: LineKind, members: readonly LayoutCard[]) => {
@@ -231,7 +231,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     const pres = new Map(
       [...kinds].map(([kind, list]) => [kind, list.map((members) => facingRoom(kind, members))]),
     );
-    // Spec 0093: the land row, from the one before unless this side's untap
+    // The land row, from the one before unless this side's untap
     // step has come since (the tidy-up: arrival order again).
     const landSlots = kinds.get("land") ?? [];
     const turn = input.landTurns?.[side];
@@ -239,14 +239,14 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     const before = kept && (turn === undefined || kept.turn === turn) ? kept : undefined;
     const landKeys = landSlots.map((members) => {
       const own = slotKey.get(members)!;
-      // Spec 0079: a held spot takes its card's place, when that is empty now.
+      // A held spot takes its card's place, when that is empty now.
       const lead = members[0]!;
       const was = lead.held ? before?.at[lead.id.replace(/^held:/, "")] : undefined;
       return was && !landSlots.some((m) => slotKey.get(m) === was) ? was : own;
     });
     const row = landRow(landSlots, landKeys, extras.get("land") ?? [], before, turn ?? kept?.turn);
     lands[side] = row.row;
-    // Spec 0150: the other permanents' order towards the land row's end
+    // The other permanents' order towards the land row's end
     // (regionRank, then arrival), and which stood on a middle line last time.
     const otherSlots = kinds.get("other") ?? [];
     const fill = otherSlots
@@ -330,19 +330,19 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       line.slots.forEach((slotIndex, i) => {
         const members = kinds.get(line.kind)![slotIndex]!;
         const lead = members[0]!;
-        // Phase 10 A-11 (replacing PHASE 7 AMENDMENT 4's "an attacker keeps
-        // its place"): attackers are the front line, nearest the middle.
+        // (replacing PHASE 7 AMENDMENT 4's "an attacker keeps
+        // its place") attackers are the front line, nearest the middle.
         const box: Box = {
           x: xs[i]!,
           y: top,
           w,
           h,
           scale: plan.scale,
-          // Spec 0070: picked to tap leans as a tapped card does.
+          // Picked to tap leans as a tapped card does.
           rotation: lead.tapped || lead.paying === "lean" ? TAPPED_TILT : 0,
-          // Left to right, so a card overlaps the one before it (§7.9);
+          // Left to right, so a card overlaps the one before it;
           // each stretch in plan.lines adds 400 (a shared line is two
-          // stretches), far under LAYER.hand. Spec 0093: a land row
+          // stretches), far under LAYER.hand. A land row
           // is laid right to left, so its order is turned round -- by place,
           // so a land leaving its place changes no other land's z.
           z: LAYER.cards + (lineIndex * 100 + (line.places?.[i] ?? i)) * 4,
@@ -352,8 +352,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
           boxes.set(member.id, box);
           rowOf.set(member.id, rowId);
         }
-        // An Aura or Equipment is drawn as a tab on its host (PHASE 7
-        // AMENDMENT 4; a side tab since Phase 10 A-17), so it is where its
+        // An Aura or Equipment is drawn as a tab on its host
+        // (a side tab since Phase 10 A-17), so it is where its
         // host is.
         for (const card of attachedCards) {
           boxes.set(card.id, box);
@@ -378,7 +378,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   spreadFights(g, slots, boxes, rowOf, lines);
 
   // The viewer's hand: a shallow arc along the baseline, centred in the
-  // play area, partly below the edge (§7.52a, from the canvas).
+  // play area, partly below the edge (from the canvas).
   const reach = input.keepRight?.viewer;
   const fan = handFan(input.hand.length, g, handKeep(g, "viewer", reach), {
     left: g.play.x + handCornerKeep(g, "viewer"),
@@ -397,7 +397,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     });
   });
 
-  // Spec 0031 — the opponent's hand: the viewer's mirrored about the
+  // The opponent's hand: the viewer's mirrored about the
   // board's middle, fanning down from the top edge into the band above
   // the opponent's back row.
   const theirs = input.opponentHand ?? [];
@@ -432,13 +432,13 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 }
 
 /**
- * Spec 0188 (owner 2026-12-11, by prompt) -- while blocks are set (a blocker
- * stands facing its attacker, Phase 10 A-12), each side's creature lines --
+ * The owner's choice: while blocks are set (a blocker
+ * stands facing its attacker), each side's creature lines --
  * the fight row nearest the middle and the creature lines behind it -- step
  * out from the middle together, so the fight row's gap across the middle
  * opens to FIGHT_GAP. They take only the spare room before the next line that
  * stays (other permanents, lands) or the band's edge: lands, other
- * permanents (spec 0163), the hands and the rail never move, and no line
+ * permanents, the hands and the rail never move, and no line
  * comes nearer another than lines already stand. Out of combat the lines
  * are where they always were, so the cards glide back.
  */
@@ -463,7 +463,7 @@ function spreadFights(
     const own = lines.filter((l) => l.side === side);
     const half = g.halves[side];
     // The creature lines (the fight row first, nearest the middle); the
-    // rest -- lands, and other permanents (spec 0163: they never move in
+    // rest -- lands, and other permanents (they never move in
     // combat) -- stay where they are.
     const moving = own.filter((l) => l.kind === "creature");
     if (moving.length === 0) continue;
@@ -517,7 +517,7 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * Spec 0096 -- every place, box and line equal to the layout before keeps
+ * Every place, box and line equal to the layout before keeps
  * that layout's object (in place, in the arrays and map just built), so a
  * card nothing happened to is the same Slot and Box as last time.
  */

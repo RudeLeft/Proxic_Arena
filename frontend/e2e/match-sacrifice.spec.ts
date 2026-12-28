@@ -1,5 +1,5 @@
 // Sacrificing in a real game, through the page — feature spec 0001,
-// F-0001-H (Phase 8 Part 1).
+// (Phase 8 Part 1).
 //
 // Innocent Blood: "Each player sacrifices a creature." Whoever is asked
 // answers by clicking one of their OWN creatures on the board. The
@@ -16,8 +16,8 @@
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/sacrifice-deck.zip" protocol/fixtures/sacrifice-deck
 
 //
-// Spec 0112 (F-0112-E, AGENTS TEST-012) -- the second test: Barter in
-// Blood, two creatures each, dealt (spec 0098). While the host chooses, the
+// (AGENTS TEST-012) the second test: Barter in
+// Blood, two creatures each, dealt. While the host chooses, the
 // guest's waiting line reads "Choosing what to sacrifice. You choose next.";
 // the host REALLY clicks its two creatures; the guest's window opens with
 // "{host} sacrificed {A} and {B}." and the two pictures; the guest REALLY
@@ -76,7 +76,7 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Spec 0271: each seat Typhoid Rats, Walking Corpse and Innocent Blood, so both are asked to sacrifice.
+    // Each seat Typhoid Rats, Walking Corpse and Innocent Blood, so both are asked to sacrifice.
     const seat = {
       hand: [
         "Swamp",
@@ -104,7 +104,7 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
 
         if ((await page.locator(SACRIFICE).count()) > 0) {
@@ -222,7 +222,7 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
   }
 });
 
-// --- Spec 0112: Barter in Blood -------------------------------------------
+// --- Barter in Blood -------------------------------------------
 
 const barterPkg = join(process.cwd(), "..", "Test Deck", "barter-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -256,7 +256,7 @@ const seenOn = (page: Page) =>
       asked: !!document.querySelector('[data-kind="choosePermanentsToSacrifice"]'),
       word: text(".gs-waiting .gs-waiting-name"),
       sub: text(".gs-waiting .gs-waiting-sub"),
-      // Spec 0255: the server's words in full are the act button's note.
+      // The server's words in full are the act button's note.
       note: document.querySelector(".gs-waiting")?.getAttribute("data-hover-note-line") ?? null,
       earlierSaid: earlier?.querySelector(".gs-earlier-said")?.textContent ?? null,
       earlierBy: earlier?.querySelector(".gs-reveal-by")?.textContent ?? null,
@@ -490,13 +490,13 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
     // 1. The guest, waiting: whose move, what they are choosing, and that the guest is next.
     const hostName = (st.guestWhileHost!.word ?? "").replace(/'s move$/, "");
     expect(st.guestWhileHost!.word).toMatch(/'s move$/);
-    // Spec 0255: too long for the button's line, so it says "Making a choice"; the note has them.
+    // Too long for the button's line, so it says "Making a choice"; the note has them.
     expect(st.guestWhileHost!.sub).toBe("Making a choice");
     expect(st.guestWhileHost!.note).toBe(NEXT_WORDS);
     // 2. The guest's window: the host's medallion, WHO · CARD, the sentence,
     //    the two pictures (the cards the host clicked, in that order), first.
     const named = st.hostPicks.map((p) => p.name.match(/Typhoid Rats|Walking Corpse/)![0]);
-    // Spec 0172 (Decision 30): WHO · CARD once, the sentence without them.
+    // The owner's choice: WHO · CARD once, the sentence without them.
     expect(st.guestAsked!.earlierSaid).toBe(`Sacrificed ${named[0]} and ${named[1]}.`);
     expect(st.guestAsked!.earlierBy).toBe(`${hostName} · Barter in Blood`);
     expect(st.guestAsked!.earlierFace).toBe(true);

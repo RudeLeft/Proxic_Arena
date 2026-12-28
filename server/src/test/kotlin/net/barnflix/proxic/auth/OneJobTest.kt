@@ -32,7 +32,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /**
- * F-0241-B (C28) -- an account's jobs of several saves are done as one or
+ * An account's jobs of several saves are done as one or
  * not at all: the last save of each fails here, and nothing before it stays.
  */
 class OneJobTest {

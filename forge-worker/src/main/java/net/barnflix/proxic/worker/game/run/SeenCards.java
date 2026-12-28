@@ -28,10 +28,10 @@ public final class SeenCards {
         this.gameHost = gameHost;
     }
 
-    /** Spec 0070, Amendment 1 -- who has seen which hand card (SeenHands). */
+    /** Who has seen which hand card (SeenHands). */
     volatile SeenHands seen = new SeenHands();
 
-    /** Spec 0103, item 4 -- the cards each player put on top of its own library, in its order (KnownTops). */
+    /** The cards each player put on top of its own library, in its order (KnownTops). */
     volatile KnownTops knownTops = new KnownTops();
 
     /** [seat] answered: these cards, top first, go on top of its own library (MatchController). */
@@ -39,7 +39,7 @@ public final class SeenCards {
         knownTops.chose(seat, topFirst);
     }
 
-    /** Spec 0245 -- the number a card goes by for each viewer, where the game's own would name it (WireIds). */
+    /** The number a card goes by for each viewer, where the game's own would name it (WireIds). */
     volatile WireIds wireIds = new WireIds(java.util.List.of(GameHost.PUBLIC_SEAT));
 
     /** A new game, or one restarted: nobody has seen anything. */
@@ -100,13 +100,13 @@ public final class SeenCards {
                 : card.getPaperCard().getEdition() + "/" + card.getPaperCard().getCollectorNumber();
     }
 
-    /** Spec 0104 -- [seat] was shown this card in the hand it is in now, and can still be sure of it (SeenHands). */
+    /** [seat] was shown this card in the hand it is in now, and can still be sure of it (SeenHands). */
     public boolean seenInHandBy(int cardId, int seat) {
         settleSeen();
         return seen.seenBy(cardId, seat);
     }
 
-    /** Spec 0245 -- a card changed zone: for what was seen of a hand, and for the numbers cards go by. */
+    /** A card changed zone: for what was seen of a hand, and for the numbers cards go by. */
     void movedInSight(forge.game.card.CardView card, String from, Integer fromSeat, String to, Integer toSeat,
             String where) {
         Game current = gameHost.game;
@@ -124,7 +124,7 @@ public final class SeenCards {
     }
 
     /**
-     * Spec 0245 -- what has moved since the last frame, read as the table is
+     * What has moved since the last frame, read as the table is
      * now: before every board, every question and every look at a hand.
      */
     void settleSeen() {
@@ -227,7 +227,7 @@ public final class SeenCards {
     }
 
     /**
-     * Spec 0245 -- [ask], a question for [seat], with every card by the number
+     * [ask], a question for [seat], with every card by the number
      * it goes by for that seat; `subjectFor` says what its subject is called
      * on the other boards, where that differs (the waiting line's ring).
      */
@@ -283,7 +283,7 @@ public final class SeenCards {
     }
 
     /**
-     * Spec 0103, item 4 -- `knownTop`, the owner's own snapshot only: each card
+     * `knownTop`, the owner's own snapshot only: each card
      * described as shown to its owner (it was), under a stand-in id (KnownTops).
      */
     void addKnownTop(com.google.gson.JsonObject snapshot, Player owner, int seat,

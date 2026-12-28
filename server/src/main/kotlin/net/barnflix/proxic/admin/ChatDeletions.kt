@@ -4,9 +4,9 @@ import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.lobby.StoredLine
 import javax.sql.DataSource
 
-// Spec 0158 (owner, by prompt, 2026-12-06): an administrator may delete
+// The owner's choice: an administrator may delete
 // anybody's chat line, and that is recorded like every other admin action
-// (PHASE_07 §7.67): who, CHAT_MESSAGE_DELETED, whose line (their account's
+// : who, CHAT_MESSAGE_DELETED, whose line (their account's
 // email, as the account actions name an account), and in the detail which
 // chat, the line's id and when it was sent.
 //

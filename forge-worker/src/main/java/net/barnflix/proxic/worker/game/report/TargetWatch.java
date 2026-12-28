@@ -21,7 +21,7 @@ public final class TargetWatch {
     }
 
     /**
-     * Spec 0100, item 8 -- every stack entry's targets as last seen: when
+     * Every stack entry's targets as last seen: when
      * something is put on the stack and after each resolution, so never in
      * the middle of the change-targets effect that moves them.
      */
@@ -54,7 +54,7 @@ public final class TargetWatch {
     }
 
     /**
-     * Spec 0100, item 8 -- [by] resolved; when it is a change-targets effect
+     * [by] resolved; when it is a change-targets effect
      * (Forge's ApiType.ChangeTargets), each stack entry whose targets now
      * differ from before is told to its controller: "Bob changed your
      * Lightning Bolt's target to Spellskite.", with the spell and its new
@@ -109,7 +109,7 @@ public final class TargetWatch {
     }
 
     /**
-     * Spec 0101, item 2 -- [ability] (on the stack) was countered while
+     * [ability] (on the stack) was countered while
      * [by] resolved: a COUNTER_ABILITY report, the ability's source card as
      * its picture (where it is now), told to the ability's controller.
      */
@@ -134,7 +134,7 @@ public final class TargetWatch {
     }
 
     /**
-     * Spec 0079 -- what each spell on the stack aims at, kept from before it
+     * What each spell on the stack aims at, kept from before it
      * resolves: Forge drops a target that is gone from the spell's own list
      * as it checks whether it fizzled (MagicStack#hasFizzled), before it says
      * so. Read as each spell is put on the stack and as cards move (the game
@@ -171,7 +171,7 @@ public final class TargetWatch {
     }
 
     /**
-     * Spec 0079 -- the spell resolving did nothing: every target it had was
+     * The spell resolving did nothing: every target it had was
      * gone or no longer allowed (Forge's hasFizzled). A report for both
      * players: the spell, and each card it aimed at that the reader may
      * still see. Not a bestowed or mutating spell, which Forge resolves as a

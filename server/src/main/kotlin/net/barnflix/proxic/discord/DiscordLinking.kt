@@ -19,8 +19,7 @@ import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Spec 0156 (owner, by prompt, 2026-12-06, Q1 "A: a Link Discord button") —
-// a player links their Discord account from the Account page, with Discord's
+// The owner's choice: a player links their Discord account from the Account page, with Discord's
 // own OAuth2 authorization code grant (checked 2026-12-06 against
 // docs.discord.com/developers/topics/oauth2):
 //
@@ -214,7 +213,7 @@ class DiscordLinking(
 
     /**
      * The answer when it was a 2xx JSON object; null otherwise, and the log
-     * says which call and why (spec 0241): the address's path and the status
+     * says which call and why: the address's path and the status
      * or the failure's kind. Never a body, a header or the rest of the
      * address: they hold the secret, the code or the token.
      */

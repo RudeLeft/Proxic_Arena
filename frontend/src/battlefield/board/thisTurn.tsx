@@ -1,6 +1,6 @@
 // Spec 0103, item 5 (owner 2026-11-17) put "this turn" on each plate, under
-// the name, with the list in words beside the plate (spec 0252: everything the
-// game keeps of the turn). Spec 0254 (Decision 120, Canvas 51 A): the three
+// the name, with the list in words beside the plate (everything the
+// game keeps of the turn). The owner's choice: the three
 // small pictures could not stand for the eight lines, so one "This turn"
 // button opens the list instead. It stays open until the button is clicked
 // again, a click lands elsewhere, or Esc is pressed. Both plates, both
@@ -13,7 +13,7 @@ import { PopOut } from "../plate/PopOut";
 import { useKeyOwner } from "../windows/keys";
 import { ESCAPE_ORDER } from "../look/layers";
 
-/** The list, in words (spec 0252): all the game keeps; how many cards were drawn, never which. */
+/** The list, in words: all the game keeps; how many cards were drawn, never which. */
 const listRows = (c: ThisTurn): readonly (readonly [string, number | boolean])[] => [
   ["Spells cast", c.spells],
   ["Cards drawn", c.drawn],
@@ -28,8 +28,7 @@ const listRows = (c: ThisTurn): readonly (readonly [string, number | boolean])[]
 /**
  * The "This turn" button under a plate's name, and its list. [side]: which
  * plate (the list opens beside it, level with it). [waiting]: no turn yet
- * (opening hands): it keeps its place, unseen, until turn 1 (spec 0262,
- * Decision 128 S4 A), so nothing moves when it appears.
+ * (opening hands): it keeps its place, unseen, until turn 1 (the owner's choice), so nothing moves when it appears.
  */
 export function ThisTurnButton({
   counts,
@@ -43,7 +42,7 @@ export function ThisTurnButton({
   waiting?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  // Spec 0170 -- the list is a pop-out (PopOut.tsx) over the table, placed
+  // The list is a pop-out (PopOut.tsx) over the table, placed
   // from the plate piece the button sits in (its offsetParent).
   const own = useRef<HTMLButtonElement | null>(null);
   const holder = useRef<HTMLElement | null>(null);

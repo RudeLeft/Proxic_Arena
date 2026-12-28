@@ -62,9 +62,9 @@
   stroke-width: 14;
   opacity: var(--o-60);
 }
-/* Spec 0082 (C) -- prepared: the sigil holds the spell's picture (bone rim,
+/* (C) prepared: the sigil holds the spell's picture (bone rim,
    spec 0178: never gold). */
-/* Spec 0193 -- the spell's picture fills the tile's face, cut to its shape. */
+/* The spell's picture fills the tile's face, cut to its shape. */
 .bf-mark-prepared img {
   position: absolute;
   inset: 7.5%;
@@ -93,7 +93,7 @@
 .bf-fight-number.bf-fight-grey {
   color: var(--c-grey-82);
 }
-/* Spec 0089 (Q5 B) -- a wave of tokens' "+8", rising beside its pile. */
+/* A wave of tokens' "+8", rising beside its pile. */
 .bf-fight-number.bf-fight-green {
   color: var(--c-gain);
 }
@@ -164,7 +164,7 @@
     transform: scale(1);
   }
 }
-/* Spec 0105 (owner Q2 B) -- the top of the stack resting, nobody able to
+/* The owner's choice: the top of the stack resting, nobody able to
    answer: the act button's "Resolves in" coin (game.css .gs-coin-timer) on
    the stack card's corner, no words, nothing to click. Its gold ring empties
    over the rest (the duration is set on the circle); it fades in as the card

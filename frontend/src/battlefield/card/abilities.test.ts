@@ -1,4 +1,4 @@
-// Phase 9 W-16 -- an ability's line split into its cost and its words.
+// An ability's line split into its cost and its words.
 
 import { describe, expect, it } from "vitest";
 import { abilityParts } from "./abilities";
@@ -42,7 +42,7 @@ describe("an ability's cost, first (W-16)", () => {
     expect(abilityParts("Card — Choose one: draw a card.", "Card").cost).toBeNull();
   });
 
-  // Amendment 13 (item 4) -- the owner's Forgotten Cave.
+  // The owner's Forgotten Cave.
   it("puts mana in the cost and the action in the words, dropping the bracketed reminder", () => {
     expect(
       abilityParts(

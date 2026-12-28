@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0103 -- the parts that are the game screen's: the replay (F-0103-C:
-// R and a click on the window's medallion play the report's move again at
+// The parts that are the game screen's: the replay (R and a click on the window's medallion play the report's move again at
 // half speed, the live table unchanged; after one more board neither does
 // anything; R in a text field does nothing), a report's picture lighting
-// the table and the numbered rows (F-0103-A, B, as spec 0109 changed them),
+// the table and the numbered rows (B, as spec 0109 changed them),
 // the known library top (item 4,
-// F-0103-D2 (5): shown only while the owner points at their Library tile;
+// (5): shown only while the owner points at their Library tile;
 // nothing of it on the other player's page), the plates' "this turn" counts
-// (item 5) and the "Bigger text" switch (F-0103-F). The real game screen,
+// And the "Bigger text" switch. The real game screen,
 // its socket replaced, handed the boards the worker sends. (Harness as
 // fixes0102screen's.)
 
@@ -182,7 +181,7 @@ const card = (id: string, seat: number, name: string, over: Record<string, unkno
   ...over,
 });
 
-// --- F-0103-C: the replay ---------------------------------------------------------------------
+// --- the replay ---------------------------------------------------------------------
 
 // Bob's Unsummon returns Alice's Serra Angel to her hand; her window says so.
 const angel = card("card:31", 1, "Serra Angel");
@@ -231,7 +230,7 @@ const onLayer = (c: HTMLElement) => animations.filter((a) => layer(c)?.contains(
 const live = (c: HTMLElement) =>
   c.querySelector<HTMLElement>(".bf-board:not(.gs-replay .bf-board)")!;
 
-describe("F-0103-C · replay: R or the medallion, at half speed, only while the table is unchanged", () => {
+describe("replay: R or the medallion, at half speed, only while the table is unchanged", () => {
   it("R plays the board pair again on a layer over the table, every animation at half speed; the live table is untouched", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
@@ -319,7 +318,7 @@ describe("F-0103-C · replay: R or the medallion, at half speed, only while the 
   });
 });
 
-// --- F-0103-A and F-0103-B: the window points at the table (on a click, spec 0109) -----------------
+// --- the window points at the table (on a click) -----------------
 
 // Bob cracked Flooded Strand (an Island), then Polluted Delta (a Swamp), then
 // cast Consider and surveilled Lightning Bolt into his graveyard. Alice's
@@ -375,7 +374,7 @@ const picOf = (c: HTMLElement, id: string) =>
 
 // Spec 0109, item 13 changed this claim: a click on a picture lights the
 // table, not pointing at a row (rows only open). Where it lights is 0103's.
-describe("F-0103-A · a report's picture dims everything but that card (or its pile tile)", () => {
+describe("a report's picture dims everything but that card (or its pile tile)", () => {
   it("the Island's picture lights Bob's Island; the Bolt picture lights his Graveyard tile; the hidden card his Library tile", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
@@ -439,8 +438,8 @@ describe("F-0103-A · a report's picture dims everything but that card (or its p
 });
 
 // Spec 0109, item 13 removed the read-through (owner 2026-11-20, "Remove it");
-// the numbers stay. That nothing lights unasked is F-0109-F's.
-describe("F-0103-B · numbered, oldest first", () => {
+// the numbers stay. That nothing lights unasked is 's.
+describe("numbered, oldest first", () => {
   it("1, 2, 3", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
@@ -554,14 +553,14 @@ describe('item 5 · "this turn" on both plates (spec 0254: one button), the list
     );
     const mine = c.querySelector<HTMLElement>(".gs-seat-viewer .gs-thisturn")!;
     const theirs = c.querySelector<HTMLElement>(".gs-seat-opponent .gs-thisturn")!;
-    // Spec 0254: one "This turn" button on each plate; a click opens the list.
+    // One "This turn" button on each plate; a click opens the list.
     expect([mine.textContent, theirs.textContent]).toEqual(["This Turn", "This Turn"]);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
     fireEvent.mouseEnter(mine);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull(); // pointing alone opens nothing
     fireEvent.click(mine);
     const list = c.querySelector<HTMLElement>(".gs-thisturn-list")!;
-    // Spec 0252: everything the game keeps of the turn.
+    // Everything the game keeps of the turn.
     expect([...list.querySelectorAll(".gs-thisturn-row")].map((r) => r.textContent)).toEqual([
       "Spells cast3",
       "Cards drawn2",
@@ -588,7 +587,7 @@ describe('item 5 · "this turn" on both plates (spec 0254: one button), the list
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
   });
 
-  it("spec 0262 (Decision 128 S4 A): unseen while opening hands are chosen, in its place from turn 1", () => {
+  it("unseen while opening hands are chosen, in its place from turn 1", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     const none = { spells: 0, lifeGained: 0, leftBattlefield: false };
@@ -625,9 +624,9 @@ describe('item 5 · "this turn" on both plates (spec 0254: one button), the list
   });
 });
 
-// --- F-0103-F: Bigger text ----------------------------------------------------------------------
+// --- Bigger text ----------------------------------------------------------------------
 
-describe("F-0103-F · Bigger text: the gear menu's switch, kept in this browser", () => {
+describe("Bigger text: the gear menu's switch, kept in this browser", () => {
   const screen = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-screen")!;
   const flip = (c: HTMLElement) => {
     fireEvent.click(c.querySelector('[data-hover-note="Game menu"]')!);

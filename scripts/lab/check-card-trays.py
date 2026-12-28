@@ -26,8 +26,8 @@ Each scenario is a small game that reaches the question and checks it:
   scry        Preordain's scry 2: the cards, the other row "to" the bottom
   opt         Opt's scry 1: the card, the other row "to" the bottom
   surveil     Consider's surveil 1: the other row "to" the graveyard
-  piles       Fact or Fiction: the caster is not asked who splits (spec
-              0258 item 18); the opponent's split shows the five cards
+  piles       Fact or Fiction: the caster is not asked who splits
+              ; the opponent's split shows the five cards
               ("split"); the caster's choice carries both piles by card
 
 A scenario whose game never reached its question is played once
@@ -170,7 +170,7 @@ def ponder():
         problems.append(f"asked as which to draw first: {first.get('prompt')}")
     if len(order) > 1 and len(shown(order[1])[0]) != 2:
         problems.append(f"the second question shows the two left: {shown(order[1])[0]}")
-    # The shuffle question: its words are the prompt (spec 0221: the buttons say what happens).
+    # The shuffle question: its words are the prompt (the buttons say what happens).
     if not any(f["kind"] == "confirmAction" and "shuffle" in ((f.get("prompt") or "") + " " + " ".join(
             Game.labels(f))).lower() for f in asked):
         problems.append("the shuffle question follows the order")
@@ -324,7 +324,7 @@ def piles():
     elif sorted(p[0]["cards"] + p[1]["cards"]) != sorted(shown(c)[0]) \
             or sorted(shown(c)[0]) != sorted(shown(s)[0]):
         problems.append(f"the piles' cards are the five that were split: {p} / {shown(s)[0]}")
-    # Spec 0258 item 18: with one opponent, Forge's "Chooser:" (who splits) is not asked.
+    # With one opponent, Forge's "Chooser:" (who splits) is not asked.
     chooser = [f.get("prompt") for f in seen(asked, "chooseSingleEntityForEffect", seat=1)]
     if chooser:
         problems.append(f"the caster was asked who splits: {chooser}")
@@ -344,5 +344,5 @@ SCENARIOS = {
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

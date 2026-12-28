@@ -6,7 +6,7 @@ import { adminRead } from "./adminCall";
 import type { ServerState } from "./serverState";
 
 /**
- * P11-E7 — the five tiles' and the tab counts' numbers, counted by the
+ * The five tiles' and the tab counts' numbers, counted by the
  * server by the same rules as `signInsByPerson` (server `AdminOverview.kt`), with the server's state.
  */
 export interface AdminOverview {
@@ -24,9 +24,9 @@ export interface AdminOverview {
   newReports: number;
   keepDays: number;
   server: ServerState;
-  /** Spec 0139 — the listed games that started (the Games section's count). */
+  /** The listed games that started (the Games section's count). */
   gamesStarted?: number;
-  /** Spec 0139 — invitations waiting for an answer ("1 invite waiting" beside Accounts). */
+  /** Invitations waiting for an answer ("1 invite waiting" beside Accounts). */
   invitesWaiting?: number;
 }
 
@@ -35,7 +35,7 @@ export const fetchOverview = (since = dayStart(), fetchFn: typeof fetch = primed
   adminRead(adminOverviewAddress(since), (b) => b as unknown as AdminOverview, fetchFn);
 
 /**
- * P11-E7 — the five tiles' numbers from the server's overview (none yet: all
+ * The five tiles' numbers from the server's overview (none yet: all
  * nought, as the page drew them before its lists arrived).
  */
 export function overviewNumbers(counted: AdminOverview | undefined, online: number, away: number) {

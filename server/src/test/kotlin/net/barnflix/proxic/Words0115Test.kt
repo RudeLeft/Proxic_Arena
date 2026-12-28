@@ -11,7 +11,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0115 (F-0115-A) -- the admin and owner-only sentences the server
+ * The admin and owner-only sentences the server
  * writes that need no database (docs/features/wording/0115-wording-table.md).
  * The routes' sentences are in `admin/Words0115RoutesTest`; the
  * command line's in `auth/AdminToolTest`; the reset and email-settings

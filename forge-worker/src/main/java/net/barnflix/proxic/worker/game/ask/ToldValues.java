@@ -23,7 +23,7 @@ public final class ToldValues {
     }
 
     /**
-     * Spec 0206 -- the engine's own "targets refused" message
+     * The engine's own "targets refused" message
      * (lblInvalidTargetSpecification, which SpellAbility.setupTargets sends
      * with no ability), matched against the engine's own localised text.
      */
@@ -32,34 +32,34 @@ public final class ToldValues {
                 && value.equals(forge.util.Localizer.getInstance().getMessage("lblInvalidTargetSpecification"));
     }
 
-    /** Spec 0092 -- a value Forge announces from a mana ability or a mana spell. */
+    /** A value Forge announces from a mana ability or a mana spell. */
     static boolean isManaValue(forge.game.spellability.SpellAbility sa) {
         return sa != null && (sa.isManaAbility() || sa.getApi() == forge.game.ability.ApiType.Mana);
     }
 
     /**
-     * Forge is telling this player something — P6-AM.
+     * Forge is telling this player something.
      *
      * The result of a coin flip, a die roll, a choice, a name. This
      * used to be a no-op, which meant the game acted on a flip the
      * player never saw. Today nothing goes on a notice list: a die roll
      * tumbles in its own window (host.rolled), any other value becomes a
-     * report window for the other player (ActionReports#valueTold, spec
-     * 0075). A value with no report window is only logged; the colour a
-     * mana ability made (spec 0092) is dropped (Forge's own client puts
+     * report window for the other player (ActionReports#valueTold)
+     * . A value with no report window is only logged; the colour a
+     * mana ability made is dropped (Forge's own client puts
      * it only in its game log).
      */
     public void notifyOfValue(
             forge.game.spellability.SpellAbility sa, forge.game.GameObject realtimeTarget,
             String value) {
-        // Spec 0092 (owner 2026-11-16) -- the colour a mana ability or mana
+        // The owner's choice: the colour a mana ability or mana
         // spell made ("Bob picked {B}." for a gain land, Birds, a Signet) is
         // never a window or a notice for anyone: Forge's own client only logs
         // it. Real choices (Voice of All's colour, a flip, a name) still are.
         if (isManaValue(sa)) {
             return;
         }
-        // Spec 0206 (Gate 9 B4-D4) -- the engine refused the targets just chosen
+        // (Gate 9 B4-D4) the engine refused the targets just chosen
         // (SpellAbility.setupTargets: a "must target ... if able" rule broken)
         // and takes the spell back. Never dropped: said on this seat's next
         // question, as every other refused answer is (decision.refused).
@@ -72,7 +72,7 @@ public final class ToldValues {
         // the flip." rather than "Krark, the Thumbless: lose", which
         // did not say who flipped or that it was a flip (2026-10-20).
         String message = forge.util.MessageUtil.formatNotificationMessage(sa, player, realtimeTarget, value);
-        // Spec 0075 (owner 2026-11-12) -- no grey line: a die tumbles in its
+        // The owner's choice: no grey line: a die tumbles in its
         // own window (below), and a choice or a coin flip is the report
         // window's, shown to the other player (ActionReports#valueTold).
         boolean dice = sa != null && sa.getApi() == forge.game.ability.ApiType.RollDice;
@@ -81,12 +81,12 @@ public final class ToldValues {
             Player who = realtimeTarget instanceof Player p ? p : sa.getActivatingPlayer();
             reports.valueTold(player, sa, toldValue(sa, who, value, message));
         } else if (!dice) {
-            // Spec 0097, item 9 -- no report window (no game yet, or Forge
+            // No report window (no game yet, or Forge
             // named no ability): logged, never a grey notice.
             System.err.println("proxic: value with no report window, not shown: "
                     + (sa == null || sa.getHostCard() == null ? "?" : sa.getHostCard().getName()));
         }
-        // Phase 9 W-17 -- a die roll, recorded once, by the roller's own
+        // A die roll, recorded once, by the roller's own
         // controller (Forge tells every player): the page tumbles a die.
         if (sa != null && sa.getApi() == forge.game.ability.ApiType.RollDice && realtimeTarget == player) {
             java.util.regex.Matcher m = ROLLED.matcher(value == null ? "" : value.split("\\R", 2)[0]);
@@ -107,7 +107,7 @@ public final class ToldValues {
     }
 
     /**
-     * Spec 0075 -- the report window's sentence for a value Forge told this
+     * The report window's sentence for a value Forge told this
      * player: "Bob chose white." (the colour a picture), "Bob flipped a coin
      * and lost." (a coin), "Bob named Lightning Bolt."; anything else in
      * Forge's own words. Which kind it is comes from the ability, not the words.
@@ -126,7 +126,7 @@ public final class ToldValues {
         if (api == forge.game.ability.ApiType.ChooseColor && !said.isEmpty()) {
             String colours = said.toLowerCase(java.util.Locale.ROOT);
             boolean one = java.util.List.of("white", "blue", "black", "red", "green").contains(colours);
-            // Spec 0113 (W1-158) -- "Bob chose white and blue."
+            // "Bob chose white and blue."
             return new ActionReports.Value(who, name + " chose "
                     + PlainWords.and(java.util.Arrays.stream(colours.split("\\s*,\\s*")).toList()) + ".",
                     one ? "color" : null, one ? colours : null);
@@ -134,7 +134,7 @@ public final class ToldValues {
         if (api == forge.game.ability.ApiType.NameCard && !said.isEmpty()) {
             return new ActionReports.Value(who, name + " named " + said + ".", null, null);
         }
-        // Spec 0113 (W1-159, W1-316..W1-320) -- the values Forge only has its
+        // (W1-159, W1-316..W1-320) the values Forge only has its
         // own words for, in ours; never "X effect's value for Y is Z".
         String card = sa.getHostCard() == null ? null
                 : sa.getHostCard().isFaceDown() ? "a face-down card" : sa.getHostCard().getName();
@@ -142,12 +142,12 @@ public final class ToldValues {
         if (ours != null) {
             return new ActionReports.Value(who, ours, null, null);
         }
-        // Spec 0224 -- Forge's "Alice picked Goblin" says our verb, "chose".
+        // Forge's "Alice picked Goblin" says our verb, "chose".
         String words = EngineWords.chose(PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim()));
         if (words.isEmpty() || words.contains(" effect's value for ")) {
             words = name + " chose " + PlainWords.tidy(said.split("\\R", 2)[0]);
         } else {
-            // Spec 0172 (proposal 3d rule 4) -- the engine's own sentence reached
+            // (proposal 3d rule 4) the engine's own sentence reached
             // the report: recorded for the discovery list.
             EngineWords.recordFallback("toldValue", card, words);
         }
@@ -166,7 +166,7 @@ public final class ToldValues {
             java.util.regex.Pattern.compile("([^=,{}\\[\\]]+?)=\\[([^\\]]*)\\]");
 
     /**
-     * Spec 0113 (W1-316..W1-320) -- a value Forge told in its own words
+     * (W1-316..W1-320) a value Forge told in its own words
      * ("win", "Alice reveals Bob", "Alice chooses Pile 2: ...", "topped bid
      * with 3 life", a vote with its tally), as our sentence; null for any
      * other value. [name] the player as the reader names them ("You", "Bob");

@@ -1,4 +1,4 @@
-// Spec 0172 (Phase 12 Standard 3, Decision 29; AGENTS UI-011) -- the
+// The owner's choice (AGENTS UI-011): the
 // battlefield's words follow one word list.
 //
 // Fails the build when battlefield player text uses a word or pattern the
@@ -15,44 +15,43 @@
 //   - "Forge" (the engine's name is never player text; check-wording.py
 //     checks the other pages);
 //   - "the line above" (or below): talk about the screen, not the game
-//     (spec 0221, Phase 12 Decision 95 S5; spec 0172 had retired it, and
+//     (the owner's choice: spec 0172 had retired it, and
 //     four hints still said it, N-1);
 //   - "see the table", "left the table", "at the board", "your table": the
-//     zone is "the battlefield" (spec 0221, Decision 95 S5, F-WIN-09); "play
-//     area", "playing field" and "stack pile" are no zone either (spec 0238);
+//     zone is "the battlefield" (the owner's choice: F-WIN-09); "play
+//     area", "playing field" and "stack pile" are no zone either;
 //   - a number word ("two" to "ten", "twenty", "hundred" ...) in our own
-//     words: every number is a digit, "Draw 2 cards?" (spec 0232, Phase 12
-//     Decision 102 S1 A). Quoted text ("…you may draw two cards") is a card's
+//     words: every number is a digit, "Draw 2 cards?" (the owner's choice). Quoted text ("…you may draw two cards") is a card's
 //     own and is left as printed; "a"/"an", "one", "once", "twice", "first"
 //     to "tenth" and "both" are kept words and never caught.
 //
-// What is read:
+//What is read:
 //
-//   - page strings: every string, template and JSX text in the game
-//     screen's code (frontend/src/battlefield, every component the game draws
-//     from outside it, and the shared words and dates: words.ts, dates.ts;
-//     spec 0238), through
+//- page strings: every string, template and JSX text in the game
+//   screen's code (frontend/src/battlefield, every component the game draws
+//     from outside it, and the shared words and dates: words.ts, dates.ts)
+//     , through
 //     scripts/upkeep/page-strings.mjs (the frontend's own TypeScript, so comments
 //     are never read). A JSX attribute that no player reads (className,
 //     data-*, href, key ...), an import, a type, a compared or indexed
 //     string, a case label, a console call or an Error are not player text.
 //     A label set by hand (`setAttribute("title", ...)`), a sentence put
 //     into state (`useState("Pick a card")`) and one lowercase word shown as
-//     an element's own text (`{open ? "picked" : "chosen"}`) are (spec 0238);
-//   - worker sentence templates: the string literals in every worker file
-//     (workerFiles below, by rule: the whole worker source except the Lab's
+//     an element's own text (`{open ? "picked" : "chosen"}`) are;
+//     - worker sentence templates: the string literals in every worker file
+//   (workerFiles below, by rule: the whole worker source except the Lab's
 //     test-only Lab*.java; spec 0224, the second analysis found six player-text
 //     files the old list of three never read), comments left out. A string
 //     that is one code word ("picked", "PICK", "picks:done"), an exception's
 //     or a log line's text, or a string only measured (`"Select".length()`)
 //     is not player text.
 //
-// Not counted: test files, the dev-only pages and their made-up cards, the
+//Not counted: test files, the dev-only pages and their made-up cards, the
 // worker's log lines (System.err), and card rules text, which reaches the
 // player from the game and is never in these files. ALLOW lists each
 // documented exception with its reason.
 //
-//   node ci/look/check-words.mjs              over the repository
+//node ci/look/check-words.mjs              over the repository
 //   node ci/look/check-words.mjs --root <dir> over another checkout (the bite check)
 //   node ci/look/check-words.mjs --self-test  planted faults are caught, the clean text passes
 import { execFileSync } from "node:child_process";
@@ -66,7 +65,7 @@ const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const EXTRA = [...sharedPieces(SRC), "base/words.ts", "base/dates.ts"].map((f) => join(SRC, f));
-// Spec 0198: the component catalog (battlefield/catalog/) is a dev page like
+// The component catalog (battlefield/catalog/) is a dev page like
 // /dev/board and /dev/bench: its describing lines and made-up cards are not
 // player text (the pieces it draws are the game's own, checked where they live).
 const SKIP =
@@ -84,8 +83,8 @@ const WORKER_DIR = join(
 );
 
 /**
- * The worker's files read for player sentences, by rule, not by list (spec
- * 0224): every Java file under the worker's source (reports, prompts,
+ * The worker's files read for player sentences, by rule, not by list
+ * : every Java file under the worker's source (reports, prompts,
  * refusals, labels, the play log and the rest are all built there), the
  * Lab's test-only files (`Lab*.java`, behind spec 0098's switch, never in a
  * real game) excepted. A new file is read without being named here.
@@ -100,12 +99,12 @@ export function workerFiles(dir = WORKER_DIR) {
     return out;
 }
 
-/** Spec 0224 -- the rule: a Java source that is not the Lab's test-only tooling. */
+/** The rule: a Java source that is not the Lab's test-only tooling. */
 export function isWorkerTextFile(name) {
     return /\.java$/.test(name) && !/^Lab[A-Z]\w*\.java$/.test(name);
 }
 
-/** Spec 0224 -- a Java string that is one code word: a key, a constant's name or an id. */
+/** A Java string that is one code word: a key, a constant's name or an id. */
 export function javaCodeWord(text) {
     return (
         /^[a-z][\w-]*$/.test(text) ||
@@ -115,7 +114,7 @@ export function javaCodeWord(text) {
 }
 
 /**
- * Spec 0232 (Decision 102 S1 A) -- a number word from two up. "one" is the
+ * The owner's choice: a number word from two up. "one" is the
  * kept word for one thing (beside "a"/"an"), and the ordinals, "once",
  * "twice" and "both" are not counts; "Two-Headed Giant" is a format's name.
  */
@@ -147,14 +146,14 @@ export const RULES = [
         /\b(?:on|onto|from|to|off|of|in|above|below|over|under|across|around|at|see|left) the (?:board|table)\b/i,
         'the zone is "the battlefield"',
     ],
-    // Spec 0221 (Decision 95 S5) -- "Your table is up to date". "Table" stays
-    // for the people at it (the table's voice chat, spec 0155).
+    // The owner's choice: "Your table is up to date". "Table" stays
+    // for the people at it (the table's voice chat).
     [
         "your table",
         /(?<!voice chat for )\byour (?:board|table)\b(?! in Discord)/i,
         'the zone is "the battlefield"',
     ],
-    // Spec 0221 (Decision 95 S5, N-1) -- no talk about the screen's layout.
+    // The owner's choice: no talk about the screen's layout.
     [
         "line above",
         /\bthe (?:line|lines|text|words) (?:above|below)\b/i,
@@ -215,7 +214,7 @@ export const ALLOW = [
         /^·$/,
         'reads the worker\'s "Name · words" label apart; never shown',
     ],
-    // Spec 0224 -- the worker's own files, read since the second analysis.
+    // The worker's own files, read since the second analysis.
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/pay/ManaPayment.java",
         "middle dot",
@@ -258,14 +257,14 @@ export const ALLOW = [
         /^Couldn't move you\. Click again to open Discord\.$/,
         "a link to press again, not a decision in the game",
     ],
-    // Spec 0243 -- the owner's picture (Decision 106 S3 C, Canvas 44 v2): the click itself pays.
+    // The owner's picture (the owner's choice): the click itself pays.
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/pay/CostWords.java",
         "click",
         /^Click (?:the$|a permanent for each counter\.$)/,
         "a cost's one question, where the click pays it all",
     ],
-    // Spec 0232 -- the engine's own words, matched to be read, never shown.
+    // The engine's own words, matched to be read, never shown.
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/view/States.java",
         "number word",
@@ -291,7 +290,7 @@ function walk(dir, out = []) {
 
 /** Not player text: where a string sits that no player reads. */
 export function silent(where, text = "") {
-    // Spec 0238 -- words all the same: a label set by hand, an element's own text, a sentence kept in state.
+    // Words all the same: a label set by hand, an element's own text, a sentence kept in state.
     if (/^(?:attr-set:title|shown)$/.test(where))
         return /^\s*(?:bf|gs|pa)-/.test(text);
     if (/useState$/.test(where)) return !/[A-Za-z]\S* \S/.test(text);
@@ -496,7 +495,7 @@ function selfTest() {
     expect("clean apostrophe", "Pat's move", 0);
     expect("clean template", "${...}", 0);
     expect("words inside", "epicurean tables", 0);
-    // Spec 0221 (Decision 95 S5).
+    // Spec 0221 (the owner's choice).
     expect(
         "line above",
         "Only these can be chosen. The line above says why.",
@@ -519,7 +518,7 @@ function selfTest() {
     );
     expect("clean a line", "A line of cards", 0);
     expect("clean voice", "Talk with your table in Discord.", 0);
-    // Spec 0232 (Decision 102 S1 A): every number in our own words is a digit.
+    // The owner's choice: every number in our own words is a digit.
     expect("number word", "Draw two cards?", 1);
     expect("number word, capital", "Three triggers at once", 1);
     expect("number word, big", "At most twenty dice.", 1);
@@ -543,7 +542,7 @@ function selfTest() {
     expect("clean quoted card text", 'Card: "…you may draw two cards."', 0);
     expect("clean format name", "Two-Headed Giant", 0);
     expect("words inside", "often, Tenth District, attention", 0);
-    // Spec 0238 (deep dive 3, finding 12): the zone's other names, and where words hide.
+    // The zone's other names, and where words hide.
     expect("play area", "Put it onto the play area", 1);
     expect("stack pile", "It goes on top of the stack pile", 1);
     expect("clean play", "Play a land", 0);
@@ -579,7 +578,7 @@ function selfTest() {
         );
         process.exit(1);
     }
-    // Spec 0224 -- every worker file by rule, the Lab's test-only files left out.
+    // Every worker file by rule, the Lab's test-only files left out.
     const fail = (what) => {
         process.stderr.write(`self-test: ${what}\n`);
         process.exit(1);

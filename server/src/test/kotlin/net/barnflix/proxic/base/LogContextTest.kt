@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Structured log fields — PHASE_01 §1.41.
+ * Structured log fields
  *
  * The bug these guard against does not crash anything: it attributes
  * one request's or player's log lines to another, which is worse

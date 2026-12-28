@@ -1,4 +1,4 @@
-// The testing standard's checks (spec 0280 stage 2, docs/build-and-test/TESTING.md). Each rule that
+// The testing standard's checks (docs/build-and-test/TESTING.md). Each rule that
 // is about the code is checked here, against a list of today's offenders that may only shrink
 // (ci/tests/testing-offenders.json): a new offender fails, a listed one that grew fails, and a
 // listed one that got better fails until the list is lowered (`--shrink` lowers it, and never

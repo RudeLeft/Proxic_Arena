@@ -1,13 +1,13 @@
-// Cancel at a spell's mode step, in a real game -- spec 0180 (F-0180-B),
-// AGENTS TEST-012. Phase 12 Decisions 54 and 55: no engine change.
+// Cancel at a spell's mode step, in a real game -- spec 0180,
+// AGENTS TEST-012. The owner's choice: no engine change.
 //
-// Dealt (spec 0098): the host holds Mountains and Abrade; the guest Islands,
+// Dealt: the host holds Mountains and Abrade; the guest Islands,
 // a Mountain and Raging Goblin (the deck of spec 0174's real-click game).
 //
 // 1. The guest plays Raging Goblin. The host REALLY clicks Abrade: its
 //    "Choose one" is asked, and the act button reads "Cancel / Back to your
 //    hand (Esc)", its note "Cancel Abrade" with "It goes back to your hand.
-//    Nothing is spent." (spec 0255); no Pass beside it.
+//    Nothing is spent."; no Pass beside it.
 // 2. The host REALLY clicks that Cancel. Abrade is back in the hand and lit
 //    (still castable), no Mountain is tapped, the stack is empty and the
 //    Goblin is still there.
@@ -145,13 +145,13 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
             st.asked = {
               word: ((await cancel.textContent()) ?? "").trim(),
               title: (await cancel.getAttribute("data-hover-note")) ?? "",
-              // Spec 0234: the game's own note carries the line, with "(Esc)" after it.
+              // The game's own note carries the line, with "(Esc)" after it.
               sub: ((await cancel.getAttribute("data-hover-note-line")) ?? "").replace(
                 / \(Esc\)$/,
                 "",
               ),
               passes: await panel.locator("button.gs-pass").count(),
-              // Drawn in the hand: the big casting card stands for it (spec 0174).
+              // Drawn in the hand: the big casting card stands for it.
               handAbrade: await drawnInHand(host, /Abrade/),
               mountains: await untapped(host, "viewer", /^Mountain/),
             };
@@ -255,7 +255,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
             if (await realClick(page, lit(page, /Abrade/))) {
               if (!st.firstClicked) st.firstClicked = true;
               else st.secondClicked = true;
-              // Spec 0249 -- the box comes once the card is at its place.
+              // The box comes once the card is at its place.
               await expect(modes).toHaveCount(1, { timeout: 10_000 });
             }
             continue;

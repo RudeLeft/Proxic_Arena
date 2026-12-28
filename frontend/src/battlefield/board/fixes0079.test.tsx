@@ -215,9 +215,9 @@ function frameAt(run: Call, ms: number): Keyframe {
   return out;
 }
 
-// --- F-0079-A · Clone, and a token copy ---------------------------------------------
+// --- Clone, and a token copy ---------------------------------------------
 
-describe("F-0079-A · a creature copy: the ghost lifts off the original; a token copy sparks from it", () => {
+describe("a creature copy: the ghost lifts off the original; a token copy sparks from it", () => {
   const angel = card("card:52", 2, "Serra Angel", { power: 4, toughness: 4 });
   const clone = spell("stack:3", "Clone", 1, "card:61");
 
@@ -297,9 +297,9 @@ describe("F-0079-A · a creature copy: the ghost lifts off the original; a token
   });
 });
 
-// --- F-0079-B · Fork ----------------------------------------------------------------
+// --- Fork ----------------------------------------------------------------
 
-describe("F-0079-B · a copied spell peels off the original; done, it breaks into motes", () => {
+describe("a copied spell peels off the original; done, it breaks into motes", () => {
   const bolt = spell("stack:7", "Lightning Bolt", 2, "card:52", { targets: [{ player: 1 }] });
   const copy = spell("stack:9", "Lightning Bolt", 1, "card:121", {
     targets: [{ player: 2 }],
@@ -354,9 +354,9 @@ describe("F-0079-B · a copied spell peels off the original; done, it breaks int
   });
 });
 
-// --- F-0079-C · storm ---------------------------------------------------------------
+// --- storm ---------------------------------------------------------------
 
-describe("F-0079-C · storm: one copy card xN, ticking", () => {
+describe("storm: one copy card xN, ticking", () => {
   const grape = spell("stack:7", "Grapeshot", 1, "card:36", { targets: [{ player: 2 }] });
   const copies = [9, 10, 11, 12].map((n) =>
     spell(`stack:${n}`, "Grapeshot", 1, `card:${130 - n}`, {
@@ -459,9 +459,9 @@ describe("F-0079-C · storm: one copy card xN, ticking", () => {
   });
 });
 
-// --- F-0079-D · the fizzle and the held spot ----------------------------------------
+// --- the fizzle and the held spot ----------------------------------------
 
-describe("F-0079-D · Bolt at the Bears, Unsummoned: the held spot, nothing found, smoke", () => {
+describe("Bolt at the Bears, Unsummoned: the held spot, nothing found, smoke", () => {
   const merfolk = card("card:10", 2, "Merfolk of the Pearl Trident", { power: 1, toughness: 1 });
   const bears = card("card:11", 2, "Grizzly Bears");
   const wizard = card("card:12", 2, "Fugitive Wizard", { power: 1, toughness: 1 });
@@ -594,9 +594,9 @@ function face(id: string, name: string) {
   };
 }
 
-// --- F-0079-E · hurry, reduce motion, hidden information -----------------------------
+// --- hurry, reduce motion, hidden information -----------------------------
 
-describe("F-0079-E · a click hurries it; reduce motion; nothing hidden is shown", () => {
+describe("a click hurries it; reduce motion; nothing hidden is shown", () => {
   const angel = card("card:52", 2, "Serra Angel", { power: 4, toughness: 4 });
 
   it("a click hurries every copy and fizzle animation to a tenth of a second", () => {

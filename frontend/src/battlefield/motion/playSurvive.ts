@@ -81,7 +81,7 @@ export function playSurvive({
   const leaving = before ? [...before.cards.keys()].filter((id) => !onTable.has(id)).length : 0;
   const blow = holdLeft() + (resolved ? RESOLVE_MS : 0) + (leaving >= WIPE_AT ? SWEEP_MS : 0);
   const added: FightMark[] = [];
-  // Spec 0101 -- the damage each card lived through on this board (a
+  // The damage each card lived through on this board (a
   // Bolt's 3): its grey number; 0 when nothing was dealt (a Murder).
   const dealt = (id: string) =>
     (damage?.hits ?? [])
@@ -93,8 +93,8 @@ export function playSurvive({
     if (!box) continue;
     const key = `survive:${survive.key}:${id}`;
     const size = g ? g.cardH * 0.3 : box.h * 0.3;
-    // Spec 0089 -- an umbra's save is its shield (the movement effect);
-    // spec 0101 -- with a grey 0 rising as it shatters.
+    // An umbra's save is its shield (the movement effect);
+    // with a grey 0 rising as it shatters.
     if (how === "umbra") {
       added.push(
         ...asMarks([
@@ -106,7 +106,7 @@ export function playSurvive({
     if (handled.has(id)) continue;
     if (how === "indestructible") {
       added.push(...asMarks(domeMarks(key, box, blow, item)));
-      // Spec 0101, row 2 -- the hexagon pulses and stays; a grey number.
+      // The hexagon pulses and stays; a grey number.
       pulseSquare(item, '.bf-mark[data-mark="indestructible"]', blow);
       added.push(
         ...asMarks([
@@ -114,13 +114,13 @@ export function playSurvive({
         ]),
       );
     } else if (how === "shield") {
-      // Spec 0101, row 3 (missed Q3 A) -- a destroy stopped by a shield
+      // A destroy stopped by a shield
       // counter: the silver shield cracks and shatters; the badge pops as
       // its count ticks (0078's tick). No number on the destroy path.
       added.push(...asMarks(silverShieldMarks(key, box, blow, item)));
       pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', blow + paced(T[100]));
     } else {
-      // Spec 0101, row 1 -- regenerated: the green shield over the card
+      // Regenerated: the green shield over the card
       // takes the hit and bursts; the badge bursts and goes (0080); a grey number.
       added.push(...asMarks(regenShieldMarks(key, box, blow, item)));
       added.push(...asMarks(shieldBreakMarks(key, box, MARK_H, BADGE_FLOOR, blow, item)));

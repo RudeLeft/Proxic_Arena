@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
-// Spec 0109 -- the parts that are the game screen's, on the real game screen
+// The parts that are the game screen's, on the real game screen
 // (its socket replaced, handed the boards and questions the worker sends;
 // TEST-003; harness as fixes0103screen's).
 //
-// F-0109-A (item 5): Victim of Night's target question with its `casting`
+// Victim of Night's target question with its `casting`
 // entry gets the short window (the title, one "Choose ..." line, no card
 // sentence); the same question with no `casting` entry (an ability) keeps
 // the sentence; a trigger's window keeps it; Izzet Charm keeps its mode line.
 //
-// F-0109-F (item 13): pointing at the report window leaves the table
+// Pointing at the report window leaves the table
 // undimmed; a click on a picture dims it to that card; a second click, a
 // click on the table, or Close undims; another picture moves the dim; Enter
 // and Space do the same as a click; a gathered window of three reports left
@@ -178,7 +178,7 @@ const lines = (c: HTMLElement) =>
   [...c.querySelectorAll<HTMLElement>(".gs-bubble .gs-win-prompt")].map((p) => p.textContent);
 const title = (c: HTMLElement) => c.querySelector(".gs-bubble .gs-question-title")?.textContent;
 
-// --- F-0109-A: the short window beside your own spell's big card --------------------------------
+// --- the short window beside your own spell's big card --------------------------------
 
 const vanguard = card("card:60", 2, "Gryff Vanguard", { types: "Creature — Griffin Knight" });
 const geist = card("card:61", 1, "Chapel Geist", { types: "Creature — Spirit" });
@@ -198,7 +198,7 @@ const arrange = (over: Record<string, unknown> = {}) => ({
 const VICTIM_SAID =
   "Victim of Night: Destroy target non-Vampire, non-Werewolf, non-Zombie creature.";
 
-describe("F-0109-A · the short window only while your own spell's big card shows", () => {
+describe("the short window only while your own spell's big card shows", () => {
   it("Victim of Night, its casting entry on the board: the title and one short line, no card sentence", () => {
     const c = open();
     send(state({ battlefield: [vanguard, geist], casting: [victim] }));
@@ -209,7 +209,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(c.querySelector(".gs-cast")).toBeTruthy();
-    // Spec 0266 item 3 (Decision 134 Q3): the heading names what is chosen; the hint
+    // The owner's choice: the heading names what is chosen; the hint
     // saying the same is not said again under it.
     expect(title(c)).toBe("Choose a Creature That Isn't a Vampire, Werewolf or Zombie");
     expect(lines(c)).toEqual([]);
@@ -223,10 +223,10 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(title(c)).toBe("Choose Up to One More Target");
-    // Spec 0175 (Decision 36): "1 of 2" in the window, before the chosen line.
+    // The owner's choice: "1 of 2" in the window, before the chosen line.
     expect(lines(c)).toEqual([
       "1 of 2",
-      // Spec 0267 item 5: whose it is, on its own line under "Chosen so far:".
+      // Whose it is, on its own line under "Chosen so far:".
       "Chosen so far:Bob's Gryff Vanguard",
       "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
     ]);
@@ -242,7 +242,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
       arrange: arrange(),
       options: targets,
     });
-    // Spec 0266 item 3: the hint is the heading's words, said once (in the heading).
+    // The hint is the heading's words, said once (in the heading).
     expect(lines(c)).toEqual(["Destroy target non-Vampire, non-Werewolf, non-Zombie creature."]);
   });
 
@@ -256,13 +256,13 @@ describe("F-0109-A · the short window only while your own spell's big card show
       arrange: arrange(),
       options: targets,
     });
-    // Spec 0249 -- the box comes once Bob's card has landed, or after RISE_CAP_MS
+    // The box comes once Bob's card has landed, or after RISE_CAP_MS
     // when its rise never says so (nothing here plays it).
     expect(c.querySelector(".gs-win")).toBeNull();
     act(() => {
       vi.advanceTimersByTime(1_800);
     });
-    // Spec 0266 item 3: the hint is the heading's words, said once (in the heading).
+    // The hint is the heading's words, said once (in the heading).
     expect(lines(c)).toEqual(["Destroy target non-Vampire, non-Werewolf, non-Zombie creature."]);
     // None at all.
     send(state({ battlefield: [vanguard, geist] }));
@@ -298,7 +298,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
     ]);
   });
 
-  // Spec 0172 (Decision 31): a mode beside its big card is short too (Abrade).
+  // The owner's choice: a mode beside its big card is short too (Abrade).
   it("Izzet Charm, a mode being targeted: the short form beside its big card", () => {
     const c = open();
     const charm = card("card:71", 1, "Izzet Charm", { kind: "instant", types: "Instant" });
@@ -314,7 +314,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
   });
 });
 
-// --- F-0109-F: the report dim only on a click ------------------------------------------------------
+// --- the report dim only on a click ------------------------------------------------------
 
 // Bob brought Abattoir Ghoul and Diregraf Captain back from his graveyard;
 // Alice's window says so, each picture linked to the card on the table.
@@ -347,7 +347,7 @@ const pic = (c: HTMLElement, id: string) =>
 const GHOUL = "action:1:0";
 const CAPTAIN = "action:1:1";
 
-describe("F-0109-F · the report window dims the table only on a click", () => {
+describe("the report window dims the table only on a click", () => {
   it("pointing at the top part and the pictures does nothing", () => {
     const c = open();
     reported();

@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** PHASE_07 §7.56 — the game record file, and how long it is kept. */
+/** The game record file, and how long it is kept. */
 class GameRecordTest {
     private val log = LoggerFactory.getLogger(GameRecordTest::class.java)
 
@@ -76,7 +76,7 @@ class GameRecordTest {
         assertTrue(records.fileFor(recent).exists())
     }
 
-    /** Spec 0246: the engine's log of a game goes with its record. */
+    /** The engine's log of a game goes with its record. */
     @Test
     fun `a game's log goes with its record, and never a played, kept or unknown one`() {
         val root = Files.createTempDirectory("logs").toFile()

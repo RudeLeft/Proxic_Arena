@@ -1,4 +1,4 @@
-"""Player and global state beyond the zones. P6-AO.
+"""Player and global state beyond the zones.
 
 PHASE_06 §6.95-§6.97, acceptance P6-AO. Required evidence: a run.
 
@@ -16,7 +16,7 @@ real play and read off the protocol:
   day/night  Reckless Stormseeker (daybound) enters: it is day
 
 Every one is Forge's value, sent the same way; nothing here is a rule
-written for one mechanic (§6.96).
+written for one mechanic.
 
 The first run of this found two adapter faults, both fixed: paying
 energy (Aether Hub's coloured mana) was an unimplemented cost that

@@ -122,7 +122,7 @@ export function questionWindowAt({
 }) {
   if (!decision || !question || !board || answeredForYou) return null;
   if (risen !== castingId && questionSubject(geometry)?.id === "casting") return null;
-  // Spec 0173 (Decision 35) -- ONE anchor for every pointing window: the
+  // The owner's choice: ONE anchor for every pointing window: the
   // card the question is about (the resolving stack card, the card the
   // game names -- in the hand or on the battlefield, a trigger's source
   // included -- or the casting card), and what the window keeps clear.
@@ -139,24 +139,24 @@ export function questionWindowAt({
     passWord: passWordFor(decision, question, listOpen),
     artUrl,
     onAnswer: answer,
-    // Spec 0112 -- the earlier sacrifices' medallions, as the reports draw them.
+    // The earlier sacrifices' medallions, as the reports draw them.
     whoOf: actingAs,
-    // Spec 0172 (Decision 31) -- the window's small picture opens the close-up.
+    // The owner's choice: the window's small picture opens the close-up.
     onInspect: setInspecting,
   };
-  // W-12 (Amendment 16): naming a card, beside the card asking. Spec 0222
-  // (F-WIN-05) -- also with no name layout from the game, list or no list.
+  // W-12: naming a card, beside the card asking.
+  // (F-WIN-05) also with no name layout from the game, list or no list.
   if (decision.searchable && (decision.kind === "chooseCardName" || !decision.arrange?.name)) {
     return <NameWindow key={decision.decisionId} {...common} onSearch={search} naming={naming} />;
   }
   if (listOpen && !decision.searchable) {
     return <ListTray key={decision.decisionId} {...common} onClose={() => setListOpen(false)} />;
   }
-  // Spec 0061, item 3 -- the discard is the act button and the hand.
+  // The discard is the act button and the hand.
   if (decision.kind === DISCARD_KIND) return null;
-  // Phase 9 W-15 -- the opening is its own window (openingWindow, above).
+  // The opening is its own window (openingWindow, above).
   if (OPENING_KINDS.has(decision.kind)) return null;
-  // W-17 (Amendment 19) -- dice, sectors, sprockets, cranking.
+  // W-17 -- dice, sectors, sprockets, cranking.
   if (DICE_KINDS.has(decision.kind) && decision.arrange?.dice) {
     return <DiceWindow key={decision.decisionId} {...common} />;
   }
@@ -166,14 +166,14 @@ export function questionWindowAt({
   if (decision.kind === "chooseSprocket") {
     return <SprocketWindow key={decision.decisionId} {...common} onLight={lightCards} />;
   }
-  // Spec 0218 (Decision 92, Q1 A / Q2 A) -- the sticker sheets; a name's new place.
+  // The owner's choice (Q1 A / Q2 A): the sticker sheets; a name's new place.
   if (decision.kind === "chooseSticker" && decision.arrange?.stickers) {
     return <StickerWindow key={decision.decisionId} {...common} />;
   }
   if (decision.kind === "chooseStickerNamePosition") {
     return <StickerNameWindow key={decision.decisionId} {...common} />;
   }
-  // Amendment 21 -- several modes: tick them, then Done.
+  // Several modes: tick them, then Done.
   // "Choose one" stays one click (the general window).
   const modes = decision.arrange?.modes;
   if (
@@ -186,7 +186,7 @@ export function questionWindowAt({
         key={decision.decisionId}
         {...common}
         onDone={(labels) => {
-          // Spec 0239 (G6) -- none of "any number": no more, at once.
+          // None of "any number": no more, at once.
           if (labels.length === 0) {
             answer(null);
             return;
@@ -198,14 +198,14 @@ export function questionWindowAt({
       />
     );
   }
-  // Amendment 20 -- which dungeon: each with its rooms.
+  // Which dungeon: each with its rooms.
   if (decision.kind === "chooseSingleCardFace" && decision.arrange?.dungeons) {
     return <DungeonWindow key={decision.decisionId} {...common} />;
   }
   if (decision.kind === "chooseContraptionsToCrank") {
     return <CrankWindow key={decision.decisionId} {...common} />;
   }
-  // Spec 0177 (Decision 38) -- damage dealt by clicking: the window points
+  // The owner's choice: damage dealt by clicking: the window points
   // at the attacker (combat) or the spell (divided), the points are gems.
   if (dealing) {
     const at = atRef.current;
@@ -230,7 +230,7 @@ export function questionWindowAt({
                 at,
                 casting: castingAt(geometry),
                 extra: theirHand(),
-                // Spec 0258 item 12: clear of every card of the fight.
+                // Clear of every card of the fight.
                 clear: [
                   ...dealing.targets.map((t) => t.id),
                   ...board.battlefield.filter((c) => c.attacking || c.blocking).map((c) => c.id),
@@ -258,7 +258,7 @@ export function questionWindowAt({
       onPlan: (steps: PlanStep[]) => {
         if (!refusedWhilePaused()) setPlan(steps);
       },
-      // Spec 0264 item 2 -- the resolving stack card, and the stack's left edge with its badges.
+      // The resolving stack card, and the stack's left edge with its badges.
       beside: (() => {
         const subject = questionSubject(geometry);
         if (!subject?.id.startsWith("stack:")) return null;
@@ -275,7 +275,7 @@ export function questionWindowAt({
     if (tray === "split") return <SplitTray key={decision.decisionId} {...trayProps} />;
     return <PilesTray key={decision.decisionId} {...trayProps} />;
   }
-  // W-11 -- one number, on the dial (Amendment 14).
+  // W-11 -- one number, on the dial.
   if (NUMBER_KINDS.has(decision.kind) && decision.arrange?.number) {
     return <NumberWindow key={decision.decisionId} {...common} />;
   }
@@ -348,19 +348,19 @@ export function questionWindowAt({
       />
     );
   }
-  // Spec 0222 (F-WIN-05) -- no window: your move with nothing to say, and combat.
+  // (F-WIN-05) no window: your move with nothing to say, and combat.
   if (noWindow) return null;
-  // Spec 0222 (F-WIN-05) -- cards you are looking at with no tray of their
+  // (F-WIN-05) cards you are looking at with no tray of their
   // own: the standard tray, the cards as cards.
   if (decision.looking.length > 0) {
     return <LookingWindow key={decision.decisionId} {...common} />;
   }
-  // Spec 0222 (F-WIN-05) -- your move with a refusal to show: the standard
+  // (F-WIN-05) your move with a refusal to show: the standard
   // bubble says it (WindowFacts), beside the card asking.
   if (question.context === "priority" && question.listed.length === 0) {
     return <TableQuestionWindow key={decision.decisionId} {...common} />;
   }
-  // Spec 0256 item 20 -- targets in a graveyard: their cards stay put, pick after pick.
+  // Targets in a graveyard: their cards stay put, pick after pick.
   targetCards.current = targetTray(targetCards.current, decision, question, board);
   if (targetCards.current.cards.length > 0) {
     return <ChoiceWindow key={decision.decisionId} {...common} tray={targetCards.current} />;
@@ -370,7 +370,7 @@ export function questionWindowAt({
   if (onTheTable(question)) {
     return <TableQuestionWindow key={decision.decisionId} {...common} />;
   }
-  // Spec 0175 (Decision 37) -- the count reached, waiting for Done: the same
+  // The owner's choice: the count reached, waiting for Done: the same
   // window as the picks before it, while they are on the table (targets, and
   // cards picked on the battlefield); a tray's picks keep their tray.
   if (

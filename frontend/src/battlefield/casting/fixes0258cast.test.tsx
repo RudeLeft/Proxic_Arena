@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0258 item 9 (Phase 12 Decision 125, Canvas 57 S16 A) -- a spell's paid
+// The owner's choice: a spell's paid
 // plain circle shows the paying land's symbol, as an ability's has since
 // spec 0254. Reads the pictures drawn.
 
@@ -39,7 +39,7 @@ const shown = (c: HTMLElement) =>
     (p) => /sym_([^./]+)\.png/.exec(p.getAttribute("src") ?? "")?.[1] ?? "",
   );
 
-describe("F-0258-J · item 9: a spell's paid plain circles show the land", () => {
+describe("a spell's paid plain circles show the land", () => {
   it("Hill Giant paid with a Mountain and a Forest: the two paid circles show the red and the green symbols", () => {
     const c = render(
       <CastingCard

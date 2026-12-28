@@ -20,10 +20,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.GZIPInputStream
 
-// Spec 0268 (P13-01) -- the daily card update.
+// (P13-01) the daily card update.
 //
-// Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (Decision 145;
-// PROXIC_CARD_LIST_HOURS, 24, counted from 04:00; 0 = never, the default for
+// Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (the owner's choice: PROXIC_CARD_LIST_HOURS, 24, counted from 04:00; 0 = never, the default for
 // the Kotlin tests and the test stacks), a minute after the server starts,
 // and when an administrator presses Check Now, the server asks Scryfall for
 // the date of its `default_cards` file. The same date as the live list's:
@@ -46,7 +45,7 @@ class CardListUpdate(
     private val minimumPrintings: Int = MINIMUM_PRINTINGS,
     private val clock: () -> Instant = Instant::now,
     private val zone: ZoneId = ZoneId.systemDefault(),
-    /** Spec 0270 -- told after a new list is switched in (the picture copy's top-up). */
+    /** Told after a new list is switched in (the picture copy's top-up). */
     private val onNewList: () -> Unit = {},
 ) {
     private val log = LoggerFactory.getLogger(CardListUpdate::class.java)

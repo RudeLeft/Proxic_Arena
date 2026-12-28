@@ -128,8 +128,8 @@ class Seen:
         self.g = g
         self.stops = []
         # The board's combat at each stop: the window's line names the
-        # planeswalker when the attacker's target is a row (spec 0162, owner
-        # 2026-12-07, CardTrays.DamageTray), so the page needs it there.
+        # planeswalker when the attacker's target is a row
+        # (the owner's choice: CardTrays.DamageTray), so the page needs it there.
         self.attacks = []
         self.questions = []
         self.waves = {1: [], 2: []}
@@ -451,5 +451,5 @@ SCENARIOS = {"walker-usual": walker_usual, "walker-all": walker_all, "walker-blo
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

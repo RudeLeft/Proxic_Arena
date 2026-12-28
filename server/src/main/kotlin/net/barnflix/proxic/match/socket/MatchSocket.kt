@@ -14,7 +14,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration
 
-// The match socket — PHASE_06 §6.107-§6.113.
+// The match socket.
 //
 // A SEPARATE endpoint from /ws/user, which Phase 5 deliberately
 // was not. §6.107 names this one, and the reason to take it at its
@@ -40,19 +40,19 @@ fun Route.matchSocket(
     runtime: MatchRuntime,
     hub: MatchHub,
     config: ServerConfig,
-    /** Spec 0122 -- the rooms, for the watch address (a room's game); null where there are none. */
+    /** The rooms, for the watch address (a room's game); null where there are none. */
     rooms: net.barnflix.proxic.room.RoomService? = null,
     /** How often an open connection's sign-in is asked for again. */
     recheck: Duration = STILL_SIGNED_IN,
 ) {
-    // Spec 0122 (P11-E12) -- the two addresses a page opens early, before it
+    // The two addresses a page opens early, before it
     // knows its game (EarlyMatchSockets.kt). Constant segments: Ktor matches
     // them ahead of `{matchId}` below.
     earlyMatchSockets(sessions, matches, runtime, hub, config, rooms, recheck)
-    // Spec 0120 (D8) -- "End the game" for an away player now counts from the
+    // "End the game" for an away player now counts from the
     // game connection (LiveMatch.links), no longer from the lobby's presence.
     webSocket("/ws/matches/{$MATCH_ID}") {
-        // §3.78 — the cookie, and our own page (socketPrincipal).
+        // The cookie, and our own page (socketPrincipal).
         val principal = socketPrincipal(sessions, config) ?: return@webSocket
 
         val matchId =
@@ -65,10 +65,10 @@ fun Route.matchSocket(
         // view; anyone else signed in gets the public view while the game is
         // on. A match that doesn't exist and one you may not see close the
         // same way.
-        // P11-D4 -- the page takes deltas (`?deltas=1`): a format choice, nothing else.
+        // The page takes deltas (`?deltas=1`): a format choice, nothing else.
         val asks = hub.deltas.asked(call.request.queryParameters["deltas"])
         if (match != null && seat == null && mayWatch(match, runtime)) {
-            // P11-D6 -- a spectator coming back resumes too, only while the switch is on (decision 2).
+            // A spectator coming back resumes too, only while the switch is on (the owner's choice).
             val back =
                 ResumePoint
                     .parse(call.request.queryParameters["resume"])
@@ -78,16 +78,16 @@ fun Route.matchSocket(
             }
             return@webSocket
         }
-        // Spec 0067 — a spectator back after the game ended here.
+        // A spectator back after the game ended here.
         if (seat == null && toldTheEnd(match, hub)) return@webSocket
         if (match == null || seat == null) {
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "not a participant"))
             return@webSocket
         }
 
-        // P11-D6 (spec 0119) -- the board this page holds, when it came back
+        // The board this page holds, when it came back
         // (`?resume=<gameEpoch>.<stateRevision>`): only ever used to choose
-        // among this seat's OWN kept boards (§6.100).
+        // among this seat's OWN kept boards.
         val resumeFrom = ResumePoint.parse(call.request.queryParameters["resume"])
         whileSignedIn(sessions, recheck) {
             player(PlayerOpen(match.matchId, userId, seat, asks.players, resumeFrom), runtime, hub)
@@ -97,4 +97,4 @@ fun Route.matchSocket(
 
 internal val socketLog = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.match.MatchSocket")
 
-// §6.162's stopMatchesWithServer lives in ServerStopping.kt (spec 0056).
+// §6.162's stopMatchesWithServer lives in ServerStopping.kt.

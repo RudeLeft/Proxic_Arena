@@ -118,7 +118,7 @@ final class CombatLines {
             log.addHidden(fact);
         }
         target.accept(fact);
-        // Spec 0113 (W1-173) -- no source at all is "something", never a creature.
+        // No source at all is "something", never a creature.
         String unseen = source == null ? "something" : "a face-down creature";
         fact.phrase = (s, items) -> {
             JsonArray out = new JsonArray();

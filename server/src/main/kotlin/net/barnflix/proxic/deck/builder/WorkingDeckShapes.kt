@@ -27,13 +27,13 @@ data class WorkingDeckView(
     val lines: List<WorkingLine>,
     /** The Deck Depot deck it came from, or null (a new deck, or Edit a copy). */
     val origin: WorkingOrigin? = null,
-    /** Cards changed since it was put in Deck Depot (Decision 149 Q5); 0 with no origin. */
+    /** Cards changed since it was put in Deck Depot (the owner's choice); 0 with no origin. */
     val changed: Int = 0,
     /** Cards no printing has a picture of yet: Put in Deck Depot waits for them. */
     val waits: List<String> = emptyList(),
-    /** Spec 0287 -- the format it is built for; null for any format. */
+    /** The format it is built for; null for any format. */
     val format: DeckFormat? = null,
-    /** Spec 0294 -- the pictures picked for the tokens it brings, a line for each. */
+    /** The pictures picked for the tokens it brings, a line for each. */
     val tokens: List<WorkingLine> = emptyList(),
 )
 

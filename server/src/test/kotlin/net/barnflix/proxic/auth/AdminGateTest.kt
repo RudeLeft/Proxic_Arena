@@ -38,7 +38,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The admin gate — PHASE_03 §3.19, §3.155 ("add admin-route helper").
+ * The admin gate ("add admin-route helper").
  *
  * Tested against a route mounted here for the purpose, so the gate's
  * own shape is pinned apart from any one route. Phase 3 had no admin
@@ -139,7 +139,7 @@ class AdminGateTest {
         }
 
     /**
-     * §3.19 — the role comes from the SESSION, never from the client.
+     * The role comes from the SESSION, never from the client.
      *
      * A player who claims to be an admin, in every way a client can
      * claim anything, is still a player.

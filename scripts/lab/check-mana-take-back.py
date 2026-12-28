@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mechanics Lab: taking back one permanent tapped for mana while paying
-(spec 0183, Phase 12 Decision 54).
+(the owner's choice).
 
 Usage: check-mana-take-back.py <worker-jar> <forge-res> [trace-dir|trace.jsonl] [scenario...]
 
@@ -339,5 +339,5 @@ SCENARIOS = {"basic": basic, "dual": dual, "creature": creature, "hybrid": hybri
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=900)

@@ -7,7 +7,7 @@ import { TWIN } from "../card/CardBadges";
 import { RulesWords } from "../card/RulesWords";
 
 /**
- * Spec 0082 -- a copy that is cast (a prepared spell) wears the gold copy
+ * A copy that is cast (a prepared spell) wears the gold copy
  * mark the whole way: at its place while paid, and settling into the stack.
  */
 function CastCopyMark({ card, onPicture = false }: { card: SnapshotCard; onPicture?: boolean }) {
@@ -41,7 +41,7 @@ export function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: strin
       <b>{card.faceDown && !card.known ? "Face-down spell" : card.name}</b>
       <i>{card.types}</i>
       {figure(card) && <span className="gs-cast-figure">{figure(card)}</span>}
-      {/* Spec 0230 (Decision 100) -- its words where its picture is missing or failed to load. */}
+      {/* The owner's choice: its words where its picture is missing or failed to load. */}
       {!card.faceDown && card.rulesText && <RulesWords text={card.rulesText} />}
       <CastCopyMark card={card} />
     </div>
@@ -49,7 +49,7 @@ export function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: strin
 }
 
 /**
- * The rising back. Spec 0097, item 8 (owner): no "Bob is casting a spell…"
+ * The rising back. The owner's choice: no "Bob is casting a spell…"
  * caption under it -- the rising back already says it.
  */
 export function Back() {

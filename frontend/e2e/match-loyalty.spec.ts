@@ -1,4 +1,4 @@
-// A planeswalker, activated in a browser — PHASE_06 §6.91, §6.105,
+// A planeswalker, activated in a browser §6.91, §6.105,
 // AGENTS TEST-011, FORGE-RULE.
 //
 // WHY A SECOND MATCH SPEC. match.spec.ts asserts what is Arena's:
@@ -109,7 +109,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       ).sharedWithMe.some((deck) => deck.displayName === deckName);
 
     if (!(await guestCanSee())) {
-      // THIS deck's row, the whole of it a button (spec 0137).
+      // THIS deck's row, the whole of it a button.
       await host
         .locator(".pa-deck-group")
         .filter({ has: host.locator("h3.pa-group", { hasText: "My Decks" }) })
@@ -129,7 +129,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     //
     // settle: false -- the pregame is answered below.
     //
-    // DEALT (spec 0098). In about one game in forty neither seat drew
+    // DEALT. In about one game in forty neither seat drew
     // Elspeth in 36 turns and nothing under test was ever asked
     // (TEST-013.4, ROADMAP's flakes, 2026-11-16); a mulligan for her
     // made that rarer, not impossible. Now both seats open with her, a
@@ -180,10 +180,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         shot: "test-results/seen/counter-type.png",
         check: async (panel: Locator) => {
           // FORGE's four candidates, named — not a number, not an
-          // index (§6.50). If this ever shows two, the adapter has
+          // index. If this ever shows two, the adapter has
           // started deciding something that is the player's.
           const offered = await panel.getByRole("listitem").getByRole("button").allTextContents();
-          // Spec 0113 (W1-186): each kind said as a counter, in lower case.
+          // Each kind said as a counter, in lower case.
           expect(offered.sort()).toEqual([
             "first strike counter",
             "flying counter",
@@ -194,7 +194,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // Forge's own wording, passed through rather than
           // rewritten — it is the only thing that says which card
           // this is about.
-          // Spec 0113 (W1-313): Forge's question in our words.
+          // Forge's question in our words.
           await expect(panel.getByText(/Choose a kind of counter to put on/i)).toBeVisible();
 
           // Mandatory: there is no "neither", so no Pass.
@@ -203,7 +203,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       },
       {
         name: "the modal choice",
-        // Spec 0169 Amendment 1 (Decision 23): the title is the card's own words.
+        // The owner's choice: the title is the card's own words.
         heading: /^Choose one$/i,
         shot: "test-results/seen/choose-mode.png",
         check: async (panel: Locator) => {
@@ -222,27 +222,27 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       },
       {
         name: "the library dig",
-        // Spec 0221 (Decision 95 S7) -- a few cards take the game's own question as the
+        // The owner's choice: a few cards take the game's own question as the
         // title, but only a first sentence under 90 characters (questionWords ASKED_MOST).
         // Elspeth's is "You may choose a permanent card with mana value 3 or less to
         // put on the battlefield (up to one, or pass)", 103 (CI 50113861484: the spec
-        // looked for the question as the title and played on for ten minutes). Spec
-        // 0227 (Decision 98 S7 B): too long for a title, it gets a short one from its
+        // looked for the question as the title and played on for ten minutes).
+        // The owner's choice: too long for a title, it gets a short one from its
         // own words, "Choose a permanent card", the rest under it.
         heading: /^Choose a Permanent Card$/,
         shot: "test-results/seen/library-search.png",
         check: async (panel: Locator) => {
           // Elspeth's -3. The options are cards out of a hidden
           // zone, named — the most sensitive list in the game, and
-          // safe only because a decision goes to ONE seat. PHASE_09
-          // W-09: as pictures in the tray, each named.
+          // safe only because a decision goes to ONE seat.
+          // As pictures in the tray, each named.
           const offered = await panel
             .locator("button.gs-win-tile .gs-win-tile-name")
             .allTextContents();
           expect(offered.length).toBeGreaterThan(0);
           expect(offered.every((label) => label.length > 0 && !/\(\d+\)/.test(label))).toBe(true);
 
-          // Spec 0227 (S7 B) -- the short title, and the rest of Elspeth's question
+          // The short title, and the rest of Elspeth's question
           // under it with the card said as "one".
           await expect(panel.locator(".gs-win .gs-win-title")).toHaveText(
             "Choose a Permanent Card",
@@ -273,7 +273,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         shot: "test-results/seen/order-library.png",
         check: async (panel: Locator) => {
           // Sensei's Divining Top: look at the top three, put them
-          // back in any order. PHASE_09 W-07: the cards as pictures in
+          // back in any order. The cards as pictures in
           // the tray, clicked in the order they will be drawn.
           const offered = await panel.locator("button.gs-win-tile").count();
           expect(offered).toBeGreaterThan(1);
@@ -292,14 +292,14 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         heading: /^Choose X$/,
         shot: "test-results/seen/announce-x.png",
         check: async (panel: Locator) => {
-          // Phase 9 W-11 (Amendment 14): Secure the Wastes is {X}{W}, and
+          // Secure the Wastes is {X}{W}, and
           // X is a dial -- the number, what can be made, and one button
           // that casts with it.
           await expect(panel.locator(".gs-dial-n")).toHaveText(/^\d+$/);
           await expect(panel.locator("button.gs-dial-go")).toHaveText(
             /^Cast Secure the Wastes with X = \d+$/,
           );
-          // Spec 0258 item 10: the mana you have, under the dial.
+          // The mana you have, under the dial.
           await expect(panel.getByText(/^You have \d+ mana$/i)).toBeVisible();
 
           // Every value is still an option, in "List choices": consecutive,
@@ -491,7 +491,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         let pregame = 0;
         if (/Keep this hand/i.test(heading)) {
           if (!checkedDeal.has(live)) {
-            // F-0098-A: the deal reached the game -- the three dealt
+            // The deal reached the game -- the three dealt
             // spells are in the opening hand this seat is asked about
             // (an undealt seven holds all three about one hand in twenty).
             const hand = matchPanel(live).locator('[data-zone="viewer:hand"], .gs-opening');
@@ -572,8 +572,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     }
 
     // The whole reason this file exists. A planeswalker ability was
-    // activated, which means its loyalty cost was PAID (§6.91 —
-    // nothing else can activate it), it resolved, and Forge asked a
+    // activated, which means its loyalty cost was PAID (nothing else can activate it), it resolved, and Forge asked a
     // question the adapter can now answer; and a modal card asked
     // which of its two things to do.
     const missing = questions.filter((q) => !seen.has(q.name)).map((q) => q.name);
@@ -582,7 +581,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       `never asked in ${answered} answered decisions; titles shown: ${JSON.stringify([...titles].slice(-25))}`,
     ).toEqual([]);
 
-    // --- P6-X: the artwork actually arrived -------------------
+    // --- The artwork actually arrived -------------------
     //
     // Asserted end to end rather than at any one layer, because
     // every layer of this chain was correct the first time and the
@@ -600,8 +599,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     await expect(art.first()).toBeVisible({ timeout: 60_000 });
 
     const src = await art.first().getAttribute("src");
-    // Spec 0052: a picture's one address, its content hash -- opaque
-    // still (§6.123), no longer match-scoped (owner D1).
+    // A picture's one address, its content hash -- opaque
+    // still, no longer match-scoped (owner D1).
     expect(src, "the reference is the picture's own opaque address").toMatch(
       /^\/api\/pictures\/[0-9a-f]{64}$/,
     );
@@ -610,11 +609,11 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     expect(fetched.status(), "an authorised viewer gets the image").toBe(200);
     expect(fetched.headers()["content-type"] ?? "").toContain("image");
 
-    // --- P6-Z: and cannot walk the rest of the deck -----------
+    // --- And cannot walk the rest of the deck -----------
     //
     // A well-formed reference this viewer was never shown. Through the
     // match's own route (kept for open pages), §4.65's rule says it
-    // answers the same way a nonexistent one does. Since spec 0052 the
+    // answers the same way a nonexistent one does. The
     // deck's other pictures stay unknown because their addresses are
     // never named to this viewer, not because the route refuses them.
     const unseen = "b".repeat(64);

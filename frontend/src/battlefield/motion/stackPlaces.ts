@@ -9,7 +9,7 @@ import { type Rect, STUD_AT } from "./arcs";
 /** How much bigger than a battlefield card a spell on the stack is drawn. */
 export const STACK_SCALE = 1.5;
 /**
- * Phase 9 W-20 (owner 2026-11-02, option A) -- the stack drawn readable:
+ * The owner's choice: the stack drawn readable:
  * the whole card, the close-up's size. Only while nothing is to be chosen
  * on the table; then the stack steps back to STACK_SCALE, off what might
  * be clicked under it.
@@ -18,8 +18,8 @@ export const STACK_READ_SCALE = 3;
 
 /**
  * A stack card drawn whole -- its own picture at the readable size, a known
- * card -- as the stack, its flights and its hover note (Decision 127) all
- * ask it (spec 0262, deep dive 6 C-12: one answer, not eight).
+ * card -- as the stack, its flights and its hover note (the owner's choice) all
+ * ask it (one answer, not eight).
  */
 export function drawnWhole<T extends { art?: string | null | undefined; name: string }>(
   s: T,
@@ -29,9 +29,9 @@ export function drawnWhole<T extends { art?: string | null | undefined; name: st
 }
 
 /**
- * Phase 9 W-20, spec 0066 item 5 -- the size the stack is drawn at for this
+ * The size the stack is drawn at for this
  * viewer: STACK_SCALE while "Still to pay" shows ([paying]) or, spec 0179
- * (Decision 46 E2 B: one size), only while a card the question lets you
+ * (the owner's choice: one size), only while a card the question lets you
  * choose lies under the readable column ([chooseUnder]; it was any
  * question at all, so the stack zoomed with every question); else readable.
  * Casting cards are placed for the readable stack (GameScreen `CAST_PLACE`),
@@ -46,7 +46,7 @@ export const STACK_PEEK = 0.2;
 export const STACK_PEEK_MIN = 0.12;
 
 /**
- * Spec 0028 — where the stack's objects are drawn while they wait: a
+ * Where the stack's objects are drawn while they wait: a
  * cascade at the right edge of the play area. The object that resolves
  * next is the front card, lowest; each one under it on the stack sits
  * higher, behind it, so its name bar shows. Every object is drawn, all
@@ -60,7 +60,7 @@ export function stackSpotBoxes(
   g: Geometry,
   count: number,
   scale = STACK_SCALE,
-  /** Spec 0258 item 6 -- the front card's top where the readable stack's front card's top is. */
+  /** The front card's top where the readable stack's front card's top is. */
   high = false,
 ): Box[] {
   if (count <= 0) return [];
@@ -97,11 +97,11 @@ export function stackSpotBoxes(
   }));
 }
 
-/** Spec 0258 item 6 -- the line naming whose graveyard, over a target beside the spell: of a table card's height. */
+/** The line naming whose graveyard, over a target beside the spell: of a table card's height. */
 export const WITH_SPELL_LABEL = 0.16;
 
 /**
- * Spec 0258 item 6 (Decision 125, Canvas 57 S13 C) -- where the front spell's
+ * The owner's choice: where the front spell's
  * [n] graveyard targets stand beside it at table-card size, inside the space
  * its readable card takes: two under the spell (stepped down to 1.5, at that
  * space's top), the third left of it; four or more overlap down the left of
@@ -160,7 +160,7 @@ export interface StackPlaces {
   /** How many places there are. */
   slots: number;
   /**
-   * Spec 0267 (A-02, A-04, A-05) -- the share of each entry's card that shows:
+   * The share of each entry's card that shows:
    * a strip from its top to the top of the card in front of it, 1 for the front
    * card. Its note, its keyboard ring and its Tab place go by this band.
    */
@@ -168,7 +168,7 @@ export interface StackPlaces {
 }
 
 /**
- * Spec 0245 (Phase 12 Decision 107 S8) -- where every entry of the stack is,
+ * The owner's choice: where every entry of the stack is,
  * the strips rolled by [roll]. The front card keeps its place; entry 1 + roll
  * is the strip behind it. The others stand exactly behind the front card or
  * behind the topmost strip, hidden by them, so they glide out from there: no
@@ -200,14 +200,14 @@ export function stackPlaces(
   };
 }
 
-/** Spec 0245 -- the height one strip shows, in board px. */
+/** The height one strip shows, in board px. */
 export function stripStep(g: Geometry, count: number, scale: number): number {
   const spots = stackSpotBoxes(g, count, scale);
   return spots.length > 1 ? spots[0]!.y - spots[1]!.y : 0;
 }
 
 /**
- * Spec 0245 -- the right end and the top of the arrow mark beside a strip's
+ * The right end and the top of the arrow mark beside a strip's
  * badges (Board.tsx `.bf-stack-tag`: the number, the caster's S 40 picture and
  * a "×N" of [many] digits), in board px.
  */
@@ -240,7 +240,7 @@ export function castCardH(g: Geometry): number {
   return Math.min(g.cardH * CAST_GROW, g.height * 0.5);
 }
 /**
- * Spec 0066 -- where each stack card's number and face badges are drawn
+ * Where each stack card's number and face badges are drawn
  * (Board.tsx's `.bf-stack-tag`: two badges 0.15 card heights each and
  * 4 px apart, at 1.5x whatever the stack's size, 4 px left of the card,
  * at its top; a little room for a "×N" chip).
@@ -259,7 +259,7 @@ export function stackBadgeRects(spots: readonly Box[], cardH: number): Rect[] {
 }
 
 /**
- * Spec 0066 -- the height of stack card `index`'s stud: at the picture
+ * The height of stack card `index`'s stud: at the picture
  * (STUD_AT), or -- a card further back, whose stud would sit on a front
  * card's badges -- just below those badges.
  */

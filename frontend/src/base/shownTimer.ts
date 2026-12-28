@@ -1,4 +1,4 @@
-// A page timer that rests while its tab is hidden -- PHASE_11 P11-E15.
+// A page timer that rests while its tab is hidden.
 //
 // The clocks that only keep words on screen up to date ("Away 7 min", "last
 // seen", the Status page's numbers, a spectator looking for the players'
@@ -10,7 +10,7 @@
 //
 // Not for a clock that decides something while nobody looks: going away
 // after 5 minutes (activity.ts sets one timer for that moment while
-// hidden), the lobby's liveness beat (lobby/connection.ts, P11-E13) and a question's
+// hidden), the lobby's liveness beat (lobby/connection.ts) and a question's
 // answer window (GameScreen), which keep running.
 
 /** Calls [run] every [ms] while the tab is shown, and once on being shown again. Returns the stop. */

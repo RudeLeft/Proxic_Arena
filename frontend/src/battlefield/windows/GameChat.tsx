@@ -1,4 +1,4 @@
-// Spec 0064 (owner 2026-11-07, canvas "chat-1107") -- the game chat window:
+// (owner 2026-11-07, canvas "chat-1107") the game chat window:
 // two tabs, Chat and Play log, each with an unread count (gold for chat,
 // grey for plays). Docked it is spec 0013's drawer on the left edge;
 // undocked it floats on the table (dragged by its top bar, resized from its
@@ -50,7 +50,7 @@ import { countWords } from "../../base/words";
 type Tab = "chat" | "log";
 
 /**
- * Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away: the
+ * The owner's choice: the moves missed while away: the
  * play log opens at the first of them ([from], a line's `n`), marked "While
  * you were away" with how many ([count]). It was spec 0119's window.
  */
@@ -71,7 +71,7 @@ export const POPUP_BLOCKED =
 /** The places on the table the floating window keeps clear of, now. */
 function keepClearNow(): Rect[] {
   const out: Rect[] = [];
-  // Spec 0212 -- in the game screen's own units (its zoom undone).
+  // In the game screen's own units (its zoom undone).
   const z = screenZoom(null);
   const box = (r: DOMRect): Rect => ({
     x: r.left / z,
@@ -97,7 +97,7 @@ function keepClearNow(): Rect[] {
   return out;
 }
 
-// Spec 0212 -- the window in the game screen's own units (its zoom undone).
+// The window in the game screen's own units (its zoom undone).
 const screenNow = (): Rect => {
   const z = screenZoom(null);
   return { x: 0, y: 0, w: window.innerWidth / z, h: window.innerHeight / z };
@@ -155,7 +155,7 @@ export function GameChat({
   logAsk = 0,
   away = null,
 }: {
-  /** Spec 0256 item 3 -- where its button stands, in the row of corner buttons. */
+  /** Where its button stands, in the row of corner buttons. */
   slot: HTMLElement | null;
   open: boolean;
   onToggle: (open: boolean) => void;
@@ -169,23 +169,23 @@ export function GameChat({
   handCount: number;
   /** Open a card's close-up, when it is on the board (by id); false when it is not. */
   onInspect: (id: string) => boolean;
-  /** Spec 0067 -- a spectator: the play log only, read-only; no chat and no box to type in. */
+  /** A spectator: the play log only, read-only; no chat and no box to type in. */
   logOnly?: boolean;
   /**
-   * Spec 0172 (Decision 30) -- grows each time the report column's footer
+   * The owner's choice: grows each time the report column's footer
    * link ("Earlier: Ponder and Opt, in the play log") is clicked: the play log tab opens.
    */
   logAsk?: number;
-  /** Spec 0221 -- the moves missed while away: the play log opens at them. */
+  /** The moves missed while away: the play log opens at them. */
   away?: AwayMark | null;
 }) {
   const { lobby, send } = useLobbyConnection();
   const [tab, setTab] = useState<Tab>(logOnly ? "log" : "chat");
-  // Spec 0172 -- the report column asked for the play log.
+  // The report column asked for the play log.
   useEffect(() => {
     if (logAsk > 0) setTab("log");
   }, [logAsk]);
-  // Spec 0221 -- back after missing moves: the play log, open.
+  // Back after missing moves: the play log, open.
   useEffect(() => {
     if (!away) return;
     setTab("log");
@@ -204,7 +204,7 @@ export function GameChat({
   // --- unread, per tab --------------------------------------------------
   const chat = lobby.gameChat;
   const latestChat = chat[chat.length - 1]?.id ?? null;
-  // Spec 0158 -- the kept lines a refresh brings back are not news.
+  // The kept lines a refresh brings back are not news.
   const latestFromOthers = useMemo(() => {
     for (let i = chat.length - 1; i >= 0; i--) {
       const line = chat[i]!;
@@ -240,7 +240,7 @@ export function GameChat({
         : lines.filter((l) => l.n > logSeen && l.kind !== "turn").length,
     [lines, logSeen, logShown],
   );
-  // On the button while the window is closed: what the other player said (spec 0013).
+  // On the button while the window is closed: what the other player said.
   const unread = showing || latestFromOthers === null ? 0 : chatUnread;
 
   // --- floating ------------------------------------------------------------
@@ -350,7 +350,7 @@ export function GameChat({
   // Closed by its own close button: back into the game.
   useEffect(() => {
     if (mode !== "popped") return undefined;
-    // P11-E15: resting while this tab is hidden; looked at once when shown.
+    // Resting while this tab is hidden; looked at once when shown.
     return everyWhileShown(() => {
       if (!popWin.current || popWin.current.closed) comeBack();
     }, 500);
@@ -466,7 +466,7 @@ export function GameChat({
         createPortal(
           <>
             {window_("popped")}
-            {/* Spec 0234 -- the hover note in the chat's own window too. */}
+            {/* The hover note in the chat's own window too. */}
             <ControlNotes />
           </>,
           popRoot,
@@ -551,7 +551,7 @@ function ChatWindow({
   onUp: (event: ReactPointerEvent<HTMLElement>) => void;
   chat: ReactNode;
   log: ReactNode;
-  /** Spec 0067 -- a spectator's: the play log alone, read-only. */
+  /** A spectator's: the play log alone, read-only. */
   logOnly?: boolean;
 }) {
   const style = rect ? { left: rect.x, top: rect.y, width: rect.w, height: rect.h } : undefined;
@@ -698,7 +698,7 @@ function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
 }
 
 /**
- * Spec 0221 (Decision 95 S5 and S7) -- the mark's sentence: the count in
+ * The owner's choice: the mark's sentence: the count in
  * words, the battlefield already up to date ("You missed three moves. The
  * battlefield is up to date.").
  */
@@ -720,7 +720,7 @@ export function PlayLogView({
   onInspect: (id: string) => boolean;
   /** Its tab is showing: a log drawn while hidden has no height to scroll. */
   active?: boolean;
-  /** Spec 0221 -- the moves missed while away: marked, and scrolled to. */
+  /** The moves missed while away: marked, and scrolled to. */
   away?: AwayMark | null;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -759,7 +759,7 @@ export function PlayLogView({
     watch.observe(log);
     return () => watch.disconnect();
   }, []);
-  // Spec 0221 -- the first missed move: the mark above it at the top of the
+  // The first missed move: the mark above it at the top of the
   // log, and the log stays there (Jump to latest brings it down).
   const awayRef = useRef<HTMLDivElement | null>(null);
   // The line the mark sits above: the first missed one shown (the filter may hide some).
@@ -768,7 +768,7 @@ export function PlayLogView({
     : null;
   // Once per catch-up, as soon as the mark is drawn (its lines may come after the jump).
   const shownAway = useRef<AwayMark | null>(null);
-  // Held at the mark (spec 0221) until the player scrolls the log themselves.
+  // Held at the mark until the player scrolls the log themselves.
   const holding = useRef(false);
   const letGo = () => {
     holding.current = false;
@@ -810,7 +810,7 @@ export function PlayLogView({
     const left =
       r.right + 12 + width < view.innerWidth ? r.right + 12 : Math.max(8, r.left - width - 12);
     const top = Math.max(8, Math.min(view.innerHeight - height - 8, r.top - height / 2));
-    // Spec 0212 -- in the game screen's own units (1 in the chat's own window).
+    // In the game screen's own units (1 in the chat's own window).
     const z = screenZoom(el);
     setPeek({ card, left: left / z, top: top / z });
   };
@@ -866,7 +866,7 @@ export function PlayLogView({
         className="gs-log-lines"
         ref={logRef}
         onScroll={scrolled}
-        // Spec 0221 -- your own scrolling lets go of the away mark.
+        // Your own scrolling lets go of the away mark.
         onWheel={letGo}
         onPointerDown={letGo}
         onKeyDown={letGo}
@@ -881,7 +881,7 @@ export function PlayLogView({
                   "Before the Game"
                 ) : (
                   <>
-                    {/* Spec 0113 (W1-138): "Turn 3, RudeLeft (Your Turn)". */}
+                    {/* "Turn 3, RudeLeft (Your Turn)". */}
                     Turn {g.turn}, <span className="gs-log-who">{nameOf(g.active)}</span>
                     {g.active === mySeat && <span className="gs-log-you">(Your turn)</span>}
                   </>

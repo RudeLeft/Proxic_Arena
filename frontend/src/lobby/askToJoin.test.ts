@@ -1,4 +1,4 @@
-// Spec 0016 — the room list as everybody reads it (R1-R4), and the
+// The room list as everybody reads it (R1-R4), and the
 // messages of Ask to join (R3) and of a declined invitation (16).
 
 import { describe, expect, it } from "vitest";
@@ -193,7 +193,7 @@ describe("Ask to join messages", () => {
     expect(state.declinedBy).toBe("u-pat");
   });
 
-  it("spec 0050: news arriving together is queued, never replaced", () => {
+  it("news arriving together is queued, never replaced", () => {
     const ended = (name: string) => ({
       type: "INVITATION_ENDED",
       roomId: "r-1",

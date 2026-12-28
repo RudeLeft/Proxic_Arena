@@ -3,7 +3,7 @@
 #
 #   sh ci/tests/check-skips.sh server/build/test-results/test [<also-allowed.txt>]
 #
-# The second list (spec 0152) is the local preflight's: classes that skip on
+# The second list is the local preflight's: classes that skip on
 # a developer's PC for a reason CI does not have (ci/tests/expected-skips-local.txt
 # says which and why). CI passes none.
 #
@@ -13,7 +13,7 @@
 # clothes, where nobody is watching the console.
 #
 # Classes listed in ci/tests/expected-skips.txt may skip, each up to the number
-# beside it (spec 0237): a class allowed one skip of 20 that skips all 20 is
+# beside it: a class allowed one skip of 20 that skips all 20 is
 # an error, and so is a class with no number. A class whose every test
 # skipped is said and counted as such. Anything else is an error, and the
 # message names it. So is a folder with no results: nothing ran.

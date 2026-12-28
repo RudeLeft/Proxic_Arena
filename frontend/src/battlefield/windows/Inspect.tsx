@@ -39,11 +39,11 @@ export function Inspect({
   const close = useRef<HTMLButtonElement | null>(null);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
   const hidden = card && card.faceDown && !card.known;
-  // Spec 0187 (Decision 49 D8) -- a two-faced card's other face, when its
+  // The owner's choice: a two-faced card's other face, when its
   // deck brought that face's picture (`backArt`).
   const [turned, setTurned] = useState(false);
   const shownArt = card && turned && card.backArt ? card.backArt : card?.art;
-  // Spec 0262 (Decision 128 S3 A) -- a picture that would not load: the card's name and type on the block.
+  // The owner's choice: a picture that would not load: the card's name and type on the block.
   const [failedArt, setFailedArt] = useState<string | null>(null);
   // Turned over, the title is the other face's name (the sections still
   // describe the face that is up: the game sends no other).
@@ -52,8 +52,7 @@ export function Inspect({
       ? (card.faces.find((f) => f !== card.name) ?? name)
       : name;
   return (
-    // Amendment 18 -- Space or Peek fades this window too. Spec 0170 (Decision
-    // 22) -- a close-up owns Escape first. Spec 0222 (F-LAY-12) -- a close-up
+    // Space or Peek fades this window too. The owner's choice: a close-up owns Escape first. (F-LAY-12) a close-up
     // holds the keyboard: Tab stays inside it.
     <WindowShell
       frame="closeUp"
@@ -62,12 +61,12 @@ export function Inspect({
       backdrop={onClose}
     >
       {shownArt && !hidden && failedArt !== shownArt ? (
-        // The close-up copy (AMENDMENT 8): the table's copy is 384 px
+        // The close-up copy: the table's copy is 384 px
         // wide, and this is drawn at up to 300 px times the screen's
-        // scaling. The table's copy shows until it is whole (spec 0015).
+        // scaling. The table's copy shows until it is whole.
         <SharpCard
           key={shownArt}
-          // Spec 0230 (Decision 100) -- a flipped card: its own card upside down (Turn over shows it unflipped).
+          // The owner's choice: a flipped card: its own card upside down (Turn over shows it unflipped).
           className={`gs-inspect-art${card?.flipped && !(turned && card.backArt) ? " bf-scan-flipped" : ""}`}
           low={artUrl(shownArt)}
           high={closeUpOf(artUrl(shownArt))}
@@ -87,7 +86,7 @@ export function Inspect({
               <i className="gs-inspect-words-type">{card.types}</i>
             </>
           ) : (
-            // Spec 0220 (Decision 95 S4 A) -- no picture: the card's name,
+            // The owner's choice: no picture: the card's name,
             // type and rules text, with mana symbols, in the picture's place.
             <>
               <b className="gs-inspect-words-name">{shownName}</b>
@@ -115,13 +114,13 @@ export function Inspect({
                 {REBALANCED_LINE}
               </p>
             )}
-            {/* Spec 0058, item 2 -- why it costs what it does now. */}
+            {/* Why it costs what it does now. */}
             {card.costWhy && (
               <p className="gs-inspect-costwhy">
                 <ManaText text={card.costWhy} />
               </p>
             )}
-            {/* Spec 0058, item 8 -- a mutated creature: the cards in it, top first. */}
+            {/* A mutated creature: the cards in it, top first. */}
             {card.merged && card.merged.length > 1 && (
               <>
                 <p className="gs-inspect-merged">
@@ -134,12 +133,12 @@ export function Inspect({
               </>
             )}
             <InspectFacts card={card} />
-            {/* Spec 0187 (Decision 50 D5) -- the fixed sections, one item per line. */}
+            {/* The owner's choice: the fixed sections, one item per line. */}
             <CloseUpSections card={card} board={board} mySeat={mySeat} artUrl={artUrl} />
             <InspectChips card={card} thisTurn={card.seat === board.activeSeat} />
           </>
         )}
-        {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
+        {/* Peek and "or hold Space" left, Close right. */}
         <PeekFoot className="gs-inspect-foot">
           {card?.backArt && !hidden && (
             <WindowButton className="gs-inspect-turn" onClick={() => setTurned(!turned)}>
@@ -156,8 +155,8 @@ export function Inspect({
 }
 
 /**
- * Phase 9 W-19 -- in exile, why it is there and whether you may play it.
- * Spec 0187: whose it is, what is attached to it and its pair are the
+ * In exile, why it is there and whether you may play it.
+ * Whose it is, what is attached to it and its pair are the
  * close-up's own sections now (CloseUpSections), one item per line.
  */
 function InspectFacts({ card }: { card: SnapshotCard }) {
@@ -177,12 +176,12 @@ function InspectFacts({ card }: { card: SnapshotCard }) {
   );
 }
 
-/** Phase 9 W-19 -- its state now, as chips. */
+/** Its state now, as chips. */
 function InspectChips({ card, thisTurn }: { card: SnapshotCard; thisTurn: boolean }) {
   const chips = [
-    // Spec 0187 -- tapped, attacking, blocking, the Ring, a sector and a
+    // Tapped, attacking, blocking, the Ring, a sector and a
     // sprocket are sigils: the close-up's "Sigils on this card" says them.
-    // Spec 0239 (G17) -- on the other player's turn it may have come in turns ago.
+    // On the other player's turn it may have come in turns ago.
     card.sick && (thisTurn ? "New this turn: can't attack yet" : "Can't attack yet"),
     card.token && "Token",
   ].filter((c): c is string => typeof c === "string");
@@ -197,7 +196,7 @@ function InspectChips({ card, thisTurn }: { card: SnapshotCard; thisTurn: boolea
 }
 
 /**
- * Spec 0045 -- a stack object, close up: the card it came from, large,
+ * A stack object, close up: the card it came from, large,
  * beside what it does, why it triggered, what it targets, whose it is,
  * its place in the order and how many copies of it wait together.
  */
@@ -233,14 +232,14 @@ export function StackInspect({
           ? "you"
           : (board.players.find((p) => p.seat === t.player)?.name ?? "a player")
         : nameOf(board, t.object);
-    // Spec 0100, item 4 -- its share of the damage the caster divided.
+    // Its share of the damage the caster divided.
     const share = entry.shares?.[targetKey(t)];
     return share !== undefined ? `${name} (${share} damage)` : name;
   });
   const kind =
     entry.kind === "trigger" ? "Triggered ability" : entry.kind === "ability" ? "Ability" : "Spell";
   return (
-    // Amendment 18, spec 0170, spec 0222 -- as the card's close-up.
+    // As the card's close-up.
     <WindowShell
       frame="closeUp"
       holds="closeUp"
@@ -268,7 +267,7 @@ export function StackInspect({
               </dd>
             </>
           )}
-          {/* Spec 0100 -- a spell: what its caster chose (X, the modes,
+          {/* A spell: what its caster chose (X, the modes,
                 the extra costs), in words. */}
           {entry.x !== undefined && (
             <>
@@ -325,7 +324,7 @@ export function StackInspect({
             </>
           )}
         </dl>
-        {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
+        {/* Peek and "or hold Space" left, Close right. */}
         <PeekFoot className="gs-inspect-foot">
           <WindowButton ref={close} className="gs-inspect-close" onClick={onClose}>
             Close

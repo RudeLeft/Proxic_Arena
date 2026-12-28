@@ -1,4 +1,4 @@
-// P11-C2 (2026-11-25) -- each update is read for what changed, not in full.
+// Each update is read for what changed, not in full.
 //
 // A card nothing happened to is the SAME object from the socket onward: the
 // delta's rebuild keeps its row (delta.ts applyDelta), the page reads a row
@@ -106,7 +106,7 @@ const tap = (b: Row, id: string): Row => ({
   ),
 });
 
-describe("a card nothing happened to is the same object end to end (P11-C2)", () => {
+describe("a card nothing happened to is the same object end to end", () => {
   it("one land tapping: the other cards are the same objects from the socket to the board", () => {
     const p = page();
     const draw = drawer();
@@ -197,7 +197,7 @@ describe("a card nothing happened to is the same object end to end (P11-C2)", ()
   });
 });
 
-describe("the delta's in-place patch (P11-C2)", () => {
+describe("the delta's in-place patch", () => {
   it("a delta that puts one card twice does not fit: the page asks for the whole board, as before", () => {
     const first = board(1);
     let state = reduceMatch(EMPTY_MATCH, { type: "MATCH_SNAPSHOT", state: first });
@@ -273,7 +273,7 @@ function mapsAsLists(_key: string, value: unknown): unknown {
   return value;
 }
 
-describe("what is read from two boards still comes out right (P11-C2)", () => {
+describe("what is read from two boards still comes out right", () => {
   it("a card gone to the graveyard and one put into a library: their departures", () => {
     const p = page();
     const draw = drawer();
@@ -365,7 +365,7 @@ describe("what is read from two boards still comes out right (P11-C2)", () => {
   });
 });
 
-describe("a drawing is made again when what it reads changed (P11-C2)", () => {
+describe("a drawing is made again when what it reads changed", () => {
   it("combat: the same card object, now offered as a blocker, is drawn in combat", () => {
     const p = page();
     const first = board(1);

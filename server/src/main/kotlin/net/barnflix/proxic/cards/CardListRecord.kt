@@ -6,10 +6,10 @@ import java.sql.Timestamp
 import java.time.Instant
 import javax.sql.DataSource
 
-// Spec 0268 (P13-01) -- card_list_state: which slot is live, what that list
+// (P13-01) card_list_state: which slot is live, what that list
 // is, and how the last check went; what GET /api/admin/card-list answers.
 
-/** What the Admin page's card list line shows (Canvas 73, Decision 144). */
+/** What the Admin page's card list line shows (the owner's choice). */
 @Serializable
 data class CardListView(
     /** The server checks Scryfall at all (PROXIC_CARD_LIST_HOURS above 0). */

@@ -1,4 +1,4 @@
-"""Effects that change what a card IS, read from Forge. P6-AL, §6.85.
+"""Effects that change what a card IS, read from Forge.
 
     python -I scripts/lab/check-text-effects.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -12,7 +12,7 @@ in both seats' views.
              then Forest -> Island; Shanodin Dryads' forestwalk becomes
              islandwalk
   mind-bend-colour
-             Mind Bend, "change a colour word" (Phase 8: chooseColor):
+             Mind Bend, "change a colour word" (chooseColor):
              black, then the LAST colour offered; White Knight's
              protection from black becomes protection from that colour
 

@@ -13,7 +13,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPOutputStream
 
-// The game record -- PHASE_07 §7.56, P7-U.
+// The game record.
 //
 // Every frame between the server and a match's worker, in order, with
 // the milliseconds since the match started: every question to whom
@@ -32,12 +32,12 @@ import java.util.zip.GZIPOutputStream
 // match whose server died still has its record up to that moment.
 
 /**
- * Where match records live, and how long they are kept. Spec 0246: the
+ * Where match records live, and how long they are kept. The
  * engine's own log of a game (match-logs, MatchWorker.kt) goes with it.
  */
 class GameRecords(
     private val dataRoot: String,
-    /** §7.56 — "a bounded, configurable period" (PROXIC_MATCH_RECORD_DAYS). */
+    /** "a bounded, configurable period" (PROXIC_MATCH_RECORD_DAYS). */
     val keep: Duration = Duration.ofDays(DEFAULT_DAYS),
 ) {
     val directory = File(dataRoot, RECORDS)
@@ -54,7 +54,7 @@ class GameRecords(
     ): Int = deleteOld(RECORDS, RECORD_ENDING, now) { !played(it) }
 
     /**
-     * Spec 0246 (owner 2026-12-18) -- the engine's logs older than [keep],
+     * The owner's choice: the engine's logs older than [keep],
      * deleted. Returns how many went. Never one of a game being [played], nor
      * one whose record is still kept: the two go together, so this runs after
      * [sweep]. A log whose game has no record goes by its own age.
@@ -118,7 +118,7 @@ class GameRecord private constructor(
     private val refusals = AtomicInteger()
 
     /**
-     * §7.56 -- an answer the server refused, which the worker never saw. The first
+     * An answer the server refused, which the worker never saw. The first
      * [REFUSALS_KEPT] of a game: a page that sends them without end fills no disk.
      */
     fun refused(

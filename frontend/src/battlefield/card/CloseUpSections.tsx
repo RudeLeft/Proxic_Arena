@@ -1,6 +1,5 @@
-// Spec 0187 (Phase 12 Standard 6 item 6, Decision 50 D5, Decision 49 D7/D8)
-// -- the close-up's fixed sections, one item per line: Power and toughness,
-// Printed abilities, Given abilities, Changed (spec 0213), Counters,
+// The owner's choice: the close-up's fixed sections, one item per line: Power and toughness,
+// Printed abilities, Given abilities, Changed, Counters,
 // Attached, Paired, Sigils on this card, and Owner. The words are closeUpLines'; this only draws them.
 
 import type { StickerFacts } from "../../cards/cardStates";
@@ -49,7 +48,7 @@ function Link({ line, artUrl }: { line: LinkLine; artUrl: (art: string) => strin
 }
 
 /**
- * Spec 0218 (Canvas 39 Q5, all) -- one sticker's close-up line: the sticker
+ * (all) one sticker's close-up line: the sticker
  * itself (its word, size or ability, drawn as a little sticker), its kind,
  * its ticket cost, and the sheet it came from.
  */
@@ -62,7 +61,7 @@ function stickerLine(st: StickerFacts) {
         : st.kind === "ability"
           ? (st.text ?? "").replace(/[.\s]+$/, "")
           : "art";
-  // Spec 0239 (G17) -- an art sticker's face is its kind: never "art art sticker".
+  // An art sticker's face is its kind: never "art art sticker".
   const kind = st.kind === "pt" ? "size" : st.kind === "art" ? "" : st.kind;
   const cost = st.tickets ? `, ${st.tickets} ${st.tickets === 1 ? "ticket" : "tickets"}` : "";
   return (
@@ -90,11 +89,11 @@ export function CloseUpSections({
   const printed = printedAbilities(card);
   const given = onTable ? givenAbilities(card, board) : [];
   const counters = counterLines(card);
-  // Spec 0213 (Decision 87): a text change, what it says now and how long.
+  // The owner's choice: a text change, what it says now and how long.
   const changed = onTable ? changedLines(card) : [];
   const links = onTable ? linkLines(card, board) : { attached: [], on: null, paired: null };
   const sigils = onTable ? cardSigils(card, board, mySeat) : [];
-  // Spec 0218 (Decision 92, Q5 A): its stickers, and the name it was printed with.
+  // The owner's choice: its stickers, and the name it was printed with.
   const stickers = card.states?.stickers ?? [];
   return (
     <div className="gs-cu" data-closeup-sections="">
@@ -191,7 +190,7 @@ export function CloseUpSections({
           <ul className="gs-cu-list">
             {sigils.map((mark) => (
               <li key={mark.key} className="gs-cu-sigil" data-sigil-key={mark.key}>
-                {/* Spec 0193 (Decision 65) -- the full tile, 40 px, rimmed by its group. */}
+                {/* The owner's choice: the full tile, 40 px, rimmed by its group. */}
                 <span
                   className={`gs-cu-sigil-pic bf-rim-${SIGILS[mark.sigil].rim}`}
                   data-rim={SIGILS[mark.sigil].rim}

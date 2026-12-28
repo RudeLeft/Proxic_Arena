@@ -1,6 +1,6 @@
 /* Several modes, and answering for another player. */
 
-/* Phase 9 Amendment 21 -- several modes, ticked then Done. */
+/* Several modes, ticked then Done. */
 .gs-modes {
   display: flex;
   flex-direction: column;
@@ -51,7 +51,7 @@
 .gs-mode-words {
   flex: 1;
 }
-/* Spec 0258 item 2 -- a mode the rules leave out now: in its place, greyed, and why. */
+/* A mode the rules leave out now: in its place, greyed, and why. */
 .gs-mode-cant {
   border-style: dashed;
   color: var(--c-grey-59);
@@ -61,13 +61,13 @@
   display: block;
   font-size: var(--pa-size-xs);
 }
-/* Amendment 22 -- answering for another seat (Mindslaver), in every window. */
+/* Answering for another seat (Mindslaver), in every window. */
 .gs-win-acting {
   color: var(--c-gold-86);
   font-weight: var(--weight-600);
 }
 
-/* Spec 0082 -- a cast copy (a prepared spell) wears the gold copy mark while
+/* A cast copy (a prepared spell) wears the gold copy mark while
  * it is paid in the middle and as it flies to the stack (0079's mark, low on
  * the left, as on a copy's stack card). */
 .gs-cast-copy-mark {
@@ -80,7 +80,7 @@
   border-radius: 12%;
   z-index: var(--inside-mid);
   pointer-events: none;
-  /* Spec 0265 item 6 -- the copy mark's gold-rimmed square, as on the stack. */
+  /* The copy mark's gold-rimmed square, as on the stack. */
   box-sizing: border-box;
   border: var(--border-2) solid var(--c-gold-line);
   background: var(--c-sigil);
@@ -90,7 +90,7 @@
   width: 72%;
   height: 72%;
 }
-/* On its picture: up on the picture, clear of the printed words (spec 0265 item 6). */
+/* On its picture: up on the picture, clear of the printed words. */
 .gs-cast-copy-on-picture {
   top: 13%;
   left: 7%;

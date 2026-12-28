@@ -17,13 +17,13 @@ internal class AdminParts(
     val rooms: net.barnflix.proxic.room.RoomService,
     val runtime: MatchRuntime,
     val lobby: net.barnflix.proxic.lobby.LobbyService,
-    /** Spec 0056, 0146 — the hold the lobby, the rooms and the launcher also read, and what it waits for. */
+    /** The hold the lobby, the rooms and the launcher also read, and what it waits for. */
     val updates: UpdateDesk =
         UpdateDesk(
             UpdateWaiting(),
         ),
-    /** Spec 0155 — Discord's tables: the Server and Checks line, and (Amendment 1) the Discord box. */
+    /** Discord's tables: the Server and Checks line, and the Discord box. */
     val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
-    /** Spec 0268 — the card list and its daily check. */
+    /** The card list and its daily check. */
     val cardList: net.barnflix.proxic.cards.CardList? = null,
 )

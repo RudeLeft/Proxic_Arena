@@ -37,9 +37,9 @@ import java.io.File
 //   - POST /api/auth/login; GET /api/auth/me, which tells a stranger
 //     nothing (204); POST /api/auth/logout, behind CSRF with a session, a quiet 204 without;
 //   - POST /api/auth/join and /join/peek, an invitation link's sign-up
-//     page (spec 0014), and /reset and /reset/peek, a password reset
-//     link's page (spec 0026), and /email/confirm, a new email's
-//     confirmation link (spec 0154);
+//     page, and /reset and /reset/peek, a password reset
+//     link's page, and /email/confirm, a new email's
+//     confirmation link;
 //   - the health checks, from inside the server's own box only (Docker's
 //     check); from anywhere else they do not exist.
 //
@@ -75,8 +75,8 @@ internal fun signInFiles(staticRoot: File): Set<String>? {
 
 /**
  * POSTs a stranger may make: sign in, sign out, an invitation's sign-up
- * page (spec 0014), a password reset link's page (spec 0026) and a new
- * email's confirmation link (spec 0154).
+ * page, a password reset link's page and a new
+ * email's confirmation link.
  */
 private val OPEN_POSTS =
     setOf(
@@ -86,7 +86,7 @@ private val OPEN_POSTS =
         "/api/auth/join/peek",
         "/api/auth/reset",
         "/api/auth/reset/peek",
-        // Spec 0154 — the link that confirms a player's new email, opened
+        // The link that confirms a player's new email, opened
         // wherever they read their mail, signed in or not.
         "/api/auth/email/confirm",
     )
@@ -108,14 +108,14 @@ internal fun isLoopbackAddress(address: String): Boolean = address in LOOPBACK
 
 /**
  * From inside the box: the TCP peer, never a forwarded header a client
- * can write. PHASE_11 P11-E9 (as `clientSource`): the address as written,
+ * can write. (as `clientSource`) the address as written,
  * not `remoteHost`, which may look the address up in reverse DNS on the
  * request's thread before an outsider is told "not found".
  */
 private fun ApplicationCall.fromInside(): Boolean = isLoopbackAddress(request.local.remoteAddress)
 
 /**
- * Spec 0114 -- who the gate let in, for a route outside the database
+ * Who the gate let in, for a route outside the database
  * routes that answers an administrator differently (`/api/version`).
  */
 val SIGNED_IN: AttributeKey<Principal> = AttributeKey("proxic.signed-in")
@@ -134,7 +134,7 @@ fun Application.installSignedInGate(
     }
 
     intercept(ApplicationCallPipeline.Plugins) {
-        // Spec 0241: as the routes read it, never as it was sent.
+        // As the routes read it, never as it was sent.
         val path = call.routedPath()
         when {
             // Codes nobody can read: an address of nothing.
@@ -193,10 +193,10 @@ fun Application.installSignedInGate(
 }
 
 /**
- * Spec 0060 -- how long an answer under /assets may be kept, decided by
+ * How long an answer under /assets may be kept, decided by
  * the answer itself, once. A signed-in file: by the browser, for ever,
  * never by Cloudflare (a shared copy would hand a signed-in page to a
- * stranger). A sign-in file (the same for everyone, P11-E3): by anyone,
+ * stranger). A sign-in file (the same for everyone): by anyone,
  * for ever. Anything that is not a success -- a refusal, a missing file,
  * an error -- by nobody: an update's restart made one picture fail, and a
  * kept failure would outlive the restart. A 404 sent to a signed-in page
@@ -216,7 +216,7 @@ private fun Application.keepOnlySuccesses() {
                 call.response.headers.append(HttpHeaders.CacheControl, "private, max-age=31536000, immutable")
             }
 
-            // P11-E3: the sign-in screen's own files, the same for everyone
+            // The sign-in screen's own files, the same for everyone
             // and named by their hash, kept by anyone for ever.
             else -> {
                 call.response.headers.append(HttpHeaders.CacheControl, "public, max-age=31536000, immutable")

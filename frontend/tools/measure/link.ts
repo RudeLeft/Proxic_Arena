@@ -1,4 +1,4 @@
-// The loading measure's links (PHASE_11 P11-R6), the same in every engine: a
+// The loading measure's links, the same in every engine: a
 // small TCP relay in front of the local server that delays and paces what
 // passes through it. Chrome's own network emulation (CDP) exists only in
 // Chromium; this works for Firefox and WebKit as well, and for the sockets.
@@ -60,7 +60,7 @@ export async function relay(link: Link, target: { host: string; port: number }):
     let last = 0;
     // In order on each connection, whatever the lane says: one queue and
     // one timer per connection. A timer per chunk could fire out of order
-    // (seen 2026-11-22, once the server gzipped (P11-E4) and so sent many
+    // (seen 2026-11-22, once the server gzipped and so sent many
     // small chunks: a body's 5-byte chunked terminator written before its
     // last 5.9 KB, so the page got ERR_INVALID_HTTP_RESPONSE or a module
     // missing its exports, and the game page never became usable).

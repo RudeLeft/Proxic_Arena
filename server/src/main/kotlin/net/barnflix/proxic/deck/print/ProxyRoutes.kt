@@ -38,9 +38,9 @@ import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0279 (Phase 13 step 9; Decision 155; AGENTS CARD-004) -- Print
+// The owner's choice (AGENTS CARD-004): Print
 // proxies, on the Deck Builder and on a deck's Deck Depot page.
-// Every signed-in player since Gate A (Decision 158). A sheet is made only
+// Every signed-in player since Gate A (the owner's choice). A sheet is made only
 // from the caller's own working deck, or a Depot deck they own or that is
 // shared with them.
 //

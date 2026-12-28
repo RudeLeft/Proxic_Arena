@@ -1,4 +1,4 @@
-"""Spec 0070, Amendment 1: the "seen" eye, both ways, and nothing more.
+"""The "seen" eye, both ways, and nothing more.
 
     python -I scripts/lab/check-seen-hands.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -9,15 +9,14 @@
             (the same card id, back in the hand: NOT seen this time). Round
             by round, both seats' boards:
 
-  F-0070-H  while Alice can be sure of every card she saw, her otherHands
+  while Alice can be sure of every card she saw, her otherHands
             holds exactly those still in Bob's hand, face up and `seen`;
-            never a card Bob drew after the reveal. Spec 0245 (Decision 107
-            S9): once one leaves that could be another (he has drawn since),
+            never a card Bob drew after the reveal. The owner's choice: once one leaves that could be another (he has drawn since),
             no faces at all but the list as she saw it (`seenHands`), which
             never changes; and she is never sent the game's own id of a hand
             card (check-seen-worlds.py plays the same game twice over)
-  F-0070-G  Bob's own hand marks `seen` on exactly those same cards, and
-            the mark is gone once a card leaves his hand -- also when it
+            Bob's own hand marks `seen` on exactly those same cards, and
+  the mark is gone once a card leaves his hand -- also when it
             comes back (the worker forgets a card that changes zone)
 
 check-hidden-hands.py reads the same trace for everything else a seat
@@ -131,7 +130,7 @@ def duress():
         expect = (st["revealed"] - st["left"]) & set(bob_hand)
         if marked != expect:
             st["problems"].append(f"rev {rev}: Bob's eye on {sorted(marked)}, expected {sorted(expect)}")
-        # Alice's side (spec 0245): faces while she can be sure of every one of
+        # Alice's side: faces while she can be sure of every one of
         # them, else the list as it was; never both, and never a card drawn since.
         lists = [h for h in a.get("seenHands", []) if h["seat"] == 2]
         names = [c["name"] for c in shown.values()]

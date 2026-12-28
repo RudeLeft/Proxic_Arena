@@ -15,10 +15,10 @@ import { useVoiceClick } from "../../lobby/voiceClick";
 // --- the game menu and the chat drawer ------------------------------------------------------
 
 /**
- * Spec 0242 (Decision 105 S2 A) -- "Concede this game?" and "End this match for
+ * The owner's choice: "Concede this game?" and "End this match for
  * both players?", in the shared game window beside the gear. Escape, Enter and
  * the gold button all keep playing; ending takes the plain button. Tab stays
- * inside and Peek fades it, as in every window (spec 0231).
+ * inside and Peek fades it, as in every window.
  */
 export function EndAsk({
   what,
@@ -84,35 +84,35 @@ export function GameMenu({
   voiceUrl,
   voiceMode,
 }: {
-  /** Spec 0155 -- this table's Discord voice channel; null: no "Join voice". */
+  /** This table's Discord voice channel; null: no "Join voice". */
   voiceUrl: string | null;
-  /** Spec 0156 -- what Join voice does: "move" (the bot moves you in), "in" (there already) or "open". */
+  /** What Join voice does: "move" (the bot moves you in), "in" (there already) or "open". */
   voiceMode: OwnVoiceMode | null;
-  /** Spec 0103, item 6 -- the "Bigger text" switch, and turning it. */
+  /** The "Bigger text" switch, and turning it. */
   bigger: boolean;
   onBigger: (on: boolean) => void;
-  /** Spec 0256 item 3 -- where GameChat draws its button. */
+  /** Where GameChat draws its button. */
   chatSlot: (at: HTMLElement | null) => void;
   match: MatchView;
-  /** Spec 0039 — what a report from here knows about the game. */
+  /** What a report from here knows about the game. */
   report: ReportGame | undefined;
   live: boolean;
   /** How many options the question on screen has, or null for none. */
   choices: number | null;
   onList: () => void;
-  /** Where a concession stands, in words (§7.55). */
+  /** Where a concession stands, in words. */
   concession: string | null;
-  /** Spec 0242 -- the other player's name: who wins if you concede. */
+  /** The other player's name: who wins if you concede. */
   opponent: string | null;
   onConcede: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  // Spec 0156 -- moved into the table's voice on the click, when the bot can.
+  // Moved into the table's voice on the click, when the bot can.
   const voice = useVoiceClick(
     voiceUrl ? { url: voiceUrl, mode: voiceMode ?? "open" } : null,
     voiceUrl,
   );
-  // §7.55: Concede is a real loss, Forge's; Abandon is for a stuck or
+  // Concede is a real loss, Forge's; Abandon is for a stuck or
   // broken game and has no winner. Each asks first, and only one asks
   // at a time.
   const [confirming, setConfirming] = useState<"concede" | "abandon" | null>(null);
@@ -120,7 +120,7 @@ export function GameMenu({
   const [failure, setFailure] = useState<string | null>(null);
   const dock = useRef<HTMLDivElement | null>(null);
   // The gear's menu closes on a click anywhere else, or Escape (second in
-  // the Escape order, after a close-up: spec 0170, Decision 22).
+  // the Escape order, after a close-up: spec 0170; the owner's choice).
   useKeyOwner("Escape", ESCAPE_ORDER.gameMenu, menuOpen, () => setMenuOpen(false));
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -148,7 +148,7 @@ export function GameMenu({
       <div className="gs-dock-pop">
         {live && menuOpen && (
           <div className="gs-dock-menu">
-            {/* Spec 0103, item 6 (Q7 A) -- "Bigger text": the menu stays open. */}
+            {/* "Bigger text": the menu stays open. */}
             <button
               type="button"
               className="gs-dock-item gs-dock-item-switch"
@@ -162,7 +162,7 @@ export function GameMenu({
                 Power and toughness, and counters, 25% larger.
               </span>
             </button>
-            {/* Spec 0155 -- the table's own Discord voice channel, when there is one. */}
+            {/* The table's own Discord voice channel, when there is one. */}
             {voiceUrl && (
               <a
                 className="gs-dock-item gs-dock-item-voice"
@@ -184,7 +184,7 @@ export function GameMenu({
                 </span>
               </a>
             )}
-            {/* Spec 0013 — each option says what it does. */}
+            {/* Each option says what it does. */}
             <button type="button" className="gs-dock-item" onClick={() => choose("concede")}>
               <span className="gs-dock-item-name">Concede</span>
               <span className="gs-dock-item-what">End the game now; your opponent wins.</span>
@@ -230,7 +230,7 @@ export function GameMenu({
             <GearIcon />
           </WindowButton>
         )}
-        {/* Spec 0039 — a problem or an idea, beside the gear. */}
+        {/* A problem or an idea, beside the gear. */}
         <ReportButton place="game" {...(report ? { game: report } : {})} />
         {/* Its room is kept when there is nothing to list, so the button after it never moves. */}
         <span className="gs-list-room">

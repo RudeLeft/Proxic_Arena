@@ -1,4 +1,4 @@
-// Spec 0273 -- the card search, measured in the real app (not part of the
+// The card search, measured in the real app (not part of the
 // browser suite). Against a local stack holding a full-size card list, signed
 // in as the test administrator, at 1920 x 1080, in the installed Chrome and
 // Edge and Playwright's Firefox:
@@ -97,7 +97,7 @@ const BROWSERS: [string, () => Promise<Browser>][] = [
   ["Firefox", () => firefox.launch()],
 ];
 
-test.describe("card search speed (spec 0273)", () => {
+test.describe("card search speed", () => {
   test.skip(
     ({ browserName }) => browserName !== "chromium",
     "each browser is launched by the test itself",

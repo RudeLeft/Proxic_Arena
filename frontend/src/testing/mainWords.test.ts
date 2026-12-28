@@ -1,4 +1,4 @@
-// Spec 0290 -- the capitals standard's main words, from what a player reads.
+// The capitals standard's main words, from what a player reads.
 import { describe, expect, it } from "vitest";
 import { mainWords } from "../base/words";
 

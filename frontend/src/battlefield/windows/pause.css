@@ -1,6 +1,6 @@
 /* Catching up, and a paused game. */
 
-/* P11-D6 (spec 0119, owner decision 5 Q3 A) -- the act button while the
+/* The owner's choice: the act button while the
    page catches up after a stall: "Catching up… / Tap to skip", a
    fast-forward sign in the coin with a gold ring turning round it, and a
    thin gold bar filling as the replay goes (canvas catchup-1119.html, "Q3"
@@ -62,14 +62,14 @@
   box-shadow: var(--shadow-catchup-bar-i);
   transition: width var(--t-120) linear;
 }
-/* Spec 0238 -- still with reduced motion. */
+/* Still with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .gs-catchup-bar i {
     transition: none;
   }
 }
 
-/* Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away, in the
+/* The owner's choice: the moves missed while away, in the
    play log (it was spec 0119's window): a mark above the first of them, in
    the play log's own looks -- the turn heading's band and gold, the step
    label's small capitals for "While you were away", the log's text below. */
@@ -97,7 +97,7 @@
   color: var(--c-slate-88);
 }
 
-/* Spec 0120 (canvas pause-1119.html "Q1" option B; owner answers 1-7) -- the
+/* (canvas pause-1119.html "Q1" option B; owner answers 1-7) the
    game is paused while a player's connection is down. One look for every
    drop: the quiet dim over the table (not the rail), the act button's pause
    words, a sign and a pill on the dropped player's plate, and the window
@@ -169,7 +169,7 @@
 .gs-paused-nudge {
   animation: gs-paused-nudge var(--t-420) ease-out;
 }
-/* Spec 0238 -- still with reduced motion. */
+/* Still with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .gs-paused-nudge {
     animation: none;
@@ -221,7 +221,7 @@
   box-shadow: var(--shadow-seat-seat-back);
   transition: box-shadow var(--t-300) ease-out;
 }
-/* Spec 0120 (Q5) -- the away and pause windows wide enough that "Peek · or
+/* The away and pause windows wide enough that "Peek · or
    hold Space" never goes under Peek. */
 .gs-away-win {
   width: 552px;
@@ -230,7 +230,7 @@
   flex-wrap: nowrap;
   white-space: nowrap;
 }
-/* Spec 0120 (D10) -- a resting spell's ring while the game is paused: stopped, grey, "Paused". */
+/* A resting spell's ring while the game is paused: stopped, grey, "Paused". */
 .bf-stack-rest-held .gs-coin-ring {
   animation-play-state: paused;
   stroke: var(--c-grey-62);
@@ -248,7 +248,7 @@
   color: var(--c-slate-66);
   white-space: nowrap;
 }
-/* Spec 0124 (owner Q3 "Report window") -- the game's own medallion (no player
+/* (owner Q3 "Report window") the game's own medallion (no player
    did it): its shield, gold, on the medallion's dark ground and gold ring. */
 .gs-reveal-game {
   align-items: center;

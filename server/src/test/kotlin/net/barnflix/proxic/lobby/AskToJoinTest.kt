@@ -45,7 +45,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0016 — a held seat on the room list (R2), and Ask to join (R3):
+ * A held seat on the room list (R2), and Ask to join (R3):
  * the invitation's record the other way round, with the same key rule
  * -- only the host can turn a request into a seat.
  */
@@ -262,7 +262,7 @@ class AskToJoinTest {
             assertNotNull(host.await("ROOMS") { heldIn(it, roomId) == null })
         }
 
-    /** Spec 0019, F-0019-A — the other player hears the deck check begin, and end. */
+    /** The other player hears the deck check begin, and end. */
     @Test
     fun `pressing Start tells the other player the decks are being checked, and when the check stops`() =
         withThree { roomId, host, pat, _ ->

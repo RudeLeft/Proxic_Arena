@@ -1,4 +1,4 @@
-"""Spec 0101, item 1 -- the survive kinds the worker newly tells (Mechanics
+"""The survive kinds the worker newly tells (Mechanics
 Lab, Layer B). The older rows (regenerated, indestructible, umbra,
 protection) are check-survivors.py's.
 
@@ -19,7 +19,7 @@ prevented hits and their `by`, a stack entry's `ward` -- never inferred:
                  Healing Salve's "prevent the next 3": preventNext 3 on the
                  Bears while the Bolt waits, then a prevented hit (prevented
                  3, by "prevent-next") and no preventNext after
-  prevent-next-player  (spec 0125, item 2) Alice's Bolt at Bob; Bob answers
+  prevent-next-player  Alice's Bolt at Bob; Bob answers
                  with Healing Salve's "prevent the next 3" on himself: Bob's
                  player entry has preventNext 3 while the Bolt waits, then a
                  prevented hit {target: {player: 2}, amount 0, prevented 3, by
@@ -297,7 +297,7 @@ def prevent_next():
                             "hit by \"prevent-next\", none left after, to both", found)
 
 
-# --- prevent the next N, on a player (spec 0125, item 2) --------------------------------------
+# --- prevent the next N, on a player --------------------------------------
 
 
 def prevent_next_player(spell, damage):

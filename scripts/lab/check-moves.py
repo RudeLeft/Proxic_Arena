@@ -1,4 +1,4 @@
-"""Phase 10 A-00 -- every card's move, as Forge made it (Mechanics Lab).
+"""Every card's move, as Forge made it (Mechanics Lab).
 
     python -I scripts/lab/check-moves.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
     python -I scripts/lab/check-moves.py --self-test    (no game: the saved CI boards below)
@@ -13,7 +13,7 @@ carries `moves`: where from, where to, and why a card left the battlefield.
   sacrifice  Innocent Blood (each player sacrifices a creature): both
              leave as "sacrificed", never "destroyed".
   bounce     Unsummon on Bob's Grizzly Bears: both seats told it went from
-             his battlefield to his hand, with no `where` (Phase 10 A-14);
+             his battlefield to his hand, with no `where`;
              Bob is told WHICH card (the one targeted), Alice is not: it is
              in a hand she can't see (2026-11-08, no live id for a card in a
              zone hidden from the viewer -- HiddenIds).
@@ -191,7 +191,7 @@ def destroy():
     problems = [found["stopped"]] if found["stopped"] else []
     want = {"card": st["target"], "from": {"zone": "battlefield", "seat": 2},
             "to": {"zone": "graveyard", "seat": 2}, "why": "destroyed",
-            # Spec 0078: a creature leaving the battlefield carries its last size.
+            # A creature leaving the battlefield carries its last size.
             "last": {"power": 2, "toughness": 2}}
     for seat in (1, 2):
         died = [m for m in found[f"seat{seat}"] if m["from"]["zone"] == "battlefield"]
@@ -264,7 +264,7 @@ def sacrifice():
     return result(problems, "Innocent Blood: the Corpse and the Bears leave as 'sacrificed', to both seats", found)
 
 
-# --- back to a hand, onto / into a library (Phase 10 A-14) ---------------------
+# --- back to a hand, onto / into a library ---------------------
 
 
 def told_problems(seat, pairs):

@@ -1,4 +1,4 @@
-"""Spec 0077 -- every life change is told with its kind, amount and source,
+"""Every life change is told with its kind, amount and source,
 and an infect hit is poison, never life (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-life-changes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]

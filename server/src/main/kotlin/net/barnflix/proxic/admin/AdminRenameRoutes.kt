@@ -16,13 +16,13 @@ import net.barnflix.proxic.auth.signin.authEvent
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// Spec 0041 Amendment 3 — an administrator renames a player (owner
+// An administrator renames a player (owner
 // 2026-11-04, canvas choices A/A).
 //
 //   PUT /api/admin/accounts/{userId}/display-name   {"displayName": "…"}
 //
 // Only the display name; the email a player signs in with is changed on
-// its own (spec 0154). The same 1-12 rule as sign-up. Everybody's Players list
+// its own. The same 1-12 rule as sign-up. Everybody's Players list
 // changes at once, and the player is told once ("An administrator
 // changed your display name to …"), now or when they next connect.
 

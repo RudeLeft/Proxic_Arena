@@ -38,7 +38,7 @@ public final class Attacks {
      * click per creature.
      */
     /**
-     * Spec 0177 (Decision 39) -- while the attackers are being chosen,
+     * The owner's choice: while the attackers are being chosen,
      * only the seat choosing sees them (GameHost.declaring); everyone sees
      * them once the declaration is done.
      */
@@ -63,7 +63,7 @@ public final class Attacks {
             LinkedHashMap<String, String> labels = new LinkedHashMap<>();
             LinkedHashMap<String, Card> takeBack = new LinkedHashMap<>();
             java.util.Map<String, String> why = new java.util.HashMap<>();
-            // Spec 0239 (G3) -- what the creatures offered can attack, for the page's clicks.
+            // What the creatures offered can attack, for the page's clicks.
             java.util.Set<GameEntity> attackable = new java.util.LinkedHashSet<>();
             for (Card creature : attacker.getCardsIn(ZoneType.Battlefield)) {
                 if (combat.isAttacking(creature)) {
@@ -91,11 +91,11 @@ public final class Attacks {
                 // Nothing to attack with and nothing declared: no question.
                 return;
             }
-            // Spec 0042 (owner 2026-10-30): nothing more to add is not
+            // The owner's choice: nothing more to add is not
             // "done". The last creature declared can still be taken back,
             // so the question stays open until the player says so -- with
             // one possible attacker the first click used to be final.
-            // PHASE_07 AMENDMENT 13 — "All attack", as MTG Arena has: every
+            // "All attack", as MTG Arena has: every
             // creature still offered, in one answer. Last, and naming no
             // card, so an answer that takes the first option, or picks a
             // creature by its card, means what it always meant.
@@ -118,7 +118,7 @@ public final class Attacks {
                         "declareAttackers",
                         offered,
                         false,
-                        // Spec 0172 (proposal 3c row 13) -- one line everywhere.
+                        // (proposal 3c row 13) one line everywhere.
                         ATTACK_PROMPT,
                         pending -> choices.host.publishDecision(pending, labels));
             } finally {
@@ -128,7 +128,7 @@ public final class Attacks {
             if (DecisionGate.PASS.equals(choice)) {
                 // Done attacking. Not an error and not a
                 // failure: most turns end here -- once Forge agrees.
-                // Spec 0236 (E3) -- or the game is over: nobody can make it legal.
+                // Or the game is over: nobody can make it legal.
                 if (choices.host.gate().closed() || attacksAccepted(combat)) {
                     return;
                 }
@@ -174,7 +174,7 @@ public final class Attacks {
     }
 
     /**
-     * Spec 0239 (G3) -- what can be attacked, by the board's ids ("player:SEAT",
+     * What can be attacked, by the board's ids ("player:SEAT",
      * "card:N"): the page points the attackers by these and never works them
      * out (a Siege is attacked through its protector, not its controller).
      */
@@ -191,10 +191,10 @@ public final class Attacks {
         return layout;
     }
 
-    /** Spec 0172 (Phase 12 Standard 3, proposal 3c row 13) -- the attack question's one line. */
+    /** (proposal 3c row 13) the attack question's one line. */
     static final String ATTACK_PROMPT = "Choose attackers, then what they attack.";
 
-    /** AMENDMENT 13 — every creature still offered attacks, in one answer. */
+    /** Every creature still offered attacks, in one answer. */
     static final String ALL_ATTACK = "attackers:all";
 
     /** Take a creature back out of the attack, or out of a block. */
@@ -209,14 +209,14 @@ public final class Attacks {
         if (CombatUtil.validateAttackers(combat)) {
             return true;
         }
-        // Spec 0097, item 5 -- on the combat button, where the player acted
+        // On the combat button, where the player acted
         // (the attackers stay selected): the words of the question asked again.
         choices.host.questionFacts.offerRefused(choices.actedForSeat, refusalWords(combat));
         return false;
     }
 
     /**
-     * Spec 0221 (Decision 95 S7, F-WIN-16) -- why Forge refused [combat]: a
+     * The owner's choice (F-WIN-16): why Forge refused [combat]: a
      * broken restriction first (Mogg Flunkies attacking alone), then a
      * creature left home that must attack, then the general words.
      */
@@ -226,7 +226,7 @@ public final class Attacks {
     }
 
     /**
-     * Spec 0221 (Phase 12 Decision 95 S7, F-WIN-16, proposal 3c row 14) -- the
+     * The owner's choice (F-WIN-16, proposal 3c row 14): the
      * attack restriction this attack breaks, in our words naming the card:
      * "Mogg Flunkies can't attack alone. Choose another attacker with it."
      * Read from Forge's own constraints (AttackConstraints: each attacker's
@@ -267,7 +267,7 @@ public final class Attacks {
         return null;
     }
 
-    /** Spec 0221 -- one broken restriction's words, by Forge's restriction type; null for one with none. */
+    /** One broken restriction's words, by Forge's restriction type; null for one with none. */
     public static String restrictionWords(String card, forge.game.combat.AttackRestrictionType type) {
         return switch (type) {
             case NOT_ALONE -> card + " can't attack alone. Choose another attacker with it.";
@@ -286,7 +286,7 @@ public final class Attacks {
     }
 
     /**
-     * Spec 0221 -- more attackers than a rule allows: Silent Arbiter's for the
+     * More attackers than a rule allows: Silent Arbiter's for the
      * whole attack ([at] null), Crawlspace's for one player or planeswalker
      * ([at] its name); none at all ("Only no creatures") is said as can't.
      */
@@ -300,7 +300,7 @@ public final class Attacks {
     }
 
     /**
-     * Spec 0186 (Standard 6 item 10, Gate 7 P-01) -- a refused attack names
+     * A refused attack names
      * the creature left home that must attack: goaded, or under a "must
      * attack" (Forge's own state, States), able to attack now
      * (CombatUtil#canAttack) and not in the attack. Forge refused the attack;
@@ -325,7 +325,7 @@ public final class Attacks {
         return null;
     }
 
-    /** Spec 0186 -- the refusal's words, naming the creature that must attack when there is one. */
+    /** The refusal's words, naming the creature that must attack when there is one. */
     public static String attackRefused(String[] leftOut) {
         if (leftOut == null) {
             return ATTACK_REFUSED;
@@ -334,7 +334,7 @@ public final class Attacks {
                 : " must attack this combat.") + " Change your attackers.";
     }
 
-    /** Spec 0097, item 5 -- the canvas's words for a refused attack. */
+    /** The canvas's words for a refused attack. */
     public static final String ATTACK_REFUSED =
             "That attack breaks a rule: a creature must attack, or one can't attack alone. Change your attackers.";
 

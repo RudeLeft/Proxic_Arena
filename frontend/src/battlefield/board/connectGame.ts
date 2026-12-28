@@ -22,14 +22,14 @@ export function connectGame({
   leaveRef: RefObject<() => void>;
   socketRef: RefObject<MatchSocket | null>;
 }) {
-  // Spec 0122 -- a game that is over takes no early connection: let it go.
+  // A game that is over takes no early connection: let it go.
   if (!live) {
     endEarlyGame();
     return undefined;
   }
   setGame(EMPTY_MATCH);
   const socket = connectMatch(matchUrl(matchId), (apply) => setGame(apply), undefined, undefined, {
-    // Spec 0122 (P11-E12) -- the connection the page opened beside "who am I", if any.
+    // The connection the page opened beside "who am I", if any.
     first: (_url, own) =>
       takeEarlyGame({
         matchId,

@@ -1,6 +1,6 @@
 /* Aimed cards in an opened pile, a controlled turn, and a restarted game. */
 
-/* Spec 0100, item 5 -- a card a spell aims at, in the opened pile: the corners. */
+/* A card a spell aims at, in the opened pile: the corners. */
 .gs-ztray-card[data-aimed] {
   position: relative;
   --card-h: 223px;
@@ -94,7 +94,7 @@
     animation: none;
   }
 }
-/* Spec 0102, item 1 (round 2 Q6 B) -- the restart's window holds the table at
+/* (round 2 Q6 B) the restart's window holds the table at
    most 4 s: a thin bar along its foot drains over them (compositor-only). */
 .gs-reveal-drain {
   position: absolute;
@@ -117,7 +117,7 @@
   }
 }
 
-/* Spec 0103, item 6 (Q7 A) -- "Bigger text", the gear menu's switch: power
+/* "Bigger text", the gear menu's switch: power
    and toughness, counters 25% larger (life totals are large already, spec 0288), the gold squares'
    outlines 2.5px. One variable; no card box changes size. */
 .gs-screen.gs-bigger {
@@ -151,7 +151,7 @@
   background: var(--c-slate-92);
   transition: left var(--t-200);
 }
-/* Spec 0238 -- still with reduced motion. */
+/* Still with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .gs-dock-switch::after {
     transition: none;

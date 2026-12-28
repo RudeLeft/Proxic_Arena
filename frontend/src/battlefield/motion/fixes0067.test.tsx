@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0067 -- life that steps per hit (F-0067-A), negative life (F-0067-B,
-// the words are stops.test.ts), Switch sides (F-0067-F), a spectator told
+// Life that steps per hit, negative life (the words are stops.test.ts), Switch sides, a spectator told
 // the end and who is watching (match state; the socket's no-retry is
-// reconnect.test.ts), and the lobby's Starting... / Spectate (F-0067-G).
+// reconnect.test.ts), and the lobby's Starting... / Spectate.
 
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -60,7 +59,7 @@ function threeAttackers() {
 
 afterEach(() => endLifeSteps());
 
-describe("life steps down per hit (F-0067-A)", () => {
+describe("life steps down per hit", () => {
   it("holds the life from before the damage and drops at each attacker's impact", () => {
     const plan = threeAttackers();
     const steps = lifeSteps(plan);
@@ -153,7 +152,7 @@ describe("life steps down per hit (F-0067-A)", () => {
   });
 });
 
-describe("negative life (F-0067-B)", () => {
+describe("negative life", () => {
   it("three characters shrink the number to fit the shield", () => {
     expect(lifeIsLong(-12)).toBe(true);
     expect(lifeIsLong(100)).toBe(true);
@@ -178,7 +177,7 @@ describe("negative life (F-0067-B)", () => {
   });
 });
 
-describe("Switch sides (F-0067-F)", () => {
+describe("Switch sides", () => {
   const publicView = {
     stateRevision: 3,
     seat: 1,
@@ -203,7 +202,7 @@ describe("Switch sides (F-0067-F)", () => {
   });
 });
 
-describe("a spectator is told the end and who is watching (F-0067-C, F-0067-H)", () => {
+describe("a spectator is told the end and who is watching", () => {
   it("reads MATCH_ENDED: who won and why, by seat", () => {
     const state = reduceMatch(EMPTY_MATCH, {
       type: "MATCH_ENDED",
@@ -240,7 +239,7 @@ describe("a spectator is told the end and who is watching (F-0067-C, F-0067-H)",
   });
 });
 
-describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)", () => {
+describe("the lobby: Starting... until the board is up, then Spectate", () => {
   const rooms = (spectatable: boolean) =>
     reduceLobby(EMPTY_LOBBY, {
       type: "ROOMS",
@@ -263,7 +262,7 @@ describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)
     const lobby = rooms(spectatable);
     return render(
       <MemoryRouter>
-        {/* Spec 0133 (4): a game being played is a row under "Games Being Played". */}
+        {/* A game being played is a row under "Games Being Played". */}
         <GameRow room={lobby.rooms[0]!} lobby={lobby} me={me} />
       </MemoryRouter>,
     );
@@ -281,7 +280,7 @@ describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)
     const link = screen.getByRole("link", { name: /Spectate/ });
     expect(link.getAttribute("href")).toBe("/watch/r1");
     expect(link.textContent).toBe("Spectate");
-    // Spec 0133: "Live" as a state (a dot and a word), its dot still pulsing.
+    // "Live" as a state (a dot and a word), its dot still pulsing.
     expect(screen.getByText("Live")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Starting…" })).toBeNull();
   });

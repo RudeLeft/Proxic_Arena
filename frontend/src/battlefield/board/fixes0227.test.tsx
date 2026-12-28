@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0227 (Phase 12 Decision 98 S4 A, S5 A, S6 A and S7 B; Canvas 41) --
-// F-0227-A the pile fan's foretold, plotted and usable-from-there marks on the
-// mark tile; F-0227-B a picture-less card's rules text ending in "…" when cut;
-// F-0227-C the companion window asking "Use <card> as your companion?";
-// F-0227-D a card's question too long for a title given a short one from its
+// The owner's choice: the pile fan's foretold, plotted and usable-from-there marks on the
+// mark tile; a picture-less card's rules text ending in "…" when cut;
+// the companion window asking "Use <card> as your companion?";
+// a card's question too long for a title given a short one from its
 // own words. The real games are e2e match-card-words (A, B), match-sideboard
 // (C) and match-loyalty (D).
 
@@ -24,9 +23,9 @@ import { SeenMark, sigilH } from "../sigils/SigilParts";
 import { SIGILS } from "../sigils/sigils";
 import { gameText } from "../../testing/gameFiles";
 
-// --- F-0227-A: the pile fan's marks on the mark tile (S4 A) ---------------------------------
+// --- the pile fan's marks on the mark tile (S4 A) ---------------------------------
 
-describe("F-0227-A · the pile fan's marks are the mark tile, never gold (S4 A)", () => {
+describe("the pile fan's marks are the mark tile, never gold (S4 A)", () => {
   const box: Box = { x: 0, y: 0, w: 64, h: 90, scale: 1, rotation: 0, z: 1 };
   const fan = (over: Partial<FanCard>): FanCard => ({
     id: "card:14",
@@ -101,7 +100,7 @@ describe("F-0227-A · the pile fan's marks are the mark tile, never gold (S4 A)"
   });
 });
 
-// --- F-0227-B: "…" on cut rules text (S5 A) --------------------------------------------------------
+// --- "…" on cut rules text (S5 A) --------------------------------------------------------
 
 const MOVER = [
   "Flying, haste",
@@ -110,7 +109,7 @@ const MOVER = [
   "Crew 3",
 ].join("\n");
 
-describe("F-0227-B · a picture-less card's words end in … when cut (S5 A)", () => {
+describe("a picture-less card's words end in … when cut (S5 A)", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("cutLines keeps whole words, the last kept line ending in the mark", () => {
@@ -251,9 +250,9 @@ const tray = (d: Decision) =>
   ).container;
 const text = (c: Element, sel: string) => c.querySelector(sel)?.textContent ?? null;
 
-// --- F-0227-C: the companion asks (S6 A) -------------------------------------------------------------
+// --- the companion asks (S6 A) -------------------------------------------------------------
 
-describe("F-0227-C · the companion window asks, from the card's name (S6 A)", () => {
+describe("the companion window asks, from the card's name (S6 A)", () => {
   it("Use <card> as your companion?", () => {
     for (const name of ["Lurrus of the Dream-Den", "Kaheera, the Orphanguard"]) {
       const c = tray(
@@ -266,7 +265,7 @@ describe("F-0227-C · the companion window asks, from the card's name (S6 A)", (
   });
 });
 
-// --- F-0227-D: a short title from a long question (S7 B) --------------------------------------------
+// --- a short title from a long question (S7 B) --------------------------------------------
 
 const ELSPETH =
   "You may choose a permanent card with mana value 3 or less to put on the battlefield (up to one, or pass)";
@@ -315,7 +314,7 @@ const REAL: [string, string | null][] = [
   ],
 ];
 
-describe("F-0227-D · a long question gets a short title from its own words (S7 B)", () => {
+describe("a long question gets a short title from its own words (S7 B)", () => {
   it("Elspeth Resplendent: 'Choose a permanent card', the rest below", () => {
     expect(shortQuestion(ELSPETH)).toEqual({
       title: "Choose a permanent card",

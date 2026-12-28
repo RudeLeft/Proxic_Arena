@@ -10,7 +10,7 @@ import net.barnflix.proxic.match.worker.WorkerEvent
 import java.io.File
 
 /**
- * Spec 0136 -- recorded Mechanics Lab games for the numbers' tests
+ * Recorded Mechanics Lab games for the numbers' tests
  * (protocol/fixtures/numbers/): each a real game's boards, both seats', in the
  * order the worker sent them, cut down to what a test of the tally needs (the
  * players, the round's life changes and moves, the turn, each seat's own hand,

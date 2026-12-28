@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0240 -- page bugs found by the deep dive: what could not be loaded
+// Page bugs found by the deep dive: what could not be loaded
 // says so and offers Try again; reports show the right log; a room says one
 // closing time; windows and tabs answer the keyboard; the Hall counts in
 // digits. Failures are made by the page's own requests failing.
@@ -349,7 +349,7 @@ describe("the keyboard", () => {
     opener.focus();
     fireEvent.click(opener);
     await settle();
-    // Spec 0267 item 7: asked in place under the Invitations title, no floating box.
+    // Asked in place under the Invitations title, no floating box.
     let dialog = document.querySelector<HTMLElement>(".pa-admin-invites .pa-admin-new")!;
     expect(document.querySelector(".pa-dialog-backdrop")).toBeNull();
     expect(dialog.contains(document.activeElement)).toBe(true);

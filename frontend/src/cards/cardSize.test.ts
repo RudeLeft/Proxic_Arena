@@ -1,4 +1,4 @@
-// Spec 0285 -- the card-size slider's places: rows from edge to edge at every
+// The card-size slider's places: rows from edge to edge at every
 // stop, and the card at the top left still there after a change.
 
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,7 @@ import { FEWEST, firstInSight, MOST, placesOf, scrollTo } from "./cardSize";
 const WIDTH = 965;
 const STOPS = Array.from({ length: MOST - FEWEST + 1 }, (_, i) => FEWEST + i);
 
-describe("spec 0285: the card-size slider", () => {
+describe("the card-size slider", () => {
   it("fills the row from edge to edge at every stop, no two cards touching", () => {
     for (const perRow of STOPS) {
       const p = placesOf(perRow, WIDTH);

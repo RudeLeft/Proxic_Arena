@@ -1,43 +1,42 @@
-"""Choosing a number, as the worker asks it -- PHASE_09 W-11, Amendment 14.
+"""Choosing a number, as the worker asks it.
 
     python -I scripts/lab/check-numbers.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
 The page's dial and split tray build on what the worker sends with each
 question; these games read it off the protocol and check the board after:
 
-  x        Fireball (spec 0100: waits on the stack; its entry says the X
+  x        Fireball (waits on the stack; its entry says the X
            paid to both seats, and no per-target share): arrange.number.values is each option's number, in
            order; canMake is sent; each option costs "{X}{R}" with X
            filled in; an option is unpayable exactly when its cost is more
-           than canMake. The X answered is the X then owed, and (P11-B4,
-           from the retired check-x-announcement.py) the X Bob then loses,
+           than canMake. The X answered is the X then owed, and (from the retired check-x-announcement.py) the X Bob then loses,
            on both seats' boards: one target, so the even split is all of it.
-  kicker   Everflowing Chalice: multikicker {2} -- values, keyword
-           "Multikicker", each "{2}", costs {0}, {2}, {4}...; kicked once,
+           kicker   Everflowing Chalice: multikicker {2} -- values, keyword
+  "Multikicker", each "{2}", costs {0}, {2}, {4}...; kicked once,
            one charge counter.
-  split    Arc Lightning at Bob and a Gray Ogre (spec 0100: each stack
-           target carries its share, for both seats): no share is asked until
+           split    Arc Lightning at Bob and a Gray Ogre (each stack
+  target carries its share, for both seats): no share is asked until
            both targets are chosen (the targets first, rule 601.2d); then
            one question, its arrange.divide the whole split (3 damage, the
            two targets in order, the Ogre needing 2, values [1, 2]); 1 to
            Bob -- Bob loses 1, the Ogre dies.
-  targets  Arc Lightning, Phase 9 Amendment 17: each target question
-           carries arrange.targets -- chosen (in order), enough, more,
+           targets  Arc Lightning, each target question
+  carries arrange.targets -- chosen (in order), enough, more,
            cancel -- with the cancel answer as the last option; its words
            name the card, never "CARDNAME". With Bob and an Ogre chosen,
            cancel backs out (Arc Lightning back in hand, Bob's life and
            the lands untouched); cast again, a pass after Bob is "no
            more": Bob takes all 3.
-  gempalm  spec 0058, item 3: with three Goblins out, Gempalm Incinerator's
-           cycle option says "... draw a card, then deal 3 damage to a
+           gempalm  spec 0058, item 3: with three Goblins out, Gempalm Incinerator's
+  cycle option says "... draw a card, then deal 3 damage to a
            creature (3 Goblins)", its target window "Gempalm Incinerator
            may deal 3 damage to target creature (3 Goblins on the
            battlefield)."; the Ogre dies.
-  energy   Harnessed Lightning: chooseNumber names its card (about) and
-           carries the card's sentence ("... deals that much damage ...");
+           energy   Harnessed Lightning: chooseNumber names its card (about) and
+  carries the card's sentence ("... deals that much damage ...");
            pay all 3 -- the Ogre dies.
-  thisturn spec 0103, item 5: Alice cracks Evolving Wilds (a permanent of
-           hers left), casts Opt, Lightning Bolt at Bob and Healing Salve on
+           thisturn spec 0103, item 5: Alice cracks Evolving Wilds (a permanent of
+  hers left), casts Opt, Lightning Bolt at Bob and Healing Salve on
            herself: every player entry of hers, in BOTH seats' boards, says
            thisTurn 3 spells, 2 drawn, a land played, 3 life gained, a
            permanent left, a crime -- Forge's numbers, no mana spent
@@ -104,7 +103,7 @@ def outcome(problems, ok, found):
 
 
 def watch(g, st, name):
-    """Spec 0100 -- each seat's first sight of `name`'s spell entry on the stack."""
+    """Each seat's first sight of `name`'s spell entry on the stack."""
     for seat in (1, 2):
         for e in g.state.get(seat, {}).get("stack") or []:
             if e.get("name") == name and e.get("kind") == "spell":
@@ -168,8 +167,8 @@ def fireball():
             return None
         return DEFAULT
 
-    # Spec 0100: on until Fireball waits on the stack (Bob holds priority)
-    # and both seats have seen its entry; P11-B4: then until it has resolved
+    # On until Fireball waits on the stack (Bob holds priority)
+    # and both seats have seen its entry; then until it has resolved
     # (in Alice's graveyard, the stack empty, for both seats).
     def resolved(g):
         return all(g.zone(v, "graveyard", owner=1, name="Fireball") and not g.state.get(v, {}).get("stack")
@@ -195,7 +194,7 @@ def fireball():
         problems.append(f"X = 2 should cost {{2}}{{R}}: {costs.get('number:2')}")
     if st["chosen"].get("cost") != st["owing"]:
         problems.append(f"the X chosen costs {st['chosen'].get('cost')}, but {st['owing']} was owed")
-    # Spec 0100, F-0100-A: the stack entry says the X paid, to both seats;
+    # The stack entry says the X paid, to both seats;
     # Fireball's even split has no per-target share (Decided 2).
     x = int(st["chosen"]["actionId"][7:])
     seen = st.get("seen") or {}
@@ -203,7 +202,7 @@ def fireball():
         problems.append(f"Fireball's stack entry says x {x} to both seats: {seen}")
     elif any(t.get("amount") is not None for e in seen.values() for t in e.get("targets") or []):
         problems.append(f"no share per target for Fireball's even split: {seen}")
-    # P11-B4: the X announced is the X dealt -- read by both seats.
+    # The X announced is the X dealt -- read by both seats.
     if not resolved(g):
         problems.append("Fireball never resolved")
     else:
@@ -323,7 +322,7 @@ def arc_lightning():
         problems.append(f"1 to Bob: {found['bob']}")
     if not found["ogre_gone"]:
         problems.append("2 to the Ogre: it should have died")
-    # Spec 0100, F-0100-A: each target's share, on the stack entry, to both seats.
+    # Each target's share, on the stack entry, to both seats.
     seen = st.get("seen") or {}
     want = sorted(map(str, [{"player": 2, "amount": 1}, {"object": st["ogre"], "amount": 2}]))
     if set(seen) != {1, 2} or any(sorted(map(str, e.get("targets") or [])) != want for e in seen.values()):
@@ -459,7 +458,7 @@ def harnessed():
 
 
 def gempalm():
-    """Spec 0058, item 3: Gempalm Incinerator's X, counted, in the menu and the target window."""
+    """Gempalm Incinerator's X, counted, in the menu and the target window."""
     g = game("gempalm", [("Mountain", 22), ("Goblin Piker", 20), ("Gempalm Incinerator", 18)],
              hand=["Mountain"] * 3 + ["Goblin Piker"] * 3 + ["Gempalm Incinerator"], top=["Mountain"] * 5)
     st = {"goblins": None, "line": None, "prompt": None, "cycled": False, "ogre": None, "done": False}
@@ -521,7 +520,7 @@ def gempalm():
 
 
 def this_turn():
-    """Spec 0103, item 5: the plate's "this turn" counts, Forge's own."""
+    """The plate's "this turn" counts, Forge's own."""
     lands = ["Island", "Mountain", "Plains", "Evolving Wilds"]
     g = game("thisturn", [("Island", 30), ("Mountain", 4), ("Plains", 4), ("Evolving Wilds", 2), ("Opt", 4),
                           ("Lightning Bolt", 4), ("Healing Salve", 4)], [("Island", 60)],
@@ -602,5 +601,5 @@ SCENARIOS = {"x": fireball, "kicker": chalice, "split": arc_lightning, "targets"
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

@@ -12,8 +12,8 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-// The chat's half of the lobby socket: CHAT and REACT (Phase 5 Amendment
-// 3, specs 0007 and 0013), and since spec 0158 kept lines, CHAT_EDIT and
+// The chat's half of the lobby socket: CHAT and REACT
+// , and since spec 0158 kept lines, CHAT_EDIT and
 // CHAT_DELETE, and the history a page is sent when it connects.
 //
 // Every rule is the server's, whatever the page drew:
@@ -35,7 +35,7 @@ class ChatDesk(
     private val store: ChatStore,
     private val tables: GameTables,
     private val limiter: ChatLimiter,
-    /** Spec 0054 — a lobby line from a room's member keeps the room open: true when its clock moved. */
+    /** A lobby line from a room's member keeps the room open: true when its clock moved. */
     private val chatted: (UUID) -> Boolean = { false },
     /** ...and then the room list goes out again. */
     private val roomsMoved: suspend () -> Unit = {},
@@ -108,7 +108,7 @@ class ChatDesk(
     }
 
     /**
-     * Spec 0007 — one of the six on a line, or taken back. A line that is
+     * One of the six on a line, or taken back. A line that is
      * gone, deleted or not the asker's to see: nothing happens (spec 0007's
      * "an id nobody has is harmless").
      */
@@ -129,7 +129,7 @@ class ChatDesk(
         audience.send(reactionMessage(PresenceEntry(user.userId, user.displayName), lineId.toString(), emoji, on))
     }
 
-    /** Spec 0158 — new words for your own line; everybody who sees it gets them, marked edited. */
+    /** New words for your own line; everybody who sees it gets them, marked edited. */
     private suspend fun edit(
         user: User,
         message: JsonObject,
@@ -147,7 +147,7 @@ class ChatDesk(
     }
 
     /**
-     * Spec 0158 — your own line, or (an administrator) anybody's: its words
+     * Your own line, or (an administrator) anybody's: its words
      * and reactions are deleted, and everybody who sees it gets "Message
      * deleted" under the sender's name.
      */
@@ -230,7 +230,7 @@ class ChatDesk(
         /** What the desk answers; LobbyService hands these over. */
         val TYPES = setOf("CHAT", "REACT", "CHAT_EDIT", "CHAT_DELETE")
 
-        /** Spec 0007 — the six; the frontend's row (chatEmoji.ts) is the same list. */
+        /** The six; the frontend's row (chatEmoji.ts) is the same list. */
         val REACTIONS = setOf("👍", "❤️", "😂", "😮", "😢", "🔥")
 
         /** Long enough for a sentence, short enough not to be a wall. */

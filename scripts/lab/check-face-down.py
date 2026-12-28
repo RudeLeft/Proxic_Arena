@@ -1,6 +1,6 @@
-"""A face-down creature, really played. P6-I, §6.44.
+"""A face-down creature, really played.
 
-PHASE_06 P6-I: "Controller/opponent receive the correct asymmetric
+"Controller/opponent receive the correct asymmetric
 view. Unauthorized opponent does not receive true identity or
 front-face art." Required evidence: a run. The §6.44 checks had only
 ever been exercised by deliberately breaking them; no morph had been
@@ -20,12 +20,12 @@ protocol, for that one card id:
                identifies it: no printing, keywords or faces -- in every
                snapshot, and no question or notice sent to seat 2 while
                it is face down names it. What the rules make public it
-               IS shown (owner decision 2026-10-20): a creature, with the
+               IS shown (the owner's choice): a creature, with the
                same power and toughness its controller sees for the
                face-down 2/2 -- never the real card's 1/2
   its number   seat 2 is never sent the game's own id for it: that id stays
                with the card from its hand on, and a look at the hand would
-               join the two (spec 0245). It goes by a number of its own.
+               join the two. It goes by a number of its own.
   turned up    once Forge turns it face up, seat 2 is shown Willbender
                under the SAME number (it flips, it is not another card)
 
@@ -205,7 +205,7 @@ for line in Frames(proc):
                 pick = land[0]
             elif was_hidden is None and face_down_cast and len(untapped) >= 3:
                 pick = face_down_cast[0]
-                # Spec 0258 item 20: the choice in words, never the reminder.
+                # The choice in words, never the reminder.
                 found["face_down_use"] = pick.get("use")
             elif turn_up and found["attacked_face_down"] and len(untapped) >= 2:
                 pick = turn_up[0]

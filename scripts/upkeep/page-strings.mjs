@@ -1,4 +1,4 @@
-// Spec 0114 F-0114-E: every string a page's source can show, for
+// Every string a page's source can show, for
 // `check-wording.py --source`.
 //
 //   node scripts/upkeep/page-strings.mjs <file.ts|file.tsx>...
@@ -12,7 +12,7 @@
 // "console.log", "new Error", an import, or a JSX attribute such as
 // "className", "data-testid" or "href".
 //
-// With `--held` first (check-words.mjs, spec 0238) "where" says two things
+// With `--held` first (check-words.mjs) "where" says two things
 // more: "attr-set:<name>" for the value of setAttribute("<name>", ...), and
 // "shown" for a string that is an element's own text ({open ? "a" : "b"}).
 

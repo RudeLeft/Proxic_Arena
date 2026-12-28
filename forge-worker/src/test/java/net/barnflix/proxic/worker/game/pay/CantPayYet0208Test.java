@@ -42,7 +42,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Spec 0208 (Phase 12 Decision 81, safety net A) -- a cost the worker can't
+ * The owner's choice (safety net A): a cost the worker can't
  * pay yet no longer ends the game when it is the player's own spell or
  * ability: the worker answers "not paid" (Forge takes the activation back
  * and refunds its mana, PlaySpellAbility's rollback), the player alone gets
@@ -144,7 +144,7 @@ class CantPayYet0208Test {
     }
 
     /**
-     * F-0208-NET-A -- Alice activates Royal Herbalist ({2}, exile the top card
+     * Alice activates Royal Herbalist ({2}, exile the top card
      * of your library) with {W}{W} paid: the cost is not paid (null, so Forge
      * rolls the activation back and refunds the mana), the match is not
      * failed, the record still counts it, and Alice is told -- in game words,
@@ -180,7 +180,7 @@ class CantPayYet0208Test {
     }
 
     /**
-     * F-0208-NET-B -- the same cost asked of an effect (isEffect) still fails
+     * the same cost asked of an effect (isEffect) still fails
      * loudly: there is no activation to take back, so guessing would play a
      * different game (STUB-002). Nobody is told; the match is failed.
      */
@@ -198,7 +198,7 @@ class CantPayYet0208Test {
     }
 
     /**
-     * F-0208-NET-C -- who gets the net: the player's own spell or activation
+     * who gets the net: the player's own spell or activation
      * only. A trigger, an effect, or an ability someone else activated does not.
      */
     @Test

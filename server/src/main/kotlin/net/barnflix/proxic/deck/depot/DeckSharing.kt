@@ -5,15 +5,15 @@ import net.barnflix.proxic.deck.DeckAuthorization
 import java.util.UUID
 import javax.sql.DataSource
 
-// Deck sharing — PHASE_04 §4.18–§4.35, §4.99, §4.100.
+// Deck sharing.
 //
-// Sharing is a row, not a copy (§4.19): the deck, its entries and
+// Sharing is a row, not a copy: the deck, its entries and
 // its artwork stay exactly where they were, owned by exactly who
 // owned them. Everything here manipulates one small table.
 
 /**
- * Somebody a deck could be shared with — PHASE_07 Amendment 10. Spec 0154:
- * an id and a display name (unique since then), never an email (HID-001).
+ * Somebody a deck could be shared with.
+ * An id and a display name (unique since then), never an email (HID-001).
  */
 @kotlinx.serialization.Serializable
 data class ShareCandidate(
@@ -22,7 +22,7 @@ data class ShareCandidate(
 )
 
 /**
- * Who a deck is shared with (§4.99).
+ * Who a deck is shared with.
  *
  * Returned to the OWNER only. A recipient has no need of the
  * sharing graph, and handing it over would tell them who else uses
@@ -32,17 +32,17 @@ data class ShareRecipient(
     val userId: UUID,
     val displayName: String,
     val sharedAt: String,
-    /** P11-E2 — an active account's avatar name, as the lobby's Players list has it; else null. */
+    /** An active account's avatar name, as the lobby's Players list has it; else null. */
     val avatar: String? = null,
 )
 
-/** What a share attempt did, or why it did nothing (§4.101). */
+/** What a share attempt did, or why it did nothing. */
 sealed interface ShareResult {
     data class Created(
         val recipient: ShareRecipient,
     ) : ShareResult
 
-    /** §4.33 — asking twice is not an error worth punishing. */
+    /** Asking twice is not an error worth punishing. */
     data class AlreadyShared(
         val recipient: ShareRecipient,
     ) : ShareResult
@@ -59,7 +59,7 @@ class DeckSharing(
 ) {
     /**
      * Share a deck with a user, picked by id from the owner's list of
-     * players (§4.32; by username until spec 0154).
+     * players (by username until spec 0154).
      *
      * The caller must own the deck; the route checks that first and
      * this re-checks, because §4.45's "one authorization service"
@@ -79,7 +79,7 @@ class DeckSharing(
             recipientId?.let(::findUser)
                 ?: return ShareResult.Rejected("SHARE_USER_NOT_FOUND", "Choose a player from the list.")
 
-        // §4.27 — the owner already has it, and a share row to
+        // The owner already has it, and a share row to
         // themselves would make accessFor ambiguous.
         if (recipient.userId == ownerId) {
             return ShareResult.Rejected(
@@ -88,7 +88,7 @@ class DeckSharing(
             )
         }
 
-        // §4.28 — no NEW share to a disabled account. An existing
+        // No NEW share to a disabled account. An existing
         // one survives the account being disabled and works again if
         // it is re-enabled; that is the account's state talking, not
         // the share's.
@@ -131,7 +131,7 @@ class DeckSharing(
     }
 
     /**
-     * §4.34, §4.35 — revoke by recipient, which is what the owner's
+     * Revoke by recipient, which is what the owner's
      * UI actually knows. Idempotent: revoking a share that is not
      * there is a success, because the end state is the one asked for.
      */
@@ -156,7 +156,7 @@ class DeckSharing(
         return null
     }
 
-    /** §4.99 — for the owner's eyes only; the route enforces that. */
+    /** For the owner's eyes only; the route enforces that. */
     fun recipientsOf(deckId: UUID): List<ShareRecipient> =
         dataSource.connection.use { connection ->
             connection
@@ -189,7 +189,7 @@ class DeckSharing(
         }
 
     /**
-     * PHASE_07 Amendment 10 — who the owner could share this deck
+     * Who the owner could share this deck
      * with: every active account except the owner and the people who
      * already hold it. Ids and display names only, which every
      * signed-in player may see (owner decision, 2026-10-21; usernames until
@@ -232,7 +232,7 @@ class DeckSharing(
         val status: AccountStatus,
     )
 
-    /** The account [userId], with only what sharing needs (§4.30, §4.31). */
+    /** The account [userId], with only what sharing needs. */
     private fun findUser(userId: UUID): FoundUser? =
         dataSource.connection.use { connection ->
             connection

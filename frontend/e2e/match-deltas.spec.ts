@@ -1,4 +1,4 @@
-// P11-D4 (spec 0117, F-0117-F, F-0117-I) -- each page is sent only what
+// Each page is sent only what
 // changed, in a real game, on every kind of connection.
 //
 // The server sends each connection a MATCH_DELTA made from the board THAT
@@ -18,7 +18,7 @@
 //     (MATCH_RESYNC), gets it on the same connection, and deltas resume; the
 //     server's log says so ("asked for a full board").
 // A page that does not ask (`?deltas=1`) is sent whole boards only.
-// With the server's switch off (PROXIC_MATCH_DELTAS=false, F-0117-I) the game
+// With the server's switch off (PROXIC_MATCH_DELTAS=false) the game
 // plays the same with whole boards only.
 
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
@@ -98,7 +98,7 @@ function sockets(page: Page) {
     });
     ws.on("framereceived", (event) => {
       const text = String(event.payload);
-      // P11-D6 (spec 0119) -- a quiet line's beat is not the game moving.
+      // A quiet line's beat is not the game moving.
       if (text.slice(0, 80).includes('"MATCH_BEAT"')) return;
       lastFrame = Date.now();
       const head = text.slice(0, 80);
@@ -141,7 +141,7 @@ function sockets(page: Page) {
 type Watched = ReturnType<typeof sockets>;
 
 /**
- * P11-D6 (spec 0119) -- a page whose connection was cut comes back naming the
+ * A page whose connection was cut comes back naming the
  * board it holds (`resume`); holding the newest (the game still), it is sent
  * no board at all: it keeps the board it rebuilt.
  */

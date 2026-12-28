@@ -1,5 +1,4 @@
-// The List's columns as the page keeps them -- spec 0286 (Phase 13 step 13,
-// Decision 163, Canvas 86). UI-free: the headings, the starting columns, a
+// The List's columns as the page keeps them (the owner's choice). UI-free: the headings, the starting columns, a
 // move, a tag's words, and keeping them with the account.
 
 import { apiFetch } from "../account/auth";
@@ -34,7 +33,7 @@ export const WIDEST = 900;
 
 const asStarted = (column: ColumnKey): ListColumn => ({ column, width: HEADINGS[column].width });
 
-/** The Windows app's starting columns (Decision 150 Q4). */
+/** The Windows app's starting columns (the owner's choice). */
 export const STARTING: ListColumn[] = (
   ["cost", "name", "type", "power", "toughness", "rarity"] as const
 ).map(asStarted);

@@ -25,7 +25,7 @@ final class CounterCosts {
     }
 
     /**
-     * Put a counter on something to pay for it — §6.91, §6.105.
+     * Put a counter on something to pay for it
      *
      * Overwhelmingly this is a planeswalker's "+1": the cost of the
      * ability is a loyalty counter on the planeswalker itself. It
@@ -51,7 +51,7 @@ final class CounterCosts {
             // pay the loyalty?" after they pressed +1 is a question
             // with one answer.
             if (decision.isEffect() && ability.hasParam("UnlessCost")
-                    // Spec 0113 (W1-223) -- "Put 2 charge counters on Pentad Prism?"
+                    // "Put 2 charge counters on Pentad Prism?"
                     && !decision.confirm("Put " + PlainWords.counters(amount, cost.getCounter().getName())
                             + " on " + ability.getHostCard().getDisplayName() + "?")) {
                 return null;
@@ -74,7 +74,7 @@ final class CounterCosts {
                 pickOne(
                         valid,
                         "CostPutCounter",
-                        // Spec 0113 (W1-224) -- "Put a +1/+1 counter on which creature?"
+                        // "Put a +1/+1 counter on which creature?"
                         "Put " + PlainWords.counters(amount, cost.getCounter().getName())
                                 + " on which " + PlainWords.lower(PlainWords.humanise(cost.getDescriptiveType())) + "?");
         return chosen == null ? null : PaymentDecision.card(chosen);
@@ -107,7 +107,7 @@ final class CounterCosts {
             final int available =
                     anyKind ? source.getNumAllCounters() : source.getCounters(counter);
             if (all) {
-                // Spec 0113 (W1-225) -- "Remove all charge counters from Pentad Prism?"
+                // "Remove all charge counters from Pentad Prism?"
                 if (!decision.confirm("Remove all "
                         + (anyKind ? "" : PlainWords.counterName(counter.getName()) + " ") + "counters from "
                         + source.getName() + "?")) {
@@ -118,7 +118,7 @@ final class CounterCosts {
                 if (available < toRemove) {
                     return null;
                 }
-                // Spec 0113 (W1-226) -- "Remove 2 charge counters from Pentad Prism?"
+                // "Remove 2 charge counters from Pentad Prism?"
                 if (!decision.confirm("Remove " + PlainWords.counters(toRemove, anyKind ? null : counter.getName())
                         + " from " + source.getName() + "?")) {
                     return null;
@@ -162,7 +162,7 @@ final class CounterCosts {
                 pickOne(
                         valid,
                         "CostRemoveCounter",
-                        // Spec 0113 (W1-227) -- "Remove two +1/+1 counters: from which permanent?"
+                        // "Remove two +1/+1 counters: from which permanent?"
                         "Remove " + PlainWords.counters(toRemove, anyKind ? null : counter.getName())
                                 + ": from which permanent?");
         return chosen == null ? null : decide(counterTable(chosen, counter, toRemove));
@@ -314,7 +314,7 @@ final class CounterCosts {
             int chosenAmount = decision.choice("remove how many counters", () ->
                     controller.chooseNumber(
                             ability,
-                            // Spec 0113 (W1-235) -- "How many charge counters do you remove?"
+                            // "How many charge counters do you remove?"
                             "How many " + PlainWords.counterName(chosen.getName()) + " counters do you remove?",
                             min, max, null));
             if (chosenAmount > 0) {

@@ -11,7 +11,7 @@ import java.time.Instant
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-// Spec 0148 (owner 2026-12-04) — every active administrator with an email
+// The owner's choice: every active administrator with an email
 // address gets the full report (B on the canvas: the words, the screenshot
 // in the email, a button to the report in Admin) straight after a player
 // sends it.

@@ -1,4 +1,4 @@
-"""Phase 10 -- the "nothing jumps" check (P10-R1), kept from A-01's audit.
+"""The "nothing jumps" check, kept from A-01's audit.
 
     python -I scripts/upkeep/check-jumps.py <Lab traces dir> <recordings dir>
 
@@ -13,7 +13,7 @@ animation, or moved without being shown at all. Writes
 
 Exit 1 when anything was found (but for the player's own cast, which a replay
 can't click: the summary says so), or when there was no recorded board to
-judge; 0 when every recorded board held (spec 0237).
+judge; 0 when every recorded board held.
 
 Each kind found was confirmed by eye at a tenth of the speed in A-01 (the
 spec's JUMPS_CLIPS mode); a new kind needs the same look before it is
@@ -42,10 +42,10 @@ def boards(trace, seat):
             continue
         s = f["state"]
         sig = json.dumps([s.get(k) for k in ("battlefield", "hand", "graveyard", "exile", "stack", "otherHands", "casting",
-                                             # Spec 0082: copies on their way (one board per "new target?").
+                                             # Copies on their way (one board per "new target?").
                                              "copying")]
                          + [[p.get("life"), p.get("handCount"), p.get("libraryCount"), p.get("poison"), p.get("counters")] for p in s["players"]]
-                         # The same boards as the spec's (spec 0062: a payment
+                         # The same boards as the spec's (a payment
                          # step can change nothing else), or every board after
                          # one is read against the next board's recording.
                          + [s.get("payments")],
@@ -69,7 +69,7 @@ def where(s):
     for e in s.get("stack") or []:
         if e.get("kind") == "spell" and e.get("source"):
             at.setdefault(e["source"], {"zone": "stack", "seat": e.get("controller"), "name": e.get("name")})
-    # Spec 0082: a spell copy on its way onto the stack (storm's, Fork's).
+    # A spell copy on its way onto the stack (storm's, Fork's).
     for e in s.get("copying") or []:
         if e.get("kind") == "spell" and e.get("source"):
             at.setdefault(e["source"], {"zone": "copying", "seat": e.get("controller"), "name": e.get("name")})
@@ -77,7 +77,7 @@ def where(s):
 
 
 def restarted(a, b):
-    """Spec 0102, item 1 -- [b] starts a restart after [a] (Karn): a new game
+    """[b] starts a restart after [a] (Karn): a new game
     (the epoch rose), or the moment between the two games (the same epoch,
     the turn count back to 0 from a game under way). Card ids are kept across
     a restart, so a card's place in game 2 is not a move from game 1's: it is
@@ -89,7 +89,7 @@ def restarted(a, b):
 
 def events(a, b):
     if restarted(a, b):
-        # Spec 0102 -- every card leaves for home, as the sweep shows it; the
+        # Every card leaves for home, as the sweep shows it; the
         # kinds say "restart:" so the report scores the restart board apart.
         return [("restart: " + k, i, n) for k, i, n in plain_events(a, b)]
     return plain_events(a, b)
@@ -125,13 +125,13 @@ def thing_of(key, stack_card):
     k = key.split("#")[0]
     if k.startswith("player:") or k == "__gap":
         return None
-    # Spec 0083 (15 A): a Room's door opening on its card -- not a card.
+    # A Room's door opening on its card -- not a card.
     if k.startswith("door:"):
         return None
-    # Spec 0082: "mark:" -- a prepared spell drawn as its mark on its creature.
-    # Spec 0083 (L1): "merge:" -- a merged card's old face (A-10), the same
+    # "mark:" -- a prepared spell drawn as its mark on its creature.
+    # "merge:" -- a merged card's old face (A-10), the same
     # card as its new face, pulled into the merge where it stood.
-    # Spec 0088 (Q1 A): "show:" -- a pile card risen out of its tile and
+    # "show:" -- a pile card risen out of its tile and
     # shown while its trigger lifts off it (the ghost "show:card:N").
     for p in ("ghost:", "flight:", "cast:", "mark:", "merge:", "show:"):
         if k.startswith(p):
@@ -142,7 +142,7 @@ def thing_of(key, stack_card):
 
 
 def handed_over(th, points, *frames):
-    """Spec 0072 -- a card back of a hidden hand that appears or goes where,
+    """A card back of a hidden hand that appears or goes where,
     at that very frame, another card is drawn (within HANDOVER px): one back
     handed over to another element at the same spot, not a pop or a blink.
     The backs of a hidden hand are anonymous by design (no hidden id: the
@@ -220,7 +220,7 @@ def analyse(file, trace, seat):
                     d = min(math.hypot(a[0] - b[0], a[1] - b[1]) for a in p for b in q)
                     path[th] += d
                     if d > 0:
-                        # Spec 0074 -- a hidden-hand back taking the place of
+                        # A hidden-hand back taking the place of
                         # the back two or more along when several leave the
                         # middle of the fan (their discards): the backs are
                         # anonymous, so the one numbered k is drawn from where
@@ -239,7 +239,7 @@ def analyse(file, trace, seat):
                     else:
                         vanished[th] = (t, p)
             prev = now
-        # Spec 0082 -- a mark that grew in on its card (0076's grow: drawn from
+        # A mark that grew in on its card (0076's grow: drawn from
         # nearly nothing to its size) arrived; it did not pop in.
         widths = defaultdict(list)
         for r in rs:
@@ -277,7 +277,7 @@ def analyse(file, trace, seat):
         for e in ev:
             if e[1] and "->" in e[0] and e[1] not in seen_any and not e[0].endswith("hidden (library or a hand)->hand"):
                 found.append(("not shown at all", e[1], e[0]))
-        # Spec 0083 (15 A): a Room unlocking a door is renamed, and only that
+        # A Room unlocking a door is renamed, and only that
         # door swings open on it (the card itself does not move or turn).
         doors = {str(r["id"]).split("#")[0][len("door:"):] for r in rs if str(r["id"]).startswith("door:")}
         for e in ev:

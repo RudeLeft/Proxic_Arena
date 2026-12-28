@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 
-// Spec 0213 (Phase 12 Decision 87, Canvas 36 Q4/Q5) -- six more things the
+// The owner's choice: six more things the
 // game knows, shown:
 //
-// F-0213-A  the wire: a card's `mustBlock`, `perpetual` and `changed`, a
+// the wire: a card's `mustBlock`, `perpetual` and `changed`, a
 //           player's `speed` / `extraLand` / `noMaxHand` (with `n`), the
 //           board's `skipped` -- kept to their shapes; a source's "how long"
 //           never without its card.
-// F-0213-B  must block: a violet group 3 state sigil, after "must be
+// must block: a violet group 3 state sigil, after "must be
 //           blocked"; "Must block Grizzly Bears this turn if able. From Hunt
 //           Down." (the attacker by the name this viewer sees).
-// F-0213-C  perpetual: a bone group 5 sigil (a card in a circling arrow);
+// perpetual: a bone group 5 sigil (a card in a circling arrow);
 //           each change named ("Perpetually -1/-2. From Davriel's
 //           Withering.") and that it stays with the card.
-// F-0213-D  Mind Bend: no sigil, a "Changed" line in the close-up --
+// Mind Bend: no sigil, a "Changed" line in the close-up --
 //           "Protection from green (was white). From Mind Bend, for the rest
 //           of the game."
-// F-0213-F  a skipped step on the turn bar: hatched; its note shows the card
+// a skipped step on the turn bar: hatched; its note shows the card
 //           that skipped it and names it; gone when the board stops sending it.
-// F-0213-G  no mark over another: the card sigils stand in the left column
-//           (never the tap mark's corner, spec 0211).
+// no mark over another: the card sigils stand in the left column
+//           (never the tap mark's corner).
 // (Speed, more lands and no maximum hand size on a plate: plate0250.test.tsx.)
 
 import { withLookTokens } from "../look/lookTokens";
@@ -120,7 +120,7 @@ const creature = (
   ...over,
 });
 
-describe("F-0213-A · the wire", () => {
+describe("the wire", () => {
   it("keeps the three card shapes, drops the rest", () => {
     expect(
       asStates({
@@ -186,7 +186,7 @@ describe("F-0213-A · the wire", () => {
   });
 });
 
-describe("F-0213-B · must block", () => {
+describe("must block", () => {
   it("violet, group 3, a state with its own emblem, after 'must be blocked'", () => {
     expect(SIGILS.mustblock.group).toBe(3);
     expect(SIGILS.mustblock.rim).toBe("violet");
@@ -209,7 +209,7 @@ describe("F-0213-B · must block", () => {
   });
 });
 
-describe("F-0213-C · perpetual", () => {
+describe("perpetual", () => {
   it("bone, group 5, a state with its own emblem", () => {
     expect(SIGILS.perpetual.group).toBe(5);
     expect(SIGILS.perpetual.rim).toBe("bone");
@@ -220,7 +220,7 @@ describe("F-0213-C · perpetual", () => {
   it("each change named, its card, and that it stays with the card", () => {
     expect(
       perpetualWords([{ kind: "pt", power: -1, toughness: -2, from: "Davriel's Withering" }]),
-      // Spec 0267 item 6 (B-09): the true minus, as the close-up writes it.
+      // The true minus, as the close-up writes it.
     ).toBe("Perpetually −1/−2. From Davriel's Withering. It stays with the card wherever it goes.");
     expect(
       perpetualWords([
@@ -235,7 +235,7 @@ describe("F-0213-C · perpetual", () => {
   });
 });
 
-describe("F-0213-D · Mind Bend's Changed line", () => {
+describe("Mind Bend's Changed line", () => {
   it("the ability that says the new word, what it was, the card and how long", () => {
     expect(
       changedLines({
@@ -314,7 +314,7 @@ function rail(board: Snapshot) {
 }
 
 const PIC = "9".repeat(64);
-describe("F-0213-F · a skipped step on the turn bar", () => {
+describe("a skipped step on the turn bar", () => {
   const eonHub = {
     ...creature("card:9", "Eon Hub", 2, { kind: "other", types: "Artifact", art: PIC }),
   };
@@ -370,7 +370,7 @@ describe("F-0213-F · a skipped step on the turn bar", () => {
   });
 });
 
-describe("F-0213-G · no mark over another", () => {
+describe("no mark over another", () => {
   it("must block and perpetual stand in the left column with the rest, never the tap mark's corner", () => {
     const snap = snapshot({
       battlefield: [

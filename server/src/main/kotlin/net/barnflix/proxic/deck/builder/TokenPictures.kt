@@ -15,7 +15,7 @@ import java.sql.ResultSet
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0294 (Phase 13 step 15; Decision 169 Q8) -- the pictures a player
+// The owner's choice: the pictures a player
 // picked for the tokens a deck brings (V062__token_pictures.sql). A pick is a
 // line of one copy: the token's name and the printing whose picture it wears.
 // Put in Deck Depot gives the deck's token that picture, and a game shows it.

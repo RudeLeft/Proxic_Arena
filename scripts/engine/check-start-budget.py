@@ -1,6 +1,6 @@
-"""A player thinking over a mulligan is not a hung start. §6.29.
+"""A player thinking over a mulligan is not a hung start.
 
-PHASE_06 §6.29: "Human gameplay decisions do not use this startup
+"Human gameplay decisions do not use this startup
 timeout." Found in CI, 2026-10-20: the worker gave a game 120 seconds
 to reach its first priority window, counting the pregame questions --
 which come BEFORE that window -- so a host who mulliganed for a while

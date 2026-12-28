@@ -1,5 +1,5 @@
-"""The shape of every board a seat is sent, over whole games -- PHASE_06
-§6.41, §6.42, §6.46; AGENTS HID-001, HID-003. P11-B4 (2026-11-22).
+"""The shape of every board a seat is sent, over whole games;
+AGENTS HID-001, HID-003. P11-B4 (2026-11-22).
 
     python -I scripts/traces/check-hidden-information.py <trace.jsonl>...
     python -I scripts/traces/check-hidden-information.py --self-test
@@ -11,7 +11,7 @@ rules that need no other seat's board to check:
 
   own hand    `hand` is the viewer's own: every card in it is the viewer's
               (`seat` and `owner`), and the public view has no hand, no
-              otherHands and no knownTop at all; spec 0215: `sideboard` is
+              otherHands and no knownTop at all; `sideboard` is
               the viewer's own too (every card the viewer's), and the public
               view has none
   no lists    no board carries a library, and no player entry carries a
@@ -23,14 +23,14 @@ rules that need no other seat's board to check:
               in combat, its 2/2 and the like) -- never a printing, a cost,
               rules text, a base P/T, faces or a picture's owner. A new key
               on such a card fails here until someone decides it is public.
-              Spec 0186 (Gate 9, 2026-12-12): its `states` only the public
+              Its `states` only the public
               ones (UNKNOWN_STATES: never a chosen colour, type or name, never a
               Class level), its `keywords` only a face-down creature's titles,
               never one naming how it turns face up
-  typed ids   every object a board lists has a typed id (§6.46): `card:` in
+  typed ids   every object a board lists has a typed id: `card:` in
               the card lists, `stack:` on the stack, `known:` in knownTop,
               `copying:` in copying -- a bare number is no object
-  revision    each seat's `stateRevision` never goes backwards (§6.41)
+  revision    each seat's `stateRevision` never goes backwards
 
 The rules that compare one seat's board with another's -- a card in the
 other seat's hand, the library's top, the play log, the opening deal, the
@@ -41,10 +41,10 @@ played its own 400-decision game (burn or green, the first option every
 time) and checked only the battlefield and the hand; every Lab game's
 trace is far wider, so it reads those instead.
 
-A page receives the boards rewritten (P11-D3: history lists sent once;
-P11-D4: deltas). `scripts/traces/as-sent-traces.py` writes a trace folder again
+A page receives the boards rewritten (history lists sent once;
+deltas). `scripts/traces/as-sent-traces.py` writes a trace folder again
 as the page receives it, or as the page rebuilds it; every hidden check
-reads either (P11-R4).
+reads either.
 
 Exit 0 when every board held, 1 when one did not, 2 when the traces held no
 boards (the check proved nothing, HID-004).
@@ -61,7 +61,7 @@ UNKNOWN_KEYS = {
     "tapped", "sick", "attacking", "blocking", "damage", "enteredAt",
     "power", "toughness", "pairedWith", "foretold", "uses", "counters",
     "attachedTo", "attachedToPlayer", "phasedOut",
-    # Spec 0186 (ViewerSnapshot's face-down branch): the keywords of a face-down
+    # (ViewerSnapshot's face-down branch) the keywords of a face-down
     # creature's face-down state and what effects gave it (a disguised card's
     # ward {2}, a pump's trample), and its public states. Both are checked
     # further by unknown_card_problems: only the public parts may travel.
@@ -70,11 +70,11 @@ UNKNOWN_KEYS = {
 # The states a card the viewer may not identify may carry (States.of with
 # `known` false): each is announced or seen as it happens to a permanent on
 # the battlefield (Standard 6 item 11). Not here, so failing: a Class's level,
-# a chosen colour, creature type or card name (spec 0196), a Case solved,
-# harnessed, a battle's protector or a used exhaust / power-up (spec 0197),
-# a perpetual change or a text change (spec 0213) (sent only to who may look
+# a chosen colour, creature type or card name, a Case solved,
+# harnessed, a battle's protector or a used exhaust / power-up,
+# a perpetual change or a text change (sent only to who may look
 # at the card, HID-003), and any new state until someone decides it is public.
-# Spec 0213: must block (Hunt Down's targets, announced) is public.
+# Must block (Hunt Down's targets, announced) is public.
 UNKNOWN_STATES = {
     "cantAttack", "cantBlock", "mustAttack", "lure", "goadedBy", "detained",
     "exerted", "noUntap", "borrowed", "monstrous", "renowned", "suspected",
@@ -144,7 +144,7 @@ def board_problems(seat, state):
         if card.get("seat") != seat or card.get("owner") != seat:
             problems.append(f"seat {seat}'s hand holds a card of seat {card.get('seat')}/owner "
                             f"{card.get('owner')}: {card.get('id')}")
-    # Spec 0215 (R4) -- a sideboard is sent to its owner alone.
+    # A sideboard is sent to its owner alone.
     for card in state.get("sideboard") or []:
         if seat == 0:
             break
@@ -238,7 +238,7 @@ def self_test():
         "a stolen card in my hand (owner theirs) fails": fails(1, hand=[dict(me, owner=2)]),
         "a hand in the public view fails": fails(0, hand=[me]),
         "otherHands in the public view fails": fails(0, otherHands=[theirs()]),
-        # Spec 0215: your own sideboard passes; another seat's card in it, or any in the public view, fails.
+        # Your own sideboard passes; another seat's card in it, or any in the public view, fails.
         "my own sideboard passes": not board_problems(1, dict(clean, sideboard=[dict(me, id="card:4")])),
         "the other seat's card in my sideboard fails": fails(1, sideboard=[theirs()]),
         "a sideboard in the public view fails": fails(0, sideboard=[me]),
@@ -264,10 +264,10 @@ def self_test():
         "a face-down card's chosen colour fails": fails(1, battlefield=[
             dict(disguised, states=dict(disguised["states"], chosenColors=["red"]))]),
         "a face-down card's chosen type fails": fails(1, battlefield=[dict(morph, states={"chosenType": "Elf"})]),
-        # Spec 0196: the card name it named (Meddling Mage) is a choice made for it.
+        # The card name it named (Meddling Mage) is a choice made for it.
         "a face-down card's chosen name fails": fails(1, battlefield=[
             dict(morph, states={"chosenNames": ["Counterspell"]})]),
-        # Spec 0197: a face-down card carries none of the five (a Case solved,
+        # A face-down card carries none of the five (a Case solved,
         # harnessed, a battle's protector, a used exhaust or power-up): the
         # worker sends them only to who may identify the card.
         "a face-down card's solved Case fails": fails(1, battlefield=[dict(morph, states={"solved": True})]),
@@ -278,7 +278,7 @@ def self_test():
         "a face-down card's chosen name in the public view fails": fails(0, battlefield=[
             dict(disguised, states=dict(disguised["states"], chosenNames=["Counterspell"]))]),
         "a face-down card's Class level fails": fails(1, battlefield=[dict(morph, states={"classLevel": 2})]),
-        # Spec 0213: must block is public; a perpetual or a text change is not.
+        # Must block is public; a perpetual or a text change is not.
         "a face-down card's must block passes": not board_problems(1, dict(clean, battlefield=[
             dict(morph, states={"mustBlock": {"attackers": ["card:7"], "from": "Hunt Down"}})])),
         "a face-down card's perpetual change fails": fails(1, battlefield=[dict(morph, states={

@@ -25,7 +25,7 @@ import {
 import type { AdminOutcome } from "./adminAction";
 import type { Loading, Run } from "./adminPanel";
 
-/** Spec 0139 — "Find a player": by display name or email address. */
+/** "Find a player": by display name or email address. */
 function matchesFind(account: AdminAccount, find: string): boolean {
   const q = find.trim().toLowerCase();
   if (!q) return true;
@@ -68,7 +68,7 @@ export function AccountsPanel({
               value={find}
               onChange={(event) => setFind(event.target.value)}
             />
-            {/* Spec 0014 — accounts by invitation: the person chooses a display
+            {/* Accounts by invitation: the person chooses a display
               name and password; the invited email is what they sign in with. */}
             <button
               type="button"
@@ -103,7 +103,7 @@ export function AccountsPanel({
         {accounts !== null && find.trim() && activeShown.length + disabledShown.length === 0 && (
           <p className="pa-group-empty">Nobody here is called that.</p>
         )}
-        {/* Spec 0139: disabled accounts are always listed, greyed, under their own label. */}
+        {/* Disabled accounts are always listed, greyed, under their own label. */}
         {disabledShown.length > 0 && (
           <>
             <div className="pa-group pa-admin-disabled-label">{`Disabled · ${disabled.length}`}</div>
@@ -115,7 +115,7 @@ export function AccountsPanel({
           </>
         )}
       </section>
-      {/* Spec 0014 — its own panel under the accounts. */}
+      {/* Its own panel under the accounts. */}
       <section className="pa-admin-panel">
         <Invitations
           now={now}
@@ -128,7 +128,7 @@ export function AccountsPanel({
   );
 }
 
-/** Spec 0145 (10) — the Manage menu's small line icons (24-unit, drawn in the text's color). */
+/** The Manage menu's small line icons (24-unit, drawn in the text's color). */
 const MENU_ICONS = {
   pen: "M4 20h4L19 9l-4-4L4 16z",
   mail: "M3 5h18v14H3zM3 7l9 6 9-6",
@@ -147,7 +147,7 @@ function MenuIcon({ name }: { name: keyof typeof MENU_ICONS }) {
   );
 }
 
-/** Spec 0145 (10) — a group's small title in the Manage menu. */
+/** A group's small title in the Manage menu. */
 function MenuGroup({ title }: { title: string }) {
   return <div className="pa-admin-menu-group">{title}</div>;
 }
@@ -188,7 +188,7 @@ function AccountRow({
     return () => document.removeEventListener("mousedown", away);
   }, [menuOpen]);
 
-  // Spec 0240: an open menu has the keyboard (arrow keys, Escape), and
+  // An open menu has the keyboard (arrow keys, Escape), and
   // closing it gives the keyboard back to Manage.
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -205,7 +205,7 @@ function AccountRow({
     void run(what, done);
   };
 
-  /** Spec 0244 (Decision 107 S1) -- the risky ones ask first, under the row. */
+  /** The owner's choice: the risky ones ask first, under the row. */
   const askFirst = (what: "out" | "admin" | "off") => {
     setMenuOpen(false);
     setAsking(what);
@@ -259,13 +259,13 @@ function AccountRow({
               {name}
               {account.userId === me && <span className="pa-admin-username"> (you)</span>}
             </span>
-            {/* Spec 0026: where a password reset goes; spec 0154: what they sign in with. */}
+            {/* Where a password reset goes; what they sign in with. */}
             <span className="pa-admin-account-email">{email}</span>
           </span>
         </span>
         {/* A table cell each on a wide screen; one wrapped line on a phone. */}
         <span className="pa-admin-account-facts">
-          {/* Spec 0139 (review #12): the role a flat tag, the state a dot and a word. */}
+          {/* (review #12) the role a flat tag, the state a dot and a word. */}
           <span>
             <span className={`pa-tag${admin ? " pa-tag-gold" : ""}`}>
               {admin ? "Admin" : "Player"}
@@ -298,11 +298,11 @@ function AccountRow({
           </button>
           {menuOpen && (
             <div className="pa-admin-menu" onKeyDown={arrowKeys("down", false)}>
-              {/* Spec 0145 (10): grouped, each item with a small icon and no
+              {/* Grouped, each item with a small icon and no
                   "…"; the actions and their confirmations are unchanged. */}
               <div className="pa-admin-menu-set">
                 <MenuGroup title="Profile" />
-                {/* Spec 0041 Amendment 3 (owner 2026-11-04) — the display name;
+                {/* The owner's choice: the display name;
                     the email they sign in with is the next item. */}
                 <button
                   type="button"
@@ -333,7 +333,7 @@ function AccountRow({
               <div className="pa-admin-menu-sep" />
               <div className="pa-admin-menu-set">
                 <MenuGroup title="Sign-in" />
-                {/* Spec 0026: Arena emails the player a link and they choose
+                {/* Arena emails the player a link and they choose
                     their own password; nobody here sees it. The server says
                     why when it can't send (no address, no email account). */}
                 <button
@@ -364,7 +364,7 @@ function AccountRow({
               <div className="pa-admin-menu-sep" />
               <div className="pa-admin-menu-set">
                 <MenuGroup title="Role" />
-                {/* §7.67, owner decision 16: the last active administrator
+                {/* The owner's choice: the last active administrator
                     is not offered Make player or Disable; the server refuses
                     either way. */}
                 {admin && account.lastAdmin ? (
@@ -465,7 +465,7 @@ function AccountRow({
 }
 
 /**
- * Spec 0041 Amendment 3 — rename a player, in the same small form as an
+ * Rename a player, in the same small form as an
  * email address (owner 2026-11-04, canvas choice A): the sign-up rule,
  * checked as you type. The player is told once, by the server.
  */

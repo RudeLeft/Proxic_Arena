@@ -1,5 +1,5 @@
 // The word lists: what each picker offers in a search's scope (Windows
-// taxonomy.py; spec 0273).
+// taxonomy.py).
 
 import { forEachBit, type Bits } from "./bits";
 import type { CardIndex, ValueKind } from "./cardIndex";

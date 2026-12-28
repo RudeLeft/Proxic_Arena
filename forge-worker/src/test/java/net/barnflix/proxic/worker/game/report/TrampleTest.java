@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0107 -- trample: the pure parts. The game itself (the stop, "Change
+ * Trample: the pure parts. The game itself (the stop, "Change
  * split", the split made for the player, the plan that no longer fits) is
  * the Lab's, `check-combat-choices.py` (trample-auto, trample-kept,
  * trample-unblocked, trample-two-blockers, trample-elf-dies, trample-elf-plan, trample-deathtouch).
@@ -20,7 +20,7 @@ class TrampleTest {
 
     @Test
     void aKeptSplitIsToldToTheDefenderOnlyNeverTheAttacker() {
-        // F-0107-B: Bob (attacking) kept all of it on Alice's Bears.
+        // Bob (attacking) kept all of it on Alice's Bears.
         assertTrue(ReportWords.tells(ActionReports.Kind.TRAMPLE_KEPT, ALICE, BOB, ALICE, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.TRAMPLE_KEPT, BOB, BOB, ALICE, BOB));
     }

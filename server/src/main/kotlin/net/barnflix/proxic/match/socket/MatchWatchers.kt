@@ -13,18 +13,18 @@ import java.util.concurrent.ConcurrentHashMap
 internal class Connection(
     val connectionId: String,
     val outgoing: SendChannel<Frame>,
-    /** P11-D4 -- this connection takes MATCH_DELTA (it asked, and the server's switch allows it). */
+    /** This connection takes MATCH_DELTA (it asked, and the server's switch allows it). */
     deltas: Boolean = false,
-    /** P11-D4 (TEST ONLY, PROXIC_TEST_DELTA_CHECK) -- each delta carries the whole board too. */
+    /** (TEST ONLY, PROXIC_TEST_DELTA_CHECK) each delta carries the whole board too. */
     check: Boolean = false,
     limits: QueueLimits = QueueLimits(),
     clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** P11-D3 -- the history this connection's page holds; P11-D4 -- and the last board it was sent. */
+    /** The history this connection's page holds; and the last board it was sent. */
     val board = BoardStream(deltas, check)
 
     /**
-     * P11-D6 -- everything this connection is sent, in order, emptied by its
+     * Everything this connection is sent, in order, emptied by its
      * own coroutine (SendQueue.kt): nobody who sends to it ever waits on its
      * socket. Each board goes through [board] as it leaves.
      */
@@ -72,7 +72,7 @@ class MatchWatchers {
         outgoing: SendChannel<Frame>,
         deltas: Boolean = false,
         check: Boolean = false,
-        // P11-D6 -- where the connection's queue is emptied (MatchSocket: the
+        // Where the connection's queue is emptied (MatchSocket: the
         // socket's own session) and who is told it fell behind.
         scope: kotlinx.coroutines.CoroutineScope = SendQueue.DIRECT,
         behind: (Connection, Int, Long) -> Unit = { _, _, _ -> },
@@ -107,12 +107,12 @@ class MatchWatchers {
         userId: UUID,
     ): List<Connection> = watchers[matchId]?.get(userId)?.toList().orEmpty()
 
-    /** Spec 0047 — every connection to one match, whoever holds it. */
+    /** Every connection to one match, whoever holds it. */
     internal fun all(matchId: UUID): List<Connection> = watchers[matchId]?.values?.flatten().orEmpty()
 
-    /** Spec 0047 — how many people (not tabs) are connected to one match. */
+    /** How many people (not tabs) are connected to one match. */
     fun people(matchId: UUID): Int = watchers[matchId]?.size ?: 0
 
-    /** Spec 0067 — who (not how many tabs) is connected to one match. */
+    /** Who (not how many tabs) is connected to one match. */
     fun users(matchId: UUID): Set<UUID> = watchers[matchId]?.keys?.toSet().orEmpty()
 }

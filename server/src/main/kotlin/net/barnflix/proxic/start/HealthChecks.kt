@@ -75,7 +75,7 @@ class HealthChecks(
         }
 
     /**
-     * The worker's state as OBSERVED by a real handshake (§1.65),
+     * The worker's state as OBSERVED by a real handshake,
      * not inferred from a file existing.
      *
      * An earlier version reported "ok" when the jar was present,

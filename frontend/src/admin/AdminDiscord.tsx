@@ -1,4 +1,4 @@
-// Admin → Server and Checks, the Discord box — spec 0155 Amendment 1 (owner,
+// Admin → Server and Checks, the Discord box (owner,
 // by prompt, 2026-12-06: "Build the Admin box"; canvas
 // local/canvases/discord-admin-settings.html).
 //
@@ -34,7 +34,7 @@ export function DiscordPanel() {
   const [key, setKey] = useState("");
   const [serverId, setServerId] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
-  // Spec 0156 -- the app's Client Secret, for players' Link Discord; never shown back.
+  // The app's Client Secret, for players' Link Discord; never shown back.
   const [secret, setSecret] = useState("");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -187,7 +187,7 @@ export function DiscordPanel() {
               </span>
             </div>
 
-            {/* Spec 0156 -- Link Discord: the Client Secret, and the address Discord sends players back to. */}
+            {/* Link Discord: the Client Secret, and the address Discord sends players back to. */}
             <div className="pa-admin-email-row">
               <label className="pa-label" htmlFor={`${id}-secret`}>
                 Client Secret

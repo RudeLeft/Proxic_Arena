@@ -5,7 +5,7 @@ import net.barnflix.proxic.deck.ParsedDeck
 import java.util.Locale
 
 /**
- * Spec 0215 (Phase 12 Decision 90, S4 B and "Leave them out") -- what import
+ * The owner's choice (S4 B and "Leave them out"): what import
  * keeps of a sent deck's sideboard: the deck as kept, the pictures not kept,
  * and the sender's notes. Kept whole when something in the deck uses it;
  * otherwise no sideboard lines, no pictures of its own cards, and
@@ -33,11 +33,11 @@ internal data class SideboardUse(
     }
 }
 
-/** Spec 0215 (Phase 12 Decision 90, "Leave them out") -- the sender's note when a sideboard is dropped. */
+/** The owner's choice ("Leave them out"): the sender's note when a sideboard is dropped. */
 internal const val SIDEBOARD_LEFT_OUT = "Sideboard left out: nothing in this deck uses it."
 
 /**
- * Spec 0215 (Phase 12 Decision 90, "Leave them out") -- a sideboard is kept
+ * The owner's choice ("Leave them out"): a sideboard is kept
  * only when something in the deck can use it: a card in the deck that
  * reaches outside the game or puts a card there (Burning Wish, a Learn card,
  * Wizened Arbiter), or a companion in the sideboard. Forge's script decides
@@ -64,7 +64,7 @@ internal fun sideboardUnused(
         deck.sideboard.none { use(it) == CardResolution.COMPANION }
 
 /**
- * Spec 0215 -- the names (front faces and the faces they turn to, lowercase)
+ * The names (front faces and the faces they turn to, lowercase)
  * of the left-out sideboard's cards that nothing kept in the deck or its
  * tokens also wears: their pictures are not kept.
  */

@@ -1,8 +1,8 @@
-"""State before the question, over whole games. P6-L, §6.48.
+"""State before the question, over whole games.
 
     python -I scripts/traces/check-snapshot-first.py <trace.jsonl>...
 
-PHASE_06 P6-L: "No action/decision references a newly relevant
+"No action/decision references a newly relevant
 object before the receiving viewer has sufficient state to identify
 it." Required evidence: a protocol trace.
 
@@ -31,7 +31,7 @@ checks what the seat it went to had already been sent:
                   (orderSimultaneousAbilities) may name a storm
                   copy's card, which is on no board yet; there the
                   label must start with the name of a card the seat
-                  was sent. A label alone is not state (spec 0237)
+                  was sent. A label alone is not state
 
 A question about card:57 that arrives before the seat has heard of
 card:57 is a button the player cannot read. Exit 0 when every

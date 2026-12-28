@@ -1,4 +1,4 @@
-// Login, session and protection — PHASE_03 §3.140–§3.146.
+// Login, session and protection.
 //
 // Against the real stack. The account must exist first:
 //
@@ -19,12 +19,12 @@ import {
   testUser,
 } from "./helpers";
 
-// Spec 0154: the account signs in with its email; testUser is its display name.
+// The account signs in with its email; testUser is its display name.
 const email = emailOf(testUser);
 const password = testPassword;
 
 test("the address everyone types leads in, and every page says who you are", async ({ page }) => {
-  // §3.69, PHASE_07 §7.62. The defect this exists for: the home page had
+  // The defect this exists for: the home page had
   // five green indicators and NOTHING about authentication, so a person
   // arriving had no visible way in. Now "/" is the way in: Sign in when
   // signed out, the Lobby when signed in, and the shared header names
@@ -41,7 +41,7 @@ test("the address everyone types leads in, and every page says who you are", asy
   await expect(pages.getByRole("link", { name: "Lobby" })).toBeVisible();
   await pages.getByRole("link", { name: "Account" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  // Identity and role (§3.69), on the Account page (spec 0138: the role's tag;
+  // Identity and role, on the Account page (the role's tag;
   // the title row's "Signed in as … · Administrator" says it too).
   await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
 
@@ -80,10 +80,10 @@ test("a wrong password says so without revealing whether the user exists", async
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
   await page.getByRole("button", { name: "Sign In" }).click();
 
-  // The red notice above the button (PHASE_07 §7.63).
+  // The red notice above the button.
   const error = page.locator(".pa-signin-slot .pa-notice-bad");
   await expect(error).toBeVisible();
-  // §3.44 — the message must not distinguish an unknown user from
+  // The message must not distinguish an unknown user from
   // a wrong password, and the page must not invent wording the
   // server never sent.
   await expect(error).not.toContainText(/no such user|unknown user|does not exist|disabled/i);
@@ -116,7 +116,7 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
 });
 
 test("the session cookie is not readable from JavaScript", async ({ page }) => {
-  // §3.24 — HttpOnly, proven from the page's own point of view
+  // HttpOnly, proven from the page's own point of view
   // rather than by reading a response header.
   await signIn(page);
   await expect(page).toHaveURL(/\/play$|\/decks$/);
@@ -129,7 +129,7 @@ test("the session cookie is not readable from JavaScript", async ({ page }) => {
 });
 
 test("a signed-in user stays signed in across a reload", async ({ page }) => {
-  // §3.72 — state comes from the server on startup, so a refresh
+  // State comes from the server on startup, so a refresh
   // must not sign anyone out.
   await signIn(page);
   await page.goto("/decks");
@@ -172,7 +172,7 @@ test("signing out ends the session and protects the page again", async ({ page }
 });
 
 test("sign out everywhere ends sessions in other browsers too", async ({ browser, page }) => {
-  // §3.34, P3-I. Two independent contexts are two independent
+  // Two independent contexts are two independent
   // cookie jars, which is the only honest way to prove this from a
   // browser: a one-context test cannot tell "ended every session"
   // from "ended mine".
@@ -185,12 +185,12 @@ test("sign out everywhere ends sessions in other browsers too", async ({ browser
   await signIn(page);
   await page.goto("/account");
   await page.getByRole("button", { name: "Sign Out Everywhere" }).click();
-  // Spec 0244: it asks first; "Stay signed in" changes nothing, for either browser.
+  // It asks first; "Stay signed in" changes nothing, for either browser.
   await page.getByRole("button", { name: "Stay Signed In" }).click();
   expect((await otherPage.request.get("/api/decks")).status()).toBe(200);
   await page.getByRole("button", { name: "Sign Out Everywhere" }).click();
   await page.locator(".pa-ask").getByRole("button", { name: "Sign Out Everywhere" }).click();
-  // Spec 0114 (W2-014): "Signed out of two sessions.", the count in words.
+  // "Signed out of two sessions.", the count in words.
   await expect(page.getByText(/Signed out of [a-z0-9]+ sessions?\./)).toBeVisible();
 
   // The OTHER browser is now signed out, which it finds out on its
@@ -207,9 +207,9 @@ test("the account page shows who you are", async ({ page }) => {
   await signIn(page);
   await page.goto("/account");
   await expect(page.getByText(testUser, { exact: true }).first()).toBeVisible();
-  // Spec 0154: the email you sign in with, where the username was.
+  // The email you sign in with, where the username was.
   await expect(page.getByText(`Email: ${email}`)).toBeVisible();
-  // The role in words (PHASE_07 §7.66), not the server's enum.
+  // The role in words, not the server's enum.
   await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
 });
 
@@ -255,11 +255,11 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
 }) => {
   await signInAs(page, secondUser, secondPassword);
   await page.goto("/account");
-  // Spec 0138: the avatar is in the Profile panel, opened by "Change avatar".
+  // The avatar is in the Profile panel, opened by "Change avatar".
   const profile = section(page, "Profile", true);
   const choices = profile.locator(".pa-avatar-grid");
   await expect(choices).toBeHidden();
-  // Spec 0114 (W2-016): the button no longer shows the count; the 132 are counted below.
+  // The button no longer shows the count; the 132 are counted below.
   const open = profile.getByRole("button", { name: /^Change Avatar/ });
   await open.click();
   await expect(choices).toBeVisible();
@@ -273,7 +273,7 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
   await expect(avatars.nth(131)).toHaveClass(/pa-avatar-chosen/);
 });
 
-// --- P11-E5: the start-up chain, started together ----------------------------
+// --- The start-up chain, started together ----------------------------
 //
 // With a session hint (the readable CSRF cookie), a signed-in page's code,
 // its data and the lobby connection start beside "who am I" (src/early/early.ts).
@@ -332,9 +332,7 @@ async function earlyFiles(page: import("@playwright/test").Page): Promise<string
   return built.files.map((file) => `/${file}`);
 }
 
-test("P11-E5: a stranger asks for the sign-in files and who am I, and nothing else", async ({
-  page,
-}) => {
+test("a stranger asks for the sign-in files and who am I, and nothing else", async ({ page }) => {
   const seen = watched(page);
   for (const path of ["/play", "/hall", "/admin", "/game"]) {
     await page.goto(path);
@@ -349,7 +347,7 @@ test("P11-E5: a stranger asks for the sign-in files and who am I, and nothing el
   expect(asked, "no signed-in file").toEqual([]);
 });
 
-test("P11-E5: a session that ended elsewhere: each early start is refused, costs nothing, and signing in still draws the page", async ({
+test("a session that ended elsewhere: each early start is refused, costs nothing, and signing in still draws the page", async ({
   page,
   context,
   baseURL,
@@ -364,7 +362,7 @@ test("P11-E5: a session that ended elsewhere: each early start is refused, costs
   // Every early start and data request answered before any is read: a
   // response's status is written when its headers arrive, and at 4x CPU one
   // could still be on its way after the second waited above ("/api/decks",
-  // expected 401, received null: local ci-speed --alone, P11-B3 2026-11-28).
+  // expected 401, received null: local ci-speed --alone).
   const asked = () =>
     seen.requests.filter(
       (r) => signedIn.includes(r.url) || (r.url.startsWith("/api/") && r.url !== "/api/auth/me"),
@@ -413,7 +411,7 @@ test("P11-E5: a session that ended elsewhere: each early start is refused, costs
   await expect(page.locator("#players-heading")).toBeVisible();
 });
 
-test("P11-E5: the page waits for who am I before drawing, while its code, data and connection start beside it", async ({
+test("the page waits for who am I before drawing, while its code, data and connection start beside it", async ({
   page,
 }) => {
   await signIn(page);

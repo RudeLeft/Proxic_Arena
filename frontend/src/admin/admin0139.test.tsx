@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0139 -- Admin: the sections down the side, Status folded in, accepted
+// Admin: the sections down the side, Status folded in, accepted
 // invitations gone, games and sign-ins in plainer words. The page is drawn
 // from what the Admin API answers (as wording0115pages.test.tsx does); the
 // plain functions are tested beside it.
@@ -220,8 +220,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0139: the words", () => {
-  it("an accepted (or cancelled) invitation leaves the list; waiting and expired stay (F-0139-A)", () => {
+describe("the words", () => {
+  it("an accepted (or cancelled) invitation leaves the list; waiting and expired stay", () => {
     const shown = shownInvites([
       invite({ inviteId: "a" }),
       invite({ inviteId: "b", state: "EXPIRED" }),
@@ -231,7 +231,7 @@ describe("spec 0139: the words", () => {
     expect(shown.map((i) => i.inviteId)).toEqual(["a", "b"]);
   });
 
-  it("a game's result: who won and a concession, the turn moved to Lasted (F-0139-E)", () => {
+  it("a game's result: who won and a concession, the turn moved to Lasted", () => {
     const won = match({ ending: "Ash won on turn 12 · Cole conceded", turns: 12 });
     expect(gameResult(won).text).toBe("Ash won · Cole conceded");
     expect(gameResult(match({ ending: "Draw on turn 15" })).text).toBe("Draw");
@@ -245,7 +245,7 @@ describe("spec 0139: the words", () => {
     expect(lastedText(match({ turns: 1, createdAt: ago(30_000), endedAt: ago(0) }))).toBe(
       "1 turn · less than 1 minute",
     );
-    // Spec 0262 (B-09): the game's time words, never "1 h 05 min".
+    // The game's time words, never "1 h 05 min".
     expect(lastedText(match({ turns: null, createdAt: ago(65 * 60_000), endedAt: ago(0) }))).toBe(
       "1 hour 5 min",
     );
@@ -288,12 +288,12 @@ describe("spec 0139: the words", () => {
   });
 });
 
-describe("spec 0139: the page", () => {
+describe("the page", () => {
   it("the title row says the health; the sections are down the left in four groups", async () => {
     page("/admin");
     await settle();
     expect(screen.getByRole("heading", { level: 1, name: "Admin" })).toBeTruthy();
-    // Spec 0145 (11): three chips, the state (green), the version and the time up.
+    // Three chips, the state (green), the version and the time up.
     const health = document.querySelector(".pa-admin-health")!;
     expect([...health.querySelectorAll(".pa-admin-chip")].map((c) => c.textContent)).toEqual([
       "Healthy",
@@ -314,7 +314,7 @@ describe("spec 0139: the page", () => {
       "Belt and Records",
       "Reports",
       "Server and Checks",
-      // Spec 0268 (Canvas 73 q1 A): between Server and Checks and Email Account.
+      // (Canvas 73 q1 A) between Server and Checks and Email Account.
       "Cards and Pictures",
       "Email Account",
     ]);
@@ -341,7 +341,7 @@ describe("spec 0139: the page", () => {
     expect(within(accounts).getByText("Pat")).toBeTruthy();
   });
 
-  it("invitations: an accepted one is not shown (F-0139-A)", async () => {
+  it("invitations: an accepted one is not shown", async () => {
     page("/admin");
     await settle();
     const invites = panel("Invitations");
@@ -351,7 +351,7 @@ describe("spec 0139: the page", () => {
     expect(within(invites).queryByText("gone@example.com")).toBeNull();
   });
 
-  it("games: never-started hidden by default, shown with no second read; Lasted; a concession (F-0139-E)", async () => {
+  it("games: never-started hidden by default, shown with no second read; Lasted; a concession", async () => {
     page("/admin?tab=games");
     await settle();
     const games = panel("Games");
@@ -366,7 +366,7 @@ describe("spec 0139: the page", () => {
     expect(asked.filter((a) => a === "/api/admin/matches").length).toBe(reads);
   });
 
-  it("sign-ins: the account's name; what was typed only when no account matches (F-0139-E)", async () => {
+  it("sign-ins: the account's name; what was typed only when no account matches", async () => {
     page("/admin?tab=sign-ins");
     await settle();
     const signIns = panel("Sign-Ins");
@@ -383,7 +383,7 @@ describe("spec 0139: the page", () => {
     expect(server.textContent).toContain("PostgreSQL 18.7");
     expect(server.textContent).toContain("Java 25.0.5.1");
     expect(server.textContent).toContain("Lobby and games");
-    // Spec 0165: spec 0161's Card pictures line is gone (its one-time job
+    // Spec 0161's Card pictures line is gone (its one-time job
     // is), even when the server still sends its field.
     expect(server.textContent).not.toContain("Card pictures");
     expect(server.textContent).not.toContain("WebP");
@@ -398,13 +398,13 @@ describe("spec 0139: the page", () => {
     expect(hold.textContent).not.toMatch(/Update waiting|Switch on before updating/);
   });
 
-  it("the section's early reads follow the open section only (P11-E7)", () => {
+  it("the section's early reads follow the open section only", () => {
     expect(adminOpening("?tab=server")).toContain("/api/version");
     expect(adminOpening("")).not.toContain("/api/version");
   });
 });
 
-describe("spec 0145: Admin's accounts and health", () => {
+describe("Admin's accounts and health", () => {
   const withAccounts = (accounts: unknown[]) => {
     const was = ROUTES["/api/admin/accounts"]!;
     ROUTES["/api/admin/accounts"] = () => json({ accounts });

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0258 (Phase 12 Decision 125, Canvas 57) -- the game screen, on the
+// The owner's choice: the game screen, on the
 // real game screen (its socket replaced, handed the worker's frames): what a
 // player sees in each moment the spec names, never a hidden word (TEST-014).
 //
-// F-0258-A  item 7: no hover note that only repeats the act button's words.
-// F-0258-B  item 8: the attacker list says its line once.
-// F-0262-A6 spec 0262 (A-06): the arrow keys move between the pile viewer's
+// item 7: no hover note that only repeats the act button's words.
+// item 8: the attacker list says its line once.
+// The arrow keys move between the pile viewer's
 //           tabs and the Chat & Log window's, and what they show changes.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -172,7 +172,7 @@ function actOf(c: HTMLElement): HTMLElement {
   return boxes[0]!;
 }
 
-describe("F-0258-A · item 7: no hover note that only repeats the button", () => {
+describe("no hover note that only repeats the button", () => {
   const bears = card("card:62", 1, "Grizzly Bears");
   const moments: [string, Record<string, unknown>, string][] = [
     ["To attacks", { phase: "MAIN1", battlefield: [bears] }, "Next To attacks"],
@@ -208,7 +208,7 @@ describe("F-0258-A · item 7: no hover note that only repeats the button", () =>
   });
 });
 
-describe("F-0258-B · item 8: the attacker list says it once", () => {
+describe("the attacker list says it once", () => {
   it("the list of attackers shows its line once", () => {
     const c = open();
     const bears = card("card:62", 1, "Grizzly Bears");
@@ -227,7 +227,7 @@ describe("F-0258-B · item 8: the attacker list says it once", () => {
   });
 });
 
-describe("F-0258-C · item 17: the act button names the window's question", () => {
+describe("the act button names the window's question", () => {
   const goblin = card("card:61", 1, "Craw Wurm", { power: 6, toughness: 4, attacking: true });
   const bears = card("card:60", 2, "Grizzly Bears", { blocking: true });
   const giant = card("card:65", 2, "Hill Giant", { power: 3, toughness: 3, blocking: true });
@@ -316,7 +316,7 @@ describe("F-0258-C · item 17: the act button names the window's question", () =
   }
 });
 
-describe("F-0258-D · item 2: a choice that can't be picked stands in its place", () => {
+describe("a choice that can't be picked stands in its place", () => {
   const MODES = [
     "Counter target spell.",
     "Return target permanent to its owner's hand.",
@@ -404,7 +404,7 @@ describe("F-0258-D · item 2: a choice that can't be picked stands in its place"
   });
 });
 
-describe("F-0258-E · item 19: foretell is called foretell", () => {
+describe("foretell is called foretell", () => {
   it("Saw It Coming foretold: 'Pay {2} to foretell Saw It Coming', its card 'Foretell', and 'Not foretold (Esc)'", () => {
     const c = open();
     const saw = card("card:9", 1, "Saw It Coming", {
@@ -457,7 +457,7 @@ describe("F-0258-E · item 19: foretell is called foretell", () => {
   });
 });
 
-describe("F-0258-F · item 20: casting face down is said as a choice", () => {
+describe("casting face down is said as a choice", () => {
   it("Exalted Angel's menu: 'Cast face down · 3 mana' and its hint, never the reminder", () => {
     const c = open();
     const angel = card("card:30", 1, "Exalted Angel", { power: 4, toughness: 5 });
@@ -493,7 +493,7 @@ describe("F-0258-F · item 20: casting face down is said as a choice", () => {
   });
 });
 
-describe("F-0258-G · item 21: trigger tiles are named", () => {
+describe("trigger tiles are named", () => {
   it("Soul Warden and Nadaar: each tile shows its card's name under it", () => {
     const c = open();
     const warden = card("card:40", 1, "Soul Warden", { power: 1, toughness: 1 });
@@ -523,7 +523,7 @@ describe("F-0258-G · item 21: trigger tiles are named", () => {
   });
 });
 
-describe("F-0258-I · item 10: Choose X", () => {
+describe("Choose X", () => {
   const SAYS = "Create X 1/1 colorless Thopter artifact creature tokens with flying.";
   const values = Array.from({ length: 8 }, (_, i) => i);
   /** Secure the Wastes' X as the worker sends it (MatchController.announceRequirements), 7 mana up. */
@@ -559,7 +559,7 @@ describe("F-0258-I · item 10: Choose X", () => {
     expect(wordsOf(win.querySelector(".gs-question-prompt"))).toBe(SAYS);
     expect(wordsOf(win)).not.toContain("You can make");
     expect(wordsOf(win)).toContain("You have 7 mana");
-    // Spec 0266 item 2: it opens at 0; "Most You Can Pay" is one click away: 6.
+    // It opens at 0; "Most You Can Pay" is one click away: 6.
     expect(wordsOf(win.querySelector(".gs-dial-n"))).toBe("0");
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {W}");
     fireEvent.click(
@@ -594,7 +594,7 @@ describe("F-0258-I · item 10: Choose X", () => {
   });
 });
 
-describe("F-0262-A6 · the arrow keys choose a tab, as a click does", () => {
+describe("the arrow keys choose a tab, as a click does", () => {
   /** The words of what is shown, leaving out whatever is hidden. */
   const shownWords = (el: Element) =>
     [...el.querySelectorAll(".gs-cw-body")]

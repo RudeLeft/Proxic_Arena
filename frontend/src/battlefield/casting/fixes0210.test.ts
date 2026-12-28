@@ -1,10 +1,10 @@
-// Spec 0210 -- a land, mana rock or mana creature tapped to pay mana never
+// A land, mana rock or mana creature tapped to pay mana never
 // wears the numbered gem. The mark itself says it was a mana payment, so the
 // held marks (PAY_HOLD_MS) keep the fact after the question is gone.
 //
-// F-0210-A  payMarks flags the mana payment's picks, and since spec 0210b
-//           (Decision 84) Convoke, Improvise and Waterbend's; never a cost pick's.
-// F-0210-B  the flag survives withPick (the card just clicked), and withoutPick.
+// payMarks flags the mana payment's picks, and since spec 0210b
+//           (the owner's choice) Convoke, Improvise and Waterbend's; never a cost pick's.
+// the flag survives withPick (the card just clicked), and withoutPick.
 
 import { describe, expect, it } from "vitest";
 import type { Decision } from "../../match/decision";
@@ -18,14 +18,14 @@ const picking = {
 };
 const asked = (kind: string) => ({ kind, picking }) as unknown as Decision;
 
-describe("F-0210-A · the payment's picks are flagged", () => {
+describe("the payment's picks are flagged", () => {
   it("applyManaToCost: flagged", () => {
     const decision = asked("applyManaToCost");
     expect(paysMana(decision)).toBe(true);
     expect(payMarks(decision).get("card:4")?.mana).toBe(true);
   });
 
-  it("spec 0210b (Decision 84): Convoke, Improvise and Waterbend picks: flagged", () => {
+  it("Convoke, Improvise and Waterbend picks: flagged", () => {
     const decision = asked("chooseCardsForConvokeOrImprovise");
     expect(paysMana(decision)).toBe(true);
     expect(payMarks(decision).get("card:4")?.mana).toBe(true);
@@ -40,7 +40,7 @@ describe("F-0210-A · the payment's picks are flagged", () => {
   });
 });
 
-describe("F-0210-B · the flag survives withPick", () => {
+describe("the flag survives withPick", () => {
   it("the card just clicked carries the answered question's flag", () => {
     const decision = asked("applyManaToCost");
     const held = withPick(payMarks(decision), picking, "card:5", paysMana(decision));

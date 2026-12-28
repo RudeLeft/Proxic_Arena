@@ -29,7 +29,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.sql.DataSource
 
-// Spec 0272 (Phase 13 P13-03; Decisions 140, 141, 149) -- Put in Deck Depot.
+// The owner's choice (Phase 13 P13-03): Put in Deck Depot.
 //
 // The deck is built from the working deck's lines, the card list's printings
 // and the picture copy (no package upload), and then passes the same checks as
@@ -70,12 +70,12 @@ sealed interface PutResult {
 class WorkingDeckPut(
     private val dataSource: DataSource,
     private val resolver: CardResolver,
-    /** The picture copy, to fetch a printing's picture not copied yet (Decision 140 Q4); null when it is off. */
+    /** The picture copy, to fetch a printing's picture not copied yet (the owner's choice); null when it is off. */
     private val pictures: PictureCopy?,
     private val deckAccess: DeckAccessListener = DeckAccessListener.NONE,
-    /** Spec 0275 -- the deck column's own check: its stops refuse here too, word for word. */
+    /** The deck column's own check: its stops refuse here too, word for word. */
     private val deckCheck: WorkingDeckCheck? = null,
-    /** Spec 0275 -- where a Role sheet's second Role is turned upright; null: it goes without a picture. */
+    /** Where a Role sheet's second Role is turned upright; null: it goes without a picture. */
     private val turn: TurnedPicture? = null,
 ) {
     private val log = LoggerFactory.getLogger(WorkingDeckPut::class.java)
@@ -83,7 +83,7 @@ class WorkingDeckPut(
     private val checking = ConcurrentHashMap.newKeySet<UUID>()
 
     /**
-     * Decision 141 Q4 -- the cards of [lines] that no printing has a picture
+     * The owner's choice: the cards of [lines] that no printing has a picture
      * of yet: Put in Deck Depot waits for them (front face names, as written).
      */
     fun waits(lines: List<WorkingLine>): List<String> {
@@ -163,7 +163,7 @@ class WorkingDeckPut(
         if (problems.isNotEmpty()) {
             return PutResult.Refused("PICTURE_MISSING", "Some cards in this deck have no picture:", problems)
         }
-        // Spec 0275 -- what the deck's cards bring, with their pictures (never a reason to refuse).
+        // What the deck's cards bring, with their pictures (never a reason to refuse).
         val kept = working.lines.filter { !it.sideboard || deck.sideboard.isNotEmpty() }
         val tokens =
             deckCheck
@@ -255,8 +255,8 @@ class WorkingDeckPut(
                     it.executeUpdate()
                 }
             }
-            // Its own token cards stay, but one now in another picture picked for it (spec 0294) is replaced;
-            // what the deck's cards bring is added beside them (spec 0275).
+            // Its own token cards stay, but one now in another picture picked for it is replaced;
+            // what the deck's cards bring is added beside them.
             for (token in prepared.deck.tokens) {
                 if (working.tokens.any { it.names(token) }) dropOtherPicture(c, deckId, token)
             }
@@ -363,7 +363,7 @@ class WorkingDeckPut(
     }
 }
 
-/** Spec 0275 -- the column's stops, as the import words a refusal of each kind. */
+/** The column's stops, as the import words a refusal of each kind. */
 private fun refusedBy(stops: DeckStops): ImportResult.Rejected {
     val reasons = stops.reasons.map { it.text }
     return if (stops.notLegal) notLegal(reasons) else notSupported(reasons)

@@ -7,7 +7,7 @@ A script is `accounted` when every line was placed, `unknown` when at least one
 line could not be placed (the raw key is listed), `unsupported` when Arena
 refuses the card today, `excluded` when the card cannot be in an Open Format
 two-player deck. Nothing here says a card PLAYS correctly: `machineChecked`
-and `seenOnScreen` are false for every record (Decision 8).
+and `seenOnScreen` are false for every record (the owner's choice).
 
 Reads Forge only (ApiType and the effect classes, to list the questions each
 effect kind can ask; the edition files, to flag scripts with no printing).
@@ -406,7 +406,7 @@ MECHANIC_APIS = {
  "ClassLevelUp": "Class level up", "Haunt": "Haunt",
 }
 PLANAR_APIS = {"Abandon", "Planeswalk", "RollPlanarDice", "ChaosEnsues", "RunChaos", "SetInMotion"}
-# Gate 9, the last 24 cards worked through by hand (Decision 8; scripts/lab/check-worked-cards.py plays each).
+# Gate 9, the last 24 cards worked through by hand (the owner's choice: scripts/lab/check-worked-cards.py plays each).
 # Numbered after every other group, so the ids of the first 389 (and the evidence on them) never move: add at the end.
 LATE = ["SA-VOTE-OPTIONAL", "SA-VOTE-EXTRA", "SA-VOTE-CONTROL", "SA-VILLAIN-EXTRA", "SA-IGNORE-COST", "SA-SEARCH-CONTROL",
         "SA-LETHAL-POWER", "ZM-OUTSIDE-REVEAL", "MECH-COOLNESS", "MECH-PLANAR-IDLE", "ACT-OTHER-PLAYER"]
@@ -994,7 +994,7 @@ def main():
                 status, reason = "excluded", ex[0] + ": Forge files it as a variant card; Arena's pool and lookup take only Contraptions and Attractions from those, so it cannot be in an Open Format deck"
                 excluded[ex[0]].append(name)
             elif "Stickers" in types_all:
-                # Spec 0218 (Decision 92): a sheet is never a deck line (ForgeRuntime.lookup); Arena brings ten to a deck
+                # The owner's choice: a sheet is never a deck line (ForgeRuntime.lookup); Arena brings ten to a deck
                 # with a card that uses stickers (ForgeRuntime.giveStickerSheets). Those cards play: they are placed below.
                 status, reason = "excluded", "sticker sheet: Forge files it as a variant card, never a deck line; Arena brings ten of them to a deck with a card that uses stickers (spec 0218, Decision 92)"
                 excluded["Unfinity sticker sheet"].append(name)

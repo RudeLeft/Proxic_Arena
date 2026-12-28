@@ -5,7 +5,7 @@ import forge.game.replacement.ReplacementEffect;
 import forge.game.replacement.ReplacementType;
 
 /**
- * Spec 0102, item 3 (owner, missed Q8 A, Decided 2) -- what a skip effect
+ * (owner, missed Q8 A, Decided 2) what a skip effect
  * skips, read from the effect card Forge made for it.
  *
  * Forge fires no event when a turn or a step is skipped: SkipTurnEffect and
@@ -63,7 +63,7 @@ public final class Skips {
             case "begincombat", "combat", "combat_begin" -> "combat";
             case "endofturn", "end", "endturn" -> "end step";
             case "cleanup" -> "cleanup step";
-            // Spec 0113 (W1-156) -- never Forge's PhaseType text ("combat_declare_attackers").
+            // Never Forge's PhaseType text ("combat_declare_attackers").
             case "combat_declare_attackers", "declareattackers" -> "declare attackers step";
             case "combat_declare_blockers", "declareblockers" -> "declare blockers step";
             case "combat_first_strike_damage", "combat_damage", "combatdamage" -> "combat damage step";

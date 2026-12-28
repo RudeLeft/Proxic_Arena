@@ -1,4 +1,4 @@
-// The optional sideboard, in a real game -- spec 0215 (Phase 12 Decision 90), AGENTS TEST-012.
+// The optional sideboard, in a real game (the owner's choice), AGENTS TEST-012.
 //
 // Both seats bring protocol/fixtures/sideboard-deck (four Burning Wish and basic lands; a
 // sideboard of Lurrus of the Dream-Den, Lava Axe, Flame Slash and Lightning Bolt).
@@ -57,7 +57,7 @@ const LURRUS = "Lurrus of the Dream-Den";
 const snap = shooter(SHOTS, { pointerAt: [0, 0] });
 const windowTitle = (page: Page) => page.locator(".gs-win .gs-win-title").first();
 /**
- * Spec 0215 (S2 B, the overlap fix) -- what on [page]'s table meets a
+ * (S2 B, the overlap fix) what on [page]'s table meets a
  * companion block, as the browser draws it: every card (the table's, the
  * hands', the stack's, the pile fans'), and the
  * companion's own two lines outside its block. Empty when it is clear.
@@ -162,7 +162,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       deal: {
         host: {
           hand: ["Burning Wish", ...lands(3, "Mountain"), ...lands(3, "Plains")],
-          // Spec 0215 (the overlap fix) -- your bottom-right corner held: a
+          // (the overlap fix) your bottom-right corner held: a
           // long land row and noncreature permanents (enchantments and
           // artifacts), so the companion beside the plate has cards around
           // it. Dealt from the deck itself (Crusade, Bad Moon, Darksteel
@@ -195,7 +195,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       ] as const) {
         if (answered[who] || (await companionWindow(page).count()) === 0) continue;
         const other = page === host ? guest : host;
-        // The table's arrival burst first (spec 0065): the window is under it until then.
+        // The table's arrival burst first: the window is under it until then.
         for (const p of [page, other]) {
           await expect(p.locator(".gs-loading")).toHaveCount(0, { timeout: 15_000 });
         }
@@ -237,7 +237,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       const close = page.locator(".gs-reveal .gs-reveal-close");
       if ((await close.count()) > 0) await clickNow(close);
     }
-    // Spec 0215 (the overlap fix) -- the companion's column is kept clear on
+    // (the overlap fix) the companion's column is kept clear on
     // both pages, the corner held, at each supported size.
     for (const size of [
       { width: 1920, height: 1080 },
@@ -318,7 +318,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           const offered = (await tiles.allInnerTexts()).join(" ");
           expect(offered).not.toContain("Lightning Bolt");
           await snap(host, "04-wish-window-host");
-          // Spec 0255: too long for the act button's line ("Making a choice"); the
+          // Too long for the act button's line ("Making a choice"); the
           // server's words in full are its hover note.
           const waiting = matchPanel(guest).locator(".gs-rail .gs-waiting");
           await expect(waiting).toHaveAttribute(

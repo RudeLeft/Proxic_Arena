@@ -1,4 +1,4 @@
-// Spec 0277 (Phase 13 step 7, Decision 153) -- the deck stats' numbers, ported
+// The owner's choice: the deck stats' numbers, ported
 // from the Windows app's mtgdb/deck/analysis.py (read only): types by the front
 // face, colored symbols in costs and the cards that make each color, the curve
 // and its breakdown by type or color, the average mana value, the opening-hand

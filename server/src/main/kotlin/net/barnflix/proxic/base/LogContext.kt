@@ -9,14 +9,14 @@ import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
 /**
- * Structured log fields — PHASE_01 §1.41.
+ * Structured log fields
  *
  * §1.41 names ten fields. Four are supplied by the logging framework
  * itself (timestamp, level, message) or by configuration (service);
  * the rest are context that the code must attach as it becomes known:
  *
- *   request_id     Ktor CallId, per HTTP request (§1.43)
- *   connection_id  per WebSocket connection (§1.30)
+ *   request_id     Ktor CallId, per HTTP request
+ *   connection_id  per WebSocket connection
  *   session_id     Phase 3
  *   match_id       Phase 6
  *   player_id      Phase 6
@@ -84,7 +84,7 @@ object LogContext {
 }
 
 /**
- * Spec 0229 (Phase 12 Decision 99) -- a warning, with its [code] in the
+ * The owner's choice: a warning, with its [code] in the
  * line's `err=` field and, when given, the game in `match=` (a background
  * job has no request or socket to have put it there). The request,
  * connection, session and player fields come from the MDC as on every
@@ -117,7 +117,7 @@ private inline fun coded(
 ) { line() }
 
 /**
- * [LogContext.MATCH_ID] for a coroutine (§1.41; owner 2026-12-06).
+ * [LogContext.MATCH_ID] for a coroutine (the owner's choice).
  *
  * MDC is thread-local and a coroutine moves between threads, so a value
  * put once is lost at the first suspension, or worse, left behind for

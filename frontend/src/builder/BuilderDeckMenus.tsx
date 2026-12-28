@@ -1,5 +1,4 @@
-// The deck column's two small menus -- spec 0287 (Phase 13 step 14, Decision
-// 164, Canvas 87): the format the deck is built for, under its name (Q2 A),
+// The deck column's two small menus (the owner's choice): the format the deck is built for, under its name (Q2 A),
 // and Download's two files (Q5 A).
 
 import { useCallback, useState, type ReactNode } from "react";

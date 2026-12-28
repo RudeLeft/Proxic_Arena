@@ -2,11 +2,11 @@ package net.barnflix.proxic.auth.mail
 
 import java.util.Locale
 
-// The invitation email — spec 0014 (owner 2026-10-25).
+// The invitation email (owner 2026-10-25).
 //
 // Any ordinary email account over SMTP (a Gmail app password, or a sending
 // service on the owner's domain). Its settings come from the Admin page's
-// Email tab (MailSettings.kt, spec 0014 amendment 1), else the server's
+// Email tab (MailSettings.kt), else the server's
 // environment (PROXIC_SMTP_*); the password is never logged. With none set,
 // nothing is sent and the Admin page offers the link to copy.
 

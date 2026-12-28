@@ -1,14 +1,14 @@
-// From what the server sent to what the board draws — PHASE_07 §7.60.
+// From what the server sent to what the board draws
 //
 // Pure, like layout(): a snapshot (and the one before it, for where
 // things came from) in, the Board's props out. Every value is copied
 // from the snapshot; nothing here decides a rule, reads a card's text
-// or guesses an identity (§7.24, §6.80). What the server did not send
-// to this viewer is not here to draw (§7.45).
+// or guesses an identity. What the server did not send
+// to this viewer is not here to draw.
 //
 // The one thing that is inferred is ANIMATION: where a card that just
 // arrived came from, and where one that left went. That is presentation
-// only (§7.34, §7.35) -- a wrong guess costs a glide in the wrong
+// only -- a wrong guess costs a glide in the wrong
 // direction, never a wrong board, because the board is the snapshot.
 
 import type { Snapshot, StackEntry, SurviveHow } from "../../match/board";
@@ -27,7 +27,7 @@ import { keptHandCard, opponentHandOf } from "./handCards";
 import { stackGroups, withLeavers } from "./stackGroups";
 
 export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null): BoardData {
-  // Spec 0102, item 1 -- the restart's sweep: game 1's table to the empty one
+  // The restart's sweep: game 1's table to the empty one
   // between the games. Nothing is inferred across it (ids are kept across a
   // restart, so a card's "move" would be game 1's to game 2's): the table is
   // drawn at rest, and the sweep carries every card home.
@@ -46,7 +46,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
   // the stack itself.
   const grouped = (list: readonly StackEntry[]) => {
     const groups = stackGroups(list);
-    // Spec 0082 -- a group of copies keeps one key while it lasts: on its
+    // A group of copies keeps one key while it lasts: on its
     // way, on the stack, ticking down (never its first member's id).
     const used = new Map<string, number>();
     return groups.map((g) => {
@@ -57,13 +57,13 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       return { ...g, key: n === 0 ? base : `${base}#${n}` };
     });
   };
-  // Spec 0087 -- a trigger or ability of a card in a graveyard or an exile
+  // A trigger or ability of a card in a graveyard or an exile
   // (a suspended card's upkeep, rebound, Unearth): it rises from the
   // card in its fan (data-rise-from is the card's id), else from the tile of
   // the pile it is in -- never sliding in at the stack spot. A trigger of a
-  // card anywhere else keeps rising from its own picture (spec 0086).
+  // card anywhere else keeps rising from its own picture.
   //
-  // Spec 0088 (owner Q1 A) -- and a TRIGGER of a card lying in a graveyard or
+  // The owner's choice: and a TRIGGER of a card lying in a graveyard or
   // exile tile (Solemn Simulacrum's death draw, Gempalm's "when you cycle"):
   // the tile glows, the card rises out of it and is shown (0074's rise and
   // show), and the trigger lifts off it (`showFrom`: the card as this viewer
@@ -127,21 +127,21 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     waiting: boolean,
   ): StackView => ({
     ...(ids.length > 1 ? { count: ids.length, members: ids } : {}),
-    // Spec 0079 -- a copy of a spell, and the entry it copies.
+    // A copy of a spell, and the entry it copies.
     ...(entry.copy ? { copy: true, copyOf: entry.copyOf ?? null } : {}),
-    // Spec 0082 -- its lasting key, the cards it draws (for the jump check),
+    // Its lasting key, the cards it draws (for the jump check),
     // and, on its way, that it is not on the stack yet.
     ...(key ? { key, things } : {}),
     ...(waiting ? { waiting: true } : {}),
     ...(entry.aiming ? { aiming: true } : {}),
-    // Spec 0083 (18 B) -- what the spell is: its gold squares.
+    // What the spell is: its gold squares.
     ...(entry.splitSecond ? { splitSecond: true } : {}),
     ...(entry.cantBeCountered ? { cantBeCountered: true } : {}),
-    // Spec 0105 -- resting before it resolves: the ring on its corner.
+    // Resting before it resolves: the ring on its corner.
     ...(entry.rest ? { rest: entry.rest } : {}),
-    // Spec 0101, row 6 -- a ward trigger, and the creature it wards.
+    // A ward trigger, and the creature it wards.
     ...(entry.ward && entry.source ? { ward: entry.source } : {}),
-    // Spec 0100 -- what its caster chose: X, the modes, the extra costs, an
+    // What its caster chose: X, the modes, the extra costs, an
     // overload's reach, each target's share.
     ...(entry.x !== undefined ? { x: entry.x } : {}),
     ...(entry.modes ? { modes: entry.modes } : {}),
@@ -154,17 +154,17 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     art: entry.art,
     crop: entry.crop ?? null,
     manaCost: entry.manaCost,
-    // Spec 0230 (Decision 100) -- a spell's words, for a picture that fails; a flipped source.
+    // The owner's choice: a spell's words, for a picture that fails; a flipped source.
     ...(entry.rulesText ? { rulesText: entry.rulesText } : {}),
     ...(entry.flipped ? { flipped: true } : {}),
     kind: entry.kind,
     by: snapshot.players.find((p) => p.seat === entry.controller)?.name ?? null,
     source: entry.source && onBoard.has(entry.source) ? entry.source : null,
-    // Spec 0084 -- its card gone from the table as it was played: it lifts off where it was.
+    // Its card gone from the table as it was played: it lifts off where it was.
     ...(entry.source && !onBoard.has(entry.source) && entry.kind !== "spell"
       ? { leftFrom: entry.source }
       : {}),
-    // Spec 0086, Amendment 1 -- a trigger from the rail's pictures rises from there.
+    // A trigger from the rail's pictures rises from there.
     ...(entry.kind === "trigger" && entry.from && entry.controller
       ? { riseFrom: `${entry.from}:${entry.controller}` }
       : (entry.kind === "trigger" || entry.kind === "ability") &&
@@ -173,9 +173,9 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
         ? pileRise(entry.source, entry.kind)
         : {}),
     targets: entry.targets,
-    // Spec 0045 — what it does, for the label when pointed at.
+    // What it does, for the label when pointed at.
     ...(entry.kind !== "spell" ? { does: stackWords(entry.description, entry.name) } : {}),
-    // Spec 0028 — whose it is, and the card it is (a permanent spell
+    // Whose it is, and the card it is (a permanent spell
     // flies onto the table from its place in the stack).
     ...(entry.controller ? { seat: entry.controller } : {}),
     card: entry.kind === "spell" ? (entry.source ?? null) : null,
@@ -185,7 +185,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
 
   const arrivals = new Map<string, AnchorId>();
   const departures = new Map<string, AnchorId>();
-  // Phase 10 A-00 -- where each card came from and went, as the game moved
+  // Where each card came from and went, as the game moved
   // it. The comparisons below stay only for an older worker, or a move the
   // game did not report: they guessed, and a card put into a library was
   // drawn going to exile.
@@ -210,7 +210,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       if (to) wentTo.set(move.card, to);
     }
   }
-  // Phase 10 A-10 -- what merged into what, as the game says (a meld
+  // What merged into what, as the game says (a meld
   // partner exiled `into` the melded card, a mutating spell `into` its
   // creature): never guessed from a rename and a card gone to exile.
   const merges = new Map<string, Merge>();
@@ -221,7 +221,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     if (!merge.partners.includes(move.card)) merge.partners.push(move.card);
     merges.set(move.into, merge);
   }
-  // Phase 10 A-14 -- back to a hand, onto or into a library, as the game
+  // Back to a hand, onto or into a library, as the game
   // says: whose, where in the library (top, bottom, shuffled in), and
   // whether this viewer can see it there. Only from the table or the stack,
   // whose cards the board draws; a named card only (the record names a card
@@ -239,7 +239,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       hidden: move.to.zone === "library" || !seenInHands.has(move.card),
     });
   }
-  // Spec 0074 -- discards, mills, out of a graveyard or exile; spells countered.
+  // Discards, mills, out of a graveyard or exile; spells countered.
   const tileMoves = tileMovesOf(snapshot, previous, moves);
   const countered = new Set(
     moves.flatMap((m) =>
@@ -251,7 +251,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     countered.add(l.stack);
     if (l.by) leftBy.set(l.stack, l.by);
   }
-  // Spec 0079 -- the spells that did nothing, their targets gone (a copy's too).
+  // The spells that did nothing, their targets gone (a copy's too).
   const fizzled = new Set(
     moves.flatMap((m) =>
       m.card && m.why === "fizzled" && m.from.zone === "stack" ? [m.card] : [],
@@ -308,7 +308,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
         handGrew.get(card.seat) ? `${side(card.seat)}:hand` : `${side(card.seat)}:exile`,
       );
     }
-    // Spec 0099 Amendment 1 -- a spell card that left the stack for a pile
+    // A spell card that left the stack for a pile
     // (resolved, countered, did nothing, exiled by flashback or an
     // Adventure): that pile, as the game says, for its ghost to fly to.
     for (const move of moves) {
@@ -334,7 +334,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       )!.seat;
       departures.set(card, `${side(owner)}:${pile}`);
     }
-    // Spec 0123 (P11-A2) -- a card drawn (or found by a search) into a hand
+    // A card drawn (or found by a search) into a hand
     // comes off its owner's Library tile, as the game moved it. Your own is
     // named; the other player's is not (an id is a live handle on a hidden
     // card), so their draws go to their hand's new backs, the last ones, by
@@ -367,7 +367,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     }
   }
 
-  // Spec 0080 -- flickers (one move, by way of an exile) and survivors.
+  // Flickers (one move, by way of an exile) and survivors.
   const flickers = new Map<string, "viewer" | "opponent">();
   for (const move of snapshot.moves ?? [])
     if (move.card && move.why === "flickered" && onBoard.has(move.card))
@@ -391,13 +391,13 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
         }
       : null;
 
-  // Spec 0084 -- spent, shuffled, crewed.
+  // Spent, shuffled, crewed.
   const spent = new Set(
     moves.flatMap((m) => (m.card && m.spent && m.from.zone === "battlefield" ? [m.card] : [])),
   );
   const shuffles = [...new Set(snapshot.shuffles ?? [])].map((seat) => side(seat));
   const crewed = new Map((snapshot.crewed ?? []).map((c) => [c.card, c.by]));
-  // Spec 0125, item 1 -- a lone block refused for menace (the attacker on the table).
+  // A lone block refused for menace (the attacker on the table).
   const menaceRefused = new Set(
     (snapshot.blockRefused ?? []).flatMap((r) =>
       r.why === "menace" && onBoard.has(r.attacker) ? [r.attacker] : [],
@@ -440,7 +440,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
 }
 
 /**
- * Spec 0078 -- what changed in each permanent's size and counters between
+ * What changed in each permanent's size and counters between
  * the board drawn and this one (sizeTicks.ts), and the last size of each
  * creature that left the battlefield, as its move says. Public facts only:
  * the battlefield, which every seat sees, and the moves this seat is told.
@@ -465,7 +465,7 @@ function sizesOf(snapshot: Snapshot, previous: Snapshot | null): SizeChanges | n
 }
 
 /**
- * Spec 0096 -- the cards nothing happened to keep the objects of the board
+ * The cards nothing happened to keep the objects of the board
  * before: each battlefield card, hand card and card in the other hand equal
  * (by contents) to the one with its id last time is that one, and a list all
  * of whose cards are kept, in the same order, is the list before. So the
@@ -487,7 +487,7 @@ export function keepCards(next: BoardData, before: BoardData | null): BoardData 
 }
 
 function keptList<C extends { id: string }>(next: C[], before: C[]): C[] {
-  // P11-C2 -- a card nothing happened to is already the object drawn before
+  // A card nothing happened to is already the object drawn before
   // (`tableCards`, `keptHandCard`): the same list, in the same order, is the
   // list before, with nothing compared. `sameContent` below starts with the
   // same identity test, so only a card drawn afresh is compared by contents.

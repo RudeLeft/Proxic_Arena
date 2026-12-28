@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0198 (Decisions 66 and 68), Phase 12 Gate 9 -- the catalog entries
+// Spec 0198 (the owner's choice), the catalog entries
 // the compliance matrix had as "not yet" for want of a test, each held to
 // its standard as the page draws it: the damage figure (Standard 6 item 5),
 // the seen eye (Standard 4 item 2's one look of a mark; since spec 0216,
@@ -66,12 +66,12 @@ describe("marks-damage: only the size it has now, the damage orange (Standard 6 
     expect(pt.textContent).toBe("4/3");
     expect(pt.querySelector(".dmg")!.textContent).toBe("3");
     expect(pt.dataset["damaged"]).toBe("true");
-    expect(pt.dataset["hoverNoteLine"]).toBe("4/5 with 2 damage"); // spec 0234: the game's note
+    expect(pt.dataset["hoverNoteLine"]).toBe("4/5 with 2 damage"); // The game's note
     expect(rule(BOARD, ".bf-pt .dmg")).toContain("color: var(--c-attack);");
   });
 });
 
-describe("marks-seen-sign: the eye on the mark tile (spec 0216, Decision 91 Q4 A)", () => {
+describe("marks-seen-sign: the eye on the mark tile", () => {
   it("is the seen sigil on a hand card: the cut-corner tile, bone rim, no ring, no pay sign", () => {
     const sign = entry("marks-seen-sign").querySelector<HTMLElement>('[data-sign="seen"]')!;
     expect(sign.classList).toContain("bf-seen");
@@ -107,7 +107,7 @@ describe("win-table-question: a short window that sends you to the table", () =>
 });
 
 describe("act-coins: one coin, its emblem saying what the button does", () => {
-  // Spec 0254 (Decision 121, Canvas 52 D): the owner's pictures, each its own, on a dark coin.
+  // The owner's choice: the owner's pictures, each its own, on a dark coin.
   it("every emblem drawn, each its own picture", () => {
     const coins = [...entry("act-coins").querySelectorAll<HTMLElement>(".ct-coin")];
     expect(coins.length).toBe(12);

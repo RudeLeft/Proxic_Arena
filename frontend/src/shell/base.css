@@ -1,11 +1,11 @@
-/* The basics every page shares, Sign in included — PHASE_07 Part X and
+/* The basics every page shares, Sign in included Part X and
  * the UI design canvas: colours, type, the header, fields, buttons,
  * notices and the sign-in page. Everything else is in app.css's sheets,
  * loaded only with the signed-in pages (owner 2026-10-24: a stranger
  * gets the sign-in screen and nothing else). The display face is
- * declared once, in styles.css (P11-E14). */
+ * declared once, in styles.css. */
 
-/* Spec 0234 (Phase 12 Decision 102 S2 A) -- the game's look list, so the
+/* The owner's choice: the game's look list, so the
  * page buttons read the same names as the game's (one source; the colours
  * are colours.ts's, in colours.css, which styles.css reads). */
 @import "../battlefield/look/look-tokens.css";
@@ -15,7 +15,7 @@
   --pa-header: var(--c-slate-4);
   --pa-panel: var(--c-slate-7);
   --pa-field: var(--c-slate-7);
-  /* Spec 0270 (Decision 147 q1 E) -- a printed card's own corner curve,
+  /* (Decision 147 q1 E) a printed card's own corner curve,
      measured on Scryfall's pictures (4.3% of its width, 3.1% of its height):
      every frame that holds a card picture on a page rounds by it. */
   --pa-card-curve: 4.3% / 3.1%;
@@ -35,7 +35,7 @@
   --pa-ok-line: var(--c-green-47);
   --pa-bad: var(--c-red-78);
   --pa-warn: var(--c-gold-84d);
-  /* Spec 0132 -- the shared page style (canvas 0). */
+  /* The shared page style (canvas 0). */
   --pa-ink-hi: var(--c-gold-95c);
   --pa-brass-hi: var(--c-gold-81e);
   --pa-brass-soft: var(--c-gold-65b);
@@ -59,7 +59,7 @@ body {
   font-family: var(--pa-text);
 }
 
-/* --- the header (§7.62) ------------------------------------------------ */
+/* --- the header ------------------------------------------------ */
 
 .pa-header {
   flex: none;
@@ -86,7 +86,7 @@ body {
   flex-wrap: wrap;
   gap: var(--space-4);
 }
-/* Spec 0132 -- the tabs; the page you are
+/* The tabs; the page you are
    on has a gold underline on the header's edge and a soft glow. */
 .pa-tab {
   display: flex;
@@ -103,7 +103,7 @@ body {
 .pa-tab:hover {
   color: var(--pa-ink-bright);
 }
-/* Spec 0259 item 4: the buttons' white keyboard ring, not the browser's. */
+/* The buttons' white keyboard ring, not the browser's. */
 .pa-tab:focus-visible {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: -2px;
@@ -124,7 +124,7 @@ body {
 }
 .pa-connection {
   flex: none;
-  /* Pushes the pill, Report and Sign out to the right (spec 0050: the
+  /* Pushes the pill, Report and Sign out to the right (the
      notices left the header for their own cards). */
   margin-left: auto;
   display: inline-flex;
@@ -179,7 +179,7 @@ main.pa-main {
  * (main.pa-frame) share one frame, so a page's title and first box never
  * jump in height when you switch pages: 24 px below the header, with the
  * same title row. The Lobby, the Hall and the Deck Depot fill the window
- * 20 px from each side, at any width (Amendment 1: the margin they had
+ * 20 px from each side, at any width (the margin they had
  * before 0160, no 1,856 px stop), so those three share one left edge too.
  * Account (1,400 px) and Admin (1,800 px) keep their own widths and are
  * centred: the same space on their left and right (at least the 20 px).
@@ -211,7 +211,7 @@ main.pa-main.pa-frame {
   padding-bottom: var(--space-16);
 }
 
-/* --- the page bar stays at the top (spec 0166, owner 2026-12-07) ----------
+/* --- the page bar stays at the top (the owner's choice) ----------
  * On the five pages with the page frame the bar (logo, the pages, the
  * Connected pill, Report, Sign out) stays locked at the window's top while
  * the page scrolls under it, as it already did on the Hall of Champions;
@@ -277,7 +277,7 @@ html:has(main.pa-frame) {
   font-weight: 600;
   color: var(--pa-label);
 }
-/* Spec 0298 (Canvas 94 section 3) -- one shape for every text box and pick-list
+/* One shape for every text box and pick-list
    on every page: 40 high, 8 px corners. */
 .pa-input {
   display: block;
@@ -299,19 +299,18 @@ html:has(main.pa-frame) {
   min-width: 0;
   margin-bottom: 0;
 }
-/* Spec 0154 — the invited email on Create your account: shown, not typed. */
+/* The invited email on Create your account: shown, not typed. */
 .pa-input-readonly {
   background: transparent;
   color: var(--pa-sub);
   cursor: default;
 }
-/* --- one button family (spec 0132, review #15; canvas 0, section C) ------
+/* --- one button family (review #15; canvas 0, section C) ------
  * Every button outside the game screen is one of these: main (filled gold,
  * one per panel), second (gold outline), plain (grey outline, the default),
  * quiet (no outline) and danger (red outline, never beside a main one); in
- * two sizes, 40 px and 32 px (pa-btn-sm), all Inter but the gold one (spec 0288).
- * Spec 0234 (Phase 12 Decision 102 S2 A, Canvas 42 S1 A / Canvas 43 S2 A):
- * the game's button look -- the game's gold, 8 px corners, the white focus
+ * two sizes, 40 px and 32 px (pa-btn-sm), all Inter but the gold one.
+ * The owner's choice (Canvas 42 S1 A / Canvas 43 S2 A): the game's button look -- the game's gold, 8 px corners, the white focus
  * ring with its dark halo, the outlined second button and the game's letter
  * spacing -- by the same names game.css's .gs-win-btn reads (look-tokens.css
  * and colours.ts); the pages keep their own two sizes. The game chat's old
@@ -396,7 +395,7 @@ html:has(main.pa-frame) {
 .pa-btn-quiet.pa-btn-sm {
   padding: 0 var(--space-8);
 }
-/* --- choosing one of a few (spec 0244, Canvas 45 section 6 A) ------------
+/* --- choosing one of a few (Canvas 45 section 6 A) ------------
    Card size, deck icon groups, who an invitation is for, the report form's
    tabs and answers, the Hall's tabs and filters, Admin's kinds and filters:
    each choice a button, the chosen one softly gold, as the game's graveyard
@@ -427,7 +426,7 @@ html:has(main.pa-frame) {
   color: var(--c-gold-86);
 }
 
-/* One keyboard ring everywhere: the buttons' white one (Canvas 45 section 6). */
+/* One keyboard ring everywhere: the buttons' white one. */
 .pa-choice:focus-visible,
 .pa-input:focus-visible {
   outline: var(--border-2) solid var(--c-focus);
@@ -435,7 +434,7 @@ html:has(main.pa-frame) {
   box-shadow: var(--shadow-focus-visible);
 }
 
-/* --- "Are you sure?" (spec 0244, Ask.tsx; Canvas 45 section 1) ---------- */
+/* --- "Are you sure?" (Ask.tsx) ---------- */
 .pa-ask {
   flex: 1 1 100%;
   grid-column: 1 / -1;
@@ -553,10 +552,10 @@ html:has(main.pa-frame) {
   content: "\2713";
 }
 
-/* --- headings, panels, names, status words and tags (spec 0132) ----------
+/* --- headings, panels, names, status words and tags ----------
  * The type roles (canvas 0, section B): page title and panel title in the
  * card-title face, players' and decks' names in it too; labels, numbers and
- * reading text in Inter (spec 0288). Headings keep a fixed line height,
+ * reading text in Inter. Headings keep a fixed line height,
  * so the swap from the fallback face (font-display: swap) moves nothing. */
 
 /* The page title row: title, sub-line, the page's actions, a short gold rule. */
@@ -629,7 +628,7 @@ html:has(main.pa-frame) {
   gap: var(--space-8);
 }
 
-/* Spec 0298 (Canvas 94 section 6) -- the boxed x of every window outside the game. */
+/* The boxed x of every window outside the game. */
 .pa-window-close {
   flex: none;
   display: grid;
@@ -751,7 +750,7 @@ html:has(main.pa-frame) {
   color: var(--pa-brass-hi);
 }
 
-/* --- sign in (§7.63) ------------------------------------------------------ */
+/* --- sign in ------------------------------------------------------ */
 
 .pa-signin {
   min-height: 100vh;
@@ -793,7 +792,7 @@ html:has(main.pa-frame) {
 .pa-signin-form .pa-input:last-of-type {
   margin-bottom: var(--space-22);
 }
-/* Spec 0132 (review #18) -- Sign in: the title in the card-title face, the
+/* (review #18) Sign in: the title in the card-title face, the
    notice in a slot that keeps its space, so a wrong password moves nothing;
    the column is held from the top, not centred, so a taller notice (the
    short wait) cannot move the form either. */
@@ -823,7 +822,7 @@ html:has(main.pa-frame) {
   color: var(--pa-muted);
 }
 
-/* Spec 0244 (Decision 107 S3 A) -- every page outside the app wears Sign In's
+/* The owner's choice: every page outside the app wears Sign In's
    card: Create Your Account, Choose a New Password, an emailed link's answer
    and the page that says something went wrong. The line under the title sits
    close to it, centred; the buttons stand one above the other. */
@@ -860,7 +859,7 @@ html:has(main.pa-frame) {
   color: var(--pa-muted);
 }
 
-/* Spec 0041 — every box says whether it's right (fieldChecks.tsx). */
+/* Every box says whether it's right (fieldChecks.tsx). */
 .pa-check-field {
   position: relative;
   display: block;

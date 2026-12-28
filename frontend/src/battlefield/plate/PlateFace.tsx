@@ -1,4 +1,4 @@
-// Spec 0250 (Decisions 115 and 117) -- a player's picture on their plate: just
+// The owner's choice: a player's picture on their plate: just
 // the picture (and the broken link while their connection is down). Pointing at
 // it says who they are, and their Hall of Champions place and the Belt when
 // they have them.
@@ -25,7 +25,7 @@ export function PlateFace({
   userId: string | undefined;
   name: string;
   you: boolean;
-  /** Spec 0120 -- their connection is down: the sign on the picture. */
+  /** Their connection is down: the sign on the picture. */
   dropped: boolean;
 }) {
   const { pointed, on } = usePointing();
@@ -52,7 +52,7 @@ export function PlateFace({
     ]);
   return (
     <span className="gs-life-face" {...on("face")}>
-      {/* Spec 0168 (Q3 A, Q5 A): M 56 at 1920x1080, growing with the table. */}
+      {/* M 56 at 1920x1080, growing with the table. */}
       <Avatar avatar={avatar} size={inRail(PICTURE_M)} />
       {dropped && (
         <span className="gs-seat-dropsign">

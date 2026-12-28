@@ -1,4 +1,4 @@
-// Spec 0245 (Phase 12 Decision 107 S10) -- MTG Arena's rebalanced cards. A deck
+// The owner's choice: MTG Arena's rebalanced cards. A deck
 // lists one as "A-Cauldron Familiar", which tells it from the printed card; a
 // player reads its real name, and the card's window says that it differs. The
 // game's cards arrive by their real name already, marked `rebalanced`.

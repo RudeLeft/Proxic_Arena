@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { earlyFilesOf, isManaPicture } from "./src/early/earlyPages.ts";
 
 /**
- * P11-E5 -- each signed-in page's built files, written into index.html (a
+ * Each signed-in page's built files, written into index.html (a
  * data block, never run) so a page with a session hint can fetch them beside
  * "who am I" (src/early/early.ts). The same page for everybody: the entry already
  * names every one of these files, and a stranger who asks for one is refused.
@@ -77,7 +77,7 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: false,
     manifest: true,
-    // P11-E6: the mana symbols' pictures are files, never text inside the
+    // The mana symbols' pictures are files, never text inside the
     // board's code (src/battlefield/card/manaPictures.ts). Everything else keeps
     // Vite's own rule (inlined under 4 KB).
     assetsInlineLimit: (file) => (isManaPicture(file) ? false : undefined),

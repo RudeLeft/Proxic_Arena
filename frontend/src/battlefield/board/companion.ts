@@ -1,9 +1,9 @@
-// Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion waits as a
+// The owner's choice: a chosen companion waits as a
 // small face-up card beside its player's plate: "one card's width taken
-// beside each plate that has one" (Canvas 37). The board keeps its box clear
+// beside each plate that has one". The board keeps its box clear
 // (the table's geometry carries it: `Geometry.companions`, set by layout.ts
 // from `LayoutInput.companions`): that side's lines end left of it, its hand
-// closes up and its pile fan (spec 0087) stands left of it, and the stack's
+// closes up and its pile fan stands left of it, and the stack's
 // lane -- its cards, the casting card's place with its pay row --
 // runs between the two players' companions, below the other player's and
 // above yours. Nothing on the table is ever drawn under a companion.
@@ -13,7 +13,7 @@
 // (the 64 x 88 card, 4 apart, then two 14-unit lines: "Companion" and, on
 // your own, "Pay {3}"), its right edge COMPANION_GAP left of the plate's
 // padding box; the other player's hangs 8 below their plate's top border,
-// yours stands 8 above your plate's bottom one (spec 0250: the edges that
+// yours stands 8 above your plate's bottom one (the edges that
 // never move). Change one, change both
 // (companion0215.test.ts reads game.css).
 
@@ -77,19 +77,19 @@ export function rightEdge(g: Geometry, side: Side): number {
 /**
  * How far a side's hand keeps in from the table's edges (handFan's `keep`):
  * the pile fan's reach, clear of that side's companion, and yours clear of the
- * corner buttons (spec 0256) -- its end cards lean out by about an inset.
+ * corner buttons -- its end cards lean out by about an inset.
  */
 export function handKeep(g: Geometry, side: Side, fanReach = 0): number {
   return Math.max(handRightKeep(g, side, fanReach), handCornerKeep(g, side));
 }
 
-/** Spec 0258 item 15 -- handKeep's right side alone: the pile fan's reach and the companion. */
+/** handKeep's right side alone: the pile fan's reach and the companion. */
 export function handRightKeep(g: Geometry, side: Side, fanReach = 0): number {
   const c = g.companions?.[side];
   return Math.max(fanReach, c ? g.play.x + g.play.w - c.x + g.inset : 0);
 }
 
-/** Spec 0258 item 15 -- handKeep's left side alone: your corner buttons. */
+/** handKeep's left side alone: your corner buttons. */
 export function handCornerKeep(g: Geometry, side: Side): number {
   return side === "viewer" ? cornerButtons(g).w + 2 * g.inset : 0;
 }

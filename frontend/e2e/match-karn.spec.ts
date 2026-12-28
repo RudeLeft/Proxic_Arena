@@ -1,14 +1,14 @@
-// Karn Liberated restarts the game, in the browser — PHASE_06
+// Karn Liberated restarts the game, in the browser
 // §6.69-§6.72, P6-AD.
 //
 // The worker-level check (scripts/lab/check-karn.py) proves the protocol:
 // a new epoch, the old ids dead. This proves what a PLAYER sees: the
 // match carries on in the same page, the board is a new game -- turn
-// one, twenty life -- the turn line says "Game 2", and (spec 0097, item 4)
+// one, twenty life -- the turn line says "Game 2", and
 // the player who did not restart it is told so in a report window ("Bob
 // restarted the game. This is game 2."); no grey notice for anyone.
 //
-// Spec 0102, item 1 (round 2 Q6 B): on the guest's page the window comes
+// (round 2 Q6 B) on the guest's page the window comes
 // first and holds game 1's table -- no card moves before the guest really
 // clicks Close; then the cards sweep into the libraries (ghosts gliding to
 // the Library tiles) and game 2's deal plays (the opening-hand window). The
@@ -43,7 +43,7 @@ import { until } from "./waits";
 const karnPackage = join(process.cwd(), "..", "Test Deck", "karn-deck.zip");
 
 /**
- * Spec 0102, item 1 -- on the guest's page: game 1's table held under the
+ * On the guest's page: game 1's table held under the
  * window (a card on it does not move, nothing sweeps), the 4 s bar draining;
  * the guest really clicks Close; then every card sweeps to a Library tile and
  * game 2's deal plays. The host (who restarted it) has no window.
@@ -133,7 +133,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
 
   try {
     const deckName = await sharedDeck(host, guest, karnPackage);
-    // Dealt (spec 0271): the host starts with seven Plains on the battlefield
+    // Dealt: the host starts with seven Plains on the battlefield
     // and Karn in hand.
     await startAMatch(host, guest, deckName, {
       settle: false,
@@ -142,7 +142,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
       },
     });
 
-    // Spec 0250: "Game 2" on its own line under the turn bar.
+    // "Game 2" on its own line under the turn bar.
     const restarted = /^Game 2$/;
     const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
@@ -157,10 +157,10 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
     });
     let held = false;
     while (watch.running()) {
-      // The ladder's game number, not its words (PROTO-006, spec 0113). Spec 0250: it shows from
+      // The ladder's game number, not its words (PROTO-006). It shows from
       // game 2's deal on, which can be before the guest's window opens, so that is seen first.
       if (held && (await matchPanel(host).locator('[data-game="2"]').count()) > 0) break;
-      // Spec 0102 -- the window holds the guest's table: look, then close it.
+      // The window holds the guest's table: look, then close it.
       if (!held && (await told(guest))) {
         held = true;
         await theWindowHolds(guest, host);
@@ -198,7 +198,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
         // The guest plays lands and nothing else; when Karn's +4 makes
         // it exile a card from hand, any card will do.
         pick = find(/Play land/i);
-        // Spec 0221 -- the title is the game's own question now ("Choose a card to exile").
+        // The title is the game's own question now ("Choose a card to exile").
         if (pick < 0 && /Choose one|^Choose|^Exile/i.test(heading)) pick = 0;
       }
       // Mandatory questions with no rule above take Forge's first.
@@ -216,12 +216,12 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
     // Game 2, as each player sees it.
     for (const page of [host, guest]) {
       const panel = matchPanel(page);
-      // Spec 0061: discarding to hand size is pick, then Discard.
+      // Discarding to hand size is pick, then Discard.
       if (await discardIfAsked(page)) continue;
       await expect(panel.getByText(restarted), `after ${answered} decisions`).toBeVisible({
         timeout: 120_000,
       });
-      // Spec 0097: no grey line any more.
+      // No grey line any more.
       await expect(panel.getByText("The game restarted. This is game 2 of the match.")).toHaveCount(
         0,
       );
@@ -229,8 +229,8 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
       // each again.
       await expect(panel.locator(".gs-life-n")).toHaveText(["20", "20"]);
     }
-    // Spec 0097, item 4 (F-0097-C): the report window, to the other player only.
-    // Spec 0102: the guest closed it (above); the host never had one.
+    // The report window, to the other player only.
+    // The guest closed it (above); the host never had one.
     expect(held, "the guest's page never showed the restart window").toBe(true);
     expect(await told(host)).toBe(false);
     await host.screenshot({ path: "test-results/seen/karn-restart.png", fullPage: true });

@@ -1,20 +1,20 @@
-// The pile fan's "+N", in a real game -- spec 0106 (F-0106-I), AGENTS
+// The pile fan's "+N", in a real game -- spec 0106, AGENTS
 // TEST-012.
 //
 // 1. The host casts Glimpse the Unthinkable at itself (real clicks: the hand
 //    card, its own life as the target, the lands that pay). Its library is
-//    dealt (spec 0098) so the ten cards it mills are nine or ten flashback
+//    dealt so the ten cards it mills are nine or ten flashback
 //    spells (Think Twice, Deep Analysis, Dream Twist), whoever went first:
 //    more than the fan's seven places.
 // 2. The host's fan shows six cards and a "+N" in the seventh place, N the
 //    cards not shown; the host REALLY clicks the "+N" (a mouse click at its
 //    centre, `realClick`) and the pile viewer opens on its graveyard.
-// 3. Amendment 1 (owner 2026-11-19, "cast from the viewer"): on its move,
+// 3. (owner 2026-11-19, "cast from the viewer") on its move,
 //    with no "Your move" window over the table, the host's castable cards
 //    breathe in that viewer; it REALLY clicks one (one behind the "+N" when
 //    there is one), the viewer closes, and the card goes on the stack.
 //
-// Pace is checked by the page tests (F-0106-A, B), not here: this waits on
+// Pace is checked by the page tests (B), not here: this waits on
 // states (the "+N" there, the viewer open, the card on the stack), never on
 // how long a movement took. The deck is protocol/fixtures/pace-fan-deck. CI
 // builds it; locally:
@@ -134,7 +134,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
       await watch.check();
       // Step 2 -- the fan past its places, once Glimpse has milled.
       if (glimpseCast && !fanned && (await moreOf(host).count()) > 0) {
-        // Its pop waits for the fan's cards to rise (spec 0106): the still is
+        // Its pop waits for the fan's cards to rise: the still is
         // taken once nothing in either fan is moving.
         for (const page of [host, guest])
           await page
@@ -221,7 +221,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
         if ((await page.locator('button[data-zone="stack"]').count()) === 0) {
           const land = inHand(page, LANDS);
           const lands = await boardCards(page, "viewer").filter({ hasText: LANDS }).count();
-          // Amendment 1 (owner 2026-11-19): the fan's cards the host may cast
+          // The owner's choice: the fan's cards the host may cast
           // now, shown or behind the "+N" -- never a "Your move" window for them.
           const castable = page.locator(
             '[data-fan-side="viewer"] button[data-choosable="true"]:not([data-unpayable="true"])',
@@ -284,7 +284,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
     expect(opened, "the real click on +N opened the pile viewer on the graveyard").toBe(
       "Your Graveyard",
     );
-    // Amendment 1: no "Your move" window for the fan's cards; in the viewer
+    // No "Your move" window for the fan's cards; in the viewer
     // the castable ones breathe, and a real click there casts one.
     expect(windowed, 'a "Your move" window over the table for the fan\'s cards').toBe(false);
     expect(glowed, "castable cards breathing in the viewer").toBeGreaterThan(0);

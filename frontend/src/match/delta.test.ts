@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// P11-D4 (spec 0117, F-0117-B, F-0117-C) -- each page is sent only what
+// Each page is sent only what
 // changed. The page rebuilds the whole board from the base it holds and a
 // MATCH_DELTA; unchanged items stay the same objects; MATCH_STEP never
 // touches the base; a delta that does not fit asks once for the whole board

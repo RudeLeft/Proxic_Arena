@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9 -- a batch's group recipes, each a Mechanics Lab game
+"""A batch's group recipes, each a Mechanics Lab game
 (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, the owner's git-ignored notes).
 
     python -I scripts/lab/check-groups.py <batch> <worker.jar> <res> [trace.jsonl]

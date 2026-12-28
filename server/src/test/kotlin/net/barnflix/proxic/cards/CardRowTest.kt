@@ -11,7 +11,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * Spec 0268 (P13-01) -- every worked-out search field, for every printing in
+ * (P13-01) every worked-out search field, for every printing in
  * the test file, equals what the Windows Deck Builder's own importer worked
  * out from the same card (expected-derived.json.gz).
  */

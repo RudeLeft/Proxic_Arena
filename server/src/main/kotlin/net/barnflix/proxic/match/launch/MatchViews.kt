@@ -41,7 +41,7 @@ data class MatchResponse(
     val match: MatchView,
 )
 
-/** §6.114 — null is a real answer: you are in no match. */
+/** Null is a real answer: you are in no match. */
 @Serializable
 data class CurrentMatchResponse(
     val match: MatchView? = null,

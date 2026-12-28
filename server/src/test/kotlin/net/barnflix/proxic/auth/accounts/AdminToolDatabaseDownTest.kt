@@ -60,7 +60,7 @@ class AdminToolDatabaseDownTest {
 
         assertEquals(1, result.exitCode)
         assertEquals(
-            // Spec 0115 (W3-033): the driver's text goes to the log, not the line.
+            // The driver's text goes to the log, not the line.
             "The database could not be reached. Check that it is running.",
             result.message,
         )

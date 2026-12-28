@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// PHASE_11 P11-E16 -- each page's data read once per load. The Hall read
+// Each page's data read once per load. The Hall read
 // /api/hall twice on every cold load: once on opening, and again when the
 // lobby socket's first STANDINGS arrived (the list as it stands on joining,
 // which the page had just read). It still reads again when a finished game
@@ -30,7 +30,7 @@ import HallPage from "./HallPage";
 const hall = (season: number): Hall => ({
   season: {
     number: season,
-    // Spec 0149: the standings' title names the season by its number, so it
+    // The standings' title names the season by its number, so it
     // tells the reads apart ("Season 1 Standings", then "Season 2 Standings").
     month: season === 1 ? "2026-11" : "2026-12",
     endsAt: new Date(Date.now() + 86_400_000).toISOString(),
@@ -93,7 +93,7 @@ const draw = () => (
   </MemoryRouter>
 );
 
-describe("the Hall reads /api/hall once per load (P11-E16)", () => {
+describe("the Hall reads /api/hall once per load", () => {
   it("not again for the socket's first standings, even while the first read is out", async () => {
     const view = render(draw());
     expect(reads).toBe(1);
@@ -143,7 +143,7 @@ describe("the Hall reads /api/hall once per load (P11-E16)", () => {
     await settle();
     for (const answer of answers) answer();
     await settle();
-    // The standings' title (spec 0140: the title row has no season line now).
+    // The standings' title (the title row has no season line now).
     expect(screen.getByRole("heading", { name: / Standings$/ })).toBeTruthy();
   });
 });

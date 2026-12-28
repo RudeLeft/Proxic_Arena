@@ -7,8 +7,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
 
-// Validated, de-duplicated card art — PHASE_02 §2.53, §2.57, §2.134,
-// §2.135.
+// Validated, de-duplicated card art
 //
 // Art is CONTENT-ADDRESSED: one file per distinct image, shared by
 // every deck that uses it. §2.57 describes art living under each
@@ -18,7 +17,7 @@ import java.util.UUID
 // each is tens of gigabytes of identical files.
 //
 // De-duplication is STORAGE ONLY. Access stays per match and per
-// viewer (Phase 6 §6.122); nothing here grants a player the ability
+// viewer; nothing here grants a player the ability
 // to enumerate art they have no right to see.
 
 data class StoredArt(
@@ -41,9 +40,9 @@ sealed interface ArtResult {
 
 class ArtStore(
     private val dataRoot: File,
-    /** Spec 0121 -- the WebP writer: libwebp's `cwebp`, or a stand-in in tests. */
+    /** The WebP writer: libwebp's `cwebp`, or a stand-in in tests. */
     private val encoder: WebpEncoder = CwebpEncoder.shared,
-    /** Spec 0147 -- the WebP reader for the Deck Builder's WebP pictures: libwebp's `dwebp`, or a stand-in. */
+    /** The WebP reader for the Deck Builder's WebP pictures: libwebp's `dwebp`, or a stand-in. */
     private val decoder: WebpDecoder = DwebpDecoder.shared,
 ) {
     private val originals = File(dataRoot, "art/original")
@@ -76,10 +75,10 @@ class ArtStore(
      * The ORIGINAL is kept for the zoom view, which is the one place
      * the extra pixels are actually seen.
      *
-     * Spec 0051: the copy is a JPEG now (ZoomCopy's writer, scaled), not
+     * The copy is a JPEG now (ZoomCopy's writer, scaled), not
      * a PNG: 384 wide either way, a fraction of the bytes.
      *
-     * Spec 0121: a WebP at quality 80 now, 384 wide (or the picture's own
+     * A WebP at quality 80 now, 384 wide (or the picture's own
      * width when it is narrower), about a third lighter again.
      */
     private val displayWidth = 384
@@ -88,19 +87,19 @@ class ArtStore(
      * Validate a WebP card picture or art crop and store it, returning its
      * content hash.
      *
-     * §2.53: the extension is not trusted. The bytes are decoded,
+     * The extension is not trusted. The bytes are decoded,
      * and a file that does not decode is rejected — which also means
      * a "picture" that is really a script or a payload never reaches
      * disk under a name the browser might serve.
      *
-     * Spec 0147: the Deck Builder's WebP card picture (its close-up, made
+     * The Deck Builder's WebP card picture (its close-up, made
      * once from the scan) is read by [decoder] and kept as it came, and it IS
      * its own close-up: never squeezed again. Only its 384-wide table copy
      * is made ([PictureCopies]). A picture already stored with its copy is
      * recognised by its hash before anything is decoded: identical bytes
      * were decoded and checked when they first came.
      *
-     * Spec 0165 (owner 2026-12-07, step 2 of spec 0161): a WebP is the only
+     * (owner 2026-12-07, step 2 of spec 0161) a WebP is the only
      * kind taken. A package with a PNG or a JPEG never gets here (refused
      * whole by [PackageInspector], `OLD_PICTURE_FORMAT`); this checks the
      * first bytes, so a PNG or a JPEG renamed `.webp` is refused as not a
@@ -112,7 +111,7 @@ class ArtStore(
         source: File,
         member: String,
     ): ArtResult {
-        // Spec 0114 (W2-086, W2-087): each problem names the card, never
+        // Each problem names the card, never
         // the file inside the deck file, and says sizes as a player would.
         val card = "The picture for ${pictureName(member)}"
         if (source.length() > PackageLimits.MAX_ENTRY_BYTES) {
@@ -144,11 +143,11 @@ class ArtStore(
         }
 
         val sha = sha256(source)
-        // Spec 0161: a picture is found by its hash whatever kind it was
+        // A picture is found by its hash whatever kind it was
         // sent as -- a PNG sent before is a WebP now, under the same address.
         val existing = originalPath(sha).takeIf { it.isFile }
         if (existing != null && !needsCopies(existing)) {
-            // Spec 0052: stored again, so not "unused for 30 days" -- the
+            // Stored again, so not "unused for 30 days" -- the
             // weekly clean-up leaves a picture with a fresh time alone.
             existing.setLastModified(System.currentTimeMillis())
             return ArtResult.Ok(StoredArt(sha, existing.length(), claimed.first, claimed.second))
@@ -173,9 +172,9 @@ class ArtStore(
     }
 
     /**
-     * A new picture's original, kept as it came (spec 0165: always a WebP),
+     * A new picture's original, kept as it came (always a WebP),
      * through a partial file, so a half-written original is never served.
-     * Spec 0241 -- a partial of this send's own: two sends of one picture at
+     * A partial of this send's own: two sends of one picture at
      * once shared a name, so one could move the other's half-written file
      * into place, or fail because it had gone.
      */
@@ -195,12 +194,12 @@ class ArtStore(
         return target
     }
 
-    /** Spec 0121 -- the table's copy: which file, and making it. */
+    /** The table's copy: which file, and making it. */
     internal val copies = PictureCopies(display, encoder, displayWidth)
 
     /**
      * The table's copy, only when missing: a WebP at quality 80, 384 wide
-     * (spec 0121). Since spec 0147 every original is its own close-up.
+     * . Every original is its own close-up.
      */
     internal fun makeCopies(
         sha: String,
@@ -211,7 +210,7 @@ class ArtStore(
     /**
      * A WebP's pixels, read by [decoder] (libwebp's `dwebp`); null when it
      * cannot be read -- including when `dwebp` is not on this machine, where
-     * no picture can be taken at all (spec 0165; `DwebpDecoder` logs it).
+     * no picture can be taken at all (`DwebpDecoder` logs it).
      */
     internal fun decode(source: File): BufferedImage? = runCatching { decoder.decode(source) }.getOrNull()
 
@@ -232,7 +231,7 @@ class ArtStore(
     /**
      * The file to serve, for every picture address (spec 0052's one address
      * and the old per-match and per-deck ones). The close-up is the original
-     * (spec 0147, and since spec 0161 every original); the table gets its
+     * (and since spec 0161 every original); the table gets its
      * WebP copy, or the original when no copy was made or none was lighter.
      */
     fun fileFor(
@@ -294,12 +293,12 @@ class ArtStore(
             height: Int,
         ) = width in MIN_DIMENSION..MAX_DIMENSION && height in MIN_DIMENSION..MAX_DIMENSION
 
-        /** SHA-256 of a byte stream, for the package checksum (§2.72). */
+        /** SHA-256 of a byte stream, for the package checksum. */
         fun sha256Of(file: File): String = ArtStore(File(".")).sha256(file)
     }
 }
 
-/** Spec 0241 -- where this one write of [target] is made before it is moved into place. */
+/** Where this one write of [target] is made before it is moved into place. */
 internal fun partialOf(target: File): File = File(target.parentFile, "${target.name}.${UUID.randomUUID()}.part")
 
 /**

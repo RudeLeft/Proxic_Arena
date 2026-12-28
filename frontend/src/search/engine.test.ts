@@ -1,7 +1,7 @@
-// Spec 0273 -- every live count is what picking the choice returns
+// Every live count is what picking the choice returns
 // (differential: the count is checked against the search the pick makes),
 // from the Search's real opening settings and from 40 of the Windows
-// searches, in printings (the List) and in cards (Pictures, spec 0298); and
+// searches, in printings (the List) and in cards (Pictures); and
 // the either-face and word traps by name.
 
 import { describe, expect, it } from "vitest";

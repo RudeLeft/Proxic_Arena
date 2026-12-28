@@ -1,4 +1,4 @@
-// PHASE_07 §7.67 — the Admin page: the sign-ins, grouped, without a browser.
+// The Admin page: the sign-ins, grouped, without a browser.
 
 import { describe, expect, it } from "vitest";
 import { groupSignIns, signInsByPerson, type SignInEvent } from "./signIns";
@@ -33,7 +33,7 @@ describe("sign-in activity", () => {
   });
 });
 
-describe("the overview (spec 0010)", () => {
+describe("the overview", () => {
   it("groups sign-ins by person, trouble first", () => {
     const people = signInsByPerson([
       event({ kind: "SIGNED_IN", email: "rudeleft", at: "2026-10-24T21:42:00Z" }),

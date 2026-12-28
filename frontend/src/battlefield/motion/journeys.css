@@ -1,6 +1,6 @@
 /* Cards on their way: back to a hand, tokens arriving, spells countered or fizzled. */
 
-/* Phase 10 A-14 (Amendment 17, D · Lift and glide): a card going back to a
+/* (D · Lift and glide) a card going back to a
  * hand or a library. The back that turns down over its face on the way;
  * the gold tag at the destination; a riffling library's backs. Each runs on
  * the board's animation clock (a click hurries it); "reduce motion" never
@@ -22,7 +22,7 @@
   box-shadow: var(--shadow-return-riffle);
 }
 
-/* Spec 0073 (owner 2026-11-12, canvas "piles-1112"): cards and tokens join
+/* (owner 2026-11-12, canvas "piles-1112") cards and tokens join
  * a pile and peel off it. The spark a token grows out of (the canvas's: a
  * white-gold flare with eight rays); the number a pile showed a moment ago,
  * held over its badge until the card that changes it lands or lifts off.
@@ -57,7 +57,7 @@
   transform-origin: 30% 50%;
 }
 
-/* Spec 0074 (owner 2026-11-12, canvas "grave-1112"): discards, mills,
+/* (owner 2026-11-12, canvas "grave-1112") discards, mills,
  * countered spells, out of a graveyard. A countered spell shows no resolve
  * glow; grey ash rises off it as the countering spell's beam strikes (the
  * beam flaring, a pulse running down it, the ripple bursting). Each runs on
@@ -110,8 +110,8 @@
   border-radius: var(--radius-round);
   box-sizing: border-box;
 }
-/* Spec 0100 item 7 (owner 2026-11-18): the other player's strike flares in
- * their beam's red (Arrows.tsx THEIRS; spec 0171, Decision 25), not gold. */
+/* The owner's choice: the other player's strike flares in
+ * their beam's red (Arrows.tsx THEIRS; the owner's choice), not gold. */
 .bf-strike[data-tone="theirs"] path {
   filter: var(--drop-strike-theirs-path);
 }
@@ -128,7 +128,7 @@
   border-color: var(--c-theirs-ring);
 }
 
-/* Spec 0079 (owner 2026-11-12, canvas "copies-1112") -- copies, copied
+/* (owner 2026-11-12, canvas "copies-1112") copies, copied
  * spells, spells that fizzle. The copy mark is 0076's "something the card
  * is": a gold-rimmed square, two overlapping cards in it -- low on the left
  * of a copied spell's stack card (a permanent's is one of its badges). */
@@ -138,7 +138,7 @@
   bottom: calc(var(--card-h) * 0.15);
   z-index: var(--inside-mid);
   pointer-events: none;
-  /* Spec 0265 item 6 (Decision 131 Q6, Canvas 63 result) -- its gold-rimmed
+  /* The owner's choice (Canvas 63 result): its gold-rimmed
      square: the picture of two cards was drawn bare (a black block). */
   border: var(--border-2) solid var(--c-gold-line);
   border-radius: 14%;

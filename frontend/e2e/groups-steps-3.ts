@@ -1,4 +1,4 @@
-// Phase 12 Gate 9, Batch 3 (family EF) -- the batch's own steps in the real game
+// (family EF) the batch's own steps in the real game
 // (groups-driver.ts loads this by name; the Lab half is scripts/card-groups/steps_batch3.py).
 //
 //   expect      the Lab holds the game until the effect is on both boards; here the shot

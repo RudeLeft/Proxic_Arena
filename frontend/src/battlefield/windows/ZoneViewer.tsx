@@ -14,7 +14,7 @@ import { CloseMark } from "./CloseMark";
 import { Titled } from "./Titled";
 
 /**
- * Phase 9 W-18 (owner 2026-11-02, option A) -- a graveyard or exile as the
+ * The owner's choice: a graveyard or exile as the
  * card tray: the cards as pictures, newest first, copies as one "×N";
  * tabs for each player's graveyard and exile. In exile a card says why it
  * is there (what exiled it, a suspend's time counters) and whether you may
@@ -36,7 +36,7 @@ export function ZoneViewer({
   onCast,
 }: {
   /**
-   * Spec 0106 Amendment 1 (owner 2026-11-19, "cast from the viewer") -- the
+   * (owner 2026-11-19, "cast from the viewer") the
    * cards here this player may play now (the game's options, as the fan
    * offers them): they breathe as on the table, and a click plays it.
    */
@@ -46,7 +46,7 @@ export function ZoneViewer({
   seat: number;
   zone: ZoneName;
   /**
-   * Spec 0100, item 5 -- the cards here the stack entry in focus aims at
+   * The cards here the stack entry in focus aims at
    * (they wear its corners, as on the table), and whether it is the other
    * player's.
    */
@@ -63,7 +63,7 @@ export function ZoneViewer({
 }) {
   const close = useRef<HTMLButtonElement | null>(null);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
-  // Spec 0113 (W1-288): "Their graveyard" when the name is missing, never "Their's".
+  // "Their graveyard" when the name is missing, never "Their's".
   const whose = (s: number) => {
     if (s === mySeat) return "Your";
     const name = board.players.find((p) => p.seat === s)?.name;
@@ -76,13 +76,13 @@ export function ZoneViewer({
       : z === "exile"
         ? exilePile(board)
         : z === "sideboard"
-          ? // Spec 0215 -- your own sideboard (the other player's is never sent).
+          ? // Your own sideboard (the other player's is never sent).
             s === mySeat
             ? (board.sideboard ?? [])
             : []
           : (seenHand(s)?.cards ?? board.otherHands)
     ).filter((c) => (z === "sideboard" ? true : c.seat === s));
-  // Spec 0245 (Decision 107 S9) -- a hand this player looked at and can't be
+  // The owner's choice: a hand this player looked at and can't be
   // sure of any more: the list as it was seen, in the order it was shown.
   const asSeen = zone === "hand" ? seenHand(seat) : undefined;
   const cards = groupCopies(
@@ -100,7 +100,7 @@ export function ZoneViewer({
     : zone === "hand"
       ? `${whose(seat)} hand: the cards you can see`
       : `${whose(seat)} ${zone}`;
-  // Spec 0215 -- the sideboard has no "newest": cards wait there from the start.
+  // The sideboard has no "newest": cards wait there from the start.
   const sorted = zone === "sideboard" ? "kept outside the game" : "newest first";
   // Your piles first, then theirs; a hand only when it is the one open.
   const seats = [...board.players]
@@ -110,12 +110,12 @@ export function ZoneViewer({
     (["graveyard", "exile"] as ZoneName[]).map((z) => ({ seat: s, zone: z })),
   );
   if (zone === "hand") tabs.push({ seat, zone });
-  // Spec 0215 -- your sideboard's tab, while you have one.
+  // Your sideboard's tab, while you have one.
   if (mySeat >= 0 && (board.sideboard ?? []).length > 0)
     tabs.push({ seat: mySeat, zone: "sideboard" });
   else if (zone === "sideboard") tabs.push({ seat, zone });
   return (
-    // Amendment 18, spec 0170, spec 0222 -- as a close-up: Peek fades it,
+    // As a close-up: Peek fades it,
     // Escape and a click beside it close it, Tab stays inside it.
     <WindowShell
       frame="zone"
@@ -149,7 +149,7 @@ export function ZoneViewer({
           const on = t.seat === seat && t.zone === zone;
           const n = pile(t.seat, t.zone).length;
           return (
-            // Spec 0242 (Decision 105 S5 B) -- the game's button look, the open tab softly tinted.
+            // The owner's choice: the game's button look, the open tab softly tinted.
             <WindowButton
               key={`${t.seat}:${t.zone}`}
               look="second"
@@ -186,8 +186,8 @@ export function ZoneViewer({
                 data-aimed={aimed?.ids.has(card.id) ? "true" : undefined}
                 data-object-id={card.id}
                 data-choosable={casts ? "true" : undefined}
-                // Decision 127 -- a card drawn only as its picture: its name is its hover note,
-                // in the card note's look (spec 0265, Decision 133).
+                // The owner's choice: a card drawn only as its picture: its name is its hover note,
+                // in the card note's look (the owner's choice).
                 {...(picture
                   ? cardNoteAttrs({ name: card.name, seat: card.owner ?? card.seat })
                   : {})}
@@ -215,7 +215,7 @@ export function ZoneViewer({
           );
         })}
       </ul>
-      {/* Spec 0057, item 2 -- Peek and "or hold Space", clear of the close. */}
+      {/* Peek and "or hold Space", clear of the close. */}
       <PeekFoot className="gs-ztray-foot" />
     </WindowShell>
   );

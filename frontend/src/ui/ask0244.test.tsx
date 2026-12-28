@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Ask } from "./Ask";
 import { AccountEmail } from "../account/AccountEmail";
 
-/** Spec 0244 (Decision 107 S1) -- "Are you sure?": one look, one order, "no" first. */
+/** The owner's choice: "Are you sure?": one look, one order, "no" first. */
 function Button({ onYes, risky }: { onYes: () => void; risky?: boolean }) {
   const [asking, setAsking] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
@@ -62,7 +62,7 @@ describe("a question before something risky", () => {
   });
 });
 
-/** Spec 0244 (Decision 107 S5) -- after a reload, the Email box says a change still waits. */
+/** The owner's choice: after a reload, the Email box says a change still waits. */
 describe("an email change that waits", () => {
   const answering = (first: object, then: object = first) => {
     let n = 0;

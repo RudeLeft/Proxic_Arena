@@ -1,4 +1,4 @@
-// Spec 0238 (Phase 12 Decision 103, deep dive 3 finding 12) -- what the game
+// The owner's choice: what the game
 // screen draws that is NOT under frontend/src/battlefield, for the checks that
 // hold its words, colours, looks, layers, windows and notes:
 //
@@ -10,11 +10,11 @@
 //     a piece of the game screen: the game's chat (.pa-chat*, .pa-react*,
 //     .pa-emoji*), the Belt mark, and anything named .gs- or .bf-;
 //   - ratchet: those rules are the lobby chat's look too, written before the
-//     lists (specs 0007, 0019, 0158). page-looks.json counts each value they
+//     lists. page-looks.json counts each value they
 //     write now; one more, or a new one, fails, and one fewer says so too, so
 //     the counts only shrink (looks and layers; colours are named whole since
 //     spec 0260 part 2);
-//   - pageSheets, colourEntries, cssName (spec 0262): the page sheets, the
+//   - pageSheets, colourEntries, cssName: the page sheets, the
 //     colour list's entries and its CSS name rule, read once for every check.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -33,7 +33,7 @@ export function rootOf(argv = process.argv) {
 const SKIP = /\.test\.tsx?$|\.d\.ts$|(?:^|\/)Dev\w*Page\.tsx$/;
 
 /**
- * Spec 0306: every file under [dir] (frontend/src/battlefield), its folders' too, as "casting/PaySign.tsx",
+ * Every file under [dir] (frontend/src/battlefield), its folders' too, as "casting/PaySign.tsx",
  * sorted. catalog/ is the dev page and left out. The one list the checks read, so a file moved into a
  * folder is never a file no check sees.
  */
@@ -46,7 +46,7 @@ export function gameFiles(dir) {
 }
 
 /**
- * The game screen's sheets under [dir] in the order the page loads them (spec 0306): battlefield.css and
+ * The game screen's sheets under [dir] in the order the page loads them: battlefield.css and
  * its parts, then game.css and its parts. A sheet neither brings in is styled by nothing: it throws.
  */
 export function gameCss(dir) {
@@ -69,7 +69,7 @@ export function gameFile(dir, name) {
     return join(dir, at);
 }
 
-/** The match's own words, which the game screen says: no component, and held like one (spec 0301). */
+/** The match's own words, which the game screen says: no component, and held like one. */
 const MATCH_WORDS = ["match/cancelWords.ts", "match/questionWords.ts", "match/resultWords.ts", "match/targetWords.ts"];
 
 /** The .tsx outside battlefield/ that its code imports, and the match's words, relative to frontend/src, sorted. */
@@ -102,13 +102,13 @@ export function gamePart(text) {
     return out + blank(t.slice(last));
 }
 
-/** Spec 0302: the sheets shell/app.css brings in, one a page folder, in its order. */
+/** The sheets shell/app.css brings in, one a page folder, in its order. */
 function appParts(root) {
     const text = readFileSync(join(root, "frontend", "src", "shell", "app.css"), "utf8");
     return [...text.matchAll(/^@import "([^"]+)";/gm)].map((m) => posix.join("frontend/src/shell", m[1]));
 }
 
-/** Spec 0262 (C-14): the page sheets, whole -- shell/*.css, app.css's parts, the Hall's, report.css, adminReports.css, styles.css: [{ file, text }]. */
+/** The page sheets, whole -- shell/*.css, app.css's parts, the Hall's, report.css, adminReports.css, styles.css: [{ file, text }]. */
 export function pageSheets(root) {
     const shell = readdirSync(join(root, "frontend", "src", "shell"))
         .filter((n) => n.endsWith(".css"))
@@ -130,7 +130,7 @@ export function gameSheets(root) {
 }
 
 /**
- * Spec 0262 (C-04): colours.ts's COLOUR entries, [[key, "#rrggbb"]] in its order -- the one
+ * colours.ts's COLOUR entries, [[key, "#rrggbb"]] in its order -- the one
  * reader of the list (check-colours, check-look-tokens, check-sigils). An entry that is not six
  * lowercase hex digits throws, so no check reads past it.
  */

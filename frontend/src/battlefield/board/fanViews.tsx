@@ -75,8 +75,7 @@ export function fanViews({
             crop={card.crop ? artUrl(card.crop) : null}
             faceDown={card.faceDown}
             known={card.known}
-            // Spec 0106 Amendment 1 (owner 2026-11-19, "drop the cost"):
-            // the whole name, no mana cost (the close-up and the cast
+            // (owner 2026-11-19, "drop the cost") the whole name, no mana cost (the close-up and the cast
             // show it); smaller until it fits, as a stack card's.
             fit
           />

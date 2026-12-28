@@ -1,4 +1,4 @@
-"""State Forge keeps beyond the cards, shown to the players. P6-AO, §6.97.
+"""State Forge keeps beyond the cards, shown to the players.
 
     python -I scripts/lab/check-tracked-state.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -20,10 +20,9 @@ command zone, and the card marks -- from both seats where it is public.
               the command zone with the room its marker is in, the
               next room chosen by the player (Lost Well: scry 2); every
               room's words and where it leads, sent to both players
-              (Phase 9 W-21)
   emblem      Karlov's Crossbow's forecast and Chandra, Awakened
               Inferno's +2: an emblem for each player, each with its
-              own words from the game, sent to both (Phase 9 W-21)
+              own words from the game, sent to both
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its card.
@@ -398,8 +397,8 @@ def initiative():
         problems.append(f"taking the initiative ventures into the Undercity's first room: {st['rooms']}")
     if not st["room_question"] or len(st["room_question"]) != 2:
         problems.append(f"the next room should be the player's choice of two: {st['room_question']}")
-    # Phase 9 Amendment 20: each room is named, with what it does.
-    # Spec 0113 (W1-197): "Lost Well: Scry 2." -- a colon, no dash.
+    # Each room is named, with what it does.
+    # "Lost Well: Scry 2." -- a colon, no dash.
     elif sorted(l.split(": ")[0] for l in st["room_question"]) != ["Forge", "Lost Well"]:
         problems.append(f"the rooms are named: {st['room_question']}")
     if "Lost Well" not in st["rooms"][-1]:
@@ -408,7 +407,7 @@ def initiative():
         problems.append("Lost Well's scry 2 was never asked")
     if seen_by_2.get("command") != me.get("command"):
         problems.append(f"the dungeon is public: the opponent sees {seen_by_2.get('command')}")
-    # Phase 9 W-21: each room's own words, where it leads, and the marker.
+    # Each room's own words, where it leads, and the marker.
     if len(rooms) != 9:
         problems.append(f"the Undercity's nine rooms should be sent: {sorted(rooms)}")
     well = rooms.get("Lost Well", {})
@@ -428,7 +427,7 @@ def initiative():
 
 
 def emblem():
-    """Phase 9 W-21 (Amendment 18): an emblem's own words reach both players.
+    """An emblem's own words reach both players.
     Karlov's Crossbow's forecast (in seat 1's upkeep) gives seat 1 an emblem
     with a static ability; Chandra, Awakened Inferno's +2 gives seat 2 one
     with a trigger."""

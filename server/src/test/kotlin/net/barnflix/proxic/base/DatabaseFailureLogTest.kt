@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The database failure log line (§1.26, owner 2026-11-29).
+ * The database failure log line (the owner's choice).
  *
  * `Database.describeFailure` names the error's class, the database's
  * SQL state and the class of the error underneath, so the log says

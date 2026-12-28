@@ -2,7 +2,7 @@ package net.barnflix.proxic.deck
 
 import java.util.UUID
 
-// Telling somebody that deck access changed — PHASE_05 §5.50, §5.51.
+// Telling somebody that deck access changed
 //
 // Declared in `deck` and implemented in `room`, the same direction
 // as RoomAnnouncer and Presence: the Deck Depot has no idea rooms
@@ -35,14 +35,14 @@ fun interface DeckAccessListener {
     )
 
     /**
-     * PHASE_07 §7.65 — the deck has a new name. Nobody's access
+     * The deck has a new name. Nobody's access
      * changed and no selection moves (everything holds the id); a
      * room showing the old name just needs to hear the new one.
      */
     suspend fun deckRenamed(deckId: UUID) = Unit
 
     /**
-     * P11-E10 — what the Hall shows of this deck changed: its icon, or it
+     * What the Hall shows of this deck changed: its icon, or it
      * is gone (its games keep its name). Called AFTER the write, so a read
      * that follows sees it.
      */

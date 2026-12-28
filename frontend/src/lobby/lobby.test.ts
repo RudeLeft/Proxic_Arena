@@ -62,7 +62,7 @@ describe("presence", () => {
   });
 
   /**
-   * §5.6 — several sessions are one player.
+   * Several sessions are one player.
    *
    * The server only announces a first connection, but a reconnect
    * race can still deliver two. A name listed twice in a list people
@@ -92,7 +92,7 @@ describe("chat", () => {
   });
 
   /**
-   * Bounded in the page too (spec 0158: the lobby keeps its last 100, as the server does).
+   * Bounded in the page too (the lobby keeps its last 100, as the server does).
    *
    * Kept history is not a licence to grow a list forever in a tab
    * left open all week.
@@ -168,7 +168,7 @@ describe("the room", () => {
   });
 
   /**
-   * §5.47 — an opponent's deck NAME is not sent, so the page
+   * An opponent's deck NAME is not sent, so the page
    * cannot render it even by accident. The reducer keeps whatever
    * the server said and nothing more.
    */
@@ -214,7 +214,7 @@ describe("the room", () => {
     expect(state.notice?.detail).toContain("host left");
   });
 
-  // Spec 0054 — an idle room, and a host who went offline, said plainly.
+  // An idle room, and a host who went offline, said plainly.
   it.each([
     ["IDLE_30", "This room closed after 30 minutes with nothing happening."],
     ["IDLE_120", "This room closed after 2 hours with nothing happening."],
@@ -247,7 +247,7 @@ describe("the room", () => {
     expect(state.room?.roomId).toBe("r-1");
   });
 
-  /** §5.81 — removed is not the same as closed. */
+  /** Removed is not the same as closed. */
   it("clears on removal too", () => {
     const state = apply([
       { type: "ROOM", room: room() },
@@ -269,7 +269,7 @@ describe("invitations", () => {
   });
 
   /**
-   * §5.5 — one room at a time.
+   * One room at a time.
    *
    * You would have to leave to accept, so a prompt you cannot say
    * yes to is a prompt that should not appear.
@@ -309,7 +309,7 @@ describe("invitations", () => {
 });
 
 describe("problems", () => {
-  /** §5.100 — this message is about YOUR deck, and only yours. */
+  /** This message is about YOUR deck, and only yours. */
   it("keeps a setup problem for display", () => {
     const state = apply([
       {
@@ -334,7 +334,7 @@ describe("problems", () => {
   });
 });
 
-describe("renamed by an administrator (spec 0041 Amendment 3)", () => {
+describe("renamed by an administrator", () => {
   it("is news once, and remembers the new name for your own account", () => {
     const state = reduceLobby(EMPTY_LOBBY, { type: "RENAMED", displayName: "Patty" });
     expect(state.news).toEqual([
@@ -370,7 +370,7 @@ describe("robustness", () => {
   });
 });
 
-// The match — PHASE_06 §6.17, §6.114.
+// The match
 //
 // Every test here exists because of a REFRESH. The launch, and then
 // RUNNING some seconds later, change state behind an asynchronous
@@ -460,7 +460,7 @@ describe("the match", () => {
   });
 });
 
-// How a game finishes — PHASE_06 §6.149, §6.151, §6.154.
+// How a game finishes
 //
 // §6.149 is the rule every test here is really about: FORGE owns
 // the result. The page never derives one from life totals, a
@@ -512,7 +512,7 @@ describe("a finished match", () => {
     expect(state.match?.outcome?.reason).toBe("has won due to effect of 'Laboratory Maniac'");
   });
 
-  /** PHASE_07 §7.55 — a concession: Forge's winner, and who conceded, both by seat. */
+  /** A concession: Forge's winner, and who conceded, both by seat. */
   it("says who conceded, and the result reads as a concession", () => {
     const state = apply([
       {
@@ -562,7 +562,7 @@ describe("a finished match", () => {
   });
 
   /**
-   * §6.154 — a match that stopped is a fault, not a win.
+   * A match that stopped is a fault, not a win.
    *
    * The dangerous version records the connected player as the
    * winner. There is no code path here that can produce a winner
@@ -592,7 +592,7 @@ describe("a finished match", () => {
   });
 });
 
-// Abandoning — PHASE_06 §6.153, §6.17.
+// Abandoning
 //
 // The escape hatch for a match that has stopped responding.
 // §6.152 means no lobby action can end a running match, so
@@ -611,12 +611,12 @@ describe("an abandoned match", () => {
     ]);
 
     expect(state.match).toBeNull();
-    // §6.153 — Arena must not declare the opponent the winner
+    // Arena must not declare the opponent the winner
     // without Forge's result, and there is none.
     expect(state.notice?.detail).toContain("Nobody won it");
   });
 
-  /** Seen in the browser (PHASE_07 P7-T): the room that follows wiped it. */
+  /** Seen in the browser: the room that follows wiped it. */
   it("keeps saying so when the room comes back", () => {
     const state = apply([
       { type: "MATCH", matchId: "m-1", status: "RUNNING", participants: seats },

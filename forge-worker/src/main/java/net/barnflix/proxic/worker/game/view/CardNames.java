@@ -35,8 +35,8 @@ public final class CardNames {
     }
 
     /**
-     * A card's name as [viewer] may know it, for question labels --
-     * P6-I. Face up, its name. Face down, its real name and how it
+     * A card's name as [viewer] may know it, for question labels.
+     * Face up, its name. Face down, its real name and how it
      * lies for a viewer Forge lets identify it (its controller), and
      * "Face-down" for anybody else: a label is as much on the wire as
      * a snapshot.
@@ -58,14 +58,14 @@ public final class CardNames {
     }
 
     /**
-     * Spec 0230 (Phase 12 Decision 100) -- the states that are a part of
+     * The owner's choice: the states that are a part of
      * one printed card: a split card's half (CR 709.1), an adventure's or
      * an omen's spell (CR 716.1, 721.1; Forge's Secondary), a prepared spell (its
      * PreparedSpell copy, CR 723.1) and a flipped Kamigawa card (CR 710.2). Each is
      * printed on its card, so each wears that card's picture. Not a
      * transformed or modal back face (Backside), a meld result or a
      * specialized face: those are cards or faces of their own, and never
-     * wear their front's picture (§7.59).
+     * wear their front's picture.
      */
     private static final java.util.Set<forge.card.CardStateName> HALVES = java.util.EnumSet.of(
             forge.card.CardStateName.LeftSplit, forge.card.CardStateName.RightSplit,
@@ -73,7 +73,7 @@ public final class CardNames {
             forge.card.CardStateName.Flipped);
 
     /**
-     * Spec 0230 -- the name of the whole printed card [card]'s face is a
+     * The name of the whole printed card [card]'s face is a
      * part of (its Original state's: "Bonecrusher Giant" for Stomp, "Fire //
      * Ice" for Ice, Akki Lavarunner for Tok-Tok), or null when its face is
      * the whole card or not a part of one ({@link #HALVES}). Only ever asked
@@ -89,7 +89,7 @@ public final class CardNames {
         return whole == null || whole.isEmpty() || whole.equals(card.getName()) ? null : whole;
     }
 
-    /** Spec 0230 -- `whole` and `flipped` on [entry] for [card], when they apply. */
+    /** `whole` and `flipped` on [entry] for [card], when they apply. */
     static void halfOf(JsonObject entry, Card card) {
         String whole = wholeName(card);
         if (whole != null) {
@@ -101,7 +101,7 @@ public final class CardNames {
     }
 
     /**
-     * Spec 0205 (Gate 9 B5-D3) -- a face-up card's name. A Room with both
+     * (Gate 9 B5-D3) a face-up card's name. A Room with both
      * doors locked wears Forge's EmptyRoom state, whose name is EMPTY
      * (CardUtil#getEmptyRoomCharacteristic) though the card is face up
      * (`faceDown` false); it is the Room's own name, "Bottomless Pool //
@@ -120,7 +120,7 @@ public final class CardNames {
     }
 
     /**
-     * Spec 0205 -- the same for a face-up card's view (a reveal, a move):
+     * The same for a face-up card's view (a reveal, a move):
      * a locked Room's two door names, as Forge's own card panel draws it.
      */
     public static String cardName(CardView view) {
@@ -136,7 +136,7 @@ public final class CardNames {
     }
 
     /**
-     * Spec 0058, item 8 -- one card of a mutated pile by ITS OWN name. The
+     * One card of a mutated pile by ITS OWN name. The
      * pile's permanent wears the top card's state (Forge's clone state), so
      * its current name is the top card's: the bottom Grizzly Bears read
      * "Gemrazer" (found by check-shapes.py). Its original state is its own.

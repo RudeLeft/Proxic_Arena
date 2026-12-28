@@ -1,4 +1,4 @@
-// Spec 0212 (Phase 12 Decision 86 F-D, Canvas 35 A) -- the game screen grows
+// (Phase 12 Decision 86 F-D, Canvas 35 A) the game screen grows
 // with the screen by its height / 1080, all of it, as one.
 //
 // The root cause of F-D: the board, its cards and the side rail were sized

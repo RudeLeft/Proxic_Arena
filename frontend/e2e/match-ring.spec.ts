@@ -1,4 +1,4 @@
-// The Ring and a dungeon on the board — PHASE_06 §6.96-6.97, P6-AO.
+// The Ring and a dungeon on the board §6.96-6.97, P6-AO.
 //
 // The worker-level check (scripts/lab/check-tracked-state.py) proves the
 // protocol carries them. This proves a PLAYER can see them: the
@@ -56,7 +56,7 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
 
   try {
     const deckName = await sharedDeck(host, guest, ringPackage);
-    // DEALT (spec 0098). A random game sometimes never reached a dungeon:
+    // DEALT. A random game sometimes never reached a dungeon:
     // "no dungeon room was shown (the game ended: Your opponent won on
     // turn 25.)" (ROADMAP's flakes). Both seats open with Call of the Ring
     // (the Ring tempts), White Plume Adventurer (the initiative: the
@@ -76,15 +76,15 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
     await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
     // Creatures on the table, not the stack: a trigger there shows its own
-    // words (Phase 9 W-20), which may say "Ring-bearer" too.
+    // words, which may say "Ring-bearer" too.
     const bearers = (page: Page) =>
       matchPanel(page)
         .locator('.bf-cards button.bf-card:not([data-zone="stack"])')
-        // Spec 0076: a gold ring on the card, the word in its label.
+        // A gold ring on the card, the word in its label.
         .filter({ has: page.locator(".bf-mark-ring") })
-        // Spec 0178: pointing at the ring sigil says it (its note).
+        // Pointing at the ring sigil says it (its note).
         .filter({ has: page.locator('.bf-badge-at[data-note="Ring-bearer"]') });
-    // Spec 0250: the Ring and a dungeon are rows on the player's plate.
+    // The Ring and a dungeon are rows on the player's plate.
     const RING = '.gs-seat .gs-mark[data-mark="ring"]';
     const DUNGEON = '.gs-seat .gs-mark[data-mark="dungeon"]:has([data-room])';
     const seen = async (selector: string) =>

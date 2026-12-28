@@ -1,5 +1,5 @@
-// Phase 9 W-17 (Amendment 19, owner 2026-11-05: "animated, 3D" -- approved
-// on the canvas demo) -- a die drawn in 3D with the page's own CSS (no
+// The owner's choice ("animated, 3D" -- approved
+// on the canvas demo): a die drawn in 3D with the page's own CSS (no
 // game engine, the one renderer of BATTLEFIELD_RENDERING.md): a d6 is a
 // cube with pips that tumbles to the face it rolled; any other die (a d20,
 // a d4...) spins in its own outline with the number on its face. A new

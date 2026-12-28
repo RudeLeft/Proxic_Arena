@@ -53,7 +53,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0041 Amendment 3 — an administrator renames a player (owner
+ * An administrator renames a player (owner
  * 2026-11-04, canvas choices A/A): the display name only, the sign-up
  * rule, logged, and the player told once -- at once, or next time.
  */

@@ -6,7 +6,7 @@ import net.barnflix.proxic.match.live.watchedFrame
 
 // What a running game's worker is told.
 
-/** §6.100 — forward an answer the server authorised. */
+/** Forward an answer the server authorised. */
 fun MatchWorker.answer(
     decisionId: Long,
     seat: Int,
@@ -14,19 +14,19 @@ fun MatchWorker.answer(
     actionId: String?,
 ): Boolean = forward(decisionResponseFrame(decisionId, seat, stateVersion, actionId), "an answer")
 
-/** Spec 0047 — somebody is watching (or nobody now): the public view on or off. */
+/** Somebody is watching (or nobody now): the public view on or off. */
 fun MatchWorker.watched(on: Boolean): Boolean = forward(watchedFrame(on), "watching")
 
-/** §7.55 — forward a concession the server authorised. Forge ends the game. */
+/** Forward a concession the server authorised. Forge ends the game. */
 fun MatchWorker.concede(seat: Int): Boolean = forward(concedeFrame(seat), "a concession")
 
-/** Spec 0088 (Q3 C) — a player's report window closed, up to [upTo], for their seat. */
+/** A player's report window closed, up to [upTo], for their seat. */
 fun MatchWorker.reportsClosed(
     seat: Int,
     upTo: Long,
 ): Boolean = forward(reportsClosedFrame(seat, upTo), "a closed report")
 
-/** P6-AG — ask the worker what matches; the reply is a [WorkerEvent.Options]. */
+/** Ask the worker what matches; the reply is a [WorkerEvent.Options]. */
 fun MatchWorker.search(
     decisionId: Long,
     seat: Int,

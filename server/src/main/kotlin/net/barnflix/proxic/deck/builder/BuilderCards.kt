@@ -7,7 +7,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0272 -- what the Deck Builder reads from the card list and the picture
+// What the Deck Builder reads from the card list and the picture
 // copy (V052, V053): which cards have a picture on
 // some printing yet, and the copied pictures of the printings a deck holds.
 // Search and deck building only (AGENTS CARD-001): no deck check reads it;
@@ -17,7 +17,7 @@ import javax.sql.DataSource
 data class BuilderPrinting(
     val printingId: UUID,
     val name: String,
-    /** Scryfall gives it a picture (Decision 141: not "missing" or "placeholder"). */
+    /** Scryfall gives it a picture (the owner's choice: not "missing" or "placeholder"). */
     val hasPicture: Boolean,
     /** Its copied faces, by face number (0 the front or the whole card, 1 the back). */
     val faces: Map<Int, CopiedPicture>,

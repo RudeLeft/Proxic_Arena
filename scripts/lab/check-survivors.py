@@ -1,4 +1,4 @@
-"""Spec 0080 -- flicker, phasing, and cards that survive (Mechanics Lab,
+"""Flicker, phasing, and cards that survive (Mechanics Lab,
 Layer B).
 
     python -I scripts/lab/check-survivors.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -38,7 +38,7 @@ window (`action`) -- never inferred:
                fought whom (`fights`); Bob stays at 20
   fog          the same with Fog
   pro-red      Bob's Lightning Bolt at Alice's Bears; Gods Willing gives them
-               protection from red: the Bolt fizzles (spec 0079) and each
+               protection from red: the Bolt fizzles and each
                seat's window says its target could no longer be chosen; the
                Bears still there with "Protection from red"
   pyroclasm    Bob's Pyroclasm with Alice's Kor Firewalker (protection from

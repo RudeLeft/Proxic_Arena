@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0087 -- cards you may still play from your piles (F-0087-A..E and
+// Cards you may still play from your piles (and
 // Amendment 1; owner on the canvas gaps-marks-1113, A · glow and a fan beside
 // the plate). The board as the game screen draws it, handed one board and
 // then the next, and the pure pieces under it.
@@ -271,14 +271,14 @@ describe("F-0087 · the game's list, as the page reads it", () => {
   });
 });
 
-// --- F-0087-A, E: where the fan stands ---------------------------------------------------------
+// --- where the fan stands ---------------------------------------------------------
 
-describe("F-0087-A · E · the fan beside the plate", () => {
+describe("E · the fan beside the plate", () => {
   it("stands just left of the column, below your land line, the first card on the right", () => {
     const fans = fanCards(stageBoard(1));
     const boxes = fanBoxes(fans, g);
     const first = boxes.get("card:10")!;
-    // Spec 0106 (Q4 B): whole cards 88 x 63 at 1080, tops at 990 (the hand's).
+    // Whole cards 88 x 63 at 1080, tops at 990 (the hand's).
     expect(first.h).toBeCloseTo(88, 0);
     expect(Math.abs(first.w - 63)).toBeLessThanOrEqual(1);
     expect(first.y).toBeCloseTo(990, 0);
@@ -286,12 +286,12 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     const second = boxes.get("card:11")!;
     // 4 px apart: never overlapping.
     expect(first.x - (second.x + second.w)).toBeCloseTo(4, 3);
-    expect(LAYER.fans).toBeLessThan(LAYER.hand); // under the hand (layers.ts, spec 0170)
+    expect(LAYER.fans).toBeLessThan(LAYER.hand); // under the hand (layers.ts)
   });
 
   it("for the other player's plate, the top-right corner, above their land line", () => {
     const box = fanBoxes(fanCards(stageBoard(2)), g).get("card:10")!;
-    // Spec 0106: the same numbers, mirrored at the top edge (2 px in).
+    // The same numbers, mirrored at the top edge (2 px in).
     expect(box.y).toBeCloseTo(2, 0);
     expect(box.h).toBeCloseTo(88, 0);
     expect(Math.abs(box.w - 63)).toBeLessThanOrEqual(1);
@@ -300,7 +300,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     expect(box.x - (second.x + second.w)).toBeCloseTo(4, 3);
   });
 
-  // Amendment 2 (owner, 2026-11-14) -- never over the land line, at every size swept.
+  // The owner's choice: never over the land line, at every size swept.
   for (const size of [
     { width: 1920, height: 947 },
     { width: 1920, height: 1080 },
@@ -323,7 +323,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
       expect(ys.length).toBeGreaterThan(0);
       for (const card of fans) {
         const b = boxes.get(card.id)!;
-        // Spec 0106: the sign is inside the card, so the card is the whole of it.
+        // The sign is inside the card, so the card is the whole of it.
         if (card.side === "viewer") {
           expect(b.y).toBeGreaterThan(lowest);
           expect(b.y + b.h).toBeLessThanOrEqual(size.height);
@@ -372,7 +372,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
 
   it("the hand closes up to keep clear of it, centred as ever (nothing covers the hand)", () => {
     const hand = Array.from({ length: 14 }, (_, i) => ({ id: `card:${200 + i}` }));
-    // Eight: five fit where the hand already keeps clear of the corner buttons (spec 0256).
+    // Eight: five fit where the hand already keeps clear of the corner buttons.
     const keep = fanReach({ viewer: 8, opponent: 0 }, g);
     const open = layout({ battlefield: [], hand, viewerSeat: 1 }, { width: 1920, height: 1080 });
     const kept = layout(
@@ -403,7 +403,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     expect(Number(dart.style.zIndex)).toBeLessThan(LAYER.hand);
   });
 
-  it("its sign sits inside the card's top-right corner, under the whole-width name bar (spec 0106, Amendment 1)", () => {
+  it("its sign sits inside the card's top-right corner, under the whole-width name bar", () => {
     // jsdom applies no sheet: read the rule as written (battlefield.css).
     const css = gameText("battlefield.css");
     const rule = (selector: string) => {
@@ -426,7 +426,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     expect(top).toBeGreaterThanOrEqual(0);
     expect(size).toBe(FAN_SIGN);
     expect(k(sign, "height")).toBe(FAN_SIGN);
-    // Amendment 1: under the name bar (its height), so the name has the bar's whole width;
+    // Under the name bar (its height), so the name has the bar's whole width;
     // and inside the card's height.
     const bar = k(rule(".bf-bar"), "height");
     expect(top).toBeGreaterThanOrEqual(bar);
@@ -435,9 +435,9 @@ describe("F-0087-A · E · the fan beside the plate", () => {
   });
 });
 
-// --- F-0087-A: rising out of a tile, back into it ---------------------------------------------------
+// --- rising out of a tile, back into it ---------------------------------------------------
 
-describe("F-0087-A · Light Up the Stage: rising out of Exile, leaving when the window ends", () => {
+describe("Light Up the Stage: rising out of Exile, leaving when the window ends", () => {
   const two = (uses: boolean) =>
     fanCards(
       snap(1, {
@@ -551,9 +551,9 @@ describe("F-0087-A · Light Up the Stage: rising out of Exile, leaving when the 
   });
 });
 
-// --- F-0087-B: cast from the fan ---------------------------------------------------------------
+// --- cast from the fan ---------------------------------------------------------------
 
-describe("F-0087-B · cast straight from the fan", () => {
+describe("cast straight from the fan", () => {
   // The click itself (a fan card's options, its breath, the cast it sends) is
   // proven on the real game screen from a real board: fixes0087screen.test.tsx,
   // Amendment 3 (TEST-003: no clickable state handed to the board by hand).
@@ -648,9 +648,9 @@ describe("F-0087-B · cast straight from the fan", () => {
   });
 });
 
-// --- F-0087-C: foretold, face down to the other player ----------------------------------------------
+// --- foretold, face down to the other player ----------------------------------------------
 
-describe("F-0087-C · foretell: a face-down back with no name in the other player's view", () => {
+describe("foretell: a face-down back with no name in the other player's view", () => {
   it("Bob sees a back with the eye, never its name", () => {
     const c = render(draw(fanCards(stageBoard(2)))).container;
     const saw = fanEl(c, "card:14")!;
@@ -677,9 +677,9 @@ describe("F-0087-C · foretell: a face-down back with no name in the other playe
   });
 });
 
-// --- F-0087-D: suspend ---------------------------------------------------------------------
+// --- suspend ---------------------------------------------------------------------
 
-describe("F-0087-D · suspend: dimmed, a time badge ticking down with a rising −1", () => {
+describe("suspend: dimmed, a time badge ticking down with a rising −1", () => {
   const vision = (n: number) =>
     fanCards(
       snap(1, {
@@ -772,8 +772,8 @@ describe("A-00 · a click hurries every part; reduce motion skips it", () => {
 
 // --- sizes ------------------------------------------------------------------------------------
 
-describe("F-0087-E · its size is the canvas's at every height", () => {
-  it("FAN_H at every height: 88 px at 1080, 176 at 2160 (spec 0106)", () => {
+describe("its size is the canvas's at every height", () => {
+  it("FAN_H at every height: 88 px at 1080, 176 at 2160", () => {
     const big = geometry({ width: 3840, height: 2160 });
     const box = fanBoxes(fanCards(stageBoard(1)), big).get("card:10")!;
     expect(box.h).toBeCloseTo(FAN_H * 2160, 3);

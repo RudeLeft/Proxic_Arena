@@ -54,7 +54,7 @@ WORKFLOW = ".github/workflows/version-watch.yml"
 INDEX = "docs/operations/SOFTWARE_INDEX.md"
 
 # The newest Playwright tried on a side branch and refused: 1.65.2, whose
-# Firefox (build 1572) crashes our pages in CI (spec 0130, step 8e). 1.66.1
+# Firefox (build 1572) crashes our pages in CI (step 8e). 1.66.1
 # passed and is in use (step 8f). Raise this after each refused trial, so
 # the watch reports only versions nobody has tried yet.
 PLAYWRIGHT_REFUSED = "1.65.2"
@@ -95,7 +95,7 @@ def pinned_images(root):
 
 
 def unread(root):
-    """What this tool reads its pins from and found none in (spec 0237)."""
+    """What this tool reads its pins from and found none in."""
     return ([] if pinned_images(root) else ["no image pinned by digest"]) + \
         ([] if semver(pinned_playwright(root)) else ["no Playwright version"])
 

@@ -1,4 +1,4 @@
-// Spec 0114 (F-0114-D) -- the player pages' words, row by row
+// The player pages' words, row by row
 // (docs/features/wording/0114-wording-table.md). The words built in plain
 // functions are asserted here; the words drawn by a page are asserted by
 // rendering it, in wording0114pages.test.tsx.
@@ -179,7 +179,7 @@ describe("W2-019..W2-029: the lobby's lists", () => {
       status: "IN_MATCH",
       seats: [{ seatNumber: 1, userId: pat.userId, displayName: "Pat", ready: true, isHost: true }],
     });
-    // Spec 0133: "Playing <room>" under the name, the word "In a game" beside it.
+    // "Playing <room>" under the name, the word "In a game" beside it.
     const inGame = row({ ...base, rooms: [playing] }, pat.userId);
     expect(inGame.where).toBe(`Playing ${playing.name}`);
     expect(inGame.control).toMatchObject({ kind: "blocked", word: "In a game" });

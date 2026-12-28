@@ -8,14 +8,14 @@ import net.barnflix.proxic.start.PRINCIPAL_KEY
 import java.time.Instant
 import java.util.UUID
 
-// GET /api/hall — spec 0018. Signed-in players only (the /api gate puts
+// GET /api/hall. Signed-in players only (the /api gate puts
 // the caller in PRINCIPAL_KEY): the same Hall for everybody, plus the
 // caller's own rival.
 
 fun Route.hallRoutes(
     /** Kept in memory until something it is counted from changes (HallCache lists what). */
     source: HallCache,
-    /** P11-E2 — the avatars of these players whose accounts are active (null: the default). */
+    /** The avatars of these players whose accounts are active (null: the default). */
     avatars: (Collection<UUID>) -> Map<UUID, String?> = { emptyMap() },
 ) {
     get("/hall") {

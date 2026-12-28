@@ -22,7 +22,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
-// Inviting someone — spec 0014 (owner 2026-10-25). Administrators only.
+// Inviting someone (owner 2026-10-25). Administrators only.
 //
 // The link's code is shown once, to the administrator who made it, so a
 // link that did not arrive (no email account set up, a spam folder) can
@@ -70,7 +70,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                 "Enter an email address and choose Player or Admin.",
             )
         }
-        // Spec 0154 — an address that is already an account's: the invitation
+        // An address that is already an account's: the invitation
         // could never make one, as the address is what it would sign in with.
         val address =
             Emails

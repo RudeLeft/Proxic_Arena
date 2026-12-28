@@ -1,5 +1,4 @@
-// Spec 0184 (Phase 12 Standard 5 items 7 and 9; Decisions 46 E5 A and 47 E7 b)
-// -- leaving the stack, and an ability paid like a spell: the pure parts.
+// (Decisions 46 E5 A and 47 E7 b) leaving the stack, and an ability paid like a spell: the pure parts.
 
 import { STACK_SCALE } from "../motion/stackPlaces";
 import { EASE, T } from "../look/lookValues";
@@ -16,14 +15,14 @@ export const ABILITY_PAY_SCALE = STACK_SCALE * 1.5;
  * card was drawn this recently (the board that put it on the stack follows
  * the last payment step at once; anything later is a new ability).
  */
-export const PAY_RISE_FRESH_MS = T[4000]; // not paced: a wait (spec 0106)
+export const PAY_RISE_FRESH_MS = T[4000]; // not paced: a wait
 
 /**
  * E7 b -- how long the ability's paying card stays once nothing holds it any
  * more (the question over, its last ball landed): the stack card's board
  * comes within it, so there is never a frame with neither.
  */
-export const PAY_LINGER_MS = T[400]; // not paced: a wait (spec 0106)
+export const PAY_LINGER_MS = T[400]; // not paced: a wait
 
 /** E5 A -- how high a resolving spell's card lifts off the stack while its spark runs, as a share of a card. */
 export const LIFT_SHARE = 0.06;
@@ -66,13 +65,13 @@ export function payingAbility(
     | undefined,
 ): { id: string; name: string; keyword?: string } | null {
   if (!asked || !about || about.kind !== "ability" || !about.card) return null;
-  // Spec 0258 item 19 -- a foretell is named on its card ("Foretell", not "Ability").
+  // A foretell is named on its card ("Foretell", not "Ability").
   const keyword = about.keyword === "Foretell" ? { keyword: about.keyword } : {};
   return { id: about.card, name: about.name, ...keyword };
 }
 
 /**
- * Spec 0254 (Decision 120) -- the other player's activated ability while its
+ * The owner's choice: the other player's activated ability while its
  * mana flies to it, drawn as the payer sees it: its card, by the card the
  * payment is for, only when that card is on this viewer's battlefield (its
  * name and picture are public there; nothing else is guessed, HID-001), with

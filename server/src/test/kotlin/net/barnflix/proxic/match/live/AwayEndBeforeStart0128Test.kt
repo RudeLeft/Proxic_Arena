@@ -36,9 +36,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Spec 0128 (owner 2026-11-29, Option B) -- "End the game" before the first
- * turn ends the match as Abandon match does: TERMINATED, no result (§6.153:
- * nobody won), not a failure, the room back. The lobby is told it as an
+ * The owner's choice: "End the game" before the first
+ * turn ends the match as Abandon match does: TERMINATED, no result (nobody won), not a failure, the room back. The lobby is told it as an
  * ending before the start, for the away seat, not as a plain TERMINATED.
  * The room set-up is MatchLauncherTest's (that class is at detekt's size).
  */

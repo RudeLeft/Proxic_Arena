@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0222 (Phase 12 Decision 95 S9, F-WIN-05) -- the old question bar is
+// The owner's choice (F-WIN-05): the old question bar is
 // retired, on the real game screen (its socket replaced, handed the questions
 // the worker sends; harness as bid0201screen's). The three questions it still
 // drew get the standard windows; your move with nothing to list and nothing
 // to say has no window.
 //
-// F-0222-D  naming a card with no name layout, cards you are looking at with
+// naming a card with no name layout, cards you are looking at with
 //           no tray, your move with a refusal: each in a game window; no bar.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -173,7 +173,7 @@ function noBar(c: HTMLElement) {
   ).toBeNull();
 }
 
-describe("F-0222-D · the old question bar's questions in the standard windows", () => {
+describe("the old question bar's questions in the standard windows", () => {
   it("naming a card with no name layout: the naming window, its search box, its results", () => {
     const c = open();
     send(state());

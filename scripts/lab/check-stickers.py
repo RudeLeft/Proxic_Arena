@@ -1,4 +1,4 @@
-"""Spec 0218 -- Unfinity's stickers in real games (Phase 12 Decision 92).
+"""Unfinity's stickers in real games (the owner's choice).
 
     python -I scripts/lab/check-stickers.py <worker.jar> <res> [trace.jsonl]
     python -I scripts/lab/check-stickers.py --self-test

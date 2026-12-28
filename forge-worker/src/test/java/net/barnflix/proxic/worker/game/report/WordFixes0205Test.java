@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0205 -- Gate 9's word, window and mark fixes, on Forge's own cards:
+ * Gate 9's word, window and mark fixes, on Forge's own cards:
  * the glued "fromBoot Nipper" (B4-D2), a locked Room named "Face-down"
  * (B5-D3, both seats, a real face-down card still hidden), "CARDNAME" in a
  * "choose what it does" label (Petals of Insight), the put-back report's
@@ -132,7 +132,7 @@ class WordFixes0205Test {
 
     // --- 1. B4-D2: "Remove a counter fromBoot Nipper." -------------------------------------
 
-    /** F-0205-A -- Forge's own glued words, mended; anything else unchanged. */
+    /** Forge's own glued words, mended; anything else unchanged. */
     @Test
     void removeACounterFromIsSpaced() {
         assertEquals("Remove a counter from Boot Nipper.",
@@ -150,7 +150,7 @@ class WordFixes0205Test {
 
     // --- 2. B5-D3: a locked Room is not "Face-down" ------------------------------------------
 
-    /** F-0205-B -- both doors locked: the Room's own name to both seats, in the snapshot and the worker's words. */
+    /** Both doors locked: the Room's own name to both seats, in the snapshot and the worker's words. */
     @Test
     void aLockedRoomIsNamedToBothSeats() {
         newGame();
@@ -169,7 +169,7 @@ class WordFixes0205Test {
         assertEquals(full, Looking.revealName(room.getView()));
     }
 
-    /** F-0205-B -- HID: a real face-down card stays hidden from the other seat and known to its own (HID-003). */
+    /** HID: a real face-down card stays hidden from the other seat and known to its own (HID-003). */
     @Test
     void aFaceDownCardIsStillHidden() {
         newGame();
@@ -188,7 +188,7 @@ class WordFixes0205Test {
 
     // --- 3. CARDNAME / NICKNAME ----------------------------------------------------------
 
-    /** F-0205-C -- Petals of Insight's "choose what it does" labels say its name. */
+    /** Petals of Insight's "choose what it does" labels say its name. */
     @Test
     void petalsOfInsightsChoicesSayItsName() {
         newGame();
@@ -209,7 +209,7 @@ class WordFixes0205Test {
         assertTrue(labels.get(0).contains("return Petals of Insight to its owner's hand"), labels.get(0));
     }
 
-    /** F-0205-C -- the one helper: the name, and Forge's short name for NICKNAME. */
+    /** The one helper: the name, and Forge's short name for NICKNAME. */
     @Test
     void theNamedHelper() {
         assertEquals("Sacrifice Raffine, Scheming Seer: Raffine deals 1 damage.",
@@ -237,7 +237,7 @@ class WordFixes0205Test {
         return chain;
     }
 
-    /** F-0205-D -- Seek New Knowledge on the bottom, Perish the Thought shuffled in, Brainstorm on top. */
+    /** Seek New Knowledge on the bottom, Perish the Thought shuffled in, Brainstorm on top. */
     @Test
     void putBackSaysWhereTheCardsWent() {
         newGame();
@@ -280,7 +280,7 @@ class WordFixes0205Test {
         return now;
     }
 
-    /** F-0205-E -- a real dash cast: Forge's earlier "AtEOT" mark no longer hides the dash. */
+    /** A real dash cast: Forge's earlier "AtEOT" mark no longer hides the dash. */
     @Test
     void aDashedCreatureLeavesToTheHand() {
         newGame();
@@ -292,7 +292,7 @@ class WordFixes0205Test {
         assertEquals("hand", s.getAsJsonObject("leaves").get("to").getAsString(), s.toString());
     }
 
-    /** F-0205-E -- a real blitz cast: sacrificed at end of turn. */
+    /** A real blitz cast: sacrificed at end of turn. */
     @Test
     void aBlitzedCreatureIsSacrificed() {
         newGame();
@@ -302,7 +302,7 @@ class WordFixes0205Test {
         assertEquals("sacrifice", s.getAsJsonObject("leaves").get("to").getAsString(), s.toString());
     }
 
-    /** F-0205-E -- cast normally: no leaves state. */
+    /** Cast normally: no leaves state. */
     @Test
     void castNormallyItStays() {
         newGame();
@@ -311,7 +311,7 @@ class WordFixes0205Test {
         assertFalse(s != null && s.has("leaves"), String.valueOf(s));
     }
 
-    /** F-0205-E -- one failed read loses only its own state, and is counted (said on the worker's log). */
+    /** One failed read loses only its own state, and is counted (said on the worker's log). */
     @Test
     void oneFailedReadKeepsTheOthers() {
         newGame();

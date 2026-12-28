@@ -1,8 +1,8 @@
 /* Auras and Equipment: tabs on the card they are on. */
 
-/* --- Auras and Equipment: tabs on the host (Phase 10 A-17) --------------- */
+/* --- Auras and Equipment: tabs on the host --------------- */
 
-/* Phase 10 A-17 (owner 2026-11-06): attached cards are tabs on the host's
+/* The owner's choice: attached cards are tabs on the host's
    right edge, the card's height, reading along it; layout() makes the room
    (TAB_W each, fanning past TAB_FAN: each tab's left is set inline). */
 .bf-tags {
@@ -39,7 +39,7 @@
   pointer-events: auto;
   box-shadow: var(--shadow-tag);
 }
-/* Phase 10 A-17 -- Chained on: the tab shows as its card lands on it (after
+/* Chained on: the tab shows as its card lands on it (after
    the chain, 260 ms, and the pull, 560 ms), with a glow; the host pulses. */
 .bf-tag.bf-tab-arrive {
   animation: bf-tab-arrive calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
@@ -62,7 +62,7 @@
 .bf-clink > .bf-card,
 .bf-clink > .bf-flight > .bf-card {
   animation: bf-clink calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
-  /* Spec 0256 (item 10): over its own shadow and its attack or block ring. */
+  /* Over its own shadow and its attack or block ring. */
   animation-composition: add;
 }
 @keyframes bf-clink {

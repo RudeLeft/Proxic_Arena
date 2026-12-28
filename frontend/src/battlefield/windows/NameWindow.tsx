@@ -8,7 +8,7 @@ import { sourceOf } from "./questionWords";
 import type { Common } from "./questionParts";
 
 /**
- * W-12 (Amendment 16, owner 2026-11-04: option A) -- naming a card, beside
+ * W-12 (the owner's choice: option A) -- naming a card, beside
  * the card asking: its own words, and a search for any card's name, each
  * result with its cost and type. The cards on the table it may name glow
  * there: a click names one (GameScreen). The answer is always one of the
@@ -22,7 +22,7 @@ export function NameWindow(
   },
 ) {
   const { decision, board, busy, onAnswer, onSearch } = props;
-  // Spec 0222 (F-WIN-05) -- with no name layout from the game, the question's
+  // (F-WIN-05) with no name layout from the game, the question's
   // own heading and words (it was the old question bar's search box).
   const layout = decision.arrange?.name ?? {
     title: props.heading,
@@ -30,7 +30,7 @@ export function NameWindow(
     objects: [],
   };
   const source = sourceOf(board, decision);
-  // Amendment 20: when the question doesn't say, the card resolving on the stack.
+  // When the question doesn't say, the card resolving on the stack.
   const name = decision.about?.name ?? source?.name ?? board.stack[0]?.name ?? null;
   const [query, setQuery] = useState("");
   // The server trims and caps what it searches for; compare like with like.
@@ -71,7 +71,7 @@ export function NameWindow(
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {/* Spec 0097, item 6 -- a name the card won't take, in red, here where
+      {/* A name the card won't take, in red, here where
           the window asks again (never a grey notice). */}
       {decision.refused && <p className="gs-win-prompt gs-name-refused">{decision.refused}</p>}
       {props.naming && <p className="gs-win-prompt">Naming {props.naming}…</p>}

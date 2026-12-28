@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// PHASE_11 P11-E5 -- the start-up chain, started together. With a session
+// The start-up chain, started together. With a session
 // hint a signed-in page's data, code and lobby connection start beside "who
 // am I"; without one nothing more is asked than before (owner 2026-10-24: a
 // stranger gets the sign-in files and nothing else).
@@ -130,7 +130,7 @@ describe("with the hint", () => {
     ]);
   });
 
-  it("P11-E7/E8: the header pages' code is fetched ahead as preloads, each file once, no data", () => {
+  it("the header pages' code is fetched ahead as preloads, each file once, no data", () => {
     preloadPages(["/play", "/hall"]);
     preloadPages(["/hall"]);
     const links = [...document.head.querySelectorAll("link")].map(
@@ -150,7 +150,7 @@ describe("with the hint", () => {
     expect(document.head.querySelectorAll("link")).toHaveLength(0);
   });
 
-  it("P11-E6: sitting in a room, the game's code then the common mana pictures go ahead one at a time, each once", async () => {
+  it("sitting in a room, the game's code then the common mana pictures go ahead one at a time, each once", async () => {
     document.head.innerHTML = `<script type="application/json" id="pa-early">${JSON.stringify({
       files: ["assets/shell.js", "assets/shell.css", "assets/game.js", "assets/board.css"],
       pages: { "/game": [0, 1, 2, 3] },
@@ -193,7 +193,7 @@ describe("with the hint", () => {
     expect(links()).toHaveLength(0);
   });
 
-  it("P11-E6: once Start match is pressed nothing more is fetched ahead, mid-way or later", async () => {
+  it("once Start match is pressed nothing more is fetched ahead, mid-way or later", async () => {
     document.head.innerHTML = `<script type="application/json" id="pa-early">${JSON.stringify({
       files: ["assets/game.js", "assets/board.css", "assets/more.js"],
       pages: { "/game": [0, 1, 2] },
@@ -214,13 +214,13 @@ describe("with the hint", () => {
     expect(asked).toEqual([]);
   });
 
-  it("P11-E6: pressed before sitting long enough, nothing is fetched ahead at all", async () => {
+  it("pressed before sitting long enough, nothing is fetched ahead at all", async () => {
     gameStarting();
     await preloadGame();
     expect(document.head.querySelectorAll("link")).toHaveLength(0);
   });
 
-  it("P11-E6: a file that fails does not stop the rest", async () => {
+  it("a file that fails does not stop the rest", async () => {
     document.head.innerHTML = `<script type="application/json" id="pa-early">${JSON.stringify({
       files: ["assets/game.js", "assets/more.js"],
       pages: { "/game": [0, 1] },
@@ -271,7 +271,7 @@ describe("with the hint", () => {
     expect(links()).toBe(1);
   });
 
-  it("P11-E6: every common symbol has a picture file", () => {
+  it("every common symbol has a picture file", () => {
     for (const symbol of COMMON_SYMBOLS) expect(commonPictures()).toContain(symbolUrl(symbol));
     expect(commonPictures()).toHaveLength(COMMON_SYMBOLS.length);
   });
@@ -324,7 +324,7 @@ describe("with the hint", () => {
     whoAnswered(user("PLAYER"), "/admin");
     expect(asked.some((a) => a.startsWith("/api/admin/"))).toBe(false);
     whoAnswered(user("ADMIN"), "/admin");
-    // P11-E7: the open tab's lists and the overview, not all seven.
+    // The open tab's lists and the overview, not all seven.
     expect(asked.filter((a) => a.startsWith("/api/admin/"))).toEqual([
       "/api/admin/accounts",
       "/api/admin/invites",
@@ -332,7 +332,7 @@ describe("with the hint", () => {
     ]);
   });
 
-  it("P11-E7: an Admin tab by its address asks that tab's list and the overview", () => {
+  it("an Admin tab by its address asks that tab's list and the overview", () => {
     hint(true);
     whoAnswered(user("ADMIN"), "/admin", "?tab=games");
     expect(asked.filter((a) => a.startsWith("/api/admin/"))).toEqual([
@@ -341,7 +341,7 @@ describe("with the hint", () => {
     ]);
   });
 
-  it("spec 0139: Server and checks by its address asks the overview and the checks, no list", () => {
+  it("Server and checks by its address asks the overview and the checks, no list", () => {
     hint(true);
     whoAnswered(user("ADMIN"), "/admin", "?tab=server");
     expect(asked.filter((a) => a.startsWith("/api/admin/"))).toEqual([adminOverviewAddress()]);
@@ -351,13 +351,13 @@ describe("with the hint", () => {
     ]);
   });
 
-  it("spec 0139: Accounts reads neither the version nor the server's checks early", () => {
+  it("Accounts reads neither the version nor the server's checks early", () => {
     hint(true);
     whoAnswered(user("ADMIN"), "/admin");
     expect(asked.filter((a) => a === "/api/version" || a === "/api/system/status")).toEqual([]);
   });
 
-  it("P11-E7/E8: a header link asks its page's data with the click, an administrator's only for one", () => {
+  it("a header link asks its page's data with the click, an administrator's only for one", () => {
     hint(true);
     window.dispatchEvent(new Event("pointerdown"));
     startVisit("/hall", "", user("PLAYER"));

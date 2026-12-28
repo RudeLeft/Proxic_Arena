@@ -1,12 +1,12 @@
 /* The screen itself, and the vortex while the table loads. */
 
-/* The game screen — PHASE_07 §7.60 and the canvas's Battlefield
+/* The game screen and the canvas's Battlefield
  * artboard. The right-hand column and the top bar are drawn at the
  * canvas's own sizes on a 900-pixel-high board and scaled with the real
  * board (--rail-scale), so the zones cards fly to are where they show. */
 
-/* Spec 0223: every shadow, time and easing curve is named in look-tokens.css.
- * Spec 0225: battlefield.css imports it, once for both sheets (every page with
+/* Every shadow, time and easing curve is named in look-tokens.css.
+ * battlefield.css imports it, once for both sheets (every page with
  * this sheet draws the Board, which brings battlefield.css). */
 
 .gs-screen {
@@ -17,7 +17,7 @@
   color: var(--c-slate-92);
   font-family: var(--pa-text);
 }
-/* Spec 0106 -- with reduce motion, what still plays (a short slide, a fade) is
+/* With reduce motion, what still plays (a short slide, a fade) is
  * not paced: the pace is for movement, and reduce motion has none to slow.
  * (!important: it outranks the inline --pa-pace GameScreen sets from PACE.) */
 @media (prefers-reduced-motion: reduce) {
@@ -38,7 +38,7 @@
   color: var(--c-slate-72);
 }
 
-/* Spec 0065 -- A · Mana vortex (owner 2026-11-07): no logo; the five
+/* A · Mana vortex (owner 2026-11-07): no logo; the five
    symbols orbit with trails on the canvas behind, faster into a swirl,
    and burst into light as the table arrives. The burst plays OVER the
    table, which is already drawn under it: above everything, and never

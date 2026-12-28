@@ -37,8 +37,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0196 (Phase 12 Standard 6; the sigil sheet's "Chosen colour, type or
- * name") -- the card name a permanent named (Pithing Needle, Meddling Mage)
+ * (the sigil sheet's "Chosen colour, type or
+ * name") the card name a permanent named (Pithing Needle, Meddling Mage)
  * is sent as {@code chosenNames}, read from Forge's own {@code getNamedCards},
  * only to a viewer who may identify the card (HID-003).
  */
@@ -121,7 +121,7 @@ class States0196Test {
         return o != null && o.has(key);
     }
 
-    /** F-0196-A -- Pithing Needle's named card is sent; nothing when none was named. */
+    /** Pithing Needle's named card is sent; nothing when none was named. */
     @Test
     void theNamedCardIsSent() {
         newGame();
@@ -141,7 +141,7 @@ class States0196Test {
         assertFalse(has(States.of(needle, seats, false), "chosenNames"));
     }
 
-    /** F-0196-B -- HID-003: a face-down card's chosen name goes to its controller only, from both seats. */
+    /** HID-003: a face-down card's chosen name goes to its controller only, from both seats. */
     @Test
     void aFaceDownCardsNameStaysHidden() {
         newGame();

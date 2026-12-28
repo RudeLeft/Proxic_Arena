@@ -1,4 +1,4 @@
-"""Phase 11 P11-B6 -- moments never seen live: a Class, a Treasure, the
+"""Moments never seen live: a Class, a Treasure, the
 monarch passing back (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-moments.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]

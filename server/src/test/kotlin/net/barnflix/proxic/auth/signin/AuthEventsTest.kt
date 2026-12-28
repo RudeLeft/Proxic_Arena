@@ -33,7 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Authentication events — PHASE_03 §3.94–§3.97.
+ * Authentication events.
  *
  * Deferred at the Phase 3 gate and carried through two more. What
  * existed instead was two lines about sockets opening and closing,
@@ -103,7 +103,7 @@ class AuthEventsTest {
 
     private fun events(): List<String> = lines().filter { it.startsWith("auth event=") }
 
-    /** §3.94 — the events it names, actually emitted. */
+    /** The events it names, actually emitted. */
     @Test
     fun `signing in, out and failing are all recorded`() =
         testApplication {
@@ -141,7 +141,7 @@ class AuthEventsTest {
                 )
             }
 
-            // §3.96 — the attempted email IS recorded, which is
+            // The attempted email IS recorded, which is
             // what makes a brute-force attempt legible.
             assertTrue(
                 recorded.any { it.contains("event=LOGIN_FAILURE") && it.contains("account=r***@") },
@@ -234,7 +234,7 @@ class AuthEventsTest {
         }
 
     /**
-     * §3.95 — never the password, the raw token, the CSRF token or
+     * Never the password, the raw token, the CSRF token or
      * the hash.
      *
      * Checked against everything the server wrote, not just the

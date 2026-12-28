@@ -1,4 +1,4 @@
-// Choose a new password — spec 0026 (owner 2026-10-28).
+// Choose a new password (owner 2026-10-28).
 //
 // The page a password reset email opens (/reset#<code>). Like the join
 // page it is open to a stranger and carries nothing of the signed-in
@@ -20,7 +20,7 @@ import "../shell/base.css";
 export function ResetPage() {
   const { signedIn } = useAuth();
   const navigate = useNavigate();
-  // Spec 0154: the link's account, by its email, shown above the boxes so
+  // The link's account, by its email, shown above the boxes so
   // they know whose password it is.
   const { token, stage, dead, recheck } = useLinkCheck<{ email?: string }>("/api/auth/reset/peek");
   const [password, setPassword] = useState("");

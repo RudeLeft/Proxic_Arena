@@ -13,7 +13,7 @@
    * something near its edge, which slid the whole table up (found on the
    * first live game screen). */
   overflow: clip;
-  /* Spec 0033 — brushed velvet: fine sheen lines over two layers of
+  /* Brushed velvet: fine sheen lines over two layers of
      grain (drawn, no picture files), on the table's green. */
   background:
     repeating-linear-gradient(100deg, rgb(var(--c-white-rgb) / 1.2%) 0 2px, transparent 2px 7px),
@@ -25,7 +25,7 @@
   color: var(--c-grey-92);
 }
 
-/* Spec 0033 — the lit edge: even light in the middle, a deep inner
+/* The lit edge: even light in the middle, a deep inner
    shadow round the play area and a faint gold rim, like an inset top. */
 .bf-felt-edge {
   position: absolute;
@@ -74,7 +74,7 @@
   left: 0;
   top: 0;
   pointer-events: auto;
-  /* Movement (PHASE 7 AMENDMENT 6): a changed box glides there. */
+  /* Movement: a changed box glides there. */
   transition: transform calc(var(--move-ms) * var(--pa-pace, 1)) var(--move-easing);
 }
 /* A new window size is not a move. */
@@ -91,7 +91,7 @@
   }
 }
 
-/* Spec 0094 (owner 2026-11-16, A) -- the reading card: the whole printed
+/* (owner 2026-11-16, A) the reading card: the whole printed
    card of the hand card pointed at, 2.6x, clear of the fan. Never pointed
    at: the pointer stays on the hand card under it. Spec 0170 (Standard 1,
    item 6): a click on it is a click on its own hand card (Board.tsx
@@ -113,7 +113,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .bf-read {
     animation: bf-read-in calc(var(--move-ms) * var(--pa-pace, 1)) var(--move-easing);
-    /* Spec 0253 -- added to the transform that places it. Firefox draws an element
+    /* Added to the transform that places it. Firefox draws an element
        placed by `transform` in the wrong spot while `translate` animates under zoom. */
     animation-composition: add;
   }
@@ -144,7 +144,7 @@
   top: 0;
   transform-origin: 0 0;
 }
-/* Spec 0267 item 4 (Decision 138, A-08) -- the enlarged card with no picture
+/* The owner's choice: the enlarged card with no picture
    shows its whole name and type: a bar too narrow wraps to a second line at
    the usual size, growing over the face (as spec 0266 item 12's window
    picture). The table's small face keeps its one line. */
@@ -161,7 +161,7 @@
   text-overflow: clip;
   overflow-wrap: anywhere;
 }
-/* Spec 0058 -- the cost now, over the printed cost's corner. */
+/* The cost now, over the printed cost's corner. */
 .bf-read-cost {
   position: absolute;
   top: 4.2%;

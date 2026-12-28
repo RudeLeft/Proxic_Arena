@@ -1,4 +1,4 @@
-// Plain words on the player pages -- spec 0114 (F-0114-F), AGENTS TEST-012.
+// Plain words on the player pages -- spec 0114, AGENTS TEST-012.
 //
 // 1. Deck import. The Deck Depot has no upload box, so the two packages go
 //    through the import route with the player's own session
@@ -8,7 +8,7 @@
 //    Lightning Bolt is not a WebP file.", W2-086 / W2-087; "not a PNG, JPEG
 //    or WebP file" before spec 0165). The import stops at the first of the
 //    two (cards are checked before pictures), so they are two packages.
-// 1b. Spec 0165: a package with PNG pictures is refused whole, in one
+// 1b. A package with PNG pictures is refused whole, in one
 //    sentence.
 // 2. The lobby. The host's deck has five Lightning Bolts (an import refuses
 //    five copies itself, so the stored deck is given a fifth in the database,
@@ -19,7 +19,7 @@
 // 3. Signing in too often (W2-114): a made-up email fails ten times on the
 //    sign-in page (the throttle is per email and address, so no real
 //    account is touched) and the eleventh says "about 15 minutes".
-// 4. Admin (W2-082, spec 0244): a player lands in the Lobby and
+// 4. Admin (W2-082): a player lands in the Lobby and
 //    no engine words; the administrator sees "Rules engine".
 //
 // Words are read from roles and data attributes and compared in one place
@@ -61,7 +61,7 @@ const container = process.env.PROXIC_E2E_CONTAINER;
 const WORDS = {
   unknown: "Line 2, Mistyped Goblin: Arena doesn't know this card yet.",
   picture: "The picture for Lightning Bolt is not a WebP file.",
-  /** Spec 0165, the owner's "Message A". */
+  /** The owner's "Message A". */
   oldPictures:
     "This deck's pictures are in an older format that Proxic Arena no longer takes. " +
     "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again.",
@@ -133,7 +133,7 @@ test("deck import: a card Arena doesn't know and a picture that isn't one, in pl
   }
 });
 
-test("deck import: an old Deck Builder's pictures are refused whole, in one sentence (spec 0165)", async ({
+test("deck import: an old Deck Builder's pictures are refused whole, in one sentence", async ({
   page,
 }) => {
   test.skip(!existsSync(oldPictures), "no old-pictures package built");
@@ -207,7 +207,7 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
     await snap(notice, "lobby-five-copies.png");
     await snap(host, "lobby-five-copies-page.png");
     expect(said).toContain(WORDS.copies);
-    // Spec 0232: digits now; the old words never come back.
+    // Digits now; the old words never come back.
     expect(said).not.toMatch(/; |\bfour copies|has five\b/);
   } finally {
     await clearEverything(host);
@@ -252,7 +252,7 @@ test("Admin: a player lands in the Lobby; the administrator sees Rules engine", 
   const admin = await adminContext.newPage();
   try {
     await signInAs(player, secondUser, secondPassword);
-    // Spec 0244 (Decision 107 S3): Admin isn't an option for a player, on any
+    // The owner's choice: Admin isn't an option for a player, on any
     // tab: they land in the Lobby, and nothing of Admin is ever drawn.
     await player.addInitScript(() => {
       const w = window as unknown as { __admin: number };

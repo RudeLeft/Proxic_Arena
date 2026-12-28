@@ -1,4 +1,4 @@
-// Spec 0062 -- a spark of mana for every payment (owner 2026-11-07, canvas
+// A spark of mana for every payment (owner 2026-11-07, canvas
 // "mana-1107", look C · Spark arc).
 //
 // Every mana paid sends a small ball on a high arc, dropping twinkling
@@ -11,7 +11,7 @@
 // spell still face down to them they fly to its back, with no symbols (its
 // cost stays hidden; the game does not even send it).
 //
-// Phase 10: a click or a key hurries the balls to their end, like every
+// A click or a key hurries the balls to their end, like every
 // movement; with reduced motion there is no ball, the symbol just lights.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
@@ -36,13 +36,13 @@ const SPARK_MS = paced(T[480]);
 /** The few sparks thrown out when the ball lands. */
 const BURST_MS = paced(T[340]);
 /** The pips stay this long once their last ball has landed. */
-export const PILL_HOLD_MS = T[600]; // not paced: a wait (spec 0106)
+export const PILL_HOLD_MS = T[600]; // not paced: a wait
 /**
  * However the balls fare, a cast card waits no longer than this for them
  * (a tab in the background may not run them). Their flight is 0.62 s; this
  * is long enough for one filmed at a tenth of the speed.
  */
-export const BALLS_LONGEST_MS = 8000; // not paced: a limit (spec 0106)
+export const BALLS_LONGEST_MS = 8000; // not paced: a limit
 
 /**
  * Each mana's ball (the canvas's colours): a bright core, its body, the glow
@@ -111,7 +111,7 @@ export interface PaymentGroup {
 function group(records: readonly SnapshotPayment[]): PaymentGroup {
   const first = records[0]!;
   const latest = records[records.length - 1]!;
-  // Spec 0183 -- a step taken back (its land untapped) pays nothing any more:
+  // A step taken back (its land untapped) pays nothing any more:
   // its symbols go dark again.
   const back = new Set(records.flatMap((r) => (r.back ? [r.back] : [])));
   return {
@@ -221,7 +221,7 @@ interface Point {
   y: number;
 }
 
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const ease = curveOf(EASE.quadInOut);
 
 /** The arc (look C): a quadratic curve rising [bow] of the distance above the higher end. */
@@ -245,7 +245,7 @@ function centre(el: Element): Point {
 }
 
 /**
- * Spec 0249 -- where [target], a symbol of the casting [card], is once that
+ * Where [target], a symbol of the casting [card], is once that
  * card is at its place: it may still be rising, smaller and lower, or be
  * stepping aside. [board] is the board on the screen, drawn at [scale].
  */
@@ -286,7 +286,7 @@ export function ManaBalls({
   aside = null,
 }: {
   /**
-   * Spec 0091 -- the casting card's step aside: a ball for its pips waits
+   * The casting card's step aside: a ball for its pips waits
    * until it has moved out of the way, and flies to where its pip will be.
    */
   aside?: AsideRun | null;
@@ -354,7 +354,7 @@ export function ManaBalls({
           return;
         }
         const size = Math.max(10, Math.min(26, geometry.cardH * 0.13 * scale));
-        // Spec 0091 -- into the casting card while it steps aside: set off
+        // Into the casting card while it steps aside: set off
         // once it is out of the way, to where its pip is when it lands.
         const run = asideRef.current;
         const now = performance.now();

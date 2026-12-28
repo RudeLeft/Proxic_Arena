@@ -1,4 +1,4 @@
-// Spec 0251 (Decision 116) -- the space left and right of what a game window
+// The owner's choice: the space left and right of what a game window
 // offers, measured on the page: each row of cards, answers, dice or colors
 // inside its window (the cards of a pile, a scry row or a sticker sheet inside its box), and
 // the footer's two ends. Passed whole to `evaluate`, so it uses nothing from

@@ -40,10 +40,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0183 (Phase 12 Decision 54) -- the worker's half of taking back one
+ * The owner's choice: the worker's half of taking back one
  * permanent tapped for mana while paying: the cost goes back to what it was
- * before that mana (F-0183-A), and what can't be taken back says why
- * (F-0183-B). The whole of it, in real games: the Lab's
+ * before that mana, and what can't be taken back says why
+ * . The whole of it, in real games: the Lab's
  * check-mana-take-back.
  */
 class Payment0183Test {
@@ -134,7 +134,7 @@ class Payment0183Test {
         assertEquals(shards, ManaPayment.unpaid(toPay), text + ": the same symbols");
     }
 
-    /** F-0183-A -- the cost after a take-back is the cost before that mana, symbol for symbol. */
+    /** The cost after a take-back is the cost before that mana, symbol for symbol. */
     @Test
     void aTakeBackOwesWhatThatManaPaid() {
         roundTrip("1 R", MagicColor.RED);           // a basic land's red on {R}
@@ -145,7 +145,7 @@ class Payment0183Test {
         roundTrip("W U", MagicColor.WHITE);         // a two-color land's white
     }
 
-    /** F-0183-A -- X: what X was paid with goes back too. */
+    /** X: what X was paid with goes back too. */
     @Test
     void xGivesBackItsColor() {
         ManaCostBeingPaid toPay = cost("X R");
@@ -162,7 +162,7 @@ class Payment0183Test {
         assertTrue(x == null || x.isEmpty(), "nothing counted as paid for X: " + x);
     }
 
-    /** F-0183-B -- a Lotus Petal (sacrificed for its mana) can't be taken back, and says why. */
+    /** A Lotus Petal (sacrificed for its mana) can't be taken back, and says why. */
     @Test
     void sacrificedManaCantComeBack() {
         Game game = game();
@@ -175,7 +175,7 @@ class Payment0183Test {
         assertEquals(ManaPayment.NOT_UNDOABLE, ManaPayment.whyNotBack(one, cost("R"), spell));
     }
 
-    /** F-0183-B -- a Shivan Reef's red (it deals 1 damage too): Forge would undo the mana, not the damage. */
+    /** A Shivan Reef's red (it deals 1 damage too): Forge would undo the mana, not the damage. */
     @Test
     void aPainLandsColorCantComeBack() {
         Game game = game();
@@ -189,7 +189,7 @@ class Payment0183Test {
         assertEquals(ManaPayment.NOT_UNDOABLE, ManaPayment.whyNotBack(one, cost("R"), spell));
     }
 
-    /** F-0183-B -- a Mountain can; not when Forge said no at the tap, nor when its mana went elsewhere. */
+    /** A Mountain can; not when Forge said no at the tap, nor when its mana went elsewhere. */
     @Test
     void aMountainCanUnlessItsManaMoved() {
         Game game = game();
@@ -213,7 +213,7 @@ class Payment0183Test {
         assertNull(ManaPayment.whyNotBack(spent, cost("R"), spell), "its red still floats: it can be taken back");
     }
 
-    /** F-0183-B -- {2/R} paid with green, then its generic paid by another land: that part is finished. */
+    /** {2/R} paid with green, then its generic paid by another land: that part is finished. */
     @Test
     void aPartOtherManaFinishedStays() {
         Game game = game();
@@ -230,7 +230,7 @@ class Payment0183Test {
         assertEquals(ManaPayment.PART_FINISHED, ManaPayment.whyNotBack(green, toPay, spell));
     }
 
-    /** F-0183-B -- the words: no dashes, a reason each, convoke's own. */
+    /** The words: no dashes, a reason each, convoke's own. */
     @Test
     void theWords() {
         assertEquals("It was tapped for convoke. Cancel to start over.", ManaPayment.tappedFor("convoke"));
@@ -241,7 +241,7 @@ class Payment0183Test {
         }
     }
 
-    /** F-0183-C -- the TAP sign on what can be taken back; a click on it is "unpick:card:N". */
+    /** The TAP sign on what can be taken back; a click on it is "unpick:card:N". */
     @Test
     void theSignAndItsAnswer() {
         JsonObject picking = CostPicks.picking(CostPicks.MANA, Map.of("card:7", "Mountain"));

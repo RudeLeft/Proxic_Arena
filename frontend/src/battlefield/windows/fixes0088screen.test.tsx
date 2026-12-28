@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0088 -- the parts that are the game screen's: a report window that
-// stays through the turn line until it is closed (F-0088-B), older reports
-// gathered as rows in the same window, cleared by closing it (F-0088-C), and
+// The parts that are the game screen's: a report window that
+// stays through the turn line until it is closed, older reports
+// gathered as rows in the same window, cleared by closing it, and
 // a library's top card on its tile, glowing when it may be played, a cast
-// rising from it (F-0088-D). The real game screen, its socket replaced,
+// rising from it. The real game screen, its socket replaced,
 // handed the boards the worker sends.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -158,7 +158,7 @@ const report = (n: number, said: string, source: string, extra: Record<string, u
 });
 const opt = report(5, "Bob scried 1 and put it on the bottom.", "Opt");
 
-describe("F-0088-B · a report from the end of a turn stays until it is closed", () => {
+describe("a report from the end of a turn stays until it is closed", () => {
   it("Bob's Opt in Alice's end step: the window stays through the turn line, until she closes it", () => {
     const c = open();
     send(state({ action: opt }));
@@ -203,7 +203,7 @@ describe("F-0088-B · a report from the end of a turn stays until it is closed",
   });
 });
 
-describe("F-0088-C · two fetch lands, then Consider: one window, older reports as rows", () => {
+describe("two fetch lands, then Consider: one window, older reports as rows", () => {
   const delta = report(
     1,
     "Bob searched their library and put Island onto the battlefield, then shuffled.",
@@ -228,7 +228,7 @@ describe("F-0088-C · two fetch lands, then Consider: one window, older reports 
     send(state({ action: consider }));
     expect(c.querySelectorAll(".gs-reveal")).toHaveLength(1);
     const rows = [...c.querySelectorAll<HTMLElement>(".gs-report-row")];
-    // Spec 0172 -- newest first, under the open one.
+    // Newest first, under the open one.
     expect(rows.map((r) => r.dataset["report"])).toEqual(["action:2", "action:1"]);
     expect(rows[1]!.textContent).toContain("Bob · Polluted Delta");
     expect(rows[0]!.textContent).toContain("Bob · Flooded Strand");
@@ -255,7 +255,7 @@ describe("F-0088-C · two fetch lands, then Consider: one window, older reports 
   });
 });
 
-describe("F-0088-D · the top of the library on its tile", () => {
+describe("the top of the library on its tile", () => {
   const top = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
     id,
     seat: 1,
@@ -396,7 +396,7 @@ describe("F-0088-D · the top of the library on its tile", () => {
     )!;
     expect(rise).toBeTruthy();
     const [dx, dy] = (String(rise.frames[0]!.transform).match(/-?[\d.]+/g) ?? []).map(Number);
-    // From its place (spec 0110: the stack's next slot), moved by (dx, dy).
+    // From its place (the stack's next slot), moved by (dx, dy).
     const at = {
       x: parseFloat(cast.style.left) + parseFloat(cast.style.width) / 2 + dx!,
       y: parseFloat(cast.style.top) + parseFloat(cast.style.height) / 2 + dy!,
@@ -426,7 +426,7 @@ describe("F-0088-D · the top of the library on its tile", () => {
     )!;
     expect(rise).toBeTruthy();
     const [dx, dy] = (String(rise.frames[0]!.transform).match(/-?[\d.]+/g) ?? []).map(Number);
-    // From its place (spec 0110: the stack's next slot), moved by (dx, dy).
+    // From its place (the stack's next slot), moved by (dx, dy).
     const at = {
       x: parseFloat(cast.style.left) + parseFloat(cast.style.width) / 2 + dx!,
       y: parseFloat(cast.style.top) + parseFloat(cast.style.height) / 2 + dy!,

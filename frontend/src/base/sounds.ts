@@ -1,4 +1,4 @@
-// Spec 0050 — a soft two-note chime when a question arrives (an invitation,
+// A soft two-note chime when a question arrives (an invitation,
 // a request to join). Nothing else makes a sound. The Sounds switch on the
 // Account page turns it off, in this browser.
 

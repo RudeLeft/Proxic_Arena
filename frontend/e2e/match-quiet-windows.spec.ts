@@ -1,6 +1,6 @@
-// Windows that say less, in a real game -- spec 0109 (F-0109-G), AGENTS TEST-012.
+// Windows that say less, in a real game -- spec 0109, AGENTS TEST-012.
 //
-// Dealt (spec 0098): the host (Alice) holds Swamps, an Island, Walking
+// Dealt: the host (Alice) holds Swamps, an Island, Walking
 // Corpse, Victim of Night and Griptide; the guest (Bob) Forest, Islands,
 // Grizzly Bears and Mist Raven.
 //
@@ -63,7 +63,7 @@ const pkg = join(process.cwd(), "..", "Test Deck", "quiet-windows-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 
-// Spec 0266 item 3 (Decision 134 Q3): the heading names what is chosen, and its
+// The owner's choice: the heading names what is chosen, and its
 // line is said once (was spec 0172's "Choose a target" over the instruction).
 const HEADING = "Choose a Creature That Isn't a Vampire, Werewolf or Zombie";
 
@@ -265,7 +265,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
             const said = (
               (await tray.locator(".gs-reveal-said").allTextContents())[0] ?? ""
             ).trim();
-            // Spec 0172 (Decision 30): who and the card on their own line.
+            // The owner's choice: who and the card on their own line.
             const by = ((await tray.locator(".gs-reveal-by").allTextContents())[0] ?? "").trim();
             const before = await dimmedFrames(page);
             for (const part of [
@@ -304,7 +304,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
               );
             const spot = await emptyTable(page);
             if (spot) {
-              // A raw click on purpose (P11-B7): the subject is an empty spot
+              // A raw click on purpose: the subject is an empty spot
               // on the table, which no element stands for.
               await page.mouse.move(spot.x, spot.y, { steps: 6 });
               await page.mouse.click(spot.x, spot.y);
@@ -537,7 +537,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
     ).toBe(true);
     // 3.
     expect(st.report, "the guest's Griptide window came").not.toBeNull();
-    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    // The owner's choice: who and the card on the WHO line, the sentence without the name.
     expect(st.report!.by).toMatch(/^\S+ · Griptide$/);
     expect(st.report!.said).toBe("Put your Mist Raven on top of your library.");
     expect(st.report!.pointedDim, "pointing across the window never dims the table").toBe(0);

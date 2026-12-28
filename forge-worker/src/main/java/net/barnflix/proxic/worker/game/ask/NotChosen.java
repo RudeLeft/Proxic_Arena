@@ -5,7 +5,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 /**
- * Spec 0104 -- why a card the chooser is shown cannot be chosen: Appetite
+ * Why a card the chooser is shown cannot be chosen: Appetite
  * for Brains shows Bob's whole hand, and under each card it does not allow,
  * the reason ("mana value 1", "a land").
  *

@@ -1,5 +1,5 @@
 // The questions whose answer is a number, in a real game, through the page
-// -- PHASE_09 W-11, Amendment 14 (owner 2026-11-03, canvas
+// (owner 2026-11-03, canvas
 // https://claude.ai/artifact/FSPaHn8XrLy4a5egPdiVuM: option A twice).
 //
 //   X          Fireball, Rolling Thunder, Comet Storm: the dial, "Choose X",
@@ -9,10 +9,10 @@
 //              what each time costs
 //   a number   Harnessed Lightning: "Pay how much energy?", how much there is
 //   the split  Arc Lightning, Rolling Thunder: every target
-//              first (two here), then one window, "Divide N damage" (spec
-//              0177: dealt by REAL clicks on the targets, an orange gem
+//              first (two here), then one window, "Divide N damage"
+//              (dealt by REAL clicks on the targets, an orange gem
 //              each), Done -- and no share asked again
-//   two targets Arc Lightning, Rolling Thunder (Phase 9 Amendment 17):
+//   two targets Arc Lightning, Rolling Thunder:
 //              with two chosen, "Choose up to one more target", "Chosen so far:
 //              ...", a TARGET tag on each; the first time the act button's
 //              "Cancel ..." backs out (the card is back in hand), after that
@@ -20,7 +20,7 @@
 //
 // Each is pictured the first time, and its words written to
 // test-results/seen/numbers.json. Both players use the numbers test deck
-// (protocol/fixtures/numbers-deck), dealt (spec 0098: the stack runs with
+// (protocol/fixtures/numbers-deck), dealt (the stack runs with
 // PROXIC_TEST_DEALS); locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck
@@ -87,7 +87,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
   const tries = new Map<string, number>();
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (spec 0098). Undealt, the bots could go 28 turns without a
+    // DEALT. Undealt, the bots could go 28 turns without a
     // divided spell and the lands for it while a creature was out ("every
     // number question seen (the game ended: ... turn 28.)", CI run
     // 46054823866; ROADMAP's flakes). Each seat opens with lands, a creature
@@ -126,7 +126,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
 
@@ -168,7 +168,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           const most = dial.getByRole("button", { name: /^Most You Can Pay/ });
           if (kind === "announceRequirements") {
             expect(title).toBe("Choose X");
-            // Spec 0258 item 10: the card's words alone; the mana under the dial.
+            // The card's words alone; the mana under the dial.
             expect(says, "the card's words alone").not.toMatch(/You can make/i);
             await expect(dial.locator(".gs-dial-have"), "the mana you have").toHaveText(
               /^You have \d+ mana$/i,
@@ -237,16 +237,16 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           // then waited for a "Chosen so far" line with nothing chosen.
           const chosenNow = await chosenTargets(page);
           if (isTarget && divided && chosenNow >= 2) {
-            // Amendment 17: what is chosen is shown, and the act button
+            // What is chosen is shown, and the act button
             // really cancels -- the first time; then Done goes on.
             const bubble = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
-            // Spec 0267 item 5: one chosen target per line under "Chosen so far:".
+            // One chosen target per line under "Chosen so far:".
             await expect(bubble.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/i);
             await expect(bubble.locator(".gs-targets-chosen-one")).toHaveCount(chosenNow);
             // Below the most, the title says how many more may be. At the most
             // (Rolling Thunder with X = 2: two damage, two targets at most) it
-            // says it is ready (specs 0175, 0177; CI run 48809169164).
-            // Spec 0266 item 3 (Decision 134 Q3): a divided spell's targets are
+            // says it is ready (CI run 48809169164).
+            // The owner's choice: a divided spell's targets are
             // "up to" (any number from one), so the count reads "2 chosen".
             const count = bubble.locator(".gs-pick-count");
             await expect(count).toHaveText("2 chosen");
@@ -261,10 +261,10 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             const done = bubble.locator("button.gs-targets-done");
             await expect(done).toHaveText("Done with 2 Targets");
             const cancel = panel.locator("button.gs-act-cancel");
-            // Spec 0255: "Cancel" on the button, the card's name in its note.
+            // "Cancel" on the button, the card's name in its note.
             await expect(cancel.locator(".gs-act-word")).toHaveText("Cancel");
             await expect(cancel).toHaveAttribute("data-hover-note", `Cancel ${spellName}`);
-            // Spec 0109, item 5: beside your own spell's big card the window
+            // Beside your own spell's big card the window
             // has no card sentence (`.decision-prompt`), so the whole window is read.
             await expect(bubble).not.toContainText("CARDNAME");
             if (!seen.has("chooseTargetsFor")) {
@@ -295,7 +295,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
           );
           // Never a target already chosen: since spec 0176 a click on one
-          // takes it back (Decision 36).
+          // takes it back (the owner's choice).
           const fresh = ':not([data-chosen-target="true"])';
           const them = panel.locator(`.gs-seat-opponent .gs-life.gs-choosable${fresh}`);
           const creature = page.locator(

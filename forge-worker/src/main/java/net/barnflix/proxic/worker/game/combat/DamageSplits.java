@@ -24,7 +24,7 @@ public final class DamageSplits {
     }
 
     /**
-     * How much damage goes where — §6.94.
+     * How much damage goes where
      *
      * Only a choice in the cases Forge says it is: trample with
      * somewhere for the excess to go, more than one blocker, or
@@ -75,8 +75,7 @@ public final class DamageSplits {
             return assigned;
         }
 
-        // Spec 0107 (owner Q5b: the one exception to "you always choose") --
-        // a trampler its own player assigns: the split is made for them,
+        // (owner Q5b: the one exception to "you always choose") a trampler its own player assigns: the split is made for them,
         // unless they changed it with "Change split" and that still fits.
         Combat combat = attacker.getGame().getCombat();
         if (trampleOver && !divides && !blockers.isEmpty() && combat != null && ownAttacker(attacker)) {
@@ -95,7 +94,7 @@ public final class DamageSplits {
             }
             // A plan that no longer fits (an Elf died: Heedless One hits for
             // less) is asked again below, filled in with the usual split
-            // (spec 0107, item 7; owner decision default).
+            // (owner decision default).
             if (made != null) {
                 keptOnBlockers(attacker, blockers, damage, made, defender);
                 return made;
@@ -151,24 +150,24 @@ public final class DamageSplits {
         return fight;
     }
 
-    /** Spec 0107 -- "Change split": a priority option per trampler that can trample over. */
+    /** "Change split": a priority option per trampler that can trample over. */
     public static final String SPLIT = "split:card:";
 
-    /** Spec 0107 -- the attacker is its own player's to assign (not Defensive Formation's defender). */
+    /** The attacker is its own player's to assign (not Defensive Formation's defender). */
     private boolean ownAttacker(Card attacker) {
         Player controller = attacker.getController();
         return controller != null && controller.getView().equals(choices.viewer);
     }
 
     /**
-     * Spec 0107 -- the split is made without asking: when the trampler can
+     * The split is made without asking: when the trampler can
      * trample over (its damage beats its blockers' total lethal: the same
      * test as the stop that offers "Change split"), or when one blocker
      * takes it all (no excess, one blocker: there is nothing to choose).
      * Two or more blockers and no excess: which of them dies is a real
      * choice with no "Change split" offered, so it is asked as today.
      *
-     * Spec 0162 -- [walker], when not null, is the planeswalker a trampler
+     * [walker], when not null, is the planeswalker a trampler
      * over planeswalkers attacks, which Forge puts last in [blockers]. It is
      * not a blocker: the test is the real blockers' (so an unblocked one is
      * always made for the player, and one blocker plus the walker is the
@@ -186,7 +185,7 @@ public final class DamageSplits {
     }
 
     /**
-     * Spec 0162 (CR 702.19c) -- the planeswalker [attacker] tramples over
+     * (CR 702.19c) the planeswalker [attacker] tramples over
      * to its controller, or null: Forge's own test in
      * Combat.assignAttackersDamage (the "Trample:Planeswalker" keyword and a
      * planeswalker, not a battle, as what it attacks). When there is one,
@@ -201,7 +200,7 @@ public final class DamageSplits {
     }
 
     /**
-     * Spec 0162 -- what [attacker]'s damage is split among, as Forge will
+     * What [attacker]'s damage is split among, as Forge will
      * hand it over at damage: its blockers, then the planeswalker it
      * tramples over (spec 0107's split covered the blockers only, so a plan
      * made at declare blockers never fit and the player was asked again).
@@ -215,7 +214,7 @@ public final class DamageSplits {
         return order;
     }
 
-    /** Who the damage past the split goes to: the walker's controller when it tramples over (spec 0162). */
+    /** Who the damage past the split goes to: the walker's controller when it tramples over. */
     private static GameEntity splitDefender(Card attacker, Combat combat) {
         return trampledWalker(attacker, combat) != null ? combat.getDefenderPlayerByAttacker(attacker)
                 : combat.getDefenderByAttacker(attacker);
@@ -231,7 +230,7 @@ public final class DamageSplits {
     }
 
     /**
-     * Spec 0107 (Q5b) -- the usual split: each blocker in Forge's order its
+     * The usual split: each blocker in Forge's order its
      * lethal (deathtouch 1, damage already marked counted: {@link #lethal},
      * Forge's own reading), the rest to the defender. Lethal-first holds by
      * construction (CR 702.19b), and Forge checks the map it is given.
@@ -252,7 +251,7 @@ public final class DamageSplits {
         return out;
     }
 
-    /** Spec 0107 -- the usual split as the page reads it: {"blockers": [n...], "player": n}. */
+    /** The usual split as the page reads it: {"blockers": [n...], "player": n}. */
     static com.google.gson.JsonObject usualJson(Card attacker, Iterable<Card> blockers, int damage) {
         java.util.Map<Card, Integer> split = usualSplit(attacker, blockers, damage);
         com.google.gson.JsonObject out = new com.google.gson.JsonObject();
@@ -266,13 +265,13 @@ public final class DamageSplits {
     }
 
     /**
-     * Spec 0107 -- the attackers [player] may change the split of now: on its
+     * The attackers [player] may change the split of now: on its
      * own turn, at declare blockers, each of its attackers with trample that
      * is blocked and whose damage beats its blockers' total lethal (it can
      * trample over). Only the public board: trample, the blocks, power and
      * damage marked -- never a hand (Risks 2).
      *
-     * Spec 0162 (owner 2026-12-07, "Add the choice") -- a trampler over
+     * (owner 2026-12-07, "Add the choice") a trampler over
      * planeswalkers attacking a planeswalker too, blocked or NOT: blocked,
      * when its damage beats its blockers' total lethal (some can go past
      * them, to the walker or beyond); unblocked, when it beats the walker's
@@ -320,9 +319,9 @@ public final class DamageSplits {
         return out;
     }
 
-    /** Spec 0107 -- the "Change split" option's fight: today's, plus the split made for the player. */
+    /** The "Change split" option's fight: today's, plus the split made for the player. */
     public static com.google.gson.JsonObject splitFight(Card attacker, Combat combat) {
-        // Spec 0162: the planeswalker trampled over is in it, last.
+        // The planeswalker trampled over is in it, last.
         forge.game.card.CardCollectionView blockers = damageOrder(attacker, combat);
         int damage = attacker.getNetCombatDamage();
         com.google.gson.JsonObject fight =
@@ -332,12 +331,12 @@ public final class DamageSplits {
     }
 
     /**
-     * Spec 0107 -- "Change split" chosen: today's damage question for
+     * "Change split" chosen: today's damage question for
      * [attacker], asked now; the answer is kept (DamagePlans) for damage.
      * Nothing goes to Forge: it is not a game action.
      */
     public void changeSplit(Card attacker, Combat combat) throws InterruptedException {
-        // Spec 0162: the planeswalker trampled over is split to as Forge will
+        // The planeswalker trampled over is split to as Forge will
         // hand it over at damage (last), so the plan fits there; the player
         // past it is the walker's controller.
         forge.game.card.CardCollectionView blockers = damageOrder(attacker, combat);
@@ -356,7 +355,7 @@ public final class DamageSplits {
     }
 
     /**
-     * Spec 0107 (Q5c A) -- trample was possible and the extra was kept on
+     * (Q5c A) trample was possible and the extra was kept on
      * the blockers (only by a split the player made, never the usual
      * one): the defending player's report (ActionReports, TRAMPLE_KEPT).
      */
@@ -413,7 +412,7 @@ public final class DamageSplits {
             // damage as it chooses may give the player any of it.
             if ((trampleOver && allLethal(attacker, blockers, assigned)) || (divides && defender != null)) {
                 labels.put("damage:defender", String.valueOf(defender)
-                        // Spec 0113 (W1-221) -- "(trample)" only when it is trample.
+                        // "(trample)" only when it is trample.
                         + ": " + assigned.getOrDefault(null, 0) + " damage so far"
                         + (trampleOver && allLethal(attacker, blockers, assigned) ? " (trample)" : ""));
             }

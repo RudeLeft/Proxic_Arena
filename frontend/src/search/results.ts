@@ -122,7 +122,7 @@ export class Results {
     });
   }
 
-  /** One printing for a result list (spec 0274: what Pictures and List show of it). */
+  /** One printing for a result list (what Pictures and List show of it). */
   printing(p: number): PagePrinting {
     const { file, cardOf, setOf, colorsMask } = this.index;
     const c = cardOf[p]!;
@@ -150,10 +150,10 @@ export class Results {
   }
 
   /**
-   * Spec 0274 -- List sorted by a heading, as the Windows app's table sorts
+   * List sorted by a heading, as the Windows app's table sorts
    * (mtgdb/search/results.py table_sort_key): by the column, then the name;
-   * equal rows keep the results' own order, either way round. Spec 0286: every
-   * column, and Rarity from common to mythic (Canvas 86).
+   * equal rows keep the results' own order, either way round. Every
+   * column, and Rarity from common to mythic.
    */
   sorted(results: Int32Array, column: ColumnKey, descending: boolean): Int32Array {
     const { file, cardOf, setOf, colorsMask } = this.index;

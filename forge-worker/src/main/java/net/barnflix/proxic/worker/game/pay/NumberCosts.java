@@ -1,7 +1,7 @@
 package net.barnflix.proxic.worker.game.pay;
 
 /**
- * Phase 9 W-11 (Amendment 14) -- what a number costs, for the dial: X filled
+ * What a number costs, for the dial: X filled
  * in ("{X}{R}" with X = 3 is "{3}{R}"), or a kicker paid n times on top of
  * the spell ("{0}" and "{2}" three times is "{6}"). Mana symbols as Forge
  * writes them; the generic part is summed, everything else kept in order.

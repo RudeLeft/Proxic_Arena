@@ -1,9 +1,9 @@
-"""Priority stops: one rule, and nothing but passing. Spec 0035 (was PHASE_07 §7.53, AMENDMENT 13).
+"""Priority stops: one rule, and nothing but passing. Spec 0035 (was PHASE_07 §7.53).
 
     python -I scripts/lab/check-stops.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game against Forge, both seats following
-the one stops rule the server turns on for every player (spec 0035).
+the one stops rule the server turns on for every player.
 
   quiet      an eight-turn game asks fewer priority questions than a game
              without the rule, and none with an empty stack outside the
@@ -21,22 +21,22 @@ the one stops rule the server turns on for every player (spec 0035).
              resolves it; seat 2 (nothing to respond with) is not asked
   window-none  the same Bolt with nothing left to respond with: passed for,
              no window (respond above: the OPPONENT's Bolt is never a window)
-  end-step   F-0035-A: seat 2 holds Ambush Viper (flash); seat 1 never
+  end-step   seat 2 holds Ambush Viper (flash); seat 1 never
              attacks: seat 2 is asked at seat 1's end step and casts it --
              and not before seat 1's combat, when nothing could attack; seat
              1 (lands only) is never asked on seat 2's turn
-  before-attack  F-0035-B: seat 1 has Grizzly Bears; seat 2, holding Bolt,
+  before-attack  seat 1 has Grizzly Bears; seat 2, holding Bolt,
              is asked before the attack only while a Bear could attack, and
              its Bolt there kills one
-  upkeep-only  F-0035-C: Augur of Skulls ("sacrifice: discard two, only
+  upkeep-only  Augur of Skulls ("sacrifice: discard two, only
              during your upkeep") is offered in its controller's upkeep, and
              used; no upkeep stop before there is one
-  altar      F-0035-D: seat 2 has Ashnod's Altar and a Bear and nothing it
+  altar      seat 2 has Ashnod's Altar and a Bear and nothing it
              could cast: seat 1's Bolt at the Bear asks seat 2, the Altar
              among its options
-  force      F-0035-E: seat 2 holds only Force of Will and no land: seat 1's
+  force      seat 2 holds only Force of Will and no land: seat 1's
              Bolt asks seat 2 (the free cost, exiling a blue card)
-  ninjutsu   F-0035-F: seat 1 attacks with a Ninja nobody can block, holding
+  ninjutsu   seat 1 attacks with a Ninja nobody can block, holding
              another and {1}{U} untapped: after blocks it is asked, a
              Ninjutsu among its options
 
@@ -55,7 +55,7 @@ ARG = sys.argv[3] if len(sys.argv) > 3 else ""
 TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
 ONLY = [a for a in sys.argv[3:] if a != TRACES]
 
-# Spec 0035: the moments the rule stops at with an empty stack, by whose
+# The moments the rule stops at with an empty stack, by whose
 # turn it is (a card that works only in one step adds that step).
 OWN_STOPS = {"MAIN1", "COMBAT_DECLARE_ATTACKERS", "COMBAT_DECLARE_BLOCKERS", "MAIN2"}
 THEIR_STOPS = {"COMBAT_BEGIN", "COMBAT_DECLARE_ATTACKERS", "COMBAT_DECLARE_BLOCKERS", "END_OF_TURN"}
@@ -206,7 +206,7 @@ def bolt_game(name, seat2, wait_for_answer=False):
             st["seat2_asked_after"] += 1
             if stack:
                 st["seat2_on_stack"] += 1
-                # Spec 0005: the OPPONENT's spell is never a response window.
+                # The OPPONENT's spell is never a response window.
                 st.setdefault("seat2_window", []).append(f.get("window") is True)
         if kind == "chooseSpellAbilityToPlay":
             land = g.play_land(f)
@@ -268,7 +268,7 @@ def nothing():
 
 
 def window(spare):
-    """Spec 0005: your own spell on top is a response window, when you could respond."""
+    """Your own spell on top is a response window, when you could respond."""
     g = game("window" if spare else "window-none", BOLTS, BEARS)
     st = {"cast": None, "own_stack_asks": [], "seat2_asks": 0, "after": None}
 
@@ -330,7 +330,7 @@ def window(spare):
 
 
 def end_step():
-    """F-0035-A: a flash creature at the opponent's end step, when they did not attack."""
+    """A flash creature at the opponent's end step, when they did not attack."""
     g = game("end-step", [("Forest", 60)], [("Forest", 30), ("Ambush Viper", 30)])
     st = {"seat2_on_their_turn": collections.Counter(), "seat1_on_their_turn": 0, "cast": None}
 
@@ -369,7 +369,7 @@ def end_step():
 
 
 def before_attack():
-    """F-0035-B: Bolt before they attack, and only while something could attack."""
+    """Bolt before they attack, and only while something could attack."""
     g = game("before-attack", BEARS, BOLTS)
     st = {"asked": 0, "asked_with_nothing_able": 0, "bolted": None, "bears_before": None, "aim": None}
 
@@ -414,7 +414,7 @@ def before_attack():
 
 
 def upkeep_only():
-    """F-0035-C: an ability that works only in your upkeep is offered there."""
+    """An ability that works only in your upkeep is offered there."""
     g = game("upkeep-only", [("Swamp", 30), ("Augur of Skulls", 30)], [("Forest", 60)])
     st = {"upkeep_asks_without": 0, "upkeep_offers": 0, "used": None}
 
@@ -516,7 +516,7 @@ def stack_answer(name, seat2, offered, needs=()):
 
 
 def ninjutsu():
-    """F-0035-F: Ninjutsu after blocks on your turn."""
+    """Ninjutsu after blocks on your turn."""
     g = game("ninjutsu", [("Island", 36), ("Ninja of the Deep Hours", 24)], [("Forest", 60)])
     st = {"attacked": None, "asked_after_blocks": [], "offered": False, "held_back": []}
 

@@ -34,10 +34,10 @@ export function playOpening(
   const { opening, playedOpening, where, g, openingDelay, before, items, elements, setMarks } =
     update;
 
-  // Spec 0074 -- each tile's number as its cards leave and land: the
+  // Each tile's number as its cards leave and land: the
   // number it showed, then each change at its moment (popping), on the
   // board's animation clock (a click hurries it with the cards).
-  // Spec 0089 (Q2 A) -- before the first turn: the libraries count the
+  // Before the first turn: the libraries count the
   // deal down and a mulligan's seven (or a put-back) up, card by card, with
   // a rising "−7" / "+7" / "+1" by the tile; the other player's backs go
   // into their library and come back (by place: which back is which is
@@ -65,7 +65,7 @@ export function playOpening(
           { offset: 0.7, opacity: 1, transform: `translate(-50%, calc(-50% - ${21 * k}px))` },
           { offset: 1, opacity: 0, transform: `translate(-50%, calc(-50% - ${30 * k}px))` },
         ],
-        duration: T[1100], // not paced: a number to read (spec 0106)
+        duration: T[1100], // not paced: a number to read
         delay: at + openingDelay,
         text: `${n > 0 ? "+" : "−"}${Math.abs(n)}`,
         of: `library:${side}`,

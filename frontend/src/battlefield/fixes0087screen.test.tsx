@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0087 -- the parts that are the game screen's: the Graveyard and Exile
+// The parts that are the game screen's: the Graveyard and Exile
 // tiles glow while they hold a card someone may still use from there, and a
 // card cast from a fan beside a plate rises from where it stood in the fan
 // (your own, the other player's, and a suspended card cast for free a board
@@ -170,7 +170,7 @@ const giant = {
 const startOf = (c: HTMLElement) => {
   const rise = riseOf(c);
   if (!rise) return null;
-  // CastingCard draws it at its place (spec 0110: the stack's next slot)
+  // CastingCard draws it at its place (the stack's next slot)
   // and starts it moved by (dx, dy).
   const [dx, dy] = (String(rise.frames[0]!.transform).match(/-?[\d.]+/g) ?? []).map(Number);
   const el = rise.element as HTMLElement;
@@ -182,7 +182,7 @@ const startOf = (c: HTMLElement) => {
 // The column starts at x 1672 at this size; the fan stands just left of it.
 const RAIL_X = 1920 - 0.1471 * (16 / 9) * 947;
 
-describe("F-0087-A · the tiles glow while they hold a card someone may play from there", () => {
+describe("the tiles glow while they hold a card someone may play from there", () => {
   it("Alice's Exile tile glows with Light Up the Stage's card in it; her Graveyard tile does not", () => {
     const c = open();
     send(state({ exile: [{ ...firebolt, ...ALICE }] }));
@@ -219,7 +219,7 @@ describe("F-0087-A · the tiles glow while they hold a card someone may play fro
   });
 });
 
-describe("F-0087-B · cast from the fan rises from where it stood there", () => {
+describe("cast from the fan rises from where it stood there", () => {
   it("your own cast from the fan (the replay: nothing clicked) sets off from the fan, not the tile", () => {
     const c = open();
     send(state({ exile: [{ ...giant, ...ALICE }] }));
@@ -259,7 +259,7 @@ describe("F-0087-B · cast from the fan rises from where it stood there", () => 
   });
 });
 
-describe("F-0087-D · at zero the suspended card is cast for free from the fan", () => {
+describe("at zero the suspended card is cast for free from the fan", () => {
   it("it leaves the fan as its last counter goes, and is cast a board later, still from there", () => {
     const c = open();
     const vision = {
@@ -322,11 +322,11 @@ describe("F-0087-D · at zero the suspended card is cast for free from the fan",
   });
 });
 
-// Amendment 3 (owner 2026-11-15, option A: "no window, the glowing card is
-// the cue") -- on your move, a card you may cast from a pile is not asked
+// (owner 2026-11-15, option A: "no window, the glowing card is
+// the cue") on your move, a card you may cast from a pile is not asked
 // about in a window: its fan card breathes like a hand card and a click on
 // it casts it. An option the board draws nothing for still opens the window.
-describe("Amendment 3 · your move opens no window for a fan card; the click casts it", () => {
+describe("your move opens no window for a fan card; the click casts it", () => {
   const thinkTwice = {
     ...firebolt,
     id: "card:55",

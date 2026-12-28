@@ -30,7 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 // One open game connection: what the page sends on it, and its end when it falls behind or closes.
 
 /**
- * P11-D6 -- [connection]'s queue fell behind (SendQueue.kt, QueueLimits):
+ * [connection]'s queue fell behind (SendQueue.kt, QueueLimits):
  * nothing more is queued for it. Closed with 4002 "behind" if the close can
  * still be written within [BEHIND_CLOSE_MS], and the session ended either way,
  * so a page that stopped reading cannot hold it open. The page reconnects as
@@ -69,7 +69,7 @@ internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
 }
 
 /**
- * §3.35 -- [work] on a game connection for as long as its sign-in lasts: one
+ * [work] on a game connection for as long as its sign-in lasts: one
  * ended meanwhile (signed out everywhere, a new password, the account
  * disabled) ends the connection within [every], as the lobby's does. A
  * database that does not answer ends nothing.
@@ -103,14 +103,14 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.whil
 /** How often an open game connection's sign-in is asked for again, as the lobby's is. */
 internal val STILL_SIGNED_IN = 30.seconds
 
-/** P11-D6 -- the close code of a connection that fell behind (protocol/README.md). */
+/** The close code of a connection that fell behind (protocol/README.md). */
 const val BEHIND_CODE: Short = 4002
 
-/** P11-D6 -- how long the close of a connection that fell behind may take to be written and answered. */
+/** How long the close of a connection that fell behind may take to be written and answered. */
 private const val BEHIND_CLOSE_MS = 2_000L
 
 /**
- * P11-D4 -- MATCH_RESYNC on one connection. Nothing in it is acted on (§6.100):
+ * MATCH_RESYNC on one connection. Nothing in it is acted on:
  * `have` is written to the log line only, as numbers. At most one a second is
  * answered; more are ignored, the first of them logged.
  */
@@ -158,8 +158,8 @@ internal class Resyncs(
 private const val RESYNC_GAP_MS = 1_000L
 
 /**
- * P11-D4 -- one line per connection as it closes: its boards, as deltas and
- * whole by why (the measure counts them). P11-D6 -- and its queue: the most
+ * One line per connection as it closes: its boards, as deltas and
+ * whole by why (the measure counts them). And its queue: the most
  * messages waiting at once and the longest one waited (spec 0119's numbers).
  */
 internal fun boardsSent(
@@ -182,7 +182,7 @@ private val json = Json { ignoreUnknownKeys = true }
 /**
  * One message from a browser.
  *
- * §6.100 — the ONLY things read from it are the decision id and
+ * The ONLY things read from it are the decision id and
  * the chosen action. Not `seat`, not `userId`, not a Forge player
  * id, not a state version: those are the server's to know, and a
  * client that could supply them could answer for somebody else or
@@ -212,7 +212,7 @@ internal fun handle(
             }
         }
 
-        // P6-AG — search a question's options. Only the decision id
+        // Search a question's options. Only the decision id
         // and the text are read; who is searching is the session's.
         // Results come back later, as DECISION_OPTIONS.
         "DECISION_SEARCH" -> {
@@ -223,7 +223,7 @@ internal fun handle(
             runtime.search(matchId, userId, decisionId, query)?.let { searchRefusedMessage(decisionId, it) }
         }
 
-        // PHASE_07 §7.55 — nothing is read from it at all: who
+        // Nothing is read from it at all: who
         // concedes is the session's, and for their own seat only.
         "CONCEDE" -> {
             when (val refusal = runtime.concede(matchId, userId)) {
@@ -232,7 +232,7 @@ internal fun handle(
             }
         }
 
-        // Spec 0088 (Q3 C) — the player closed their report window, which
+        // The player closed their report window, which
         // showed reports up to `upTo` (a stamp the worker gave). Only that
         // is read: whose window it was is the session's. No reply.
         "REPORTS_CLOSED" -> {
@@ -241,11 +241,11 @@ internal fun handle(
             null
         }
 
-        // Spec 0054 — the other player has been offline long enough:
+        // The other player has been offline long enough:
         // the player still here ends the game, as the other's
         // concession, so the game names the winner. Nothing but the
         // type is read: who is away, and for how long, is the server's.
-        // Spec 0120 (D8) -- "away" is the GAME connection's drop.
+        // "away" is the GAME connection's drop.
         "END_FOR_AWAY" -> {
             val live = runtime.liveMatch(matchId) ?: return awayEndMessage("UNREACHABLE")
             awayEndMessage(live.endForAway(userId))

@@ -1,4 +1,4 @@
-// A CI-speed local run (PHASE_11 P11-B7): browser specs with every page's CPU
+// A CI-speed local run: browser specs with every page's CPU
 // slowed (Chrome's own throttling, frontend/e2e/cpu-slowdown.ts) and in the
 // company CI gives them -- each named spec with the spec that runs just
 // before it on its CI machine (ci/tests/browser-shard.mjs deals the game specs over

@@ -29,7 +29,7 @@ export function startPageFiles(path: string): void {
 }
 
 /**
- * P11-E7/E8 -- the code of the pages at [paths] (the header's), fetched
+ * The code of the pages at [paths] (the header's), fetched
  * ahead once the page in hand is drawn, so a first click on one waits only
  * for its data. The same preload links as above, one download each, kept by
  * the browser like any built file; called only inside the shell, where the
@@ -87,7 +87,7 @@ let gameAhead: Promise<void> | null = null;
 let pressed = false;
 
 /**
- * P11-E6 -- the game's code, then the common mana pictures, fetched ahead
+ * The game's code, then the common mana pictures, fetched ahead
  * while the player sits in a room (shell/Shell.tsx `useGameAhead`), so
  * "Start match" opens the game on what the browser already has. The same
  * preloads as the header pages' (above): one download each, kept like any
@@ -116,7 +116,7 @@ function fetchGame(): Promise<void> {
     .catch(() => undefined); // the pictures come with the game, as before
 }
 
-/** P11-E6 -- Start match pressed (useRoomRequests.ts): stop fetching the game ahead (`pressed`). */
+/** Start match pressed (useRoomRequests.ts): stop fetching the game ahead (`pressed`). */
 export function gameStarting(): void {
   pressed = true;
 }
@@ -147,7 +147,7 @@ export function dropStyles(): void {
   styles = [];
 }
 
-/** Every file this page has fetched ahead, its link since taken out (P11-E6): asked again only if it failed. */
+/** Every file this page has fetched ahead, its link since taken out: asked again only if it failed. */
 const askedAhead = new Set<string>();
 
 function preload(href: string, rel: string, as?: string, drop = false, done?: () => void): void {

@@ -1,5 +1,4 @@
-// The From a list window -- spec 0278 (Phase 13 step 8, Decision 154, Canvas
-// 80). From a list in Your decks opens it (Q1 C): the new deck's name, a big
+// The From a list window (the owner's choice). From a list in Your decks opens it (Q1 C): the new deck's name, a big
 // box for the list, the live reading beside it (Q3 A), Upload a .txt file, and
 // Make the deck, which always makes a new deck (Q2 A). A .txt file dropped on
 // the box is read as Upload reads it (Q5 B). Each line that names no card is
@@ -28,7 +27,7 @@ import {
   saveLines,
 } from "./workingDecks";
 
-/** Read again this long after typing stops (Canvas 80 Q2 A). */
+/** Read again this long after typing stops. */
 const READ_AFTER_MS = 300;
 const NOT_TEXT = "That isn't a .txt decklist.";
 const NOT_MADE = "The deck could not be made just now. Try again.";

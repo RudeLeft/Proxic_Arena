@@ -1,10 +1,10 @@
-// Authentication client — PHASE_03 §3.65–§3.76.
+// Authentication client.
 //
 // UI-free on purpose, like status.ts and decks.ts: the rules worth
 // testing, such as "what happens when a session expires", should be
 // checkable without a browser.
 //
-// §3.24: nothing here stores a token. The session lives in an
+// Nothing here stores a token. The session lives in an
 // HttpOnly cookie the page cannot read, and the only authentication
 // state the app holds is "who the server says I am", refetched from
 // the server rather than remembered.
@@ -13,15 +13,15 @@ import { learnAvatars } from "../ui/knownAvatars";
 
 export interface AuthUser {
   userId: string;
-  /** Spec 0154 — your own email, what you sign in with (only ever your own). */
+  /** Your own email, what you sign in with (only ever your own). */
   email?: string | null;
   displayName: string;
   role: string;
-  /** P11-E2 — your avatar's name ("avatar-07"); absent for the default picture. */
+  /** Your avatar's name ("avatar-07"); absent for the default picture. */
   avatar?: string | null;
 }
 
-/** §3.73 — loading is a real state, not "unauthenticated yet". */
+/** Loading is a real state, not "unauthenticated yet". */
 export type AuthState =
   | { status: "loading" }
   | { status: "authenticated"; user: AuthUser }
@@ -32,13 +32,13 @@ export interface LoginFailure {
   detail: string;
 }
 
-/** A request that never reached the server, as every page says it (spec 0262, deep dive 6 C-13). */
+/** A request that never reached the server, as every page says it. */
 export const NETWORK_FAILURE: LoginFailure = {
   errorCode: "NETWORK",
   detail: "The server could not be reached.",
 };
 
-/** The CSRF token, from the cookie the server left readable (§3.51). */
+/** The CSRF token, from the cookie the server left readable. */
 export function csrfToken(): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(/(?:^|;\s*)proxicarena_csrf=([^;]+)/);
@@ -80,8 +80,8 @@ export async function postJson(path: string, body: unknown): Promise<Response | 
 }
 
 /**
- * Told when any API answers 401 (spec 0240: §3.74's message was written and
- * never reached) or 403 (spec 0244: the role may have been taken away).
+ * Told when any API answers 401 (§3.74's message was written and
+ * never reached) or 403 (the role may have been taken away).
  */
 const refusedTo = new Set<(status: number) => void>();
 
@@ -98,14 +98,14 @@ export function heard(response: Response): Response {
   return response;
 }
 
-/** §3.72 — authoritative state, asked of the server. */
+/** Authoritative state, asked of the server. */
 export async function fetchAuthState(fetchFn: typeof fetch = fetch): Promise<AuthState> {
   try {
     const response = await fetchFn("/api/auth/me", { credentials: "same-origin" });
     // 204: not signed in -- the server tells a stranger nothing more
     // (owner 2026-10-24).
     //
-    // Spec 0240 -- with the CSRF cookie still here, somebody WAS signed in and
+    // With the CSRF cookie still here, somebody WAS signed in and
     // the session has ended since: signing out takes both cookies away
     // (AUTHENTICATION.md "Cookies"). Sign in then says why.
     if (response.status === 204 && csrfToken() !== null)
@@ -161,7 +161,7 @@ export async function login(
   const failure: LoginFailure = {
     errorCode: payload?.errorCode ?? (refused ? "INVALID_CREDENTIALS" : "SIGN_IN_FAILED"),
     // The server's own sentence. Never "no such user" — the server
-    // does not say that, and the page must not invent it (§3.44).
+    // does not say that, and the page must not invent it.
     detail:
       payload?.detail ??
       (refused
@@ -185,7 +185,7 @@ export async function logout(fetchFn: typeof fetch = fetch): Promise<boolean> {
 }
 
 /**
- * §3.34 — end every session, on every device, including this one.
+ * End every session, on every device, including this one.
  *
  * Null when it failed: the sessions elsewhere are still live, and the
  * caller says so.
@@ -202,7 +202,7 @@ export async function logoutEverywhere(fetchFn: typeof fetch = fetch): Promise<n
 }
 
 /**
- * §3.74 — did this response mean the session ended?
+ * Did this response mean the session ended?
  *
  * A 401 from any API call means the session expired or was revoked
  * while the page was open. The page clears its state and sends the

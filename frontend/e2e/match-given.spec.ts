@@ -1,4 +1,4 @@
-// Spec 0182 (Phase 12 Standard 6 step (b); Decision 50 D3 and D4) -- given
+// Spec 0182 (Phase 12 Standard 6 step (b); the owner's choice) -- given
 // abilities and the size on the card, in a real game page on the real
 // server (TEST-003):
 //
@@ -244,7 +244,7 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     const orange = await pt.locator(".dmg").evaluate((e) => getComputedStyle(e).color);
     expect(orange).toBe("rgb(255, 106, 42)");
     await expect(pt).toHaveAttribute("data-hover-note-line", "7/7 with 2 damage");
-    // A rare kind: its number and a plain counter picture (spec 0265); the
+    // A rare kind: its number and a plain counter picture; the
     // battle's defense in its bar; the flying counter once.
     const quest = card(guest, QUESTER).locator("[data-counter='QUEST']");
     await expect(quest).toHaveText("4");

@@ -1,4 +1,4 @@
-// Spec 0017 — the type scale is the only way to size text (F-0017-A).
+// The type scale is the only way to size text.
 //
 // Every `font-size` in the app's stylesheets is one of the scale's
 // steps (styles.css), and every typeface is one of the shared ones.
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { APP_SHEETS, sheetParts } from "./test-css";
 
-// Spec 0171 (Phase 12 Standard 2 item 6) -- the board's own sheet too: the
+// The board's own sheet too: the
 // 11px count and the never-shipped "Inter" got in because it was not read.
 const SHEETS = [
   "styles.css",
@@ -25,18 +25,18 @@ const SHEETS = [
   ...sheetParts("battlefield/game.css"),
   ...sheetParts("battlefield/board/battlefield.css"),
 ];
-// Spec 0288 (Decision 165): eight sizes on the screen, two faces, three weights. The rail is
+// The owner's choice: eight sizes on the screen, two faces, three weights. The rail is
 // drawn 1.2 times on a 1080-high screen: its two own steps are 12 and 48 there.
 const STEPS = ["xs", "md", "base", "lg", "xl", "2xl", "rail", "life", "result"];
 
-// Spec 0226: a battlefield sheet names its weights and line heights from look-tokens.css;
+// A battlefield sheet names its weights and line heights from look-tokens.css;
 // read with the values put back, a `font:` shorthand says what it said.
 const read = (path: string) =>
   withLookTokens(readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), "utf8"));
 
 /**
- * Every value a declaration of [property] has in [css], with its line. Spec
- * 0171: a value written over several lines (prettier splits a long `font:`)
+ * Every value a declaration of [property] has in [css], with its line.
+ * A value written over several lines (prettier splits a long `font:`)
  * counts too, its spaces closed up; comments are not declarations.
  */
 function values(css: string, property: string): { line: number; value: string }[] {
@@ -52,20 +52,20 @@ function values(css: string, property: string): { line: number; value: string }[
 
 const onTheScale = new RegExp(`^var\\(--pa-size-(${STEPS.join("|")})\\)$`);
 const onACard = /^calc\(var\(--card-h\) \* [0-9.]+\)$/;
-// Spec 0103, item 6 (owner 2026-11-17, Q7 A) -- "Bigger text": a step on the
+// The owner's choice: "Bigger text": a step on the
 // scale, times the switch's one factor (1, or 1.25 when it is on).
 const scaledStep = new RegExp(
   `^calc\\(var\\(--pa-size-(${STEPS.join("|")})\\) \\* var\\(--bf-text-scale, 1\\)\\)$`,
 );
 
-// Spec 0171 -- a `font:` shorthand: [weight] size[/line-height] face, the size
+// A `font:` shorthand: [weight] size[/line-height] face, the size
 // a step or a card multiple, the face one of the shared ones (a page sheet's
 // `, inherit` fallback allowed).
 const shorthandOk = new RegExp(
   `^([0-9]{3} )?(var\\(--pa-size-(${STEPS.join("|")})\\)|calc\\(var\\(--card-h\\) \\* [0-9.]+\\))( ?/ ?[0-9.]+)? var\\(--pa-(text|card)(, inherit)?\\)$`,
 );
-// Spec 0171 -- battlefield.css's sizes that follow what they sit in: text on
-// a card times "Bigger text" (spec 0103), the P/T's own 1em times it, and the
+// battlefield.css's sizes that follow what they sit in: text on
+// a card times "Bigger text", the P/T's own 1em times it, and the
 // figure inside a mana symbol (0.6 of the symbol).
 const RELATIVE = new Set([
   "calc(1em * var(--bf-text-scale, 1))",
@@ -94,7 +94,7 @@ describe("the type scale", () => {
           !RELATIVE.has(value),
       );
       expect(off, `sizes off the scale in ${sheet}`).toEqual([]);
-      // The `font:` shorthand sizes text too, and names a face (spec 0171: both
+      // The `font:` shorthand sizes text too, and names a face (both
       // from the shared ones -- a step or a card multiple, and a --pa- face).
       const shorthand = values(read(sheet), "font").filter(
         ({ value }) => value !== "inherit" && !shorthandOk.test(value),
@@ -112,7 +112,7 @@ describe("the type scale", () => {
       );
       // Only styles.css itself names the faces, in their variables (and the
       // shipped faces' own @font-face rules: the card title, spec 0032, and
-      // Inter, spec 0288).
+      // Inter).
       expect(typed, `hand-typed typeface in ${sheet}`).toEqual([]);
     });
 

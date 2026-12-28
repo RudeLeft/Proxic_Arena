@@ -19,10 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0070, Amendment 1 -- the "seen" eye (F-0070-G, F-0070-H). Bob (seat
+ * The "seen" eye. Bob (seat
  * 2) revealed card:20 and card:21 from his hand to Alice (seat 1), as
  * Duress does. The game itself is proven by scripts/lab/check-seen-hands.py.
- * Spec 0245 -- and the looker's own list, which must be the same whichever
+ * And the looker's own list, which must be the same whichever
  * card left unseen (scripts/lab/check-seen-worlds.py plays both games).
  */
 class SeenHandsTest {

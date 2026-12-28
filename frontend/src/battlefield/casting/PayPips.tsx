@@ -5,9 +5,9 @@ import { litShadow, type PayPip } from "./manaBalls";
 
 /** The board fills its container and lays itself out for that size. */
 /**
- * Spec 0062 -- every symbol of the cost being paid for an ability or trigger,
- * each lit as it is paid, in that mana's colour. Spec 0254 (Decision 120) --
- * small circles under its own card, a casting spell's cost row (no words),
+ * Every symbol of the cost being paid for an ability or trigger,
+ * each lit as it is paid, in that mana's colour.
+ * The owner's choice: small circles under its own card, a casting spell's cost row (no words),
  * and a generic circle shows the symbol of the mana that paid it (a Forest's
  * tree) and keeps it; unpaid, it stays a dim grey circle.
  */

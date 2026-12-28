@@ -19,7 +19,7 @@ import javax.sql.DataSource
 private val SHA256 = Regex("^[0-9a-f]{64}$")
 
 /**
- * Spec 0022 -- `{"real_cards/Pongify [PLC].webp": "<sha-256>", ...}`, or null
+ * `{"real_cards/Pongify [PLC].webp": "<sha-256>", ...}`, or null
  * when the text is anything else: a name that is not a picture's, or a
  * value that is not a lowercase SHA-256.
  */
@@ -31,7 +31,7 @@ internal fun picturesNamed(text: ByteArray): Map<String, String>? {
     val named = mutableMapOf<String, String>()
     for ((member, value) in parsed) {
         val sha = (value as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
-        // A card picture, or (spec 0051) an art crop, as the package files them.
+        // A card picture, or an art crop, as the package files them.
         val isPicture =
             PackageInspector.isPictureIn("real_cards/", member, PackageInspector.IMAGE_EXTENSIONS) ||
                 PackageInspector.isPictureIn(PackageInspector.CROP_DIRECTORY, member, PackageInspector.CROP_EXTENSIONS)
@@ -42,7 +42,7 @@ internal fun picturesNamed(text: ByteArray): Map<String, String>? {
 }
 
 /**
- * Spec 0022 -- of [hashes], the pictures used by a deck [ownerUserId] owns,
+ * Of [hashes], the pictures used by a deck [ownerUserId] owns,
  * with each one's size. Shared by the import and the Deck Builder's "which
  * do you have" question, so the two can never disagree.
  */
@@ -84,13 +84,13 @@ internal fun ownedPictures(
 }
 
 /**
- * Spec 0051 -- the pictures a package brings, by name: card pictures
+ * The pictures a package brings, by name: card pictures
  * (`real_cards/`) and their art crops (`art_crops/`).
  */
 internal class Artwork(
     val pictures: MutableMap<String, StoredArt>,
     val crops: MutableMap<String, StoredArt>,
-    /** Spec 0215 -- the names (front and back faces, lowercase) whose pictures are not kept. */
+    /** The names (front and back faces, lowercase) whose pictures are not kept. */
     val skipped: Set<String> = emptySet(),
 ) {
     fun mapFor(member: String): MutableMap<String, StoredArt> {
@@ -130,7 +130,7 @@ private fun DeckImporter.storeArtwork(
     val problems = mutableListOf<String>()
     ZipFile(upload).use { zip ->
         for (member in inspected.imageEntries + inspected.cropEntries) {
-            // Spec 0215 -- a picture only a left-out sideboard card wears is not kept.
+            // A picture only a left-out sideboard card wears is not kept.
             if (frontNameOf(member) in into.skipped) continue
             val extracted = File(staging, "art-${into.pictures.size + into.crops.size}")
             // At most one byte past the limit, so ArtStore refuses an
@@ -142,7 +142,7 @@ private fun DeckImporter.storeArtwork(
                 }
             }
             when (val stored = artStore.store(extracted, member)) {
-                // Spec 0114: the sentence alone, never its code in front;
+                // The sentence alone, never its code in front;
                 // the code and the file go to the log.
                 is ArtResult.Rejected -> {
                     log.info("picture {} refused: {}", member, stored.code)
@@ -161,7 +161,7 @@ private fun DeckImporter.storeArtwork(
 
 /**
  * Store the package's pictures, then file the ones it names as already
- * sent (spec 0022); the refusal, or null when every picture is usable.
+ * sent; the refusal, or null when every picture is usable.
  */
 internal fun DeckImporter.artwork(
     upload: File,
@@ -192,7 +192,7 @@ internal fun DeckImporter.artwork(
 }
 
 /**
- * Spec 0022 -- read `pictures.json` and file each picture it names,
+ * Read `pictures.json` and file each picture it names,
  * returning the ones the owner does not hold.
  *
  * Held means: the stored scan exists AND one of the owner's own decks
@@ -225,7 +225,7 @@ private fun DeckImporter.heldPictures(
     val held = ownedPictures(dataSource, ownerUserId, named.values.toSet())
     val problems = mutableListOf<String>()
     for ((member, sha) in named) {
-        // Spec 0215 -- nor one named for it.
+        // Nor one named for it.
         if (frontNameOf(member) in into.skipped) continue
         val face = pictureKeyOf(member)
         val map = into.mapFor(member)

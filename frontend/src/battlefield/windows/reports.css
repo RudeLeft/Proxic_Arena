@@ -1,12 +1,12 @@
 /* What was shown or done: the report windows. */
 
-/* Spec 0045 -- the cards a player was shown (RevealTray.tsx): a tray along
+/* The cards a player was shown (RevealTray.tsx): a tray along
    the bottom, or the top while a question's window holds the bottom. Not a
    .gs-win: it asks nothing, and the scripted games find questions by it. */
 .gs-reveal {
   position: absolute;
   z-index: var(--layer-reports);
-  /* Spec 0071 -- above the resting hand: RevealTray sets the bottom from the
+  /* Above the resting hand: RevealTray sets the bottom from the
      layout (reportBottom); this is only where nothing has measured yet. */
   bottom: 12px;
   transform: translateX(-50%);
@@ -31,7 +31,7 @@
   font-weight: normal;
   line-height: var(--lh-1-15);
 }
-/* Phase 9 Amendment 12 -- who did it: their picture, name and card, then the sentence. */
+/* Who did it: their picture, name and card, then the sentence. */
 .gs-reveal-who {
   display: flex;
   align-items: center;
@@ -42,7 +42,7 @@
   flex: none;
   display: inline-flex;
 }
-/* Spec 0057, item 7 -- why a card was revealed (a cost). */
+/* Why a card was revealed (a cost). */
 .gs-reveal-why {
   margin: var(--space-4) 0 0;
   font-size: var(--pa-size-md);
@@ -78,7 +78,7 @@
   width: 150px;
   height: 209px;
 }
-/* Spec 0075 -- a picture that is not a card (a colour chosen, a coin
+/* A picture that is not a card (a colour chosen, a coin
    flipped), on a card-sized plate so it lines up with the cards beside it. */
 .gs-reveal-mark {
   box-sizing: border-box;
@@ -130,7 +130,7 @@
   font-size: var(--pa-size-md);
   color: var(--c-slate-81);
 }
-/* Spec 0112 -- a sacrifice window's first line: what the players before you
+/* A sacrifice window's first line: what the players before you
    sacrificed, in the report style (medallion, WHO · CARD, the sentence, the
    pictures), above your own question. */
 .gs-earlier {
@@ -168,7 +168,7 @@
   font-weight: var(--weight-600);
   font-size: var(--pa-size-md);
 }
-/* Spec 0088 (Q3 C) -- older reports gathered in the same window: one line
+/* Older reports gathered in the same window: one line
    each at the top (medallion, WHO · CARD, the sentence; spec 0191 took its small picture),
    the newest in full below; a click opens one. Amendment 1: at most three
    rows (older ones drop off), so they never scroll. */
@@ -215,7 +215,7 @@
 .gs-report-row-words .gs-reveal-by {
   font-size: var(--pa-size-xs);
 }
-/* Spec 0191 (Decision 63) -- the folded line's sentence in the windows'
+/* The owner's choice: the folded line's sentence in the windows'
    reading text, 16 px (was the card font, 14 px bold);
    no small picture at its right. */
 .gs-report-row-said {

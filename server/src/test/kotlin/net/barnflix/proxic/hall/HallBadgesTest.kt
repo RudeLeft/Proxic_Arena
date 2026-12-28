@@ -11,9 +11,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0135 -- the fifteen new badges and seven new records, from the games
- * already saved. F-0135-A: for each, a game list that just earns it and one
- * that just misses it. F-0135-B: a game ended by a concession earns no badge
+ * The fifteen new badges and seven new records, from the games
+ * already saved. For each, a game list that just earns it and one
+ * that just misses it. A game ended by a concession earns no badge
  * and sets no record.
  */
 class HallBadgesTest {
@@ -77,7 +77,7 @@ class HallBadgesTest {
         turn: Int = 10,
     ) = (1..n).map { game(by, over, by, turn = turn) }
 
-    // --- F-0135-A, badges -------------------------------------------------
+    // --- , badges -------------------------------------------------
 
     @Test
     fun `First Blood -- the first win earns it, a draw does not`() {
@@ -320,7 +320,7 @@ class HallBadgesTest {
             mapOf(
                 "first-blood" to Tier.COMMON,
                 "games" to Tier.COMMON,
-                // Spec 0141: Nemesis up to Legendary.
+                // Nemesis up to Legendary.
                 "nemesis" to Tier.LEGENDARY,
                 "season-champion" to Tier.LEGENDARY,
             ),
@@ -366,7 +366,7 @@ class HallBadgesTest {
         assertTrue(view.has("Old", "first-blood"), "Old is on the wall, and the page counts them without a face")
     }
 
-    // --- F-0135-A, records ------------------------------------------------
+    // --- , records ------------------------------------------------
 
     @Test
     fun `Most games played -- a tie goes to whoever got there first`() {
@@ -463,10 +463,10 @@ class HallBadgesTest {
         assertEquals(games.first().endedAt.toString(), again.at)
     }
 
-    // --- F-0135-B, concessions ---------------------------------------------
+    // --- , concessions ---------------------------------------------
 
     @Test
-    fun `F-0135-B a game ended by a concession earns no badge`() {
+    fun `a game ended by a concession earns no badge`() {
         fun conceded(
             won: String = "Pat",
             turn: Int = 10,
@@ -506,7 +506,7 @@ class HallBadgesTest {
     }
 
     @Test
-    fun `F-0135-B a game ended by a concession sets no record`() {
+    fun `a game ended by a concession sets no record`() {
         val base =
             listOf(
                 game("Pat", "Ash", "Pat", minutes = 30),

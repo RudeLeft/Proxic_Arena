@@ -10,7 +10,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0048 (owner 2026-11-01) — the Admin purge: one player's finished
+// The owner's choice: the Admin purge: one player's finished
 // games, finished games before a date, or a fresh start for production
 // that keeps the accounts and clears everything else the owner listed
 // (games and their recordings, decks and their pictures, rooms, reports,
@@ -98,7 +98,7 @@ class AdminPurge(
         val gone =
             dataSource.inTransaction { connection ->
                 if (scope == PurgeScope.Everything) {
-                    // Spec 0241: no game starts while the rows go. The launcher
+                    // No game starts while the rows go. The launcher
                     // takes a setup and its room before it writes a game, so
                     // the tables are held in that order; then it is asked again,
                     // because one may have started since the count above.
@@ -201,7 +201,7 @@ class AdminPurge(
                     buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
                 }
             }
-        // Spec 0144 -- a fresh start keeps the accounts, so it keeps when each was last here.
+        // A fresh start keeps the accounts, so it keeps when each was last here.
         LastSeen
             .keepSignIns(connection, "TRUE")
         connection.createStatement().use { statement ->
@@ -224,7 +224,7 @@ class AdminPurge(
         }
 
     companion object {
-        /** Spec 0115 (W3-030) -- why a purge waits, and what to do; the route says the same. */
+        /** Why a purge waits, and what to do; the route says the same. */
         const val GAME_RUNNING = "A game is being played. Wait for it to end."
 
         /** A game that is over, whatever its ending (never LAUNCHING or RUNNING). */
@@ -237,7 +237,7 @@ class AdminPurge(
         private val FRESH_START =
             listOf(
                 "DELETE FROM match",
-                // Spec 0158 -- the lobby's kept chat (a game's went with its match).
+                // The lobby's kept chat (a game's went with its match).
                 "DELETE FROM chat_message",
                 "DELETE FROM room",
                 "DELETE FROM imported_deck",

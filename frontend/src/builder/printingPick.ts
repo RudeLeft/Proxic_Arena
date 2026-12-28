@@ -1,10 +1,10 @@
-// Spec 0274 (Phase 13 step 5, Decision 150 Q5 B) -- a card's printings for
+// The owner's choice: a card's printings for
 // the Deck Builder's printings window, and which one is picked.
 //
 // UI-free. GET /api/cards/printings names every printing of a card, newest
 // first (server cards/CardsByName.kt). The printing a card gets when added
 // without choosing (the result's + and the window's first pick) is the
-// newest English paper printing that has a picture (Decision 141 Q2): the
+// newest English paper printing that has a picture (the owner's choice): the
 // same order as the server's own default (deck/builder/BuilderCards.kt
 // defaultPrinting).
 
@@ -20,7 +20,7 @@ export interface WindowPrinting {
   artist: string;
   lang: string;
   paper: boolean;
-  /** Scryfall gives it a picture (Decision 141: a printing without one is greyed). */
+  /** Scryfall gives it a picture (the owner's choice: a printing without one is greyed). */
   hasPicture: boolean;
   /** Its second face has its own picture: Flip shows it. */
   backFace: boolean;
@@ -31,7 +31,7 @@ export interface CardPrintings {
   name: string;
   /** Newest first. */
   printings: WindowPrinting[];
-  /** Spec 0292 -- the formats it can be played in, by how many copies a deck may hold. */
+  /** The formats it can be played in, by how many copies a deck may hold. */
   formats: { copies: string; formats: string[] }[];
 }
 
@@ -56,7 +56,7 @@ export async function printingsOf(
 const binary = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * Decision 141 Q2 -- the newest English paper printing that has a picture
+ * The owner's choice: the newest English paper printing that has a picture
  * (English first, then newest, then set and number); null when no paper
  * printing has a picture.
  */
@@ -100,7 +100,7 @@ export function lineOf(name: string, printing: WindowPrinting): WorkingLine {
 }
 
 /**
- * Spec 0292 (Decision 169 Q1 A) -- the deck line a result's + makes: the
+ * The owner's choice: the deck line a result's + makes: the
  * printing on show, [id], or the default one when that has no picture; null
  * when no printing has one.
  */
@@ -110,7 +110,7 @@ export function printingToAdd(card: CardPrintings, id: string): WorkingLine | nu
   return printing && lineOf(card.name, printing);
 }
 
-/** Spec 0292 -- a card of this layout has a second side with a picture of its own. */
+/** A card of this layout has a second side with a picture of its own. */
 export const hasBack = (layout: string | null) =>
   ["transform", "modal_dfc", "double_faced_token", "reversible_card", "art_series"].includes(
     layout ?? "",

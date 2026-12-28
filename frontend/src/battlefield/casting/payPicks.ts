@@ -1,4 +1,4 @@
-// Spec 0070 (owner 2026-11-09) -- click-to-pay Ribbons. A cost paid by
+// The owner's choice: click-to-pay Ribbons. A cost paid by
 // picking cards one at a time (tap five Elves, sacrifice two Mountains,
 // return an Island...) marks each card the moment it is picked: a Ribbon in
 // the cost's colour (since Amendment 1 a corner sign, PaySign.tsx), and a card picked to tap leans 5 degrees
@@ -21,7 +21,7 @@ export interface PayMark {
   /** The answer that un-picks it ("unpick:card:12"). */
   actionId: string;
   /**
-   * Spec 0210 -- picked for a mana payment (a land, mana rock or mana
+   * Picked for a mana payment (a land, mana rock or mana
    * creature tapped while "Pay the mana" is asked; since spec 0210b a
    * creature or artifact tapped for Convoke, Improvise or Waterbend). Spec
    * 0183's call (Decision 84 for the convoked): such a
@@ -50,7 +50,7 @@ function toneOf(tone: string): PayTone {
   return (PAY_TONES as readonly string[]).includes(tone) ? (tone as PayTone) : "other";
 }
 
-/** No card picked to pay: one map, so "none" is never a new object (spec 0131). */
+/** No card picked to pay: one map, so "none" is never a new object. */
 export const NO_MARKS: ReadonlyMap<string, PayMark> = new Map();
 
 /** Each card picked so far for the cost being paid, by object id ("card:12"). */
@@ -68,8 +68,8 @@ export function payMarks(decision: Decision | null | undefined): ReadonlyMap<str
 }
 
 /**
- * Spec 0210 -- whether [decision] pays a cost's mana: the mana payment ("Pay
- * the mana") or, since spec 0210b (Decision 84), the creatures and artifacts
+ * Whether [decision] pays a cost's mana: the mana payment ("Pay
+ * the mana") or, since spec 0210b (the owner's choice), the creatures and artifacts
  * tapped to help pay it (Convoke, Improvise, Waterbend: the worker's
  * `chooseCardsForConvokeOrImprovise`, asked for nothing else). Their picks
  * wear the TAP sign and no numbered gem. A cost that taps as a cost
@@ -89,11 +89,11 @@ export function paysMana(decision: Decision | null | undefined): boolean {
  * answer travels. Dropped this long after the last question if no new
  * one comes (the next question normally replaces them at once).
  */
-export const PAY_HOLD_MS = T[1500]; // not paced: a wait (spec 0106)
+export const PAY_HOLD_MS = T[1500]; // not paced: a wait
 
 /**
  * The marks with [objectId] picked for the cost [picking] describes; [mana]
- * when the question answered is the mana payment (spec 0210, `paysMana`).
+ * when the question answered is the mana payment (`paysMana`).
  */
 export function withPick(
   marks: ReadonlyMap<string, PayMark>,

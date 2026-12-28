@@ -1,13 +1,13 @@
-// The Admin page — PHASE_07 §7.67, Amendment 9, over the Admin API;
+// The Admin page §7.67, Amendment 9, over the Admin API;
 // spec 0010 (owner 2026-10-24): five tiles, and one list at a time.
-// Spec 0139 (owner 2026-12-03): the full width (up to 1,800 px), a title row
+// The owner's choice: the full width (up to 1,800 px), a title row
 // with the server's health on the right, and the sections down the left in
 // four titled groups (People, Play, Help, Server) in place of the tab row;
 // Status's rows folded into "Server and Checks".
 //
 // Showing this page only to administrators is the courtesy; the server
-// refusing every admin route to anybody else is the protection (§7.62,
-// §3.19). A player who types /admin is sent to the Lobby (AdminOnly.tsx),
+// refusing every admin route to anybody else is the protection
+// . A player who types /admin is sent to the Lobby (AdminOnly.tsx),
 // and the API answers 403 whatever they try.
 //
 // Owner decision 15 is visible here on purpose: no password is asked
@@ -52,7 +52,7 @@ const REFRESH_MS = 30_000;
 type Message = { ok: boolean; text: string } | null;
 
 /**
- * Spec 0139 — the sections, in four titled groups down the left. The ids are
+ * The sections, in four titled groups down the left. The ids are
  * the addresses' `?tab=` as before, so links and reloads land where they did.
  */
 const GROUPS = [
@@ -68,19 +68,19 @@ const GROUPS = [
     tabs: [
       { id: "rooms", label: "Rooms" },
       { id: "games", label: "Games" },
-      // Spec 0048 — the Belt, Reset the Belt, and the purge.
+      // The Belt, Reset the Belt, and the purge.
       { id: "records", label: "Belt and Records" },
     ],
   },
-  // Spec 0039 — players' reports of problems and their ideas.
+  // Players' reports of problems and their ideas.
   { label: "Help", tabs: [{ id: "reports", label: "Reports" }] },
   {
     label: "Server",
     tabs: [
       { id: "server", label: "Server and Checks" },
-      // Spec 0268 (Canvas 73 q1 A) — Arena's card list and its picture copy.
+      // (Canvas 73 q1 A) Arena's card list and its picture copy.
       { id: "cards", label: "Cards and Pictures" },
-      // Spec 0014 amendment 1 — the account invitations are emailed from.
+      // The account invitations are emailed from.
       { id: "email", label: "Email Account" },
     ],
   },
@@ -90,7 +90,7 @@ const TABS: readonly { id: TabId; label: string }[] = GROUPS.flatMap(
   (group): readonly { id: TabId; label: string }[] => group.tabs,
 );
 
-// P11-E7 — each list is kept for the tab (kept.ts) under its own key, read
+// Each list is kept for the tab (kept.ts) under its own key, read
 // when its section is open, and drawn from what was kept until the read lands.
 const KEY: Record<AdminList | "overview", string> = {
   accounts: "admin/accounts",
@@ -126,7 +126,7 @@ export default function AdminPage() {
   const asked = params.get("tab");
   const tab: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : "accounts";
 
-  // P11-E7 — the open section's lists and the numbers; nothing else is read
+  // The open section's lists and the numbers; nothing else is read
   // until they are in (`readAhead`, below).
   const needs = new Set<AdminList>(ADMIN_TAB_LISTS[tab]);
   const keyIf = (list: AdminList) => (needs.has(list) ? KEY[list] : null);
@@ -226,10 +226,10 @@ export default function AdminPage() {
     lobby.presence.filter((p) => p.awaySince).length,
   );
   const started = Math.max(0, numbers.gamesToday - numbers.didNotStart);
-  // Spec 0240: a number nobody has overview yet is "—", never 0.
+  // A number nobody has overview yet is "—", never 0.
   const unread = overview === undefined;
   const NONE = { value: "—", sub: "\u00a0" };
-  // Spec 0139: plainer words ("4 games, and 15 that never started").
+  // Plainer words ("4 games, and 15 that never started").
   const tiles: { key: string; value: number | string; sub: string }[] = [
     {
       key: "Online now",
@@ -268,7 +268,7 @@ export default function AdminPage() {
     },
   ];
   const invitesWaiting = overview?.invitesWaiting ?? 0;
-  // Spec 0139: the counts beside each section; anything waiting for you in gold.
+  // The counts beside each section; anything waiting for you in gold.
   const counts: Record<TabId, { text: string; gold?: boolean }> = {
     accounts:
       invitesWaiting > 0
@@ -293,7 +293,7 @@ export default function AdminPage() {
           <div>
             <h1 className="pa-page-title">Admin</h1>
           </div>
-          {/* Spec 0139: the server's health, seen from every section. */}
+          {/* The server's health, seen from every section. */}
           <div className="pa-page-actions">
             <HealthWord server={server} failed={overviewData.failed} />
           </div>
@@ -339,7 +339,7 @@ export default function AdminPage() {
                       onClick={() => choose(t.id)}
                     >
                       <span className="pa-admin-tab-name">{t.label}</span>
-                      {/* Spec 0039 — new reports, in red, from every section. */}
+                      {/* New reports, in red, from every section. */}
                       {t.id === "reports" && (overview?.newReports ?? 0) > 0 ? (
                         <span className="pa-admin-tab-new">{overview!.newReports} new</span>
                       ) : (
@@ -351,7 +351,7 @@ export default function AdminPage() {
                           </span>
                         )
                       )}
-                      {/* A problem shows from every section (spec 0020). */}
+                      {/* A problem shows from every section. */}
                       {t.id === "server" && server && !serverHealthy(server) && (
                         <span className="pa-admin-tab-alert" />
                       )}
@@ -432,10 +432,10 @@ export default function AdminPage() {
                     keepDays={overview?.keepDays ?? null}
                     live={lobby.connection}
                   />
-                  {/* Spec 0155 Amendment 1 — the Discord box; its badge is the Discord line. */}
+                  {/* The Discord box; its badge is the Discord line. */}
                   <DiscordPanel />
                 </div>
-                {/* Spec 0056, 0139 (review #13) — hold new games before an update. */}
+                {/* (review #13) hold new games before an update. */}
                 <UpdateWaitingPanel />
               </div>
             )}

@@ -37,19 +37,19 @@ import java.util.*;
 import java.util.function.Predicate;
 
 /**
- * The Strategy A adapter base — PHASE_06 §6.20, from PHASE_0A §0A.6.
+ * The Strategy A adapter base §6.20, from PHASE_0A §0A.6.
  *
  * PORTED from the Phase 0A spike, not rewritten. §6.20 requires the
  * ACCEPTED Forge architecture, and this is it: the file Phase 0A
  * generated and proved a real game against.
  *
  * ISO-003 asks whether copied code still matches. It does: when the
- * pin moved to forge-2.0.16 (583714b8, spec 0129) these signatures were
+ * pin moved to forge-2.0.16 (583714b8) these signatures were
  * regenerated from THAT jar by javap rather than transcribed. The
  * build fails loudly if Forge ever disagrees, which is the check
  * that matters more than reading.
  *
- * Phase 0A §0A.6 — GENERATED Strategy A adapter base.
+ * GENERATED Strategy A adapter base.
  *
  * Every one of Forge's 112 abstract PlayerController declarations is
  * overridden here with a LOUD failure. Generated from `javap` output
@@ -71,9 +71,9 @@ import java.util.function.Predicate;
  * behavioural hole into a visible list.
  *
  * DO NOT hand-edit. Regenerate if the Forge pin moves, with
- * scripts/engine/generate-controller-base.py (spec 0129); the diff is then
+ * scripts/engine/generate-controller-base.py; the diff is then
  * the decision-surface change. Each stub passes its own arguments to
- * `loud` (PHASE_08 P8-G, 2026-10-23), so a regeneration keeps that.
+ * `loud`, so a regeneration keeps that.
  */
 public abstract class GeneratedControllerBase extends PlayerController {
 
@@ -149,8 +149,8 @@ public abstract class GeneratedControllerBase extends PlayerController {
     }
 
     /**
-     * The card a question is about, from the question's own arguments --
-     * PHASE_08 P8-G, "names the card that asked".
+     * The card a question is about, from the question's own arguments
+     * P8-G, "names the card that asked".
      *
      * The stack alone is not enough: a question asked as a creature
      * enters (Space Beleren's sectors) comes after its spell has left

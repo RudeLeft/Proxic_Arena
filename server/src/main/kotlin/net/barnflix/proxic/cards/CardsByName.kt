@@ -8,7 +8,7 @@ import java.sql.ResultSet
 
 /**
  * One line's printing: the one it names, else that set's, else the whole
- * line as a name: a paper printing, or a digital-only card's (spec 0292).
+ * line as a name: a paper printing, or a digital-only card's.
  */
 internal fun Connection.resolve(spec: String): FoundPrinting? {
     val tagged = SET_TAG.matchEntire(spec)
@@ -30,7 +30,7 @@ internal fun Connection.resolve(spec: String): FoundPrinting? {
         val any = Scope(paperOnly = false, allowNonCard = false)
         number?.let { n ->
             byName(name, set, n, any)
-                // Spec 0278: a printing with no picture (an Art Series card) is found, to be swapped and named.
+                // A printing with no picture (an Art Series card) is found, to be swapped and named.
                 ?: byName(name, set, n, any.copy(allowNonCard = true))?.takeUnless { p -> p.hasPicture }
         } ?: byName(name, set, null, any)
     } ?: byName(spec, null, null, Scope(paperOnly = true, allowNonCard = false))
@@ -38,9 +38,9 @@ internal fun Connection.resolve(spec: String): FoundPrinting? {
 }
 
 /**
- * Decision 141 Q3 -- the printing a picture-less one is swapped for: that
+ * The owner's choice: the printing a picture-less one is swapped for: that
  * set's best with a picture, else the newest English paper one with a
- * picture (Decision 141 Q2, as the page picks it: printingPick.ts); null when no
+ * picture (the owner's choice: as the page picks it: printingPick.ts); null when no
  * printing of the card has one yet (the deck then waits for it).
  */
 internal fun Connection.withPicture(printing: FoundPrinting): FoundPrinting? {
@@ -70,7 +70,7 @@ internal fun faceless(printing: FoundPrinting): FoundPrinting {
 private data class Scope(
     val paperOnly: Boolean,
     val allowNonCard: Boolean,
-    /** Spec 0278: only printings with a picture. */
+    /** Only printings with a picture. */
     val pictured: Boolean = false,
 )
 

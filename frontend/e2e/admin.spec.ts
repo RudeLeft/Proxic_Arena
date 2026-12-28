@@ -1,5 +1,4 @@
-// The Admin page, through real clicks — PHASE_07 §7.67, §7.68,
-// Amendment 9.
+// The Admin page, through real clicks.
 //
 // §7.68 asks for two things in particular: a player cannot reach any
 // admin route (proved against the API here as well as by the page),
@@ -62,11 +61,11 @@ const menuItem = (row: ReturnType<typeof accountRow>, words: string | RegExp) =>
 const done = (page: Page) => page.locator(".pa-admin-message.pa-notice-ok");
 const refusedMessage = (page: Page) => page.locator(".pa-admin-message.pa-notice-bad");
 
-/** Spec 0010: each account's actions sit behind one Manage button. */
+/** Each account's actions sit behind one Manage button. */
 const manage = (row: ReturnType<typeof accountRow>) =>
   row.getByRole("button", { name: /^Manage/ }).click();
 
-/** Spec 0010: one list at a time; spec 0139: the sections down the left (still tabs). */
+/** One list at a time; the sections down the left (still tabs). */
 const openTab = (page: Page, name: string) =>
   page
     .locator(".pa-admin-tab")
@@ -83,12 +82,12 @@ test("a player sees no Admin, and the API refuses them whatever they try", async
     await expect(pages.getByRole("link", { name: "Lobby" })).toBeVisible();
     await expect(pages.getByRole("link", { name: "Admin" })).toHaveCount(0);
 
-    // Typing the address: the Lobby, and nothing of Admin (spec 0244).
+    // Typing the address: the Lobby, and nothing of Admin.
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/play$/);
     await expect(page.getByRole("heading", { name: "Accounts" })).toHaveCount(0);
 
-    // Hiding is the courtesy; this is the protection (§7.62).
+    // Hiding is the courtesy; this is the protection.
     const csrf = await csrfOf(page);
     const headers = { "X-CSRF-Token": csrf, "Content-Type": "application/json" };
     expect((await page.request.get("/api/admin/accounts")).status()).toBe(403);
@@ -114,7 +113,7 @@ test("an administrator invites someone, who makes their own account; then sends 
   const admin = await asAdmin(browser);
   const id = `e2e${Date.now() % 1_000_000_000}`;
   const shown = `T${id.slice(3)}`;
-  // Spec 0154: the invited address is what they sign in with.
+  // The invited address is what they sign in with.
   const invited = `${id}@example.com`;
   const first = "a first password for the test";
   const player = await browser.newContext();
@@ -122,12 +121,12 @@ test("an administrator invites someone, who makes their own account; then sends 
   try {
     await expect(admin.getByRole("link", { name: "Admin" })).toBeVisible();
 
-    // Spec 0014 — by invitation. No email account on this stack, so the
+    // By invitation. No email account on this stack, so the
     // dialog hands over the link to send by hand.
     await admin.getByRole("button", { name: "+ Invite" }).click();
     const form = section(admin, "Invite Someone", true);
     await form.getByLabel("Their Email Address").fill(invited);
-    // Spec 0154: the note never speaks of a username. (Its "They choose a
+    // The note never speaks of a username. (Its "They choose a
     // display name and password." shows only with an email account set up,
     // which this stack has not: email0154pages.test.tsx and the real-click
     // run read it.)
@@ -142,11 +141,11 @@ test("an administrator invites someone, who makes their own account; then sends 
     // The person: the link, a display name and password, then the lobby.
     await playerPage.goto(link.replace(/^https?:\/\/[^/]+/, ""));
     await expect(playerPage.getByRole("heading", { name: "Create your account" })).toBeVisible();
-    // Spec 0154: no Username box; the invited email, shown and not editable.
+    // No Username box; the invited email, shown and not editable.
     await expect(playerPage.getByLabel("Username")).toHaveCount(0);
     await expect(playerPage.getByLabel("Email")).toHaveValue(invited);
     await expect(playerPage.getByLabel("Email")).not.toBeEditable();
-    // Spec 0041: a display name is at most 12 characters.
+    // A display name is at most 12 characters.
     await playerPage.getByLabel("Display Name").fill(shown);
     await playerPage.getByLabel("Password", { exact: true }).fill(first);
     await playerPage.getByLabel("Confirm Password").fill(first);
@@ -164,11 +163,11 @@ test("an administrator invites someone, who makes their own account; then sends 
 
     await admin.reload();
     await expect(accountRow(admin, invited)).toContainText("Active");
-    // Spec 0139 (F-0139-A, owner 2026-12-03): the accepted invitation has left
+    // The owner's choice: the accepted invitation has left
     // the list -- the person is in Accounts now; waiting and expired ones stay.
     await expect(section(admin, "Invitations", true).getByText(invited)).toHaveCount(0);
 
-    // Spec 0026: the invitation's address is the account's, and nobody
+    // The invitation's address is the account's, and nobody
     // here can set a password -- Arena emails the player a link instead.
     const row = accountRow(admin, shown);
     await expect(row).toContainText(invited);
@@ -190,7 +189,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     await expect(row).toContainText(`${id}.new@example.com`);
 
     // The player sees it on the Account page and asks to change it there,
-    // with their current password (Decision 181). Spec 0154 decision 3: a
+    // with their current password (the owner's choice). The owner's choice: a
     // link goes to the new address first; with no email account on this
     // stack it cannot, so it is refused in words and nothing changes. (The
     // link itself: server tests, and the real-click run with test mail.)
@@ -220,10 +219,10 @@ test("an administrator invites someone, who makes their own account; then sends 
     ).toBeVisible();
 
     // Disable: refused at sign-in from then on. A disabled account is
-    // always listed, greyed, under its own "Disabled · N" label (spec 0139).
+    // always listed, greyed, under its own "Disabled · N" label.
     await manage(row);
     await menuItem(row, /^Disable/).click();
-    // Spec 0244: it asks first; the keyboard starts on "Keep active".
+    // It asks first; the keyboard starts on "Keep active".
     await expect(row.getByRole("button", { name: "Keep Active" })).toBeFocused();
     await row.getByRole("button", { name: "Disable Account" }).click();
     await expect(admin.getByText(/^Disabled · \d+$/)).toBeVisible();
@@ -236,7 +235,7 @@ test("an administrator invites someone, who makes their own account; then sends 
 });
 
 /**
- * Spec 0041 Amendment 3 (owner 2026-11-04, canvas A/A) — an administrator
+ * (owner 2026-11-04, canvas A/A) an administrator
  * renames a player from the Manage menu, in the email's small form; the
  * player, signed in elsewhere, is told once and their own name follows.
  */
@@ -315,9 +314,9 @@ test("the last administrator is not offered Disable or Make player", async ({ br
 });
 
 test("the server's health is on the title row, seen from every section", async ({ browser }) => {
-  // Spec 0139: the health on the right of the title row (it was a pill on the
-  // Server tab, spec 0020); a problem would also put a red dot on Server and
-  // checks. Spec 0145 (11): three chips, Healthy, Version and Up.
+  // The health on the right of the title row (it was a pill on the
+  // Server tab); a problem would also put a red dot on Server and
+  // checks. Three chips, Healthy, Version and Up.
   const admin = await asAdmin(browser);
   try {
     const head = admin.locator(".pa-page-head");
@@ -337,7 +336,7 @@ test("the server's health is on the title row, seen from every section", async (
 });
 
 /**
- * Spec 0139: Status's rows are in Server and Checks. Spec 0260 item 1: the
+ * Status's rows are in Server and Checks. The
  * board-drawing check went with the unused drawing engine, so no Board drawing
  * row and no Run check.
  */
@@ -403,7 +402,7 @@ async function misaligned(page: Page, head: string, row: string): Promise<string
         [...el.children].flatMap((c) =>
           getComputedStyle(c).display === "contents" ? cells(c) : [c],
         );
-      // Spec 0139: a status word starts at its dot, a tag at its edge.
+      // A status word starts at its dot, a tag at its edge.
       const boxed = (el: Element) =>
         parseFloat(getComputedStyle(el).borderLeftWidth) > 0 ||
         el.matches("button, a, .pa-btn, .pa-status-word, .pa-tag");
@@ -492,7 +491,7 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
     await openTab(admin, "Sign-Ins");
     const line = section(admin, "Sign-Ins", true).getByRole("listitem").filter({ hasText: name });
     await expect(line).toContainText("Failed");
-    // Spec 0139 (review #19): what was typed, in grey, only when no account matches.
+    // (review #19) what was typed, in grey, only when no account matches.
     await expect(line).toContainText(`typed “${name}@proxic.test” · no such account`);
     // The password tried is never anywhere on the page.
     await expect(admin.getByText("not a real password")).toHaveCount(0);
@@ -515,7 +514,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
     await openTab(admin, "Rooms");
     const rooms = section(admin, "Rooms", true);
 
-    // Spec 0020 F-0020-B: every status fits its box, the longest included.
+    // Every status fits its box, the longest included.
     const state = rooms
       .getByRole("listitem")
       .filter({ hasText: "Admin Closes This" })
@@ -548,7 +547,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
     await rooms.getByRole("button", { name: "Keep It Open" }).click();
     await forceClose.click();
     await rooms.getByRole("button", { name: "Close Room" }).click();
-    // Spec 0115 (F-0115-C, W3-009): the page's own sentence, really clicked.
+    // The page's own sentence, really clicked.
     await expect(done(admin)).toContainText(
       /Admin Closes This is closed\. .+ was told an administrator closed it\./,
     );
@@ -571,7 +570,7 @@ test("force closing a room mid-game ends the game with no winner, for both playe
   browser,
 }) => {
   // The riskiest path: the worker is stopped, the match recorded
-  // TERMINATED (§6.153: nobody wins), the room given back and then
+  // TERMINATED (nobody wins), the room given back and then
   // closed, and both players told -- in that order.
   test.setTimeout(900_000);
   const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
@@ -606,7 +605,7 @@ test("force closing a room mid-game ends the game with no winner, for both playe
       "The game ends with no winner, and both players are sent back to the lobby.",
     );
     await row.getByRole("button", { name: "Close Room" }).click();
-    // Spec 0115 (W3-009, W3-017): the page's sentence, the game said.
+    // The page's sentence, the game said.
     await expect(done(admin)).toContainText(
       "is closed. The game in it ended with no winner. Both players were told an administrator closed it.",
     );
@@ -637,13 +636,11 @@ test("force closing a room mid-game ends the game with no winner, for both playe
 });
 
 /**
- * Spec 0115 (F-0115-C, TEST-012) -- a real game, really conceded, then the
+ * (TEST-012) a real game, really conceded, then the
  * Games tab really opened: the result reads "won on turn" by name, and the
  * line holds no code word ("Seat 2", an enum).
  */
-test("spec 0115: a finished game reads who won on which turn on the Games tab", async ({
-  browser,
-}) => {
+test("a finished game reads who won on which turn on the Games tab", async ({ browser }) => {
   test.setTimeout(900_000);
   const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
   test.skip(!pkg, "no deck package available");
@@ -685,7 +682,7 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
     const line = records
       .locator(".pa-admin-record")
       .filter({ has: admin.locator(`a[href*="${matchId}"]`) });
-    // Spec 0139 (F-0139-E, review #14): the concession in the result, the
+    // (review #14) the concession in the result, the
     // turns in the Lasted column.
     await expect(line.locator(".pa-admin-outcome")).toHaveText(
       new RegExp(`^${secondUser} won · ${testUser} conceded$`),
@@ -706,7 +703,7 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
 test("the Email account tab saves the account, never shows the password, and a test says why it failed", async ({
   browser,
 }) => {
-  // Spec 0014 amendment 1. An address nothing listens on, so the test
+  // An address nothing listens on, so the test
   // email fails at once, in words.
   const admin = await asAdmin(browser);
   const secret = `e2e-app-password-${Date.now()}`;
@@ -732,11 +729,11 @@ test("the Email account tab saves the account, never shows the password, and a t
     await expect(refused).toBeVisible({
       timeout: 30_000,
     });
-    // Spec 0115 (F-0115-C, W3-024): words only, never an exception's class name.
+    // Words only, never an exception's class name.
     await expect(refused).not.toContainText(/Exception|\(\w+\)/);
     await admin.screenshot({ path: "test-results/seen/0115-email-refused.png" });
 
-    // Spec 0244: it asks first.
+    // It asks first.
     await tab.getByRole("button", { name: "Remove These Settings" }).click();
     await tab.getByRole("button", { name: "Keep Settings" }).click();
     await expect(tab.getByLabel("Email Server")).toHaveValue("127.0.0.1");

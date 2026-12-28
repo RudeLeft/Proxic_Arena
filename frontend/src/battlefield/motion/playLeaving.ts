@@ -111,7 +111,7 @@ export function playLeaving(
   // into the spot of the card it joined (a land into its pile), or,
   // gone from the board, toward its zone in the rail.
   const leaving: Ghost[] = [];
-  // Spec 0078, item 4 -- a creature killed by shrinking (Grasp of
+  // A creature killed by shrinking (Grasp of
   // Darkness on a 4/4): the game says the size it last stood at, so it
   // visibly shrinks to it (0/0, the red float) and THEN breaks (A-04).
   // Not one killed in a fight: the fight shows its own number (A-13).
@@ -162,7 +162,7 @@ export function playLeaving(
     ];
   };
   const elementsNow = new Set(items.map((item) => item.id));
-  // Spec 0256 (item 14): a card leaves from where it is drawn -- floating, or
+  // A card leaves from where it is drawn -- floating, or
   // mid-Glide -- not from its place (a pile's others, from their pile's card).
   const lastAt = (id: string, lead = id) => {
     const at = before.at.get(id);
@@ -195,15 +195,15 @@ export function playLeaving(
     });
     markReturn(id, ret, delay);
   };
-  // Spec 0073 (D · Peel off) -- a card leaving a pile lifts off its top
+  // (D · Peel off) a card leaving a pile lifts off its top
   // as the number drops, then plays its fate; several from one pile
   // fan off together. When the whole pile goes, its own card stays put
   // (its ghost is the pile until then) and the rest peel off it.
   const peelOf = new Map<string, { dx: number; dy: number }>();
   const waitsOf = new Set<string>();
-  // Spec 0084 -- how many spent cards have been sent off so far this update.
+  // How many spent cards have been sent off so far this update.
   let spentN = 0;
-  // Spec 0091 -- the casting card covers it: it waits for the step aside.
+  // The casting card covers it: it waits for the step aside.
   const cover =
     castCoverRef.current !== null && !reducedMotion()
       ? castCoverBox(
@@ -256,8 +256,8 @@ export function playLeaving(
         fate === "defeated" && !fighting
           ? shrinkFirst(id, look, Math.max(hold, struck))
           : [look, fighting ? Math.max(0, end - elapsed) : Math.max(hold, struck)];
-      // Spec 0084: spent ones go one after another (one per mana).
-      // Spec 0091: under the casting card, after it has stepped aside.
+      // Spent ones go one after another (one per mana).
+      // Under the casting card, after it has stepped aside.
       const delay =
         fate === "spent" ? delay0 + SPENT_BEAT_MS * spentN++ + asideWait(at.box) : delay0;
       const peel = peelOf.get(id);
@@ -280,19 +280,19 @@ export function playLeaving(
   }
   for (const [id, d] of before.drawn) {
     if (elementsNow.has(id) || merged.has(id)) continue;
-    // Spec 0079: a held spot let go -- its outline is already gone; the gap closes.
+    // A held spot let go -- its outline is already gone; the gap closes.
     if (id.startsWith("held:")) continue;
-    // Spec 0072: the back that rose to the middle is the casting card now
+    // The back that rose to the middle is the casting card now
     // (the fan closed on it, above): no ghost of it leaves for a pile.
     if (gap !== null && isBack(id)) continue;
-    // Spec 0074: nor do the backs their discards left (the fan closed on them).
+    // Nor do the backs their discards left (the fan closed on them).
     if (discardGap !== null && isBack(id)) continue;
-    // Spec 0249 -- a hand card being cast, or on the stack already (a free
+    // A hand card being cast, or on the stack already (a free
     // spell), is the casting card or the stack's: nothing of it leaves.
     if (!d.table && (id === castingId || stack?.some((s) => s.card === id))) continue;
     const at = lastAt(id);
     if (!at) continue;
-    // Spec 0074 (A · Lift and drop): a hand card discarded -- yours, or
+    // (A · Lift and drop) a hand card discarded -- yours, or
     // theirs shown to you -- lifts out of the hand and drops, face up,
     // into its owner's graveyard; several, one after another.
     const nth = d.table ? undefined : discardOrder.get(id);
@@ -316,13 +316,13 @@ export function playLeaving(
       continue;
     }
     const joined = now.get(id);
-    // Phase 10 A-13: killed in a fight -- it fights, then shatters after
+    // Killed in a fight -- it fights, then shatters after
     // the beat; anything else leaving waits for the fights to end.
     const fought = fightGhosts.current.get(id);
     fightGhosts.current.delete(id);
     const elapsed = Number(fightClock.current?.currentTime ?? 0);
     const struck = struckLeft(id);
-    // Spec 0073: its pile fought on (the next of it drew the fight): it
+    // Its pile fought on (the next of it drew the fight): it
     // peels off as that fight ends.
     const fightEnd = hold > 0 && !fought ? fightEnds.current.get(id) : undefined;
     const delay = fought
@@ -343,9 +343,9 @@ export function playLeaving(
       returnGhost(id, ret, d, at, delay);
       continue;
     }
-    // Phase 10 A-04/A-05 (owner 2026-11-06): a permanent leaving the
+    // The owner's choice: a permanent leaving the
     // table for a graveyard was defeated (Shatter); for exile, banished.
-    // Spec 0084 (1 A): spent -- sacrificed as a cost, by its own ability
+    // Spent -- sacrificed as a cost, by its own ability
     // or a Saga's end -- folds and goes; never the defeated look.
     const fate: Fate | undefined =
       joined || !d.table
@@ -378,14 +378,14 @@ export function playLeaving(
       });
       continue;
     }
-    // Spec 0078, item 4: shrunk to death -- it shrinks, then breaks.
+    // Shrunk to death -- it shrinks, then breaks.
     const [shown, breaks0] =
       fate === "defeated" && !fought && fightEnd === undefined
         ? shrinkFirst(id, d, delay)
         : [d, delay];
     const breaks =
       fate === "spent" ? breaks0 + SPENT_BEAT_MS * spentN++ + asideWait(at.box) : breaks0;
-    // Spec 0073: into a pile, the number ticks as it lands; out of one,
+    // Into a pile, the number ticks as it lands; out of one,
     // as it lifts off (peeling, D, when it was defeated or exiled).
     if (joined) landAt.set(id, delay + MOVE_MS);
     else leaveAt.set(id, breaks);

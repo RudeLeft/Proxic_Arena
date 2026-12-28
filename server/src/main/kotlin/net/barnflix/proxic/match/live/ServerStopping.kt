@@ -16,7 +16,7 @@ import net.barnflix.proxic.start.BuildInfo
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
-// Spec 0056 — the server stops while games are being played.
+// The server stops while games are being played.
 //
 // Today's update ended a game with "game over" and no warning: the
 // container went, every worker was force-stopped, and at the next start
@@ -28,7 +28,7 @@ import java.util.UUID
 // as SERVER_RESTARTED there and then, which reaches them as the lobby's
 // MATCH message too.
 //
-// Spec 0146 — and first, while games run, the server waits for them (up to
+// And first, while games run, the server waits for them (up to
 // 2 hours by default, PROXIC_STOP_WAIT_MINUTES) with the hold on; Docker
 // gives it that long and a little more (docker-compose.yml
 // stop_grace_period; spec 0056 made it 30 seconds, it was 10).
@@ -42,13 +42,13 @@ private const val FLUSH_MILLIS = 1_500L
 private val log = LoggerFactory.getLogger("net.barnflix.proxic.match.ServerStopping")
 
 /**
- * Spec 0056 — the server is stopping: this game cannot be finished. No
+ * The server is stopping: this game cannot be finished. No
  * words: the page has them, in plain English ("The server is being
  * updated..."), and nothing about the server is sent.
  */
 fun serverStoppingMessage(): JsonObject = envelope("SERVER_STOPPING") {}
 
-/** Spec 0056 — every player of [match] and everybody watching it, told the server is stopping. */
+/** Every player of [match] and everybody watching it, told the server is stopping. */
 suspend fun tellServerStopping(
     hub: MatchHub,
     match: Match,
@@ -65,7 +65,7 @@ suspend fun tellServerStopping(
 private const val WAIT_POLL_MILLIS = 1_000L
 
 /**
- * Spec 0146 — the safety net: wait until [games] is 0 or [cap] has passed.
+ * The safety net: wait until [games] is 0 or [cap] has passed.
  * True when the games ended by themselves. Blocking on purpose: it runs on
  * the thread that is stopping the server, which waits for it, while the
  * engine still serves every game (ApplicationStopPreparing comes before
@@ -104,7 +104,7 @@ fun prepareStop(
     hold: UpdateWaiting? = null,
     stopWait: java.time.Duration = java.time.Duration.ZERO,
 ): Int {
-    // Spec 0146 — the safety net. Told to stop while games run (an
+    // The safety net. Told to stop while games run (an
     // update pressed before "safe", a restart): nothing new starts, and
     // the games are given up to [stopWait] to finish. Docker waits as
     // long (stop_grace_period, a little longer); anything still running
@@ -138,18 +138,18 @@ fun prepareStop(
 }
 
 /**
- * §6.162 — a stopping server takes its match workers with it. Each is
+ * A stopping server takes its match workers with it. Each is
  * ~611 MB; leaving them behind would outlive the thing that knows they
- * exist. Spec 0056 — and their players are told first, while their
+ * exist. And their players are told first, while their
  * connections are still open.
  */
 fun stopMatchesWithServer(
     route: Route,
     matchRuntime: MatchRuntime,
     hub: MatchHub,
-    /** Spec 0146 — the hold, switched on while the server waits for its games. */
+    /** The hold, switched on while the server waits for its games. */
     hold: UpdateWaiting? = null,
-    /** Spec 0146 — how long to wait for games to end first (the owner's "Up to 2 hours"); zero: no wait. */
+    /** How long to wait for games to end first (the owner's "Up to 2 hours"); zero: no wait. */
     stopWait: java.time.Duration = java.time.Duration.ZERO,
 ) {
     route.application.monitor.subscribe(ApplicationStopPreparing) {

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-// P11-D4 (spec 0117, 2026-11-23) -- each page is sent only what changed.
+// Each page is sent only what changed.
 //
 // A delta says how one whole board becomes the next, as JSON and nothing
 // else (ARCH-005: it knows keys, lists and ids, never cards or rules):
@@ -28,7 +28,7 @@ import kotlinx.serialization.json.put
 // beside it (BoardHistory). Two values are equal when their JSON is equal,
 // ignoring key order (JsonObject equality is map equality).
 //
-// Hidden information (P11-R4): [diff] reads only its two boards, both a
+// Hidden information: [diff] reads only its two boards, both a
 // board the connection was or would be sent whole. Every id a delta names
 // is in `put` (so in the new board), in `drop` (so in the base) or in
 // `order` (so in the new board). Kept in step with the page
@@ -43,7 +43,7 @@ object BoardDelta {
     const val DROP = "drop"
     const val ORDER = "order"
 
-    /** Keys a delta never patches: the history lists (P11-D3) and their `kept`. */
+    /** Keys a delta never patches: the history lists and their `kept`. */
     private val NOT_PATCHED: Set<String> = HISTORY_KEYS.toSet() + KEPT_KEY
 
     /** How [base] becomes [board], for every key but the history lists: {set?, unset?, lists?}. */

@@ -30,40 +30,40 @@ public final class MovesWatch {
     }
 
     /**
-     * Phase 10 A-00 -- the cards moved since the last snapshot round, as
+     * The cards moved since the last snapshot round, as
      * Forge moved them (Moves). Sent with the round's snapshots, each seat
      * told only what it may see, then cleared.
      */
     final java.util.List<Moves.Move> movesMade =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    /** Spec 0129 -- the card Forge is destroying: it says so just before it moves it. */
+    /** The card Forge is destroying: it says so just before it moves it. */
     private final DestroyWatch destroying = new DestroyWatch();
     /** Sacrificed cards: Forge says so just BEFORE it moves them. */
     final java.util.Set<Integer> sacrificing =
             java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-    /** Spec 0084 -- of those, the ones spent (a cost, its own ability, a Saga): Spent.isSpent. */
+    /** Of those, the ones spent (a cost, its own ability, a Saga): Spent.isSpent. */
     final java.util.Set<Integer> spending =
             java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-    /** Spec 0084 -- this round's moves that were spent, by card id (told with the move). */
+    /** This round's moves that were spent, by card id (told with the move). */
     final java.util.Set<Integer> spentNow =
             java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-    /** Spec 0084, item 2 -- the seats whose library Forge shuffled this round. */
+    /** The seats whose library Forge shuffled this round. */
     final java.util.List<Integer> shuffledNow =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    /** Spec 0084, item 3 -- the vehicles crewed this round, and by what (Spent.crewed). */
+    /** The vehicles crewed this round, and by what (Spent.crewed). */
     final java.util.List<com.google.gson.JsonObject> crewedNow =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    /** Spec 0084, item 4 -- this round's fight and bite spells' fights (Spent.addFight). */
+    /** This round's fight and bite spells' fights (Spent.addFight). */
     final com.google.gson.JsonArray spellFights = new com.google.gson.JsonArray();
 
     final class MoveLog {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
-            // Spec 0101, item 2 -- what is resolving, and which entries left without resolving.
+            // What is resolving, and which entries left without resolving.
             stackLeft(event);
             if (event instanceof forge.game.event.GameEventCardSacrificed sacrificed && sacrificed.card() != null) {
                 sacrificing.add(sacrificed.card().getId());
-                // Spec 0084 -- spent (a cost, its own ability, a Saga), read
+                // Spent (a cost, its own ability, a Saga), read
                 // as Forge fires it: inside the sacrifice, before the move.
                 if (Spent.isSpent(gameHost.game, sacrificed.card().getId())) {
                     spending.add(sacrificed.card().getId());
@@ -74,27 +74,27 @@ public final class MovesWatch {
             } else if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
                 spellResolved(resolved);
             } else if (event instanceof forge.game.event.GameEventCardPhased phased && phased.card() != null) {
-                // Spec 0080 -- phased out (true) or in (false), as Forge did it.
+                // Phased out (true) or in (false), as Forge did it.
                 phases.add(new Survivors.Phase(phased.card().getId(), phased.phaseState()));
             } else if (event instanceof forge.game.event.GameEventCardRegenerated regenerated
                     && regenerated.cards() != null) {
-                // Spec 0080 -- a regeneration shield used instead of the card.
+                // A regeneration shield used instead of the card.
                 for (forge.game.card.CardView card : regenerated.cards()) {
                     if (card != null) {
                         survived.add(new Survivors.Survived(card.getId(), "regenerated"));
                     }
                 }
             } else if (event instanceof forge.game.event.GameEventShuffle shuffle && shuffle.player() != null) {
-                // Phase 10 A-14: Forge shuffled a library after cards went
+                // Forge shuffled a library after cards went
                 // into it this round (Chaos Warp: moved, then shuffled).
                 Moves.shuffled(movesMade, gameHost.seatOfPlayer(shuffle.player()));
-                // Spec 0084, item 2 -- and any shuffle at all is told (a
+                // And any shuffle at all is told (a
                 // fetch land, a tutor, Rampant Growth): the page riffles.
                 Integer shuffledSeat = gameHost.seatOfPlayer(shuffle.player());
                 if (shuffledSeat != null && !shuffledNow.contains(shuffledSeat)) {
                     shuffledNow.add(shuffledSeat);
                 }
-                // Spec 0103, item 4 -- a shuffled library's order is nobody's.
+                // A shuffled library's order is nobody's.
                 if (shuffledSeat != null) {
                     gameHost.seenCards.knownTops.shuffled(shuffledSeat);
                 }
@@ -102,9 +102,9 @@ public final class MovesWatch {
                 forge.game.card.CardView card = moved.card();
                 String from = Moves.zoneName(moved.from() == null ? null : moved.from().zoneType());
                 String to = Moves.zoneName(moved.to() == null ? null : moved.to().zoneType());
-                // Spec 0129 -- taken from every move, so the mark never outlives its card.
+                // Taken from every move, so the mark never outlives its card.
                 boolean destroyedNow = destroying.moved(from);
-                // Spec 0103, item 4 -- a library's known top: a draw pops it,
+                // A library's known top: a draw pops it,
                 // anything else moved into or within that library forgets it.
                 Integer fromSeat = seatOfZone(moved.from());
                 Integer toSeat = seatOfZone(moved.to());
@@ -115,7 +115,7 @@ public final class MovesWatch {
                 if ("library".equals(to) && toSeat != null) {
                     gameHost.seenCards.knownTops.movedIn(toSeat, card.getId());
                 }
-                // Spec 0082 -- a copy that was cast (a prepared spell, a "cast
+                // A copy that was cast (a prepared spell, a "cast
                 // a copy") is a token spell: Forge puts it into the graveyard
                 // as it resolves and it ceases to exist there at once (CR
                 // 704.5d). Told as what the player sees: it ends, nowhere.
@@ -140,7 +140,7 @@ public final class MovesWatch {
                 Moves.Move move = new Moves.Move(card.getId(), from, seatOfZone(moved.from()), to,
                         ceases ? null : seatOfZone(moved.to()), card.isFaceDown(), why);
                 if ("battlefield".equals(from)) {
-                    // Spec 0078, item 4 -- its last size on the table.
+                    // Its last size on the table.
                     int[] last = lastSize(card.getId());
                     if (last != null) {
                         move = move.withLast(last[0], last[1]);
@@ -151,13 +151,13 @@ public final class MovesWatch {
                     move = move.withWhere(place);
                 }
                 gameHost.seenCards.movedInSight(card, from, fromSeat, to, toSeat, place);
-                // Spec 0079 -- a spell that fizzled, wherever it goes (a
+                // A spell that fizzled, wherever it goes (a
                 // graveyard; exile, cast with flashback): said so. The report
                 // window explains it, so no tag rides on the card.
                 if ("stack".equals(from) && fizzling.remove(card.getId())) {
                     move = move.withWhy("fizzled", CardNames.cardName(card));
                 } else if ("graveyard".equals(to)) {
-                    // Spec 0061, item 4 -- why it went there, said on its way.
+                    // Why it went there, said on its way.
                     String reason = Moves.graveReason(graveFacts(card, from, moved.from(), why));
                     if (reason != null) {
                         move = move.withWhy(reason, CardNames.cardName(card));
@@ -169,7 +169,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Spec 0101, item 2 -- every entry on the stack, by its spell ability's
+     * Every entry on the stack, by its spell ability's
      * id, as Forge put it there (GameEventSpellAbilityCast); the entry that
      * was resolving as last seen (a Time Stop clears the stack, itself too,
      * before it says so); this round's entries that left without resolving;
@@ -181,7 +181,7 @@ public final class MovesWatch {
     final java.util.List<StackLeft.Left> leftNow =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     volatile java.util.Set<Integer> toldStack = java.util.Set.of();
-    /** Spec 0101, item 3 -- attackers declared, blockers not yet (this combat). */
+    /** Attackers declared, blockers not yet (this combat). */
     volatile boolean attackersDeclared;
     volatile boolean blocksDeclared;
 
@@ -190,7 +190,7 @@ public final class MovesWatch {
         if (current == null) {
             return;
         }
-        // Spec 0101, item 3 -- between the attack and the blocks, the
+        // Between the attack and the blocks, the
         // blockers the game offers are told (CombatChoices#candidatesJson).
         if (event instanceof forge.game.event.GameEventAttackersDeclared) {
             attackersDeclared = true;
@@ -251,17 +251,17 @@ public final class MovesWatch {
         }
     }
 
-    /** Spec 0080 -- this round's phase changes, and its survivors (Survivors). */
+    /** This round's phase changes, and its survivors (Survivors). */
     final java.util.List<Survivors.Phase> phases =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     final java.util.List<Survivors.Survived> survived =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    /** Spec 0080 -- damage events a prevention effect was chosen for, not yet told. */
+    /** Damage events a prevention effect was chosen for, not yet told. */
     final java.util.List<Survivors.Pending> preventing =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
     /**
-     * Spec 0080, item 6 -- Forge asks a controller which replacement to apply
+     * Forge asks a controller which replacement to apply
      * to damage (MatchController#chooseSingleReplacementEffect) before it
      * applies it: when it is a prevention, the damage events it will act on
      * are noted (their would-be amounts), to be told as prevented hits.
@@ -271,10 +271,10 @@ public final class MovesWatch {
         if (current == null) {
             return;
         }
-        // Spec 0213 (Decision 87) -- a step's beginning replaced (Eon Hub):
+        // The owner's choice: a step's beginning replaced (Eon Hub):
         // that step is skipped this turn, for the turn bar.
         Lasting.replaced(current, chosen);
-        // Spec 0089 (Q4 B) -- umbra armor: the Aura is destroyed instead of
+        // Umbra armor: the Aura is destroyed instead of
         // its creature. Told as a survivor only (the page's shield); no
         // report window (spec 0101's rule for every survive look, owner
         // 2026-11-18).
@@ -283,7 +283,7 @@ public final class MovesWatch {
             survived.add(new Survivors.Survived(umbra[1].getId(), "umbra", umbra[0].getId()));
             return;
         }
-        // Spec 0101, row 3 -- a shield counter removed instead of the card being destroyed.
+        // A shield counter removed instead of the card being destroyed.
         forge.game.card.Card shielded = Survivors.shieldSave(chosen);
         if (shielded != null) {
             survived.add(new Survivors.Survived(shielded.getId(), "shield"));
@@ -315,7 +315,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Spec 0079, item 1 -- a spell that fizzled (CR 608.2b: every target
+     * A spell that fizzled (CR 608.2b: every target
      * gone or no longer legal), as Forge says when it resolves it
      * (GameEventSpellResolved's hasFizzled, fired before Forge takes the
      * spell off the stack): its move off the stack says so, "fizzled". Not a
@@ -331,7 +331,7 @@ public final class MovesWatch {
             return;
         }
         forge.game.spellability.SpellAbility sa = Copies.resolved(current, resolved);
-        // Spec 0080 -- a destroy that failed on an indestructible permanent
+        // A destroy that failed on an indestructible permanent
         // (Forge says nothing): spells and abilities alike.
         if (sa != null && !resolved.hasFizzled()) {
             try {
@@ -342,7 +342,7 @@ public final class MovesWatch {
                 System.err.println("proxic: indestructible survivors not read: " + e);
             }
         }
-        // Spec 0084, item 3 -- a crew ability resolved: what crewed it.
+        // A crew ability resolved: what crewed it.
         com.google.gson.JsonObject crew = Spent.crewed(sa);
         if (crew != null) {
             crewedNow.add(crew);
@@ -371,7 +371,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Spec 0078, item 4 -- a creature that just left the battlefield: its
+     * A creature that just left the battlefield: its
      * power and toughness as it last was there, {power, toughness}, from
      * Forge's last-known information for it (GameAction#changeZone records
      * that copy in Game#getLeftBattlefieldThisTurn before it reports the
@@ -395,7 +395,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Spec 0061, item 4 -- the card whose cycling ability is being played
+     * The card whose cycling ability is being played
      * now (MatchController#playChosenSpellAbility), so its discard -- the
      * cycling cost -- is told as "Cycled". -1 for none.
      */
@@ -406,7 +406,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Spec 0061, item 4 -- Forge's facts about a card moving to a graveyard,
+     * Forge's facts about a card moving to a graveyard,
      * read as Forge reports the move (the event bus is synchronous, so the
      * game is as the move left it). A discard: Forge records the card in its
      * player's discards just before moving it (Player#discard). Countered:
@@ -439,7 +439,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Phase 10 A-10 -- each card that is part of a permanent on the
+     * Each card that is part of a permanent on the
      * battlefield, mapped to that permanent: a melded permanent's partner
      * (Forge's `getMeldedWith`, set by MeldEffect before the melded card
      * returns), and a mutated permanent's other cards (`getMergedCards`,
@@ -473,7 +473,7 @@ public final class MovesWatch {
     }
 
     /**
-     * Phase 10 A-14 -- "top" or "bottom": where the card is in the library
+     * "top" or "bottom": where the card is in the library
      * Forge just put it in, read from that library as Forge reports the
      * move (the card is already in it: GameAction adds it, then fires the
      * event, on the same thread). Null anywhere else, or if not found.

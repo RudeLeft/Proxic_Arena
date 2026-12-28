@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0113 (F-0113-D, the questions, windows, trays and buttons half) --
-// the new words of every W1 row page1 built, one exact assertion each.
+// (the questions, windows, trays and buttons half) the new words of every W1 row page1 built, one exact assertion each.
 // Pure word builders are called directly; words that only exist in a
 // rendered window are read from the rendered window.
 
@@ -188,7 +187,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
     expect(hintFor("chooseCounterType", 2)).toBe(
       "Each kind of counter does something different. You have to choose one.",
     );
-    // Spec 0169 Amendment 1 (Decision 23): no sentence for a choice that must
+    // The owner's choice: no sentence for a choice that must
     // be made; the pass sentence, without "mode", when passing is possible.
     expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
     expect(hintFor("chooseModeForAbility", 2)).toBe("You may pass: then no option is chosen.");
@@ -259,7 +258,7 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
       stack: [{ id: "stack:1", name: "Lightning Bolt", controller: 2, targets }] as never,
       ...(players ? { players: players as never } : {}),
     });
-  it("W1-034: Resolve names every target (spec 0256)", () => {
+  it("W1-034: Resolve names every target", () => {
     expect(passWords(bolt([{ player: 1 }, { player: 2 }]), 1)).toEqual({
       word: "Resolve",
       sub: "Their ability",
@@ -398,7 +397,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     );
   });
   it("W1-024, W1-026: chosen so far; never 'Seat 3'", () => {
-    // Spec 0267 item 5: one per line, with whose each card is (the Next label's words).
+    // One per line, with whose each card is (the Next label's words).
     expect(chosenTargets(asked(["player:2", "card:7"], 1), table)).toEqual([
       "Bob",
       "your Hill Giant",
@@ -428,7 +427,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     expect(c.textContent).toContain("Dimmed ones can't be paid for right now.");
     expect(text(c, ".gs-win-from")).toBe("2 choices");
   });
-  it("spec 0253: the list closes by its cross or a click outside, which does nothing else", () => {
+  it("the list closes by its cross or a click outside, which does nothing else", () => {
     const close = vi.fn();
     const under = vi.fn();
     const d = decision({ kind: "chooseSpellAbilityToPlay", options: [option("play:1")] });
@@ -450,7 +449,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const ask = (kind: string, number: Record<string, unknown>, over = {}) =>
       decision({ kind, arrange: { number: { values: [0, 1, 2], ...number } }, ...over });
     const x = dialWords(ask("announceRequirements", { canMake: 3 }), "Fireball", null);
-    // Spec 0258 item 10: the card's words alone; the mana under the dial.
+    // The card's words alone; the mana under the dial.
     expect(x.says).toBe("");
     expect(x.have).toBe("You have 3 mana");
     expect(x.button(3)).toBe("Cast Fireball with X = 3");
@@ -533,7 +532,7 @@ describe("W1 TriggerWindows", () => {
   };
   it("W1-052, W1-054, W1-057: 7 copies, Yes to all 7, at the other player", () => {
     const c = confirm("confirmTrigger", board({ stack: goblin(7, [{ player: 3 }]) as never }));
-    // Spec 0172 (Decision 32): WHO · CARD and digits, "Yes to all 7".
+    // The owner's choice: WHO · CARD and digits, "Yes to all 7".
     expect(text(c, ".gs-win-from")).toBe("Goblin Arsonist · 7 triggers");
     expect(c.textContent).toContain("Yes to All 7");
     expect(c.textContent).toContain("Choose Each One");
@@ -577,7 +576,7 @@ describe("W1 TriggerWindows", () => {
         onDone={vi.fn()}
       />,
     ).container;
-    // Spec 0172 (Decision 32): one window for all of them, no tick box.
+    // The owner's choice: one window for all of them, no tick box.
     expect(text(c, ".gs-win-from")).toBe("Goblin Arsonist · 7 triggers");
     expect(c.querySelector("input[type=checkbox]")).toBeNull();
     expect(c.textContent).toContain("Choose Each One");
@@ -678,9 +677,9 @@ describe("W1 CardTrays and cardPlans", () => {
     const c = render(<PilesTray {...tray(d, board())} />).container;
     expect(text(c, ".gs-win-row-name")).toBe("Pile 1: 3 cards, one face down");
   });
-  // Spec 0177 (Decision 38) -- the damage and divide trays are gone: damage
+  // The owner's choice: the damage and divide trays are gone: damage
   // is dealt by clicking on the table (dealing.ts, DealWindow). Their lines:
-  it("W1-070..W1-072 (spec 0177): dealing combat damage by clicking", () => {
+  it("W1-070..W1-072: dealing combat damage by clicking", () => {
     const fight = (trample: boolean) =>
       decision({
         kind: "assignCombatDamage",
@@ -710,7 +709,7 @@ describe("W1 CardTrays and cardPlans", () => {
       "Trample: each blocker needs enough to be destroyed before the player gets any.",
     );
   });
-  it("W1-073 (spec 0177): dividing by clicking", () => {
+  it("W1-073: dividing by clicking", () => {
     const d = decision({
       kind: "divideAsYouChoose",
       arrange: {
@@ -939,7 +938,7 @@ describe("W1 the opening hand window", () => {
       }),
       0,
     );
-    // Spec 0221 (Decision 95 S6) -- the title is the question the buttons answer.
+    // The owner's choice: the title is the question the buttons answer.
     expect(text(c, ".gs-opening-title")).toBe("Keep this hand?");
     expect(text(c, ".gs-opening-line")).toBe("7 cards, 3 lands. Bob mulliganed 3 times.");
     const buttons = [...c.querySelectorAll(".gs-opening-button")].map((b) => b.textContent);

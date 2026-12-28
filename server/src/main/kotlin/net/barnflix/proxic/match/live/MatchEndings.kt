@@ -16,7 +16,7 @@ import net.barnflix.proxic.room.SilentAnnouncer
 import org.slf4j.LoggerFactory
 import java.time.Instant
 
-// How a match stops — PHASE_06 §6.15, §6.149, §6.151, §6.154.
+// How a match stops
 //
 // Split from MatchRuntime, which owns processes and the live map.
 // This owns one question and answers it the same way every time:
@@ -24,9 +24,9 @@ import java.time.Instant
 //
 // Two things end a match and they are not the same thing:
 //
-//   a FAILED START   no game ever existed (§6.15)
+//   a FAILED START   no game ever existed
 //   a FINISH         Forge played one and reported a result, or
-//                    the worker died under it (§6.151, §6.154)
+//                    the worker died under it
 //
 // Both share a tail -- give the room back, say so -- and that
 // shared tail is why this is one class. The room coming back is
@@ -42,13 +42,13 @@ internal class MatchEndings(
     private val rooms: RoomService?,
     private val roomAnnouncer: RoomAnnouncer = SilentAnnouncer,
     private val clock: () -> Instant = Instant::now,
-    /** Spec 0067 — the spectators are told the end on the match socket. */
+    /** The spectators are told the end on the match socket. */
     private val spectators: SpectatorsTold = SpectatorsTold.NONE,
 ) {
     private val log = LoggerFactory.getLogger(MatchEndings::class.java)
 
     /**
-     * §6.17 — Forge is up and the game is real.
+     * Forge is up and the game is real.
      *
      * Not an ending, and it lives here because this class owns
      * every "the match moved, tell the participants" message.
@@ -60,7 +60,7 @@ internal class MatchEndings(
     fun running(live: LiveMatch): Boolean {
         val match = live.match
         if (!records.recordRunning(match.matchId, clock())) return false
-        // Spec 0067 — before the lobby hears it: its room's card
+        // Before the lobby hears it: its room's card
         // then offers Spectate rather than "Starting...".
         live.running = true
         tell("match") { announcer.matchChanged(match.copy(status = MatchStatus.RUNNING), null, null) }
@@ -68,7 +68,7 @@ internal class MatchEndings(
     }
 
     /**
-     * §6.151 — the sequence a finished game runs.
+     * The sequence a finished game runs.
      *
      * Persist what Forge said, give the room back, shut the
      * worker down, tell both players. Order matters: the record
@@ -98,7 +98,7 @@ internal class MatchEndings(
         }
         tell("result") { announcer.resultSaved() }
         if (failed) {
-            // §6.106 — "record exact evidence for future
+            // "record exact evidence for future
             // implementation". This line IS that record, and it
             // is the reason the players' message can stay vague:
             // they are told the game stopped, and the detail
@@ -117,7 +117,7 @@ internal class MatchEndings(
         val status = if (failed) MatchStatus.FAILED_RUNTIME else MatchStatus.ENDED
         giveTheRoomBack(
             match.copy(status = status),
-            // §6.154 — a worker that stopped is a fault, and the
+            // A worker that stopped is a fault, and the
             // players are told that rather than being told
             // somebody won.
             if (failed) "WORKER_STOPPED" else null,
@@ -126,7 +126,7 @@ internal class MatchEndings(
     }
 
     /**
-     * Spec 0136 -- each participant's numbers, by user, from the game's tally.
+     * Each participant's numbers, by user, from the game's tally.
      * Never allowed to stop the ending: a tally that cannot be read saves no
      * numbers, and the result is still written.
      */
@@ -144,7 +144,7 @@ internal class MatchEndings(
         }.getOrDefault(emptyList())
 
     /**
-     * §6.17 (TERMINATED) — a match somebody ended on purpose.
+     * (TERMINATED) a match somebody ended on purpose.
      *
      * NOT a concession and NOT a result. §6.153 forbids declaring
      * the opponent the winner without Forge's, and Forge did not
@@ -157,9 +157,9 @@ internal class MatchEndings(
      */
     fun abandoned(
         match: Match,
-        // Spec 0128 -- the away seat, when "End the game" ended it before the
+        // The away seat, when "End the game" ended it before the
         // first turn (the game refused the concession: NOT_STARTED). Still no
-        // winner and no result (§6.153); only the players' words differ.
+        // winner and no result; only the players' words differ.
         awaySeat: Int? = null,
     ) {
         if (!records.recordTerminated(match.matchId, clock())) {
@@ -194,7 +194,7 @@ internal class MatchEndings(
     }
 
     /**
-     * Spec 0056 — the server is stopping under a game (an update, a
+     * The server is stopping under a game (an update, a
      * restart). NOT a result: FAILED_RUNTIME with SERVER_RESTARTED and no
      * summary, exactly as MatchRecovery writes at the next start, and the
      * room given back. Never allowed to throw: the server is going anyway.
@@ -228,7 +228,7 @@ internal class MatchEndings(
     }
 
     /**
-     * §6.15 — a start that never became a game.
+     * A start that never became a game.
      *
      * Without this a failed start BRICKS the room: the claim
      * consumed the setup and locked the room, so the players
@@ -258,7 +258,7 @@ internal class MatchEndings(
         match: Match,
         failureCode: String?,
         outcome: GameOutcome?,
-        // Spec 0128 -- ended before the first turn for this away seat (MatchAnnouncer.matchChanged).
+        // Ended before the first turn for this away seat (MatchAnnouncer.matchChanged).
         awaySeat: Int? = null,
     ) {
         // D4 (lock review) — OPEN, both players still seated with
@@ -269,7 +269,7 @@ internal class MatchEndings(
         written(match) { records.releaseRoom(match.roomId) }
 
         tell("match") { announcer.matchChanged(match, failureCode, outcome, awaySeat) }
-        // Spec 0067 — and whoever is watching: the result, then a clean close.
+        // And whoever is watching: the result, then a clean close.
         tell("spectator") { spectators.ended(match, failureCode, outcome) }
         tell("room") { rooms?.find(match.roomId)?.let { room -> roomAnnouncer.roomChanged(room) } }
     }

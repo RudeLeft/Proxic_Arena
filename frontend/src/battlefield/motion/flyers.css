@@ -11,7 +11,7 @@
   position: absolute;
   inset: 0;
 }
-/* Spec 0256 (item 18): one hover, crowded or not -- its row filling up only
+/* One hover, crowded or not -- its row filling up only
    takes the tilt away, slowly, and the bob goes on where it was. */
 @property --fly-tilt {
   syntax: "<angle>";
@@ -72,7 +72,7 @@
 .bf-zz {
   position: absolute;
   left: calc(var(--card-h) * 0.045);
-  /* Spec 0178: 0.145 (was 0.15), its foot on the middle strip's top. */
+  /* 0.145 (was 0.15), its foot on the middle strip's top. */
   top: calc(var(--card-h) * 0.145);
   width: calc(var(--card-h) * 0.25);
   height: calc(var(--card-h) * 0.27);

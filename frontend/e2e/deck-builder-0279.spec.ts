@@ -1,4 +1,4 @@
-// Spec 0279 (Phase 13 step 9, Decision 155, Canvas 81) -- Print proxies by
+// The owner's choice: Print proxies by
 // real clicks, as the administrator RudeLeft, from the Deck Builder and from
 // Deck Depot: the print window's ticks recount the pages, a printing with no
 // picture shows the red block and one click clears it, Make the PDF shows its

@@ -7,7 +7,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Match-setup persistence — PHASE_05 §5.102–§5.114, §5.118.
+// Match-setup persistence.
 //
 // SQL only, the same seam RoomStore has: the rules are next door in
 // MatchSetupService and can be read without stepping over a
@@ -19,7 +19,7 @@ internal class MatchSetupStore(
 ) {
     fun <T> inTransaction(body: (Connection) -> T): T = dataSource.inTransaction(body)
 
-    /** The live setup for a room, if there is one (§5.114). */
+    /** The live setup for a room, if there is one. */
     fun readySetup(
         connection: Connection,
         roomId: UUID,
@@ -103,7 +103,7 @@ internal class MatchSetupStore(
     /**
      * Write the snapshot.
      *
-     * §5.104 — every value here came from the room rows this
+     * Every value here came from the room rows this
      * transaction just read, not from the request that triggered
      * it. The deck id in particular: a browser sending one would be
      * choosing what to launch.
@@ -157,7 +157,7 @@ internal class MatchSetupStore(
     }
 
     /**
-     * §5.114 — READY becomes INVALIDATED.
+     * READY becomes INVALIDATED.
      *
      * Delegated so that cancelling, closing and a restart cannot
      * drift apart; see SetupInvalidation.kt for why the seats go

@@ -6,7 +6,7 @@ import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
-// Room persistence — PHASE_05 §5.118, §5.128–§5.130.
+// Room persistence.
 //
 // Split from RoomService when detekt found that class past its
 // function limit. The seam is deliberate rather than arbitrary:
@@ -52,12 +52,12 @@ internal class RoomStore(
      * The room a user is in: open, or ready for a match -- and, with
      * [includeInMatch], one whose match is being played.
      *
-     * §5.5's "one room at a time" and a refresh (§5.139) need the match
+     * §5.5's "one room at a time" and a refresh need the match
      * case: without it a player in a running match could host or join
      * another room, and a refreshed page was told it had none (found
      * on the live-site check, 2026-10-20). The deck-access watch leaves
      * it out on purpose: a share revoked mid-match must not touch the
-     * room the match was launched from (P6-BC).
+     * room the match was launched from.
      */
     fun activeRoomOf(
         connection: Connection,
@@ -97,7 +97,7 @@ internal class RoomStore(
                     it.executeUpdate()
                 }
         } catch (e: java.sql.SQLException) {
-            // §5.5 (V036) — two tabs raced past activeRoomOf: the
+            // Two tabs raced past activeRoomOf: the
             // database's one-room index is the guard.
             if (e.sqlState == UNIQUE_VIOLATION && e.message.orEmpty().contains("room_member_one_room")) {
                 throw AlreadySeated()
@@ -136,13 +136,13 @@ internal class RoomStore(
                 it.setObject(1, roomId)
                 it.executeUpdate()
             }
-        // §5.79 — an unconsumed setup does not survive its room.
+        // An unconsumed setup does not survive its room.
         // Found while wiring match setup: without this a closed
         // room left a READY snapshot behind, and Phase 6 would
         // happily launch a match for a room nobody is in.
         invalidateReadySetups(connection, roomId)
 
-        // §5.18 — everyone is removed from the active room. The room
+        // Everyone is removed from the active room. The room
         // row survives as a CLOSED record until the sweep.
         connection.prepareStatement("DELETE FROM room_member WHERE room_id = ?").use {
             it.setObject(1, roomId)
@@ -164,7 +164,7 @@ internal class RoomStore(
     }
 
     /**
-     * §5.124 — record activity and bump the revision.
+     * Record activity and bump the revision.
      *
      * One statement for both, because a mutation that moved the room
      * without moving its revision is how a stale client's write gets

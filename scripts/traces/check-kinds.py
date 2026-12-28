@@ -1,12 +1,12 @@
-"""Every permanent has a row on the board, over whole games. PHASE_07 P7-C.
+"""Every permanent has a row on the board, over whole games.
 
     python -I scripts/traces/check-kinds.py <trace.jsonl>...
 
-P7-C: "Every permanent type in the Mechanics Lab corpus has a defined
+"Every permanent type in the Mechanics Lab corpus has a defined
 zone." The board places a permanent by the `kind` the worker sends --
 creature, land or other, read from Forge's CURRENT characteristics
-(§6.84, never the name) -- and a face-down permanent is "unknown", which
-the board puts in the noncreature row (§7.10). So the test is over what
+(never the name) -- and a face-down permanent is "unknown", which
+the board puts in the noncreature row. So the test is over what
 Forge actually put on battlefields, in every Mechanics Lab game:
 
   kind     every battlefield card in every snapshot, to both seats, has
@@ -18,7 +18,7 @@ Forge actually put on battlefields, in every Mechanics Lab game:
            face-down card is judged too when its line is sent; only one
            that hides what it is may come without a type line, and only
            such a one may be "unknown": a card named to the viewer with
-           no type line, or no row of its own, is WRONG (spec 0237)
+           no type line, or no row of its own, is WRONG
 
 Exit 0 when every permanent had a row, 1 when one did not, 2 when the
 traces held no battlefield at all.

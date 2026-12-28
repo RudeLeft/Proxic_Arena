@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A reached stub must fail the MATCH — PHASE_06 §6.105, §6.106,
+ * A reached stub must fail the MATCH §6.105, §6.106,
  * AGENTS STUB-002.
  *
  * Measured, not hypothetical. A creature deck played through the
@@ -84,12 +84,12 @@ class LoudFailureTest {
         assertEquals(
                 1,
                 GeneratedControllerBase.REACHED_STUBS.get("aMethodNoCardUses"),
-                "§6.106 — the evidence has to survive the exception being swallowed");
+                "the evidence has to survive the exception being swallowed");
         GeneratedControllerBase.REACHED_STUBS.remove("aMethodNoCardUses");
     }
 
     /**
-     * The recorded reason names the Forge method — §6.106.
+     * The recorded reason names the Forge method
      *
      * Not the exception class. "UnsupportedOperationException" is
      * true, useless, and indistinguishable from any other crash;

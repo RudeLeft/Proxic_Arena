@@ -11,7 +11,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0215 (Phase 12 Decision 90) -- the optional sideboard, as the server
+ * The owner's choice: the optional sideboard, as the server
  * reads a deck: the `// Sideboard` section, the official set's rules (R1 up
  * to 15, R2 four copies across deck and sideboard, R3 a companion is one of
  * the 15), and "Leave them out": a sideboard nothing in the deck
@@ -33,7 +33,7 @@ class Sideboard0215Test {
         """.trimIndent()
 
     @Test
-    fun `F-0215-H the sideboard section is read apart from the deck and its tokens`() {
+    fun `the sideboard section is read apart from the deck and its tokens`() {
         val deck = parse(burn)
         assertEquals(60, deck.totalCards, "the sideboard never counts in the deck")
         assertEquals(listOf("Mountain", "Burning Wish"), deck.entries.map { it.name })
@@ -50,7 +50,7 @@ class Sideboard0215Test {
     }
 
     @Test
-    fun `F-0215-H the marker in any case, and a deck with no sideboard is unchanged`() {
+    fun `the marker in any case, and a deck with no sideboard is unchanged`() {
         val deck = parse("60 Mountain\n// SIDEBOARD\n1 Lava Axe\n")
         assertEquals(listOf("Lava Axe"), deck.sideboard.map { it.name })
         val plain = parse("// Deck\n60 Mountain\n// a comment\n")
@@ -59,7 +59,7 @@ class Sideboard0215Test {
     }
 
     @Test
-    fun `F-0215-I R1 a sideboard of 16 is too large, 15 is not`() {
+    fun `R1 a sideboard of 16 is too large, 15 is not`() {
         val fifteen = parse("60 Mountain\n// Sideboard\n4 Lava Axe\n4 Shock\n4 Opt\n3 Duress\n")
         assertTrue(OpenFormat.validate(fifteen).isEmpty(), OpenFormat.validate(fifteen).toString())
         val sixteen = parse("60 Mountain\n// Sideboard\n4 Lava Axe\n4 Shock\n4 Opt\n4 Duress\n")
@@ -69,7 +69,7 @@ class Sideboard0215Test {
     }
 
     @Test
-    fun `F-0215-I R2 four copies across the deck and sideboard together, basics exempt`() {
+    fun `R2 four copies across the deck and sideboard together, basics exempt`() {
         val five = parse("57 Mountain\n3 Shock\n// Sideboard\n2 Shock\n10 Mountain\n")
         val violation = OpenFormat.validate(five).single()
         assertEquals("TOO_MANY_COPIES", violation.code)
@@ -90,13 +90,13 @@ class Sideboard0215Test {
     }
 
     @Test
-    fun `F-0215-I R3 a companion counts as one of the 15`() {
+    fun `R3 a companion counts as one of the 15`() {
         val deck = parse("60 Mountain\n// Sideboard\n1 Lurrus of the Dream-Den\n4 Lava Axe\n4 Shock\n4 Opt\n3 Duress\n")
         assertEquals("SIDEBOARD_TOO_LARGE", OpenFormat.validate(deck).single().code)
     }
 
     @Test
-    fun `F-0215-J the sideboard's rules wait for the card checker, which may leave it out`() {
+    fun `the sideboard's rules wait for the card checker, which may leave it out`() {
         val deck = parse("60 Mountain\n// Sideboard\n4 Lava Axe\n4 Shock\n4 Opt\n4 Duress\n")
         assertTrue(OpenFormat.certainViolations(deck).isEmpty(), "never refused before Forge reads the deck")
     }
@@ -119,7 +119,7 @@ class Sideboard0215Test {
     ): Map<String, CardResolution> = deck.allEntries.associate { it.resolutionKey to answer(it, uses[it.name]) }
 
     @Test
-    fun `F-0215-K a sideboard is kept only when something in the deck uses it`() {
+    fun `a sideboard is kept only when something in the deck uses it`() {
         val deck = parse(burn)
         assertFalse(sideboardUnused(deck, answers(deck, mapOf("Burning Wish" to "USES"))), "a wish uses it")
         assertTrue(sideboardUnused(deck, answers(deck, emptyMap())), "nothing uses it: left out")

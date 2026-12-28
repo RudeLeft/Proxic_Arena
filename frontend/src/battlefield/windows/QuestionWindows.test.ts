@@ -78,14 +78,14 @@ describe("group 2 windows", () => {
     expect(sourceOf(b, { ...d, prompt: "Choose a mode." })).toBeNull();
   });
 
-  it("shows the card being cast, not another copy on the battlefield (spec 0042)", () => {
+  it("shows the card being cast, not another copy on the battlefield", () => {
     const b = board(["card:1"], { "card:1": "Sinew Sliver" });
     (b as unknown as { casting: unknown[] }).casting = [{ id: "card:9", name: "Sinew Sliver" }];
     const d = { about: { name: "Sinew Sliver" }, prompt: null } as unknown as Decision;
     expect(sourceOf(b, d)?.id).toBe("card:9");
   });
 
-  it("shows the other player's card, never yours of the same name (spec 0248)", () => {
+  it("shows the other player's card, never yours of the same name", () => {
     const mine = { id: "card:1", name: "Barter in Blood", art: "mine" };
     const b = {
       ...board([]),
@@ -103,14 +103,14 @@ describe("group 2 windows", () => {
     expect(sourceOf(b, { ...worded, kind: "chooseOptionalCosts" })?.id).toBe("card:1");
   });
 
-  it("shows the card the game gives by its id, not the first of its name (spec 0248)", () => {
+  it("shows the card the game gives by its id, not the first of its name", () => {
     const b = board(["card:1", "card:2"], { "card:1": "Sinew Sliver", "card:2": "Sinew Sliver" });
     const d = { about: { name: "Sinew Sliver", card: "card:2" } } as unknown as Decision;
     expect(sourceOf(b, d)?.id).toBe("card:2");
   });
 });
 
-// W-11 (Amendment 14): the dial's words, as the owner approved them.
+// W-11: the dial's words, as the owner approved them.
 describe("the dial's words", () => {
   const ask = (kind: string, number: object, extra: Partial<Decision> = {}): Decision =>
     ({
@@ -137,13 +137,13 @@ describe("the dial's words", () => {
       null,
     );
     expect(words.title).toBe("Choose X");
-    // Spec 0258 item 10: the card's words alone; the mana under the dial.
+    // The card's words alone; the mana under the dial.
     expect(words.says).toBe("Fireball deals X damage.");
     expect(words.have).toBe("You have 5 mana");
     expect(words.button(3)).toBe("Cast Fireball with X = 3");
   });
 
-  it("spec 0201: the starting bid says what it counts, never X or Cast", () => {
+  it("the starting bid says what it counts, never X or Cast", () => {
     const says = "Each player may bid life. You start the bidding with a bid of any number.";
     const words = dialWords(
       ask("announceRequirements", { says, counts: "bid" }),
@@ -160,7 +160,7 @@ describe("the dial's words", () => {
     );
   });
 
-  it("spec 0204: an extra cost says what it counts, never X", () => {
+  it("an extra cost says what it counts, never X", () => {
     const says =
       "As an additional cost to cast this spell, you may pay {1}{G} any number of times.";
     const words = dialWords(
@@ -207,7 +207,7 @@ describe("the dial's words", () => {
   });
 });
 
-describe("Phase 9 Amendment 17 -- choosing several targets", () => {
+describe("choosing several targets", () => {
   const asked = (chosen: string[], more: number, enough = true) =>
     ({
       kind: "chooseTargetsFor",
@@ -232,7 +232,7 @@ describe("Phase 9 Amendment 17 -- choosing several targets", () => {
     );
   });
 
-  it("spec 0177: the count reached, the title says it is ready", () => {
+  it("the count reached, the title says it is ready", () => {
     expect(targetsTitle(asked(["player:2", "card:7"], 0), "Choose a target")).toBe(
       "2 targets chosen",
     );
@@ -242,7 +242,7 @@ describe("Phase 9 Amendment 17 -- choosing several targets", () => {
   });
 
   it("names what is chosen, players and cards, in the order chosen", () => {
-    // Spec 0267 item 5: one per line, each with whose it is when the board says.
+    // One per line, each with whose it is when the board says.
     expect(chosenTargets(asked(["player:2", "card:7"], 1), table)).toEqual([
       "RudeLeft",
       "Hill Giant",

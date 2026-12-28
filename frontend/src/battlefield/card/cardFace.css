@@ -1,6 +1,6 @@
 /* One card: its bars, picture, words and state. */
 
-/* Phase 10 A-00 -- Glide: a card in flight is lifted off the table. */
+/* Glide: a card in flight is lifted off the table. */
 .bf-moving .bf-card {
   box-shadow: 0 calc(var(--card-h) * 0.1) calc(var(--card-h) * 0.22) rgb(var(--c-black-rgb) / 55%);
 }
@@ -50,7 +50,7 @@
     0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
   box-shadow: var(--attack-ring);
 }
-/* Spec 0258 item 14 (Decision 125) -- an attacker you can click keeps its
+/* The owner's choice: an attacker you can click keeps its
    orange ring under the gold breath (game.css .bf-breath), never one alone. */
 @media (prefers-reduced-motion: no-preference) {
   .bf-card.bf-attacking.bf-choosable.bf-breathes {
@@ -58,7 +58,7 @@
   }
 }
 
-/* Spec 0032: the bars are in the card-title face, as on a real card. */
+/* The bars are in the card-title face, as on a real card. */
 .bf-bar {
   font-family: var(--pa-card);
   position: absolute;
@@ -70,7 +70,7 @@
   gap: 0.3em;
   padding: 0 calc(var(--card-h) * 0.035);
   background: var(--bar);
-  font-size: calc(var(--card-h) * 0.075); /* canvas 0.062, +21% (PHASE 7 AMENDMENT 5) */
+  font-size: calc(var(--card-h) * 0.075); /* canvas 0.062, +21% */
   line-height: var(--lh-1);
   white-space: nowrap;
 }
@@ -93,21 +93,21 @@
 }
 .bf-pt {
   flex: none;
-  /* Spec 0103, item 6 -- "Bigger text" (the canvas's 1.25em): --bf-text-scale. */
+  /* "Bigger text" (the canvas's 1.25em): --bf-text-scale. */
   font-size: calc(1em * var(--bf-text-scale, 1));
   font-weight: var(--weight-600);
   font-variant-numeric: tabular-nums;
   color: var(--c-grey-92);
-  /* Spec 0078: it pops from here (the canvas's). */
+  /* It pops from here (the canvas's). */
   transform-origin: 30% 55%;
 }
-/* Spec 0182 (Decision 50 D4, replacing 0078's green and red against
+/* Spec 0182 (the owner's choice: replacing 0078's green and red against
    printed) -- at rest only the size it has now; the toughness damage took
    down, orange ("7/5"), until cleanup. */
 .bf-pt .dmg {
   color: var(--c-attack);
 }
-/* Spec 0243 (Decision 106, S8 D) -- "7/3 7 to kill" under Zilortha: gold, orange once damaged. */
+/* The owner's choice: "7/3 7 to kill" under Zilortha: gold, orange once damaged. */
 .bf-to-kill {
   font-weight: var(--weight-600);
   margin-left: 0.35em;
@@ -116,7 +116,7 @@
 .bf-to-kill-hurt {
   color: var(--c-attack);
 }
-/* Spec 0078 -- the number a change rises with ("+3/+3", "−4/−4", "+1"),
+/* The number a change rises with ("+3/+3", "−4/−4", "+1"),
    off the card's bottom bar (or its badge), in the change's colour. */
 .bf-size-float {
   position: absolute;
@@ -155,7 +155,7 @@
   user-select: none;
   pointer-events: none;
 }
-/* Spec 0051 -- an art crop is already just the art: it fills the window,
+/* An art crop is already just the art: it fills the window,
    centred, trimmed at the sides as the window is narrower than the art. */
 .bf-crop {
   position: absolute;
@@ -167,7 +167,7 @@
   user-select: none;
   pointer-events: none;
 }
-/* Spec 0230 (Phase 12 Decision 100) -- a flipped Kamigawa card (Tok-Tok) is
+/* The owner's choice: a flipped Kamigawa card (Tok-Tok) is
    its own card turned upside down, as in paper (CR 710.2): its scan or crop
    turned half round in the art window, and a whole scan (the close-up, a
    report's card, the stack) the same. Words drawn in its place stay upright. */
@@ -188,7 +188,7 @@
   stroke-linecap: round;
   opacity: var(--o-55);
 }
-/* Spec 0266 item 9 (Decision 134 Q9, Canvas 65) -- a table card with no
+/* The owner's choice: a table card with no
    picture: its name across the window in the card-title letters, on a face
    of its colour; several colours or none keep the look's own face. */
 .bf-window-name {
@@ -222,7 +222,7 @@
   background: var(--c-green-36);
   color: var(--c-green-94);
 }
-/* Spec 0220 (Decision 95 S4 A, Canvas 40) -- a card with no picture: its
+/* The owner's choice: a card with no picture: its
    rules text in the picture's window, mana as symbols, from the top, cut at
    the window's foot. The sigil column stands over its left edge as over a
    picture's. */
@@ -243,7 +243,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Spec 0031 — the opponent's hand along the top edge: backs, and a card
+/* The opponent's hand along the top edge: backs, and a card
  * shown to you edged gold. It opens only when something in it is shown. */
 .bf-opp-hand:disabled {
   cursor: default;
@@ -267,7 +267,7 @@
   box-shadow: var(--shadow-opp-hand-shown);
 }
 
-/* Face down: the same back for both seats (§7.18); the controller knows
+/* Face down: the same back for both seats; the controller knows
  * the card from its label and inspect, not from its face. */
 .bf-card-back {
   position: absolute;
@@ -287,7 +287,7 @@
   padding: 0.22em 0.4em;
   pointer-events: none;
 }
-/* Spec 0178 (Decision 51 D8a) -- the middle strip: attacking (orange sword)
+/* (Decision 51 D8a) the middle strip: attacking (orange sword)
    or blocking (blue shield) as a state sigil, centred on the card (tapped,
    the grey turned arrow, stood beside them until spec 0211 moved it to the
    top-left corner, .bf-tap below). No word is written across a card: the
@@ -304,7 +304,7 @@
   gap: calc(var(--card-h) * 0.03);
   pointer-events: none;
 }
-/* Spec 0211 (Phase 12 Decision 85, Canvas 34 A) -- the one tap mark: the grey
+/* The owner's choice: the one tap mark: the grey
    tapped sigil on a tapped card's top-left corner, however it was tapped
    (SigilParts.tapPlace: inside the name bar's band, its left edge on the
    left column's, rising at most 0.068 above the card; just right of a pick
@@ -326,7 +326,7 @@
 .bf-card[data-tap-mark="true"] .bf-room-top .bf-room-bar {
   padding-left: calc(var(--card-h) * var(--tap-clear, 0.22));
 }
-/* Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- the "seen" eye on a
+/* The owner's choice: the "seen" eye on a
    hand card the other player has seen (and its reading card): the mark tile
    (bone rim, no ring; was the round sign ringed in white), at
    SigilParts.seenPlace -- in your hand the top-left corner inside the name
@@ -362,7 +362,7 @@
   left: calc(var(--card-h) * 0.045);
   top: calc(var(--card-h) * 0.15);
 }
-/* Phase 10 A-12 -- a blocker standing facing its attacker: it glows blue,
+/* A blocker standing facing its attacker: it glows blue,
    as an attacker glows red (Amendment 15). */
 .bf-blocking {
   border-color: var(--c-blue-69b);
@@ -380,7 +380,7 @@
   color: var(--c-moss-3);
 }
 
-/* Spec 0063 (owner 2026-11-07, R2 "the target glows"): no badge, no name
+/* (owner 2026-11-07, R2 "the target glows") no badge, no name
    pill. An attacker wears its ATTACKING tag and warm edge; pointed at (its
    arrow drawn), the edge brightens. A blocked attacker's blockers light up
    blue while it is pointed at. What is attacked glows: a planeswalker's

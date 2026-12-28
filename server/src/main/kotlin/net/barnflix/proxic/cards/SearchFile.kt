@@ -8,9 +8,9 @@ import java.io.OutputStreamWriter
 import java.io.Writer
 import java.util.zip.GZIPOutputStream
 
-// Spec 0273 (Phase 13 P13-04) -- the Deck Builder's search file.
+// (Phase 13 P13-04) the Deck Builder's search file.
 //
-// The page searches in the player's browser (Decision 140 Q2): it downloads
+// The page searches in the player's browser (the owner's choice): it downloads
 // this file once per card list update, builds the Windows Deck Builder's
 // bitset index from it in a background worker (frontend/src/search/), and
 // answers every filter, count and result there. The file carries what every
@@ -24,12 +24,12 @@ import java.util.zip.GZIPOutputStream
 //   printings  one entry per printing, in the Windows app's result order
 //              (name, ASCII case ignored), each naming its card, set and
 //              legality;
-//   formats    Scryfall's formats, in the lists' order (spec 0287);
+//   formats    Scryfall's formats, in the lists' order;
 //   legalities the distinct sets of statuses: a letter for each format;
 //   catalogs   Scryfall's catalogs and the rules' supertypes, as kept.
 //
 // "Playable" is the engine's answer, read from the deck rules document
-// (spec 0021, the same source the Windows Deck Builder used): a card is
+// (the same source the Windows Deck Builder used): a card is
 // playable when its front face's name key is one of the engine's card or face
 // names. Nothing in a game or a deck check reads this file (AGENTS CARD-001).
 

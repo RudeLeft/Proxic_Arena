@@ -7,7 +7,7 @@ import { asFilled } from "../base/read";
 export interface RoomFailure {
   errorCode: string;
   detail: string;
-  /** §5.101 — present on SETUP_NOT_READY. Who, never why. */
+  /** Present on SETUP_NOT_READY. Who, never why. */
   seats?: { userId: string; needsAttention: boolean }[];
 }
 

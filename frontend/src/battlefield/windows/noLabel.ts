@@ -1,17 +1,17 @@
-// Spec 0221 (Phase 12 Decision 95 S5, F-WIN-22 and F-WIN-23) -- an option
+// The owner's choice (F-WIN-22 and F-WIN-23): an option
 // the game sent with no words of its own.
 //
-// NO_LABEL is the last resort (written once in windowParts.tsx, spec 0222),
+// NO_LABEL is the last resort (written once in windowParts.tsx),
 // shown only through labelOf here; every time it is shown the page's own log
-// (spec 0039, reportLog.ts) records the question kind and the option, so each case can be
+// (reportLog.ts) records the question kind and the option, so each case can be
 // found in a player's report and given its own words. Never the option's id:
-// that is a protocol key, not a word (spec 0113, W1-298).
+// that is a protocol key, not a word (W1-298).
 
 import type { DecisionOption } from "../../match/decision";
 import { logLine } from "../../report/reportLog";
 import { NO_LABEL } from "./windowParts";
 
-/** The words of an option with none of its own (written once, in windowParts.tsx, spec 0222). */
+/** The words of an option with none of its own (written once, in windowParts.tsx). */
 export { NO_LABEL };
 
 /** Each kind and option logged once per page, however often it is drawn. */

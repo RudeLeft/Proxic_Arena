@@ -1,8 +1,8 @@
-// Spec 0259 (Canvas 57, Decision 125) -- the pages, in a real browser, by what
+// The owner's choice: the pages, in a real browser, by what
 // a player sees and does: the Account badges as one Tab stop (item 1),
 // signed out while Deck Depot is open (item 5), a bad watch link (item 6), the
 // deck check marked in Deck Depot (item 9), "turn 41" kept whole at 150%
-// (item 10) and the "could not be reached" notice going on reconnect (item
+// And the "could not be reached" notice going on reconnect (item
 // 11). The header (item 4) and the room name (item 7) are in
 // pages-0259-browsers.spec.ts, which Firefox runs too; the header during a
 // game (item 3) in match-header-0259.spec.ts.
@@ -264,7 +264,7 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
     ).toBeVisible();
     const tagged = host.locator(".pa-card", { has: host.getByText("Not playable yet") });
     await expect(tagged).toHaveCount(2);
-    // Spec 0265: the words end each card's name line, under its picture.
+    // The words end each card's name line, under its picture.
     await expect(tagged.locator("figcaption")).toHaveText([
       /^Mistyped Ogre\s*Not playable yet$/i,
       /^Mistyped Giant\s*Not playable yet$/i,

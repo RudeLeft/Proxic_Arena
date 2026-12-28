@@ -4,7 +4,7 @@
     python -I scripts/traces/check-wording.py --self-test
     python -I scripts/traces/check-wording.py --source [--root <repo>] [--report-only]
 
---source (spec 0114, F-0114-E) reads the source instead of traces: every
+--source reads the source instead of traces: every
 player page's strings (frontend/src, through scripts/upkeep/page-strings.mjs and
 the frontend's own TypeScript, so frontend/node_modules must be installed),
 every server string (server/src/main/kotlin) and the worker's deck-check
@@ -29,7 +29,7 @@ with card and player names replaced by placeholders first, and fails on
            script (with --res) and the printed-text fields the frames
            carry (keywords, modes, a room's or emblem's "says") --
            never against a sentence of our own; a card's rules text
-           (spec 0220, "rulesText") is printed text, its dashes its own
+           ("rulesText") is printed text, its dashes its own
   number   a card number after a name, " (68)"
   maybe    Forge's "(s)" plural
   spaces   a double space
@@ -38,15 +38,14 @@ with card and player names replaced by placeholders first, and fails on
   raw      Forge's own search prefix, "Looking at cards in" (2026-12-07:
            a library search said "Evolving Wilds: Looking at cards in
            Island, ..."; ours is "You are looking at Island, ...")
-  placeholder  Forge's "CARDNAME" or "NICKNAME" left in (spec 0205: Petals of
+  placeholder  Forge's "CARDNAME" or "NICKNAME" left in (Petals of
            Insight's choices said "return CARDNAME to its owner's hand"),
            read in EVERY string of those frames, names and printed text too
-  glued    a word glued to "from" ("Remove a counter fromBoot Nipper.",
-           spec 0205), read in every string as well
+  glued    a word glued to "from" ("Remove a counter fromBoot Nipper.")
+           , read in every string as well
   note     the engine's note after a trigger's words, "[Label: value]"
            ("[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]",
-           "[Zone Changer: Goblin Token]"; spec 0207, Phase 12 Decision 74:
-           the worker cuts it where the words are made), read in every
+           "[Zone Changer: Goblin Token]"; the owner's choice: the worker cuts it where the words are made), read in every
            string as well; a card's own brackets ("[+1]: Draw a card.") are
            not a label
 
@@ -66,7 +65,7 @@ FRAMES = {"DECISION_REQUEST", "MATCH_SNAPSHOT", "GAME_ENDED", "ERROR"}
 NAME_KEYS = {"name", "source", "exiledBy", "faces", "locked", "fromName", "by", "displayName"}
 # A card's printed text: kept as printed, and the source of what a label may quote.
 PRINTED_KEYS = {"keywords", "gained", "says", "text", "oracle", "types"}
-# Spec 0220: a card's rules text as the game holds it now (card.rulesText): printed text, so
+# A card's rules text as the game holds it now (card.rulesText): printed text, so
 # its dashes are the card's ("Power-Up — {5}{U}", "Forecast — {0}"; the Oracle may spell the
 # word differently, "Power-up"), and a label may quote it; but read for every other rule (a
 # double space, Forge's "(s)", "colour", the word "Forge") -- the worker joins its parts, and
@@ -235,7 +234,7 @@ def check_frames(frames, cards, label="trace"):
         cards.printed |= printed
         for path, text in out:
             found.append((number, path, text))
-        # Spec 0205: Forge's placeholders and a glued "from" in ANY string sent to a
+        # Forge's placeholders and a glued "from" in ANY string sent to a
         # seat -- names and printed text included (a mode's "text" is printed text,
         # and was where a raw CARDNAME would hide).
         for path, text in every_string(frame, t):
@@ -253,11 +252,11 @@ def check_frames(frames, cards, label="trace"):
     return hits + placeholder_hits, len(found)
 
 
-# Spec 0205 (Gate 9): Forge's own placeholders for a card's name, and Forge's stack words
+# Forge's own placeholders for a card's name, and Forge's stack words
 # gluing a name to "from" ("Remove a counter fromBoot Nipper.").
 PLACEHOLDER = re.compile(r"\b(CARDNAME|NICKNAME)\b")
 GLUED = re.compile(r"\bfrom[A-Z]")
-# Spec 0207 (Decision 74): the engine's note on a trigger, "[Number Attackers: ...]".
+# The owner's choice: the engine's note on a trigger, "[Number Attackers: ...]".
 NOTE = re.compile(r"\[[A-Z][A-Za-z' ]*: ")
 
 
@@ -341,7 +340,7 @@ def self_test():
         ("our own search words", ask("Evolving Wilds: Search your library. You are looking at Island and Forest."),
          []),
         ("GAME_LOG is not read", {"type": "GAME_LOG", "entries": ["Forge - colour (s) CARDNAME fromBoot"]}, []),
-        # Spec 0205: placeholders and a glued "from", in any field, printed text and names too.
+        # Placeholders and a glued "from", in any field, printed text and names too.
         ("CARDNAME in a choice", ask("Choose what it does.", ["If you do, return CARDNAME to its owner's hand."]),
          ["placeholder"]),
         ("NICKNAME in a mode's printed text", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
@@ -349,7 +348,7 @@ def self_test():
         ("a glued from on the stack", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
             {"description": "Remove a counter fromBoot Nipper."}]}}, ["glued"]),
         ("from spaced, and inside a word", ask("Remove a counter from Boot Nipper. Fromage, therefrom Island."), []),
-        # Spec 0207 (Decision 74): the engine's note after a trigger's words, never sent.
+        # The owner's choice: the engine's note after a trigger's words, never sent.
         ("a note holding a list on the stack", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
             {"description": "Whenever you attack, target attacking creature connives X. "
                             "[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]"}]}}, ["note"]),
@@ -379,7 +378,7 @@ def self_test():
     return 1 if failed else 0
 
 
-# --- Spec 0114 F-0114-E: the source mode ------------------------------------------
+# --- Spec 0114 the source mode ------------------------------------------
 #
 # The player pages' strings (frontend/src, read by scripts/upkeep/page-strings.mjs with
 # the frontend's own TypeScript) and the server's sentences (every string in
@@ -392,12 +391,12 @@ def self_test():
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Admin pages (spec 0115) and development pages: no player reads them.
+# Admin pages and development pages: no player reads them.
 ADMIN_NAMES = (r"Admin(?!Only)[A-Za-z]*\.tsx|admin/(accounts|adminAction|adminPanel|beltRecords|discordSettings|games|invites"
                r"|mailSettings|overview|rooms|serverState|signIns|tone|updateWaiting)\.ts")
 PAGE_EXEMPT = re.compile(r"(^|/)(" + ADMIN_NAMES + r"|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
                          r"|battlefield/dev/(?:fixture|scenarios)\.ts"
-                         # Spec 0198: the component catalog, /dev/catalog, a development page.
+                         # The component catalog, /dev/catalog, a development page.
                          r"|battlefield/catalog/[^/]+"
                          r"|test-setup\.ts|[^/]*\.test\.tsx?|[^/]*\.d\.ts)$")
 # A string held by one of these is code, not words.
@@ -409,8 +408,8 @@ PAGE_CODE_HOLDERS = re.compile(
     r"|setItem|removeItem|classList\.\w+|matchMedia|setAttribute|getAttribute|closest|startsWith|endsWith"
     r"|includes|split|replace|replaceAll|test|match|join|padStart|toLocaleDateString|toLocaleTimeString"
     r"|Intl\.\w+|send|postMessage|createElement|setProperty|getPropertyValue|track|mark|measure))$")
-# The server: admin routes (spec 0115) are exempt; a log line, an exception's own
-# message and a check's are logs, not words. Spec 0229: a warning or error line is
+# The server: admin routes are exempt; a log line, an exception's own
+# message and a check's are logs, not words. A warning or error line is
 # written with warnCoded/errorCoded (LogContext.kt), a log line too.
 # AdminTool.kt is `arena-admin`, the administrator's command line.
 SERVER_EXEMPT = re.compile(r"/admin/|/AdminTool\.kt$")
@@ -514,7 +513,7 @@ def kotlin_strings(path):
     return out
 
 
-# Spec 0232 (Phase 12 Decision 102 S1 A; PLAYER_WORDS.md "Numbers") -- every number in
+# The owner's choice (PLAYER_WORDS.md "Numbers"): every number in
 # our own words is a digit. A number word from two up; "one" (beside "a"/"an"), "once",
 # "twice", "first" to "tenth" and "both" are kept words, and "Two-Headed Giant" is a
 # format's name. ci/look/check-words.mjs holds the same rule for the game screen and the worker.
@@ -525,7 +524,7 @@ NUMBER_WORD = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|ele
 QUOTED = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
 
 
-# Spec 0244 (Phase 12 Decision 107 S4) -- one word for one thing: the Arena says "game", never
+# The owner's choice: one word for one thing: the Arena says "game", never
 # "match", to players and administrators alike. The verb stays ("The two passwords don't match.",
 # "Doesn't match yet", "the second password to match the first"). Also "can't", never "cannot", and
 # the straight apostrophe. These three are held on Admin's pages and routes too (ADMIN_WORDS).
@@ -562,7 +561,7 @@ def source_rules(text):
 
 
 def loose_number(text):
-    """Spec 0232 -- a number word in a lowercase run of words that words_like passes over (" of five",
+    """A number word in a lowercase run of words that words_like passes over (" of five",
     JSX text beside a value). An id or a class list ("five-gems") has no space, so it is never read."""
     if " " not in text.strip() or NOT_WORDS.search(text):
         return None
@@ -654,7 +653,7 @@ def check_source(root=ROOT, node="node"):
 
 
 def resolution_strings(path):
-    """The worker's deck-check words: the strings inside ForgeRuntime's Resolution class (F-0114-B)."""
+    """The worker's deck-check words: the strings inside ForgeRuntime's Resolution class."""
     src = open(path, encoding="utf-8", errors="replace").read()
     start = src.find("public static final class Resolution")
     if start < 0:
@@ -695,12 +694,12 @@ def source_self_test():
               '// Forge said - colour (s)\n'
               'console.log("Forge stopped - now");\n'
               'export const E = "Two cards in your hand";\n'
-              # Spec 0232: a number word, a lowercase run beside a value, and the kept words.
+              # A number word, a lowercase run beside a value, and the kept words.
               'export const N = <span>{n} of five</span>;\n'
               'export const K = "Draw a card, once or twice; the first one. No cards.";\n'
               'export const Q = "The card says \\"Draw two cards.\\"";\n'
               'export const I = "five-gems";\n'
-              # Spec 0244: "game", never "match"; the verb stays.
+              # "game", never "match"; the verb stays.
               'export const M = "Start match again now";\n'
               'export const V = "Your passwords don\'t match. The second password to match the first";\n'
               'export const W = "You cannot start Pat\u2019s game";\n')

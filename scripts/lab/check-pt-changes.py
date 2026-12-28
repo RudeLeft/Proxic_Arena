@@ -1,4 +1,4 @@
-"""Spec 0078 -- creatures getting bigger or smaller, damage left, loyalty
+"""Creatures getting bigger or smaller, damage left, loyalty
 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-pt-changes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]

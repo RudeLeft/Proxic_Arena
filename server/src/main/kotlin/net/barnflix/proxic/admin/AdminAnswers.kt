@@ -26,14 +26,14 @@ internal suspend fun ApplicationCall.userIdParam(): UUID? =
             null
         }
 
-/** Spec 0011 — the changes that alter who is listed in the lobby (creating one says so itself). */
+/** The changes that alter who is listed in the lobby (creating one says so itself). */
 private val LIST_CHANGES = setOf(AdminAction.DISABLE_ACCOUNT, AdminAction.ENABLE_ACCOUNT)
 
 /**
  * Turn an account change into an answer, recording it when it happened.
  *
  * [detail] is the audit log's text ("sessions=3"); the reply's `detail`
- * is [said]'s sentence for the account's display name (spec 0115, W3-018),
+ * is [said]'s sentence for the account's display name (W3-018),
  * never the audit text or the action's enum name.
  */
 internal suspend fun ApplicationCall.answer(

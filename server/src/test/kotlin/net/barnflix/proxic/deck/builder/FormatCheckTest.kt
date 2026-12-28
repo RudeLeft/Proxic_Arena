@@ -4,7 +4,7 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Spec 0298 (F-0298-G) -- the 8 formats the deck's check learned, and its agreement with the card's window. */
+/** The 8 formats the deck's check learned, and its agreement with the card's window. */
 class FormatCheckTest {
     private fun row(
         name: String,

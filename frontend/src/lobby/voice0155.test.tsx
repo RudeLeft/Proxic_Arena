@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0155 -- the Voice Chat box and the Join voice buttons, from a VOICE
+// The Voice Chat box and the Join voice buttons, from a VOICE
 // message: hidden when Discord is not set up or down, "Voice list
 // unavailable" with the button still there when only the live list is down,
 // "No players connected." when empty, in the order they came in, three listed
-// and then the faces strip ("See all 11", spec 0257), opened into the whole
+// and then the faces strip ("See all 11"), opened into the whole
 // list and folded again, every face the Players box's Avatar at ICON, and the
 // big Discord-blue button opening the Lobby channel. The browser spec
 // (e2e/match-voice.spec.ts) drives the same against a stand-in Discord.
@@ -136,7 +136,7 @@ describe("the Voice Chat box", () => {
     render(<LobbyVoice voice={voice(11)} />);
     const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
-    // Spec 0257 (F-0257-F): the whole count, never "more".
+    // The whole count, never "more".
     const strip = within(box).getByRole("button", { name: "See All 11" });
     expect(strip.textContent).toBe("See All 11");
     const faces = strip.querySelectorAll("img");

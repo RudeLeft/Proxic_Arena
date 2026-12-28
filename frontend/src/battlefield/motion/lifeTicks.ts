@@ -1,5 +1,4 @@
-// Spec 0067, item 1 (owner 2026-11-09, canvas batch-1109 "A · Step per hit")
-// -- the life on a plate steps down as each attacker hits.
+// (owner 2026-11-09, canvas batch-1109 "A · Step per hit") the life on a plate steps down as each attacker hits.
 //
 // The board the game sends already holds the life after the whole damage
 // step, but the fights play one at a time (fights.ts) and an attacker
@@ -13,7 +12,7 @@
 // the board, not a second count). A pile of identical tokens fights as one
 // drawn card (fights.ts), so it is one step for the pile's total.
 //
-// Spec 0077 (owner 2026-11-12, canvas life-1112) -- every other life change
+// (owner 2026-11-12, canvas life-1112) every other life change
 // steps too: damage and loss (one look, "A · Impact"), gain (a green rise)
 // and poison (the badge by the shield), point by point, on a clock of their
 // own that starts when the spell's beam lands (or at once, with no beam).
@@ -30,23 +29,23 @@ interface LifeStep {
   seat: number;
   at: number;
   amount: number;
-  /** Spec 0077 -- poison counters on the badge, not life. */
+  /** Poison counters on the badge, not life. */
   poison?: boolean;
   /**
-   * Spec 0077 -- a blow lands with this step: the shield shakes (life) or the
+   * A blow lands with this step: the shield shakes (life) or the
    * badge pulses (poison). Unsaid: a drop in life is a blow, a rise is not,
    * poison always is -- so a change told point by point marks only its first.
    */
   blow?: boolean;
   /**
-   * Spec 0125, item 2 -- this many of the blow's damage were stopped (a
+   * This many of the blow's damage were stopped (a
    * "prevent the next N" on the player): the step changes no number (amount
    * 0 when all of it was), but says when that blow lands, for the plate's
    * badge to tick then.
    */
   prevented?: number;
   /**
-   * Spec 0125 -- the same for a creature: the drawn card the blow lands on
+   * The same for a creature: the drawn card the blow lands on
    * (seat -1: no plate's number), for its "prevent the next N" square.
    */
   object?: string;
@@ -59,7 +58,7 @@ function isBlow(step: LifeStep): boolean {
 
 /**
  * Every life change a plan's fights show, timed from the plan's start plus
- * [hold]. Spec 0077: an infect hit is poison, on the badge at its blow; and
+ * [hold]. An infect hit is poison, on the badge at its blow; and
  * poison the round's changes tell beyond those hits (toxic) lands at its
  * attacker's blow, else the last.
  */
@@ -73,7 +72,7 @@ export function lifeSteps(
   plan.fights.forEach((fight, n) => {
     for (const strike of fight.strikes) {
       if (!strike.target.startsWith("player:")) {
-        // Spec 0125 -- a creature's stopped part: when its blow lands.
+        // A creature's stopped part: when its blow lands.
         if ((strike.prevented ?? 0) > 0)
           out.push({
             seat: -1,
@@ -85,7 +84,7 @@ export function lifeSteps(
         continue;
       }
       const seat = Number(strike.target.slice("player:".length));
-      // Spec 0125 -- a stopped part: when it lands (the plate's badge ticks then).
+      // A stopped part: when it lands (the plate's badge ticks then).
       if (Number.isFinite(seat) && (strike.prevented ?? 0) > 0)
         out.push({ seat, at: hold + strike.at, amount: 0, prevented: strike.prevented! });
       if (!Number.isFinite(seat) || strike.amount <= 0) continue;
@@ -114,14 +113,14 @@ export function lifeSteps(
   return out;
 }
 
-/** Spec 0077 -- the pace a change steps at: a point each this, ... */
-export const LIFE_POINT_MS = T[90]; // not paced: a wait (spec 0106)
+/** The pace a change steps at: a point each this, ... */
+export const LIFE_POINT_MS = T[90]; // not paced: a wait
 /** ... never longer than this for the whole change (a drain of 20 does not hold the table). */
-export const LIFE_CHANGE_MAX_MS = 900; // not paced: a limit (spec 0106)
+export const LIFE_CHANGE_MAX_MS = 900; // not paced: a limit
 /** One change (a trigger) to the next, so each reads as its own. */
-export const LIFE_BEAT_MS = T[450]; // not paced: a wait (spec 0106)
+export const LIFE_BEAT_MS = T[450]; // not paced: a wait
 
-/** Spec 0077 -- one change as it will play: when it lands, and how long its points take. */
+/** One change as it will play: when it lands, and how long its points take. */
 interface PlayedChange {
   change: LifeChange;
   /** When it lands, from its clock's start. */
@@ -136,7 +135,7 @@ function pointMs(amount: number): number {
 }
 
 /**
- * Spec 0077 -- when each of a round's changes (not combat's: those play with
+ * When each of a round's changes (not combat's: those play with
  * the fights) lands. The first lands at [start]; one source's changes to
  * different players land together (Gray Merchant: Bob's loss and Alice's
  * gain); anything else -- another trigger, the same player again (Soul
@@ -164,7 +163,7 @@ export function planChanges(changes: readonly LifeChange[], start: number): Play
   return out;
 }
 
-/** Spec 0077 -- a played change's points: one a step, the first a blow (not a gain's). */
+/** A played change's points: one a step, the first a blow (not a gain's). */
 export function changeSteps(played: readonly PlayedChange[]): LifeStep[] {
   const out: LifeStep[] = [];
   for (const { change, at } of played) {
@@ -201,7 +200,7 @@ export function shownLife(
   return life - stillToCome(steps, seat, t);
 }
 
-/** Spec 0077 -- the poison the badge shows: the board's, less what has not landed yet. */
+/** The poison the badge shows: the board's, less what has not landed yet. */
 export function shownPoison(
   poison: number,
   steps: readonly LifeStep[],
@@ -219,7 +218,7 @@ interface Run {
   steps: LifeStep[];
 }
 
-/** The fights' clock (spec 0067), and spec 0077's for every other change. */
+/** The fights' clock, and spec 0077's for every other change. */
 type LifeClock = "fights" | "life";
 
 const runs = new Map<LifeClock, Run>();
@@ -262,7 +261,7 @@ export function endLifeSteps(clock?: LifeClock): void {
 }
 
 /**
- * Spec 0125, item 2 -- how long from now until the next blow on [target] (a
+ * How long from now until the next blow on [target] (a
  * player's seat, or a drawn card's id) whose damage was (in part) stopped
  * lands on a clock now playing (a combat or fight blow: the moment its pale
  * shield or its red "−N" shows); null when none is still to come.
@@ -280,7 +279,7 @@ export function preventedBlowIn(target: number | string): number | null {
   return soonest;
 }
 
-/** Spec 0125 -- [listener] is told whenever a clock starts or ends; the returned function stops it. */
+/** [listener] is told whenever a clock starts or ends; the returned function stops it. */
 export function onLifeClocks(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
@@ -289,7 +288,7 @@ export function onLifeClocks(listener: () => void): () => void {
 }
 
 /**
- * Spec 0089 (Q1 A) -- every change still to come on any plate has landed: the
+ * Every change still to come on any plate has landed: the
  * last hit of the game is in, and each count reads the board's number. (A
  * clock may still be running its rising "−N"; that is not a hit to wait for.)
  */
@@ -302,7 +301,7 @@ export function lifeLanded(): boolean {
 }
 
 /**
- * Spec 0089 (Q1 A) -- lifeLanded(), redrawn when it changes (spec 0095: not
+ * lifeLanded(), redrawn when it changes (not
  * on every frame of the clocks). While [watch] and a hit is still to land, a
  * frame loop only LOOKS at the clocks; the screen redraws once, the frame the
  * last hit lands. Not watched, nothing redraws for it.
@@ -360,7 +359,7 @@ function plateNow(seat: number, life: number, poison: number) {
 
 /**
  * The plate now: its life and poison, and a count of the blows landed on each.
- * Spec 0095 -- redrawn only when what it shows changes: while something is
+ * Redrawn only when what it shows changes: while something is
  * still to land, a frame loop looks at the clocks and redraws the plate on
  * the frame a point (or a blow) lands, not on every frame.
  */

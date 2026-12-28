@@ -1,4 +1,4 @@
-// PHASE_07 §7.67 — the Admin page: the accounts' requests, and Last seen, without a browser.
+// The Admin page: the accounts' requests, and Last seen, without a browser.
 
 import { describe, expect, it, vi } from "vitest";
 import { lastSeenText, setDisplayName, setStatus } from "./accounts";
@@ -23,7 +23,7 @@ describe("admin actions", () => {
   });
 });
 
-describe("renaming a player (spec 0041 Amendment 3)", () => {
+describe("renaming a player", () => {
   it("sends the display name to its own address", async () => {
     const fetchFn = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() =>
       Promise.resolve(
@@ -42,7 +42,7 @@ describe("renaming a player (spec 0041 Amendment 3)", () => {
   });
 });
 
-describe("the Accounts list's Last seen (spec 0143)", () => {
+describe("the Accounts list's Last seen", () => {
   const now = Date.parse("2026-12-04T12:00:00Z");
   const off = { kind: "offline" as const, label: "Offline" };
   it("says when they were last on the site, in words, never hours past a day", () => {

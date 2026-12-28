@@ -1,7 +1,7 @@
-// The Admin page's "Cards and Pictures" section -- spec 0268 (P13-01;
-// Canvas 73, Decision 144: its own section in the Server group, q1 A; the
+// The Admin page's "Cards and Pictures" section (P13-01;
+// the owner's choice: its own section in the Server group, q1 A; the
 // card list as one line plus Check Now, q2 C), and the picture copy under it
-// (spec 0270, q3 A).
+// (q3 A).
 //
 // Each line stays on one line at 1920 x 1080 (owner: "make sure the lines
 // dont awkwardly cut to a second line"); admin-cards.spec.ts measures it.
@@ -101,7 +101,7 @@ export function CardsPanel() {
 const COPYING_MS = 5_000;
 
 /**
- * Spec 0270 (P13-02; Canvas 73 q3 A, Decision 147 q4 A) -- the picture copy
+ * (P13-02; Canvas 73 q3 A, Decision 147 q4 A) the picture copy
  * under the card list: one line of how far it has got with a bar, Stop /
  * Resume, the floor's red notice, and its three lines in full words.
  */

@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import { DeckIconPicker } from "./DeckIconPicker";
 import { ICON_SHEETS, iconOf, iconWords, suggestedIcon } from "./deckIcons";
 
-/** Spec 0012 — deck icons. */
+/** Deck icons. */
 
-describe("the suggestion from a deck's colours (F-0012-B)", () => {
+describe("the suggestion from a deck's colours", () => {
   it("one colour", () => {
     expect(["W", "U", "B", "R", "G"].map(suggestedIcon)).toEqual([
       "sun",

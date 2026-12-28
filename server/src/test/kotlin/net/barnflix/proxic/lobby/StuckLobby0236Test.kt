@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0236 (the lobby's half of spec 0119) -- one lobby page that stops reading
+ * (the lobby's half of spec 0119) one lobby page that stops reading
  * holds up nobody else's lobby messages. A real server and real sockets, as
  * StuckSocketWireTest has for the game: Alice's page never reads a byte, Bob's
  * reads everything, and the lobby tells everyone the same [MESSAGES] things.

@@ -36,7 +36,7 @@
   color: var(--c-grey-54);
   font-size: var(--pa-size-base);
 }
-/* Spec 0220 (Decision 95 S4 A, Canvas 40) -- no picture: the card's name,
+/* The owner's choice: no picture: the card's name,
    type and rules text in the picture's place, from the top. */
 .gs-inspect-words {
   display: flex;
@@ -86,15 +86,15 @@
 .gs-inspect-types {
   color: var(--c-window-muted);
 }
-/* Spec 0058, item 2 -- why a card costs what it does now. */
-/* Spec 0245 (Decision 107 S10) -- MTG Arena's rebalanced version: one line says so. */
+/* Why a card costs what it does now. */
+/* The owner's choice: MTG Arena's rebalanced version: one line says so. */
 .gs-inspect-text .gs-inspect-rebalanced {
   color: var(--c-green-86b);
 }
 .gs-inspect-costwhy {
   color: var(--c-green-86b);
 }
-/* Spec 0058, item 8 -- the cards of a mutated creature. */
+/* The cards of a mutated creature. */
 .gs-inspect-merged {
   color: var(--c-sand-85);
 }
@@ -102,7 +102,7 @@
   color: var(--c-grey-59);
   font-size: var(--pa-size-md);
 }
-/* Spec 0045 -- a stack object's facts, label beside words. */
+/* A stack object's facts, label beside words. */
 .gs-inspect-facts {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -116,12 +116,12 @@
 .gs-inspect-facts dd {
   margin: 0;
 }
-/* Spec 0187 (Decision 50 D5) -- the close-up's fixed sections, one item per
+/* The owner's choice: the close-up's fixed sections, one item per
    line; it scrolls inside itself when a card has a great deal on it. */
 .gs-inspect-text {
   max-height: min(calc(84vh / var(--ui-scale, 1)), 900px);
   overflow-y: auto;
-  /* Spec 0245 -- what scrolls cuts at its edge: room for a button's keyboard ring (it lost its right side). */
+  /* What scrolls cuts at its edge: room for a button's keyboard ring (it lost its right side). */
   padding: var(--space-8);
   margin: calc(-1 * var(--space-8));
 }
@@ -144,13 +144,13 @@
 .gs-cu-list li + li {
   margin-top: var(--space-4);
 }
-/* Spec 0213 (Decision 87, Canvas 36 Q4 3 A): a text change's line, set off by
+/* The owner's choice: a text change's line, set off by
    a bone bar (what it is; never gold, which means "you can choose"). */
 .gs-cu-changed {
   border-left: var(--border-2) solid var(--c-bone);
   padding-left: var(--space-8);
 }
-/* Spec 0218 (Decision 92, Canvas 39 Q5): the name a name sticker changed,
+/* The owner's choice: the name a name sticker changed,
    under the card's title; each sticker drawn small as it is on the card. */
 .gs-cu-printed {
   margin: 0 0 var(--space-4);
@@ -206,7 +206,7 @@
 .gs-cu-nothumb {
   background: var(--c-slate-18);
 }
-/* Spec 0193 (Decision 65, Canvas 20 v2) -- the full tile, 40 px (was the
+/* The owner's choice: the full tile, 40 px (was the
    bare picture at 28): bevel, rim light in its group's colour, the emblem. */
 .gs-cu-sigil-pic {
   position: relative;
@@ -223,7 +223,7 @@
   overflow-y: auto;
   padding: var(--space-18) var(--space-20);
 }
-/* Phase 9 W-18 (owner 2026-11-02, option A) -- graveyard and exile as the
+/* The owner's choice: graveyard and exile as the
    card tray: pictures, newest first, tabs for each pile, why a card is in
    exile under it. */
 .gs-ztray {
@@ -267,7 +267,7 @@
   gap: var(--space-8);
   margin: var(--space-12) 0 var(--space-16);
 }
-/* Spec 0242 (Decision 105 S5 B): the tabs are the game's buttons; the open one
+/* The owner's choice: the tabs are the game's buttons; the open one
    is softly tinted (solid gold is a question's main answer). Spec 0262
    (Decision 128 S1 A): the one "this one is on" -- pile tabs, the card filters,
    the open game menu. */
@@ -296,7 +296,7 @@
   position: relative;
   width: 160px;
   height: 223px;
-  /* Spec 0190 -- the target pointer sizes itself off the card's height. */
+  /* The target pointer sizes itself off the card's height. */
   --card-h: 223px;
   padding: 0;
   overflow: visible;
@@ -306,7 +306,7 @@
   box-shadow: var(--shadow-viewer-card-ztray-card);
   transition: transform var(--t-150) ease;
 }
-/* Spec 0238 -- still with reduced motion. */
+/* Still with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .gs-viewer-card.gs-ztray-card {
     transition: none;
@@ -346,7 +346,7 @@
   font-weight: var(--weight-600);
   font-size: var(--pa-size-base);
 }
-/* Spec 0245 (Decision 107 S9): what everybody saw happen to a hand since you looked. */
+/* The owner's choice: what everybody saw happen to a hand since you looked. */
 .gs-ztray-since {
   margin: 0 0 var(--space-14);
   padding: var(--space-10) var(--space-14);

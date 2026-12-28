@@ -45,7 +45,7 @@ import {
 } from "./questionParts";
 
 /**
- * Spec 0071, item 3 -- a card picked so far in a window that picks several
+ * A card picked so far in a window that picks several
  * one at a time (Escape's five from the graveyard, Delve, "up to two" from
  * a search): it stays where it was, dimmed, with the corner sign of what
  * will happen to it; clicking it takes it back (its take-back answer).
@@ -64,7 +64,7 @@ export function PickedTile({
   card: SnapshotCard;
   /** What a click on it sends: its take-back. */
   answer: string;
-  /** What will happen to it, for its corner sign; a chosen target has only its gem (spec 0256). */
+  /** What will happen to it, for its corner sign; a chosen target has only its gem. */
   tone?: PayTone | undefined;
   artUrl: (art: string) => string;
   small?: boolean;
@@ -72,7 +72,7 @@ export function PickedTile({
   named?: boolean;
   busy: boolean;
   onAnswer: (actionId: string) => void;
-  /** Spec 0175 (Decision 36) -- its gold gem number, in the order chosen. */
+  /** The owner's choice: its gold gem number, in the order chosen. */
   gem?: number | undefined;
 }) {
   return (
@@ -95,7 +95,7 @@ export function PickedTile({
 }
 
 /**
- * Spec 0071, item 3 -- a window's cards with the picks so far put back among
+ * A window's cards with the picks so far put back among
  * them: the options in the game's order, each picked card just before the
  * first option that comes after it on the board (so a pick stays where it
  * was, and one taken back is offered there again).
@@ -131,7 +131,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   const { decision, question, board, busy, artUrl, onAnswer, tray } = props;
   const [query, setQuery] = useState("");
   const source = sourceOf(board, decision);
-  // Amendment 20: when the question doesn't say, the card resolving on the stack.
+  // When the question doesn't say, the card resolving on the stack.
   const name = decision.about?.name ?? source?.name ?? board.stack[0]?.name ?? null;
   const title = props.heading;
   const choices = useMemo(
@@ -142,14 +142,14 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
     const q = query.trim().toLowerCase();
     return q ? choices.filter((o) => (o.label ?? "").toLowerCase().includes(q)) : choices;
   }, [choices, query]);
-  // Spec 0055: a target list says what the card will do, and what to choose.
+  // A target list says what the card will do, and what to choose.
   const words = wordsOf(decision, name);
-  // Spec 0172 (Decision 31) -- beside your own spell's big card (Counterspell),
+  // The owner's choice: beside your own spell's big card (Counterspell),
   // the choice window drops the card's sentence too.
   const short = words !== null && shortTargetWindow(decision, board);
   // The game's hint ("not cast, nothing paid"), and the table as the
   // other way to answer when it can.
-  // Spec 0266 item 3 -- said once: not again under a heading that says it,
+  // Said once: not again under a heading that says it,
   // nor under the short window's own "Choose ..." line.
   const told = headingSays(words, title);
   const rest = [
@@ -199,9 +199,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
     </ul>
   );
 
-  // Spec 0175 -- picks held in a tray wait for Done there (the picked tiles
+  // Picks held in a tray wait for Done there (the picked tiles
   // stay, a click takes one back), even with nothing left to choose.
-  // Spec 0183: not a mana payment's picks (lands tapped for it, on the table).
+  // Not a mana payment's picks (lands tapped for it, on the table).
   const holding =
     !!tray || (decision.kind !== "applyManaToCost" && (decision.picking?.picked.length ?? 0) > 0);
   if (fitsBubble(choices, board) && !holding) {
@@ -276,7 +276,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   }
 
   const cards = choices.every((o) => cardOf(board, o.objectId));
-  // Spec 0071, item 3 -- the picks so far stay in the window, signed.
+  // The picks so far stay in the window, signed.
   const marks = payMarks(decision);
   const boardOrder = [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].map(
     (c) => c.id,
@@ -304,7 +304,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       title={title}
       titleClass="gs-question-title"
       kind={decision.kind}
-      // Spec 0172 (Decision 31) -- beside your own spell's big card, only what to choose.
+      // The owner's choice: beside your own spell's big card, only what to choose.
       prompt={short ? (told ? null : words.choose) : promptOf(decision)}
       actions={pass}
     >
@@ -371,7 +371,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       ) : chips ? (
         chipList(shown)
       ) : (
-        // Spec 0251 -- a long list scrolls under its title and search box.
+        // A long list scrolls under its title and search box.
         <div className={choices.length > SEARCH_FROM ? "gs-win-tiles-scroll" : undefined}>
           <ul className="gs-win-list gs-win-grid" style={{ maxWidth: gridWidth(shown.length) }}>
             {shown.map((o) => (
@@ -386,7 +386,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
           </ul>
         </div>
       )}
-      {/* Spec 0256 item 20 -- the cards wear their gems: naming them again added a line and moved them. */}
+      {/* The cards wear their gems: naming them again added a line and moved them. */}
       <ChosenLine decision={decision} board={board} named={!tray} />
       {trayHint && (
         <p className="gs-win-prompt">
@@ -404,7 +404,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
  */
 export function ListTray(props: Common & { onClose: () => void }) {
   const { decision, board, busy, artUrl, onAnswer } = props;
-  // Amendment 17: the target question's own cancel is the Cancel button, not a choice.
+  // The target question's own cancel is the Cancel button, not a choice.
   const options = useMemo(
     () => decision.options.filter((o) => o.actionId !== props.question.cancel),
     [decision, props.question.cancel],
@@ -427,7 +427,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       actions={
         <>
           <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
-          {/* Amendment 17: a target question's own cancel, else a pass. */}
+          {/* A target question's own cancel, else a pass. */}
           <PassButton
             word={props.passWord}
             busy={busy}
@@ -439,7 +439,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       {!decision.prompt && decision.kind === "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">Dimmed ones can't be paid for right now.</p>
       )}
-      {/* Spec 0258 item 8 -- a hint that is the game's question is not said twice. */}
+      {/* A hint that is the game's question is not said twice. */}
       {decision.kind !== "chooseSpellAbilityToPlay" &&
         costHint(decision) !== promptOf(decision) && (
           <p className="gs-win-prompt">

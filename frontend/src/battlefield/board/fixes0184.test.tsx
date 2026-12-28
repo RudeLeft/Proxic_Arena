@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0184 (Phase 12 Standard 5 items 7 and 9; Decisions 46 E5 A, 47 E7 b):
-// the same card leaves the stack (F-0184-A resolved, F-0184-B countered,
-// F-0184-C a permanent spell) and an activated ability is paid like a spell
-// at 1.5 times (F-0184-D its card, F-0184-E its stack card rising from it).
+// The owner's choice: the same card leaves the stack (resolved, countered,
+// a permanent spell) and an activated ability is paid like a spell
+// at 1.5 times (its card, its stack card rising from it).
 // The journeys in a real game: e2e/match-stack-leave.spec.ts.
 
 import { act, render } from "@testing-library/react";
@@ -214,7 +213,7 @@ const shock: StackView = {
   card: "card:22",
 };
 
-describe("F-0184-A · resolved: the same card lifts, then glides solid into the graveyard", () => {
+describe("resolved: the same card lifts, then glides solid into the graveyard", () => {
   it("Shock resolves: never faded on its way, lifted while its spark runs, lands in the graveyard", () => {
     const view = render(draw([], { stack: [shock] }));
     calls.length = 0;
@@ -252,7 +251,7 @@ describe("F-0184-A · resolved: the same card lifts, then glides solid into the 
   });
 });
 
-describe("F-0184-B · countered: the ash card is seen all the way into its owner's graveyard", () => {
+describe("countered: the ash card is seen all the way into its owner's graveyard", () => {
   it("its last pose is still drawn (no fade-out just before the tile)", () => {
     const from = { x: 0, y: 0, s: 3, r: 0, o: 1 };
     const to = { x: 100, y: 400, s: 0.5, r: 0, o: 1 };
@@ -263,7 +262,7 @@ describe("F-0184-B · countered: the ash card is seen all the way into its owner
   });
 });
 
-describe("F-0184-C · a permanent spell: its stack card lands in its slot, solid", () => {
+describe("a permanent spell: its stack card lands in its slot, solid", () => {
   it("Grizzly Bears resolves: the card on the table glides from its stack spot at full opacity", () => {
     const spell: StackView = { ...shock, id: "stack:9", name: "Grizzly Bears", card: "card:2" };
     const view = render(draw([], { stack: [spell] }));
@@ -284,7 +283,7 @@ const pips: PayPip[] = [
 ];
 const equipper = () => card("card:40", 1, "Bonesplitter", { art: "bonesplitter.jpg" });
 
-describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
+describe("an ability paid like a spell, at 1.5 times", () => {
   it("its own card stands at the stack's next spot, its pips under it; the stack keeps its size", () => {
     const view = render(
       draw(
@@ -297,7 +296,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
         },
       ),
     );
-    // Spec 0254 -- the stack has a card: the ability still has its own card,
+    // The stack has a card: the ability still has its own card,
     // and the stack card (another card) has no pips.
     expect(view.container.querySelectorAll(".bf-stack-paying [data-paying-ability]")).toHaveLength(
       1,
@@ -320,7 +319,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
     expect(own.dataset["payingAbility"]).toBe("card:40");
     expect(own.querySelector(".gs-cast-sway")).toBeTruthy();
     expect(own.querySelector(".gs-cast-embers")).toBeTruthy();
-    // Spec 0265 (Decision 133): no words over its picture -- the pay window explains it.
+    // The owner's choice: no words over its picture -- the pay window explains it.
     expect(own.textContent).toBe("");
     expect(own.querySelectorAll("[data-ball]")).toHaveLength(1);
     expect(own.querySelectorAll(".bf-owe-pip")).toHaveLength(2);
@@ -345,7 +344,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
     });
     expect(view.container.querySelectorAll("[data-paying-ability]")).toHaveLength(0);
     vi.useRealTimers();
-    // A later held pill with no ability card: alone, never drawn (spec 0066).
+    // A later held pill with no ability card: alone, never drawn.
     view.rerender(draw([equipper()], { stack: [] }, { stackPay: pips, stackPayLive: false }));
     expect(view.container.querySelectorAll(".bf-stack-paying")).toHaveLength(0);
   });
@@ -394,7 +393,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
   });
 });
 
-describe("F-0184-E · paid: its stack card rises from the paying card, solid, a slight grow", () => {
+describe("paid: its stack card rises from the paying card, solid, a slight grow", () => {
   it("Equip paid: the new stack card starts where the paying card was, drawn from the first frame", () => {
     const paying = {
       stackPay: pips,
@@ -547,7 +546,7 @@ describe("0184 fix d · a landed ability's paid pips under the card, side by sid
     expect(pill.closest(".bf-stack-card")).toBeNull();
   });
 
-  // Spec 0254 -- one row for every case (the paying card, a landed ability, a
+  // One row for every case (the paying card, a landed ability, a
   // trigger): under the card, side by side, a casting spell's cost row.
   it(".bf-owe-pips: under the card, side by side, never squeezed into a column", () => {
     const d = declsOf(".bf-owe-pips");

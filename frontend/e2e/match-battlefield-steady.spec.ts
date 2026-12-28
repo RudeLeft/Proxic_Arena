@@ -1,4 +1,4 @@
-// Spec 0256 -- the battlefield holds still, in a real game on the real server,
+// The battlefield holds still, in a real game on the real server,
 // played by real clicks at 1920 x 1080, both pages' places recorded every frame:
 //
 //  - tapping lands to pay moves no other permanent (item 2);
@@ -10,7 +10,7 @@
 //  - a flyer that dies leaves from where it floats (14);
 //  - an attack leaves the other flyers' sway as it was (18).
 //
-// Dealt (spec 0098). The deck is protocol/fixtures/steady-deck; locally:
+// Dealt. The deck is protocol/fixtures/steady-deck; locally:
 //
 //   node ci/tests/ci-decks.mjs --only steady-deck.zip
 
@@ -193,7 +193,7 @@ const STEPS: Record<string, StepHandler> = {
   },
 
   async ringKept({ pages, mark }) {
-    // Spec 0276: once the ability is on the stack, the ring is waited for here, frame by
+    // Once the ability is on the stack, the ring is waited for here, frame by
     // frame. Saying "not yet" handed the turn back to the driver, whose routine answers
     // the act button -- and while the ability rests, that button's "Resolves in" is
     // "choose it to resolve it now": on CI 51548192570 it was clicked 50 ms after the
@@ -223,7 +223,7 @@ const STEPS: Record<string, StepHandler> = {
       await until(async () => 1 - ((await ringLeft(page))?.left ?? 0) >= gone, 3_000, 50);
       const after = await ringLeft(page);
       const share = (Date.now() - pressed) / before.whole;
-      // Spec 0260 item 7 (C-17 c): a hurried ring is over a tenth of a second later,
+      // A hurried ring is over a tenth of a second later,
       // so a ring gone after the click is a failure, never a 0 that may pass.
       if (!after) return "the countdown ring was gone after a click on the bare table";
       expect(after.left, "the ring lost only the time that went by").toBeGreaterThan(

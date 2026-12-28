@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0148 -- Admin › Reports, "Email new reports": the switch shows what
+// Admin › Reports, "Email new reports": the switch shows what
 // the server keeps (on when it says nothing), and a click sends the new
 // choice to the server and reads the list again.
 
@@ -24,7 +24,7 @@ function draw(shown: ReportsList | null, refresh = vi.fn(() => Promise.resolve()
   return screen.getByRole("checkbox", { name: "Email New Reports" });
 }
 
-describe("Email new reports (spec 0148)", () => {
+describe("Email new reports", () => {
   it("shows the server's choice: on, off, and on when the server says nothing", () => {
     expect((draw(list(true)) as HTMLInputElement).checked).toBe(true);
     document.body.innerHTML = "";

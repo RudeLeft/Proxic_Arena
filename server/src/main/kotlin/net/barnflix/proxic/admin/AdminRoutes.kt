@@ -16,11 +16,11 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
-// The Admin page's API — PHASE_07 §7.67, Amendment 9.
+// The Admin page's API.
 //
 // AMENDS PHASE 3, which kept account administration on the host only
 // (`arena-admin`, which stays). Every route here asks the SESSION
-// whether the caller is an administrator, every time (§3.19): the
+// whether the caller is an administrator, every time: the
 // page hiding its link from players is the courtesy, this is the
 // protection. A player gets 403 from every one of them.
 //
@@ -29,7 +29,7 @@ import java.util.UUID
 // restriction, so a browser left signed in as an administrator can
 // change accounts.
 
-/** Spec 0026 — an account's email address, from the Admin page. */
+/** An account's email address, from the Admin page. */
 @Serializable
 data class AccountEmailRequest(
     val email: String = "",
@@ -61,9 +61,9 @@ fun Route.adminRoutes(admin: AdminServices) {
         post("/accounts") { createAccount(admin) }
         put("/accounts/{userId}/status") { changeStatus(admin) }
         put("/accounts/{userId}/role") { changeRole(admin) }
-        // Spec 0041 Amendment 3 — the display name.
+        // The display name.
         adminRenameRoutes(admin)
-        // Spec 0026 — a reset link by email; there is no route that sets a password.
+        // A reset link by email; there is no route that sets a password.
         adminResetRoutes(admin)
         post("/accounts/{userId}/sign-out") { signOut(admin) }
 
@@ -75,21 +75,21 @@ fun Route.adminRoutes(admin: AdminServices) {
 
         adminInviteRoutes(admin)
         adminEmailRoutes(admin)
-        // Spec 0155 Amendment 1 — the Discord box.
+        // The Discord box.
         adminDiscordRoutes(admin)
-        // Spec 0039 — the Reports tab.
+        // The Reports tab.
         adminReportRoutes(admin)
-        // Spec 0048 — the Belt and records tab.
+        // The Belt and records tab.
         adminPurgeRoutes(admin)
 
-        // Spec 0056 — an update waits for games to finish.
+        // An update waits for games to finish.
         adminUpdateRoutes(admin)
 
-        // Spec 0268 — the card list's state.
+        // The card list's state.
         adminCardListRoutes(admin)
         adminPictureRoutes(admin)
 
-        // P11-E7 — the tiles' and tabs' numbers in one small answer.
+        // The tiles' and tabs' numbers in one small answer.
         adminOverviewRoute(admin)
 
         get("/server") {

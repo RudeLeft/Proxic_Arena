@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Spec 0087 -- what each viewer is told about the pile cards a player may use. */
+/** What each viewer is told about the pile cards a player may use. */
 class PileUsesTest {
 
     @Test

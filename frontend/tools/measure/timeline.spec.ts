@@ -20,8 +20,8 @@
 //    screens.
 // 4. "karn-restart": Karn Liberated's -14, from the click, through the guest
 //    passing, to game 2's first board on both screens (the guest's held
-//    under its report window, spec 0102).
-// 1-3 are one game of the mono-green deck, dealt (spec 0098) so the host has
+//    under its report window).
+// 1-3 are one game of the mono-green deck, dealt so the host has
 // Giant Growth and creatures early; 4 is a game of the Karn deck, the host
 // dealt Karn and lands. Each step runs alone: the bot waits for both pages to
 // go quiet before its next click, and bot time between steps is in no slice.

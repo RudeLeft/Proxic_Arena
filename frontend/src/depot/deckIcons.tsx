@@ -1,4 +1,4 @@
-// Deck icons — spec 0012 (owner 2026-10-25).
+// Deck icons (owner 2026-10-25).
 //
 // The owner's 100 round icons, cut from their ten sheets and bundled
 // with the app like the avatars (they are not card art, so GIT-001 does
@@ -209,7 +209,7 @@ export function iconWords(name: string): string {
 
 /**
  * A round deck icon.
- * Spec 0168 (UI-008) -- [size] is one of the five standard sizes (pictureSizes.ts).
+ * [size] is one of the five standard sizes (pictureSizes.ts).
  */
 export function DeckIcon({ name, size }: { name: string; size: PictureSize }) {
   return (

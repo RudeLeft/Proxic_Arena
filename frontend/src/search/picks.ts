@@ -1,4 +1,4 @@
-// Spec 0292 (Phase 13 step 15, Decision 169, Canvas 92) -- the picks of a
+// The owner's choice: the picks of a
 // search: what goes together, what the choices on offer still hold, each
 // pick's own words (the tags, and the advice when nothing fits), and the
 // search as it was left, kept in this browser. UI-free.

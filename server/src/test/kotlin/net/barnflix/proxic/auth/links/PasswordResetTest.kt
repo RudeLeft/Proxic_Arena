@@ -50,7 +50,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0026 — password reset by email: the link, its limits, the page, the notices. */
+/** Password reset by email: the link, its limits, the page, the notices. */
 class PasswordResetTest {
     private var container: FreshDatabase? = null
     private val password = "a perfectly fine passphrase"
@@ -137,7 +137,7 @@ class PasswordResetTest {
     private fun lastCode(): String = Regex("/reset#([A-Za-z0-9_-]+)").find(outbox.last().text)!!.groupValues[1]
 
     @Test
-    fun `F-0026-A invited accounts take their invitation's address at migration`() {
+    fun `invited accounts take their invitation's address at migration`() {
         val dataSource =
             org.postgresql.ds.PGSimpleDataSource().apply {
                 setUrl(container!!.jdbcUrl)
@@ -183,11 +183,11 @@ class PasswordResetTest {
             .migrate()
         assertEquals("sam@example.com", EmailAddresses(dataSource).of(sam), "the newest invitation's address")
         assertNull(EmailAddresses(dataSource).of(old), "no invitation, no address")
-        // Joining takes the invitation's address too: InvitesTest (spec 0154, it is the sign-in).
+        // Joining takes the invitation's address too: InvitesTest (it is the sign-in).
     }
 
     @Test
-    fun `F-0026-B a link works once, for an hour, and a newer reset or a password change ends it`() =
+    fun `a link works once, for an hour, and a newer reset or a password change ends it`() =
         withAccounts { database, accounts ->
             val desk = desk(database, accounts)
             EmailAddresses(database.dataSource()).set(pat(accounts), "pat@example.com")
@@ -203,7 +203,7 @@ class PasswordResetTest {
                 }
             }
 
-            assertEquals("pat@example.com", desk.resets.peek(first), "the page shows whose password it is (spec 0154)")
+            assertEquals("pat@example.com", desk.resets.peek(first), "the page shows whose password it is")
             now = now.plus(Duration.ofMinutes(61))
             assertNull(desk.resets.peek(first), "an hour and a minute later")
             assertEquals(ResetResult.Invalid, desk.resets.redeem(first, newPassword))
@@ -228,7 +228,7 @@ class PasswordResetTest {
         }
 
     @Test
-    fun `F-0026-C resets are limited, and refused with the reason when they can't be sent`() =
+    fun `resets are limited, and refused with the reason when they can't be sent`() =
         withAccounts { database, accounts ->
             val desk = desk(database, accounts)
             // (NO_EMAIL, the refusal for an account with no address, can no
@@ -248,7 +248,7 @@ class PasswordResetTest {
             assertEquals(ResetSend.Sent("p•••@example.com"), sent)
             val soon = desk.send(pat(accounts), null) as ResetSend.Refused
             assertEquals("TOO_SOON", soon.code)
-            // Spec 0115 (W3-025): "five minutes", not "5 minutes".
+            // "five minutes", not "5 minutes".
             assertEquals(
                 "A reset was sent to Pat in the last 5 minutes. Wait a few minutes before sending another.",
                 soon.detail,
@@ -285,7 +285,7 @@ class PasswordResetTest {
             .substringBefore(";")
 
     @Test
-    fun `F-0026-D the link's page sets the password, ends every session and signs the player in`() =
+    fun `the link's page sets the password, ends every session and signs the player in`() =
         testApplication {
             now = Instant.now() // the server reads this link with its own clock
             val code =
@@ -300,7 +300,7 @@ class PasswordResetTest {
             assertEquals(HttpStatusCode.Gone, anonymous("/api/auth/reset/peek", """{"token":"made-up"}""").status)
             val peek = anonymous("/api/auth/reset/peek", """{"token":"$code"}""")
             assertEquals(HttpStatusCode.OK, peek.status, "a stranger with the link may ask if it works")
-            // Spec 0154 (owner-approved page): the account's email above the
+            // (owner-approved page) the account's email above the
             // boxes, so they know whose password it is. The link went to it.
             assertEquals("""{"email":"${emailOf("Pat")}"}""", peek.bodyAsText())
 
@@ -321,7 +321,7 @@ class PasswordResetTest {
         }
 
     @Test
-    fun `F-0026-D the player is told the password changed, and the old address is told of a new one`() =
+    fun `the player is told the password changed, and the old address is told of a new one`() =
         withAccounts { database, accounts ->
             val desk = desk(database, accounts)
             val user = accounts.findByName("Pat")!!
@@ -332,7 +332,7 @@ class PasswordResetTest {
             desk.emailChanged("pat.old@example.com", "pat@example.com")
             assertEquals("pat.old@example.com", outbox.last().to)
             assertEquals("Your Proxic Arena email was changed", outbox.last().subject)
-            // Spec 0154: it says what the address became.
+            // It says what the address became.
             assertTrue(
                 outbox.last().text.contains("was changed to pat@example.com on"),
                 outbox.last().text,
@@ -340,7 +340,7 @@ class PasswordResetTest {
         }
 
     @Test
-    fun `F-0026-F the player asks to change their own address with their password, and nothing changes yet`() =
+    fun `the player asks to change their own address with their password, and nothing changes yet`() =
         testApplication {
             withAccounts { _, _ -> }
             application { module(config()) }
@@ -363,13 +363,13 @@ class PasswordResetTest {
 
             assertEquals("""{"email":"${emailOf("Pat")}","sentTo":null,"waiting":null}""", mine())
             assertEquals(HttpStatusCode.UnprocessableEntity, change("no").status)
-            // Spec 0305: a borrowed session learns nothing and changes nothing without the password.
+            // A borrowed session learns nothing and changes nothing without the password.
             for (wrong in listOf("", "not the password")) {
                 val refused = change(emailOf("RudeLeft"), wrong)
                 assertEquals(HttpStatusCode.Unauthorized, refused.status)
                 assertTrue(refused.bodyAsText().contains("That password is not correct."), refused.bodyAsText())
             }
-            // Spec 0154 decision 3: another account's address is refused...
+            // The owner's choice: another account's address is refused...
             val taken = change(emailOf("RudeLeft").uppercase())
             assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
             assertTrue(taken.bodyAsText().contains("EMAIL_TAKEN"), taken.bodyAsText())
@@ -390,13 +390,13 @@ class PasswordResetTest {
         }
 
     @Test
-    fun `F-0026-G the emails carry the link, never a password or a username, and escape what they show`() {
+    fun `the emails carry the link, never a password or a username, and escape what they show`() {
         val at = Instant.parse("2026-10-28T20:15:00Z")
         val link = "https://arena.example.org/reset#abc"
         val reset = AccountEmails.passwordReset(link, at, "https://arena.example.org")
         assertEquals("Reset your Proxic Arena password", reset.subject)
         assertTrue(reset.text.contains(link))
-        // Spec 0154: the "Your username is" line is gone, nothing in its place.
+        // The "Your username is" line is gone, nothing in its place.
         assertFalse(reset.text.contains("username") || reset.html.contains("username"), reset.text)
         assertTrue(reset.html.contains("src=\"cid:${EmailFrame.LOGO_ID}\""))
         assertTrue(reset.html.contains("Didn't ask for this?"))

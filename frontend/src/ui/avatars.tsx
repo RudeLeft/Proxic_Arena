@@ -1,4 +1,4 @@
-// Avatars — spec 0006 (owner 2026-10-24).
+// Avatars (owner 2026-10-24).
 //
 // The owner's own set of 132 portraits (the second set, owner 2026-10-28), bundled with the app (they are not
 // card art, so GIT-001 does not apply), and a default for anybody who has
@@ -6,13 +6,13 @@
 // everybody in the Players list; this module only turns a name
 // ("avatar-07") into a picture.
 //
-// Spec 0151 -- two different stand-ins, never mixed up:
+// Two different stand-ins, never mixed up:
 // - no avatar (none chosen, or a name this build does not know): the owner's
 //   own picture, cropped close on the face, a 128 px WebP like the others
-//   (`no-avatar.webp`, decision 2). One built file, asked for once by its
+//   (`no-avatar.webp`; the owner's choice). One built file, asked for once by its
 //   address and then cached like every other avatar: no request per player.
 // - a chosen picture still waiting to load (the retry below): the grey
-//   outline (`default.svg`, decision 3), so a player with an avatar never
+//   outline (`default.svg`; the owner's choice), so a player with an avatar never
 //   briefly looks like the player with none.
 
 import { useEffect, useState } from "react";
@@ -37,20 +37,20 @@ export const AVATARS: string[] = [...byName.keys()].sort(
   (a, b) => Number(a.slice("avatar-".length)) - Number(b.slice("avatar-".length)),
 );
 
-/** The picture for [avatar], or the no-avatar picture when there is none (or it is unknown). Spec 0151. */
+/** The picture for [avatar], or the no-avatar picture when there is none (or it is unknown). */
 export function avatarUrl(avatar: string | null | undefined): string {
   return (avatar && byName.get(avatar)) || noAvatar;
 }
 
-/** Spec 0151 -- the grey outline shown only while a picture waits to load again. */
+/** The grey outline shown only while a picture waits to load again. */
 export const LOADING_AVATAR: string = loadingAvatar;
 
-// Spec 0060 — a picture that fails to load tries again by itself.
+// A picture that fails to load tries again by itself.
 //
 // An update restarts the server; a picture the page asks for while it is
 // down (a row appearing, Offline opened) fails, and an <img> never asks
 // again: it stayed a broken-image icon after the server was back. Now the
-// grey outline shows while it waits (spec 0151: the outline, never the
+// grey outline shows while it waits (the outline, never the
 // no-avatar picture), and a copy of the address with a
 // throwaway "?r=n" is tried in the background -- at these waits, and at
 // once when the page reconnects, comes back online or is looked at again.
@@ -132,7 +132,7 @@ function useRecoveringSrc(url: string): { src: string; onError: () => void } {
   };
 }
 
-/** Spec 0011 — what each place's medal says, in its hover note. */
+/** What each place's medal says, in its hover note. */
 export const RANK_WORDS: Record<Rank, string> = {
   1: "Reigning Proxic Champion",
   2: "Second place",
@@ -143,21 +143,21 @@ export const RANK_WORDS: Record<Rank, string> = {
 /**
  * A round portrait.
  *
- * Spec 0009 — with [status], a badge on its corner: a green dot online,
+ * With [status], a badge on its corner: a green dot online,
  * a yellow clock away, a grey cross offline. The shape changes with the
  * colour, and [statusLabel] says it in words in its title ("Dana, away for
  * seven minutes").
  *
- * Spec 0011 — with [rank], a gold, silver, bronze or muddy ring, and a
- * medal on the other corner (1, 2, 3 or a pile). Spec 0168 (Q2 A): the ring
+ * With [rank], a gold, silver, bronze or muddy ring, and a
+ * medal on the other corner (1, 2, 3 or a pile). The ring
  * goes OUTSIDE the picture, so a ranked face is [size] like every other; the
  * picture's box is unchanged (nothing beside it moves), the ring reaches
  * 2-4 px past it.
  *
- * Spec 0168 (UI-008) -- [size] is one of the five standard sizes
+ * [size] is one of the five standard sizes
  * (pictureSizes.ts), or one of them in the game column's units (inRail).
  *
- * Spec 0135 — [first]: a face drawn on a page's arrival (the Hall's Belt,
+ * [first]: a face drawn on a page's arrival (the Hall's Belt,
  * podium, rows and record cards) is asked for ahead of the page's fonts and
  * decorations (`fetchpriority="high"`), so on a slow link it is not queued
  * behind the card-title font. [eager] as well for the faces always at the
@@ -178,7 +178,7 @@ export function Avatar({
 }: {
   avatar: string | null | undefined;
   /**
-   * Spec 0155 — a picture that is not one of the Arena's avatars (a Discord
+   * A picture that is not one of the Arena's avatars (a Discord
    * face in the Voice Chat box, served by this server), in the same frame.
    */
   src?: string;
@@ -189,7 +189,7 @@ export function Avatar({
   first?: boolean;
   eager?: boolean;
   /**
-   * Spec 0234 (Decision 101 S2 A) -- on the game screen: the rank medal
+   * The owner's choice: on the game screen: the rank medal
    * explains itself with the game's own note, not the browser's `title`.
    */
   noted?: boolean;
@@ -200,7 +200,7 @@ export function Avatar({
     <img
       className="pa-avatar"
       src={src}
-      // Spec 0151 -- marks the no-avatar picture: it is a .webp like a chosen
+      // Marks the no-avatar picture: it is a .webp like a chosen
       // one, so the loading measure's avatar probe (tools/measure) reads this,
       // not the address, to tell "nobody chose" from a player's own face.
       data-no-avatar={url === noAvatar ? "" : undefined}

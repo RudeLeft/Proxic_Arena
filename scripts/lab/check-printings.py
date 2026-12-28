@@ -1,6 +1,6 @@
-"""The printing a deck asked for is the printing Forge built. P6-BD.
+"""The printing a deck asked for is the printing Forge built.
 
-PHASE_06 P6-BD: "Where exact printing identity is part of the accepted
+"Where exact printing identity is part of the accepted
 deck contract, verify Forge construction preserves it." §6.33 freezes
 the printing at setup; the server sends each entry's resolved set and
 collector number in START_GAME. Required evidence: a run.

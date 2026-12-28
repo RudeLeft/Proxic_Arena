@@ -1,5 +1,4 @@
-// A real match, played by two browsers — PHASE_06 §6.17, §6.38,
-// §6.99–§6.104, §6.107–§6.111, §6.162.
+// A real match, played by two browsers.
 //
 // WHY THIS FILE EXISTS. Every bug in the decision slice so far was
 // found by the owner playing a game, sending a screenshot and
@@ -115,7 +114,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     // luck: the loop plays whatever either seat is offered, any hand, either seat first
     await startAMatch(host, guest, deckName);
 
-    // §6.152 — and the lobby can no longer touch the room.
+    // And the lobby can no longer touch the room.
     await expect(host.getByRole("button", { name: "Close Room" })).toHaveCount(0);
     await expect(guest.getByRole("button", { name: "Leave Seat" })).toHaveCount(0);
 
@@ -126,14 +125,13 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     // one of them for a question that no longer existed. Only one
     // player holds priority in Magic.
     await expect(matchPanel(waiting).locator(PRIORITY)).toHaveCount(0);
-    // PHASE_07: the rail says whose move it is, by name (Phase 9 W-25:
-    // "Pat's move", with what they are doing under it), and the other
+    // The rail says whose move it is, by name ("Pat's move", with what they are doing under it), and the other
     // player's plate glows.
     await expect(matchPanel(waiting).locator(".gs-waiting")).toContainText(/'s move/);
     await expect(matchPanel(waiting).locator(".gs-seat-opponent.gs-seat-deciding")).toHaveCount(1);
     await expect(matchPanel(asked).locator(".gs-seat-deciding")).toHaveCount(0);
 
-    // §6.50 — the actions are FORGE's, and there may be NONE.
+    // The actions are FORGE's, and there may be NONE.
     //
     // An earlier version asserted at least one and failed on a
     // perfectly ordinary window where the player had nothing
@@ -145,7 +143,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
 
     // --- THE BOARD, FOR BOTH OF THEM --------------------------
     //
-    // §6.40, §6.42. Both players get a board; each sees their
+    // Both players get a board; each sees their
     // OWN hand named and the opponent's only as a count. The
     // asymmetry is the test: a page that showed both hands would
     // pass a "the board renders" assertion just as happily.
@@ -165,7 +163,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
       ]);
     }
     // Each player's own hand is drawn, card by card; the opponent's is
-    // drawn only as backs (spec 0031), because its contents never
+    // drawn only as backs, because its contents never
     // arrived -- one back per card of its count, no name on any.
     for (const page of [asked, waiting]) {
       await expect(handCards(page).first()).toBeVisible();
@@ -281,7 +279,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
 });
 
 /**
- * §6.17 (TERMINATED) — and there is always a way out.
+ * (TERMINATED) and there is always a way out.
  *
  * Built after the owner was trapped twice by a room whose match
  * had stopped: §6.152 means no lobby action can end a running
@@ -342,7 +340,7 @@ test.fixme("a match can always be abandoned, and the room comes back", async ({ 
     await guest.getByRole("button", { name: "Abandon Game" }).click({ timeout: 30_000 });
     await guest.getByRole("button", { name: "End the Game" }).click({ timeout: 30_000 });
 
-    // §6.153 — nobody won it, and both are told so without
+    // Nobody won it, and both are told so without
     // refreshing.
     await expect(guest.getByText(/Nobody won it/i)).toBeVisible({ timeout: 60_000 });
     await expect(host.getByText(/Nobody won it/i)).toBeVisible({ timeout: 60_000 });

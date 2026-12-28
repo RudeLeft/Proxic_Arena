@@ -22,8 +22,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Why a card the player clicked cannot do anything right now -- PHASE_07
- * §7.61 B7, owner decision 2026-10-21 ("Give the reason").
+ * Why a card the player clicked cannot do anything right now (the owner's choice)
+ * ("Give the reason").
  *
  * Forge decides what is offered; it does not say why something is NOT.
  * So these sentences are read off Forge's own facts about the card --
@@ -107,13 +107,13 @@ public final class WhyNot {
     private static final Pattern REMINDER = Pattern.compile("[^(]*\\((.+)\\)");
 
     /**
-     * Phase 9 W-16 -- an activated ability of a permanent the player
+     * An activated ability of a permanent the player
      * controls that Forge does not offer now: why, from Forge's facts
      * (loyalty, once a turn, timing, tapped).
      */
     static String ability(forge.game.spellability.SpellAbility sa, Card card, Player player) {
         if (sa.isPwAbility()) {
-            // Spec 0236 (E16) -- twice, where a card says so (The Chain Veil's kin); Forge's own answer.
+            // Twice, where a card says so (The Chain Veil's kin); Forge's own answer.
             boolean twice = forge.game.staticability.StaticAbilityNumLoyaltyAct.limitIncrease(card);
             if (card.getPlaneswalkerAbilityActivated() >= (twice ? 2 : 1)) {
                 return twice ? "Only twice each turn, and you've used both." : "Only once each turn, and you've used it.";
@@ -151,7 +151,7 @@ public final class WhyNot {
     }
 
     /**
-     * Spec 0108, item 11 -- a card in hand with nothing offered for it, when
+     * A card in hand with nothing offered for it, when
      * some of its abilities were left out for want of a target ([noTarget]):
      * the target's reason first, for this card's own ability.
      */
@@ -165,14 +165,14 @@ public final class WhyNot {
     }
 
     /**
-     * Spec 0108, item 11 -- the step of [sa]'s chain that must target and
+     * The step of [sa]'s chain that must target and
      * has nothing it could target, Forge's own answer
      * ({@link TargetRestrictions#hasCandidates}); null when every required
      * target can be chosen. A charm chooses its mode first (its modes are
      * not its chain yet), and "up to" targets need none: both stay offered.
      * An Aura spell's enchant target is its own target step.
      *
-     * Spec 0264 item 1 -- hasCandidates answers "yes" for any step that can
+     * hasCandidates answers "yes" for any step that can
      * target the stack ("Stack Zone targets are considered later"), so Saw It
      * Coming was offered with nothing on the stack and its casting rolled
      * back without a word. For those steps Forge's own count is asked
@@ -198,7 +198,7 @@ public final class WhyNot {
     }
 
     /**
-     * Spec 0243 -- "target creature card with mana value X" where the player
+     * "target creature card with mana value X" where the player
      * chooses X as the cost is paid (Forge's own count, {@code Count$xPaid}):
      * before that X is 0, so Forge finds nothing and the ability was never
      * offered (Chthonian Nightmare, HELIOS One, Blighted Nightmare).
@@ -216,7 +216,7 @@ public final class WhyNot {
     }
 
     /**
-     * Spec 0108, item 11 -- why: from Forge's own target prompt for the
+     * Why: from Forge's own target prompt for the
      * step ("Select target attacking creature" says "There's no attacking
      * creature to target."); when Forge's words can't be read that way,
      * "There's nothing it can target right now." Never from Oracle text.
@@ -272,7 +272,7 @@ public final class WhyNot {
     }
 
     /**
-     * Spec 0176 (Phase 12 Standard 4 item 6, Decision 40) -- why a card on the
+     * The owner's choice: why a card on the
      * battlefield or a player is not offered as a target of [sa], for the note
      * a wrong click shows at it. Read off Forge's own facts: the static
      * ability that stops the targeting (Forge's StaticAbilityCantTarget --

@@ -7,7 +7,7 @@
 // attach-presentation.mjs), ported to plain points for SVG. (AMENDMENT 7's
 // swoop is gone: Phase 10 A-13 plays combat one fight at a time, in
 // fights.ts.) Nothing here decides what attacks, blocks or targets what:
-// that is Forge's, and arrives as data (§7.61 B3, B4, B13).
+// that is Forge's, and arrives as data.
 
 import type { Box, Slot } from "../board/layoutTypes";
 import type { Point } from "./motion";
@@ -19,7 +19,7 @@ export type TargetRef = { object: string } | { player: number };
 /**
  * The colours of each line (owner 2026-10-21, MTG Arena-style): one family
  * of clean, glowing arrows -- gold for a spell's target, ember for an
- * attack, steel blue for a block. (Spec 0254: the attack is a fire arrow, fireArrow.ts;
+ * attack, steel blue for a block. (the attack is a fire arrow, fireArrow.ts;
  * the target a beam; an attachment has no line.)
  */
 export const LINE_THEME = {
@@ -68,7 +68,7 @@ export function pathOf(c: Curve | Route): string {
   );
 }
 
-// --- spec 0066: A · Soft arc (owner 2026-11-08) -------------------------------
+// --- A · Soft arc (owner 2026-11-08) -------------------------------
 
 /**
  * A line made of cubic pieces end to end (each piece starts where the one
@@ -88,7 +88,7 @@ export interface Port {
 /** How far off its target a line's tip stops, in card heights (a hair's gap, as the canvas). */
 export const TIP_GAP = 0.03;
 /**
- * Spec 0066 (the canvas "arrows-1108", look A): how high an arc rises off
+ * (the canvas "arrows-1108", look A) how high an arc rises off
  * the table -- this share of the distance it travels, never lower than
  * ARC_LOW nor higher than ARC_HIGH card heights (the canvas's 20..92 px on
  * its 86-px cards).
@@ -96,7 +96,7 @@ export const TIP_GAP = 0.03;
 const ARC_RISE = 0.26;
 export const ARC_LOW = 0.23;
 export const ARC_HIGH = 1.07;
-/** Spec 0066, item 2 -- the stud a stack card's arrow leaves from: its left edge, at the picture. */
+/** The stud a stack card's arrow leaves from: its left edge, at the picture. */
 export const STUD_AT = 0.45;
 
 /**
@@ -135,7 +135,7 @@ export function shownShare(slots: readonly Slot[], lead: string): number {
 }
 
 /**
- * Spec 0066 -- where an arc lands on a card: the middle of its top edge as
+ * Where an arc lands on a card: the middle of its top edge as
  * drawn (the highest of its corners, tilt included), `off` above it. Every
  * arc comes down onto the top of what it points at, as the canvas does.
  */
@@ -150,7 +150,7 @@ export function topOf(box: Box, origin: { x: number; y: number }, off = 0): Poin
   return { x: centre.x, y: Math.min(...corners.map((c) => c.y)) - off };
 }
 
-/** How high an arc that travels `dist` rises (spec 0066: higher the further it goes). */
+/** How high an arc that travels `dist` rises (higher the further it goes). */
 export function arcLift(dist: number, cardH: number): number {
   return Math.min(ARC_HIGH * cardH, Math.max(ARC_LOW * cardH, dist * ARC_RISE));
 }
@@ -200,7 +200,7 @@ export function arc(
       const y = Math.min(s.y - rise, s.y + (c2y - s.y) * share - 0.08 * cardH);
       // Landing as the canvas did; else (it would cut its target's corner)
       // coming down more steeply onto it.
-      // (Spec 0093: lands moved nearer the middle; an arc that would turn
+      // (lands moved nearer the middle; an arc that would turn
       // tighter than a tenth of a card -- a corner -- gives way to the next.)
       let kept: Curve | null = null;
       for (const along of [0.78, 0.9, 0.97]) {
@@ -223,7 +223,7 @@ export function arc(
         for (let i = 0; i < 40 && crosses(climb(top), avoid) && top > 0.15 * cardH; i++)
           top -= 0.1 * cardH;
         if (!crosses(climb(top), avoid)) {
-          // (Spec 0093: if it would turn a corner coming down, a longer
+          // (if it would turn a corner coming down, a longer
           // landing, or a little higher.)
           for (let i = 0; i < 6; i++) {
             const y = top - 0.1 * cardH * i;
@@ -328,7 +328,7 @@ export function arc(
           if (!inside(hook(top))) break;
           top -= 0.1 * cardH;
         }
-        // (Spec 0093: its target right above the stud -- a permanent near the
+        // (its target right above the stud -- a permanent near the
         // column -- the hook would climb through it: round its left side,
         // over, and down onto it.)
         if (avoid && crosses(hook(top), avoid)) {
@@ -370,7 +370,7 @@ export function arc(
 }
 
 /**
- * Spec 0066 -- does an arc from a stud pass behind the stack (past the
+ * Does an arc from a stud pass behind the stack (past the
  * stud, within its rows) or its badges?
  */
 function throughStack(c: Curve, start: Port, clear: Clear, cardH: number): boolean {
@@ -427,7 +427,7 @@ function crosses(c: Curve, poly: readonly Point[]): boolean {
 }
 
 /**
- * Spec 0066 -- what an arrow from a stack card's stud goes round: the
+ * What an arrow from a stack card's stud goes round: the
  * stack's rows (`top` to `bottom`, from the stud rightward).
  */
 export interface Clear {
@@ -435,12 +435,12 @@ export interface Clear {
   bottom: number;
   /** The number and face badges beside the stack cards' name bars. */
   badges?: readonly Rect[];
-  /** Spec 0181b -- the stack's right edge: an arrow past it is not behind the stack. */
+  /** The stack's right edge: an arrow past it is not behind the stack. */
   right?: number;
 }
 
 /**
- * Spec 0093 -- does a curve turn anywhere tighter than a circle a tenth of a
+ * Does a curve turn anywhere tighter than a circle a tenth of a
  * card high (a corner), short of its last fifth of a card (under the head)?
  */
 function cornered(c: Curve, cardH: number): boolean {
@@ -478,7 +478,7 @@ function oneBend(c: Curve): boolean {
 }
 
 /**
- * Spec 0066 -- an arc into a life circle (centre `ring`): aimed at the
+ * An arc into a life circle (centre `ring`): aimed at the
  * centre, it stops on the rim `r` out, on the side it comes down from --
  * never over the total.
  */
@@ -535,7 +535,7 @@ export function arcToRing(
         return [round, down];
     }
   }
-  // Spec 0066 (2026-11-08 review): never across a player's picture, name or
+  // (2026-11-08 review) never across a player's picture, name or
   // tiles -- come in onto the circle from another side, from straight
   // above first, landing along the circle's own radius.
   for (const deg of [-90, -70, -110, -50, -130, -30, -150, -10, -170]) {
@@ -678,7 +678,7 @@ function studRound(
   return studRoundOn(above, lane, head) ?? (above ? null : overAndDown());
 
   /**
-   * Spec 0181b -- a circle below the stack with no way under its foot
+   * A circle below the stack with no way under its foot
    * (the front card reaching down past the circle's top): out level to
    * just past the badges, up past the stack's top, a rounded corner, along
    * over the stack, and down onto the circle from above, past the stack's
@@ -775,7 +775,7 @@ function studRound(
 }
 
 /**
- * Spec 0066 -- how far up off the felt an arc flies at its highest: its
+ * How far up off the felt an arc flies at its highest: its
  * shadow on the felt falls about this far below it.
  */
 export function arcHeight(r: Route): number {
@@ -811,7 +811,7 @@ export function routePoints(r: Route, per = 24): Point[] {
 }
 
 /**
- * Spec 0069, item 3 -- a stack card's beam at a
+ * A stack card's beam at a
  * player always lands on that player's life banner, in one gentle arc that
  * never turns back past the card. Which edge it leaves by depends on where
  * the banner is:

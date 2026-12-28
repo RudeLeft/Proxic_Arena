@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Phase 11 P11-C4 -- a board update draws again only the parts whose data
+// A board update draws again only the parts whose data
 // changed: a land tapping leaves both plates as they were (each plate draws
 // its player's picture, avatarOf, once per drawing), and a plate whose
 // player changed is drawn again, with what changed.
@@ -124,7 +124,7 @@ function board(rev: number, tapped: boolean, bobLife = 20) {
 const lifeOf = (c: HTMLElement, seat: number) =>
   c.querySelector(`.gs-life[data-object-id="player:${seat}"]`)?.getAttribute("data-life");
 
-describe("P11-C4: a board update draws only what changed", () => {
+describe("a board update draws only what changed", () => {
   it("leaves both plates as they were when only a land taps", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     board(10, false);

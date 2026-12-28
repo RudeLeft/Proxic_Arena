@@ -12,13 +12,13 @@ import net.barnflix.proxic.deck.frontFaceOf
 import java.util.Locale
 import javax.sql.DataSource
 
-// Spec 0275 (Phase 13 step 6; Decisions 140 Q14, 151 Q4 A) -- the deck
+// The owner's choice: the deck
 // column's check, shown at once as the player builds and run again by Put in
 // Deck Depot (WorkingDeckPut), so the page's warnings and the server's
 // refusals are one list in one set of words.
 //
-// What stops a deck is read from the engine's deck rules document (spec
-// 0021, DeckPool) and worded by the import's own code: OpenFormat's size,
+// What stops a deck is read from the engine's deck rules document
+// (DeckPool) and worded by the import's own code: OpenFormat's size,
 // copies, sideboard and side deck rules, with each card's side deck as the
 // engine reads it; a card the engine does not play, or whose printing
 // matters and is not one it has (cardsRefused's words); a sideboard nothing
@@ -33,7 +33,7 @@ data class CheckReason(
     val stops: Boolean,
     /** Indexes into the deck's lines. */
     val lines: List<Int> = emptyList(),
-    /** Spec 0298 -- the deck size it missed (60 or 100); null for any other reason. */
+    /** The deck size it missed (60 or 100); null for any other reason. */
     val limit: Int? = null,
 )
 
@@ -57,7 +57,7 @@ data class BroughtView(
     val name: String,
     val why: String,
     val printingId: String? = null,
-    /** Spec 0294 -- a token, whose picture a player can pick. */
+    /** A token, whose picture a player can pick. */
     val token: Boolean = false,
 )
 
@@ -70,7 +70,7 @@ data class DeckCheckView(
     val cards: List<LineCard?>,
     val sideboardLeftOut: Boolean,
     val brought: List<BroughtView>,
-    /** Spec 0287 -- the check of the format the deck is built for; null for any format. It stops nothing. */
+    /** The check of the format the deck is built for; null for any format. It stops nothing. */
     val format: FormatCheckView? = null,
 )
 
@@ -123,7 +123,7 @@ class WorkingDeckCheck(
         )
     }
 
-    /** Spec 0287 -- each line's card in full, for the .json download. */
+    /** Each line's card in full, for the .json download. */
     fun details(lines: List<WorkingLine>): List<JsonObject?> {
         val rows = cards.forLines(lines)
         val full = cards.details(rows.mapNotNull { it?.id })

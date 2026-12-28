@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0186 (Phase 12 Standard 6 step e) -- the states the worker now sends
+ * (Phase 12 Standard 6 step e) the states the worker now sends
  * (States), read from Forge's own state in a real Forge game with Forge
  * 2.0.16's own cards: can't attack / block, must attack, lure, goaded,
  * detained, exerted, doesn't untap, borrowed (with how long and from what,
@@ -125,7 +125,7 @@ class States0186Test {
         return o != null && o.has(key);
     }
 
-    /** F-0186-A -- Pacifism: can't attack and can't block, from Forge's own statics; none without it. */
+    /** Pacifism: can't attack and can't block, from Forge's own statics; none without it. */
     @Test
     void pacifismCantAttackOrBlock() {
         newGame();
@@ -138,7 +138,7 @@ class States0186Test {
         assertTrue(has(s, "cantBlock"), "Pacifism: can't block " + s);
     }
 
-    /** F-0186-A -- a defender's own "can't attack" is its defender sigil, never a second one; decayed too. */
+    /** A defender's own "can't attack" is its defender sigil, never a second one; decayed too. */
     @Test
     void defenderAndDecayedAreTheirOwnSigils() {
         newGame();
@@ -150,7 +150,7 @@ class States0186Test {
         assertFalse(has(states(zombie), "cantBlock"), "the decayed sigil says it");
     }
 
-    /** F-0186-A -- must attack (Akoum Firebird's static) and Lure's "must be blocked". */
+    /** Must attack (Akoum Firebird's static) and Lure's "must be blocked". */
     @Test
     void mustAttackAndLure() {
         newGame();
@@ -162,7 +162,7 @@ class States0186Test {
         assertFalse(has(states(bears), "mustAttack"));
     }
 
-    /** F-0186-B -- goaded names who goaded it; detained, exerted. */
+    /** Goaded names who goaded it; detained, exerted. */
     @Test
     void goadedDetainedExerted() {
         newGame();
@@ -186,7 +186,7 @@ class States0186Test {
         assertFalse(has(s, "noUntap"), "exerted is its own sigil");
     }
 
-    /** F-0186-B -- doesn't untap: Frost Breath's "next untap step", Mana Vault's always; only while tapped. */
+    /** Doesn't untap: Frost Breath's "next untap step", Mana Vault's always; only while tapped. */
     @Test
     void doesntUntap() {
         newGame();
@@ -205,7 +205,7 @@ class States0186Test {
         assertFalse(has(states(mountain), "noUntap"), "a tapped Mountain untaps");
     }
 
-    /** F-0186-C -- borrowed: owner and controller differ; how long and from what only when seen. */
+    /** Borrowed: owner and controller differ; how long and from what only when seen. */
     @Test
     void borrowedSaysOnlyWhatItKnows() {
         newGame();
@@ -229,7 +229,7 @@ class States0186Test {
         assertFalse(states(angel).getAsJsonObject("borrowed").has("from"), "stale record never read");
     }
 
-    /** F-0186-C -- Control Magic's lasting control: "Static", from Control Magic. */
+    /** Control Magic's lasting control: "Static", from Control Magic. */
     @Test
     void controlMagicIsALastingSource() {
         newGame();
@@ -242,7 +242,7 @@ class States0186Test {
         assertEquals("Control Magic", b.get("from").getAsString());
     }
 
-    /** F-0186-C -- Forge's LoseControl words, kept to those the page says. */
+    /** Forge's LoseControl words, kept to those the page says. */
     @Test
     void untilWords() {
         assertEquals(List.of("EOT"), States.until("EOT"));
@@ -251,7 +251,7 @@ class States0186Test {
         assertEquals(List.of(), States.until(null));
     }
 
-    /** F-0186-D -- monstrous, renowned, suspected, saddled, Class level, chosen colour and type. */
+    /** Monstrous, renowned, suspected, saddled, Class level, chosen colour and type. */
     @Test
     void theRest() {
         newGame();
@@ -282,7 +282,7 @@ class States0186Test {
         assertFalse(has(States.of(servant, seats, false), "chosenColors"));
     }
 
-    /** F-0186-E -- leaves at end of turn: Ball Lightning's own trigger, unearth, dash; a conditional one is not. */
+    /** Leaves at end of turn: Ball Lightning's own trigger, unearth, dash; a conditional one is not. */
     @Test
     void leavesAtEndOfTurn() {
         newGame();
@@ -333,7 +333,7 @@ class States0186Test {
     }
 
     /**
-     * F-0186-A -- "can't attack" only when it can attack no one: Blazing Archon's
+     * "can't attack" only when it can attack no one: Blazing Archon's
      * "Creatures can't attack you" is can't attack while its controller is the
      * only thing to attack, not once a planeswalker could be attacked.
      */
@@ -349,7 +349,7 @@ class States0186Test {
         assertFalse(has(states(bears), "cantAttack"), "it may attack Ajani: " + states(bears));
     }
 
-    /** F-0186-B -- the refusal names the goaded creature left at home, and a must-attack one. */
+    /** The refusal names the goaded creature left at home, and a must-attack one. */
     @Test
     void refusalNamesWhoMustAttack() {
         newGame();
@@ -372,7 +372,7 @@ class States0186Test {
         assertEquals("must", must[1]);
     }
 
-    /** F-0186-F -- the bytes: each state object, measured (Phase 11: sent only on change). */
+    /** The bytes: each state object, measured (sent only on change). */
     @Test
     void theBytes() {
         newGame();
@@ -391,7 +391,7 @@ class States0186Test {
         assertTrue(pacifism < 80 && borrowed < 80 && goad < 80, pacifism + " " + borrowed + " " + goad);
     }
 
-    /** Spec 0186 (item 10) -- a refused attack names the creature that must attack. */
+    /** A refused attack names the creature that must attack. */
     @Test
     void theRefusalNamesIt() {
         assertEquals("Grizzly Bears is goaded: it must attack this combat. Change your attackers.",

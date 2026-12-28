@@ -1,4 +1,4 @@
-// Spec 0230 (Phase 12 Decision 100), in a real game on the real server
+// Spec 0230 (the owner's choice), in a real game on the real server
 // (TEST-003, TEST-012). The deck carries its pictures as Deck Builder sends
 // them: Bonecrusher Giant, Fire // Ice (one picture, under "Fire"), Akki
 // Lavarunner and Blazing Firesinger -- none for Stomp, Ice, Tok-Tok or Seething
@@ -246,7 +246,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     /**
      * A spell named [name] on the stack, read off both pages as soon as either
      * relay has it (the game lets an unanswered spell resolve after a few
-     * seconds, spec 0105): each page's entry from the server wears [art] and
+     * seconds): each page's entry from the server wears [art] and
      * its words, and the card drawn on the stack shows that picture, no words.
      */
     const seeStack = async (
@@ -279,7 +279,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
       };
       await until(bothSeen, 8_000);
       // The guest's first: its view of the host's cast turns over and glides on
-      // (spec 0179); each shot once that card has landed on the stack.
+      // ; each shot once that card has landed on the stack.
       for (const who of (["guest", "host"] as const).filter((w) => now.includes(w))) {
         seen[who] = true;
         if (MEASURE) continue;
@@ -568,7 +568,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     await guest.route(`**/api/pictures/${akkiArt}*`, (route) => route.abort());
     await guest.reload();
     await expect(tokOn(guest)).toBeVisible({ timeout: 60_000 });
-    // Spec 0266 item 9 (Decision 134 Q9): on the table its name where its picture failed, no words.
+    // The owner's choice: on the table its name where its picture failed, no words.
     const tokName = tokOn(guest).locator(".bf-window .bf-window-name");
     await expect(tokName, "Tok-Tok's name where its picture failed").toBeVisible({
       timeout: 20_000,

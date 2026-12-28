@@ -1,4 +1,4 @@
-// A page whose code is fetched when it is first opened -- spec 0296.
+// A page whose code is fetched when it is first opened.
 //
 // React's own way (`lazy` in a `Suspense`) holds a page back until 300 ms
 // after its empty place was drawn, so that a "loading" picture never

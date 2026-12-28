@@ -24,13 +24,13 @@ import kotlin.test.assertTrue
  * These assert behaviour the later phases depend on, not that the
  * code compiles. In particular they check the things Phase 0A proved
  * are easy to get silently wrong: a status endpoint that reports
- * "ok" for something it never checked (§1.69), and a protocol
- * mismatch that gets interpreted instead of refused (§1.32).
+ * "ok" for something it never checked, and a protocol
+ * mismatch that gets interpreted instead of refused.
  */
 class FoundationTest {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** §1.23 — liveness must not depend on anything else. */
+    /** Liveness must not depend on anything else. */
     @Test
     fun `liveness is ok with no dependencies configured`() =
         testApplication {
@@ -42,7 +42,7 @@ class FoundationTest {
         }
 
     /**
-     * §1.69 — status must be REAL.
+     * Status must be REAL.
      *
      * With no database URL and no worker jar, readiness must say so.
      * A green light nobody earned is the failure mode this guards.
@@ -74,7 +74,7 @@ class FoundationTest {
             assertEquals("degraded", ready.status)
         }
 
-    /** §1.25 — and §0A's rule that the Forge pin lives in one place. */
+    /** And §0A's rule that the Forge pin lives in one place. */
     @Test
     fun `version reports the accepted Forge pin`() =
         testApplication {
@@ -82,13 +82,13 @@ class FoundationTest {
             val body = client.get("/api/version").bodyAsText()
             val v = json.decodeFromString(VersionInfo.serializer(), body)
             assertEquals(1, v.protocolVersion)
-            // Spec 0129: forge-2.0.16 (was forge-2.0.15, 4ec5f1a2).
+            // Forge-2.0.16 (was forge-2.0.15, 4ec5f1a2).
             assertEquals("forge-2.0.16", v.forgeRelease)
             assertEquals("583714b8bfbd9cb04f8bc39ad95861190caf7691", v.forgeCommit)
             assertTrue(v.javaVersion.isNotBlank())
         }
 
-    /** §1.26 — status must not leak internals. */
+    /** Status must not leak internals. */
     @Test
     fun `system status exposes no secrets or paths`() =
         testApplication {
@@ -100,7 +100,7 @@ class FoundationTest {
             assertTrue("postgres://" !in body, "status leaked a connection string: $body")
         }
 
-    /** §1.44 — one error shape, and no stack traces. */
+    /** One error shape, and no stack traces. */
     @Test
     fun `unknown endpoint returns the standard error shape`() =
         testApplication {
@@ -146,7 +146,7 @@ class FoundationTest {
     }
 
     /**
-     * §1.33 — the SAME fixtures the TypeScript suite parses.
+     * The SAME fixtures the TypeScript suite parses.
      *
      * This is what stops the two sides drifting. If the Kotlin model
      * changes shape, these fail here before anything reaches a browser.

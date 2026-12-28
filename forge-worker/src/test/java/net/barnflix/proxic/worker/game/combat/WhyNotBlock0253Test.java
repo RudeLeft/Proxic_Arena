@@ -15,7 +15,7 @@ import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
 import java.util.List;
 
-/** Spec 0253 -- only a creature that can block an attacker is offered, and the rest say which rule stops them. */
+/** Only a creature that can block an attacker is offered, and the rest say which rule stops them. */
 class WhyNotBlock0253Test extends RealCardsTest {
 
     private Combat combat;

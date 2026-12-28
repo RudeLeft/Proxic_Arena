@@ -26,7 +26,7 @@ off the protocol:
   the same    Phase 9 Amendment 20: with two Leylines out, both would
                exile the discard -- word for word the same effect, so
                the order can't matter: nobody is asked which applies
-               first, and (spec 0083, 17) nobody is TOLD either: no grey
+               first, and (17) nobody is TOLD either: no grey
                "they do the same thing here" notice; instead both
                seats' boards carry a `pulse` naming seat 1's two
                Leylines (the page pulses them gold as the card moves)
@@ -101,9 +101,9 @@ def respond(frame, action_id):
 
 state = {}
 found = {
-    "same_asked": [],               # which-replacement-first questions (Amendment 20: none)
-    "same_told": [],                # the "do the same thing" notices (spec 0083: none)
-    "pulses": {1: [], 2: []},     # per seat: each `pulse` (spec 0083), once
+    "same_asked": [],               # which-replacement-first questions (none)
+    "same_told": [],                # the "do the same thing" notices (none)
+    "pulses": {1: [], 2: []},     # per seat: each `pulse`, once
     "asked": {1: [], 2: []},      # per seat: [(options, prompt)] for each question
     "chosen": [],                 # seat 1's picks, in order
     "pregame_kinds": [],          # every other decision kind before the first priority
@@ -249,7 +249,7 @@ if acted:
 if discard["graveyard_after"] != discard["graveyard_before"]:
     problems.append(f"seat 2's discard reached its graveyard under seat 1's Leyline, before anyone "
                     f"acted -- is forge_patches/0001 applied? {discard}")
-# Phase 9 Amendment 20: two Leylines, the same effect -- not asked, told.
+# Two Leylines, the same effect -- not asked, told.
 if len(found["chosen"]) >= 2:
     if found["same_asked"]:
         problems.append(f"two identical Leylines: nobody should be asked which applies first: {found['same_asked']}")

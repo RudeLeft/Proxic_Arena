@@ -12,12 +12,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0230 (Phase 12 Decision 100) -- a card half the game names by its
+ * The owner's choice: a card half the game names by its
  * half (Stomp, Ice, a prepared spell) and a flipped Kamigawa card (Tok-Tok)
  * wear the picture of the whole printed card, which the deck filed under that
  * card's name: the worker sends it as `whole`. The server reads `whole` and
  * never sends it on. A transformed back face (no `whole`) still never wears
- * its front's picture (§7.59).
+ * its front's picture.
  */
 class MatchArtHalves0230Test {
     private companion object {
@@ -68,7 +68,7 @@ class MatchArtHalves0230Test {
         zone: String,
     ): JsonObject = state[zone]!!.jsonArray[0].jsonObject
 
-    /** F-0230-S3 -- Stomp being cast and Ice on the stack wear the whole card's picture, to both seats. */
+    /** Stomp being cast and Ice on the stack wear the whole card's picture, to both seats. */
     @Test
     fun `a card half wears its whole card's picture`() {
         for (viewer in listOf(alice, bob)) {
@@ -92,7 +92,7 @@ class MatchArtHalves0230Test {
         }
     }
 
-    /** F-0230-S4 -- by its printing too: Ice of MH2/290 finds Fire // Ice's printing picture. */
+    /** By its printing too: Ice of MH2/290 finds Fire // Ice's printing picture. */
     @Test
     fun `a half finds its whole card's printing`() {
         val seen =
@@ -103,7 +103,7 @@ class MatchArtHalves0230Test {
         assertEquals(fireIce, seen["art"]?.jsonPrimitive?.content, "$seen")
     }
 
-    /** F-0230-S4b -- Deck Builder sends a split card's one picture under its first half: Ice finds "Fire". */
+    /** Deck Builder sends a split card's one picture under its first half: Ice finds "Fire". */
     @Test
     fun `a split half finds the picture filed under the first half`() {
         val pictures = MatchArt(mapOf(alice to mapOf("Fire" to fireIce), bob to mapOf()))
@@ -118,7 +118,7 @@ class MatchArtHalves0230Test {
         assertEquals(fireIce, stack["art"]?.jsonPrimitive?.content, "$stack")
     }
 
-    /** F-0230-S5 -- a flipped card: its own card's picture (the page turns it), `flipped` kept. */
+    /** A flipped card: its own card's picture (the page turns it), `flipped` kept. */
     @Test
     fun `a flipped card wears its own card's picture`() {
         val seen =
@@ -134,7 +134,7 @@ class MatchArtHalves0230Test {
         assertFalse("whole" in seen, "$seen")
     }
 
-    /** F-0230-S6 -- without `whole` nothing changes: a transformed back never wears its front's picture. */
+    /** Without `whole` nothing changes: a transformed back never wears its front's picture. */
     @Test
     fun `a back face without whole keeps no picture`() {
         val back = first(art().annotate(board("battlefield", card("Insectile Aberration", null)), alice), "battlefield")
@@ -143,7 +143,7 @@ class MatchArtHalves0230Test {
         assertNull(stomp["art"], "no whole, no picture: $stomp")
     }
 
-    /** F-0230-S7 -- a card this viewer may not identify carries nothing, `whole` included (§6.124). */
+    /** A card this viewer may not identify carries nothing, `whole` included. */
     @Test
     fun `an unknown card gets nothing`() {
         val hidden =
@@ -158,7 +158,7 @@ class MatchArtHalves0230Test {
         assertFalse(art().mayFetch(bob, giant))
     }
 
-    /** F-0230-S8 -- a prepared spell's copy (a token copy) wears its creature's picture before any token's. */
+    /** A prepared spell's copy (a token copy) wears its creature's picture before any token's. */
     @Test
     fun `a prepared spell wears its creature's picture`() {
         val seen =

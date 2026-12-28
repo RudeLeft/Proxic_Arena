@@ -1,6 +1,6 @@
-// Spec 0258 item 1 (Phase 12 Decision 125, Canvas 57 S1 A) -- Tab on the
+// The owner's choice: Tab on the
 // board goes in screen order: row by row, top to bottom, left to right. The
-// cards stay in the page in the order they came (spec 0256 item 18: a card
+// cards stay in the page in the order they came (a card
 // moved in the page would lose its hover and the keyboard's focus), so the
 // Tab key between cards is steered here; the plate column and the act button
 // come first, as the page has them.
@@ -35,7 +35,7 @@ export function screenOrder(boxes: readonly Placed[]): number[] {
 }
 
 /**
- * Spec 0267 (A-02, A-04, A-05) -- the share of [card] that shows: a stack
+ * The share of [card] that shows: a stack
  * strip from its top to the card in front of it (its slot's `--stack-band`),
  * 1 for any other card.
  */
@@ -45,7 +45,7 @@ export function bandOf(card: Element): number {
   return band > 0 ? Math.min(1, band) : 1;
 }
 
-/** Spec 0267 -- the part of [card] that shows, as a box on the screen. */
+/** The part of [card] that shows, as a box on the screen. */
 function shownBox(card: Element): Placed {
   const r = card.getBoundingClientRect();
   return { left: r.left, top: r.top, bottom: r.top + (r.bottom - r.top) * bandOf(card) };
@@ -57,7 +57,7 @@ const CARD = "button.bf-card:not([tabindex='-1']):not([disabled])";
 const TABBABLE =
   "button:not([disabled]):not([tabindex='-1']), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
-/** Drawn and in sight: a stack strip rolled out of sight is hidden, so no stop (spec 0267, A-05). */
+/** Drawn and in sight: a stack strip rolled out of sight is hidden, so no stop. */
 const shown = (el: Element) =>
   el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
 
@@ -85,7 +85,7 @@ function stopsOf(board: HTMLElement): HTMLElement[] {
     } else if (named) own.get(named)!.push(el);
     else if (host) waiting.push(el);
   }
-  // Spec 0267 (A-05) -- the stack's strips are one run, top to bottom, read
+  // The stack's strips are one run, top to bottom, read
   // where its top strip stands; each card by the part of it that shows.
   const boxes = cards.map(shownBox);
   const strips = cards

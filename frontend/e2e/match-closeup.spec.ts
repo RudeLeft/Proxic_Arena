@@ -1,5 +1,5 @@
-// Spec 0187 (Phase 12 Standard 6 step (c); Decision 50 D5, Decision 49 D7
-// and D8) -- the close-up, reworked, in a real game page on the real server
+// Spec 0187 (Phase 12 Standard 6 step (c); the owner's choice)
+// -- the close-up, reworked, in a real game page on the real server
 // (TEST-003), opened with a real right-click:
 //
 //  - "Power and toughness": printed, one line per source (Bonesplitter,
@@ -49,7 +49,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    // Spec 0271: two different pictures in the guest's hand, for Turn over to show.
+    // Two different pictures in the guest's hand, for Turn over to show.
     await startAMatch(host, guest, deck, {
       deal: {
         guest: { hand: ["Mountain", "Island", "Forest", "Swamp", "Plains", "Mountain", "Island"] },

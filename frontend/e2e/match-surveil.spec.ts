@@ -1,8 +1,8 @@
 // Looking at the top of your library, in a real game, through the page —
-// feature spec 0001, F-0001-H and D3 (Phase 8 Part 1).
+// feature spec 0001, (Phase 8 Part 1).
 //
 // Surveil and scry show their cards as pictures, to the player looking
-// and nobody else. PHASE_09 W-08 (owner 2026-11-01): the tray from the
+// and nobody else. The owner's choice: the tray from the
 // bottom with two rows, "Top of library" and "Bottom of library" (surveil:
 // "Graveyard"); every card starts on top, a click moves it across, two or
 // more on top are numbered in draw order ("Sooner" moves one up), Done.
@@ -56,7 +56,7 @@ test("surveil and scry show their cards to the player looking, and are answered 
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Dealt (spec 0271): each seat starts with six lands and, in hand, two
+    // Dealt: each seat starts with six lands and, in hand, two
     // Notion Rains (surveil 2), Consider (surveil 1) and Opt (scry 1).
     const seat = {
       battlefield: ["Island", "Island", "Island", "Swamp", "Swamp", "Swamp"],
@@ -80,7 +80,7 @@ test("surveil and scry show their cards to the player looking, and are answered 
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         const other = page === host ? guest : host;
 
@@ -114,7 +114,7 @@ test("surveil and scry show their cards to the player looking, and are answered 
             ).toHaveCount(1, { timeout: 15_000 });
           } else if ((await top.count()) > 1) {
             // All kept: numbered in draw order; Sooner swaps the first two.
-            // Spec 0177 (Decision 42): the number is the gold gem.
+            // The owner's choice: the number is the gold gem.
             await expect(top.locator(".bf-gem"), "numbered in draw order").toHaveCount(
               await top.count(),
             );

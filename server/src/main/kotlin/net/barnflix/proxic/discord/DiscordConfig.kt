@@ -1,11 +1,11 @@
 package net.barnflix.proxic.discord
 
-// Spec 0155 — a Discord voice channel for each table, and the Voice Chat box.
+// A Discord voice channel for each table, and the Voice Chat box.
 //
 // The owner's Discord server is reached by a bot. Its key and the server's
 // ID (and optionally the invite link that brings a player into the server
-// the first time) are the owner's to paste into Admin's Discord box (spec
-// 0155 Amendment 1, DiscordSettings); the key is never handled by anybody
+// the first time) are the owner's to paste into Admin's Discord box
+// (DiscordSettings); the key is never handled by anybody
 // else. The settings file's PROXIC_DISCORD_BOT_TOKEN,
 // PROXIC_DISCORD_SERVER_ID and PROXIC_DISCORD_INVITE_URL are only the
 // fallback while the box has never been saved. Spec 0156 adds the app's
@@ -30,17 +30,17 @@ class DiscordConfig(
     val cdnBase: String = CDN_BASE,
     /** True when a stand-in Discord answers instead (tests only). */
     val standIn: Boolean = false,
-    /** Spec 0155 Amendment 1 — saved in Admin's Discord box, not the settings file (for the words). */
+    /** Saved in Admin's Discord box, not the settings file (for the words). */
     val inBox: Boolean = false,
-    /** Spec 0156 — the Discord app's Client Secret (Admin's Discord box only), for Link Discord. */
+    /** The Discord app's Client Secret (Admin's Discord box only), for Link Discord. */
     private val clientSecretValue: String? = null,
-    /** Spec 0156 — Discord's own "authorize this app" page (a stand-in's in tests). */
+    /** Discord's own "authorize this app" page (a stand-in's in tests). */
     val authorizeUrl: String = AUTHORIZE_URL,
 ) {
     /** The bot's key: only for the Authorization header, never for a page or a log. */
     fun token(): String? = tokenValue?.trim()?.takeIf { it.isNotEmpty() }
 
-    /** Spec 0156 — only for the code exchange with Discord, never for a page or a log. */
+    /** Only for the code exchange with Discord, never for a page or a log. */
     fun clientSecret(): String? = clientSecretValue?.trim()?.takeIf { it.isNotEmpty() }
 
     val inviteUrl: String? = inviteUrl?.trim()?.takeIf { it.startsWith("https://") && it.length <= MAX_URL }
@@ -73,7 +73,7 @@ class DiscordConfig(
     fun channelLink(channelId: String): String = "$CHANNEL_LINK_BASE$guildId/$channelId"
 
     /**
-     * Spec 0155 Amendment 1 — the Admin box's settings in place of the
+     * The Admin box's settings in place of the
      * settings file's, reaching the same Discord (or the same stand-in).
      */
     fun withSettings(
@@ -105,7 +105,7 @@ class DiscordConfig(
         const val CDN_BASE = "https://cdn.discordapp.com"
         const val CHANNEL_LINK_BASE = "https://discord.com/channels/"
 
-        /** Spec 0156 — OAuth2's authorization code grant starts here (docs.discord.com, topics/oauth2). */
+        /** OAuth2's authorization code grant starts here (docs.discord.com, topics/oauth2). */
         const val AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
         private const val MAX_URL = 300
 

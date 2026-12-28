@@ -15,7 +15,7 @@ import java.sql.Timestamp
 import java.util.UUID
 import javax.sql.DataSource
 
-// Accounts — PHASE_03 §3.2–§3.37. Passwords are in Passwords.kt, sessions in Sessions.kt.
+// Accounts. Passwords are in Passwords.kt, sessions in Sessions.kt.
 
 enum class Role { PLAYER, ADMIN }
 
@@ -23,14 +23,14 @@ enum class AccountStatus { ACTIVE, DISABLED }
 
 data class User(
     val userId: UUID,
-    /** Spec 0154 — what the account signs in with; also its name in Admin's records and the log. */
+    /** What the account signs in with; also its name in Admin's records and the log. */
     val email: String,
     val displayName: String,
     val role: Role,
     val status: AccountStatus,
 )
 
-/** The authenticated caller (§3.38). */
+/** The authenticated caller. */
 data class Principal(
     val user: User,
     val sessionId: UUID,
@@ -43,7 +43,7 @@ sealed interface LoginResult {
     ) : LoginResult
 
     /**
-     * §3.42, §3.43, §3.44 — ONE failure for every reason.
+     * ONE failure for every reason.
      *
      * Unknown email, wrong password and disabled account are
      * indistinguishable to the caller. Distinguishing them is a
@@ -57,7 +57,7 @@ class Accounts(
     internal val dataSource: DataSource,
     private val sessions: Sessions = Sessions(dataSource),
 ) {
-    // §3.94 — the account-changing events live HERE rather than at
+    // The account-changing events live HERE rather than at
     // each caller. These operations have one implementation and
     // several callers (the admin CLI, the account page, and
     // whatever Phase 6 adds), and an event attached to callers is
@@ -68,7 +68,7 @@ class Accounts(
     /**
      * A hash to verify against when no account has the email.
      *
-     * §3.44: a login for an unknown user must take comparable time
+     * A login for an unknown user must take comparable time
      * to one for a known user. Without this, "wrong password" takes
      * ~100 ms and "no such user" returns instantly, and the
      * difference is measurable over a few hundred attempts — which
@@ -79,7 +79,7 @@ class Accounts(
     }
 
     /**
-     * Spec 0154 — an account is its email address (what it signs in with)
+     * An account is its email address (what it signs in with)
      * and a display name nobody else has. Refused with [AccountRefused]
      * when the email is not one or is already an account's, the display
      * name is empty, too long or taken, or the password too weak.
@@ -119,13 +119,13 @@ class Accounts(
     }
 
     /**
-     * §3.35, §3.36 — change a password and revoke every session.
+     * Change a password and revoke every session.
      *
      * Revoking is the point: a password change is what someone does
      * when they think a session is compromised, and leaving the old
      * sessions alive would make the change cosmetic.
      *
-     * Spec 0241: one job. The password, the reset links and
+     * One job. The password, the reset links and
      * the sessions were separate saves, so a failure between them could set the
      * new password and leave the old sessions signed in.
      */
@@ -153,7 +153,7 @@ class Accounts(
                         it.setObject(2, userId)
                         it.executeUpdate()
                     }
-                // §3.37 — a disabled account's sessions end immediately,
+                // A disabled account's sessions end immediately,
                 // not whenever they happen to expire.
                 if (status == AccountStatus.DISABLED) revokeAllFor(connection, userId) else 0
             }
@@ -165,7 +165,7 @@ class Accounts(
         )
     }
 
-    /** Spec 0014 — invitations make accounts here, and open their first session. */
+    /** Invitations make accounts here, and open their first session. */
     fun invites(): Invites = Invites(dataSource, this, sessions)
 
     /**
@@ -179,7 +179,7 @@ class Accounts(
 
     /**
      * Your own display name (the Account page). False, and nothing changed,
-     * when another account has it (spec 0154 decision 1).
+     * when another account has it (the owner's choice).
      */
     fun updateDisplayName(
         userId: UUID,
@@ -202,7 +202,7 @@ class Accounts(
             }
         }
 
-    /** P11-E2 — the avatar [userId] wears ("avatar-07"), or null for the default. */
+    /** The avatar [userId] wears ("avatar-07"), or null for the default. */
     fun avatarOf(userId: UUID): String? =
         dataSource.connection.use { connection ->
             connection.prepareStatement("SELECT avatar FROM app_user WHERE user_id = ?").use {
@@ -211,7 +211,7 @@ class Accounts(
             }
         }
 
-    /** Spec 0006 — one of the owner's 132 avatars ("avatar-07"), or null for the default. */
+    /** One of the owner's 132 avatars ("avatar-07"), or null for the default. */
     fun updateAvatar(
         userId: UUID,
         avatar: String?,
@@ -245,7 +245,7 @@ private data class LoginRow(
 /** PostgreSQL's "unique_violation". */
 internal const val UNIQUE_VIOLATION = "23505"
 
-/** Spec 0154 — a new account's display name or password, refused in words; null when both are fine. */
+/** A new account's display name or password, refused in words; null when both are fine. */
 private fun newAccountRefusal(
     name: String,
     password: String,
@@ -289,7 +289,7 @@ internal fun saveNewUser(
     return user
 }
 
-/** Spec 0154 — the email or the display name another account already has; null when neither. */
+/** The email or the display name another account already has; null when neither. */
 private fun taken(
     connection: Connection,
     address: String,
@@ -304,7 +304,7 @@ private fun taken(
 // Plain queries on a connection the caller holds; outside [Accounts]
 // because they use nothing of it (and detekt counts its functions).
 
-/** The account [normalized] signs in as, or null: by its email, and nothing else (spec 0154). */
+/** The account [normalized] signs in as, or null: by its email, and nothing else. */
 private fun findForLogin(
     connection: Connection,
     normalized: String,
@@ -335,26 +335,26 @@ private const val FOR_LOGIN =
 /**
  * Check a password WITHOUT opening a session: the account whose password it
  * is, as read, or null. [Accounts.login] opens the session. The Account page's
- * "current password" (§3.35) is [passwordMatches].
+ * "current password" is [passwordMatches].
  */
 private fun Accounts.verified(
     email: String,
     password: String,
 ): LoginRow? =
-    // Spec 0241: the connection goes back before the password is
+    // The connection goes back before the password is
     // checked. The check is slow on purpose, and held one of the
     // server's ten connections for as long as it took.
     dataSource.connection.use { findForLogin(it, SignInNames.normalize(email)) }.let { row ->
-        // §3.44 — do the same work either way. The result is
+        // Do the same work either way. The result is
         // discarded; the TIME is the point.
         val storedHash = row?.passwordHash ?: dummyHash
         val passwordMatches = PasswordHasher.verify(password, storedHash)
 
-        // §3.108 — a disabled account fails exactly like a wrong
+        // A disabled account fails exactly like a wrong
         // password. Saying "disabled" confirms the name exists.
         if (row == null || !passwordMatches || row.user.status != AccountStatus.ACTIVE) return null
 
-        // §3.105 — the only moment the plaintext is available.
+        // The only moment the plaintext is available.
         if (PasswordHasher.needsRehash(storedHash)) rehash(row.user.userId, storedHash, password)
         row
     }

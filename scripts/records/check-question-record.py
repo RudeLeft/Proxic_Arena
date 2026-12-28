@@ -1,4 +1,4 @@
-"""Is every piece of evidence the Phase 8 record names real, and run? PHASE_08 P8-C, P8-D.
+"""Is every piece of evidence the Phase 8 record names real, and run?
 
     python3 -I scripts/records/check-question-record.py
 

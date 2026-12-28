@@ -6,9 +6,9 @@ import kotlin.math.ceil
 import kotlin.math.roundToLong
 
 /**
- * Spec 0114 -- the server's sentences as a player reads them
+ * The server's sentences as a player reads them
  * (docs/game/PLAYER_WORDS.md): every count in our own words is
- * a digit (spec 0232, Phase 12 Decision 102 S1 A); no "(s)", no code words,
+ * a digit (the owner's choice); no "(s)", no code words,
  * no dashes, never the engine's name. The page's twin is
  * `frontend/src/base/words.ts`; the worker's is `PlainWords`.
  *
@@ -23,7 +23,7 @@ object PlayerWords {
     private const val ABOUT_A_MINUTE = 90
     private const val BYTES_PER_MB = 1024.0 * 1024.0
 
-    /** "one" for one thing, else digits ("2", "11", "1,000"; spec 0232). */
+    /** "one" for one thing, else digits ("2", "11", "1,000"). */
     fun number(n: Long): String = if (n == 1L) "one" else String.format(Locale.ROOT, "%,d", n)
 
     fun number(n: Int): String = number(n.toLong())
@@ -66,7 +66,7 @@ object PlayerWords {
             "That file is no longer available. Reload the page."
         }
 
-    /** Spec 0244 -- "Pat, Ash and Bree": a list always ends with "and". */
+    /** "Pat, Ash and Bree": a list always ends with "and". */
     fun andList(names: List<String>): String =
         if (names.size < 2) names.joinToString() else "${names.dropLast(1).joinToString(", ")} and ${names.last()}"
 }

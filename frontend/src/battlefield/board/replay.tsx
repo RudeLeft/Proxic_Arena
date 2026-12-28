@@ -1,5 +1,5 @@
-// Spec 0103, item 3 (owner 2026-11-17, Q3 A; canvas "deep3-reports-comfort-
-// 1117", section Q3, option A) -- replay a report's move on the table, at
+// (owner 2026-11-17, Q3 A; canvas "deep3-reports-comfort-
+// 1117", section Q3, option A) replay a report's move on the table, at
 // half speed: a click on the window's medallion, or R. The window stays
 // open; the medallion's ring fills over the replay.
 //
@@ -27,9 +27,9 @@ import type { PiledCard } from "./boardTypes";
 /** The replay's speed: half (the owner's "at half speed"). */
 export const REPLAY_RATE = 0.5;
 /** A replay never runs longer than this (a clock that never ends, a hidden tab). */
-export const REPLAY_MAX_MS = 12_000; // not paced: a limit (spec 0106)
+export const REPLAY_MAX_MS = 12_000; // not paced: a limit
 /** It ends once nothing on its layer has moved for 120 ms, after this long at least. */
-const REPLAY_MIN_MS = 400; // not paced: a limit (spec 0106)
+const REPLAY_MIN_MS = 400; // not paced: a limit
 
 /** The board pair a report arrived with: the board before it, and its own. */
 export interface ReplayPair {

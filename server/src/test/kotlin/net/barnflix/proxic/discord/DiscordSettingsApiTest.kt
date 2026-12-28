@@ -52,7 +52,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0155 Amendment 1 — Admin's Discord box, through the real server and
+ * Admin's Discord box, through the real server and
  * a stand-in Discord: Save connects with no restart, a new server ID
  * switches, a blank key keeps the saved one, Turn Discord off stops it and
  * hides voice; the key is never in an answer, an admin-action row or the

@@ -6,7 +6,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-// Expired-session cleanup — PHASE_03 §3.90, §3.155.
+// Expired-session cleanup
 //
 // Found during the Phase 3 gate audit: `purgeExpiredSessions()` and
 // `LoginThrottle.evictExpired()` both existed, were both tested, and
@@ -63,7 +63,7 @@ class SessionMaintenance(
 
     /**
      * One sweep; the expired sessions it removed. Every part runs whatever
-     * became of the ones before it (spec 0246): the sign-in records used to
+     * became of the ones before it: the sign-in records used to
      * stay for as long as the sessions could not be deleted. The first
      * failure is thrown once all have run.
      *

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0215 (Phase 12 Decision 90) -- the optional sideboard on the page:
+// The owner's choice: the optional sideboard on the page:
 // the snapshot's own sideboard and the companions beside the plates, the
 // wish's and the companion's windows in their words, and the deck page's
 // Sideboard band. The games themselves are the Lab's check-sideboard.py and
@@ -83,7 +83,7 @@ const tray = (d: Decision) => ({
 
 const text = (c: Element, sel: string) => c.querySelector(sel)?.textContent ?? null;
 
-describe("F-0215-S · the snapshot's sideboard and companions", () => {
+describe("the snapshot's sideboard and companions", () => {
   it("keeps your own sideboard and every companion, with the companion flag on a question", () => {
     const state = reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",
@@ -110,7 +110,7 @@ describe("F-0215-S · the snapshot's sideboard and companions", () => {
   });
 });
 
-describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => {
+describe("the wish's window (S1 A) and the companion's (S2)", () => {
   it("a wish: choose a card from your sideboard, only you can see these", () => {
     const d = asking({ zone: "sideboard" }, [
       card("card:5", "Lava Axe"),
@@ -163,7 +163,7 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
   });
 });
 
-describe("F-0215-U · the deck page's Sideboard band", () => {
+describe("the deck page's Sideboard band", () => {
   const entry = (
     lineNumber: number,
     cardName: string,

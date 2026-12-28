@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0064 -- the game chat window: Chat and Play log tabs with unread
-// counts (F-0064-A), the play log never ahead of the table (F-0064-B, the
+// The game chat window: Chat and Play log tabs with unread
+// counts, the play log never ahead of the table (the
 // page's half; the worker's and server's halves are PlayLogTest,
 // PlayLogKeptTest and the Lab's check-play-log / check-hidden-log), the
-// floating window (F-0064-C) and the window of its own (F-0064-D).
+// floating window and the window of its own.
 
 import { act, fireEvent, render, screen as page, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,7 +37,7 @@ const lobbyNow = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
 }));
 // As the real hook (a context): every part that reads the lobby is drawn
-// again when it changes, whether or not its parent is (P11-C4: the chat is
+// again when it changes, whether or not its parent is (the chat is
 // kept as it was while nothing it is given changes).
 vi.mock("../../shell/LobbyConnection", async () => {
   const { useSyncExternalStore } = await import("react");
@@ -65,7 +65,7 @@ function lobbyBecomes(next: LobbyState) {
   });
 }
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen, THEIR_SPELL_HOLD_MS } = await import("../GameScreen");
 
 const RAIL: Rect = { x: 1600, y: 0, w: 320, h: 947 };
@@ -298,7 +298,7 @@ describe("the play log on the page", () => {
     expect(gold.classList.contains("gs-cw-cnt-grey")).toBe(false);
   });
 
-  it("spec 0256: closed, its button says how many lines Bob said; open, none are new", () => {
+  it("closed, its button says how many lines Bob said; open, none are new", () => {
     const { chat } = screen();
     expect(text(chatButton())).toBe("Chat & Log");
     const said = (id: string, fromUserId: string) => ({
@@ -319,7 +319,7 @@ describe("the play log on the page", () => {
     expect(text(chatButton())).toBe("Chat & Log");
   });
 
-  it("spec 0158: the game chat a refresh brings back is not new; a line after it is", () => {
+  it("the game chat a refresh brings back is not new; a line after it is", () => {
     const { chat } = screen();
     open(chat());
     fireEvent.click(tab(chat(), /^Play Log/));
@@ -380,7 +380,7 @@ describe("the play log on the page", () => {
   });
 });
 
-describe("the floating window (F-0064-C)", () => {
+describe("the floating window", () => {
   it("floats clear of the hand and the column, drags, resizes, and is remembered", () => {
     const { chat, view } = screen();
     open(chat());
@@ -448,7 +448,7 @@ describe("the floating window (F-0064-C)", () => {
   });
 });
 
-describe("the window of its own (F-0064-D)", () => {
+describe("the window of its own", () => {
   it("says so plainly when the browser blocks it", () => {
     vi.stubGlobal("open", () => null);
     const { chat } = screen();

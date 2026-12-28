@@ -21,7 +21,7 @@ import type { Drawn } from "./drawn";
 import type { Ghost, ReturnMark } from "./ghosts";
 
 /**
- * Spec 0102, item 1 (canvas deep3-missed-1117 "Q6" A) -- the restart's sweep,
+ * (canvas deep3-missed-1117 "Q6" A) the restart's sweep,
  * from what the last board drew: every card on the table and in both hands
  * glides home into its OWNER's library tile, one after another (SWEEP_BEAT_MS,
  * the whole within SWEEP_SPAN_MS), turning face down (A-14's Lift and glide;

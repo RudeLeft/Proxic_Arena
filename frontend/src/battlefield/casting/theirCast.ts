@@ -1,4 +1,4 @@
-// Spec 0072 (owner 2026-11-11, A · Rise from his hand) -- where the other
+// (owner 2026-11-11, A · Rise from his hand) where the other
 // player's spell is cast from, as this viewer may know it.
 //
 // Pure, like fromSnapshot: the board where the card first appears being
@@ -24,7 +24,7 @@ export interface CastOrigin {
   shown: string | null;
   /** From a hidden hand: the back that left (the middle of the fan as it was). */
   back: number | null;
-  /** Spec 0082 -- a prepared spell's cast copy: the creature whose mark it rises out of. */
+  /** A prepared spell's cast copy: the creature whose mark it rises out of. */
   on?: string;
 }
 
@@ -38,7 +38,7 @@ export function hiddenInHand(snapshot: Snapshot, seat: number): number {
 }
 
 /**
- * Spec 0082 -- the creature a prepared spell being cast was prepared on: the
+ * The creature a prepared spell being cast was prepared on: the
  * one that named it (`prepared`) on the board before, and that the copy says
  * it copies (`copyOf`) -- the game's link both ways, never a name. Null for
  * any other spell.
@@ -56,10 +56,10 @@ export function castOrigin(
   previous: Snapshot | null,
 ): CastOrigin {
   const side: Side = card.seat === now.seat ? "viewer" : "opponent";
-  // Spec 0082 -- a prepared spell rises out of the gold square on its creature.
+  // A prepared spell rises out of the gold square on its creature.
   const on = preparedOn(card, previous ?? now);
   if (on) return { zone: "prepared", side, faceUp: true, shown: null, back: null, on };
-  // Spec 0087 -- or the board before's, when the game moved it to the stack
+  // Or the board before's, when the game moved it to the stack
   // a board ahead of the spell (a suspended card cast at 0, on its way).
   const moveNow = (now.moves ?? []).find((m) => m.card === card.id && m.to.zone === "stack");
   const transit = moveNow
@@ -99,14 +99,14 @@ export function castOrigin(
   } else {
     // The top of a library, only when this viewer was shown it.
     faceUp = !!was(previous?.reveal?.cards) || !!was(now.reveal?.cards);
-    // Spec 0088 (Q4 C) -- or it stood on the library's tile (Future Sight's top card).
+    // Or it stood on the library's tile (Future Sight's top card).
     faceUp ||= !!was(previous?.libraryTop);
   }
   return { zone, side, faceUp: faceUp && seenNow, shown: null, back: null };
 }
 
 /**
- * Spec 0081 -- a spell cast with no payment step (Memnite, Ornithopter, a
+ * A spell cast with no payment step (Memnite, Ornithopter, a
  * cascade or a free cast from exile): the game never shows it being cast
  * (`casting` is only there while a payment question is open), so it is first
  * seen on the stack. The card that rises for it, as `casting` would have
@@ -121,7 +121,7 @@ export function castOrigin(
 export function freeCast(now: Snapshot, previous: Snapshot | null): SnapshotCard | null {
   if (!previous || previous.gameEpoch !== now.gameEpoch || previous.seat !== now.seat) return null;
   if (now.casting.length > 0) return null;
-  // Spec 0087 -- a card the game moved to the stack a board before it put the
+  // A card the game moved to the stack a board before it put the
   // spell there (a suspended card cast at 0: the board between has it in no
   // list): that board's move, the card still on its way then.
   const onItsWay = (previous.moves ?? []).filter(

@@ -1,5 +1,5 @@
-// One printing's picture as the printings window (spec 0274) and the
-// comparison (spec 0283) show it: sharp, turned the way the card reads, its
+// One printing's picture as the printings window and the
+// comparison show it: sharp, turned the way the card reads, its
 // words where there is no picture.
 
 import { useState } from "react";

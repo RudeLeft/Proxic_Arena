@@ -21,7 +21,7 @@ internal fun javaExecutable(): String {
 private fun isWindows(): Boolean = System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true)
 
 /**
- * §6.155 — where the worker's stderr goes.
+ * Where the worker's stderr goes.
  *
  * NOT /dev/null, which is where it went until a real game
  * stopped mid-turn and the only evidence of why had already
@@ -35,8 +35,8 @@ private fun isWindows(): Boolean = System.getProperty("os.name").orEmpty().start
  * to discarding if the directory cannot be made: a worker
  * that refused to start because a log file could not be
  * opened would be a worse failure than the one this exists
- * to diagnose. Deleted with the game's record ([GameRecords.sweepLogs],
- * spec 0246).
+ * to diagnose. Deleted with the game's record ([GameRecords.sweepLogs])
+ * .
  */
 internal fun stderrTarget(
     dataRoot: String,

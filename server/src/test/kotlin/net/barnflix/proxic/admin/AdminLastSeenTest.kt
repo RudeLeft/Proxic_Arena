@@ -22,12 +22,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0143 — Admin's Last seen is the last time a player was on the site.
+ * Admin's Last seen is the last time a player was on the site.
  *
  * Staying signed in lasts up to 30 days, so the last password sign-in alone
  * read "Signed in 450h ago" for someone who played last night.
  *
- * Spec 0144 — and the time is kept with the account when the server clears
+ * And the time is kept with the account when the server clears
  * old sessions and sign-ins, so a player away five weeks is not "Never
  * signed in" in Admin or bare "Offline" in the Lobby.
  */

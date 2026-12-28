@@ -39,7 +39,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * P11-D6 (spec 0119; F-0119-A, F-0119-C) -- the boards each seat keeps for a
+ * The boards each seat keeps for a
  * page that comes back, every resume path, the first catch-up board whole,
  * a seat never given another's list, MATCH_BEAT on a quiet line only, and
  * CAUGHT_UP read and nothing else.
@@ -76,7 +76,7 @@ class SeatReplayTest {
         vararg revs: Long,
     ) = revs.map { rev -> snapshotMessage(board(rev, seat), 1_000 + rev).also { replay.keep(seat, it) } }
 
-    // --- F-0119-A: what is kept ------------------------------------------------------------
+    // --- what is kept ------------------------------------------------------------
 
     @Test
     fun `forty boards per seat are kept, with the steps between them, the oldest going first`() {
@@ -120,7 +120,7 @@ class SeatReplayTest {
         assertEquals(Resume.Whole, replay.resume(1, ResumePoint(1, 1)))
     }
 
-    // --- F-0119-A: each resume path ---------------------------------------------------------
+    // --- each resume path ---------------------------------------------------------
 
     @Test
     fun `each resume path, from the seat's own list only`() {
@@ -178,7 +178,7 @@ class SeatReplayTest {
             .forEach { assertNull(ResumePoint.parse(it), "\"$it\"") }
     }
 
-    // --- F-0119-A: the first catch-up board whole --------------------------------------------
+    // --- the first catch-up board whole --------------------------------------------
 
     private fun frames(socket: Channel<Frame>): List<JsonObject> =
         generateSequence { socket.tryReceive().getOrNull() }.map { json((it as Frame.Text).readText()) }.toList()
@@ -290,7 +290,7 @@ class SeatReplayTest {
         assertEquals(spectated.drop(1), public)
     }
 
-    // --- F-0119-C: the beat; CAUGHT_UP ---------------------------------------------------------
+    // --- the beat; CAUGHT_UP ---------------------------------------------------------
 
     @Test
     fun `a beat after a quiet spell, never while boards flow, with the board this connection was sent`() {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0156 -- Link Discord and the move on Join voice (owner, by prompt,
+// Link Discord and the move on Join voice (owner, by prompt,
 // 2026-12-06): VOICE_YOU is read into the lobby state; your own room's Join
 // voice moves you (no Discord window) only when linked and in Lobby or a
 // table's channel, says "In voice" once there, opens Discord otherwise
@@ -270,7 +270,7 @@ describe("the Account page's Discord panel", () => {
   });
 });
 
-describe("Admin's Discord box (spec 0156)", () => {
+describe("Admin's Discord box", () => {
   it("the Client Secret: sent when typed, none when blank; the redirect address shown", async () => {
     const sent: unknown[] = [];
     const view = {

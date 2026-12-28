@@ -1,4 +1,4 @@
-"""Unusual costs, paid the way the rules allow. P6-AN, §6.92.
+"""Unusual costs, paid the way the rules allow.
 
     python -I scripts/lab/check-costs.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -239,7 +239,7 @@ def force_of_will():
             if on_stack and not done["cast"]:
                 alt = [o for o in f["options"] if "Force of Will" in o["label"] and "life" in o["label"].lower()]
                 if alt:
-                    # P7-S: the alternative cost CAN be paid (a blue card, 1
+                    # The alternative cost CAN be paid (a blue card, 1
                     # life) with no lands, so that offer is not dimmed; the
                     # mana cost cannot, so that one is.
                     done["alt_payable"] = alt[0].get("payable", True)
@@ -571,7 +571,7 @@ def affinity():
 
 
 def warchief():
-    """Spec 0058, item 2: a reduced cost rides on every snapshot of the owner's hand."""
+    """A reduced cost rides on every snapshot of the owner's hand."""
     g = game("warchief", [("Mountain", 24), ("Goblin Warchief", 18), ("Goblin Piker", 18)],
              hand=["Mountain"] * 4 + ["Goblin Warchief", "Goblin Piker", "Goblin Piker"], top=["Mountain"] * 4)
     st = {"before": None, "mine": None, "theirs_turn": None, "leak": False, "cast": None}

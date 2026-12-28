@@ -23,7 +23,7 @@ final class StackEntries {
     }
 
     /**
-     * Spec 0082 -- one copy on its way onto the stack, as a stack entry would
+     * One copy on its way onto the stack, as a stack entry would
      * say it: id "copying:N" (its spell ability's id; its stack entry's id is
      * Forge's to give when it arrives), its card (`source`: a spell copy's
      * own card, an ability copy's host), `copy` and `copyOf` (the stack
@@ -38,7 +38,7 @@ final class StackEntries {
         if (source != null) {
             entry.addProperty("source", "card:" + source.getId());
             entry.addProperty("name", CardNames.nameFor(source, viewing));
-            // Spec 0230 -- a card half's whole card, for its picture.
+            // A card half's whole card, for its picture.
             if (!source.isFaceDown()) {
                 CardNames.halfOf(entry, source);
             }
@@ -52,7 +52,7 @@ final class StackEntries {
                 if (artOwner != null) {
                     entry.addProperty("artOwner", seatOf.getOrDefault(artOwner, 0));
                 }
-                // Spec 0100 -- a copy carries the choices it copied.
+                // A copy carries the choices it copied.
                 SpellChoices.mark(entry, game, sa, source.isFaceDown()
                         && !(source.getView().canBeShownTo(viewing) && source.getView().canFaceDownBeShownTo(viewing)));
             }
@@ -91,7 +91,7 @@ final class StackEntries {
             if (chosen == null) {
                 continue;
             }
-            // Spec 0100, item 4 -- the share of divided damage the caster
+            // The share of divided damage the caster
             // chose for each target (Arc Lightning's 2 and 1): Forge's own
             // TargetChoices#getDividedValue, only where the caster divides
             // it (DividedAsYouChoose; Fireball's even split has none).
@@ -147,7 +147,7 @@ final class StackEntries {
         return null;
     }
 
-    /** Spec 0100, item 4 -- a target's share of divided damage, when there is one. */
+    /** A target's share of divided damage, when there is one. */
     private static void amount(JsonObject target, Integer amount) {
         if (target != null && amount != null) {
             target.addProperty("amount", amount);

@@ -4,7 +4,7 @@
 import { countWords } from "../base/words";
 import type { SnapshotReveal } from "./board";
 
-/** §7.55 — where a concession stands, in words; null when there is none. */
+/** Where a concession stands, in words; null when there is none. */
 export function concessionText(concession: string | null): string | null {
   switch (concession) {
     case null:
@@ -24,12 +24,12 @@ export function concessionText(concession: string | null): string | null {
   }
 }
 
-/** Spec 0054 — where "End the game" stands, in words; null when there is none. */
+/** Where "End the game" stands, in words; null when there is none. */
 export function awayEndText(
   awayEnd: string | null | undefined,
   name: string,
   awayMinutes = 10,
-  // Spec 0128 -- before the first turn nobody concedes: the game just ends.
+  // Before the first turn nobody concedes: the game just ends.
   started = true,
 ): string | null {
   switch (awayEnd) {
@@ -43,23 +43,23 @@ export function awayEndText(
     case "UNREACHABLE":
       return "The game did not receive that. It may have stopped.";
     default:
-      // Spec 0127 -- the game's own refusal is told in the report window.
+      // The game's own refusal is told in the report window.
       return awayEndReport(awayEnd) ? null : "The game could not be ended that way.";
   }
 }
 
 /**
- * Spec 0127 -- the reasons the GAME gives for refusing "End the game" (after it
+ * The reasons the GAME gives for refusing "End the game" (after it
  * was sent). Not NOT_STARTED: since spec 0128 that ends the game with no winner
  * (the server's MatchDecisions.concedeRefused), and the server never sends it here.
  */
 const AWAY_END_GAME_REFUSALS = new Set(["GAME_OVER", "NO_SEAT", "NO_GAME"]);
 
-/** Spec 0127 -- where to leave a game that cannot be ended for the away player. */
+/** Where to leave a game that cannot be ended for the away player. */
 const LEAVE_FROM_MENU = "You can leave it from the game menu: Abandon game ends it with no winner.";
 
 /**
- * Spec 0127 (owner 2026-11-29, Option A) -- the game refused the concession
+ * The owner's choice: the game refused the concession
  * "End the game" sent for the away player: the report window for the player
  * who pressed it (the game's own, under its shield), or null when this is not
  * such a refusal. The away player is never told.

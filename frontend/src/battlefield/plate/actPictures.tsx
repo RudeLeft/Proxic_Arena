@@ -1,4 +1,4 @@
-// Spec 0254 (Phase 12 Decision 121, Canvas 52 D) -- the act button's coin
+// The owner's choice: the act button's coin
 // pictures: the owner's silver and gold drawings (local/notes/phase-12/
 // owner-feedback-2026-12-20b/act-coin-sheet.webp), each fitted inside its
 // circle by its own outline so nothing reaches the coin's ring, stored at

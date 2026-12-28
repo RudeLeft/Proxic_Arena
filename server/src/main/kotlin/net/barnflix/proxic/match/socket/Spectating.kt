@@ -39,9 +39,9 @@ private val log = LoggerFactory.getLogger("net.barnflix.proxic.match.Spectating"
 private const val ENDINGS_KEPT = 64
 
 /**
- * Spec 0047 — may this (non-player) watch: the match is RUNNING on this
+ * May this (non-player) watch: the match is RUNNING on this
  * server (past the opening hands) and its worker is alive. Asked again at
- * every connection. Spec 0067 — every game may be watched: the room's
+ * every connection. Every game may be watched: the room's
  * "Let people watch" is gone.
  */
 fun mayWatch(
@@ -50,7 +50,7 @@ fun mayWatch(
 ): Boolean = match.status == MatchStatus.RUNNING && runtime.isLive(match.matchId)
 
 /**
- * Spec 0067 — [roomId]'s game can be spectated now: running here, past its
+ * [roomId]'s game can be spectated now: running here, past its
  * opening hands, its worker alive (what [mayWatch] asks of the match). The
  * lobby's room card says "Starting..." until then.
  */
@@ -67,7 +67,7 @@ internal fun spectatable(
 }
 
 /**
- * Spec 0067 — the latest public view with the WHOLE public play log so far
+ * The latest public view with the WHOLE public play log so far
  * (only what every player may see: "Bob drew a card"), for a spectator who
  * just arrived, as [LiveMatch.snapshotFor] is for a player.
  */
@@ -79,7 +79,7 @@ fun LiveMatch.publicSnapshotWithLog(): JsonObject? {
 }
 
 /**
- * Spec 0067 — WATCHING for the players: how many people, and their display
+ * WATCHING for the players: how many people, and their display
  * names (each once, however many tabs), sorted so the list does not shuffle.
  */
 internal fun watchingNow(
@@ -91,11 +91,11 @@ internal fun watchingNow(
     return watchingMessage(people.size, names)
 }
 
-/** Spec 0067 — how a spectator's socket is closed at the game's end: normally. */
+/** How a spectator's socket is closed at the game's end: normally. */
 fun gameOverClose(): CloseReason = CloseReason(CloseReason.Codes.NORMAL, "game over")
 
 /**
- * Spec 0067 — the game is over, to its spectators (the players hear it as
+ * The game is over, to its spectators (the players hear it as
  * the lobby's MATCH): the same fields, by seat, never a name. Sent last on
  * a spectator's socket, which the server then closes (NORMAL, "game over").
  */
@@ -118,7 +118,7 @@ fun matchEndedMessage(
         }
     }
 
-/** Spec 0067 — a match ended (any way): tell whoever was watching it. */
+/** A match ended (any way): tell whoever was watching it. */
 fun interface SpectatorsTold {
     suspend fun ended(
         match: Match,
@@ -132,7 +132,7 @@ fun interface SpectatorsTold {
 }
 
 /**
- * Spec 0067 — the endings told to spectators: sent to every spectator
+ * The endings told to spectators: sent to every spectator
  * connection of the match, each then closed normally, and remembered (the
  * last [ENDINGS_KEPT]) so a spectator whose connection dropped as the game
  * ended, and who comes back to a match that can no longer be watched, is
@@ -150,7 +150,7 @@ class SpectatorEndings(
         )
 
     /**
-     * Spec 0122 -- the last game each room ended lately, for the watch
+     * The last game each room ended lately, for the watch
      * address (`/ws/matches/watch/{roomId}`), which knows a room, not a game.
      */
     private val lastInRoom =
@@ -163,7 +163,7 @@ class SpectatorEndings(
     /** How [matchId] ended, if it ended lately here. */
     fun of(matchId: UUID): JsonObject? = kept[matchId]
 
-    /** Spec 0122 -- the game [roomId] ended last, if it ended lately here. */
+    /** The game [roomId] ended last, if it ended lately here. */
     fun lastIn(roomId: UUID): UUID? = lastInRoom[roomId]
 
     override suspend fun ended(
@@ -195,7 +195,7 @@ class SpectatorEndings(
         matchId: UUID,
         ending: Outgoing.Message,
     ) {
-        // P11-D6 -- through the connection's queue, after the boards before it.
+        // Through the connection's queue, after the boards before it.
         val queued =
             connection.offer(ending) &&
                 // Closed cleanly, so the page does not report a lost connection.
@@ -205,7 +205,7 @@ class SpectatorEndings(
 }
 
 /**
- * Spec 0067 — a non-player connecting to a match that ended here lately
+ * A non-player connecting to a match that ended here lately
  * (a spectator whose connection dropped at the end): told how it ended,
  * then closed normally. False when there is nothing to tell.
  */
@@ -214,7 +214,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.told
     hub: MatchHub,
 ): Boolean = toldTheEnd(match?.matchId, hub)
 
-/** Spec 0122 -- the same, for a game known by its id only (the watch address's room's last game). */
+/** The same, for a game known by its id only (the watch address's room's last game). */
 internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.toldTheEnd(
     matchId: UUID?,
     hub: MatchHub,

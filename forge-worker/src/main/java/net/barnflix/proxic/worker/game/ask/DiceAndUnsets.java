@@ -37,7 +37,7 @@ public final class DiceAndUnsets {
 
     // ---- dice -------------------------------------------------------------
     //
-    // Phase 8 Amendment 1: the dice questions, which only Un-set cards
+    // The dice questions, which only Un-set cards
     // reach -- rerolling (Monitor Monitor), nudging a roll (Xenosquirrels,
     // Night Shift of the Living Dead), swapping one with a creature's power
     // or toughness (Vedalken Squirrel-Whacker), ignoring one (Bamboozling
@@ -108,7 +108,7 @@ public final class DiceAndUnsets {
      * A sector -- Unfinity's "space sculptor" (Space Beleren): each creature
      * is assigned to Alpha, Beta or Gamma by its controller, and some
      * effects pick one sector. A port of Forge's human controller: one
-     * answer per sector. Phase 8 Amendment 1. Was a loud stub.
+     * answer per sector. Was a loud stub.
      */
     public String chooseSector(forge.game.card.Card assignee, String ai, List<String> sectors) {
         String prompt = assignee == null ? "Choose a sector."
@@ -117,8 +117,8 @@ public final class DiceAndUnsets {
     }
 
     /**
-     * Which sprocket a Contraption is assembled onto -- Unstable (Phase 8
-     * Amendments 1 and 3). A port of Forge's human controller: one answer
+     * Which sprocket a Contraption is assembled onto -- Unstable
+     * . A port of Forge's human controller: one answer
      * per sprocket, each saying how many Contraptions are on it already
      * and which one is cranked next turn. Was a loud stub.
      */
@@ -132,7 +132,7 @@ public final class DiceAndUnsets {
                     + (there == 1 ? "Contraption" : "Contraptions") + " on it)" : "")
                     + (sprocket == next ? ", cranks next turn" : ""));
         }
-        // Phase 9 W-17 -- the sprocket the crank marker moves to next turn.
+        // The sprocket the crank marker moves to next turn.
         return sprockets.get(Math.max(0, seat.looking.arranged(MatchController.layout("crankNext", String.valueOf(next)), () -> seat.askIndex(
                 "chooseSprocket", labels, true,
                 "Assemble " + CardNames.nameFor(assignee, player.getView()) + " onto a sprocket."))));
@@ -153,7 +153,7 @@ public final class DiceAndUnsets {
     }
 
     /**
-     * Spec 0218 (Phase 12 Decision 92, Q1 A) -- which sticker goes on
+     * The owner's choice: which sticker goes on
      * [target]: a port of Forge's human controller, one answer per sticker
      * the engine offers (PutStickerEffect#availableStickers: free, affordable,
      * of the card's kind), a pass only when the card says "may"
@@ -192,7 +192,7 @@ public final class DiceAndUnsets {
     }
 
     /**
-     * Spec 0218 (Phase 12 Decision 92, Q2 A) -- where a name sticker's word
+     * The owner's choice: where a name sticker's word
      * goes: a port of Forge's human controller. A name with a blank
      * ("_____ Goblin") fills its blank with no question (CR 123.6a); any
      * other name is asked, each answer the finished name ("Hot Dog
@@ -228,7 +228,7 @@ public final class DiceAndUnsets {
     }
 
     /**
-     * Spec 0218 (Phase 12 Decision 92, Q3 A) -- which card of a merged
+     * The owner's choice: which card of a merged
      * (mutated) or melded permanent keeps its stickers as it leaves the
      * battlefield (CR 123.5c): a port of Forge's human controller, asked of
      * the owner in today's choosing window, one card, no pass. Was a loud stub.
@@ -250,7 +250,7 @@ public final class DiceAndUnsets {
             + " decrease the result by 1. Do this only once each turn.";
 
     /**
-     * Phase 9 W-17 (Amendment 19) -- what a roll question's window draws:
+     * What a roll question's window draws:
      * the dice offered and how many sides they have (from the ability
      * rolling, on the stack: Ebony Fly's d6), and the cards letting this
      * player change the roll, with the price when there is one.
@@ -309,7 +309,7 @@ public final class DiceAndUnsets {
         return labels;
     }
 
-    /** Spec 0113 (W1-203) -- "4 and 5", "3, 4 and 6" (a roll keeps its digit). */
+    /** "4 and 5", "3, 4 and 6" (a roll keeps its digit). */
     public static String rollList(List<Integer> rolls) {
         return PlainWords.and(rolls.stream().map(String::valueOf).toList());
     }

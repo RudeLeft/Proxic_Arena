@@ -1,9 +1,9 @@
-// Spec 0233 (owner 2026-12-18) -- words when a picture fails, outside the
+// The owner's choice: words when a picture fails, outside the
 // game too. A card picture on a page (the Deck Depot's cards, its tokens and
 // its close-up) that fails to load shows the card's words in its place, as a
-// picture-less card does in the game (spec 0220, spec 0230): its name, its
+// picture-less card does in the game: its name, its
 // rules text line by line with mana drawn as symbols, cut with "…" where the
-// space is short (spec 0227), and its type line. The failure is the game's
+// space is short, and its type line. The failure is the game's
 // own record (battlefield/card/artFailures.ts): a picture that fails once is
 // words on every card that wears it, for the page's life, and the game and
 // the pages agree. While a picture is still loading it is the picture, never
@@ -47,7 +47,7 @@ export function CardWords({
 }
 
 /**
- * Spec 0270 (Decision 147 q3 B) -- a printing Arena has not copied yet is
+ * (Decision 147 q3 B) a printing Arena has not copied yet is
  * fetched from Scryfall the first time someone looks (a second or two):
  * meanwhile its frame stays empty with a small spinning ring.
  */
@@ -75,7 +75,7 @@ export function CardPicture({
   // finish that waiting step first, so every card listens from then on.
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  // Spec 0274: a printing's picture from Arena's copy is no table copy, so
+  // A printing's picture from Arena's copy is no table copy, so
   // the record above does not hold it; its own failure is words here.
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   if (failed || brokenSrc === src) return <CardWords {...words} />;

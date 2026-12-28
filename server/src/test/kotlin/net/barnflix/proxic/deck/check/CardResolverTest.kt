@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Card resolution through the Forge worker — PHASE_02 §2.46–§2.49.
+ * Card resolution through the Forge worker.
  *
  * These run a real worker and load Forge's 96,916 cards, so they are
  * slow (~5 s each) and skip with a reason when the worker jar or the
@@ -53,7 +53,7 @@ class CardResolverTest {
     }
 
     /**
-     * PHASE_07 Amendment 10 — Forge sorts each card for the Deck
+     * Forge sorts each card for the Deck
      * Depot's bands. The edge cases are the ones a player would
      * argue about: Dryad Arbor is a land, an artifact creature is a
      * creature, a planeswalker and a double-faced card's front face
@@ -81,7 +81,7 @@ class CardResolverTest {
     }
 
     /**
-     * §2.49 — the finding this whole section exists for.
+     * The finding this whole section exists for.
      *
      * Forge does NOT return null for a bad set or collector number.
      * It quietly returns another printing of the same name. For
@@ -102,11 +102,11 @@ class CardResolverTest {
             results.all { it.status == CardResolution.Status.PRINTING_MISMATCH },
             "expected mismatches, got $results",
         )
-        // Spec 0114 (W2-101): fixed words by status; what Forge returned
+        // Fixed words by status; what Forge returned
         // instead is kept in the fields, never in a player's sentence.
         assertEquals("Arena doesn't have this printing of this card.", results[0].detail)
         // The printing Forge offers instead is its own pick: TRK at forge-2.0.15,
-        // MDD (a set new in it) at forge-2.0.16 (spec 0129).
+        // MDD (a set new in it) at forge-2.0.16.
         assertEquals("MDD", results[0].actualSet)
     }
 
@@ -156,7 +156,7 @@ class CardResolverTest {
     fun `an unknown card is NOT_FOUND, never substituted`() {
         val results = resolver().resolve(listOf(entry("Totally Not A Real Card")))
         assertEquals(CardResolution.Status.NOT_FOUND, results.single().status)
-        // §2.47: no silent substitution. Spec 0114 (W2-001, W2-101): the
+        // No silent substitution. The
         // player's words are fixed by the status, never the worker's text;
         // the import quotes the name itself ("Line 12, Foo: ...").
         assertEquals("Arena doesn't know this card yet.", results.single().detail)
@@ -181,7 +181,7 @@ class CardResolverTest {
         assertEquals(emptyList(), unresolved, "the real export should resolve completely")
     }
 
-    /** §1.66 — a missing worker is a result, not an exception. */
+    /** A missing worker is a result, not an exception. */
     @Test
     fun `no worker configured yields UNAVAILABLE rather than throwing`() {
         val resolver =

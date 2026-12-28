@@ -21,7 +21,7 @@
 //   {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"][, "contains": "<words>"]}
 //       true once that seat's page shows a question of that kind (a payment the routine would
 //       otherwise answer before the shot that follows), or a button of that name (any case);
-//       with "contains" (spec 0203), only once its window says those words.
+//       with "contains", only once its window says those words.
 //   {"custom": "bid", "n": N}
 //       spec 0201: Pain's Reward's starting bid -- the window reads "Your starting bid", opens
 //       at 0 with "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done
@@ -144,7 +144,7 @@ async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const page = ctx.pages[step.seat ?? 1];
   const kinds = await askedKinds(page, ".gs-question[data-kind], .gs-win[data-kind]");
   if (kinds.includes(step.kind ?? "")) {
-    // Spec 0203 -- with "contains", only once a window says those words.
+    // With "contains", only once a window says those words.
     if (!step.contains) return true;
     const said = new RegExp(step.contains.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     return (await page.locator(".gs-win, .gs-question").filter({ hasText: said }).count()) > 0;
@@ -154,7 +154,7 @@ async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   return (await page.getByRole("button", { name: new RegExp(`^${step.label}$`, "i") }).count()) > 0;
 }
 
-// Spec 0260 item 7: once its window is up, a check that fails says why (the game ends at
+// Once its window is up, a check that fails says why (the game ends at
 // once); false only while the window has not come.
 async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean | string> {
   const page = ctx.pages[step.seat ?? 1];

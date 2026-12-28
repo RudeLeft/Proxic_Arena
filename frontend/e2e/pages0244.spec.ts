@@ -1,4 +1,4 @@
-// Spec 0244 — Canvas 45's pages, with real clicks and the keyboard.
+// Canvas 45's pages, with real clicks and the keyboard.
 //
 // S1: each risky button asks first, in one look: "no" first with the
 // keyboard on it, "yes" last, red or gold; Escape is "no". (What "yes" does

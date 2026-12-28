@@ -27,12 +27,12 @@ import java.util.UUID
 
 /** The shared server, started on first use. */
 object TestPostgres {
-    // Testcontainers 2 (spec 0130 step 6): the module's class lives in
+    // Testcontainers 2: the module's class lives in
     // org.testcontainers.postgresql and takes no self type; the 1.x
     // org.testcontainers.containers one is deprecated.
     private val server: PostgreSQLContainer by lazy {
         // postgres:18.7-alpine, the same image as docker-compose.yml, by
-        // digest (ENV-003; spec 0130 step 6: Testcontainers took the tag only;
+        // digest (ENV-003; Testcontainers took the tag only;
         // step 10: 16.16 -> 18.7).
         PostgreSQLContainer(
             DockerImageName

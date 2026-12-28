@@ -1,8 +1,8 @@
-"""No opponent's hand on the wire, over whole games. P6-G.
+"""No opponent's hand on the wire, over whole games.
 
     python -I scripts/traces/check-hidden-hands.py <trace.jsonl>...
 
-PHASE_06 P6-G: "Opponent hand identities do not leak through:
+"Opponent hand identities do not leak through:
 snapshot, event, available actions, decision payload, asset URLs,
 logs returned to browser." Required evidence: a run.
 
@@ -16,9 +16,9 @@ test is by id:
 
   snapshot    no card in another seat's hand appears in this seat's
               snapshot, under ANY key -- a zone's `id`, a stack `source`
-              or target, a move's `card` (Phase 10 A-00), a payment's
-              `for` or mana `from` (spec 0062), a roll's `source`, a play
-              log line's card (spec 0064): every string that is a card id,
+              or target, a move's `card`, a payment's
+              `for` or mana `from`, a roll's `source`, a play
+              log line's card: every string that is a card id,
               wherever it sits, and as text in Forge's own wording ("Name
               (48)", a stack entry's description, 2026-11-16) -- except `otherHands`, which is Forge's own
               permission (Mindslaver, a revealed hand). A card that was
@@ -26,7 +26,7 @@ test is by id:
               Lightning Bolt from the stack to its owner's hand,
               2026-11-08) is no exception: its name is history, but its id
               is a live handle on a card now hidden
-  seen        spec 0070, Amendment 1: a card Forge revealed from another
+  seen        spec 0070, a card Forge revealed from another
               seat's hand stays in this seat's otherHands marked `seen` --
               but only while it is in that hand, in the same round (never
               after it has left, even if it comes back unseen); the public
@@ -43,7 +43,7 @@ test is by id:
 
 A reveal was once also a "Looking at Bob's hand: ..." notice
 (Reveals.tellRevealed), and this check counted the names in it as
-shown. Since specs 0075 and 0097 a reveal is a tray or a report window,
+shown. A reveal is a tray or a report window,
 never such a notice (check-multiface, check-cost-kinds and check-polish
 hold that none comes), so the exceptions come from otherHands alone and
 the notice match was removed (2026-12-06).
@@ -119,7 +119,7 @@ def check(path, totals, leaks):
             if state.get("spectator") and (state.get("otherHands") or any(
                     c.get("seen") for z in ("hand", "battlefield") for c in state.get(z, []) or [])):
                 leaks.append(f"{path}:{number} rev {rev}: the public view carries another hand or a seen mark")
-            # Spec 0070, Amendment 1 -- once every player's board of this
+            # Once every player's board of this
             # round is in: each own hand card is marked seen exactly when
             # another seat is shown it seen.
             players = {s for s, v in rounds[rev].items() if not v.get("spectator")}
@@ -130,7 +130,7 @@ def check(path, totals, leaks):
                     marked = {c["id"] for c in rounds[rev][owner].get("hand", []) if c.get("seen")}
                     shown = {i for s2 in players if s2 != owner
                              for i, c in own_ids(rounds[rev][s2], rounds[rev][owner]) if c.get("seen")}
-                    # Spec 0245 -- a closed look: the eye stays (spec 0070: until the card leaves the
+                    # A closed look: the eye stays (until the card leaves the
                     # hand) on a card of the list as it was seen, or of a hand that lies open (Telepathy).
                     closed = {c.get("name") for s2 in players if s2 != owner
                               for look in rounds[rev][s2].get("seenHands", []) if look.get("seat") == owner
@@ -153,7 +153,7 @@ def check(path, totals, leaks):
                     totals["_done"].add((rev, viewer, other))
                     hand = {c["id"] for c in theirs.get("hand", [])}
                     allowed = {c["id"] for c in view.get("otherHands", [])}
-                    # Spec 0070, Amendment 1 -- a seen card only while it is
+                    # A seen card only while it is
                     # in that hand: a seen card of THEIRS that is not in it
                     # now has left it.
                     for i, c in own_ids(view, theirs):
@@ -191,7 +191,7 @@ def check(path, totals, leaks):
                 continue
             hand = {c["id"]: c.get("name") for c in theirs.get("hand", [])}
             for option in frame.get("options", []):
-                # Spec 0237: the object it lights and Forge's own wording too.
+                # The object it lights and Forge's own wording too.
                 named = CARD.findall(f"{option.get('actionId') or ''} {option.get('objectId') or ''}") \
                     + TEXT_ID.findall(option.get("label") or "")
                 for n in dict.fromkeys(named):
@@ -200,7 +200,7 @@ def check(path, totals, leaks):
                         leaks.append(f"{path}:{number} decision {frame.get('decisionId')} "
                                      f"({frame.get('kind')}) to seat {seat} offers {card} "
                                      f"from seat {other}'s hand: {option.get('label')!r}")
-            # Spec 0180b -- what the question is about names no card of
+            # What the question is about names no card of
             # theirs either (Library of Lat-Nam's subject, asked of the
             # opponent while it is still in its caster's hand).
             for n in CARD.findall(json.dumps(frame.get("about") or {})):
@@ -213,7 +213,7 @@ def check(path, totals, leaks):
 
 def own_ids(view, theirs):
     """Each card of another hand [view] shows, with the id its owner's board
-    gives it. Spec 0245: one that came out of a library is sent under a number
+    gives it. One that came out of a library is sent under a number
     made up for the viewer (1,000,001 and up), so it is paired by its name with
     a hand card no other one stands for, one with the eye first; with none
     left, it keeps its own."""

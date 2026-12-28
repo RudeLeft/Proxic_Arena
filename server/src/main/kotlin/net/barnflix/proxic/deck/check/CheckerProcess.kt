@@ -11,7 +11,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
-// Spec 0126 -- why a card checker gave no answer, for the log only.
+// Why a card checker gave no answer, for the log only.
 //
 // A deck check that got no DECK_BUILT once said nothing at all: the
 // checker's stderr was discarded and the null was silent (CI run
@@ -126,7 +126,7 @@ internal class CheckerLines(
 }
 
 /**
- * Spec 0126 -- one started checker, watched: when it started and the
+ * One started checker, watched: when it started and the
  * tail of its stderr, so a silent exchange can say how it ended.
  */
 internal class CheckerRun(
@@ -172,7 +172,7 @@ internal fun CardResolver.exchange(
     jar: File,
     timeoutSeconds: Long,
 ): JsonObject? {
-    // Spec 0126: the tail of stderr is kept (a few KB) so a silent
+    // The tail of stderr is kept (a few KB) so a silent
     // checker can say why; it was discarded before.
     val run =
         CheckerRun(

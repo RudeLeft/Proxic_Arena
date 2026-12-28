@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec 0185 -- a player's states, their source and how long, as sent. */
+/** A player's states, their source and how long, as sent. */
 class PlayerStatesTest {
 
     @Test

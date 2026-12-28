@@ -1,4 +1,4 @@
-// The real-game speed kit (PHASE_11 P11-C1): the probes and the simple bot
+// The real-game speed kit: the probes and the simple bot
 // of spec 0095's match-speed.spec.ts, moved here unchanged so the redraw and
 // wire measures (frontend/tools/measure/) play and time the same game.
 //
@@ -105,7 +105,7 @@ export function countUpdates(page: Page, into: () => Probe | undefined) {
   page.on("websocket", (ws) => {
     if (!ws.url().includes("/ws/matches/")) return;
     ws.on("framereceived", (event) => {
-      // P11-D6 (spec 0119) -- a quiet line's beat is not a game update.
+      // A quiet line's beat is not a game update.
       if (String(event.payload).slice(0, 80).includes('"MATCH_BEAT"')) return;
       const p = into();
       if (p) p.updates++;
@@ -171,7 +171,7 @@ const attackReady = (page: Page) =>
     .filter({ hasText: "Attack with" });
 
 /**
- * P11-C6 -- waits until [target] is on the page, asking it a few times a
+ * Waits until [target] is on the page, asking it a few times a
  * second with one plain query each time. An `expect` that does not hold
  * yet works out the whole page's accessibility tree for its message every
  * time it asks (Playwright's `ariaSnapshotForExpectFailure`): about 50 ms

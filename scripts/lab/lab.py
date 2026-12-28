@@ -1,4 +1,4 @@
-"""The shared harness for Mechanics Lab scenario checks (PHASE_06 §6.6, Layer B).
+"""The shared harness for Mechanics Lab scenario checks (Layer B).
 
 A scenario script imports this, gives each seat a focused deck, and
 supplies a POLICY -- what to answer when a question is its business. The
@@ -15,8 +15,8 @@ particular to its card.
 A policy is called with (game, frame) for every DECISION_REQUEST and
 returns an actionId, None (pass / decline), DEFAULT to let the
 harness answer, HOLD to leave the question unanswered (a scenario that
-ends the game another way, e.g. a concession, PHASE_07 §7.55), or CANCEL
-to back out of a spell at its first "Choose one" (spec 0180).
+ends the game another way, e.g. a concession), or CANCEL
+to back out of a spell at its first "Choose one".
 
 Run with `python -I`: the harness puts its own directory on the path, so
 a scenario finds it.
@@ -34,14 +34,14 @@ import uuid
 
 DEFAULT = object()
 HOLD = object()
-# Spec 0180 -- back out of a spell at its first "Choose one" (answers None).
+# Back out of a spell at its first "Choose one" (answers None).
 # A plain None there is taken as DEFAULT, the first mode, as before the
 # Cancel existed: a scenario that cast something wants it to go ahead.
 CANCEL = object()
 
 
 def cancels_cast(frame):
-    """Spec 0180 -- this question's "no" cancels the spell being cast (about.cancel "cast")."""
+    """This question's "no" cancels the spell being cast (about.cancel "cast")."""
     return (frame.get("about") or {}).get("cancel") == "cast"
 
 # A worker that says nothing for this long has stopped: the game ends with
@@ -49,14 +49,14 @@ def cancels_cast(frame):
 # worker's own log is kept beside the trace.
 SILENCE_S = 120
 CARD = re.compile(r"card:(\d+)")
-# Spec 0237 -- every Game this process made, in order: the verdict asks each
+# Every Game this process made, in order: the verdict asks each
 # one whether it stopped badly, so no scenario has to remember to.
 PLAYED = []
 CODES = {"ok": 0, "wrong": 1, "inconclusive": 2}
 
 
 def now_ms():
-    """Spec 0105 -- when a frame was read or sent (wall clock, ms), on every trace line as `t`."""
+    """When a frame was read or sent (wall clock, ms), on every trace line as `t`."""
     return int(time.time() * 1000)
 
 
@@ -66,7 +66,7 @@ def card_of(action_id):
 
 
 def doing(label):
-    """What an option does, for a step that picks it by its words. Spec 0266 item 1: a
+    """What an option does, for a step that picks it by its words. A
     permanent spell's plain cast carries the card's own words after it ("Mardu Scout ·
     {R}{R} · Cast Mardu Scout. Dash {1}{R}"), so "Dash" is looked for without them."""
     cast = f" · Cast {label.split(' · ', 1)[0]}."
@@ -82,10 +82,10 @@ class Game:
         self.res = res or sys.argv[2]
         trace = trace if trace is not None else (sys.argv[3] if len(sys.argv) > 3 else None)
         self.decks = {1: seat1, 2: seat2}
-        # Spec 0035 -- {seat: True}: the seat follows the one stops rule; a
+        # {seat: True}: the seat follows the one stops rule; a
         # seat without it is asked at every step, as before.
         self.stops = stops or {}
-        # Spec 0175 (Decision 37): a question that is only Done (several
+        # The owner's choice: a question that is only Done (several
         # picks made, waiting at the count) is pressed here, so a scenario
         # written before it sees the questions it always saw; one that looks
         # at the Done question itself sets this False.
@@ -95,16 +95,16 @@ class Game:
         # opening hand holds `hand` (the rest of it from the shuffle) and
         # the draws after it are `top`, in order. A scenario names what
         # its moment needs, so the shuffle cannot leave it INCONCLUSIVE.
-        # Spec 0195: "battlefield": [names] puts those cards onto the seat's
+        # "battlefield": [names] puts those cards onto the seat's
         # battlefield before turn 1 (untapped, no sickness, no enters triggers).
         self.deal = deal or {}
-        # Spec 0271 -- the seat that plays first, whoever wins the opening roll
+        # The seat that plays first, whoever wins the opening roll
         # (the roll's winner is the one asked). Before it, the winner always
         # played first, so a game that needed one seat first passed or failed
         # on the roll (Jotun Grunt, Willbender). A scenario that wants seat 2
         # first sets it, or answers chooseStartingPlayer itself.
         self.first = 1
-        # Spec 0215 -- {seat: [(name, quantity)]}: the seat's optional
+        # {seat: [(name, quantity)]}: the seat's optional
         # sideboard, sent with section SIDEBOARD (the engine deals it to the
         # Sideboard zone and offers a companion from it).
         self.sideboards = sideboards or {}
@@ -112,7 +112,7 @@ class Game:
         self.ended = None          # the GAME_ENDED frame
         self.error = None          # an ERROR frame that stopped the game
         # The one errorCode this scenario means the worker to stop with (a deck it
-        # must refuse): not a crash (spec 0237). The scenario still checks it came.
+        # must refuse): not a crash. The scenario still checks it came.
         self.expected_error = None
         self.notices = {1: [], 2: []}
         self.asked = []            # (seat, kind, prompt, labels) for every question
@@ -160,7 +160,7 @@ class Game:
                    "actionId": action_id})
 
     def concede(self, seat):
-        """PHASE_07 §7.55 -- `seat` concedes, as the server would send it."""
+        """`seat` concedes, as the server would send it."""
         self.send({"protocolVersion": 1, "type": "CONCEDE",
                    "messageId": str(uuid.uuid4()), "seat": seat})
 
@@ -202,7 +202,7 @@ class Game:
             label = o.get("label") or ""
             if contains is not None and contains not in doing(label):
                 continue
-            # Spec 0113 (W1-331): "Play land", or "Play this land from the top of your library (Courser of Kruphix)".
+            # "Play land", or "Play this land from the top of your library (Courser of Kruphix)".
             if land is not None and ("Play land" in label or "Play this land" in label) != land:
                 continue
             if name is not None:
@@ -226,7 +226,7 @@ class Game:
 
     @staticmethod
     def only_done(frame):
-        """Spec 0175: the Done of a question that offers nothing else to pick, or None."""
+        """The Done of a question that offers nothing else to pick, or None."""
         options = frame.get("options", [])
         done = next((o["actionId"] for o in options if o.get("actionId") in ("picks:done", "cost:done")), None)
         if done and not any(o.get("objectId") for o in options):
@@ -240,7 +240,7 @@ class Game:
             return self.play_land(frame)
         if kind in ("declareAttackers", "declareBlockers"):
             return None
-        # Spec 0175 (Decision 37): several picks wait for Done at the count
+        # The owner's choice: several picks wait for Done at the count
         # ("picks:done", a cost's "cost:done"); a scenario that picked them
         # wants them used, never the cost's pass (which backs out).
         done = self.only_done(frame)
@@ -255,7 +255,7 @@ class Game:
         if kind in ("mulliganKeepHand", "applyManaToCost", "confirmPayment",
                     "chooseCardsToDiscardToMaximumHandSize", "chooseManaAbility", "chooseTargetsFor"):
             return options[0]["actionId"] if options else None
-        # Spec 0180: a spell's first "Choose one" may be cancelled (not
+        # A spell's first "Choose one" may be cancelled (not
         # "mandatory"), so the same holds there: the first mode.
         if kind == "chooseModeForAbility" and cancels_cast(frame):
             return options[0]["actionId"] if options else None
@@ -383,7 +383,7 @@ class Game:
             if choice is HOLD:
                 continue
             if choice is CANCEL:
-                # Spec 0180: the scenario backs out on purpose (None).
+                # The scenario backs out on purpose (None).
                 choice = None
             elif choice is DEFAULT or (choice is None and (frame.get("mandatory") or cancels_cast(frame))):
                 # No pass on a question the rules make you answer.
@@ -414,7 +414,7 @@ class Game:
         return None
 
 
-# --- the verdict (spec 0237) -------------------------------------------------
+# --- the verdict -------------------------------------------------
 #
 # One order, decided here and nowhere else:
 #   1. a game that crashed or stopped badly      WRONG (exit 1)

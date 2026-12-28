@@ -6,7 +6,7 @@ import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import javax.sql.DataSource
 
-// A restart ends every match it finds — PHASE_06 §6.154, §6.157.
+// A restart ends every match it finds
 //
 // §6.157 demands one of two things be proven honestly: either the
 // worker survives a Ktor restart and the server safely reattaches,
@@ -60,7 +60,7 @@ class MatchRecovery(
     }
 
     /**
-     * §6.154 — FAILED_RUNTIME, and NO RESULT.
+     * FAILED_RUNTIME, and NO RESULT.
      *
      * Not ENDED, because no game finished; not a win for anybody,
      * because §6.149 gives Forge sole authority over who won and
@@ -94,7 +94,7 @@ class MatchRecovery(
      *
      * D4's shape, the same as a match ending normally: OPEN, with
      * everyone still seated and their decks still chosen -- and, as
-     * there (spec 0054), a fresh clock: counted from the game's start,
+     * there, a fresh clock: counted from the game's start,
      * a room back from a long game closed at the first sweep.
      */
     private fun releaseRooms(connection: java.sql.Connection): Int =

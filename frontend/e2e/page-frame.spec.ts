@@ -1,22 +1,22 @@
-// Spec 0160 -- one page frame (owner, 2026-12-07, by prompt), with its
+// One page frame (owner, 2026-12-07, by prompt), with its
 // Amendment 1 (owner, 2026-12-07), against the real stack.
 //
-// F-0160-A: at 1920x1080 the Lobby, the Hall of Champions and the Deck Depot
+// At 1920x1080 the Lobby, the Hall of Champions and the Deck Depot
 // put their page title and their first box at exactly the same left and top
 // (not even 1 px apart), 24 px below the header and 20 px from the window's
-// left (Amendment 1: 20, the margin they had before 0160); the title row is
+// left (20, the margin they had before 0160); the title row is
 // the same height on all five pages, and Account's and Admin's title and
 // first box are at the same height as theirs.
-// F-0160-B: the Lobby, the Hall and the Deck Depot are the same width, the
-// full width inside the 20 px margins, at any window size (Amendment 1: no
+// The Lobby, the Hall and the Deck Depot are the same width, the
+// full width inside the 20 px margins, at any window size (no
 // 1,856 px stop). Admin keeps its 1,800 px and Account its 1,400 px (nothing
 // stretches), each centred: the space on its left and on its right equal.
-// F-0160-C: the scrollbar never moves things -- a page that scrolls (the
+// The scrollbar never moves things -- a page that scrolls (the
 // Hall, Admin) is as wide as one that does not (the Lobby).
-// F-0160-D: at 2560x1440 the same: the Lobby, the Hall and the Depot share
+// At 2560x1440 the same: the Lobby, the Hall and the Depot share
 // one left edge, 20 px in, and fill the window inside it; Account and Admin
 // centred; all five share one title top.
-// F-0160-E (Amendment 1): the sign-in page and the test board (the game
+// The sign-in page and the test board (the game
 // screen's board) keep no place for a scrollbar: the frame is not theirs.
 //
 // Positions only, never text widths.
@@ -25,7 +25,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
 
 // Playwright's headless Chromium hides scrollbars (--hide-scrollbars), which
-// would hide F-0160-C: here they are drawn, as in a real browser window.
+// would hide here they are drawn, as in a real browser window.
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
 const PAGES = [
@@ -125,7 +125,7 @@ const CENTRED = { Account: 1400, Admin: 1800 } as const;
 const only = (seen: Record<string, Frame>, names: readonly string[]) =>
   Object.fromEntries(names.map((name) => [name, seen[name]!]));
 
-/** F-0160-B: Account and Admin keep their widths and sit centred (left gap = right gap, 1 px). */
+/** Account and Admin keep their widths and sit centred (left gap = right gap, 1 px). */
 function expectCentred(seen: Record<string, Frame>) {
   for (const [name, width] of Object.entries(CENTRED)) {
     const f = seen[name]!;
@@ -140,7 +140,7 @@ function expectCentred(seen: Record<string, Frame>) {
   }
 }
 
-test("F-0160-A/B/C: one page frame at 1920x1080", async ({ page }) => {
+test("one page frame at 1920x1080", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await signIn(page); // the administrator, so Admin is there
   const seen = await measureAll(page);
@@ -183,7 +183,7 @@ test("F-0160-A/B/C: one page frame at 1920x1080", async ({ page }) => {
   expectCentred(seen);
 });
 
-test("F-0160-D: the same frame at 2560x1440", async ({ page }) => {
+test("the same frame at 2560x1440", async ({ page }) => {
   await page.setViewportSize({ width: 2560, height: 1440 });
   await signIn(page);
   const seen = await measureAll(page);
@@ -202,9 +202,7 @@ test("F-0160-D: the same frame at 2560x1440", async ({ page }) => {
   expectCentred(seen);
 });
 
-test("F-0160-E: the sign-in page and the game's board keep no scrollbar place", async ({
-  page,
-}) => {
+test("the sign-in page and the game's board keep no scrollbar place", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const gutter = () =>
     page.evaluate(() => ({
@@ -221,10 +219,10 @@ test("F-0160-E: the sign-in page and the game's board keep no scrollbar place", 
   expect(await gutter()).toEqual({ gutter: "auto", inside: 1920, frame: 0 });
 });
 
-// Spec 0166 -- the page-link bar stays at the top (owner, 2026-12-07, by
+// The page-link bar stays at the top (owner, 2026-12-07, by
 // prompt: "Lock it on every page").
 //
-// F-0166-A: on each of the five pages, at 1920x1080, scrolled down, the bar
+// On each of the five pages, at 1920x1080, scrolled down, the bar
 // (.pa-header) is still at the window's top (its top 0, its whole height on
 // screen, nothing drawn over it) with a soft shadow under it; scrolled back
 // to the top the shadow is gone and the page title sits below the bar, not
@@ -232,11 +230,11 @@ test("F-0160-E: the sign-in page and the game's board keep no scrollbar place", 
 // added at the end of its <main> so that it does (the rule is "whenever the
 // page scrolls"; Admin's Accounts list scrolls by itself when it holds enough
 // rows, which depends on the data).
-// F-0166-B: the pages with no page frame keep the bar where it was: on
+// The pages with no page frame keep the bar where it was: on
 // /dev/board (the game's board) there is no bar, and wherever a bar is drawn
 // outside the five pages it is not locked.
 
-/** How far each page is scrolled for F-0166-A. */
+/** How far each page is scrolled for . */
 const SCROLL_BY = 400;
 
 interface Bar {
@@ -298,7 +296,7 @@ async function scrollPageTo(page: Page, y: number) {
 }
 
 for (const { name, path } of PAGES) {
-  test(`F-0166-A: the bar stays at the top of ${name} when it scrolls`, async ({ page }) => {
+  test(`the bar stays at the top of ${name} when it scrolls`, async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await signIn(page);
     await page.goto(path);
@@ -352,7 +350,7 @@ for (const { name, path } of PAGES) {
   });
 }
 
-test("F-0166-B: the game's board has no bar, and the bar is locked only on the five pages", async ({
+test("the game's board has no bar, and the bar is locked only on the five pages", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });

@@ -103,7 +103,7 @@ export function playGoneMarks({
     if (added.length === 0 || !element) continue;
     const delay = start + beat * MARK_BEAT_MS;
     beat++;
-    // Spec 0254 item 7 -- a new mark grows in place in its own tile (spec
+    // A new mark grows in place in its own tile (spec
     // 0101's markIn), as the effect arrives: nothing rises off the card.
     // A printed combat square pops on as the attack is declared.
     for (const m of added) {

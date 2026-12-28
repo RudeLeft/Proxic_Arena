@@ -1,4 +1,4 @@
-// Spec 0239 (Phase 12 Decision 103), G17 and G18 -- words and facts worked out
+// Spec 0239 (the owner's choice), G17 and G18 -- words and facts worked out
 // wrongly, at their own functions.
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -8,7 +8,7 @@ import { dealingOf } from "../casting/dealing";
 import { cardMarks, counterLine } from "./marks";
 import { SIGILS } from "./sigils";
 
-describe("F-0239-T · G17: a, an and whose", () => {
+describe("G17: a, an and whose", () => {
   it("an indestructible counter, a flying counter", () => {
     expect(counterLine("indestructible", 1)).toBe("From an indestructible counter.");
     expect(counterLine("flying", 1)).toBe("From a flying counter.");
@@ -30,7 +30,7 @@ describe("F-0239-T · G17: a, an and whose", () => {
   });
 });
 
-describe("F-0239-U · G18: trample over a planeswalker", () => {
+describe("G18: trample over a planeswalker", () => {
   const board = {
     seat: 1,
     players: [{ seat: 1 }, { seat: 2 }],

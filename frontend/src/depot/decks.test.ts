@@ -11,8 +11,8 @@ import {
 
 /**
  * Deck Depot client. The server's behaviour is covered by its own suite;
- * what is worth asserting here is the shaping a player sees. Since spec
- * 0022 decks arrive from the Deck Builder, so there is no upload to test.
+ * what is worth asserting here is the shaping a player sees.
+ * Decks arrive from the Deck Builder, so there is no upload to test.
  */
 
 function respondWith(status: number, body: unknown): typeof fetch {
@@ -29,7 +29,7 @@ function respondWith(status: number, body: unknown): typeof fetch {
 describe("deck queries", () => {
   it("says it could not read the library rather than throwing, or claiming it is empty", async () => {
     const dead = vi.fn(() => Promise.reject(new Error("down"))) as unknown as typeof fetch;
-    // Spec 0008 — null, not an empty library: "No decks yet"
+    // Null, not an empty library: "No decks yet"
     // would be untrue when the server did not answer.
     expect(await listDecks(dead)).toBeNull();
     expect(await getDeck("abc", dead)).toBeNull();
@@ -41,7 +41,7 @@ describe("deck queries", () => {
   });
 });
 
-describe("rename (PHASE_07 §7.65)", () => {
+describe("rename", () => {
   it("renames with PATCH and reports the server's words when refused", async () => {
     const ok = respondWith(200, { deckId: "abc", displayName: "Gruul" });
     expect(await renameDeck("abc", "Gruul", ok)).toEqual({ ok: true, displayName: "Gruul" });
@@ -58,7 +58,7 @@ describe("rename (PHASE_07 §7.65)", () => {
   });
 });
 
-describe("the share list (PHASE_07 Amendment 10)", () => {
+describe("the share list", () => {
   it("carries the players the deck could still go to", async () => {
     const list = await listShares(
       "abc",
@@ -77,7 +77,7 @@ describe("the share list (PHASE_07 Amendment 10)", () => {
   });
 });
 
-describe("bands (PHASE_07 Amendment 10)", () => {
+describe("bands", () => {
   const entry = (lineNumber: number, quantity: number, category?: CardCategory) => ({
     lineNumber,
     quantity,

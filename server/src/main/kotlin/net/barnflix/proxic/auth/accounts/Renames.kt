@@ -4,7 +4,7 @@ import java.util.UUID
 import javax.sql.DataSource
 
 /**
- * Spec 0041 Amendment 3 — an administrator renames a player (owner
+ * An administrator renames a player (owner
  * 2026-11-04). Only the display name changes, never the email the player
  * signs in with, and the player is told once (V038's `renamed_notice`).
  */
@@ -21,8 +21,8 @@ class Renames(
     /**
      * Rename [userId] to [name] (already checked by [DisplayNames]); null
      * when there is no such account. [tell] leaves the notice for the
-     * player -- not when an administrator renames themselves. Spec 0154
-     * decision 1: [Taken] when another account has the name.
+     * player -- not when an administrator renames themselves.
+     * The owner's choice: [Taken] when another account has the name.
      */
     fun rename(
         userId: UUID,
@@ -58,7 +58,7 @@ class Renames(
                 }
         }
 
-    /** Another account already has the name (spec 0154 decision 1). */
+    /** Another account already has the name (the owner's choice). */
     class Taken : RuntimeException(DisplayNames.TAKEN)
 
     /** The name the player has yet to be told, taken: told once. Null when there is none. */

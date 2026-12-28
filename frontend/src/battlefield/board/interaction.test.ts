@@ -1,4 +1,4 @@
-// PHASE_07 §7.24-§7.33 — what a click means, without a board.
+// What a click means, without a board.
 
 import { describe, expect, it } from "vitest";
 import type { Decision } from "../../match/decision";
@@ -32,7 +32,7 @@ const option = (actionId: string, objectId: string | null, label = actionId) => 
 });
 const visible = new Set(["card:1", "card:2", "stack:1", "player:2"]);
 
-describe("a question kind this page has never seen (§7.33, P7-I)", () => {
+describe("a question kind this page has never seen", () => {
   it("is still answerable: every option listed, the board's clickable, and a pass when allowed", () => {
     const unseen = decision("aQuestionNoReleaseHasYet", [
       option("x", "card:1", "Pick the card"),
@@ -66,7 +66,7 @@ describe("questionOf", () => {
     );
     expect([...q.onBoard.keys()]).toEqual(["card:1"]);
     expect(q.onBoard.get("card:1")!.map((o) => o.actionId)).toEqual(["a", "b"]);
-    // §7.29: nothing is dropped -- the card not drawn is listed, and
+    // Nothing is dropped -- the card not drawn is listed, and
     // so are two answers about one card (its modes), which a click on
     // the card cannot tell apart.
     expect(q.listed.map((o) => o.actionId)).toEqual(["a", "b", "c", "d"]);
@@ -88,10 +88,10 @@ describe("clickOn", () => {
     expect(clickOn(q, "card:1")).toEqual({ kind: "select", objectId: "card:1" });
   });
 
-  it("on your move, one action is the click; several are offered (AMENDMENT 12)", () => {
+  it("on your move, one action is the click; several are offered", () => {
     const one = questionOf(decision(PRIORITY_KIND, [option("cast", "card:1")]), visible);
     expect(clickOn(one, "card:1")).toEqual({ kind: "answer", actionId: "cast" });
-    // Phase 9 W-16: with abilities it can't use now, the one it can is
+    // With abilities it can't use now, the one it can is
     // offered, not taken -- the menu shows them all (a planeswalker's +1).
     expect(clickOn(one, "card:1", 2).kind).toBe("offer");
     const two = questionOf(
@@ -105,7 +105,7 @@ describe("clickOn", () => {
     });
   });
 
-  it("inside a context, one answer is the click; several are offered (§7.27, §7.29)", () => {
+  it("inside a context, one answer is the click; several are offered", () => {
     const target = questionOf(decision("chooseTargetsFor", [option("t1", "player:2")]), visible);
     expect(clickOn(target, "player:2")).toEqual({ kind: "answer", actionId: "t1" });
     const two = questionOf(
@@ -122,7 +122,7 @@ describe("clickOn", () => {
   });
 });
 
-describe("Phase 9 Amendment 17 -- a target question's own cancel", () => {
+describe("a target question's own cancel", () => {
   const targets = (chosen: string[], enough: boolean) => ({
     ...decision("chooseTargetsFor", [
       option("target:card:1", "card:1", "Hill Giant"),

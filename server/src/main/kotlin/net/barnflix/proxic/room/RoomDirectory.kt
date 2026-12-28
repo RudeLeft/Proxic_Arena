@@ -2,7 +2,7 @@ package net.barnflix.proxic.room
 
 import kotlinx.serialization.Serializable
 
-// The room list everybody sees — PHASE_07 §7.64 and Amendment 9.
+// The room list everybody sees.
 //
 // Phase 5 had no directory of rooms on purpose: a room id was as good
 // as a join code until AMENDMENT 1 made an invitation the only door.
@@ -13,11 +13,11 @@ import kotlinx.serialization.Serializable
 // so, not this list.
 //
 // ONE shape for every viewer, which is only safe because of what it
-// leaves out: no deck, not even whether one is chosen (§7.68: "the
+// leaves out: no deck, not even whether one is chosen ("the
 // room list shows seats, never decks"). Who an open seat is held for
 // was left out too, until spec 0016 (owner R2, 2026-10-26) made it
 // public: "Held for Pat" tells everyone why the seat is not free.
-// Readiness IS here: it is on Phase 5's safe list (§5.141), and the
+// Readiness IS here: it is on Phase 5's safe list, and the
 // canvas's seat dots carry it so a stalled table explains itself.
 
 @Serializable
@@ -39,32 +39,32 @@ data class DirectoryRoom(
     val desiredPlayerCount: Int,
     val seats: List<DirectorySeat>,
     /**
-     * When the room closes if nothing happens (spec 0054: 30 minutes
+     * When the room closes if nothing happens (30 minutes
      * with the host alone, 2 hours with two players). Null while a
      * match is on: a room in a match is not swept.
      */
     val clearsAt: String? = null,
-    /** Spec 0054 -- from when the page warns "This room closes in 5 minutes". */
+    /** From when the page warns "This room closes in 5 minutes". */
     val warnsAt: String? = null,
     /**
-     * Spec 0016 R2 — the open seat, held for somebody: invited by the
+     * The open seat, held for somebody: invited by the
      * host, or asking to join ([DirectoryHold.asked]). Null when no one.
      */
     val held: DirectoryHold? = null,
     /**
-     * Spec 0067 — its game can be spectated now: the match is running here
+     * Its game can be spectated now: the match is running here
      * (past the opening hands) with its worker alive, as the match socket
      * asks of a spectator. False while it is still starting ("Starting...").
      */
     val spectatable: Boolean = false,
     /**
-     * Spec 0146 — an update is coming: when this room (with no game) closes
+     * An update is coming: when this room (with no game) closes
      * for it, 10 minutes after the hold first saw it. Null otherwise.
      */
     val updateClosesAt: String? = null,
 )
 
-/** Who an open seat is held for — spec 0016 (owner R2: public, by name). */
+/** Who an open seat is held for (owner R2: public, by name). */
 @Serializable
 data class DirectoryHold(
     val userId: String,
@@ -114,13 +114,13 @@ fun Room.directoryEntry(): DirectoryRoom =
                     isHost = it.isHost,
                 )
             },
-        // Spec 0054 -- when it closes with nothing happening (30 minutes
+        // When it closes with nothing happening (30 minutes
         // alone, 2 hours with two), and when the page starts warning.
         clearsAt = closesAt()?.toString(),
         warnsAt = closesAt()?.minus(RoomTimeouts.active.warning)?.toString(),
     )
 
-/** Spec 0054 -- when this room closes if nothing happens; null in a game. */
+/** When this room closes if nothing happens; null in a game. */
 fun Room.closesAt(timeouts: RoomTimeouts = RoomTimeouts.active): java.time.Instant? =
     lastActivityAt.plus(timeouts.idleLimit(members.size)).takeIf {
         status == RoomStatus.OPEN || status == RoomStatus.READY_FOR_MATCH

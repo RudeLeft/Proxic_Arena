@@ -97,7 +97,7 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
 export const FightMarkView = memo(FightMarkDrawn, (a, b) => a.mark === b.mark);
 
 /**
- * Spec 0074 (F · Struck by the beam) -- the countering spell's gold beam
+ * (F · Struck by the beam) the countering spell's gold beam
  * (spec 0069's, from its stud to the countered spell's ripple) flares, a
  * pulse runs down it, and the ripple bursts. Each part is an animation on
  * the board's clock (a click hurries it); gone when the beam has faded.
@@ -178,7 +178,7 @@ export function StrikeView({
 }
 
 /**
- * Spec 0079 (Q4 A) -- the beam draws to the held spot (FIZZLE_REACH_MS) and
+ * The beam draws to the held spot (FIZZLE_REACH_MS) and
  * fades; a dashed ring there grows, turns and breaks up. On the board's
  * clock (a click hurries it); gone when it ends.
  */
@@ -277,13 +277,13 @@ export function FizzleView({
   );
 }
 
-/** Phase 10 A-14 -- the card back that turns down over a returning card's face. */
+/** The card back that turns down over a returning card's face. */
 export function ReturnBack() {
   return <img className="bf-return-back" src={cardBack} alt="" draggable={false} />;
 }
 
 /**
- * Phase 10 A-14 -- one back of a riffling library, or (spec 0073) the spark
+ * One back of a riffling library, or the spark
  * a token grows out of (spec 0075 took the destination's word tag away). Its animation is on the board's clock (a click
  * hurries it); it is gone when its animation ends.
  */
@@ -314,7 +314,7 @@ export function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => v
   }, []);
   const style = { ...mark.style, opacity: 0, zIndex: LEVEL.returnMark };
   if (mark.kind === "spark")
-    // Spec 0073 -- the flare a token grows out of, with its rays.
+    // The flare a token grows out of, with its rays.
     return (
       <div ref={ref} className="bf-token-spark" data-spark={mark.of} style={style}>
         {Array.from({ length: 8 }, (_, i) => (
@@ -340,7 +340,7 @@ export function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => v
 }
 
 /**
- * Phase 10 A-04 -- Shatter's red flash and cracks, drawn on the card; its
+ * Shatter's red flash and cracks, drawn on the card; its
  * shake, darkening and tilt are the ghost's own animation (fateFrames).
  * A-05's light is the ghost's filter; its rising motes are Motes.
  */
@@ -361,9 +361,9 @@ export function FateMarks({ fate }: { fate: Fate }) {
 }
 
 /**
- * Spec 0079 -- the gold copy mark: 0076's "gold-rimmed square = something
+ * The gold copy mark: 0076's "gold-rimmed square = something
  * the card is", two overlapping cards in it. On a copied spell's stack card.
- * Spec 0265 item 6 (Decision 131 Q6, A-10): on a whole card it sits up on the
+ * The owner's choice: on a whole card it sits up on the
  * picture, never over the printed words; an art-crop card keeps it low.
  */
 export function CopyMark({ onPicture = false }: { onPicture?: boolean }) {
@@ -378,7 +378,7 @@ export function CopyMark({ onPicture = false }: { onPicture?: boolean }) {
 }
 
 /**
- * Spec 0083 (18 B) -- 0076's gold-rimmed square on a spell's stack card:
+ * 0076's gold-rimmed square on a spell's stack card:
  * split second (a stopwatch) or can't be countered (a seal), low on the left
  * where a copy's mark goes (above it, on a copy). It pops in as the card
  * lands on the stack.
@@ -407,8 +407,8 @@ export function Motes({ ash = false, kind }: { ash?: boolean; kind?: "gold" | "s
       {MOTES.map((m, i) => (
         <span
           key={i}
-          // Spec 0074 -- a countered spell crumbles to grey ash. Spec 0079 --
-          // a copy ends in gold motes; a fizzled spell goes up in smoke.
+          // A countered spell crumbles to grey ash.
+          // A copy ends in gold motes; a fizzled spell goes up in smoke.
           className={ash ? "bf-mote bf-mote-ash" : kind ? `bf-mote bf-mote-${kind}` : "bf-mote"}
           style={{
             left: `${m.x}%`,

@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** Spec 0268 -- the supertypes come from the Comprehensive Rules, and any doubt is a failure. */
+/** The supertypes come from the Comprehensive Rules, and any doubt is a failure. */
 class ComprehensiveRulesTest {
     private val page = CardFixtures.text("rules-page.html")
     private val rules = CardFixtures.text("rules.txt")

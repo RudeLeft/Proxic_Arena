@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Spec 0206 -- must-target and choose-a-source follow the rules (Phase 12
+ * Must-target and choose-a-source follow the rules (Phase 12
  * Gate 9 defects B4-D4 and G9-B2-D02).
  *
  * B4-D4: with an opponent's Standard Bearer ("must choose at least one
@@ -139,7 +139,7 @@ class MustTarget0206Test {
     }
 
     /**
-     * F-0206-A -- Bob's Standard Bearer and Grizzly Bears on the battlefield:
+     * Bob's Standard Bearer and Grizzly Bears on the battlefield:
      * Alice's Shock is offered Standard Bearer alone (no Bears, no player, as
      * the engine's own client offers it), a click on the Bears says why, and
      * choosing Standard Bearer goes on.
@@ -178,7 +178,7 @@ class MustTarget0206Test {
         assertTrue(sa.getTargets().contains(bearer));
     }
 
-    /** F-0206-B -- narrow: with no Flagbearer, Shock offers the Bears and both players, as before. */
+    /** Narrow: with no Flagbearer, Shock offers the Bears and both players, as before. */
     @Test
     void withNoFlagbearerEveryTargetIsOffered() throws Exception {
         newGame();
@@ -199,7 +199,7 @@ class MustTarget0206Test {
     }
 
     /**
-     * F-0206-C -- a spell the engine's own client does not filter (two
+     * A spell the engine's own client does not filter (two
      * targeting parts: Agony Warp), driven through the engine's own
      * SpellAbility.setupTargets: Alice chooses the Bears twice, the engine
      * refuses ("Not all target requirements are met.") and takes the spell
@@ -233,7 +233,7 @@ class MustTarget0206Test {
         assertNull(host.questionFacts.takeRefused(2), "Bob is told nothing");
     }
 
-    /** F-0206-C's words: a spell, an ability, and no rule found. */
+    /** 's words: a spell, an ability, and no rule found. */
     @Test
     void theRefusalWords() {
         assertEquals("Shock wasn't cast: you must choose a Flagbearer if you can.",
@@ -248,7 +248,7 @@ class MustTarget0206Test {
     }
 
     /**
-     * F-0206-D -- the source chooser's headings are never offered: the list
+     * The source chooser's headings are never offered: the list
      * the engine's ChooseSourceEffect builds (a "--PERMANENTS:--" fake card
      * before the Bears, "--SPELLS ON THE STACK:--" before a stack card) comes
      * out as the real cards only, and the question stays required.

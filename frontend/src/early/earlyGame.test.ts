@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0122 (P11-E12, F-0122-C) -- the game's connection, started early.
+// The game's connection, started early.
 // On /game and /watch/<room>, with the session hint, the page opens its game
 // connection beside "who am I" at an address the server resolves; the game
 // screen takes it for its first connection (connectMatch's `first`). These
@@ -130,7 +130,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("F-0122-C · opened beside who am I", () => {
+describe("opened beside who am I", () => {
   it("on /game the player's address, on /watch/<room> the room's; nothing elsewhere or without the hint", () => {
     hint(true);
     startEarly("/game");
@@ -157,7 +157,7 @@ describe("F-0122-C · opened beside who am I", () => {
   });
 });
 
-describe("F-0122-C · taken by the game screen", () => {
+describe("taken by the game screen", () => {
   const early = () => FakeSocket.made.find((s) => s.url.includes("/ws/matches/"))!;
 
   it("replays what was kept, in order, then passes the rest on: one connection, the early one", async () => {
@@ -333,7 +333,7 @@ describe("F-0122-C · taken by the game screen", () => {
   });
 });
 
-describe("F-0122-C · nobody takes it", () => {
+describe("nobody takes it", () => {
   const early = () => FakeSocket.made.find((s) => s.url.includes("/ws/matches/"))!;
 
   it("is closed at once when the page leaves the game (endEarlyGame), and is then nobody's", () => {

@@ -11,7 +11,7 @@ import net.barnflix.proxic.report.counts
 import net.barnflix.proxic.web.respondError
 import java.time.Instant
 
-// The Admin page's numbers in one small answer -- PHASE_11 P11-E7.
+// The Admin page's numbers in one small answer.
 //
 // The page used to read all seven lists (about 76 KB) on every visit and
 // every 30 s, just to draw the five tiles and the tab counts. Now it reads
@@ -20,7 +20,7 @@ import java.time.Instant
 // server's state (the Server tab and the alert on its tab) and how long game
 // records are kept.
 //
-// Spec 0241 -- what is counted over time (games and sign-ins today, names in
+// What is counted over time (games and sign-ins today, names in
 // 24 hours, invitations waiting) is counted in the database. It was counted
 // from the lists, which stop at 50 games, 200 sign-ins and 50 invitations, so
 // a busy day's tiles stopped there too.
@@ -46,9 +46,9 @@ data class AdminOverview(
     val newReports: Int,
     val keepDays: Long,
     val server: ServerStateView,
-    /** Spec 0139 — the Games section's count: the listed games that started (the list hides the rest by default). */
+    /** The Games section's count: the listed games that started (the list hides the rest by default). */
     val gamesStarted: Int = 0,
-    /** Spec 0139 — "1 invite waiting", in gold beside Accounts: invitations not yet answered or expired. */
+    /** "1 invite waiting", in gold beside Accounts: invitations not yet answered or expired. */
     val invitesWaiting: Int = 0,
 )
 

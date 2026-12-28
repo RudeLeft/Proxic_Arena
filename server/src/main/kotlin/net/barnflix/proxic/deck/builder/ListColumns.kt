@@ -17,7 +17,7 @@ import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0286 (Phase 13 P13-13; Decision 163) -- the Deck Builder's List: the
+// The owner's choice (Phase 13 P13-13): the Deck Builder's List: the
 // player's columns (V057__list_columns.sql), and the rules texts its Rules
 // text column shows (the search file holds them only folded for searching).
 

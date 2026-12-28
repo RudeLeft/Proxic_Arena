@@ -1,4 +1,4 @@
-// Choosing a deck's icon — spec 0012 (owner 2026-10-25).
+// Choosing a deck's icon (owner 2026-10-25).
 //
 // The ten sheets as tabs, ten icons each; the current choice (or the
 // suggestion from the deck's colours) starts selected. Inline in the

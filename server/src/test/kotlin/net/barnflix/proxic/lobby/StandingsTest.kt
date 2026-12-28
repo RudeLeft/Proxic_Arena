@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Spec 0011's STANDINGS message. Since spec 0018 it carries the season's
+ * Spec 0011's STANDINGS message. It carries the season's
  * places (HallTest proves the order); this proves the message's shape.
  */
 class StandingsTest {
@@ -29,7 +29,7 @@ class StandingsTest {
         assertEquals(6, message["last"]!!.jsonObject["games"]!!.jsonPrimitive.int)
         assertEquals(null, message["belt"], "nobody holds the Belt: no field")
 
-        // Spec 0019 F1 — the Belt holder rides along, for the mark by their name.
+        // The Belt holder rides along, for the mark by their name.
         val holder = player("Pat", 2, 3).userId
         val withBelt = standingsMessage(Standings(emptyList(), null, holder))
         assertEquals(holder.toString(), withBelt["belt"]!!.jsonPrimitive.content)

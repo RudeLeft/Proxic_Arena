@@ -1,4 +1,4 @@
-// Spec 0078 (owner 2026-11-12, canvas pt-1112) -- a creature getting bigger
+// (owner 2026-11-12, canvas pt-1112) a creature getting bigger
 // or smaller, the damage left on it, a planeswalker's loyalty, and the
 // counters on a card, changing as they change instead of in one step.
 //
@@ -11,7 +11,7 @@
 // wave dealt, the turn's end (cleanup), or anything else.
 //
 // The number switches to the new size in one step, with a pop, as the rising
-// number appears (Amendment 1, owner 2026-11-12: no counting on cards; the
+// number appears (the owner's choice: no counting on cards; the
 // life shield keeps 0077's count), on a clock of the board's own so a click
 // hurries it (A-00): what shows is the board's size less what is still to
 // come. The looks (pop, glow, shake, rising number, badge growing
@@ -38,7 +38,7 @@ interface Sized {
   power: number | null;
   toughness: number | null;
   damage?: number | undefined;
-  /** Spec 0243 -- it dies by its power, so damage is not taken off its toughness. */
+  /** It dies by its power, so damage is not taken off its toughness. */
   dies?: { at: number; left?: number } | undefined;
   counters?: readonly { name: string; count: number }[];
 }
@@ -51,7 +51,7 @@ interface Sized {
  * - worn: the turn's end -- back in grey with a grey float (5 B)
  * - hit: damage dealt -- the fight (or the spell's burst) already showed the
  *   number; the toughness left pops down in red, no float (6 A)
- * - healed: damage gone at the turn's end -- grey, with a grey "+3" (Amendment 1)
+ * - healed: damage gone at the turn's end -- grey, with a grey "+3"
  * - loyalUp / loyalDown: a planeswalker -- gold "+1", red "−3" with the
  *   shake (7 A)
  */
@@ -87,7 +87,7 @@ const PT_COUNTERS = new Set(["P1P1", "M1M1"]);
 
 /** A card's size as its number shows it: the toughness it has left. */
 export function sizeOf(card: Sized): Size {
-  // Spec 0182 (Decision 50 D4) -- a battle's defense is its bottom bar's number, as loyalty is.
+  // The owner's choice: a battle's defense is its bottom bar's number, as loyalty is.
   const loyalty =
     card.counters?.find((c) => c.name === "LOYALTY")?.count ??
     card.counters?.find((c) => c.name === "DEFENSE")?.count ??
@@ -96,7 +96,7 @@ export function sizeOf(card: Sized): Size {
     return { power: null, toughness: null, loyalty };
   return {
     power: card.power,
-    // Spec 0243 (Decision 106, S8 D) -- "7/3 4 to kill": its true size.
+    // The owner's choice: "7/3 4 to kill": its true size.
     toughness: card.toughness - (card.dies ? 0 : Math.max(0, card.damage ?? 0)),
     loyalty: null,
   };
@@ -116,7 +116,7 @@ export function sizeChanges(
   const out: SizeChange[] = [];
   for (const card of now) {
     const old = was.get(card.id);
-    // P11-C2 -- the very same card (nothing happened to it): nothing changed.
+    // The very same card (nothing happened to it): nothing changed.
     if (old === card) continue;
     // A card that changed what it is (flipped, turned face up) is A-09's.
     if (!old || old.faceDown !== card.faceDown || old.name !== card.name) continue;
@@ -156,7 +156,7 @@ export function sizeChanges(
       float = `${signed(sP)}/${signed(sT)}`;
     } else if (dDamage !== 0) {
       look = dDamage > 0 ? "hit" : "healed";
-      // Amendment 1 (owner): the damage going rises too, in grey ("+3").
+      // The owner's choice: the damage going rises too, in grey ("+3").
       if (look === "healed") float = signed(-dDamage);
     }
     if (look === null && badges.length === 0) continue;
@@ -186,7 +186,7 @@ export const GLOW_MS = paced(T[900]);
 /** The small shake (0077's impact), on a change that harms. */
 export const SHAKE_MS = paced(T[360]);
 /** The rising number's life. */
-export const FLOAT_MS = T[1150]; // not paced: a wait (spec 0106)
+export const FLOAT_MS = T[1150]; // not paced: a wait
 /** The tint on the number lasts its pop, and this. */
 export const TINT_AFTER_MS = paced(T[120]);
 /** A badge grows in, pops its number, shrinks away. */
@@ -194,7 +194,7 @@ export const BADGE_GROW_MS = paced(T[380]);
 export const BADGE_POP_MS = paced(T[360]);
 export const BADGE_OUT_MS = paced(T[320]);
 /** Item 4 -- a creature shrunk to death breaks this long after it reached its last size. */
-export const SHRINK_BEAT_MS = T[600]; // not paced: a wait (spec 0106)
+export const SHRINK_BEAT_MS = T[600]; // not paced: a wait
 
 /** The colours, as the canvas's (and 0077's): up, down, gold, quiet. */
 export const SIZE_COLOUR: Record<SizeLook, string> = {
@@ -224,7 +224,7 @@ export function countFrom(change: Pick<SizeChange, "fromBadge">): number {
 
 /** How long a change takes to count, from when it plays. */
 export function countSpan(change: SizeChange): number {
-  // Amendment 1: one switch, no count -- the tint lasts the pop.
+  // One switch, no count -- the tint lasts the pop.
   return countFrom(change) + POP_MS - TICK_LEAD_MS;
 }
 
@@ -246,7 +246,7 @@ export interface PlayedSize {
 
 /** A change as one step: each number switches to the new size at once. */
 function sizeSteps(played: readonly PlayedSize[]): SizeStep[] {
-  // Amendment 1 (owner, 2026-11-12): no counting on cards -- the number
+  // The owner's choice: no counting on cards -- the number
   // switches to the new size in one step, with its pop, as the float rises.
   // (The life shield, spec 0077, still counts point by point.)
   return played
@@ -346,7 +346,7 @@ function holdsCard(card: string): boolean {
 /** Redraw on any clock starting or ending, and each frame while [card] has points to come. */
 export function useSizeClock(card: string): number {
   const [n, redraw] = useState(0);
-  // Spec 0095 -- told of a clock, a number redraws only if a clock holds its
+  // Told of a clock, a number redraws only if a clock holds its
   // card, or held it when it was last drawn: not every card on the table.
   const held = useRef(false);
   const of = useRef(card);

@@ -10,7 +10,7 @@ import net.barnflix.proxic.cards.CardList
 import net.barnflix.proxic.cards.CardListView
 import net.barnflix.proxic.web.respondError
 
-// Spec 0268 (P13-01; Canvas 73, Decision 144) -- the Admin page's card list
+// The owner's choice: the Admin page's card list
 // line: the live list's Scryfall date and counts, the last check, the next,
 // any failure in plain words, and Check Now. Administrators only.
 

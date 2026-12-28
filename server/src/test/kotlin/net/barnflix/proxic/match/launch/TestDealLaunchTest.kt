@@ -33,7 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Spec 0098 (F-0098-A) -- a test deal, through the real launch: a prepared
+ * A test deal, through the real launch: a prepared
  * room, a claimed setup, the runtime starting a REAL process (an impostor
  * worker that records what the server sent it). Fixtures as
  * MatchLauncherTest's.
@@ -143,7 +143,7 @@ class TestDealLaunchTest {
     }
 
     /**
-     * Spec 0098 (F-0098-A) -- what the worker is told to start, for a
+     * What the worker is told to start, for a
      * match launched with [deals] as the runtime's test-deal store (null:
      * the switch off, as in production). An impostor worker records the
      * START_GAME the server really sent.
@@ -224,7 +224,7 @@ class TestDealLaunchTest {
     }
 
     /**
-     * F-0098-A, the other half: switch off (no store -- production), no
+     * The other half: switch off (no store -- production), no
      * seat carries a deal, whatever was asked for.
      */
     @Test

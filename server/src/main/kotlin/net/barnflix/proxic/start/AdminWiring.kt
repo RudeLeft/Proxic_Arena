@@ -8,7 +8,7 @@ import net.barnflix.proxic.match.records.MatchStore
 // reads. Split from Application.kt, which detekt counts by function;
 // it is the same kind of code as the rest of that file.
 
-/** PHASE_07 §7.67 — the Admin API's dependencies, and the server state it reports. */
+/** The Admin API's dependencies, and the server state it reports. */
 internal fun adminServices(
     config: ServerConfig,
     database: Database,
@@ -44,23 +44,23 @@ internal fun adminServices(
         renames =
             Renames(database.dataSource()),
         renamed = { userId -> parts.lobby.accountChanges?.renamed(userId) },
-        // Spec 0056, 0146 — the hold, and the games and rooms it waits for.
+        // The hold, and the games and rooms it waits for.
         updates = parts.updates,
         inviteDesk = inviteDesk(config, parts, mail),
         mailSettings = mail,
-        // Spec 0155 Amendment 1 — the Discord box.
+        // The Discord box.
         discord = parts.discord,
         cardList = parts.cardList,
         resetDesk = reach.resets,
-        // Spec 0039 — the Reports tab.
+        // The Reports tab.
         reports =
             net.barnflix.proxic.report
                 .Reports(database.dataSource(), config.dataRoot, config.gameRecords()),
-        // Spec 0148 — "Email new reports".
+        // "Email new reports".
         reportEmails =
             net.barnflix.proxic.report
                 .ReportEmailSwitch(database.dataSource()),
-        // Spec 0048 — the Belt and records tab.
+        // The Belt and records tab.
         recordsDesk =
             net.barnflix.proxic.admin.AdminRecordsDesk(
                 database.dataSource(),
@@ -72,7 +72,7 @@ internal fun adminServices(
                 ) { parts.runtime.runningCount },
                 net.barnflix.proxic.admin
                     .BeltReset(database.dataSource()),
-                // P11-E10 — the lobby's kept Hall, which a reset drops.
+                // The lobby's kept Hall, which a reset drops.
                 hall =
                     parts.lobby.hall ?: net.barnflix.proxic.hall.HallCache.uncached(
                         net.barnflix.proxic.hall
@@ -91,7 +91,7 @@ internal fun adminServices(
                     java.lang.management.ManagementFactory
                         .getRuntimeMXBean()
                         .uptime / 1000,
-                // Spec 0155 — connected / not set up / the last error.
+                // Connected / not set up / the last error.
                 discord =
                     parts.discord?.status()
                         ?: net.barnflix.proxic.discord

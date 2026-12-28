@@ -1,4 +1,4 @@
-// The game record of a real match — PHASE_07 §7.56, P7-U.
+// The game record of a real match.
 //
 // A real game, played a little: questions asked, answered, and one answer
 // refused. Then the record is downloaded as the administrator and read:
@@ -126,7 +126,7 @@ test("a real match leaves a record of every question, answer and refusal, for th
 
     // And the administrator's page lists it, with its download.
     await host.goto("/admin?tab=games");
-    // Spec 0139: the section, by its title.
+    // The section, by its title.
     const records = host
       .locator("section.pa-admin-panel")
       .filter({ has: host.getByRole("heading", { name: "Games", exact: true }) });

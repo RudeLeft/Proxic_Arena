@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0211 (Phase 12 Decision 85, Canvas 34 A) -- one tap mark on the
+// The owner's choice: one tap mark on the
 // top-left corner, never over another sigil or icon.
 //
-// F-0211-A  the style sheets say what tapPlace says: the tap mark's box, the
+// the style sheets say what tapPlace says: the tap mark's box, the
 //           name bar, the gem, and the boxes of every other mark the
 //           geometry below reads (pile, zZz, haste, strip, pay sign, seal,
 //           target pointer and its share).
-// F-0211-B  the tap mark's box meets no other mark's box on its card, for
+// the tap mark's box meets no other mark's box on its card, for
 //           every combination (pick gem, damage gem, tick gem with the target
 //           pointer, divided-damage share, other state sigils, counters and
 //           the left column with its "+N", the pile's count, a land's mana
@@ -16,13 +16,13 @@
 //           card height the supported screens draw (1920x947 Compact to
 //           3840x2160 Normal); the name starts after it; tilted 5 degrees it
 //           stays clear of the card above's power and toughness.
-// F-0211-C  on the board: every tapped card wears the tap mark where
+// on the board: every tapped card wears the tap mark where
 //           tapPlace says (just right of a gem that holds the corner), the
 //           name clear of it, and nothing in the middle but attacking or
 //           blocking; the tap mark turns with its card (same wrapper); no
 //           TAP corner sign while paying; nothing on an untapped card or in
 //           the hand.
-// F-0211-D  the tap mark is a sigil: the grey tapped rim, never gold, never
+// the tap mark is a sigil: the grey tapped rim, never gold, never
 //           under 20 px, and its note when pointed at.
 
 import { fireEvent, render } from "@testing-library/react";
@@ -191,7 +191,7 @@ function boxes(H: number, c: Combo): Box[] {
       w: GEM_SIZE * H,
       h: GEM_SIZE * H,
     });
-  // Spec 0212 (Decision 86 F-B) -- a table card's pointer stands inside it,
+  // (Decision 86 F-B) a table card's pointer stands inside it,
   // under the name bar (TargetPointer.pointerBoxes, its bob included).
   if (c.pointer)
     for (const p of pointerBoxes(H, Boolean(c.share)))
@@ -280,7 +280,7 @@ const tapOf = (c: ParentNode, id: string) =>
   placeOf(c, id).querySelector<HTMLElement>(":scope > .bf-tap");
 const num = (el: HTMLElement, prop: string) => Number(el.style.getPropertyValue(prop));
 
-describe("F-0211-A · the style sheets say what tapPlace says", () => {
+describe("the style sheets say what tapPlace says", () => {
   it("the tap mark: absolute, at --tap-left / --tap-top, over the card, sized as a sigil", () => {
     const tap = rule(".bf-tap");
     expect(tap).toMatch(/position:\s*absolute/);
@@ -329,7 +329,7 @@ describe("F-0211-A · the style sheets say what tapPlace says", () => {
   });
 });
 
-describe("F-0211-B · the tap mark never covers another mark", () => {
+describe("the tap mark never covers another mark", () => {
   for (const { at, H } of HEIGHTS)
     it(`${at} (a ${H.toFixed(1)} px card): every combination`, () => {
       for (const combo of COMBOS) {
@@ -340,7 +340,7 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
           );
         // Never under 20 px.
         expect(tap!.w).toBeGreaterThanOrEqual(SIGIL_MIN_PX - 1e-9);
-        // The corner is its own (spec 0258 item 13: the gem is on the picture).
+        // The corner is its own (the gem is on the picture).
         expect(tap!.x).toBeCloseTo(COLUMN_LEFT * H, 6);
         // It stays on the card's own width.
         expect(tap!.x + tap!.w).toBeLessThanOrEqual(CARD_W * H);
@@ -444,7 +444,7 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
   });
 });
 
-describe("F-0211-C · on the board", () => {
+describe("on the board", () => {
   it("every tapped card wears the tap mark top-left; nothing in the middle but attacking or blocking", () => {
     const alone = permanent({});
     const attacker = permanent({ attacking: true, counters: [{ name: "P1P1", count: 2 }] });
@@ -506,7 +506,7 @@ describe("F-0211-C · on the board", () => {
     expect(cardOf(c, upright.id).style.getPropertyValue("--tap-clear")).toBe("");
   });
 
-  it("with a gem (number, tick, damage) it keeps the corner: the gem stands on the picture (spec 0258 item 13)", () => {
+  it("with a gem (number, tick, damage) it keeps the corner: the gem stands on the picture", () => {
     const target = permanent({ name: "Savannah Lions" });
     const chosen = permanent({ name: "Thraben Inspector" });
     const damaged = permanent({ name: "Hill Giant" });
@@ -650,7 +650,7 @@ describe("F-0211-C · on the board", () => {
   });
 });
 
-describe("F-0211-D · the tap mark is a sigil", () => {
+describe("the tap mark is a sigil", () => {
   it("the grey tapped rim, never gold; at least 20 px; its note when pointed at", () => {
     const holder = document.body.appendChild(document.createElement("div"));
     holder.className = "gs-popouts";

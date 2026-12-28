@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0185 (Phase 12 Standard 6 items 7, 10 and 11; Decision 50 D6) -- the
+ * The owner's choice: the
  * states a PLAYER is in that the plate shows as player sigils, read from
  * Forge's own state, never from a card's name or rules text:
  *
@@ -37,7 +37,7 @@ import java.util.Map;
  * Angel's Grace).</li>
  * <li>{@code lifeCantChange} -- a {@code CantChangeLife} static applies to
  * this player (Teferi's Protection, Platinum Emperion).</li>
- * <li>Spec 0213 (Decision 87, Canvas 36 Q5): {@code speed} with its number
+ * <li>Spec 0213 (the owner's choice): {@code speed} with its number
  * {@code n} (Forge's {@code Player#getSpeed}, 1 to 4, once a player has
  * speed); {@code extraLand}, the extra lands {@code n} this player may play
  * each turn ({@code Player#getMaxLandPlays} past one, or {@code any} for no
@@ -62,7 +62,7 @@ import java.util.Map;
  *
  * Public: every state here is on the table. The list is absent when empty,
  * so a player with none costs nothing; the board's delta sends a player whole
- * only when something on it changed (P11-D4).
+ * only when something on it changed.
  */
 public final class PlayerStates {
 
@@ -77,7 +77,7 @@ public final class PlayerStates {
 
     /**
      * One state with what the game links to it; [n] a number it carries (speed,
-     * extra lands); [says] its card's own words, when only they tell (spec 0252).
+     * extra lands); [says] its card's own words, when only they tell.
      */
     record State(String kind, String what, String from, String how, Integer until, Integer n, String says) {
         State(String kind, String what, String from, String how, Integer until) {
@@ -218,7 +218,7 @@ public final class PlayerStates {
                 }
             }
         }
-        // Spec 0213 (Decision 87) -- speed, extra land plays, no maximum hand size.
+        // The owner's choice: speed, extra land plays, no maximum hand size.
         if (player.getSpeed() > 0) {
             out.add(new State("speed", null, null, null, null, player.getSpeed()));
         }
@@ -240,7 +240,7 @@ public final class PlayerStates {
     }
 
     /**
-     * Spec 0213 -- the card whose continuous effect on [player] carries
+     * The card whose continuous effect on [player] carries
      * [param] now (with the value [value], when given) (Forge's StaticEffect:
      * its source, its affected players), or null when none does (a one-shot
      * effect, which Forge links to no card). One card only: with two, the

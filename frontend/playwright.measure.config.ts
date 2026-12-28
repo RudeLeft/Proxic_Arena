@@ -3,7 +3,7 @@
 // real games with the shared test accounts and take minutes each. Run them
 // through ci/speed/measure.mjs, which runs each three times and compares the files.
 //
-// Playwright's bundled engines only, headless (P11-R6: never an installed
+// Playwright's bundled engines only, headless (never an installed
 // browser): "chromium" (Chrome, Edge, Brave, Opera, Vivaldi), "firefox" and
 // "webkit" (Safari). The redraw and wire measures need Chrome's DevTools
 // protocol and run in "chromium" only; the loading measure runs in all three.

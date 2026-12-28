@@ -9,10 +9,10 @@ import { orList, pictureSymbol, symbolWords } from "../../base/words";
 import { type Figure, SizeFigure } from "./SizeFigure";
 import type { StackView } from "../board/boardTypes";
 
-/** The canvas's palette, by what a card is (§7.40: the type also shows
+/** The canvas's palette, by what a card is (the type also shows
  * as a glyph and words, never colour alone). */
 export type Look = "land" | "creature" | "artifact" | "walker";
-/** Spec 0266 item 9 -- the face colour of a table card with no picture. */
+/** The face colour of a table card with no picture. */
 export type Hue = "white" | "blue" | "black" | "red" | "green" | "none";
 const HUES: Record<string, Hue> = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
 /** Its one colour by its printed cost; "none" for several or none. */
@@ -37,7 +37,7 @@ const GLYPH: Record<Look, string> = {
   walker: "M12 3 L19 9 V17 L12 21 L5 17 V9 Z",
 };
 
-/** Spec 0028 — the stack object whose line shows: the pointed one, else the front. */
+/** The stack object whose line shows: the pointed one, else the front. */
 export function stackFocus(
   stack: readonly StackView[] | undefined,
   pointed: string | null | undefined,
@@ -46,8 +46,8 @@ export function stackFocus(
   return pointed && stack.some((s) => s.id === pointed) ? pointed : stack[0]!.id;
 }
 
-/** Spec 0113 (W1-277, W1-278) -- what a land makes, said: "green or blue mana". */
-/** Spec 0234 -- a note's line starts with a capital. */
+/** What a land makes, said: "green or blue mana". */
+/** A note's line starts with a capital. */
 export const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function makesWords(makes: readonly string[]): string {
@@ -77,14 +77,14 @@ export function shortType(types: string): string {
 }
 
 /** Current power/toughness, or a planeswalker's loyalty, from Forge
- * (§7.20) -- never printed values. */
+ * -- never printed values. */
 export function figure(card: {
   power: number | null;
   toughness: number | null;
   counters?: readonly { name: string; count: number }[];
 }): string {
   if (card.power !== null && card.toughness !== null) return `${card.power}/${card.toughness}`;
-  // Spec 0182 (Decision 50 D4) -- a battle's defense, in its bottom bar as loyalty is.
+  // The owner's choice: a battle's defense, in its bottom bar as loyalty is.
   const loyalty =
     card.counters?.find((c) => c.name === "LOYALTY") ??
     card.counters?.find((c) => c.name === "DEFENSE");
@@ -112,46 +112,46 @@ function CardFaceView({
 }: {
   name: string;
   /**
-   * Spec 0266 item 9 (Decision 134 Q9) -- a table card with no picture: its
+   * The owner's choice: a table card with no picture: its
    * name across the window in the card-title letters, on a face of its
    * colour ("none": several colours or none, the look's own face). Set, it
    * replaces `text` and the look's mark.
    */
   hue?: Hue | undefined;
   /**
-   * Spec 0230 (Phase 12 Decision 100) -- a flipped Kamigawa card: the
+   * The owner's choice: a flipped Kamigawa card: the
    * picture's window turned upside down, as the printed card is (CR 710.2).
    * Words drawn in its place stay upright.
    */
   flipped?: boolean | undefined;
   /**
-   * Spec 0220 (Decision 95 S4 A) -- its rules text, drawn in the picture's
+   * The owner's choice: its rules text, drawn in the picture's
    * place when it has no picture (the game sends it only then).
    */
   text?: string | null | undefined;
   /**
-   * Spec 0218 (Decision 92, Q5 A) -- the words name stickers put in its
+   * The owner's choice: the words name stickers put in its
    * name, each drawn as a little sticker on the name bar.
    */
   nameStickers?: readonly string[] | undefined;
   look: Look;
   type: string;
   pt: string;
-  /** Spec 0078 -- a permanent's number, drawn so a change counts and tints. */
+  /** A permanent's number, drawn so a change counts and tints. */
   figure?: Figure | undefined;
   art: string | null;
   crop?: string | null;
   faceDown: boolean;
-  /** Whether this viewer may know what a face-down card is (§7.18). */
+  /** Whether this viewer may know what a face-down card is. */
   known?: boolean;
   cost?: string | null;
   costChange?: "down" | "up" | null;
   costFirst?: boolean;
-  /** Spec 0089 (Q6 A) -- a stack card's name: smaller until it fits its bar (FitName's rule), then cut. */
+  /** A stack card's name: smaller until it fits its bar (FitName's rule), then cut. */
   fit?: boolean;
 }) {
   if (faceDown) {
-    // §7.18: the back, to both players; what the rules make public (a
+    // The back, to both players; what the rules make public (a
     // face-down 2/2) on its bar; the card's name only to the player the
     // server told (the snapshot carries no name for anybody else).
     return (
@@ -177,7 +177,7 @@ function CardFaceView({
           <BarName name={name} stickers={nameStickers} />
         ) : (
           <span className="bf-name">
-            {/* Spec 0225 (fix 2): plain text unless a sticker is in the name. */}
+            {/* (fix 2) plain text unless a sticker is in the name. */}
             {nameStickers?.length ? <NameWords name={name} stickers={nameStickers} /> : name}
           </span>
         )}
@@ -185,24 +185,24 @@ function CardFaceView({
       </span>
       <span className={`bf-window${flipped ? " bf-flipped" : ""}`}>
         {crop ? (
-          // Spec 0051 -- the card's own art, as Scryfall cut it: filling
+          // The card's own art, as Scryfall cut it: filling
           // the window, with no frame or text box of any layout caught in
           // it, as the fixed zoom below catches on old frames and sagas.
           <img className="bf-crop" src={crop} alt="" decoding="async" draggable={false} />
         ) : art ? (
-          // The scan's art box, cropped (owner decision 2026-10-20): the
+          // The scan's art box, cropped (the owner's choice): the
           // whole card is for inspect, not for the table.
           <img className="bf-art" src={art} alt="" decoding="async" draggable={false} />
         ) : hue ? (
           <span className={`bf-window-name bf-hue-${hue}`}>{name}</span>
         ) : text ? (
-          // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
+          // The owner's choice: no picture: its words in its place.
           <RulesWords text={text} className="bf-window-words" fit />
         ) : (
           <Glyph look={look} className="bf-glyph" />
         )}
       </span>
-      {/* Power/toughness on the LEFT (PHASE 7 AMENDMENT 4): a squeezed
+      {/* Power/toughness on the LEFT: a squeezed
           row shows each card's left third, and that must include it. */}
       <span className="bf-bar bf-bar-bottom">
         {pt && (figure ? <SizeFigure figure={figure} /> : <span className="bf-pt">{pt}</span>)}
@@ -215,7 +215,7 @@ function CardFaceView({
 export const CardFace = memo(CardFaceView, sameProps);
 
 /**
- * Spec 0089 (Q6 A) -- a stack card's name in its top bar: 5% smaller at a time
+ * A stack card's name in its top bar: 5% smaller at a time
  * until it fits, never below 60% (spec 0041's FitName rule), and only then
  * cut with "…" by the bar's own CSS.
  */
@@ -224,14 +224,14 @@ function BarName({ name, stickers }: { name: string; stickers?: readonly string[
   useFit(ref, name);
   return (
     <span ref={ref} className="bf-name" data-fit="true">
-      {/* Spec 0225 (fix 2): plain text unless a sticker is in the name. */}
+      {/* (fix 2) plain text unless a sticker is in the name. */}
       {stickers?.length ? <NameWords name={name} stickers={stickers} /> : name}
     </span>
   );
 }
 
 /**
- * Spec 0218 (Decision 92, Q5 A) -- a name with each word a name sticker put
+ * The owner's choice: a name with each word a name sticker put
  * there drawn as a little sticker ("[Minotaur] Goblin"). The words are the
  * game's (the card's stickers); each marks one whole word of the name, left
  * to right, once. With none, the name as it is.

@@ -1,6 +1,6 @@
 /* The replay from a report. */
 
-/* Spec 0103, item 3 (Q3 A) -- the replay: the medallion offers it (a replay
+/* The replay: the medallion offers it (a replay
    sign and a glow on pointing), its ring fills as it plays; the foot names
    the key. The canvas's .rp-med.canrep, .rring, .rglyph and .rp-key. */
 .gs-reveal-replay {
@@ -114,7 +114,7 @@
   font-size: var(--pa-size-md);
   line-height: var(--lh-1);
 }
-/* Spec 0238 -- still with reduced motion. */
+/* Still with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .gs-report-n {
     transition: none;
@@ -127,7 +127,7 @@
   margin: var(--space-2) var(--space-10) 0 0;
   font-size: var(--pa-size-base);
 }
-/* Spec 0109, item 13 -- a report's picture is clicked to dim the table to it. */
+/* A report's picture is clicked to dim the table to it. */
 .gs-reveal-card[tabindex] {
   cursor: pointer;
 }

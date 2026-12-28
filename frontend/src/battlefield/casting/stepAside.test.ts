@@ -1,8 +1,8 @@
-// Spec 0110 (owner 2026-11-20, A · at its stack place through targeting and
-// paying) -- where the card being cast waits: the stack's next slot, at the
+// (owner 2026-11-20, A · at its stack place through targeting and
+// paying) where the card being cast waits: the stack's next slot, at the
 // casting size, for every question of the cast and either seat.
 //
-// F-0110-A: castingStackBox at 1920x1080, 1920x947, 2560x1440 and 3840x2160
+// castingStackBox at 1920x1080, 1920x947, 2560x1440 and 3840x2160
 // with 0, 1, 3 and 9 entries already on the stack: inside the play area,
 // never over the rail (where the act panel and the turn rail are), its
 // centre on the stack column's side of the table, never over the middle of
@@ -41,13 +41,13 @@ const SIZES = [
 const COUNTS = [0, 1, 3, 9] as const;
 const key = (b: Box) => `${b.x.toFixed(2)},${b.y.toFixed(2)},${b.w.toFixed(2)},${b.h.toFixed(2)}`;
 
-describe("F-0110-A · the casting card waits at the stack's next slot", () => {
+describe("the casting card waits at the stack's next slot", () => {
   for (const [width, height] of SIZES) {
     const g = geometry({ width, height });
     for (const count of COUNTS) {
       it(`${width}x${height}, ${count} on the stack: inside the play area, beside the stack, off the middle`, () => {
         const box = castingStackBox(g, count);
-        // The casting size (spec 0068): 2.5 table cards, at most half the screen.
+        // The casting size: 2.5 table cards, at most half the screen.
         expect(box.h).toBeCloseTo(Math.min(g.cardH * 2.5, height * 0.5), 6);
         expect(box.w / box.h).toBeCloseTo(g.cardW / g.cardH, 6);
         // Inside the play area: never right of it (the rail holds the act
@@ -116,7 +116,7 @@ describe("F-0110-A · the casting card waits at the stack's next slot", () => {
   });
 });
 
-describe("spec 0091's step aside at the new place (spec 0110)", () => {
+describe("spec 0091's step aside at the new place", () => {
   const g = geometry({ width: 1920, height: 1080 });
   const card = castingStackBox(g, 0);
 
@@ -141,7 +141,7 @@ describe("spec 0091's step aside at the new place (spec 0110)", () => {
     const away = asideOffset(g, card, [{ id: "card:1", box: under, kind: "tapped" }])!;
     expect(away).not.toBeNull();
     expect(card.x + card.w + away.dx).toBeLessThanOrEqual(g.play.x + g.play.w);
-    // Still a little sideways (spec 0091): the card it uncovers is left of
+    // Still a little sideways: the card it uncovers is left of
     // its middle, so "away" is right -- no room there, so it goes left.
     expect(away.dx).toBeCloseTo(-card.w * 0.2, 6);
     expect(card.y + away.dy).toBeGreaterThanOrEqual(0);
@@ -169,7 +169,7 @@ describe("spec 0091 with spec 0106's pace: the casting card holds until the last
   });
 });
 
-describe("spec 0245 (Decision 110) · a stack longer than fits", () => {
+describe("a stack longer than fits", () => {
   for (const [width, height] of SIZES)
     it(`${width}x${height}: the card waits left of the "N more" mark; with no mark, where it was`, () => {
       const g = geometry({ width, height });
@@ -183,7 +183,7 @@ describe("spec 0245 (Decision 110) · a stack longer than fits", () => {
       expect(card.x + card.w).toBeLessThan(mark.right - 5.5 * 0.15 * g.cardH);
       expect(card.x).toBeLessThan(full.x);
       expect(card.x).toBeGreaterThan(g.play.x);
-      // Spec 0248 -- a "×12" beside the mark pushes the mark left, and the card with it.
+      // A "×12" beside the mark pushes the mark left, and the card with it.
       const clear = castingStackBox(g, fit + 20, STACK_READ_SCALE, 2);
       const pushed = stackMarkAt(fits[1]!, g, (40 * height) / 1080, 2);
       expect(clear.x + clear.w).toBeLessThan(pushed.right - 5.5 * 0.15 * g.cardH);

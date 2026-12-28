@@ -31,7 +31,7 @@ class FirstLooks internal constructor(
     }
 
     /**
-     * First look (Decision 140 Q4): the face's copied pictures, fetched and
+     * First look (the owner's choice): the face's copied pictures, fetched and
      * made now when the copy has none yet; or that the list does not know the
      * printing, Scryfall has no picture for it (or for that face), or it could
      * not be copied. Holds no thread while it waits for the pictures.

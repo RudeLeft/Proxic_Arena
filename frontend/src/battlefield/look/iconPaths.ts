@@ -1,4 +1,4 @@
-// Spec 0223 (Phase 12 Decision 95, S8 B) -- the line icons drawn in more than one place,
+// The owner's choice: the line icons drawn in more than one place,
 // each written once. The pictures did not change: the same path, in the same boxes.
 
 /** The eye (24 x 24 box, with a circle of r 3 at 12,12): Peek and the spectating chip. */

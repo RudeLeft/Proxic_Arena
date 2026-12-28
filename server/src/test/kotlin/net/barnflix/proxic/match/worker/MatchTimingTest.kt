@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** P11-D0 (test only) -- the server's timing marks and their switch. */
+/** (test only) the server's timing marks and their switch. */
 class MatchTimingTest {
     @AfterTest
     fun off() = MatchTiming.enable(false)

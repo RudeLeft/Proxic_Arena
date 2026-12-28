@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0239 (Phase 12 Decision 103; deep dive 3, G9) -- the game's
+// The owner's choice: the game's
 // connection: reconnecting never shows an older table, a missing full board
 // is always got, a catch-up can't stick, and a drop after a link was handed
 // to another app (Discord) is seen and mended.
@@ -123,7 +123,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("F-0239-D · G9: a catch-up ends, and never from an older table", () => {
+describe("G9: a catch-up ends, and never from an older table", () => {
   it("only steps missed: over at once, the page says it is ready, and the next one starts from the table as it is", () => {
     const g = returned();
     g.now().says({ type: "MATCH_CATCHUP", from: { gameEpoch: 1, stateRevision: 1 }, count: 2 });
@@ -168,7 +168,7 @@ describe("F-0239-D · G9: a catch-up ends, and never from an older table", () =>
   });
 });
 
-describe("F-0239-E · G9: a missing full board is got after a refresh too", () => {
+describe("G9: a missing full board is got after a refresh too", () => {
   it("the page's first (early) connection: no full board in time, a new connection brings one", async () => {
     vi.stubGlobal("WebSocket", FakeSocket);
     vi.stubGlobal(
@@ -196,7 +196,7 @@ describe("F-0239-E · G9: a missing full board is got after a refresh too", () =
   });
 });
 
-describe("F-0239-F · G9: a page that seemed to leave and did not", () => {
+describe("G9: a page that seemed to leave and did not", () => {
   it("a drop while a link went to another app is mended; a question on screen waits for the server", () => {
     const g = game();
     g.now().opened();

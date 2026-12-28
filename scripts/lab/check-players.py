@@ -1,4 +1,4 @@
-"""Spec 0086 -- player counts, the monarch and the initiative, dungeons,
+"""Player counts, the monarch and the initiative, dungeons,
 emblems, turns starting and mana coming into the pool (Mechanics Lab,
 Layer B).
 
@@ -13,35 +13,32 @@ and whose turn it is -- never inferred:
   energy      Aether Hub (+1 energy), then Harnessed Lightning at Bob's
               Bears: +3, then 3 paid as it resolves; both seats see the
               counts, and the spell was on the stack as the energy went
-              (F-0086-A)
   two-kinds   Servant of the Conduit enters with Ezuri out: 2 energy and an
-              experience counter, both seats (F-0086-A)
+              experience counter, both seats
   monarch     Bob's Thorn of the Black Rose makes him the monarch; Alice's
               Bears hit him and she becomes it; her end-step draw is a
-              trigger `from` "monarch" (F-0086-B)
+              trigger `from` "monarch"
   initiative  Bob's White Plume Adventurer takes the initiative; Alice's
               Bears hit him and she takes it: the venture is a trigger
               `from` "initiative", and her command zone carries one
               `commandIds` id per piece (the game runs until the Undercity
               is there; the Undercity's name is not itself checked)
-              (F-0086-B, F-0086-C)
   dungeon     Fates' Reversal three times: Alice ventures into Tomb of
               Annihilation, steps room to room (each room's trigger's source
               is the dungeon's id in `commandIds`), and completes it: Bob's
               report says so with the dungeon's map; Alice gets none
-              (F-0086-C)
   emblem      Sorin, Lord of Innistrad's -2: the ability on the stack is
               Sorin's; then the emblem is in `emblems`, made by Sorin, in
-              Alice's command zone, both seats (F-0086-D)
+              Alice's command zone, both seats
   extra-turn  Time Warp: the next turn is Alice's again, and its report
               ("Extra turn: this is Alice's turn again.", Time Warp's card)
               reaches Bob at its start, once, and Alice (who cast it) never
-              (spec 0086 Amendment 4, owner 2026-11-15; spec 0088: it then stays
+              (the owner's choice: it then stays
               until closed, through the next turn line); ordinary turns
-              change hands with no such report (F-0086-E)
+              change hands with no such report
   mana        A Swamp's black floated, Dark Ritual paid from it and its
               three black, Hypnotic Specter paid from those: `manaFrom` says
-              the Swamp, then Dark Ritual (n 3), both seats (F-0086-F)
+              the Swamp, then Dark Ritual (n 3), both seats
   pool-lost   A black floated and kept: at the end of the step it is gone
               with no payment (Amendment 1's grey -N)
 
@@ -539,7 +536,7 @@ def extra_turn():
         reports = [b["action"] for b in boards if (b.get("action") or {}).get("said", "").startswith("Extra turn")]
         at = [b.get("turn") for b in boards if (b.get("action") or {}).get("said", "").startswith("Extra turn")]
         found[f"extra-turn reports, seat {seat}"] = sorted(set(at))
-        # Spec 0086, Amendment 4 (owner 2026-11-15): whoever played the card
+        # The owner's choice: whoever played the card
         # is not told -- Alice cast Time Warp, so only Bob gets the window
         # (anywhere in it: the newest or gathered).
         everywhere = [a for b in boards for a in [b.get("action") or {}, *((b.get("action") or {}).get("gathered") or [])]
@@ -550,7 +547,7 @@ def extra_turn():
             continue
         if not reports or reports[0].get("said") != said:
             problems.append(f"seat {seat}: the extra turn's report should say {said!r}: {reports[:1]}")
-        # Spec 0088 (Q2 A): a report is no longer cleared at the turn line --
+        # A report is no longer cleared at the turn line --
         # it stays until closed, so the one report, told at the extra turn's
         # start, may still be there on the turn after.
         elif min(at) != extra or len({r.get("key") for r in reports}) != 1:

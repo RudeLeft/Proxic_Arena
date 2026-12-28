@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Phase 9 W-17 (Amendment 19) -- dice, rolls and the Un-set choices.
+// Dice, rolls and the Un-set choices.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -104,7 +104,7 @@ function common(d: Decision, b: Snapshot, onAnswer = vi.fn()) {
 }
 
 describe("2-way choices (W-17)", () => {
-  // Spec 0221 (Decision 95 S6) -- the question the buttons answer, naming what is called.
+  // The owner's choice: the question the buttons answer, naming what is called.
   it("only a coin call is 'Heads or tails?'", () => {
     const binary = (b: string | null) => decision({ kind: "chooseBinary", arrange: { binary: b } });
     expect(binaryTitle(binary("HeadsOrTails"))).toBe("Heads or tails?");
@@ -230,7 +230,7 @@ describe("sectors and sprockets (W-17)", () => {
     expect(onLight).toHaveBeenLastCalledWith(["card:1", "card:2"]);
   });
 
-  it("spec 0258 item 3: repeats grouped, '6 Warrior Tokens', never one name six times", () => {
+  it("repeats grouped, '6 Warrior Tokens', never one name six times", () => {
     const tokens = Array.from({ length: 6 }, (_, i) =>
       card({ id: `card:${10 + i}`, seat: 2, name: "Warrior Token", sector: "Beta" }),
     );
@@ -362,7 +362,7 @@ describe("a roll on the stack (W-17)", () => {
   });
 });
 
-describe("dungeons (Phase 9 Amendment 20)", () => {
+describe("dungeons", () => {
   const lostMine = {
     name: "Lost Mine of Phandelver",
     rooms: [
@@ -421,7 +421,7 @@ describe("dungeons (Phase 9 Amendment 20)", () => {
   });
 });
 
-describe("a yes/no worded as one answer (Phase 9 Amendment 20)", () => {
+describe("a yes/no worded as one answer", () => {
   it("a lone 'Pay the cost' and a pass are a yes and a no", () => {
     const pair = yesNo(
       decision({
@@ -459,7 +459,7 @@ describe("a yes/no worded as one answer (Phase 9 Amendment 20)", () => {
   });
 });
 
-describe("several modes, ticked then Done (Phase 9 Amendment 21)", () => {
+describe("several modes, ticked then Done", () => {
   const cryptic = (over: Record<string, unknown> = {}) =>
     decision({
       kind: "chooseModeForAbility",
@@ -571,7 +571,7 @@ function ModesFree({ d, onDone }: { d: Decision; onDone: (labels: string[]) => v
   return <ModesWindow {...common(d, board())} onDone={onDone} />;
 }
 
-describe("every window shows a refusal and who it answers for (Phase 9 Amendment 22)", () => {
+describe("every window shows a refusal and who it answers for", () => {
   const ignore = decision({
     kind: "chooseRollToIgnore",
     mandatory: true,

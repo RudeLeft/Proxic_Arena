@@ -9,7 +9,7 @@ import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Spec 0268 -- a stand-in Scryfall (and Wizards' rules page) on this machine,
+ * A stand-in Scryfall (and Wizards' rules page) on this machine,
  * so no test talks to either (AGENTS CARD-002). Each answer can be changed,
  * and every request is kept with the headers it carried.
  */

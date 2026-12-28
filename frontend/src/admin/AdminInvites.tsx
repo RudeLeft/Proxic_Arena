@@ -1,10 +1,10 @@
-// Invitations on the Admin page — spec 0014 (owner 2026-10-25).
+// Invitations on the Admin page (owner 2026-10-25).
 //
 // "Invite" replaces "New account": an email address and a role. The link is
 // emailed when the server has an email account; either way it is shown here
 // once, with Copy, so a link that did not arrive can be sent by hand. The
 // list says who has not answered yet, with Send again and Cancel.
-// Spec 0139 (owner 2026-12-03): an accepted invitation leaves the list (the
+// The owner's choice: an accepted invitation leaves the list (the
 // person is in Accounts now); only Waiting and Expired are shown. The
 // database keeps every invitation.
 
@@ -42,7 +42,7 @@ function untilText(at: string, now: number): string {
   return minutes < 1 ? "in less than 1 minute" : `in ${shortTime(minutes)}`;
 }
 
-/** Spec 0139 — the invitations the list shows: waiting for an answer, or expired. */
+/** The invitations the list shows: waiting for an answer, or expired. */
 export function shownInvites(invites: readonly Invite[]): Invite[] {
   return invites.filter((invite) => invite.state === "WAITING" || invite.state === "EXPIRED");
 }
@@ -60,7 +60,7 @@ export function Invitations({
   /** After an invitation is sent or cancelled: the page's count of them is out of date. */
   onChanged: () => Promise<void>;
 }) {
-  // P11-E7 — kept for the tab, drawn at once on a revisit and read again.
+  // Kept for the tab, drawn at once on a revisit and read again.
   const { state } = useAuth();
   const user = state.status === "authenticated" ? state.user.userId : null;
   const { value, failed, refresh } = useKept(user, "admin/invites", fetchInvites);
@@ -124,7 +124,7 @@ function InvitationList({
   onResend,
   onCancel,
 }: {
-  /** Spec 0267 item 7 -- Invite someone and the link made, asked in place under the title. */
+  /** Invite someone and the link made, asked in place under the title. */
   asking: ReactNode;
   /** Null until they are read. */
   invites: Invite[] | null;
@@ -155,7 +155,7 @@ function InvitationList({
         </p>
       ) : (
         <ul className="pa-admin-invite-list">
-          {/* Spec 0019 (12) — named columns, as Accounts has. */}
+          {/* Named columns, as Accounts has. */}
           <li className="pa-admin-list-head pa-admin-invite">
             <span>Email</span>
             <span>Role</span>
@@ -175,7 +175,7 @@ function InvitationList({
                 </span>
               </span>
               <span className="pa-admin-invite-status">
-                {/* Spec 0139 (review #12): a dot and a word. */}
+                {/* (review #12) a dot and a word. */}
                 <span
                   className={`pa-status-word${invite.state === "WAITING" ? " pa-status-word-warn" : ""}`}
                 >
@@ -213,9 +213,9 @@ function InvitationList({
 }
 
 /**
- * Spec 0267 item 7 (Decision 138 Q6, B-10) -- asked in place, under the list's
+ * The owner's choice: asked in place, under the list's
  * title, as every page asks (no floating box): the focus goes in, Escape closes
- * it, and the focus goes back to what opened it (spec 0240).
+ * it, and the focus goes back to what opened it.
  */
 function InPlace({
   label,
@@ -252,7 +252,7 @@ function InviteDialog({
   onClose,
   onSend,
 }: {
-  /** Spec 0240 — null while the server has not said. */
+  /** Null while the server has not said. */
   emailReady: boolean | null;
   onClose: () => void;
   onSend: (email: string, role: "ADMIN" | "PLAYER") => Promise<boolean>;

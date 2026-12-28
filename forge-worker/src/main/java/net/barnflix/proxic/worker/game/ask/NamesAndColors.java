@@ -23,7 +23,7 @@ final class NamesAndColors {
     }
 
     /**
-     * Phase 9 W-12 (Amendment 16) -- what the name-a-card window needs: its
+     * What the name-a-card window needs: its
      * title from the effect's own restriction ("Name a nonland card"), the
      * card's sentence about the name, and the cards this player can see
      * (on the battlefield, in a graveyard, face up in exile) whose names
@@ -32,7 +32,7 @@ final class NamesAndColors {
     private com.google.gson.JsonObject nameLayout(SpellAbility sa, java.util.Set<String> allowed) {
         com.google.gson.JsonObject name = new com.google.gson.JsonObject();
         String desc = sa == null ? null : sa.getParam("ValidDescription");
-        // Spec 0113 (W1-188, W1-268) -- Forge's ValidDescription through humanise; "a" / "an" by its sound.
+        // Forge's ValidDescription through humanise; "a" / "an" by its sound.
         name.addProperty("title", desc == null || desc.isBlank() ? "Name a card"
                 : "Name " + PlainWords.withArticle(PlainWords.lower(PlainWords.humanise(desc.trim()))) + " card");
         String says = sa == null || sa.getHostCard() == null ? null
@@ -75,7 +75,7 @@ final class NamesAndColors {
         }
         java.util.List<String> names = new java.util.ArrayList<>();
         faces.forEach(face -> names.add(face.getName()));
-        // Phase 9 Amendment 20: a dungeon's rooms, in the game's own words,
+        // A dungeon's rooms, in the game's own words,
         // so the choice says what each dungeon is.
         com.google.gson.JsonArray dungeons = new com.google.gson.JsonArray();
         for (forge.card.ICardFace face : faces) {
@@ -207,7 +207,7 @@ final class NamesAndColors {
     }
 
     /**
-     * Name a colour — §6.105, P6-AI.
+     * Name a colour.
      *
      * Forge's own short-circuits first, and they are not
      * optimisations: no colours is no question, and one colour is
@@ -296,7 +296,7 @@ final class NamesAndColors {
     }
 
     /**
-     * Name a card — §6.105, §6.106, P6-AG.
+     * Name a card.
      *
      * This overload is the answerable one: Forge hands over the
      * faces it will accept, and they become the options.
@@ -317,13 +317,13 @@ final class NamesAndColors {
     }
 
     /**
-     * Name a card out of the WHOLE POOL — P6-AG.
+     * Name a card out of the WHOLE POOL.
      *
      * Pithing Needle, Meddling Mage, Cabal Therapy: any card name,
      * in the game or not. Forge's human path lists every face in
      * the database that its predicate accepts and lets the player
      * search them; this is that, faithfully, with the search done
-     * over the protocol (owner decision 2026-10-20: search, then
+     * over the protocol (the owner's choice: search, then
      * pick).
      *
      * EVERY allowed name is an option, held by the gate, so an
@@ -360,7 +360,7 @@ final class NamesAndColors {
             labels.put("name:" + labels.size(), name);
         }
 
-        // Phase 9 W-12 (Amendment 16) -- the window's title and the card's
+        // The window's title and the card's
         // own words, and the cards this player can see whose names are
         // allowed: they glow, and a click names one.
         com.google.gson.JsonObject how = nameLayout(sa, new java.util.HashSet<>(names));
@@ -399,13 +399,13 @@ final class NamesAndColors {
                     sa.getHostCard(), sa)) {
                 return name;
             }
-            // Not a name this effect accepts. Forge asks again; spec 0097,
-            // item 6: the naming window asking again says why, in red.
+            // Not a name this effect accepts. Forge asks again;
+            // the naming window asking again says why, in red.
             seat.host.questionFacts.offerRefused(seat.actedForSeat, nameRefused(name));
         }
     }
 
-    /** Spec 0097, item 6 -- the canvas's words, said in red in the naming window asking again. */
+    /** The canvas's words, said in red in the naming window asking again. */
     static String nameRefused(String name) {
         return name + " can't be named here. Try another card.";
     }

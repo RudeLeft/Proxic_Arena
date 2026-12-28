@@ -17,7 +17,7 @@ import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.time.Duration
 
-// Spec 0122 (PHASE_11 P11-E12) -- the game's connection, started early.
+// The game's connection, started early.
 //
 // On a reload of /game or /watch/<room>, the page opens its game connection
 // beside "who am I" (frontend early.ts), before its code has run and so
@@ -33,7 +33,7 @@ import kotlin.time.Duration
 // No game for the address closes with 4003 "no game" (protocol/README.md),
 // and the page falls back to today's path.
 
-/** Spec 0122 -- the close code of an early address with no game behind it (protocol/README.md). */
+/** The close code of an early address with no game behind it (protocol/README.md). */
 const val NO_GAME_CODE: Short = 4003
 
 private fun noGame() = CloseReason(NO_GAME_CODE, "no game")
@@ -107,7 +107,7 @@ private suspend fun DefaultWebSocketServerSession.watchEarly(
             spectate(match.matchId, user, runtime, hub, asks.spectators, resumeFrom = null)
         }
 
-        // Spec 0067 -- the room's game just ended here: told how, then closed normally.
+        // The room's game just ended here: told how, then closed normally.
         match == null && toldTheEnd(roomId?.let { hub.endings.lastIn(it) }, hub) -> {
             Unit
         }

@@ -1,6 +1,6 @@
 /* The opening hands. */
 
-/* Phase 9 W-15 (owner 2026-11-03, option A) -- the start of the game: the
+/* The owner's choice: the start of the game: the
    opening hand laid out across the table, readable, the question above it
    and its two answers under it. Over the table only, not the column. */
 .gs-opening {
@@ -87,7 +87,7 @@
   color: var(--c-slate-66);
   font-size: var(--pa-size-md);
 }
-/* Spec 0089 (Q2 A) -- a card's back, laid over it while it travels face
+/* A card's back, laid over it while it travels face
    down (dealt from the library, swept back, put back). */
 .gs-opening-cardback {
   position: absolute;
@@ -120,7 +120,7 @@
 .gs-opening-on:not(.gs-opening-back) {
   box-shadow: var(--shadow-opening-on);
 }
-/* Spec 0265 (Decision 132 Q3 A, Canvas 63) -- the picks wear marks, never words:
+/* The owner's choice: the picks wear marks, never words:
    picked to start on the battlefield, the gold tick gem at the card's top
    middle; going to the bottom, a small round "to the bottom" mark beside the
    dropped card, outside its darkening. */
@@ -153,7 +153,7 @@
   display: flex;
   gap: var(--space-14);
 }
-/* Amendment 18 -- Peek sits left of the answers, the answers stay centred. */
+/* Peek sits left of the answers, the answers stay centred. */
 .gs-opening-peek {
   position: absolute;
   right: calc(100% + 28px);
@@ -161,7 +161,7 @@
   transform: translateY(-50%);
   white-space: nowrap;
 }
-/* Spec 0262 (Decision 128 S1 A) -- the main (or second) button, larger. */
+/* The owner's choice: the main (or second) button, larger. */
 .gs-win-btn.gs-opening-button {
   min-width: 170px;
   padding: var(--space-14) var(--space-24);

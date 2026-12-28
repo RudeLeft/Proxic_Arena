@@ -10,7 +10,7 @@ import { handReadBox } from "../motion/motion";
 import { handKeep } from "./companion";
 import { figure, lookOf, shortType } from "../card/CardFace";
 
-/** Spec 0094 -- how much higher 0061's discard pick lifts a hand card (game.css `.bf-picked`). */
+/** How much higher 0061's discard pick lifts a hand card (game.css `.bf-picked`). */
 const PICK_LIFT = 0.08;
 
 /** The hand card being read, and where its reading card goes. */
@@ -70,7 +70,7 @@ export function readingOf({
 }): Reading | null {
   if (!result || !pointed) return null;
   const g = result.geometry;
-  // Spec 0174 (E0 0.4) -- not for the hand card shown as the big casting card.
+  // (E0 0.4) not for the hand card shown as the big casting card.
   const mine = hand.find((card) => card.id === pointed && card.id !== castFromHand);
   if (mine) {
     const rest = result.boxes.get(mine.id);

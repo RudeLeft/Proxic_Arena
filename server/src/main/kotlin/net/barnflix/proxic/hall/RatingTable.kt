@@ -5,7 +5,7 @@ import java.util.UUID
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-// The rating — spec 0018 H2.
+// The rating.
 //
 // Elo: everyone starts at 1000, and a finished game moves the winner up
 // and the loser down by K times how unexpected the result was. Playing

@@ -1,5 +1,4 @@
-// Spec 0088 (owner 2026-11-13, canvas "deep2-triggers-reports-1113") --
-// reports that stay and gather.
+// (owner 2026-11-13, canvas "deep2-triggers-reports-1113") reports that stay and gather.
 //
 //   Q2 A: a report window is no longer cleared at the turn line; it stays
 //   until the player closes it, or a newer report gathers it.
@@ -16,10 +15,10 @@ import type { SnapshotReveal } from "../../match/board";
 import { T } from "../look/lookValues";
 
 /**
- * The reports the player has not closed (stamps above [closedUpTo]; spec
- * 0191: CLOSE is the only close, no report closes alone): the newest, carrying the
+ * The reports the player has not closed (stamps above [closedUpTo];
+ * CLOSE is the only close, no report closes alone): the newest, carrying the
  * older open ones as `gathered`, oldest first, and the older ones still open
- * beyond those named as `earlierCards` (spec 0258 item 23: the footer
+ * beyond those named as `earlierCards` (the footer
  * "Earlier: Ponder and Opt, in the play log"); null when none is open.
  */
 export function openReports(
@@ -39,7 +38,7 @@ export function openReports(
     .sort((a, b) => (a.stamp ?? 0) - (b.stamp ?? 0));
   const newest = all[all.length - 1];
   if (!newest) return null;
-  // Spec 0258 item 23 (Decision 125): the last 10 in the column, the newest
+  // The owner's choice: the last 10 in the column, the newest
   // and ROWS before it; an eleventh pushes the oldest out to the play log.
   const open = all.slice(0, -1);
   const older = open.slice(-ROWS);
@@ -74,22 +73,21 @@ export function layoutOf(
 }
 
 /**
- * Spec 0258 item 23 (Decision 125, owner's version) -- at most this many
+ * The owner's choice (owner's version): at most this many
  * older reports, folded under the newest: the last 10 in the column; older
  * ones are named in the footer (the play log has them). Was spec 0172's two.
  */
 export const ROWS = 9;
 /**
- * The report column's width at 1920 x 1080: spec 0191 (Phase 12 Decision 63,
- * Canvas 19 B) 440, so most sentences fit on one or two lines at the 16 px
+ * The report column's width at 1920 x 1080: spec 0191 (the owner's choice: Canvas 19 B) 440, so most sentences fit on one or two lines at the 16 px
  * reading size; was spec 0172's 340 (canvas 9 v3, Q1).
  */
 export const COLUMN_W = 440;
 /** A report folding into its row, and the newest coming in (the canvas's 0.3 s). */
-export const FOLD_MS = T[300]; // not paced: a wait (spec 0106)
+export const FOLD_MS = T[300]; // not paced: a wait
 
 /**
- * Spec 0172 (Phase 12 Standard 3, Decision 30; proposal 3c row 17) -- a
+ * The owner's choice (proposal 3c row 17): a
  * report's sentence without the WHO line's player and card in front: the
  * column's line reads "RUDELEFT · OPT", so "RudeLeft scried 1: on top."
  * reads "Scried 1: on top.", "RudeLeft's Shock did nothing: ..." reads

@@ -1,4 +1,4 @@
-"""Spec 0062 -- a spark of mana for every payment: what each mana paid.
+"""A spark of mana for every payment: what each mana paid.
 
     python -I scripts/lab/check-mana-balls.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 

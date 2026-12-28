@@ -1,10 +1,10 @@
-// The card being cast waits at its stack spot, in a real game -- spec 0110
-// (F-0110-F), AGENTS TEST-012.
+// The card being cast waits at its stack spot, in a real game
+// , AGENTS TEST-012.
 //
-// Dealt (spec 0098): the host (Alice) holds Swamps, Victim of Night and
+// Dealt: the host (Alice) holds Swamps, Victim of Night and
 // Disfigure; the guest (Bob) Plains, Islands, Elite Vanguard and Gryff Vanguard. With
 // one creature in its line, Gryff Vanguard stands in the middle of the
-// table, where the old middle card (spec 0068) covered it at 1920x1080.
+// table, where the old middle card covered it at 1920x1080.
 //
 // 1. The host REALLY clicks Victim of Night in hand. Its big card is at the
 //    stack column (its centre right of the table's centre, its box off the
@@ -15,7 +15,7 @@
 //    same stack column, off the middle.
 // 2. With Victim of Night on the stack (one entry), the host REALLY clicks
 //    Disfigure: its big card waits beside the readable stack, left of the
-//    entry and level with it, never over it (spec 0179, which overturned
+//    entry and level with it, never over it (which overturned
 //    0110's "next slot"), and on the guest's page the back waits at the
 //    stack column too. Aimed at Elite Vanguard (a real click) and paid with a
 //    real click on a Swamp.
@@ -377,7 +377,7 @@ test("the card being cast waits big at its stack spot through target and payment
           continue;
         }
 
-        // Spec 0276: the host never passes with Victim of Night on the stack
+        // The host never passes with Victim of Night on the stack
         // before Disfigure is cast. CI speed, 2026-12-24: the Disfigure check
         // above read the stack (1) a moment before priority came back, so it
         // said no; priority then arrived, and this pass fell through to the
@@ -452,11 +452,11 @@ test("the card being cast waits big at its stack spot through target and payment
     atStackColumn(second.host, "Disfigure (host)");
     expect(second.host.stack, "one entry on the stack under it").toHaveLength(1);
     const entry = second.host.stack[0]!;
-    // Spec 0179 (Standard 5 item 3; it overturns 0110's waiting place over
-    // the stack's next slot): a card cast with a spell on the stack waits
+    // (Standard 5 item 3; it overturns 0110's waiting place over
+    // the stack's next slot) a card cast with a spell on the stack waits
     // BESIDE the readable stack, left of the entry and its badges, its
     // middle level with the entry's -- never over it (castingStackBox with
-    // CAST_PLACE; F-0179-B).
+    // CAST_PLACE).
     expect(
       second.host.card.x + second.host.card.w,
       "beside the entry: its right edge left of the entry's left edge",

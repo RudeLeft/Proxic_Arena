@@ -1,5 +1,4 @@
-// What a browser can do to a match, and must not be able to change —
-// PHASE_06 P6-T, P6-S, P6-R, P6-BB.
+// What a browser can do to a match, and must not be able to change.
 //
 // Refresh, disconnect, a second tab, closing the browser. Each of
 // these is something a real player does by accident, and each has a
@@ -124,10 +123,10 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     const original = await openingQuestion(asked);
     expect(original.options.length).toBeGreaterThan(0);
 
-    // --- P6-T: refresh ------------------------------------------
+    // --- Refresh ------------------------------------------
     //
     // Not a new match, not a new player, not a new Forge, and the
-    // same question still waiting. §6.113.
+    // same question still waiting.
     await asked.reload();
     await expect(matchPanel(asked).locator(".gs-opening-title", { hasText: pregame })).toBeVisible({
       timeout: 60_000,
@@ -137,13 +136,13 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     expect(afterRefresh?.matchId, "a refresh does not start another match").toBe(before!.matchId);
     expect(afterRefresh?.participants.length).toBe(before!.participants.length);
 
-    // --- P6-S: disconnect while Forge waits ---------------------
+    // --- Disconnect while Forge waits ---------------------
     //
     // Gone for real: the page leaves, so the socket closes and the
     // server sees a disconnect, not a hidden tab. Forge must still
     // be waiting when the player comes back — nothing is answered
-    // for somebody who is not there (§6.112) — and the returning
-    // page must get the BOARD before the QUESTION (§6.110), because
+    // for somebody who is not there — and the returning
+    // page must get the BOARD before the QUESTION, because
     // a decision names objects by id.
     await asked.goto("about:blank");
     // still: nothing is answered for a player who is gone, five seconds on
@@ -169,7 +168,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     expect(firstQuestion, "the question is re-sent on reconnect").toBeGreaterThanOrEqual(0);
     expect(firstSnapshot, "state before the question that names it").toBeLessThan(firstQuestion);
 
-    // --- P6-R: the same player in two tabs ----------------------
+    // --- The same player in two tabs ----------------------
     //
     // Both may see it. Both may click. Exactly ONE answer may be
     // accepted for this decision: a second that slipped through
@@ -187,7 +186,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
       original,
     );
 
-    // Spec 0120 -- the disconnect above paused the game (a seat with no game
+    // The disconnect above paused the game (a seat with no game
     // connection); it goes on 2 s after the returning page is live, and until
     // then a click sends nothing. Wait for the server to say so.
     await expect
@@ -266,7 +265,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     const refused = about("in", "DECISION_REFUSED").length;
     expect(refused, `the losing tab is told it lost :: ${trace}`).toBe(1);
 
-    // --- P6-BB: closing a browser is not a concession -----------
+    // --- Closing a browser is not a concession -----------
     //
     // The other player shuts their browser entirely. The match goes
     // on, nobody has won it, and they come back to the same match.

@@ -1,4 +1,4 @@
-"""Spec 0070: a cost paid card by card shows what is picked so far, a pick can be taken back, and the other player sees nothing until it is paid.
+"""A cost paid card by card shows what is picked so far, a pick can be taken back, and the other player sees nothing until it is paid.
 
     python -I scripts/lab/check-pay-picks.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -6,8 +6,8 @@
             (CostTapType): six Elves out. Three picked, the SECOND taken
             back, then three more (never the one taken back). Every
             question after a pick carries exactly the picks so far, in
-            order, with TAP and a lean (F-0070-A); the card taken back is
-            offered again and is not in the list (F-0070-B); the five
+            order, with TAP and a lean; the card taken back is
+            offered again and is not in the list; the five
             picked are tapped once paid, the one taken back is not, and
             the 7/7 is made. Nothing is tapped before it is paid.
   fireblast Fireblast for two Mountains instead of its mana (CostSacrifice):
@@ -17,11 +17,11 @@
   escape    spec 0071 (window_picks): Uro, Titan of Nature's Wrath cast
             from the graveyard for its escape cost, five other graveyard
             cards picked, the first taken back and offered again; exactly
-            the picked cards end in exile (F-0071-C, F-0071-D).
+            the picked cards end in exile.
   delve     spec 0071 (window_picks): Treasure Cruise from the hand with
             four lands, four graveyard cards picked the same way.
 
-In voice and fireblast, F-0070-D: only the paying seat is ever sent the picks (a
+In voice and fireblast, only the paying seat is ever sent the picks (a
 DECISION_REQUEST with `picking` to seat 1 alone, and no take-back id in
 any frame for seat 2), and seat 2's board shows no seat-1 card tapped
 or gone while the picking goes on.
@@ -87,7 +87,7 @@ def seat2_policy(g, f):
 
 
 def leaks(path):
-    """F-0070-D over the whole trace: who was sent the picks."""
+    """Over the whole trace: who was sent the picks."""
     problems, asked = [], 0
     with open(path, encoding="utf-8") as fh:
         for line in fh:
@@ -355,7 +355,7 @@ def fireblast():
 
 
 def window_picks(name, deck, hand, top, lands, cast_name, cast_zone, picks, word="EXILE", mana=0):
-    """Spec 0071 -- a window's picks from the graveyard (chooseEntitiesForEffect for delve;
+    """A window's picks from the graveyard (chooseEntitiesForEffect for delve;
     CostExile for escape since spec 0243, so that backing out of it pays nothing).
 
     Seat 1 plays `lands` in that order, casts Glimpse the Unthinkable at
@@ -363,10 +363,10 @@ def window_picks(name, deck, hand, top, lands, cast_name, cast_zone, picks, word
     `cast_name` from `cast_zone`. Its graveyard picks: two, the FIRST taken
     back, then more until `picks` are picked (a pass ends them if the
     window still asks). Every question lists exactly the picks so far with
-    the exile sign (F-0071-C); the one taken back is offered again; once
+    the exile sign; the one taken back is offered again; once
     paid exactly the picked cards are in exile and the one taken back is
     still in the graveyard, in both seats' views; nothing left the
-    graveyard while picking; seat 2 was sent no picks (F-0071-D).
+    graveyard while picking; seat 2 was sent no picks.
     """
     g = LandKeeper(deck, [(I, 60)], jar=JAR, res=RES, trace=trace_path(name),
                    deal={1: deal(hand, top)})

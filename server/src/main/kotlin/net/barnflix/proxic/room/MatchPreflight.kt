@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory
 import java.util.UUID
 import javax.sql.DataSource
 
-// Pre-match deck validation — PHASE_05 §5.92, §5.95–§5.99.
+// Pre-match deck validation.
 //
 // Two checks, and the split between them is the Forge boundary.
 //
@@ -40,7 +40,7 @@ import javax.sql.DataSource
 // change between the two, and a deck that imported last year is not
 // evidence about today.
 
-/** §5.100 — the per-player answer, in that section's vocabulary. */
+/** The per-player answer, in that section's vocabulary. */
 enum class DeckVerdict {
     VALID,
 
@@ -51,14 +51,14 @@ enum class DeckVerdict {
     FORGE_RESOLUTION_ERROR,
 
     /**
-     * Spec 0259 item 9 -- the rules engine could not build some of its cards.
+     * The rules engine could not build some of its cards.
      * Those lines are marked in Deck Depot (`deck_entry.not_playable`), and
      * the Lobby's card says so and opens Deck Depot on the deck. Was
      * FORGE_RESOLUTION_ERROR, with the cards named in the detail (W2-107).
      */
     NOT_PLAYABLE_YET,
 
-    /** The deck is gone, or the share was revoked (§5.50). */
+    /** The deck is gone, or the share was revoked. */
     ACCESS_REVOKED,
 }
 
@@ -67,7 +67,7 @@ data class DeckCheck(
     /**
      * For the OWNING player only.
      *
-     * §5.101: other players learn that somebody needs attention,
+     * Other players learn that somebody needs attention,
      * never what is wrong with their deck. The routes enforce that
      * by where they send this, and the text here is written on the
      * assumption it reaches exactly one person.
@@ -97,8 +97,8 @@ class MatchPreflight(
     /**
      * Check one player's deck, from stored state only.
      *
-     * Spawns a Forge worker, which costs ~611 MB and ~2.8 s (Phase
-     * 0A). That is a real price and it is paid deliberately: this
+     * Spawns a Forge worker, which costs ~611 MB and ~2.8 s
+     * . That is a real price and it is paid deliberately: this
      * runs once when a host prepares a match, not per request, and
      * §5.93 is explicit that preparation must revalidate rather
      * than trust an earlier answer. Phase 6 owns per-match worker
@@ -110,7 +110,7 @@ class MatchPreflight(
 
         // Proxic's free half first: a deck illegal whatever Forge says
         // does not need a JVM to be told so.
-        // Spec 0215 -- the stored lines split into the deck and its sideboard.
+        // The stored lines split into the deck and its sideboard.
         val deck = ParsedDeck.of(entries)
         OpenFormat.certainViolations(deck).takeIf { it.isNotEmpty() }?.let { certain ->
             return DeckCheck(DeckVerdict.INVALID_FOR_PRESET, sentences(certain))
@@ -118,7 +118,7 @@ class MatchPreflight(
 
         // Then Forge's, since Phase 8 Amendment 3: which cards are
         // Contraptions or Attractions -- outside the 60–100 -- is Forge's
-        // reading of the card. §5.99 — the message that reaches a
+        // reading of the card. The message that reaches a
         // browser is ours; Forge's own diagnostics, paths and traces are
         // not forwarded.
         val built = buildWithOneRetry(deckId, entries) ?: return notChecked()
@@ -131,10 +131,10 @@ class MatchPreflight(
             )
         }
 
-        // Spec 0114 (W2-100): the card checker could not be asked, said once.
+        // The card checker could not be asked, said once.
         if (!built.checked) return notChecked()
 
-        // Spec 0259 item 9: the answer marks the deck's lines, cleared or set.
+        // The answer marks the deck's lines, cleared or set.
         markNotPlayable(deckId, built.unresolved.toSet())
         if (built.unresolved.isNotEmpty()) {
             return DeckCheck(DeckVerdict.NOT_PLAYABLE_YET, NOT_PLAYABLE_YET)
@@ -144,7 +144,7 @@ class MatchPreflight(
     }
 
     /**
-     * Spec 0126 -- the deck built in Forge, asked once more by itself when
+     * The deck built in Forge, asked once more by itself when
      * the first checker gave no answer (no DECK_BUILT: it died, stayed
      * silent or threw). A real answer, refusal or not, is never re-asked.
      * When the second try gets nothing too, its unchecked build (or null,
@@ -156,7 +156,7 @@ class MatchPreflight(
         deckId: UUID,
         entries: List<DeckEntry>,
     ): ForgeDeckBuild? {
-        // Spec 0241 -- what it threw was dropped here, so the lines below said "no answer" with no reason.
+        // What it threw was dropped here, so the lines below said "no answer" with no reason.
         val ask = {
             runCatching { resolver.buildDeck(entries) }
                 .onFailure {
@@ -177,11 +177,11 @@ class MatchPreflight(
         return second ?: first
     }
 
-    /** Spec 0114 (W2-106): one sentence per problem, joined with a space, never a semicolon chain. */
+    /** One sentence per problem, joined with a space, never a semicolon chain. */
     private fun sentences(violations: List<DeckViolation>) = violations.joinToString(" ") { it.detail }
 
     /**
-     * Spec 0259 item 9 -- each line of [deckId] marked not playable when the
+     * Each line of [deckId] marked not playable when the
      * engine could not build its card ([unresolved], by the names the deck
      * sent it), and unmarked otherwise; Deck Depot reads the mark.
      */
@@ -215,7 +215,7 @@ class MatchPreflight(
 
     companion object {
         /**
-         * Spec 0259 item 9 (Canvas 57 S17 A, W2-107 since Decision 125): the
+         * (W2-107 since Decision 125) the
          * Lobby's card names no cards; Deck Depot marks them.
          */
         const val NOT_PLAYABLE_YET = "Some cards in this deck can't be played yet. They're marked in Deck Depot."

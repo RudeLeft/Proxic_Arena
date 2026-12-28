@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0169 (Phase 12, Canvas 3, Decision 17) -- the first bug batch's page
+// The owner's choice: the first bug batch's page
 // halves: B1 the turn head's approved words, B4 the result banner over any
 // report (the report closes, the top layer rises), B6 the mode hint only when
 // passing is possible. The real game screen, its socket replaced, handed the
@@ -151,7 +151,7 @@ const fizzle = {
   cards: [{ id: "action:5:0", seat: 2, faceDown: true, known: false, to: "graveyard" }],
 };
 
-describe("F-0169-A · B1: the turn head reads the approved words on both seats", () => {
+describe("B1: the turn head reads the approved words on both seats", () => {
   it("'Your turn' to the active seat, 'Opponent's turn' to the other, a name only to a spectator", () => {
     // Each from a fresh page: the head's words roll over when the turn
     // changes, so a changed board holds both for a moment.
@@ -170,8 +170,8 @@ describe("F-0169-A · B1: the turn head reads the approved words on both seats",
   });
 });
 
-describe("F-0169-D · B4: the result banner closes any open report and rises above it", () => {
-  // Spec 0170 (Standard 1, move 3): the banner is in the game-state layer
+describe("B4: the result banner closes any open report and rises above it", () => {
+  // (Standard 1, move 3) the banner is in the game-state layer
   // (`.bf-gamestate`, LAYER.state) with the pause and away windows, not in a
   // raised top layer (0169's `.bf-top-over`).
   it("a report left open from an earlier turn: gone when the game ends, the banner in the game-state layer", () => {
@@ -181,7 +181,7 @@ describe("F-0169-D · B4: the result banner closes any open report and rises abo
     expect(c.querySelector(".gs-reveal")!.textContent).toContain("Abrade did nothing");
     // No game-state window while the game runs.
     expect(c.querySelector(".bf-gamestate .gs-over")).toBeNull();
-    // Bob concedes (a concession shows the banner at once, spec 0089).
+    // Bob concedes (a concession shows the banner at once).
     view.rerender(<GameScreen match={ended({ concededSeat: 2 })} me="u-1" onLeave={() => {}} />);
     send(state({ action: fizzle }));
     expect(c.querySelector(".gs-over")).toBeTruthy();
@@ -209,8 +209,8 @@ describe("F-0169-D · B4: the result banner closes any open report and rises abo
   });
 });
 
-describe("F-0169-F · B6: the mode hint speaks of passing only when passing is possible", () => {
-  it("a choice that must be made: no sentence (Amendment 1); an optional one: the passing sentence", () => {
+describe("B6: the mode hint speaks of passing only when passing is possible", () => {
+  it("a choice that must be made: no sentence; an optional one: the passing sentence", () => {
     expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
     expect(hintFor("chooseModeForAbility", 2, false)).toBe(
       "You may pass: then no option is chosen.",
@@ -224,7 +224,7 @@ describe("F-0169-F · B6: the mode hint speaks of passing only when passing is p
   });
 });
 
-describe("F-0169-H · Amendment 1 (Decision 23): a choose-one bubble says what the card says", () => {
+describe("a choose-one bubble says what the card says", () => {
   it("the header follows the card's own words, from how many the game asks for", () => {
     expect(modesHeading(1, 1, 2)).toBe("Choose one");
     expect(modesHeading(0, 1, 2)).toBe("Choose one");

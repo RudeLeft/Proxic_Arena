@@ -1,4 +1,4 @@
-// The Admin page's email account (spec 0014 amendment 1): its settings, and a test email.
+// The Admin page's email account: its settings, and a test email.
 
 import { adminAct, adminRead, str } from "./adminCall";
 

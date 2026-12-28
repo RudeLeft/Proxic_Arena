@@ -61,7 +61,7 @@ import kotlin.test.assertNotNull
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * P11-E10 -- a stale standing is never served. The server keeps the Hall
+ * A stale standing is never served. The server keeps the Hall
  * in memory; each trigger that changes what it is counted from is driven
  * here, after the kept copy is in place, and every place that serves the
  * Hall is then compared with a fresh reading of the database:

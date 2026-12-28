@@ -24,7 +24,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * P11-D3 -- history sent once: each connection is sent only the history
+ * History sent once: each connection is sent only the history
  * entries its page lacks, and the page's rebuild ([BoardHistory.rebuild],
  * the server's copy of `history.ts` `withHistory`) is the worker's board,
  * element for element, on every board, for every connection.

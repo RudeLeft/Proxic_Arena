@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// PHASE_11 P11-E7 -- the Admin page opens at once. It reads the open tab's
+// The Admin page opens at once. It reads the open tab's
 // list and one small overview (not all seven lists), keeps each list for
 // the tab, draws a kept list at once on a revisit or a tab click, reads
 // nothing while its browser tab is hidden, and after an admin action reads
@@ -155,7 +155,7 @@ afterEach(() => {
 
 const lists = () => asked.filter((a) => a.startsWith("/api/admin/")).map((a) => a.split("?")[0]);
 
-describe("the Admin page opens at once (P11-E7)", () => {
+describe("the Admin page opens at once", () => {
   it("reads the open tab's lists and the overview first, then the other tabs' lists behind", async () => {
     hold = () => true;
     draw();
@@ -236,7 +236,7 @@ describe("the Admin page opens at once (P11-E7)", () => {
     fireEvent.click(within(patLine).getByRole("button", { name: "Manage" }));
     hold = (url) => url === "/api/admin/accounts";
     fireEvent.click(screen.getByRole("button", { name: "Disable Account" }));
-    // Spec 0244: it asks first.
+    // It asks first.
     await settle();
     expect(document.querySelector(".pa-ask")!.textContent).toContain("Disable Pat's account?");
     fireEvent.click(screen.getByRole("button", { name: "Disable Account" }));

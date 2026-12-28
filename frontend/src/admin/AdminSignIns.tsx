@@ -14,12 +14,12 @@ const KIND_WORDS: Record<SignInEvent["kind"], string> = {
   THROTTLED: "Made to wait",
 };
 
-/** Spec 0232 -- "7:47 PM". */
+/** "7:47 PM". */
 const clock = (at: string) => gameTime(at);
 
 /**
- * Grouped by the name tried (spec 0010); a click shows that name's attempts.
- * Spec 0139 (review #19): the account's own name; what was typed, in grey,
+ * Grouped by the name tried; a click shows that name's attempts.
+ * (review #19) the account's own name; what was typed, in grey,
  * only when no account matches.
  */
 export function SignInsPanel({
@@ -47,7 +47,7 @@ export function SignInsPanel({
       )}
       <ul className="pa-admin-signins">
         {people.length > 0 && (
-          // Spec 0019 (12) — named columns, as Accounts has.
+          // Named columns, as Accounts has.
           <li className="pa-admin-list-head pa-admin-signin-line">
             <span>Name</span>
             <span>Result</span>

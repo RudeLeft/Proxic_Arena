@@ -6,7 +6,7 @@ import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Login attempt throttling — PHASE_03 §3.45–§3.47.
+ * Login attempt throttling.
  *
  * In-process and in-memory. §3.45 says so explicitly: at this
  * project's scale — five concurrent matches, two players — adding
@@ -78,7 +78,7 @@ class LoginThrottle(
         val elapsed = Duration.between(attempts.first, clock())
 
         if (elapsed >= window) {
-            // The window has passed; forget and start clean (§3.47).
+            // The window has passed; forget and start clean.
             failures.remove(key)
             return null
         }

@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 import javax.sql.DataSource
 
-// The email account, set on the Admin page — spec 0014 amendment 1
+// The email account, set on the Admin page
 // (owner 2026-10-25).
 //
 // The Email tab's settings win over the server's settings file
@@ -160,7 +160,7 @@ class MailSettings(
             }
         }
 
-    /** Spec 0305 -- a saved password goes only to the server and username it was typed for. */
+    /** A saved password goes only to the server and username it was typed for. */
     private fun wouldSendItElsewhere(input: MailSettingsInput): Boolean {
         val saved = stored()?.first?.takeIf { storedSealed() != null } ?: return false
         return !input.host.trim().equals(saved.host, ignoreCase = true) ||

@@ -33,7 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The authentication HTTP surface — PHASE_03 §3.41–§3.55.
+ * The authentication HTTP surface.
  *
  * Driven over real HTTP, because what matters here lives in the
  * protocol: which status code a failure gets, what the cookie
@@ -66,7 +66,7 @@ class AuthApiTest {
             dataRoot = "build/test-auth",
             // The test engine is not HTTPS, so a Secure cookie would be
             // dropped and every test here would fail for the wrong
-            // reason. Production keeps it on (§3.23).
+            // reason. Production keeps it on.
             secureCookies = false,
             databasePasswordValue = container!!.password,
             databaseUserValue = container!!.username,
@@ -131,7 +131,7 @@ class AuthApiTest {
             val response = login()
 
             val session = response.rawCookie(SESSION_COOKIE)!!
-            // §3.24 — JavaScript must not be able to read the session
+            // JavaScript must not be able to read the session
             // token. The CSRF token is deliberately readable, because
             // the page has to echo it in a header.
             assertTrue(session.contains("HttpOnly", ignoreCase = true), session)
@@ -142,7 +142,7 @@ class AuthApiTest {
     @Test
     fun `the session cookie carries Secure when configured`() =
         testApplication {
-            // §3.22, §3.23 — production sets Secure even though the
+            // Production sets Secure even though the
             // tunnel's origin leg is plain HTTP.
             seedUser()
             application { module(config().copy(secureCookies = true)) }
@@ -163,7 +163,7 @@ class AuthApiTest {
     @Test
     fun `a wrong password and an unknown user give the same answer`() =
         testApplication {
-            // §3.42-§3.44 — identical status, identical body. Anything
+            // Identical status, identical body. Anything
             // else is a username oracle.
             seedUser()
             application { module(config()) }
@@ -184,7 +184,7 @@ class AuthApiTest {
     @Test
     fun `repeated failures are throttled, then allowed again`() =
         testApplication {
-            // §3.45-§3.47 — throttled, never locked.
+            // Throttled, never locked.
             seedUser()
             application { module(config()) }
 
@@ -278,7 +278,7 @@ class AuthApiTest {
     @Test
     fun `me reports an unauthenticated caller without erroring`() =
         testApplication {
-            // §3.49 — the page uses this to decide whether to show a
+            // The page uses this to decide whether to show a
             // login form. A 401 here would make "signed out" look like
             // "broken". Since 2026-10-24 it says nothing at all (204):
             // a stranger is told nothing (owner).
@@ -371,7 +371,7 @@ class AuthApiTest {
     @Test
     fun `a mutating request without the CSRF header is refused`() =
         testApplication {
-            // §3.50-§3.52. The cookie alone is not enough: a cross-site
+            // The cookie alone is not enough: a cross-site
             // attacker can make the browser SEND it but cannot read it
             // to set the header.
             seedUser()
@@ -423,7 +423,7 @@ class AuthApiTest {
             assertTrue(ok.bodyAsText().contains("Eric"))
         }
 
-    /** Spec 0041 — a display name is required and at most 12 characters. */
+    /** A display name is required and at most 12 characters. */
     @Test
     fun `a display name must be 1 to 12 characters`() =
         testApplication {
@@ -446,7 +446,7 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.UnprocessableEntity, long.status)
             assertTrue(long.bodyAsText().contains("at most 12 characters"), long.bodyAsText())
             assertEquals(HttpStatusCode.UnprocessableEntity, rename("   ").status, "required")
-            // Spec 0154 decision 1: a name another account has, in any capitals.
+            // The owner's choice: a name another account has, in any capitals.
             Database.connect(config())!!.use { Accounts(it.dataSource()).createUser("Other", password, Role.PLAYER) }
             val taken = rename(" OTHER ")
             assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
@@ -456,7 +456,7 @@ class AuthApiTest {
             )
         }
 
-    /** Spec 0006 — an avatar from the owner's set is saved; anything else is refused. */
+    /** An avatar from the owner's set is saved; anything else is refused. */
     @Test
     fun `an avatar from the set is saved and listed, and anything else is refused`() =
         testApplication {
@@ -493,7 +493,7 @@ class AuthApiTest {
     @Test
     fun `a request from a foreign origin is refused`() =
         testApplication {
-            // §3.53 — a second, independent gate. Either check alone has
+            // A second, independent gate. Either check alone has
             // known weaknesses; together they cover each other.
             seedUser()
             application { module(config().copy(publicOrigin = "https://proxic.barnflix.net")) }
@@ -535,7 +535,7 @@ class AuthApiTest {
         }
     }
 
-    // --- the deck API is now protected (PHASE 3 AMENDMENT 1) --------
+    // --- the deck API is now protected --------
 
     @Test
     fun `deck endpoints require a session`() =
@@ -643,7 +643,7 @@ class AuthApiTest {
         }
 
     /**
-     * Spec 0060 F-0060-B -- an answer under /assets that is not a success is
+     * An answer under /assets that is not a success is
      * never kept: not the gate's refusal, not a missing file (signed in or
      * not). A kept failure outlived an update's restart. A signed-in page's
      * missing file used to say "immutable" for a year.
@@ -673,16 +673,16 @@ class AuthApiTest {
                 listOf("private, max-age=31536000, immutable"),
                 found.headers.getAll(HttpHeaders.CacheControl),
             )
-            // The sign-in screen's own files: the same for everyone, kept by anyone (P11-E3).
+            // The sign-in screen's own files: the same for everyone, kept by anyone.
             val open = client.get("/assets/entry.js")
             assertEquals(HttpStatusCode.OK, open.status)
             assertEquals(listOf("public, max-age=31536000, immutable"), open.headers.getAll(HttpHeaders.CacheControl))
         }
 
-    // --- logout-all (§3.34) -----------------------------------------
+    // --- logout-all -----------------------------------------
 
     /**
-     * P3-I — every session, not just this one.
+     * Every session, not just this one.
      *
      * Three sessions are opened deliberately: a "logout-all" that
      * only ended the caller's own session would pass a one-session

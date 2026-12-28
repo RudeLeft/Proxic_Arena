@@ -4,13 +4,13 @@ import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 
-// Spec 0155 Amendment 1 — the running Discord, swapped when Admin's Discord
+// The running Discord, swapped when Admin's Discord
 // box is saved: the old DiscordVoice (its tables' thread and its live
 // connection) is stopped and a new one started with the new settings, or
 // none at all after "Turn Discord off". No restart.
 //
 // Rooms and games never wait on this. The lobby reaches Discord only through
-// [nudge], [view] and (spec 0156) [players], which read [current] (one
+// [nudge], [view] and [players], which read [current] (one
 // volatile field) and never take the lock a Save holds; a Save itself only
 // stops threads and starts new ones, which wait for nothing. Channels already made stay in Discord
 // (the setup guide says so): the next DiscordVoice adopts any still named
@@ -23,9 +23,9 @@ class DiscordSwitch(
     private val log: Logger,
     /** Every lobby page is told: the voice view changed, or Discord went (available false). */
     private val tell: (VoiceView) -> Unit,
-    /** Spec 0156 — one player's pages are told where they are in voice (theirs alone). */
+    /** One player's pages are told where they are in voice (theirs alone). */
     private val tellYou: (UUID, VoiceYou) -> Unit = { _, _ -> },
-    /** Spec 0156 — the address Discord sends a linking player back to (the Admin box shows it). */
+    /** The address Discord sends a linking player back to (the Admin box shows it). */
     private val redirectUrl: String = "",
 ) {
     /** The running Discord; null when not set up or turned off. */
@@ -52,7 +52,7 @@ class DiscordSwitch(
 
     fun settingsView(): DiscordSettingsView = settings.view(status()).copy(redirectUrl = redirectUrl)
 
-    /** Spec 0156 — Link Discord and the moves, through whichever Discord runs now. */
+    /** Link Discord and the moves, through whichever Discord runs now. */
     val players = DiscordPlayers(this)
 
     /** Saves and, when accepted, switches to the new settings at once. */
@@ -113,7 +113,7 @@ class DiscordSwitch(
 }
 
 /**
- * Spec 0156 — Link Discord and the bot's moves, through whichever Discord
+ * Link Discord and the bot's moves, through whichever Discord
  * runs now (DiscordSwitch swaps it on a Save). Nothing when Discord is off.
  */
 class DiscordPlayers(

@@ -47,7 +47,7 @@ public final class QuestionFacts {
         return costs.get(actionId);
     }
 
-    /** Spec 0057, item 5 -- what each option of a play-or-discard card does with it. Same lifetime. */
+    /** What each option of a play-or-discard card does with it. Same lifetime. */
     volatile java.util.Map<String, com.google.gson.JsonObject> uses = java.util.Map.of();
 
     public void offerUses(java.util.Map<String, com.google.gson.JsonObject> byId) {
@@ -59,7 +59,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0057, item 7 -- a reveal about to be made as a COST: the cards the
+     * A reveal about to be made as a COST: the cards the
      * payer chose, who pays, and for what. Forge shows them to the other
      * players right after (CostReveal), and their controllers word that
      * reveal from this. Cleared with the next question.
@@ -85,7 +85,7 @@ public final class QuestionFacts {
     volatile java.util.Map<String, String> unavailable = java.util.Map.of();
 
     /**
-     * Spec 0183 -- the permanents tapped for convoke, improvise or waterbend
+     * The permanents tapped for convoke, improvise or waterbend
      * ([how]) for [paidFor], so its mana payment can say why they can't be
      * taken back there (Forge taps them before the mana is asked).
      */
@@ -99,7 +99,7 @@ public final class QuestionFacts {
         convokedFor = paidFor;
     }
 
-    /** Spec 0183 -- card id to "convoke" / "improvise" / "waterbend", for [paidFor] only. */
+    /** Card id to "convoke" / "improvise" / "waterbend", for [paidFor] only. */
     public java.util.Map<Integer, String> convoked(Object paidFor) {
         return paidFor != null && paidFor == convokedFor ? convoked : java.util.Map.of();
     }
@@ -112,7 +112,7 @@ public final class QuestionFacts {
         return unavailable;
     }
 
-    /** Phase 9 W-16 -- each permanent's abilities NOT offered now, by
+    /** Each permanent's abilities NOT offered now, by
      *  object id: [label, why] pairs. Same lifetime as unavailable. */
     volatile java.util.Map<String, java.util.List<String[]>> notNow = java.util.Map.of();
 
@@ -125,7 +125,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0097, items 5 and 6 -- why the game refused the answer just
+     * Why the game refused the answer just
      * given (an attack or a block a rule forbids, a name the card won't
      * accept): said once, on the question asked again, where the player
      * acted (the combat button's note, the naming window). Never a notice.
@@ -136,7 +136,7 @@ public final class QuestionFacts {
         refused.put(seat, words);
     }
 
-    /** Spec 0125, item 1 -- lone blocks refused for menace, for every board of the next round. */
+    /** Lone blocks refused for menace, for every board of the next round. */
     final java.util.List<BlockRefusals.Refused> blockRefusedNow = new java.util.ArrayList<>();
 
     public void offerBlockRefused(BlockRefusals.Refused refusal) {
@@ -145,12 +145,12 @@ public final class QuestionFacts {
         }
     }
 
-    /** Spec 0097 -- the refusal for [seat]'s question being sent now, once; null when none. */
+    /** The refusal for [seat]'s question being sent now, once; null when none. */
     public String takeRefused(int seat) {
         return refused.remove(seat);
     }
 
-    /** Phase 9 Amendment 13 (items 8, 9) -- the mana still due, "{1}{R}", for
+    /** The mana still due, "{1}{R}", for
      *  the payment question it was set for; null otherwise. */
     volatile String owing;
 
@@ -172,7 +172,7 @@ public final class QuestionFacts {
     volatile com.google.gson.JsonObject subject = null;
 
     /**
-     * Spec 0173 (Decision 35) -- the subject's ability (its root), to tell
+     * The owner's choice: the subject's ability (its root), to tell
      * whether the question belongs to the stack entry that is resolving.
      * Same lifetime as [subject].
      */
@@ -183,7 +183,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 2) -- the role of a
+     * (proposal 3d rule 2) the role of a
      * yes/no question's option, from the worker's own option ids
      * (YesOrNo#askYesNo, MatchCostDecision's "Pay the cost"): "yes",
      * "no", or null for any other option.
@@ -201,7 +201,7 @@ public final class QuestionFacts {
     /**
      * The same, for a question about ANOTHER player's card (an Edict asks
      * its target): named as [viewer] may know it, so a face-down source
-     * stays "Face-down" (P6-I). Null: the asker's own card, its real name.
+     * stays "Face-down". Null: the asker's own card, its real name.
      */
     public void offerSubject(forge.game.spellability.SpellAbility sa, forge.game.player.PlayerView viewer) {
         if (sa == null || sa.getHostCard() == null) {
@@ -213,13 +213,13 @@ public final class QuestionFacts {
         com.google.gson.JsonObject about = new com.google.gson.JsonObject();
         about.addProperty("name", viewer == null && !CardNames.effectPiece(card)
                 ? card.getName() : CardNames.nameFor(card, viewer));
-        // Spec 0172 (Decision 31) -- by the root ability: a modal spell's chosen
+        // The owner's choice: by the root ability: a modal spell's chosen
         // mode (Abrade) and a spell's second part (Arc Trail's "another
         // target") are the spell's, so their windows sit short beside its big
         // card and Cancel says "Cancel Abrade", not "The ability is not used".
         forge.game.spellability.SpellAbility root = sa.getRootAbility() == null ? sa : sa.getRootAbility();
         about.addProperty("kind", root.isSpell() ? "spell" : root.isTrigger() ? "trigger" : "ability");
-        // Spec 0172 (Decision 31) -- an equip (or fortify) ability by its
+        // The owner's choice: an equip (or fortify) ability by its
         // keyword, so its window's title is "Equip Bonesplitter", never its
         // sentence twice (Forge's own fact: SpellAbility#isEquip).
         if (sa.isEquip()) {
@@ -227,24 +227,24 @@ public final class QuestionFacts {
         } else if (sa.isKeyword(forge.game.keyword.Keyword.FORTIFY)) {
             about.addProperty("keyword", "Fortify");
         } else if (sa.isForetelling()) {
-            // Spec 0258 item 19 (Decision 125) -- foretelling is a special
+            // The owner's choice: foretelling is a special
             // action, not an ability: "Foretell" on its card and its Cancel.
             about.addProperty("keyword", "Foretell");
         }
-        // Spec 0057, item 6 -- WHICH card, so the window can sit by it: a
+        // WHICH card, so the window can sit by it: a
         // card on the battlefield (public), or the asker's own in hand.
         forge.game.zone.ZoneType zone = card.getZone() == null ? null : card.getZone().getZoneType();
         if (zone == forge.game.zone.ZoneType.Battlefield
                 || (viewer == null && zone == forge.game.zone.ZoneType.Hand)) {
             about.addProperty("card", "card:" + card.getId());
         } else if (viewer == null && castFromHand(gameHost.game, card, zone)) {
-            // Spec 0173 (Decision 35) -- a spell from the asker's hand, moved
+            // The owner's choice: a spell from the asker's hand, moved
             // to the stack zone but not yet an entry (Abrade's "Choose one"):
             // the asker's page still draws it in the hand, lifted, until the
             // casting card arrives. The asker's own card only.
             about.addProperty("card", "card:" + card.getId());
         }
-        // Spec 0173 (Decision 39) -- what EVERYONE can see the question is
+        // The owner's choice: what EVERYONE can see the question is
         // about, for the other players' waiting line and ring: a face-up card
         // on the battlefield, or the spell being cast (in the stack zone, not
         // yet on the stack). Never a card in a hand, never a face-down card.
@@ -267,7 +267,7 @@ public final class QuestionFacts {
         subjectAbility = root;
     }
 
-    /** Spec 0243 (Decision 106, S7 A) -- while a vote is asked: the voting ability, and the seat whose vote it is. */
+    /** The owner's choice: while a vote is asked: the voting ability, and the seat whose vote it is. */
     forge.game.spellability.SpellAbility voteFor = null;
     int voteSeat = 0;
     forge.game.player.PlayerView voteViewer = null;
@@ -279,7 +279,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0243 (Decision 106, S3 C) -- the cost about to be paid: its asker,
+     * The owner's choice: the cost about to be paid: its asker,
      * handed from getCostDecisionMaker to orderCosts, the one call Forge makes
      * between the two (CostPayment#payCost). [next] null takes it.
      */
@@ -292,7 +292,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0243 -- while one choice of a cost with several parts is asked: the
+     * While one choice of a cost with several parts is asked: the
      * question naming the whole cost ("Pay 1 life and sacrifice which
      * creature?") and its line. To the asking seat only, with the question.
      */
@@ -305,7 +305,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0243 -- the permanents the cost being paid will tap: its own {T},
+     * The permanents the cost being paid will tap: its own {T},
      * and those picked to be tapped. They can't make mana for it (CR 601.2h: a
      * tapped permanent can't be tapped to pay). Set as the mana of a cost is
      * asked for, and read once by that payment.
@@ -323,8 +323,8 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0176 (Standard 4 item 3: Cancel "saying what comes back", Gate 6
-     * I-6) -- what backing out gives back, from the mana already paid for
+     * (Standard 4 item 3: Cancel "saying what comes back", Gate 6
+     * I-6) what backing out gives back, from the mana already paid for
      * [root] (Forge's ManaRefundService: an ability it can undo untaps its
      * card and takes its mana back; one it can't, a Treasure sacrificed or a
      * pain land's damage, keeps its card as it is and its mana floats in the
@@ -359,7 +359,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0180 (Decision 55) -- this question's "no" cancels the cast (a
+     * The owner's choice: this question's "no" cancels the cast (a
      * spell's first "Choose one"): `cancel` "cast". Asked before anything is
      * paid, so it says nothing was: a payment backed out of earlier leaves
      * its mana abilities on the ability until the next payment starts
@@ -370,7 +370,7 @@ public final class QuestionFacts {
         backsOutOfCast(subject, card);
     }
 
-    /** Spec 0180 -- [subjectBacksOutOfCast]'s facts on [about] (null: nothing asked about). */
+    /** [subjectBacksOutOfCast]'s facts on [about] (null: nothing asked about). */
     public static void backsOutOfCast(com.google.gson.JsonObject about, forge.game.card.Card card) {
         if (about != null) {
             about.remove("untap");
@@ -385,7 +385,7 @@ public final class QuestionFacts {
         }
     }
 
-    /** Spec 0176 -- one more fact on the subject of the question being asked (Targets#subjectStops). */
+    /** One more fact on the subject of the question being asked (Targets#subjectStops). */
     public void subjectSays(String key, String value) {
         com.google.gson.JsonObject now = subject;
         if (now != null) {
@@ -394,7 +394,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0173 (Decision 39) -- "card:N" for a face-up card on the
+     * The owner's choice: "card:N" for a face-up card on the
      * battlefield, "casting" for the face-up spell being cast; null for
      * anything a player other than its controller may not see.
      */
@@ -412,7 +412,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0173 (Decision 35) -- a spell being cast from its controller's
+     * The owner's choice: a spell being cast from its controller's
      * hand: in the stack zone, cast from the hand, not yet on the stack.
      */
     static boolean castFromHand(Game g, forge.game.card.Card card, forge.game.zone.ZoneType zone) {
@@ -440,7 +440,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0173 (Decision 35) -- the stack entry ("stack:N") the question
+     * The owner's choice: the stack entry ("stack:N") the question
      * belongs to while it resolves: the top of a resolving stack, when the
      * question names no subject or its subject is that entry (the same
      * ability, or the same card's). Null otherwise. Public: the entry is on
@@ -484,13 +484,13 @@ public final class QuestionFacts {
         com.google.gson.JsonObject about = new com.google.gson.JsonObject();
         about.addProperty("name", card.getName());
         about.addProperty("kind", "card");
-        // Spec 0057, item 6 -- the card the player is playing (getAbilityToPlay):
+        // The card the player is playing (getAbilityToPlay):
         // their own, on the battlefield or in their hand.
         forge.game.zone.ZoneType zone = card.getZone() == null ? null : card.getZone().getZoneType();
         if (zone == forge.game.zone.ZoneType.Battlefield || zone == forge.game.zone.ZoneType.Hand) {
             about.addProperty("card", "card:" + card.getId());
         }
-        // Spec 0173 (Decision 39) -- a face-up battlefield card is seen by all.
+        // The owner's choice: a face-up battlefield card is seen by all.
         String seen = zone == forge.game.zone.ZoneType.Battlefield ? seenSubject(gameHost.game, card, zone) : null;
         if (seen != null) {
             about.addProperty("seen", seen);
@@ -499,7 +499,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0203 (Decisions 72 and 73) -- a payment Forge asks for on an
+     * The owner's choice: a payment Forge asks for on an
      * ability that does not say what it is for: an attack or block tax (an
      * empty ability hosted by the creature) or an "unless" paid for another
      * player's spell. While [sa] is paid, its question's subject is dressed
@@ -530,12 +530,12 @@ public final class QuestionFacts {
         dressPayer = facts == null ? null : payer;
     }
 
-    /** Spec 0203 -- [paidFor]'s payment is a tax (its payments say `kind` "tax"). */
+    /** [paidFor]'s payment is a tax (its payments say `kind` "tax"). */
     boolean payingTax(forge.game.spellability.SpellAbility paidFor) {
         return paidFor != null && paidFor == dressedFor && dress != null && dressReplaces;
     }
 
-    /** Spec 0203 -- dress the subject of [paidFor]'s payment question. Set after offerSubject and offerPurpose. */
+    /** Dress the subject of [paidFor]'s payment question. Set after offerSubject and offerPurpose. */
     public void dressPayment(forge.game.spellability.SpellAbility paidFor) {
         com.google.gson.JsonObject facts = dress;
         if (facts == null || paidFor == null || paidFor != dressedFor) {
@@ -544,7 +544,7 @@ public final class QuestionFacts {
         com.google.gson.JsonObject now = subject;
         if (dressReplaces || now == null) {
             com.google.gson.JsonObject about = facts.deepCopy();
-            // What backing out gives back stays the payment's own (spec 0176).
+            // What backing out gives back stays the payment's own.
             if (now != null) {
                 for (String key : new String[] {"untap", "kept"}) {
                     if (now.has(key)) {
@@ -586,7 +586,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0061, item 5 -- what the mana for an ability is for: the window
+     * What the mana for an ability is for: the window
      * says "Pay {R} " + `pay` ("to cycle Forgotten Cave"), and `then`
      * under it. Set after offerSubject.
      */
@@ -602,7 +602,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0057, item 3 -- a cost the player chooses to pay: the button's
+     * A cost the player chooses to pay: the button's
      * word ("Sacrifice") and what the ability does, for the window's line.
      * Set after offerSubject.
      */
@@ -618,7 +618,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0172 (Decision 31) -- what an optional trigger does, in the card's
+     * The owner's choice: what an optional trigger does, in the card's
      * own words, for its yes/no window. Set after offerSubject; empty is nothing.
      */
     public void offerEffect(String effect) {
@@ -630,7 +630,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Phase 9 W-06 -- the question's subject is copy [number] of [total]
+     * The question's subject is copy [number] of [total]
      * copies of one trigger going on the stack together, so the page can
      * offer one answer for them all. Set after offerSubject.
      */
@@ -644,7 +644,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0070 -- a cost paid card by card: what it does to the cards
+     * A cost paid card by card: what it does to the cards
      * picked so far, and which they are (CostPicks.picking). With the
      * question, to the asking seat only. Set after offerSubject; cleared
      * per question, as the facts above.
@@ -663,7 +663,7 @@ public final class QuestionFacts {
         return subject;
     }
 
-    /** Spec 0005 -- this priority question is a response window. Cleared per question. */
+    /** This priority question is a response window. Cleared per question. */
     volatile boolean responseWindow = false;
 
     public void offerResponseWindow(boolean window) {
@@ -675,7 +675,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0001 D3 -- the cards a question is about that no zone shows
+     * The cards a question is about that no zone shows
      * this player: a scry's or a surveil's top cards, as pictures. Each is
      * described exactly as a snapshot would describe it to [viewer], so a
      * card Forge has not let them look at goes out nameless (HID). Only
@@ -699,7 +699,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Spec 0112 -- an "each player" sacrifice's facts (SacrificeTurns#facts):
+     * An "each player" sacrifice's facts (SacrificeTurns#facts):
      * `nextSeats` for the server only, `earlier` with the question to the
      * asked seat. Set for all of one player's picks and cleared after them
      * (in a finally), as `looking` is, not per question.
@@ -745,10 +745,10 @@ public final class QuestionFacts {
             java.util.regex.Pattern.compile("(card|stack|player):(\\d+)$");
 
     /**
-     * §7.61 B5 -- the object an option is about, so a board can answer by
+     * The object an option is about, so a board can answer by
      * clicking it: "card:N", "stack:N" or "player:SEAT". The worker owns
      * its option ids, so reading them here is not the client parsing
-     * them (§1.34). A player is named by SEAT: Forge's own player number
+     * them. A player is named by SEAT: Forge's own player number
      * (in "target:player:0") is not one.
      */
     public String objectIdOf(String actionId) {

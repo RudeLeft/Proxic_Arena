@@ -1,4 +1,4 @@
-// Spec 0230 (Phase 12 Decision 100) -- words when a picture fails.
+// The owner's choice: words when a picture fails.
 //
 // The server sends every card's rules text (`rulesText`), pictured or not.
 // A card picture that does not load (an <img> at /api/pictures/<sha> that
@@ -10,7 +10,7 @@
 // counts. A close-up's sharp copy (`?size=full`) failing is not a failure of
 // the picture: the table copy stays (closeUp.tsx).
 //
-// Spec 0233 -- the same record serves the pages outside the game: the Deck
+// The same record serves the pages outside the game: the Deck
 // Depot's cards, tokens and close-up draw a failed picture's words through
 // `CardPicture` (cardPicture.tsx), which asks `usePictureFailed`.
 
@@ -78,7 +78,7 @@ export function usePictureFailures(): number {
 }
 
 /**
- * Spec 0233 -- whether the card picture at [src] (a table copy,
+ * Whether the card picture at [src] (a table copy,
  * `/api/pictures/<sha>`) has failed to load on this page; listens while
  * mounted, so the caller redraws the moment it does. False while it is still
  * loading, and for any address that is not a card picture.
@@ -89,7 +89,7 @@ export function usePictureFailed(src: string | null | undefined): boolean {
   return sha !== null && failed.has(sha);
 }
 
-/** Spec 0233 -- an <img>'s own `error` (onError): its picture is remembered as failed. */
+/** An <img>'s own `error` (onError): its picture is remembered as failed. */
 export function notePictureError(image: HTMLImageElement): void {
   const sha = failedSha(image.getAttribute("src") ?? "");
   if (sha) pictureFailed(sha);

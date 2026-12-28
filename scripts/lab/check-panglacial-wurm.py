@@ -145,7 +145,7 @@ for line in Frames(proc):
     options = frame.get("options", [])
     labels = [o.get("label") or "" for o in options]
     pick = None
-    # Spec 0113 (W1-249): the card's name is its own field, not Forge's "Name (N)->" before the words.
+    # The card's name is its own field, not Forge's "Name (N)->" before the words.
     stack = [(x.get("name") or "") + " " + x.get("description", "") for x in state.get(seat, {}).get("stack", [])]
 
     if dkind == "chooseSpellAbilityToPlay":
@@ -176,7 +176,7 @@ for line in Frames(proc):
                 pick = on("hand", "Forest", play_land=True)
 
     elif dkind in ("confirmAction", "confirmPayment") and seat == found["cracked_by"]:
-        # The question is the prompt (spec 0221; it once came as the
+        # The question is the prompt (it once came as the
         # affirmative OPTION's label, "Yes — Do you want to play
         # Panglacial Wurm?"): both are read.
         asks_wurm = WURM in prompt or any(WURM in label for label in labels)
@@ -189,7 +189,7 @@ for line in Frames(proc):
         elif asks_wurm:
             # Forge offers EVERY Wurm in the library, one after
             # another. One is the scenario; the mana is spent.
-            # Spec 0221 -- the no by its role, whatever its words.
+            # The no by its role, whatever its words.
             pick = next((o for o in options if o.get("role") == "no"), None)
         else:
             pick = options[0] if options else None   # yes: sacrifice the Wilds

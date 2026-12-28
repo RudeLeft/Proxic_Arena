@@ -42,11 +42,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * P11-D4 (spec 0117, F-0117-A, F-0117-B) -- only what changed. A delta made
+ * Only what changed. A delta made
  * from the board a connection was last sent, applied to that board as the
  * page does, is the new board exactly; whole boards go when the spec says;
  * the shared fixtures are made and applied as the page and the Lab gate make
- * them; every id a delta names is in its base or its new board (P11-R4).
+ * them; every id a delta names is in its base or its new board.
  */
 class BoardDeltaTest {
     private val fixtures = File("../protocol/fixtures/delta")
@@ -146,7 +146,7 @@ class BoardDeltaTest {
         val delta = BoardDelta.diff(base, board)
         val keep = board.filterKeys { it !in HISTORY_KEYS && it != KEPT_KEY }
         assertEquals(JsonObject(keep), BoardDelta.apply(base, delta))
-        // P11-R4: a delta may name an id only if its base or its new board names it.
+        // A delta may name an id only if its base or its new board names it.
         assertTrue((ids(delta) - ids(base) - ids(board)).isEmpty(), "a delta names only ids its two boards name")
     }
 
@@ -499,7 +499,7 @@ class BoardDeltaTest {
         }
 
     /**
-     * Spec 0260 item 5 (C-03) -- a seat's board, hand and all, reaches that
+     * A seat's board, hand and all, reaches that
      * seat and no spectator: a spectator already watching is sent nothing
      * by a seat's snapshot or delivery, only the public board.
      */
@@ -595,7 +595,7 @@ class BoardDeltaTest {
     ) = board.getValue(key).jsonPrimitive.long
 
     /**
-     * Spec 0246: what live spectators are sent now against what they were
+     * What live spectators are sent now against what they were
      * sent before, over the recorded games: the same changes through the same
      * hub, for one there from the start, one whose line is slow, one who
      * arrives in the middle and one whose line broke and who is caught up.

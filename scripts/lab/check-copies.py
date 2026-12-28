@@ -1,4 +1,4 @@
-"""Spec 0079 -- creature copies, copied spells, and spells that fizzle
+"""Creature copies, copied spells, and spells that fizzle
 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-copies.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -425,7 +425,7 @@ def storm():
 
 
 def putting_on(w, seat, sources, copies, found):
-    """Spec 0082 -- the copies on their way onto the stack, as [seat] saw them:
+    """The copies on their way onto the stack, as [seat] saw them:
     never in `casting` (they are not cast); in `copying`, counting up 1 -> N
     with the one asked "new target?" marked `aiming`, each naming the
     original's entry; one batch (`group`) the same in `copying` and on the
@@ -467,7 +467,7 @@ def putting_on(w, seat, sources, copies, found):
 
 
 def storm_split():
-    """Spec 0082 -- Grapeshot with storm 4 at Bob, two copies at Bob and two at
+    """Grapeshot with storm 4 at Bob, two copies at Bob and two at
     his Grizzly Bears: two groups of two (the same batch), the Bears die."""
     st = {"thopters": 0, "grape": False, "asked": 0}
 
@@ -551,7 +551,7 @@ def storm_split():
 
 
 def resonator():
-    """Spec 0082 -- Strionic Resonator copies Flametongue Kavu's trigger (at Bob's
+    """Strionic Resonator copies Flametongue Kavu's trigger (at Bob's
     Serra Angel); the copy aims at his Grizzly Bears. The copy is a stack entry
     marked `copy`, naming the trigger's entry; on its way it is in `copying`."""
     st = {"reso": False, "ftk": False, "copy": False, "asked": 0}

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0231 (Phase 12 Decision 99) -- one window shell. Every game window is
+// The owner's choice: one window shell. Every game window is
 // drawn by `WindowShell` (GameWindow.tsx); here each one, drawn as the catalog
 // draws it, is checked to keep Tab inside and to fade with Peek -- the two
 // things the second deep dive could not say of the hand-built copies.
 //
-// F-0231-A  every window drawn by the shell: its frame, Tab held inside, Peek fades it.
-// F-0231-B  the shell's own work: Escape at its place, a close-up's click-away, the placement.
-// F-0231-C  one button set: WindowButton's looks are the classes the sheet draws.
+// every window drawn by the shell: its frame, Tab held inside, Peek fades it.
+// the shell's own work: Escape at its place, a close-up's click-away, the placement.
+// one button set: WindowButton's looks are the classes the sheet draws.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -122,7 +122,7 @@ function drawEntry(id: string): HTMLElement {
   ).container;
 }
 
-describe("F-0231-A · every game window is drawn by the one shell", () => {
+describe("every game window is drawn by the one shell", () => {
   it("every frame in FRAMES is one of these windows' (none left out of the check)", () => {
     expect(new Set(WINDOWS.map((w) => w.frame))).toEqual(new Set(Object.keys(FRAMES)));
   });
@@ -151,7 +151,7 @@ describe("F-0231-A · every game window is drawn by the one shell", () => {
   }
 });
 
-describe("F-0231-B · the shell owns Escape, the click-away and the placement", () => {
+describe("the shell owns Escape, the click-away and the placement", () => {
   it("Escape closes the window at its place in the one order; a backdrop click closes it, a click inside does not", () => {
     const close = vi.fn();
     const c = render(
@@ -186,7 +186,7 @@ describe("F-0231-B · the shell owns Escape, the click-away and the placement", 
   });
 });
 
-describe("F-0231-C · one button set", () => {
+describe("one button set", () => {
   it("WindowButton draws the window button's classes by its look, and is always type=button", () => {
     const c = render(
       <>
@@ -198,7 +198,7 @@ describe("F-0231-C · one button set", () => {
     ).container;
     expect([...c.querySelectorAll("button")].map((b) => [b.className, b.type])).toEqual([
       ["gs-win-btn gs-win-btn-main", "button"],
-      // Spec 0267 item 15: two looks, two names; the decline is the second look, marked.
+      // Two looks, two names; the decline is the second look, marked.
       ["gs-win-btn gs-win-btn-second", "button"],
       ["gs-win-btn gs-win-btn-second gs-win-decline", "button"],
       ["gs-win-btn gs-win-btn-second gs-reveal-close", "button"],

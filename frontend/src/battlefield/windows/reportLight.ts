@@ -1,9 +1,9 @@
-// Spec 0103, items 1 and 2 (owner 2026-11-17, Q1 C and Q2 A; the dim canvas
+// (owner 2026-11-17, Q1 C and Q2 A; the dim canvas
 // "deep3-dim-1117", option B; the link, option A of the build's CONFLICT,
-// owner 2026-11-18) -- a report window points at the table.
+// owner 2026-11-18) a report window points at the table.
 //
-// Spec 0109, item 13 (canvas "13" option A; the read-through removed, owner
-// 2026-11-20): a click on a card picture in the full report (no longer any
+// (canvas "13" option A; the read-through removed, owner
+// 2026-11-20) a click on a card picture in the full report (no longer any
 // pointing, row or read-through) dims everything on the table and
 // the piles with the split-second dim, brightness(0.45) saturate(0.4) (CSS:
 // .gs-report-pointing), except that card where it lies now: the card itself
@@ -11,7 +11,7 @@
 // shows it), else the pile tile it went to (a graveyard, exile, a library --
 // a card the viewer cannot see lights its tile instead). One class on the
 // game screen, and one on each card or tile kept bright: no style per card,
-// and nothing about the seats is redrawn (spec 0103, Risks: speed).
+// and nothing about the seats is redrawn (Risks: speed).
 //
 // Not while choosing (Decided 1): only a report window's picture click calls it.
 

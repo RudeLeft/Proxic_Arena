@@ -67,7 +67,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The match routes — PHASE_06 §6.10, §6.11, §6.108, §6.114.
+ * The match routes
  *
  * The launcher has its own tests; these cover what only a route
  * decides: who is let in, what the browser is allowed to say, and
@@ -270,7 +270,7 @@ class MatchRoutesTest {
             }
         }
 
-    /** Spec 0035 — one stops rule for everyone: there are no stops to read or save. */
+    /** One stops rule for everyone: there are no stops to read or save. */
     @Test
     fun `there are no stop settings to read or save`() =
         testApplication {
@@ -288,7 +288,7 @@ class MatchRoutesTest {
             assertTrue(!saved.status.isSuccess(), "PUT stops answered ${saved.status}")
         }
 
-    /** §3.51 — and a mutation needs the CSRF pair, not just a session. */
+    /** And a mutation needs the CSRF pair, not just a session. */
     @Test
     fun `launching without the CSRF header is refused`() =
         testApplication {
@@ -306,7 +306,7 @@ class MatchRoutesTest {
 
     // --- launching ------------------------------------------------------------
 
-    /** §6.10 — the host launches, and gets the match back. */
+    /** The host launches, and gets the match back. */
     @Test
     fun `the host launches a prepared setup`() =
         testApplication {
@@ -373,7 +373,7 @@ class MatchRoutesTest {
             assertEquals(listOf(MatchStatus.LAUNCHING), told, "one that fails does not stop the other")
         }
 
-    /** §6.11 — a participant who is not the host cannot start it. */
+    /** A participant who is not the host cannot start it. */
     @Test
     fun `a non-host cannot launch`() =
         testApplication {
@@ -392,7 +392,7 @@ class MatchRoutesTest {
         }
 
     /**
-     * §6.10 — the browser supplies ONLY the setup reference.
+     * The browser supplies ONLY the setup reference.
      *
      * A body naming participants, seats, decks and a preset must
      * change none of them: they come from the immutable setup. The
@@ -434,10 +434,10 @@ class MatchRoutesTest {
             )
         }
 
-    // --- presets the server does not support — P6-BI, P6-BJ -------------------
+    // --- presets the server does not support -------------------
 
     /**
-     * P6-BJ — Two-Headed Giant is not supported, so nothing can
+     * Two-Headed Giant is not supported, so nothing can
      * launch it: not the browser, and not a setup row rewritten to
      * name it after preparation. The launcher re-reads the preset
      * from the stored setup and refuses before any match row, and
@@ -463,7 +463,7 @@ class MatchRoutesTest {
             assertEquals(0, matchesFor(setupId), "a match was created for it")
         }
 
-    /** P6-BI — the same for any preset the server does not offer. */
+    /** The same for any preset the server does not offer. */
     @Test
     fun `a setup rewritten to an unsupported preset cannot be launched`() =
         testApplication {
@@ -507,12 +507,12 @@ class MatchRoutesTest {
     // --- discovery and privacy -------------------------------------------------
 
     /**
-     * §6.114 — null when you are in no match.
+     * Null when you are in no match.
      *
      * Only the BEFORE half is asserted here, deliberately. These
      * tests run a server with no Forge worker configured, so the
      * runtime records FAILED_STARTUP moments after a launch and
-     * `current` correctly stops returning the match — §6.114 is
+     * `current` correctly stops returning the match is
      * about the match you are IN, and a failed one is not it.
      *
      * Asserting the "after" half through `current` would be racing
@@ -534,7 +534,7 @@ class MatchRoutesTest {
             )
         }
 
-    /** §6.108 — knowing a match id is not sufficient. */
+    /** Knowing a match id is not sufficient. */
     @Test
     fun `a non-participant cannot read a match`() =
         testApplication {
@@ -611,7 +611,7 @@ class MatchRoutesTest {
             assertEquals(JsonNull, theirs["deckName"])
         }
 
-    /** Spec 0018, F-0018-B — the Hall answers a signed-in player, even before anybody has played. */
+    /** The Hall answers a signed-in player, even before anybody has played. */
     @Test
     fun `the Hall of Champions answers a signed-in player`() =
         testApplication {
@@ -648,7 +648,7 @@ class MatchRoutesTest {
         )}","hand":["Mountain"]},{"email":"${emailOf("Pat")}","top":["Mountain"]}]}"""
 
     /**
-     * Spec 0098 (F-0098-A) -- switch off, as in production: a deal is
+     * Switch off, as in production: a deal is
      * refused (there is no such route) and nothing is queued anywhere.
      */
     @Test
@@ -664,7 +664,7 @@ class MatchRoutesTest {
                     setBody(dealBody)
                 }
             assertEquals(HttpStatusCode.NotFound, refused.status, refused.bodyAsText())
-            // Spec 0195 -- a battlefield deal is no different: no route, nothing queued.
+            // A battlefield deal is no different: no route, nothing queued.
             val battlefield =
                 client.post("/api/matches/test-deal") {
                     signedBy(host)

@@ -77,7 +77,7 @@ export function YourRoom({
   me: string;
   now: number;
   library: DeckLibrary;
-  /** Spec 0240 — how the deck list's own read went: none is said only of a list that came. */
+  /** How the deck list's own read went: none is said only of a list that came. */
   decksRead: DecksRead;
   busy: boolean;
   starting: boolean;
@@ -89,18 +89,18 @@ export function YourRoom({
   onRemove: (userId: string) => void;
   onClose: () => void;
   onLeave: () => void;
-  /** Spec 0054 — Keep it open, from the warning. */
+  /** Keep it open, from the warning. */
   onKeepOpen: () => void;
 }) {
-  // Spec 0244: Close room asks about the guest who would be sent away; the
+  // Close room asks about the guest who would be sent away; the
   // guest leaving puts the question away.
   const [closing, setClosing] = useState<string | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
   // Owner 2026-10-22: removing a player asks first -- a misclick otherwise throws a
-  // friend out of the room. Spec 0267 item 7 (B-10): asked in place, as Close room is.
+  // friend out of the room. Asked in place, as Close room is.
   const [removing, setRemoving] = useState<string | null>(null);
   const removeButton = useRef<HTMLButtonElement | null>(null);
-  // Spec 0156 -- your own table's voice: the bot moves you in after your click, when it can.
+  // Your own table's voice: the bot moves you in after your click, when it can.
   const voice = useOwnVoice(lobby, room.roomId, room.name);
   const myMember = room.members.find((m) => m.userId === me) ?? null;
   const iHost = room.hostUserId === me;
@@ -108,7 +108,7 @@ export function YourRoom({
   const playing = room.status === "IN_MATCH";
   const guest = room.members.find((m) => !m.isHost) ?? null;
   const other = room.members.find((m) => m.userId !== me) ?? null;
-  // Spec 0056 — not while an update waits: the room says why. A room left
+  // Not while an update waits: the room says why. A room left
   // prepared but not started (a tab that died between the two steps) offers
   // Cancel, which opens it again.
   const updating = updateReason(lobby, room);
@@ -120,7 +120,7 @@ export function YourRoom({
   const chosen = decks.find(({ deck }) => deck.deckId === myMember?.selectedDeckId)?.deck ?? null;
   const invited = lobby.outgoing?.roomId === room.roomId ? lobby.outgoing.to : null;
   const askedBy = iHost && lobby.askedBy?.roomId === room.roomId ? lobby.askedBy.from : null;
-  // Spec 0054 — minutes left once the warning time has come; null before.
+  // Minutes left once the warning time has come; null before.
   const warning =
     !playing && listed.warnsAt && listed.clearsAt && now >= Date.parse(listed.warnsAt)
       ? closesIn(listed.clearsAt, now)
@@ -132,7 +132,7 @@ export function YourRoom({
   // freshest), in the list's shape.
   const status = roomStatus({ ...asListed(room), clearsAt: listed.clearsAt });
 
-  // Spec 0016 (4) — the Start button says what it is waiting for.
+  // The Start button says what it is waiting for.
   // What you can do yourself comes first.
   const waitingFor = updating
     ? "Waiting for the update"
@@ -143,9 +143,9 @@ export function YourRoom({
         : other && !other.ready
           ? `Waiting for ${other.displayName} to be ready`
           : "Waiting for the host";
-  // Spec 0019 — the other player sees the check too, from the moment Start is pressed.
+  // The other player sees the check too, from the moment Start is pressed.
   const checking = preparing || starting || lobby.checking === room.roomId;
-  // Spec 0240 — one closing time, the first to come: the update's, said with its
+  // One closing time, the first to come: the update's, said with its
   // reason, or the room's own. None while the game is starting.
   const updateFirst = !!updating && updateClosesFirst(listed);
   const updateCloses =
@@ -154,7 +154,7 @@ export function YourRoom({
 
   return (
     <article className="pa-panel pa-room pa-room-mine">
-      {/* Spec 0133 (6) -- the gold hero panel at the top of the middle column;
+      {/* The gold hero panel at the top of the middle column;
           how it works is unchanged. */}
       <div className="pa-panel-head pa-room-top">
         <span className="pa-tag pa-tag-gold pa-room-yours">Your Room</span>
@@ -165,10 +165,10 @@ export function YourRoom({
           {status}
         </span>
         {closes && <span className="pa-room-closes">{closes}</span>}
-        {/* Spec 0155 -- your table's own Discord voice channel; spec 0156 -- moved in on the click. */}
+        {/* Your table's own Discord voice channel; moved in on the click. */}
         <OwnRoomVoice voice={voice} className="pa-room-voice" />
       </div>
-      {/* Spec 0156 -- where you are in voice, to you alone, once your Discord is linked. */}
+      {/* Where you are in voice, to you alone, once your Discord is linked. */}
       {(voice.line || voice.failed) && (
         <p className={`pa-room-voice-line${voice.inVoice ? " pa-room-voice-line-in" : ""}`}>
           <span>
@@ -180,7 +180,7 @@ export function YourRoom({
         </p>
       )}
       {warning !== null && !updateFirst && (
-        // Spec 0054 — 5 minutes before an idle room closes, everybody in
+        // 5 minutes before an idle room closes, everybody in
         // it is told, and one click starts its clock again.
         <div className="pa-room-warning">
           <span>This room closes {warning} because nothing has happened.</span>
@@ -191,8 +191,8 @@ export function YourRoom({
       )}
 
       {updating && (
-        // Spec 0056 — rooms stay open and chat works; a new game waits.
-        // Spec 0146 — and a room with no game closes 10 minutes into the hold.
+        // Rooms stay open and chat works; a new game waits.
+        // And a room with no game closes 10 minutes into the hold.
         <div className="pa-room-warning">
           <span>{updating}</span>
           {updateCloses && <span> {updateCloses}</span>}
@@ -215,12 +215,12 @@ export function YourRoom({
               <span className="pa-seat-name">
                 {member.displayName}
                 {holdsBelt(lobby, member.userId) && <BeltMark />}
-                {/* Spec 0016 (7): no "· you" -- you know who you are. */}
+                {/* No "· you" -- you know who you are. */}
                 {member.userId !== me && member.isHost && (
                   <span className="pa-seat-tag"> · host</span>
                 )}
               </span>
-              {/* §5.47: your own deck only; the other player's is never shown. */}
+              {/* Your own deck only; the other player's is never shown. */}
               <span className="pa-seat-deck">
                 {member.userId === me
                   ? (member.selectedDeckName ?? "No deck chosen yet")
@@ -261,7 +261,7 @@ export function YourRoom({
               </span>
             </span>
             {askedBy && (
-              // Spec 0016 R3 — answered right on the seat as well as in the pop-up.
+              // Answered right on the seat as well as in the pop-up.
               <span className="pa-seat-answer">
                 <button type="button" className="pa-btn" onClick={() => onAnswerAsk(false)}>
                   Decline
@@ -290,7 +290,7 @@ export function YourRoom({
             <li className={`pa-step${deckDone ? " pa-step-done" : ""}`}>
               <span className="pa-step-key">1 · Your deck{deckDone ? " ✓" : ""}</span>
               <span className={`pa-select-wrap pa-deck-select${chosen ? " pa-deck-pick" : ""}`}>
-                {/* Spec 0012 — the chosen deck's icon, inside the dropdown, shown only to you. */}
+                {/* The chosen deck's icon, inside the dropdown, shown only to you. */}
                 {chosen && <DeckIcon name={iconOf(chosen)} size={ICON} />}
                 <select
                   className="pa-select"
@@ -298,7 +298,7 @@ export function YourRoom({
                   disabled={busy || preparing || starting}
                   onChange={(event) => onSelectDeck(event.target.value || null)}
                 >
-                  {/* Spec 0019 — shown until a deck is chosen, never offered in the
+                  {/* Shown until a deck is chosen, never offered in the
                       open list: the only choices are decks. */}
                   <option value="" disabled hidden>
                     {decksRead.value && decks.length === 0 ? "No Decks Yet" : "Choose a Deck"}
@@ -318,7 +318,7 @@ export function YourRoom({
                 </select>
                 <DropArrow />
               </span>
-              {/* Spec 0016 (1): no line under the dropdown, but the way to a deck stays. */}
+              {/* No line under the dropdown, but the way to a deck stays. */}
               {!decksRead.value && decksRead.failed && (
                 <LoadFailed text="Your decks could not be loaded." onRetry={decksRead.refresh} />
               )}
@@ -346,7 +346,7 @@ export function YourRoom({
             <li className={`pa-step${checking ? " pa-step-done" : ""}`}>
               <span className="pa-step-key">3 · Start</span>
               {checking ? (
-                // Spec 0016 (5) — both players see the game is on its way.
+                // Both players see the game is on its way.
                 <span className="pa-start-row">
                   <span className="pa-start-box pa-start-loading">
                     <span className="pa-start-spin" />
@@ -363,9 +363,9 @@ export function YourRoom({
                   Start Game
                 </button>
               ) : (
-                // Spec 0013 — shaped like a button, plainly not one: dashed,
-                // dimmed, an hourglass, no pointer. Spec 0016 (4): it says
-                // what it is waiting for. Spec 0157: hourglass B, "glass only".
+                // Shaped like a button, plainly not one: dashed,
+                // dimmed, an hourglass, no pointer. It says
+                // what it is waiting for. Hourglass B, "glass only".
                 <span className="pa-start-box pa-start-wait">
                   <Hourglass size={16} />
                   {iHost && room.everyoneReady && !updating ? "Start Game" : waitingFor}
@@ -424,7 +424,7 @@ export function YourRoom({
                     ref={closeButton}
                     className="pa-btn pa-btn-danger"
                     disabled={busy}
-                    // Spec 0244: asked first only when somebody else would be sent away.
+                    // Asked first only when somebody else would be sent away.
                     onClick={() => (guest ? setClosing(guest.userId) : onClose())}
                   >
                     Close Room

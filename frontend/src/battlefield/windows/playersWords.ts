@@ -3,7 +3,7 @@
 import type { Decision } from "../../match/decision";
 
 /**
- * Spec 0102, item 2 (owner, missed Q7 A) -- the heading of a window you
+ * The owner's choice: the heading of a window you
  * answer for another player (Mindslaver): their name, "Playing for Alice",
  * never a seat number no player knows.
  */
@@ -15,7 +15,7 @@ export function playingFor(
   return `Playing for ${name ?? "the other player"}`;
 }
 
-/** Spec 0243 (Decision 106, S7 A) -- a vote's title, from the seat whose vote it is: "Your vote", "Pat's vote". */
+/** The owner's choice: a vote's title, from the seat whose vote it is: "Your vote", "Pat's vote". */
 export function voteTitle(
   decision: Pick<Decision, "actedForSeat" | "about">,
   board: { players: readonly { seat: number; name: string }[] },

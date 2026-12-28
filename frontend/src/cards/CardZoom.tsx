@@ -1,4 +1,4 @@
-// A card's close-up in the Deck Depot — spec 0008 (owner 2026-10-24).
+// A card's close-up in the Deck Depot (owner 2026-10-24).
 //
 // Click a card and it opens large: the close-up (?size=full, the same
 // check as the grid's copy), its name and how many copies. ← / → step
@@ -28,9 +28,9 @@ export function CardZoom({
   index: number;
   onIndex: (index: number) => void;
   onClose: () => void;
-  /** Spec 0274 -- the Deck Builder's results say where a printing is from, not how many copies. */
+  /** The Deck Builder's results say where a printing is from, not how many copies. */
   meta?: (card: DeckEntryView, index: number) => string;
-  /** Spec 0292 -- how far a card starts turned (degrees: a split card lies on its side); with it comes Rotate. */
+  /** How far a card starts turned (degrees: a split card lies on its side); with it comes Rotate. */
   turnOf?: (index: number) => number;
 }) {
   const card = cards[index]!;
@@ -54,7 +54,7 @@ export function CardZoom({
     };
   }, []);
 
-  // Spec 0015 — the cards either side, so a step is sharp at once.
+  // The cards either side, so a step is sharp at once.
   useEffect(() => {
     const around = [
       cards[(index + 1) % cards.length],
@@ -66,11 +66,11 @@ export function CardZoom({
   const back = turned && card.backArtUrl;
   const turn = (turnOf?.(index) ?? 0) + rotated;
   const art = back ? card.backArtUrl : card.artUrl;
-  // Spec 0245 -- MTG Arena's rebalanced version: the real name, and a line that says so.
+  // MTG Arena's rebalanced version: the real name, and a line that says so.
   const name = realName(back ? (card.backFaceName ?? card.cardName) : card.cardName);
-  // Spec 0233 -- a picture that would not load: the card's words, all of them.
+  // A picture that would not load: the card's words, all of them.
   // The back face's words are not kept, so a turned card says its name.
-  // Spec 0274: a printing's picture from Arena's copy is not in the record.
+  // A printing's picture from Arena's copy is not in the record.
   const [brokenArt, setBrokenArt] = useState<string | null>(null);
   const failed = usePictureFailed(art) || brokenArt === art;
 
@@ -91,7 +91,7 @@ export function CardZoom({
         }}
       >
         <button type="button" className="pa-zoom-close" onClick={onClose} title="Close">
-          {/* Spec 0267 item 7 (B-10): the game's close mark, as every page's. */}
+          {/* The game's close mark, as every page's. */}
           <CloseMark />
         </button>
         <div className="pa-zoom-stage">
@@ -124,7 +124,7 @@ export function CardZoom({
               </span>
             ) : art ? (
               // The grid's copy shows at once (it is cached); the close-up
-              // takes its place once it is whole (spec 0015).
+              // takes its place once it is whole.
               <span className="pa-zoom-art">
                 <SharpCard low={art} high={closeUpOf(art)} onFailed={() => setBrokenArt(art)} />
               </span>

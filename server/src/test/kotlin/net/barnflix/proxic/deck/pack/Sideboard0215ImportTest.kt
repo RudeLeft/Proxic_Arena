@@ -25,7 +25,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0215 (Phase 12 Decision 90) -- a deck with a sideboard, through the
+ * The owner's choice: a deck with a sideboard, through the
  * real importer, the real worker and a real PostgreSQL migrated to V049:
  * a sideboard something uses is stored as SIDEBOARD lines (the deck's count
  * unchanged); one nothing uses is left out -- no lines, no pictures -- and
@@ -113,7 +113,7 @@ class Sideboard0215ImportTest {
         }
 
     @Test
-    fun `F-0215-M a sideboard a wish uses is kept as SIDEBOARD lines`() {
+    fun `a sideboard a wish uses is kept as SIDEBOARD lines`() {
         val deck = "// Wish\n\n56 Mountain [FRA:287]\n4 Burning Wish\n// Sideboard\n1 Lava Axe\n2 Flame Slash\n"
         val result = importer.import(zipOf("wish.zip", "Deck.txt" to deck.toByteArray()), "wish.zip", owner)
         val imported = assertIs<ImportResult.Imported>(result, "got $result")
@@ -132,7 +132,7 @@ class Sideboard0215ImportTest {
     }
 
     @Test
-    fun `F-0215-N a sideboard a companion uses is kept`() {
+    fun `a sideboard a companion uses is kept`() {
         val deck = "// Lurrus\n\n60 Plains\n// Sideboard\n1 Lurrus of the Dream-Den\n"
         val result = importer.import(zipOf("lurrus.zip", "Deck.txt" to deck.toByteArray()), "lurrus.zip", owner)
         val imported = assertIs<ImportResult.Imported>(result, "got $result")
@@ -141,7 +141,7 @@ class Sideboard0215ImportTest {
     }
 
     @Test
-    fun `F-0215-O a sideboard nothing uses is left out, its rules not checked, and the sender told`() {
+    fun `a sideboard nothing uses is left out, its rules not checked, and the sender told`() {
         // 16 cards, five Shocks across both: never refused, since nothing uses it.
         val deck = "// Plain\n\n56 Mountain\n4 Shock\n// Sideboard\n4 Lava Axe\n4 Opt\n4 Duress\n4 Shock\n"
         val result = importer.import(zipOf("plain.zip", "Deck.txt" to deck.toByteArray()), "plain.zip", owner)
@@ -153,7 +153,7 @@ class Sideboard0215ImportTest {
     }
 
     @Test
-    fun `F-0215-P a kept sideboard still keeps the rules`() {
+    fun `a kept sideboard still keeps the rules`() {
         val deck = "// Big\n\n56 Mountain\n4 Burning Wish\n// Sideboard\n4 Lava Axe\n4 Opt\n4 Duress\n4 Shock\n"
         val result = importer.import(zipOf("big.zip", "Deck.txt" to deck.toByteArray()), "big.zip", owner)
         val refused = assertIs<ImportResult.Rejected>(result, "got $result")
@@ -161,7 +161,7 @@ class Sideboard0215ImportTest {
     }
 
     @Test
-    fun `F-0215-Q a left-out sideboard's pictures are not kept`() {
+    fun `a left-out sideboard's pictures are not kept`() {
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         val picture = TestWebp.solid(60, 84, 0x884422)
         val other = TestWebp.solid(60, 84, 0x224488)

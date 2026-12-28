@@ -20,7 +20,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Spec 0218 (Phase 12 Decision 92) -- Unfinity's stickers, as the page reads
+ * The owner's choice: Unfinity's stickers, as the page reads
  * them. Everything here is read from the engine's own records (the player's
  * StickerSheets zone, StickerSheet's stickers, Card#getStickers, the
  * resolving PutSticker ability's parameters); nothing is worked out of rules
@@ -131,7 +131,7 @@ public final class Stickers {
     }
 
     /**
-     * Spec 0218 (Q1 A) -- the sticker window's facts: [owner]'s three sheets
+     * The sticker window's facts: [owner]'s three sheets
      * as on paper, each sticker either one of the engine's [options] (its
      * answer, "chooseSticker:N"), used, or not offered with the reason the
      * engine's own parameters give (too dear, the wrong kind); the card it
@@ -233,13 +233,13 @@ public final class Stickers {
         };
         String cost = !free && s.getTickets() > 0
                 ? ", " + s.getTickets() + " " + (s.getTickets() == 1 ? "ticket" : "tickets") : "";
-        // Spec 0224 -- the sheet after a comma: a middle dot is only WHO · CARD
-        // (Decision 29), and "List choices" shows this label whole.
+        // The sheet after a comma: a middle dot is only WHO · CARD
+        // (the owner's choice), and "List choices" shows this label whole.
         return what + " (" + kindWords(s.getKind()) + ")" + cost + ", from " + s.getSheet().getName();
     }
 
     /**
-     * Spec 0218 (Q5 A) -- the stickers on [card], oldest first, for the name
+     * The stickers on [card], oldest first, for the name
      * bar, the sticker sigil and the close-up's Stickers section; null for
      * none. Each with its sheet's name (public, as the sheet is).
      */
@@ -260,7 +260,7 @@ public final class Stickers {
     }
 
     /**
-     * Spec 0218 (Q5 A) -- the name [card] was printed with, when a name
+     * The name [card] was printed with, when a name
      * sticker changed it ("_____ Goblin" under "Minotaur Goblin"); null
      * otherwise. The server finds the card's picture by it.
      */
@@ -297,7 +297,7 @@ public final class Stickers {
     }
 
     /**
-     * Spec 0218 (Q6 A) -- the other player's report: "Pat put a size sticker
+     * The other player's report: "Pat put a size sticker
      * on Aerialephant. It's now 5/4." [before] is the card's name before the
      * sticker; [after] its new name (a name sticker) or null. Pure.
      */

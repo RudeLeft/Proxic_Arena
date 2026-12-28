@@ -299,7 +299,7 @@ function open() {
   return render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
 }
 
-// Spec 0110 -- where the casting card waits (nothing on the stack yet): the
+// Where the casting card waits (nothing on the stack yet): the
 // stack's next slot. Twelve permanents of a kind first put the cards that
 // act at the right-hand end of their line, under it (checked, so a layout
 // change cannot make these tests pass for the wrong reason).
@@ -310,7 +310,7 @@ const others = (seat: number, kind: "creature" | "artifact") =>
   Array.from({ length: 12 }, (_, i) =>
     kind === "creature"
       ? permanent(`card:${100 + i}`, seat, `Bystander ${i}`)
-      : // Spec 0150: tokens reach the land row's end first, oldest first --
+      : // Tokens reach the land row's end first, oldest first --
         // so a dozen older tokens put the Treasures last, at the middle
         // line's right end, under the casting card.
         permanent(`card:${200 + i}`, seat, `Trinket ${i}`, {
@@ -327,7 +327,7 @@ beforeEach(() => {
   step = 0;
 });
 
-describe("F-0091-A · three Treasures under the casting card pay for Hill Giant", () => {
+describe("three Treasures under the casting card pay for Hill Giant", () => {
   const three = () => [treasure("card:61"), treasure("card:62"), treasure("card:63")];
   const trinkets = others(1, "artifact");
 
@@ -394,7 +394,7 @@ describe("F-0091-A · three Treasures under the casting card pay for Hill Giant"
 
   it("the other player's seat: the face-down back steps down and aside, clear of the hand", () => {
     const c = open();
-    // Spec 0110 -- their creature line's right-hand end is what the back
+    // Their creature line's right-hand end is what the back
     // covers at the stack spot (their other permanents are above it): three
     // Servos there are sacrificed for its cost.
     const servo = (id: string) =>
@@ -427,7 +427,7 @@ describe("F-0091-A · three Treasures under the casting card pay for Hill Giant"
   });
 });
 
-describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapping", () => {
+describe("Village Rites' covered Bears; Llanowar Elves under it tapping", () => {
   const rites = {
     id: "card:4",
     seat: 1,
@@ -468,7 +468,7 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
     expectNearPx(styleBox(leaving), { x: place.x, y: place.y });
   });
 
-  it("Amendment 1: its spell resolves while it is held aside -- it flies from there to the stack spot, never shown twice", async () => {
+  it("its spell resolves while it is held aside -- it flies from there to the stack spot, never shown twice", async () => {
     const c = open();
     const bears = permanent("card:20", 1, "Grizzly Bears");
     const elves = permanent("card:21", 1, "Llanowar Elves");
@@ -498,9 +498,9 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
     const start = shift(fly.frames[0]!)!;
     expect(start.dx).toBeCloseTo(away.dx, 0);
     expect(start.dy).toBeCloseTo(away.dy, 0);
-    // Spec 0110: into the stack slot beside it, a straight settle (no arc).
+    // Into the stack slot beside it, a straight settle (no arc).
     expect(fly.frames.length).toBe(2);
-    // Spec 0174 (E0 0.1): it lands solid (it faded to 0.35 before).
+    // (E0 0.1) it lands solid (it faded to 0.35 before).
     expect(fly.frames.at(-1)!.opacity).toBe(1);
     // The stack card that leaves waits, unseen, until the flight has landed.
     const stackGhost = ghost(c, "stack:1")!;
@@ -546,7 +546,7 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
     )!;
     expect(Number(end[1]) + size / 2).toBeCloseTo(place.x + place.w / 2 + away.dx, 1);
     expect(Number(end[2]) + size / 2).toBeCloseTo(place.y + place.h / 2 + away.dy, 1);
-    // Held for the ball's flight and pop, at the table's pace (spec 0106),
+    // Held for the ball's flight and pop, at the table's pace,
     // then 0.25 s later back.
     expect(Number(run.frames[2]!.offset) * total).toBeGreaterThanOrEqual(
       ASIDE_MS + BALL_MS + POP_MS + BACK_AFTER_MS,
@@ -554,7 +554,7 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
   });
 });
 
-describe("F-0091-C · it stays at its place when nothing under it acts", () => {
+describe("it stays at its place when nothing under it acts", () => {
   it("a target, between questions, a card spent away from it, a tapped card away from it", () => {
     const c = open();
     const elves = permanent("card:21", 1, "Llanowar Elves");
@@ -585,7 +585,7 @@ describe("F-0091-C · it stays at its place when nothing under it acts", () => {
   });
 });
 
-describe("spec 0110 · what it covers follows the stack under it", () => {
+describe("what it covers follows the stack under it", () => {
   it("nine entries on the stack: the card waits low on the column, so Bob's line's end is no longer under it", () => {
     const c = open();
     const nine = Array.from({ length: 9 }, (_, i) => ({
@@ -598,7 +598,7 @@ describe("spec 0110 · what it covers follows the stack under it", () => {
     }));
     const theirs = [...others(2, "creature"), permanent("card:61", 2, "Goblin Guide")];
     board({ casting: [giant()], battlefield: theirs, stack: nine });
-    // Spec 0179 -- beside the readable stack (CAST_PLACE), low with the column.
+    // Beside the readable stack (CAST_PLACE), low with the column.
     const low = castingStackBox(g, 9, STACK_READ_SCALE);
     expectNearPx(styleBox(castCard(c)!), { x: low.x, y: low.y });
     // At the empty stack's slot the Goblin Guide would be under it; at this one it is not.
@@ -621,7 +621,7 @@ describe("spec 0110 · what it covers follows the stack under it", () => {
   });
 });
 
-describe("F-0091-D · reduce motion, and a click", () => {
+describe("reduce motion, and a click", () => {
   it("reduce motion: no slide; see-through over the acting card for that moment", () => {
     reduce = true;
     const c = open();

@@ -1,4 +1,4 @@
-// Spec 0050 — one look for every notice.
+// One look for every notice.
 //
 // Every notice is the same card, top right: a coloured edge, a label, a
 // title, one line saying what can be done next, and its buttons. Gold for
@@ -54,7 +54,7 @@ export function asTitle(text: string): string {
   return text.trim().replace(/\.$/, "");
 }
 
-/** One sentence of news, always with its full stop (spec 0244). */
+/** One sentence of news, always with its full stop. */
 export function asSentence(text: string): string {
   return `${asTitle(text)}.`;
 }
@@ -108,7 +108,7 @@ export function newsOf({ kind, text }: LobbyNews): NewsItem {
     // Spec 0114 W2-156: told to the host, who did not ask -- nothing to ask again.
     case "takenBack":
       return { label: "Request to Join", title };
-    // Spec 0041 Amendment 3 — renamed by an administrator: the one sentence.
+    // Renamed by an administrator: the one sentence.
     case "renamed":
       return { label: "Account", title };
   }
@@ -180,7 +180,7 @@ export function setupProblemLine(problem: { errorCode: string; detail: string })
 export const LOBBY_PATH = "/play";
 
 /**
- * Spec 0133 (owner, question A: "Lobby card, pop-up elsewhere") — on the
+ * (owner, question A: "Lobby card, pop-up elsewhere") on the
  * Lobby an invitation is only the gold card at the top of Open rooms, so the
  * pop-up shows on every page but that one. It is the invited player's way in
  * from anywhere else (UI-004), and its Accept goes to the Lobby.
@@ -189,7 +189,7 @@ export function invitationPopUpOn(pathname: string): boolean {
   return pageAddress(pathname) !== LOBBY_PATH;
 }
 
-/** Spec 0050 — a new version during a game waits until the game is over. */
+/** A new version during a game waits until the game is over. */
 export function versionWaits(pathname: string, matchStatus: string | null): boolean {
   return (
     pageAddress(pathname) === "/game" &&
@@ -199,8 +199,8 @@ export function versionWaits(pathname: string, matchStatus: string | null): bool
 }
 
 /**
- * Spec 0056 — the owner is waiting to update, and the card stays (no ×, no
- * fade) until the update stops waiting. Spec 0153 — on every page, not only
+ * The owner is waiting to update, and the card stays (no ×, no
+ * fade) until the update stops waiting. On every page, not only
  * in a game, with the owner-approved words as a title and its line.
  */
 export function updateWaitingNotice(): Notice {
@@ -208,17 +208,17 @@ export function updateWaitingNotice(): Notice {
     key: "update-waiting",
     tone: "blue",
     label: "Update",
-    // Spec 0146 — the owner's words, "An update is coming — new games start
+    // The owner's words, "An update is coming — new games start
     // again in a few minutes.", as a title and its line (no dash).
     title: "An Update Is Coming",
-    // Spec 0153 — one line for every page, a game included.
+    // One line for every page, a game included.
     line: "New games start again in a few minutes. A game already being played finishes as usual.",
     actions: [],
   };
 }
 
 /**
- * Spec 0153 — the card, on every page while the update waits (spec 0056
+ * The card, on every page while the update waits (spec 0056
  * showed it only in a game). It goes when the hold ends: the server says
  * UPDATE_WAITING off, or a restarted server says it on connect.
  */

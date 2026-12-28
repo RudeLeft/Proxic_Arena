@@ -14,7 +14,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0279 -- the print jobs, with Scryfall stood in for by the test (no
+ * The print jobs, with Scryfall stood in for by the test (no
  * test touches Scryfall): the Windows app's service tests, ported. Each exact
  * printing's picture is fetched once, a kept one is used again, a broken kept
  * one is replaced, one older than Scryfall's date is fetched again (PRN-006),

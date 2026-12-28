@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 import io.ktor.server.websocket.WebSockets as ServerWebSockets
 
 /**
- * PHASE_11 P11-D2 -- the wire itself, as a browser gets it: a real
+ * The wire itself, as a browser gets it: a real
  * server on a real port, read byte by byte. (Ktor's test engine can't
  * negotiate extensions, so a test through it would pass with
  * compression silently off.)

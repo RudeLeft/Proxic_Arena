@@ -23,9 +23,9 @@ export function tethersOf({
 }) {
   return [...lined].map(([attacker, blockers]) => {
     const a = bounds(attacker);
-    const r = Math.max(5, g.cardW * 0.094); // Canvas 14: 9 px on a 96 px card
+    const r = Math.max(5, g.cardW * 0.094); // 9 px on a 96 px card
     const halo = r + Math.max(1, g.cardW * 0.021); // the dark ring round it
-    const w = Math.max(1.5, g.cardW * 0.031); // Canvas 14: 3 px
+    const w = Math.max(1.5, g.cardW * 0.031); // 3 px
     // Each blocker's foot: the middle of its edge facing the attacker.
     const feet = blockers
       .map((id) => {
@@ -53,7 +53,7 @@ export function tethersOf({
     };
     const floor = edge(lower, Math.min, s > 0 ? ay : Math.min(...feet.map((f) => f.y)));
     const ceiling = edge(upper, Math.max, s > 0 ? Math.max(...feet.map((f) => f.y)) : ay);
-    // Spec 0188 (owner 2026-12-11): centred in the gap, which opens while
+    // The owner's choice: centred in the gap, which opens while
     // blocks are set (layout's FIGHT_GAP), one pixel clear of both cards (a
     // tapped card leans, and its edge with it); where the gap is too narrow,
     // clear of the lower card's name first.
@@ -89,7 +89,7 @@ export function tethersOf({
   });
 }
 
-/** Spec 0069 -- an id for a line's own gradient. */
+/** An id for a line's own gradient. */
 function lookId(key: string): string {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (Math.imul(h, 31) + key.charCodeAt(i)) | 0;
@@ -109,13 +109,13 @@ export function lineViews({
   return lines.map((line) => {
     const still = reducedMotion();
     const route = line.route;
-    // Spec 0254: an attack's ends are its first stud and its head's point.
+    // An attack's ends are its first stud and its head's point.
     const first = line.fire?.studs[0] ?? route[0]!.start;
     const tip = line.fire?.tip ?? route[route.length - 1]!.end;
     const theme = LINE_THEME[line.kind];
     const w = sizes.line;
     const d = pathOf(route);
-    // Spec 0063: a pile's one arrow says how many it stands for.
+    // A pile's one arrow says how many it stands for.
     const chip =
       line.fire && line.fire.studs.length === 1 && line.count > 1 ? routeAt(route, 0.5) : null;
     return (
@@ -131,15 +131,14 @@ export function lineViews({
         data-end={`${tip.x.toFixed(1)},${tip.y.toFixed(1)}`}
       >
         {line.fire ? (
-          // Spec 0254 (Decision 120, Canvas 51 look A): the fire arrow.
+          // The owner's choice (Canvas 51 look A): the fire arrow.
           <FireArrow shape={line.fire} uid={lookId(line.key)} tone="attack" reduced={still} />
         ) : line.kind === "target" ? (
-          // Spec 0069, items 2-4 (T4 · Beam, L3 · Ripple and sparks):
-          // the beam stops at the card's top edge, never over its name.
-          // Since spec 0190 only a card of copies on its way (spec 0082).
+          // (T4 · Beam, L3 · Ripple and sparks) the beam stops at the card's top edge, never over its name.
+          // Only a card of copies on its way.
           <TargetBeam route={route} aim={line.aim} w={w} reduced={still} />
         ) : (
-          // Spec 0069 -- the short bar of a blocker not facing its
+          // The short bar of a blocker not facing its
           // attacker: faint and dotted, no end. (Spec 0066's thread
           // back to an ability's source went in spec 0189.)
           <g className="bf-line-thread">
@@ -158,7 +157,7 @@ export function lineViews({
             />
           </g>
         )}
-        {/* Spec 0063: a pile's one arrow says how many it stands for. */}
+        {/* A pile's one arrow says how many it stands for. */}
         {chip && (
           <g className="bf-line-chip" data-chip={line.count}>
             <circle

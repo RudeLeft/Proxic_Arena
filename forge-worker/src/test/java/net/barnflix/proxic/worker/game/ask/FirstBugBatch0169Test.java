@@ -35,7 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0169 (Phase 12, Canvas 3, Decision 17) -- the first bug batch's
+ * The owner's choice: the first bug batch's
  * worker halves, on Forge's own cards and stack (the scripts are real, read
  * from the pinned resources): B2 the play log's countered check over an empty
  * stack, B3 a spell's cost is its mana cost, B5 the attach effect's second
@@ -111,7 +111,7 @@ class FirstBugBatch0169Test {
 
     // --- B2 -------------------------------------------------------------------------------------
 
-    /** F-0169-B: an empty stack while something resolves is "not countered", not a thrown peek. */
+    /** An empty stack while something resolves is "not countered", not a thrown peek. */
     @Test
     void anEmptyStackWhileResolvingIsNotCounteredAndDoesNotThrow() {
         Game game = game();
@@ -126,7 +126,7 @@ class FirstBugBatch0169Test {
 
     // --- B3 -------------------------------------------------------------------------------------
 
-    /** F-0169-C: a spell with an additional cost shows its mana cost; the extra cost stays in the words. */
+    /** A spell with an additional cost shows its mana cost; the extra cost stays in the words. */
     @Test
     void aSpellWithAnAdditionalCostShowsItsManaCost() {
         SpellAbility dispute = spell(card("Deadly Dispute"));
@@ -143,7 +143,7 @@ class FirstBugBatch0169Test {
         assertEquals("{X}{R}", PlayLines.costOf(spell(card("Fireball"))));
     }
 
-    /** F-0169-C: an activated ability keeps Forge's whole cost line (unchanged). */
+    /** An activated ability keeps Forge's whole cost line (unchanged). */
     @Test
     void anActivatedAbilityKeepsItsWholeCost() {
         Card splitter = card("Bonesplitter");
@@ -152,7 +152,7 @@ class FirstBugBatch0169Test {
     }
 
     /**
-     * F-0169-C: a flashback cast and an escape cast show their own cost (checked
+     * A flashback cast and an escape cast show their own cost (checked
      * before the change went in, as the canvas asked): Forge builds the
      * alternative cast with that cost as its pay costs.
      */
@@ -190,7 +190,7 @@ class FirstBugBatch0169Test {
         throw new AssertionError(equipment.getName() + " has no attach ability");
     }
 
-    /** F-0169-E: the attach effect's one candidate is the equip's own target: answered by the first click. */
+    /** The attach effect's one candidate is the equip's own target: answered by the first click. */
     @Test
     void theAttachEffectsSecondAskIsAnsweredByTheTargetClick() {
         Card splitter = card("Bonesplitter");

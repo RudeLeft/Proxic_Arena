@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Spec 0214 (Phase 12 Decision 88) -- a card that reaches outside the game
+ * The owner's choice: a card that reaches outside the game
  * and finds nothing says so. An Open Format deck has no sideboard (FMT-002),
  * so the engine offers an empty list when Burning Wish, Research, Mountain
  * Mover or Wizened Arbiter reach there; the worker tells the card's own
@@ -123,7 +123,7 @@ class FoundNothing0214Test {
     }
 
     /**
-     * F-0214-A -- Burning Wish resolves with no sideboard: the engine offers
+     * Burning Wish resolves with no sideboard: the engine offers
      * nothing from outside the game, the answer is nothing (as before), and
      * Alice is told why, about her own card, in Decision 88's words.
      */
@@ -144,7 +144,7 @@ class FoundNothing0214Test {
         assertNull(host.gate().pending(), "nothing is asked");
     }
 
-    /** F-0214-B -- Research's "up to four" (the several-cards offer) and Mountain Mover's trigger. */
+    /** Research's "up to four" (the several-cards offer) and Mountain Mover's trigger. */
     @Test
     void researchAndMountainMoverSaySoToo() {
         newGame();
@@ -165,7 +165,7 @@ class FoundNothing0214Test {
         assertEquals("Mountain Mover found nothing: this deck has no sideboard.", host.lastFoundNothing().said());
     }
 
-    /** F-0214-C -- Wizened Arbiter: a choice (not a search) from ChoiceZone Sideboard. */
+    /** Wizened Arbiter: a choice (not a search) from ChoiceZone Sideboard. */
     @Test
     void wizenedArbitersChoiceSaysSo() {
         newGame();
@@ -178,9 +178,9 @@ class FoundNothing0214Test {
     }
 
     /**
-     * F-0214-D -- not every empty offer: a search of the library that finds
+     * Not every empty offer: a search of the library that finds
      * nothing (it has its own SEARCH report) says nothing new; a deck that
-     * does have a sideboard is told in other words (spec 0215).
+     * does have a sideboard is told in other words.
      */
     @Test
     void onlyAnEmptyReachOutsideAGameWithNoSideboard() {
@@ -193,13 +193,13 @@ class FoundNothing0214Test {
         put(alice, "Opt", ZoneType.Sideboard);
         controller.chooseSingleCardForZoneChange(ZoneType.Hand, List.of(ZoneType.Sideboard), spell(wish),
                 new CardCollection(), null, "x", true, alice);
-        // Spec 0215 (Decision 90): a deck with a sideboard is told in its own words.
+        // The owner's choice: a deck with a sideboard is told in its own words.
         assertEquals("Burning Wish found nothing: your sideboard has no card it can take.",
                 host.lastFoundNothing().said(), "a deck with a sideboard is not told it has none");
         assertNotNull(shock);
     }
 
-    /** F-0214-E -- the report is personal: Alice reads it, Bob never does (HID-001). */
+    /** The report is personal: Alice reads it, Bob never does (HID-001). */
     @Test
     void theReportIsAlicesAlone() {
         newGame();
@@ -221,7 +221,7 @@ class FoundNothing0214Test {
     }
 
     /**
-     * F-0214-F -- a companion in a deck with no sideboard: told once, at the
+     * A companion in a deck with no sideboard: told once, at the
      * first turn, to its owner alone, by its printing (no game id).
      */
     @Test

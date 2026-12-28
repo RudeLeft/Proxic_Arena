@@ -1,5 +1,5 @@
-// A card cast from your graveyard by clicking it, in a real game --
-// spec 0087 Amendment 3 (owner 2026-11-15, option A: "no window, the
+// A card cast from your graveyard by clicking it, in a real game
+// (owner 2026-11-15, option A: "no window, the
 // glowing card is the cue"), AGENTS TEST-012.
 //
 // On your move, a card you may cast from a pile (Think Twice's flashback)
@@ -67,7 +67,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Think Twice had to
+    // DEALT (P11 test sweep, habit 2). Undealt, Think Twice had to
     // be drawn, cast and its flashback paid for by luck, and twice on CI the
     // game stood or ended first ("the game has not moved for 120 s", "the
     // game ended before the test was done: ... turn 94"; ROADMAP's flakes).
@@ -138,7 +138,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
           if (CLIP) await film(host, CLIP);
           // still: a Your move window, had there been one, would be up by now
           await host.waitForTimeout(1_200);
-          // No window: the fan card is the cue (Amendment 3) ...
+          // No window: the fan card is the cue ...
           await expect(yourMoveWindow(host), "no Your move window for a fan card").toHaveCount(0);
           // ... breathing like a playable hand card (0090's Breath layer).
           await expect(castable.first()).toHaveClass(/bf-breathes/);
@@ -176,7 +176,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
             .getAttribute("data-unpayable", SOON)
             .catch(() => null)) === "true"
         ) {
-          // Not enough mana yet: dimmed, as a hand card is (§7.54), and still no window.
+          // Not enough mana yet: dimmed, as a hand card is, and still no window.
           await expect(yourMoveWindow(host)).toHaveCount(0);
           await expect(fan.first()).not.toHaveClass(/bf-breathes/);
           sawDim = true;

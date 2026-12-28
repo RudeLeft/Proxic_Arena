@@ -1,5 +1,5 @@
-// Two players, one room — PHASE_05 AMENDMENTS 1–4, and the PHASE_07
-// Lobby (§7.64, Amendments 9 and 11) through real clicks (§7.68).
+// Two players, one room AMENDMENTS 1–4, and the PHASE_07
+// Lobby through real clicks.
 //
 // The part of the lobby that cannot be faked from one browser. Two
 // contexts are two cookie jars and two sockets, which is the only
@@ -58,7 +58,7 @@ async function openLobby(page: Page) {
   await expect(page.getByRole("heading", { name: "Players" })).toBeVisible();
   // The heading renders before the lobby socket is open; the header's
   // light says when it is. A line sent before the other player is
-  // connected reaches them only as kept history (spec 0158), not live.
+  // connected reaches them only as kept history, not live.
   await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
 }
 
@@ -120,19 +120,19 @@ async function twoPlayers(
 
 test("a host invites somebody who is online, and they take the empty seat", async ({ browser }) => {
   await twoPlayers(browser, async (host, guest) => {
-    // Amendment 11 — the host can SEE somebody to invite them.
+    // The host can SEE somebody to invite them.
     await expect(playerRow(host, secondUser)).toContainText("In the lobby");
 
-    // Amendment 9 — a room is opened on demand, and may be named.
+    // A room is opened on demand, and may be named.
     await openRoom(host, "Kitchen Table");
     await seatsTaken(host, 1);
 
-    // AMENDMENT 1 — no code is typed anywhere. The host clicks a
+    // No code is typed anywhere. The host clicks a
     // name, and that is the only door into the room.
     await inviteButton(host, secondUser).click();
     await expect(playerRow(host, secondUser)).toContainText("Invited to Kitchen Table");
 
-    // Spec 0133 (F-0133-B) — on the Lobby the invitation is only the gold
+    // On the Lobby the invitation is only the gold
     // card at the top of Open rooms, with Accept and Decline: no pop-up.
     const kitchen = roomCard(guest, "Kitchen Table");
     await expect(kitchen).toHaveClass(/pa-room-invited/);
@@ -152,10 +152,10 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     await expect(seatOf(host, secondUser)).toBeVisible();
     await expect(playerRow(host, secondUser)).toContainText("In your room");
 
-    // §5.56 — nobody can be ready without a deck, and the page says
+    // Nobody can be ready without a deck, and the page says
     // so rather than letting a click fail.
     await expect(host.getByRole("button", { name: "I'm Ready" })).toBeDisabled();
-    // Spec 0016 (4) — Start is not a button yet, and says what it waits for.
+    // Start is not a button yet, and says what it waits for.
     await expect(host.getByRole("button", { name: "Start Game" })).toHaveCount(0);
     await expect(yourRoom(host).locator(".pa-start-wait")).toHaveText(
       "Waiting for you to be ready",
@@ -164,9 +164,9 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
       "Waiting for you to be ready",
     );
 
-    // §5.18 — the host closes, and the guest finds out without
+    // The host closes, and the guest finds out without
     // touching anything.
-    // Spec 0244: Pat is in it, so it asks first; "Keep it open" keeps it.
+    // Pat is in it, so it asks first; "Keep it open" keeps it.
     const ask = yourRoom(host).locator(".pa-ask");
     await host.getByRole("button", { name: "Close Room" }).click();
     await ask.getByRole("button", { name: "Keep It Open" }).click();
@@ -180,13 +180,13 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
 
 test("a chat line reaches the other player", async ({ browser }) => {
   await twoPlayers(browser, async (one, two) => {
-    // Distinct per run: the channel is shared and kept (spec 0158), so a
+    // Distinct per run: the channel is shared and kept, so a
     // fixed string would match a line left by the previous run.
     const line = `shall we play ${Date.now()}`;
     await say(one, line);
     await one.getByRole("button", { name: "Send" }).click();
 
-    // AMENDMENT 3 — one channel, everybody signed in.
+    // One channel, everybody signed in.
     await expect(two.getByText(line)).toBeVisible();
     await expect(one.getByText(line)).toBeVisible();
   });
@@ -215,11 +215,11 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
       chat(page)
         .locator(".pa-chat-line")
         .filter({ has: page.locator(".pa-chat-msg", { hasText: line }) });
-    await expect(run(one).locator(".pa-chat-meta .pa-chat-at")).toHaveText(/^\d{1,2}:\d\d [AP]M$/); // spec 0232: "4:07 PM"
+    await expect(run(one).locator(".pa-chat-meta .pa-chat-at")).toHaveText(/^\d{1,2}:\d\d [AP]M$/); // "4:07 PM"
     await expect(run(one)).toHaveClass(/pa-chat-mine/);
     await expect(run(two)).not.toHaveClass(/pa-chat-mine/);
 
-    // C4 -- pointing at the line brings up its toolbar (spec 0158), and its 😊
+    // C4 -- pointing at the line brings up its toolbar, and its 😊
     // the six; a reaction reaches both, and comes back off.
     await message(two, line).hover();
     await message(two, line).getByTitle("React", { exact: true }).click();
@@ -253,7 +253,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(chat(two).locator(".pa-chat-new")).toBeVisible();
     await expect(chat(one).locator(".pa-chat-new")).toHaveCount(0);
 
-    // Spec 0296 -- an emoji is not in Inter, so it fetches no whole Inter file (over 110 KB each).
+    // An emoji is not in Inter, so it fetches no whole Inter file (over 110 KB each).
     const fonts = await two.evaluate(() =>
       (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
         .filter((entry) => entry.name.endsWith(".woff2"))
@@ -320,7 +320,7 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
           await guest.clock.fastForward(20_000);
           await pong;
         }
-        // Spec 0114 (W2-023): "away for five minutes", in words.
+        // "away for five minutes", in words.
         await expect(badge(row, /away for [a-z0-9]+ minutes?/)).toBeVisible({ timeout: 20_000 });
       } catch (error) {
         console.log(`guest socket:\n${said.join("\n")}`);
@@ -355,9 +355,9 @@ test("an invitation can be declined; the host is told and the seat stays open", 
     await expect(card).toHaveCount(0);
     await expect(guest.getByRole("button", { name: "Open a Room" })).toBeVisible();
     await expect(seatOf(host, "Open seat")).toBeVisible();
-    // Amendment 11 — the host hears it, and the note stays on the row.
+    // The host hears it, and the note stays on the row.
     await expect(playerRow(host, secondUser)).toContainText("Declined your invitation");
-    // Spec 0016 (16) — and a card says so (spec 0050), which × closes.
+    // And a card says so, which × closes.
     const told = noticeCard(host, `${secondUser} declined your invitation`);
     await expect(told).toContainText("Your room is still open.");
     await told.locator(".pa-note-close").click();
@@ -403,7 +403,7 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
 test("an invitation reaches you on another page as the pop-up, and Accept seats you in the Lobby", async ({
   browser,
 }) => {
-  // Spec 0050 (F-0050-A), spec 0133 (F-0133-C) — off the Lobby the
+  // Off the Lobby the
   // invitation is the pop-up (UI-004: your way in from any page); Accept
   // seats you and takes you to the Lobby.
   await twoPlayers(browser, async (host, guest) => {
@@ -436,7 +436,7 @@ test("a host withdraws an invitation, and the player is told", async ({ browser 
     const withdraw = playerRow(host, secondUser).locator(".pa-invite-withdraw");
     await withdraw.click();
 
-    // Spec 0050 (F-0050-E) — the invitation's card goes on its own, and
+    // The invitation's card goes on its own, and
     // the news says why.
     await expect(card).toHaveCount(0);
     const told = noticeCard(guest, `${testUser} withdrew the invitation`);
@@ -494,7 +494,7 @@ test("removing a player asks first; keeping them changes nothing", async ({ brow
     });
 
     await remove.click();
-    // Spec 0267 item 7: asked in place, in your room, as Close room is.
+    // Asked in place, in your room, as Close room is.
     const ask = yourRoom(host).locator(".pa-ask");
     await expect(ask).toContainText(`Remove ${secondUser} from the Room?`);
     await ask.getByRole("button", { name: "Keep Them" }).click();
@@ -509,7 +509,7 @@ test("removing a player asks first; keeping them changes nothing", async ({ brow
 });
 
 test("the lobby survives a refresh, name and all", async ({ browser }) => {
-  // §5.119 — the page asks GET /api/rooms/current on load, so this is
+  // The page asks GET /api/rooms/current on load, so this is
   // the one test that proves that path is wired.
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -530,7 +530,7 @@ test("the lobby survives a refresh, name and all", async ({ browser }) => {
   }
 });
 
-test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and Enter opens the room", async ({
+test("Open a room sits in the Open Rooms title row, on one line, and Enter opens the room", async ({
   browser,
 }) => {
   const context = await browser.newContext();
@@ -555,7 +555,7 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     await expectOneLine(button);
 
     // The box and the button sit on the title's row, on the right, inside the
-    // panel; the box 40 px tall (spec 0298), the button 32; and the row is no taller than Around the Arena's,
+    // panel; the box 40 px tall, the button 32; and the row is no taller than Around the Arena's,
     // which holds the other panel-head button (Open Hall of Champions).
     const around = section(page, "Around the Arena", true);
     await expect(around).toBeVisible();
@@ -634,7 +634,7 @@ test("a signed-in player can find the lobby by clicking", async ({ browser }) =>
   await signIn(page);
 
   try {
-    // PHASE_07 §7.62: the shared header, on every signed-in page.
+    // The shared header, on every signed-in page.
     await page.goto("/decks");
     const pages = page.locator(".pa-nav");
     await pages.getByRole("link", { name: "Lobby" }).click();
@@ -674,8 +674,8 @@ test("every room is listed for everybody, with seats, no decks and no way in una
 }) => {
   // §7.64 amends Phase 5's "no directory of rooms": rooms are visible
   // to every signed-in player, and a seat still needs an invitation
-  // (owner decision 19) -- or, spec 0016 R3, the host's yes to a
-  // request. §7.68: the room list shows seats, never decks.
+  // (the owner's choice) -- or, spec 0016 R3, the host's yes to a
+  // request. The room list shows seats, never decks.
   await twoPlayers(browser, async (host, other) => {
     await openRoom(host, "Seen Not Entered");
 
@@ -691,7 +691,7 @@ test("every room is listed for everybody, with seats, no decks and no way in una
     const card = roomCard(other, "Seen Not Entered");
     await expect(card).toBeVisible();
     await expect(card).toContainText(testUser);
-    // Spec 0016 R1 — where it stands, for everybody.
+    // Where it stands, for everybody.
     await expect(card).toContainText("Open seat");
     await expect(card).toContainText("One seat open");
     // ...and no control that would take a seat without the host: only Ask to join.
@@ -705,7 +705,7 @@ test("every room is listed for everybody, with seats, no decks and no way in una
 test("the Hall of Champions has its own page, fits one screen, and the season leader's ring follows them", async ({
   page,
 }) => {
-  // Spec 0018, F-0018-C/D. Whatever games this database holds: the page
+  // Spec 0018, . Whatever games this database holds: the page
   // shows the server's season by name, the lobby shows no trophies, the
   // desktop page never scrolls, and the season leader's gold ring is on
   // their picture in the Players list (or beside your chat line).
@@ -718,10 +718,10 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   const hall = (await (await page.request.get("/api/hall")).json()) as {
     season: { number: number; places: { place: number; userId: string }[] };
   };
-  // Spec 0134: the places in the podium. Spec 0140: the season's countdown
+  // The places in the podium. The season's countdown
   // is the line under the podium (the title row has no sub-line now).
   const band = page.getByRole("main");
-  // Spec 0149 (6): the standings title names the season by its number.
+  // The standings title names the season by its number.
   await expect(
     page.getByRole("heading", { name: `Season ${hall.season.number} Standings` }),
   ).toBeVisible();
@@ -749,17 +749,15 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
     await expect(chat(page).locator(CHAMPION).first()).toBeVisible();
     return;
   }
-  // Spec 0133: the Offline group is always open, so a leader who signed out
+  // The Offline group is always open, so a leader who signed out
   // a moment ago (another test's player) is still in the list.
   await expect(players(page).locator(CHAMPION).first()).toBeVisible({
     timeout: 20_000,
   });
 });
 
-test("the Hall: Belt hero, podium with First centred and tallest, one screen (spec 0134)", async ({
-  page,
-}) => {
-  // Owner 2026-10-28, laid out again by spec 0134 (canvas 2, F-0134-C). At
+test("the Hall: Belt hero, podium with First centred and tallest, one screen", async ({ page }) => {
+  // Owner 2026-10-28, laid out again by spec 0134 (canvas 2). At
   // each size: the two leaderboard buttons stand apart, no place's name is
   // cut off, and the page fits one screen (owner H6). The podium reads
   // Second, First, Third, Last, with First in the middle and its trophy the
@@ -792,7 +790,7 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
       const lossBox = document.querySelector(".pa-hp-form-L");
       return {
         buttonGap: all!.left - season!.right,
-        // Spec 0114: a column title never runs into the next ("Won · Lost · Drawn").
+        // A column title never runs into the next ("Won · Lost · Drawn").
         cut: [
           ...document.querySelectorAll(".pa-hp-who b, .pa-hp-rating, .pa-hp-rec, .pa-hp-table th"),
         ]
@@ -808,7 +806,7 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
     expect(seen.buttonGap, at).toBeGreaterThanOrEqual(6);
     expect(seen.cut, at).toEqual([]);
     expect(seen.fits, at).toBe(true);
-    // Spec 0262 (C-04): the loss red is red56, its near twin #e5594e merged into it.
+    // The loss red is red56, its near twin #e5594e merged into it.
     if (seen.loss) expect(seen.loss, at).toBe("rgb(224, 90, 74)");
     // A place's name is never cut whatever this database's names are:
     // spec 0041 -- the longest a name may be (12), with a space and without,
@@ -856,10 +854,10 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
   await page.screenshot({ path: "test-results/seen/hall-2560.png" });
 });
 
-test("the Hall's badge wall: below the first screen, every medallion drawn in the page, filters and earn dates (specs 0135, 0136)", async ({
+test("the Hall's badge wall: below the first screen, every medallion drawn in the page, filters and earn dates", async ({
   page,
 }) => {
-  // F-0135-C (browser) and F-0135-E (no picture requests from the
+  // (browser) and (no picture requests from the
   // medallions). Whatever games this database holds: the first screen is
   // still the window (H6), the wall is under it and the page scrolls to it,
   // every badge is there, in the server's order of what the viewer has, and
@@ -891,7 +889,7 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     user: { userId: string };
   };
   const mine = hall.badges.filter((b) => b.holders.some((h) => h.userId === me.user.userId));
-  // Spec 0140: no count beside the wall's title; the filters below still count.
+  // No count beside the wall's title; the filters below still count.
   await expect(wall.locator(".pa-panel-note")).toHaveCount(0);
   // Mine: exactly the badges the server says the viewer has; Still to earn: the others.
   await wall.getByRole("button", { name: "Mine" }).click();
@@ -900,7 +898,7 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length - mine.length);
   await expect(wall.locator(".pa-hp-medal-card:not(.pa-hp-locked)")).toHaveCount(0);
   await wall.getByRole("button", { name: "Everyone's" }).click();
-  // A face's hover says when that player earned it (spec 0141: the faces
+  // A face's hover says when that player earned it (the faces
   // overlap, so the last of a row, which nothing covers, is hovered).
   const face = wall
     .locator(".pa-hp-medal-by")
@@ -929,10 +927,10 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   await page.screenshot({ path: "test-results/seen/hall-badge-wall.png" });
 });
 
-test("the Hall, round two: four tier sections of 12, every badge on the leaderboard, the tabs as cards (spec 0141)", async ({
+test("the Hall, round two: four tier sections of 12, every badge on the leaderboard, the tabs as cards", async ({
   page,
 }) => {
-  // F-0141-C, D and E (browser), on whatever games this database holds.
+  // (browser), on whatever games this database holds.
   await signIn(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/hall");
@@ -1002,7 +1000,7 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
   await page.screenshot({ path: "test-results/seen/hall-0141.png" });
 });
 
-test("spec 0149: the leaderboard the whole width, five rows showing; the Records box below it, then the Badges", async ({
+test("the leaderboard the whole width, five rows showing; the Records box below it, then the Badges", async ({
   page,
 }) => {
   // F-0149 (browser), at the supported screen. The Hall this database holds,
@@ -1158,15 +1156,15 @@ test("spec 0149: the leaderboard the whole width, five rows showing; the Records
   expect(Math.abs(rival.centre)).toBeLessThanOrEqual(2);
   expect(rival.beside).toBeLessThanOrEqual(2);
   await page.screenshot({ path: "test-results/seen/hall-0149-records.png" });
-  // Spec 0160: the app scrolls on the Hall (the header with it), not the page.
+  // The app scrolls on the Hall (the header with it), not the page.
   await page.locator(".pa-app").evaluate((app) => (app.scrollTop = 0));
   await page.screenshot({ path: "test-results/seen/hall-0149.png" });
 });
 
-test("spec 0060: a 12-letter name and its away line fit the players column, which grows with the screen", async ({
+test("a 12-letter name and its away line fit the players column, which grows with the screen", async ({
   browser,
 }) => {
-  // F-0060-C. The guest takes a 12-letter name (DisplayNames.MAX) for the
+  // The guest takes a 12-letter name (DisplayNames.MAX) for the
   // run, and gets their own back afterwards. Two capitals and wide lower
   // case, like a real name; twelve capital Ms (about 8 px more than the
   // room at 1920) still end in "...", as before.
@@ -1187,7 +1185,7 @@ test("spec 0060: a 12-letter name and its away line fit the players column, whic
       const row = playerRow(host, longName);
       await expect(row).toBeVisible();
       const seen: Record<string, number> = {};
-      // Spec 0133: the players column stays 20vw (300 to 400 px), beside a
+      // The players column stays 20vw (300 to 400 px), beside a
       // wider chat; it still grows with the screen.
       for (const [width, height, column] of [
         [1920, 1080, 384],

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0180 (Decision 55) -- Cancel at a spell's first "Choose one", on the
+// The owner's choice: Cancel at a spell's first "Choose one", on the
 // real game screen (its socket replaced, handed the questions the worker
 // sends; harness as fixes0176screen's).
 //
-// F-0180-B  the first "Choose one" the game marks `cancel: "cast"`: the act
+// the first "Choose one" the game marks `cancel: "cast"`: the act
 //           button's Cancel ("Cancel Abrade -- It goes back to your hand.
 //           Nothing is spent."), Esc presses it, no Pass and no "you may pass".
-// F-0180-C  every other mode question as before: a required one has no Cancel
+// every other mode question as before: a required one has no Cancel
 //           and Esc does nothing; a later pick keeps its Pass.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -176,7 +176,7 @@ const modes = [
   },
   { actionId: "mode:1:card:9", label: "Destroy target artifact.", objectId: "card:9" },
 ];
-/** The worker's first "Choose one" of Abrade cast from the hand (spec 0180). */
+/** The worker's first "Choose one" of Abrade cast from the hand. */
 const first = (over: Record<string, unknown> = {}) => ({
   prompt: "Choose a mode for Abrade.",
   mandatory: false,
@@ -190,7 +190,7 @@ const passButtons = (c: HTMLElement) =>
     /^Pass\b/.test(b.textContent ?? ""),
   );
 
-describe("F-0180-B · Cancel at a spell's first Choose one", () => {
+describe("Cancel at a spell's first Choose one", () => {
   it("the act button says Cancel Abrade, back to the hand, nothing spent; clicking it answers no", () => {
     const c = open();
     send(board());
@@ -231,7 +231,7 @@ describe("F-0180-B · Cancel at a spell's first Choose one", () => {
   });
 });
 
-describe("F-0180-C · every other mode question as before", () => {
+describe("every other mode question as before", () => {
   it("a required Choose one (a trigger's, or an opponent's pick): no Cancel, Esc does nothing", () => {
     const c = open();
     send(board());
@@ -271,7 +271,7 @@ describe("F-0180-C · every other mode question as before", () => {
   });
 });
 
-describe("F-0180-B · the rule, pure", () => {
+describe("the rule, pure", () => {
   const d = (over: Record<string, unknown>) =>
     ({
       kind: "chooseModeForAbility",

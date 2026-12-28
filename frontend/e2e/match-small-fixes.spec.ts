@@ -1,7 +1,7 @@
-// Small fixes, in real games -- spec 0108 (F-0108-G, F-0108-H, F-0108-I),
+// Small fixes, in real games -- spec 0108,
 // AGENTS TEST-012.
 //
-// Game 1 (dealt, spec 0098): the host (Alice) holds Rebuke and Plains; the
+// Game 1 (dealt): the host (Alice) holds Rebuke and Plains; the
 // guest (Bob) has Grizzly Bears, Butcher Ghoul and Mist Raven, and draws
 // Sharpened Pitchfork.
 //
@@ -14,14 +14,14 @@
 //    guest's graveyard.
 // 3. The host casts Slayer of the Wicked, its trigger aimed at the guest's
 //    Butcher Ghoul (a Zombie): both pages' stack plates read the trigger's
-//    sentence and carry no "Targeting" (F-0108-E's words, on the page).
+//    sentence and carry no "Targeting" ('s words, on the page).
 // 4. The guest's Mist Raven carries the Pitchfork: on the host's page the
 //    tab's place on the card (CDP's drawn corners, in the card's own frame)
 //    stays within 1 px over six looks across a bob, while the card moves.
 // 5. The Raven attacks: through the combat damage neither page shows words
-//    over the fight, only numbers, F-0108-H.
+//    over the fight, only numbers, .
 //
-// Game 2 (F-0108-I, item 4 re-checked): the host's Screeching Skaab mills
+// Game 2 (item 4 re-checked): the host's Screeching Skaab mills
 // two of the host's cards; then the host's Thought Scour mills two of the
 // guest's. From the seat whose library mills, every milled card streams
 // exactly once (its back, then its face: one card), its library tile counts
@@ -98,7 +98,7 @@ const slayerTrigger = (page: Page) =>
   );
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
-/** F-0108-H -- what every mark of a fight the page adds says ("" or a number: no words over the table). */
+/** What every mark of a fight the page adds says ("" or a number: no words over the table). */
 async function watchFightWords(page: Page) {
   await page.evaluate(() => {
     const said: string[] = [];
@@ -285,7 +285,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
         }
 
         // Step 3 -- Slayer's trigger on the stack: both pages' words for it.
-        // Spec 0265 (Decision 133): resting the mouse on the trigger opens its
+        // The owner's choice: resting the mouse on the trigger opens its
         // popup with the game's words; then each page REALLY clicks the
         // trigger's stack card and reads its close-up's "Does" row (the same
         // words, GameScreen's stack inspect).
@@ -666,7 +666,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         await cdp.send("Animation.enable");
         await cdp.send("Animation.setPlaybackRate", { playbackRate: SLOW });
       }
-    // F-0108-I's frame count, on every page: each frame, the viewer's library
+    // 's frame count, on every page: each frame, the viewer's library
     // and graveyard tile numbers when they change, and every card stream that
     // starts (a leaving card's ghost with its turn: its back, then its face).
     for (const page of [host, guest])
@@ -695,7 +695,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         // lists every number the run has started since the last one, in
         // order, by the run's own clock; a run cancelled for a new one
         // (Board's carry-over) counts only what it showed, and a number the
-        // page wrote over one still owed (fixes0074 F-0074-B) is read as it
+        // page wrote over one still owed (fixes0074 ) is read as it
         // is now -- a real skip still shows as one.
         type Spell = { n: number; start: number };
         type Run = { a: Animation; spells: Spell[]; at: number };
@@ -769,7 +769,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
               mine:
                 el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 >
                 window.innerHeight / 2,
-              // Spec 0123 -- a drawn card's back, flying from the Library tile
+              // A drawn card's back, flying from the Library tile
               // to this player's hand beside its face (it is in the hand now):
               // a draw, not a mill.
               toHand:
@@ -952,7 +952,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
       // face (a ghost with no turn): one "back" per card. A card that shows a
       // face ghost with a turn is another move on the table (a land played
       // from a hand, its back turning face up), not a mill; nor is a card
-      // drawn into this player's hand (spec 0123: its back flies from the
+      // drawn into this player's hand (its back flies from the
       // Library tile beside its face).
       const mineIds = new Set(rows.filter((r) => r.ghost && r.mine).map((r) => r.ghost!));
       const milled = [...streams].filter(

@@ -1,10 +1,10 @@
-// The lobby's chat panel — spec 0007 (owner 2026-10-24), on the 0006 layout.
-// Spec 0013 — the game's chat is the same panel with its own lines, title
+// The lobby's chat panel (owner 2026-10-24), on the 0006 layout.
+// The game's chat is the same panel with its own lines, title
 // and a Close beside Send.
 //
 // The time beside the name, your own lines marked, a run of lines under one
 // name, reactions, an emoji panel by Send, and a "New" divider for what came in while you were away.
-// Spec 0158 (owner 2026-12-06, canvas chat-history-edit-compact.html): the
+// (owner 2026-12-06, canvas chat-history-edit-compact.html) the
 // server keeps the chat (the lobby's last 100, a game's while it exists), so
 // a refresh brings it back; you can edit and delete your own lines (an
 // administrator may delete anybody's); and look A, compact rows: no bubbles,
@@ -47,7 +47,7 @@ const BOTTOM_SLACK = 24;
 const ROW_ROOM = 52;
 
 /**
- * Spec 0234 (Decision 101 S2 A) -- what a pointed-at piece says: on a page the
+ * The owner's choice: what a pointed-at piece says: on a page the
  * browser's `title` (the pages keep it), in the game's chat the game's own note
  * (ControlNote.tsx) with a title and a line.
  */
@@ -80,30 +80,30 @@ export function ChatPanel({
   me: string | null;
   onSay: (text: string) => void;
   onReact: (lineId: string, emoji: string, on: boolean) => void;
-  /** Spec 0158 — new words for one of your own lines. */
+  /** New words for one of your own lines. */
   onEdit?: (lineId: string, text: string) => void;
-  /** Spec 0158 — delete one of your own lines (an administrator: anybody's). */
+  /** Delete one of your own lines (an administrator: anybody's). */
   onDelete?: (lineId: string) => void;
-  /** Spec 0013 — whose lines: the lobby's (the default) or the game's. */
+  /** Whose lines: the lobby's (the default) or the game's. */
   lines?: ChatLine[];
   title?: string;
-  /** Spec 0013 — with this, a Close beside Send. */
+  /** With this, a Close beside Send. */
   onClose?: () => void;
   className?: string;
-  /** Spec 0132 -- the page's button family; the game's chat keeps the game screen's buttons. */
+  /** The page's button family; the game's chat keeps the game screen's buttons. */
   look?: "page" | "game";
 }) {
-  // Spec 0131 -- "away N minutes" on each face moves with the clock.
+  // "away N minutes" on each face moves with the clock.
   const now = useMinute();
   const [draft, setDraft] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   /** The line whose reaction row is up: from its toolbar's react button. */
   const [rowFor, setRowFor] = useState<string | null>(null);
-  /** Spec 0158 -- the line whose toolbar a tap brought up (a mouse needs none: it points). */
+  /** The line whose toolbar a tap brought up (a mouse needs none: it points). */
   const [toolsFor, setToolsFor] = useState<string | null>(null);
-  /** Spec 0158 -- the line being edited, and its words so far. */
+  /** The line being edited, and its words so far. */
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
-  /** Spec 0158 -- the line whose "Delete this message?" is up. */
+  /** The line whose "Delete this message?" is up. */
   const [confirmFor, setConfirmFor] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -208,10 +208,10 @@ export function ChatPanel({
   return (
     <section className={`pa-panel pa-chat ${className}`}>
       <div className="pa-panel-head">
-        {/* Spec 0133 (7) -- on a page, the panel title in the card-title face;
+        {/* On a page, the panel title in the card-title face;
             the game's chat keeps its own look. */}
         <h2 className={look === "page" ? "pa-panel-title pa-chat-title" : undefined}>
-          {/* Spec 0157 -- on a page, the gold chat bubble in a round badge, the
+          {/* On a page, the gold chat bubble in a round badge, the
               Voice Chat headset's size; the game's chat is unchanged. */}
           {look === "page" && (
             <span className="pa-title-badge pa-title-badge-chat">
@@ -220,7 +220,7 @@ export function ChatPanel({
           )}
           {title}
         </h2>
-        {/* Spec 0140 (1): the unread count is a notice and stays; the
+        {/* The unread count is a notice and stays; the
             "everyone in the lobby" note is gone. */}
         {unread > 0 && (
           <span className="pa-panel-note pa-chat-unread">{capitalNumber(unread)} new</span>
@@ -333,7 +333,7 @@ export function ChatPanel({
       <form
         className="pa-chat-form"
         onSubmit={submit}
-        // Escape closes the emoji, from the box or from their own button (spec 0240).
+        // Escape closes the emoji, from the box or from their own button.
         onKeyDown={(event) => {
           if (event.key === "Escape" && pickerOpen) setPickerOpen(false);
         }}
@@ -384,7 +384,7 @@ export function ChatPanel({
 }
 
 /**
- * One line (a row of look A), its reactions under it, and (spec 0158) its
+ * One line (a row of look A), its reactions under it, and its
  * toolbar at the top right: 😊 react, ✎ edit and 🗑 delete, the last two on
  * your own lines only (delete on anybody's for an administrator). Up while
  * the pointer is on the line, after a tap on a phone, or while a keyboard is
@@ -448,7 +448,7 @@ function ChatMessage({
     if (!rowOpen || !msg || !log) return;
     setBelow(msg.getBoundingClientRect().top - log.getBoundingClientRect().top < ROW_ROOM);
   }, [rowOpen]);
-  // Spec 0158: the editor and "Delete this message?" make the line taller; on
+  // The editor and "Delete this message?" make the line taller; on
   // the last line they went under the log's bottom edge (seen on stack C), so
   // the log brings the whole line into view. The log alone: scrollIntoView
   // would also move any box around it (the game screen's).
@@ -537,7 +537,7 @@ function ChatMessage({
         {confirming && !line.deleted && (
           <div className="pa-chat-confirm">
             <span>Delete This Message?</span>
-            {/* Spec 0244: "no" first, as every question. */}
+            {/* "no" first, as every question. */}
             <button
               type="button"
               className={look === "game" ? "gs-win-btn" : "pa-btn pa-btn-sm"}

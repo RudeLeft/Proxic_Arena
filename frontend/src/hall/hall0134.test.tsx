@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0134 -- the Hall's layout (canvas 2, pins 1-5): the title row with
+// The Hall's layout (canvas 2, pins 1-5): the title row with
 // your own place, the Belt hero, the podium's order, the leaderboard's badge
-// column and its full qualifying rows (F-0134-B), "How rating works" as a
+// column and its full qualifying rows, "How rating works" as a
 // quiet button, the record cards (every one, with no "Show all" since spec
 // 0141), and spec 0142's two-month season. Read off the real
-// page from a served /api/hall, which it reads once (F-0134-D's unit half).
+// page from a served /api/hall, which it reads once ('s unit half).
 
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -167,13 +167,13 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0134 · the title row", () => {
+describe("the title row", () => {
   it("names the page and your place with today's badge count (spec 0140: no sub-line)", async () => {
     const fetched = await open(hall(), pat);
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
-    // Spec 0140 (1): the title stands alone; the countdown moved under the podium.
+    // The title stands alone; the countdown moved under the podium.
     expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,0763 badges");
-    // F-0134-D (unit): one read of the Hall.
+    // (unit) one read of the Hall.
     expect(fetched.mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);
   });
 
@@ -191,7 +191,7 @@ describe("spec 0134 · the title row", () => {
   });
 });
 
-describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
+describe("the Belt and the podium", () => {
   it("the Belt: the holder in the card-title face, days and defences, the date in gold, the rule", async () => {
     await open(hall());
     const belt = document.querySelector<HTMLElement>(".pa-hp-belt")!;
@@ -217,13 +217,13 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     expect(places[0]!.textContent).toBe("Second2RudeLeft1,051");
     expect(places[2]!.classList.contains("pa-hp-place-empty")).toBe(true);
     expect(places[2]!.textContent).toBe("ThirdNobody yet");
-    // Spec 0149 (6): the standings title names the season by its number.
+    // The standings title names the season by its number.
     expect(screen.getByRole("heading", { name: "Season 1 Standings" })).toBeTruthy();
-    // Spec 0140 (1): no note beside the standings' title.
+    // No note beside the standings' title.
     expect(document.querySelector(".pa-hp-podium-panel .pa-panel-note")).toBeNull();
   });
 
-  it("F-0140-B: the trophy countdown is a centred line under the podium, the days in gold", async () => {
+  it("the trophy countdown is a centred line under the podium, the days in gold", async () => {
     await open(hall());
     const panel = document.querySelector(".pa-hp-podium-panel")!;
     const line = screen.getByTestId("hall-countdown");
@@ -238,7 +238,7 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
   });
 });
 
-describe("spec 0134 · the leaderboard", () => {
+describe("the leaderboard", () => {
   it("has a badge column (spec 0141: every badge as a mini medallion, by tier, no +N)", async () => {
     await open(hall());
     const first = document.querySelector("tbody tr.pa-hp-r1")!;
@@ -255,7 +255,7 @@ describe("spec 0134 · the leaderboard", () => {
     expect(first.querySelector(".pa-hp-badge-more")).toBeNull();
   });
 
-  it("F-0134-B: with nobody ranked, a qualifying player is a full row", async () => {
+  it("with nobody ranked, a qualifying player is a full row", async () => {
     await open(hall({ board: [] }));
     expect(
       screen.getByText("Nobody is ranked yet: 5 finished games put a player on the board."),
@@ -291,7 +291,7 @@ describe("spec 0134 · the leaderboard", () => {
     expect(document.querySelector<HTMLElement>(".pa-hp-help-tip")!.textContent).toContain(
       "You need 5 games in a season to be ranked.",
     );
-    // This season / All time: the one look for a chosen thing (spec 0244).
+    // This season / All time: the one look for a chosen thing.
     expect(screen.getByRole("button", { name: "This Season" }).className).toBe(
       "pa-choice pa-choice-on",
     );
@@ -323,7 +323,7 @@ describe("spec 0134 · the leaderboard", () => {
   });
 });
 
-describe("spec 0134 · records as cards", () => {
+describe("records as cards", () => {
   it("each card: what, the value big, the holder in the card-title face, the detail and date", async () => {
     await open(hall());
     const cards = [...document.querySelectorAll(".pa-hp-rec-card")];
@@ -347,7 +347,7 @@ describe("spec 0134 · records as cards", () => {
     expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
   });
 
-  // Spec 0141 (F-0141-E) supersedes "eight, then Show all N records": every
+  // Spec 0141 supersedes "eight, then Show all N records": every
   // record as a card, the panel scrolling inside itself.
   it("shows every record, with no 'Show all'", async () => {
     const many = Array.from({ length: 18 }, (_, i) =>
@@ -365,7 +365,7 @@ describe("spec 0134 · records as cards", () => {
   });
 });
 
-describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E unit half)", () => {
+describe("the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E unit half)", () => {
   const twoMonths = () =>
     hall({
       season: {
@@ -382,7 +382,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
 
   it("names the 2-month season, counts down to its end, and says 3 days for the Belt", async () => {
     await open(twoMonths());
-    // Spec 0149 (6): "Season 3 Standings", not the months' names.
+    // "Season 3 Standings", not the months' names.
     expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "December and January Standings" })).toBeNull();
     // 15 December noon to 1 February: 47 days and a half.

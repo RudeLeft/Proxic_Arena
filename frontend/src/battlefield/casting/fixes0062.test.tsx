@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0062 -- a spark of mana for every payment (F-0062-A, B, C): each
+// A spark of mana for every payment (B, C): each
 // mana's ball in its colour to the symbol it paid, the last included; the
 // other player's view (to the back, no symbols); a click hurries the balls;
 // reduced motion lights the symbols with no ball.
@@ -25,7 +25,7 @@ import {
 } from "./manaBalls";
 import { Board } from "../board/Board";
 
-/** Spec 0110 -- where the card being cast is drawn (its place is not what these tests check). */
+/** Where the card being cast is drawn (its place is not what these tests check). */
 const castAt = { x: 800, y: 300, w: 240, h: 336, scale: 2.5, rotation: 0, z: 0 };
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },
@@ -70,7 +70,7 @@ function nek(steps: number, hidden = false): SnapshotPayment[] {
   }));
 }
 
-describe("each mana to the symbol it paid, in its colour (F-0062-A)", () => {
+describe("each mana to the symbol it paid, in its colour", () => {
   it("Nekrataal: green to a generic, black to each {B}, the last black to the other generic", () => {
     const group = paymentFor(nek(4), "card:40")!;
     const pips = assignBalls(costPips(["2", "B", "B"], null), group.mana);
@@ -141,7 +141,7 @@ describe("each mana to the symbol it paid, in its colour (F-0062-A)", () => {
   });
 });
 
-describe("abilities, mana already made, Phyrexian life (F-0062-B)", () => {
+describe("abilities, mana already made, Phyrexian life", () => {
   it("the pips keep every symbol and light each", () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1080);
@@ -322,7 +322,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     expect((ball.element as HTMLElement).style.background).toContain(asColour(MANA_BALL.B!.body));
     expect(ball.options.duration).toBe(BALL_MS);
     const pip = document.querySelector('[data-ball="13:0"]')!;
-    // The second generic, paid by black: its symbol (spec 0258 item 9).
+    // The second generic, paid by black: its symbol.
     expect(pip.getAttribute("src")).toContain("sym_B");
     // Until it lands the pip is held unlit; then it pops.
     expect(made.some((m) => m.element === pip && m.frames[0]?.opacity === 0.5)).toBe(true);
@@ -345,7 +345,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     expect(pending(ledger, 13)).toBe(false);
   });
 
-  it("spec 0249: from where the land stood before it was tapped, to where the symbol comes to rest", () => {
+  it("from where the land stood before it was tapped, to where the symbol comes to rest", () => {
     // The card is half way up, half its size; its first symbol is drawn 30 px left of and
     // 40 px under its middle, so 60 and 80 once it is at its place (its middle at 920, 468).
     const px = (x: number, y: number, w: number, h: number) => new DOMRect(x, y, w, h);
@@ -359,7 +359,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     const ledger = newLedger();
     const view = render(scene([], ledger));
     const tapped = (id: string) => (id === "card:5" ? { ...at(id)!, x: 900, y: 500 } : at(id));
-    // Spec 0253: the click moves the land to its tapped place before the game says it paid.
+    // The click moves the land to its tapped place before the game says it paid.
     view.rerender(scene([], ledger, false, tapped, new Map([["card:5", {}]])));
     view.rerender(scene(nek(1), ledger, false, tapped));
     const ball = balls()[0]!;

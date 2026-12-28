@@ -32,7 +32,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Spec 0266 (Decision 134) -- the worker's half of the taste notes. */
+/** The owner's choice: the worker's half of the taste notes. */
 class Taste0266Test {
 
     @BeforeAll

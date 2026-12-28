@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Spec 0241 item 1 -- how an address is read, and that nobody reads it another way. */
+/** How an address is read, and that nobody reads it another way. */
 class RoutedPathTest {
     @Test
     fun `an address is read as the routes read it, decoded once`() {

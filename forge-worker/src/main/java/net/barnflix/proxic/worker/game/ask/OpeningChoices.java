@@ -66,7 +66,7 @@ final class OpeningChoices {
                             new java.util.ArrayList<>(labels.keySet()),
                             // Mandatory: there is no third answer.
                             true,
-                            // Spec 0113 (W1-178) -- "Keep this hand of 7 cards, or mulligan?"
+                            // "Keep this hand of 7 cards, or mulligan?"
                             ActionWords.keepWords(player.getCardsIn(forge.game.zone.ZoneType.Hand).size()),
                             pending -> seat.host.publishDecision(pending, labels));
             return !"mulligan:again".equals(choice);
@@ -102,7 +102,7 @@ final class OpeningChoices {
                     new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (forge.game.card.Card card : remaining) {
-                // §6.46 — typed, like every other object id.
+                // Typed, like every other object id.
                 String id = "tuck:card:" + card.getId();
                 byId.put(id, card);
                 labels.put(id, card.getName());
@@ -117,7 +117,7 @@ final class OpeningChoices {
                                 "tuckCardsViaMulligan",
                                 new java.util.ArrayList<>(byId.keySet()),
                                 true,
-                                // Spec 0113 (W1-179) -- it goes to the bottom (London mulligan).
+                                // It goes to the bottom (London mulligan).
                                 ActionWords.tuckWords(cardsToReturn - back.size()),
                                 pending -> seat.host.publishDecision(pending, labels));
                 picked = byId.get(choice);
@@ -139,7 +139,7 @@ final class OpeningChoices {
     }
 
     /**
-     * Begin the game with it on the battlefield — §6.68, P6-AC.
+     * Begin the game with it on the battlefield.
      *
      * Leyline of the Void, Gemstone Caverns, Chancellor of the
      * Annex: "if this is in your opening hand, you MAY...". Forge
@@ -163,7 +163,7 @@ final class OpeningChoices {
             java.util.LinkedHashMap<String, SpellAbility> byId = new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (SpellAbility sa : remaining) {
-                // §6.46 — typed. One effect per card, as Forge's own
+                // Typed. One effect per card, as Forge's own
                 // chooser assumes (it maps each card to its first).
                 String id = "opening:card:" + sa.getHostCard().getId();
                 if (byId.containsKey(id)) {
@@ -234,7 +234,7 @@ final class OpeningChoices {
                                 "chooseStartingPlayer",
                                 new java.util.ArrayList<>(labels.keySet()),
                                 true,
-                                // Spec 0221 (Decision 95 S6) -- the window's title asks it now.
+                                // The owner's choice: the window's title asks it now.
                                 why,
                                 pending -> seat.host.publishDecision(pending, labels));
                 return "start:draw".equals(choice) ? opponent : player;

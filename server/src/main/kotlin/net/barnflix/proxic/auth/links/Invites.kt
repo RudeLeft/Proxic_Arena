@@ -21,13 +21,13 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Accounts by invitation — spec 0014 (owner 2026-10-25).
+// Accounts by invitation (owner 2026-10-25).
 //
 // "No self-registration" became "by invitation only": an administrator
 // invites an email address, and the person behind it chooses a display
 // name and password; since spec 0154 the invited address is what they sign
 // in with. The link's code is 256 random bits; only its
-// SHA-256 is kept (§3.21, as with session tokens). A link works once,
+// SHA-256 is kept (as with session tokens). A link works once,
 // for 48 hours, and is dead the moment it is used, cancelled or replaced.
 // Every way a link can fail answers the same "no longer valid", so a
 // guesser learns nothing.
@@ -104,7 +104,7 @@ class Invites(
         val old = find(inviteId) ?: return null
         if (old.state == "JOINED") return null
         val address = Emails.normalize(old.email) ?: return null
-        // Spec 0241: the old link dies and the new one lives together, or neither.
+        // The old link dies and the new one lives together, or neither.
         return dataSource.inTransaction { connection ->
             cancel(connection, inviteId, clock())
             insert(connection, address, Role.valueOf(old.role), by, clock())
@@ -193,8 +193,8 @@ class Invites(
 
     /**
      * Makes the account and spends the link, or refuses with the reason
-     * the person can fix (a taken display name, a short password). Spec
-     * 0154: the account signs in with the invited address; there is no
+     * the person can fix (a taken display name, a short password).
+     * The account signs in with the invited address; there is no
      * username. The link is claimed in one statement, so two tabs racing
      * for it cannot both win. The claim, the account and its first session
      * are one job: a refusal or a failure after the claim gives the link back.
@@ -261,7 +261,7 @@ class Invites(
 }
 
 /**
- * Spec 0154 — whether [email] (normalised) is already an account's: an
+ * Whether [email] (normalised) is already an account's: an
  * invitation to it is refused, as the account could never be made.
  * Outside [Invites] because detekt counts its functions.
  */
@@ -353,7 +353,7 @@ private fun cancel(
             it.executeUpdate() == 1
         }
 
-/** [userId] is an administrator no more: the invitations they sent and nobody has used yet end with it (spec 0305). */
+/** [userId] is an administrator no more: the invitations they sent and nobody has used yet end with it. */
 internal fun endInvitesFrom(
     connection: Connection,
     userId: UUID,
@@ -368,7 +368,7 @@ internal fun endInvitesFrom(
         }
 }
 
-/** Spec 0241 -- every invitation still waiting, as [InviteView.state] has it; [Invites.recent] stops at 50. */
+/** Every invitation still waiting, as [InviteView.state] has it; [Invites.recent] stops at 50. */
 fun Invites.waiting(): Int =
     dataSource.connection.use { connection ->
         connection

@@ -1,4 +1,4 @@
-// Spec 0273 -- the Windows Deck Builder's text and type-line rules, as its
+// The Windows Deck Builder's text and type-line rules, as its
 // search reads them (Proxic_Deck_Builder mtgdb/database/semantics.py; ported,
 // ISO-002). The server folds the stored side the same way (cards/CardText.kt,
 // checked against the Windows importer by CardRowTest); these fold what is

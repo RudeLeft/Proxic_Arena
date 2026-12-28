@@ -10,7 +10,7 @@ import net.barnflix.proxic.match.worker.MatchTiming
 import net.barnflix.proxic.match.worker.WorkerEvent
 import org.slf4j.LoggerFactory
 
-// Acting on what the worker says — PHASE_06 §6.37, §6.99, §6.103.
+// Acting on what the worker says
 //
 // Split from MatchRuntime, which owns processes, threads and the
 // database. This owns one question: when the worker says
@@ -25,13 +25,13 @@ import org.slf4j.LoggerFactory
 class MatchDecisions(
     private val announcer: DecisionAnnouncer,
     /**
-     * Spec 0128 -- "End the game" refused by the game because the game has
+     * "End the game" refused by the game because the game has
      * not started (NOT_STARTED): the match ends with no winner, as Abandon
      * match does, for this away seat. The runtime's (it owns the process,
      * the record and the room); it must not block this thread.
      */
     private val endBeforeStart: (LiveMatch, Int) -> Unit = { _, _ -> },
-    /** P11-D6 -- the server's clock, for each board's and step's `sentAt` (tests fix it). */
+    /** The server's clock, for each board's and step's `sentAt` (tests fix it). */
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val log = LoggerFactory.getLogger(MatchDecisions::class.java)
@@ -45,10 +45,10 @@ class MatchDecisions(
                 ask(live, event.request)
             }
 
-            // §6.103 — the gate accepted an answer, so the
+            // The gate accepted an answer, so the
             // question is closed. Cleared by id, because the NEXT
             // question may already have arrived -- and then nobody
-            // is told "nobody is asked" (spec 0002), because somebody is.
+            // is told "nobody is asked", because somebody is.
             is WorkerEvent.Answered -> {
                 if (live.answered(event.decisionId)) {
                     everyone(live) { user -> announcer.asking(live.match.matchId, user, null) }
@@ -56,21 +56,21 @@ class MatchDecisions(
                 }
             }
 
-            // Spec 0047 — seat 0 is the PUBLIC view, built by the worker
+            // Seat 0 is the PUBLIC view, built by the worker
             // with no viewer: stored for spectators who arrive, and sent
             // to spectators only. No participant sits at seat 0.
             is WorkerEvent.Snapshot -> {
                 if (event.seat == PUBLIC_SEAT) {
                     publicView(live, event)
                 } else {
-                    // §6.121 — the asset step, and the only place it
+                    // The asset step, and the only place it
                     // happens. Annotating BEFORE storing means a
                     // reconnecting player gets the same references as
                     // the one who never left, and that sending IS what
-                    // authorises the fetch (§6.129).
+                    // authorises the fetch.
                     val pictured = MatchTiming.now()
                     val state = live.art.annotate(event.state, event.seat)
-                    // P11-D6 (spec 0119) -- stamped once, kept for a resume, and
+                    // Stamped once, kept for a resume, and
                     // queued for the seat under the replay's lock (SeatReplay).
                     val message = snapshotMessage(state, clock())
                     if (MatchTiming.on) {
@@ -92,7 +92,7 @@ class MatchDecisions(
                         live.replay.keep(event.seat, message)
                         user?.let { tell { announcer.deliver(live.match.matchId, it, message) } }
                     }
-                    // Spec 0136 -- the game's numbers, from one seat's boards
+                    // The game's numbers, from one seat's boards
                     // (GameNumbers ignores the others), after the board is on
                     // its way. Never allowed to stop the pump.
                     runCatching { live.numbers.board(event.seat, event.state) }
@@ -117,7 +117,7 @@ class MatchDecisions(
                 Unit
             }
 
-            // P6-AG — shown to the asked player, and only what was
+            // Shown to the asked player, and only what was
             // shown may then be answered.
             // Dropped entirely unless they are for the seat being
             // asked: results nobody was shown must not become
@@ -133,8 +133,8 @@ class MatchDecisions(
                 }
             }
 
-            // AMENDMENT 13 — public: everybody's step bar moves.
-            // P11-D6 -- each seat's own message, stamped and kept with its boards.
+            // Public: everybody's step bar moves.
+            // Each seat's own message, stamped and kept with its boards.
             is WorkerEvent.Step -> {
                 val now = clock()
                 synchronized(live.replay) {
@@ -157,9 +157,9 @@ class MatchDecisions(
                 live.release(event.decisionId)
                 // Whoever got this far WAS the authorised user:
                 // anybody else is stopped before the worker is
-                // troubled (§6.102).
+                // troubled.
                 live.authorisedUser()?.let { user ->
-                    // Spec 0239 (G1) -- asked again first: the page was told its
+                    // Asked again first: the page was told its
                     // answer was taken (or came back since), so the question is gone there.
                     live.unanswered?.takeIf { it.decisionId == event.decisionId }?.let { question ->
                         tell { announcer.ask(live.match.matchId, user, question) }
@@ -177,11 +177,11 @@ class MatchDecisions(
         }
     }
 
-    // §7.55 — to the player who conceded, and nobody else.
-    // Spec 0127 -- a concession "End the game" sent for an away
+    // To the player who conceded, and nobody else.
+    // A concession "End the game" sent for an away
     // seat goes back to the player who pressed it, as that
     // button's answer; the away player is told nothing.
-    // Spec 0128 (owner 2026-11-29, Option B) -- refused because the
+    // The owner's choice: refused because the
     // game has not started: no refusal, the game ends with no winner.
     private fun concedeRefused(
         live: LiveMatch,
@@ -226,7 +226,7 @@ class MatchDecisions(
         live: LiveMatch,
         asked: DecisionRequest,
     ) {
-        // Spec 0001 D3 -- the cards being looked at wear their pictures,
+        // The cards being looked at wear their pictures,
         // for the asked seat only; annotated before storing, as a
         // snapshot is, so a reconnect is sent the same.
         val request =
@@ -266,11 +266,11 @@ class MatchDecisions(
             .distinct()
             .forEach { other -> tell { announcer.cleared(live.match.matchId, other) } }
 
-        // Spec 0002 -- and everyone learns WHO is asked, so nobody's
+        // And everyone learns WHO is asked, so nobody's
         // screen guesses it from priority: the AUTHORISED seat, the
         // one actually deciding (under Mindslaver, the controller).
         everyone(live) { other ->
-            // Spec 0104: each player's own line (a choice from their hand says so).
+            // Each player's own line (a choice from their hand says so).
             announcer.asking(
                 live.match.matchId,
                 other,
@@ -279,7 +279,7 @@ class MatchDecisions(
                 subjectWord(request, live.seatOf(other)),
             )
         }
-        // Phase 9 Amendment 22: spectators too -- public, as for the players.
+        // Spectators too -- public, as for the players.
         tell {
             announcer.spectate(
                 live.match.matchId,

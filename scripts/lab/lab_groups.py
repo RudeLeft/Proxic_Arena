@@ -1,7 +1,7 @@
-"""Phase 12 Gate 9 -- the Lab half of a group recipe (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, "The recipe drivers"; the owner's git-ignored notes).
+"""The Lab half of a group recipe (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, "The recipe drivers"; the owner's git-ignored notes).
 
 A recipe (scripts/card-groups/recipes/recipe.schema.json) names a behaviour group, its
-representative card, each seat's deal (hand, top and -- spec 0195 -- battlefield), the
+representative card, each seat's deal (hand, top and -- battlefield), the
 steps a player takes and the witness the trace must hold. This plays it against the real
 worker on lab.py's Game, answering what the steps name and leaving every routine question
 to lab.py's DEFAULT, then reads the trace back with check-group-witness.py's facts.
@@ -10,9 +10,9 @@ to lab.py's DEFAULT, then reads the trace back with check-group-witness.py's fac
     result = play(recipe, jar, res, trace)     # {"status": "PASS" | "WRONG" | "INCONCLUSIVE", ...}
 
 A "shoot" step records both seats' boards at that moment in <trace>.moments.json: the
-recorded Lab board a replay shot pushes into the real game page (Decision 67).
+recorded Lab board a replay shot pushes into the real game page (the owner's choice).
 
-Every step must really match (spec 0237): an attacker, blocker, attacker to block or answer a
+Every step must really match: an attacker, blocker, attacker to block or answer a
 step names and the game does not offer is a problem ("step 3: ..."), and the recipe is WRONG
 however well its witness holds. A "block" step is pairs, [blocker, attacker, blocker, attacker...],
 and the blocks on the board must be those pairs. A cast, use or target never offered leaves its
@@ -147,7 +147,7 @@ def validate(recipe, custom=()):
     return out
 
 
-# Spec 0219 (Phase 12 Decision 93) -- the game's random picks and dice, fixed by the deal: the top of
+# The owner's choice: the game's random picks and dice, fixed by the deal: the top of
 # the seat's Contraption and Attraction decks, and the game's next die results ("d6:6"), in order.
 RANDOM = ("contraptions", "attractions", "dice")
 
@@ -161,7 +161,7 @@ def die(text):
 
 
 def rolled(trace):
-    """Spec 0219 -- every die the game rolled, in order, as "dN:R", from the boards' `rolls` (W-17)."""
+    """Every die the game rolled, in order, as "dN:R", from the boards' `rolls` (W-17)."""
     seen = {}
     for line in open(trace, encoding="utf-8"):
         frame = (json.loads(line).get("frame") or {})
@@ -173,7 +173,7 @@ def rolled(trace):
 
 
 def dice_problems(recipe, trace):
-    """Spec 0219 -- the dice the deal fixed (seat 1's, then seat 2's) are the game's rolls, in order.
+    """The dice the deal fixed (seat 1's, then seat 2's) are the game's rolls, in order.
     The boards show a card's roll only (W-17's `rolls`): the roll to visit Attractions has no card and
     is not shown, so the shown rolls must be the plan's in order, any unshown left out. A recipe stops
     before a fair roll could follow the plan (the first len(plan) shown rolls are compared)."""
@@ -375,7 +375,7 @@ class Runner:
             if kind != "chooseStartingPlayer":
                 return DEFAULT
         if sk == "cast" and mine and kind == "chooseSpellAbilityToPlay":
-            # Spec 0218 -- "contains": which of the card's casts (Gemrazer's mutate).
+            # "contains": which of the card's casts (Gemrazer's mutate).
             o = game.option(frame, name=step["cast"], zone="hand", contains=step.get("contains"), land=False)
             if o:
                 self.done()
@@ -477,7 +477,7 @@ def witness_problems(recipe, trace):
 
 
 def changed_problems(trace, name, want):
-    """Spec 0237 -- the witness's `changed`: on the LAST board of both seats the card [name] says its
+    """The witness's `changed`: on the LAST board of both seats the card [name] says its
     word was `was` and is `now` (states.changed), for the rest of the game, and its own rules follow:
     `keyword` is among its keywords."""
     last = {}
@@ -507,7 +507,7 @@ def _named_in(node, name):
 
 
 def secret_problems(trace, name, hidden):
-    """Spec 0200 -- the witness's `secret`: a card seat [hidden] is never told the name of, on its
+    """The witness's `secret`: a card seat [hidden] is never told the name of, on its
     boards, in its report windows or in its play log (Bottled Cloister's face-down exile and back,
     B5-D1), while the other seat, whose card it is, reads its name in its own play log (HID-003)."""
     out, owner_told, boards = [], False, 0
@@ -619,14 +619,14 @@ def play(recipe, jar, res, trace=None, custom=None):
     deal = {}
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
-        # Spec 0218 -- "stickerSheets": the sheets the seat's deck brings, by name (TEST ONLY,
+        # "stickerSheets": the sheets the seat's deck brings, by name (TEST ONLY,
         # the worker's --lab-deal), instead of ten at random; its deck needs a sticker card.
-        # Spec 0219 -- RANDOM: the Contraption and Attraction decks' tops and the dice.
+        # RANDOM: the Contraption and Attraction decks' tops and the dice.
         d = {k: list(seat[k]) for k in ("hand", "top", "battlefield", "stickerSheets") + RANDOM if seat.get(k)}
         if d:
             deal[n] = d
     seat2 = recipe.get("seat2") or {"fill": "Plains"}
-    # Spec 0215 -- a seat's optional sideboard: [names], one copy each per mention.
+    # A seat's optional sideboard: [names], one copy each per mention.
     sideboards = {}
     for n in (1, 2):
         names = (recipe.get(f"seat{n}") or {}).get("sideboard") or []
@@ -662,7 +662,7 @@ def play(recipe, jar, res, trace=None, custom=None):
 
 
 def strict_self_test(good):
-    """Spec 0237 -- a step that matches nothing is a problem, and a true one is not."""
+    """A step that matches nothing is a problem, and a true one is not."""
     class Lab:
         turn = 1
 
@@ -796,7 +796,7 @@ def self_test():
         with open(t, "w", encoding="utf-8") as fh:
             fh.write(board(1, playLog=[back]) + "\n" + board(2, playLog=[back]) + "\n")
         assert secret_problems(t, "Grizzly Bears", 2), "an owner never told its own card passed (HID-003)"
-    # Spec 0219 -- the random picks and dice are a seat's deal; a die no die shows is refused.
+    # The random picks and dice are a seat's deal; a die no die shows is refused.
     fixed = dict(good, seat1={"hand": ["Opt"], "contraptions": ["Goblin Slingshot"], "dice": ["d6:6", "d20:1"]})
     assert not validate(fixed), validate(fixed)
     assert validate(dict(good, seat1={"dice": ["d6:7"]})), "a d6 showing 7 passed"

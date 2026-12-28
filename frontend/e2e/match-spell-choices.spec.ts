@@ -1,19 +1,19 @@
-// Spells: what they chose and what they aim at, in a real game -- spec 0100
-// (F-0100-G), AGENTS TEST-012.
+// Spells: what they chose and what they aim at, in a real game
+// , AGENTS TEST-012.
 //
 // 1. The guest casts Arc Lightning, really clicking the host's Gray Ogre and
 //    the host's life shield as its targets, and splits it 2 / 1 in the split
 //    tray. While the guest chooses, the Ogre it has chosen wears the gold
-//    target pointer on the guest's page (spec 0190, Decision 62). The host
+//    target pointer on the guest's page (the owner's choice). The host
 //    REALLY points at the stack card (the mouse moves onto it): on the host's
 //    page no beam is drawn; the Ogre and the host's life shield wear the
-//    red pointer, the guest's colour (item 7, spec 0190), a 2 beside the
+//    red pointer, the guest's colour, a 2 beside the
 //    Ogre's and a 1 beside the shield's (item 4), and the Ogre -- its target
 //    -- lifts (item 9).
 // 2. The host casts Lightning Bolt at the guest's Ogre; the guest REALLY
 //    clicks Spellskite to take it, and chooses its target from "List
 //    choices": one button names the Bolt, "Lightning Bolt on the stack"
-//    (spec 0116, F-0116-C), and the guest really clicks it. (The board
+//    , and the guest really clicks it. (The board
 //    click of a spell on the stack sends the same answer, target:stack:,
 //    and is covered by the page's board tests.) On the host's page the
 //    Bolt's pointer moves to Spellskite, gold (the host's Bolt; no beam to
@@ -22,9 +22,9 @@
 //    guest gets none).
 // 3. The guest casts Reanimate at the host's Ogre in the host's graveyard:
 //    on the host's page the Ogre peeks out of the Graveyard tile wearing the
-//    red pointer (item 5, spec 0190).
+//    red pointer.
 //
-// Dealt (spec 0098), so every moment comes on the first game. The deck is
+// Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/spell-choices-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/spell-choices-deck.zip" protocol/fixtures/spell-choices-deck
@@ -72,7 +72,7 @@ const SPLIT = '.gs-win[data-kind="divideAsYouChoose"]:has(.gs-deal-left)';
 /**
  * On every frame from now: each target pointer drawn (the card it is on, its
  * name and its colour; the first frame each is seen) and each report said.
- * Spec 0190 (Decision 62): the pointer took the place of the beam.
+ * The owner's choice: the pointer took the place of the beam.
  */
 async function recorder(page: Page) {
   await page.evaluate(() => {
@@ -181,10 +181,10 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     let arc: Record<string, unknown> | null = null;
     let boltCast = false;
     let skiteClicked = false;
-    // Step 2's "List choices" buttons that name the Bolt, as the guest saw them (spec 0116).
+    // Step 2's "List choices" buttons that name the Bolt, as the guest saw them.
     let boltButtons: string[] | null = null;
     let swung: Record<string, unknown> | null = null;
-    // Spec 0190: the pointer on the Ogre the guest has chosen, on its own page.
+    // The pointer on the Ogre the guest has chosen, on its own page.
     let chosenPointer: string | null = null;
     let reanimateCast = false;
     let reanimate: Record<string, unknown> | null = null;
@@ -276,7 +276,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           if (box) {
             await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
             const id = await idOf(arcOnStack);
-            // Spec 0190: both targets wear the pointer, each with its share.
+            // Both targets wear the pointer, each with its share.
             await expect
               .poll(() => page.locator("[data-pointer] [data-share]").count(), {
                 timeout: 10_000,
@@ -327,7 +327,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
         const reOnStack = onStack(page, "Reanimate");
         if (isHost && reanimateCast && !reanimate && (await reOnStack.count()) > 0) {
           const id = await idOf(reOnStack);
-          // Spec 0190: no beam; what it aims at is the card peeking out
+          // No beam; what it aims at is the card peeking out
           // wearing the pointer. Polled, not read once: the other player's
           // spell lands later since spec 0106's pace (CI 2026-11-20 read
           // before it had its target), so wait for the aim itself.
@@ -452,7 +452,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             const chosen = await page.locator('[data-chosen-target="true"]').count();
             if (chosen === 0 && (await theirOgre.count()) > 0) await realClick(page, theirOgre);
             else if (chosen === 1 && (await theirLife.count()) > 0) {
-              // Spec 0190: the Ogre it has chosen wears the gold pointer.
+              // The Ogre it has chosen wears the gold pointer.
               chosenPointer = await page
                 .locator('.bf-slot:has(button[data-chosen-target="true"]) [data-pointer]')
                 .first()
@@ -471,7 +471,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             await realClick(page, theirOgre);
             continue;
           }
-          // Step 2, Spellskite's target (spec 0116, F-0116-C): from "List
+          // Step 2, Spellskite's target: from "List
           // choices", not the board. The list has ONE button naming the
           // Bolt, "Lightning Bolt on the stack"; the guest really clicks
           // the first that names it (before 0116 that was a plain
@@ -486,7 +486,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
               await page
                 .screenshot({ path: join(SHOTS, "spell-choices-list.png") })
                 .catch(() => undefined);
-              // Spec 0116 (F-0116-C): one button for the Bolt, the spell on the stack.
+              // One button for the Bolt, the spell on the stack.
               expect(boltButtons, "one button names the Bolt: the spell on the stack").toEqual([
                 "Lightning Bolt on the stack",
               ]);
@@ -528,7 +528,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          // Spec 0266 item 7: while a spell is still arriving on the stack the act button waits
+          // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (a Bolt was cast over Spellskite there).
           if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
@@ -626,9 +626,9 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     console.log(`step 2 (Spellskite, the host's page): ${JSON.stringify(swung)}`);
     console.log(`step 3 (Reanimate, the host's page): ${JSON.stringify(reanimate)}`);
     expect(arc, "the host pointed at the guest's Arc Lightning").not.toBeNull();
-    // Spec 0190: the guest's chosen Ogre wore the gold pointer while it chose.
+    // The guest's chosen Ogre wore the gold pointer while it chose.
     expect(chosenPointer, "the chosen Ogre wears the gold pointer").toBe("mine");
-    // Spec 0190: no beam; the pointer on the Ogre and above the host's shield.
+    // No beam; the pointer on the Ogre and above the host's shield.
     expect(arc!["beams"], "no beam from the stack card").toBe(0);
     expect(arc!["onShield"], "the pointer above the host's life shield").toBe(true);
     // Item 4: a 2 beside the Ogre's pointer, a 1 beside the shield's.
@@ -641,14 +641,14 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     expect(arc!["faded"], "nothing dims").toBe(0);
 
     console.log(`step 2 (Spellskite, the guest's List choices): ${JSON.stringify(boltButtons)}`);
-    // Spec 0116 (F-0116-C): it was chosen from "List choices" (its one button
+    // It was chosen from "List choices" (its one button
     // for the Bolt is asserted where it was read, above).
     expect(boltButtons, "the guest chose Spellskite's target from List choices").not.toBeNull();
     expect(swung, "the host was told its Bolt's target changed").not.toBeNull();
-    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    // The owner's choice: who and the card on the WHO line, the sentence without the name.
     expect(swung!["said"]).toMatch(/\S+ · Spellskite/);
     expect(swung!["said"]).toContain("Changed your Lightning Bolt's target to Spellskite.");
-    // Spec 0190: no beam to swing; the Bolt's pointer moved to Spellskite,
+    // No beam to swing; the Bolt's pointer moved to Spellskite,
     // gold on the host's page (the host's Bolt).
     const aims = swung!["aims"] as { on: string; name: string; tone: string; f: number }[];
     expect(
@@ -664,7 +664,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
 
     expect(reanimate, "the host saw the guest's Reanimate").not.toBeNull();
     expect(reanimate!["to"], "Reanimate aims at the host's Ogre").toBe(hostOgre);
-    // Spec 0258 item 6 (Decision 125): the Ogre stands with the spell, at a
+    // The owner's choice: the Ogre stands with the spell, at a
     // table card's size, saying whose graveyard; no pointer, no beam.
     expect(reanimate!["peek"], "the Ogre stands out of the graveyard").toBe(1);
     expect(reanimate!["pointer"], "no pointer beside the spell").toEqual([]);

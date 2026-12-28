@@ -1,4 +1,4 @@
-// The repaint probe of the measuring kit (PHASE_11 P11-C5): where on the
+// The repaint probe of the measuring kit: where on the
 // screen the browser really drew again, and what it keeps in layers.
 //
 // Chrome's `Paint` event (probes.ts) names a paint layer's clip, which for a
@@ -52,7 +52,7 @@ export interface Box {
 
 /**
  * How far a card's own drawing reaches past its box, as a share of its
- * longer side: a card gliding is lifted (Phase 10 A-00, battlefield.css
+ * longer side: a card gliding is lifted (battlefield.css
  * `.bf-moving .bf-card`: a shadow 0.1 of its height down, blurred 0.22),
  * and the compositor cuts the moving card's layer evenly round it (190 x 230
  * for a 97 x 136 card, RUN 2026-11-25): about 0.35 of its height each way.

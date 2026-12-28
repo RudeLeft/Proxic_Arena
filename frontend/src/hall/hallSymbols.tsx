@@ -1,6 +1,6 @@
-// Spec 0135 — the badge and record symbols, drawn in the page (owner decision
-// 3, "drawn medallions"): one hidden <svg> of <symbol>s, defined once on the
-// page that shows them (the Hall; Account, spec 0145), and each medallion or
+// The badge and record symbols, drawn in the page
+// (the owner's choice: "drawn medallions"): one hidden <svg> of <symbol>s, defined once on the
+// page that shows them (the Hall; Account), and each medallion or
 // record card draws one with <use>. No picture
 // file, so no request (Phase 11 limits). Most shapes are canvas 2's own (the
 // spoon has a fuller bowl).
@@ -38,7 +38,7 @@ const SYMBOLS: Record<string, string> = {
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 2.1V11l-5.4 5.4A8 8 0 0 1 11 4.1zm2 0a8 8 0 0 1 5.4 12.3L13 11zm-2 9.7v6.1a8 8 0 0 1-4.1-1.7zm2 0 4.1 4.4a8 8 0 0 1-4.1 1.7z",
   clock:
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v6l5 3 1-1.7-4-2.4V7z",
-  // Spec 0136 -- the ten badges from each game's numbers (the swarm is canvas 2's).
+  // The ten badges from each game's numbers (the swarm is canvas 2's).
   burst:
     "M12 1l2.2 5.1L19.8 4l-1.9 5.4L23 12l-5.1 2.6 1.9 5.4-5.6-2.1L12 23l-2.2-5.1L4.2 20l1.9-5.4L1 12l5.1-2.6L4.2 4l5.6 2.1z",
   overkill: "M10 2h4v10h4.5L12 19.5 5.5 12H10zM3 21h18v2H3z",
@@ -53,7 +53,7 @@ const SYMBOLS: Record<string, string> = {
   sparkle:
     "M11 2l2.1 6.4L19.5 10.5l-6.4 2.1L11 19l-2.1-6.4L2.5 10.5l6.4-2.1zM19 14.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z",
   dice: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
-  // Spec 0141 -- the 17 new badges, each its own shape.
+  // The 17 new badges, each its own shape.
   check: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.6 14.6-4.3-4.3 1.6-1.6 2.7 2.7 6-6 1.6 1.6z",
   five: "M12 1.6a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8zM19.3 7a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8zM16.5 15.6a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8zM7.5 15.6a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8zM4.7 7a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z",
   dynasty:

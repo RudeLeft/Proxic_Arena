@@ -3,7 +3,7 @@ package net.barnflix.proxic.web
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.response.header
 
-// Security headers and CSP — PHASE_03 §3.99–§3.101.
+// Security headers and CSP.
 //
 // §3.99 says to PRESERVE existing Cloudflare behaviour and add
 // protection against content-type sniffing, clickjacking and
@@ -56,7 +56,7 @@ private val CONTENT_SECURITY_POLICY =
 val SecurityHeaders =
     createApplicationPlugin(name = "SecurityHeaders") {
         onCallRespond { call ->
-            // §3.99 — a response whose type is guessed is a response
+            // A response whose type is guessed is a response
             // that can be executed as something it is not.
             call.response.header("X-Content-Type-Options", "nosniff")
 

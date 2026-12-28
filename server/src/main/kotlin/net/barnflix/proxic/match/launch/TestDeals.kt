@@ -47,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * One seat's deal, by card name: the opening hand, then the draws after it, in order;
- * and (spec 0195, Phase 12 Decision 67) the cards on its battlefield before turn 1.
+ * and (the owner's choice) the cards on its battlefield before turn 1.
  */
 @Serializable
 data class SeatDeal(
@@ -55,29 +55,29 @@ data class SeatDeal(
     val top: List<String> = emptyList(),
     val battlefield: List<String> = emptyList(),
     /**
-     * Spec 0208 -- cards whose costs the worker treats as not built yet, so a
+     * Cards whose costs the worker treats as not built yet, so a
      * browser test can show the "can't do this yet" safety net on a real card.
      */
     val cantPayYet: List<String> = emptyList(),
-    /** Spec 0219 -- the top of the seat's Contraption deck, by name, in order (the worker's labDeal.contraptions). */
+    /** The top of the seat's Contraption deck, by name, in order (the worker's labDeal.contraptions). */
     val contraptions: List<String> = emptyList(),
-    /** Spec 0219 -- the top of the seat's Attraction deck, by name, in order (labDeal.attractions). */
+    /** The top of the seat's Attraction deck, by name, in order (labDeal.attractions). */
     val attractions: List<String> = emptyList(),
-    /** Spec 0219 -- the game's next die results, in order, "d6:6" (labDeal.dice; the worker's LabDice). */
+    /** The game's next die results, in order, "d6:6" (labDeal.dice; the worker's LabDice). */
     val dice: List<String> = emptyList(),
 )
 
 @Serializable
 data class TestDealSeat(
-    /** Spec 0154 — the account, by the email it signs in with. */
+    /** The account, by the email it signs in with. */
     val email: String = "",
     val hand: List<String> = emptyList(),
     val top: List<String> = emptyList(),
-    /** Spec 0195 -- put onto the battlefield before turn 1 (the worker's labDeal.battlefield). */
+    /** Put onto the battlefield before turn 1 (the worker's labDeal.battlefield). */
     val battlefield: List<String> = emptyList(),
-    /** Spec 0208 -- the worker's labDeal.cantPayYet. */
+    /** The worker's labDeal.cantPayYet. */
     val cantPayYet: List<String> = emptyList(),
-    /** Spec 0219 -- the worker's labDeal.contraptions, .attractions and .dice. */
+    /** The worker's labDeal.contraptions, .attractions and .dice. */
     val contraptions: List<String> = emptyList(),
     val attractions: List<String> = emptyList(),
     val dice: List<String> = emptyList(),
@@ -193,7 +193,7 @@ internal fun testDealProblem(request: TestDealRequest): String? {
     }
 }
 
-/** Spec 0219 -- "d6:6": a die of at least two sides, showing one of them. */
+/** "d6:6": a die of at least two sides, showing one of them. */
 private fun isDie(text: String): Boolean {
     val m = TestDeals.DIE.matchEntire(text) ?: return false
     val sides = m.groupValues[1].toInt()

@@ -23,7 +23,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0155 — the tables' channels against a stand-in Discord: made when a
+ * The tables' channels against a stand-in Discord: made when a
  * room opens, kept for a rematch, everyone moved to Lobby and the channel
  * deleted a minute after the room closes, leftovers cleared after a restart,
  * and Discord failing (errors, a rate limit, no answer) never reaching
@@ -137,7 +137,7 @@ class DiscordVoiceTest {
         val table = tableChannels().single()
         discord.join("300000000000000001", "cory_mtg", table.id)
         discord.join("300000000000000002", "Aerri", table.id)
-        // Spec 0276: seen once on CI (50321711551), not reproduced; the failure says what the
+        // Seen once on CI (50321711551), not reproduced; the failure says what the
         // bot saw, so the next sighting names its cause.
         eventually("the bot sees both in the table", {
             "; the bot sees ${voice.gateway.voice.inChannel(table.id)}, live ${voice.gateway.live}, " +

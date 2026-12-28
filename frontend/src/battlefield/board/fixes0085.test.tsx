@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0085 -- protection and gained-ability marks; what a card is holding
-// (F-0085-A..E and Amendment 1; owner on the canvas gaps-marks-1113: 2 B
+// Protection and gained-ability marks; what a card is holding
+// (and Amendment 1; owner on the canvas gaps-marks-1113: 2 B
 // rise then settle as a gold square, protection never folds first, 4 A a
 // picture tab on the holder; since spec 0254 item 7 a new mark grows in
 // place in its tile, nothing rising off the card). The real Board, handed one board and then the
@@ -182,7 +182,7 @@ const fights = (c: HTMLElement, kind: string) => [
 ];
 const markOn = (c: HTMLElement, id: string, key: string) =>
   slotOf(c, id).querySelector<HTMLElement>(`.bf-mark[data-mark="${key}"]`);
-/** Spec 0254 item 7 -- a square's grow in place (spec 0101's markIn). */
+/** A square's grow in place (spec 0101's markIn). */
 const growsOf = (square: Element) =>
   runsOf(square).filter((c) => Number(c.options.duration) === COMBAT_POP_MS);
 
@@ -227,9 +227,9 @@ const row = (id: string, seat: number, name: string, extra: Record<string, unkno
 
 const HEXED = { keywords: ["Hexproof", "Indestructible"], gained: ["Hexproof", "Indestructible"] };
 
-// --- F-0085-A · Heroic Intervention -----------------------------------------------------------------
+// --- Heroic Intervention -----------------------------------------------------------------
 
-describe("F-0085-A · Heroic Intervention: hexproof and the hexagon grow in on all 3", () => {
+describe("Heroic Intervention: hexproof and the hexagon grow in on all 3", () => {
   it("the worker's gained keywords reach the board; indestructible stays 0080's hexagon", () => {
     const s = snap(2, 1, {
       battlefield: [row("card:1", 1, "Grizzly Bears", { ...HEXED, indestructible: true })],
@@ -238,7 +238,7 @@ describe("F-0085-A · Heroic Intervention: hexproof and the hexagon grow in on a
     expect(bears.gained).toEqual(["Hexproof", "Indestructible"]);
     const marks = cardMarks(bears);
     expect(marks.map((m) => m.key)).toEqual(["kw:hexproof"]);
-    // Spec 0178: the hexproof sigil, ice-rimmed (can't be harmed or targeted).
+    // The hexproof sigil, ice-rimmed (can't be harmed or targeted).
     expect(marks[0]!.sigil).toBe("hexproof");
   });
 
@@ -323,9 +323,9 @@ describe("F-0085-A · Heroic Intervention: hexproof and the hexagon grow in on a
   });
 });
 
-// --- F-0085-B · Mother of Runes -------------------------------------------------------------------
+// --- Mother of Runes -------------------------------------------------------------------
 
-describe("F-0085-B · Mother of Runes: a red protection square, and it pulses when the Bolt does nothing", () => {
+describe("Mother of Runes: a red protection square, and it pulses when the Bolt does nothing", () => {
   it("protection takes its colour (or colours); ward carries its cost", () => {
     expect(protectionColours("Protection from red")).toEqual(["R"]);
     expect(protectionColours("Protection from white and from blue")).toEqual(["W", "U"]);
@@ -342,7 +342,7 @@ describe("F-0085-B · Mother of Runes: a red protection square, and it pulses wh
         room={{ pile: false, mana: false, state: false, zzz: false }}
       />,
     );
-    // Spec 0178: the shield with the colour it names; spec 0193: the red mana symbol on it.
+    // The shield with the colour it names; the red mana symbol on it.
     const red = view.container.querySelector<HTMLElement>('[data-mark="kw:protection from red"]')!;
     expect(red.querySelector('.bf-emblem > .bf-pro-mana[data-mana="R"]')).toBeTruthy();
     expect(view.container.querySelector('[data-mark="kw:ward {2}"] .bf-sigil-n')?.textContent).toBe(
@@ -378,9 +378,9 @@ describe("F-0085-B · Mother of Runes: a red protection square, and it pulses wh
   });
 });
 
-// --- F-0085-C · Run Amok ---------------------------------------------------------------------------
+// --- Run Amok ---------------------------------------------------------------------------
 
-describe("F-0085-C · Run Amok: trample grows in over the ATTACKING word, and goes at the turn's end", () => {
+describe("Run Amok: trample grows in over the ATTACKING word, and goes at the turn's end", () => {
   it("grows in on the attacker; its square sits clear of the ATTACKING word", () => {
     const bears = card("card:1", 1, "Grizzly Bears", { attacking: true, tapped: true });
     const view = render(draw([bears]));
@@ -402,7 +402,7 @@ describe("F-0085-C · Run Amok: trample grows in over the ATTACKING word, and go
     expect(markOn(view.container, "card:1", "kw:trample")?.dataset["leaving"]).toBe("true");
   });
 
-  // Spec 0178 (Decision 49 D1) replaces 0085's "given ones only": printed and
+  // Spec 0178 (the owner's choice) replaces 0085's "given ones only": printed and
   // given alike wear their sigil, all the time; haste is never in the column.
   it("printed and given keywords both wear their sigil, in the fixed order; haste is not in the column", () => {
     const printed = cardMarks({ keywords: ["Trample", "Flying", "Haste"] });
@@ -424,13 +424,13 @@ describe("F-0085-C · Run Amok: trample grows in over the ATTACKING word, and go
   });
 });
 
-// --- F-0085-D · a crowded small attacking card ------------------------------------------------------
+// --- a crowded small attacking card ------------------------------------------------------
 
-// Spec 0178 (Decision 50) replaces 0085's fold: too many fold into one "+N" at
+// Spec 0178 (the owner's choice) replaces 0085's fold: too many fold into one "+N" at
 // the top, "more abilities" first, then what it is, then combat, then can't /
 // must; protection and survival fold last; counters never fold. One column
 // only; an attacking card's one-sigil strip is centred and a sigil clears it.
-describe("F-0085-D · a crowded small attacking card: protection stays, combat folds before counters", () => {
+describe("a crowded small attacking card: protection stays, combat folds before counters", () => {
   const room = { pile: false, mana: false, state: true, stripN: 1, zzz: false };
   it("a counter, red protection, hexproof, the hexagon and trample: the counter stays, one survival sigil, the rest fold", () => {
     const holder = document.body.appendChild(document.createElement("div"));
@@ -551,7 +551,7 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
 
 // --- Amendment 1 · lost abilities --------------------------------------------------------------------
 
-describe("Amendment 1 · Humility or Turn to Frog: a grey square; its printed marks drop and come back", () => {
+describe("Humility or Turn to Frog: a grey square; its printed marks drop and come back", () => {
   it("the grey square grows in; the printed protection square goes while it lasts", () => {
     const walker = card("card:4", 1, "Kor Firewalker", { keywords: ["Protection from red"] });
     const view = render(draw([walker]));
@@ -572,9 +572,9 @@ describe("Amendment 1 · Humility or Turn to Frog: a grey square; its printed ma
   });
 });
 
-// --- F-0085-E · what a card holds --------------------------------------------------------------------
+// --- what a card holds --------------------------------------------------------------------
 
-describe("F-0085-E · Banishing Light and Fiend Hunter: a picture tab, and the card comes back out of exile", () => {
+describe("Banishing Light and Fiend Hunter: a picture tab, and the card comes back out of exile", () => {
   const light = (holding: BoardCard["holding"]) =>
     card("card:10", 1, "Banishing Light", {
       kind: "other",
@@ -706,7 +706,7 @@ describe("F-0085-E · Banishing Light and Fiend Hunter: a picture tab, and the c
     const rise = runsOf(slot).find((c) => Number(c.options.duration) === SHOW_MS)!;
     expect(delayOf(rise)).toBe(FREED_WAIT_MS);
     const glow = runsOf(slot.querySelector(".bf-card")!).find(
-      (c) => String(c.frames[0]!.filter).includes("242, 196, 106"), // spec 0171: COLOUR.gold
+      (c) => String(c.frames[0]!.filter).includes("242, 196, 106"), // COLOUR.gold
     );
     expect(glow && delayOf(glow)).toBe(FREED_WAIT_MS);
     const tile = view.container.querySelector('[data-zone-tile="opponent:exile"]')!;

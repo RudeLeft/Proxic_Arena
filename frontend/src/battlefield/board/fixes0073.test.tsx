@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0073 -- cards and tokens visibly join a pile, and peel off it
-// (F-0073-A, B, C, D, F). The real Board, handed one board and then the
+// Cards and tokens visibly join a pile, and peel off it
+// (B, C, D, F). The real Board, handed one board and then the
 // next, as the game screen hands them (the round's arrivals and departures
 // from the game's moves; the other player's hand as backs only).
 
@@ -195,7 +195,7 @@ function badgeAt(container: HTMLElement, lead: string, t: number): string[] {
     .map((b) => b.textContent ?? "");
 }
 
-describe("F-0073-A · a card joining a pile glides onto it; the number ticks as it lands", () => {
+describe("a card joining a pile glides onto it; the number ticks as it lands", () => {
   const f1 = card("card:1", 1, "Forest");
   const f2 = card("card:2", 1, "Forest");
   const f3 = card("card:3", 1, "Forest");
@@ -275,7 +275,7 @@ describe("F-0073-A · a card joining a pile glides onto it; the number ticks as 
   });
 });
 
-describe("F-0073-B · tokens spark out of their source and join one by one", () => {
+describe("tokens spark out of their source and join one by one", () => {
   const plains = card("card:1", 1, "Plains");
   const s1 = token("card:31", "Soldier");
   const s2 = token("card:32", "Soldier");
@@ -368,7 +368,7 @@ describe("F-0073-B · tokens spark out of their source and join one by one", () 
   });
 });
 
-describe("F-0073-C · one card of a pile destroyed or exiled peels off it", () => {
+describe("one card of a pile destroyed or exiled peels off it", () => {
   const f1 = card("card:1", 1, "Forest");
   const f2 = card("card:2", 1, "Forest");
   const f3 = card("card:3", 1, "Forest");
@@ -430,7 +430,7 @@ describe("F-0073-C · one card of a pile destroyed or exiled peels off it", () =
   });
 });
 
-describe("F-0073-D · two tokens of a pile die in combat: they peel off together and shatter together", () => {
+describe("two tokens of a pile die in combat: they peel off together and shatter together", () => {
   it("four blocked Goblins, two die: the pile fights as one, then both peel off it at its fight's end", () => {
     const goblins = [1, 2, 3, 4].map((n) =>
       token(`card:${60 + n}`, "Goblin", { attacking: true, tapped: true }),
@@ -513,7 +513,7 @@ describe("F-0073-D · two tokens of a pile die in combat: they peel off together
   });
 });
 
-describe("F-0073-F · a click hurries it all; reduce motion: no glides, the number simply changes", () => {
+describe("a click hurries it all; reduce motion: no glides, the number simply changes", () => {
   const plains = card("card:1", 1, "Plains");
   const s1 = token("card:31", "Soldier");
   const s2 = token("card:32", "Soldier");

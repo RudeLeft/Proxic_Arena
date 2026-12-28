@@ -29,11 +29,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0067 — spectating: the result reaches the spectators and their
- * connections are closed cleanly (F-0067-C, F-0067-D), a spectator back
+ * Spectating: the result reaches the spectators and their
+ * connections are closed cleanly, a spectator back
  * after the end can still be told it (the hub remembers), the players can
- * list who is watching by name (F-0067-H), and the lobby says a game can be
- * spectated only once it is running here (F-0067-G).
+ * list who is watching by name, and the lobby says a game can be
+ * spectated only once it is running here.
  */
 class SpectatingTest {
     private val alice = UUID.randomUUID()
@@ -193,7 +193,7 @@ class SpectatingTest {
     }
 
     /**
-     * Spec 0260 item 5 (C-04) -- the rule the lobby's Spectate reads
+     * The rule the lobby's Spectate reads
      * (spectatableRoom): a game still choosing opening hands, or with no live
      * worker, cannot be watched; a running one can; another room's game says
      * nothing about this room.

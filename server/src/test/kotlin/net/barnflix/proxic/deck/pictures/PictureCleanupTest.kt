@@ -25,7 +25,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0052, F-0052-D and F-0052-E — the weekly picture clean-up keeps what
+ * The weekly picture clean-up keeps what
  * a deck or a running game uses, marks the rest unused, deletes it only
  * after 30 unused days, and deletes old files no picture row knows.
  */
@@ -176,7 +176,7 @@ class PictureCleanupTest {
         Clock.fixed(start.plus(Duration.ofDays(day)), ZoneOffset.UTC),
     )
 
-    /** Spec 0270 -- the picture copy holds [full] (and [crop]) for a printing. */
+    /** The picture copy holds [full] (and [crop]) for a printing. */
     private fun copyHolds(
         full: String,
         crop: String? = null,
@@ -197,12 +197,12 @@ class PictureCleanupTest {
     }
 
     /**
-     * Spec 0270, F-0270-I: the weekly clean-up never deletes a picture the
+     * The weekly clean-up never deletes a picture the
      * copy holds (close-up or art crop), however long no deck uses it; once
      * the copy lets one go (Scryfall replaced it), it goes like any other.
      */
     @Test
-    fun `F-0270-I the picture copy's pictures are kept, and one it lets go is cleaned up`() {
+    fun `the picture copy's pictures are kept, and one it lets go is cleaned up`() {
         val full = picture(21)
         val crop = picture(22)
         val loose = picture(23)
@@ -220,12 +220,12 @@ class PictureCleanupTest {
     }
 
     /**
-     * Spec 0161 ("Keep 30 days"): the files the WebP job retired are deleted
+     * ("Keep 30 days") the files the WebP job retired are deleted
      * once they have been retired 30 days, the younger ones kept; a live
      * picture's files, however old, are never touched by it.
      */
     @Test
-    fun `F-0161-D retired files go after 30 days, younger ones stay, and live pictures are untouched`() {
+    fun `retired files go after 30 days, younger ones stay, and live pictures are untouched`() {
         val used = picture(4, age = Duration.ofDays(400))
         deckUsing(used)
         val retired = File(root, "art/retired")
@@ -331,7 +331,7 @@ class PictureCleanupTest {
         }
 
     @Test
-    fun `F-0121-E a picture's WebP files go with its row, old orphan WebP files go, and used ones stay`() {
+    fun `a picture's WebP files go with its row, old orphan WebP files go, and used ones stay`() {
         val used = picture(10)
         val dropped = picture(11)
         val playing = picture(12)

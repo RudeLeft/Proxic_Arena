@@ -7,18 +7,18 @@ import java.util.UUID
 // What a sign-in name and a display name may be, and the refusal when one may not.
 
 /**
- * Spec 0154 — how a typed sign-in email is compared: trimmed, and in
+ * How a typed sign-in email is compared: trimmed, and in
  * lower case. `Locale.ROOT` deliberately: Turkish locales lower-case `I`
  * to a dotless `ı`, so a server configured with a Turkish locale would
  * normalise "PAT@EXAMPLE.COM" differently from this one. (Usernames,
- * which this replaced, had the same rule, §3.5.)
+ * which this replaced, had the same rule)
  */
 object SignInNames {
     fun normalize(typed: String): String = typed.trim().lowercase(Locale.ROOT)
 }
 
 /**
- * Spec 0041 (owner 2026-10-30) — what other players see: required, and at
+ * The owner's choice: what other players see: required, and at
  * most 12 characters, the longest every place a name shows can show in full.
  */
 object DisplayNames {
@@ -33,11 +33,11 @@ object DisplayNames {
         }
     }
 
-    /** Spec 0154 decision 1 — the words when another account has the name. */
+    /** The owner's choice: the words when another account has the name. */
     const val TAKEN = "Someone already uses that name. Try another."
 
     /**
-     * Spec 0154 decision 1 — whether another account than [except] already
+     * The owner's choice: whether another account than [except] already
      * has [displayName], capitals and the spaces round it ignored (as the
      * unique index V045 adds compares them). Checked before every new name,
      * so the refusal has words; the index is what makes it true.
@@ -59,7 +59,7 @@ object DisplayNames {
             }
 }
 
-/** Spec 0154 — why an account could not be made or changed, in words the person can act on. */
+/** Why an account could not be made or changed, in words the person can act on. */
 class AccountRefused(
     val code: String,
     message: String,

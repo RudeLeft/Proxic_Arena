@@ -5,7 +5,7 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Chat rate limiting — PHASE 5 AMENDMENT 3.
+// Chat rate limiting.
 //
 // The same shape as LoginThrottle (carry-forward C6): in-process,
 // per-user, cleared by time rather than by ceremony. Mirroring the

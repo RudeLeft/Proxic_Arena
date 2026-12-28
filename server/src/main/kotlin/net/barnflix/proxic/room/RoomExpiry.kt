@@ -3,7 +3,7 @@ package net.barnflix.proxic.room
 import java.time.Duration
 import javax.sql.DataSource
 
-// Finished room records — PHASE_05 §5.126.
+// Finished room records
 //
 // Closing an idle room is spec 0054's (RoomIdle, RoomMaintenance); this
 // is what is left of the 24-hour expiry it replaced: removing the
@@ -13,7 +13,7 @@ internal class RoomExpiry(
     private val dataSource: DataSource,
 ) {
     /**
-     * §5.126 — finished rooms are kept briefly, then removed.
+     * Finished rooms are kept briefly, then removed.
      *
      * "Briefly" is the operative word: §5.126 also forbids building
      * permanent match history out of lobby records, so this is a

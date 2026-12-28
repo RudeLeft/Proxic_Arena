@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 
-// Spec 0197 (Phase 12 Decision 69, Canvas 23) -- five more card statuses as
+// The owner's choice: five more card statuses as
 // bone sigils in the left column, each with its close-up line:
 //
-// F-0197-A  the wire: `solved`, `harnessed`, `protector` (a seat) and
+// the wire: `solved`, `harnessed`, `protector` (a seat) and
 //           `onceOnly` ({kind, text, used}) kept to their shapes.
-// F-0197-B  the four new sigils: group 5, bone, a state, their own emblem
+// the four new sigils: group 5, bone, a state, their own emblem
 //           (Canvas 23's pictures), after saddled in the column's order.
-// F-0197-C  exhaust / power-up used: one sigil per card, its title naming
+// exhaust / power-up used: one sigil per card, its title naming
 //           the kind, its line naming the spent ability (and any still
 //           ready), a number when two are spent; none while none is spent.
-// F-0197-D  a battle's protector: "Protected by you" / "Protected by Pat",
+// a battle's protector: "Protected by you" / "Protected by Pat",
 //           the other player's name in their words' colour, in the note and
 //           the close-up.
-// F-0197-E  from the wire to the board and the close-up: each drawn, with
+// from the wire to the board and the close-up: each drawn, with
 //           its words.
 
 import { render } from "@testing-library/react";
@@ -56,7 +56,7 @@ const people = (viewer: number): StatePeople => ({
 });
 const RACER = "{3}{R}: Put two +1/+1 counters on this creature.";
 
-describe("F-0197-A · the wire", () => {
+describe("the wire", () => {
   it("keeps the five shapes, drops anything else", () => {
     expect(
       asStates({
@@ -84,7 +84,7 @@ describe("F-0197-A · the wire", () => {
   });
 });
 
-describe("F-0197-B · four bone sigils with Canvas 23's emblems", () => {
+describe("four bone sigils with Canvas 23's emblems", () => {
   it("group 5, bone, a state, drawn, after saddled", () => {
     for (const id of ["casesolved", "harnessed", "used", "protector"] as const) {
       expect(SIGILS[id].group).toBe(5);
@@ -123,7 +123,7 @@ describe("F-0197-B · four bone sigils with Canvas 23's emblems", () => {
   });
 });
 
-describe("F-0197-C · exhaust and power-up used", () => {
+describe("exhaust and power-up used", () => {
   it("one spent: its kind and its ability", () => {
     const [m] = stateMarks({ onceOnly: [{ kind: "exhaust", text: RACER, used: true }] });
     expect([m!.sigil, m!.words, m!.meaning, m!.n]).toEqual([
@@ -168,7 +168,7 @@ describe("F-0197-C · exhaust and power-up used", () => {
   });
 });
 
-describe("F-0197-D · a battle's protector", () => {
+describe("a battle's protector", () => {
   it("you, or the other player's name in their colour", () => {
     const mine = stateMarks({ protector: 1 }, people(1))[0]!;
     expect([mine.sigil, mine.words, mine.meaning, mine.theirs]).toEqual([
@@ -186,7 +186,7 @@ describe("F-0197-D · a battle's protector", () => {
   });
 });
 
-describe("F-0197-E · from the wire to the board and the close-up", () => {
+describe("from the wire to the board and the close-up", () => {
   function snapshot(battlefield: Record<string, unknown>[]): Snapshot {
     return reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",

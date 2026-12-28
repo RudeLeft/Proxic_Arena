@@ -26,7 +26,7 @@ public final class PlayLines {
     }
 
     /**
-     * Spec 0058, item 3 -- what cycling a card also does, when it has a
+     * What cycling a card also does, when it has a
      * "when you cycle this" trigger whose X the game can count now: the
      * trigger's effect after "then", X filled in ("deal 3 damage to a
      * creature (3 Goblins)"). Null otherwise.
@@ -63,13 +63,13 @@ public final class PlayLines {
         for (SpellAbility spell : spells) {
             String text = spell.getDescription();
             text = text == null || text.isBlank() ? spell.toString() : text;
-            // Spec 0205 -- Forge's "CARDNAME" / "NICKNAME" as the card's name
+            // Forge's "CARDNAME" / "NICKNAME" as the card's name
             // (Petals of Insight's "return CARDNAME to its owner's hand").
             text = PlainWords.named(text, spell.getHostCard() == null ? null
                     : CardNames.cardName(spell.getHostCard()));
-            // Phase 9 Amendment 20: a dungeon room, named ("Forge: Put two...").
+            // A dungeon room, named ("Forge: Put two...").
             if (spell.hasParam("RoomName") && !text.startsWith(spell.getParam("RoomName"))) {
-                // Spec 0113 (W1-197) -- "Trapped Entry: Each player loses 1 life.", no dash.
+                // "Trapped Entry: Each player loses 1 life.", no dash.
                 text = spell.getParam("RoomName") + ": " + text;
             }
             texts.add(text);
@@ -80,9 +80,9 @@ public final class PlayLines {
     /**
      * Labels for a client that has no game state yet.
      *
-     * §6.49 — presentation hints, not authority. When viewer
+     * Presentation hints, not authority. When viewer
      * snapshots exist the client will identify an action from the
-     * state it already holds (§6.48), and these become redundant
+     * state it already holds, and these become redundant
      * rather than load-bearing.
      */
     java.util.LinkedHashMap<String, String> labelsFor(
@@ -113,11 +113,11 @@ public final class PlayLines {
      * judge.
      */
     String describe(SpellAbility sa) {
-        // P6-I — as THIS player may know it: a face-down card's own
+        // As THIS player may know it: a face-down card's own
         // name is empty, which left its controller choosing between
         // options that began " — {1}{U} — Morph".
         String name = spellName(sa);
-        // Spec 0057, item 1 -- an alternative cost (Allosaurus Rider) said
+        // An alternative cost (Allosaurus Rider) said
         // once, as the card's reminder says it: "Exile two green cards from
         // your hand instead of paying {5}{G}{G}". Forge's own line called it
         // an ADDITIONAL cost, in its script shorthand ("Card.Green"), then
@@ -127,7 +127,7 @@ public final class PlayLines {
             return name + " · " + instead;
         }
         String cost = costOf(sa);
-        // Spec 0207 (Decision 74) -- a trigger's words without the engine's note after them.
+        // The owner's choice: a trigger's words without the engine's note after them.
         String what = PlainWords.withoutNote(String.valueOf(sa)).trim();
 
         // Forge's own description often repeats the card name
@@ -142,7 +142,7 @@ public final class PlayLines {
         if (!cost.isEmpty() && what.startsWith(cost)) {
             cost = "";
         }
-        // Spec 0113 (W1-219, W1-262, W1-331, W1-332, W1-350) -- never Forge's
+        // Never Forge's
         // "Creature 3 / 1", "by Courser of Kruphix (50)" or " - ".
         forge.game.card.Card host = sa.getHostCard();
         String zone = host == null || host.getZone() == null ? null : ReportWords.zoneWords(host.getZone().getZoneType());
@@ -150,7 +150,7 @@ public final class PlayLines {
                 ? host.getState(forge.card.CardStateName.Secondary).getName() : null;
         String cast = castLine(sa, what);
         what = cast != null ? cast : ActionWords.actionWords(what, zone, other);
-        // Spec 0197 -- Forge writes the power-up keyword "Power-Up" before its
+        // Forge writes the power-up keyword "Power-Up" before its
         // dash; the card prints "Power-up" (as exhaust's "Exhaust" is printed),
         // so the label says it the card's way and its dash is the card's own.
         what = what.replace("Power-Up \u2014", "Power-up \u2014");
@@ -166,7 +166,7 @@ public final class PlayLines {
     }
 
     /**
-     * Spec 0266 item 1 (Decision 134 Q1 A) -- a permanent spell's plain cast
+     * The owner's choice: a permanent spell's plain cast
      * says what the card does: "Cast Bonesplitter. Equipped creature gets
      * +2/+0. Equip {1}", the card's own words as the game holds them (the
      * close-up's), reminder text left out; a card with none, "Cast Grizzly
@@ -195,7 +195,7 @@ public final class PlayLines {
     }
 
     /**
-     * Spec 0057, item 1 -- a spell cast for an alternative cost a static
+     * A spell cast for an alternative cost a static
      * ability grants ("You may exile two green cards from your hand rather
      * than pay this spell's mana cost"): its cost's own parts, then what
      * they replace. Null for any other option.
@@ -230,7 +230,7 @@ public final class PlayLines {
     }
 
     /**
-     * Spec 0057, item 5 -- for each card in hand with an option that DISCARDS
+     * For each card in hand with an option that DISCARDS
      * it (cycling, landcycling, a channel-style ability from the hand), what
      * each of its options is: "land" (its land play), "spell" (its ordinary
      * cast), or the discarding kind, with the words the menu shows. Read off
@@ -275,7 +275,7 @@ public final class PlayLines {
                     }
                     case "spell" -> {
                         use.addProperty("title", "Cast it");
-                        // Spec 0113 (W1-349) -- the printed type-line dash ("Creature — Goblin").
+                        // The printed type-line dash ("Creature — Goblin").
                         String types = card.getType() == null ? "" : card.getType().toString().replace(" - ", " — ");
                         if (!types.isBlank()) {
                             use.addProperty("line", types);
@@ -300,7 +300,7 @@ public final class PlayLines {
                         String effect = PlainWords.effectWords(
                                 sa.getParamOrDefault("SpellDescription", String.valueOf(sa.getDescription())),
                                 card.getName());
-                        // Spec 0058, item 3: "..., then deal 3 damage to a
+                        // "..., then deal 3 damage to a
                         // creature (3 Goblins)" -- the Gempalms' cycle trigger.
                         String then = "cycling".equals(way) || "landcycling".equals(way) ? whenCycled(card) : null;
                         if (then != null && !effect.isBlank()) {
@@ -317,7 +317,7 @@ public final class PlayLines {
     }
 
     /**
-     * Spec 0258 item 20 -- a spell cast face down (morph, disguise, a card
+     * A spell cast face down (morph, disguise, a card
      * cast face down by another's permission): "Cast face down · 3 mana",
      * "A hidden 2/2. Turn it face up later for its morph cost." Null for any
      * other option.
@@ -355,7 +355,7 @@ public final class PlayLines {
     }
 
     /**
-     * Spec 0061, item 1 -- each card in hand whose every option offered now
+     * Each card in hand whose every option offered now
      * throws it away (cycling, landcycling, channel: `uses` says which): the
      * play it does NOT have, as a greyed row for its menu -- {"Play it as
      * your land" or "Cast it", why (WhyNot's words, without the full stop,
@@ -394,7 +394,7 @@ public final class PlayLines {
         return rows;
     }
 
-    /** Spec 0057, item 5 -- what an option of a card in hand does with it; null for anything else. */
+    /** What an option of a card in hand does with it; null for anything else. */
     private static String wayOf(SpellAbility sa) {
         if (sa.isLandAbility()) {
             return "land";
@@ -434,7 +434,7 @@ public final class PlayLines {
             "Cast", "Play", "Tap", "Untap", "Search", "Choose", "Keep", "Take", "Have", "Add", "Remove", "Let");
 
     /**
-     * Phase 9 Amendment 13 (item 11) -- the yes answer, without a dash:
+     * The yes answer, without a dash:
      * "Yes, pay {2} for Rhystic Study" for a question that starts with a
      * verb; "Yes: Mages' Contest: top the bid?" keeps a name's capital.
      */
@@ -460,7 +460,7 @@ public final class PlayLines {
      */
     static String costOf(SpellAbility sa) {
         forge.game.cost.Cost costs = sa.getPayCosts();
-        // Spec 0169 (B3) -- a SPELL's cost is its mana cost. Forge's text for a
+        // A SPELL's cost is its mana cost. Forge's text for a
         // spell's costs leaves the mana out and says only the extra part ("As
         // an additional cost to cast this spell, sacrifice an artifact or
         // creature."), which for Deadly Dispute, Village Rites and about 215
@@ -470,7 +470,7 @@ public final class PlayLines {
         // its own cost here too: Forge puts it on that cast's pay costs
         // (Think Twice's {2}{U}, Cling to Dust's {3}{B} with the exile part in
         // the words); an alternative cost a static grants is
-        // alternativeCostLine's (spec 0057).
+        // alternativeCostLine's.
         if (sa.isSpell()) {
             if (costs != null && costs.hasManaCost()) {
                 String mana = costs.getTotalMana().toString().trim();
@@ -491,7 +491,7 @@ public final class PlayLines {
             }
             // Some abilities carry a mana cost whose TEXT is blank -- a
             // Room's "Unlock Locker Room" costs {4}{U}, and fell through to
-            // the card's open door, {U} (found 2026-10-20, P6-AJ).
+            // the card's open door, {U} (found 2026-10-20).
             if (costs.hasManaCost()) {
                 String mana = costs.getTotalMana().toString().trim();
                 if (!mana.isEmpty()) {

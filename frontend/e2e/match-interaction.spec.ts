@@ -1,9 +1,9 @@
-// Clicking on the board in a real game — PHASE_07 P7-G, P7-H.
+// Clicking on the board in a real game.
 //
 //   P7-G  a click on your own creature when nothing is asked about it
-//         selects it, and does not attack (§7.25, §7.26)
+//         selects it, and does not attack
 //   P7-H  a spell that needs a target: the candidates are shown, and
-//         cancelling at the target question casts nothing (§7.31)
+//         cancelling at the target question casts nothing
 //
 // The host plays; the guest only passes. Both use the interaction test
 // deck (protocol/fixtures/interaction-deck): Mountains, burn that needs a
@@ -36,7 +36,7 @@ const BURN = /^(Shock|Lightning Bolt|Lightning Strike)/;
 const click = clickNow;
 
 const opponentLife = async (page: Page) => {
-  await lifeSettled(page); // spec 0067: the plate steps with the fights
+  await lifeSettled(page); // The plate steps with the fights
   return Number((await page.locator(".gs-seat-opponent .gs-life").first().textContent()) ?? "0");
 };
 
@@ -57,7 +57,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
-    // Dealt (spec 0271): the host starts with Gray Ogre and two Mountains on the
+    // Dealt: the host starts with Gray Ogre and two Mountains on the
     // battlefield and Shock in hand.
     await startAMatch(host, guest, deck, {
       deal: { host: { battlefield: ["Mountain", "Mountain", "Gray Ogre"], hand: ["Shock"] } },
@@ -72,14 +72,14 @@ test("a click with nothing asked selects and does not attack; a cancelled target
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         // Nobody attacks or blocks in this game: combat is passed, by its own
         // button. The catch-all below used to answer combat by clicking the
         // first choosable card or life, skipping a creature whose WORDS said
         // "attacking". Spec 0178 took the words off the card (a sigil now), so
-        // it clicked the creature (selects, Phase 9 W-14), the life (points it:
-        // attacking, still unsent, spec 0177), the creature again (takes it
+        // it clicked the creature (selects), the life (points it:
+        // attacking, still unsent), the creature again (takes it
         // back), and so on, never the combat button: "Declare attackers"
         // waited 120 s (CI run 48840692181, a hasty Raging Goblin before the
         // cancel check was done; reproduced on stack B on turn 1).
@@ -94,7 +94,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
         const hand = page.locator('[data-zone="viewer:hand"][data-choosable="true"]');
 
         if (page === host && priority && !selected) {
-          // P7-G: a creature of ours that nothing is asked about.
+          // A creature of ours that nothing is asked about.
           const idle = panel
             .locator(
               // Not one already in a fight: at priority during combat a
@@ -107,7 +107,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
             await click(idle);
             const card = panel.locator(`.bf-cards button[data-object-id="${id}"]`);
             await expect(card, "the click selects it").toHaveAttribute("data-selected", "true");
-            // Spec 0178: attacking is a sigil and data-attacking, not a word on the card.
+            // Attacking is a sigil and data-attacking, not a word on the card.
             await expect(card, "and it does not attack").not.toHaveAttribute(
               "data-attacking",
               "true",
@@ -135,7 +135,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
           !cancelled &&
           /^Main [12]$/.test(await stepOf(page))
         ) {
-          // P7-H: a burn spell we can pay for, started and then cancelled.
+          // A burn spell we can pay for, started and then cancelled.
           const burn = hand
             .filter({ hasText: BURN })
             .and(page.locator(':not([data-unpayable="true"])'));
@@ -172,7 +172,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
               "nothing was cast: no card on the stack",
             ).toHaveCount(0);
             expect(await opponentLife(page), "nobody took damage").toBe(life);
-            // Spec 0058, item 1 -- and it can be cast again at once: the same
+            // And it can be cast again at once: the same
             // card is offered (choosable, gold) at the next "your move". The
             // Cancel was the player's "no", not a cast that went nowhere.
             await expect(

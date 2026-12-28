@@ -1,5 +1,4 @@
-// Spec 0173 (Phase 12 Standard 4 item 1; Decisions 35 and 43; AGENTS UI-012)
-// -- where every pointing window sits, and what it points at.
+// The owner's choice (AGENTS UI-012): where every pointing window sits, and what it points at.
 //
 // ONE rule for the question, choice, number, name, choose-one, modes, dice,
 // sector, sprocket, crank, dungeon, yes/no and copies windows and the action
@@ -29,7 +28,7 @@ import { type Box, type Geometry, type Rect } from "../board/layoutTypes";
 
 /** How far the notch's tip stands out of the window's edge: a 16 px square turned 45 degrees, centred on the edge. */
 export const NOTCH_DEPTH = 8 * Math.SQRT2;
-/** The notch's tip to the card, the same on every side (the owner's rule, Decision 35). */
+/** The notch's tip to the card, the same on every side (the owner's rule; the owner's choice). */
 export const NOTCH_GAP = 8;
 /** The window's edge to the card: the gap plus the notch. */
 export const WINDOW_GAP = NOTCH_GAP + NOTCH_DEPTH;
@@ -44,21 +43,21 @@ const EDGE_AT_1080 = 12;
 /**
  * The action button's top, in the rail's 900-unit height (`.gs-act` in game.css; the rail is scaled
  * to the screen's height). The fixed far spot sits just above it, against the stack's column
- * (Decision 35: "the fixed spot above the action button").
+ * (the owner's choice: "the fixed spot above the action button").
  */
 export const ACT_TOP_OF_900 = 484;
 /** The middle spot's centre, of the table's height. */
 const MIDDLE_Y = 0.5;
 
 /**
- * A card a window points at: its upright box, and (spec 0266 item 11) the
+ * A card a window points at: its upright box, and the
  * lean of a leaning table card, degrees about TAPPED_ORIGIN, as drawn.
  */
 export interface Card extends Rect {
   turn?: number;
 }
 
-/** Spec 0266 item 11 -- a card's outline as drawn: its corners, turned by its lean. */
+/** A card's outline as drawn: its corners, turned by its lean. */
 export function outlineOf(card: Card): Point[] {
   const corners = [
     { x: card.x, y: card.y },
@@ -90,7 +89,7 @@ function distanceTo(p: Point, outline: readonly Point[]): number {
 }
 
 /**
- * Spec 0266 item 11 -- how far past the card's upright edge a notch's tip
+ * How far past the card's upright edge a notch's tip
  * stands, at `along` on `side`, for NOTCH_GAP to the card's outline as drawn
  * (0 for an upright card: the edge is the outline).
  */
@@ -302,7 +301,7 @@ function spots(
       const aim = Math.min(Math.max(centre, lo), hi);
       const notch = Math.min(Math.max(aim - at, NOTCH_END), len - NOTCH_END);
       if (at + notch < lo - 0.5 || at + notch > hi + 0.5) continue;
-      // Spec 0266 item 11 -- a leaning card: out by as much as its outline reaches past the edge here.
+      // A leaning card: out by as much as its outline reaches past the edge here.
       const lean = leanRoom(card, side, at + notch);
       const away = side === "right" || side === "below" ? fixed + lean : fixed - lean;
       const box = across
@@ -316,7 +315,7 @@ function spots(
 }
 
 /**
- * Spec 0173 (Decision 35) -- where a window of `size` sits for `ask`, and
+ * The owner's choice: where a window of `size` sits for `ask`, and
  * where its notch points. The one placement for every pointing window.
  */
 export function placeWindow(ask: PointAsk, size: { w: number; h: number }, table: Table): Placed {
@@ -456,7 +455,7 @@ export interface Subject {
 }
 
 /**
- * Spec 0173 (Decision 35) -- what a question is about, in order: the stack
+ * The owner's choice: what a question is about, in order: the stack
  * entry it belongs to while that resolves (the worker's `resolving`); the
  * card the worker names (`about.card`) in your hand or on the battlefield --
  * a trigger's source included; the casting card; else none.
@@ -474,7 +473,7 @@ export function subjectOf(
     if (box) return { id: resolving, box, inHand: false };
   }
   const id = decision.about?.card ?? null;
-  // Spec 0174 (Gate 7a E0 0.4) -- the hand card floating as the casting card
+  // (Gate 7a E0 0.4) the hand card floating as the casting card
   // (a modal spell's mode, an optional cost): the window points at that card.
   if (id && casting && id === castingFromHand)
     return { id: "casting", box: casting, inHand: false };
@@ -489,7 +488,7 @@ export function subjectOf(
 }
 
 /**
- * Spec 0173 -- the hand card a question is about, which rises out of the
+ * The hand card a question is about, which rises out of the
  * hand while its window is open (what subjectOf finds first in the hand).
  */
 export function handSubjectId(
@@ -499,7 +498,7 @@ export function handSubjectId(
 ): string | null {
   if (!decision || !board || decision.resolving) return null;
   const id = decision.about?.card ?? null;
-  // Spec 0174 (E0 0.4) -- not the card already up as the casting card.
+  // (E0 0.4) not the card already up as the casting card.
   if (id !== null && id === castingFromHand) return null;
   return id && board.hand.some((c) => c.id === id) ? id : null;
 }
@@ -518,7 +517,7 @@ export function stackKeep(spots: readonly Box[], geometry: Geometry): Rect[] {
 const isLand = (card: SnapshotCard) => card.kind === "land";
 
 /**
- * Spec 0173 -- the request for a question's window: the subject, what it
+ * The request for a question's window: the subject, what it
  * must leave clear (the corner buttons, the subject, every object the question lets you click,
  * the stack with its badges, the casting card when it is not
  * the subject) and the step-3 lists.
@@ -545,7 +544,7 @@ export function windowAsk({
   extra?: readonly Box[];
   /** Whether the question's clickable objects are kept clear (not for the action pop-up, which holds the choice). */
   choosable?: boolean;
-  /** Spec 0258 item 12 -- more cards kept clear by id: the damage window's whole fight. */
+  /** More cards kept clear by id: the damage window's whole fight. */
   clear?: readonly string[];
 }): PointAsk {
   const where = (id: string): Rect | null => {
@@ -591,7 +590,7 @@ export function windowAsk({
           y: subject.box.y,
           w: subject.box.w,
           h: subject.box.h,
-          // Spec 0266 item 11 -- a leaning table card: its outline as drawn.
+          // A leaning table card: its outline as drawn.
           ...(subject.box.rotation && !subject.inHand && subject.id !== "casting"
             ? { turn: subject.box.rotation }
             : {}),

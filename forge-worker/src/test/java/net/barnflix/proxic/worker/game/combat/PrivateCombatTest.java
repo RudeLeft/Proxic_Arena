@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 import java.util.Set;
 
 /**
- * Spec 0177 (Decision 39) -- attackers or blockers still being chosen are
- * drawn as not declared on every other board (F-0177-F). The game itself:
+ * The owner's choice: attackers or blockers still being chosen are
+ * drawn as not declared on every other board. The game itself:
  * the Mechanics Lab scenario private-combat and the browser's match-order
  * spec.
  */

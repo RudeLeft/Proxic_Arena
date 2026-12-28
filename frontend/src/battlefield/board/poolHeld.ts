@@ -1,4 +1,4 @@
-// Spec 0086 (11 A) -- mana on its way into a pool. The board the game sends
+// Mana on its way into a pool. The board the game sends
 // already holds the new mana, but each mana flies in as a ball from where it
 // was made: until a ball lands, the pool's chip shows the count less what is
 // still flying (the count steps up one per ball). A view of the board, never

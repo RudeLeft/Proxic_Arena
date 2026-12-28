@@ -15,7 +15,7 @@
 #   - pull. `pull_policy: always` in docker-compose.unraid.yml means
 #     `up` fetches the published image.
 #   - create an account. The password is typed by a person, into a
-#     prompt, and is never handled by a script (PHASE_03 §3.58).
+#     prompt, and is never handled by a script.
 
 set -eu
 
@@ -72,7 +72,7 @@ set_var .env PUBLIC_BASE_URL https://proxic.barnflix.net
 #
 # docker-compose.local.yml is deliberately absent: it turns Secure
 # off on session cookies, which is right for a laptop over HTTP and
-# wrong for anything reachable from outside (PHASE_03 §3.23).
+# wrong for anything reachable from outside.
 set_var .env COMPOSE_FILE docker-compose.yml:docker-compose.unraid.yml
 
 # Secrets: generated once, never regenerated, never printed.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// P11-D6 (spec 0119) -- while the table catches up, every animation the page
+// While the table catches up, every animation the page
 // starts plays at CATCH_UP_RATE, once (never compounded), endless ones and the
 // style sheets' own (already a third as long through `--pa-pace`) left alone.
 

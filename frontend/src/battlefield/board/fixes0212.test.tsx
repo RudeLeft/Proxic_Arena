@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0212 (Phase 12 Decision 86, Canvas 35 A) -- the Gate 9 closure layout
+// The owner's choice: the Gate 9 closure layout
 // fixes.
 //
-// F-0212-B  the target pointer on a table card stands inside it, just under
+// the target pointer on a table card stands inside it, just under
 //           its name bar, within its outline: never above its top edge (the
 //           card in the row above), and meeting none of the card's own marks
 //           (the tap mark, the gem, the left column under its new roof, the
 //           zZz, haste, the pile's count, the middle strip, a land's mana,
 //           another cost's sign, the attack seal) at every card height the
 //           supported screens draw; a stack card's pointer stays above it.
-// F-0212-C  the game screen's one scale: height / 1080, 1 at 1920x1080 and 2
+// the game screen's one scale: height / 1080, 1 at 1920x1080 and 2
 //           at 3840x2160, never under 1; the screen is drawn at it, and the
 //           style sheets' viewport units are divided by it.
 
@@ -97,7 +97,7 @@ function marks(H: number, gem: boolean, share: boolean): (R & { name: string })[
   ];
 }
 
-describe("F-0258-M · item 13: the pick and damage gems stand on the picture", () => {
+describe("the pick and damage gems stand on the picture", () => {
   it("off the name bar, inside the card, meeting none of its marks nor the pointer, at every card height", () => {
     const gem = { x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_SIZE };
     for (const H of HEIGHTS)
@@ -116,7 +116,7 @@ describe("F-0258-M · item 13: the pick and damage gems stand on the picture", (
   });
 });
 
-describe("F-0212-B · the target pointer inside its target", () => {
+describe("the target pointer inside its target", () => {
   it("within its card's outline, under the name bar, at every card height", () => {
     for (const H of HEIGHTS)
       for (const share of [false, true])
@@ -257,7 +257,7 @@ const board = (stack: StackView[]) => (
   />
 );
 
-describe("F-0212-B · on the board", () => {
+describe("on the board", () => {
   it("a table card's pointer is inside it at its own pointerTop; a stack card's stays above", () => {
     const c = render(board([theirShock])).container;
     const target = c.querySelector<HTMLElement>('button.bf-card[data-object-id="card:202"]')!;
@@ -278,7 +278,7 @@ describe("F-0212-B · on the board", () => {
 
 // --- the screen's one scale ----------------------------------------------------
 
-describe("F-0212-C · the game screen grows by height / 1080", () => {
+describe("the game screen grows by height / 1080", () => {
   it("1 at 1920x1080 and below, 2 at 3840x2160, 4/3 at 2560x1440 and 3440x1440", () => {
     expect(uiScaleFor(1080)).toBe(1);
     expect(uiScaleFor(947)).toBe(1);

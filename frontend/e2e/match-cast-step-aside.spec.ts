@@ -1,12 +1,12 @@
 // The casting card steps aside while a card under it is tapped to pay, then
-// comes back -- spec 0091 (owner 2026-11-13, C · the casting card steps
+// comes back (owner 2026-11-13, C · the casting card steps
 // aside; 0068 Amendment 1). TEST-012: in a real game, the player really
 // pays with a covered card.
 //
-// Spec 0110 (owner 2026-11-20): the casting card waits at the stack's next
+// The owner's choice: the casting card waits at the stack's next
 // slot now, not the middle, so only the right-hand end of a line is under
 // it -- and identical cards stack, so a line reaches it only with many
-// different cards. The game is dealt (spec 0098, the step-aside deck,
+// different cards. The game is dealt (the step-aside deck,
 // protocol/fixtures/step-aside-deck): the host begins with thirteen different
 // cheap green creatures in play, Llanowar Elves last (the line's right-hand end),
 // and five Forests, and casts Craw Wurm on the first turn. At a payment step where an Elf is under the big
@@ -202,7 +202,7 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
             await page.mouse.move(elf.x, elf.y);
             await expect.poll(async () => (await castCentre(page))?.seeThrough).toBe(true);
             // At that covered point (the subject), only if the Elf is still
-            // what the mouse hits there (P11-B7).
+            // what the mouse hits there.
             expect(
               await clickAt(
                 page,
@@ -223,7 +223,7 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
                 ...mine.map((s) => s.dy),
               ).toFixed(0)}, sideways ${Math.max(...mine.map((s) => Math.abs(s.dx))).toFixed(0)}`,
             );
-            // F-0091-B: it went up (the payer's cards are below it) and aside...
+            // It went up (the payer's cards are below it) and aside...
             // How long it stood aside, not how many frames were drawn meanwhile
             // (P11 test sweep, habit 1): "more than 10 frames" was 170 ms at 60
             // fps, and a stalled runner draws far fewer frames in the same time.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0110 -- the card being cast waits at the stack's next slot, big, for
+// The card being cast waits at the stack's next slot, big, for
 // the whole cast and for either seat. The real game screen, its socket
 // replaced, handed the frames the worker sent each seat in a Lab game (Lab
 // check-modes.py escalate, cut into fixes0110.round.json): Alice casts
@@ -8,21 +8,21 @@
 // Bears (alone in its line, so in the middle of the table, where the old
 // middle card covered it) and at Bob, and pays with Swamps and a discard.
 //
-// F-0110-B: the card is at castingStackBox for the target and payment
+// The card is at castingStackBox for the target and payment
 //   questions and between them; the aim line starts from it; spec 0091's
 //   step aside still fires for a card under it that is tapped (the Lab
 //   board, with a line of creatures added so one stands under it).
 //   The mode questions come while the board still has the card in the hand
 //   (RUN: no `casting` entry until the modes are chosen), so no big card is
 //   drawn for them, as before.
-// F-0110-C: see-through at the new place (a stack entry pointed at under it
+// See-through at the new place (a stack entry pointed at under it
 //   fades the card -- since spec 0174, only one the question lets you
 //   choose); a real click on the Bears answers the target question.
-// F-0110-D: spec 0109's short target window (F-0109-A's case) is beside the
+// Spec 0109's short target window ('s case) is beside the
 //   card, not over it.
-// F-0110-G: Bob's view of Alice's cast (and a spectator's): the back, the
+// Bob's view of Alice's cast (and a spectator's): the back, the
 //   flip and the hold are at the same castingStackBox, never the middle; the
-//   face is not drawn before the commit (spec 0044).
+//   face is not drawn before the commit.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -198,7 +198,7 @@ function pointerAt(target: EventTarget, clientX: number, clientY: number) {
   });
 }
 
-describe("F-0110-B · Alice's Collective Brutality, from a Lab game: at the stack spot for the whole cast", () => {
+describe("Alice's Collective Brutality, from a Lab game: at the stack spot for the whole cast", () => {
   it("modes (no casting entry yet: no big card), targets, payment: at castingStackBox each time; the aim line starts there", () => {
     const c = open();
     frame(A[77]!);
@@ -246,9 +246,9 @@ describe("F-0110-B · Alice's Collective Brutality, from a Lab game: at the stac
     // Cast: it settles into its stack slot from its place, a short straight move.
     frame(A[85]!);
     // Its last mana's ball is drawn but never lands here (no animation
-    // finishes in jsdom): it waits BALLS_LONGEST_MS at most (spec 0062), then goes.
+    // finishes in jsdom): it waits BALLS_LONGEST_MS at most, then goes.
     act(() => void vi.advanceTimersByTime(BALLS_LONGEST_MS + 500));
-    // Then it waits DECIDE_MS (spec 0042, owner 2026-11-01 item 2) and sets off.
+    // Then it waits DECIDE_MS (the owner's choice) and sets off.
     act(() => void vi.advanceTimersByTime(300));
     const leaving = c.querySelector<HTMLElement>(".gs-cast-leaving");
     atPlace(leaving);
@@ -326,7 +326,7 @@ describe("F-0110-B · Alice's Collective Brutality, from a Lab game: at the stac
   });
 });
 
-describe("F-0110-C · see-through at the stack spot; a click on the creature the old card covered", () => {
+describe("see-through at the stack spot; a click on the creature the old card covered", () => {
   it("a stack entry pointed at under the card fades it; the Bears, under the old middle card, answer the target", () => {
     const c = open();
     // An entry already on the stack (Bob's Bears' spell as an example from the
@@ -342,19 +342,19 @@ describe("F-0110-C · see-through at the stack spot; a click on the creature the
     });
     frame(askOf("chooseTargetsFor", 0));
     const card = castCard(c)!;
-    // Spec 0179 (Standard 5 item 3) -- with a spell on the stack it waits
+    // With a spell on the stack it waits
     // beside the readable stack, not over it.
     atPlace(card, castingStackBox(g, 1, STACK_READ_SCALE));
     const entry = c.querySelector<HTMLElement>('button[data-zone="stack"]')!;
     expect(entry).not.toBeNull();
     expect(card.dataset["seeThrough"]).toBeUndefined();
     const box = castingStackBox(g, 1, STACK_READ_SCALE);
-    // Spec 0174 (E0 0.5): a stack entry the question does not let you choose
+    // (E0 0.5) a stack entry the question does not let you choose
     // no longer fades it (spec 0110 counted every stack card).
     expect(entry.dataset["choosable"]).toBeUndefined();
     pointerAt(entry, box.x + box.w / 2, box.y + box.h / 2);
     expect(card.dataset["seeThrough"]).toBeUndefined();
-    // Spec 0179 (Decision 46 E2 B) -- one it may choose (Shock as a target,
+    // The owner's choice: one it may choose (Shock as a target,
     // the same question) no longer does either: nothing fades over the stack.
     frame({
       ...askOf("chooseTargetsFor", 0),
@@ -380,7 +380,7 @@ describe("F-0110-C · see-through at the stack spot; a click on the creature the
   });
 });
 
-describe("F-0110-D · spec 0109's short target window, beside the card at its new place", () => {
+describe("spec 0109's short target window, beside the card at its new place", () => {
   it("Victim of Night at Gryff Vanguard (F-0109-A's case): the heading alone, the window not over the card", () => {
     const c = open();
     const a80 = A[80]!["state"] as Rec;
@@ -406,7 +406,7 @@ describe("F-0110-D · spec 0109's short target window, beside the card at its ne
     const lines = [...c.querySelectorAll<HTMLElement>(".gs-bubble .gs-win-prompt")].map(
       (p) => p.textContent,
     );
-    // Spec 0266 item 3: the heading names it; the same words are not said again under it.
+    // The heading names it; the same words are not said again under it.
     expect(lines).toEqual([]);
     expect(c.querySelector(".gs-bubble .gs-question-title")!.textContent).toBe(
       "Choose a Creature That Isn't a Vampire, Werewolf or Zombie",
@@ -419,7 +419,7 @@ describe("F-0110-D · spec 0109's short target window, beside the card at its ne
   });
 });
 
-describe("F-0110-G · Bob's view of Alice's cast, and a spectator's: the same stack spot", () => {
+describe("Bob's view of Alice's cast, and a spectator's: the same stack spot", () => {
   const bobFrames = (spectator: boolean) =>
     [77, 80, 81, 82, 83, 84].map((rev) => {
       const f = B[rev]!;
@@ -437,7 +437,7 @@ describe("F-0110-G · Bob's view of Alice's cast, and a spectator's: the same st
       frame(frames[1]!);
       const back = castCard(c)!;
       expect(back.querySelector(".gs-cast-back")).not.toBeNull();
-      // The face is not drawn while it is paid for (spec 0044).
+      // The face is not drawn while it is paid for.
       expect(back.textContent).not.toContain("Collective Brutality");
       expect(back.querySelector(".gs-cast-picture, .gs-cast-plain")).toBeNull();
       atPlace(back);
@@ -466,7 +466,7 @@ describe("F-0110-G · Bob's view of Alice's cast, and a spectator's: the same st
       const leaving = c.querySelector<HTMLElement>(".gs-cast-leaving")!;
       expect(leaving.querySelector(".gs-cast-turn")).not.toBeNull();
       atPlace(leaving);
-      // Spec 0179 (E6 C) -- the same element that rose: only its moves from now count.
+      // The same element that rose: only its moves from now count.
       const mark = played.length;
       const moves = () =>
         played

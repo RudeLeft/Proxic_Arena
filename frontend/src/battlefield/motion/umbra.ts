@@ -1,5 +1,4 @@
-// Spec 0089 (Q4 B, variant b -- owner 2026-11-13, canvas deep2-gameflow-1113)
-// -- an umbra saves its creature. As the effect that would destroy the
+// (Q4 B, variant b -- owner 2026-11-13, canvas deep2-gameflow-1113) an umbra saves its creature. As the effect that would destroy the
 // creature resolves, the umbra's side tab swings out and unfolds into a gold
 // heater shield with the umbra's picture inside, covering the creature; the
 // blow (a wipe's flash, the spell's beam) cracks it and it shatters, and a
@@ -34,7 +33,7 @@ export const TAB_GO_MS = paced(T[300]);
 export const UNFOLD_MS = paced(T[550]);
 export const SLIDE_MS = paced(T[300]);
 /**
- * Spec 0101 (combat Q6 v3) -- it starts unfolding this long before the
+ * (combat Q6 v3) it starts unfolding this long before the
  * blow: its unfold, then whole 150 ms before the blow, the lead every shield
  * shape shares (survive.ts SHIELD_UP_MS). Was 650 (0089: whole 100 ms before).
  */
@@ -64,7 +63,7 @@ export function umbraTimes(blow: number): { start: number; blow: number } {
   return { start, blow: Math.max(blow, start + SHIELD_LEAD_MS) };
 }
 
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeOut = curveOf(EASE.cubicOut);
 const easeIO = curveOf(EASE.cubicInOut);
 

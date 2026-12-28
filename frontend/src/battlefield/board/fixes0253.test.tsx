@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0253 (Phase 12 Decision 119) -- the owner's play-through of 1.112.0.
+// Spec 0253 (the owner's choice) -- the owner's play-through of 1.112.0.
 
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe("F-0253-H · a target's outline stays until its counter shows", () => {
+describe("a target's outline stays until its counter shows", () => {
   const look = { theirs: false, share: undefined, drawnH: 140 };
   const scene = (targeted: boolean) => (
     <TablePointer card="card:1" targeted={targeted} look={look} />
@@ -52,7 +52,7 @@ describe("F-0253-H · a target's outline stays until its counter shows", () => {
   });
 });
 
-describe("F-0253-A · Firefox draws what is placed by `transform` in its place", () => {
+describe("Firefox draws what is placed by `transform` in its place", () => {
   it.each([
     ["battlefield.css", "bf-read-in"],
     ["battlefield.css", "bf-stack-in"],

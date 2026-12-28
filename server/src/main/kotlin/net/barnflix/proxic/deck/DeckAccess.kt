@@ -12,7 +12,7 @@ import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
-// Deck authorization — PHASE_04 §4.41–§4.47, §4.67.
+// Deck authorization.
 //
 // ONE place that answers "may this user touch this deck". §4.45
 // forbids scattering ownership comparisons across routes, and the
@@ -21,7 +21,7 @@ import javax.sql.DataSource
 // tests.
 
 /**
- * What a user may do with a deck (§4.41).
+ * What a user may do with a deck.
  *
  * Deliberately three states rather than a boolean. "May view" and
  * "may delete" are different questions with different answers for a
@@ -32,28 +32,28 @@ enum class DeckAccess {
     /** Uploaded it. May view, use, share, revoke and delete. */
     OWNER,
 
-    /** Shared with them. May view and use; may not manage (§4.23). */
+    /** Shared with them. May view and use; may not manage. */
     SHARED,
 
-    /** No relationship. Must not learn the deck exists (§4.65). */
+    /** No relationship. Must not learn the deck exists. */
     NO_ACCESS,
 
     ;
 
-    /** §4.47 — owner and recipient alike may play it. */
+    /** Owner and recipient alike may play it. */
     fun mayView(): Boolean = this != NO_ACCESS
 
-    /** §4.46, §4.47 — the answer Phase 5/6 will ask for. */
+    /** The answer Phase 5/6 will ask for. */
     fun mayUse(): Boolean = this != NO_ACCESS
 
-    /** §4.23, §4.80 — share, revoke, delete. Owner only. */
+    /** Share, revoke, delete. Owner only. */
     fun mayManage(): Boolean = this == OWNER
 }
 
 /**
  * Whether the caller owns [deckId]; when not, the refusal is sent here. A
- * stranger is told there is no such deck (§4.65). Somebody it is shared with
- * can see it, so they are told it is not theirs to change (§4.66).
+ * stranger is told there is no such deck. Somebody it is shared with
+ * can see it, so they are told it is not theirs to change.
  */
 internal suspend fun RoutingContext.ownsOrRefused(
     authorization: DeckAuthorization,
@@ -77,7 +77,7 @@ internal suspend fun RoutingContext.ownsOrRefused(
 }
 
 /**
- * The authorization service (§4.45).
+ * The authorization service.
  *
  * Every answer comes from the database on the asking, never from a
  * cached map and never from anything the client said. A share
@@ -87,11 +87,11 @@ class DeckAuthorization(
     private val dataSource: DataSource,
 ) {
     /**
-     * §4.45 — the single entry point.
+     * The single entry point.
      *
      * One statement, so a deck that is both owned and (somehow)
      * shared cannot produce two different answers depending on which
-     * query ran first. Ownership wins, which matters for §4.27: a
+     * query ran first. Ownership wins, which matters for: a
      * share to the owner should never exist, and if one ever did,
      * the owner would not be demoted by it.
      */
@@ -125,7 +125,7 @@ class DeckAuthorization(
                 statement.executeQuery().use { rows ->
                     // No row at all means the deck does not exist,
                     // which the caller must not be able to tell apart
-                    // from "not yours" (§4.65). Both are NO_ACCESS
+                    // from "not yours". Both are NO_ACCESS
                     // here, and both answer 404 at the route.
                     if (!rows.next()) DeckAccess.NO_ACCESS else DeckAccess.valueOf(rows.getString(1))
                 }
@@ -134,13 +134,13 @@ class DeckAuthorization(
     /**
      * May this user see this artwork, under this deck?
      *
-     * PHASE 4 AMENDMENT 2. Two conditions, not one:
+     * Two conditions, not one:
      *
      *   1. the caller may access the deck, AND
      *   2. the asset is actually referenced by that deck.
      *
      * The second is the part the URL shape only pretends to do. Art
-     * is content-addressed and shared between decks (Phase 2), so
+     * is content-addressed and shared between decks, so
      * "is this asset yours" is not a meaningful question — the asset
      * id is a SHA-256 of image bytes that many decks may use. The
      * meaningful question is whether it belongs to a deck you may
@@ -156,8 +156,8 @@ class DeckAuthorization(
     ): Boolean {
         if (!accessFor(userId, deckId).mayView()) return false
         return dataSource.connection.use { connection ->
-            // Spec 0008 — a deck's back faces are its pictures too; spec
-            // 0022 — and its token pictures; spec 0051 — and its art
+            // A deck's back faces are its pictures too;
+            // and its token pictures; and its art
             // crops (2026-11-04: left out, while ownedPictures counted
             // them).
             connection
@@ -187,7 +187,7 @@ class DeckAuthorization(
     }
 
     /**
-     * May this user put this deck on a table? — §4.46, §4.47.
+     * May this user put this deck on a table?
      *
      * Exposed by name because later phases are told to rely on it:
      * the lobby and the match runtime must ask the server whether a
@@ -195,7 +195,7 @@ class DeckAuthorization(
      * answer. It is deliberately a thin wrapper over [accessFor] so
      * there is one rule, not two that drift.
      *
-     * It does NOT consider format legality (§4.48). A deck you may
+     * It does NOT consider format legality. A deck you may
      * use can still be an illegal deck.
      *
      * Asked on the caller's own [connection], inside the transaction
@@ -208,9 +208,9 @@ class DeckAuthorization(
     ): Boolean = accessFor(connection, userId, deckId).mayUse()
 
     /**
-     * My decks and Shared with me — §4.58, §4.59, §4.133, §4.134.
+     * My decks and Shared with me
      *
-     * The one place the library is read (spec 0008: the route and the
+     * The one place the library is read (the route and the
      * tests had a copy each). Two queries rather than a UNION: they sort
      * differently (yours by import date, theirs by when they were shared
      * with you) and a UNION that happened to work would hide that.

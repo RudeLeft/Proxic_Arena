@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0264 (Decision 131, deep dive 7) -- where things stand on the table.
+// The owner's choice: where things stand on the table.
 //
-// F-0264-J  item 2: the library search tray stands left of the stack card it
+// item 2: the library search tray stands left of the stack card it
 //           is about and of the stack's badges, its notch's tip 8 px from
 //           them, aimed at the card's middle.
-// F-0264-K  item 5e: a target under another stack card wears its outline on
+// item 5e: a target under another stack card wears its outline on
 //           the strip in sight, and the arrow has a dark rim.
-// F-0264-L  item 5f: the card being cast over a stack clears the stack's
+// item 5f: the card being cast over a stack clears the stack's
 //           caster pictures and order numbers.
 
 import { render } from "@testing-library/react";
@@ -43,7 +43,7 @@ const SCREENS = [
   { width: 2580, height: 1080 },
 ];
 
-describe("F-0264-J · the search tray stops short of the stack", () => {
+describe("the search tray stops short of the stack", () => {
   for (const screen of SCREENS)
     for (const n of [1, 3])
       it(`${screen.width} wide, ${n} on the stack: clear of every stack card and badge`, () => {
@@ -121,7 +121,7 @@ function boxOf(slot: HTMLElement): R {
   };
 }
 
-describe("F-0264-K · a pointer to a buried stack card", () => {
+describe("a pointer to a buried stack card", () => {
   it("its outline goes round the strip in sight", () => {
     const c = render(
       <Board
@@ -157,7 +157,7 @@ describe("F-0264-K · a pointer to a buried stack card", () => {
   });
 });
 
-describe("F-0264-L · the card being cast clears the stack's badges", () => {
+describe("the card being cast clears the stack's badges", () => {
   for (const screen of SCREENS)
     for (const n of [1, 2, 4])
       it(`${screen.width} wide, ${n} on the stack`, () => {

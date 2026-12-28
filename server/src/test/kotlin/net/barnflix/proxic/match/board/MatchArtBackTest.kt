@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0187 (Phase 12 Standard 6 item 6, Decision 49 D8) -- the close-up's
+ * The owner's choice: the close-up's
  * Turn over: a card with two faces carries its other face's own picture as
  * `backArt`, either way up, and being shown it authorises it for that viewer
  * only. A face the deck brought no picture for gets none (never the front's),

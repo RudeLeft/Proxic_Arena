@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Spec 0088 (owner 2026-11-13, Q2 A and Q3 C) -- every report a reader has
+ * The owner's choice: every report a reader has
  * not closed yet.
  *
  * Until 0088 the worker kept one latest report and cleared it when a turn
@@ -29,12 +29,12 @@ final class ReportBook<P, R> {
     static final int KEPT = 40;
 
     /**
-     * Spec 0088, Amendment 1 (owner 2026-11-14) -- the window holds at most
+     * The owner's choice: the window holds at most
      * this many older reports beside the newest; older ones drop off.
-     * Spec 0258 item 23 (Decision 125, owner's version): the column shows
+     * The owner's choice (owner's version): the column shows
      * the last 10 (the newest and nine older, reports.ts ROWS); the ones
      * dropped are named ({@link #dropped}) in the column's footer, "Earlier:
-     * Ponder and Opt -- in the play log". Was three (spec 0172).
+     * Ponder and Opt -- in the play log". Was three.
      */
     static final int ROWS = 9;
 
@@ -43,7 +43,7 @@ final class ReportBook<P, R> {
         return open.size() <= ROWS + 1 ? open : new ArrayList<>(open.subList(open.size() - ROWS - 1, open.size()));
     }
 
-    /** Spec 0258 item 23 -- the open reports older than the window sends, oldest first (the footer names them). */
+    /** The open reports older than the window sends, oldest first (the footer names them). */
     static <T> List<T> dropped(List<T> open) {
         return open.size() <= ROWS + 1 ? List.of() : new ArrayList<>(open.subList(0, open.size() - ROWS - 1));
     }
@@ -105,13 +105,13 @@ final class ReportBook<P, R> {
         entries.removeIf(each -> each.key() <= upTo);
     }
 
-    /** Spec 0242 -- the report [key] is over, closed by its reader or not (a search another player controlled). */
+    /** The report [key] is over, closed by its reader or not (a search another player controlled). */
     synchronized void remove(long key) {
         entries.removeIf(each -> each.key() == key);
     }
 
     /**
-     * Spec 0102, item 1 (owner, Decided 1) -- the game restarted (Karn
+     * (owner, Decided 1) the game restarted (Karn
      * Liberated): every report is forgotten, for every reader. What each
      * reader closed is kept (stamps keep rising), so nothing comes back.
      */

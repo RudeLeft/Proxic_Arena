@@ -7,7 +7,7 @@ import java.util.UUID
 import javax.sql.DataSource
 import kotlin.random.Random
 
-// P11-E10 -- many finished games in a TEST database, for the Hall's
+// Many finished games in a TEST database, for the Hall's
 // measure and its cache tests. Straight rows, as MatchRecords leaves them
 // (status ENDED, Forge's result line), so the Hall reads them exactly as
 // it reads real games. Never pointed at a real database: it is only ever
@@ -64,7 +64,7 @@ object HallSeed {
         until: Instant = Instant.now().minusSeconds(60),
         span: Duration = Duration.ofDays(365),
         seed: Int = 11,
-        /** Spec 0136 -- each player's numbers too (every game: the Hall's worst case). */
+        /** Each player's numbers too (every game: the Hall's worst case). */
         numbers: Boolean = true,
     ) {
         if (count == 0) return
@@ -91,9 +91,9 @@ object HallSeed {
                     VALUES (?, ?, ?, ?, ?, 'Seeded')
                     """.trimIndent(),
                 )
-            // Spec 0136 -- drawn from their own sequence, so the games are the same as before.
+            // Drawn from their own sequence, so the games are the same as before.
             val counts = Random(seed + 1)
-            // Spec 0141 -- the board counts, from a third sequence (the rest unchanged).
+            // The board counts, from a third sequence (the rest unchanged).
             val boards = Random(seed + 2)
             val numbered =
                 connection.prepareStatement(
@@ -163,7 +163,7 @@ object HallSeed {
             match.close()
             seat.close()
             numbered.close()
-            // Spec 0136 -- the planner's statistics, as a real database has them
+            // The planner's statistics, as a real database has them
             // (autovacuum analyses a table after enough rows change). Without them
             // a freshly seeded table is planned as nearly empty: every join became
             // 20,000 index lookups, which no game record of this size would get.
@@ -173,8 +173,8 @@ object HallSeed {
     }
 }
 
-/** Spec 0136 -- the numbers' columns after match, user and seat. */
+/** The numbers' columns after match, user and seat. */
 private const val NUMBER_COLUMNS = 13
 
-/** Spec 0141 -- the board counts' highest values: attack turns, died at once, lands, basic types. */
+/** The board counts' highest values: attack turns, died at once, lands, basic types. */
 private val BOARD_COUNTS = listOf(6, 8, 14, 5)

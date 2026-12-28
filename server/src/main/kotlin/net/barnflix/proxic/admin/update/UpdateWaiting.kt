@@ -13,7 +13,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
 
-// Spec 0056 — an update waits for games to finish; spec 0146 — "Update
+// An update waits for games to finish; "Update
 // coming": an update never ends a game.
 //
 // The hold. While it is on, no new room opens (RoomService.create) and no
@@ -37,7 +37,7 @@ import kotlin.concurrent.write
 
 class UpdateWaiting(
     private val clock: () -> Instant = Instant::now,
-    /** Spec 0146 — how long a room with no game has once the hold is on. */
+    /** How long a room with no game has once the hold is on. */
     val roomWarning: Duration = Duration.ofMinutes(10),
 ) : NewGames {
     private val log = LoggerFactory.getLogger(UpdateWaiting::class.java)
@@ -103,7 +103,7 @@ class UpdateWaiting(
     suspend fun serverStopping(): Boolean = change { it.copy(stopping = true) }
 
     /**
-     * Spec 0146 — when a room with no game closes while the hold is on:
+     * When a room with no game closes while the hold is on:
      * [roomWarning] after the hold first saw it (the room list is drawn
      * when the hold switches on, and again when a game ends and gives its
      * room back). Null while the hold is off.
@@ -139,7 +139,7 @@ class UpdateWaiting(
     }
 }
 
-/** Spec 0056 — one game being played on this server now, for the Admin page. */
+/** One game being played on this server now, for the Admin page. */
 @Serializable
 data class RunningGameView(
     val matchId: String,
@@ -149,7 +149,7 @@ data class RunningGameView(
     val turn: Int? = null,
 )
 
-/** Spec 0146 — one room open with no game in it, for the Admin page. */
+/** One room open with no game in it, for the Admin page. */
 @Serializable
 data class WaitingRoomView(
     val roomId: String,
@@ -161,7 +161,7 @@ data class WaitingRoomView(
 )
 
 /**
- * Spec 0056, 0146 — `GET`/`POST /api/admin/update-waiting`: the hold, why
+ * `GET`/`POST /api/admin/update-waiting`: the hold, why
  * it is on, and what it waits for. [safe] is no games AND no rooms open.
  */
 @Serializable

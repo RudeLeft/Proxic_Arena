@@ -1,14 +1,14 @@
-// Spec 0184 (Phase 12 Standard 5 item 9, Decision 47 E7 b) -- an activated
+// (Decision 47 E7 b) an activated
 // ability paid like a spell. While its cost is paid, the ability's own card
 // stands at the stack's next spot at ABILITY_PAY_SCALE (1.5 times the old
 // small paying card; still smaller than a spell's big card). It sways with
 // sparks, its cost pips sit under it and light as each mana ball lands (spec
-// 0062's pips and balls; spec 0254: a casting spell's small cost circles, the
+// 0062's pips and balls; a casting spell's small cost circles, the
 // paying mana's symbol landing in each), and it has one face
 // throughout: the face its stack card will have (the source's whole picture;
-// spec 0265, Decision 133: no words over it -- the pay window explains it). Once paid, the stack card rises from here (Board's
+// the owner's choice: no words over it -- the pay window explains it). Once paid, the stack card rises from here (Board's
 // `payRise`): a glide with only a slight grow, never a new card popping in.
-// Spec 0254: also over a stack that is not empty, beside it where a spell
+// Also over a stack that is not empty, beside it where a spell
 // being cast waits (stepAside `abilityPayBox`), never on another stack card.
 // Triggers are already on the stack: their pips sit under their own card.
 
@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { SharpCard, closeUpOf } from "../../cards/closeUp";
 import { Embers, emberColour } from "./costPips";
 
-/** The ability being paid for: its card (the source), drawn clean (spec 0265). */
+/** The ability being paid for: its card (the source), drawn clean. */
 interface PayingAbility {
   /** The source card, "card:N". */
   id: string;
@@ -25,7 +25,7 @@ interface PayingAbility {
   art: string | null;
   /** The source's mana cost, for the sparks' colour. */
   manaCost: string | null;
-  /** Spec 0258 item 19 -- what it is called when not "Ability" ("Foretell"). */
+  /** What it is called when not "Ability" ("Foretell"). */
   keyword?: string | undefined;
 }
 
@@ -42,7 +42,7 @@ export function AbilityPaying({
   face: ReactNode;
   /** Its cost pips (Board's PayPips), under the card. */
   pips: ReactNode;
-  /** Spec 0254 -- the other player's ability, as they pay: their edge, as on the stack. */
+  /** The other player's ability, as they pay: their edge, as on the stack. */
   theirs?: boolean;
 }) {
   return (
@@ -51,8 +51,8 @@ export function AbilityPaying({
       <div className="gs-cast-sway bf-pay-ability-card">
         <div
           className={`bf-card bf-stack-card bf-look-artifact ${theirs ? "bf-stack-theirs" : "bf-stack-mine"}`}
-          // No hover note (spec 0262, A-03): the pointer passes through the card being paid for,
-          // as through the card being cast (Decision 127).
+          // No hover note: the pointer passes through the card being paid for,
+          // as through the card being cast (the owner's choice).
         >
           {ability.art ? (
             <SharpCard

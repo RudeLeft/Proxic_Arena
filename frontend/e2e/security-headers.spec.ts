@@ -1,4 +1,4 @@
-// Security headers and CSP in a real browser — PHASE_03 §3.99–§3.103.
+// Security headers and CSP in a real browser.
 //
 // The server test proves the headers are SENT. Only a browser proves
 // the policy is one the app can actually run under: a CSP that blocks
@@ -28,7 +28,7 @@ test("the headers reach the browser on the page itself", async ({ page }) => {
   expect(headers["x-frame-options"]).toBe("DENY");
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
-  // §3.103 — the relaxation a renderer once tried to force. If this ever
+  // The relaxation a renderer once tried to force. If this ever
   // appears, the policy stopped being worth sending.
   expect(headers["content-security-policy"]).not.toContain("unsafe-eval");
 });
@@ -39,7 +39,7 @@ test("nothing the app needs is blocked by the policy", async ({ page }) => {
   // while every server-side test passed.
   const assertClean = watchViolations(page);
   await signIn(page);
-  // Admin's own checks (the Server check page went, spec 0244).
+  // Admin's own checks (the Server check page went).
   await page.goto("/admin?tab=server");
   const check = (name: string) =>
     page.locator(".pa-admin-check").filter({ has: page.locator("dt", { hasText: name }) });

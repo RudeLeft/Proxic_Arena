@@ -1,12 +1,11 @@
-// Spec 0178 (Phase 12 Standard 6 step 1; Decisions 49-52, owner 2026-12-11)
-// -- the sigils: one original outline picture family for everything a card on
+// The owner's choice: the sigils: one original outline picture family for everything a card on
 // the battlefield can do or is (the approved sheet,
 // local/notes/phase-12/canvases/sigil-catalog.html, style a).
 //
-//   - Names (Decision 51): ability sigils (flying, deathtouch), state sigils
+//   - Names (the owner's choice): ability sigils (flying, deathtouch), state sigils
 //     (attacking, tapped, goaded). Counters stay counters; the gold gem and
 //     the red corners are aim marks, never sigils.
-//   - Rims by group (Decision 50 D2), never gold (gold means "you can
+//   - Rims by group (the owner's choice), never gold (gold means "you can
 //     choose"): ice for protection and survival, orange for combat and
 //     evasion, violet for can't / must and things you'll lose, bone for the
 //     rest. Blue only for blocking; the tapped sigil's rim is grey.
@@ -14,7 +13,7 @@
 //     up: (1) counters, (2) can't be harmed or targeted, (3) can't / must,
 //     (4) combat, evasion first, (5) what it is, (6) more abilities; then
 //     "+N" (CardBadges).
-//   - Spec 0193 (Decision 65, Canvas 20 v2): every picture is a raised
+//   - Spec 0193 (the owner's choice): every picture is a raised
 //     ivory emblem with no ring (sigilEmblems.tsx), standing in a cut-corner
 //     tile with a silver frame whose rim light is the group's colour
 //     (SigilTile.tsx).
@@ -118,7 +117,7 @@ export const SIGILS = Object.freeze({
   noboth: k(3, "violet", "Can't attack or block", "It can't attack or block.", "state"),
   mustattack: k(3, "violet", "Must attack", "It attacks each combat if able.", "state"),
   lure: k(3, "violet", "Must be blocked", "All creatures able to block it do so.", "state"),
-  // Spec 0213 (Decision 87, Canvas 36 Q4 1 A): the can't / must group, like "must attack".
+  // The owner's choice: the can't / must group, like "must attack".
   mustblock: k(3, "violet", "Must block", "It blocks this turn if able.", "state"),
   decayed: k(
     3,
@@ -302,7 +301,7 @@ export const SIGILS = Object.freeze({
     'Saddled this turn: its "while saddled" abilities work until end of turn.',
     "state",
   ),
-  // Spec 0197 (Decision 69, Canvas 23): bone, what it is.
+  // The owner's choice: bone, what it is.
   casesolved: k(
     5,
     "bone",
@@ -319,7 +318,7 @@ export const SIGILS = Object.freeze({
     "state",
   ),
   protector: k(5, "bone", "Protector", "The player who defends this battle.", "state"),
-  // Spec 0213 (Decision 87, Canvas 36 Q4 2 A): bone, what it is -- a card in a circling arrow.
+  // The owner's choice: bone, what it is -- a card in a circling arrow.
   perpetual: k(
     5,
     "bone",
@@ -327,7 +326,7 @@ export const SIGILS = Object.freeze({
     "Changed for good: the change stays with the card wherever it goes.",
     "state",
   ),
-  // Spec 0218 (Decision 92, Canvas 39 Q5 A): bone, what it is -- one sticker
+  // The owner's choice: bone, what it is -- one sticker
   // sigil with the count; the close-up lists each sticker.
   sticker: k(
     5,
@@ -350,12 +349,12 @@ export const SIGILS = Object.freeze({
     "state",
   ),
   tapped: k(null, "tapped", "Tapped", "It's tapped.", "state"),
-  // Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- a hand card the other
+  // The owner's choice: a hand card the other
   // player has seen: the eye on the mark tile, a bone rim, no ring (was the
-  // round pay sign ringed in white, spec 0070 Amendment 1). Hand and reading
+  // round pay sign ringed in white). Hand and reading
   // cards only (SigilParts `SeenMark`), never the left column.
   seen: k(null, "bone", "Seen", "The other player has seen this card.", "state"),
-  // Spec 0227 (Phase 12 Decision 98 S4 A, Canvas 41) -- a pile-fan card's
+  // The owner's choice: a pile-fan card's
   // marks, on the mark tile with the bone rim at the seen eye's size (were
   // spec 0087's gold-rimmed squares: gold means "you can choose"). The pile
   // fan only (SigilParts `FanMark`), never the left column.
@@ -412,7 +411,7 @@ export const RIM_COLOUR: Record<SigilRim, string> = {
 /**
  * The 37 "summary" keyword kinds of the Gate 7 count (proposal B4): abilities
  * that matter at one moment, which share the one "more abilities" sigil with
- * their number (Decision 49). Forge's keyword names, lower case.
+ * their number (the owner's choice). Forge's keyword names, lower case.
  */
 export const SUMMARY_KEYWORDS: readonly string[] = Object.freeze([
   "afflict",
@@ -470,13 +469,13 @@ export function sectorLetter(sector: string): string {
 }
 
 /**
- * Spec 0193 (Decision 65) -- a sigil's emblem on its 24-unit box: the ink
+ * The owner's choice: a sigil's emblem on its 24-unit box: the ink
  * classes' shapes (sigilEmblems.tsx), no wrapper, for a tile (SigilTile) or a
  * bare picture (SigilPicture). [colours]: protection's mana symbols (none:
  * protection from a name or everything). [letter]: a sector's Greek letter in
  * place of a picture.
  *
- * Spec 0220 (Decision 95 S1 A) -- a protection or hexproof sigil holds what it
+ * The owner's choice: a protection or hexproof sigil holds what it
  * names: a colour's mana symbol (hexproof from black holds the black symbol,
  * as protection from red holds red), or [holds] -- a claw for creatures, a
  * gear for artifacts, a star for everything. Anything else, the plain picture.
@@ -567,7 +566,7 @@ const MANA: Record<string, string> = {
 const PRO_X = 12;
 const PRO_Y = 11.5;
 const PRO_R = 5;
-/** Spec 0220 -- the hexagon's middle, where hexproof's mana symbol stands. */
+/** The hexagon's middle, where hexproof's mana symbol stands. */
 const HEX_Y = 12;
 
 /** One colour's mana symbol, the game's own picture (manaPictures), clipped to [clip]. */
@@ -602,7 +601,7 @@ function manaRound(c: string, clip?: string, cy: number = PRO_Y): ReactNode {
 }
 
 /**
- * Spec 0193 (Decision 65) -- protection from a colour: the ivory shield
+ * The owner's choice: protection from a colour: the ivory shield
  * holding that colour's mana symbol, in its colour (the game's own mana
  * pictures); two or more: the symbols side by side in upright bands, as one
  * round. None named: the shield with a dark ring.
@@ -620,7 +619,7 @@ function protectionPicture(colours: readonly string[]): ReactNode {
 /**
  * Protection's mana symbols alone (none named: nothing), on the emblem's box:
  * the full tile draws them over its embossed shield, outside the emboss, so
- * the symbol keeps its own colour (spec 0193). Spec 0220: hexproof's too,
+ * the symbol keeps its own colour. Hexproof's too,
  * round the hexagon's middle ([cy] 12).
  */
 export function protectionMana(colours: readonly string[], cy: number = PRO_Y): ReactNode {

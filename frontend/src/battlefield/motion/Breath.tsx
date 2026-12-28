@@ -1,4 +1,4 @@
-// Spec 0090 (2) -- the "you can pick this" glow as a soft layer drawn right
+// The "you can pick this" glow as a soft layer drawn right
 // after its card (or tab), in the same place: a shadow is drawn only outside
 // a box, so it lies over the card's drop shadow and never over the card, as
 // the card's own animated shadow did. Only the opacity of its two halves

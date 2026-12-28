@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Spec 0213 (Phase 12 Decision 87, Canvas 36 Q4-Q5) -- must block, perpetual
+ * The owner's choice (Canvas 36 Q4-Q5): must block, perpetual
  * changes, a changed text, speed, extra land plays, no maximum hand size and a
  * skipped step, read from Forge's own state with 2.0.16's cards; the card that
  * did it only when the worker saw it resolve (never guessed); perpetual and
@@ -27,7 +27,7 @@ import java.util.List;
  */
 class Lasting0213Test extends RealCardsTest {
 
-    /** F-0213-A -- Hunt Down: the Drake must block the Bears, from Hunt Down; public; gone at cleanup. */
+    /** Hunt Down: the Drake must block the Bears, from Hunt Down; public; gone at cleanup. */
     @Test
     void mustBlockFromHuntDown() {
         newGame();
@@ -50,7 +50,7 @@ class Lasting0213Test extends RealCardsTest {
         assertFalse(has(states(drake), "mustBlock"));
     }
 
-    /** F-0213-A -- the card is never guessed: a spell that makes no must-block names nothing. */
+    /** The card is never guessed: a spell that makes no must-block names nothing. */
     @Test
     void mustBlockSourceNeverGuessed() {
         newGame();
@@ -67,7 +67,7 @@ class Lasting0213Test extends RealCardsTest {
         assertFalse(states(drake).getAsJsonObject("mustBlock").has("from"));
     }
 
-    /** F-0213-A -- "blocks each combat if able" (Spirespine's static, Forge's own test). */
+    /** "blocks each combat if able" (Spirespine's static, Forge's own test). */
     @Test
     void blocksEachCombat() {
         newGame();
@@ -77,7 +77,7 @@ class Lasting0213Test extends RealCardsTest {
         assertFalse(has(states(bears), "mustBlock"));
     }
 
-    /** F-0213-B -- Davriel's Withering: perpetually -1/-2, from it; known cards only. */
+    /** Davriel's Withering: perpetually -1/-2, from it; known cards only. */
     @Test
     void perpetualFromDavrielsWithering() {
         newGame();
@@ -103,7 +103,7 @@ class Lasting0213Test extends RealCardsTest {
                 states(giant).getAsJsonArray("perpetual").get(0).getAsJsonObject().get("from").getAsString());
     }
 
-    /** F-0213-B -- the change's words: keywords a player can read only, types, colours. */
+    /** The change's words: keywords a player can read only, types, colours. */
     @Test
     void perpetualKinds() {
         JsonObject kw = Lasting.perpetualOne(new forge.game.card.perpetual.PerpetualKeywords(1L,
@@ -114,7 +114,7 @@ class Lasting0213Test extends RealCardsTest {
         assertEquals("{\"kind\":\"colors\",\"colors\":[\"red\"],\"also\":true}", colours.toString());
     }
 
-    /** F-0213-C -- Mind Bend: White became Green on Black Knight, for the rest of the game; known cards only. */
+    /** Mind Bend: White became Green on Black Knight, for the rest of the game; known cards only. */
     @Test
     void changedTextFromMindBend() {
         newGame();
@@ -130,7 +130,7 @@ class Lasting0213Test extends RealCardsTest {
         assertFalse(has(States.of(knight, seats, false), "changed"), "known cards only");
     }
 
-    /** F-0213-C -- a text change no resolving text change made: the words, no card, no how long. */
+    /** A text change no resolving text change made: the words, no card, no how long. */
     @Test
     void changedTextNeverGuessed() {
         newGame();
@@ -142,7 +142,7 @@ class Lasting0213Test extends RealCardsTest {
         assertEquals("Blue", changed.getAsJsonArray("words").get(0).getAsJsonObject().get("now").getAsString());
     }
 
-    /** F-0213-C -- a text change on a card whose text has no such word (Mind Bend on Wind Drake): nothing to show. */
+    /** A text change on a card whose text has no such word (Mind Bend on Wind Drake): nothing to show. */
     @Test
     void changedTextOnlyWordsTheCardSays() {
         newGame();
@@ -151,7 +151,7 @@ class Lasting0213Test extends RealCardsTest {
         assertFalse(has(states(drake), "changed"), states(drake) + "");
     }
 
-    /** F-0213-D -- speed: absent until a player has some; its number. */
+    /** Speed: absent until a player has some; its number. */
     @Test
     void speed() {
         newGame();
@@ -162,7 +162,7 @@ class Lasting0213Test extends RealCardsTest {
         assertFalse(player(alice, "speed").has("from"), "speed has no card");
     }
 
-    /** F-0213-E -- Dryad: one more land each turn, from it; Reliquary Tower: no maximum hand size. */
+    /** Dryad: one more land each turn, from it; Reliquary Tower: no maximum hand size. */
     @Test
     void extraLandAndNoMaxHand() {
         newGame();
@@ -186,7 +186,7 @@ class Lasting0213Test extends RealCardsTest {
         assertEquals("noMaxHand", all.get(2).getAsJsonObject().get("kind").getAsString());
     }
 
-    /** F-0213-F -- Eon Hub: the upkeep skipped this turn, from Eon Hub; taken back if it begins; a new turn clears. */
+    /** Eon Hub: the upkeep skipped this turn, from Eon Hub; taken back if it begins; a new turn clears. */
     @Test
     void skippedStep() {
         newGame();
@@ -209,7 +209,7 @@ class Lasting0213Test extends RealCardsTest {
         assertNull(Lasting.skipped(game));
     }
 
-    /** The bytes, measured (Phase 11: new per-snapshot data on change only, and small). */
+    /** The bytes, measured (new per-snapshot data on change only, and small). */
     @Test
     void theBytesMeasured() {
         newGame();

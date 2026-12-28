@@ -1,4 +1,4 @@
-// Spec 0131 -- state that belongs to one question: the card it had
+// State that belongs to one question: the card it had
 // selected, the actions offered for it, the list opened for it, "Same
 // target for all", the cards lit while a choice is pointed at, the name
 // being looked up. Each was cleared by an effect when a new question came,

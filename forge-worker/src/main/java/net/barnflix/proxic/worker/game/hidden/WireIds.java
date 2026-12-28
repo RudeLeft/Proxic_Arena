@@ -18,10 +18,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spec 0245 (Phase 12 Decision 107 S9, HID-001) -- the number a card goes by
+ * The owner's choice (HID-001): the number a card goes by
  * on the wire, per viewer, when the game's own would tell them too much.
  *
- * A card keeps its id for the whole game, across zones (Phase 0A), and
+ * A card keeps its id for the whole game, across zones, and
  * HiddenIds takes that id away while the card is in a zone the viewer can't
  * see. But it came BACK with the card: Pat's card:61, seen as Battering
  * Craghorn by a Peek, was still card:61 when it lay face down on the table,

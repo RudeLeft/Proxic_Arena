@@ -1,5 +1,5 @@
 // The game chat's play log and its windows, in the browser -- spec 0064,
-// F-0064-A..D.
+// .
 //
 // Two players, a few turns of lands. Each opens the game chat's Play log:
 // their own draws are named, the other player's are "drew a card" with
@@ -174,7 +174,7 @@ test("each player's play log, the floating window and the window of its own", as
     await startAMatch(host, guest, deckName, { settle: false });
     await playLands(host, guest, 2);
 
-    // --- F-0064-A, F-0064-B: two tabs; each seat its own log ------------------
+    // --- two tabs; each seat its own log ------------------
     const names: Record<string, string> = {};
     for (const page of [host, guest]) {
       const plates = await page.locator(".gs-seat .gs-seat-name, .gs-seat-name").allTextContents();
@@ -233,7 +233,7 @@ test("each player's play log, the floating window and the window of its own", as
       expect(theirDraws.length, `${who} reads the other player's draws`).toBeGreaterThan(0);
       for (const l of theirDraws) {
         expect(l.cards, `${who} is never told what ${other} drew: ${l.text}`).toEqual([]);
-        expect(l.text).toMatch(/drew (a card|\w+ cards)$/); // spec 0113: "two cards", "12 cards"
+        expect(l.text).toMatch(/drew (a card|\w+ cards)$/); // "two cards", "12 cards"
       }
       // Lands are public: both read both.
       expect(
@@ -260,7 +260,7 @@ test("each player's play log, the floating window and the window of its own", as
     await chatOf(host).locator(".gs-cw-tabs button", { hasText: /^Chat/ }).click();
     await host.screenshot({ path: join(shots, "docked-tabs.png") });
 
-    // --- F-0064-C: floating, clear of the hand and the column ------------------
+    // --- floating, clear of the hand and the column ------------------
     await chatOf(host).locator('[data-hover-note="Float the chat"]').click();
     const win = chatOf(host).getByTestId("game-chat-window");
     await expect(win).toHaveClass(/gs-cw-floating/);
@@ -300,7 +300,7 @@ test("each player's play log, the floating window and the window of its own", as
     expect(Math.abs(kept.y - resized.y)).toBeLessThan(2);
     expect(Math.abs(kept.width - resized.width)).toBeLessThan(2);
 
-    // --- F-0064-D: its own browser window, in step with the game --------------
+    // --- its own browser window, in step with the game --------------
     const [popup] = await Promise.all([
       host.context().waitForEvent("page"),
       back.locator('[data-hover-note="Open the chat in its own window"]').click(),

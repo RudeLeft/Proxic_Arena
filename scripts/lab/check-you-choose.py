@@ -1,4 +1,4 @@
-"""Questions a card puts to its player: the answer is what happens. PHASE_08 P8-E.
+"""Questions a card puts to its player: the answer is what happens.
 
     python -I scripts/lab/check-you-choose.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -395,7 +395,7 @@ def venture():
         problems.append("the opponent was asked which dungeon")
     if len(st["asked"][0][1]) < 2:
         problems.append(f"only {st['asked'][0][1]} offered")
-    # Phase 9 Amendment 20: each dungeon offered comes with its rooms, in the
+    # Each dungeon offered comes with its rooms, in the
     # game's own words (Lost Mine of Phandelver: seven, from Cave Entrance).
     dungeons = {d.get("name"): d.get("rooms") or [] for d in st.get("dungeons") or []}
     if sorted(dungeons) != sorted(st["asked"][0][1]):
@@ -661,7 +661,7 @@ def guildmage():
             st["picked"] = card_of(f["options"][-1]["actionId"])
             return f["options"][-1]["actionId"]
         if seat == 1 and k == "chooseSpellAbilityToPlay":
-            st["back"] = bool(st["picked"])  # the cost is asked before its mana (spec 0243)
+            st["back"] = bool(st["picked"])  # the cost is asked before its mana
             if not stack_empty(g):
                 return None
             if not st["used"] and len(servants()) >= 2 and g.mine(1, name="Zameck Guildmage"):
@@ -715,7 +715,7 @@ def elspeth():
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "chooseCounterType":
-            # Spec 0113 (W1-186): the kind by its id ("counter:Flying"); the label is words ("flying counter").
+            # The kind by its id ("counter:Flying"); the label is words ("flying counter").
             st["asked"].append((seat, [o["actionId"].split(":", 1)[1] for o in f["options"]]))
             st["prompt"] = f.get("prompt")
             st["labels"] = [o.get("label") for o in f["options"]]
@@ -755,7 +755,7 @@ def elspeth():
     if not st["asked"]:
         return "inconclusive", "Elspeth's +1 never asked which kind of counter", found
     problems = []
-    # Phase 9 Amendment 20: the question names the creature without Forge's card number.
+    # The question names the creature without Forge's card number.
     if re.search(r"\(\d+\)", st.get("prompt") or ""):
         problems.append(f"the counter question shows a card number: {st.get('prompt')!r}")
     if any(seat != 1 for seat, _ in st["asked"]):
@@ -921,7 +921,7 @@ def cascade(yes):
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
-        # Spec 0221 -- the question is the prompt now (the buttons say what happens), the answer its role.
+        # The question is the prompt now (the buttons say what happens), the answer its role.
         if k == "confirmAction" and st["elf"] and seat == 1 and "Grizzly Bears" in (f.get("prompt") or "") + " ".join(
                 o.get("label") or "" for o in f["options"]):
             st["asked"].append((seat, [o.get("label") for o in f["options"]]))
@@ -1014,7 +1014,7 @@ def spellskite():
         if k == "chooseTargetsFor" and st["skite"]:
             # The spell on the stack, not the card: changing a card's targets does nothing.
             return next((o["actionId"] for o in f["options"]
-                         # Spec 0113 (W1-003): the spell's button by its id, its card's name in the label.
+                         # The spell's button by its id, its card's name in the label.
                          if o["actionId"].startswith("target:stack:") and "Arc Lightning" in (o.get("label") or "")),
                         DEFAULT)
         return DEFAULT
@@ -1100,7 +1100,7 @@ def vote():
         if len(offered) < 2:
             problems.append(f"seat {seat} had no real vote: {offered}")
     for seat, _, prompt in st["votes"]:
-        # Spec 0113 (W1-195): a full stop.
+        # A full stop.
         if prompt != "Council's Judgment: vote for one.":
             problems.append(f"seat {seat}'s question should name the card and say vote, nothing more: {prompt!r}")
     if st["picked"] not in st["after"]["exile"] or st["picked"] in st["after"]["bears"]:
@@ -1496,7 +1496,7 @@ def thirst(artifact):
     problems = []
     if any(seat != 1 for seat, _, _ in st["asked"]):
         problems.append("the opponent was asked what seat 1 discards")
-    # Spec 0113 (W1-200): counts in words.
+    # Counts in words.
     if st["asked"][0][2] != "Discard 2 cards, or one artifact card.":
         problems.append(f"the question should say both ways out: {st['asked'][0][2]!r}")
     discarded = sorted(c for c in st["after"] if c not in (st["grave"] or []))
@@ -1649,7 +1649,7 @@ def contest():
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "confirmBidAction":
-            # Spec 0221 -- the question is the prompt (the buttons: "Top the bid" / "Don't top it").
+            # The question is the prompt (the buttons: "Top the bid" / "Don't top it").
             st["asked"].append((seat, f.get("prompt") or ""))
             if st["life"] is None:
                 st["life"] = ((g.player(1, 1) or {}).get("life"), (g.player(1, 2) or {}).get("life"))
@@ -1702,7 +1702,7 @@ def contest():
     seats = [seat for seat, _ in st["asked"]]
     if seats[:4] != [1, 2, 1, 2] or set(seats) != {1, 2}:
         problems.append(f"the players are asked in turn, the caster first: {seats}")
-    # Spec 0113 (W1-202): "Top the bid? Bob's bid is 1 life." (spec 0221: the prompt).
+    # "Top the bid? Bob's bid is 1 life." (the prompt).
     if not (st["asked"][0][1].startswith("Top the bid? ") and st["asked"][0][1].endswith(" bid is 1 life.")):
         problems.append(f"the question names the highest bid and bidder: {st['asked'][0][1]!r}")
     (me0, them0), (me1, them1) = st["life"], st["after"]["life"]
@@ -1847,7 +1847,7 @@ def shield():
         return "inconclusive", "Harm's Way never had to divide its shield against Pyroclasm", found
     problems = []
     seat, labels, prompt = st["asked"][0]
-    # Spec 0113 (W1-206): "Harm's Way prevents 2 damage. How much goes to ...?"
+    # "Harm's Way prevents 2 damage. How much goes to ...?"
     if seat != 1 or labels != ["0", "1", "2"] or not prompt.startswith("Harm's Way prevents 2 damage. How much goes"):
         problems.append(f"seat 1 divides the 2, 0 to 2 for the first Lions, worded plainly: {st['asked'][0]}")
     if "(" in prompt.split("goes to ")[1].split("?")[0]:
@@ -1943,5 +1943,5 @@ SCENARIOS = {"brave": lambda: protect("brave", "Brave the Elements", "chooseColo
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

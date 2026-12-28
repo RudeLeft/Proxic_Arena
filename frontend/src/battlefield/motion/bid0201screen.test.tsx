@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0201 (Phase 12 Decision 71, Canvas 26 A) -- Pain's Reward's starting
+// The owner's choice: Pain's Reward's starting
 // bid on the real game screen (its socket replaced, handed the question the
 // worker sends; harness as fixes0176screen's).
 //
-// F-0201-C  the bid window: "Your starting bid", the card's own line, the
+// the bid window: "Your starting bid", the card's own line, the
 //           dial at 0, "Bid N life", and no Pass, no Cancel and no Esc answer.
-// F-0201-D  a real X (Fireball, while being cast) keeps "Choose X", its
-//           "Cast ... with X = n" and its way back, "Back to your hand" (spec 0258 item 10).
+// a real X (Fireball, while being cast) keeps "Choose X", its
+//           "Cast ... with X = n" and its way back, "Back to your hand".
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -154,7 +154,7 @@ const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} 
 const values = Array.from({ length: 10 }, (_, i) => i);
 const SAYS = "Each player may bid life. You start the bidding with a bid of any number.";
 
-/** The starting bid as the worker sends it (MatchController.announceRequirements, spec 0201). */
+/** The starting bid as the worker sends it (MatchController.announceRequirements). */
 const startingBid = {
   prompt: "Your starting bid for Pain's Reward.",
   mandatory: true,
@@ -182,7 +182,7 @@ const go = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".gs-dial-go")
 const buttons = (el: Element) =>
   [...el.querySelectorAll("button")].map((b) => b.textContent.trim());
 
-describe("F-0201-C · the starting bid (Decision 71, Canvas 26 A)", () => {
+describe("the starting bid (Decision 71, Canvas 26 A)", () => {
   it("says what it is, opens at 0, bids N life, and has no Pass", () => {
     const c = open();
     send(state({ stack: [painsReward] }));
@@ -215,8 +215,8 @@ describe("F-0201-C · the starting bid (Decision 71, Canvas 26 A)", () => {
   });
 });
 
-describe("F-0201-D · a real X keeps its words and its way back", () => {
-  it("Fireball being cast: Choose X, Cast Fireball with X = n, Back to your hand (spec 0258 item 10)", () => {
+describe("a real X keeps its words and its way back", () => {
+  it("Fireball being cast: Choose X, Cast Fireball with X = n, Back to your hand", () => {
     const c = open();
     send(state());
     ask({
@@ -233,7 +233,7 @@ describe("F-0201-D · a real X keeps its words and its way back", () => {
     });
     const win = dial(c);
     expect(win.textContent).toContain("Choose X");
-    // Spec 0266 item 2 (Decision 134 Q2 A): it opens at 0; "Most You Can Pay" sets the most.
+    // The owner's choice: it opens at 0; "Most You Can Pay" sets the most.
     expect(go(c).textContent).toBe("Cast Fireball with X = 0");
     fireEvent.click(
       [...win.querySelectorAll("button")].find((b) => /Most You Can Pay/.test(b.textContent))!,

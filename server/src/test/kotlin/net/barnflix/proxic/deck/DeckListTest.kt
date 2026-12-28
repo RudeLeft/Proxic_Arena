@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Decklist parsing and Open Format legality — PHASE_02 §2.39–§2.45.
+ * Decklist parsing and Open Format legality.
  *
  * The first test runs against the REAL Deck Builder export, which
  * §2.3 requires and §2.97 keeps out of the repository (it carries
@@ -95,7 +95,7 @@ class DeckListTest {
 
     @Test
     fun `the original line is preserved verbatim`() {
-        // §2.42 — the source text is kept so an error can quote what
+        // The source text is kept so an error can quote what
         // the player actually wrote.
         val deck = ok("4 Fiery Temper [INR:154]")
         assertEquals("4 Fiery Temper [INR:154]", deck.entries[0].sourceText)
@@ -120,7 +120,7 @@ class DeckListTest {
         assertTrue(DeckListParser.parse("// Just a header\n\n") is DeckParseResult.Invalid)
     }
 
-    /** Spec 0022 — the token section: pictures only, outside the deck's cards. */
+    /** The token section: pictures only, outside the deck's cards. */
     @Test
     fun `a token section is kept apart from the cards`() {
         val deck = parsed("// Ape Tribal (constructed)\n4 Pongify [PLC:44]\n\n// Tokens\n1 Ape [TMH1:2]\n")
@@ -144,7 +144,7 @@ class DeckListTest {
     private fun parsed(text: String): ParsedDeck = (DeckListParser.parse(text) as DeckParseResult.Ok).deck
 }
 
-/** Open Format legality — PHASE_02 §2.44, §2.45. */
+/** Open Format legality */
 class OpenFormatTest {
     private fun deckOf(vararg lines: String): ParsedDeck =
         (DeckListParser.parse("// D\n\n" + lines.joinToString("\n")) as DeckParseResult.Ok).deck
@@ -164,7 +164,7 @@ class OpenFormatTest {
     fun `a 60 to 100 card deck is legal`() {
         assertEquals(60, legalDeck().totalCards)
         assertEquals(emptyList(), OpenFormat.validate(legalDeck()))
-        // Spec 0051 (owner 2026-11-01): up to 100, and four of a card still.
+        // The owner's choice: up to 100, and four of a card still.
         assertEquals(emptyList(), OpenFormat.validate(deckOf("96 Mountain [FRA:287]", "4 Fiery Temper [INR:154]")))
     }
 
@@ -176,7 +176,7 @@ class OpenFormatTest {
 
     @Test
     fun `any-number cards are NOT exempt`() {
-        // Owner decision 2026-10-15. Forge's canHaveAnyNumberOf()
+        // The owner's choice: Forge's canHaveAnyNumberOf()
         // would permit these; Open Format does not.
         for (card in listOf("Relentless Rats", "Dragon's Approach", "Persistent Petitioners")) {
             val deck = deckOf("30 $card [X:1]", "30 Mountain [FRA:287]")
@@ -224,7 +224,7 @@ class OpenFormatTest {
         assertEquals(4, violation.line)
     }
 
-    // Phase 8 Amendment 3 — Contraptions and Attractions go to their own
+    // Contraptions and Attractions go to their own
     // decks, as Forge reads the card (the sections map), outside the 60–100.
 
     /** Fifteen distinct Contraption names, one copy each. */

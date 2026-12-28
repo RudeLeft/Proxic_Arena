@@ -1,4 +1,4 @@
-"""Spec 0273 -- the Windows Deck Builder's own answers to a fixed set of searches.
+"""The Windows Deck Builder's own answers to a fixed set of searches.
 
 Runs the Windows app's search code (``../Proxic_Deck_Builder/mtgdb``; read and
 run, never written into; retired 2026-12-26, AGENTS ISO-002) over Arena's test card file
@@ -252,7 +252,7 @@ def criteria_battery(objects, vocab, supertypes):
         for mutate in rng.sample(dimensions, rng.randint(1, 4)):
             mutate(data)
         battery.append(data)
-    # Spec 0287: a format's cards, and Commander's Game Changers (Windows has them among
+    # A format's cards, and Commander's Game Changers (Windows has them among
     # its Product / status choices: ticked alone under Any is Arena's Only, under None its None).
     battery += [
         {"fmt": "commander"}, {"fmt": "commander", "fmt_status": "banned"}, {"fmt": "vintage", "fmt_status": "restricted"},

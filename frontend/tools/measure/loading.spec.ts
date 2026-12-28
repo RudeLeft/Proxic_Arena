@@ -1,4 +1,4 @@
-// Phase 11's loading measure (P11-E1, rule P11-R6), from the 2026-11-19
+// Phase 11's loading measure (rule P11-R6), from the 2026-11-19
 // deep dive's scratch kit. Not part of the browser suite: run it through
 // ci/speed/measure.mjs (three runs per engine, compared), against the local stack
 // on :8080:
@@ -22,7 +22,7 @@
 // every picture done, requests, KB (bodies and headers), the code chunks,
 // the slowest API call's server time, socket messages. One row per
 // link x page x mode in loading-pages-<engine>.json and
-// loading-game-<engine>.json. Spec 0122 (F-0122-G): per socket, when it was
+// loading-game-<engine>.json. Per socket, when it was
 // made, opened and first heard (`SOCKET_PROBE`), and whether the game's
 // first connection was the early one (`socketTimes`).
 //
@@ -73,7 +73,7 @@ interface Req {
 /** Every request and socket message of [page], as Playwright sees it in any engine. */
 function recorder(page: Page) {
   const reqs = new Map<object, Req>();
-  // P11-E6: requests still open, and when the last one started or ended.
+  // Requests still open, and when the last one started or ended.
   let open = 0;
   let lastActivity = Date.now();
   const settled = () => {
@@ -99,7 +99,7 @@ function recorder(page: Page) {
     );
   });
   const frames: { bytes: number }[] = [];
-  // P11-E2: when the lobby socket's list of players (the avatars' names until
+  // When the lobby socket's list of players (the avatars' names until
   // E2) arrived, so the avatar probe is read only after it.
   let players: Promise<void> = Promise.resolve();
   let heardPlayers: () => void = () => undefined;
@@ -136,7 +136,7 @@ function recorder(page: Page) {
     /** For a page that keeps its connection (in the app): nothing new to wait for. */
     noNewSocket: () => heardPlayers(),
     /**
-     * P11-E6: resolves once nothing has been asked or answered for [quietMs]
+     * Resolves once nothing has been asked or answered for [quietMs]
      * (every request ended), or after [maxMs]: a page that has fetched all it
      * fetches on its own (the code ahead among it).
      */
@@ -152,7 +152,7 @@ function recorder(page: Page) {
 type Recorder = ReturnType<typeof recorder>;
 
 /**
- * Spec 0122 (F-0122-G) -- every WebSocket the page makes, put in every
+ * Every WebSocket the page makes, put in every
  * profile before the page's scripts (the research probe's wrapper): when it
  * was made, opened, first heard, and when its hello, first board and (the
  * lobby's) list of players came, in performance.now().
@@ -191,7 +191,7 @@ interface SocketSeen {
 }
 
 /**
- * Spec 0122 (F-0122-G) -- the socket columns of a load that started at
+ * The socket columns of a load that started at
  * [from] (performance.now): the game's first connection made after it (the
  * early one, `/ws/matches/current` or `/ws/matches/watch/...`, or the page's
  * own `/ws/matches/<id>`), when it was made, opened, and its first board;
@@ -260,7 +260,7 @@ const kb = (xs: Req[]) => Math.round((xs.reduce((a, r) => a + r.bytes, 0) / 1024
  */
 const AVATAR_PROBE = `(() => {
   // The default face is the one SVG; every player's own picture is a .webp.
-  // Spec 0151: the no-avatar picture is a .webp too; it is marked data-no-avatar.
+  // The no-avatar picture is a .webp too; it is marked data-no-avatar.
   const own = (img, src) => /\\.webp(\\?|$)/.test(src || "") && !img.hasAttribute("data-no-avatar");
   const state = { from: 0, swaps: 0, shown: 0, late: 0, last: 0 };
   const info = new WeakMap();
@@ -421,7 +421,7 @@ async function row(
     apiServerMsMax: Math.round(Math.max(0, ...api.map((r) => r.server ?? 0))),
     socketMessages: frames.length,
     socketKb: Math.round((frames.reduce((a, f) => a + f.bytes, 0) / 1024) * 10) / 10,
-    // P11-E2: avatar pictures fetched in this load (the Account picker's set).
+    // Avatar pictures fetched in this load (the Account picker's set).
     ...extra,
     slowest,
   };
@@ -455,20 +455,20 @@ const READY = `window.__ready = (() => {
     hall: () => text("h2", /^Leaderboard$/),
     decks: () => {
       if (!seen(q("#library-heading"))) return false;
-      // Spec 0137: the group's count is drawn in its heading ("My Decks 3").
+      // The group's count is drawn in its heading ("My Decks 3").
       const h = [...document.querySelectorAll("h3")].find((e) => /^My Decks/.test(e.textContent.trim()));
       return seen(h?.closest("section")?.querySelector("li"));
     },
-    // Phase 13 (exit gate 8): the card file in and counted: "Search · 35,672 Cards" can be pressed.
+    // (exit gate 8) the card file in and counted: "Search · 35,672 Cards" can be pressed.
     // A stack with no card list (CI's) has none to count, and the page says so.
     builder: () =>
       /The card list could not be loaded/.test(q(".pa-db-filters")?.textContent || "") ||
       [...document.querySelectorAll("button")].some(
         (b) => /^Search\\D+[1-9]/.test(b.textContent || "") && !b.disabled && seen(b),
       ),
-    // Spec 0138: the Profile panel (the avatar's own heading before it).
+    // The Profile panel (the avatar's own heading before it).
     account: () => seen(q("#profile-head")),
-    // P11-E7: the accounts themselves, not "Loading accounts…" (an li too,
+    // The accounts themselves, not "Loading accounts…" (an li too,
     // which the check took for the list until 2026-11-25), and the open
     // tab's data in: the tab counts (0 until a read lands) and the panel not
     // saying "Loading…" (while the open tab's own list is being read).
@@ -478,10 +478,10 @@ const READY = `window.__ready = (() => {
     room: (name) => seen(q("article.pa-room-mine")) && q("article.pa-room-mine").textContent.includes(name),
     game: () => seen(q(".gs-life-n")) && !!q('.bf-cards [data-zone="viewer:hand"]'),
     spectate: () => seen(q(".gs-life-n")),
-    // P11-E6: the game's own page drawn (its code in): GamePage's screen, the
+    // The game's own page drawn (its code in): GamePage's screen, the
     // loading ring's ground, before the first board.
     gameScreen: () => seen(q("section.gs-screen")),
-    // P11-E6: the table drawn from its first board (the life totals). Right
+    // The table drawn from its first board (the life totals). Right
     // after Start game the hands are not dealt yet: the opening hand comes
     // with the first pregame answer, so the game row's hand check waits on a
     // player, not on the page.
@@ -548,7 +548,7 @@ async function fresh(browser: Browser, base: string, state?: string): Promise<Br
 }
 
 /**
- * P11-E6: when the player last pressed (performance.now, the moment a click
+ * When the player last pressed (performance.now, the moment a click
  * starts, not when Playwright's `click()` returns), and the page's long tasks
  * (Chromium only: WebKit and Firefox have no "longtask" entries).
  */
@@ -852,7 +852,7 @@ test("room, game and spectate: cold and reload, over each link", async ({
 });
 
 /**
- * P11-E6 -- from "Start Game" to the game table. The host's room is made
+ * From "Start Game" to the game table. The host's room is made
  * and both seats readied on the setup pages; then the host's own new profile
  * opens the lobby over the link and either sits in the room until its page
  * has fetched all it fetches on its own ("sat": the game's code ahead, once
@@ -953,7 +953,7 @@ test("start game: from the room to the game table, over each link", async ({
               screenMs: Math.round(screenAt - pressed!),
               boardMs: board === null ? null : Math.round(board - pressed!),
               afterBoardMs: board === null ? null : Math.round(tableAt - board),
-              // Spec 0122: Start game never takes the early path (gameEarly 0).
+              // Start game never takes the early path (gameEarly 0).
               ...(await socketTimes(page, pressed!)),
             }),
           );

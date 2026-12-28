@@ -8,14 +8,13 @@ import net.barnflix.proxic.deck.frontFaceOf
 import java.util.Locale
 import java.util.UUID
 
-// Spec 0275 (Phase 13 step 6, Decision 151 Q5 C) -- "Brought with the deck":
+// The owner's choice: "Brought with the deck":
 // the tokens, Role sheets, meld results and Specialize faces a deck's cards
 // need, worked out from the card list's related parts as the Windows Deck
 // Builder's deck/arena_tokens.py and arena_check.py do (ported). Put in Deck
 // Depot brings each with its picture: a token or Role as one of the deck's
 // token cards (matched by name in a game, ARN-013), a meld result or
-// Specialize face as a picture filed under its own name (spec 0207, Decision
-// 100). Never counted in the deck's size, never a reason to refuse.
+// Specialize face as a picture filed under its own name (the owner's choice). Never counted in the deck's size, never a reason to refuse.
 
 /** What kind of thing a deck brings. */
 enum class BroughtKind { TOKEN, ROLES, MELD, SPECIALIZE }
@@ -44,7 +43,7 @@ internal object BroughtCards {
     }
 
     /**
-     * Spec 0279 (Decision 155 Q3) -- what a deck brings to its proxy sheet:
+     * The owner's choice: what a deck brings to its proxy sheet:
      * its tokens apart by look (a token another card makes in another
      * printing is another proxy, even with the same name: Krenko's Goblin and
      * Goblin Rabblemaster's), in the order the deck's cards first make them,

@@ -1,4 +1,4 @@
-// Spec 0175 (Phase 12 Standard 4 step 2; Decisions 36, 37 and 39) -- the
+// The owner's choice: the
 // choosing rules, pure (choosing.ts). The real game screen: fixes0175screen;
 // a real game: e2e/match-choosing.spec.ts.
 
@@ -40,7 +40,7 @@ const picking = (picked: string[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-describe("F-0175-A · one choosing look: the gold gem, numbered in the order chosen (Decision 36)", () => {
+describe("one choosing look: the gold gem, numbered in the order chosen", () => {
   it("numbers targets, then picks, then discards, 1 first", () => {
     const d = decision({ arrange: targets({ chosen: ["card:9", "player:2"], enough: true }) });
     expect([...pickGems(d)]).toEqual([
@@ -99,7 +99,7 @@ describe('F-0175-B · "1 of 2" in the window (Decision 36)', () => {
   });
 });
 
-describe("F-0175-C · one pick is its click; several wait for a gold Done with the count (Decision 37)", () => {
+describe("one pick is its click; several wait for a gold Done with the count", () => {
   it("one target needed: no Done, and a click on the card is the answer", () => {
     const d = decision({
       arrange: targets(),

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0254, items 1-3 (Decision 120, Canvas 51 look A "Fire arrow"): the
-// attack arrow's shape (F-0254-A: its stud on the edge facing where it goes,
+// The owner's choice (Canvas 51 look A "Fire arrow"): the
+// attack arrow's shape (its stud on the edge facing where it goes,
 // never inside its card; smooth, joined curves; one head), the pointer's
-// arrow while choosing attackers or blockers (F-0254-B), and the settled
-// attack: it strikes, fades, and shows again on pointing (F-0254-C).
+// arrow while choosing attackers or blockers, and the settled
+// attack: it strikes, fades, and shows again on pointing.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
@@ -47,7 +47,7 @@ function turns(r: Route): number[] {
 }
 const heading = (a: Point, b: Point) => (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
 
-describe("F-0254-A · the fire arrow's shape", () => {
+describe("the fire arrow's shape", () => {
   const ends: [string, ArrowEnd][] = [
     ["the life shield up right", { ring: { x: 1850, y: 70 }, r: 40 }],
     ["up left", { point: { x: 150, y: 120 } }],
@@ -161,7 +161,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("F-0254-B · while choosing: the arrow follows the pointer", () => {
+describe("while choosing: the arrow follows the pointer", () => {
   const geo = geometry(size);
   const rect = (x: number, y: number, w: number, h: number) =>
     ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h, x, y }) as DOMRect;
@@ -265,7 +265,7 @@ describe("F-0254-B · while choosing: the arrow follows the pointer", () => {
   });
 });
 
-describe("F-0254-C · after choosing: it strikes, then fades; pointing shows it again", () => {
+describe("after choosing: it strikes, then fades; pointing shows it again", () => {
   const art = (a: string) => a;
   const s = combatScript(1);
   const draw = (combat: typeof s.combat) => (

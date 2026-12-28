@@ -2,7 +2,7 @@
 # saw -- PHASE_06 P6-BK. See frontend/e2e/production.spec.ts for what is
 # checked.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\run-production-check.ps1
+#   powershell -ExecutionPolicy Bypass -File scripts\upkeep\run-production-check.ps1
 #
 # -HostUser and -GuestUser are the two players' display names, as the live
 # site shows them (the test invites and finds the guest, and the shared

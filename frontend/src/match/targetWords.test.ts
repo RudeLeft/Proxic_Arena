@@ -1,5 +1,5 @@
-// Spec 0055 (owner 2026-11-06): a target window says what it is for.
-// Spec 0172 (Decision 31): the words keep "target", "may" and each count;
+// The owner's choice: a target window says what it is for.
+// The owner's choice: the words keep "target", "may" and each count;
 // the instruction is "Choose ..."; the decline names the act, not its amount.
 import { describe, expect, it } from "vitest";
 import { costLine, readNoun, targetTitle, targetWords } from "./targetWords";
@@ -16,7 +16,7 @@ describe("target window words", () => {
     expect(w.decline).toBe("Don't deal damage");
   });
 
-  it("Spec 0058 item 3: a counted X in brackets stays out of what to click", () => {
+  it("a counted X in brackets stays out of what to click", () => {
     const w = targetWords(
       "Gempalm Incinerator may deal 3 damage to target creature (3 Goblins on the battlefield).",
       "Gempalm Incinerator",
@@ -70,7 +70,7 @@ describe("target window words", () => {
     // It read "Change a an of a spell or ability".
     expect(w.said).toBe("Change a target of target spell or ability to Spellskite.");
     expect(w.title ?? "").not.toMatch(/\ba an\b|\ban of\b/);
-    // Spec 0172: "target" is kept, as the card says it.
+    // "target" is kept, as the card says it.
     expect(
       targetWords(
         "Act of Treason: Gain control of target creature until end of turn.",
@@ -79,7 +79,7 @@ describe("target window words", () => {
     ).toBe("Gain control of target creature until end of turn.");
   });
 
-  it("Spec 0172: Arc Trail's two parts each say their own amount", () => {
+  it("Arc Trail's two parts each say their own amount", () => {
     const prompt = "Arc Trail deals 2 damage to any target and 1 damage to any other target.";
     const first = targetWords(prompt, "Arc Trail", { damage: 2 })!;
     expect(first.title).toBe("Deal 2 damage");
@@ -89,7 +89,7 @@ describe("target window words", () => {
     expect(second.hint).toBe("Choose any other target.");
   });
 
-  it("Spec 0172: the cost that follows is its own line, not the sentence's", () => {
+  it("the cost that follows is its own line, not the sentence's", () => {
     const w = targetWords(
       "Wirewood Symbiote: Untap target creature. Next, you'll pay its cost: return an Elf you control to its owner's hand.",
       "Wirewood Symbiote",
@@ -102,7 +102,7 @@ describe("target window words", () => {
     ).toBe("Next, you'll pay its cost: return an Elf.");
   });
 
-  it("Spec 0172: an equip's title is its keyword and card", () => {
+  it("an equip's title is its keyword and card", () => {
     expect(
       targetTitle({
         kind: "chooseTargetsFor",
@@ -124,12 +124,12 @@ describe("target window words", () => {
   });
 });
 
-// Spec 0109, item 5 (canvas "5", "The hint fixed") -- F-0109-B: the target
+// (canvas "5", "The hint fixed") the target
 // hint names the whole kind of thing to click, not the words up to the
 // first comma ("Choose a target non-Vampire." was screenshot 4's).
 const hint = (prompt: string, name: string | null = null) => targetWords(prompt, name)?.hint;
 
-describe("F-0109-B · the target hint reads the whole target phrase", () => {
+describe("the target hint reads the whole target phrase", () => {
   it("a run of non- words: the noun, then what it isn't", () => {
     expect(hint("Destroy target non-Vampire, non-Werewolf, non-Zombie creature.")).toBe(
       "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",

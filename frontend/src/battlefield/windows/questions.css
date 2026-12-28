@@ -62,13 +62,13 @@
 .gs-win-chip-btn:hover:not(:disabled) {
   border-color: var(--c-hover);
 }
-/* W-11 (Amendment 14) -- one number on a dial: large, with - and +. */
+/* W-11 -- one number on a dial: large, with - and +. */
 .gs-dial {
   display: flex;
   align-items: center;
   gap: var(--space-14);
 }
-/* Spec 0262 (Decision 128 S1 A) -- the dial's - and +: the second button, round. */
+/* The owner's choice: the dial's - and +: the second button, round. */
 .gs-win-btn.gs-dial-step {
   width: 40px;
   height: 40px;
@@ -93,9 +93,9 @@
 .gs-dial-over {
   color: var(--c-orange-71);
 }
-/* W-12 (Amendment 16) -- naming a card: the results, each with its cost
+/* W-12 -- naming a card: the results, each with its cost
    and type; a card in an open zone that may be named breathes. */
-/* Spec 0097, item 6 -- a refused name, in red, in the naming window. */
+/* A refused name, in red, in the naming window. */
 .gs-name-refused {
   color: var(--c-orange-79);
   font-weight: var(--weight-600);
@@ -132,7 +132,7 @@
   font-size: var(--pa-size-xs);
   color: var(--c-grey-66);
 }
-/* Spec 0090 (2): its breath is its ::before and ::after (above). Spec 0106
+/* Its breath is its ::before and ::after (above).
    Amendment 1: a card you may cast from the pile viewer breathes the same. */
 .gs-ztray-card.gs-nameable,
 .gs-ztray-card.gs-castable {
@@ -147,7 +147,7 @@
   }
 }
 /* Shown, not chosen: a picture, not a button. */
-/* Spec 0058, item 8 -- a mutated creature's trigger: its card and its words. */
+/* A mutated creature's trigger: its card and its words. */
 .gs-win-tile-says {
   font-size: var(--pa-size-md);
   line-height: var(--lh-1-35);
@@ -179,13 +179,13 @@
 .gs-win-tiles-scroll {
   max-height: min(470px, calc(46vh / var(--ui-scale, 1)));
   overflow-y: auto;
-  /* Amendment 13 (item 6) -- room for a chosen card's outline and
+  /* Room for a chosen card's outline and
      number bubble, as .gs-tray-body. */
   padding: var(--space-16);
-  /* Spec 0251 -- filtered to fewer cards, the rows stay at the top. */
+  /* Filtered to fewer cards, the rows stay at the top. */
   align-content: flex-start;
 }
-/* Spec 0251 -- the scrollbar's width is kept on both sides, so the cards stay centered. */
+/* The scrollbar's width is kept on both sides, so the cards stay centered. */
 .gs-even-scroll,
 .gs-win-tiles-scroll,
 .gs-ztray {
@@ -203,11 +203,11 @@
 .gs-win-tiles.gs-win-list {
   flex-direction: row;
 }
-/* Spec 0256 item 20 -- a chosen card's gem rises over its corner: room for it under the prompt. */
+/* A chosen card's gem rises over its corner: room for it under the prompt. */
 .gs-win-tiles.gs-win-target-tray {
   margin-top: var(--space-16);
 }
-/* Spec 0071 -- a card window whose tiles scroll (Escape's graveyard of
+/* A card window whose tiles scroll (Escape's graveyard of
    eleven): keep .gs-win-tiles-scroll's room for a picked card's outline and
    corner sign, which .gs-win-list's padding: 0 above would take away (the
    outlines of the top and bottom rows were cut at the scroll edge). */
@@ -252,7 +252,7 @@
   color: var(--c-grey-70);
   font-size: var(--pa-size-md);
 }
-/* Spec 0264 item 1 -- a choice the game leaves out now, in its card's group: greyed, and why. */
+/* A choice the game leaves out now, in its card's group: greyed, and why. */
 .gs-win-option-no {
   border-style: dashed;
   color: var(--c-grey-59);

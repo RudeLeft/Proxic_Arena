@@ -6,18 +6,18 @@ import org.slf4j.Logger
 import java.util.UUID
 import javax.sql.DataSource
 
-// What a room must react to when the server restarts. PHASE_05 §5.120, §5.122, §5.198, §5.213.
+// What a room must react to when the server restarts.
 
 /**
- * What a restart has to put right — §5.120, §5.122, §5.198, §5.213.
+ * What a restart has to put right
  *
- * Rooms are persistent on purpose (§5.119): a restart must not
+ * Rooms are persistent on purpose: a restart must not
  * destroy a lobby people were standing in. But some of what was
  * true before the restart is not true after it, and the §5.228
  * audit found that NOTHING was putting those things right.
  *
  * Presence takes care of itself, because it never left memory
- * (§5.120): after a restart there are no connections, so everybody
+ * : after a restart there are no connections, so everybody
  * is correctly disconnected. The other two do not:
  *
  * - **Readiness.** §5.198 says reset it conservatively. "Ready" is
@@ -35,7 +35,7 @@ import javax.sql.DataSource
  * Deck selections are deliberately KEPT. §5.120 lists them among
  * the things that remain, and re-picking a deck you already picked
  * is a cost with no safety benefit — the preflight revalidates
- * everything at preparation anyway (§5.93).
+ * everything at preparation anyway.
  */
 class RoomRecovery(
     private val dataSource: DataSource,
@@ -59,7 +59,7 @@ class RoomRecovery(
         }
     }
 
-    /** §5.213 — the setup goes, and the room returns to OPEN. */
+    /** The setup goes, and the room returns to OPEN. */
     private fun invalidatePreparedRooms(connection: java.sql.Connection): Int {
         val roomIds =
             connection
@@ -85,10 +85,10 @@ class RoomRecovery(
     }
 
     /**
-     * §5.198 — readiness is reset conservatively.
+     * Readiness is reset conservatively.
      *
      * Not `last_activity_at`: a restart is not activity in a room
-     * (§5.124, owner D4). A server bounced every night would
+     * (the owner's choice). A server bounced every night would
      * otherwise keep abandoned rooms alive forever.
      */
     private fun clearReadiness(connection: java.sql.Connection): Int =

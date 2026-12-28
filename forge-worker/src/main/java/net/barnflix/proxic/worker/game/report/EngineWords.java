@@ -15,12 +15,12 @@ public final class EngineWords {
     }
 
     /**
-     * Spec 0057, item 7 -- a reveal paid as a cost, for the other player:
+     * A reveal paid as a cost, for the other player:
      * "Pat revealed Llanowar Elves from their hand.".
      */
     public static String revealSaid(String who, List<String> names, String zone) {
         String cards = names.isEmpty() ? "a card" : PlainWords.and(names);
-        // Spec 0113 (W1-162) -- a full stop, as the report sentences have.
+        // A full stop, as the report sentences have.
         return who + " revealed " + cards + " from their " + zone + ".";
     }
 
@@ -44,7 +44,7 @@ public final class EngineWords {
             + "becomes an? ([a-z]+) creature ([A-Z][A-Za-z]*)\\s+and\\s+gains ([a-z ]+?) until end of turn\\.?$");
 
     /**
-     * Spec 0113 (W1-309..W1-313, W1-343..W1-348, W1-362..W1-365) -- the
+     * (W1-309..W1-313, W1-343..W1-348, W1-362..W1-365) the
      * questions Forge words itself (its English file's templates, read as
      * they arrive: "Goblin Bangchuckers - Call coin flip", "Select Mana to
      * Produce", "Do you want to change targets of Lightning Bolt?"), in our
@@ -80,19 +80,19 @@ public final class EngineWords {
                 // Below.
             }
         }
-        // Spec 0113 (W1-252, W1-257) -- Forge's "Select a card from Bob's hand": our verb is "Choose".
+        // Forge's "Select a card from Bob's hand": our verb is "Choose".
         if (t.matches("^Select (?:a|an|one|two|three|up to|any|\\d+|target|cards?|creatures?|permanents?)\\b.*")
                 && !t.startsWith("Select counter type")) {
             t = "Choose" + t.substring("Select".length());
         }
-        // Spec 0113 -- Forge's "(or: Sacrifices X)" and "Creature 1 / 2" (its debug form of a creature spell).
+        // Forge's "(or: Sacrifices X)" and "Creature 1 / 2" (its debug form of a creature spell).
         t = t.replace("(or: Sacrifices ", "(or sacrifice ")
                 .replaceAll("\\bCreature (\\d+) / (\\d+)\\b", "$1/$2 creature");
         if (!CHOOSE_COUNT.matcher(t).find() && (m = CHOOSE_ONE_NUMBER.matcher(t)).find()
                 && Integer.parseInt(m.group(1)) <= 10) {
             t = "Choose " + PlainWords.number(Integer.parseInt(m.group(1))) + " " + t.substring(m.end());
         }
-        // Spec 0113 (W1-314) -- Forge's "Choose up to 2 cards from your library": a count in words.
+        // Forge's "Choose up to 2 cards from your library": a count in words.
         if ((m = CHOOSE_COUNT.matcher(t)).find()) {
             int n = Integer.parseInt(m.group(2));
             String noun = m.group(3);
@@ -129,14 +129,14 @@ public final class EngineWords {
         return t;
     }
 
-    /** Spec 0172 -- the fallbacks already recorded in this worker's log, so each is written once. */
+    /** The fallbacks already recorded in this worker's log, so each is written once. */
     private static final java.util.Set<String> RECORDED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** Spec 0172 -- at most this many distinct fallbacks are written per worker (a runaway card can't fill the log). */
+    /** At most this many distinct fallbacks are written per worker (a runaway card can't fill the log). */
     static final int RECORD_MOST = 500;
 
     /**
-     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 4) -- the engine's own
+     * (proposal 3d rule 4) the engine's own
      * words reached a player because no pattern of ours fits them: written to
      * the worker's log (stderr, the admins' match record) as one line,
      * "proxic: engine words: kind=..., card=..., text=...", once per distinct
@@ -157,7 +157,7 @@ public final class EngineWords {
     }
 
     /**
-     * Spec 0113 (W1-338..W1-342, W1-347) -- the English Forge's cost and mode
+     * (W1-338..W1-342, W1-347) the English Forge's cost and mode
      * text gets wrong as it builds it ("five untapped Elfs", "creaturess", "a
      * this creature", "a other blue card", "a instant", "from stack"), put
      * right. The card's own name is never one of these.
@@ -182,12 +182,12 @@ public final class EngineWords {
     private static final Pattern SUSPENDED = Pattern.compile(
             "^(.+?) is suspended with (\\d+) time counters? in\\s*(.*?)\\s*$");
 
-    /** Spec 0207 -- whether a reveal is the engine's "Transformed cards in" (a card changed in place). */
+    /** Whether a reveal is the engine's "Transformed cards in" (a card changed in place). */
     public static boolean changedReveal(String message, boolean addSuffix) {
         return addSuffix && message != null && TRANSFORMED.matcher(message.replaceAll("\\s+", " ").trim()).matches();
     }
 
-    /** Spec 0207 (Decision 76) -- "Skanos, Dragon Vassal specialized into Skanos, White Dragon Vassal." */
+    /** The owner's choice: "Skanos, Dragon Vassal specialized into Skanos, White Dragon Vassal." */
     public static String specializedInto(String before, String now) {
         return before + " specialized into " + now + ".";
     }
@@ -195,7 +195,7 @@ public final class EngineWords {
     private static final Pattern PICKED_VALUE = Pattern.compile("^(.+?) picked (.+)$");
 
     /**
-     * Spec 0224 (Phase 12 Decision 29's word list, AGENTS UI-011) -- Forge's
+     * (Phase 12 Decision 29's word list, AGENTS UI-011) Forge's
      * own sentence for a choice it tells the players ("Alice picked Goblin",
      * its MessageUtil's lblPlayerPickedChosen, for a creature type chosen
      * and the like) with our verb: "Alice chose Goblin". Anything else as it is.
@@ -208,18 +208,18 @@ public final class EngineWords {
         return m.matches() ? m.group(1) + " chose " + m.group(2) : forgeWords;
     }
 
-    /** Spec 0207 (Decision 76) -- "Bushi Tenderfoot flipped into Kenzo the Hardhearted." */
+    /** The owner's choice: "Bushi Tenderfoot flipped into Kenzo the Hardhearted." */
     public static String flippedInto(String before, String now) {
         return before + " flipped into " + now + ".";
     }
 
-    /** Spec 0207 (Decision 76) -- "A face-down card was turned face up: Grizzly Bears." */
+    /** The owner's choice: "A face-down card was turned face up: Grizzly Bears." */
     public static String turnedFaceUp(String now) {
         return "A face-down card was turned face up: " + now + ".";
     }
 
     /**
-     * Spec 0113 (W1-161, W1-328..W1-330, W1-366, W1-367) -- the title of a
+     * (W1-161, W1-328..W1-330, W1-366, W1-367) the title of a
      * reveal (its tray and its play-log line), from Forge's message:
      * [message] Forge's words (null or blank: none), [addSuffix] Forge's "add
      * where" flag, [whose] "your" / "Alice's", [zone] our zone word
@@ -228,7 +228,7 @@ public final class EngineWords {
      * graveyard", "Ancestral Vision is suspended in Alice's exile with four
      * time counters", "Goblin Ringleader revealed cards from your library",
      * "Alice chose cards from Bob's library" (Forge's "picked": spec 0224, the
-     * word list's "Choose", Decision 29); anything else: Forge's words (and
+     * word list's "Choose"; the owner's choice); anything else: Forge's words (and
      * where), tidied.
      */
     public static String revealTitle(String message, boolean addSuffix, String whose, String zone) {
@@ -271,7 +271,7 @@ public final class EngineWords {
     }
 
     /**
-     * Spec 0057, item 7 -- why: "to cast Wren's Run Vanquisher for {1}{G}
+     * Why: "to cast Wren's Run Vanquisher for {1}{G}
      * instead of {4}{G}", or, with no cheaper price to name, "to pay for
      * Wren's Run Vanquisher".
      */

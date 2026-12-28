@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0264 item 1 (Decision 131 Q1) -- a foretold Saw It Coming is offered
+ * The owner's choice: a foretold Saw It Coming is offered
  * when there is a spell to counter, and left out (greyed, "No spell to
  * counter") when there is none. Deep dive 7 saw the reverse in a real game:
  * the face-down card was held to sorcery timing (a face-down card is no
@@ -133,7 +133,7 @@ class Foretold0264Test {
                 .orElseThrow(() -> new AssertionError("Forge offers no foretold cast"));
     }
 
-    /** F-0264-A -- a spell on the stack: the foretold card can be cast, at instant speed, on Alice's turn or Bob's. */
+    /** A spell on the stack: the foretold card can be cast, at instant speed, on Alice's turn or Bob's. */
     @Test
     void aSpellOnTheStackCanBeCountered() {
         for (boolean alicesTurn : new boolean[] {true, false}) {
@@ -146,7 +146,7 @@ class Foretold0264Test {
         }
     }
 
-    /** F-0264-B -- nothing on the stack: left out for want of a target, with the card's own reason. */
+    /** Nothing on the stack: left out for want of a target, with the card's own reason. */
     @Test
     void anEmptyStackHasNothingToCounter() {
         Card saw = foretoldGame(true);

@@ -18,7 +18,7 @@ const rangeWords = (from: number | null, to: number | null) =>
       ? `${shownNumber(from)} or more`
       : `${shownNumber(to!)} or less`;
 
-/** Spec 0292 -- the picks above Advanced Filters, each by what the page calls it. */
+/** The picks above Advanced Filters, each by what the page calls it. */
 export function basicTags(q: Criteria, formats: [string, string][]): TagItem[] {
   const tags: TagItem[] = [];
   const tag = (label: string, patch: (c: Criteria) => Partial<Criteria>) =>

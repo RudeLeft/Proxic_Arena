@@ -27,7 +27,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.Refusal
 import net.barnflix.proxic.web.respondError
 
-// Spec 0039 — sending a report (any signed-in player, behind the /api
+// Sending a report (any signed-in player, behind the /api
 // gate), and reading them (administrators only).
 
 private val NO_REPORT = Refusal("NO_REPORT", "That report doesn't exist.")
@@ -36,7 +36,7 @@ private val BAD_SWITCH = Refusal("INVALID_REQUEST", ErrorWords.ON_OR_OFF)
 private val BAD_CHANGE = Refusal("INVALID_REQUEST", "Choose a status or write a note.")
 
 /**
- * POST /api/reports — a player sends a problem or an idea. Spec 0148:
+ * POST /api/reports — a player sends a problem or an idea.
  * [saved] hears of each report once it is saved and answered for (the
  * administrators' email, sent in the background); it can never change the
  * player's answer.
@@ -71,7 +71,7 @@ fun Route.reportRoutes(
     }
 }
 
-/** Spec 0148 — Admin → Reports, "Email new reports". */
+/** Admin → Reports, "Email new reports". */
 @Serializable
 data class ReportEmailsChange(
     val on: Boolean? = null,
@@ -119,7 +119,7 @@ fun Route.adminReportRoutes(admin: AdminServices) {
     adminReportDownloads(admin)
 }
 
-/** Spec 0148 — "Email new reports", on or off; kept on the server, recorded when switched. */
+/** "Email new reports", on or off; kept on the server, recorded when switched. */
 private fun Route.adminReportEmailRoutes(admin: AdminServices) {
     put("/report-emails") {
         val by = call.asAdmin(admin) ?: return@put

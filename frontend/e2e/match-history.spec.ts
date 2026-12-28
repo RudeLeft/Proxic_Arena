@@ -1,4 +1,4 @@
-// P11-D3 -- history sent once, in a real game, on every kind of connection.
+// History sent once, in a real game, on every kind of connection.
 //
 // The server sends a board's history lists (payments, rolls, notices) to a
 // page once: each board carries only the entries the page lacks, and `kept`
@@ -46,10 +46,10 @@ function sockets(page: Page) {
     opened.push(s);
     socket.on("framereceived", (event) => {
       const text = String(event.payload);
-      // P11-D6 (spec 0119) -- a quiet line's beat is not the game moving.
+      // A quiet line's beat is not the game moving.
       if (text.slice(0, 80).includes('"MATCH_BEAT"')) return;
       lastFrame = Date.now();
-      // P11-D4: a delta is a board too (rebuilt by WholeBoards); a connection's
+      // A delta is a board too (rebuilt by WholeBoards); a connection's
       // first board is always a whole MATCH_SNAPSHOT.
       if (!/"MATCH_(SNAPSHOT|DELTA)"/.test(text)) return;
       s.frames += 1;
@@ -63,7 +63,7 @@ function sockets(page: Page) {
 type Watched = ReturnType<typeof sockets>;
 
 /**
- * P11-D6 (spec 0119) -- a page whose connection was cut comes back naming the
+ * A page whose connection was cut comes back naming the
  * board it holds (`resume`); holding the newest (the game still), it is sent
  * no board at all: it keeps the board it rebuilt.
  */
@@ -153,7 +153,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
   };
   /**
    * Nothing new on any socket for 7 s (longer than a spell's rest on the
-   * stack, spec 0105): the game is waiting on a player, so a new connection
+   * stack): the game is waiting on a player, so a new connection
    * is sent the board the old one had last.
    */
   const socketsQuiet = async () => {
@@ -174,7 +174,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
       .toBe(true);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Spec 0271 -- lands and one- and two-drops in both hands, then more on
+    // Lands and one- and two-drops in both hands, then more on
     // top: each player pays for a creature from turn 1, every game.
     const cheap = {
       hand: [

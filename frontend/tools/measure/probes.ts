@@ -1,4 +1,4 @@
-// The redraw probes of the measuring kit (PHASE_11 P11-C1).
+// The redraw probes of the measuring kit.
 //
 // One `Timer` per measured page: Chrome's own account of a stretch of time,
 // cut into what the page's code did and what the test did.

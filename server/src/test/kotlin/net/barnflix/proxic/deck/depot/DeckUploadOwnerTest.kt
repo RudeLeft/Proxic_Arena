@@ -44,11 +44,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * §4.140, §4.6 — a client cannot name the owner of a deck it uploads.
+ * A client cannot name the owner of a deck it uploads.
  *
  * The import route reads the owner from the session and never from the
  * request, so these fields are ignored rather than rejected. Either
- * satisfies §4.140; what must NOT happen is a deck landing in Pat's
+ * satisfies; what must NOT happen is a deck landing in Pat's
  * library because the uploader said so.
  *
  * The package is a legal one (basics and Lightning Bolt with generated
@@ -133,7 +133,7 @@ class DeckUploadOwnerTest {
 
     /** 56 Mountain and 4 Lightning Bolt, each with a generated picture. */
     private fun legalPackage(): ByteArray {
-        // Spec 0165: a WebP, the only kind taken (dwebp reads it: CI installs it).
+        // A WebP, the only kind taken (dwebp reads it: CI installs it).
         fun picture(rgb: Int): ByteArray = TestWebp.solid(60, 84, rgb)
         val entries =
             mapOf(

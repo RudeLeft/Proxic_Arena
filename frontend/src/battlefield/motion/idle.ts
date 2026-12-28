@@ -17,7 +17,7 @@ export function flies(card: BoardCard): boolean {
 }
 
 /** Came in this turn and cannot attack yet: not with haste. */
-/** Spec 0178 -- haste matters this turn (the worker's `hasty`): its sigil stands where the zZz would. */
+/** Haste matters this turn (the worker's `hasty`): its sigil stands where the zZz would. */
 export function hasty(card: BoardCard): boolean {
   return card.hasty === true && !card.faceDown && !sick(card);
 }
@@ -25,7 +25,7 @@ export function hasty(card: BoardCard): boolean {
 export function sick(card: BoardCard): boolean {
   return (
     card.sick === true &&
-    // Spec 0256 (item 4): one that is attacking already is.
+    // One that is attacking already is.
     !card.attacking &&
     !card.faceDown &&
     !(card.keywords ?? []).some((k) => k.toLowerCase() === "haste")
@@ -42,7 +42,7 @@ function hoverOffset(id: string): number {
   return h;
 }
 /**
- * Spec 0092 (3) -- the k-th z of a sick creature: its card's own point in
+ * The k-th z of a sick creature: its card's own point in
  * the loop (none when in step, above ZZ_SYNC_AT), and k thirds of the loop
  * on, so the three z's never meet.
  */
@@ -50,9 +50,9 @@ export function zzDelay(id: string, k: number, inStep: boolean): CSSProperties {
   return { animationDelay: `-${(inStep ? 0 : hoverOffset(id)) + k * ZZ_GAP_MS}ms` };
 }
 /**
- * Spec 0090 (2) -- a card's glow layer: a flyer's breathes as the flyer's
+ * A card's glow layer: a flyer's breathes as the flyer's
  * glow always did (offset by its own point in the bob, as the card's one
- * animation list had it). Spec 0108: it hovers inside the flyer's one
+ * animation list had it). It hovers inside the flyer's one
  * bobbing wrapper (`.bf-flight`), never on its own clock.
  */
 export function breathStyle(id: string, flyer: boolean): CSSProperties | undefined {

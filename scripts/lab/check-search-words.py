@@ -17,11 +17,10 @@ Alice searches four ways: Evolving Wilds and Polluted Delta (lands that
 search), Rampant Growth (a spell onto the battlefield) and Demonic Tutor
 (any card to the hand). For every search question:
 
-  words   no "Looking at cards in"; and, spec 0267 (Decision 138 Q3 A,
-          B-03), no list of the library at all: it ended "... and 40
+  words   no "Looking at cards in"; and, spec 0267 (the owner's choice), no list of the library at all: it ended "... and 40
           more." and the tray threw it away (the tray shows every card)
-  tray    the tray's line -- the prompt as cardPlans.ts plainPrompt cuts
-          it, mirrored below -- ends as a sentence, never on a card's
+          tray    the tray's line -- the prompt as cardPlans.ts plainPrompt cuts
+  it, mirrored below -- ends as a sentence, never on a card's
           name and a colon
 
 Exit 0 when every search held, 1 when one did not, 2 when a search never

@@ -9,11 +9,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Deck package safety — PHASE_02 §2.26–§2.38.
+ * Deck package safety.
  *
  * These matter more than they would otherwise: PHASE 2 AMENDMENT 1
- * put import on a public endpoint with no authentication. Since
- * PHASE 3 AMENDMENT 1 it needs a session, but any signed-in player
+ * put import on a public endpoint with no authentication.
+ * It needs a session, but any signed-in player
  * can send a package, so these checks still stand between an
  * uploader and the disk.
  *
@@ -210,7 +210,7 @@ class PackageInspectorTest {
 
     @Test
     fun `rejection detail never leaks a filesystem path`() {
-        // The detail goes to the client (§2.76). It may name an
+        // The detail goes to the client. It may name an
         // entry INSIDE the archive, which the uploader already knows,
         // but never where the server put the upload.
         val notZip = tmp("secret-location.zip").apply { writeText("nope") }

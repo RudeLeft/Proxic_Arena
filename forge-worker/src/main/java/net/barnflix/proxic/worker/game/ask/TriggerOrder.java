@@ -34,7 +34,7 @@ final class TriggerOrder {
      * ordered, or when their descriptions differ. Two identical
      * triggers are not a choice.
      *
-     * Phase 9 (owner 2026-10-30, W-05): copies of one ability that
+     * The owner's choice: copies of one ability that
      * differ only in what caused them -- seven Boggart Shenanigans
      * triggers, one per Goblin that died -- are copies too. Forge's
      * description ends with the cause ("[Zone Changer: Goblin Token
@@ -80,7 +80,7 @@ final class TriggerOrder {
             java.util.LinkedHashMap<String, SpellAbility> byId =
                     new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-            // Spec 0058, item 8 -- each trigger's OWN card, for a mutated
+            // Each trigger's OWN card, for a mutated
             // creature: which of its cards printed the ability, and whether
             // that card is on top or underneath, with the ability's words.
             com.google.gson.JsonObject sources = new com.google.gson.JsonObject();
@@ -126,7 +126,7 @@ final class TriggerOrder {
     }
 
     /**
-     * Spec 0058, item 8 -- for an ability of a mutated creature, the card
+     * For an ability of a mutated creature, the card
      * among its merged cards that printed it: {card, name, place ("top" or
      * "underneath"), says (the ability's effect, "Destroy an artifact or
      * enchantment an opponent controls.")}. Null for anything else.
@@ -181,7 +181,7 @@ final class TriggerOrder {
 
     /**
      * An ability's description without the cause the engine ends it with: "[Zone Changer: ...]".
-     * Spec 0207: the one cut (PlainWords#withoutNote), so a note holding a list
+     * The one cut (PlainWords#withoutNote), so a note holding a list
      * ("[Number Attackers: [A, B]]") goes too; the old pattern stopped at its first "]".
      */
     private static String withoutCause(SpellAbility ability) {
@@ -189,7 +189,7 @@ final class TriggerOrder {
     }
 
     /**
-     * Phase 9 (owner 2026-10-30): what makes two triggers copies -- the
+     * The owner's choice: what makes two triggers copies -- the
      * card's NAME and the ability's words, without the cause and without
      * Forge's card numbers ("Goblin Arsonist (65)"), so three Goblin
      * Arsonists dying together are copies as one card's seven triggers are.
@@ -200,7 +200,7 @@ final class TriggerOrder {
     }
 
     /**
-     * Phase 9 -- whether an ability's effect reads what triggered it
+     * Whether an ability's effect reads what triggered it
      * ("TriggeredCard", "TriggeredObject"...), directly or through an
      * SVar, in itself or any of its sub-abilities. Copies of such an
      * ability can differ by cause, so their order stays a question.
@@ -243,7 +243,7 @@ final class TriggerOrder {
     }
 
     /**
-     * Phase 9 W-06 -- while triggers go on the stack: which copy of its
+     * While triggers go on the stack: which copy of its
      * trigger this one is, and of how many copies going on together (seven
      * Boggart Shenanigans triggers, with or without other triggers beside
      * them). Copies are as orderSimultaneous counts them: one card's
@@ -269,7 +269,7 @@ final class TriggerOrder {
             }
         }
         java.util.Map<String, Integer> placed = new java.util.HashMap<>();
-        // Spec 0082 -- copies going onto the stack together (storm's four,
+        // Copies going onto the stack together (storm's four,
         // Fork's one, a Resonator's): one batch the board can show, each
         // while it is asked "new target?" and while Forge holds it.
         Copies copies = Copies.of(player.getGame());

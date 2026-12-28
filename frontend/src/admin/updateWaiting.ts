@@ -1,17 +1,17 @@
-// Holding new games before an update (specs 0056 and 0146): its state, its switch and its words.
+// Holding new games before an update: its state, its switch and its words.
 
 import { minutesLeft } from "../base/dates";
 import { countWords, lowerFirst } from "../base/words";
 import { adminAct, adminRead, str } from "./adminCall";
 
-/** Spec 0056 — a game being played now: who, and the turn once the board has said. */
+/** A game being played now: who, and the turn once the board has said. */
 interface RunningGame {
   matchId: string;
   players: string;
   turn?: number | null;
 }
 
-/** Spec 0146 — a room open with no game in it, which the hold waits for. */
+/** A room open with no game in it, which the hold waits for. */
 interface WaitingRoom {
   roomId: string;
   name: string;
@@ -24,27 +24,27 @@ interface WaitingRoom {
 export interface UpdateWaitingState {
   on: boolean;
   games: RunningGame[];
-  /** Spec 0146 — the switch is on by hand. */
+  /** The switch is on by hand. */
   manual: boolean;
-  /** Spec 0146 — a published release newer than the server ("1.83.0"); null when none. */
+  /** A published release newer than the server ("1.83.0"); null when none. */
   release: string | null;
-  /** Spec 0146 — the administrator switched the automatic hold off for [release]. */
+  /** The administrator switched the automatic hold off for [release]. */
   cancelled: boolean;
-  /** Spec 0146 — the server is stopping and waits for its games. */
+  /** The server is stopping and waits for its games. */
   stopping: boolean;
-  /** Spec 0146 — rooms open with no game in them. */
+  /** Rooms open with no game in them. */
   rooms: WaitingRoom[];
-  /** Spec 0146 — no games and no rooms: the update can go now. */
+  /** No games and no rooms: the update can go now. */
   safe: boolean;
-  /** Spec 0146 — whether the server asks GitHub for new releases at all. */
+  /** Whether the server asks GitHub for new releases at all. */
   releaseCheck: boolean;
 }
 
-/** Spec 0056, 0146 — no game and no room (the owner's words, 0146 section 12). */
+/** No game and no room (the owner's words, 0146 section 12). */
 export const SAFE_TO_UPDATE = "Safe to update now: no games, no rooms";
 
 /**
- * Spec 0146 — the panel's first line: "Update 1.83.0 is ready — safe to
+ * The panel's first line: "Update 1.83.0 is ready — safe to
  * update now: no games, no rooms", or what it is still waiting for.
  */
 export function updateHeadline(state: UpdateWaitingState): { text: string; safe: boolean } {
@@ -71,7 +71,7 @@ export function updateHeadline(state: UpdateWaitingState): { text: string; safe:
   return { text: `Not safe yet: ${waiting || "a room is open"}`, safe: false };
 }
 
-/** Spec 0146 — "Late game · RudeLeft, Pat · closes in 7 minutes", for a room the hold waits for. */
+/** "Late game · RudeLeft, Pat · closes in 7 minutes", for a room the hold waits for. */
 export function waitingRoomText(room: WaitingRoom, now: number): string {
   const who = room.players ? `${room.name} · ${room.players}` : room.name;
   if (!room.closesAt) return who;

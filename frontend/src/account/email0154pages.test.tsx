@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0154 — sign in with an email address; usernames removed. The pages
+// Sign in with an email address; usernames removed. The pages
 // as the owner approved them (local/canvases/email-sign-in-v3.html), read
 // off the rendered page: the Email box, "Confirm password" wherever a
 // password is typed a second time, the sign-in error and the taken-name
@@ -82,7 +82,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0154: the pages", () => {
+describe("the pages", () => {
   it("Sign In asks for the Email, and a wrong one says the owner's words", async () => {
     held.signIn = () =>
       Promise.resolve({
@@ -122,7 +122,7 @@ describe("spec 0154: the pages", () => {
     expect(screen.queryByLabelText("Username")).toBeNull();
     expect(screen.getByLabelText("Confirm Password")).toBeTruthy();
     expect(screen.queryByLabelText("Password again")).toBeNull();
-    // Spec 0154: the button's reminder says "confirm password".
+    // The button's reminder says "confirm password".
     expect(screen.getByText("confirm password")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Cory" } });
@@ -210,7 +210,7 @@ describe("spec 0154: the pages", () => {
   });
 });
 
-describe("spec 0154: Admin", () => {
+describe("Admin", () => {
   const account = (over: Record<string, unknown>) => ({
     userId: "u-x",
     displayName: "X",

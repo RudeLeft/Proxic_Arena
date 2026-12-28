@@ -1,4 +1,4 @@
-// Spec 0128 (owner 2026-11-29, Option B) -- "End the game" before the first
+// The owner's choice: "End the game" before the first
 // turn ends the game with no winner, as Abandon match does. The lobby's MATCH
 // message says TERMINATED with this player's side of it (AWAY_BEFORE_START to
 // the player left waiting, ENDED_WHILE_AWAY to the away player) and the away
@@ -32,7 +32,7 @@ const ended = (failureCode: string) => ({
   participants: seats,
 });
 
-describe("spec 0128: a game ended before its first turn", () => {
+describe("a game ended before its first turn", () => {
   it("the player left waiting: no winner, because Pat left before it started", () => {
     const state = apply([running, ended("AWAY_BEFORE_START")]);
     expect(state.match).toBeNull();

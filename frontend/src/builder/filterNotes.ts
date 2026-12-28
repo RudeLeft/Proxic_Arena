@@ -1,4 +1,4 @@
-// Spec 0292 (Decision 169 Q6 A, Canvas 92) -- what each filter of the Deck
+// The owner's choice: what each filter of the Deck
 // Builder does, in the note shown while a player points at it.
 
 import type { ColorMatch, Match } from "../search/types";

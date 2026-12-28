@@ -1,4 +1,4 @@
-"""Soulbond pairs on the board -- spec 0111 (owner 2026-11-19b, canvas "1" A).
+"""Soulbond pairs on the board (owner 2026-11-19b, canvas "1" A).
 
     python -I scripts/lab/check-soulbond.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -7,7 +7,7 @@ A paired creature's snapshot entry carries `pairedWith`, its partner's id
 cards are on the battlefield). Alice (seat 1) pairs; Bob (seat 2) kills.
 Somebody watches from the start, so the public view (seat 0) is read too.
 
-F-0111-A -- the pair, in every seat's frames (1, 2 and the public view):
+The pair, in every seat's frames (1, 2 and the public view):
 
   pair          Elder Cathar, then Tandem Lookout: its soulbond trigger
                 (Forge's own questions, answered yes and Elder Cathar) pairs
@@ -21,7 +21,7 @@ F-0111-A -- the pair, in every seat's frames (1, 2 and the public view):
                 `pairedWith`; then Chapel Geist enters and Lookout pairs
                 again, with it.
 
-F-0111-B -- hidden information, over every frame of every scenario: a
+Hidden information, over every frame of every scenario: a
 `pairedWith` sits only on a battlefield card of that frame, names a card on
 that frame's battlefield, and its partner names it back; no `pairedWith`
 anywhere else in a frame (a report window's card, a reveal, a zone).
@@ -391,7 +391,7 @@ def judge(name, g, w, st):
     if not st["asked"]:
         return "inconclusive", f"Forge never asked to pair (cast {sorted(st['cast'])})", found
     if st["paired"] is None:
-        # F-0111-A: Forge paired them (its question answered), and no view showed both naming each other.
+        # Forge paired them (its question answered), and no view showed both naming each other.
         return "wrong", "the pair was made but never showed on every view, each card naming the other", found
     if sc.get("kill") and st["gone"] is None:
         return "inconclusive", "the partner never died", found
@@ -404,7 +404,7 @@ def judge(name, g, w, st):
         for board in w.boards(seat):
             rev = board.get("stateRevision")
             bf = {c.get("id"): c for c in board.get("battlefield") or []}
-            # F-0111-B: only on a battlefield card, naming a battlefield card, both ways.
+            # Only on a battlefield card, naming a battlefield card, both ways.
             for c in bf.values():
                 p = c.get("pairedWith")
                 if not p:
@@ -419,7 +419,7 @@ def judge(name, g, w, st):
             stray = stray_links(board)
             if stray:
                 problems.append(f"seat {seat} rev {rev}: `pairedWith` outside the battlefield: {stray[:3]}")
-            # F-0111-A (partner-dies, token-dies): once gone, nobody names the dead partner.
+            # (partner-dies, token-dies) once gone, nobody names the dead partner.
             if st["victim"] and st["gone"] is not None and st["victim"] not in bf:
                 if "pairedWith" in json.dumps(board) and st["victim"] in [x.get("pairedWith") for x in bf.values()]:
                     problems.append(f"seat {seat} rev {rev}: a card still names the dead partner")
@@ -431,7 +431,7 @@ def judge(name, g, w, st):
                     problems.append(f"seat {seat} rev {rev}: a frame says {secret!r} while it is face down")
                 if seat == 1 and down and not any(c.get("name") == secret for c in down):
                     problems.append(f"seat 1 rev {rev}: Alice is not told her own face-down card is {secret}")
-    # F-0111-A: after the kill, Tandem Lookout is unpaired until it pairs again.
+    # After the kill, Tandem Lookout is unpaired until it pairs again.
     if st["gone"] is not None:
         for seat in (0, 1, 2):
             after = [b for b in w.boards(seat) if st["victim"] not in {c.get("id") for c in b.get("battlefield") or []}

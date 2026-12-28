@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0265 (Decisions 131-133, Canvases 63 and 64) -- no words over a card's
+// The owner's choice: no words over a card's
 // picture, and the trigger popup. On the real game screen (its socket
 // replaced, handed the worker's frames), read as a player reads it (TEST-014).
 //

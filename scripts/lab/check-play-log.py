@@ -1,4 +1,4 @@
-"""Spec 0064 -- the play log, written per seat, in a real game (Mechanics Lab).
+"""The play log, written per seat, in a real game (Mechanics Lab).
 
     python -I scripts/lab/check-play-log.py <worker.jar> <res-root> [trace.jsonl]
 

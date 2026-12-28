@@ -1,4 +1,4 @@
-"""Spec 0186 -- the states the game sends on a permanent (Mechanics Lab, Layer B).
+"""The states the game sends on a permanent (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-states.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -7,31 +7,31 @@ the snapshots both seats were sent -- a permanent's `states` and `owner` --
 never inferred:
 
   pacifism   Bob's Pacifism on Alice's Grizzly Bears: `cantAttack` and
-             `cantBlock`, both seats (F-0186-A)
+             `cantBlock`, both seats
   treason    Alice's Act of Treason on Bob's Grizzly Bears: `borrowed` with
              until ["EOT"] and from "Act of Treason", owner Bob, both seats;
-             after the turn, back with Bob and no `borrowed` (F-0186-C)
+             after the turn, back with Bob and no `borrowed`
   goad       Alice's Disrupt Decorum: Bob's Grizzly Bears `goadedBy` [1],
              both seats; Bob leaves them home and is told "Grizzly Bears is
              goaded: it must attack this combat. Change your attackers.",
-             then attacks; gone two turns later (F-0186-B)
+             then attacks; gone two turns later
   lightning  Alice's Ball Lightning: `leaves` {at "end", to "sacrifice"},
-             both seats (F-0186-D)
+             both seats
   needle     Spec 0196: Alice's Pithing Needle, naming Grim Lavamancer
              through the name search: `chosenNames` ["Grim Lavamancer"],
-             both seats (F-0196-A)
+             both seats
   hothouse   Spec 0197: Alice's Case of the Locked Hothouse, solved at her
-             end step with seven lands: `solved`, both seats (F-0197-A)
+             end step with seven lands: `solved`, both seats
   mindstone  Spec 0197: Alice harnesses The Mind Stone: `harnessed`, both
-             seats (F-0197-A)
+             seats
   exhaust    Spec 0197: Alice's Greasewrench Goblin uses its exhaust:
              `onceOnly` [{kind "exhaust", used true}] with its words, both
              seats, and still used two turns later -- Forge counts it for the
-             game, not the turn (F-0197-C)
+             game, not the turn
   powerup    Spec 0197: Alice's Aerial Doombot powers up: `onceOnly`
-             [{kind "powerUp", used true}], both seats (F-0197-C)
+             [{kind "powerUp", used true}], both seats
   invasion   Spec 0197: Alice's Invasion of Ravnica: `protector` 2 (Bob),
-             both seats (F-0197-B)
+             both seats
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -257,14 +257,14 @@ def lightning():
 
 
 def needle():
-    """Spec 0196: the name a Pithing Needle named, on both seats' boards."""
+    """The name a Pithing Needle named, on both seats' boards."""
     want = "Grim Lavamancer"
     st = {"turn": None, "asked": None, "named": None, "results": []}
 
     def policy(g, f):
         kind, seat = f.get("kind"), f["authorisedSeat"]
         if kind == "chooseCardName" and seat == 1 and st["asked"] is None:
-            # Forge's names come by search (P6-AG): ask for the one we want.
+            # Forge's names come by search: ask for the one we want.
             st["asked"] = f
             g.send({"protocolVersion": 1, "type": "DECISION_SEARCH", "messageId": str(uuid.uuid4()),
                     "decisionId": f["decisionId"], "seat": seat, "query": want})

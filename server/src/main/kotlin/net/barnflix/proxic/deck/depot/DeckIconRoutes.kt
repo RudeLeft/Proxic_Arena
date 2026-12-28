@@ -19,7 +19,7 @@ import javax.sql.DataSource
 // colours suggest. Somebody the deck is shared with sees the owner's choice
 // and may not change it; a stranger learns nothing.
 
-/** Spec 0241 -- no default: "none" is asked for with `"icon": null`, never by leaving it out. */
+/** No default: "none" is asked for with `"icon": null`, never by leaving it out. */
 @Serializable
 data class IconRequest(
     val icon: String?,
@@ -34,7 +34,7 @@ data class IconResponse(
 fun Route.iconRoute(
     dataSource: DataSource,
     authorization: DeckAuthorization,
-    /** P11-E10 — the Hall shows a deck's icon: told after it changes. */
+    /** The Hall shows a deck's icon: told after it changes. */
     listener: DeckAccessListener = DeckAccessListener.NONE,
 ) {
     put("/{deckId}/icon") {
@@ -43,7 +43,7 @@ fun Route.iconRoute(
                 ?: return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
         if (!ownsOrRefused(authorization, deckId)) return@put
 
-        // Spec 0241 -- a request that can't be read is refused; it used to
+        // A request that can't be read is refused; it used to
         // count as "none" and take the chosen icon away.
         val icon =
             (

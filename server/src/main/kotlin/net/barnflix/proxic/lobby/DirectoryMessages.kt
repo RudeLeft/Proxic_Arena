@@ -13,22 +13,22 @@ import net.barnflix.proxic.room.DirectoryRoom
 import net.barnflix.proxic.room.Room
 import java.util.UUID
 
-// The Lobby's PHASE_07 messages — §7.64, Amendments 9 and 11.
+// The Lobby's PHASE_07 messages.
 //
 // In their own file because LobbyMessages is Phase 5's vocabulary and
 // these are additions to it: the room list, the list of players, and
-// the endings an invitation can have. Additive only (§7.61): a client
+// the endings an invitation can have. Additive only: a client
 // that ignores them still works the Phase 5 way.
 
 private val directoryJson = Json { encodeDefaults = true }
 
-/** Every open room, the same for everybody (§7.64: seats, never decks). */
+/** Every open room, the same for everybody (seats, never decks). */
 fun roomsMessage(rooms: List<DirectoryRoom>): JsonObject =
     envelope("ROOMS") {
         put("rooms", directoryJson.encodeToJsonElement(ListSerializer(DirectoryRoom.serializer()), rooms))
     }
 
-/** Spec 0016 R2 — who [room]'s open seat is held for, invited or asking; null when nobody. */
+/** Who [room]'s open seat is held for, invited or asking; null when nobody. */
 fun Invitations.holdIn(
     room: Room,
     nameOf: (UUID) -> String?,
@@ -38,9 +38,9 @@ fun Invitations.holdIn(
 }
 
 /**
- * Every active account, online or not (Amendment 11: the Players list
+ * Every active account, online or not (the Players list
  * shows everyone, offline greyed). Names only -- the same names the
- * Deck Depot's share list already shows (Amendment 10).
+ * Deck Depot's share list already shows.
  */
 fun playersMessage(players: List<PresenceEntry>): JsonObject =
     envelope("PLAYERS") {
@@ -50,9 +50,9 @@ fun playersMessage(players: List<PresenceEntry>): JsonObject =
                     buildJsonObject {
                         put("userId", player.userId.toString())
                         put("displayName", player.displayName)
-                        // Spec 0006 — absent: the default picture.
+                        // Absent: the default picture.
                         player.avatar?.let { put("avatar", it) }
-                        // Spec 0009 — for "last seen"; absent when no session remains.
+                        // For "last seen"; absent when no session remains.
                         player.lastSeenAt?.let { put("lastSeenAt", it) }
                     },
                 )
@@ -77,7 +77,7 @@ fun invitationEndedMessage(
         put("roomId", invitation.roomId.toString())
         put("reason", reason.name)
         put("direction", direction)
-        // Spec 0016 — absent (false) for an invitation, as before.
+        // Absent (false) for an invitation, as before.
         if (invitation.asked) put("asked", true)
         putJsonObject("other") {
             put("userId", otherId.toString())
@@ -85,7 +85,7 @@ fun invitationEndedMessage(
         }
     }
 
-/** Spec 0016 R3 — somebody asks to join your room; you, the host, answer. */
+/** Somebody asks to join your room; you, the host, answer. */
 fun joinAskedMessage(
     roomId: UUID,
     from: PresenceEntry,
@@ -98,7 +98,7 @@ fun joinAskedMessage(
         }
     }
 
-/** Spec 0016 R3 — your request reached the host (every tab of yours hears it). */
+/** Your request reached the host (every tab of yours hears it). */
 fun joinAskSentMessage(
     roomId: UUID,
     roomName: String,
@@ -114,7 +114,7 @@ fun joinAskSentMessage(
     }
 
 /**
- * Spec 0041 Amendment 3 — to the player only: an administrator changed
+ * To the player only: an administrator changed
  * their display name. Sent once (at once, or on their next connect).
  */
 fun renamedMessage(displayName: String): JsonObject =
@@ -123,7 +123,7 @@ fun renamedMessage(displayName: String): JsonObject =
     }
 
 /**
- * Spec 0155 — the Voice Chat box and the Join voice buttons: whether Discord
+ * The Voice Chat box and the Join voice buttons: whether Discord
  * is set up and working, the Lobby channel's link and who is in it (their
  * Discord names and pictures), and each open table's channel link. The same
  * for everybody; sent on connect and whenever it changes.
@@ -141,7 +141,7 @@ fun voiceMessage(view: net.barnflix.proxic.discord.VoiceView): JsonObject =
     }
 
 /**
- * Spec 0156 — VOICE_YOU, to one player only: where they are in the owner's
+ * VOICE_YOU, to one player only: where they are in the owner's
  * Discord voice, so their Join voice button knows before the click whether
  * it moves them (in Lobby or a table's channel) or opens Discord.
  */

@@ -1,38 +1,38 @@
-"""Spec 0105 -- the stack always shows: a spell, ability or trigger nobody can
+"""The stack always shows: a spell, ability or trigger nobody can
 answer rests on the stack before it resolves (Mechanics Lab).
 
     python -I scripts/lab/check-stack-rests.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game against Forge, both seats following the
-one stops rule the server turns on for every player (spec 0035) unless it
+one stops rule the server turns on for every player unless it
 says otherwise. Every trace line carries `t`, when the Lab read or sent it
 (lab.py), and the timings below are measured on those.
 
-  victim-unanswered  F-0105-A: Alice casts Victim of Night at Bob's Grizzly
+  victim-unanswered  Alice casts Victim of Night at Bob's Grizzly
              Bears; Bob holds only Bears and Forests. One board shows it on
              the stack with `rest` {ms: 5900, arriveMs: 3400}, the same on
              both seats' boards and nothing else in it; the board that has it
              gone (resolved: the Bears dead, the spell in her graveyard) comes
              no sooner than 5900 ms after the rest board
-  victim-stops-off   F-0105-A: the same game with neither seat on the stops
+  victim-stops-off   the same game with neither seat on the stops
              rule (every question asked; the Lab passes): no `rest` anywhere,
              and the spell is gone within 1.5 s of first being shown
-  answerable F-0105-B: Bob holds Counterspell with two Islands up; Alice casts
+  answerable Bob holds Counterspell with two Islands up; Alice casts
              Grizzly Bears: Bob is asked with it on top (as today), passes,
              and it never rests (it showed: somebody was asked)
-  own-window F-0105-B: Alice casts Lightning Bolt at Bob holding another and a
+  own-window Alice casts Lightning Bolt at Bob holding another and a
              Mountain: she is asked about her own Bolt as a response window
              ("Resolves in 5"), lets it run out (passes): no rest after
-  three-triggers  F-0105-C: Bitterblossom, Sulfuric Vortex and Phyrexian Arena
+  three-triggers  Bitterblossom, Sulfuric Vortex and Phyrexian Arena
              in play; at Alice's upkeep the three triggers, nobody able to
              answer: the top rests 3200 ms (700 + 2500), then 800, then 800
-  let-it-all-resolve  F-0105-C: the same upkeep with a Lightning Bolt in
+  let-it-all-resolve  the same upkeep with a Lightning Bolt in
              Alice's hand and her Mountains up: she is asked about each trigger
              (the page's "Let it all resolve" answers each of those questions
              with a pass: spec 0043), and none of them rests
-  no-stack   F-0105-D: Forests only; Alice plays her lands and taps a Forest
+  no-stack   Forests only; Alice plays her lands and taps a Forest
              for mana at priority: no rest anywhere (neither uses the stack)
-  victim-held  F-0120-E (spec 0120, G2): the victim-unanswered game, paused
+  victim-held  the victim-unanswered game, paused
              mid-rest: 1 s after the rest board the Lab sends HOLD (as the
              server does when a player's connection drops), 3 s later GO. No
              board comes while held, and the spell is gone no sooner than a
@@ -467,7 +467,7 @@ HOLD_AFTER_MS, HELD_MS = 1000, 3000
 
 
 def victim_held():
-    """F-0120-E -- HOLD 1 s into the Victim's rest, GO 3 s later: the rest stops, then runs whole again."""
+    """HOLD 1 s into the Victim's rest, GO 3 s later: the rest stops, then runs whole again."""
     import threading
     import time
     import uuid

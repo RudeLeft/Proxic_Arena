@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0259 (Canvas 57, Decision 125) -- the pages' items read off the real
+// The owner's choice: the pages' items read off the real
 // components, by what a player sees: the deck check's red card and its OPEN
 // DECK DEPOT button, Deck Depot's marks, a bad watch link, Account while it
 // loads, the stale "could not be reached" notice, and "turn 41" kept whole.
@@ -221,7 +221,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     );
   }
 
-  // Spec 0265 (Decision 132 Q3 A): the words end each card's name line, not on its picture.
+  // The owner's choice: the words end each card's name line, not on its picture.
   it("opened from the button, the deck's line names every card and each name line says so", async () => {
     depotAt("/decks?deck=d-oracle");
     await settle();

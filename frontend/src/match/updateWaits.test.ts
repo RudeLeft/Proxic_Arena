@@ -1,7 +1,7 @@
-// Spec 0056 — an update waits for games to finish: the lobby's reason
-// (F-0056-A), the notice in a game (F-0056-B), the admin's "safe to update"
-// (F-0056-C) and a game the server stopped under, said as the update and
-// never as a result (F-0056-D).
+// An update waits for games to finish: the lobby's reason
+// , the notice in a game, the admin's "safe to update"
+// and a game the server stopped under, said as the update and
+// never as a result.
 
 import { describe, expect, it } from "vitest";
 import { EMPTY_LOBBY, type MatchView, type RoomView } from "../lobby/state";
@@ -37,7 +37,7 @@ const board = {
   ],
 } as unknown as Snapshot;
 
-describe("the lobby while an update waits (F-0056-A)", () => {
+describe("the lobby while an update waits", () => {
   it("hears it switched on and off, and ignores a garbled message", () => {
     const on = reduceLobby(EMPTY_LOBBY, { type: "UPDATE_WAITING", on: true });
     expect(on.updateWaiting).toBe(true);
@@ -48,7 +48,7 @@ describe("the lobby while an update waits (F-0056-A)", () => {
 
   it("a room waiting in the lobby says why it cannot start, in the owner's words", () => {
     const on = reduceLobby(EMPTY_LOBBY, { type: "UPDATE_WAITING", on: true });
-    // Spec 0146 — the owner's newer words.
+    // The owner's newer words.
     expect(updateReason(on, room("OPEN"))).toBe(
       "An update is coming. New games start again in a few minutes.",
     );
@@ -61,7 +61,7 @@ describe("the lobby while an update waits (F-0056-A)", () => {
   });
 });
 
-describe("the notice (F-0056-B; spec 0153)", () => {
+describe("the notice", () => {
   it("says it plainly and stays: no close, no fade, nothing to click", () => {
     const notice = updateWaitingNotice();
     expect(notice.label).toBe("Update");
@@ -75,14 +75,14 @@ describe("the notice (F-0056-B; spec 0153)", () => {
   });
 });
 
-describe("who sees the notice (F-0056-B; spec 0153)", () => {
+describe("who sees the notice", () => {
   it("everybody, on every page, while it waits; nobody once it is off", () => {
     expect(updateNoticeFor(true)?.key).toBe("update-waiting");
     expect(updateNoticeFor(false)).toBeNull();
   });
 });
 
-describe("the Admin page's running games (F-0056-C)", () => {
+describe("the Admin page's running games", () => {
   it("names who is playing and the turn, and says when it is safe", () => {
     expect(runningGameText({ matchId: "m", players: "RudeLeft vs Pat", turn: 9 })).toBe(
       "RudeLeft vs Pat · turn 9",
@@ -90,13 +90,13 @@ describe("the Admin page's running games (F-0056-C)", () => {
     expect(runningGameText({ matchId: "m", players: "RudeLeft vs Pat", turn: null })).toBe(
       "RudeLeft vs Pat",
     );
-    // Spec 0139 (review #13): "Safe to update" leads.
-    // Spec 0146: no games AND no rooms.
+    // (review #13) "Safe to update" leads.
+    // No games AND no rooms.
     expect(SAFE_TO_UPDATE).toBe("Safe to update now: no games, no rooms");
   });
 });
 
-describe("a game the server stopped under (F-0056-D)", () => {
+describe("a game the server stopped under", () => {
   const words =
     "The server is being updated. This game couldn't be finished before the update. " +
     "It isn't counted as a win or a loss. Your room is still here.";

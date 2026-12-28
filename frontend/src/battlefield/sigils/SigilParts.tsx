@@ -1,7 +1,7 @@
-// Spec 0178 (Phase 12 Standard 6 step 1; Decisions 49-52) -- a sigil as the
+// The owner's choice: a sigil as the
 // card draws it, and the pieces round it:
 //
-//   - `Sigil`: its tile (SigilTile.tsx, spec 0193: a cut-corner silver tile
+//   - `Sigil`: its tile (SigilTile.tsx, a cut-corner silver tile
 //     whose rim light is its group's colour, the raised ivory emblem). It grows with the card and is never under 20 px
 //     (`sigilH`: 0.17 of the card's height, 23 px on a Normal card at
 //     1920x1080, more on a Compact one so it stays 20).
@@ -12,12 +12,12 @@
 //     never takes the pointer.
 //   - `StateStrip`: attacking and blocking as state sigils where the words
 //     were (Decision 51 D8a): no word is written across a card's picture.
-//     Tapped stood beside them until spec 0211 (Decision 85).
-//   - `TapMark`: spec 0211 (Decision 85, Canvas 34 A) -- the one tap mark,
+//     Tapped stood beside them until spec 0211 (the owner's choice).
+//   - `TapMark`: spec 0211 (the owner's choice: Canvas 34 A) -- the one tap mark,
 //     the grey tapped sigil on the card's top-left corner (`tapPlace`).
 //   - `HasteSigil`: haste only on the turn it matters, where the zZz would
 //     be (Decision 49 D1 (ii)).
-//   - Spec 0182 (Decision 50 D3): a given sigil wears a plain "+" corner (a
+//   - Spec 0182 (the owner's choice): a given sigil wears a plain "+" corner (a
 //     keyword counter's, a counter dot instead), its note says where it came
 //     from, and pointing at it lights the card that gives it -- its tab when
 //     it is attached, else the card itself (`lightSources`).
@@ -43,7 +43,7 @@ import { andList } from "../../base/words";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
 export const SIGIL_H = 0.17;
-/** Never smaller than this many pixels, at any card size (Decision 50). */
+/** Never smaller than this many pixels, at any card size (the owner's choice). */
 export const SIGIL_MIN_PX = 20;
 
 /** The share of the card's height a sigil takes on a card drawn [drawnH] px tall: never under 20 px. */
@@ -62,12 +62,12 @@ export const STRIP_GAP = 0.03;
 export const STRIP_CLEAR = 0.018;
 
 /**
- * Spec 0178 (Decision 49 D1, the attacking Nighthawk) -- where the middle
+ * The owner's choice (the attacking Nighthawk): where the middle
  * strip stands across the card, in card heights from its left edge, and
  * whether a sigil-wide column clears it. Centred when that already clears
  * a sigil in the column; else moved right just far enough to clear it, if
  * it still fits inside the card; else centred, and the column steps over it
- * (`clears` false). Spec 0256 (item 5): where the next card covers its right,
+ * (`clears` false). Where the next card covers its right,
  * in the middle of the share that shows, whole.
  */
 export function stripPlace(n: number, h: number, shown = 1): { left: number; clears: boolean } {
@@ -87,7 +87,7 @@ function stripAt(w: number, h: number): { left: number; clears: boolean } {
 }
 
 /**
- * Spec 0211 (Phase 12 Decision 85, Canvas 34 A) -- the ONE tap mark: the grey
+ * The owner's choice: the ONE tap mark: the grey
  * tapped sigil on the card's top-left corner (was the middle strip), however
  * the card was tapped. The owner's condition: it never covers another sigil
  * or icon, nor the card's name. So it stands inside the name bar's band (its
@@ -100,8 +100,8 @@ function stripAt(w: number, h: number): { left: number; clears: boolean } {
 /** The name bar's height (battlefield.css .bf-bar). */
 export const NAME_BAR_H = 0.132;
 /**
- * The pick gem's box (game.css .bf-gem): its side, and its left and top. Spec
- * 0258 item 13 (Decision 125): on the picture, at its right, under the target
+ * The pick gem's box (game.css .bf-gem): its side, and its left and top.
+ * The owner's choice: on the picture, at its right, under the target
  * pointer and its share, right of the middle strip and the left column (was
  * 0.34 over the top-left corner and the name).
  */
@@ -116,7 +116,7 @@ export const TAP_GAP = 0.02;
  * of the size on the bottom bar of a card in the line above. On a card under
  * 116 px the 20 px sigil is taller than the bar and this much above it: on
  * the smallest card drawn (90 px, 1920x947 Compact) its foot stays above the
- * zZz, the pile's count and the column (fixes0211.test.tsx F-0211-B).
+ * zZz, the pile's count and the column (fixes0211.test.tsx ).
  */
 export const TAP_POKE = 0.068;
 
@@ -153,9 +153,9 @@ export function sigilClass(mark: Pick<CardMark, "sigil">): string {
 }
 
 /**
- * One sigil: its tile (spec 0193, Decision 65: the card tile, the emblem 80%
+ * One sigil: its tile (the owner's choice: the card tile, the emblem 80%
  * of it), with an optional body over the face in place of its emblem (a
- * prepared spell's art). Spec 0225 (fix 4): drawn again only when its mark
+ * prepared spell's art). (fix 4) drawn again only when its mark
  * says something else (`Sigil`, below).
  */
 function SigilView({
@@ -166,7 +166,7 @@ function SigilView({
 }: {
   mark: CardMark;
   leaving?: boolean | undefined;
-  /** Spec 0082 -- the prepared spell's id (its picture rises from here). */
+  /** The prepared spell's id (its picture rises from here). */
   markOf?: string | undefined;
   children?: ReactNode;
 }) {
@@ -210,15 +210,15 @@ export interface NoteText {
   /** "+N": what folded, one per line. */
   list?: readonly string[] | undefined;
   /**
-   * Spec 0258 item 22 (Decision 125) -- the one mark a card has room for: the
+   * The owner's choice: the one mark a card has room for: the
    * marks that did not fit, named ("Also on this card: Lifelink and Ward").
    */
   also?: readonly string[] | undefined;
 }
 
 /**
- * Spec 0197 (Canvas 23) -- [text] with the other player's name in it drawn in
- * their words' colour (`bf-said-theirs`, spec 0192); plain text otherwise.
+ * [text] with the other player's name in it drawn in
+ * their words' colour (`bf-said-theirs`); plain text otherwise.
  */
 export function SaidWords({ text, theirs }: { text: string; theirs?: string | undefined }) {
   const at = theirs ? text.indexOf(theirs) : -1;
@@ -234,14 +234,14 @@ export function SaidWords({ text, theirs }: { text: string; theirs?: string | un
 
 /** The pointing note of [mark]: its name and one line (the approved sheet's words). */
 export function noteOf(mark: CardMark): NoteText {
-  // Spec 0182 -- a given one says where it came from, under its line.
+  // A given one says where it came from, under its line.
   return mark.given
     ? { title: mark.words, line: mark.meaning, mark, list: [mark.given.line] }
     : { title: mark.words, line: mark.meaning, mark };
 }
 
 /**
- * Spec 0182 (Decision 50 D3) -- light (or stop lighting) the cards that give
+ * The owner's choice: light (or stop lighting) the cards that give
  * a sigil: each source's tab when it is attached here or anywhere (an Aura,
  * an Equipment), else the card itself on the battlefield. Only ids the game
  * named; nothing is lit for "given by an effect".
@@ -259,7 +259,7 @@ function lightSources(doc: Document, ids: readonly string[], on: boolean): void 
 }
 
 /**
- * Spec 0182 -- pointing at a tab (Rancor on the Bears) lights everything it
+ * Pointing at a tab (Rancor on the Bears) lights everything it
  * gives: the sigils and the number that name it.
  */
 export function lightGiven(doc: Document, sourceId: string, on: boolean): void {
@@ -283,7 +283,7 @@ export function useSigilPointing(): {
   };
 } {
   const [pointed, setPointed] = useState<{ el: HTMLElement; note: NoteText } | null>(null);
-  // Spec 0182 -- a sigil that goes (or changes) while pointed at leaves nothing lit.
+  // A sigil that goes (or changes) while pointed at leaves nothing lit.
   useEffect(
     () => () => {
       const by = pointed?.note.mark?.given?.by ?? [];
@@ -291,7 +291,7 @@ export function useSigilPointing(): {
     },
     [pointed],
   );
-  // Spec 0239 (G18) -- its note goes with it: a browser says nothing when what
+  // Its note goes with it: a browser says nothing when what
   // is under the pointer is taken away. After every drawing of its card.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after EVERY drawing; it ends at null
   useEffect(() => {
@@ -351,7 +351,7 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
     if (!holder) return undefined;
-    // Spec 0212 -- in the screen's own units (its zoom undone).
+    // In the screen's own units (its zoom undone).
     const place = () => {
       const z = screenZoom(holder);
       const next = notePlace(
@@ -361,7 +361,7 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
       setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     place();
-    // Spec 0258 item 25 (Decision 125) -- it moves with its card while the
+    // The owner's choice: it moves with its card while the
     // card slides (a row closing up), never left where the card was.
     let frame = requestAnimationFrame(function follow() {
       place();
@@ -374,7 +374,7 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
     <div className="bf-sigil-note" data-sigil-note={note.mark?.sigil ?? "more"} style={style}>
       {note.mark && (
         <span className={`${sigilClass(note.mark)} bf-sigil-big`}>
-          {/* Spec 0193 -- drawn large: the full tile, bevel and rim light. */}
+          {/* Drawn large: the full tile, bevel and rim light. */}
           <SigilTile
             mode="full"
             id={note.mark.sigil}
@@ -436,7 +436,7 @@ export function StateStrip({
   );
 }
 
-/** Spec 0211 -- the tapped sigil, as the tap mark wears it. */
+/** The tapped sigil, as the tap mark wears it. */
 const TAPPED_MARK: CardMark = {
   key: "tapped",
   sigil: "tapped",
@@ -444,7 +444,7 @@ const TAPPED_MARK: CardMark = {
   meaning: SIGILS.tapped.meaning,
 };
 
-/** Spec 0225 -- what the tap mark's clicks are made of: the card's (actHandlers). */
+/** What the tap mark's clicks are made of: the card's (actHandlers). */
 interface TapPick {
   id: string;
   ids: readonly string[];
@@ -453,11 +453,11 @@ interface TapPick {
 }
 
 /**
- * Spec 0211 (Decision 85) -- the tap mark on a tapped card's top-left corner
+ * The owner's choice: the tap mark on a tapped card's top-left corner
  * (tapPlace). It stands beside the
  * card (the card clips its edge, as the gem's), so a click or a right click
  * on it is the card's own (spec 0183's take-back works through it); pointing
- * at it shows its note. Spec 0225 (fix 4): it makes its clicks from [pick],
+ * at it shows its note. (fix 4) it makes its clicks from [pick],
  * so a card drawn again with the same size, gem and pick keeps it as it was
  * (`TapMark`, below).
  */
@@ -486,7 +486,7 @@ function TapMarkView({ h, pick }: { h: number; pick?: TapPick | undefined }) {
 }
 export const TapMark = memo(TapMarkView, sameProps);
 
-/** Spec 0216 -- the "seen" sigil, as the seen mark wears it. */
+/** The "seen" sigil, as the seen mark wears it. */
 const SEEN_MARK: CardMark = {
   key: "seen",
   sigil: "seen",
@@ -501,7 +501,7 @@ const SEEN_MARK: CardMark = {
 export const HAND_GEM_LEFT = CARD_W / 2 - GEM_SIZE / 2;
 
 /**
- * Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- where the "seen" eye
+ * The owner's choice: where the "seen" eye
  * stands on a hand or reading card whose sigils are [h] of its height: the
  * top-left corner in your hand (inside the name bar's band, as the tap mark,
  * poking at most TAP_POKE out), the bottom-left in theirs (its top is off
@@ -517,7 +517,7 @@ export function seenPlace(h: number): { left: number; edge: number; clear: numbe
 }
 
 /**
- * Spec 0216 -- the eye on a hand card the other player has seen, and on its
+ * The eye on a hand card the other player has seen, and on its
  * reading card: the mark tile (bone rim, no ring), at `seenPlace`. Not
  * pointable: the card's own words say who has seen it.
  */
@@ -538,7 +538,7 @@ export function SeenMark({ h, corner }: { h: number; corner: "top-left" | "botto
   );
 }
 
-/** Spec 0227 -- the pile fan's three marks, as the fan card wears them. */
+/** The pile fan's three marks, as the fan card wears them. */
 const FAN_MARKS: Record<"foretold" | "plotted" | "ability", CardMark> = {
   foretold: {
     key: "foretold",
@@ -561,7 +561,7 @@ const FAN_MARKS: Record<"foretold" | "plotted" | "ability", CardMark> = {
 };
 
 /**
- * Spec 0227 (Phase 12 Decision 98 S4 A, Canvas 41) -- a pile-fan card's mark
+ * The owner's choice: a pile-fan card's mark
  * (foretold an eye, plotted a clock, an ability usable from there a bolt):
  * the mark tile with the bone rim, the seen eye's size (`sigilH` of the fan
  * card), where spec 0087's gold-rimmed square stood (battlefield.css

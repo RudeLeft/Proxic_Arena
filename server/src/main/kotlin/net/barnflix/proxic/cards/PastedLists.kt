@@ -11,7 +11,7 @@ import java.sql.Connection
  * each skipped section with its line count; Attractions and
  * Contraptions read into the deck (the card's own type puts it in its
  * side deck); and a printing with no picture swapped for one with a
- * picture (Decision 141 Q3).
+ * picture (the owner's choice).
  */
 fun CardLookup.read(text: String): ReadList =
     dataSource.connection.use { c ->
@@ -89,7 +89,7 @@ private fun Connection.readLine(
     }
 }
 
-/** Spec 0292 -- "// Burn (modern)": Modern, by Scryfall's word for it or its name; null for anything else. */
+/** "// Burn (modern)": Modern, by Scryfall's word for it or its name; null for anything else. */
 private fun Connection.deckFormat(line: String): DeckFormat? {
     val said =
         NAMED
@@ -127,7 +127,7 @@ private val LINE = Regex("""^\s*(\d+)\s*[xX]?\s+(.+?)\s*$""")
 
 private val SIDE_HEADERS = setOf("sideboard", "side", "sb")
 
-// Spec 0278 (Decision 151 Q3): Attractions and Contraptions are read into the deck, where each card's
+// The owner's choice: Attractions and Contraptions are read into the deck, where each card's
 // own type puts it in its side deck; the Windows app skipped Attractions.
 private val MAIN_HEADERS =
     setOf("deck", "main", "maindeck", "mainboard", "commander", "companion", "attractions", "contraptions")

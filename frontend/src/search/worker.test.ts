@@ -1,4 +1,4 @@
-// Spec 0302 -- the search worker over the test card file, asked as the page
+// The search worker over the test card file, asked as the page
 // asks it.
 
 import { beforeAll, describe, expect, it, vi } from "vitest";

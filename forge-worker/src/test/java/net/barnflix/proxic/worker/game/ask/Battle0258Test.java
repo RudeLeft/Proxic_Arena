@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0258 item 16 (Phase 12 Decision 125) -- a battle entering asks no
+ * The owner's choice: a battle entering asks no
  * "which effect applies": its protector and its defense counters both happen.
  * The game itself is scripts/lab/check-battles.py (Invasion of Zendikar cast).
  */

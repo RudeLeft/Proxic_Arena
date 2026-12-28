@@ -1,4 +1,4 @@
-// Create your account — spec 0014 (owner 2026-10-25).
+// Create your account (owner 2026-10-25).
 //
 // The page an invitation link opens (/join#<code>). Like Sign in it is
 // open to a stranger and carries nothing of the signed-in pages. The code
@@ -36,14 +36,14 @@ export function JoinPage() {
   const navigate = useNavigate();
   const { token, stage, dead, recheck } = useLinkCheck<Peek>("/api/auth/join/peek");
   const [displayName, setDisplayName] = useState("");
-  /** Spec 0154 decision 1 — the name the server said someone already has. */
+  /** The owner's choice: the name the server said someone already has. */
   const [takenName, setTakenName] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Spec 0041: every box says whether it's right, and the button what's missing.
+  // Every box says whether it's right, and the button what's missing.
   const nameTaken = takenName !== null && takenName === displayName.trim().toLowerCase();
   const missing = [
     ...displayNameMissing(displayName),
@@ -119,7 +119,7 @@ export function JoinPage() {
             <h2 className="pa-page-title pa-signin-title">Create Your Account</h2>
             <p className="pa-join-sub pa-signin-under">Invited by {stage.peek.invitedBy}</p>
             {problem && <Notice text={problem} />}
-            {/* Spec 0154: the invited address, what they sign in with. Filled
+            {/* The invited address, what they sign in with. Filled
                 in, not editable here; no Username box any more. */}
             <label className="pa-label" htmlFor="join-email">
               Email

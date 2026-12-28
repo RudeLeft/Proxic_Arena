@@ -1,6 +1,6 @@
 /* What a card can do: the list beside it, each ability a row. */
 
-/* Top left (spec 0065: no logo). */
+/* Top left (no logo). */
 .gs-corner {
   position: absolute;
   left: 20px;
@@ -28,7 +28,7 @@
   color: var(--c-orange-78);
 }
 
-/* --- the question (spec 0222: the old question bar is retired; these are the
+/* --- the question (the old question bar is retired; these are the
    windows' title and words) ------------------------------------------------- */
 
 .gs-question-title {
@@ -65,7 +65,7 @@
   border-color: var(--c-off-edge);
   color: var(--c-off-ink);
 }
-/* §7.54: dimmed by a pattern and words, still choosable. */
+/* Dimmed by a pattern and words, still choosable. */
 .gs-option-unpayable {
   color: var(--c-slate-72);
   background: repeating-linear-gradient(
@@ -85,7 +85,7 @@
   position: absolute;
   z-index: var(--layer-decision);
   pointer-events: auto;
-  /* Phase 9 W-16: wide enough for an ability's words beside its cost. */
+  /* Wide enough for an ability's words beside its cost. */
   width: 380px;
   box-sizing: border-box;
   font-family: var(--pa-text);
@@ -111,7 +111,7 @@
   font-weight: normal;
   color: var(--c-window-title);
 }
-/* Phase 9 W-16 -- a card that can't be played: why, in the panel. */
+/* A card that can't be played: why, in the panel. */
 .gs-popup-why {
   margin: var(--space-10) var(--space-13) var(--space-4);
   font-size: var(--pa-size-md);
@@ -130,7 +130,7 @@
   gap: var(--space-10);
   text-align: left;
 }
-/* Spec 0267 item 20 (Decision 139 Q3 B) -- a row with no cost of its own
+/* The owner's choice: a row with no cost of its own
    (Force of Will's free way, Fire // Ice's halves) starts at the left. */
 .gs-option.gs-ab.gs-ab-bare,
 .gs-ab-no.gs-ab-bare {
@@ -143,7 +143,7 @@
   opacity: var(--o-55);
   list-style: none;
 }
-/* Spec 0061, item 1 -- the play a card can't make now (its only choices
+/* The play a card can't make now (its only choices
    throw it away): greyed, first, its title and why the whole width. */
 .gs-ab-no.gs-ab-use-no {
   grid-template-columns: 1fr;
@@ -191,7 +191,7 @@
   font-size: var(--pa-size-md);
   color: var(--c-orange-74);
 }
-/* Spec 0057, item 5 -- a card that can be played or thrown away for
+/* A card that can be played or thrown away for
    something: the play is the main choice, gold like a main button; the
    one that discards the card is red-tinted and says what is lost. */
 .gs-option.gs-ab-use {
@@ -215,7 +215,7 @@
   font-size: var(--pa-size-md);
   line-height: var(--lh-1-35);
 }
-/* Spec 0256 item 15 -- one it can't pay for now is any option, dimmed: only
+/* One it can't pay for now is any option, dimmed: only
    the one it can play is gold. */
 .gs-option.gs-ab-play:not(.gs-option-unpayable) {
   border: var(--border-1) solid var(--c-main-edge);

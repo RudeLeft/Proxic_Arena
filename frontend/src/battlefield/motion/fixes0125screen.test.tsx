@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0125, item 2 (F-0125-C) -- "prevent the next N" on a player, on the
-// plate (spec 0250: its own row): on a hit it stopped, its count ticks down on
+// "prevent the next N" on a player, on the
+// plate (its own row): on a hit it stopped, its count ticks down on
 // the creature square's clock and the row goes at 0; a part of a hit stopped
 // (Lava Axe's 5 into 3) ticks the same; when the turn ends it just goes. The
 // real game screen, its socket replaced, handed the boards the worker sends
@@ -191,7 +191,7 @@ function open(seat: number) {
   return view;
 }
 
-describe("F-0125-C · a player's Prevent damage row", () => {
+describe("a player's Prevent damage row", () => {
   it("appears on Bob's plate with his count and words, from Alice's seat", () => {
     const c = open(1).container;
     expect(rowOf(c, 2)).toBeNull();

@@ -1,4 +1,4 @@
-// Close-ups without the paint-in — spec 0015 (owner 2026-10-26).
+// Close-ups without the paint-in (owner 2026-10-26).
 //
 // A zoomed card used to fetch the original scan and the browser painted it
 // top to bottom as it arrived. Now: the table's small copy shows at once,
@@ -63,7 +63,7 @@ export function fetchAhead(urls: Iterable<string>): void {
 export const closeUpOf = (url: string) => `${url}${url.includes("?") ? "&" : "?"}size=full`;
 
 /**
- * Spec 0052 -- a picture's one address, by its content hash: the same in
+ * A picture's one address, by its content hash: the same in
  * every game and on every deck page, so the browser keeps it between games.
  */
 export const pictureUrl = (sha: string) => `/api/pictures/${sha}`;
@@ -82,9 +82,9 @@ export function SharpCard({
   low: string;
   high: string;
   className?: string;
-  /** A picture-only card's hover note (Decision 127, `noteAttrs`). */
+  /** A picture-only card's hover note (the owner's choice: `noteAttrs`). */
   data?: NoteAttrs | undefined;
-  /** The picture would not load (spec 0262: the game's close-up writes the card instead). */
+  /** The picture would not load (the game's close-up writes the card instead). */
   onFailed?: () => void;
 }) {
   const [arrived, setArrived] = useState<string | null>(null);

@@ -1,4 +1,4 @@
-"""Concede is Forge's concession, and Forge declares the winner. PHASE_07 §7.55, P7-T.
+"""Concede is Forge's concession, and Forge declares the winner.
 
     python -I scripts/lab/check-concede.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 

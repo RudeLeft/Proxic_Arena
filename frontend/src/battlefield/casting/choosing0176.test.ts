@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0176 (Phase 12 Standard 4, the rest; Decisions 36, 37, 40, 41) -- the
+// The owner's choice: the
 // pure rules: a target's take-back, what a wrong click is and what it says,
 // which button a key presses, and what Cancel says comes back. The real game
 // screen: fixes0176screen; a real game: e2e/match-clicks.spec.ts.
@@ -24,7 +24,7 @@ function decision(over: Record<string, unknown> = {}): Decision {
   } as unknown as Decision;
 }
 
-describe("F-0176-B · a chosen target's take-back is the game's own answer", () => {
+describe("a chosen target's take-back is the game's own answer", () => {
   const d = decision({
     arrange: {
       targets: {
@@ -55,7 +55,7 @@ describe("F-0176-B · a chosen target's take-back is the game's own answer", () 
   });
 });
 
-describe("F-0176-A · what a wrong click is, and what it says", () => {
+describe("what a wrong click is, and what it says", () => {
   const offered = new Map([["card:60", []]]);
   it("a card the question does not offer, while the game asks for a choice", () => {
     expect(isWrongClick(decision(), offered, "card:61")).toBe(true);
@@ -76,7 +76,7 @@ describe("F-0176-A · what a wrong click is, and what it says", () => {
   });
 });
 
-describe("F-0176-C · the button a key presses", () => {
+describe("the button a key presses", () => {
   function windowWith(html: string): HTMLElement {
     const root = document.createElement("div");
     root.innerHTML = html;
@@ -122,7 +122,7 @@ describe("F-0176-C · the button a key presses", () => {
   });
 });
 
-describe("F-0176-E · Cancel says what comes back, what was paid first", () => {
+describe("Cancel says what comes back, what was paid first", () => {
   const shock = (over: Partial<DecisionAbout> = {}): DecisionAbout => ({
     name: "Shock",
     kind: "spell",

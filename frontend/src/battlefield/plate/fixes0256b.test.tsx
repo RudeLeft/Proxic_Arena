@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0256 (Decision 123) -- item 20: a graveyard's target window keeps every
+// The owner's choice: item 20: a graveyard's target window keeps every
 // card where it was, pick after pick, and a chosen card wears its gem there.
 // Items 3 and 15: your hand and the game's windows keep clear of the corner
 // buttons. (Both are measured on the page too: e2e/match-next-label.spec.ts.)
@@ -208,7 +208,7 @@ const seen = (c: HTMLElement) =>
     return t.disabled ? `(${name})` : gem ? `${name} ${gem}` : name;
   });
 
-describe("spec 0256 item 20 · targets in a graveyard", () => {
+describe("targets in a graveyard", () => {
   it("every card keeps its place from the first pick to Done; a second click takes one back", () => {
     const c = open();
     send(state({ graveyard: [cat, elf, ogre] }));
@@ -227,7 +227,7 @@ describe("spec 0256 item 20 · targets in a graveyard", () => {
 const overlap = (a: Rect, b: Rect) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-describe("spec 0256 items 3 and 15 · the corner buttons", () => {
+describe("the corner buttons", () => {
   it.each([
     [1920, 1080],
     [2560, 1440],
@@ -240,7 +240,7 @@ describe("spec 0256 items 3 and 15 · the corner buttons", () => {
     }
   });
 
-  it("F-0258-Q · item 15: at 1280x720 at 150% (853x480) the buttons keep their size and no hand card reaches them", () => {
+  it("at 1280x720 at 150% (853x480) the buttons keep their size and no hand card reaches them", () => {
     const [width, height] = [853, 480];
     const corner = cornerButtons(geometry({ width, height }));
     // The row as game.css draws it: 1080's size below 1080 tall.

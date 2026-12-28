@@ -1,4 +1,4 @@
-// Spec 0083 (owner 2026-11-13, canvas gaps-polish-1113, 15 A) -- a Room on
+// (owner 2026-11-13, canvas gaps-polish-1113, 15 A) a Room on
 // the table is drawn as its two doors, one above the other, each with its
 // own name bar (the canvas's). A locked door's half is a closed wooden door
 // wearing 0076's gold-rimmed square, a keyhole ("something the card is").

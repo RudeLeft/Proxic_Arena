@@ -17,7 +17,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Password reset by email — spec 0026 (owner 2026-10-28).
+// Password reset by email (owner 2026-10-28).
 //
 // An administrator sends a reset; the player gets a link that works once,
 // for an hour, and chooses their own password. The administrator never
@@ -78,7 +78,7 @@ class PasswordResets(
         val token = SessionTokens.generate()
         val now = clock()
         val expiresAt = now.plus(LIFETIME)
-        // Spec 0241: the old link dies and the new one lives together, or neither.
+        // The old link dies and the new one lives together, or neither.
         dataSource.inTransaction { connection ->
             connection
                 .prepareStatement(
@@ -112,7 +112,7 @@ class PasswordResets(
 
     /**
      * Whether a link works: the account's email, which the page shows above
-     * the boxes so they know whose password it is (spec 0154); null
+     * the boxes so they know whose password it is; null
      * for any link that won't work.
      */
     fun peek(token: String): String? {
@@ -126,7 +126,7 @@ class PasswordResets(
      * statement, so two tabs racing for it cannot both win. A weak password
      * is refused before the claim, so the player can try again.
      *
-     * Spec 0241: the claim, the password and the new session are one job, so
+     * The claim, the password and the new session are one job, so
      * a failure part way leaves the link good and the old password working.
      */
     fun redeem(
@@ -150,7 +150,7 @@ class PasswordResets(
                 val userId = claim(connection, token) ?: return@inTransaction ResetResult.Invalid
                 // Spent either way; a disabled account gets nothing for it.
                 if (!active) return@inTransaction ResetResult.Invalid
-                // Ends every session (§3.36) and any other reset link.
+                // Ends every session and any other reset link.
                 revoked = savePassword(connection, userId, hash)
                 val (sessionId, sessionToken) = sessions.open(connection, userId)
                 ResetResult.Done(user, sessionId, sessionToken)

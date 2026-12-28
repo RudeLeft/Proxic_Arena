@@ -66,7 +66,7 @@ export function checksJobCommands(workflowText) {
 }
 
 /**
- * Spec 0260 item 2: CI's jobs that start once the build is done, each with its machines
+ * CI's jobs that start once the build is done, each with its machines
  * (a matrix's list values multiplied, or its include entries when it has no list), and
  * where each part of the server suite runs (server-tests `parts`, browser-tests `server`).
  */
@@ -151,7 +151,7 @@ export function ownSpecs(changed) {
 
 /**
  * The browser plan: { files dealt per stack, speed specs (alone, at the end) }.
- * Quick (the default, spec 0280): the change's own spec files on the first stack; the speed
+ * Quick (the default): the change's own spec files on the first stack; the speed
  * specs only with --speed. --full: every 'other' spec plus the selected game specs (--all:
  * every game spec), over every stack; bench-scenes alone at the end, match-speed only with
  * --speed (it runs daily on GitHub, never on a push).
@@ -306,7 +306,7 @@ async function runSteps(steps, { events, outDir, t0, onDone }) {
 async function imageAndStacks({ stacks, outDir, browser, buildId }) {
   const t = Date.now();
   const first = stacks[0];
-  // Spec 0280 (T9): built as ci/run/test-stack.sh builds a stack's image; the stacks then start
+  // Built as ci/run/test-stack.sh builds a stack's image; the stacks then start
   // from it as GitHub's does (docker-compose.ci.yml).
   const build = await run(
     "image build",
@@ -460,7 +460,7 @@ async function preflight(opts) {
   say(`logs and reports: ${outDir}`);
   const forgeCommit = readFileSync(join(root, "forge-pin.properties"), "utf8").match(/^forge\.commit=(\S+)/m)[1];
 
-  // Phase 1: the image and stacks, the decks, the gate -- at once.
+  // The image and stacks, the decks, the gate -- at once.
   let forgeRes = process.env.PROXIC_FORGE_RES ?? null;
   let forgeReady;
   const events = { forge: new Promise((r) => (forgeReady = r)) };
@@ -502,7 +502,7 @@ async function preflight(opts) {
   const gateOk = gate.every((r) => r.ok);
   for (const r of gate.filter((r) => !r.ok && !r.skipped)) console.log(`\n--- ${r.name} (${r.log}):\n${tail(r.log)}\n`);
 
-  // Phase 2: the browser specs over the stacks, then the speed specs alone.
+  // The browser specs over the stacks, then the speed specs alone.
   const browserRuns = [];
   const speedRuns = [];
   let skipCheck = null;
@@ -642,7 +642,7 @@ function selfTest() {
     "node ci/tests/touch.mjs --self-test",
   ])
     expect(`gate runs: ${want}`, names.includes(want));
-  // Spec 0260 item 2: the wave after the build fits GitHub's 20 jobs, and every part of
+  // The wave after the build fits GitHub's 20 jobs, and every part of
   // the server suite still runs, once, with its skip check, wherever it was moved to.
   const ciText = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   const { wave, total, serverParts } = afterBuildWave(ciText);
@@ -657,7 +657,7 @@ function selfTest() {
   expect("the wave's comment says 20", /the wave after the build is 20/.test(ciText));
   for (const want of ["mvn -q -o test", "reversealphabetical", "-PtestShard=1", "-PtestShard=2", "-PtestShard=3", "ktlintCheck", "tsc -b", "tsconfig.e2e.json", "eslint", "prettier", "vitest run", "vite build", "npm-ci"])
     expect(`gate runs: ${want}`, names.some((n) => n.includes(want)));
-  // The quick plan (spec 0280): only the change's own spec files, on one stack.
+  // The quick plan: only the change's own spec files, on one stack.
   const { all, game } = specFiles();
   const stacks = ["b", "c", "d", "e"].map(stackOf);
   const plan = (changed, o = {}) => browserPlan({ selection: select(changed), changed, stacks, ...o });

@@ -1,4 +1,4 @@
-"""Spec 0103, item 4 -- the cards you know are on top of your library.
+"""The cards you know are on top of your library.
 
     python -I scripts/lab/check-known-top.py <worker.jar> <res-root> [trace.jsonl]
 

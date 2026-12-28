@@ -19,11 +19,11 @@ import javax.sql.DataSource
 // Sessions: how long one lasts, its token, opening, checking and ending it.
 
 object SessionPolicy {
-    /** §3.27 — idle and absolute, both enforced. */
+    /** Idle and absolute, both enforced. */
     val IDLE = Duration.ofDays(7)
     val ABSOLUTE = Duration.ofDays(30)
 
-    /** §3.20 — 256 bits from a CSPRNG. */
+    /** 256 bits from a CSPRNG. */
     const val TOKEN_BYTES = 32
 }
 
@@ -31,7 +31,7 @@ object SessionPolicy {
  * Session tokens.
  *
  * The browser holds the token; the database holds only its SHA-256
- * (§3.21). A database dump must not hand over live sessions.
+ * . A database dump must not hand over live sessions.
  *
  * SHA-256 and not Argon2: this is a 256-bit random value, not a
  * password. There is nothing to brute-force, and a session lookup
@@ -65,11 +65,11 @@ internal fun revokeAllFor(
             it.executeUpdate()
         }
 
-/** §3.90 — sessions that can never be used again: expired over 30 days ago (on `s`). */
+/** Sessions that can never be used again: expired over 30 days ago (on `s`). */
 private const val PURGEABLE = "s.expires_at + interval '30 days' < now()"
 
 /**
- * Session lifecycle — PHASE_03 §3.25–§3.37.
+ * Session lifecycle.
  *
  * Separated from [Accounts] because detekt was right that one class
  * was doing two jobs: who someone IS, and whether a particular
@@ -84,7 +84,7 @@ class Sessions(
      * Resolve a token to its principal, or null.
      *
      * Enforces revocation, absolute expiry and idle expiry, and
-     * refreshes `last_active_at` (§3.30). Every check is in SQL so
+     * refreshes `last_active_at`. Every check is in SQL so
      * an expired session cannot be used by a caller that forgot to
      * look.
      */
@@ -134,7 +134,7 @@ class Sessions(
         }
     }
 
-    /** §3.33 — this session only. */
+    /** This session only. */
     fun revokeSession(sessionId: UUID) {
         dataSource.connection.use { connection ->
             connection
@@ -149,7 +149,7 @@ class Sessions(
     }
 
     /**
-     * §3.34, §3.36, §3.37 — every session this user holds.
+     * Every session this user holds.
      *
      * Signing out everywhere, an administrator's sign-out, a disabled
      * account and a new password all come through here. Returns the
@@ -157,10 +157,10 @@ class Sessions(
      */
     fun revokeAllForUser(userId: UUID): Int = dataSource.inTransaction { revokeAllFor(it, userId) }
 
-    /** §3.90 — sessions that can never be used again. */
+    /** Sessions that can never be used again. */
     fun purgeExpiredSessions(): Int =
         dataSource.inTransaction { connection ->
-            // Spec 0144 -- keep when they were last here before the rows go.
+            // Keep when they were last here before the rows go.
             LastSeen.keepSessions(connection, PURGEABLE)
             connection
                 .prepareStatement("DELETE FROM user_session s WHERE $PURGEABLE")

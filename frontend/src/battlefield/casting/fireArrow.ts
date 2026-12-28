@@ -1,4 +1,4 @@
-// Spec 0254, items 1-3 (Decision 120, Canvas 51 look A "Fire arrow") -- the
+// The owner's choice (Canvas 51 look A "Fire arrow"): the
 // shape of the attack (and block) arrow: from a round stud on each card's
 // edge that faces where it goes, the lines of several cards meeting above
 // (or below) them and going on as one, to ONE arrowhead.
@@ -82,7 +82,7 @@ function rayEdge(card: ArrowCard, to: Point, grow = 0): Port {
 }
 
 /**
- * Spec 0254, item 1 -- where a line leaves its card: the edge that faces
+ * Where a line leaves its card: the edge that faces
  * where it goes -- the top or bottom edge, a little toward it, when that is
  * above or below; the side edge only when it is level -- so it never
  * crosses its own card.

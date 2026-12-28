@@ -8,7 +8,7 @@ import { gameOverWords } from "../plate/stops";
 import { Titled } from "./Titled";
 
 /**
- * W-24 — the banner's words for a finished game. Spec 0056: a game the
+ * W-24 — the banner's words for a finished game. A game the
  * server stopped under says so plainly, never a result and never "Game
  * over"; otherwise Forge's result, from the board when there is one.
  */
@@ -29,8 +29,8 @@ export function endingWords(
 }
 
 /**
- * Phase 9 W-24 (owner 2026-11-02, option B) — the result across the
- * table, said once; Look at the battlefield (spec 0221) puts it away and the column's
+ * The owner's choice: the result across the
+ * table, said once; Look at the battlefield puts it away and the column's
  * button leaves instead. `onAside` null: no table to look at.
  */
 export function ResultBanner({
@@ -80,7 +80,7 @@ export interface GameOver {
 }
 
 /**
- * Spec 0172 (Decision 29) -- the Game over banner's line under the result:
+ * The owner's choice: the Game over banner's line under the result:
  * why, then the turn, as sentences ("Bob conceded. Turn 7."); no middle dot
  * (that is WHO · CARD's alone).
  */

@@ -1,11 +1,11 @@
-// Spec 0247, 0260 (Phase 12 Decisions 109 and 125, AGENTS TEST-014) -- no screen
+// The owner's choice (AGENTS TEST-014): no screen
 // reader pieces at all.
 //
 // The owner's players all see the screen, and words only a screen reader reads
 // made tests pass on things nobody saw; spec 0260 took every one out. Any piece
 // in frontend/src (the test files aside) fails: an aria-* mark (live regions
 // included), a role on an element, a picture description (alt, when it says
-// something) or visually hidden text. Since spec 0262 (C-07, C-08) a role
+// something) or visually hidden text. (C-07, C-08) a role
 // counts however it reaches an element: written on it, in an object spread
 // onto it (kept in a constant, or on one side of a choice), or handed to
 // createElement; check-windows.mjs no longer hunts dialog roles itself; and
@@ -127,7 +127,7 @@ function selfTest() {
         ["img.alt = card.name;", 1, "a described picture, set by hand"],
         ['<End role="winner" />', 0, "a component's own prop"],
         ['// aria-label="x"\nconst a = "role";', 0, "words in a comment or a string"],
-        // Spec 0262 (C-07: moved from check-windows, any role; C-08): a role however it reaches an element.
+        // (C-07: moved from check-windows, any role; C-08) a role however it reaches an element.
         ['const kind = "dialog" as const;\nconst a = <div role={kind} />;', 1, "a role in a constant"],
         ['const a = <div role={open ? "dialog" : undefined} />;', 1, "a chosen role"],
         ['const p = { role: "status" };\nconst a = <div {...p} />;', 1, "a role in an object kept in a constant"],

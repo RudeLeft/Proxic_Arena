@@ -16,7 +16,7 @@ import type { Marks } from "./tableCard";
 
 type SetPointed = (next: string | null | ((now: string | null) => string | null)) => void;
 
-/** Spec 0096 -- everything a card in your hand is drawn from (see TableCardKey). */
+/** Everything a card in your hand is drawn from (see TableCardKey). */
 export interface HandCardKey {
   card: BoardHandCard;
   now: string | null;
@@ -26,11 +26,11 @@ export interface HandCardKey {
   onPick: ((objectId: string, members?: readonly string[]) => void) | undefined;
   onInspect: ((objectId: string) => void) | undefined;
   setPointed: SetPointed;
-  /** Spec 0216 -- its height as drawn: the seen eye's size (sigilH). */
+  /** Its height as drawn: the seen eye's size (sigilH). */
   drawnH: number;
 }
 
-/** Spec 0096 -- a card in your hand, from its key alone. */
+/** A card in your hand, from its key alone. */
 export function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
   const { card, now, zoomed } = k;
   const look = lookOf(card.kind, card.types);
@@ -80,7 +80,7 @@ export function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
         {k.act.pay ? (
           <PaySign tone={k.act.pay.tone} corner="top-left" />
         ) : (
-          // Amendment 1: the other player has seen this card -- the eye,
+          // The other player has seen this card -- the eye,
           // until it leaves your hand; spec 0216, on its mark tile.
           card.seen && <SeenMark h={sigilH(k.drawnH)} corner="top-left" />
         )}
@@ -89,7 +89,7 @@ export function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
   };
 }
 
-/** Spec 0096 -- everything a card in the other player's hand is drawn from. */
+/** Everything a card in the other player's hand is drawn from. */
 export interface TheirHandCardKey {
   card: OpponentHandCard;
   nth: number;
@@ -98,11 +98,11 @@ export interface TheirHandCardKey {
   artUrl: (art: string) => string;
   onOpponentHand: (() => void) | undefined;
   setPointed: SetPointed;
-  /** Spec 0216 -- its height as drawn: the seen eye's size (sigilH). */
+  /** Its height as drawn: the seen eye's size (sigilH). */
   drawnH: number;
 }
 
-/** Spec 0096 -- a card in the other player's hand, from its key alone. */
+/** A card in the other player's hand, from its key alone. */
 export function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: ReactNode } {
   const { card, slid } = k;
   const shown = card.shown;
@@ -158,7 +158,7 @@ export function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: Rea
             <img className="bf-opp-back" src={cardBack} alt="" draggable={false} />
           )}
         </button>
-        {/* Amendment 1: revealed to you -- it stays shown, with the eye,
+        {/* Revealed to you -- it stays shown, with the eye,
           until it leaves their hand. */}
         {shown?.seen && <SeenMark h={sigilH(k.drawnH)} corner="bottom-left" />}
       </>

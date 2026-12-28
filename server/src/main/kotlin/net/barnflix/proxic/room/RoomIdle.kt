@@ -3,7 +3,7 @@ package net.barnflix.proxic.room
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0054 -- the database half of idle rooms: the rooms in the lobby,
+// The database half of idle rooms: the rooms in the lobby,
 // closing one, taking an away guest out, and "something happened" from
 // a chat line or Keep it open. Its own class because RoomService and
 // RoomStore are at detekt's function limit, and because these are the

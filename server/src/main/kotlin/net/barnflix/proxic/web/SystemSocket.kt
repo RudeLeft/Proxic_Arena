@@ -15,11 +15,11 @@ import java.util.concurrent.atomic.AtomicLong
 
 // The infrastructure WebSocket, /ws/system.
 
-/** Counts connections so logs can be correlated (§1.30). */
+/** Counts connections so logs can be correlated. */
 private val connectionSequence = AtomicLong(0)
 
 /**
- * Currently open /ws/system connections (§1.100).
+ * Currently open /ws/system connections.
  *
  * Separate from [connectionSequence], which only ever increases and
  * exists to name connections. This one goes down again, and a leak
@@ -69,7 +69,7 @@ private suspend fun DefaultWebSocketServerSession.sendEnvelope(
 }
 
 /**
- * The infrastructure WebSocket (§1.29–§1.32, §1.100).
+ * The infrastructure WebSocket.
  *
  * Extracted from installRoutes because that function had grown
  * past 120 lines. The connection lifecycle, the protocol guard and
@@ -83,7 +83,7 @@ internal fun Route.systemWebSocket(config: ServerConfig) {
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unexpected origin"))
             return@webSocket
         }
-        // §1.100 — concurrent connection ceiling. Counted on
+        // Concurrent connection ceiling. Counted on
         // entry and released in the finally below, so a client
         // that disconnects rudely does not leak a slot.
         if (openConnections.incrementAndGet() > config.maxSystemConnections) {
@@ -98,7 +98,7 @@ internal fun Route.systemWebSocket(config: ServerConfig) {
         // MDC is thread-local and this body suspends, so a value
         // set across a suspension point can resume on another
         // thread and attach itself to an unrelated connection's
-        // lines (§1.41).
+        // lines.
         try {
             LogContext.withFields(LogContext.CONNECTION_ID to connectionId) {
                 application.log.info("ws open")
@@ -119,7 +119,7 @@ internal fun Route.systemWebSocket(config: ServerConfig) {
                     sendEnvelope("ERROR", mapOf("errorCode" to "MALFORMED_MESSAGE"))
                     continue
                 }
-                // §1.32: a protocol mismatch fails clearly rather
+                // A protocol mismatch fails clearly rather
                 // than being guessed at.
                 if (msg.protocolVersion != BuildInfo.PROTOCOL_VERSION) {
                     sendEnvelope(

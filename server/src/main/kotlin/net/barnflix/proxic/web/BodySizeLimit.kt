@@ -40,12 +40,12 @@ private val BODY_LOG = LoggerFactory.getLogger("net.barnflix.proxic.Limits")
 
 private val REFUSAL_JSON = Json { encodeDefaults = true }
 
-/** True when this call's body passed its route's limit while being read (spec 0118). */
+/** True when this call's body passed its route's limit while being read. */
 internal fun ApplicationCall.bodyLimitPassed(): Boolean = attributes.contains(BODY_LIMIT_PASSED)
 
 /** The one 413 answer, both for a declared length and for a counted body. */
 internal fun ApplicationCall.bodyTooLarge(): ErrorResponse =
-    // Spec 0114 (W2-138): a player's words; the limit is
+    // A player's words; the limit is
     // in the log line, not the sentence.
     errorReply("BODY_TOO_LARGE", ErrorWords.TOO_MUCH)
 
@@ -56,7 +56,7 @@ internal fun ApplicationCall.bodyTooLarge(): ErrorResponse =
  *
  * 1. **A declared `Content-Length` over the limit** is refused before a
  *    byte is read, as it always was.
- * 2. **Every body is counted as it is read** (spec 0118). The first gate
+ * 2. **Every body is counted as it is read**. The first gate
  *    alone let a body with no declared length (chunked) through whole:
  *    Netty bounds each chunk, not the body. Now the channel a route reads
  *    from is a counted copy of the request's (`ReceiveRequestBytes`):

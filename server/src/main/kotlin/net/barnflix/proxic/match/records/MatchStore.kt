@@ -7,7 +7,7 @@ import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
-// Reading matches — PHASE_06 §6.108, §6.114.
+// Reading matches
 //
 // SQL only, the same seam RoomStore has. MatchLauncher owns the one
 // write that matters; this owns the reads.
@@ -18,7 +18,7 @@ class MatchStore(
     fun find(matchId: UUID): Match? = dataSource.connection.use { connection -> load(connection, matchId) }
 
     /**
-     * §6.114 — the match this user is currently in, if any.
+     * The match this user is currently in, if any.
      *
      * "Currently" means LAUNCHING or RUNNING. A match that ended,
      * failed or was terminated is history: returning it would put a

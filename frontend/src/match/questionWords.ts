@@ -65,7 +65,7 @@ export function headingFor(kind: string): string {
     case "chooseCounterType":
       return "Choose a kind of counter";
     case "chooseModeForAbility":
-      // Spec 0169 Amendment 1 (Decision 23): the card's own header; the
+      // The owner's choice: the card's own header; the
       // count-aware form is modesHeading (the game screen asks it first).
       return "Choose one";
     case "announceRequirements":
@@ -80,7 +80,7 @@ export function headingFor(kind: string): string {
       return "Choose what to destroy";
     case "orderMoveToZoneList":
       return "Put them in order";
-    // Spec 0221 (Decision 95 S6, F-WIN-17) -- a label title becomes the
+    // The owner's choice (F-WIN-17): a label title becomes the
     // question its buttons answer, or a command.
     case "mulliganKeepHand":
       return "Keep this hand?";
@@ -103,7 +103,7 @@ export function headingFor(kind: string): string {
       return "Name a card";
     case "chooseBinary":
       return "Heads or tails?";
-    // Phase 9 Amendment 20: tapping to help pay, never "Your move".
+    // Tapping to help pay, never "Your move".
     case "chooseCardsForConvokeOrImprovise":
       return "Tap to help pay";
     case "chooseNumber":
@@ -185,7 +185,7 @@ export function headingFor(kind: string): string {
       return "Choose a sector";
     case "chooseSprocket":
       return "Choose a sprocket";
-    // Spec 0218 (Decision 92).
+    // Spec 0218 (the owner's choice).
     case "chooseSticker":
       return "Choose a sticker";
     case "chooseStickerNamePosition":
@@ -201,7 +201,7 @@ export function headingFor(kind: string): string {
     case "confirmStaticApplication":
       return "Confirm";
     case "chooseOptionalCosts":
-      // Spec 0042: it read "Your move", and a player took Archon's
+      // It read "Your move", and a player took Archon's
       // Glory's Bargain for a trigger. optionalCostTitle names the cost.
       return "Pay an optional cost?";
     default:
@@ -212,7 +212,7 @@ export function headingFor(kind: string): string {
 /**
  * The hint under a question. [mandatory]: the question cannot be passed
  * (`Decision.mandatory`); a hint about passing is shown only when passing is
- * possible (spec 0169, B6).
+ * possible.
  */
 export function hintFor(kind: string, options: number, mandatory = false): string {
   if (options === 0) {
@@ -220,7 +220,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
   }
   switch (kind) {
     case "chooseTargetsFor":
-      // §6.93 — the candidates are Forge's, and saying so is not
+      // The candidates are Forge's, and saying so is not
       // decoration: it is why an option that looks wrong is not
       // a bug in the page.
       return "These are the legal targets. Cancel (or Esc) backs out.";
@@ -229,12 +229,12 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "applyManaToCost":
     case "chooseManaAbility":
       // The card shows what is still due, so the hint says what the choice
-      // IS (Phase 9 Amendment 13, item 9).
+      // IS.
       return "Tap a land or another mana source, or use mana you already made. Cancel (or Esc) takes back the whole spell.";
     case "chooseCardsToDiscardToMaximumHandSize":
       return "You are over your maximum hand size. This can't be skipped.";
     case "declareAttackers":
-      // Spec 0221 (Decision 95 S5, F-WIN-24) -- the act button's own words.
+      // The owner's choice (F-WIN-24): the act button's own words.
       return "Choose attackers, then what they attack.";
     case "declareBlockers":
       return "Choose blockers one at a time. Pass to take the damage.";
@@ -253,8 +253,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // A modal card does ONE of these. Passing, where it is
       // allowed at all, means "no more modes" rather than
       // cancelling the spell -- which is worth saying, because
-      // every other Pass in this panel cancels something. Spec 0169 (B6):
-      // said only when passing is possible. Amendment 1 (Decision 23): a
+      // every other Pass in this panel cancels something.
+      // Said only when passing is possible. The owner's choice: a
       // choice that must be made gets no sentence at all -- the title is
       // the card's own words and the options follow. THE HINT HOOK: where
       // a card's choices need a sentence or two (owner: "some choices may
@@ -266,8 +266,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // something, searching a library. Forge's own line above
       // says which, so this says where the list came from -- a
       // library search shows cards nobody else can see, and that
-      // being deliberate rather than a leak is worth knowing. Spec 0221
-      // (Decision 95 S5, N-1): the sentence stops before "the line above".
+      // being deliberate rather than a leak is worth knowing.
+      // The owner's choice: the sentence stops before "the line above".
       return "Only these can be chosen.";
     case "mulliganKeepHand":
       // Says what mulliganing COSTS, because the prompt gives the
@@ -278,7 +278,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseStartingPlayer":
       return "On the play you are a turn ahead; on the draw you are a card ahead.";
     case "chooseSaToActivateFromOpeningHand":
-      // §6.68 — it is NOT cast: no mana, no stack, nothing to respond
+      // It is NOT cast: no mana, no stack, nothing to respond
       // to. Saying so stops the page reading like a free spell.
       return "These start the game on the battlefield. They aren't cast and cost nothing. Choose them one at a time in the order they happen, then pass when you have the ones you want.";
     case "chooseSomeType":
@@ -288,7 +288,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseCardName":
       // Says where the list came from, because this is the one
       // family of choices that is NOT about anything on the
-      // board: the list is Forge's, not the page's (P6-AH).
+      // board: the list is Forge's, not the page's.
       return "Choose one of these. None of them is a card on the battlefield.";
     case "chooseBinary":
       // The call is yours; the flip is not. Worth saying, because
@@ -308,7 +308,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       return "Choose them one at a time.";
     case "choosePermanentsToSacrifice":
     case "choosePermanentsToDestroy":
-      // Spec 0001: an edict asks YOU about your own, even on the
+      // An edict asks YOU about your own, even on the
       // other player's spell -- so this says whose choice it is.
       // Asked even with one to choose (0001 D2): you see what you
       // lose before it goes.
@@ -345,7 +345,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "arrangeForSurveil":
     case "willPutCardOnTop":
       // Library cards: worth saying they are shown to this player
-      // alone, as Forge shows them (spec 0001: as pictures).
+      // alone, as Forge shows them (as pictures).
       return "Only you can see these cards.";
     case "divideAsYouChoose":
       return "Each target gets at least one. What is left goes to the targets after this one.";
@@ -355,11 +355,11 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       return "Each extra time costs more and does more. You can also choose None.";
     case "chooseCardsForCost":
       // An "unless you pay" while something resolves: passing is a real
-      // answer (spec 0221: said by the title, not by pointing at it).
+      // answer (said by the title, not by pointing at it).
       return "Choose the cards to pay with.";
     case "chooseOptionalCosts":
       return "Pay it as you cast the spell, or choose No to cast it without.";
-    // Phase 9 Amendment 20: the kinds whose window already says it all --
+    // The kinds whose window already says it all --
     // no filler line under them.
     case "chooseBlockTarget":
     case "chooseDefender":
@@ -397,14 +397,14 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "orderSimultaneousAbilities":
     case "specifyManaCombo":
       return "";
-    // A kind this page has never seen (§7.33): still a plain word.
+    // A kind this page has never seen: still a plain word.
     default:
       return "Choose one of these.";
   }
 }
 
 /**
- * Spec 0042 -- an optional cost asked as itself: Archon's Glory's one
+ * An optional cost asked as itself: Archon's Glory's one
  * option "Bargain – Sacrifice an artifact, enchantment or token" is
  * "Bargain?"; several are "Pay optional costs?".
  */
@@ -414,7 +414,7 @@ export function optionalCostTitle(decision: Decision): string {
 }
 
 /**
- * Spec 0169 Amendment 1 (Decision 23) -- a modal card's header, as the card
+ * The owner's choice: a modal card's header, as the card
  * prints it, from how many modes the game asks for ([min]..[num] of the
  * [offered] modes): "Choose one", "Choose 2", "Choose one or both",
  * "Choose up to 2", "Choose one or more", "Choose any number", and
@@ -429,14 +429,14 @@ export function modesHeading(min: number, num: number, offered = Infinity): stri
   return `Choose ${numberWord(min)} to ${numberWord(num)}`;
 }
 
-/** The heading of a question when its kind alone does not say it: a modal card's header (Amendment 1), else null. */
+/** The heading of a question when its kind alone does not say it: a modal card's header, else null. */
 export function headingOf(decision: {
   kind: string;
   options: readonly unknown[];
   arrange?: { modes?: { min: number; num: number } | null } | null;
   prompt?: string | null;
 }): string | null {
-  // Spec 0221 (Decision 95 S6-S7, F-WIN-06) -- the game's own question as the title.
+  // (Decision 95 S6-S7, F-WIN-06) the game's own question as the title.
   const asked = askedTitle(decision);
   if (asked) return asked.title;
   if (decision.kind !== "chooseModeForAbility") return null;
@@ -447,7 +447,7 @@ export function headingOf(decision: {
 }
 
 /**
- * Spec 0221 (Phase 12 Decision 95 S6 and S7, F-WIN-06) -- the kinds whose
+ * The owner's choice (F-WIN-06): the kinds whose
  * title was a bare label ("Choose one", "Choose from these", "Confirm"):
  * the question itself is the game's own sentence for this card, sent as the
  * prompt ("Choose a creature to sacrifice", "Draw two cards?").
@@ -466,7 +466,7 @@ const ASKED_KINDS = new Set([
 const ASKED_MOST = 90;
 
 /**
- * Spec 0221 -- for an {@link ASKED_KINDS} question with a prompt: its first
+ * For an {@link ASKED_KINDS} question with a prompt: its first
  * sentence as the title (no full stop; a question keeps its "?"), the rest
  * as the line under it (null when none). Null for any other question, or a
  * first sentence too long for a title.
@@ -480,7 +480,7 @@ export function askedTitle(decision: {
 }
 
 /**
- * Spec 0227 (Phase 12 Decision 98 S7 B, Canvas 41) -- the verbs a card's
+ * The owner's choice: the verbs a card's
  * question asks you to do to a card, in its own words. "draw", "mill" and
  * "gain" are left out: you never choose the card you draw or mill.
  */
@@ -490,7 +490,7 @@ const SHORT_VERBS =
 const CARD_NOUN = /\b(?:cards?|permanents?|creatures?)(?: cards?)?\b/i;
 
 /**
- * Spec 0227 (Phase 12 Decision 98 S7 B, Canvas 41) -- a card's question too
+ * The owner's choice: a card's question too
  * long for a title gets a short one made from its own words: its command
  * verb and the card it asks for ("You may choose a permanent card with mana
  * value 3 or less to put on the battlefield (up to one, or pass)" is
@@ -547,7 +547,7 @@ export function shortQuestion(
 }
 
 /**
- * Spec 0221 -- a sentence or two as a title and a line: the first sentence
+ * A sentence or two as a title and a line: the first sentence
  * (no full stop; a question keeps its "?"), and the rest (null when none):
  * "Top the bid? Bob's bid is 5 life." is "Top the bid?" over "Bob's bid is
  * 5 life.". Null for no words, or a first sentence too long for a title.
@@ -566,7 +566,7 @@ export function splitQuestion(
 }
 
 /**
- * Spec 0169 Amendment 1 (Decision 23) -- the game's own prompt as the line
+ * The owner's choice: the game's own prompt as the line
  * under a question's title: none for a modal card ("Choose a mode for
  * Abrade." said nothing the title and the options do not), the prompt for
  * every other kind.
@@ -577,18 +577,18 @@ export function promptOf(decision: {
   about?: { title?: string | null; line?: string | null; vote?: unknown } | null;
 }): string | null {
   if (decision.kind === "chooseModeForAbility") return null;
-  // Spec 0243 -- a vote's title is whose it is, so its question is always said under it.
+  // A vote's title is whose it is, so its question is always said under it.
   if (decision.about?.vote != null) return decision.prompt ?? null;
-  // Spec 0221 -- a prompt that is the title is not said again under it.
+  // A prompt that is the title is not said again under it.
   const asked = askedTitle(decision);
   if (asked) return asked.rest;
-  // Spec 0243 -- a cost's question is its title, and its line says the rest.
+  // A cost's question is its title, and its line says the rest.
   if (decision.about?.title) return decision.about.line ?? null;
   return decision.prompt ?? null;
 }
 
 /**
- * Spec 0264 item 5b (Decision 131 Q6, A-07) -- the short form of a window's
+ * Spec 0264 item 5b (the owner's choice) -- the short form of a window's
  * question too long for the act button, so its line says what the window asks
  * instead of "Choose from these": "Put 2 cards from your hand on top of your
  * library" is "Put 2 cards back"; "Discard one card from Pat's hand." (Thoughtseize,

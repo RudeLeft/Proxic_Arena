@@ -23,7 +23,7 @@ import type { TableUpdate } from "./tableUpdate";
 export function readTokensMade(update: TableUpdate, { hold }: { hold: number }) {
   const { stack, before, now, where, battlefield, g, byId, items, elements, returning } = update;
 
-  // Spec 0073 -- tokens made this update spark out of what made them:
+  // Tokens made this update spark out of what made them:
   // the stack object that resolved (the permanent whose ability it was,
   // for an ability: Krenko), one after another. Two resolving at once,
   // or none seen: the stack.
@@ -42,12 +42,12 @@ export function readTokensMade(update: TableUpdate, { hold }: { hold: number }) 
     .map((c) => c.id)
     .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
   const tokenIndex = new Map(made.map((id, i) => [id, i]));
-  // Spec 0089 (Q5 B) -- more than 8 at once (Krenko, Avenger): waves of 8.
+  // More than 8 at once (Krenko, Avenger): waves of 8.
   const madeAt = (i: number) =>
     (maker ? hold + TOKEN_AFTER_MS : hold) +
     tokenStart(i, made.length, makerCard ? TOKEN_BEAT_ABILITY_MS : TOKEN_BEAT_MS);
   const spreadOf = (id: string) => waveSpread(tokenIndex.get(id) ?? 0, made.length, g.cardH);
-  // Spec 0079 (Q1 A) -- a token copy sparks out of the creature it
+  // A token copy sparks out of the creature it
   // copies (the game names it, while this viewer may see it), which glows.
   const copySource = (id: string): Point | null => {
     const of = byId.get(id)?.copyOf;
@@ -69,7 +69,7 @@ export function readTokensMade(update: TableUpdate, { hold }: { hold: number }) 
         easing: "linear",
       });
   };
-  /** Spec 0079 -- a copy's gold mark grows in, on its card, at `delay`. */
+  /** A copy's gold mark grows in, on its card, at `delay`. */
   const markIn = (element: HTMLElement | undefined, delay: number) => {
     const mark = element?.querySelector<HTMLElement>(".bf-mark-copy");
     if (mark && typeof mark.animate === "function")
@@ -81,7 +81,7 @@ export function readTokensMade(update: TableUpdate, { hold }: { hold: number }) 
       });
   };
   const spark = (id: string, delay: number) => {
-    // Spec 0089 (Q5 B) -- in waves, one bigger spark a wave.
+    // In waves, one bigger spark a wave.
     const nth = tokenIndex.get(id) ?? 0;
     if (!sparksFor(nth, made.length)) return;
     const at = copySource(id) ?? sparkAt;

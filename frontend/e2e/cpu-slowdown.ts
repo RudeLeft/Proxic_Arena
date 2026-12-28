@@ -1,4 +1,4 @@
-// CI speed on this machine (P11-B7): every page of every browser the run
+// CI speed on this machine: every page of every browser the run
 // launches gets its CPU slowed by PROXIC_E2E_CPU (Chrome's own
 // Emulation.setCPUThrottlingRate, as match-speed's 4x row uses). Off unless
 // that variable is above 1; ci/speed/ci-speed.mjs sets it.

@@ -45,7 +45,7 @@ export function openingWindowAt({
     } | null>
   >;
 }) {
-  // Spec 0089 (Q2 A) -- between the opening's questions (the new seven
+  // Between the opening's questions (the new seven
   // being dealt, the put-back), and closing after Keep: the same window.
   if (
     openingHeld &&
@@ -72,7 +72,7 @@ export function openingWindowAt({
   }
   if (!decision || !question || !board || answeredForYou || !OPENING_KINDS.has(decision.kind))
     return null;
-  // Spec 0089 (Q2 A) -- one window for the whole opening (its key), so
+  // One window for the whole opening (its key), so
   // the cards it deals, sweeps back and puts back are its own; after a
   // mulligan or a put-back it stays for the next question, after Keep it
   // closes with the hand gliding down (openingHeld).

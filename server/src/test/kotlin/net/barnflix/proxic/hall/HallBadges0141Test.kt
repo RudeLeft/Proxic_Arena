@@ -9,9 +9,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0141 (F-0141-A) -- the 17 new badges: for each, games that just earn
+ * The 17 new badges: for each, games that just earn
  * it and games that just miss it; a game ended by a concession earns none
- * (spec 0134); a game from before the board counts were kept earns none of
+ * ; a game from before the board counts were kept earns none of
  * the five that read them ("start empty"). Also the tiers: 12 in each.
  */
 class HallBadges0141Test {

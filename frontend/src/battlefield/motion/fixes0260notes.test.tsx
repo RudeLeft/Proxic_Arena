@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0260 item 4 follow-up (Phase 12 Decision 127, Canvas 59 A) -- a card
+// Spec 0260 item 4 follow-up (the owner's choice: Canvas 59 A) -- a card
 // drawn only as its picture names itself in the game's hover note, shown
 // while it is pointed at, never otherwise; a card whose name is written beside
 // it gets no note. On the real game screen (its socket replaced, handed the
 // worker's frames), by pointing as a player does (TEST-014).
 //
-// F-0260-N  a choice list's card, a whole card on the stack, an opening-hand
+// a choice list's card, a whole card on the stack, an opening-hand
 //           card and the pile viewer's card: pointing shows the card's name.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -168,7 +168,7 @@ const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} 
 /** A card picture, by its content hash, as the game sends it. */
 const ART = "f0".repeat(32);
 
-describe("F-0260-N · Decision 127: a picture-only card names itself in its hover note", () => {
+describe("a picture-only card names itself in its hover note", () => {
   /** Points at [el]: the note on the screen says [name]; leaving, it goes. */
   function namesItself(c: HTMLElement, el: Element, name: string) {
     // (jsdom counts the code's focus as the keyboard's, so a window's focused × may show its own note.)
@@ -210,7 +210,7 @@ describe("F-0260-N · Decision 127: a picture-only card names itself in its hove
     const entry = c.querySelector('button[data-zone="stack"]')!;
     expect(entry.querySelector(".bf-stack-whole")).not.toBeNull();
     expect(wordsOf(entry)).toBe("");
-    // Spec 0265 (Decision 133): named in the Next label's words, whose it is.
+    // The owner's choice: named in the Next label's words, whose it is.
     namesItself(c, entry.querySelector(".bf-stack-whole")!, "Bob's Lightning Bolt");
   });
 
@@ -284,9 +284,9 @@ describe("F-0260-N · Decision 127: a picture-only card names itself in its hove
   });
 });
 
-// Spec 0262 (Decision 128 S6 A; deep dive 6 A-02, A-04, D-01) -- the notes a
+// The owner's choice: the notes a
 // keyboard player and a pointing player both see.
-describe("F-0262-N · notes on Tab focus and on the × and report buttons", () => {
+describe("notes on Tab focus and on the × and report buttons", () => {
   /** The Tab key moves focus to [el], as a player's Tab does. */
   function tabTo(el: HTMLElement) {
     fireEvent.keyDown(document.body, { key: "Tab" });

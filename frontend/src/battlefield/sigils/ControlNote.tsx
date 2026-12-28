@@ -1,4 +1,4 @@
-// Spec 0234 (Phase 12 Decision 101 S2 A, Canvas 42 section 2) -- one hover
+// The owner's choice: one hover
 // note. Every control on the game screen that explains itself when pointed
 // at does it with the game's own note -- the dark window the sigils and the
 // Monarch mark use (spec 0178's `.bf-sigil-note`), with a title and a line --
@@ -77,9 +77,9 @@ interface ControlNoteText {
 export interface NoteAttrs {
   "data-hover-note": string;
   "data-hover-note-line"?: string;
-  /** Spec 0265 -- a note about the card it points at: whose card it is (a seat, or "" unknown). */
+  /** A note about the card it points at: whose card it is (a seat, or "" unknown). */
   "data-hover-note-card"?: string;
-  /** Spec 0265 -- a card note's small capital heading ("Trigger", "Ability"). */
+  /** A card note's small capital heading ("Trigger", "Ability"). */
   "data-hover-note-kicker"?: string;
 }
 
@@ -90,7 +90,7 @@ export function noteAttrs(title: string, line?: string | null): NoteAttrs {
     : { "data-hover-note": title };
 }
 
-/** Spec 0265 -- what a note about a card says: its heading, its name, whose card it is, its words. */
+/** What a note about a card says: its heading, its name, whose card it is, its words. */
 interface CardNoteText {
   /** The small grey capital heading ("Trigger", "Ability", a keyword); none for a card or a spell. */
   kicker?: string | null | undefined;
@@ -103,7 +103,7 @@ interface CardNoteText {
 }
 
 /**
- * Spec 0265 (Decision 133, Standard 2 item 12) -- the note of a card drawn as
+ * The owner's choice: the note of a card drawn as
  * its picture: the trigger popup's look, its pointer aimed at the card.
  */
 export function cardNoteAttrs({ kicker, name, seat, line }: CardNoteText): NoteAttrs {
@@ -115,7 +115,7 @@ export function cardNoteAttrs({ kicker, name, seat, line }: CardNoteText): NoteA
 }
 
 /**
- * A count in a note, as the game's words write it (Decision 102 S1 A, words.ts):
+ * A count in a note, as the game's words write it (the owner's choice: words.ts):
  * "No cards", "One card", "12 cards" -- [one] and [many] the thing's two forms.
  */
 export function countNote(n: number, one: string, many = `${one}s`): string {
@@ -135,7 +135,7 @@ function wordsOf(text: string): string[] {
 }
 
 /**
- * Spec 0258 item 7 (Decision 125, AGENTS UI-017) -- true when a note only
+ * The owner's choice (AGENTS UI-017): true when a note only
  * repeats what its control already says ("Next / To attacks" on the button
  * "Next / To attacks"): such a note is not drawn.
  */
@@ -147,7 +147,7 @@ function onlyRepeats(el: HTMLElement, text: ControlNoteText): boolean {
 
 /**
  * The words a control shows, each piece of text apart (the act button's two lines are two spans).
- * Words cut off (a mode ended with "…" after two lines, spec 0265) are not shown.
+ * Words cut off (a mode ended with "…" after two lines) are not shown.
  */
 function textOf(node: Node): string {
   if (node.nodeType === 3) return node.textContent ?? "";
@@ -302,7 +302,7 @@ export function ControlNote({
     // Spec 0264 item 5d (A-09) -- a List choices row's piece too: beside the
     // whole row, never over its choices' words.
     const plate = anchor.closest(".gs-seat, .gs-win-group");
-    // Spec 0212 -- in the screen's own units (its zoom undone).
+    // In the screen's own units (its zoom undone).
     const z = screenZoom(holder);
     const next = plateNotePlace(
       unzoomRect(anchor.getBoundingClientRect(), z),
@@ -333,7 +333,7 @@ export interface NoteRect {
   h: number;
 }
 
-/** Spec 0265 -- a card note's width before scaling: the Next box's look, a little wider for the words. */
+/** A card note's width before scaling: the Next box's look, a little wider for the words. */
 export const CARD_NOTE_W = 250;
 
 /** Where a card note stands, and where its pointer is along its edge. */
@@ -349,7 +349,7 @@ interface CardNotePlace {
 }
 
 /**
- * Spec 0265 (Decision 133) -- a card note beside its card, toward the table:
+ * The owner's choice: a card note beside its card, toward the table:
  * on the card's left when the card is in the right part of the screen (the
  * stack), else on its right; its middle level with the card's middle, slid up
  * or down to stay on the screen; its pointer's tip NOTCH_GAP (in 1080 units)
@@ -393,7 +393,7 @@ export function cardNotePlace(
 const rectOf = (r: DOMRect): NoteRect => ({ x: r.left, y: r.top, w: r.width, h: r.height });
 
 /**
- * Spec 0265 (Decision 133) -- the note about a card: the side column's box (a
+ * The owner's choice: the note about a card: the side column's box (a
  * small grey capital heading, the name in its owner's colour, the game's words
  * with mana as symbols), its pointer on the edge facing the card.
  */
@@ -420,7 +420,7 @@ export function CardNote({
     const scope = holder.parentElement ?? holder;
     const avoid = [...scope.querySelectorAll(".bf-rail, .gs-next")].map(local);
     const plate = anchor.closest(".gs-seat");
-    // Spec 0267 (A-02) -- a stack strip: level with the part of it that shows,
+    // A stack strip: level with the part of it that shows,
     // standing off its badges (its number and caster's picture), never over them.
     const whole = local(anchor);
     const card = { ...whole, h: whole.h * bandOf(anchor) };
@@ -479,7 +479,7 @@ export function CardNote({
 }
 
 function NoteWords({ title, line }: ControlNoteText) {
-  // Spec 0264 item 4 -- a mana code in a note ("Reroll the 4 for {1}?") is its symbol.
+  // A mana code in a note ("Reroll the 4 for {1}?") is its symbol.
   return (
     <span className="bf-sigil-note-words">
       <b>
@@ -495,7 +495,7 @@ function NoteWords({ title, line }: ControlNoteText) {
 }
 
 /**
- * Spec 0251 (Decision 116) -- a message as the note lays it out: the title,
+ * The owner's choice: a message as the note lays it out: the title,
  * and the reason below when there is one. "Hexproof: your spells can't target
  * it." and "Mogg Flunkies can't attack alone. Choose another attacker with
  * it." each make two lines. Only how it is laid out: every word stays. A
@@ -513,7 +513,7 @@ export function messageWords(text: string): ControlNoteText {
 }
 
 /**
- * Spec 0251 -- the game's answer to something you did (a refusal, a card that
+ * The game's answer to something you did (a refusal, a card that
  * can't do anything, a wrong click), in the standard note; [className] places it.
  */
 export function MessageNote({

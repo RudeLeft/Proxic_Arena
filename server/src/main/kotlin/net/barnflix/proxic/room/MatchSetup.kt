@@ -3,7 +3,7 @@ package net.barnflix.proxic.room
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
-// The match-setup snapshot — PHASE_05 §5.102–§5.114.
+// The match-setup snapshot.
 //
 // A frozen copy of the room at the moment every player was ready,
 // and the handoff Phase 6 launches from. It is separate from the
@@ -16,12 +16,12 @@ import java.util.UUID
 // totals, no priority. This says WHO is playing WHAT in WHICH seat,
 // and stops.
 
-/** §5.105, §5.106 — a seat, as it stood at preparation. */
+/** A seat, as it stood at preparation. */
 @Serializable
 data class MatchSetupPlayer(
     val userId: String,
     /**
-     * §5.106 — captured, not joined.
+     * Captured, not joined.
      *
      * A player who renames their account after preparation keeps
      * the name the match was prepared with. A join to the account
@@ -38,10 +38,10 @@ data class MatchSetupView(
     val setupId: String,
     val roomId: String,
     /**
-     * §5.111 — which revision this was taken from.
+     * Which revision this was taken from.
      *
      * Phase 6's guard against launching a snapshot of a room that
-     * has since moved on, and Phase 5's idempotency key (§5.115):
+     * has since moved on, and Phase 5's idempotency key:
      * preparing twice at the same revision is the same preparation.
      */
     val sourceRoomRevision: Long,
@@ -52,7 +52,7 @@ data class MatchSetupView(
     val players: List<MatchSetupPlayer>,
 )
 
-/** §5.100, §5.101 — one seat's answer, for that seat's owner. */
+/** One seat's answer, for that seat's owner. */
 data class SeatProblem(
     val userId: UUID,
     val code: String,
@@ -95,15 +95,15 @@ sealed interface PrepareResult {
  *
  * Declared here and implemented by the lobby, the same direction as
  * [RoomAnnouncer]: presence is connection state living in memory
- * (§5.120), and the room rules must not learn what a socket is to
+ * , and the room rules must not learn what a socket is to
  * ask about it.
  */
 fun interface Presence {
     fun isOnline(userId: UUID): Boolean
 
     /**
-     * Spec 0054 -- since when this player has had no connection at all;
-     * null while they have one. "Away" (an idle tab, spec 0009) is not
+     * Since when this player has had no connection at all;
+     * null while they have one. "Away" (an idle tab) is not
      * offline. Null by default: wiring with no lobby never goes offline.
      */
     fun offlineSince(userId: UUID): java.time.Instant? = null

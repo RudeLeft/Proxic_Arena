@@ -1,4 +1,4 @@
-"""Spec 0245 (Decision 107 S9, HID-001): a hand you have seen never says which card left it.
+"""The owner's choice (HID-001): a hand you have seen never says which card left it.
 
     python -I scripts/lab/check-seen-worlds.py <worker.jar> <res-root> [trace.jsonl|trace-dir] [scenario...]
 

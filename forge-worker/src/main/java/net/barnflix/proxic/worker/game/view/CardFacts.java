@@ -27,7 +27,7 @@ public final class CardFacts {
     private static final java.util.List<String> MANA_ORDER = java.util.List.of("W", "U", "B", "R", "G", "C");
 
     /**
-     * Spec 0046 -- the mana a card's own mana abilities make, as symbols in
+     * The mana a card's own mana abilities make, as symbols in
      * WUBRG order then C: a Plains {W}, Hallowed Fountain {W}{U}, Command
      * Tower what Forge says it makes. Read from the abilities it has NOW, so
      * Blood Moon's Fountain makes {R}. Nothing for a land with no mana
@@ -98,13 +98,13 @@ public final class CardFacts {
         return out;
     }
 
-    /** A card as [viewer] may know it -- a question's "looking at" cards (spec 0001 D3). */
+    /** A card as [viewer] may know it -- a question's "looking at" cards. */
     public static JsonObject describeFor(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
         return describe(card, viewer, seatOf);
     }
 
     /**
-     * Spec 0103, item 4 -- a card its owner put on top of its own library in
+     * A card its owner put on top of its own library in
      * an order it chose (KnownTops): described as shown to that owner.
      */
     public static JsonObject describeShown(Card card, PlayerView owner, Map<Player, Integer> seatOf) {
@@ -116,7 +116,7 @@ public final class CardFacts {
     }
 
     /**
-     * Spec 0111 -- the soulbond partner's id ("card:N"), or null: Forge's
+     * The soulbond partner's id ("card:N"), or null: Forge's
      * current pair, and only when both cards are on the battlefield and in
      * play (not phased out).
      */
@@ -147,7 +147,7 @@ public final class CardFacts {
      * it would misrepresent the board rather than protect
      * anything.
      *
-     * {@code shown}: Forge revealed this card to this viewer (spec 0045),
+     * {@code shown}: Forge revealed this card to this viewer,
      * so it is known to them wherever it now lies, unless it now lies
      * face down.
      */
@@ -155,7 +155,7 @@ public final class CardFacts {
         CardView view = card.getView();
         JsonObject entry = new JsonObject();
 
-        // §6.46, §6.47 — the SAME id a decision candidate uses, so
+        // The SAME id a decision candidate uses, so
         // the browser never has to match things up by name.
         entry.addProperty("id", "card:" + card.getId());
         entry.addProperty("seat", seatOf.getOrDefault(card.getController(), 0));
@@ -164,16 +164,16 @@ public final class CardFacts {
         // came out of its owner's deck, and its picture is in that deck.
         // Public, as ownership of a card on the table always is.
         entry.addProperty("owner", seatOf.getOrDefault(card.getOwner(), 0));
-        // §7.61 B11 -- when it arrived where it is, Forge's own game
-        // timestamp: a row keeps arrival order (§7.52a L6).
+        // When it arrived where it is, Forge's own game
+        // timestamp: a row keeps arrival order.
         entry.addProperty("enteredAt", card.getGameTimestamp());
-        // §7.61 B12 -- identical tokens pile (§7.52a L5).
+        // Identical tokens pile.
         if (card.isToken()) {
             entry.addProperty("token", true);
         }
         entry.addProperty("tapped", view.isTapped());
         entry.addProperty("faceDown", view.isFaceDown());
-        // Spec 0080 -- public facts about a permanent, whatever it is:
+        // Public facts about a permanent, whatever it is:
         // phased out (Forge's own flag), its regeneration shields waiting
         // (Card#getShieldCount: made by a Regenerate ability, used by a
         // destroy, gone at cleanup), and indestructible (the keyword Forge
@@ -188,7 +188,7 @@ public final class CardFacts {
             if (card.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) {
                 entry.addProperty("indestructible", true);
             }
-            // Spec 0101, row 7 -- "prevent the next N damage" waiting on it:
+            // "prevent the next N damage" waiting on it:
             // Forge's own total (GameEntityView#getPreventNextDamage, kept by
             // DamagePreventEffect and CardDamageTable). Public: announced.
             int preventNext = view.getPreventNextDamage();
@@ -196,7 +196,7 @@ public final class CardFacts {
                 entry.addProperty("preventNext", preventNext);
             }
         }
-        // Spec 0111 -- a soulbond pair: the partner's snapshot id (PROTO-001),
+        // A soulbond pair: the partner's snapshot id (PROTO-001),
         // from Forge's current pair (Card#getPairedWith), only while BOTH are
         // on the battlefield: a card that has left can keep its link for a
         // moment (GameAction keeps a real token's), and an id of a card
@@ -218,13 +218,13 @@ public final class CardFacts {
 
         if (!maySee) {
             // No identity of ANY kind. Not sent and then hidden
-            // (§6.42) — never serialised at all. That includes
+            // — never serialised at all. That includes
             // the things a board would like to draw: a
             // face-down creature's real power and toughness are
             // as hidden as its name, and sending them would let
             // anybody work out what it is.
             entry.addProperty("name", "Face-down");
-            // Owner decision 2026-10-20: a face-down CREATURE is shown
+            // The owner's choice: a face-down CREATURE is shown
             // as what the rules make public -- a nameless 2/2 creature,
             // with whatever has visibly happened to it (pumps, damage,
             // counters, combat). Forge's CURRENT state of a face-down
@@ -252,7 +252,7 @@ public final class CardFacts {
                 if (counters.size() > 0) {
                     entry.add("counters", counters);
                 }
-                // Spec 0186 -- what the rules make public of a face-down
+                // What the rules make public of a face-down
                 // permanent: the keywords of its face-down state and what
                 // effects gave it (a disguised card's ward {2}, a pump's
                 // trample), and its public states. Forge's current state IS
@@ -280,7 +280,7 @@ public final class CardFacts {
         }
 
         CardView.CardStateView state = view.getCurrentState();
-        // Spec 0205: a locked Room by its own name (only face-up cards reach here).
+        // A locked Room by its own name (only face-up cards reach here).
         String name = view.isFaceDown() ? state.getName() : CardNames.cardName(card);
         // §6.44's second measured failure: a face-down card's
         // name comes back EMPTY, and code that treated an empty
@@ -300,13 +300,13 @@ public final class CardFacts {
             }
         }
         entry.addProperty("name", name == null || name.isEmpty() ? "Face-down" : name);
-        // Spec 0230 (Phase 12 Decision 100) -- a card half or a flipped card:
+        // The owner's choice: a card half or a flipped card:
         // the whole card's name, which its picture is filed under, and
         // `flipped` for a flipped Kamigawa card (its own card upside down).
         if (!view.isFaceDown()) {
             CardNames.halfOf(entry, card);
         }
-        // Spec 0218 (Phase 12 Decision 92, Q5 A) -- the name a name sticker
+        // The owner's choice: the name a name sticker
         // changed: the close-up's "Printed name", and the server finds the
         // card's picture by it. Only for a card this viewer may identify.
         String printedName = view.isFaceDown() ? null : Stickers.printedName(card);
@@ -314,7 +314,7 @@ public final class CardFacts {
             entry.addProperty("printedName", printedName);
         }
 
-        // P6-BD, §6.33 — the PRINTING Forge built this card from: the
+        // The PRINTING Forge built this card from: the
         // set and collector number the import resolved, carried as
         // Forge holds it ("M10/242"). Identity, like the name, so only
         // for a card this viewer may identify (above). A token is not
@@ -327,7 +327,7 @@ public final class CardFacts {
             entry.addProperty("printing", paper.getEdition() + "/" + paper.getCollectorNumber());
         }
 
-        // §6.79, P6-BF — WHICH face is up, and which faces the card
+        // WHICH face is up, and which faces the card
         // has, for a card with more than one: a transforming card, a
         // split card, an adventurer, a Room. Forge's own state names
         // (Original, Backside, LeftSplit, Secondary...), so the
@@ -350,7 +350,7 @@ public final class CardFacts {
             JsonArray named = new JsonArray();
             faces.forEach(named::add);
             entry.add("faces", named);
-            // Spec 0083 (15 A) -- a Room on the battlefield: its doors still
+            // A Room on the battlefield: its doors still
             // locked, by name (Forge's own list), so the page draws a closed
             // door on that half and opens only that one as it unlocks.
             // Public, as the Room itself is.
@@ -375,7 +375,7 @@ public final class CardFacts {
         if (printed != null && !printed.isNoCost()) {
             entry.addProperty("manaCost", printed.toString());
         }
-        // Spec 0220 (Phase 12 Decision 95 S4 A) -- its rules text NOW, as
+        // The owner's choice: its rules text NOW, as
         // Forge's own client shows it (rulesText), for a card this viewer may
         // identify (above). The server keeps it only on a card it puts no
         // picture on (MatchArt `wearing` drops it), so the page is sent the
@@ -388,7 +388,7 @@ public final class CardFacts {
         if (state.isCreature()) {
             entry.addProperty("power", state.getPower());
             entry.addProperty("toughness", state.getToughness());
-            // Phase 9 W-19 -- before counters and effects, for the
+            // Before counters and effects, for the
             // close-up's "printed 2/3, now 4/5".
             entry.addProperty("basePower", card.getBasePower());
             entry.addProperty("baseToughness", card.getBaseToughness());
@@ -397,7 +397,7 @@ public final class CardFacts {
             // A creature that cannot attack yet looks identical
             // to one that can, and the difference decides turns.
             entry.addProperty("sick", view.isSick());
-            // Spec 0178 (Decision 49 D1) -- haste is shown only on the
+            // The owner's choice: haste is shown only on the
             // turn it matters: it came under its controller's control this
             // turn and haste lets it attack anyway. Sent only then.
             if (Marks.hasteMatters(card.isInPlay(), view.isFirstTurnControlled(), view.isSick())) {
@@ -407,11 +407,11 @@ public final class CardFacts {
             entry.addProperty("blocking", view.isBlocking());
         }
 
-        // §6.85, P6-AL — the keywords it has NOW, from Forge, after
+        // The keywords it has NOW, from Forge, after
         // every continuous effect: Humility takes Serra Angel's flying
         // away, an equipment gives one. The board shows these rather
         // than reading printed text, which is wrong exactly when it
-        // matters (§6.83). Forge's own titles ("Flying", "Protection
+        // matters. Forge's own titles ("Flying", "Protection
         // from red").
         JsonArray keywords = new JsonArray();
         for (forge.game.keyword.KeywordInterface keyword : card.getUnhiddenKeywords()) {
@@ -430,7 +430,7 @@ public final class CardFacts {
         if (keywords.size() > 0) {
             entry.add("keywords", keywords);
         }
-        // Spec 0085 (2 B) -- on the battlefield: the keywords it has that its
+        // On the battlefield: the keywords it has that its
         // face does not print (`gained`, Forge's titles, as above), a "can't
         // be blocked" it was given (`unblockable`), and, on a creature, that it
         // has lost all its abilities (`lostAbilities`: Humility). Public, as
@@ -440,10 +440,10 @@ public final class CardFacts {
             if (gained.size() > 0) {
                 entry.add("gained", gained);
             }
-            // Spec 0182 (Decision 50 D3) -- which card gives it which of
+            // The owner's choice: which card gives it which of
             // them, and which power and toughness: Forge's own records
             // (never guessed); a source in a hand or a library is not named.
-            // A card field, so the per-card update (P11-D4) sends it only
+            // A card field, so the per-card update sends it only
             // when it changes.
             JsonArray givenBy = Marks.givenBy(card);
             if (givenBy.size() > 0) {
@@ -455,7 +455,7 @@ public final class CardFacts {
             if (state.isCreature() && Marks.lostAll(card)) {
                 entry.addProperty("lostAbilities", true);
             }
-            // Spec 0186 -- its states the page draws as state sigils (States).
+            // Its states the page draws as state sigils (States).
             JsonObject states = States.of(card, seatOf, true);
             if (states != null) {
                 entry.add("states", states);
@@ -473,7 +473,7 @@ public final class CardFacts {
             entry.add("counters", counters);
         }
 
-        // Spec 0079, item 1 -- a copy (Clone, a token copy) says so, and
+        // A copy (Clone, a token copy) says so, and
         // which card it copied (`copyOf`, its id: stripped by HiddenIds if
         // that card is now somewhere this viewer cannot see), and whose
         // deck has the copied card's picture (`artOwner`, when not its own
@@ -513,13 +513,13 @@ public final class CardFacts {
         if (attachedTo != null) {
             entry.addProperty("attachedTo", "card:" + attachedTo.getId());
         }
-        // Spec 0100, item 6 -- an Aura on a PLAYER (a Curse): the seat it
+        // An Aura on a PLAYER (a Curse): the seat it
         // enchants. Public: it is on the battlefield, attached in view.
         if (card.getEntityAttachedTo() instanceof Player enchanted) {
             entry.addProperty("attachedToPlayer", seatOf.getOrDefault(enchanted, 0));
         }
 
-        // Spec 0058, item 8 -- the cards of a mutated creature, top first
+        // The cards of a mutated creature, top first
         // (Forge's getMergedCards order). Public: a mutated pile's cards are
         // face up on the table. Only reached for a card this viewer may
         // identify (above). Each carries what a picture is found by.
@@ -564,7 +564,7 @@ public final class CardFacts {
     }
 
     /**
-     * Spec 0215 -- a real card in the command zone with the companion keyword:
+     * A real card in the command zone with the companion keyword:
      * the companion the engine moved there at the game's start (it puts no
      * other companion there). Never one of the engine's own effect pieces.
      */
@@ -574,7 +574,7 @@ public final class CardFacts {
     }
 
     /**
-     * Phase 9 W-21 (Amendment 18) -- what a command-zone piece does, in
+     * What a command-zone piece does, in
      * Forge's own words, so the status tray's list can say it: an
      * emblem's abilities (Forge's card text, as its own clients show
      * it), or a dungeon's rooms -- each room's words and the rooms it
@@ -616,7 +616,7 @@ public final class CardFacts {
     }
 
     /**
-     * Spec 0220 (Decision 95 S4 A) -- a face-up card's rules text now: the
+     * The owner's choice: a face-up card's rules text now: the
      * face that is up's own text (CardStateView#getRulesText, the "Text$" a
      * few cards carry) and its abilities as Forge's own client shows them
      * (CardStateView#getAbilityText, kept by Forge on every change: given

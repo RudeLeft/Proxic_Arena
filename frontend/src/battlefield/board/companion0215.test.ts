@@ -1,8 +1,8 @@
-// Spec 0215 (Phase 12 Decision 90, S2 B) -- a companion waiting beside its
-// plate takes "one card's width beside each plate that has one" (Canvas 37),
+// The owner's choice: a companion waiting beside its
+// plate takes "one card's width beside each plate that has one",
 // and the table keeps its box clear (companion.ts, Geometry.companions):
 //
-// F-0215-V  at 1920x1080, 2560x1440 and 3840x2160 (laid out as drawn and at
+// at 1920x1080, 2560x1440 and 3840x2160 (laid out as drawn and at
 //           the screen's own size), with your bottom-right corner held (Leyline
 //           of Sanctity, creatures, artifacts, a full land row, tapped lands),
 //           with hands of 0-12 cards and pile fans
@@ -11,8 +11,8 @@
 //           the stack's cards and number badges, or the casting card's
 //           place with its pay row; and it stands on the table beside its
 //           plate, never under the rail.
-// F-0215-W  game.css draws the block companion.ts measures (one source).
-// F-0215-X  the sides passed to the board: a companion's owner's side.
+// game.css draws the block companion.ts measures (one source).
+// the sides passed to the board: a companion's owner's side.
 
 import { withLookTokens } from "../look/lookTokens";
 import { describe, expect, it } from "vitest";
@@ -228,7 +228,7 @@ function clearOf(
   return out;
 }
 
-describe("F-0215-V · the companion's column is kept clear", () => {
+describe("the companion's column is kept clear", () => {
   for (const screen of SCREENS)
     it(`${screen.width}x${screen.height}: neither companion meets a card, a hand, a fan, the stack or the pay row`, () => {
       const s = uiScaleFor(screen.height);
@@ -259,7 +259,7 @@ describe("F-0215-V · the companion's column is kept clear", () => {
       expect(withCompanions(g, {})).toBe(g);
       expect(stackLane(g)).toEqual({ top: -Infinity, bottom: Infinity });
       expect(handKeep(g, "opponent", 12)).toBe(12);
-      // Yours is clear of the corner buttons too (spec 0256).
+      // Yours is clear of the corner buttons too.
       const corner = cornerButtons(g);
       expect(handKeep(g, "viewer", 12)).toBeGreaterThan(corner.x + corner.w);
     }
@@ -274,7 +274,7 @@ describe("F-0215-V · the companion's column is kept clear", () => {
   });
 });
 
-describe("F-0215-W · game.css draws the block companion.ts measures", () => {
+describe("game.css draws the block companion.ts measures", () => {
   const css = withLookTokens(gameText("game.css"));
   const rule = (selector: string) => {
     const at = css.indexOf(`\n${selector} {`);
@@ -300,7 +300,7 @@ describe("F-0215-W · game.css draws the block companion.ts measures", () => {
   });
 });
 
-describe("F-0215-X · the sides the board keeps clear", () => {
+describe("the sides the board keeps clear", () => {
   const cardOf = (over: Record<string, unknown>) => over as never;
   it("a companion's owner's side", () => {
     expect(companionSides({ seat: 1, companions: [] })).toEqual({});

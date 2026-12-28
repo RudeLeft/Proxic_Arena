@@ -22,7 +22,7 @@ final class Modes {
     }
 
     /**
-     * Spec 0180b -- [chooser] controls [card]: a mode question about it is
+     * [chooser] controls [card]: a mode question about it is
      * its own (the card named, its id, what was paid).
      */
     static boolean choosesOwn(forge.game.card.Card card, Player chooser) {
@@ -30,7 +30,7 @@ final class Modes {
     }
 
     /**
-     * Spec 0180b -- a mode option's id: "mode:N:card:ID" when the chooser may
+     * A mode option's id: "mode:N:card:ID" when the chooser may
      * know the card's id, else "mode:N". A card in a hand or library is never
      * named to anyone but its controller (HiddenIds); one face up in a public
      * zone is everyone's.
@@ -43,9 +43,9 @@ final class Modes {
     }
 
     /**
-     * Spec 0180b -- the zones whose face-up cards anyone may be told the id
+     * The zones whose face-up cards anyone may be told the id
      * of. Not the stack zone: a spell being cast is still drawn in its
-     * caster's hand until it reaches the stack (spec 0173).
+     * caster's hand until it reaches the stack.
      */
     static boolean namesInZone(forge.game.zone.ZoneType zone) {
         return zone == forge.game.zone.ZoneType.Battlefield
@@ -55,7 +55,7 @@ final class Modes {
     }
 
     /**
-     * Spec 0180 (Decision 55) -- may this mode question be backed out of?
+     * The owner's choice: may this mode question be backed out of?
      * Only the caster's first, required pick of a spell or ability they are
      * casting from priority ([castCardId], -1 when none). Never a triggered
      * ability (a modal trigger, even one put on the stack while the spell is
@@ -76,7 +76,7 @@ final class Modes {
     }
 
     /**
-     * "Choose one —" — PHASE_06 §6.50, FORGE-RULE.
+     * "Choose one —" §6.50, FORGE-RULE.
      *
      * Modal cards: Abrade either destroys an artifact or burns a
      * creature, and which one is the entire decision the card
@@ -107,11 +107,11 @@ final class Modes {
         if (possible == null || possible.isEmpty()) {
             return null;
         }
-        // Spec 0104 (owner, Q1 A) -- no shortcut: Izzet Charm with nothing
+        // The owner's choice: no shortcut: Izzet Charm with nothing
         // to counter and no small creature offers one mode, and that mode
         // is asked, lit alone. When the card's own text takes every mode
-        // the modes are still asked one by one (decision default, spec
-        // 0104), so the player sees and clicks each.
+        // the modes are still asked one by one (decision default)
+        // , so the player sees and clicks each.
 
         List<forge.game.spellability.AbilitySub> remaining =
                 new java.util.ArrayList<>(possible);
@@ -134,9 +134,9 @@ final class Modes {
                     new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (forge.game.spellability.AbilitySub mode : remaining) {
-                // §6.46 — typed, and indexed because two modes of
+                // Typed, and indexed because two modes of
                 // one card can read the same and still be distinct.
-                // Spec 0180b -- the card's id only when the chooser may know
+                // The card's id only when the chooser may know
                 // it: Library of Lat-Nam's opponent picks while it is still
                 // in its caster's hand.
                 String id = modeId(byId.size(), sa.getHostCard(), player);
@@ -146,7 +146,7 @@ final class Modes {
 
             // The first `min` cannot be declined; the rest can.
             boolean mandatory = round < min;
-            // Spec 0180 (Decision 55) -- except that the caster may cancel
+            // The owner's choice: except that the caster may cancel
             // the cast at its first pick: then "no" backs out of the spell.
             boolean cancels = cancelsAtModes(sa, player, seat.castingAtPriority, round, min);
             String prompt = mandatory
@@ -155,13 +155,13 @@ final class Modes {
                             + ", or pass to take no more.";
 
             forge.game.spellability.AbilitySub picked;
-            // Phase 9 Amendment 21: how many, so the window can count and
+            // How many, so the window can count and
             // the player can tick them all at once.
             com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
             seat.host.questionFacts.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint, possible));
-            // Spec 0173 (Decision 35) -- which card the modes are for, so the
+            // The owner's choice: which card the modes are for, so the
             // window points at it (Abrade in the hand, lifted, before it is cast).
-            // Spec 0180b -- another player's card is named as this chooser may
+            // Another player's card is named as this chooser may
             // know it (never its id while it is in a hand, nor its payment).
             seat.host.questionFacts.offerSubject(sa, choosesOwn(sa.getHostCard(), player) ? null : player.getView());
             if (cancels) {
@@ -178,7 +178,7 @@ final class Modes {
                                 prompt,
                                 pending -> seat.host.publishDecision(pending, labels));
                 if (cancels && DecisionGate.PASS.equals(choice)) {
-                    // Spec 0180 -- Cancel: the card stays in hand, nothing paid.
+                    // Cancel: the card stays in hand, nothing paid.
                     throw new MatchController.ModeCancelled();
                 }
                 if (DecisionGate.PASS.equals(choice)) {
@@ -218,7 +218,7 @@ final class Modes {
     }
 
     /**
-     * Phase 9 Amendment 21 -- a mode question's count: how many modes in
+     * A mode question's count: how many modes in
      * all (`num`; for paw prints, the budget), how many at least, how many
      * chosen so far and which, whether a mode may be taken again, each
      * offered mode's paw prints, and the escalate cost (each mode beyond
@@ -229,7 +229,7 @@ final class Modes {
             List<forge.game.spellability.AbilitySub> chosen, int min, int num, boolean allowRepeat,
             int spentPawprint, List<forge.game.spellability.AbilitySub> possible) {
         com.google.gson.JsonObject modes = new com.google.gson.JsonObject();
-        // Spec 0258 item 2 (Decision 125) -- a printed mode the rules leave
+        // The owner's choice: a printed mode the rules leave
         // out (Cryptic Command's "Counter target spell" with nothing on the
         // stack) still stands in its place, greyed, with why: `at` is how many
         // offered modes come before it.
@@ -258,7 +258,7 @@ final class Modes {
             modes.addProperty("spent", spentPawprint);
         }
         com.google.gson.JsonArray picked = new com.google.gson.JsonArray();
-        // Spec 0113 -- trimmed, as the option labels are (Forge leaves a trailing space).
+        // Trimmed, as the option labels are (Forge leaves a trailing space).
         chosen.forEach(mode -> picked.add(PlainWords.tidy(mode.toUnsuppressedString())));
         modes.add("chosen", picked);
         com.google.gson.JsonArray costs = new com.google.gson.JsonArray();
@@ -281,7 +281,7 @@ final class Modes {
     }
 
     /**
-     * Spec 0258 item 2 -- why a printed mode can't be chosen, in the card's
+     * Why a printed mode can't be chosen, in the card's
      * own words: "Counter target spell." -> "No spell to counter", "Return
      * target permanent to its owner's hand." -> "No permanent to return". A
      * mode Forge left out for another reason (chosen before, the card's own

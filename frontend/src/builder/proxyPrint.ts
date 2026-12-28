@@ -1,4 +1,4 @@
-// Spec 0279 (Phase 13 step 9, Decision 155, Canvas 81) -- Print proxies:
+// The owner's choice: Print proxies:
 // the plan of a deck's print sheet, the print job and its PDF.
 //
 // UI-free. The server reads the deck (a working deck's lines as the page

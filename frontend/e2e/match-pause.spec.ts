@@ -1,4 +1,4 @@
-// Spec 0120 (F-0120-F, F-0120-J, TEST-012) -- the game pauses while a
+// (TEST-012) the game pauses while a
 // player's connection is down, in a real game on the local stack.
 //
 // One game of the green deck between the two local accounts, both pages
@@ -11,7 +11,7 @@
 //  1. A silent drop: the server's 2 s pings go unanswered and it closes the
 //     guest's connection when one has had no pong for 5 s: the host is told
 //     MATCH_PAUSED 5-7 s after the line died (measured), and 1.5 s later shows the look: the dim,
-//     "Game paused / <guest> dropped · 0:0N" (spec 0255), the plate's
+//     "Game paused / <guest> dropped · 0:0N", the plate's
 //     "Dropped", the window. While paused no move is made by anybody: the
 //     host's bot tries (real clicks), and a raw answer sent on the host's
 //     socket is refused with PAUSED. The spectator sees the words and the
@@ -186,7 +186,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     expect(pausedIn).toBeLessThan(8_000);
     const paused = host.locator('[data-paused="dropped"]');
     await expect(paused).toBeVisible({ timeout: 3_000 });
-    // Spec 0255: "Game paused / Pat dropped · 0:04", the whole sentence in its note.
+    // "Game paused / Pat dropped · 0:04", the whole sentence in its note.
     await expect(paused).toContainText("Game paused");
     await expect(paused).toContainText(new RegExp(`${guestName} dropped · 0:0\\d`));
     await expect(paused).toHaveAttribute(
@@ -199,7 +199,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
       has: host.locator(".gs-win-title", { hasText: `${guestName}'s connection dropped` }),
     });
     await expect(window).toContainText(`The game is paused until ${guestName} is back.`);
-    // The window's footer: "Peek · or hold Space" on one line (F-0120-I).
+    // The window's footer: "Peek · or hold Space" on one line.
     const hint = window.locator(".gs-win-peek-hint");
     const hintBox = (await hint.boundingBox())!;
     const peekBox = (await window.locator(".gs-peek-btn").boundingBox())!;

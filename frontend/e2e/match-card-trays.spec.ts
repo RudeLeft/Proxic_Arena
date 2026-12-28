@@ -1,4 +1,4 @@
-// The card trays, in a real game, through the page -- PHASE_09 group 3
+// The card trays, in a real game, through the page group 3
 // (W-07..W-10, owner 2026-11-01, canvas
 // https://claude.ai/artifact/YYJjyLHDPYwmv5cRyxCDSR).
 //
@@ -7,7 +7,7 @@
 //           Ponder's "Shuffle instead" and Done answer its shuffle
 //           question too; Impulse's rest has "Any order". Brainstorm's
 //           two are picked in the hand (gems, Done), then its order
-//           window asks (spec 0264 item 3).
+//           window asks.
 //   rows    Preordain, Opt: two rows (match-surveil.spec.ts tests them
 //           fully); here only that they are the tray.
 //   hidden  Demonic Tutor, Impulse, Evolving Wilds, Thoughtseize: one
@@ -70,7 +70,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
   const seen = new Set<string>();
   const snap = shooter("test-results/seen", { prefix: "trays-", once: true });
   const trayShot = async (page: Page, key: string) => {
-    // The cast card's flight to the stack (spec 0044) is over in a moment:
+    // The cast card's flight to the stack is over in a moment:
     // the tray is shown settled, and a cast card that stays is a fault.
     await expect(page.locator(".gs-cast"), "no cast card left beside the stack").toHaveCount(0, {
       timeout: 3_000,
@@ -83,7 +83,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, all five trays
+    // DEALT (P11 test sweep, habit 2). Undealt, all five trays
     // had to come from whatever the bots drew inside 13 minutes. Each seat
     // opens with lands of both colours, Ponder, Preordain, Demonic Tutor and
     // Brainstorm, and draws lands, Fact or Fiction (the split and the piles)
@@ -105,7 +105,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
         // The old scry box is gone for good.
@@ -172,8 +172,8 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
               await click(anyOrder);
               continue;
             }
-            // Clicked in reverse: each gets the next gold gem. Spec 0177
-            // (Decision 42): the last one is clicked too, and Done waits for it.
+            // Clicked in reverse: each gets the next gold gem.
+            // The owner's choice: the last one is clicked too, and Done waits for it.
             const count = await tiles.count();
             for (let i = count - 1; i >= 1; i--) await click(tiles.nth(i));
             await expect(tray.getByRole("button", { name: "Done" }), "not yet").toBeDisabled();
@@ -201,7 +201,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
           seen.add("hidden");
           seen.add(`hidden-${kind}`);
           await trayShot(page, `hidden-${asking.replace(/[^a-z]+/gi, "_") || kind}`);
-          // A pick can be taken back (spec 0264 item 3), so only a card without its gem is
+          // A pick can be taken back, so only a card without its gem is
           // picked: in the window, else in the hand (Brainstorm's put-back); then Done.
           const pick = tray.locator("button.gs-win-tile:not(:disabled):not(:has(.bf-gem))");
           const inHand = page.locator(

@@ -10,12 +10,12 @@ import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.directoryEntry
 import java.util.UUID
 
-// Rooms, as an administrator sees them — PHASE_07 §7.67.
+// Rooms, as an administrator sees them
 //
-// The same list everybody sees (§7.64), plus when somebody last did
+// The same list everybody sees, plus when somebody last did
 // anything in each, and one action: FORCE CLOSE. A room with a match
 // running has the match ended first, with NO WINNER, exactly as
-// Abandon ends one (§6.17 TERMINATED, §6.153): an administrator ending a game is
+// Abandon ends one (§6.17 TERMINATED): an administrator ending a game is
 // not anybody conceding. Both players are then told the room closed
 // and that an administrator closed it.
 
@@ -37,7 +37,7 @@ data class ServerStateView(
     val forgeWorker: String,
     val gamesRunning: Int,
     val uptimeSeconds: Long,
-    /** Spec 0155 — the Discord line. */
+    /** The Discord line. */
     val discord: net.barnflix.proxic.discord.DiscordStatusView =
         net.barnflix.proxic.discord
             .DiscordStatusView("NOT_SET_UP"),

@@ -19,7 +19,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
-// Spec 0156 — Link Discord (the Account page's Discord panel) and the move a
+// Link Discord (the Account page's Discord panel) and the move a
 // Join voice click asks for. Every route is under /api/voice, so the session
 // and CSRF gate covers it (GUARDED_API); each acts for the signed-in player
 // only, and never says anything about anybody else.

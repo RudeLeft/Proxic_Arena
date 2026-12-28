@@ -1,7 +1,7 @@
-// The one live connection a signed-in page holds — PHASE_07 §7.62.
+// The one live connection a signed-in page holds
 //
 // /ws/user carries presence, invitations, room changes and lobby chat
-// (Phase 5). It used to be opened by the Lobby page alone, so a player
+// . It used to be opened by the Lobby page alone, so a player
 // browsing the Deck Depot showed as offline and an invitation sent to
 // them waited unseen. It now lives in the shell around every signed-in
 // page: opened once at sign-in, kept across page changes, closed at
@@ -41,13 +41,13 @@ export function LobbyConnectionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     latest.current = lobby;
   }, [lobby]);
-  // P11-E2 — the socket's list is the truth about avatars; kept for the tab,
+  // The socket's list is the truth about avatars; kept for the tab,
   // so the next page (or a reload) draws the right faces before it lands.
   const players = lobby.players;
   useEffect(() => {
     if (players.length > 0) learnAvatars(players.map((p) => [p.userId, p.avatar] as const));
   }, [players]);
-  // P11-E5 -- and the room's seats say theirs (the room data carries them).
+  // And the room's seats say theirs (the room data carries them).
   const members = lobby.room?.members;
   useEffect(() => {
     if (members)
@@ -57,16 +57,16 @@ export function LobbyConnectionProvider({ children }: { children: ReactNode }) {
   }, [members]);
 
   useEffect(() => {
-    // Spec 0009 — away or back, said only when it changes; said again
+    // Away or back, said only when it changes; said again
     // after a reconnect, which the server sees as a fresh, active tab.
     let away = false;
     const opened = connectLobby(lobbyUrl(), setLobbyState, WebSocket, {
-      // P11-E5 -- the connection main.tsx opened beside "who am I", if any.
+      // The connection main.tsx opened beside "who am I", if any.
       first: takeEarlySocket,
       onReopen: () => {
         if (away) opened.send({ type: "ACTIVITY", away: true });
         void catchUp(setLobbyState, () => latest.current);
-        // Spec 0060 -- pictures that failed while it was away try again now.
+        // Pictures that failed while it was away try again now.
         window.dispatchEvent(new Event(PAGE_RECONNECTED));
       },
     });

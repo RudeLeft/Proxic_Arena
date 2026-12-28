@@ -7,7 +7,6 @@ import java.util.UUID
 import javax.sql.DataSource
 
 // Reacting to deck access changing underneath a room.
-// PHASE_05 §5.50, §5.51.
 //
 // Its own class rather than another method on RoomService, and not
 // only because detekt counted. Everything in RoomService is
@@ -30,7 +29,7 @@ class RoomDeckWatch(
     private val store = RoomStore(dataSource)
 
     /**
-     * §5.51 — re-check one USER's room after their access changed.
+     * Re-check one USER's room after their access changed.
      *
      * The shape a share revocation has: the Deck Depot knows whose
      * access just went away, not which room they are sitting in.
@@ -43,7 +42,7 @@ class RoomDeckWatch(
     }
 
     /**
-     * §5.50, §5.52 — a deck is about to be deleted.
+     * A deck is about to be deleted.
      *
      * Called BEFORE the delete, and clears by DECK ID rather than by
      * asking `canUseDeck`. That distinction is the whole method:
@@ -73,7 +72,7 @@ class RoomDeckWatch(
 
     /**
      * A selection went, so a game prepared with it can't start: the room is
-     * OPEN again, as when a player leaves one. Spec 0241 -- it stayed
+     * OPEN again, as when a player leaves one. It stayed
      * READY_FOR_MATCH with a setup holding the deck: Start match was offered
      * and refused, and the prepared seat's hold on the deck (ON DELETE
      * RESTRICT) made deleting it fail.
@@ -91,14 +90,14 @@ class RoomDeckWatch(
         return store.load(connection, roomId)
     }
 
-    /** PHASE_07 §7.65 — the active rooms where somebody has this deck selected, unchanged. */
+    /** The active rooms where somebody has this deck selected, unchanged. */
     fun roomsHolding(deckId: UUID): List<Room> =
         store.withConnection { connection ->
             seatsHolding(connection, deckId).keys.mapNotNull { store.load(connection, it) }
         }
 
     /**
-     * §5.50, §5.51 — re-check every selection in a room.
+     * Re-check every selection in a room.
      *
      * Called when something outside the room changes deck access: a
      * share revoked, a deck deleted, an account disabled. A member
@@ -134,7 +133,7 @@ class RoomDeckWatch(
 }
 
 /**
- * The Deck Depot telling rooms that access changed — §5.50, §5.51.
+ * The Deck Depot telling rooms that access changed
  *
  * Implements the `deck` package's listener, so the Deck Depot never
  * learns what a room is. The two cases are opposite in time and the
@@ -145,7 +144,7 @@ class RoomDeckAccess(
     private val watch: RoomDeckWatch,
     private val announcer: RoomAnnouncer,
     private val sharing: DeckRecipients,
-    /** P11-E10 — the Hall shows a deck's icon and keeps its games: told when either changes. */
+    /** The Hall shows a deck's icon and keeps its games: told when either changes. */
     private val hallChanged: () -> Unit = {},
 ) : DeckAccessListener {
     override suspend fun deckAccessChanged(
@@ -162,14 +161,14 @@ class RoomDeckAccess(
                 sharing.possibleHolders(deckId).mapNotNull { watch.revalidateUser(it) }
             }
 
-        // §5.51 — and they find out, rather than discovering it when
+        // And they find out, rather than discovering it when
         // the host cannot start the match.
         for (room in changed) announcer.roomChanged(room)
     }
 
     override suspend fun deckShown(deckId: UUID) = hallChanged()
 
-    // PHASE_07 §7.65 — re-sent at the same revision: a rename is not
+    // Re-sent at the same revision: a rename is not
     // a change to the room, and bumping the revision would turn away
     // a host's Start match that was already on its way.
     override suspend fun deckRenamed(deckId: UUID) {

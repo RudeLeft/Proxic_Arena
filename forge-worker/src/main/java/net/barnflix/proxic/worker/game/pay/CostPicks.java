@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0070 -- a cost paid by picking cards one at a time says, with every
+ * A cost paid by picking cards one at a time says, with every
  * pick question, which cards are picked so far and what the cost does to
  * them, so the page can mark each at once (a Ribbon: TAP, SACRIFICE ...;
  * a card picked to tap leans as a tapped card does). And a picked card can
@@ -39,7 +39,7 @@ public final class CostPicks {
     static final String UNPICK = "unpick:";
 
     /**
-     * Spec 0175 (Phase 12 Standard 4 item 3, Decision 37) -- "Done": the one
+     * The owner's choice: "Done": the one
      * answer that ends a question needing several picks once the count is
      * reached. Several picks are never sent at the count by themselves: the
      * last question asks for Done, and a pick can still be taken back
@@ -48,10 +48,10 @@ public final class CostPicks {
     public static final String DONE = "picks:done";
 
     /**
-     * Spec 0175 -- whether a question needing [most] picks, [chosen] of them
+     * Whether a question needing [most] picks, [chosen] of them
      * chosen and nothing more to choose ([full]), waits for Done: several
      * may be picked (most above one) and at least one is. One pick needed
-     * is answered by its click (Decision 37).
+     * is answered by its click (the owner's choice).
      */
     public static boolean waitsForDone(int most, int chosen, boolean full) {
         return most > 1 && chosen > 0 && full;
@@ -78,7 +78,7 @@ public final class CostPicks {
     static final Pay GAIN_CONTROL = new Pay("GIVE", "other", false);
 
     /**
-     * Spec 0176 (Standard 4 item 3, Decision 37) -- the other questions that
+     * The owner's choice: the other questions that
      * list cards one at a time: picked cards are held and signed, and Done
      * comes at the count (CardPicks's pickSeveral). The sign is the
      * plain dot ("other"), a revealed or spliced card the reveal's.
@@ -88,7 +88,7 @@ public final class CostPicks {
     public static final Pay SPLICE = new Pay("SPLICE", "reveal", false);
     public static final Pay CRANK = new Pay("CRANK", "other", false);
     /**
-     * Spec 0183 (Decision 54) -- a permanent tapped for mana while paying:
+     * The owner's choice: a permanent tapped for mana while paying:
      * the TAP sign, not leaning (it is tapped already); clicked again, it
      * is taken back (ManaPayment).
      */
@@ -119,7 +119,7 @@ public final class CostPicks {
     }
 
     /**
-     * Spec 0071 -- a window's picks (Escape's "exile five other cards from
+     * A window's picks (Escape's "exile five other cards from
      * your graveyard", Delve, "up to N" from a search) that have no cost
      * class: the sign is where the cards go. Exile the star, a hand or a
      * library their signs; a graveyard has no sign of its own in 0070 (as
@@ -139,7 +139,7 @@ public final class CostPicks {
     }
 
     /**
-     * Spec 0071 -- whether a window's one-at-a-time picks (the worker's
+     * Whether a window's one-at-a-time picks (the worker's
      * pickSeveral, from chooseEntitiesForEffect) carry the picks so far and
      * take a pick back. Not when at most one can be picked (the one pick
      * ends the question: nothing is left on screen to take back), not when
@@ -147,8 +147,8 @@ public final class CostPicks {
      * window that already lays picks out itself: Fact or Fiction's split (a
      * pick moves a card between the piles). Nothing Forge acts on happens
      * between the picks -- the list goes to Forge only when the picking is
-     * over -- so every other pick can be taken back. Spec 0264 item 3
-     * (Decision 131 Q4 A): Brainstorm's put-back too -- gems, a take-back and
+     * over -- so every other pick can be taken back.
+     * The owner's choice: Brainstorm's put-back too -- gems, a take-back and
      * Done, then the order window (it was numbered in the hand and sent on
      * the second click).
      *
@@ -226,7 +226,7 @@ public final class CostPicks {
     }
 
     /**
-     * Spec 0175 (Decision 36) -- the same, with how many the question needs:
+     * The owner's choice: the same, with how many the question needs:
      * at least [least], at most [most] ("1 of 2" in the window). Facts from
      * the loop asking, never read from the words.
      */
@@ -237,7 +237,7 @@ public final class CostPicks {
         return out;
     }
 
-    /** Spec 0175 -- "least" and "most" on a picking. */
+    /** "least" and "most" on a picking. */
     static JsonObject counted(JsonObject picking, int least, int most) {
         picking.addProperty("least", Math.max(0, least));
         picking.addProperty("most", Math.max(0, most));
@@ -245,7 +245,7 @@ public final class CostPicks {
     }
 
     /**
-     * Spec 0071 -- what is still offered: [options] in Forge's order without
+     * What is still offered: [options] in Forge's order without
      * [chosen], so a card taken back is offered again where it was.
      */
     public static <T> List<T> left(Iterable<T> options, Collection<T> chosen) {

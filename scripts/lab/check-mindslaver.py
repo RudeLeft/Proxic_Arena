@@ -1,4 +1,4 @@
-"""Mindslaver: one player answers for another. P6-U.
+"""Mindslaver: one player answers for another.
 
 PHASE_06 §6.37, §6.38, acceptance P6-U. Required evidence: a run.
 
@@ -97,8 +97,8 @@ found = {
 }
 probing = None                    # a controlled question being probed
 per_revision = {}                 # (seat, stateRevision) -> snapshots sent
-marks = []                        # spec 0102: (seat, turn, activeSeat, controlledBy, controlledFrom) of Bob's entry
-told = {1: [], 2: []}             # spec 0102: each seat's "playing your turn" windows
+marks = []                        # (seat, turn, activeSeat, controlledBy, controlledFrom) of Bob's entry
+told = {1: [], 2: []}             # Each seat's "playing your turn" windows
 seat2_during = 0                  # snapshots seat 2 got while controlled
 controlled_turn = None
 
@@ -235,7 +235,7 @@ if seat2_during == 0:
     problems.append("the controlled player received no snapshots of their own during control")
 if not found["after"]:
     problems.append("seat 2 never answered its own question again after the controlled turn")
-# Spec 0102, item 2 -- controlledBy on Bob's entry: during his controlled turn
+# controlledBy on Bob's entry: during his controlled turn
 # only, on both seats' boards, with the card that did it.
 during = [m for m in marks if m[1] == controlled_turn and m[2] == 2]
 for seat in (1, 2):

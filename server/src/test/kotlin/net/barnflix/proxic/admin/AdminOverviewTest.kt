@@ -41,7 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * P11-E7 — the Admin page reads only the open tab's list, and its tiles and
+ * The Admin page reads only the open tab's list, and its tiles and
  * tab counts from one small answer: the same numbers it counted itself from
  * all seven lists (`overview.ts`, `signIns.ts`). Who may read it
  * is in AdminApiTest's every-route test.
@@ -149,7 +149,7 @@ class AdminOverviewTest {
             for ((key, value) in expected) assertEquals(value, n[key].toString(), key)
             assertTrue(n["server"].toString().contains("\"database\":\"PostgreSQL 18"), n.toString())
 
-            // Spec 0139: an invitation not yet answered is counted for the Accounts section.
+            // An invitation not yet answered is counted for the Accounts section.
             val invited =
                 client.post("/api/admin/invites") {
                     header(HttpHeaders.Cookie, cookies)
@@ -173,7 +173,7 @@ class AdminOverviewTest {
             assertEquals(HttpStatusCode.BadRequest, overview(cookies, csrf, "?since=yesterday").status)
         }
 
-    /** F-0241-F (C30) -- a busy day: more than the lists hold (50 games, 200 sign-ins, 50 invitations). */
+    /** A busy day: more than the lists hold (50 games, 200 sign-ins, 50 invitations). */
     @Test
     fun `a busy day is counted whole, not only as far as the lists go`() =
         testApplication {

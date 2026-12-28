@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0181 (Phase 12 Standard 5 items 5 and 6; Decision 46 E3 A and its
-// red side answer) -- the readable pile:
-// F-0181-A the red edge, F-0181-C (since spec 0190 no arrows; nothing moves
-// on pointing), (F-0181-B, each strip's words: gone with the strip, spec 0261),
-// F-0181-E what does not fit is counted (since spec 0245
+// (Decision 46 E3 A and its
+// red side answer) the readable pile:
+// the red edge, (since spec 0190 no arrows; nothing moves
+// on pointing), (each strip's words: gone with the strip),
+// what does not fit is counted (since spec 0245
 // on an arrow mark, and it rolls: fixes0245.test.tsx). The real-click
-// game is `e2e/match-stack-read.spec.ts` (F-0181-F).
+// game is `e2e/match-stack-read.spec.ts`.
 
 import { withLookTokens } from "../look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
@@ -104,7 +104,7 @@ function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> =
 const slotOf = (c: Element, id: string) =>
   c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-stack-slot")!;
 
-describe("F-0181-A · theirs red", () => {
+describe("theirs red", () => {
   it("the other player's items wear a red edge (their aim's colour), yours gold", () => {
     const css = withLookTokens(gameText("battlefield.css"));
     expect(css).toMatch(/\.bf-stack-theirs \{\s*outline: 2px solid var\(--c-theirs\);/);
@@ -115,10 +115,10 @@ describe("F-0181-A · theirs red", () => {
   });
 });
 
-// Spec 0190 (Phase 12 Decision 62) overturned 0181's "every item's arrow":
+// Spec 0190 (the owner's choice) overturned 0181's "every item's arrow":
 // no stack card draws a beam or a stud; the focused item's targets wear the
 // pointer (fixes0190.test.tsx). Pointing still moves nothing.
-describe("F-0181-C · no item's arrow (0190); pointing moves nothing", () => {
+describe("no item's arrow (0190); pointing moves nothing", () => {
   it("no arrow and no stud on any item; the front's target wears the pointer", () => {
     const c = render(board(pile)).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
@@ -150,7 +150,7 @@ describe("F-0181-C · no item's arrow (0190); pointing moves nothing", () => {
   });
 });
 
-describe("F-0181-E · what does not fit is counted", () => {
+describe("what does not fit is counted", () => {
   it("past the name bars that fit, an arrow mark says how many more", () => {
     const many: StackView[] = Array.from({ length: 12 }, (_, i) => ({
       ...theirShock,
@@ -169,7 +169,7 @@ describe("F-0181-E · what does not fit is counted", () => {
   });
 });
 
-describe("F-0189-D · Decision 58: no whose-only line on a stack card", () => {
+describe("no whose-only line on a stack card", () => {
   const noTarget = (seat: number, id: string): StackView => ({
     ...trigger,
     id,

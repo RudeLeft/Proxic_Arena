@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import net.barnflix.proxic.match.board.SNAPSHOT_TYPE
 
-// P11-D6 (spec 0119, catch-up after a stall; owner 2026-11-26, "Approve both").
+// P11-D6 (catch-up after a stall; owner 2026-11-26, "Approve both").
 //
 // A page whose connection dropped comes back saying which board it holds
 // (`?resume=<gameEpoch>.<stateRevision>`, its delta base). Before this, a
@@ -21,14 +21,14 @@ import net.barnflix.proxic.match.board.SNAPSHOT_TYPE
 // connection has no base; then deltas, D4's one rule). The page replays them
 // (catchUp.ts), or jumps to now past its limit.
 //
-// Hidden information (P11-R4): a seat's list holds only messages that seat
+// Hidden information: a seat's list holds only messages that seat
 // was sent; a resume reads only its own seat's list (MatchResume.kt playerResume: the seat is
 // the session's, never the page's). The public view's list is the
 // spectators'. Nothing is built from the whole game or another seat's view.
 // Kept across Karn's restart (each board has its own gameEpoch); dropped with
 // the match (it lives in LiveMatch).
 
-/** P11-D6 -- how many boards each seat keeps for a resume (spec 0119: 40; the page's limit is 20). */
+/** How many boards each seat keeps for a resume (40; the page's limit is 20). */
 const val REPLAY_KEPT = 40
 
 /** Where a resume starts: the board the page holds, by game and revision. */
@@ -41,7 +41,7 @@ data class ResumePoint(
          * The socket address's `resume=<gameEpoch>.<stateRevision>`, or null
          * when absent or malformed (two whole numbers, nothing else). A
          * number is only ever used to choose among this seat's own kept
-         * boards (§6.100): a wrong one costs the page a whole board.
+         * boards: a wrong one costs the page a whole board.
          */
         fun parse(text: String?): ResumePoint? {
             if (text == null || text.length > MAX_RESUME_TEXT) return null

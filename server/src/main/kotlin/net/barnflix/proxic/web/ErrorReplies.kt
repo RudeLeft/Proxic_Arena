@@ -7,7 +7,7 @@ import io.ktor.server.response.respond
 import net.barnflix.proxic.base.PlayerWords
 
 /**
- * Spec 0229 (Phase 12 Decision 99) -- the one way the server says no.
+ * The owner's choice: the one way the server says no.
  *
  * Every error reply goes through [respondError] (or, where the answer is
  * written by hand, [errorReply]): the code a page branches on, the words a
@@ -24,7 +24,7 @@ fun ApplicationCall.errorReply(
     detail: String,
 ): ErrorResponse = ErrorResponse(errorCode = code, detail = detail, requestId = callId)
 
-/** Answer [status] with [code] and [detail] (§1.44), carrying this call's request id. */
+/** Answer [status] with [code] and [detail], carrying this call's request id. */
 suspend fun ApplicationCall.respondError(
     status: HttpStatusCode,
     code: String,
@@ -48,7 +48,7 @@ data class Refusal(
 )
 
 /**
- * The sentences more than one route says (spec 0229): one situation, one
+ * The sentences more than one route says: one situation, one
  * sentence, in the player words of docs/game/PLAYER_WORDS.md.
  */
 object ErrorWords {
@@ -70,7 +70,7 @@ object ErrorWords {
 
     /**
      * §3.46's answer to too many password guesses: signing in and the Account page's password. The
-     * owner's approved words (spec 0114, W2-114).
+     * owner's approved words (W2-114).
      */
     fun tooManySignIns(seconds: Long): String =
         "Too many sign-in attempts. Try again in ${PlayerWords.waitWords(seconds)}."

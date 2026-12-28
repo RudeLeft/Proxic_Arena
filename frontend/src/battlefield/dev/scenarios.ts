@@ -1,4 +1,4 @@
-// Named battlefields — spec 0040. The ten boards the owner chose the layout
+// Named battlefields. The ten boards the owner chose the layout
 // on (the Busy Board Lab canvas), from a quiet turn 3 to a Commander-size
 // table, so the layout's tests and the dev page (`/dev/board?scenario=`)
 // keep looking at the same boards. Nothing here is a game.
@@ -250,7 +250,7 @@ const SCENARIOS: Record<string, { label: string; you: SideSpec; them: SideSpec }
 export const SCENARIO_NAMES = Object.keys(SCENARIOS);
 
 /**
- * Spec 0059 -- two more boards for the dev page only (not the owner's ten,
+ * Two more boards for the dev page only (not the owner's ten,
  * so not in SCENARIO_NAMES): the canvas "table-1107"'s. With `&combat=1`
  * the dev page makes their attackers attack (DevBoardPage). Spec 0063 added
  * a third, `arrows` (below).
@@ -291,7 +291,7 @@ const DEV_BOARDS: Record<string, { label: string; you: SideSpec; them: SideSpec 
     },
     them: { lands: [["Plains", 4]], creatures: ["Serra Angel", "White Knight"] },
   },
-  // Spec 0063 -- the canvas "arrows-1107"'s board: two Grizzly Bears (one
+  // The canvas "arrows-1107"'s board: two Grizzly Bears (one
   // card, "×2"), a Hill Giant, Llanowar Elves and a Raging Goblin attack
   // (`&pw=1`: the Goblin at Chandra); `&blocked=N` has Bob block.
   arrows: {

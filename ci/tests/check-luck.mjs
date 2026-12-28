@@ -1,6 +1,6 @@
-// No scripted game left to luck (spec 0271, Decision 148). A test game is a real game: the deck
+// No scripted game left to luck (the owner's choice). A test game is a real game: the deck
 // is shuffled and a die roll decides who goes first. 14 of the 32 CI flakes in 2026-12-11..23
-// (Canvas 74) were a game whose test needed a card, or a seat first, and got it only by luck.
+// were a game whose test needed a card, or a seat first, and got it only by luck.
 //
 //   node ci/tests/check-luck.mjs              every browser game and Mechanics Lab scenario
 //   node ci/tests/check-luck.mjs --self-test

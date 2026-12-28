@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0103, items 1-2 (owner option A, 2026-11-18) -- a report card's link
+ * The owner's choice: a report card's link
  * to the card on the table (`table`) reaches a reader only while that
  * reader's own board shows the card: never a card on the stack only, never
  * one in a hidden zone (a library, the other player's hand).

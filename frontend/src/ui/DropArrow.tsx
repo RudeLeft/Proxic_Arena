@@ -1,4 +1,4 @@
-// Spec 0267 item 7 (Phase 12 Decision 138 Q6, B-19) -- the pages' drop-down
+// The owner's choice: the pages' drop-down
 // arrow, drawn once (Standard 2 item 17: "one drop-down arrow"). It sits in a
 // `.pa-select-wrap` beside its <select>; ui.css places and strokes it.
 

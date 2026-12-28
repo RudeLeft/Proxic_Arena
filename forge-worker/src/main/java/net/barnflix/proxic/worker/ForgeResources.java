@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Resource availability verification — PHASE_01 §1.64.
+ * Resource availability verification
  *
  * Phase 0A established the exact bootstrap order and, more usefully,
  * which missing inputs fail LATE and confusingly rather than early:

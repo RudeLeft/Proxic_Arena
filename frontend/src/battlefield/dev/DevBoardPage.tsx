@@ -10,7 +10,7 @@
 //
 // `&change=N` applies N seeded changes (a land taps, a creature dies, a
 // spell resolves...), and "Next change" applies one more, so movement can
-// be watched -- and tested -- step by step (§7 step 4).
+// be watched -- and tested -- step by step.
 //
 // `&scenario=<name>` draws one of spec 0040's ten named boards instead
 // (scenarios.ts: early, mid, landsheavy, wide, tokens, artifacts, combat,
@@ -54,11 +54,11 @@ export default function DevBoardPage() {
     [scene, start, change, seed],
   );
 
-  // ?unsets=1 -- the Un-set markers (Phase 8 Amendment 1): every creature in
+  // ?unsets=1 -- the Un-set markers: every creature in
   // a sector, in turn, and a Contraption on sprocket 2 for each player.
   const unsets = params.get("unsets") === "1";
   const sectors = ["Alpha", "Beta", "Gamma"];
-  // ?sick=N (spec 0092) -- the first N creatures came in this turn: their z's.
+  // ?sick=N -- the first N creatures came in this turn: their z's.
   const sickN = number(params, "sick", 0, 200);
   const asDealt = unsets
     ? [
@@ -91,9 +91,9 @@ export default function DevBoardPage() {
           card.kind === "creature" && left-- > 0 ? { ...card, sick: true, keywords: [] } : card,
         );
 
-  // `&combat=1` (spec 0059) -- the board's attackers attack the other player;
+  // `&combat=1` -- the board's attackers attack the other player;
   // with `&pw=N` the last N of a side attack the defender's first planeswalker;
-  // with `&blocked=N` (spec 0063) the defender's first N untapped creatures
+  // with `&blocked=N` the defender's first N untapped creatures
   // block the first N attackers, one each.
   const atWalkers = number(params, "pw", 0, 200);
   const blocking = number(params, "blocked", 0, 200);
@@ -130,7 +130,7 @@ export default function DevBoardPage() {
     : battlefield;
 
   const aim = params.get("aim");
-  // `&fans=V,O` (spec 0087): V cards in the fan by your plate, O by theirs.
+  // `&fans=V,O`: V cards in the fan by your plate, O by theirs.
   const fanParam = params.get("fans") ?? "";
   const fans = useMemo(() => {
     const [v, o] = fanParam.split(",").map(Number);
@@ -153,8 +153,8 @@ export default function DevBoardPage() {
         arrivals={now.arrivals}
         departures={now.departures}
         combat={scene?.combat ?? derived}
-        // Spec 0028: a picture for each caster, as the game gives them.
-        // `&aim=you|them` (spec 0066): every stack object aims at a player.
+        // A picture for each caster, as the game gives them.
+        // `&aim=you|them`: every stack object aims at a player.
         stack={(scene?.stack ?? []).map((s) => ({
           ...s,
           ...(aim

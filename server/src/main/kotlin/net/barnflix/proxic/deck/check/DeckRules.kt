@@ -14,10 +14,10 @@ import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
-// The deck rules the Deck Builder follows — spec 0021 (owner 2026-10-27).
+// The deck rules the Deck Builder follows (owner 2026-10-27).
 //
-// The Deck Builder page's card search and deck check read these (specs 0273
-// and 0276), so a Forge update reaches both by itself: the Forge worker's
+// The Deck Builder page's card search and deck check read these
+// , so a Forge update reaches both by itself: the Forge worker's
 // CARD_POOL answer, the cards this Forge loaded and the set codes its own
 // lookup accepts (ARCH-001: no Forge in this process). Open Format's numbers
 // stay in OpenFormat, which the check asks; here they only make the version.
@@ -125,13 +125,13 @@ class DeckRules(
     companion object {
         /**
          * Raised when CARD_POOL's answer changes shape or meaning, so a kept pool
-         * is asked again. 2: printings in Forge's preferred order (spec 0022).
-         * 3: each edition's own type, so that order is real (spec 0023), and
-         * `printingMatters` on a card whose printing changes it (spec 0024).
+         * is asked again. 2: printings in Forge's preferred order.
+         * 3: each edition's own type, so that order is real, and
+         * `printingMatters` on a card whose printing changes it.
          * Neither changes the Forge commit, so without this the kept pool and
          * the version would never change. 4: `sideboard` (USES or COMPANION) on a
-         * card that uses one (spec 0215). 5: cards that use stickers are in the
-         * pool (spec 0218).
+         * card that uses one. 5: cards that use stickers are in the
+         * pool.
          */
         const val POOL_REVISION = 5
 

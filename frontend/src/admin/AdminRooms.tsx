@@ -45,7 +45,7 @@ export function RoomsPanel({
       {list?.length === 0 && <p className="pa-group-empty">No rooms are open.</p>}
       <ul className="pa-admin-rooms">
         {rooms.length > 0 && (
-          // Spec 0019 (12) — named columns, as Accounts has.
+          // Named columns, as Accounts has.
           <li className="pa-admin-list-head pa-admin-room">
             <span>Room</span>
             <span>Players</span>
@@ -62,13 +62,13 @@ export function RoomsPanel({
               <span className="pa-admin-room-who">
                 {room.seats.map((seat) => seat.displayName).join(" vs ") || "Nobody seated"}
               </span>
-              {/* Spec 0139 (review #12): a dot and a word, never boxed like a button. */}
+              {/* (review #12) a dot and a word, never boxed like a button. */}
               <span className={`pa-admin-room-state ${toneClass(roomTone(room))}`}>
                 {roomStatus(room)}
               </span>
               <span className="pa-admin-account-meta">
                 {idleText(lastActivityAt, now)}
-                {/* Spec 0054 — when an idle room closes on its own. */}
+                {/* When an idle room closes on its own. */}
                 {room.clearsAt && ` · ${closesText(now, room.clearsAt)}`}
               </span>
               {confirming === room.roomId ? (
@@ -89,7 +89,7 @@ export function RoomsPanel({
                   onNo={() => setConfirming(null)}
                   onYes={() => {
                     setConfirming(null);
-                    // Spec 0240: the row is going; the focus goes to the section's title.
+                    // The row is going; the focus goes to the section's title.
                     heading.current?.focus();
                     void run(
                       () => forceClose(room.roomId),

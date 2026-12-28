@@ -11,7 +11,7 @@ import java.io.File
 // Application.kt (detekt counts its function's lines).
 
 /**
- * Spec 0246 -- the upload folders' clean-up; spec 0268 -- the card list, its
+ * The upload folders' clean-up; the card list, its
  * daily check started (the Admin API reads its state).
  */
 internal fun Route.startDataKeeping(

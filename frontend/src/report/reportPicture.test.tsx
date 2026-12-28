@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0086, Amendment 2 (owner 2026-11-14) -- the problem report's picture
+// The owner's choice: the problem report's picture
 // of the screen is a JPEG (a board full of card art was over the server's
 // limit as a PNG); the server then took up to 5 MB on that route (LimitsTest,
 // AdminApiTest). Since 2026-12-06 (owner, by prompt) a picture may be up to

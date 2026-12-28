@@ -1,5 +1,5 @@
 /**
- * Spec 0213: the names a card's must-block state points at, from the board. Kept apart from
+ * The names a card's must-block state points at, from the board. Kept apart from
  * states.ts (which pulls in the sigil pictures) so plain-data code -- fromSnapshot, and the
  * browser tests that import it -- never loads the picture glob.
  */
@@ -7,7 +7,7 @@
 import type { CardStates } from "../../cards/cardStates";
 
 /**
- * Spec 0213 -- the names of the battlefield cards [card]'s states point at
+ * The names of the battlefield cards [card]'s states point at
  * (the attackers it must block), as this viewer's board names them; a card
  * the viewer may not identify is "a face-down creature". Undefined for none.
  */

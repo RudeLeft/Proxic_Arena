@@ -1,5 +1,5 @@
-// A drawn card comes off the Library tile, in a real game -- spec 0123
-// (F-0123-G, P11-A2, owner 2026-11-27: "As it leaves"), AGENTS TEST-012.
+// A drawn card comes off the Library tile, in a real game
+// (the owner's choice: "As it leaves"), AGENTS TEST-012.
 //
 // The guest plays its lands, casts Agent of Kotis, then Village Rites, and
 // really clicks the Agent to sacrifice it: Village Rites draws two. Every
@@ -13,7 +13,7 @@
 //     what it read until the first card lifts, then one less, then one less
 //     again as the second lifts.
 //
-// Dealt (spec 0098), so the moment comes on the first game. The deck is
+// Dealt, so the moment comes on the first game. The deck is
 // protocol/fixtures/last-jumps-deck (CI builds it; locally:
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/last-jumps-deck-2.zip" protocol/fixtures/last-jumps-deck).
 
@@ -138,12 +138,12 @@ async function recorder(page: Page) {
         });
       }
       for (const [el, n] of waiting) {
-        // The card itself, or its back flying with it (spec 0123: a ghost of its id).
+        // The card itself, or its back flying with it (a ghost of its id).
         const parts = [el, ...document.querySelectorAll(`[data-ghost-of="${n.id}"]`)];
         const best = parts.map((p) => ({ p, o: drawn(p) })).sort((a, b) => b.o - a.o)[0]!;
         if (best.o <= 0.15) {
           // Still unseen on this frame -- or only just lifting: the other
-          // player's back starts its lift transparent (spec 0123, "unseen
+          // player's back starts its lift transparent ("unseen
           // until it lifts"), so the frame its Library number drops on may
           // draw it fainter than this.
           n.unseen = t;

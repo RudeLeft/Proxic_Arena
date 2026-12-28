@@ -25,7 +25,7 @@ internal fun linkFolder(
     assertTrue(link.isDirectory, "$link leads to $target")
 }
 
-/** Spec 0246 -- deletion stays inside the one folder, and follows no link out of it. */
+/** Deletion stays inside the one folder, and follows no link out of it. */
 class SweptFolderTest {
     private val root = Files.createTempDirectory("swept").toFile()
     private val elsewhere = Files.createTempDirectory("elsewhere").toFile()

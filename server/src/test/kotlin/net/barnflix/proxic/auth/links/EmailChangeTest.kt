@@ -43,7 +43,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0154 decision 3 — a player changes their own email: a link to the
+ * The owner's choice: a player changes their own email: a link to the
  * new address (one use, one hour), and nothing changes until it is
  * clicked; the old address is told; an address in use is refused; an
  * administrator's change ends a waiting link.
@@ -223,7 +223,7 @@ class EmailChangeTest {
             assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "tomorrow@example.com"))
         }
 
-    /** Spec 0244 (Decision 107 S5) -- the account's own page is told of the waiting change, and nobody else. */
+    /** The owner's choice: the account's own page is told of the waiting change, and nobody else. */
     @Test
     fun `a waiting change is told to its own account until it is confirmed, replaced or runs out`() =
         withDesk { desk, accounts, addresses ->

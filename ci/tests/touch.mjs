@@ -1,4 +1,4 @@
-// The touch map (spec 0152): from the files a change touches to the browser
+// The touch map: from the files a change touches to the browser
 // specs and the speed measures it needs. The map is data, ci/tests/touch-map.json;
 // this file reads it. ci/run/preflight.mjs runs the specs, ci/speed/measure.mjs
 // `touched` runs the measures.
@@ -131,7 +131,7 @@ function deckUsers(fixtureDir, all) {
 export function select(changed, map = loadMap()) {
   const { all, game } = specFiles();
   const board = Object.keys(map.measures).filter((m) => map.measures[m].board);
-  // "@deck-folders" (spec 0237): the folders ci/tests/decks.json names, whatever they are called.
+  // "@deck-folders": the folders ci/tests/decks.json names, whatever they are called.
   const paths = (r) =>
     r.paths.flatMap((p) => (p === "@deck-folders" ? [...deckFolders().keys()].map((f) => `${f}/**`) : [p]));
   const rules = map.rules.map((r) => ({ ...r, res: paths(r).map(globToRegExp) }));
@@ -228,7 +228,7 @@ function selfTest() {
   const board = Object.keys(map.measures).filter((m) => map.measures[m].board);
   const has = (sel, names) => names.every((n) => n in sel.specs);
 
-  // 1. Spec 0150 (git diff 85ebdcaa..75c5f59b): every spec that draws a board, bench-scenes included
+  // 1. (git diff 85ebdcaa..75c5f59b) every spec that draws a board, bench-scenes included
   // (hand-picking missed it and CI failed), and the board measures.
   const s0150 = select([
     "AGENTS.md",
@@ -281,7 +281,7 @@ function selfTest() {
 
   // 6. A deck fixture: the specs that play its deck.
   expect("green-deck fixture: match-speed", has(select(["protocol/fixtures/green-deck/decklist.txt"]), ["match-speed.spec.ts"]));
-  // Spec 0237: every deck folder ci/tests/decks.json builds from, the group decks too, selects its players.
+  // Every deck folder ci/tests/decks.json builds from, the group decks too, selects its players.
   const groupDecks = readFileSync(join(root, "ci", "tests", "decks.json"), "utf8").match(/"groups-[^"]+-deck\.zip"/g) ?? [];
   expect("deck folders: every group deck", groupDecks.length >= 9 && [...deckFolders().keys()].filter((f) => /\/groups-/.test(f)).length === groupDecks.length);
   for (const [folder, zips] of deckFolders())
@@ -295,7 +295,7 @@ function selfTest() {
     refused = true;
   }
   expect("a rule naming a missing spec is refused", refused);
-  // Spec 0228: the deck list itself is how every deck is built: every game spec.
+  // The deck list itself is how every deck is built: every game spec.
   expect("ci/tests/decks.json: every game spec", Object.keys(select(["ci/tests/decks.json"]).specs).length === specFiles().game.length);
 
   // 7. Tests and tools outside the browser: no browser specs.

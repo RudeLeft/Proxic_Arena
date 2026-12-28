@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * P11-D6 (spec 0119, F-0119-B) -- the cut-off, on a real socket, wired as
+ * The cut-off, on a real socket, wired as
  * MatchSocket wires it (the session's own scope, `fellBehind`): a connection
  * that never reads is closed once its oldest message has waited past the
  * limit (1 s here; 10 s in production, QueueLimits), and the session ends

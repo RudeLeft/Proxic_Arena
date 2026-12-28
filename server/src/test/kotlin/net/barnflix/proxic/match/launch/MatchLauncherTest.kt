@@ -49,7 +49,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Claiming a setup — PHASE_06 §6.9–§6.19, acceptance P6-A, P6-B,
+ * Claiming a setup §6.9–§6.19, acceptance P6-A, P6-B,
  * P6-C.
  *
  * The one that matters is P6-B. §6.9 says a race between duplicate
@@ -200,7 +200,7 @@ class MatchLauncherTest {
                 }
         }
 
-    // --- how a game ends — §6.149, §6.151, §6.154 ---------------------------
+    // --- how a game ends ---------------------------
 
     /**
      * §6.151's sequence, and D4's amendment to it.
@@ -227,8 +227,8 @@ class MatchLauncherTest {
 
         val (status, summary, failure) = matchRow(launched.match.matchId)
         assertEquals("ENDED", status)
-        // §6.149 — by SEAT. A display name is not an identity: an
-        // administrator can change it (spec 0041 Amendment 3), and until
+        // By SEAT. A display name is not an identity: an
+        // administrator can change it, and until
         // spec 0154 two players could share one.
         assertEquals("winner:seat 2 on turn 11", summary)
         assertEquals(null, failure)
@@ -241,7 +241,7 @@ class MatchLauncherTest {
     }
 
     /**
-     * P6-AP — an alternate win is recorded with Forge's reason.
+     * An alternate win is recorded with Forge's reason.
      *
      * Laboratory Maniac won with both players on 20 life; a record
      * that said only "seat 1 won" would look like a bug to anyone
@@ -269,7 +269,7 @@ class MatchLauncherTest {
     }
 
     /**
-     * §6.154 — a match that stopped records NO WINNER.
+     * A match that stopped records NO WINNER.
      *
      * The tempting version credits whoever was still connected.
      * This writes FAILED_RUNTIME with an empty result instead,
@@ -325,7 +325,7 @@ class MatchLauncherTest {
         assertEquals("winner:seat 1 on turn 9", summary)
     }
 
-    // --- abandoning — §6.153, §6.17 ---------------------------------------
+    // --- abandoning ---------------------------------------
 
     private fun endings() =
         MatchEndings(
@@ -351,7 +351,7 @@ class MatchLauncherTest {
 
         val (status, summary, failure) = matchRow(launched.match.matchId)
         assertEquals("TERMINATED", status)
-        // §6.153 — Arena must not declare the opponent the winner
+        // Arena must not declare the opponent the winner
         // without Forge's result, and there is none. Nobody won.
         assertEquals(null, summary, "an abandoned match recorded a winner")
         // Not a failure either: somebody meant to do this.
@@ -404,7 +404,7 @@ class MatchLauncherTest {
         assertEquals("winner:seat 2 on turn 6", summary)
     }
 
-    // --- surviving a restart — §6.154, §6.157 -------------------------------
+    // --- surviving a restart -------------------------------
 
     /**
      * THE PRODUCTION BUG, reproduced.
@@ -436,7 +436,7 @@ class MatchLauncherTest {
 
         MatchRecovery(source(), org.slf4j.LoggerFactory.getLogger("test")).recover()
 
-        // Spec 0054 -- back with a fresh clock, as after a finished game;
+        // Back with a fresh clock, as after a finished game;
         // it kept the game's, and the first sweep closed it.
         val idle =
             idleSeconds(room.roomId, "SELECT extract(epoch FROM now() - last_activity_at) FROM room WHERE room_id = ?")
@@ -444,7 +444,7 @@ class MatchLauncherTest {
         val (status, summary, failure) = matchRow(launched.match.matchId)
         assertEquals("FAILED_RUNTIME", status)
         assertEquals("SERVER_RESTARTED", failure)
-        // §6.149 — Forge is gone, so nobody won. Recording a
+        // Forge is gone, so nobody won. Recording a
         // winner here would be Arena inventing a result.
         assertEquals(null, summary, "a restart recorded a winner")
 
@@ -492,7 +492,7 @@ class MatchLauncherTest {
 
     // --- P6-A ---------------------------------------------------------------
 
-    /** §6.18, §6.19 — one match record, with the seats as prepared. */
+    /** One match record, with the seats as prepared. */
     @Test
     fun `a ready setup launches exactly one match`() {
         val (room, setupId) = preparedRoom()
@@ -505,7 +505,7 @@ class MatchLauncherTest {
         assertEquals(2, launched.match.participants.size)
         assertEquals(listOf(1, 2), launched.match.participants.map { it.seatNumber })
         assertTrue(launched.match.participants.all { it.deckId != null })
-        // §6.19 — the names are SNAPSHOTS, captured at launch.
+        // The names are SNAPSHOTS, captured at launch.
         assertEquals(
             setOf("RudeLeft", "Pat"),
             launched.match.participants
@@ -517,7 +517,7 @@ class MatchLauncherTest {
         assertEquals(1, matchCount())
     }
 
-    /** §6.16 — and the room follows it. */
+    /** And the room follows it. */
     @Test
     fun `launching moves the room to IN_MATCH`() {
         val (room, setupId) = preparedRoom()
@@ -590,7 +590,7 @@ class MatchLauncherTest {
     }
 
     /**
-     * P6-BA, P6-BC — a match that ENDS leaves nothing behind, and
+     * A match that ENDS leaves nothing behind, and
      * the decks it was played with exactly as they were imported.
      *
      * The real runtime, a real process: an impostor worker (see
@@ -602,8 +602,8 @@ class MatchLauncherTest {
      *   readiness cleared (the owner's D4 amendment to "room
      *   closes"), the runtime no longer holding it, the worker
      *   process gone, and nothing per-match left on disk but the
-     *   worker log §6.155 keeps and the game record (PHASE_07 §7.56)
-     *   -- the runtime creates no other per-match files (§6.30), and
+     *   worker log §6.155 keeps and the game record
+     *   -- the runtime creates no other per-match files, and
      *   this holds it to that.
      *
      * The pause before the result is the impostor's, not the
@@ -622,7 +622,7 @@ class MatchLauncherTest {
                         "FROM imported_deck",
                 ).use { it.executeUpdate() }
         }
-        // P6-BC -- the imported decks, every row, before anything runs.
+        // The imported decks, every row, before anything runs.
         val decksBefore = deckStorage(source())
         val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
         val matchId = launched.match.matchId
@@ -694,7 +694,7 @@ class MatchLauncherTest {
                     .filter { it.isFile }
                     .map { it.relativeTo(dataRoot).invariantSeparatorsPath }
                     .toList()
-            // The worker's log (Phase 6) and the game record (PHASE_07 §7.56):
+            // The worker's log and the game record:
             // both kept on purpose, and nothing else.
             assertEquals(
                 listOf("match-logs/$matchId.log", "match-records/$matchId.jsonl.gz"),
@@ -702,7 +702,7 @@ class MatchLauncherTest {
                 "per-match files left behind",
             )
 
-            // P6-BC -- and the decks the match was played with are
+            // And the decks the match was played with are
             // exactly as imported: every column of every deck, entry,
             // share and art row.
             assertEquals(decksBefore, deckStorage(source()), "a match changed imported deck storage")
@@ -713,7 +713,7 @@ class MatchLauncherTest {
     }
 
     /**
-     * §6.33, P6-BD — the printing a match is built from is the one
+     * The printing a match is built from is the one
      * the import RESOLVED, not the one the package wrote. A package
      * line can name a printing Forge resolves differently; the import
      * stored both, and the match uses Forge's answer so it is played
@@ -758,7 +758,7 @@ class MatchLauncherTest {
     }
 
     /**
-     * §6.152 — WHILE A MATCH IS ON, THE LOBBY DOES NOTHING.
+     * WHILE A MATCH IS ON, THE LOBBY DOES NOTHING.
      *
      * Found from the other end: the owner noticed "Prepare match"
      * was clickable again after starting a game, and reasonably
@@ -771,7 +771,7 @@ class MatchLauncherTest {
      *
      * §6.152 is the rule that settles the whole group: a browser
      * action is not a concession. Ending a game is Forge's
-     * business (§6.153) or an operational termination (§6.17) --
+     * business or an operational termination --
      * never a lobby button.
      *
      * Every assertion here fails against the unguarded code.
@@ -801,10 +801,10 @@ class MatchLauncherTest {
         assertEquals(2, after.members.size)
     }
 
-    // --- P6-B, the one that matters -----------------------------------------
+    // --- The one that matters -----------------------------------------
 
     /**
-     * §6.9 — two concurrent launches, one match.
+     * Two concurrent launches, one match.
      *
      * A barrier so both threads are inside the window at once. The
      * sequential version of this test passes against a
@@ -853,7 +853,7 @@ class MatchLauncherTest {
     // --- P6-C ----------------------------------------------------------------
 
     /**
-     * §6.12 — a share revoked between preparation and launch.
+     * A share revoked between preparation and launch.
      *
      * The setup is NOT consumed: it stays claimable, so the host
      * can fix the problem and launch rather than having to prepare
@@ -873,7 +873,7 @@ class MatchLauncherTest {
         assertIs<LaunchError.RevalidationFailed>(refused.error)
         assertEquals(0, matchCount(), "a match was created from an unusable setup")
 
-        // §5.101 — the host learns WHICH seat, never why.
+        // The host learns WHICH seat, never why.
         assertTrue(refused.error.detail.contains("Pat"))
         assertTrue(
             !refused.error.detail.contains("revok", ignoreCase = true),
@@ -881,7 +881,7 @@ class MatchLauncherTest {
         )
     }
 
-    /** §6.12 — a disabled account stops it too. */
+    /** A disabled account stops it too. */
     @Test
     fun `a disabled participant stops the launch`() {
         val (room, setupId) = preparedRoom()
@@ -894,7 +894,7 @@ class MatchLauncherTest {
 
     // --- §6.11 authority -------------------------------------------------------
 
-    /** §6.11 — a participant who is not the host cannot start it. */
+    /** A participant who is not the host cannot start it. */
     @Test
     fun `a non-host cannot launch`() {
         val (_, setupId) = preparedRoom()
@@ -972,7 +972,7 @@ private fun assertRefused(
 }
 
 /**
- * P6-BC -- imported deck storage, as one comparable value: every
+ * Imported deck storage, as one comparable value: every
  * column of every row in the four tables an import writes, in a
  * fixed order.
  */

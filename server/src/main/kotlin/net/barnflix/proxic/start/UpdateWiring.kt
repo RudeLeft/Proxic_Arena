@@ -20,7 +20,7 @@ import net.barnflix.proxic.match.socket.MatchHub
 // "Update coming" and the watch for a new release.
 
 /**
- * Spec 0146 — the hold's desk: the games and rooms it waits for, and the
+ * The hold's desk: the games and rooms it waits for, and the
  * administrators' email when it is safe (with the Email tab's account).
  */
 private fun updateDesk(
@@ -64,7 +64,7 @@ private fun updateDesk(
 }
 
 /**
- * Spec 0056, 0146 — what a stop does while games run (told first; waited
+ * What a stop does while games run (told first; waited
  * for first, up to [ServerConfig.stopWaitMinutes]), the hold's desk, and
  * the release check that sets the hold. The desk, for the Admin page.
  */
@@ -89,7 +89,7 @@ internal fun Route.startUpdateWatch(
 }
 
 /**
- * Spec 0146 — the release check: every [ServerConfig.releaseCheckMinutes]
+ * The release check: every [ServerConfig.releaseCheckMinutes]
  * (0: never), and the desk's "safe now" email once a minute with it.
  */
 private fun Route.startReleaseCheck(

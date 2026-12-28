@@ -32,7 +32,7 @@ describe("mana costs", () => {
     const { container } = render(<ManaCost cost="{R}" change="down" />);
     const pips = [...container.querySelectorAll("img.bf-pip")];
     expect(pips.map((pip) => pip.getAttribute("src"))).toEqual([symbolUrl("R")]);
-    // Spec 0058, item 2: no ring for a lower cost; a higher one keeps its edge.
+    // No ring for a lower cost; a higher one keeps its edge.
     expect(container.querySelector(".bf-cost")!.className).toBe("bf-cost");
     const up = render(<ManaCost cost="{2}{R}" change="up" />).container;
     expect(up.querySelector(".bf-cost-up")).not.toBeNull();

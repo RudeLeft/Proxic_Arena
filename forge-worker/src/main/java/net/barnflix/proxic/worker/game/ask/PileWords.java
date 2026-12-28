@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spec 0245 (Phase 12 Decision 107 S10) -- what becomes of two piles, for a
+ * The owner's choice: what becomes of two piles, for a
  * reader who did not cast the card: "Put one pile into your hand and the other
  * into your graveyard." is the caster's text, so Alice, splitting Bob's Fact
  * or Fiction, reads "Bob puts one pile into their hand and the other into their

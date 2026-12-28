@@ -1,4 +1,4 @@
-// Spec 0198 (Decision 68, Canvas 22) -- every entry of the component catalog,
+// The owner's choice: every entry of the component catalog,
 // family by family, in the standards' order. Each entry draws its piece with
 // the game's own component (named in `file` and `component`) fed the made-up
 // cards in madeUp.ts and fixture.ts. What governs it and whether it meets its
@@ -513,13 +513,13 @@ const SAMPLE: Partial<Record<SigilId, Partial<CardMark>>> = {
   sector: { letter: "A" },
   sprocket: { n: 2 },
   classlevel: { n: 2 },
-  // Spec 0257 (Decision 124): its note as a card shows it, "Other abilities" and the list.
+  // The owner's choice: its note as a card shows it, "Other abilities" and the list.
   more: { n: 3, words: "Other abilities", meaning: "Prowess, Exalted, Bushido 2" },
   used: { n: 2 },
 };
 
 /**
- * Spec 0220 (Decision 95 S1 A, S2 A) -- what a protection or hexproof sigil
+ * The owner's choice: what a protection or hexproof sigil
  * holds, and several regeneration shields as one sigil with the count.
  */
 function heldMark(id: SigilId, words: string, over: Partial<CardMark>): CardMark {
@@ -601,7 +601,7 @@ function SigilPair({ id }: { id: SigilId }) {
   );
 }
 
-/** Spec 0234 -- a noted control and its note, shown at rest (the stage's own ControlNotes draws it live too). */
+/** A noted control and its note, shown at rest (the stage's own ControlNotes draws it live too). */
 function ControlNoteShown({ title, line }: { title: string; line: string }) {
   return (
     <ScreenStage height={130} width={420}>
@@ -774,7 +774,7 @@ const SIGILS_FAMILY: EntryDef[] = [
 // -------------------------------------------------------- 4. card marks and badges
 
 /** One creature (yours, or theirs with the seat switch), on a table. */
-/** Spec 0216 -- a made-up card in your hand ([seen]: the other player has seen it). */
+/** A made-up card in your hand ([seen]: the other player has seen it). */
 function handOf(id: string, name: string, manaCost: string, seen = false): BoardHandCard {
   return {
     id,
@@ -1036,7 +1036,7 @@ const MARKS: EntryDef[] = [
     draw: (ctx) => <FanTable seat={ctx.viewer} />,
     states: [
       {
-        // Spec 0257 (Decision 124): past the fan's places, an "Open pile" card; pointing names the rest.
+        // The owner's choice: past the fan's places, an "Open pile" card; pointing names the rest.
         label: "more than fit: Open pile",
         draw: (ctx) => <FanTable seat={ctx.viewer} crowded />,
       },
@@ -1044,7 +1044,7 @@ const MARKS: EntryDef[] = [
   },
 ];
 
-/** Spec 0087 -- one fan card, made up from a snapshot card (pileFan.ts fanCards' fields). */
+/** One fan card, made up from a snapshot card (pileFan.ts fanCards' fields). */
 function fanCard(
   id: string,
   name: string,
@@ -1074,7 +1074,7 @@ function fanCard(
   };
 }
 
-/** Spec 0087 -- the viewer's fan: every kind of card it stands, each with its marks. */
+/** The viewer's fan: every kind of card it stands, each with its marks. */
 function FanTable({ seat, crowded = false }: { seat: number; crowded?: boolean }) {
   // The seat switch: the same fan as the other player's, beside their plate.
   const side = seat === 1 ? 1 : 2;
@@ -1349,7 +1349,7 @@ const TABLE = snapshot({
   ],
 });
 
-/** Spec 0251 -- [n] different cards for the card windows, so their margins can be measured at any count. */
+/** [n] different cards for the card windows, so their margins can be measured at any count. */
 function manyCards(n: number): SnapshotCard[] {
   return Array.from({ length: n }, (_, i) => snapCard(`card:${600 + i}`, `Card ${i + 1}`));
 }
@@ -1780,7 +1780,7 @@ const WINDOWS: EntryDef[] = [
           <ConfirmWindow
             decision={decision({
               kind: "confirmTrigger",
-              // Spec 0221 -- the worker's question and its buttons' words.
+              // The worker's question and its buttons' words.
               prompt: "Use this triggered ability?",
               about: { name: "Goblin Arsonist", kind: "trigger" },
               options: [
@@ -1940,7 +1940,7 @@ const WINDOWS: EntryDef[] = [
       />
     ),
   },
-  // Spec 0263 (Decision 129 Q6 A) -- the four windows the second analysis left out.
+  // The owner's choice: the four windows the second analysis left out.
   {
     id: "win-deal",
     name: "Deal damage by clicking",
@@ -2101,7 +2101,7 @@ const WINDOWS: EntryDef[] = [
       />
     ),
   },
-  // Spec 0218 (Phase 12 Decision 92, Canvas 39 Q1 A / Q2 A).
+  // Spec 0218 (the owner's choice: Canvas 39 Q1 A / Q2 A).
   {
     id: "win-sticker",
     name: "Stickers",
@@ -2310,7 +2310,7 @@ const WINDOWS: EntryDef[] = [
       </ScreenStage>
     ),
     states: [
-      // Spec 0218 (Decision 92, Canvas 39 Q5): a stickered card's close-up.
+      // The owner's choice: a stickered card's close-up.
       {
         label: "a stickered card: Stickers and the printed name",
         draw: () => {
@@ -2354,7 +2354,7 @@ const WINDOWS: EntryDef[] = [
           );
         },
       },
-      // Spec 0220 (Decision 95 S4 A): a card with no picture shows its words.
+      // The owner's choice: a card with no picture shows its words.
       {
         label: "a card with no picture: its words",
         draw: () => {
@@ -2380,7 +2380,7 @@ const WINDOWS: EntryDef[] = [
           );
         },
       },
-      // Spec 0213 (Decision 87, Canvas 36 Q4 3 A): Mind Bend's "Changed" line.
+      // The owner's choice: Mind Bend's "Changed" line.
       {
         label: "a text change: Changed",
         draw: () => {
@@ -2612,7 +2612,7 @@ const WINDOWS: EntryDef[] = [
       />
     ),
   },
-  // Spec 0231 (Decision 99) -- the windows that were built by hand before the
+  // The owner's choice: the windows that were built by hand before the
   // one shell, each drawn here so the shell's move is proved on every one.
   {
     id: "win-away",
@@ -3167,7 +3167,7 @@ function PlateTable({
   them?: Partial<SnapshotPlayer>;
   combat?: CombatView | null;
   battlefield?: BoardCard[];
-  /** Spec 0224 -- more of the board the plate reads (a companion, your sideboard). */
+  /** More of the board the plate reads (a companion, your sideboard). */
   extra?: Partial<Snapshot>;
 }) {
   const ctx = useCtx();
@@ -3291,7 +3291,7 @@ function Ladder({
     </NoLobby>
   );
 }
-/** Spec 0213 -- Eon Hub's upkeep skipped this turn. */
+/** Eon Hub's upkeep skipped this turn. */
 const SKIPPED = {
   phase: "DRAW",
   skipped: [{ step: "UPKEEP", from: "Eon Hub", card: "card:81" }],
@@ -3313,17 +3313,17 @@ function RailOf({
 }: {
   board: Snapshot;
   watching?: number;
-  /** Spec 0242 -- the viewer's seat, when not the seat switch's; and a plate's connection. */
+  /** The viewer's seat, when not the seat switch's; and a plate's connection. */
   seat?: number;
   link?: NonNullable<Parameters<typeof Rail>[0]["link"]>;
-  /** Spec 0216 -- the combat act button (attack orange, block blue). */
+  /** The combat act button (attack orange, block blue). */
   combat?: Parameters<typeof Rail>[0]["combat"];
   question?: Parameters<typeof Rail>[0]["question"];
   asking?: { seat: number | null } | null;
   countdown?: number | null;
   cancel?: Parameters<typeof Rail>[0]["cancel"];
   discard?: Parameters<typeof Rail>[0]["discard"];
-  /** Spec 0255 -- a window holds your choice: "Your move". */
+  /** A window holds your choice: "Your move". */
   ask?: Parameters<typeof Rail>[0]["ask"];
 }) {
   const ctx = useCtx();
@@ -3596,7 +3596,7 @@ const COINS = [
   "play",
 ] as const;
 
-/** Spec 0216 -- the combat act button while choosing attackers, or blockers. */
+/** The combat act button while choosing attackers, or blockers. */
 function combatAct(kind: "declareAttackers" | "declareBlockers") {
   const attack = kind === "declareAttackers";
   return {
@@ -3814,7 +3814,7 @@ const BUTTONS: EntryDef[] = [
   },
 ];
 
-/** Spec 0234 -- the game's own page button family, as base.css draws it on every page. */
+/** The game's own page button family, as base.css draws it on every page. */
 function PageButtons({ small = false }: { small?: boolean }) {
   const sm = small ? " pa-btn-sm" : "";
   return (

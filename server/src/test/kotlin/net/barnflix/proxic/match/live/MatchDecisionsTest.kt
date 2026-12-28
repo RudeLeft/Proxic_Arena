@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Who is told what — PHASE_06 §6.37, §6.38, §6.103.
+ * Who is told what
  *
  * §6.38's four lines are the whole subject of this class, and the
  * last of them is the one a real game caught: "viewer receiving
@@ -82,7 +82,7 @@ class MatchDecisionsTest {
                 told += "${name(userId)}/STEP:${state["phase"]}"
             }
 
-            // Spec 0002 -- kept apart from `told`, whose exact order the
+            // Kept apart from `told`, whose exact order the
             // tests below pin.
             override suspend fun asking(
                 matchId: UUID,
@@ -109,7 +109,7 @@ class MatchDecisionsTest {
                 told += "${name(userId)}/CONCEDE_REFUSED:$reason"
             }
 
-            // Spec 0127 -- End the game's answer is a message delivered as it is.
+            // End the game's answer is a message delivered as it is.
             override suspend fun deliver(
                 matchId: UUID,
                 userId: UUID,
@@ -124,10 +124,10 @@ class MatchDecisionsTest {
             }
         }
 
-    /** Phase 9 Amendment 22 — every frame sent to spectators. */
+    /** Every frame sent to spectators. */
     private val spectated = mutableListOf<kotlinx.serialization.json.JsonObject>()
 
-    /** Spec 0002 — every MATCH_ASKING, in order. */
+    /** Every MATCH_ASKING, in order. */
     private val asked = mutableListOf<String>()
 
     private fun name(userId: UUID) = if (userId == alice) "alice" else "bob"
@@ -189,7 +189,7 @@ class MatchDecisionsTest {
         )
     }
 
-    /** PHASE_07 AMENDMENT 13 — a step nobody is asked at is public: everybody's bar moves. */
+    /** A step nobody is asked at is public: everybody's bar moves. */
     @Test
     fun `a step change reaches every player`() {
         val decisions = MatchDecisions(announcer)
@@ -214,7 +214,7 @@ class MatchDecisionsTest {
     }
 
     /**
-     * §6.37 — under a control effect the CONTROLLER is asked, and
+     * Under a control effect the CONTROLLER is asked, and
      * the controlled player is the one told it is not theirs.
      *
      * Exactly inverted from the seat the decision is about, which
@@ -259,11 +259,11 @@ class MatchDecisionsTest {
 
         decisions.handle(live, WorkerEvent.Refused(1, DecisionRefusal.STALE_STATE))
 
-        // Spec 0239 (G1) -- asked again first: his page took the question away when it was accepted.
+        // Asked again first: his page took the question away when it was accepted.
         assertEquals(listOf("bob/ASK:1", "bob/REFUSED:STALE_STATE"), told)
     }
 
-    /** §6.103 — an accepted answer closes the question. */
+    /** An accepted answer closes the question. */
     @Test
     fun `an acceptance clears the pending question`() {
         val decisions = MatchDecisions(announcer)
@@ -276,7 +276,7 @@ class MatchDecisionsTest {
     }
 
     /**
-     * F-0002-A. The owner's report: RudeLeft tapped Krenko, and while the
+     * The owner's report: RudeLeft tapped Krenko, and while the
      * engine made Goblins RudeLeft's screen said "Waiting for Pat" and
      * Pat's "Waiting for RudeLeft". Everyone is told who is asked, and,
      * once an answer goes in with nothing new yet, that nobody is.
@@ -333,7 +333,7 @@ class MatchDecisionsTest {
         assertEquals(listOf("alice/ASKING:2", "bob/ASKING:2"), asked)
     }
 
-    /** Phase 9 Amendment 22 — spectators learn who is asked too, as it changes. */
+    /** Spectators learn who is asked too, as it changes. */
     @Test
     fun `spectators are told who is asked`() {
         val decisions = MatchDecisions(announcer)
@@ -344,7 +344,7 @@ class MatchDecisionsTest {
         assertEquals(listOf("2"), asking.map { it["seat"].toString() })
     }
 
-    /** The message itself: a seat, or an explicit null -- and, with no `doing` word (spec 0104), nothing else. */
+    /** The message itself: a seat, or an explicit null -- and, with no `doing` word, nothing else. */
     @Test
     fun `the asking message carries a seat and nothing else`() {
         val some = askingMessage(2)
@@ -372,7 +372,7 @@ class MatchDecisionsTest {
     }
 
     /**
-     * P6-AG — search results go to the player being asked, and
+     * Search results go to the player being asked, and
      * become answerable. A name in a result is a name that player
      * has now been shown; nobody else is told what they searched.
      */
@@ -412,11 +412,10 @@ class MatchDecisionsTest {
     }
 
     /**
-     * Spec 0127 -- THE REPORTED BUG. Bob was away; Alice pressed "End the
+     * THE REPORTED BUG. Bob was away; Alice pressed "End the
      * game", which sent Bob's concession; the game refused it. The refusal
      * went to Bob, whose page is closed, and Alice was never told. Now it is
-     * Alice's, as the button's answer, and Bob is told nothing. (Spec 0128:
-     * NOT_STARTED no longer comes back as a refusal; GAME_OVER still does.)
+     * Alice's, as the button's answer, and Bob is told nothing. (NOT_STARTED no longer comes back as a refusal; GAME_OVER still does.)
      */
     @Test
     fun `a refused away ending goes to the player who pressed End the game`() {
@@ -439,7 +438,7 @@ class MatchDecisionsTest {
     }
 
     /**
-     * Spec 0128 (owner 2026-11-29, Option B) -- Bob left before the first
+     * The owner's choice: Bob left before the first
      * turn; Alice pressed "End the game"; the game refused Bob's concession
      * because it has not started. Not a refusal any more: the match ends
      * with no winner, as Abandon match does, for Bob's seat. Nobody is sent
@@ -461,7 +460,7 @@ class MatchDecisionsTest {
     }
 
     /**
-     * Spec 0128 -- only "End the game" ends it: a player's OWN concession
+     * Only "End the game" ends it: a player's OWN concession
      * refused before the first turn is still their CONCEDE_REFUSED (Abandon
      * match is theirs to press), and nothing ends.
      */
@@ -477,7 +476,7 @@ class MatchDecisionsTest {
         assertEquals(emptyList(), ended)
     }
 
-    /** Spec 0127 -- a player's own concession refused is still theirs, as before. */
+    /** A player's own concession refused is still theirs, as before. */
     @Test
     fun `a refused concession of your own still comes to you`() {
         val decisions = MatchDecisions(announcer)
@@ -489,7 +488,7 @@ class MatchDecisionsTest {
     }
 
     /**
-     * Spec 0127 -- Bob comes back and concedes himself after Alice's ending
+     * Bob comes back and concedes himself after Alice's ending
      * was sent: that concession is Bob's, and so is its refusal.
      */
     @Test

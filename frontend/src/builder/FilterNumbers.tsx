@@ -5,7 +5,7 @@ import { useState } from "react";
 import { NUMBER_KEYS, numberOf, shownNumber } from "../search/picks";
 import type { Context, Criteria, NumberField } from "../search/types";
 
-/** One number box. It keeps what is typed until it is left, so "-1" and "0.5" can be typed (spec 0292). */
+/** One number box. It keeps what is typed until it is left, so "-1" and "0.5" can be typed. */
 export function NumberBox({
   value,
   placeholder = "",

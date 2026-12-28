@@ -17,14 +17,14 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-// Spec 0120 -- the hard pause, wired: a player's connection opening or
+// The hard pause, wired: a player's connection opening or
 // closing goes to the match's SeatLinks; what changes is told to every page
 // of the match (players and spectators: MATCH_PAUSED, MATCH_RESUMED) and to
 // the worker (HOLD, GO). A paused match is looked at every [LOOK_MS] for its
 // resume rule (SeatLinks.tick).
 
 /**
- * Spec 0120 -- MATCH_PAUSED: [seat] dropped at [since] (ms, the server's
+ * MATCH_PAUSED: [seat] dropped at [since] (ms, the server's
  * clock); "End the game" opens at [awayAt] ([endNow]: already); [back]: it
  * has a connection again and is catching up. A seat number and times only:
  * who dropped is public already (HID-001).
@@ -46,17 +46,17 @@ fun pausedMessage(
         if (back) put("back", true)
     }
 
-/** Spec 0120 -- MATCH_RESUMED: [seat] is back and the game goes on. */
+/** MATCH_RESUMED: [seat] is back and the game goes on. */
 fun resumedMessage(seat: Int): JsonObject =
     envelope("MATCH_RESUMED") {
         put("seat", seat)
     }
 
-/** Spec 0120 -- HOLD or GO to the worker: no seat named. */
+/** HOLD or GO to the worker: no seat named. */
 fun holdFrame(hold: Boolean): JsonObject = envelope(if (hold) "HOLD" else "GO") {}
 
 /**
- * Spec 0120 -- the game is paused (HOLD) or goes on (GO). Not sent to a worker
+ * The game is paused (HOLD) or goes on (GO). Not sent to a worker
  * that has gone (the game over: its players' connections close after it), so
  * an ended game logs no "could not send a pause".
  */
@@ -66,7 +66,7 @@ fun MatchWorker.hold(on: Boolean): Boolean {
 }
 
 /**
- * Spec 0120 -- this match's process has come and gone: its game is over (or
+ * This match's process has come and gone: its game is over (or
  * failed). Not true before the process is started, which a match being
  * launched is (its players' pages connect meanwhile).
  */
@@ -92,7 +92,7 @@ class MatchPauses internal constructor(
     /** The matches paused now, looked at for the resume rule. */
     private val paused = ConcurrentHashMap<UUID, PausedMatch>()
 
-    /** Spec 0241 -- the last look as a whole failed: said once, not ten times a second. */
+    /** The last look as a whole failed: said once, not ten times a second. */
     private var lookFailed = false
 
     internal class PausedMatch(
@@ -101,7 +101,7 @@ class MatchPauses internal constructor(
         var held: Boolean = false,
         /** What the worker was last told and took (HOLD true, GO false). */
         var told: Boolean = false,
-        /** Spec 0241 -- its last look failed: said once until one works again. */
+        /** Its last look failed: said once until one works again. */
         var failing: Boolean = false,
     )
 
@@ -145,7 +145,7 @@ class MatchPauses internal constructor(
             // One ticker thread for every game: each game's turn names it in the log.
             val game = p.live.match
             LogContext.withFields(LogContext.MATCH_ID to game.matchId.toString()) {
-                // Spec 0241 -- each game on its own: one whose look failed
+                // Each game on its own: one whose look failed
                 // kept every game after it paused, and said nothing.
                 runCatching {
                     apply(p.live, p.hold) { p.live.links.tick() }

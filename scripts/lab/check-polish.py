@@ -1,4 +1,4 @@
-"""Spec 0083 -- the polish items the worker tells the page (Mechanics Lab,
+"""The polish items the worker tells the page (Mechanics Lab,
 Layer B).
 
     python -I scripts/lab/check-polish.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -9,21 +9,18 @@ snapshots both seats were sent (protocol/README.md), never inferred:
   hit           Shock at Bob's Hill Giant (it survives, damaged), then
                 Lightning Bolt at Bob: the round's damage wave names the
                 Giant (a spell's hit, not combat's) and Bob's shield; the
-                page cracks both (F-0083-A)
+                page cracks both
   leeches       Alice's Glistener Elves give Bob poison counters; she casts
                 Leeches at Bob: his poison goes to 0 and he takes that much
-                damage, in both seats' boards (F-0083-D)
+                damage, in both seats' boards
   chancellor    Bob reveals Chancellor of the Annex from his opening hand:
                 Alice is shown it in the report window (`reveal`: by Bob,
                 from Chancellor of the Annex, one sentence, the card), not
                 a grey "Looking at ..." notice; Bob is told nothing
-                (F-0083-E)
   split-second  Sudden Shock at Bob's Grizzly Bears: its stack entry says
                 `splitSecond`, never `cantBeCountered`, to both seats
-                (F-0083-F)
   uncounterable Abrupt Decay at Bob's Grizzly Bears: its stack entry says
                 `cantBeCountered`, never `splitSecond`, to both seats
-                (F-0083-F)
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.

@@ -5,7 +5,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 
-// The Hall of Champions, assembled — spec 0018.
+// The Hall of Champions, assembled.
 //
 // One pass over the finished games builds every view the page has: the
 // season (its tables now and a day ago, for the ▲/▼), all time, the
@@ -18,24 +18,24 @@ import java.util.UUID
 class Hall(
     games: List<HallGame>,
     private val zone: ZoneId,
-    /** Spec 0048 -- the admin's belt resets, oldest first. */
+    /** The admin's belt resets, oldest first. */
     private val resets: List<Instant> = emptyList(),
-    /** Spec 0141 (Generous) -- when each player first shared a deck with another player. */
+    /** (Generous) when each player first shared a deck with another player. */
     private val shares: Map<UUID, Instant> = emptyMap(),
     private val counted: (UUID) -> Boolean,
 ) {
-    /** Every finished game, oldest first (spec 0133: the lobby's latest results read it). */
+    /** Every finished game, oldest first (the lobby's latest results read it). */
     val games = games.sortedWith(compareBy<HallGame> { it.endedAt }.thenBy { it.matchId })
     private val seasons = Seasons(this.games, zone)
 
-    /** This season's four places, for the lobby's rings (STANDINGS); spec 0142: the season may be two months. */
+    /** This season's four places, for the lobby's rings (STANDINGS); the season may be two months. */
     fun places(now: Instant): Places {
         val season = seasons.seasonOf(now)
         return Places.of(seasons.table(season, now), counted)
     }
 
     /**
-     * P11-E10 -- the first moment after [now] at which [places] or [belt] can
+     * The first moment after [now] at which [places] or [belt] can
      * give a different answer with no new game, reset or account change: the
      * season's end, or the holder's defend-by date if that is still to come.
      * (A defend-by date already past changes nothing by itself: the Belt
@@ -47,13 +47,13 @@ class Hall(
         return minOf(seasonEnds, defendBy)
     }
 
-    /** Spec 0048 -- the Belt as it stands: holder, since, defend-by. */
+    /** The Belt as it stands: holder, since, defend-by. */
     fun belt(now: Instant): BeltState {
         val played = games.filter { !it.endedAt.isAfter(now) }
         return Belt(played, seasons, resets).at(now)
     }
 
-    /** Spec 0136 -- the part worked out from the finished games alone, kept with this Hall ([HallKept]). */
+    /** The part worked out from the finished games alone, kept with this Hall ([HallKept]). */
     private val kept = HallKept(this.games, seasons, zone, resets, counted, shares)
 
     fun view(
@@ -119,7 +119,7 @@ class Hall(
             views,
             // Each game is two lines of the table (a player's games each).
             table.all.sumOf { it.games } / 2,
-            // Spec 0142 -- a two-month season names its second month too.
+            // A two-month season names its second month too.
             Seasons.lastMonth(season).takeIf { it != season }?.toString(),
         )
     }
@@ -213,7 +213,7 @@ class Hall(
 /** A row's badge: its label only where it is not the badge's name. */
 internal fun Earned.toView() = BadgeView(kind.key, label().takeIf { it != kind.title })
 
-/** Spec 0134 -- players still playing their way in, as full rows (one pass over the season for the last games). */
+/** Players still playing their way in, as full rows (one pass over the season for the last games). */
 internal fun qualifyingRows(
     table: RatingTable,
     seasonGames: List<HallGame>,
@@ -254,7 +254,7 @@ internal fun qualifyingRows(
     }
 }
 
-/** Spec 0135 -- the badge wall: every badge somebody on the boards has, in the catalogue's order. */
+/** The badge wall: every badge somebody on the boards has, in the catalogue's order. */
 internal fun wallView(
     highlights: Highlights,
     counted: (UUID) -> Boolean,

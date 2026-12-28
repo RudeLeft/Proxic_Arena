@@ -1,4 +1,4 @@
-"""Copies of one trigger are not an order question. Phase 9 W-05, owner 2026-10-30.
+"""Copies of one trigger are not an order question. The owner's choice.
 
     python -I scripts/lab/check-many-triggers.py <worker.jar> <res-root> [trace.jsonl]
 
@@ -15,7 +15,7 @@ one yes per Goblin that died. (The opponent's life is recorded, not
 checked.)
 
 Each target question also says which copy it is, of how many ("2 of 4"),
-so the page can offer one target for them all (Phase 9 W-06).
+so the page can offer one target for them all.
 
 Its game's trace goes to the path given (the Mechanics Lab job passes
 one), so the whole-game checks over the Lab's traces read it too
@@ -60,7 +60,7 @@ def policy(g, f):
             st["copies"].append(f"{about.get('copy')} of {about.get('copies')}")
             return next((o["actionId"] for o in f.get("options", []) if o.get("objectId") == "player:2"),
                         DEFAULT)
-        # Spec 0221: the card is the question's subject ("about"), the buttons say what happens.
+        # The card is the question's subject ("about"), the buttons say what happens.
         if kind == "confirmTrigger" and ((f.get("about") or {}).get("name") == BOGGART or any(
                 BOGGART in label for label in [f.get("prompt") or ""] + g.labels(f))):
             st["confirms"] += 1
@@ -100,7 +100,7 @@ if not st["done"]:
     verdict(found, problems, "", inconclusive="Pyroclasm never killed the Goblins")
 if st["targets"] != st["died"]:
     problems.append(f"{st['targets']} target questions for {st['died']} triggers")
-# Phase 9 W-06: each target question says which copy it is, of how many.
+# Each target question says which copy it is, of how many.
 if st["copies"] != [f"{n} of {st['died']}" for n in range(1, st["died"] + 1)]:
     problems.append(f"target questions said {st['copies']}, not 1..{st['died']} of {st['died']}")
 if st["confirms"] != st["died"]:

@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 
-// Spec 0255 (Phase 12 Decision 122, AGENTS UI-020) -- the act button is ONE
+// The owner's choice (AGENTS UI-020): the act button is ONE
 // box, always there: every kind at the same place, 216 x 58, 12 px corners,
 // never growing; one heading line and one short line, the game's own words
-// never cut (Canvas 53 sections 2, 5 and 7).
+// never cut.
 //
-// F-0255-A  every kind, drawn by the real game screen (its socket replaced,
+// every kind, drawn by the real game screen (its socket replaced,
 //           handed the worker's questions) or by the real Rail: the box is
 //           the one rule's, no other rule of game.css moves, sizes or rounds
 //           it, and every line of words is one line.
-// F-0255-B  every line the button can show, in the widest letters a player
+// every line the button can show, in the widest letters a player
 //           may get (actFit.ts), fits its one line: the words on the screen
-//           in F-0255-A, and each word function across its whole range.
-// F-0255-C  "Your move" while a window holds the choice; while List choices
+//           in , and each word function across its whole range.
+// "Your move" while a window holds the choice; while List choices
 //           is open the button stays, greyed; every act button has its note.
-// F-0255-D  the hover note has the windows' 12 px corners.
+// the hover note has the windows' 12 px corners.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -224,7 +224,7 @@ function faceOf(line: Element): ActFace {
   return "line";
 }
 
-/** The words of every act button drawn in F-0255-A, each with its face. */
+/** The words of every act button drawn in , each with its face. */
 const drawn: { kind: string; text: string; face: ActFace }[] = [];
 function look(box: HTMLElement, kind: string) {
   checkBox(box, kind);
@@ -359,7 +359,7 @@ const over = {
   onShow: () => {},
 };
 
-describe("F-0255-A · every kind of act button is the one box", () => {
+describe("every kind of act button is the one box", () => {
   it("the one rule: 216 x 58 at 9.7, 484, 12 px corners, and the room the words have", () => {
     expect(BOX.decls.get("left")).toBe("9.7px");
     expect(BOX.decls.get("top")).toBe("484px");
@@ -560,9 +560,9 @@ describe("F-0255-A · every kind of act button is the one box", () => {
   });
 });
 
-// --- F-0255-B: the words fit ---------------------------------------------------------------
+// --- the words fit ---------------------------------------------------------------
 
-describe("F-0255-B · every line the button can show fits its one line", () => {
+describe("every line the button can show fits its one line", () => {
   const fits = (text: string, face: ActFace, why: string) =>
     expect(
       actWidth(text, face),
@@ -783,9 +783,9 @@ describe("F-0255-B · every line the button can show fits its one line", () => {
   });
 });
 
-// --- F-0255-C, F-0255-D ----------------------------------------------------------------------
+// --- --------------------------------------------------------------------
 
-describe("F-0255-C · always there, and each says the rest in its note", () => {
+describe("always there, and each says the rest in its note", () => {
   it("Cancel: the card and the whole sentence in its note, short on the button", () => {
     const c = open();
     send({ casting: [card("card:9", 1, "Shock", { kind: "instant" })] });
@@ -849,7 +849,7 @@ describe("F-0255-C · always there, and each says the rest in its note", () => {
   });
 });
 
-describe("F-0255-D · the hover note has the windows' corners", () => {
+describe("the hover note has the windows' corners", () => {
   it("12 px, as a window's", () => {
     const note = document.createElement("div");
     note.className = "bf-sigil-note gs-control-note";

@@ -28,7 +28,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0146 — "Update coming", against a real database: no room opens while
+ * "Update coming", against a real database: no room opens while
  * the hold is on (and none slips in while it switches on), a room with no
  * game closes 10 minutes into the hold with its players told why, a room
  * with a game is left alone, and the administrators' addresses for the

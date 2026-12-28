@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec 0245 (HID-001) -- a card out of a hidden zone goes by a number that names nothing. */
+/** (HID-001) a card out of a hidden zone goes by a number that names nothing. */
 class WireIdsTest {
 
     private static final WireIds.Marks AT = new WireIds.Marks(5, 2, 7);

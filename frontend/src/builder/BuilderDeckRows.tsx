@@ -8,7 +8,7 @@ import { Problem } from "./BuilderDeckLines";
 import type { WorkingSummary } from "./workingDecks";
 import { counted } from "../base/words";
 
-/** Spec 0284 -- the player's decks as rows: a click opens one, its x asks, then deletes it. */
+/** The player's decks as rows: a click opens one, its x asks, then deletes it. */
 export function DeckRows({
   decks,
   onOpen,
@@ -93,7 +93,7 @@ export function DeckList({
   onOpen: (id: string) => void;
   onRetry: () => Promise<void>;
   onNew: () => void;
-  /** Spec 0278 -- From a list (Decision 154 Q1 C): the window that makes a deck from a pasted list or a .txt file. */
+  /** From a list (the owner's choice): the window that makes a deck from a pasted list or a .txt file. */
   onFromList: () => void;
   onDelete: (id: string) => Promise<boolean>;
 }) {

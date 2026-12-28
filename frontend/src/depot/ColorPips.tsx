@@ -1,7 +1,7 @@
 // A deck's colors in Deck Depot, in its library row and its open header.
 
 import { colourWord } from "../base/words";
-// The board's own mana symbol files (P11-E6: one built file each). A row
+// The board's own mana symbol files (one built file each). A row
 // asks only for its deck's colors, when it is drawn.
 import { symbolUrl } from "../battlefield/card/manaPictures";
 

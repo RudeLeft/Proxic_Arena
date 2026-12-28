@@ -63,7 +63,7 @@ export function playNewTabs(
 ) {
   const { result, drawn, now, before, flyingOnto, byId, where, arrivals, g } = update;
 
-  // Spec 0073 (A · Glide onto the pile) -- a card joining a pile it was
+  // (A · Glide onto the pile) a card joining a pile it was
   // not drawn in before has no element of its own: only the count
   // changed. Each comes as its own card, from where it came from, and
   // lands on the pile. (One drawn before -- your hand card -- leaves as
@@ -111,7 +111,7 @@ export function playNewTabs(
         landAt.set(id, hold + MOVE_MS);
         return;
       }
-      // Spec 0074: out of a graveyard or exile, risen and shown first.
+      // Out of a graveyard or exile, risen and shown first.
       const rise = riseOf.get(id);
       if (rise) {
         joins.push(
@@ -169,7 +169,7 @@ export function playLeavingTabs(update: TableUpdate, { leaving }: { leaving: Gho
       continue;
     }
     if (nowTab || now.has(id)) continue;
-    // Spec 0089 (Q4 B, b) -- an umbra destroyed instead of its creature:
+    // An umbra destroyed instead of its creature:
     // its tab unfolds into a shield over the creature, which the blow
     // shatters (below, once the wipe's flash is known).
     const saved = survive?.umbras?.get(id);

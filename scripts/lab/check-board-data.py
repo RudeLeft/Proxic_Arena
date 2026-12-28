@@ -1,4 +1,4 @@
-"""What the board is told, decided by Forge -- PHASE_07 §7.61 B1-B4, B6,
+"""What the board is told, decided by Forge B1-B4, B6,
 B11-B13 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-board-data.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -172,7 +172,7 @@ def combat():
                 return None
             st["attacked"] = True
             # An attacker still to add; once all attack, only take-backs are
-            # left (spec 0042) and passing confirms the attack.
+            # left and passing confirms the attack.
             return next((o["actionId"] for o in f.get("options", []) if o["actionId"].startswith("attacker:")), None)
         if kind == "declareAttackers":
             return None

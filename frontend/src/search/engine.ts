@@ -1,4 +1,4 @@
-// Spec 0273 (Phase 13 P13-04) -- the Deck Builder's search, in the browser.
+// (Phase 13 P13-04) the Deck Builder's search, in the browser.
 //
 // A port of the Windows Deck Builder's bitset facet index
 // (Proxic_Deck_Builder mtgdb/search/facet_index.py, with the filters of
@@ -17,7 +17,7 @@
 //  - number filters report the range and count by the filter's own reading of
 //    a stat ("+1" is not a number), so a reported range is exactly what
 //    picking it returns (Windows read "+1" as 1 for the range only);
-//  - Commander's Game Changers are a filter of their own (spec 0287; Windows
+//  - Commander's Game Changers are a filter of their own (Windows
 //    had them among the Product / status choices), and there is one more,
 //    "Only cards Arena can play".
 
@@ -34,7 +34,7 @@ import type { CardFacts, Context, Criteria, PagePrinting, SearchFile, Vocabulary
 export class SearchIndex {
   /** Printings. */
   readonly n: number;
-  /** Spec 0287 -- [key, name] of every format, the well-known ones first. */
+  /** [key, name] of every format, the well-known ones first. */
   readonly formats: [string, string][];
   private readonly lists: WordLists;
   private readonly counts: Counts;
@@ -61,7 +61,7 @@ export class SearchIndex {
     return this.counts.context(q, cards);
   }
 
-  /** Spec 0292 -- how many cards, or printings, [q] finds. */
+  /** How many cards, or printings, [q] finds. */
   count(q: Criteria, cards: boolean): number {
     return this.counts.count(q, cards);
   }
@@ -91,7 +91,7 @@ export class SearchIndex {
     return this.found.suggestions(query, limit);
   }
 
-  /** Spec 0277 -- each name's card file facts, for the deck stats (null: not in the file). */
+  /** Each name's card file facts, for the deck stats (null: not in the file). */
   facts(names: string[]): (CardFacts | null)[] {
     return this.found.facts(names);
   }

@@ -41,18 +41,18 @@ internal fun cardsRefused(
     resolutions: Map<String, CardResolution>,
 ): ImportResult.Rejected? {
     if (resolutions.values.any { it.status == CardResolution.Status.UNAVAILABLE }) {
-        // Spec 0114 (W2-099): the card checker was down, so no card was
+        // The card checker was down, so no card was
         // checked. Said once, never as every card "not supported yet".
         return ImportResult.Rejected("CARDS_NOT_RESOLVED", CardResolution.NOT_CHECKED, emptyList())
     }
-    // Spec 0024: a card Forge knows in another printing is kept in the
+    // A card Forge knows in another printing is kept in the
     // player's, unless its printing changes what it does.
     val unresolved = deck.allEntries.filter { resolutions[it.resolutionKey]?.playable != true }
     if (unresolved.isEmpty()) return null
     // Owner decision D2: one unresolvable card rejects the
     // whole import. Never a degraded or flagged deck, and
-    // never a substitution (§2.94) -- of a CARD. A printing
-    // is no longer one (spec 0024): the entry keeps the
+    // never a substitution -- of a CARD. A printing
+    // is no longer one: the entry keeps the
     // player's printing and picture, and records Forge's.
     return notSupported(unresolved.map { entry -> notPlayable(entry, resolutions[entry.resolutionKey]) })
 }
@@ -66,7 +66,7 @@ private fun notPlayable(
         if (resolution?.printingMatters == true) {
             WorkingDeckCheck.PRINTING_MATTERS
         } else {
-            // Spec 0114 (W2-001, W2-101): fixed words keyed on the status,
+            // Fixed words keyed on the status,
             // never the rules engine's own text.
             resolution?.let { CardResolution.wordsFor(it.status) }
         }

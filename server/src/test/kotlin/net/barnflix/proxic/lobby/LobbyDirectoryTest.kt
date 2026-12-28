@@ -46,8 +46,8 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
  * The PHASE_07 Lobby on the socket: the room list everybody sees
- * (§7.64), optional room names (Amendment 9), the list of players and
- * invitations that last until something ends them (Amendment 11).
+ * , optional room names, the list of players and
+ * invitations that last until something ends them.
  * Split from [LobbySocketTest], same harness.
  */
 class LobbyDirectoryTest {
@@ -128,7 +128,7 @@ class LobbyDirectoryTest {
         send(Frame.Text(text))
     }
 
-    // --- the room list and the players (§7.64, Amendments 9 and 11) ----------
+    // --- the room list and the players ----------
 
     private fun JsonObject.str(key: String): String = this[key]!!.jsonPrimitive.content
 
@@ -148,7 +148,7 @@ class LobbyDirectoryTest {
                 assertEquals("Pat's room", byId[unnamed.toString()]!!.str("name"))
                 val seat = byId[named.toString()]!!["seats"]!!.jsonArray.single().jsonObject
                 assertEquals("RudeLeft", seat.str("displayName"))
-                // §7.68 — seats, never decks: not a name, not even whether one is chosen.
+                // Seats, never decks: not a name, not even whether one is chosen.
                 assertFalse(rooms.toString().contains("deck", ignoreCase = true), rooms.toString())
                 assertTrue(byId[named.toString()]!!.containsKey("clearsAt"))
             }
@@ -158,7 +158,7 @@ class LobbyDirectoryTest {
     fun `a room name is optional, one line, at most 17 characters`() =
         testApplication {
             application { module(config()) }
-            // Spec 0259 item 7: what fits one line in the Players box (was 40).
+            // What fits one line in the Players box (was 40).
             assertEquals(422, createRoomStatus("RudeLeft", "W".repeat(18)))
             assertEquals(422, createRoomStatus("RudeLeft", "two\nlines"))
             assertEquals(201, createRoomStatus("RudeLeft", "W".repeat(17)))
@@ -180,7 +180,7 @@ class LobbyDirectoryTest {
             }
         }
 
-    // --- invitations: one at a time, and every ending told (Amendment 11) ------
+    // --- invitations: one at a time, and every ending told ------
 
     /** Two players connected, the first hosting; [body] gets (host, guest, roomId). */
     private suspend fun ApplicationTestBuilder.hostAndGuest(
@@ -305,7 +305,7 @@ class LobbyDirectoryTest {
      *
      * Through the HTTP route rather than the service, so these
      * tests exercise the same door the lobby page uses. The second
-     * login is deliberate: the route needs the CSRF pair (§3.51)
+     * login is deliberate: the route needs the CSRF pair
      * and the socket tests only ever captured the session cookie.
      */
     private suspend fun ApplicationTestBuilder.createRoom(

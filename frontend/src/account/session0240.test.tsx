@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0240 -- Sign in says why you were signed out. The message was written
-// in Phase 3 (§3.74) and nothing ever turned it on.
+// Sign in says why you were signed out. The message was written
+// in Phase 3 and nothing ever turned it on.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -100,7 +100,7 @@ describe("opening the page after it ended", () => {
   });
 });
 
-// Spec 0244 (Decision 107 S3) -- Admin isn't an option for a player, also when
+// The owner's choice: Admin isn't an option for a player, also when
 // the role is taken away while the page is open.
 describe("a refusal from the administrators' pages", () => {
   const as = (role: "PLAYER" | "ADMIN") => () =>

@@ -1,4 +1,4 @@
-"""A trigger's own "you may pay" cost is asked first, and not at all when it can't be paid. Spec 0043.
+"""A trigger's own "you may pay" cost is asked first, and not at all when it can't be paid.
 
     python -I scripts/lab/check-trigger-costs.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -63,7 +63,7 @@ def scenario(name):
             return DEFAULT
         # The Fanatic's own sacrifice is confirmed too (confirmPayment, about
         # the Fanatic): yes. Only the Drill Sergeant's "Pay {2}{R}?" counts --
-        # the question is the prompt (spec 0221: the buttons say "Pay" / "Don't pay").
+        # the question is the prompt (the buttons say "Pay" / "Don't pay").
         sergeant = k == "confirmPayment" and "{2}{R}" in (f.get("prompt") or "") + " ".join(
             o.get("label") or "" for o in f.get("options", []))
         if k == "confirmPayment" and not sergeant:
@@ -147,5 +147,5 @@ SCENARIOS = {"pay": lambda: scenario("pay"), "skip": lambda: scenario("skip"), "
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

@@ -26,7 +26,7 @@ import {
 } from "../plate/plate";
 
 /**
- * Spec 0106, item 1 (owner 2026-11-19, Q3 C) -- the pace of every movement
+ * The owner's choice: the pace of every movement
  * on the table: 1.25x the canvases' times. Each movement constant is written
  * `paced(<the canvas's ms>)`, so the spec's number still reads in the code;
  * waits and limits are not paced (each says so). The style sheets read the
@@ -37,8 +37,7 @@ export const PACE = 1.25;
 export const paced = (ms: number) => Math.round(ms * PACE);
 
 /**
- * How long a move takes: Phase 10 A-00, "A · Glide" (owner 2026-11-06,
- * Amendment 3) -- 450 ms, a gentle arc, the card lifting as it travels.
+ * How long a move takes: Phase 10 A-00, "A · Glide" (the owner's choice) -- 450 ms, a gentle arc, the card lifting as it travels.
  * It replaced Phase 7 Amendment 6's 250 ms straight line.
  */
 export const MOVE_MS = paced(T[450]);
@@ -55,22 +54,22 @@ export const GLIDE_LIFT = 0.08;
 export const SETTLE_MS = paced(T[250]);
 export const SETTLE_EASING = EASE.settle;
 /**
- * Phase 10 (owner 2026-10-30 at lock, shown on the A-00 canvas): when the
+ * (owner 2026-10-30 at lock, shown on the A-00 canvas) when the
  * player acts while things move, what is moving finishes in this long --
  * never snaps.
  */
-export const HURRY_MS = T[100]; // not paced: a wait (spec 0106)
+export const HURRY_MS = T[100]; // not paced: a wait
 /** How small a card is at a rail zone, as it arrives there or leaves it. */
 export const AT_ZONE_SCALE = 0.3;
 /**
- * Spec 0094 (owner 2026-11-16, A) -- pointing at a hand card shows the whole
+ * (owner 2026-11-16, A) pointing at a hand card shows the whole
  * printed card this many times the card's size (it was AMENDMENT 6's 2x
  * zoom of the card itself, over the fan).
  */
 export const HAND_READ = 2.6;
-/** Spec 0094 -- the pointed-at hand card itself only rises this much of its height. */
+/** The pointed-at hand card itself only rises this much of its height. */
 export const HAND_RISE = 0.1;
-/** Spec 0094 -- the reading card's gap over the fan's top (10 px at 1080, scaled). */
+/** The reading card's gap over the fan's top (10 px at 1080, scaled). */
 export const READ_GAP = 10 / UI_BASE_HEIGHT;
 
 export interface Point {
@@ -96,7 +95,7 @@ export function placement(
   };
 }
 
-// --- Glide (Phase 10 A-00) ----------------------------------------------------
+// --- Glide ----------------------------------------------------
 
 /** A CSS cubic-bezier as a function of progress (0..1 -> 0..1). */
 export function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
@@ -131,7 +130,7 @@ const KEYWORD_CURVES: Record<string, readonly [number, number, number, number]> 
 };
 
 /**
- * Spec 0235 -- a curve from the look list (`EASE.glide`) or a CSS keyword
+ * A curve from the look list (`EASE.glide`) or a CSS keyword
  * (`"ease-out"`) as a function of progress: code that samples a motion itself
  * reads the same curve the sheets name, never its numbers.
  */
@@ -174,7 +173,7 @@ export function placedNow(element: Element): Placed | null {
 }
 
 /**
- * Spec 0256 (item 14) -- where a slot's card is drawn right now, a flyer's
+ * Where a slot's card is drawn right now, a flyer's
  * hover (its `.bf-flight`) included.
  */
 export function drawnNow(slot: Element): Placed | null {
@@ -223,7 +222,7 @@ function parts(box: Box, cardW: number, cardH: number, origin: { x: number; y: n
 }
 
 /**
- * The keyframes of one Glide move (Phase 10 A-00): from where a card is
+ * The keyframes of one Glide move: from where a card is
  * drawn to where it goes, along a gentle upward arc, lifting mid-flight,
  * eased in and out. Run them with a linear timing over MOVE_MS: the easing
  * is in the samples, so the arc and the speed stay together. The last frame
@@ -279,7 +278,7 @@ export function glideFrames(
 }
 
 /**
- * Spec 0072 -- one Glide (glideFrames: from `from` to `to`, a table card of
+ * One Glide (glideFrames: from `from` to `to`, a table card of
  * cardW x cardH turning about `origin`) drawn by a bigger element instead:
  * the card being cast, laid out at `rest` (its own box, the same shape as a
  * card) and turning about its centre. Every frame covers exactly what the
@@ -322,7 +321,7 @@ export function glideFramesAs(
 }
 
 /**
- * Spec 0072, item 3 -- when a Glide changes its opacity, only over its last
+ * When a Glide changes its opacity, only over its last
  * quarter: the other player's cancelled spell (an upright back) hands over
  * to their hand's new back (drawn upside down, as their fan is) close to the
  * fan, small, rather than as a double picture across the table.
@@ -336,10 +335,10 @@ export function lateFade(frames: Keyframe[], from: number, to: number): Keyframe
   });
 }
 
-// --- A card changing form (Phase 10 A-09) --------------------------------------
+// --- A card changing form --------------------------------------
 
 /**
- * "C · Lift, flip, settle" (owner 2026-11-06, Amendment 11): a card that
+ * "C · Lift, flip, settle" (the owner's choice): a card that
  * transforms, changes with day and night, or is turned face up lifts off
  * the table, flips over in the air with a glow, and settles back. The old
  * face (a ghost) lifts and turns edge-on; the card itself, already its new
@@ -376,10 +375,10 @@ export function flipFrames(cardH: number, half: "out" | "in"): Keyframe[] {
   ];
 }
 
-// --- Two cards becoming one (Phase 10 A-10) ------------------------------------
+// --- Two cards becoming one ------------------------------------
 
 /**
- * "B · Fusion burst" (owner 2026-11-06, Amendment 13), as the canvas's
+ * "B · Fusion burst" (the owner's choice), as the canvas's
  * `burst()` plays it: the table dims; the two cards are pulled together
  * with a small wind-up away from each other and slam at the merged card's
  * spot (MERGE_PULL_MS); a white flash with rays, sparks and a ring in the
@@ -410,7 +409,7 @@ const pullEase = curveOf(EASE.pull);
 const riseEase = curveOf("ease-out");
 const MERGE_STEPS = 14;
 
-/** Spec 0083 (L1) -- the old face and the merging card fade out from just after the slam (the canvas's 0.05 s, 0.35 s). */
+/** The old face and the merging card fade out from just after the slam (the canvas's 0.05 s, 0.35 s). */
 export const MERGE_FADE_AT = paced(T[50]);
 export const MERGE_FADE_MS = paced(T[350]);
 
@@ -499,7 +498,7 @@ export function mergeFrames(
     const p = i === 0 ? a : i === MERGE_STEPS ? pull[2]! : along(pull, pullEase(t));
     frames.push(frame(p, t * MERGE_PULL_MS, before));
   }
-  // The slam: what was not seen is there. Spec 0083 (L1): what was seen --
+  // The slam: what was not seen is there. What was seen --
   // the old face, the mutating spell -- fades into the merge where it
   // slammed (MERGE_FADE_MS, under the flash), never gone at full strength.
   const fading = (ms: number) =>
@@ -518,10 +517,10 @@ export function mergeFrames(
   return frames;
 }
 
-// --- A creature changing sides (Phase 10 A-08) ---------------------------------
+// --- A creature changing sides ---------------------------------
 
 /**
- * "C · Pulled across" (owner 2026-11-06, Amendment 7): a gold line reaches
+ * "C · Pulled across" (the owner's choice): a gold line reaches
  * from the spell that took it (or, given back, its new controller's side)
  * to the creature, which is pulled along a wider bow, leaning into the
  * turn, gold-edged, and lands with a gold pulse.
@@ -531,10 +530,10 @@ export const PULL_MS = paced(T[560]);
 export const PULL_ARC = 0.22;
 export const PULL_LEAN = 9;
 
-// --- Defeated and exiled (Phase 10 A-04, A-05, A-07) ---------------------------
+// --- Defeated and exiled ---------------------------
 
 /**
- * How a card leaves the table (owner 2026-11-06, Amendment 5):
+ * How a card leaves the table (the owner's choice):
  * "defeated" -- destroyed, died or sacrificed, to a graveyard: A · Shatter,
  * a red flash and a shake, it cracks and darkens, then Glides there;
  * "exiled" -- A · Banished: pale light rises, it brightens and lifts, then
@@ -548,10 +547,10 @@ export const CRACK_MS = paced(T[300]);
 export const BANISH_MS = paced(T[520]);
 /** A board wipe: the flash across the table before they all go. */
 export const SWEEP_MS = paced(T[220]);
-/** This many leaving the table at once is a board wipe (the flash). Spent cards never count (spec 0084). */
+/** This many leaving the table at once is a board wipe (the flash). Spent cards never count. */
 export const WIPE_AT = 3;
 /**
- * Spec 0084 (1 A, "Fold and go") -- a card used up, not killed (a Treasure,
+ * (1 A, "Fold and go") a card used up, not killed (a Treasure,
  * a fetch land, a Clue): it dims and folds flat over SPENT_FOLD_MS (to
  * SPENT_FLAT of its height), then Glides to the graveyard still flat,
  * fading as it arrives. Several spent at once go one after another, a
@@ -571,7 +570,7 @@ export function fateMs(fate: Fate): number {
 const SHATTERED = `brightness(0.55) grayscale(0.6) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
 const WHOLE = `brightness(1) grayscale(0) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
 const BANISHED = `brightness(1.9) grayscale(0.5) ${DROP.banished}`;
-/** Spec 0084: dimmed and greyed as it folds (the canvas's 0.6 brightness, 0.55 grey). */
+/** Dimmed and greyed as it folds (the canvas's 0.6 brightness, 0.55 grey). */
 const SPENT = `brightness(0.6) grayscale(0.55) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
 
 /**
@@ -649,10 +648,10 @@ export function fateFrames(
   return { frames, duration };
 }
 
-// --- Back to a hand, onto or into a library (Phase 10 A-14) --------------------
+// --- Back to a hand, onto or into a library --------------------
 
 /**
- * "D · Lift and glide" (owner 2026-11-06, Amendment 17), as the canvas's
+ * "D · Lift and glide" (the owner's choice), as the canvas's
  * `lift()` plays it: the card rises a little (RETURN_RISE of its height,
  * growing to RETURN_GROW) with a soft gold glow over RETURN_RISE_MS, then
  * glides on a gentle arc (RETURN_ARC of its height above the straight
@@ -680,7 +679,7 @@ export const RIFFLE_BEAT_MS = paced(T[50]);
 export const RIFFLE_CARDS = 6;
 
 const riseEaseOut = curveOf("ease-out");
-// Spec 0267 item 11 (B-05) -- the shared curve, read from the list.
+// The shared curve, read from the list.
 const easeInOutQuad = curveOf(EASE.quadInOut);
 const RETURN_STEPS = 16;
 const returnGlow = (ms: number) => {
@@ -790,7 +789,7 @@ export function returnBackFrames(): Keyframe[] {
 
 /**
  * One back of a riffling library (the canvas's `riffle()`), `k` its size
- * against the canvas's 56-pixel pile. Spec 0084: `down` -- a pile at the top
+ * against the canvas's 56-pixel pile. `down` -- a pile at the top
  * of the screen fans downward, so the backs stay on screen.
  */
 export function riffleFrames(i: number, k: number, down = false): Keyframe[] {
@@ -807,11 +806,11 @@ export function riffleFrames(i: number, k: number, down = false): Keyframe[] {
   ];
 }
 
-/** Spec 0256 (item 8) -- the countdowns' keyframes (ci/look/check-motion.mjs lists them too): time left, not movement. */
+/** The countdowns' keyframes (ci/look/check-motion.mjs lists them too): time left, not movement. */
 const CLOCKS = new Set(["bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"]);
 
 /**
- * Phase 10 A-00 -- the player acted: everything still moving in `root`
+ * The player acted: everything still moving in `root`
  * finishes in HURRY_MS. Endless animations (a breathing glow) and countdowns
  * (CLOCKS) are left alone.
  */
@@ -828,7 +827,7 @@ export function hurry(root: Element) {
   }
 }
 
-// --- the rail's zones (from the canvas, AMENDMENT 6) --------------------------
+// --- the rail's zones (from the canvas) --------------------------
 
 export type ZoneName = "library" | "graveyard" | "exile" | "hand" | "life";
 export type AnchorId = `${Side}:${ZoneName}` | "stack";
@@ -839,7 +838,7 @@ const STACK_Y = 424;
 export const LIFE_R = 34 / 900;
 
 /**
- * Spec 0066 -- the parts of each player's plate an arrow must not cross:
+ * The parts of each player's plate an arrow must not cross:
  * its picture and name (the head, left of the life banner) and its tiles.
  * The banner itself is the life circle the arrow lands on.
  */
@@ -865,7 +864,7 @@ export function anchors(g: Geometry): Record<AnchorId, Point> {
   } as Record<AnchorId, Point>;
   for (const side of ["viewer", "opponent"] as const) {
     out[`${side}:life`] = { x: g.rail.x + at(LIFE_X), y: at(LIFE_Y[side]) };
-    // Spec 0250 -- one row of piles; your Sideboard, when you have one, is its fourth.
+    // One row of piles; your Sideboard, when you have one, is its fourth.
     const piles = side === "viewer" && g.sideboard ? 4 : 3;
     PILE_ORDER.forEach((zone, i) => {
       out[`${side}:${zone}`] = {
@@ -875,7 +874,7 @@ export function anchors(g: Geometry): Record<AnchorId, Point> {
     });
   }
   // Hands: the viewer's fans along the bottom; the opponent's down from
-  // the top edge, its mirror (spec 0031).
+  // the top edge, its mirror.
   const mid = g.play.x + g.play.w / 2;
   out["viewer:hand"] = { x: mid, y: g.handTop + g.cardH / 2 };
   out["opponent:hand"] = { x: mid, y: g.height - g.handTop - g.cardH / 2 };
@@ -889,7 +888,7 @@ export function boxAt(at: Point, g: Geometry): Box {
   return { x: at.x - w / 2, y: at.y - h / 2, w, h, scale: AT_ZONE_SCALE, rotation: 0, z: 0 };
 }
 
-// --- the pointed-at hand card and its reading card (spec 0094) ---------------
+// --- the pointed-at hand card and its reading card ---------------
 
 /** A hand's turning point (layout's HAND_ORIGIN and OPPONENT_HAND_ORIGIN). */
 const handOrigin = (side: Side) => ({ x: 0.5, y: side === "viewer" ? 1.2 : -0.2 });
@@ -915,7 +914,7 @@ function cornersOf(box: Box, origin: { x: number; y: number }): Point[] {
 }
 
 /**
- * Spec 0094, item 2 -- where a hand card goes while it is pointed at: where
+ * Where a hand card goes while it is pointed at: where
  * it was, tilt and all, risen HAND_RISE of its height (the other player's
  * comes down as much), so every card along the hand stays under the
  * pointer as it slides along. Drawn over its neighbours.
@@ -926,7 +925,7 @@ export function handRiseBox(rest: Box, g: Geometry, side: Side = "viewer"): Box 
 }
 
 /**
- * Spec 0094, item 1 -- the reading card: the whole printed card, upright,
+ * The reading card: the whole printed card, upright,
  * HAND_READ times the card's size, READ_GAP clear of the fan -- above your
  * hand (its bottom over the top of the risen card, and of the resting fan),
  * below theirs -- centred on the card as drawn, kept inside the play area

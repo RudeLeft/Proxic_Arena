@@ -1,8 +1,8 @@
-"""Phase 10 A-07 -- board wipes, many cards at once (Mechanics Lab).
+"""Board wipes, many cards at once (Mechanics Lab).
 
     python -I scripts/lab/check-wipes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
-The Lab had two board wipes (PHASE_10 Amendment 1, row 12); these are the
+The Lab had two board wipes; these are the
 games the jump check replays to see a full table leave together. Alice
 builds a board, Bob does too, then Alice wipes it:
 
@@ -279,7 +279,7 @@ def judgment():
                 names[c["id"]] = c.get("name")
         gone = [names.get(m.get("card")) for m in got[seat]]
         # The Aura by its own name: the dead creatures go to the graveyard
-        # too, so any card going there says nothing about it (spec 0237).
+        # too, so any card going there says nothing about it.
         if not any(names.get(m.get("card")) == "Holy Strength" and m["to"]["zone"] == "graveyard" for m in got[seat]):
             problems.append(f"seat {seat}: the Aura should go with its creature: {gone}")
         split = [c for c in g.zone(seat, "battlefield") if c.get("name") == "Bonesplitter"]

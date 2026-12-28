@@ -24,7 +24,7 @@ final class Numbers {
     }
 
     /**
-     * How big is the X — PHASE_06 §6.91, §6.105, FORGE-RULE.
+     * How big is the X §6.91, §6.105, FORGE-RULE.
      *
      * Fireball asks it, and so does every other number a spell or
      * ability announces on the way to being cast (Forge's Announce$
@@ -73,7 +73,7 @@ final class Numbers {
             return min;
         }
 
-        // Spec 0201 (Decision 71) -- Pain's Reward's starting bid. Forge's
+        // The owner's choice: Pain's Reward's starting bid. Forge's
         // BidLifeEffect asks it while the spell RESOLVES ("You start the
         // bidding with a bid of any number": the caster must open, 0 is a
         // bid) and unboxes the answer into an int, so a null is a
@@ -82,7 +82,7 @@ final class Numbers {
         // opening bid -- topping the bid is confirmBidAction (a yes/no,
         // optional as the card says) and then chooseNumber.
         boolean bid = isStartingBid(ability);
-        // Spec 0204 (Decision 73, Canvas 28 A) -- an optional extra cost paid
+        // The owner's choice: an optional extra cost paid
         // any number of times (Taste of Paradise's {1}{G}, the Adversaries'
         // "you may pay {1}{W} any number of times"): the engine's own
         // variable name for it says so. Its words, its price per count, and
@@ -95,14 +95,14 @@ final class Numbers {
         java.util.LinkedHashMap<String, Integer> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (int value = min; value <= ceiling; value++) {
-            // §6.46 — typed, so a client can tell a number from a
+            // Typed, so a client can tell a number from a
             // card id that happens to look like one.
             String id = "number:" + value;
             byId.put(id, value);
             labels.put(id, bid ? "Bid " + value + " life"
                     : extra ? extraLabel(value) : announce + " = " + value);
         }
-        // Phase 9 Amendment 14 -- the dial: what each X costs, which of
+        // The dial: what each X costs, which of
         // them the mana that can be made covers (the rest stay choosable,
         // marked), and the values themselves.
         String manaCost = cost == null ? null : cost.getTotalMana().toString();
@@ -110,7 +110,7 @@ final class Numbers {
         int canMake = availableMana();
         java.util.Map<String, String> costs = new java.util.HashMap<>();
         java.util.Set<String> unpayable = new java.util.HashSet<>();
-        // Spec 0204 -- an extra cost: the spell's own mana (none for a
+        // An extra cost: the spell's own mana (none for a
         // triggered "you may pay", whose whole cost is the extra) plus the
         // extra that many times, and the other extra costs already chosen
         // (Primitive Justice's {1}{R} times, when its {1}{G} is asked).
@@ -135,11 +135,11 @@ final class Numbers {
                         : extra ? NumberCosts.sentence(oracle, "\\bany number of times\\b|\\bup to \\w+ times\\b")
                         : NumberCosts.sentence(oracle, "\\b" + java.util.regex.Pattern.quote(announce) + "\\b"));
         if (bid) {
-            // What is being counted, for the page's words (spec 0201):
+            // What is being counted, for the page's words:
             // "Your starting bid", "Bid N life", opening at 0.
             how.getAsJsonObject("number").addProperty("counts", "bid");
         } else if (extra) {
-            // Spec 0204: "Pay the extra cost how many times?", opening at 0.
+            // "Pay the extra cost how many times?", opening at 0.
             how.getAsJsonObject("number").addProperty("counts", "extra");
         }
 
@@ -173,7 +173,7 @@ final class Numbers {
     }
 
     /**
-     * Spec 0201 -- is this announce the opening bid of a life auction?
+     * Is this announce the opening bid of a life auction?
      * Forge's BidLifeEffect is the only caller of announceRequirements for
      * a BidLife ability (its StartBidding$ Any; Pain's Reward at the pin),
      * and it asks during resolution, never while casting.
@@ -183,7 +183,7 @@ final class Numbers {
     }
 
     /**
-     * Spec 0204 -- is this announce an optional extra cost paid any number of
+     * Is this announce an optional extra cost paid any number of
      * times? The engine's own variable names for one, at the pin:
      * PseudoKicker (Taste of Paradise), NumTimes (the Adversaries, Hawkeye,
      * Tranquil Frillback: a mana cost marked "pay any number of times") and
@@ -195,7 +195,7 @@ final class Numbers {
                 || announce.startsWith("AdditionalCostPayTimes"));
     }
 
-    /** Spec 0204 -- an extra-cost option's words: "None", "Pay it once", "Pay it twice", "Pay it 3 times". */
+    /** An extra-cost option's words: "None", "Pay it once", "Pay it twice", "Pay it 3 times". */
     static String extraLabel(int times) {
         return times == 0 ? "None"
                 : times == 1 ? "Pay it once"
@@ -204,7 +204,7 @@ final class Numbers {
     }
 
     /**
-     * Spec 0204 -- the extra cost paid once, as the engine has it: the card's
+     * The extra cost paid once, as the engine has it: the card's
      * RaiseCost ability whose amount is this announce (Taste of Paradise's
      * {1}{G}), else the ability's own mana marked "any number of times" (an
      * Adversary's {1}{W}). Words for the page only: the engine prices and
@@ -228,7 +228,7 @@ final class Numbers {
     }
 
     /**
-     * Spec 0204 -- what is paid besides the extra cost asked now: the spell's
+     * What is paid besides the extra cost asked now: the spell's
      * own mana when the extra is a RaiseCost on top of it (none for an
      * ability whose whole cost is the extra), plus every other extra cost of
      * this ability already chosen, that many times.
@@ -258,7 +258,7 @@ final class Numbers {
         return NumberCosts.plus(String.join("", parts), null, 0);
     }
 
-    /** Spec 0204 -- the host card's RaiseCost ability counted by [announce] (its Amount$), or null. */
+    /** The host card's RaiseCost ability counted by [announce] (its Amount$), or null. */
     private static forge.game.staticability.StaticAbility raiseFor(SpellAbility ability, String announce) {
         if (ability == null || ability.getHostCard() == null) {
             return null;
@@ -273,7 +273,7 @@ final class Numbers {
     }
 
     /**
-     * Spec 0201 -- the card's own words about the bid: its sentence that
+     * The card's own words about the bid: its sentence that
      * opens the auction and the one about the starting bid ("Each player may
      * bid life. You start the bidding with a bid of any number."), whichever
      * of them the card has; null when it has neither.
@@ -350,7 +350,7 @@ final class Numbers {
     }
 
     /**
-     * Phase 9 Amendment 14 -- what the page's dial needs besides the
+     * What the page's dial needs besides the
      * options: each option's number in order (the page never reads a
      * number from a label or an id), how much mana can be made (null
      * when no mana is asked), the keyword paid each time and its cost, and
@@ -413,7 +413,7 @@ final class Numbers {
         int ceiling = ceilingFor(0, max);
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         java.util.List<Integer> values = new java.util.ArrayList<>();
-        // Phase 9 Amendment 14 -- each count's whole cost (the spell's own
+        // Each count's whole cost (the spell's own
         // plus the keyword's, that many times), and which of them the mana
         // that can be made covers.
         String base = sa.getPayCosts() == null ? "" : sa.getPayCosts().getTotalMana().toString();
@@ -469,7 +469,7 @@ final class Numbers {
     }
 
     /**
-     * Spec 0243 (Decision 106, S7 A) -- a vote's extra votes (VoteEffect names
+     * The owner's choice: a vote's extra votes (VoteEffect names
      * its "Voter"; Ballot Broker, Tivit): one is a yes or no, two or more a
      * number, each saying which cards let them.
      */
@@ -517,7 +517,7 @@ final class Numbers {
         }
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         values.forEach(value -> labels.put("number:" + value, String.valueOf(value)));
-        // Phase 9 Amendment 14 -- named by its card, and its values for the dial.
+        // Named by its card, and its values for the dial.
         seat.host.questionFacts.offerSubject(sa);
         String says = sa == null || sa.getHostCard() == null ? null
                 : NumberCosts.sentence(sa.getHostCard().getOracleText(), "that much|that many|the amount|\\bX\\b");
@@ -547,8 +547,8 @@ final class Numbers {
      */
     public boolean confirmBidAction(SpellAbility sa, forge.game.player.PlayerActionConfirmMode bidlife, String string,
             int bid, Player winner) {
-        // Spec 0113 (W1-202) -- "Top the bid? Bob's bid is 5 life."
-        // Spec 0221 (Decision 95 S7) -- "Top the bid?" over its line; the buttons say what happens.
+        // "Top the bid? Bob's bid is 5 life."
+        // The owner's choice: "Top the bid?" over its line; the buttons say what happens.
         return seat.yesOrNo.askYesNo("confirmBidAction", new YesNoWords.Words("Top the bid? "
                 + (winner == player ? "Your" : winner.getName() + "'s") + " bid is " + bid + " life.",
                 "Top the bid", "Don't top it"), false);

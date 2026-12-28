@@ -18,7 +18,7 @@ import {
 } from "./fights";
 
 /**
- * Combat damage, one fight at a time -- Phase 10 A-13 (Amendment 15). Pure:
+ * Combat damage, one fight at a time. Pure:
  * the order, the timing, where each fighter goes, and that fighters meet
  * edge to edge without ever overlapping.
  */
@@ -219,7 +219,7 @@ describe("where the fighters go (A-13)", () => {
     expect(plan.unsourced).toEqual([]);
   });
 
-  // Spec 0107 (Q5 A) -- F-0107-G: one continuous lunge. The blocker hit,
+  // One continuous lunge. The blocker hit,
   // then the drive on to the shield, then home; the shield's blow at the
   // shield moment, never the blocker's.
   const trampled = (toPlayer: number): CombatWave => ({
@@ -232,7 +232,7 @@ describe("where the fighters go (A-13)", () => {
     fights: [{ attacker: "card:201", defender: { player: 1 }, blockers: ["card:211"] }],
   });
 
-  it("trample carries on: blocker hit, then the shield, then home (F-0107-G)", () => {
+  it("trample carries on: blocker hit, then the shield, then home", () => {
     const { input, at } = setup();
     const plan = planFights({ ...input, wave: trampled(3) })!;
     const fight = plan.fights[0]!;
@@ -264,7 +264,7 @@ describe("where the fighters go (A-13)", () => {
     expect(fight.shatterAt).toBeLessThan(fight.end);
   });
 
-  it("nothing trampled over: no carry-on, the attacker steps back as before (F-0107-G)", () => {
+  it("nothing trampled over: no carry-on, the attacker steps back as before", () => {
     const { input } = setup();
     const plan = planFights({ ...input, wave: trampled(0) })!;
     const fight = plan.fights[0]!;

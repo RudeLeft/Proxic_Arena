@@ -2,7 +2,7 @@ package net.barnflix.proxic.room
 
 import java.util.UUID
 
-// Telling the members — PHASE_05 §5.76, §5.79, §5.81.
+// Telling the members
 //
 // A room mutation that only answers the caller is half an answer:
 // §5.76 says the REMAINING members receive the update, and §5.81
@@ -34,7 +34,7 @@ interface RoomAnnouncer {
     )
 
     /**
-     * One player's own validation problem — §5.100, §5.101.
+     * One player's own validation problem
      *
      * Sent to THAT PLAYER and nobody else. §5.101 is explicit: the
      * rest of the table learns that somebody needs attention, never
@@ -50,7 +50,7 @@ interface RoomAnnouncer {
     )
 
     /**
-     * Spec 0019 — the host pressed Start and the decks are being checked
+     * The host pressed Start and the decks are being checked
      * ([checking] true), or the check ended without a match (false). So
      * the other player sees "Checking both decks…" too, not only the host.
      */
@@ -60,7 +60,7 @@ interface RoomAnnouncer {
     ) = Unit
 
     /**
-     * Spec 0156 — a player chose to leave a room (Leave seat, or the host's
+     * A player chose to leave a room (Leave seat, or the host's
      * Close room), as (userId, roomId): if linked and in that table's
      * Discord voice, they go back to Lobby at once. Never waits. A property, not
      * a function, so the lobby sets it from the Discord wiring. The third value
@@ -69,7 +69,7 @@ interface RoomAnnouncer {
      */
     val leftRoom: (UUID, UUID, Boolean) -> Unit get() = { _, _, _ -> }
 
-    /** One person is out; the room continues without them (§5.81). */
+    /** One person is out; the room continues without them. */
     suspend fun removedFromRoom(
         roomId: UUID,
         userId: UUID,

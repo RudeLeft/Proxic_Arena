@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Spec 0114, F-0114-A -- the deck import's sentences, from real packages
+ * The deck import's sentences, from real packages
  * through the real importer and the real worker, as the Deck Depot and the
  * Deck Builder show them: the refusal's words and each problem line,
  * exactly, with the codes unchanged (PROTO-006).
@@ -45,7 +45,7 @@ class Words0114ImportTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
-        // Spec 0165: every picture is a WebP, read by libwebp's `dwebp`; the
+        // Every picture is a WebP, read by libwebp's `dwebp`; the
         // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
@@ -101,7 +101,7 @@ class Words0114ImportTest {
 
     private val mountains = "// Words\n\n60 Mountain [FRA:287]\n"
 
-    /** The real export's first picture, a real WebP (spec 0165; a PNG before). */
+    /** The real export's first picture, a real WebP (a PNG before). */
     private val realPicture: ByteArray by lazy {
         java.util.zip.ZipFile(realExport).use { source ->
             source
@@ -122,7 +122,7 @@ class Words0114ImportTest {
     }
 
     /**
-     * Spec 0218, F-0218-A (Phase 12 Decision 92): a card that uses stickers is
+     * The owner's choice: a card that uses stickers is
      * no longer refused (spec 0129's refusal undone). The deck below is still
      * refused, for its unknown card alone: _____ Goblin is not named.
      */

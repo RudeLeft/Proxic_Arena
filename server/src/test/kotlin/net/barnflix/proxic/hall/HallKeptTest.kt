@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 /**
- * Spec 0136 -- spec 0135's fallback: the badges, records, Belt and walk are
+ * Spec 0135's fallback: the badges, records, Belt and walk are
  * worked out once per Hall (once per game end) and kept while they hold; a
  * request only puts the views together. Kept too long would be wrong, so each
  * way the kept part can go out of date is tested: a day added to an open
@@ -74,7 +74,7 @@ class HallKeptTest {
         val earlier = hall.view(start.plusSeconds(60), pat)
         assertNotSame(later.records, earlier.records)
         assertNull(earlier.records.firstOrNull { it.key == "belt-reign" })
-        // Spec 0142: December and January are one season; February starts the next.
+        // December and January are one season; February starts the next.
         val february = hall.view(Instant.parse("2027-02-02T12:00:00Z"), pat)
         assertEquals("2027-02", february.season.month, "the new season")
         assertEquals(listOf("2026-12"), february.past.map { it.month })

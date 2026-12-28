@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-// The daily check for half-finished sends — spec 0246 (owner 2026-12-18:
+// The daily check for half-finished sends (owner 2026-12-18:
 // "Do a daily check for these and clean them out").
 //
 // A deck being sent is written to temp/uploads, unpacked in
@@ -32,7 +32,7 @@ data class UploadCleanupReport(
     val uploads: Int,
     /** Pictures half written. */
     val pictures: Int,
-    /** Spec 0279 -- print proxies' fetched pictures and finished PDFs, a day old. */
+    /** Print proxies' fetched pictures and finished PDFs, a day old. */
     val prints: Int = 0,
 )
 
@@ -75,7 +75,7 @@ class UploadCleanup(
                     old("art", kind, fan) { SweptFolder.isFile(it) && PART.matches("${it.fileName}") }
                 }
             }
-        // Spec 0279 (CARD-004) -- what Print proxies fetched and made: kept by its last write, deleted a day after.
+        // (CARD-004) what Print proxies fetched and made: kept by its last write, deleted a day after.
         val prints = old("temp", ProxyPrints.PICTURES) + old("temp", ProxyPrints.PDFS)
         return UploadCleanupReport(uploads, pictures, prints)
     }

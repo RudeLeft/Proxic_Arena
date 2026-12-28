@@ -10,7 +10,7 @@
 // "pageshow"; anything that stood down while it was away is told, so
 // it can connect again.
 
-// Spec 0239 (G9) -- "beforeunload" is only a warning: a link handed to
+// "beforeunload" is only a warning: a link handed to
 // another app (Discord's) can fire it and the page stays. A page still here
 // STAYED_MS later has not left; a real leave says "pagehide" as it goes.
 

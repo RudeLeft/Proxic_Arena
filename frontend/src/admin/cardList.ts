@@ -1,4 +1,4 @@
-// Spec 0268 (P13-01; Canvas 73, Decision 144) -- the Admin page's card list
+// The owner's choice: the Admin page's card list
 // line: what Arena's copy of Scryfall's card list is, how today's check went,
 // and when the next one runs, in the game's own date words (dates.ts).
 //
@@ -50,7 +50,7 @@ export interface CardListLines {
   canCheck: boolean;
 }
 
-/** The red dot: this many failed days in a row (owner, Canvas 73 question 4). */
+/** The red dot: this many failed days in a row (the owner's choice). */
 export const ALERT_DAYS = 3;
 
 export function asCardList(body: Record<string, unknown>): CardListState {
@@ -141,7 +141,7 @@ export function cardListLines(state: CardListState, now: Date): CardListLines {
   }
   if (state.updating) {
     const day = state.newDate ? gameDate(state.newDate, { now }) : null;
-    // Decision 157 (Canvas 82, A1): numbered steps; no percentage, the
+    // The owner's choice: numbered steps; no percentage, the
     // picture copy's panel shows the long wait.
     const line =
       state.step === "DOWNLOADING" && day

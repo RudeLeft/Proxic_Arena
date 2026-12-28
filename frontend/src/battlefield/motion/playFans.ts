@@ -25,7 +25,7 @@ import { type AnchorId, AT_ZONE_SCALE, MOVE_MS, type Point } from "./motion";
 import { RESOLVE_MS } from "./boardTimes";
 
 /**
- * Spec 0087 -- the fans as the board before drew them: the cards, where each
+ * The fans as the board before drew them: the cards, where each
  * stood, its look (a copy of its element), the pile cards then, and where
  * each card that left a fan and no pile last stood (a card cast for free a
  * board later -- a suspended one at 0 -- still rises from there).
@@ -36,16 +36,16 @@ export interface FanBefore {
   clones: Map<string, HTMLElement>;
   piles: ReadonlySet<string>;
   gone: Map<string, { box: Box; at: number }>;
-  /** Spec 0106 -- the sides whose fan had a "+N". */
+  /** The sides whose fan had a "+N". */
   more: ReadonlySet<Side>;
 }
 /** How long a card gone from a fan is still risen from there. */
-export const FAN_GONE_MS = 10_000; // not paced: a limit (spec 0106)
+export const FAN_GONE_MS = 10_000; // not paced: a limit
 /** A card new to its pile waits for this after what the board brings there has landed. */
-const FAN_AFTER_LAND_MS = T[150]; // not paced: a wait (spec 0106)
+const FAN_AFTER_LAND_MS = T[150]; // not paced: a wait
 
 /**
- * Spec 0087 (the canvas's movements) -- once per board, on the board's clock
+ * (the canvas's movements) once per board, on the board's clock
  * (a click hurries every part, A-00):
  *   - a card that may now be used rises out of its tile into its place in
  *     the fan (0.45 s), once what the board brings to that tile has landed
@@ -73,7 +73,7 @@ export function playFans({
   landed,
 }: {
   fans: readonly FanCard[];
-  /** Spec 0106 -- each side's "+N" now. */
+  /** Each side's "+N" now. */
   more?: readonly FanMore[];
   was: FanBefore;
   boxes: ReadonlyMap<string, Box>;
@@ -91,9 +91,9 @@ export function playFans({
   const wasCards = new Map(was.fans.map((c) => [c.id, c]));
   const tileScale = (box: Box) => (g.cardH * AT_ZONE_SCALE) / Math.max(1, box.h);
   const settle = hold + (resolved ? RESOLVE_MS : 0);
-  // Spec 0087 -- when each tile's first card rises out of it (its glow waits for that).
+  // When each tile's first card rises out of it (its glow waits for that).
   const firstRise = new Map<string, number>();
-  // Spec 0106 -- when each side's last new card has risen (a new "+N" pops in then).
+  // When each side's last new card has risen (a new "+N" pops in then).
   const risen = new Map<Side, number>();
   for (const card of fans) {
     const el = cards.querySelector<HTMLElement>(`:scope > [data-fan-card="${card.id}"]`);
@@ -119,7 +119,7 @@ export function playFans({
         easing: "ease-in-out",
         fill: "backwards",
       });
-      // Spec 0099 (Q2b) -- not drawn until it rises (after the rise, so it wins).
+      // Not drawn until it rises (after the rise, so it wins).
       if (delay > 0) el.animate(FAN_WAIT, { duration: delay, easing: "linear" });
       const face = el.querySelector<HTMLElement>(":scope > .bf-fan-face");
       if (face && card.how !== "suspended" && typeof face.animate === "function")
@@ -139,7 +139,7 @@ export function playFans({
         fill: "backwards",
       });
     }
-    // Spec 0087 (3) -- the time badge ticks as its upkeep trigger resolves.
+    // The time badge ticks as its upkeep trigger resolves.
     if (prior && prior.time !== null && card.time !== null && card.time !== prior.time) {
       const badge = el.querySelector<HTMLElement>(":scope > .bf-fan-time");
       const n = badge?.querySelector<HTMLElement>(":scope > .bf-fan-time-n");
@@ -228,7 +228,7 @@ export function playFans({
     run.onfinish = gone;
     run.oncancel = gone;
   }
-  // Spec 0106 -- a fan that has just gone past its places: its "+N" pops in
+  // A fan that has just gone past its places: its "+N" pops in
   // once the side's new cards have risen (the canvas: a 0.35 s pop after
   // the fan), never ahead of them; a "+N" that was there stays as it is.
   for (const m of more) {

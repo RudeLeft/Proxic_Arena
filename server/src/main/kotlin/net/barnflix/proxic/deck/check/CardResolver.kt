@@ -20,29 +20,29 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-// Card resolution through the Forge worker — PHASE_02 §2.46–§2.49.
+// Card resolution through the Forge worker.
 //
 // The engine decides what is playable; the card list is for search only
-// (AGENTS CARD-001, spec 0268): Forge is the authority on what a card is
+// (AGENTS CARD-001): Forge is the authority on what a card is
 // (ARCH-001). Resolution is a question asked of a worker process, never a
 // lookup in the card list.
 
-/** Spec 0012 — colour identity letters, in WUBRG order. */
+/** Colour identity letters, in WUBRG order. */
 private val COLOR_LETTERS = Regex("^W?U?B?R?G?$")
 
 /** The worker's " (NOT_FOUND)" after an unresolved name in BUILD_DECK's reply. */
 private val STATUS_SUFFIX = Regex("""\s*\([A-Z_]+\)$""")
 
-/** Spec 0233 -- the most of a card's type line or rules text kept (the longest printed text is ~1,000). */
+/** The most of a card's type line or rules text kept (the longest printed text is ~1,000). */
 internal const val WORDS_MAX = 4000
 
-/** Spec 0215 -- a deck line's section word for the worker: a sideboard card. */
+/** A deck line's section word for the worker: a sideboard card. */
 internal const val SIDEBOARD_SECTION = "SIDEBOARD"
 
 class CardResolver(
     private val config: ServerConfig,
     /**
-     * Spec 0126 -- the command that starts one card checker for a jar.
+     * The command that starts one card checker for a jar.
      * Production always uses [workerCommand]; only a test passes a
      * stand-in checker process here.
      */
@@ -53,20 +53,20 @@ class CardResolver(
 
     /**
      * Resolve every distinct entry in a deck: each card in each printing the
-     * deck holds it in (spec 0053), so a line keeps the printing it asked
+     * deck holds it in, so a line keeps the printing it asked
      * for. Find a line's answer by [DeckEntry.resolutionKey].
      *
      * One worker per call. Loading Forge costs ~2.8 s and ~611 MB,
      * so the whole deck is asked in ONE request rather than one
      * process per card — sixty-five workers would be 40 GB.
      *
-     * Spec 0248 -- a checker that dies without an answer (Java itself crashed
+     * A checker that dies without an answer (Java itself crashed
      * on one, 2026-12-19) is asked once more in the time that is left: one
      * that stayed silent to the end leaves none.
      *
      * Never throws. A worker that cannot start produces
      * [CardResolution.Status.UNAVAILABLE] for every entry, because
-     * an import failing is a result and a 500 is not (§1.66).
+     * an import failing is a result and a 500 is not.
      */
     fun resolve(
         entries: List<DeckEntry>,
@@ -104,7 +104,7 @@ class CardResolver(
     /**
      * Build the deck in Forge and report what FORGE sees.
      *
-     * PHASE_02 §2.92-§2.94. The counts come from Forge's own card
+     * The counts come from Forge's own card
      * pool, not from the numbers Arena sent: comparing Arena's
      * numbers to Arena's numbers would prove nothing.
      */
@@ -132,7 +132,7 @@ class CardResolver(
                                     entry.setCode?.let { put("set", it) }
                                     entry.collectorNumber?.let { put("number", it) }
                                     put("quantity", entry.quantity)
-                                    // Spec 0215 -- a sideboard card goes to Forge's sideboard.
+                                    // A sideboard card goes to Forge's sideboard.
                                     if (entry.sideboard) put("section", SIDEBOARD_SECTION)
                                 },
                             )
@@ -185,7 +185,7 @@ class CardResolver(
     }
 
     /**
-     * Spec 0021 -- every card and printing this Forge accepts, as the
+     * Every card and printing this Forge accepts, as the
      * worker loaded them (CARD_POOL), or null when no worker answered.
      *
      * Generous on time: the answer is the whole card pool, ~3.5 MB.
@@ -234,7 +234,7 @@ class CardResolver(
             CardResolution(
                 name = card["name"]?.jsonPrimitive?.content ?: "",
                 status = status,
-                // Spec 0114 (W2-101): fixed words by status; the worker's own
+                // Fixed words by status; the worker's own
                 // detail is never passed on to a player.
                 detail = CardResolution.wordsFor(status),
                 actualSet = (card["actualSet"] as? JsonPrimitive)?.content,

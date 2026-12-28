@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0083 (F-0083-E, F-0083-G) -- the parts that are the game screen's:
+// The parts that are the game screen's:
 // the Chancellor's opening-hand reveal in the report window (no grey
 // notice), and L3, your own cast from your graveyard or exile rising out of
 // that pile (checked live first: a cast chosen from the question's list rose
@@ -154,7 +154,7 @@ const riseOf = (c: HTMLElement) => {
   );
 };
 
-describe("F-0083-G · L3: your own cast from a pile rises out of it", () => {
+describe("L3: your own cast from a pile rises out of it", () => {
   it("flashback from your graveyard: from the graveyard tile to its place, as your own cast (pips kept)", () => {
     const c = open();
     send(state({ graveyard: [firebolt] }));
@@ -171,7 +171,7 @@ describe("F-0083-G · L3: your own cast from a pile rises out of it", () => {
     expect(rise).toBeTruthy();
     const [dx, dy] = (String(rise.frames[0]!.transform).match(/-?[\d.]+/g) ?? []).map(Number);
     // The viewer's graveyard tile is on the rail at the right, low down
-    // (spec 0110: measured from the card's place, the stack's next slot).
+    // (measured from the card's place, the stack's next slot).
     const el = rise.element as HTMLElement;
     const start = {
       x: parseFloat(el.style.left) + parseFloat(el.style.width) / 2 + dx!,
@@ -179,7 +179,7 @@ describe("F-0083-G · L3: your own cast from a pile rises out of it", () => {
     };
     expect(start.x).toBeGreaterThan(SIZE.width - 0.1471 * (16 / 9) * SIZE.height);
     expect(start.y).toBeGreaterThan(SIZE.height / 2 + 100);
-    // Spec 0216 (Decision 91 Q1 F3) -- solid the whole way (it was 0.6).
+    // The owner's choice: solid the whole way (it was 0.6).
     expect(rise.frames.every((f) => f.opacity === 1)).toBe(true);
     // Your own: its cost pips, not the other player's face-down look.
     expect(c.querySelector(".gs-cast")!.getAttribute("data-from")).toBeNull();
@@ -203,7 +203,7 @@ describe("F-0083-G · L3: your own cast from a pile rises out of it", () => {
   });
 });
 
-describe("F-0083-E · the Chancellor's opening-hand reveal is a report window", () => {
+describe("the Chancellor's opening-hand reveal is a report window", () => {
   it("Alice is shown Bob's medallion, his card, one sentence -- no grey notice", () => {
     const c = open();
     send(

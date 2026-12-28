@@ -27,7 +27,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The import pipeline, end to end — PHASE_02 §2.17, §2.18, §2.38.
+ * The import pipeline, end to end
  *
  * A real ZIP, a real PostgreSQL, and a real Forge worker. Slow
  * (~30 s) and worth it: every cheaper version of this test would
@@ -46,10 +46,10 @@ class DeckImportTest {
     private lateinit var importer: DeckImporter
 
     /**
-     * PHASE_04 §4.52 — every deck has an owner, so these tests need
+     * Every deck has an owner, so these tests need
      * an account. The import API takes the id as a parameter rather
      * than reading it from a request, which is what makes an
-     * ownerless import impossible to write by accident (§4.53).
+     * ownerless import impossible to write by accident.
      */
     private lateinit var owner: java.util.UUID
 
@@ -59,7 +59,7 @@ class DeckImportTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
-        // Spec 0165: every picture is a WebP, read by libwebp's `dwebp`; the
+        // Every picture is a WebP, read by libwebp's `dwebp`; the
         // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
@@ -135,13 +135,13 @@ class DeckImportTest {
 
         for (hash in hashes) {
             assertTrue(store.originalPath(hash).isFile, "original missing for $hash")
-            // §2.134 — the derivative exists and is smaller. Serving
+            // The derivative exists and is smaller. Serving
             // originals means decoding ~50 MP to draw ~0.9 MP.
             val derivative = store.displayPath(hash)
             assertTrue(derivative.isFile, "display derivative missing for $hash")
-            // §2.134 — the derivative must be cheaper than the
+            // The derivative must be cheaper than the
             // original in BOTH respects it is kept for.
-            // Spec 0165: both are WebP (ImageIO reads no WebP; the headers say the size).
+            // Both are WebP (ImageIO reads no WebP; the headers say the size).
             val original =
                 webpSize(store.originalPath(hash))!!.let { (width, height) -> java.awt.Dimension(width, height) }
             val scaled = webpSize(derivative)!!
@@ -177,7 +177,7 @@ class DeckImportTest {
     }
 
     /**
-     * §2.18 — a deck must not appear imported when any step failed.
+     * A deck must not appear imported when any step failed.
      *
      * An illegal deck is refused BEFORE Forge is asked anything and
      * before a row exists.
@@ -204,7 +204,7 @@ class DeckImportTest {
     }
 
     /**
-     * Phase 8 Amendment 3 — with the card checker down, a deck with
+     * With the card checker down, a deck with
      * Contraptions is "could not be checked", never "too large": without
      * Forge's reading its fifteen Contraptions would count as main-deck
      * cards (code review, 2026-10-23).
@@ -309,7 +309,7 @@ class DeckImportTest {
     }
 
     /**
-     * Spec 0024, F-0024-A — a card Forge knows, in a printing it does not,
+     * A card Forge knows, in a printing it does not,
      * is kept as the player picked it: their printing and picture are on
      * the entry, Forge's own printing is recorded beside them, and that is
      * the deck Forge builds for a game (as the room's check and the match
@@ -362,7 +362,7 @@ class DeckImportTest {
     }
 
     /**
-     * Spec 0024, F-0024-B — a card whose printing changes what it does
+     * A card whose printing changes what it does
      * stays strict: Everythingamajig in a printing Forge lacks is refused,
      * naming the card, in game words.
      */
@@ -388,7 +388,7 @@ class DeckImportTest {
     }
 
     /**
-     * §2.92–§2.94 — the Forge round trip.
+     * The Forge round trip.
      *
      * ZIP -> importer -> database -> Forge deck, with the counts
      * read from FORGE's own card pool rather than from the numbers
@@ -450,7 +450,7 @@ class DeckImportTest {
         assertEquals(4, built.countsByName["Reckless Stormseeker"])
         assertEquals(11, built.countsByName.size, "11 distinct names")
 
-        // §2.94 — every stored quantity survives the round trip.
+        // Every stored quantity survives the round trip.
         for (entry in stored) {
             assertEquals(
                 entry.quantity,
@@ -461,7 +461,7 @@ class DeckImportTest {
     }
 
     /**
-     * P2-M — missing artwork is NOT a failure.
+     * Missing artwork is NOT a failure.
      *
      * Deck Builder omits art it could not fetch and still exports,
      * deliberately and with a comment saying so. A package with
@@ -504,7 +504,7 @@ class DeckImportTest {
     }
 
     /**
-     * PHASE_07 §7.59, P7-W — the Deck Builder bundles each back face as its
+     * The Deck Builder bundles each back face as its
      * own picture, filed under that face's name. The import keeps it by
      * that name (deck_face_art); a front face's picture stays on its entry.
      */
@@ -542,7 +542,7 @@ class DeckImportTest {
     }
 
     /**
-     * Spec 0207 (Phase 12 Decision 75, F-0207-G) -- a Specialize card's five
+     * The owner's choice: a Specialize card's five
      * faces, sent by the Deck Builder as pictures no line names, are kept by
      * their names as any other face (MatchArtSpecialized0207Test shows them
      * worn): no import change.
@@ -583,7 +583,7 @@ class DeckImportTest {
         assertEquals(names.map { it.lowercase() }.sorted(), faces, "each face by its own name")
     }
 
-    /** §2.38 — staging is cleaned up whatever happened. */
+    /** Staging is cleaned up whatever happened. */
     @Test
     fun `no staging directory survives an import`() {
         importer.import(realExport, realExport.name, owner)
@@ -601,7 +601,7 @@ class DeckImportTest {
         }
 
     /**
-     * PHASE_07 Amendment 10 — an import stores Forge's category for
+     * An import stores Forge's category for
      * every card, and a deck imported before that existed gets it
      * from the one-time fill, with the same answers.
      */
@@ -625,7 +625,7 @@ class DeckImportTest {
     }
 
     /**
-     * Spec 0008 — which face a card turns over to is Forge's answer: kept
+     * Which face a card turns over to is Forge's answer: kept
      * at import, and asked by the fill for a deck from before V020.
      */
     @Test
@@ -657,7 +657,7 @@ class DeckImportTest {
         val atImport = backFaces()
         assertEquals("Insectile Aberration", atImport["Delver of Secrets"])
         assertEquals(null, atImport["Island"], "one face, no back")
-        // Spec 0012, F-0012-A — Forge's colour identity: Delver and an
+        // Forge's colour identity: Delver and an
         // Island make a blue deck.
         assertEquals("U", deckColors())
 
@@ -737,7 +737,7 @@ class DeckImportTest {
             }
         }
 
-        // PHASE_07 §7.65: the copy carries the same name, which this
+        // The copy carries the same name, which this
         // owner already uses -- refused, nothing written, and the
         // refusal names the clash so the page can ask for another.
         val clash = importer.import(second, second.name, owner)
@@ -748,7 +748,7 @@ class DeckImportTest {
         assertTrue(result is ImportResult.Imported, "got $result")
         assertEquals("Mono Red, one fewer Mountain", result.displayName)
         assertEquals(2, rowCount("imported_deck"))
-        // §2.135: the second deck added no new art rows.
+        // The second deck added no new art rows.
         assertEquals(artAfterFirst, rowCount("art_asset"))
     }
 }

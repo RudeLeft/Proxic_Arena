@@ -7,7 +7,7 @@ import { thousands } from "../base/words";
 import type { TagItem } from "./filterTags";
 
 /**
- * Spec 0292 (Decision 169 Q5 A) -- nothing fits: which one pick, taken off,
+ * The owner's choice: nothing fits: which one pick, taken off,
  * gives back the most.
  */
 export function Loosen({

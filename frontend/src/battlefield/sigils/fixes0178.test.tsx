@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 
-// Spec 0178 (Phase 12 Standard 6 step 1; Decisions 49-52) -- sigils on cards.
+// The owner's choice: sigils on cards.
 //
-// F-0178-A  the picture family: every sigil has its picture, its group and a
+// the picture family: every sigil has its picture, its group and a
 //           rim from the four group colours (plus the strip's blue and grey);
 //           no rim is gold.
-// F-0178-B  which sigils a card wears, from what the game sent: every glance
+// which sigils a card wears, from what the game sent: every glance
 //           keyword (printed or given), the summary kinds as one "more
 //           abilities" sigil with their number, haste never in the column.
-// F-0178-C  the left column's fixed order, bottom up: counters, can't be
+// the left column's fixed order, bottom up: counters, can't be
 //           harmed, can't / must, combat (evasion first), what it is, more.
-// F-0178-D  size: 0.17 of the card (23 px on Normal), never under 20 px.
-// F-0178-E  too many fold into one "…" mark at the top: more abilities first,
+// size: 0.17 of the card (23 px on Normal), never under 20 px.
+// too many fold into one "…" mark at the top: more abilities first,
 //           then what it is, combat, counters, can't / must; protection last.
-// F-0178-F  the middle strip: attacking or blocking as sigils (tapped is the
-//           corner's tap mark since spec 0211, Decision 85); no word across
+// the middle strip: attacking or blocking as sigils (tapped is the
+//           corner's tap mark since spec 0211; the owner's choice); no word across
 //           a card (no TAPPED, no TARGET).
-// F-0178-G  haste only on the turn it matters, where the zZz would be.
-// F-0178-H  pointing at a sigil: its own note (picture, name, one line), in
+// haste only on the turn it matters, where the zZz would be.
+// pointing at a sigil: its own note (picture, name, one line), in
 //           the pop-out layer, beside it; "+N" lists what folded.
-// F-0178-I  chosen with no number: the gold gem with a tick.
-// F-0178-J  sector and sprocket are column sigils, not words.
+// chosen with no number: the gold gem with a tick.
+// sector and sprocket are column sigils, not words.
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,13 +107,13 @@ const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!;
 const room = { pile: false, mana: false, state: false, zzz: false };
 
-describe("F-0178-A · one picture family, rims by group, never gold", () => {
+describe("one picture family, rims by group, never gold", () => {
   it("every sigil draws its own picture on the 24 box, in its ink", () => {
     for (const id of Object.keys(SIGILS) as SigilId[]) {
       const { container } = render(<SigilPicture id={id} />);
       const svg = container.querySelector("svg")!;
       expect(svg.getAttribute("viewBox"), id).toBe("0 0 24 24");
-      // Spec 0193: the ivory inks (`.bf-gl`), not one stroke colour.
+      // The ivory inks (`.bf-gl`), not one stroke colour.
       expect(svg.getAttribute("class"), id).toBe("bf-gl");
       expect(svg.childElementCount, id).toBeGreaterThan(0);
     }
@@ -145,7 +145,7 @@ describe("F-0178-A · one picture family, rims by group, never gold", () => {
   });
 });
 
-describe("F-0178-B · which sigils, from what the game sent", () => {
+describe("which sigils, from what the game sent", () => {
   it("every glance keyword is a sigil of its own, printed or given", () => {
     const glance: [string, SigilId][] = [
       ["Hexproof", "hexproof"],
@@ -208,7 +208,7 @@ describe("F-0178-B · which sigils, from what the game sent", () => {
   });
 });
 
-describe("F-0178-C · the left column's fixed order", () => {
+describe("the left column's fixed order", () => {
   it("groups bottom up: can't be harmed, can't / must, combat (evasion first), what it is, more", () => {
     const groups = SIGIL_ORDER.map((id) => SIGILS[id].group!);
     expect([...groups].sort((a, b) => a - b)).toEqual(groups);
@@ -243,7 +243,7 @@ describe("F-0178-C · the left column's fixed order", () => {
   });
 });
 
-describe("F-0178-D · 0.17 of the card, never under 20 px", () => {
+describe("0.17 of the card, never under 20 px", () => {
   it("Normal: 0.17 (23 px on a 135 px card); smaller cards keep 20 px", () => {
     expect(SIGIL_H).toBe(0.17);
     expect(MARK_H).toBe(0.17);
@@ -267,7 +267,7 @@ describe("F-0178-D · 0.17 of the card, never under 20 px", () => {
   });
 });
 
-describe("F-0178-E · too many fold into one '…' mark at the top", () => {
+describe("too many fold into one '…' mark at the top", () => {
   it("the fold order: more abilities, what it is, combat, can't / must; protection last; counters never", () => {
     const order = Object.entries(FOLD_RANK)
       .sort((a, b) => a[1] - b[1])
@@ -401,7 +401,7 @@ describe("F-0178-E · too many fold into one '…' mark at the top", () => {
     view.unmount();
   });
 
-  it("Decision 49 D1: an attacking, tapped Vampire Nighthawk shows flying, deathtouch and lifelink, no '+N'", () => {
+  it("an attacking, tapped Vampire Nighthawk shows flying, deathtouch and lifelink, no '+N'", () => {
     const hawk = permanent({
       name: "Vampire Nighthawk",
       keywords: ["Flying", "Deathtouch", "Lifelink"],
@@ -433,7 +433,7 @@ describe("F-0178-E · too many fold into one '…' mark at the top", () => {
       view.unmount();
     }
     // On the board: the strip stands where stripPlace says, the column shows
-    // all three; tapped is the corner's tap mark (spec 0211).
+    // all three; tapped is the corner's tap mark.
     const board = draw([hawk]);
     const strip = board.querySelector<HTMLElement>(".bf-strip")!;
     expect(strip.dataset["strip"]).toBe("attacking");
@@ -451,7 +451,7 @@ describe("F-0178-E · too many fold into one '…' mark at the top", () => {
   });
 });
 
-describe("F-0178-F · the middle strip: state sigils, no words across a card", () => {
+describe("the middle strip: state sigils, no words across a card", () => {
   it("the close-up's states: attacking and tapped; blocking blue; tapped alone", () => {
     expect(stripSigils({ attacking: true, tapped: true }).map((m) => m.sigil)).toEqual([
       "attacking",
@@ -460,7 +460,7 @@ describe("F-0178-F · the middle strip: state sigils, no words across a card", (
     expect(stripSigils({ blocking: true }).map((m) => m.sigil)).toEqual(["blocking"]);
     expect(stripSigils({ tapped: true }).map((m) => m.sigil)).toEqual(["tapped"]);
     expect(stripSigils({})).toEqual([]);
-    // Spec 0211 (Decision 85): the card's middle strip never holds tapped.
+    // The owner's choice: the card's middle strip never holds tapped.
     expect(middleSigils({ attacking: true, tapped: true }).map((m) => m.sigil)).toEqual([
       "attacking",
     ]);
@@ -476,7 +476,7 @@ describe("F-0178-F · the middle strip: state sigils, no words across a card", (
       cardOf(c, id).querySelector<HTMLElement>(".bf-strip")?.dataset.strip;
     expect(strip(attacker.id)).toBe("attacking");
     expect(strip(blocker.id)).toBe("blocking");
-    // Spec 0211 (Decision 85): tapped is the corner's tap mark, no strip.
+    // The owner's choice: tapped is the corner's tap mark, no strip.
     expect(strip(tapped.id)).toBeUndefined();
     for (const id of [attacker.id, blocker.id]) {
       const words = cardOf(c, id).querySelector(".bf-strip")!.textContent;
@@ -487,7 +487,7 @@ describe("F-0178-F · the middle strip: state sigils, no words across a card", (
   });
 });
 
-describe("F-0178-G · haste on the turn it matters, where the zZz would be", () => {
+describe("haste on the turn it matters, where the zZz would be", () => {
   it("hasty: the haste sigil, no zZz; sick: the zZz, no haste; later: neither", () => {
     const fresh = permanent({ keywords: ["Haste"], hasty: true });
     const sick = permanent({ sick: true });
@@ -503,7 +503,7 @@ describe("F-0178-G · haste on the turn it matters, where the zZz would be", () 
   });
 });
 
-describe("F-0178-H · pointing at a sigil shows its own note", () => {
+describe("pointing at a sigil shows its own note", () => {
   it("its picture, its name and one line, in the pop-out layer; leaving takes it away", () => {
     const holder = document.body.appendChild(document.createElement("div"));
     holder.className = "gs-popouts";
@@ -543,7 +543,7 @@ describe("F-0178-H · pointing at a sigil shows its own note", () => {
   });
 });
 
-describe("F-0178-I · chosen with no number: the gold gem with a tick", () => {
+describe("chosen with no number: the gold gem with a tick", () => {
   it("a tick in place of the number", () => {
     const { container } = render(<PickGem />);
     expect(container.querySelector("[data-gem='tick'] .bf-gem-tick")).toBeTruthy();
@@ -553,7 +553,7 @@ describe("F-0178-I · chosen with no number: the gold gem with a tick", () => {
   });
 });
 
-describe("F-0178-J · sector and sprocket are column sigils, not words", () => {
+describe("sector and sprocket are column sigils, not words", () => {
   it("sector: its Greek letter; sprocket: the gear with its number", () => {
     const marks = columnSigils({ sector: "Beta", sprocket: 2 });
     expect(marks.map((m) => [m.sigil, m.letter ?? m.n])).toEqual([

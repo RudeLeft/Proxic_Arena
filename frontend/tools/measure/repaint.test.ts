@@ -1,4 +1,4 @@
-// The repaint probe's arithmetic (P11-C5): what it counts from the
+// The repaint probe's arithmetic: what it counts from the
 // compositor's layer snapshots, without a browser.
 import { describe, expect, it } from "vitest";
 import type { State } from "./bench";

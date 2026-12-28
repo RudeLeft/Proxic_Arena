@@ -8,7 +8,7 @@ import type { LobbyState, ChatLine } from "./state";
 
 /** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
 export const MAX_CHAT_LINES = 200;
-/** Spec 0158 — the lobby keeps its last 100 messages: the server, and the page alike. */
+/** The lobby keeps its last 100 messages: the server, and the page alike. */
 export const LOBBY_CHAT_LINES = 100;
 export const MAX_CHAT_LENGTH = 500;
 
@@ -19,7 +19,7 @@ const timeOf = (iso: string) => {
 };
 
 /**
- * Spec 0158 — the kept chat, sent when the page connects: the lobby's or
+ * The kept chat, sent when the page connects: the lobby's or
  * the game's lines, replacing what the page had (the server's are the true
  * ones: edits and deletes made while it was away are in them).
  *
@@ -51,7 +51,7 @@ export function chatHistory(state: LobbyState, message: Record<string, unknown>)
   return { ...state, chat: kept, chatModerator: message["moderator"] === true };
 }
 
-/** Spec 0158 — a line's new words, or its deletion, on the list the server names. */
+/** A line's new words, or its deletion, on the list the server names. */
 export function chatChanged(state: LobbyState, message: Record<string, unknown>): LobbyState {
   const lineId = asFilled(message["lineId"]);
   if (!lineId) return state;
@@ -79,19 +79,19 @@ export function chatChanged(state: LobbyState, message: Record<string, unknown>)
   return { ...state, [key]: next };
 }
 
-/** Spec 0007 — put a reaction on a line, or take it back. */
+/** Put a reaction on a line, or take it back. */
 export function react(state: LobbyState, message: Record<string, unknown>): LobbyState {
   const lineId = asFilled(message["lineId"]);
   const emoji = asFilled(message["emoji"]);
   const from = asPresenceUser(message["from"]);
   if (!lineId || !emoji || !from || !REACTIONS.includes(emoji)) return state;
   const on = message["on"] !== false;
-  // Spec 0013 — the game's chat or the lobby's, as the server says.
+  // The game's chat or the lobby's, as the server says.
   const key = message["scope"] === "game" ? "gameChat" : "chat";
   const lines = state[key];
   const index = lines.findIndex((line) => line.id === lineId);
   const line = lines[index];
-  // A line this page never saw: nothing to put it on (spec 0007); nor on a deleted one (0158).
+  // A line this page never saw: nothing to put it on; nor on a deleted one (0158).
   if (!line || line.deleted) return state;
   const who = (line.reactions?.[emoji] ?? []).filter((id) => id !== from.userId);
   if (on) who.push(from.userId);

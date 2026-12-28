@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spec 0057 -- the game's words as a player reads them.
+ * The game's words as a player reads them.
  *
  * Forge writes some of its sentences from its own card-script shorthand:
  * an alternative cost said "exile two Card.Green cards from your hand",
@@ -59,15 +59,15 @@ public final class PlainWords {
     private static final Pattern COMPARE = Pattern.compile("^(cmc|power|toughness)(LE|LT|GE|GT|EQ)(\\d+)$");
 
     /**
-     * Spec 0266 item 4 (Decision 134 Q4) -- "a instant": ten of Forge's card
+     * The owner's choice: "a instant": ten of Forge's card
      * scripts write it (Collective Brutality, Kiln Fiend, ...), the printed
      * card says "an instant". Only that article; no other word is touched.
      */
     private static final Pattern A_INSTANT = Pattern.compile("\\b([Aa]) (?=instant\\b)");
 
     /**
-     * Spec 0057, item 1 -- Forge's type shorthand said in words; anything else
-     * unchanged, but for Forge's "a instant" (spec 0266 item 4).
+     * Forge's type shorthand said in words; anything else
+     * unchanged, but for Forge's "a instant".
      */
     public static String humanise(String text) {
         if (text != null && text.contains(" instant")) {
@@ -96,7 +96,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0108, item 12 -- a stack entry's words without the notes Forge
+     * A stack entry's words without the notes Forge
      * appends in its own code text: " (Targeting: [[Butcher Ghoul (65)]])"
      * (Forge's {@code WrappedAbility.getStackDescription}, a Java list of
      * lists), the plain " (Targeting: Pat)" some effects add, and a
@@ -132,7 +132,7 @@ public final class PlainWords {
     private static final Pattern NOTE_LABEL = Pattern.compile("^\\[[A-Z][A-Za-z' ]*: ");
 
     /**
-     * Spec 0207 (Phase 12 Decision 74) -- a trigger's words without the
+     * The owner's choice: a trigger's words without the
      * engine's note after them: {@code WrappedAbility.getStackDescription}
      * appends " [" + the trigger's {@code getImportantStackObjects} + "]",
      * "[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]" or
@@ -176,11 +176,11 @@ public final class PlainWords {
     private static final Pattern ROOM = Pattern.compile("(.+?) [—-] (.+?) \\[Room: \\1\\]");
 
     /**
-     * Spec 0113 (W1-249) -- a stack entry's words, after {@link #stackText}:
+     * A stack entry's words, after {@link #stackText}:
      * without Forge's "Name (115)->" source mark, without the
      * card's own name repeated before " - ", a dungeon room's "[Room: ...]"
      * label folded in ("Lost Well: Scry 2."), no other note the engine
-     * appends to a trigger (spec 0207, {@link #withoutNote}), and a creature
+     * appends to a trigger ({@link #withoutNote}), and a creature
      * spell's "Creature 2 / 1" as "2/1 creature". [name] the card's name, or null.
      */
     public static String stackDescription(String text, String name) {
@@ -204,7 +204,7 @@ public final class PlainWords {
         if (room.matches()) {
             s = room.group(1) + ": " + room.group(2);
         }
-        // Spec 0207 (Decision 74) -- never the engine's note after a trigger's words
+        // The owner's choice: never the engine's note after a trigger's words
         // (the room's, above, is folded in first).
         s = withoutNote(s);
         Matcher creature = BARE_CREATURE.matcher(s);
@@ -218,7 +218,7 @@ public final class PlainWords {
     private static final Pattern GLUED_FROM = Pattern.compile("\\b(counters?) from(?=[A-Z0-9])");
 
     /**
-     * Spec 0205 (Gate 9 B4-D2) -- Forge's generated stack words for removing
+     * (Gate 9 B4-D2) Forge's generated stack words for removing
      * counters glue the target to "from" and write "2" then two spaces
      * (CountersRemoveEffect#getStackDescription: "Remove a counter fromBoot
      * Nipper.", "Remove 2  counters fromBoot Nipper."). Forge's generated
@@ -234,7 +234,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0205 -- Forge's placeholders for the card's own name in text sent
+     * Forge's placeholders for the card's own name in text sent
      * to players: "CARDNAME" is [name], "NICKNAME" its short name as Forge
      * says it (Lang#getNickName: "Raffine" for "Raffine, Scheming Seer"),
      * as Forge's own SpellAbilityEffect does. Null text stays null; a null
@@ -360,7 +360,7 @@ public final class PlainWords {
             "Another", "Two", "Three", "Pay", "Cast", "Play", "Double", "Remove");
 
     /**
-     * Spec 0057, item 1 -- an alternative cost, said as the card's reminder
+     * An alternative cost, said as the card's reminder
      * says it: "Exile two green cards from your hand instead of paying
      * {5}{G}{G}". {@code parts} are the cost's own parts in Forge's words
      * (a mana part as its symbols), {@code printed} the card's mana cost.
@@ -395,7 +395,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0057, item 3 -- what an ability does, from Forge's description of
+     * What an ability does, from Forge's description of
      * it: "Sacrifice CARDNAME: You gain 1 life for each Elf card in your
      * graveyard." -> "You gain 1 life for each Elf card in your graveyard."
      * A keyword's bracketed reminder ("({R}, Discard this card: Draw a
@@ -421,7 +421,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0243 -- "a Island" (Polluted Delta's own script), "a instant", "a
+     * "a Island" (Polluted Delta's own script), "a instant", "a
      * Elf": an article the engine's words got wrong, by the sound ("a one",
      * "a Unicorn", "a use" are right; the A of a name, "Enterprise-A", is none).
      */
@@ -432,8 +432,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0113 (W1-224, W1-229, W1-230, W1-232, W1-234, W1-236, W1-241,
-     * W1-243) -- [n] of a cost's kind ("creature", "Elf", "untapped
+     * [n] of a cost's kind ("creature", "Elf", "untapped
      * creature you control"; Forge's shorthand is said in words first, so
      * "Creature.Elf" is an "Elf creature"): "a creature", "2 creatures",
      * "2 untapped creatures you control", "an Elf", "2 Elves". The head
@@ -441,7 +440,7 @@ public final class PlainWords {
      */
     public static String counted(int n, String type) {
         String raw = type == null ? "card" : type.trim();
-        // Spec 0243 -- "Card.Other+YouOwn+namedSay Its Name": the name runs to the end.
+        // "Card.Other+YouOwn+namedSay Its Name": the name runs to the end.
         Matcher name = NAMED_KIND.matcher(raw);
         if (name.find()) {
             return counted(n, name.group(1).replace("+YouOwn", "")) + " named " + name.group(2);
@@ -452,7 +451,7 @@ public final class PlainWords {
         }
         t = lowerType(t);
         if (n == 1) {
-            // Spec 0243 -- "another creature" has its article in it.
+            // "another creature" has its article in it.
             return t.startsWith("a ") || t.startsWith("an ") || t.startsWith("another ") ? t : withArticle(t);
         }
         if (t.startsWith("another ")) {
@@ -490,7 +489,7 @@ public final class PlainWords {
             "Instant", "Sorcery", "Spell", "Battle", "Untapped", "Tapped", "Other", "Nonland", "Noncreature",
             "Token", "Tokens");
 
-    /** Spec 0113 (W1-186, W1-223, W1-235, W1-256) -- a counter's name in a sentence: "charge", "+1/+1", "blood token". */
+    /** A counter's name in a sentence: "charge", "+1/+1", "blood token". */
     public static String counterName(String forgeName) {
         if (forgeName == null) {
             return "";
@@ -504,17 +503,17 @@ public final class PlainWords {
         return some(n, k.isEmpty() ? "counter" : k + " counter");
     }
 
-    /** Spec 0113 (W1-228, W1-229) -- a zone of the player's own, in a sentence: "your graveyard", "your hand". */
+    /** A zone of the player's own, in a sentence: "your graveyard", "your hand". */
     public static String yourZone(String zone) {
         String z = zone == null ? "" : zone.toLowerCase(Locale.ROOT);
         return z.equals("exile") ? "exile" : "your " + z;
     }
 
-    // --- Spec 0113: the number-and-article helper, and the cleanup -------------------
+    // --- The number-and-article helper, and the cleanup -------------------
 
     /**
-     * Spec 0232 (Phase 12 Decision 102 S1 A; was spec 0113's words one to
-     * ten) -- a count in our own words is digits: "Draw 2 cards?", "Bob drew
+     * The owner's choice (was spec 0113's words one to
+     * ten): a count in our own words is digits: "Draw 2 cards?", "Bob drew
      * 7 cards", "12 cards". One thing is "a"/"an" ({@link #some}), or "one"
      * where an article can't stand ("one more needed"; the digit 1 is only
      * the board's own figures); zero reads "no" in {@link #count}. A card's
@@ -548,7 +547,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0236 (E16) -- a card in a sentence both players may read: its name,
+     * A card in a sentence both players may read: its name,
      * or "the face-down creature" for one that has none to say.
      */
     public static String said(forge.game.card.Card card) {
@@ -587,7 +586,7 @@ public final class PlainWords {
             Map.entry("Mana", "Mana"), Map.entry("mana", "mana"),
             Map.entry("energy", "energy"), Map.entry("experience", "experience"));
 
-    /** "one card", "2 cards", "12 cards", "no cards": a count and its noun (spec 0232: zero reads "no"). */
+    /** "one card", "2 cards", "12 cards", "no cards": a count and its noun (zero reads "no"). */
     public static String count(int n, String noun) {
         if (n == 0) {
             return "no " + plural(noun);
@@ -767,7 +766,7 @@ public final class PlainWords {
     }
 
     /**
-     * Spec 0107 (owner Q5c A) -- a kept trample split, to the defending
+     * (owner Q5c A) a kept trample split, to the defending
      * player: "Bob put all 5 on your Grizzly Bears; none trampled over.",
      * "Bob put three on your Grizzly Bears and two on your Llanowar Elves;
      * none trampled over.", "Bob put four on your Grizzly Bears; one

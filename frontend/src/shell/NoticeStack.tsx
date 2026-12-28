@@ -1,11 +1,11 @@
-// Spec 0050 — the notice stack, top right of every page and of the table.
+// The notice stack, top right of every page and of the table.
 //
 // Newest on top, three at a time; the rest named on one small line below
-// ("Waiting: ..."; spec 0257, Decision 124). A notice with a fade drains
+// ("Waiting: ..."; the owner's choice). A notice with a fade drains
 // a thin bar and goes; pointing at the stack pauses it. On the table
-// (Phase 9 W-22) a notice with nothing to click lets clicks through to the
+// a notice with nothing to click lets clicks through to the
 // card beneath and turns see-through under the pointer, so it never blocks
-// the board (Phase 7 Amendment 12). Notices never take the keyboard focus.
+// the board. Notices never take the keyboard focus.
 
 import { useEffect, useRef, useState } from "react";
 import { arrange, asTitle, type Notice } from "./notices";
@@ -65,7 +65,7 @@ function NoticeCard({
           type="button"
           className="pa-note-close"
           onClick={notice.close}
-          // Spec 0262 (A-04) -- the game's note on the table (UI-017); the pages draw no notes.
+          // The game's note on the table (UI-017); the pages draw no notes.
           data-hover-note={place === "table" ? "Close" : undefined}
         >
           <CloseMark />
@@ -85,7 +85,7 @@ function NoticeCard({
 }
 
 export function NoticeStack({ notices, place }: { notices: Notice[]; place: "page" | "table" }) {
-  // Spec 0097, item 1 -- the card under the pointer, not just "pointed": a
+  // The card under the pointer, not just "pointed": a
   // card removed under the pointer (an invitation closed, "Reconnecting"
   // gone) sends no mouseleave, and a plain flag stayed true, so every later
   // card mounted paused forever. A pause holds only while the card that was

@@ -137,7 +137,7 @@ function readBoard(page: Page): Promise<Seen> {
     ].map((el) => {
       // A flyer's hover-sway (owner item 3) is decoration on top of its
       // place: measure the place, with the sway held still for the read.
-      // Spec 0108: the sway is its wrapper's (.bf-flight), tabs and all.
+      // The sway is its wrapper's (.bf-flight), tabs and all.
       const still = el.closest<HTMLElement>(".bf-flight");
       if (still) still.style.setProperty("animation", "none");
       if (still) still.style.setProperty("translate", "none");
@@ -185,11 +185,11 @@ const BOARDS: [number, number, number][] = [
   [200, 30, 3],
 ];
 const TOLERANCE = 0.1; // px: sub-pixel rounding, nothing more
-/** F-0076-D: how many badges the sweep measured (it must reach some). */
+/** How many badges the sweep measured (it must reach some). */
 let badgesSeen = 0;
-/** F-0093-C: how many land cards the sweep measured against the anchor. */
+/** How many land cards the sweep measured against the anchor. */
 let landsSeen = 0;
-/** F-0085-D, 4 A: how many gained-ability squares and held tabs the sweep measured. */
+/** , 4 A: how many gained-ability squares and held tabs the sweep measured. */
 let kwMarksSeen = 0;
 let heldTabsSeen = 0;
 
@@ -203,9 +203,9 @@ async function differences(
   board: SyntheticBoard,
   viewport: { width: number; height: number },
   checkCorners: boolean,
-  /** Spec 0087 -- the fans' reach, when the board has them (the hand keeps clear). */
+  /** The fans' reach, when the board has them (the hand keeps clear). */
   keepRight?: { viewer: number; opponent: number },
-  /** Spec 0093 -- each side's land row as the board before left it (the board remembers it). */
+  /** Each side's land row as the board before left it (the board remembers it). */
   previousLands?: LayoutInput["previousLands"],
 ): Promise<{ wrong: string[]; shrunk: number; seen: Seen }> {
   const seen = await readBoard(page);
@@ -247,7 +247,7 @@ async function differences(
     if (d.zone !== slot.row) wrong.push(`${d.id} is in ${d.zone}, not ${slot.row}`);
     for (const member of slot.ids.slice(1))
       if (byId.has(member)) wrong.push(`pile member ${member} is drawn`);
-    // Auras and Equipment: a tag on its host (AMENDMENT 4).
+    // Auras and Equipment: a tag on its host.
     for (const id of slot.attached) {
       const tag = byId.get(id);
       if (!tag?.tag || tag.attachedTo !== slot.ids[0])
@@ -279,13 +279,13 @@ async function differences(
       wrong.push(`${a.id} crosses the divider`);
     for (let j = i + 1; j < placed.length; j++) {
       const b = placed[j]!;
-      if (a.row === b.row) continue; // a squeezed line overlaps by design (§7.51)
+      if (a.row === b.row) continue; // a squeezed line overlaps by design
       const depth = overlap(a.poly, b.poly);
       if (depth >= 0.5) wrong.push(`${a.id} (${a.row}) covers ${b.id} (${b.row}) by ${depth}px`);
     }
   }
 
-  // Spec 0040: a tapped card's corners stay inside its line (a 5-degree
+  // A tapped card's corners stay inside its line (a 5-degree
   // tilt is at most half a pixel taller than it at 1080), and nothing is
   // clipped to make that so.
   if (checkCorners) {
@@ -303,7 +303,7 @@ async function differences(
     );
     if (clipped > 0) wrong.push(`${clipped} card(s) clipped`);
 
-    // F-0076-D: the counter badges stay on their card, above the bottom
+    // The counter badges stay on their card, above the bottom
     // bar, and cover neither the name, the x N pile number, the P/T nor a
     // land's mana symbols, the state word or the zZz -- at every size the sweep reaches. Measured in
     // the card's own (unrotated) frame, so tapped cards count too.
@@ -336,7 +336,7 @@ async function differences(
         ];
         if (items.length === 0) continue;
         const id = card.dataset.objectId;
-        // Spec 0076 item 5: not under the middle strip (spec 0178: the
+        // Not under the middle strip (the
         // attacking, blocking and tapped sigils), the zZz or haste either.
         const others = [
           ".bf-bar-top",
@@ -381,7 +381,7 @@ async function differences(
     wrong.push(...badges.out);
     badgesSeen += badges.seen;
 
-    // F-0085-D: the protection and gained-ability squares are measured with
+    // The protection and gained-ability squares are measured with
     // the badges above (never on the name, the P/T, the state word or each
     // other); count them, and the held cards' picture tabs (4 A), which
     // stand on their holder's edge and never on another card.
@@ -444,9 +444,9 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
       shrunk += result.shrunk;
       expect(result.wrong, where).toEqual([]);
 
-      // F-0093-C: no land drawn across the spot (a 7-card hand's left edge),
-      // tilt included -- left of it, or (Amendment 1) wholly right of it,
-      // whether or not the others share the land line (spec 0150: the lands
+      // No land drawn across the spot (a 7-card hand's left edge),
+      // tilt included -- left of it, or wholly right of it,
+      // whether or not the others share the land line (the lands
       // are laid as with no others) -- both sides, at every size. Order and
       // mirror: layout.test.ts.
       const anchor = landAnchor(geometry(viewport));
@@ -468,7 +468,7 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
         ).toBe(true);
       }
 
-      // AMENDMENT 5: card text at 0.075 of the card's height.
+      // Card text at 0.075 of the card's height.
       if (result.seen.nameFont !== null) {
         expect(result.seen.nameFont).toBeCloseTo(0.075 * result.seen.cardH!, 1);
       }
@@ -477,29 +477,26 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
   expect(shrunk, "some board exercised the scale floor (§7.51)").toBeGreaterThan(0);
   expect(badgesSeen, "the sweep measured counter badges (F-0076-D)").toBeGreaterThan(0);
   expect(landsSeen, "the sweep measured lands against the anchor (F-0093-C)").toBeGreaterThan(0);
-  expect(
-    kwMarksSeen,
-    "the sweep measured protection and gained squares (F-0085-D)",
-  ).toBeGreaterThan(0);
+  expect(kwMarksSeen, "the sweep measured protection and gained squares").toBeGreaterThan(0);
   expect(heldTabsSeen, "the sweep measured held cards' tabs (F-0085-E)").toBeGreaterThan(0);
   expect(problems, "browser reported errors").toEqual([]);
 });
 
-test("spec 0087: the fans stand where pileFan says, inside the table, covering no hand card", async ({
+test("the fans stand where pileFan says, inside the table, covering no hand card", async ({
   page,
 }) => {
   test.setTimeout(120_000);
   const problems = watchErrors(page);
   await signIn(page);
   let fansSeen = 0;
-  // Amendment 2: the nearest a fan (its sign included) comes to a table card, vertically.
+  // The nearest a fan (its sign included) comes to a table card, vertically.
   let nearest = Infinity;
   let moreSeen = 0;
-  // Spec 0106 (F-0106-G): each size's fan card height, to prove the geometry changed.
+  // Each size's fan card height, to prove the geometry changed.
   const heights = new Set<number>();
   // [permanents, faces, seed, viewer fan, opponent fan]: a light board, a
-  // busy one with a full hand, fans past seven places ("+N", spec 0106),
-  // and full boards whose land lines reach the column (Amendment 2); fans
+  // busy one with a full hand, fans past seven places ("+N"),
+  // and full boards whose land lines reach the column; fans
   // of 1, 3, 6 and 9 cards (TEST-008).
   const FANNED: [number, number, number, number, number][] = [
     [12, 10, 7, 1, 3],
@@ -596,7 +593,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
           if (Math.abs(d.rect[side] - v) >= TOLERANCE)
             wrong.push(`${d.id}: ${side} is ${d.rect[side]}, pileFan says ${v}`);
         if (!d.more && !d.sign) wrong.push(`${d.id} has no corner sign`);
-        // Spec 0106: the sign inside its card's box; the name ends before it.
+        // The sign inside its card's box; the name ends before it.
         if (d.signRect) {
           const s = d.signRect;
           if (
@@ -606,7 +603,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
             s.bottom > d.rect.bottom + 0.5
           )
             wrong.push(`${d.id}: its sign stands outside the card`);
-          // Amendment 1: the sign under the name bar, never over the name.
+          // The sign under the name bar, never over the name.
           const n = d.name;
           if (
             n &&
@@ -614,7 +611,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
             Math.min(n.bottom, s.bottom) - Math.max(n.top, s.top) > 0.5
           )
             wrong.push(`${d.id}: its sign covers its name`);
-          // Amendment 1 (owner 2026-11-19): the real flashback names read whole.
+          // The owner's choice: the real flashback names read whole.
           if (n?.cut && /^(Think Twice|Deep Analysis|Dream Twist)$/.test(n.text))
             wrong.push(`${d.id}: "${n.text}" is cut`);
         }
@@ -633,7 +630,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
           if (depth >= 0.5)
             wrong.push(`${d.id} covers hand card ${board.hand[i]!.id} by ${depth}px`);
         });
-        // Amendment 2 (owner, 2026-11-14): never over the land line or any table
+        // The owner's choice: never over the land line or any table
         // card, sign included -- 0 px allowed.
         const whole: Point[] = [
           [d.all.left, d.all.top],
@@ -653,7 +650,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
             d.side === "viewer" ? d.all.top - Math.max(...ys) : Math.min(...ys) - d.all.bottom;
           nearest = Math.min(nearest, gap);
         });
-        // Spec 0106: no two fan places overlap (0 px).
+        // No two fan places overlap (0 px).
         for (const e of drawn) {
           if (e === d || e.side !== d.side) continue;
           const w = Math.min(d.rect.right, e.rect.right) - Math.max(d.rect.left, e.rect.left);
@@ -668,9 +665,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
   expect(moreSeen, 'the sweep measured "+N" places (spec 0106)').toBeGreaterThan(0);
   // TEST-007: the fan's size really changed with the screen.
   expect(heights.size, `fan heights seen: ${[...heights].join(", ")}`).toBeGreaterThan(1);
-  console.log(
-    `spec 0087, Amendment 2: the nearest a fan comes to a table card: ${nearest.toFixed(1)}px clear`,
-  );
+  console.log(`the nearest a fan comes to a table card: ${nearest.toFixed(1)}px clear`);
   expect(problems, "browser reported errors").toEqual([]);
 });
 
@@ -686,13 +681,13 @@ test("after every change the board moves, then settles exactly where layout() sa
   await page.goto("/dev/board?permanents=40&faces=30&seed=1");
   await page.locator(".bf-slot").first().waitFor();
   // The longest a change takes: a card leaving the table first shows it
-  // was defeated or exiled (Phase 10 A-04/A-05), after a wipe's flash
+  // was defeated or exiled, after a wipe's flash
   // (A-07), then Glides.
   const settled = MOVE_MS + Math.max(fateMs("defeated"), fateMs("exiled")) + SWEEP_MS + 250;
 
   let moved = 0;
   const steps = 16;
-  // Spec 0093: the board remembers each side's land row from one change to
+  // The board remembers each side's land row from one change to
   // the next (a land that taps leaves the others in place), so layout()
   // is followed through the same changes.
   let rows = layout(start, viewport).lands;
@@ -702,7 +697,7 @@ test("after every change the board moves, then settles exactly where layout() sa
     rows = layout({ ...step.board, previousLands: before }, viewport).lands;
     await page.getByRole("button", { name: "Next change" }).click();
     await expect(page.locator(".bf-dev-note")).toContainText(`change ${n} `);
-    // Right after the change, something is on its way (AMENDMENT 6)...
+    // Right after the change, something is on its way...
     if ((await readBoard(page)).moving > 0) moved++;
     // ...and once it has had time to get there, nothing is, and the board
     // is exactly the new layout, ghosts gone.
@@ -716,7 +711,7 @@ test("after every change the board moves, then settles exactly where layout() sa
   expect(moved, "changes that moved something").toBeGreaterThanOrEqual(steps - 2);
 
   // A pointed-at hand card rises a little and its reading card shows over
-  // the fan (spec 0094; it was AMENDMENT 6's zoom), then both go.
+  // the fan (it was AMENDMENT 6's zoom), then both go.
   const board = applyChanges(start, steps, 1).board;
   const expected = layout({ ...board, previousLands: rows }, viewport);
   const card = board.hand[Math.floor(board.hand.length / 2)]!;
@@ -755,7 +750,7 @@ test("after every change the board moves, then settles exactly where layout() sa
   expect(problems, "browser reported errors").toEqual([]);
 });
 
-test("spec 0094: along the hand, the reading card is handReadBox's and covers no hand card", async ({
+test("along the hand, the reading card is handReadBox's and covers no hand card", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -815,7 +810,7 @@ test("spec 0094: along the hand, the reading card is handReadBox's and covers no
       );
       expect(seen.under, `${where}: the pointer stays on the hovered card`).toBe(card.id);
       expect(seen.box, where).not.toBeNull();
-      // Spec 0170 (Standard 1, item 6): the reading card takes the pointer only
+      // The reading card takes the pointer only
       // to hand a click to its own hand card; the pointer itself stays on the
       // hovered card (checked above), as spec 0094 asked.
       expect(seen.pointerEvents).toBe("auto");
@@ -851,7 +846,7 @@ function inside(point: { x: number; y: number }, poly: Point[], slack = 1): bool
   return true;
 }
 
-test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ page }) => {
+test("lines and combat effects follow the game", async ({ page }) => {
   test.setTimeout(120_000);
   const problems = watchErrors(page);
   await signIn(page);
@@ -872,10 +867,10 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     await page.mouse.move(viewport.width / 2, 40);
     await expect(page.locator(".bf-dev-note")).toContainText(`change ${n} `);
 
-    // Damage: what plays. Phase 10 A-13 -- a combat damage step's wave plays
+    // Damage: what plays. A combat damage step's wave plays
     // one fight at a time: every fighter's card moves (or, killed, its
-    // ghost), and the numbers say what each took; a spell's is a crack (spec
-    // 0083: `data-impact` on it) and a number.
+    // ghost), and the numbers say what each took; a spell's is a crack
+    // (`data-impact` on it) and a number.
     if (scene.damage) {
       const playing = await page.evaluate(() => ({
         fighters: [
@@ -888,7 +883,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
                 return (
                   target.dataset.objectId ??
                   target.closest<HTMLElement>("[data-ghost-of]")?.dataset.ghostOf ??
-                  // Spec 0108: a flyer's button is in its wrapper (.bf-flight).
+                  // A flyer's button is in its wrapper (.bf-flight).
                   target.querySelector<HTMLElement>(":scope > button, :scope > .bf-flight > button")
                     ?.dataset.objectId ??
                   ""
@@ -968,7 +963,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
           shown: g.getBoundingClientRect().width + g.getBoundingClientRect().height > 4,
         })),
       );
-    // Spec 0037: a blocked attacker draws no fire line. Phase 10 A-12: a
+    // A blocked attacker draws no fire line. A
     // blocker stands facing the (first) attacker it blocks, so it needs no
     // shield line to it; one blocking several has lines to the others.
     const blocks = scene.combat?.blocks ?? [];
@@ -977,9 +972,9 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     const faces = (b: (typeof blocks)[number]) => blocks.find((x) => x.blocker === b.blocker) === b;
     const aimKey = (t: { player: number } | { object: string }) =>
       "player" in t ? `player:${t.player}` : t.object;
-    // Spec 0059 item 9: attack lines at a player only while an attacker is
-    // pointed at. Spec 0069, item 1: an unblocked attack at a planeswalker
-    // or battle is always drawn; spec 0254: one joined arrow per place
+    // Attack lines at a player only while an attacker is
+    // pointed at. An unblocked attack at a planeswalker
+    // or battle is always drawn; one joined arrow per place
     // attacked, from each drawn attacker going there.
     const leadIn = (id: string) => expected.slots.find((s) => s.ids.includes(id))?.ids[0] ?? id;
     const always = new Map<string, string[]>();
@@ -994,8 +989,8 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       ...blocks
         .filter((b) => blocksOf(b.blocker) > 1 && !faces(b))
         .map((b) => `block ${b.blocker}>${b.attacker}`),
-      // Spec 0190 (Decision 62): no stack item draws a line to its targets
-      // (they wear the pointer, checked below); spec 0189 (Decision 61): no
+      // The owner's choice: no stack item draws a line to its targets
+      // (they wear the pointer, checked below); spec 0189 (the owner's choice): no
       // thread back to an ability's permanent.
     ];
     // A spell's target line is drawn once its stack card has landed, which
@@ -1012,7 +1007,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     expect(atRest.map((l) => `${l.kind} ${l.from}>${l.to}`).sort(), `${what}: lines`).toEqual(
       [...want].sort(),
     );
-    // Every end is on (or, a tip, a hair off -- spec 0063) the drawn card it
+    // Every end is on (or, a tip, a hair off) the drawn card it
     // belongs to, or on its rail point.
     const tipGap = TIP_GAP * expected.geometry.cardH;
     const outlineOf = (id: string) => {
@@ -1028,9 +1023,9 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       const end = { x: line.end[0], y: line.end[1] };
       if (line.from.startsWith("stack:")) {
         // Owner 2026-10-21: from the spell's own card on the stack, drawn
-        // at the right edge of the play area. Spec 0066: from its stud, on
+        // at the right edge of the play area. From its stud, on
         // its left edge at the picture. Nothing is asked on the dev board,
-        // so the stack is readable (Phase 9 W-20).
+        // so the stack is readable.
         const spot = stackSpotBoxes(expected.geometry, scene.stack.length, STACK_READ_SCALE);
         const index = scene.stack.findIndex((s) => s.id === line.from);
         const at = index >= 0 && index < spot.length ? index : spot.length - 1;
@@ -1066,7 +1061,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
           `${what}: ${line.kind} ends by the life circle's edge`,
         ).toBe(true);
       } else {
-        // Spec 0066: a hair above its top (a tilted card's highest corner).
+        // A hair above its top (a tilted card's highest corner).
         expect(
           inside(end, outlineOf(line.to), tipGap + expected.geometry.cardH * 0.05 + 1),
           `${what}: ${line.kind} ends at ${line.to}`,
@@ -1074,7 +1069,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       }
     };
     checkEnds(atRest);
-    // Spec 0190 (Decision 62): no stud; the focused stack item's targets on
+    // The owner's choice: no stud; the focused stack item's targets on
     // the table -- the pointed-at item's (step 9), else the front one's --
     // wear the pointer (one per drawn card), nothing else does.
     expect(await page.locator("[data-stud]").count(), `${what}: no stud`).toBe(0);
@@ -1098,7 +1093,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       `${what}: the front item's targets wear the pointer`,
     ).toEqual(aimedAt);
 
-    // Spec 0063: no badge or name pill; every drawn attacker -- blocked ones
+    // No badge or name pill; every drawn attacker -- blocked ones
     // and piles too -- draws its own arrow while pointed at (one per pile;
     // a blocked one a short arrow to each of its blockers), and moving away
     // takes it off again.
@@ -1126,8 +1121,8 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     expect(tied.length, `${what}: each fight tied once`).toBe(pairs.size);
     const attackers = scene.combat?.attackers ?? [];
     const leads = [...new Set(attackers.map((a) => leadOf(a.id)))];
-    // Spec 0066: a blocked attacker has no arrow (its fights are tied by its
-    // tether, spec 0188). Spec 0254: one joined arrow per place attacked.
+    // A blocked attacker has no arrow (its fights are tied by its
+    // tether). One joined arrow per place attacked.
     const joined = new Map<string, string[]>();
     for (const a of attackers) {
       if (blockedIds.has(a.id)) continue;

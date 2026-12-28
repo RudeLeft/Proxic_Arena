@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0172 (Phase 12 Standard 3) -- the worker's part of the battlefield's
+ * The worker's part of the battlefield's
  * words: the yes/no roles, the combat
  * lines, the engine-text record, and the failure record's where.
  */
@@ -51,7 +51,7 @@ class Words0172Test {
 
     @Test
     void theFailureRecordSaysWhere() {
-        // Decision 33: the turn, the step, the card and the whole stack.
+        // The owner's choice: the turn, the step, the card and the whole stack.
         String where = GameEnd.whereWords(7, "RudeLeft", "MAIN1",
                 List.of("Boggart Shenanigans's trigger (RudeLeft)", "Shock (Bob)"), true, "Boggart Shenanigans");
         assertEquals(" -- turn 7, RudeLeft's MAIN1, while resolving Boggart Shenanigans's trigger (RudeLeft);"

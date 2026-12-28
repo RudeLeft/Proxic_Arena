@@ -1,4 +1,4 @@
-// Spec 0259 item 3 (Canvas 57 12.15, Decision 125): during a game the page's
+// The owner's choice: during a game the page's
 // header is under the game screen, so Tab never reaches it. Before, 8 of the
 // Tab stops were the hidden header's (Sign Out among them): a player Tabbing
 // through the board lost the keyboard under it.

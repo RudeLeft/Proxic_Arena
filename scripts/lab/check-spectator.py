@@ -1,4 +1,4 @@
-"""What a spectator is sent: the public table and nothing else. Spec 0047.
+"""What a spectator is sent: the public table and nothing else.
 
     python -I scripts/lab/check-spectator.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -12,7 +12,7 @@
              - both players' life, counts and the battlefield are there.
            Before WATCHED, nothing was sent as seat 0 (an unwatched game
            builds nothing extra).
-           Spec 0067 -- and the public play log (F-0067-E): the first
+           And the public play log: the first
            public view brings the game's log from its first line (written
            while nobody watched), and no line names a card in a hand, a
            face-down card, or anything Forge showed one seat alone; none
@@ -91,7 +91,7 @@ def public():
                     st["problems"].append(f"turn {g.turn}: a face-down card is named {c.get('name')!r}")
         if not public.get("spectator") or public.get("seat") != 0 or len(public.get("players") or []) != 2:
             st["problems"].append(f"turn {g.turn}: not a public view: seat {public.get('seat')}")
-        # Spec 0067 -- the public play log: only what every player may see.
+        # The public play log: only what every player may see.
         for zone in ("battlefield", "graveyard", "exile", "stack", "command"):
             for c in public.get(zone) or []:
                 if c.get("name") and not c.get("faceDown") and c.get("known", True):
@@ -148,5 +148,5 @@ SCENARIOS = {"public": public}
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

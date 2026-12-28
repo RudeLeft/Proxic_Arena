@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0092 (F-0092-B) -- the colour a mana ability made is never a report
+ * The colour a mana ability made is never a report
  * window; a real choice still is. The abilities are Forge's own, read from
  * the real card scripts, so the test asks what Forge says the ability is
  * rather than restating it. The game itself (Bob taps Dismal Backwater and

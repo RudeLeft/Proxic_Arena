@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0215 (Phase 12 Decision 90) -- the optional sideboard, at import and
+ * The owner's choice: the optional sideboard, at import and
  * in the pool: which cards use a sideboard is Forge's own reading of each
  * card's script (ARCH-001), never a list of names; and a deck line marked
  * SIDEBOARD is built into Forge's sideboard, never its library.
@@ -51,7 +51,7 @@ class Sideboard0215PoolTest {
         return runtime.resolve(name, null, null).sideboard;
     }
 
-    /** F-0215-A -- the wishes, Learn, Wizened Arbiter and Karn reach the sideboard; companions are companions. */
+    /** The wishes, Learn, Wizened Arbiter and Karn reach the sideboard; companions are companions. */
     @Test
     void forgeSaysWhichCardsUseASideboard() {
         assertEquals("USES", use("Burning Wish"), "a wish: ChangeZone Origin$ Sideboard");
@@ -66,7 +66,7 @@ class Sideboard0215PoolTest {
         assertNull(use("Demonic Tutor"), "a library search is not the sideboard");
     }
 
-    /** F-0215-B -- the pool carries the same word, so the Deck Builder can say "left out" before sending. */
+    /** The pool carries the same word, so the Deck Builder can say "left out" before sending. */
     @Test
     void thePoolCarriesTheSameWord() {
         assertEquals("USES", POOL.get("Burning Wish").get("sideboard").getAsString());
@@ -76,7 +76,7 @@ class Sideboard0215PoolTest {
         assertTrue(uses > 60 && uses < 400, "the ~62 reaching cards, the companions and Learn's: " + uses);
     }
 
-    /** F-0215-C -- a SIDEBOARD line is built into Forge's sideboard; the deck keeps its own lines. */
+    /** A SIDEBOARD line is built into Forge's sideboard; the deck keeps its own lines. */
     @Test
     void aSideboardLineGoesToTheSideboard() {
         ForgeRuntime.BuiltDeck built = runtime.buildDeckObject(List.of(

@@ -1,4 +1,4 @@
-// The everyday questions — PHASE_09 group 2 (W-01, W-02, W-03; owner
+// The everyday questions group 2 (W-01, W-02, W-03; owner
 // 2026-10-30), in the W-00 frame (GameWindow.tsx): the pieces they are built from.
 //
 // W-01  the answer is a click on the table (a target, paying mana, a
@@ -6,7 +6,7 @@
 //       is still owed, Cancel.
 // W-02  choices the table cannot show: a bubble for up to six short ones;
 //       the tray for more, or when they are cards, with a search box when
-//       a list of words is long (spec 0251: never over cards); colours as the mana symbols.
+//       a list of words is long (never over cards); colours as the mana symbols.
 // W-03  "List choices": every option in the tray, grouped by its card.
 //
 // The class names the scripted games read (`gs-question-title`, list
@@ -26,7 +26,7 @@ import { countLine, doneOf, doneWords, noTargetCast, pickCount } from "../castin
 import { chosenTargets, earlierWords, optionWords, perTargetLine } from "./questionWords";
 
 /**
- * Spec 0258 item 2 (Decision 125) -- a mode the rules leave out now, in its
+ * The owner's choice: a mode the rules leave out now, in its
  * place among the others: greyed, not a button, and why ("No spell to counter").
  */
 export function CantMode({ text, why, tick }: { text: string; why: string; tick: boolean }) {
@@ -43,7 +43,7 @@ export function CantMode({ text, why, tick }: { text: string; why: string; tick:
   );
 }
 
-/** Spec 0258 item 2 -- the offered options with the modes left out set in their places. */
+/** The offered options with the modes left out set in their places. */
 export function withCantModes<T>(
   offered: readonly T[],
   decision: Pick<Decision, "arrange">,
@@ -91,10 +91,10 @@ export function OptionButton({
 }
 
 /**
- * Amendment 17 (owner: option B) -- Done, once enough targets are
+ * The owner's choice: Done, once enough targets are
  * chosen: go on with them. A pass, which with enough chosen the game
  * reads as "no more"; backing out is the act button and Esc.
- * Spec 0175 (Decision 37) -- every question needing several picks: the gold
+ * The owner's choice: every question needing several picks: the gold
  * Done with the count ("Done with 2 targets", "Done with 2 cards"),
  * sending the game's own Done when it waits for one at the count.
  */
@@ -109,7 +109,7 @@ export function DoneButton({
 }) {
   const done = doneOf(decision);
   if (!done) return null;
-  // Spec 0266 item 3 -- nothing picked yet: "Cast with no target", plain.
+  // Nothing picked yet: "Cast with no target", plain.
   const none = noTargetCast(done, decision);
   return (
     <WindowButton
@@ -119,14 +119,14 @@ export function DoneButton({
       disabled={busy}
       onClick={() => onAnswer(done.actionId)}
     >
-      {/* Spec 0113 (W1-025): "Done with 2 targets", no " · ". */}
+      {/* "Done with 2 targets", no " · ". */}
       {none ? "Cast with no target" : doneWords(done)}
     </WindowButton>
   );
 }
 
 /**
- * Spec 0175 (Decision 36) -- "1 of 2" in the window, each chosen one by its
+ * The owner's choice: "1 of 2" in the window, each chosen one by its
  * gem; and Amendment 17's "Chosen so far: ..." for targets.
  */
 export function ChosenLine({
@@ -163,8 +163,7 @@ export function ChosenLine({
 }
 
 /**
- * "Pass", or what backing out undoes ("Cancel Lightning Bolt"). Esc presses it (Decision 41;
- * the owner, 2026-12-26: every window's "no"), but a "Done" is not a "no".
+ * "Pass", or what backing out undoes ("Cancel Lightning Bolt"). Esc presses it (the owner's choice: the owner, 2026-12-26: every window's "no"), but a "Done" is not a "no".
  */
 export function PassButton({
   word,
@@ -176,7 +175,7 @@ export function PassButton({
   word: string | null;
   busy: boolean;
   onPass: () => void;
-  /** A class the scripted games read (spec 0222: the old bar's `gs-pass`). */
+  /** A class the scripted games read (the old bar's `gs-pass`). */
   className?: string;
   /** False beside the window's own decline, which is Esc's: a window marks one button. */
   escape?: boolean;
@@ -200,24 +199,24 @@ export interface Common {
   question: Question;
   board: Snapshot;
   geometry: Geometry;
-  /** Spec 0173 -- what the window points at and keeps clear (GameWindow `Anchor`). */
+  /** What the window points at and keeps clear (GameWindow `Anchor`). */
   anchor: Anchor;
   busy: boolean;
   notice: string | null;
-  /** The question's heading ("Choose a target", "Playing for Alice" -- spec 0102: a name, never a seat). */
+  /** The question's heading ("Choose a target", "Playing for Alice": a name, never a seat). */
   heading: string;
   /** The pass button's words, or null when there is no "no". */
   passWord: string | null;
   artUrl: (art: string) => string;
   onAnswer: (actionId: string | null) => void;
-  /** Spec 0112 -- a player's medallion and name, by seat (the report windows' own). */
+  /** A player's medallion and name, by seat (the report windows' own). */
   whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
-  /** Spec 0172 (Decision 31) -- open a card's close-up (the window's small picture). */
+  /** The owner's choice: open a card's close-up (the window's small picture). */
   onInspect?: ((id: string) => void) | null;
 }
 
 /**
- * Spec 0112 (canvas "10", option A) -- an "each player" sacrifice: the window
+ * (canvas "10", option A) an "each player" sacrifice: the window
  * opens with what each player asked before you sacrificed, in the standard
  * report style (RevealTray's medallion, "WHO · CARD", the sentence, the
  * pictures), then your own question. The cards are in a graveyard now
@@ -271,10 +270,10 @@ export function EarlierLines({
   );
 }
 
-/** Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own line. */
+/** The owner's choice: "Next, you'll pay its cost: ..." on its own line. */
 export function CostLine({ decision }: { decision: Decision }) {
   const line = decision.kind === "chooseTargetsFor" ? costLine(decision.prompt) : null;
-  // Spec 0267 item 5 -- and what each target after the first costs.
+  // And what each target after the first costs.
   const each = perTargetLine(decision);
   return (
     <>

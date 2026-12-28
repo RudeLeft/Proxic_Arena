@@ -45,11 +45,11 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0056 — "Update waiting", through the real server: the switch is an
- * administrator's (F-0056-E), every open page hears it change at once and
- * a page opened while it is on hears it on connect (F-0056-B), and the
+ * "Update waiting", through the real server: the switch is an
+ * administrator's, every open page hears it change at once and
+ * a page opened while it is on hears it on connect, and the
  * Admin page is told which games are still running -- none, here, which
- * is the page's "safe to update now" (F-0056-C).
+ * is the page's "safe to update now".
  */
 class UpdateWaitingApiTest {
     private var container: FreshDatabase? = null
@@ -163,8 +163,8 @@ class UpdateWaitingApiTest {
             val pat = session("Pat")
             val sam = session("Sam")
 
-            // F-0056-C — no game is running: the page's "safe to update now".
-            // Spec 0146 — and no room is open either: "safe".
+            // No game is running: the page's "safe to update now".
+            // And no room is open either: "safe".
             val idle = state(admin).bodyAsText()
             assertTrue(idle.contains("\"on\":false") && idle.contains("\"games\":[]"), idle)
             assertTrue(idle.contains("\"safe\":true"), idle)
@@ -200,7 +200,7 @@ class UpdateWaitingApiTest {
         }
 
     /**
-     * Spec 0146 — through the real route: no room opens while the hold is
+     * Through the real route: no room opens while the hold is
      * on, and the Admin page counts an open room as not safe and lists it
      * with the time the hold closes it.
      */

@@ -4,7 +4,7 @@
    Amendment 13 (item 5, owner's option A) -- a card you can play or choose
    breathes: a soft gold glow that slowly brightens and fades, in place of
    the dashed outline and the CHOOSE tag. */
-/* Spec 0090 (2) -- the same breath, cheaper. It was the card's own
+/* The same breath, cheaper. It was the card's own
    box-shadow, animated, so every marked card was repainted on every frame.
    Now the card keeps the breath's still part (its drop shadow; the breath
    stood in for any other shadow and CSS animation the card had, and still
@@ -105,7 +105,7 @@
     opacity: 1;
   }
 }
-/* Spec 0189 (Decision 60, Canvas 17: A's pace, B's breathing) -- the other
+/* The owner's choice (A's pace, B's breathing): the other
    player's life shield you can choose: no box, a gold glow in the shield's
    own shape, about twice as bright at its peak as a card's bright half, a
    breath every 1.8 s, and the shield swelling about 8% and back. Spec 0090's
@@ -174,7 +174,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* Spec 0189 (Decision 60) -- still: the bright shield-shaped glow, no swell, no box. */
+  /* The owner's choice: still: the bright shield-shaped glow, no swell, no box. */
   .gs-life.gs-choosable:not(.gs-targeted)::before {
     display: none;
   }
@@ -211,7 +211,7 @@
   outline: var(--border-3) solid var(--c-blue-80);
   outline-offset: 1px;
 }
-/* Spec 0058, item 5 -- the act button held for a moment between questions:
+/* The act button held for a moment between questions:
  * shown as it was, not clickable (its question is gone). */
 .gs-act-held {
   display: contents;
@@ -220,7 +220,7 @@
   border: 0;
   pointer-events: none;
 }
-/* Spec 0058, item 4 -- by a clicked card with nothing to do: a short note
+/* By a clicked card with nothing to do: a short note
  * that fades after about two seconds (the ring stays, owner). */
 .gs-nothing-note {
   position: absolute;
@@ -248,7 +248,7 @@
     animation-timing-function: var(--ease-steps-1-end);
   }
 }
-/* Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
+/* The owner's choice: a wrong click while the game asks for a choice:
    the card gives a short shake, then the game's reason sits at it for about
    three seconds (GameScreen's WrongNote; it starts once the shake is over).
    Two names for one shake, so a second click shakes again. Reduced motion:
@@ -297,16 +297,16 @@
   }
   .gs-wrong-note {
     animation-delay: 0s;
-    /* Spec 0238 -- shown and gone at once, as .gs-nothing-note: no fade. */
+    /* Shown and gone at once, as .gs-nothing-note: no fade. */
     animation-timing-function: var(--ease-steps-1-end);
   }
 }
 .bf-card.bf-unpayable {
   filter: saturate(0.5) brightness(0.8);
-  /* §7.54: dimmed, no glow, still clickable -- Forge has the last word. */
+  /* Dimmed, no glow, still clickable -- Forge has the last word. */
   cursor: pointer;
 }
-/* Phase 9 W-14 -- selected to attack or block, not yet pointed: lifted,
+/* Selected to attack or block, not yet pointed: lifted,
    a solid bright ring (not the dashed "can choose" one), and a check in
    the CHOOSE label's place, with how many on a pile ("✓ 2"). */
 .bf-card.bf-choosable.bf-marked,
@@ -318,7 +318,7 @@
   box-shadow: 0 0 calc(var(--card-h) * 0.12) rgb(var(--c-gold-87-rgb) / 55%);
   translate: 0 calc(var(--card-h) * -0.06);
 }
-/* Amendment 13 (item 10, owner's option 1) -- a gold seal with a check on
+/* (item 10, owner's option 1) a gold seal with a check on
    the card's corner; on a pile, the count in a dark bubble. */
 .bf-marked-n {
   position: absolute;
@@ -360,13 +360,13 @@
   font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.09);
 }
-/* Spec 0238 -- still with reduced motion. */
+/* Still with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .bf-marked-n {
     animation: none;
   }
 }
-/* Spec 0070, Amendment 1 (owner 2026-11-11, look "C · Corner sign") -- a
+/* (owner 2026-11-11, look "C · Corner sign") a
    card picked to pay a cost, not yet paid: a small round sign on its
    top-right corner, half over the felt (PaySign.tsx: the canvas's icons and
    colours), and a thin outline in the same colour. No words. A card picked
@@ -439,7 +439,7 @@
   width: 64%;
   height: 64%;
 }
-/* Spec 0175 (Phase 12 Standard 4 item 2, Decision 36 "a: gold gem") -- the
+/* (Decision 36 "a: gold gem") the
    one "chosen" mark: a gold edge on the card and a faceted gold gem with its
    number in the card-title lettering, popping in with a small burst of
    golden light. Spec 0258 item 13 (Decision 125): on the picture, at its
@@ -515,11 +515,11 @@
   left: -21%;
   top: -14%;
 }
-/* Spec 0177 (Decision 42) -- an order's gold gem on a window's picture. */
+/* The owner's choice: an order's gold gem on a window's picture. */
 .gs-win-tile > .bf-gem {
   --card-h: 120px;
 }
-/* Spec 0177 (Decision 38) -- the orange damage gem: its lettering on the
+/* The owner's choice: the orange damage gem: its lettering on the
    damage colour; pointing at it shows a − that takes one point back. */
 .bf-gem-damage {
   pointer-events: auto;

@@ -1,6 +1,6 @@
 """Play a real Forge game through the worker and report what stops it.
 
-PHASE_06 §6.105, §6.106. Phase 6's remaining work is a loop: play
+Phase 6's remaining work is a loop: play
 until Forge asks for an interaction the adapter does not implement,
 read which one, implement it, repeat. This runs one turn of that
 loop in about a minute, locally, without a server, a database, a
@@ -136,7 +136,7 @@ for frame in frames():
 
     elif kind == "MATCH_SNAPSHOT":
         # The ratio between decision kinds localises a runaway
-        # (§6.189), and the biggest board tells you whether a
+        # , and the biggest board tells you whether a
         # game actually happened or merely finished.
         most_permanents = max(
             most_permanents, len(frame.get("state", {}).get("battlefield", []))

@@ -1,4 +1,4 @@
-// The print window -- spec 0279 (Phase 13 step 9, Decision 155, Canvas 81).
+// The print window (the owner's choice).
 // Print proxies on the Deck Builder's open deck and on a deck's Deck Depot
 // page opens it (Q1 A), in the printings window's frame, 1000 wide (Q2 A):
 // the line on paper and printing, three ticks with their proxies, the pages

@@ -60,7 +60,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0158 (owner, by prompt, 2026-12-06) — the chat is kept, and you can
+ * The owner's choice: the chat is kept, and you can
  * edit or delete your own messages.
  *
  * Through the real socket and the real database: what ANOTHER connection

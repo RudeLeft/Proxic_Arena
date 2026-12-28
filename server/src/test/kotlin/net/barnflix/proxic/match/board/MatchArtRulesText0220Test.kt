@@ -10,8 +10,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Spec 0220 (Phase 12 Decision 95 S4 A) -- the worker sends a card's rules
- * text (`rulesText`). Spec 0230 (Phase 12 Decision 100) replaced 0220's drop:
+ * The owner's choice: the worker sends a card's rules
+ * text (`rulesText`). Spec 0230 (the owner's choice) replaced 0220's drop:
  * the server keeps the words on every card, pictured or not, so the page can
  * show them where a picture fails to load (and, as before, where there is none).
  */
@@ -51,7 +51,7 @@ class MatchArtRulesText0220Test {
         index: Int,
     ): JsonObject = state["battlefield"]!!.jsonArray[index].jsonObject
 
-    /** F-0230-S1 (was F-0220-S1) -- a card with a picture keeps its words, as one without does. */
+    /** (was ) a card with a picture keeps its words, as one without does. */
     @Test
     fun `every card keeps its rules text, pictured or not`() {
         val seen =
@@ -75,7 +75,7 @@ class MatchArtRulesText0220Test {
         )
     }
 
-    /** F-0230-S2 (was F-0220-S2) -- a token keeps its words with or without a picture. */
+    /** (was ) a token keeps its words with or without a picture. */
     @Test
     fun `a token keeps its words with or without its picture`() {
         val bare = art().annotate(board(card("card:3", "Food Token", "You gain 3 life.", token = true)), alice)

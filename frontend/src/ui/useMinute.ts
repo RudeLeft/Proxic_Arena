@@ -1,7 +1,7 @@
-// Spec 0009 -- the clock for "Away 7 min" and "last seen"; every 15 s so
-// spec 0054's "closes in 5 minutes" warning is on time. P11-E15: resting
+// The clock for "Away 7 min" and "last seen"; every 15 s so
+// spec 0054's "closes in 5 minutes" warning is on time. Resting
 // while the tab is hidden, and read again the moment it is shown.
-// Spec 0131 -- shared by the lobby, its chat and the Hall: a label worked
+// Shared by the lobby, its chat and the Hall: a label worked
 // out from the clock moves with this clock, not only when something else
 // happens to redraw it.
 

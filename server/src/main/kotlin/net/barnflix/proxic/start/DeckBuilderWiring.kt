@@ -23,9 +23,9 @@ import net.barnflix.proxic.deck.print.proxyRoutes
 import net.barnflix.proxic.hall.HallCache
 import java.io.File
 
-// Phase 13 -- the Deck Builder page's routes, wired from Application.kt's database routes.
+// The Deck Builder page's routes, wired from Application.kt's database routes.
 
-/** Phase 13 -- the Deck Builder page's routes (every signed-in player since Gate A, Decision 158). */
+/** The Deck Builder page's routes (every signed-in player since Gate A; the owner's choice). */
 @Suppress("LongParameterList") // the page's routes read what the Depot's read
 internal fun Route.deckBuilderPageRoutes(
     config: ServerConfig,
@@ -36,15 +36,15 @@ internal fun Route.deckBuilderPageRoutes(
     hall: HallCache?,
 ) {
     val dataSource = database.dataSource()
-    // Spec 0273 -- the search file, playable from the same deck rules, and the exact look-ups.
+    // The search file, playable from the same deck rules, and the exact look-ups.
     cardSearchRoutes(CardSearch(dataSource, deckRules::document))
     cardLookupRoutes(CardLookup(dataSource))
-    // Spec 0272 -- working decks and Put in Deck Depot; spec 0275 -- the deck column's check, which Put runs too.
+    // Working decks and Put in Deck Depot; the deck column's check, which Put runs too.
     val check = WorkingDeckCheck(dataSource, deckRules::ready, deckRules::document)
     val turn = TurnedPicture(ArtStore(File(config.dataRoot)))
     val depot = WorkingDeckPut(dataSource, CardResolver(config), cardList.pictures, deckAccess, check, turn)
     workingDeckRoutes(dataSource, depot, hall, check)
-    // Spec 0279 -- Print proxies: the pictures through the server's own Scryfall client.
+    // Print proxies: the pictures through the server's own Scryfall client.
     cardList.scryfall?.let { scryfall ->
         val prints = ProxyPrints(File(config.dataRoot, "temp")) { url, into -> scryfall.download(url, into) }
         application.monitor.subscribe(ApplicationStopped) { prints.close() }

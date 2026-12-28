@@ -1,4 +1,4 @@
-// Fail if a browser test skipped itself where CI does not (spec 0152).
+// Fail if a browser test skipped itself where CI does not.
 //
 // A skipped test proves nothing (ci/tests/check-skips.sh says the same of the server
 // tests). In 0150, four battlefield game specs skipped on the PC that ran

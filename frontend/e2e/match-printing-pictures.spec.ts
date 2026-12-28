@@ -1,4 +1,4 @@
-// Each printing of a card wears its own picture -- spec 0053, F-0053-B.
+// Each printing of a card wears its own picture -- spec 0053, .
 //
 // The deck is sixty Mountains in four printings (Duel Decks: Elves vs.
 // Goblins 59, 60, 61, 62, fifteen of each), and its package carries the

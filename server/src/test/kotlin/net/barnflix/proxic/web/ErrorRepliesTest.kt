@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0229 (Phase 12 Decision 99) -- one error-reply helper, one sentence
+ * The owner's choice: one error-reply helper, one sentence
  * per code, and an error code on every warning and error log line.
  *
  * The first four tests read the server's own source (TEST-010: what the
@@ -201,7 +201,7 @@ class ErrorRepliesTest {
 }
 
 /**
- * An error reply without its request id (spec 0229): two answers that must
+ * An error reply without its request id: two answers that must
  * read the same ("a wrong password and an unknown user") differ only there.
  */
 internal fun String.withoutRequestId(): String =

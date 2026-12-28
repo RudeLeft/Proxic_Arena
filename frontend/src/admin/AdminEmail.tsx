@@ -1,4 +1,4 @@
-// The Email account tab — spec 0014 amendment 1 (owner 2026-10-25).
+// The Email account tab (owner 2026-10-25).
 //
 // The account invitations are sent from, filled in here instead of in the
 // server's settings file, so changing provider is a form. The password goes
@@ -60,7 +60,7 @@ export function EmailPanel() {
 
   const { failed, again } = useRead(fetchMailSettings, adopt);
 
-  /** Spec 0305 -- the saved password is only for the server and username it was typed for. */
+  /** The saved password is only for the server and username it was typed for. */
   const passwordAgain =
     view?.source === "ADMIN" &&
     view.passwordSaved &&
@@ -87,7 +87,7 @@ export function EmailPanel() {
     }
   };
 
-  /** Spec 0244 -- asked first. */
+  /** Asked first. */
   const [asking, setAsking] = useState(false);
   const removeButton = useRef<HTMLButtonElement | null>(null);
 
@@ -121,7 +121,7 @@ export function EmailPanel() {
       </div>
 
       <div className="pa-admin-email-body">
-        {/* Spec 0140 (1): where the settings come from was the panel's note;
+        {/* Where the settings come from was the panel's note;
             it is the one place that says so, so it moves into the body. */}
         {view && (
           <p className="pa-admin-email-hint pa-admin-email-source" data-testid="email-source">

@@ -1,4 +1,4 @@
-// Spec 0274 (Phase 13 step 5, Decision 150, Canvas 77) -- the Deck Builder
+// The owner's choice: the Deck Builder
 // page by real clicks, at 1920 x 1080 and in a browser window (1920 x 947),
 // as the administrator RudeLeft (and Pat, who may not open it): type
 // "goblin", tick Red, read the count beside Creature, click it, Search, open
@@ -157,7 +157,7 @@ async function nothingCut(page: Page): Promise<string[]> {
     const cols = [".pa-db-filters", ".pa-db-results", ".pa-db-deck"].map((s) =>
       document.querySelector(s)!.getBoundingClientRect(),
     );
-    // Spec 0297 (Decision 172): the filters 540 wide and the deck 440, the results the rest.
+    // The owner's choice: the filters 540 wide and the deck 440, the results the rest.
     const wide = cols.map((c) => Math.round(c.width));
     if (wide[0] !== 540 || wide[2] !== 440) bad.push(`the columns are ${wide.join(", ")} wide`);
     for (let i = 1; i < cols.length; i++)
@@ -205,7 +205,7 @@ test.beforeAll(() => {
     false,
   );
   printing("Zzyzx Goblin Tester", "e74a", "Test Set A", "10", "2030-02-02", MARK, true);
-  // Spec 0283: enough different cards for a full comparison and one too many.
+  // Enough different cards for a full comparison and one too many.
   for (let i = 1; i <= SCOUTS; i++)
     printing(
       `Zzyzx Goblin Scout ${i}`,
@@ -252,7 +252,7 @@ test.afterAll(() => {
 const filters = (page: Page) => page.locator(".pa-db-filters");
 const results = (page: Page) => page.locator(".pa-db-results");
 const deck = (page: Page) => page.locator(".pa-builder-deck:visible");
-/** Spec 0275: a deck line's printing is on the picture shown when the line is pointed at. */
+/** A deck line's printing is on the picture shown when the line is pointed at. */
 async function printingOf(page: Page, name: string) {
   await deck(page)
     .locator(".pa-builder-line", {
@@ -329,7 +329,7 @@ for (const [width, height] of [
 
     await page.getByRole("button", { name: /^Search · / }).click();
     await expect(results(page).locator(".pa-db-results-count")).toHaveText(/^[\d,]+ cards?$/);
-    // Pictures: as many cards as Creature's count says; List: as many printings (spec 0298).
+    // Pictures: as many cards as Creature's count says; List: as many printings.
     const counted = async (noun: string) => {
       const n = await creature.locator(".pa-db-count").innerText();
       await expect(results(page).locator(".pa-db-results-count")).toHaveText(`${n} ${noun}`);
@@ -349,7 +349,7 @@ for (const [width, height] of [
     const tester = await findTile(page, "Zzyzx Goblin Tester");
     await expect(tester.locator(".pa-db-band")).toHaveText("Can't be played yet");
     await tester.hover();
-    // Side + and + (spec 0292), the magnifier and Compare (spec 0283).
+    // Side + and +, the magnifier and Compare.
     await expect(tester.locator(".pa-db-round")).toHaveCount(4);
     if (big) await shot(page, "cant-be-played-yet-pointed-at");
     // The +: one copy of the printing on show.
@@ -448,7 +448,7 @@ for (const [width, height] of [
     const seen = (name: string) => shot(page, height === 1080 ? name : `${name}-947`);
     await page.setViewportSize({ width, height });
     await signIn(page);
-    // No deck open: its tabs put away (spec 0284).
+    // No deck open: its tabs put away.
     sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId(testUser)}'`);
     await page.goto("/deck-builder");
     await filters(page).getByPlaceholder("Part of a name").fill("zzyzx goblin");
@@ -848,7 +848,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   const format = filters(page).locator(".pa-db-format .pa-db-picker-open");
   await expect(format).toContainText("Commander, as this deck");
   await filters(page).getByPlaceholder("Part of a name").fill("zzyzx");
-  // Cards, not printings: the Chieftain's three printings are one (spec 0298).
+  // Cards, not printings: the Chieftain's three printings are one.
   await expect(chip(page, "Format", "Can Be Played").locator(".pa-db-count")).toHaveText("2");
   await expect(chip(page, "Format", "Banned").locator(".pa-db-count")).toHaveText("1");
   await expect(chip(page, "Format", "Only One Allowed")).toBeDisabled();

@@ -1,4 +1,4 @@
-// Spec 0157 (owner, 2026-12-06): every button label stays on ONE line --
+// The owner's choice: every button label stays on ONE line --
 // JOIN ROOM VOICE CHAT, JOIN LOBBY VOICE CHAT, OPEN HALL OF CHAMPIONS.
 //
 // Measured, not assumed: the label's text boxes all sit on one line, the

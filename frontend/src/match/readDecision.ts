@@ -25,7 +25,7 @@ import type {
 import { asNumber } from "./readValues";
 import { asCards } from "./readCards";
 
-/** Phase 9 W-16 -- {objectId: [{label, why}]}, keeping only well-formed rows. */
+/** {objectId: [{label, why}]}, keeping only well-formed rows. */
 function asNotNow(value: unknown): Record<string, NotNowRow[]> {
   const out: Record<string, NotNowRow[]> = {};
   if (typeof value !== "object" || value === null || Array.isArray(value)) return out;
@@ -44,7 +44,7 @@ function asNotNow(value: unknown): Record<string, NotNowRow[]> {
   return out;
 }
 
-/** Spec 0058, item 8 -- each trigger's own card, by option id. */
+/** Each trigger's own card, by option id. */
 function asSources(value: unknown): Record<string, TriggerSource> | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const out: Record<string, TriggerSource> = {};
@@ -91,7 +91,7 @@ export function asDecision(message: Record<string, unknown>): Decision | null {
   };
 }
 
-/** Spec 0112 -- a row without its seat, or a card without its id, is dropped; a row of none too. */
+/** A row without its seat, or a card without its id, is dropped; a row of none too. */
 function asEarlier(value: unknown): DecisionEarlier[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((row) => {
@@ -110,7 +110,7 @@ function asEarlier(value: unknown): DecisionEarlier[] {
   });
 }
 
-/** Spec 0070 -- anything malformed is no picking at all; a pick without its ids is dropped. */
+/** Anything malformed is no picking at all; a pick without its ids is dropped. */
 function asPicking(value: unknown): DecisionPicking | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
@@ -133,7 +133,7 @@ function asPicking(value: unknown): DecisionPicking | null {
     tone: asText(v["tone"]) ?? "other",
     lean: v["lean"] === true,
     picked,
-    // Spec 0175 -- the count, when the game gives it.
+    // The count, when the game gives it.
     ...(most !== null && most > 0 ? { least: asNumber(v["least"]) ?? 0, most } : {}),
   };
 }
@@ -234,7 +234,7 @@ function asNameLayout(value: unknown): NameLayout | null {
   };
 }
 
-/** Spec 0104 -- `arrange.why`: card id to the game's words, strings only. */
+/** `arrange.why`: card id to the game's words, strings only. */
 function asWhy(value: unknown): Record<string, string> | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const out: Record<string, string> = {};
@@ -411,7 +411,7 @@ function asAbout(value: unknown): DecisionAbout | null {
     from: pairs["from"] ?? null,
     copy: count("copy"),
     copies: count("copies"),
-    // Spec 0057, items 3 and 6 -- only when the game sent them.
+    // Only when the game sent them.
     ...(pairs["card"] ? { card: pairs["card"] } : {}),
     ...(pairs["act"] ? { act: pairs["act"] } : {}),
     ...(pairs["title"] ? { title: pairs["title"] } : {}),
@@ -422,13 +422,13 @@ function asAbout(value: unknown): DecisionAbout | null {
     ...(pairs["pay"] ? { pay: pairs["pay"] } : {}),
     ...(pairs["then"] ? { then: pairs["then"] } : {}),
     ...(pairs["keyword"] ? { keyword: pairs["keyword"] } : {}),
-    // Spec 0176 -- what backing out gives back.
+    // What backing out gives back.
     ...(pairs["untap"] === "true" ? { untap: true } : {}),
     ...(pairs["kept"] ? { kept: pairs["kept"].split("\n").filter((n) => n.length > 0) } : {}),
     ...(pairs["cancel"] === "stop" ? { cancel: "stop" as const } : {}),
-    // Spec 0180 -- Cancel at a spell's first "Choose one".
+    // Cancel at a spell's first "Choose one".
     ...(pairs["cancel"] === "cast" ? { cancel: "cast" as const } : {}),
-    // Spec 0203 -- a tax, and an "unless".
+    // A tax, and an "unless".
     ...(pairs["cancel"] === "decline" ? { cancel: "decline" as const } : {}),
     ...(pairs["tax"] === "attack" || pairs["tax"] === "block" ? { tax: pairs["tax"] } : {}),
     ...(pairs["creature"] ? { creature: pairs["creature"] } : {}),
@@ -464,7 +464,7 @@ export function asOptions(value: unknown): DecisionOption[] {
       actionId,
       label: asText(row["label"]),
       objectId: asText(row["objectId"]),
-      // Only an explicit false dims: absent means payable (§7.54).
+      // Only an explicit false dims: absent means payable.
       payable: row["payable"] !== false,
       cost: asText(row["cost"]),
       types: asText(row["types"]),

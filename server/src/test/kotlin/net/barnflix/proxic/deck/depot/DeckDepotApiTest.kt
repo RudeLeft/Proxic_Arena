@@ -41,7 +41,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The Deck Depot API — PHASE_04 §4.58–§4.68, §4.76–§4.80, §4.141–§4.156.
+ * The Deck Depot API.
  *
  * Decks are inserted directly rather than imported: the import
  * pipeline needs Forge and a real package, and what is under test
@@ -50,7 +50,7 @@ import kotlin.test.assertTrue
  * real import.)
  *
  * Four accounts, because the interesting failures need a third
- * party — a deck shared with Pat must stay invisible to Sam (§4.143)
+ * party — a deck shared with Pat must stay invisible to Sam
  * — and a fourth, Casey, who is party to nothing.
  */
 class DeckDepotApiTest {
@@ -250,14 +250,14 @@ class DeckDepotApiTest {
             assertTrue(body.contains(sharedToMe.toString()), body)
             assertFalse(body.contains(notMine.toString()), "a private deck leaked into the library")
 
-            // §4.60 — the two lists are distinguishable without
+            // The two lists are distinguishable without
             // inferring anything.
             val mineSection = body.substringAfter("\"mine\"").substringBefore("\"sharedWithMe\"")
             assertTrue(mineSection.contains(mine.toString()))
             assertFalse(mineSection.contains(sharedToMe.toString()))
         }
 
-    /** §4.59, §4.73 — "shared by Pat" needs Pat's name. */
+    /** "shared by Pat" needs Pat's name. */
     @Test
     fun `a shared deck names its owner`() =
         testApplication {
@@ -271,7 +271,7 @@ class DeckDepotApiTest {
 
     // --- detail ------------------------------------------------------
 
-    /** §4.65 — not yours and not real are the same answer. */
+    /** Not yours and not real are the same answer. */
     @Test
     fun `another user's deck is 404, exactly like one that does not exist`() =
         testApplication {
@@ -320,7 +320,7 @@ class DeckDepotApiTest {
     // --- deletion ----------------------------------------------------
 
     /**
-     * §4.66, §4.80 — the recipient gets 403 and the stranger 404,
+     * The recipient gets 403 and the stranger 404,
      * and the difference is the point: telling someone who can see
      * the deck "no such deck" would be a lie they can disprove.
      */
@@ -342,7 +342,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.NotFound, getAs(signIn("Pat"), "/api/decks/$deck").status)
         }
 
-    // --- artwork (PHASE 4 AMENDMENT 2) --------------------------------
+    // --- artwork --------------------------------
 
     @Test
     fun `artwork follows the deck's access policy`() =
@@ -355,7 +355,7 @@ class DeckDepotApiTest {
                 HttpStatusCode.OK,
                 getAs(signIn("Pat"), "/api/decks/$deck/assets/$sha").status,
             )
-            // A stranger may not, and learns nothing (§4.153).
+            // A stranger may not, and learns nothing.
             assertEquals(
                 HttpStatusCode.NotFound,
                 getAs(signIn("Sam"), "/api/decks/$deck/assets/$sha").status,
@@ -392,7 +392,7 @@ class DeckDepotApiTest {
             )
         }
 
-    /** PHASE 4 AMENDMENT 3 — shared caches must not keep deck art. */
+    /** Shared caches must not keep deck art. */
     @Test
     fun `artwork is cached privately, never publicly`() =
         testApplication {
@@ -405,7 +405,7 @@ class DeckDepotApiTest {
             assertFalse(cacheControl.contains("public"), cacheControl)
         }
 
-    // --- the zoom (spec 0008) -----------------------------------------
+    // --- the zoom -----------------------------------------
 
     /** The grid gets the small copy; the zoom asks for the full scan. */
     @Test
@@ -422,7 +422,7 @@ class DeckDepotApiTest {
             val full = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
             assertEquals(SMALL_BYTES, small.readRawBytes().size, "the grid's copy")
             assertEquals(FULL_BYTES, full.readRawBytes().size, "the full scan")
-            // Spec 0165: every card picture is a WebP, and the original is the
+            // Every card picture is a WebP, and the original is the
             // close-up (spec 0015's JPEG close-up copy is no longer looked for).
             val webp = ContentType("image", "webp")
             assertEquals(webp, full.contentType()?.withoutParameters())
@@ -475,7 +475,7 @@ class DeckDepotApiTest {
             application { module(config()) }
 
             val detail = getAs(signIn("Pat"), "/api/decks/$deck").bodyAsText()
-            // Spec 0052: the page hands out the picture's one address; the old
+            // The page hands out the picture's one address; the old
             // per-deck address below keeps its own checks for an open page.
             assertTrue(detail.contains("\"backArtUrl\":\"/api/pictures/$back\""), detail)
             assertTrue(detail.contains("\"backFaceName\":\"Insectile Aberration\""), detail)
@@ -503,12 +503,12 @@ class DeckDepotApiTest {
         deckId: java.util.UUID,
         name: String,
     ): HttpResponse {
-        // Spec 0154: the owner picks a player from the list, sent by id.
+        // The owner picks a player from the list, sent by id.
         val id = runCatching { userId(name) }.getOrNull()?.toString() ?: name
         return postAs(session, "/api/decks/$deckId/shares", """{"userId":"$id"}""")
     }
 
-    // --- sharing (§4.29-§4.35, §4.99) --------------------------------
+    // --- sharing --------------------------------
 
     @Test
     fun `the owner can share with a player picked from the list, and the recipient gains access`() =
@@ -527,7 +527,7 @@ class DeckDepotApiTest {
             assertTrue(detail.bodyAsText().contains("\"access\":\"SHARED\""))
         }
 
-    /** §4.33 — asking twice changes nothing and is not an error. */
+    /** Asking twice changes nothing and is not an error. */
     @Test
     fun `sharing twice is idempotent`() =
         testApplication {
@@ -542,7 +542,7 @@ class DeckDepotApiTest {
             assertTrue(shares.contains("\"shareCount\":1"), shares)
         }
 
-    /** §4.27 — the owner already has it. */
+    /** The owner already has it. */
     @Test
     fun `the owner cannot share a deck with themselves`() =
         testApplication {
@@ -578,7 +578,7 @@ class DeckDepotApiTest {
             )
         }
 
-    /** §4.28 — no NEW share to a disabled account. */
+    /** No NEW share to a disabled account. */
     @Test
     fun `sharing with a disabled account is refused`() =
         testApplication {
@@ -594,7 +594,7 @@ class DeckDepotApiTest {
             assertTrue(response.bodyAsText().contains("SHARE_USER_DISABLED"), response.bodyAsText())
         }
 
-    /** §4.24, §4.67 — a recipient must not be able to re-share. */
+    /** A recipient must not be able to re-share. */
     @Test
     fun `a recipient cannot share the deck onward`() =
         testApplication {
@@ -610,7 +610,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.NotFound, getAs(signIn("Sam"), "/api/decks/$deck").status)
         }
 
-    /** §4.67 — a stranger cannot share somebody else's deck, and
+    /** A stranger cannot share somebody else's deck, and
      * cannot learn that it exists by trying. */
     @Test
     fun `a stranger sharing another user's deck gets the same 404 as a missing one`() =
@@ -622,7 +622,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.NotFound, response.status)
         }
 
-    /** §4.99 — the sharing graph belongs to the owner. */
+    /** The sharing graph belongs to the owner. */
     @Test
     fun `only the owner may list who a deck is shared with`() =
         testApplication {
@@ -637,7 +637,7 @@ class DeckDepotApiTest {
 
             // A recipient may see the deck but not the other
             // recipients -- 403, because 404 would be a lie they can
-            // disprove (§4.71).
+            // disprove.
             val asRecipient = getAs(signIn("RudeLeft"), "/api/decks/$deck/shares")
             assertEquals(HttpStatusCode.Forbidden, asRecipient.status)
             assertFalse(asRecipient.bodyAsText().contains("Sam"), "the other recipient leaked")
@@ -648,7 +648,7 @@ class DeckDepotApiTest {
             )
         }
 
-    /** §4.35, §4.144 — revocation is immediate and total. */
+    /** Revocation is immediate and total. */
     @Test
     fun `revoking a share ends deck and artwork access at once`() =
         testApplication {
@@ -667,16 +667,16 @@ class DeckDepotApiTest {
                 deleteAs(owner, "/api/decks/$deck/shares/$patId").status,
             )
 
-            // §4.35 — detail, listing and artwork all stop together.
+            // Detail, listing and artwork all stop together.
             assertEquals(HttpStatusCode.NotFound, getAs(pat, "/api/decks/$deck").status)
             assertEquals(HttpStatusCode.NotFound, getAs(pat, "/api/decks/$deck/assets/$sha").status)
             assertFalse(getAs(pat, "/api/decks").bodyAsText().contains(deck.toString()))
 
-            // §4.145 — and the owner still has their deck.
+            // And the owner still has their deck.
             assertEquals(HttpStatusCode.OK, getAs(owner, "/api/decks/$deck").status)
         }
 
-    /** §4.24, §4.151 — a recipient cannot revoke anybody, including themselves. */
+    /** A recipient cannot revoke anybody, including themselves. */
     @Test
     fun `a recipient cannot revoke shares`() =
         testApplication {
@@ -693,7 +693,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck").status)
         }
 
-    /** §4.102 — sharing is a mutation, so CSRF applies. */
+    /** Sharing is a mutation, so CSRF applies. */
     @Test
     fun `sharing without a CSRF token is refused`() =
         testApplication {
@@ -714,7 +714,7 @@ class DeckDepotApiTest {
     // --- gaps the §4.171 checklist found ----------------------------
 
     /**
-     * §4.49, §4.50 — ADMIN is not a master key.
+     * ADMIN is not a master key.
      *
      * RudeLeft is an administrator. Pat is not. The admin must not
      * see, open, delete or share Pat's private deck, and must not
@@ -745,7 +745,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$pats").status)
         }
 
-    /** §4.146 — several recipients, each independent of the others. */
+    /** Several recipients, each independent of the others. */
     @Test
     fun `a deck can be shared with several users, and revoked from one`() =
         testApplication {
@@ -769,7 +769,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck").status)
         }
 
-    /** §4.46 — the answer Phase 5 and 6 are told to rely on. */
+    /** The answer Phase 5 and 6 are told to rely on. */
     @Test
     fun `canUseDeck answers for owner, recipient and stranger`() =
         testApplication {

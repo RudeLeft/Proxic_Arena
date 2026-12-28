@@ -1,4 +1,4 @@
-// Spec 0080 (owner 2026-11-12, canvas survive-1112) -- cards that survive,
+// (owner 2026-11-12, canvas survive-1112) cards that survive,
 // and damage that never landed. Pure, like fights.ts: from where a card or a
 // player's shield stands and when the blow lands, the marks to play -- each
 // one animation on the board's clock (A-00: a click hurries it). The Board
@@ -56,18 +56,18 @@ export const WARD_MS = paced(T[1200]);
 export const BREAK_MS = paced(T[600]);
 export const SPARK_MS = paced(T[450]);
 /** A grey "0" (or the damage it lived through, greyNumber), rising as the fights' numbers do. */
-export const ZERO_MS = T[1400]; // not paced: a wait (spec 0106)
+export const ZERO_MS = T[1400]; // not paced: a wait
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-// Spec 0101 (combat Q6 v3, missed Q3 A; owner 2026-11-17) -- one shared
+// (combat Q6 v3, missed Q3 A; owner 2026-11-17) one shared
 // lead: every shield shape is fully up SHIELD_UP_MS before the blow (it
 // takes SHAPE_IN_MS to come up), and every save shows a grey number rising
 // (greyNumber: 0 when nothing got through, or the damage it lived through).
 // New shapes: regeneration's green shield over the card, a shield counter's
 // silver heater shield that cracks and shatters, ward's ring.
 
-/** Spec 0101 -- every shield shape is fully up this long before the blow. */
+/** Every shield shape is fully up this long before the blow. */
 export const SHIELD_UP_MS = paced(T[150]);
 /** ...and takes this long to come up. */
 export const SHAPE_IN_MS = paced(T[120]);
@@ -75,7 +75,7 @@ export const SHAPE_IN_MS = paced(T[120]);
 const shapeStart = (delay: number) => Math.max(0, delay - SHIELD_UP_MS - SHAPE_IN_MS);
 
 /**
- * Spec 0101 -- the grey number a save shows, rising off the card's top
+ * The grey number a save shows, rising off the card's top
  * (`at`) as 0080's "0" does: "0" when nothing got through, else the damage
  * the card lived through.
  */
@@ -111,12 +111,12 @@ export const numberPoint = (box: Box): Point => ({
   y: box.y + box.h / 2 - box.h * 0.58,
 });
 
-/** Spec 0101, row 1 -- the green shield holds this long after the blow, then bursts. */
+/** The green shield holds this long after the blow, then bursts. */
 export const REGEN_BURST_AT = paced(T[350]);
 export const REGEN_BURST_MS = paced(T[200]);
 
 /**
- * Spec 0101, row 1 (combat Q6 v3) -- a green shield comes up over the card
+ * (combat Q6 v3) a green shield comes up over the card
  * (fully up SHIELD_UP_MS before the blow), takes the hit, then bursts with
  * green sparks REGEN_BURST_AT after it.
  */
@@ -149,14 +149,14 @@ export function regenShieldMarks(key: string, box: Box, delay: number, of: strin
   ];
 }
 
-/** Spec 0101, row 3 -- the silver shield cracks at the blow and shatters this long after. */
+/** The silver shield cracks at the blow and shatters this long after. */
 export const SILVER_SHATTER_AT = paced(T[550]);
 export const SILVER_GONE_MS = paced(T[120]);
 const SILVER_SHARDS = 10;
 export const SILVER_SHARD_MS = paced(T[600]);
 
 /**
- * Spec 0101, row 3 (missed Q3 A) -- a shield counter used: the silver
+ * A shield counter used: the silver
  * (steel-blue) heater shield grows over the card, fully up SHIELD_UP_MS
  * before the blow, takes it and cracks (the crack shows from `--crack-at`,
  * the blow), then shatters into pieces SILVER_SHATTER_AT after.
@@ -195,7 +195,7 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
       of,
     },
   ];
-  // Spec 0267 item 11 (B-05) -- the shared curve, read from the list.
+  // The shared curve, read from the list.
   const ease = curveOf(EASE.cubicOut);
   for (let i = 0; i < SILVER_SHARDS; i++) {
     const a = (i / SILVER_SHARDS) * Math.PI * 2 + 0.5;
@@ -223,7 +223,7 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
   return out;
 }
 
-/** Spec 0101, row 6 -- the ring pulsing out from a warded creature (the canvas's 0.8 s, to 240 of a 135 card). */
+/** The ring pulsing out from a warded creature (the canvas's 0.8 s, to 240 of a 135 card). */
 export const WARD_RING_MS = paced(T[800]);
 export function wardRingMarks(key: string, box: Box, delay: number, of: string): SurviveMark[] {
   const c = centre(box);
@@ -301,7 +301,7 @@ export function domeMarks(key: string, box: Box, delay: number, of: string): Sur
   const c = centre(box);
   const w = box.w * DOME_W;
   const h = box.h * DOME_H;
-  // Spec 0101: fully up (its 120 ms frame) SHIELD_UP_MS before the blow.
+  // Fully up (its 120 ms frame) SHIELD_UP_MS before the blow.
   const start = shapeStart(delay);
   const at = (ms: number) => Math.min(1, paced(ms) / DOME_MS);
   return [
@@ -351,7 +351,7 @@ export function wardMarks(
   /** Where the "0" rises from: off to the life shield's left (as 0077's numbers), or the card's top. */
   numberAt: Point = at,
 ): SurviveMark[] {
-  // Spec 0101: fully up SHIELD_UP_MS before the blow; it ripples at the blow.
+  // Fully up SHIELD_UP_MS before the blow; it ripples at the blow.
   const start = shapeStart(delay);
   const up = Math.min(delay - start, SHAPE_IN_MS) / WARD_MS;
   const lead = (delay - start) / WARD_MS;

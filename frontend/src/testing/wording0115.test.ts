@@ -1,4 +1,4 @@
-// Spec 0115 (F-0115-A, F-0115-B) -- the Admin page's words built in plain
+// The Admin page's words built in plain
 // functions (docs/features/wording/0115-wording-table.md). The words read
 // off the rendered page are in wording0115pages.test.tsx.
 
@@ -31,7 +31,7 @@ const match = (over: Partial<AdminMatch>): AdminMatch => ({
   ...over,
 });
 
-describe("spec 0115: the Admin page's words", () => {
+describe("the Admin page's words", () => {
   it("W3-001 a player with no games is This player, never They has", () => {
     const scope = { scope: "player", userId: "u" } as const;
     expect(purgeText(scope, counts())).toBe("This player has no finished games to delete.");
@@ -79,7 +79,7 @@ describe("spec 0115: the Admin page's words", () => {
     );
   });
 
-  it("F-0115-B W3-022 every code the server can store has words", () => {
+  it("W3-022 every code the server can store has words", () => {
     // Server: MatchWorker, MatchRuntime, MatchRecords, MatchRecovery; worker: WorkerMain.
     const stored = [
       "WORKER_UNREACHABLE",
@@ -133,7 +133,7 @@ describe("spec 0115: the Admin page's words", () => {
     );
   });
 
-  it("W3-035 closes now, never closes in now; hours and min in words (spec 0244)", () => {
+  it("W3-035 closes now, never closes in now; hours and min in words", () => {
     const now = Date.parse("2026-11-21T12:00:00Z");
     expect(closesText(now, "2026-11-21T12:00:20Z")).toBe("closes now");
     expect(closesText(now, "2026-11-21T11:59:00Z")).toBe("closes now");

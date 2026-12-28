@@ -1,5 +1,5 @@
-// Phase 9 W-26 (Amendment 20, owner 2026-11-05) -- the other player has
-// been gone the away time (spec 0054): a game window like every other,
+// The owner's choice: the other player has
+// been gone the away time: a game window like every other,
 // beside their plate and pointing at it, with their picture, Keep waiting
 // and End the game, and Peek. (It used to be a centred card of its own
 // look, never reviewed in Phase 9 -- found by the Phase 9 audit.)
@@ -28,7 +28,7 @@ export function AwayWindow({
   /** End the game was sent; waiting for the server. */
   sent: boolean;
   /**
-   * Spec 0128 (owner 2026-11-29, Option B) -- the first turn has begun. Before
+   * The owner's choice: the first turn has begun. Before
    * it, End the game ends the game with no winner (as Abandon match), so the
    * window does not promise a win.
    */
@@ -38,7 +38,7 @@ export function AwayWindow({
 }) {
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
-    // Spec 0222 (F-LAY-12) -- in front of every window, it holds the keyboard.
+    // (F-LAY-12) in front of every window, it holds the keyboard.
     <WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">
       <WindowHead
         picture={face}

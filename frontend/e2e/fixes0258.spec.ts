@@ -1,4 +1,4 @@
-// Spec 0258 (Phase 12 Decision 125, Canvas 57) -- the game-screen fixes seen
+// The owner's choice: the game-screen fixes seen
 // in a real game page on the real server, at the owner's sizes (TEST-003,
 // TEST-011): the boards are said to the page as the worker says them (the
 // harness of match-clicks-0177.spec.ts), and what the page draws is measured.

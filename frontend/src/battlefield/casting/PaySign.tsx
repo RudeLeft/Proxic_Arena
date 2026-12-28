@@ -1,10 +1,10 @@
-// Spec 0070, Amendment 1 (owner 2026-11-11, look "C · Corner sign" on the
-// canvas pay-effects-1111) -- no words on a picked card: a small round sign
+// (owner 2026-11-11, look "C · Corner sign" on the
+// canvas pay-effects-1111) no words on a picked card: a small round sign
 // on its top-right corner, half over the felt, in the cost's colour, and a
 // thin outline in the same colour. The icons are the canvas's, exactly:
 // tap (a turning arrow), untap (the same, the other way), sacrifice (a
 // flame), exile (a star), return to hand, into a library, discard, reveal
-// (an eye). Spec 0216 (Decision 91 Q4 A): the "seen" eye on a hand card is
+// (an eye). The owner's choice: the "seen" eye on a hand card is
 // no longer this round sign but the mark tile (SigilParts `SeenMark`).
 
 import type { ReactNode } from "react";

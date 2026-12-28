@@ -16,7 +16,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import javax.sql.DataSource
 
-// The weekly picture clean-up — spec 0052 (owner D4, 2026-11-01).
+// The weekly picture clean-up (owner D4, 2026-11-01).
 //
 // Pictures are shared by content hash, and nothing ever deleted one:
 // deleting a deck left its pictures (the foreign keys are RESTRICT and
@@ -27,7 +27,7 @@ import javax.sql.DataSource
 // is marked unused from that day; one used again loses the mark; one
 // unused for [keep] that no running game shows is deleted, row and files.
 // Files no picture row knows (a failed send) are deleted once they are
-// [keep] old. Spec 0270: a picture the picture copy holds counts as used, so
+// [keep] old. A picture the picture copy holds counts as used, so
 // the copy is never deleted; one Scryfall replaced leaves the copy and, unused
 // by any deck, goes like any other. A picture is never deleted while a deck uses it: its row is
 // deleted first, by a statement that re-checks that, and its files only
@@ -41,7 +41,7 @@ data class PictureCleanupReport(
     val deleted: Int,
     val orphanFiles: Int,
     val bytesFreed: Long,
-    /** Spec 0161 -- old files the WebP job retired, deleted once [PictureCleanup.KEEP] old. */
+    /** Old files the WebP job retired, deleted once [PictureCleanup.KEEP] old. */
     val retiredFiles: Int = 0,
 )
 
@@ -74,7 +74,7 @@ class PictureCleanup(
     }
 
     /**
-     * Spec 0161 ("Keep 30 days") -- the files the WebP job moved out of use
+     * ("Keep 30 days") the files the WebP job moved out of use
      * (`art/retired/`), each deleted once [keep] has passed since it was
      * retired (its file time). Only that folder: never a live picture.
      */
@@ -205,7 +205,7 @@ class PictureCleanup(
 
         /**
          * Some deck uses picture `a`: as a card, a back face, a token or an art
-         * crop; or (spec 0270) the picture copy holds it, which is kept on purpose.
+         * crop; or the picture copy holds it, which is kept on purpose.
          */
         private const val USED =
             "(EXISTS (SELECT 1 FROM deck_entry e WHERE e.art_sha256 = a.content_sha256)" +
@@ -217,7 +217,7 @@ class PictureCleanup(
     }
 }
 
-/** Runs the clean-up a few minutes after start and then weekly (spec 0052, F-0052-E). */
+/** Runs the clean-up a few minutes after start and then weekly. */
 class PictureCleanupSchedule(
     private val cleanup: PictureCleanup,
     private val log: Logger,

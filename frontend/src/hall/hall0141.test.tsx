@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0141 -- the Hall, round two, read off the real page from a served
-// /api/hall. F-0141-C: the wall's four sections, 12 badges each in the
-// canvas's tiers and words, the filters within the sections. F-0141-D: a row
+// The Hall, round two, read off the real page from a served
+// /api/hall. The wall's four sections, 12 badges each in the
+// canvas's tiers and words, the filters within the sections. A row
 // with 13 badges shows every one, by tier, with no "+N"; a badge with many
-// holders shows every face, overlapped to fit. F-0141-E: the four tabs as
+// holders shows every face, overlapped to fit. The four tabs as
 // cards, every record shown.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -191,7 +191,7 @@ const sectionCards = (tier: string) =>
     (li) => li.dataset["badge"],
   );
 
-describe("spec 0141 · F-0141-C the wall in 4 tier sections", () => {
+describe("F-0141-C the wall in 4 tier sections", () => {
   it("the catalogue is the canvas's 48, 12 per tier", () => {
     expect(BADGES.map((b) => [b.key, b.name, b.how, b.tier])).toEqual(CANVAS.map((c) => [...c]));
     for (const tier of ["legendary", "epic", "rare", "common"]) {
@@ -215,7 +215,7 @@ describe("spec 0141 · F-0141-C the wall in 4 tier sections", () => {
     expect(sections.map((s) => s.querySelector(".pa-hp-tier-count")!.textContent)).toEqual(
       Array(4).fill("12 badges"),
     );
-    // Spec 0145 item 1: a tier keeps its name and count, with no line under it, and the wall
+    // A tier keeps its name and count, with no line under it, and the wall
     // has no bottom note.
     for (const section of sections) {
       expect(section.querySelector(".pa-hp-tier-head")!.children).toHaveLength(3);
@@ -252,7 +252,7 @@ describe("spec 0141 · F-0141-C the wall in 4 tier sections", () => {
   });
 });
 
-describe("spec 0141 · F-0141-D every badge, every face", () => {
+describe("F-0141-D every badge, every face", () => {
   const thirteen = [
     "first-blood",
     "night-owl",
@@ -303,7 +303,7 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
     expect(tiers.slice(0, 2)).toEqual(["legendary", "legendary"]);
     expect(document.querySelector('[data-testid="row-badges"]')!.textContent).not.toMatch(/\+\d/);
     // Hover or focus names it: each can take the focus, and its tooltip says name and tier.
-    // Spec 0259 item 1: one Tab stop on the row, the first; the arrows reach the rest.
+    // One Tab stop on the row, the first; the arrows reach the rest.
     expect(chips.map((c) => c.tabIndex)).toEqual(chips.map((_, i) => (i === 0 ? 0 : -1)));
     const fire = chips.find((c) => c.dataset["badge"] === "on-fire")!;
     expect(fire.querySelector(".pa-hp-chip-tip")!.textContent).toBe(
@@ -341,7 +341,7 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
   });
 });
 
-describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
+describe("F-0141-E the side panel's tabs as cards", () => {
   const cole = { userId: "u-cole", displayName: "Cole" };
   const served = () =>
     hall({

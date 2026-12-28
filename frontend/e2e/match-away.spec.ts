@@ -1,10 +1,10 @@
-// Phase 9 W-26 (Amendment 20, owner 2026-11-05) -- the other player has
+// The owner's choice: the other player has
 // been gone the away time: a game window beside their plate, their plate
 // says "Away" from the moment they drop, Peek fades it, Keep waiting puts
 // it away. A real game on the real server; only the away time is said
 // again shorter (MATCH_HELLO's awayMinutes, 1), so the test waits one
 // minute and not ten. Ending the game is spec 0054's own test.
-// Spec 0120 (D8): "away" is now the game connection's drop, and the server
+// "away" is now the game connection's drop, and the server
 // says when the window opens (MATCH_PAUSED's awayAt): that is said shorter
 // too (one minute after the drop). Until then the pause shows (answer 2:
 // its window, replaced by this one in the same place) and the plate says
@@ -62,16 +62,16 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
     await expect(theirPlate.locator(".gs-seat-away")).toHaveCount(0);
 
     // The host goes: their plate says so at once ("Dropped" for the first
-    // minute, spec 0120), the away window comes later, in the pause window's place.
+    // minute), the away window comes later, in the pause window's place.
     await hostContext.close();
     await expect(theirPlate.locator(".gs-seat-away")).toHaveText("Dropped", {
       timeout: 10_000,
     });
-    // Found by its words (PROTO-006, spec 0113): the window's title.
+    // Found by its words (PROTO-006): the window's title.
     const away = panel.locator(".gs-away-win");
     await expect(away.locator(".gs-win-title")).toHaveText(/'s connection dropped$/i);
     await expect(away).toBeVisible({ timeout: 150_000 });
-    // Spec 0120: the pause window first, replaced by this one at the away time.
+    // The pause window first, replaced by this one at the away time.
     await expect(away.locator(".gs-win-title")).toHaveText(/has been gone one minute$/i, {
       timeout: 150_000,
     });
@@ -89,7 +89,7 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
     expect(box.y + box.height).toBeGreaterThan(plate.y);
     await guest.screenshot({ path: "test-results/seen/w26-away.png" });
 
-    // Spec 0120 (Q5, F-0120-I) -- "Peek · or hold Space" on one line: at
+    // "Peek · or hold Space" on one line: at
     // 1920x1080 and as 125% and 150% Windows scaling leave the page (CSS px).
     for (const size of [
       { width: 1920, height: 1080 },

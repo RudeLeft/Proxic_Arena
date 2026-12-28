@@ -9,9 +9,9 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import javax.sql.DataSource
 
-// Preparing and cancelling a match — PHASE_05 §5.91–§5.117.
+// Preparing and cancelling a match.
 //
-// Preparation does NOT start Forge (§5.91). It validates, freezes a
+// Preparation does NOT start Forge. It validates, freezes a
 // snapshot, and moves the room to READY_FOR_MATCH. Phase 6 turns
 // that snapshot into a match.
 //
@@ -20,8 +20,8 @@ import javax.sql.DataSource
 // §5.93 says preparation must revalidate everything from
 // authoritative state rather than trusting an earlier answer. That
 // argues for one transaction doing all of it. But §5.96's Forge
-// preflight spawns a worker — ~611 MB and ~2.8 s per deck (Phase
-// 0A) — and holding a row lock across a JVM start is how a lobby
+// preflight spawns a worker — ~611 MB and ~2.8 s per deck
+// — and holding a row lock across a JVM start is how a lobby
 // becomes unresponsive for six seconds because somebody clicked
 // Prepare.
 //
@@ -56,7 +56,7 @@ class MatchSetupService(
      */
     private val running = SharedRuns<Pair<UUID, Long>, PrepareResult>()
 
-    /** §5.91 — host-only. Validates and freezes; starts nothing. */
+    /** Host-only. Validates and freezes; starts nothing. */
     fun prepare(
         roomId: UUID,
         hostUserId: UUID,
@@ -70,7 +70,7 @@ class MatchSetupService(
             val problems = checkDecks(preflight, checked.decks)
 
             if (problems.isNotEmpty()) {
-                // §5.98 — the room stays OPEN, no setup is created, and
+                // The room stays OPEN, no setup is created, and
                 // the readiness that was based on a deck Forge has just
                 // rejected is cleared. Leaving it set would show a
                 // table that is ready and cannot start.
@@ -82,9 +82,9 @@ class MatchSetupService(
     }
 
     /**
-     * §5.117 — the host cancels, and the room goes back to OPEN.
+     * The host cancels, and the room goes back to OPEN.
      *
-     * Readiness resets (§5.117). Deck selections stay: the section
+     * Readiness resets. Deck selections stay: the section
      * says they may remain if still valid, and making two people
      * re-pick a deck they already picked is a cost with no benefit.
      */
@@ -161,7 +161,7 @@ class MatchSetupService(
             }
             if (!room.isHost(hostUserId)) return@inTransaction refuse(RoomError.HostRequired)
 
-            // §5.115 — preparing a room that is already prepared,
+            // Preparing a room that is already prepared,
             // from the same revision, is the same preparation. The
             // partial unique index would refuse a second READY row
             // anyway; answering with the existing one turns a race
@@ -182,7 +182,7 @@ class MatchSetupService(
 
             if (room.status != RoomStatus.OPEN) return@inTransaction refuse(RoomError.NotOpen)
 
-            // §5.94 — the preset must still be one this server
+            // The preset must still be one this server
             // supports. Not trusted from the browser's list.
             if (room.presetId != OPEN_FORMAT_PRESET) {
                 return@inTransaction refuse(
@@ -190,7 +190,7 @@ class MatchSetupService(
                 )
             }
 
-            // §5.92 — the exact required number of members. A
+            // The exact required number of members. A
             // room-level fact, not one seat's problem.
             if (room.members.size != room.desiredPlayerCount) {
                 return@inTransaction refuse(
@@ -239,7 +239,7 @@ class MatchSetupService(
                     SeatProblem(member.userId, "DECK_REQUIRED", "Choose a deck.")
                 }
 
-                // §5.42, §5.51 — asked again here, because a share
+                // Asked again here, because a share
                 // revoked since the selection is revoked now.
                 !deckAuthorization.canUseDeck(connection, member.userId, deckId) -> {
                     SeatProblem(
@@ -253,7 +253,7 @@ class MatchSetupService(
                     SeatProblem(member.userId, "NOT_READY", "Mark yourself ready.")
                 }
 
-                // §5.92 — present, not merely seated. A player who
+                // Present, not merely seated. A player who
                 // closed the tab cannot answer Forge's first prompt.
                 !presence.isOnline(member.userId) -> {
                     SeatProblem(

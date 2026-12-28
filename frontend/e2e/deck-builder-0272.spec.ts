@@ -1,4 +1,4 @@
-// Spec 0272 (Phase 13 step 3, Decision 149) -- working decks, autosave and
+// The owner's choice: working decks, autosave and
 // Put in Deck Depot, by real clicks on the Deck Builder's placeholder page and
 // Deck Depot, as the administrator RudeLeft (and Pat, who shares a deck and
 // who may not open the page).
@@ -106,7 +106,7 @@ const line = (page: Page, card: string) =>
   builder(page).locator(".pa-builder-line", {
     has: page.locator(".pa-builder-card", { hasText: new RegExp(`^${card}$`) }),
   });
-/** Spec 0275: pointing at a deck line shows its buttons; clicks the one whose tip says [tip]. */
+/** Pointing at a deck line shows its buttons; clicks the one whose tip says [tip]. */
 async function lineButton(page: Page, card: string, tip: string) {
   await line(page, card).hover();
   await line(page, card)
@@ -139,7 +139,7 @@ test.beforeAll(async ({ browser }) => {
   // The card list: five printings, each with the CI deck's own picture of it.
   slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
   if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
-  // Spec 0274: a new search file, with these printings in it (its address names the switch's time, so a new time each run).
+  // A new search file, with these printings in it (its address names the switch's time, so a new time each run).
   switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
   sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
   LANDS.forEach((land, i) => {
@@ -225,7 +225,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await builder(page).getByRole("button", { name: "Rename" }).click();
   await builder(page).locator(".pa-builder-rename input").fill("Forty-one");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  // Spec 0274: search adds cards now. Mountain by its suggestion, then this file's printing of it.
+  // Search adds cards now. Mountain by its suggestion, then this file's printing of it.
   await page.getByPlaceholder("Part of a name").fill("mountain");
   await page.locator(".pa-db-suggestion", { hasText: /^Mountain$/ }).click();
   await page.getByRole("button", { name: /^Search · / }).click();
@@ -462,7 +462,7 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the De
   const lands = await importAs(pat, "Lands of Pat");
   await pat.goto(`/decks?deck=${lands}`);
   await shareOpenDeckWith(pat, testUser);
-  // Check 8, since Gate A (spec 0282, Decision 158): a player who is not an
+  // Check 8, since Gate A (the owner's choice): a player who is not an
   // administrator has Edit and Print proxies on their own deck, and the page.
   const patHead = pat.locator(".pa-deck-head");
   await expect(patHead.getByRole("button", { name: "Rename" })).toBeVisible();

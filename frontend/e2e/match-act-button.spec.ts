@@ -1,4 +1,4 @@
-// Spec 0255 (Phase 12 Decision 122, AGENTS UI-020) -- the act button is ONE box,
+// The owner's choice (AGENTS UI-020): the act button is ONE box,
 // always there, in a real game played by real clicks on two pages.
 //
 // Each page records, every animation frame from the deal to leaving the game, the
@@ -16,7 +16,7 @@
 // PROXIC_SHOTS=<dir> also keeps a 1920 x 1080 picture of each kind, and two with
 // the hover note showing.
 //
-// The deck is protocol/fixtures/interaction-deck, dealt (spec 0098). CI builds it;
+// The deck is protocol/fixtures/interaction-deck, dealt. CI builds it;
 // locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/interaction-deck.zip" protocol/fixtures/interaction-deck

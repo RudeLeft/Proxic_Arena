@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0074 -- discards, mills, countered spells, and cards out of a
-// graveyard or exile (F-0074-A, B, C, D, F). The real Board, handed one board
+// Discards, mills, countered spells, and cards out of a
+// graveyard or exile (B, C, D, F). The real Board, handed one board
 // and then the next, as the game screen hands them (the round's tile moves
 // and countered spells from the game's moves; the other player's hand as
 // backs only; the plate's tiles in the rail, as the game screen draws them).
@@ -276,7 +276,7 @@ const mindRot = (seat: number): StackView => ({
   card: "card:3",
 });
 
-describe("F-0074-A · discarded: lifted out of the hand, dropped face up into the graveyard", () => {
+describe("discarded: lifted out of the hand, dropped face up into the graveyard", () => {
   it("Mind Rot on Bob: two backs leave the middle of his fan, turn face up, drop into his graveyard", () => {
     const tiles = { "opponent:graveyard": 2 };
     const view = render(draw([], { opponentHand: backs(6), stack: [mindRot(1)], tiles }));
@@ -335,7 +335,7 @@ describe("F-0074-A · discarded: lifted out of the hand, dropped face up into th
     // No back slides off to his graveyard as a back (today's last-back slide).
     expect(ghostsOf(view.container, "hidden-hand:2:4")).toHaveLength(0);
     expect(ghostsOf(view.container, "hidden-hand:2:5")).toHaveLength(0);
-    // Spec 0074, Amendment 1: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
     // The tile ticks as each lands: 0, 1, 2.
     expect(tileAt(view.container, "opponent:graveyard", 0)).toEqual(["0"]);
     expect(tileAt(view.container, "opponent:graveyard", RESOLVE_MS + DISCARD_MS)).toEqual(["1"]);
@@ -376,11 +376,11 @@ describe("F-0074-A · discarded: lifted out of the hand, dropped face up into th
     expect(lifted.s).toBeCloseTo(wasAt.s * 1.05, 3);
     const last = centre(String(run.frames.at(-1)!.transform), ghost!.style.transformOrigin);
     expect(near(last, where["viewer:graveyard"])).toBe(true);
-    // Spec 0097, item 9: no word pill rides with it.
+    // No word pill rides with it.
   });
 });
 
-describe("F-0074-B · milled: a stream off the library, face up, into the graveyard", () => {
+describe("milled: a stream off the library, face up, into the graveyard", () => {
   const names = (n: number) => Array.from({ length: n }, (_, i) => `card:${100 + i}`);
   const mills = (ids: string[]) =>
     ids.map((id) => move(id, ["library", "opponent"], ["graveyard", "opponent"], "Mountain"));
@@ -533,7 +533,7 @@ describe("F-0074-B · milled: a stream off the library, face up, into the gravey
   });
 });
 
-describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard", () => {
+describe("countered: struck by the beam, grey ash, to the graveyard", () => {
   const bears = card("card:2", 1, "Grizzly Bears");
   const growth: StackView = {
     id: "stack:5",
@@ -571,8 +571,8 @@ describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard"
     );
     expect(runOf(strike.querySelector(".bf-strike-pulse")!)).toBeTruthy();
     expect(runOf(strike.querySelector(".bf-strike-ring")!)).toBeTruthy();
-    // Spec 0100 item 7 (owner 2026-11-18): Bob's strike flares in his colour, not gold --
-    // dark red since spec 0192 (Decision 64; magenta from spec 0171, blue-violet #8f9cff before).
+    // The owner's choice: Bob's strike flares in his colour, not gold --
+    // dark red since spec 0192 (the owner's choice: magenta from spec 0171, blue-violet #8f9cff before).
     expect(strike.dataset["tone"]).toBe("theirs");
     expect(strike.querySelector("path")!.getAttribute("stroke")).toBe("#a81c1c");
     // Giant Growth: no resolve glow, no spark to the Bears.
@@ -589,7 +589,7 @@ describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard"
     expect(String(frameAt(run, STRIKE_MS + 400).filter)).toMatch(/grayscale\(1\)/);
     const last = centre(String(run.frames.at(-1)!.transform), ghost.style.transformOrigin);
     expect(near(last, where["viewer:graveyard"])).toBe(true);
-    // It sets off only once the countering spell has resolved; no word pill (Amendment 1).
+    // It sets off only once the countering spell has resolved; no word pill.
     expect(asTransform(frameAt(run, COUNTER_GO_MS - 1).transform)).toBe(
       asTransform(String(frameAt(run, COUNTER_GO_MS - 100).transform)),
     );
@@ -598,7 +598,7 @@ describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard"
     expect(cs.dataset.countered).toBeUndefined();
   });
 
-  it("the beam's frames follow its flare and fade over the whole paced run (spec 0106)", () => {
+  it("the beam's frames follow its flare and fade over the whole paced run", () => {
     // The beam runs STRIKE_FX_MS (paced); its keyframes must trace the flare
     // (strikeFlare) and the fade from STRIKE_MS + paced(80) to the end at
     // every moment of it, not only over the canvas's first 470 ms.
@@ -646,7 +646,7 @@ describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard"
   });
 });
 
-describe("F-0074-D · out of a graveyard or exile: risen, shown, then where it goes", () => {
+describe("out of a graveyard or exile: risen, shown, then where it goes", () => {
   const raise: StackView = {
     id: "stack:6",
     name: "Raise Dead",
@@ -700,7 +700,7 @@ describe("F-0074-D · out of a graveyard or exile: risen, shown, then where it g
     }
     // No id for the card in his hand: the card is never named there.
     expect(view.container.querySelector('[data-object-id="card:70"]')).toBeNull();
-    // Amendment 1: no word pill -- the report window says it.
+    // No word pill -- the report window says it.
   });
 
   it("Unearth: from your graveyard onto the table, landing as that card", () => {
@@ -799,7 +799,7 @@ describe("F-0074-D · out of a graveyard or exile: risen, shown, then where it g
   });
 });
 
-describe("F-0074-F · hurry and reduce motion", () => {
+describe("hurry and reduce motion", () => {
   const mills = Array.from({ length: 4 }, (_, i) =>
     move(`card:${200 + i}`, ["library", "viewer"], ["graveyard", "viewer"], "Swamp"),
   );

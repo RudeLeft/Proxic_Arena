@@ -1,11 +1,11 @@
-// Spec 0097, item 2 (F-0097-B, TEST-012) -- a turn passed for a player who has
+// (TEST-012) a turn passed for a player who has
 // nothing to play, in a real game.
 //
 // Both players hold the Karn deck (56 Plains, 4 Karn Liberated): once a
 // Plains is down there is nothing else to play for turns, so the game passes
 // the rest of that player's turn for them. The act button says so --
 // "Passing" over "Nothing to play", its note "Nothing to play: N lands, ..."
-// (spec 0255) -- with no grey notice at
+// -- with no grey notice at
 // the top right, and it is gone once the next turn begins.
 //
 // PASSING_CLIPS=<dir> records each seat's page (the act button's line, at
@@ -76,7 +76,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
       await watch.check();
       for (const page of [host, guest]) {
         if ((await passing(page).count()) > 0) {
-          // Spec 0255: the reason is the button's note -- as drawn when pointed at (spec 0262, A-07).
+          // The reason is the button's note -- as drawn when pointed at.
           const button = passing(page).first();
           seen = {
             page,
@@ -112,7 +112,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
     }
     expect(seen, "a player's turn was passed for them").not.toBeNull();
     const { page, turn, words } = seen!;
-    // F-0097-B: the act button says it ...
+    // The act button says it ...
     expect(words).toContain("Passing");
     expect(words).toMatch(
       /Nothing to play\W+(No lands|One land|\w+ lands); (no land in hand|a land already played this turn|no land you can play)/i,
@@ -136,7 +136,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
   }
 });
 
-// Spec 0124 (F-0124-G, TEST-012) -- in a real game, with real clicks:
+// (TEST-012) in a real game, with real clicks:
 //
 // 1. The ante window (owner Q3): every Contract from Below is taken out of
 //    both decks before the game; once the first turn begins each player has
@@ -153,7 +153,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
 //    before it (an Island drawn: "no land you can play" at the combat steps,
 //    then the host is asked at Main 2).
 //
-// Dealt (spec 0098). The deck is protocol/fixtures/passing-deck. CI builds
+// Dealt. The deck is protocol/fixtures/passing-deck. CI builds
 // it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/passing-deck.zip" protocol/fixtures/passing-deck
@@ -161,7 +161,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
 const passingPackage = join(process.cwd(), "..", "Test Deck", "passing-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checked after a mid-turn draw", async ({
+test("the ante window, Bob's move over Passing, and Passing re-checked after a mid-turn draw", async ({
   browser,
 }) => {
   test.skip(!existsSync(passingPackage), "no passing deck package (CI builds it)");
@@ -190,7 +190,7 @@ test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checke
       const passing = document.querySelector("[data-passing]");
       const life = document.querySelector(".gs-seat-viewer .gs-life");
       return {
-        // Spec 0255: the button says "Passing / Nothing to play"; the reason is its note.
+        // The button says "Passing / Nothing to play"; the reason is its note.
         passing: passing
           ? `${passing.textContent ?? ""} | ${passing.getAttribute("data-hover-note-line") ?? ""}`
           : null,
@@ -458,7 +458,7 @@ test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checke
 // presses Pass / End turn instead (a real click), at Main 1 and Main 2. For the rest of that turn the
 // button never says "Passing"; the End step is the ordinary button.
 
-test("spec 0124: passing up a playable card keeps Passing away for the rest of the turn", async ({
+test("passing up a playable card keeps Passing away for the rest of the turn", async ({
   browser,
 }) => {
   test.skip(!existsSync(passingPackage), "no passing deck package (CI builds it)");
@@ -476,7 +476,7 @@ test("spec 0124: passing up a playable card keeps Passing away for the rest of t
     page.evaluate(() => {
       const passing = document.querySelector("[data-passing]");
       return {
-        // Spec 0255: the button says "Passing / Nothing to play"; the reason is its note.
+        // The button says "Passing / Nothing to play"; the reason is its note.
         passing: passing
           ? `${passing.textContent ?? ""} | ${passing.getAttribute("data-hover-note-line") ?? ""}`
           : null,

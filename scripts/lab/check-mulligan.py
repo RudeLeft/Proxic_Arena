@@ -1,4 +1,4 @@
-"""A mulligan: the player chooses what goes back, and it goes. PHASE_08 P8-E.
+"""A mulligan: the player chooses what goes back, and it goes.
 
     python -I scripts/lab/check-mulligan.py <worker.jar> <res-root> [trace]
 

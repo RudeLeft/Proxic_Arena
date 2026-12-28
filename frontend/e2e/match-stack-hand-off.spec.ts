@@ -1,7 +1,7 @@
-// The casting card hands off to the stack, in a real game -- spec 0174
-// (F-0174-F), AGENTS TEST-012.
+// The casting card hands off to the stack, in a real game
+// , AGENTS TEST-012.
 //
-// Dealt (spec 0098): the host holds Mountains, Shock and Abrade; the guest
+// Dealt: the host holds Mountains, Shock and Abrade; the guest
 // Islands, a Mountain, Raging Goblin and Counterspell.
 //
 // 1. The guest plays Raging Goblin. The host REALLY clicks Shock, the Goblin
@@ -17,10 +17,10 @@
 //    draw it twice. The mode, the Goblin and two Mountains are real clicks.
 //
 // E0 0.5 (only choosable stack cards fade the big card) is a pointer rule
-// held by the unit test F-0174-E; here the shots show the guest's
+// held by the unit test ; here the shots show the guest's
 // Counterspell aiming at the Shock.
 //
-// Spec 0179 (F-0179-E, Standard 5 step 2) -- the same game, every painted
+// The same game, every painted
 // frame of both pages from the Shock's payment to the Counterspell's landing:
 // - one card, one journey: each casting card is ONE element (tagged in the
 //   page) from its place to its stack card, never missing a frame between,
@@ -67,7 +67,7 @@ import { driveGame } from "./game-driver";
 import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, untapped } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
-// Spec 0179 -- every painted frame is the evidence here, and Playwright's
+// Every painted frame is the evidence here, and Playwright's
 // trace snapshots stalled both pages for about 0.7 s at once (2026-12-11, stack
 // B: no frame drawn through a whole glide). The game writes its own frames
 // (0179-frames-*.json) and screenshots instead.
@@ -99,7 +99,7 @@ type Cast = {
 type Slot = { id: string; x: number; y: number; w: number; h: number; o: number; z: string };
 type Frame = {
   t: number;
-  /** Spec 0184c: the frame's own time (requestAnimationFrame's), what its boxes were drawn for. */
+  /** The frame's own time (requestAnimationFrame's), what its boxes were drawn for. */
   ft?: number;
   flight: number | null;
   slots: number[];
@@ -110,8 +110,8 @@ type Frame = {
 
 /**
  * From now on, every painted frame: the flight's opacity, each stack slot's,
- * the ring (spec 0174); every casting card by element, with its box and
- * opacity, and every stack card (spec 0179).
+ * the ring; every casting card by element, with its box and
+ * opacity, and every stack card.
  */
 const record = (page: Page) =>
   page.evaluate(() => {
@@ -141,7 +141,7 @@ const record = (page: Page) =>
         ft: frameTime - t0,
         flight: flight ? Number(getComputedStyle(flight).opacity) : null,
         slots: slotEls.map((s) => Number(getComputedStyle(s).opacity)),
-        // Spec 0256: the one countdown ring is the act button's.
+        // The one countdown ring is the act button's.
         ring: !!document.querySelector(".gs-coin.gs-coin-timer"),
         casts: [...document.querySelectorAll<HTMLElement>(".gs-cast")].map((el) => ({
           el: idOf(el),
@@ -190,7 +190,7 @@ type Journey = {
   /** Frames between its first and last with it missing. */
   gaps: number;
   /**
-   * Spec 0184c -- the biggest move of its centre between two frames, px, per
+   * The biggest move of its centre between two frames, px, per
    * 60 Hz frame: a step across a longer frame counts for its share of one
    * (47 px over 33 ms is 24 px a frame, the glide's own speed). A snap still
    * shows: it is far more than a frame's worth at any frame time.
@@ -218,10 +218,10 @@ type Journey = {
  * the card's motion: a jump is read only between frames drawn closer.
  */
 const STALL_MS = 60;
-/** Spec 0184c -- one frame at 60 Hz, ms: [Journey.jump] is per this long. */
+/** One frame at 60 Hz, ms: [Journey.jump] is per this long. */
 const FRAME_MS = 1000 / 60;
 /**
- * Spec 0179 -- a casting card's journey through the frames: by the card's id
+ * A casting card's journey through the frames: by the card's id
  * on the casting element ([card]), until it is gone, ending on [stackId].
  */
 function journeyOf(seen: Frame[], card: string): Journey | null {
@@ -234,7 +234,7 @@ function journeyOf(seen: Frame[], card: string): Journey | null {
   });
   const elements = new Set(at.flatMap((c) => (c ? [c.el] : []))).size;
   // Moves are read from the last frame it waited at its place (its rise from
-  // the hand is a Glide of its own, spec 0042): the hand-off and the journey.
+  // the hand is a Glide of its own): the hand-off and the journey.
   const set = at.findIndex((c) => c?.leaving);
   const from = Math.max(first, set > 0 ? set - 1 : last);
   let gaps = 0;
@@ -323,7 +323,7 @@ const halfFaded = (seen: Frame[]) =>
     f.stack.filter((s) => s.o > 0.05 && s.o < 0.95).map((s) => `${s.id}@${Math.round(f.t)}`),
   );
 
-/** Spec 0179 -- a few screenshots of both pages over [ms], for the frame strip. */
+/** A few screenshots of both pages over [ms], for the frame strip. */
 async function strip(pages: [Page, string][], name: string, ms: number) {
   const dir = process.env.PROXIC_STRIP;
   if (!dir) return;
@@ -591,7 +591,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             const pick = guest.locator('button[data-zone="stack"][data-choosable="true"]');
             if ((await pick.count()) > 0) {
               await guest.waitForTimeout(500);
-              // Spec 0179 -- the answer case: its own card beside the stack.
+              // The answer case: its own card beside the stack.
               const own = guest.locator(".gs-cast:not(.gs-cast-leaving)");
               const boxOf = async (l: ReturnType<Page["locator"]>) =>
                 (await l.count())
@@ -607,7 +607,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
                   ? await own.first().evaluate((e) => Number(getComputedStyle(e).opacity))
                   : 0,
               };
-              // Spec 0179 (E2 B) -- the real mouse over its card, the stack, and back:
+              // The real mouse over its card, the stack, and back:
               // nothing fades, nothing comes forward.
               const opacities: number[] = [];
               const z: string[] = [];
@@ -672,7 +672,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             }
             if (await realClickIf(page, land.first(), PAYING)) {
               if (!isHost && st.counterAimed) st.islandsPaid += 1;
-              // Spec 0179 -- the frame strip (PROXIC_STRIP only).
+              // The frame strip (PROXIC_STRIP only).
               if (isHost && st.shockAimed && !st.shockStrip) {
                 st.shockStrip = true;
                 await strip(
@@ -707,7 +707,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             (await graveCount(host, "opponent")) >= 1
           ) {
             st.countered = true;
-            // Spec 0179 -- both journeys, from both seats' frames.
+            // Both journeys, from both seats' frames.
             const [h, g] = [await frames(host), await frames(guest)];
             const ids = (seen: Frame[]) => [
               ...new Set(seen.flatMap((f) => f.casts.map((c) => c.card))),
@@ -759,7 +759,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           } else await page.waitForTimeout(200);
           continue;
         }
-        // Spec 0179 -- the Counterspell's planned exchange: no catch-all
+        // The Counterspell's planned exchange: no catch-all
         // either (its card must land before anyone passes). The guest's own
         // countdown passes for it; the host passes once its card has landed.
         if (st.counterAimed && !st.countered && (await stackCount(page)) > 0) {
@@ -870,7 +870,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
       seen.stack[0]!.w,
       "the host's stack is readable (not asked): wider than the big card",
     ).toBeGreaterThan(seen.back!.w);
-    // 4. Spec 0179 -- one card, one journey; no fades; the answer case; their back turns in place.
+    // 4. One card, one journey; no fades; the answer case; their back turns in place.
     const journeys = st.journeys;
     expect(journeys, "both journeys read from both pages").not.toBeNull();
     for (const key of ["host:shock", "guest:shock", "host:counterspell", "guest:counterspell"]) {

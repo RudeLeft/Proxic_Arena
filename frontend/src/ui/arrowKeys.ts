@@ -1,4 +1,4 @@
-// The arrow keys in a row of tabs, a set of choices or a menu -- spec 0240.
+// The arrow keys in a row of tabs, a set of choices or a menu.
 //
 // On the box around the buttons: `onKeyDown={arrowKeys("across")}`. A tab or
 // a choice is chosen as the focus reaches it, as a click does; a menu's
@@ -12,7 +12,7 @@ export function arrowKeys(way: "across" | "down" | "both", choose = true) {
     const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")].filter(
       (item) => !item.disabled,
     );
-    // Its own document's: the game chat can stand in a window of its own (spec 0239).
+    // Its own document's: the game chat can stand in a window of its own.
     const from = items.indexOf(
       event.currentTarget.ownerDocument.activeElement as HTMLButtonElement,
     );

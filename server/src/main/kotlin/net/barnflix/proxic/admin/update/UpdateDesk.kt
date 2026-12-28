@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Spec 0146 — "Update coming": what the hold waits for, and telling the
+// "Update coming": what the hold waits for, and telling the
 // owner when it is safe.
 //
 // Safe is no games running AND no rooms open (owner: "makes sure that no one

@@ -1,4 +1,4 @@
-// Spec 0277 (Phase 13 step 7, Decision 153, Canvas 79) -- the deck stats by
+// The owner's choice: the deck stats by
 // real clicks, as the administrator RudeLeft: Canvas 79's Rakdos Goblins (60
 // cards) with two Duress in its sideboard, opened in the Deck Builder; Deck
 // stats opens the window; the numbers players read (types, the curve's bar

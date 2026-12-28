@@ -26,8 +26,7 @@ import java.util.Map;
  * reader makes {@code getAllTokens()} do the same. Both look like
  * Forge bugs rather than missing setup.
  *
- * Loading costs ~2.8 seconds and ~611 MB for 96,916 cards (Phase 0A,
- * Forge 2.0.15), so it
+ * Loading costs ~2.8 seconds and ~611 MB for 96,916 cards (Forge 2.0.15), so it
  * happens ONCE, lazily, on the first request that needs it. A
  * worker that is only asked for its version never pays it.
  */
@@ -68,13 +67,13 @@ public final class ForgeRuntime {
 
         CardStorageReader cards = new CardStorageReader(root + "/cardsfolder", null, false);
         CardStorageReader tokens = new CardStorageReader(root + "/tokenscripts", null, false);
-        // loadNonLegalCards TRUE -- owner, 2026-10-23 (Phase 8 Amendment
-        // 3): Open Format's pool is unrestricted, joke sets included.
+        // loadNonLegalCards TRUE -- owner, 2026-10-23
+        // : Open Format's pool is unrestricted, joke sets included.
         // Forge otherwise leaves out every silver-bordered card, and
         // Unstable's Contraptions and the cards that assemble them could
         // not even be imported.
         //
-        // Custom editions: an empty folder of our own -- spec 0023. Forge
+        // Custom editions: an empty folder of our own. Forge
         // reads custom editions with their type forced to CUSTOM_SET and
         // lays each over the real edition of the same code, so handing it
         // the editions folder here a second time made every edition a
@@ -151,14 +150,14 @@ public final class ForgeRuntime {
     /**
      * Build a Forge deck and report what Forge actually sees.
      *
-     * PHASE_02 §2.92-§2.94. The proof is deliberately taken from
+     * The proof is deliberately taken from
      * FORGE's side of the boundary: the counts come from
      * `deck.getMain().toFlatList()`, which is the list Forge would
      * shuffle, rather than from the numbers Arena sent. Comparing
      * Arena's numbers to Arena's numbers would prove nothing.
      *
      * A card that cannot be resolved is NOT substituted and NOT
-     * skipped silently (§2.94): it is returned in `unresolved`, and
+     * skipped silently: it is returned in `unresolved`, and
      * the caller decides.
      */
     public DeckBuild buildDeck(java.util.List<DeckRequest> requested) {
@@ -183,7 +182,7 @@ public final class ForgeRuntime {
 
     /**
      * The same construction, returning the DECK rather than a
-     * summary of it — PHASE_06 §6.20.
+     * summary of it
      *
      * Phase 2 only ever needed to know whether a deck builds; Phase
      * 6 needs the object to hand to Forge. One method does the
@@ -212,12 +211,12 @@ public final class ForgeRuntime {
                 unresolved.add(entry.name + " (LOOKUP_FAILED)");
                 continue;
             }
-            // Phase 8 Amendment 3 (owner, 2026-10-23): a Contraption or an
+            // The owner's choice: a Contraption or an
             // Attraction goes to its own deck, by Forge's own test of the
             // card, and Forge deals those decks from these sections.
             String section = Resolution.sectionOf(card);
             if (entry.sideboard()) {
-                // Spec 0215 (Phase 12 Decision 90): the optional sideboard. The
+                // The owner's choice: the optional sideboard. The
                 // engine deals it to the player's Sideboard zone and offers a
                 // companion from it (Match#prepareAllZones, Player#assignCompanion).
                 deck.getOrCreate(forge.deck.DeckSection.Sideboard).add(card, entry.quantity);
@@ -231,11 +230,11 @@ public final class ForgeRuntime {
         return new BuiltDeck(deck, unresolved);
     }
 
-    /** Spec 0218 (Phase 12 Decision 92, Q7 A) -- how many sheets Arena brings for a sticker deck. */
+    /** The owner's choice: how many sheets Arena brings for a sticker deck. */
     public static final int STICKER_SHEETS = 10;
 
     /**
-     * Spec 0218 (Phase 12 Decision 92, Q7 A) -- a deck with a card that uses
+     * The owner's choice: a deck with a card that uses
      * stickers ({@link Resolution#usesStickers}, in the deck, the sideboard or
      * a Contraption or Attraction deck) gets {@link #STICKER_SHEETS} of the
      * game's sticker sheets at random, no copies, in Forge's own Stickers
@@ -308,7 +307,7 @@ public final class ForgeRuntime {
         public final String setCode;
         public final String collectorNumber;
         public final int quantity;
-        /** Spec 0215 -- "SIDEBOARD" for a sideboard card; null for the deck. */
+        /** "SIDEBOARD" for a sideboard card; null for the deck. */
         public final String section;
 
         public DeckRequest(String name, String setCode, String collectorNumber, int quantity) {
@@ -323,12 +322,12 @@ public final class ForgeRuntime {
             this.section = section;
         }
 
-        /** Spec 0215 -- a sideboard card (Phase 12 Decision 90). */
+        /** A sideboard card (the owner's choice). */
         public boolean sideboard() {
             return SIDEBOARD.equals(section);
         }
 
-        /** Spec 0215 -- the request's section word for a sideboard card. */
+        /** The request's section word for a sideboard card. */
         public static final String SIDEBOARD = "SIDEBOARD";
     }
 
@@ -351,58 +350,58 @@ public final class ForgeRuntime {
 
     /** What happened to one requested card. */
     public static final class Resolution {
-        /** Spec 0114 (W2-001): an unknown card's words, as a player reads them. */
+        /** An unknown card's words, as a player reads them. */
         public static final String NOT_FOUND_WORDS = "Arena doesn't know this card yet.";
         public final String status;
         public final String detail;
         public final String actualSet;
         public final String actualNumber;
         /**
-         * PHASE_07 §7.65 (Amendment 10): LAND, CREATURE or SPELL, so
+         * LAND, CREATURE or SPELL, so
          * the Deck Depot can band a deck the way a player reads one.
          * Forge's type line decides; null when Forge found no card.
          */
         public final String category;
         /**
-         * Phase 8 Amendment 3: "Contraptions" or "Attractions" (Forge's
+         * "Contraptions" or "Attractions" (Forge's
          * section names; WorkerMain upper-cases them for the frame) for a
          * card that goes to its own deck, else null (the main deck).
          */
         public final String section;
         /**
-         * Spec 0008: the name of the face a card turns over to (Delver of
+         * The name of the face a card turns over to (Delver of
          * Secrets -> Insectile Aberration), so the Deck Depot can show its
          * picture; null for a card with one face.
          */
         public final String backFace;
         /**
-         * Spec 0012: the card's colour identity as Forge reads it, in
+         * The card's colour identity as Forge reads it, in
          * WUBRG order ("WR"; "" for colourless), so the Deck Depot can
          * suggest a deck icon; null when Forge found no card.
          */
         public final String colors;
         /**
-         * Spec 0024: true when the card's printing changes what it does, so
+         * True when the card's printing changes what it does, so
          * another printing of it would not play the same -- Forge's own
          * functional variants (an Attraction's lights, Everythingamajig's
          * abilities). False when Forge found no card.
          */
         public final boolean printingMatters;
         /**
-         * Spec 0215 (Phase 12 Decision 90): how the card uses a sideboard, read
+         * The owner's choice: how the card uses a sideboard, read
          * from Forge's own card script ({@link #sideboardUse}): USES for a card
          * that reaches outside the game or puts a card there (Burning Wish,
          * Learn, Wizened Arbiter), COMPANION for a companion, else null.
          */
         public final String sideboard;
         /**
-         * Spec 0233 (owner 2026-12-18): the printed card's type line as Forge
+         * The owner's choice: the printed card's type line as Forge
          * reads it ("Creature - Giant"), for the words the Deck Depot shows when
          * a card's picture fails to load; null when Forge found no card.
          */
         public final String typeLine;
         /**
-         * Spec 0233: the printed card's rules text (Forge's Oracle text, a split
+         * The printed card's rules text (Forge's Oracle text, a split
          * card's two halves together), one paragraph a line; null when Forge
          * found no card or the card has none (a vanilla creature, a basic land).
          */
@@ -438,7 +437,7 @@ public final class ForgeRuntime {
         }
 
         static Resolution notFound(String name) {
-            // Spec 0114 (W2-001): a player reads this after "Line 12, Foo: ",
+            // A player reads this after "Line 12, Foo: ",
             // so it names neither the card again nor the rules engine. The
             // server maps the status to its own fixed words anyway (W2-101).
             return new Resolution("NOT_FOUND", NOT_FOUND_WORDS,
@@ -465,7 +464,7 @@ public final class ForgeRuntime {
                 java.util.regex.Pattern.compile("[.+]stickered");
 
         /**
-         * Spec 0129 -- does this card use stickers? Read from Forge's own
+         * Does this card use stickers? Read from Forge's own
          * card script, in Forge's own words for them, never from a list of
          * names: an ability of Forge's sticker kind (ApiType.PutSticker --
          * _____ Goblin, Costume Shop, Aerialephant), a trigger on a sticker
@@ -474,7 +473,7 @@ public final class ForgeRuntime {
          * Big Winner). Measured on forge-2.0.16: 45 cards. A card named for
          * stickers that does not use them ("Name Sticker" Goblin rolls a
          * die) is not one; the sticker sheets themselves are never a deck
-         * line (lookup). Spec 0218 (Phase 12 Decision 92): no longer refused;
+         * line (lookup). The owner's choice: no longer refused;
          * a deck with one is given sticker sheets ({@link
          * ForgeRuntime#giveStickerSheets}).
          */
@@ -514,17 +513,17 @@ public final class ForgeRuntime {
             return false;
         }
 
-        /** Spec 0215 -- a script part naming the sideboard as a zone: "Origin$ Sideboard", "ChoiceZone$ Sideboard". */
+        /** A script part naming the sideboard as a zone: "Origin$ Sideboard", "ChoiceZone$ Sideboard". */
         private static final java.util.regex.Pattern NAMES_THE_SIDEBOARD =
                 java.util.regex.Pattern.compile("\\$\\s*[A-Za-z,]*" + forge.game.zone.ZoneType.Sideboard.name());
-        /** Spec 0215 -- Forge's learn ability kind: "DB$ Learn" (a Lesson from outside the game). */
+        /** Forge's learn ability kind: "DB$ Learn" (a Lesson from outside the game). */
         private static final java.util.regex.Pattern LEARNS = java.util.regex.Pattern.compile(
                 "\\$\\s*" + forge.game.ability.ApiType.Learn.name() + "\\b");
-        /** Spec 0215 -- the companion keyword, "Companion:..." in Forge's script. */
+        /** The companion keyword, "Companion:..." in Forge's script. */
         private static final String COMPANION = forge.game.keyword.Keyword.COMPANION.toString();
 
         /**
-         * Spec 0215 (Phase 12 Decision 90, "Leave them out") -- how this card
+         * The owner's choice ("Leave them out"): how this card
          * uses a sideboard, read from Forge's own card script, in Forge's own
          * words for it, never from a list of names (as {@link #usesStickers}):
          * "COMPANION" for a card with the companion keyword (it waits in the
@@ -567,7 +566,7 @@ public final class ForgeRuntime {
         }
 
         /**
-         * Spec 0024 -- does a printing of this card change what it does?
+         * Does a printing of this card change what it does?
          * Forge files a card that differs by printing as "functional
          * variants". It also files a printing that only shows another name
          * (Godzilla series, Universes Within) that way, with a flavour name
@@ -604,20 +603,20 @@ public final class ForgeRuntime {
             return rules.getOtherPart().getName();
         }
 
-        /** Spec 0233 -- the cards whose other half is printed on the same side as the first. */
+        /** The cards whose other half is printed on the same side as the first. */
         private static final java.util.EnumSet<forge.card.CardSplitType> ONE_SIDE_HALVES = java.util.EnumSet.of(
                 forge.card.CardSplitType.Adventure, forge.card.CardSplitType.Omen,
                 forge.card.CardSplitType.Vengeance, forge.card.CardSplitType.Prepare,
                 forge.card.CardSplitType.Flip);
 
-        /** Spec 0233 -- the printed card's type line, as the game's own card shows it. */
+        /** The printed card's type line, as the game's own card shows it. */
         static String typeLineOf(PaperCard card) {
             String type = String.valueOf(card.getRules().getType()).trim();
             return type.isEmpty() ? null : type;
         }
 
         /**
-         * Spec 0233 -- the printed card's rules text: Forge's Oracle text for
+         * The printed card's rules text: Forge's Oracle text for
          * the whole printed side, one half after the other as Forge joins a
          * split card's (an adventure's, an omen's, a prepare spell's or a flip
          * card's other half is printed on the same side, so it follows), its
@@ -691,8 +690,7 @@ public final class ForgeRuntime {
     /**
      * A card by name, and set and number when given. Forge files
      * Contraptions and Attractions with its "variant" cards (planes,
-     * schemes...), so those two -- and only those, Phase 8 Amendment 3 --
-     * are looked up there too; a plane or a scheme stays not found.
+     * schemes...), so those two -- and only those, are looked up there too; a plane or a scheme stays not found.
      */
     private static PaperCard lookup(String name, String setCode, String collectorNumber) {
         StaticData data = StaticData.instance();
@@ -731,7 +729,7 @@ public final class ForgeRuntime {
      * the player chose and what their artwork is keyed to. So the
      * returned card is CHECKED against what was asked for, and a
      * mismatch is an import outcome rather than a silent success
-     * (§2.49).
+     * .
      */
     public Resolution resolve(String requestedName, String setCode, String collectorNumber) {
         ensureLoaded();

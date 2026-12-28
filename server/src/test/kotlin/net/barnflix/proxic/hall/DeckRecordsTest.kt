@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 /**
- * Spec 0137, F-0137-C: a deck's record in the Deck Depot matches the games
+ * A deck's record in the Deck Depot matches the games
  * saved for that deck. Wins and losses of the player asking, with that deck;
  * a concession counts as the game it was; a draw is neither; another
  * player's games with the same (shared) deck are theirs, not yours. Worked
@@ -60,7 +60,7 @@ class DeckRecordsTest {
     private fun summary(id: String) = DeckSummary(id, "name of $id", 60, 10, "2026-11-28T00:00:00Z", "Pat")
 
     @Test
-    fun `F-0137-C each deck's record is the asking player's wins and losses with it, concessions included`() {
+    fun `each deck's record is the asking player's wins and losses with it, concessions included`() {
         val records = DeckRecords.of(games, pat)
         assertEquals(DeckRecord(wins = 3, losses = 2), records["green"])
         assertEquals(DeckRecord(wins = 0, losses = 1), records["blue"])
@@ -71,7 +71,7 @@ class DeckRecordsTest {
     }
 
     @Test
-    fun `F-0137-C the deck list carries the records, from the Hall loaded once for many reads`() {
+    fun `the deck list carries the records, from the Hall loaded once for many reads`() {
         var loads = 0
         var saved = games
         val hall =

@@ -12,14 +12,14 @@ import java.time.ZoneId
 import javax.sql.DataSource
 
 /**
- * Spec 0268 -- the card list, and (when [ServerConfig.cardListHours] is above 0) its daily check;
- * spec 0270 -- and the picture copy, when [ServerConfig.pictureCopy] is on.
+ * The card list, and (when [ServerConfig.cardListHours] is above 0) its daily check;
+ * and the picture copy, when [ServerConfig.pictureCopy] is on.
  */
 class CardList(
     val store: CardListStore,
     private val update: CardListUpdate?,
     val pictures: PictureCopy? = null,
-    /** Spec 0279 -- the one client every Scryfall request goes through (its pace): print proxies fetch with it too. */
+    /** The one client every Scryfall request goes through (its pace): print proxies fetch with it too. */
     val scryfall: Scryfall? = null,
 ) {
     fun view(): CardListView = update?.view() ?: store.record.view()
@@ -37,15 +37,15 @@ class CardList(
 
 /**
  * The zone the daily check's 04:00 is in: PROXIC_CARD_LIST_ZONE, America/Denver
- * unless named (Decision 145: 4 AM in the owner's time, not the container's UTC
+ * unless named (the owner's choice: 4 AM in the owner's time, not the container's UTC
  * clock). A name Java does not know falls back to Denver.
  */
 fun checkZone(config: ServerConfig): ZoneId =
     runCatching { ZoneId.of(config.cardListZone) }.getOrElse { ZoneId.of(ServerConfig.DEFAULT_CARD_LIST_ZONE) }
 
 /**
- * Spec 0268 -- the card list's store, and its daily check started unless it
- * is off; spec 0270 -- the picture copy started when on, topped up after each
+ * The card list's store, and its daily check started unless it
+ * is off; the picture copy started when on, topped up after each
  * new list.
  */
 fun Route.startCardList(
@@ -75,7 +75,7 @@ fun Route.startCardList(
     return CardList(store, update, pictures, scryfall)
 }
 
-/** Spec 0270 -- the picture copy, its first run a little after start. */
+/** The picture copy, its first run a little after start. */
 private fun Route.startPictureCopy(
     config: ServerConfig,
     dataSource: DataSource,

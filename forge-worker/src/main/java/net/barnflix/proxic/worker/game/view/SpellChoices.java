@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0100 -- what a spell's caster chose as they cast it, read from the
+ * What a spell's caster chose as they cast it, read from the
  * spell's own SpellAbility: the X paid, the modes (every one, in printed
  * order, the chosen ones marked), the extra costs paid (kicked, overloaded,
  * evoked, entwined, escalated; multikicker's count) and, for an overloaded

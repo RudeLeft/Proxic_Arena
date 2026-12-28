@@ -1,5 +1,5 @@
-// Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the states the
-// game now sends, and (spec 0188, Decision 56) the blue block tether, in a
+// The owner's choice: the states the
+// game now sends, and (the owner's choice) the blue block tether, in a
 // real game page on the real server (TEST-003):
 //
 //  - a permanent's `states` as sigils in its left column: can't attack or
@@ -15,7 +15,7 @@
 //  - spec 0196: a permanent that named a card (Pithing Needle) wears the bone
 //    "chosen" sigil; pointing at it says the name on both pages, and the
 //    close-up's "Sigils on this card" lists it (a real right-click);
-//  - spec 0197 (Decision 69, Canvas 23): a solved Case, a harnessed card, a
+//  - spec 0197 (the owner's choice): a solved Case, a harnessed card, a
 //    used exhaust ability and a battle's protector wear their bone sigils on
 //    both pages; each note says it (the protector "Protected by you" on its
 //    protector's page, the other's name in their colour on the other), and
@@ -100,14 +100,14 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     const PACIFIED = "card:9611";
     const CLASS = "card:9612";
     const GOADED = "card:9710";
-    const NEEDLE = "card:9711"; // spec 0196: theirs, naming a card
-    const CASE = "card:9620"; // spec 0197: yours, solved
-    const STONE = "card:9621"; // spec 0197: yours, harnessed
-    const GOBLIN = "card:9720"; // spec 0197: theirs, its exhaust used
-    const BATTLE = "card:9622"; // spec 0197: yours, protected by them
+    const NEEDLE = "card:9711"; // Theirs, naming a card
+    const CASE = "card:9620"; // Yours, solved
+    const STONE = "card:9621"; // Yours, harnessed
+    const GOBLIN = "card:9720"; // Theirs, its exhaust used
+    const BATTLE = "card:9622"; // Yours, protected by them
     // The five in the fight each have a name of their own. They are made
     // from the dealt hand's cards, and two of the same name (two Plains)
-    // are identical once the fight is over and stack (spec 0036): A2, or
+    // are identical once the fight is over and stack: A2, or
     // B3, then has no card of its own and the gap after combat cannot be
     // read (CI 2026-12-17, A1 and A2 both Plains). The deal is random.
     const own = (name: string) => ({ name });
@@ -274,7 +274,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     }
     await expect(card(guest, CLASS).locator(".bf-sigil-n")).toHaveText("2");
 
-    // The tethers (spec 0188): one per blocked attacker, a line per blocker
+    // The tethers: one per blocked attacker, a line per blocker
     // into one blue shield, clear of every card's name; no clasp, no swords.
     for (const page of [guest, host]) {
       const who = page === guest ? "guest" : "host";
@@ -311,7 +311,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
           .boundingBox())!;
         const sc = { x: shield.x + shield.width / 2, y: shield.y + shield.height / 2 };
         const rad = shield.width / 2;
-        // Canvas 14: about 9 px (11 with its dark ring) at 1920x1080.
+        // About 9 px (11 with its dark ring) at 1920x1080.
         expect(rad, `${who}: ${attacker} shield size`).toBeGreaterThan(8);
         expect(rad, `${who}: ${attacker} shield size`).toBeLessThan(14);
         // In the gap by its attacker: between the attacker and its blockers.
@@ -391,7 +391,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     const onBoth = (look: (page: Page, who: string) => Promise<void>) =>
       Promise.all([look(guest, "guest"), look(host, "host")]);
 
-    // Spec 0196: the name the Needle named, pointed at on both pages, then
+    // The name the Needle named, pointed at on both pages, then
     // in each page's close-up (a real right-click), under "Sigils on this card".
     await onBoth(async (page, who) => {
       await point(page, NEEDLE, "chosen");
@@ -415,7 +415,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       await expect(closeUp).toHaveCount(0, QUICK);
     });
 
-    // Spec 0197: each of the five pointed at on both pages, and in the close-up.
+    // Each of the five pointed at on both pages, and in the close-up.
     const theirsColour = (page: Page) =>
       note(page)
         .locator(".bf-said-theirs")
@@ -445,7 +445,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
         await point(page, id, sigil);
         for (const w of words) await expect(note(page)).toContainText(w, QUICK);
         if (sigil === "protector")
-          // The other player's name in their words' colour (spec 0192), only on the other page.
+          // The other player's name in their words' colour, only on the other page.
           expect(await theirsColour(page)).toEqual(page === guest ? ["rgb(244, 120, 112)"] : []);
         await still(page);
         await page.screenshot({ path: join(SHOTS_0197, `1-${who}-${sigil}-note.png`) });
@@ -467,7 +467,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       }
     });
 
-    // After combat (spec 0188): the tethers fade and the fight glides back
+    // After combat: the tethers fade and the fight glides back
     // together -- the gap is the table's own again.
     board(g, true);
     board(h, true);

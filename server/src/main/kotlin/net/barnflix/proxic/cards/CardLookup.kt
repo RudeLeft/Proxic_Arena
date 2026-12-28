@@ -4,7 +4,7 @@ import net.barnflix.proxic.deck.builder.WhereItCanBePlayed
 import java.sql.ResultSet
 import javax.sql.DataSource
 
-// Spec 0273 (P13-04) -- the exact look-ups stay on the server, from the live
+// (P13-04) the exact look-ups stay on the server, from the live
 // card list: every printing under a card's exact name, and a pasted list's
 // lines. Both as the Windows Deck Builder answers them (its
 // mtgdb/database/queries.py printings_named / get_by_name and mtgdb/deck/io.py
@@ -15,9 +15,9 @@ class CardLookup(
     internal val dataSource: DataSource,
 ) {
     /**
-     * Spec 0274 -- every printing of the card named exactly [name] (A-Z case
+     * Every printing of the card named exactly [name] (A-Z case
      * ignored), newest first, for the printings window; null when there is
-     * none. Spec 0294: with [tokens], of the token of that name alone (some
+     * none. With [tokens], of the token of that name alone (some
      * tokens are named like a card).
      */
     fun printings(

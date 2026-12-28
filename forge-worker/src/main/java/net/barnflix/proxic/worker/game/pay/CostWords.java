@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spec 0243 (Phase 12 Decision 106, S3 C) -- the words of a cost asked as one
+ * The owner's choice: the words of a cost asked as one
  * move: "Pay 1 life and sacrifice Polluted Delta?", "Pay 1 life and sacrifice
  * which creature?". Built from the questions MatchCostDecision writes for each
  * part, as plain functions. Words only: nothing here knows a game.

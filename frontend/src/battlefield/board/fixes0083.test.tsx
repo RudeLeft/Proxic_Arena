@@ -177,9 +177,9 @@ const spell = (
   ...extra,
 });
 
-// --- F-0083-A · one hit look -------------------------------------------------------------
+// --- one hit look -------------------------------------------------------------
 
-describe("F-0083-A · Lightning Bolt: a crack, never the old starburst; combat still slashes", () => {
+describe("Lightning Bolt: a crack, never the old starburst; combat still slashes", () => {
   it("a spell's hit on a creature: the crack across the card, its red flash, its shake", () => {
     const angel = card("card:30", 2, "Serra Angel");
     const view = render(draw([angel]));
@@ -314,9 +314,9 @@ describe("F-0083-A · Lightning Bolt: a crack, never the old starburst; combat s
   });
 });
 
-// --- F-0083-B · day and night ------------------------------------------------------------------
+// --- day and night ------------------------------------------------------------------
 
-describe("F-0083-B · day becomes night (and back): the wash and the medallion", () => {
+describe("day becomes night (and back): the wash and the medallion", () => {
   it("a change washes the table: blue dusk for night, gold dawn for day", () => {
     const view = render(draw([], { dayTime: "day" }));
     expect(view.container.querySelector("[data-wash]")).toBeNull();
@@ -361,9 +361,9 @@ describe("F-0083-B · day becomes night (and back): the wash and the medallion",
   });
 });
 
-// --- F-0083-C · Room doors ------------------------------------------------------------------------
+// --- Room doors ------------------------------------------------------------------------
 
-describe("F-0083-C · unlocking a Room's second door: only that half opens", () => {
+describe("unlocking a Room's second door: only that half opens", () => {
   it("the worker's faces and locked doors become the card's halves (first door on top)", () => {
     const room = {
       id: "card:28",
@@ -447,9 +447,9 @@ describe("F-0083-C · unlocking a Room's second door: only that half opens", () 
   });
 });
 
-// --- F-0083-D · poison removed ------------------------------------------------------------------
+// --- poison removed ------------------------------------------------------------------
 
-describe("F-0083-D · Leeches: the number steps down with a rising −N, then the row goes", () => {
+describe("Leeches: the number steps down with a rising −N, then the row goes", () => {
   const at = (poison: number) => (
     <TestPlate
       player={plainPlayer({ counters: poison > 0 ? [{ name: "POISON", count: poison }] : [] })}
@@ -493,9 +493,9 @@ describe("F-0083-D · Leeches: the number steps down with a rising −N, then th
   });
 });
 
-// --- F-0083-E · no grey notice; the sources pulse gold -------------------------------------------
+// --- no grey notice; the sources pulse gold -------------------------------------------
 
-describe("F-0083-E · two Leylines: no words, both pulse gold", () => {
+describe("two Leylines: no words, both pulse gold", () => {
   it("the worker's pulse reaches the board, once per key", () => {
     const board = snap(1, 1, { pulse: { key: "pulse:3", cards: ["card:11", "card:22"] } });
     expect(board.pulse).toEqual({ key: "pulse:3", cards: ["card:11", "card:22"] });
@@ -524,9 +524,9 @@ describe("F-0083-E · two Leylines: no words, both pulse gold", () => {
   });
 });
 
-// --- F-0083-F · split second, can't be countered ------------------------------------------------
+// --- split second, can't be countered ------------------------------------------------
 
-describe("F-0083-F · Sudden Shock locks the stack; Abrupt Decay wears the seal only", () => {
+describe("Sudden Shock locks the stack; Abrupt Decay wears the seal only", () => {
   it("the worker's flags reach the stack card", () => {
     const board = snap(1, 1, {
       stack: [
@@ -598,9 +598,9 @@ describe("F-0083-F · Sudden Shock locks the stack; Abrupt Decay wears the seal 
   });
 });
 
-// --- F-0083-G · the jump check's leftovers --------------------------------------------------------
+// --- the jump check's leftovers --------------------------------------------------------
 
-describe("F-0083-G · L1 merges fade, L2 an xN trigger card keeps its element", () => {
+describe("L1 merges fade, L2 an xN trigger card keeps its element", () => {
   it("L1: the old face and the mutating spell fade into the merge, never gone at full strength", () => {
     const host = { x: 400, y: 300, w: 110, h: 154, scale: 1, rotation: 0, z: 0 };
     const from = { ...host, x: 900, y: 120 };

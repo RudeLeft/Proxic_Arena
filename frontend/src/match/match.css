@@ -4,7 +4,7 @@
   text-decoration: none;
 }
 
-/* Spec 0259 item 6 -- a watch address that names no game: said, with the way back. */
+/* A watch address that names no game: said, with the way back. */
 .pa-watch-gone {
   display: grid;
   place-items: center;

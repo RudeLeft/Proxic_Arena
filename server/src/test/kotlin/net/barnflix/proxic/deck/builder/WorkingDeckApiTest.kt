@@ -44,8 +44,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0272 -- the working-deck routes through the real server: every signed-in
- * player since Gate A (Decision 158), another player can neither read, save nor delete your
+ * The working-deck routes through the real server: every signed-in
+ * player since Gate A (the owner's choice), another player can neither read, save nor delete your
  * working deck, a working deck is never in Deck Depot's lists, a room's pick
  * or a share, two tabs' saves, a taken name's offer, and Edit.
  */
@@ -201,7 +201,7 @@ class WorkingDeckApiTest {
             )
             assertEquals(HttpStatusCode.NotFound, call(sam, "DELETE", "/api/working-decks/$id").status)
             assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/working-decks/$id/copy").status)
-            // Spec 0284: the open tabs, over the web.
+            // The open tabs, over the web.
             assertEquals(
                 HttpStatusCode.NoContent,
                 call(me, "PUT", "/api/working-decks/tabs", """{"decks":["$id"]}""").status,
@@ -244,7 +244,7 @@ class WorkingDeckApiTest {
         }
 
     @Test
-    fun `spec 0287 -- a deck keeps the format it is built for, a copy has it too, and only its owner sets it`() =
+    fun `a deck keeps the format it is built for, a copy has it too, and only its owner sets it`() =
         testApplication {
             application { module(config()) }
             val me = signIn("RudeLeft")
@@ -378,7 +378,7 @@ class WorkingDeckApiTest {
                 call(me, "POST", "/api/print/plan", """{"workingDeckId":"$working"}""").status,
             )
 
-            // Spec 0298: the lines the page sends are held to a working deck's own check, or the saved ones print.
+            // The lines the page sends are held to a working deck's own check, or the saved ones print.
             suspend fun printed(set: String): Boolean {
                 val lines = """[{"quantity":1,"cardName":"No Such Card","setCode":"$set"}]"""
                 val body = """{"workingDeckId":"$working","lines":$lines}"""

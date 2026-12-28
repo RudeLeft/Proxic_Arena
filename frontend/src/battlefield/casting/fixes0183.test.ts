@@ -1,10 +1,10 @@
-// Spec 0183 (Phase 12 Decision 54, and two fixes) -- the page's pure parts.
+// The owner's choice (and two fixes): the page's pure parts.
 //
-// F-0183-A  a payment record that takes a step back ("back": n) puts its
+// a payment record that takes a step back ("back": n) puts its
 //           symbols out again: the step's mana no longer lights a symbol,
 //           and what is owed is the take-back's (the symbols count down).
-// F-0183-C  a payment's picks (lands tapped for it) have no Done and no gem.
-// F-0183-D  a spell's modes are always listed, even one.
+// a payment's picks (lands tapped for it) have no Done and no gem.
+// a spell's modes are always listed, even one.
 
 import { describe, expect, it } from "vitest";
 import type { SnapshotPayment } from "../../match/board";
@@ -40,7 +40,7 @@ const strike: SnapshotPayment[] = [
   },
 ];
 
-describe("F-0183-A · a step taken back puts its symbols out", () => {
+describe("a step taken back puts its symbols out", () => {
   it("after the take-back nothing is lit and {1}{R} is owed", () => {
     const group = paymentFor(strike, "card:9")!;
     expect(group.mana).toEqual([]);
@@ -92,7 +92,7 @@ const decision = (over: Record<string, unknown>): Decision =>
     ...over,
   }) as unknown as Decision;
 
-describe("F-0183-C · a payment's picks: no Done, no gem", () => {
+describe("a payment's picks: no Done, no gem", () => {
   const paying = decision({
     options: [{ actionId: "mana:card:5", label: "Mountain", objectId: "card:5" }],
     picking: {
@@ -110,7 +110,7 @@ describe("F-0183-C · a payment's picks: no Done, no gem", () => {
   });
 });
 
-describe("F-0183-D · every mode is listed", () => {
+describe("every mode is listed", () => {
   it("one legal mode of a spell on the board: listed", () => {
     const q = questionOf(
       decision({

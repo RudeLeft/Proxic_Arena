@@ -10,7 +10,7 @@
   z-index: var(--layer-notices);
   pointer-events: none;
 }
-/* Spec 0170 (Standard 1, move 3) -- the game-state windows' holder: the
+/* (Standard 1, move 3) the game-state windows' holder: the
    result banner and the pause window, placed as .bf-top is, at the
    game-state layer with the away window (over the decision and report
    windows, under the gear, the chat and the close-ups). Replaces spec
@@ -23,7 +23,7 @@
   z-index: var(--layer-state);
   pointer-events: none;
 }
-/* Spec 0170 (Standard 1, move 2) -- the rail pop-outs' layer: empty and
+/* (Standard 1, move 2) the rail pop-outs' layer: empty and
    pointer-events: none until a list opens; each pop-out (PopOut.tsx) is
    placed from its plate piece's measured rectangle and scaled as the rail
    is, so it lands on the pixels the rail's own CSS gave it. */
@@ -33,7 +33,7 @@
   z-index: var(--layer-popouts);
   pointer-events: none;
 }
-/* Spec 0234 (Decision 101 S2 A) -- the hover note's holder (ControlNote.tsx):
+/* The owner's choice: the hover note's holder (ControlNote.tsx):
    one note at a time, over the window or the chat whose control it explains
    (LEVEL.note, a documented place in the close-ups' family). */
 .gs-notes {
@@ -49,12 +49,12 @@
 .gs-popout > * {
   pointer-events: auto;
 }
-/* Spec 0170 (move 5) -- the Report dialog opened from the game's gear sits
+/* (move 5) the Report dialog opened from the game's gear sits
    with the close-ups (report.css's own number is for the other pages). */
 .gs-screen > .pa-report-backdrop {
   z-index: var(--layer-closeups);
 }
-/* Spec 0250 (Decision 115) -- the turn between the plates, from 360 of the
+/* The owner's choice: the turn between the plates, from 360 of the
    rail's 900: the head, a bar of eight pieces, the step in large words, and a
    line for "Game 2" and who is watching. "All attack" starts at 444. */
 .gs-ladder {
@@ -94,7 +94,7 @@
 .gs-whose-mine {
   color: var(--c-gold-edge);
 }
-/* At a new turn the bar dims while it starts again (spec 0034, M4). */
+/* At a new turn the bar dims while it starts again. */
 .gs-ladder-head,
 .gs-steps,
 .gs-step-line {
@@ -132,7 +132,7 @@
   background: var(--c-gold-edge);
   box-shadow: var(--shadow-gem);
 }
-/* Spec 0213 (Decision 87) -- a step a card skipped this turn: hatched, its
+/* The owner's choice: a step a card skipped this turn: hatched, its
    note (the app's one hover note) says which card. */
 .gs-step-skipped {
   border: var(--border-1) dashed var(--c-slate-42);

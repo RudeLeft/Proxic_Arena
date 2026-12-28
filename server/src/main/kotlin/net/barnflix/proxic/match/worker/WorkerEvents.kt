@@ -3,7 +3,7 @@ package net.barnflix.proxic.match.worker
 // What happened in a game, as the worker says it: a question, a step, a board, the ending.
 
 /**
- * How a game finished — §6.149, §6.151, §6.154.
+ * How a game finished
  *
  * FORGE's answer, carried verbatim. Arena never derives a winner
  * from life totals, a dropped connection or a worker exiting:
@@ -17,7 +17,7 @@ data class GameOutcome(
     val winningSeat: Int?,
     val turn: Int,
     /**
-     * §6.105, §6.106 — why it stopped, when it stopped badly.
+     * Why it stopped, when it stopped badly.
      *
      * Safe technical evidence: a Forge method and message, never
      * a stack trace and never game state. Null unless the game
@@ -27,7 +27,7 @@ data class GameOutcome(
      */
     val detail: String? = null,
     /**
-     * §6.149, P6-AP — why Forge says the winner won, in Forge's
+     * Why Forge says the winner won, in Forge's
      * words: the winner's PlayerOutcome, e.g. "has won due to
      * effect of 'Laboratory Maniac'". Carried, never composed --
      * an alternate win is a rule Forge applied, and the players
@@ -35,12 +35,12 @@ data class GameOutcome(
      */
     val reason: String? = null,
     /**
-     * PHASE_07 §7.55 — the seat that conceded, from Forge's own record
+     * The seat that conceded, from Forge's own record
      * of why that player lost. Null when nobody conceded.
      */
     val concededSeat: Int? = null,
     /**
-     * Spec 0045 — why the loser lost, Forge's GameLossReason by name
+     * Why the loser lost, Forge's GameLossReason by name
      * ("Milled", "LifeReachedZero"...). Null for an alternate win, a
      * concession, a draw or a failure.
      */
@@ -50,7 +50,7 @@ data class GameOutcome(
         const val WINNER = "WINNER"
         const val DRAW = "DRAW"
 
-        /** The game stopped without Forge reaching a result (§6.154). */
+        /** The game stopped without Forge reaching a result. */
         const val FAILED = "FAILED"
     }
 }
@@ -80,14 +80,14 @@ sealed interface WorkerEvent {
         val reason: DecisionRefusal,
     ) : WorkerEvent
 
-    /** §7.55 — the worker refused a concession (e.g. NOT_STARTED), for [seat]. */
+    /** The worker refused a concession (e.g. NOT_STARTED), for [seat]. */
     data class ConcedeRefused(
         val seat: Int,
         val reason: String,
     ) : WorkerEvent
 
     /**
-     * AMENDMENT 13 — the game moved to a step nobody is asked at: turn,
+     * The game moved to a step nobody is asked at: turn,
      * step, active and priority seat. Public, the same for every seat.
      */
     data class Step(
@@ -95,7 +95,7 @@ sealed interface WorkerEvent {
     ) : WorkerEvent
 
     /**
-     * P6-AG — what a search of a searchable question found.
+     * What a search of a searchable question found.
      *
      * `seat` is the one the server sent, echoed: results go to the
      * user authorised to answer, and to nobody else.
@@ -108,16 +108,16 @@ sealed interface WorkerEvent {
         val total: Int,
     ) : WorkerEvent
 
-    /** §6.151 — the game is over, and this is what Forge said. */
+    /** The game is over, and this is what Forge said. */
     data class Ended(
         val outcome: GameOutcome,
     ) : WorkerEvent
 
     /**
-     * §6.40 — what ONE seat can see, as the worker built it.
+     * What ONE seat can see, as the worker built it.
      *
      * Carried through unchanged. The worker removed everything
-     * this viewer may not see (§6.42) before it was serialised,
+     * this viewer may not see before it was serialised,
      * and the server's job is routing, not filtering: a second
      * filter here would be a second opinion about visibility,
      * and the one that matters is Forge's.
@@ -128,7 +128,7 @@ sealed interface WorkerEvent {
     ) : WorkerEvent
 
     /**
-     * The worker stopped talking — §6.154.
+     * The worker stopped talking
      *
      * Distinct from [Ended] on purpose. A pipe that closed is not
      * a result: it is a RUNNING match whose process is gone, which

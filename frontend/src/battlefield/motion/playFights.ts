@@ -1,4 +1,4 @@
-// Combat, one fight at a time (Phase 10 A-13).
+// Combat, one fight at a time.
 
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import {
@@ -111,12 +111,12 @@ export function playFightsOf({
         if (strike.box) strikeAt.current.set(strike.target, hold + strike.at);
   // Any dead from an older wave have long been handed to their ghosts.
   fightGhosts.current.clear();
-  // Spec 0073 -- a pile's member that dies peels off it as its fight ends.
+  // A pile's member that dies peels off it as its fight ends.
   fightEnds.current.clear();
   for (const [item, n] of plan.fighters) {
     fightEnds.current.set(item, hold + plan.fights[n]!.shatterAt);
   }
-  // Spec 0067 -- what the older fights have still to land on a plate,
+  // What the older fights have still to land on a plate,
   // read before their clock goes.
   const carried = lifeStillPlaying();
   fightClock.current?.cancel();
@@ -126,7 +126,7 @@ export function playFightsOf({
   });
   fightClock.current = clock;
   spellFight.current = combatStep ? null : clock;
-  // Spec 0067, item 1 -- the plates step at each blow on this clock (a
+  // The plates step at each blow on this clock (a
   // hurry or a slowed clock keeps them with the slashes), and settle on
   // the board's life when it ends.
   startLifeSteps(
@@ -147,7 +147,7 @@ export function playFightsOf({
   for (const [item] of plan.fighters) {
     const stand = standOf(item);
     if (!stand) continue;
-    // Spec 0073: a pile whose own card died but whose others live on
+    // A pile whose own card died but whose others live on
     // fights as the pile it was -- drawn now by the next of them -- and
     // the dead peel off it as the fight ends.
     const heir = alive.has(item)
@@ -225,7 +225,7 @@ export function playFightsOf({
       delay: hold + fight.impact,
       of: fight.attacker,
     });
-    // Spec 0107 -- and where the carry-on lands, at the shield.
+    // And where the carry-on lands, at the shield.
     if (fight.carry)
       added.push({
         key: key(`hit:${n}:carry`),
@@ -247,11 +247,11 @@ export function playFightsOf({
       });
     for (const strike of fight.strikes) {
       const box = strike.box;
-      // Spec 0080 (Q5 A) -- all of it prevented (Holy Day, protection): the
+      // All of it prevented (Holy Day, protection): the
       // blow lands on a pale shield in front of what it hit, which soaks
       // it up, and a grey "0" rises. No slash, no red, no hurt.
       if (strike.prevented && strike.amount === 0) {
-        // Spec 0101 -- what stopped it: a shield counter is the silver
+        // What stopped it: a shield counter is the silver
         // shield (row 3); a plain prevention pulses protection (row 5).
         const stoppedBy = damage?.hits.find(
           (h) => "object" in h.target && h.target.object === strike.target && h.by,
@@ -298,7 +298,7 @@ export function playFightsOf({
         );
         continue;
       }
-      // Spec 0080 (Q4b F1) -- a lethal blow on an indestructible card: the
+      // (Q4b F1) a lethal blow on an indestructible card: the
       // gold hex dome flickers up as it lands; the number is gold.
       const held = box && survive?.survived.get(strike.target) === "indestructible";
       const lives = held || survive?.survived.get(strike.target) === "regenerated";
@@ -342,7 +342,7 @@ export function playFightsOf({
       }
       const at = box ? { x: box.x + box.w / 2, y: box.y + box.h * 0.12 } : strike.point!;
       if (!box && strike.point && strike.poison) {
-        // Spec 0077: poison is not life -- the blow lands on the Poison
+        // Poison is not life -- the blow lands on the Poison
         // row (strike.point is its tile): a short green slash across it,
         // and no hurt on the shield or the screen's edge.
         const p = strike.point;
@@ -407,7 +407,7 @@ export function playFightsOf({
           of: strike.target,
         });
       }
-      // Spec 0077: an infect hit gives poison -- the poison mark at the badge.
+      // An infect hit gives poison -- the poison mark at the badge.
       if (strike.poison && strike.point) {
         added.push(
           poisonMark(
@@ -442,7 +442,7 @@ export function playFightsOf({
         ],
         duration: numberMs,
         delay: hold + strike.at,
-        // Spec 0101 (rows 1-2) -- lived through it: a grey number (was gold).
+        // (rows 1-2) lived through it: a grey number (was gold).
         text: lives ? `${strike.amount}` : `−${strike.amount}`,
         of: strike.target,
         ...(lives ? { tone: "grey" as const } : {}),

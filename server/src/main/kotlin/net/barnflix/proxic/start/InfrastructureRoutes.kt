@@ -33,12 +33,12 @@ internal fun Application.installRoutes(
     val health = dependencies.health
     routing {
         route("/api") {
-            // §1.23 — alive, regardless of dependencies.
+            // Alive, regardless of dependencies.
             get("/health/live") {
                 call.respond(Liveness())
             }
 
-            // §1.24 — can we actually do our job right now?
+            // Can we actually do our job right now?
             get("/health/ready") {
                 val result = health.readiness()
                 val code =
@@ -50,7 +50,7 @@ internal fun Application.installRoutes(
                 call.respond(code, result)
             }
 
-            // §1.25. Spec 0114: the engine fields go to an administrator
+            // The engine fields go to an administrator
             // only. With no database there are no accounts and no gate
             // (Phase 1's foundation server), so everything is answered.
             get("/version") {
@@ -62,13 +62,13 @@ internal fun Application.installRoutes(
                 }
             }
 
-            // §1.26 — never secrets, never traces.
+            // Never secrets, never traces.
             get("/system/status") {
                 call.respond(health.systemStatus())
             }
         }
 
-        // §1.29 — infrastructure WebSocket. No Magic messages.
+        // Infrastructure WebSocket. No Magic messages.
         // §1.29 handler lives in its own function: detekt was
         // right that installRoutes had grown past readable.
         systemWebSocket(config)
@@ -81,13 +81,13 @@ internal fun Application.installRoutes(
         // Its own function because detekt was right that
         // installRoutes had grown past readable -- for the third
         // time, which is the point at which the seam is real.
-        // Spec 0241 -- every route under /api, whoever adds it: no database
+        // Every route under /api, whoever adds it: no database
         // query, password or deck check holds a request thread.
         route("/api") { onSlowThreads() }
         dependencies.database?.let { databaseRoutes(config, it, health) }
 
-        // §1.27 — production static serving. In development Vite
-        // serves the app and proxies here (§1.28), so this directory
+        // Production static serving. In development Vite
+        // serves the app and proxies here, so this directory
         // legitimately does not exist and must not break startup.
         val staticDir = File(config.staticRoot)
         val indexHtml = File(staticDir, "index.html")
@@ -100,7 +100,7 @@ internal fun Application.installRoutes(
         // index.html would hand a client HTML where it expected JSON
         // and turn a typo'd endpoint into a silent, confusing success.
         get("{...}") {
-            // Spec 0241: as the gates read it (routing has already refused
+            // As the gates read it (routing has already refused
             // an address whose codes cannot be read).
             val path = call.routedPath().orEmpty()
             if (path.startsWith("/api") || path.startsWith("/ws")) {
@@ -118,7 +118,7 @@ internal fun Application.installRoutes(
                 // index.html here answers a script request with HTML,
                 // and the browser reports it as a syntax error in the
                 // bundle -- a stale cached page looks like a code bug.
-                // Spec 0060: it says no-store (installSignedInGate), so no
+                // It says no-store (installSignedInGate), so no
                 // browser or cache keeps the failure.
                 // Owner 2026-11-29: mostly a script or stylesheet a page
                 // left open across an update still names, so a picture
@@ -131,12 +131,12 @@ internal fun Application.installRoutes(
                 // player kept the old screens after an update
                 // (2026-10-21). Always asked for again; the hashed
                 // scripts themselves may be kept for ever.
-                // P11-E3: with an ETag, so an unchanged page is a 304.
+                // With an ETag, so an unchanged page is a 304.
                 call.respondPage(indexHtml)
             } else {
-                // Honest about WHY, per §1.71: the frontend was never
+                // Honest about WHY, per: the frontend was never
                 // built, which is not the same as a missing route. Where it
-                // was looked for is the owner's to know (spec 0241).
+                // was looked for is the owner's to know.
                 log.warnCoded("FRONTEND_NOT_BUILT", "no built frontend at {}", config.staticRoot)
                 call.respondError(
                     HttpStatusCode.ServiceUnavailable,

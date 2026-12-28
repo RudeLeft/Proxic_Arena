@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0266 (Decision 134, Canvas 65) -- the windows' half of the taste notes:
+// The owner's choice: the windows' half of the taste notes:
 //
 // F-0266-12  small pictures in windows show the whole name; the foot only power and toughness.
 // F-0266-13  dungeon rooms in full words; the window grows.

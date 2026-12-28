@@ -11,7 +11,7 @@ import { type ActWords, owned, totalPower, unblockedPower } from "../plate/stops
 import { fitted } from "../plate/actFit";
 
 /**
- * Spec 0216 (Phase 12 Decision 91 Q3 A) -- the combat act button's colour:
+ * The owner's choice: the combat act button's colour:
  * attack orange while choosing attackers, block blue while choosing blockers.
  */
 export function combatTone(kind: string): "gs-act-attack" | "gs-act-block" {
@@ -20,7 +20,7 @@ export function combatTone(kind: string): "gs-act-attack" | "gs-act-block" {
 
 /**
  * A window's "no": Pass where the rules allow one; none on your move (the
- * act button passes) or when the rules give no "no" (Phase 6). Backing out
+ * act button passes) or when the rules give no "no". Backing out
  * of a target or a payment is the act button and Esc, not
  * the window (owner 2026-10-30) -- except in "List choices", which the act
  * button steps aside for.
@@ -31,7 +31,7 @@ export function passWordFor(
   inList: boolean,
 ): string | null {
   if (question.context === "priority" || !question.canPass) return null;
-  // An optional cost's "no" casts the spell without it (spec 0042).
+  // An optional cost's "no" casts the spell without it.
   if (decision.kind === "chooseOptionalCosts") return "No";
   if (!cancelKind(decision)) return "Pass";
   return inList ? cancelLine(cancelWords(decision.about)) : null;
@@ -71,7 +71,7 @@ const CANCEL_KINDS = new Set([
   "chooseBlockTarget",
 ]);
 
-/** Spec 0180 -- a backing-out kind, or a spell's first "Choose one" that cancels it. */
+/** A backing-out kind, or a spell's first "Choose one" that cancels it. */
 export function cancelKind(decision: Decision): boolean {
   return CANCEL_KINDS.has(decision.kind) || cancelsCast(decision);
 }
@@ -80,7 +80,7 @@ export interface CombatButton {
   kind: string;
   word: string;
   sub: string;
-  /** Spec 0255 -- its hover note's line. */
+  /** Its hover note's line. */
   note: string;
   /** "All attack": select every creature that can attack. */
   onAll: (() => void) | null;
@@ -90,12 +90,12 @@ export interface CombatButton {
   notice: string | null;
 }
 
-/** Spec 0113 (W1-045) -- the button that selects every creature that can attack. */
+/** The button that selects every creature that can attack. */
 export const ATTACK_ALL_WORDS = "Attack with everything";
 
 /**
- * Spec 0113 (W1-042) -- the combat button while some are selected and not
- * yet pointed. Spec 0255: the short line; the note says Esc takes them back.
+ * The combat button while some are selected and not
+ * yet pointed. The short line; the note says Esc takes them back.
  */
 export function markedWords(marked: number, kind: string): ActWords {
   const verb = kind === "declareAttackers" ? "attack" : "block";
@@ -107,7 +107,7 @@ export function markedWords(marked: number, kind: string): ActWords {
 }
 
 /**
- * Spec 0255 (Decision 122, Canvas 53 section 7 A) -- "Your move" while a
+ * The owner's choice: "Your move" while a
  * window holds your choice: under it what the window asks ([heading], its
  * title), or a short general form where that is too long for the line.
  */
@@ -121,7 +121,7 @@ export function yourMoveWords(heading: string, kind: string): { sub: string; not
 }
 
 /**
- * Spec 0113 (W1-040, W1-292) -- your own spell's countdown on the act
+ * Your own spell's countdown on the act
  * button: the word keeps the ring's number ("Resolves in 3"); the line
  * under it in words.
  */
@@ -134,14 +134,14 @@ export function resolveWords(name: string | null, countdown: number): ActWords {
 }
 
 /**
- * What the combat button says (AMENDMENT 13, owner 2026-10-22): what
+ * What the combat button says (the owner's choice): what
  * pressing it does, and how many are in -- "No attacks", then "Attack (2)"
  * as creatures are clicked; the same for blocks.
  */
 export function combatWords(kind: string, board: Snapshot, mySeat: number): ActWords {
   if (kind === "declareAttackers") {
     const attacking = board.battlefield.filter((c) => c.attacking && c.seat === mySeat);
-    // Spec 0034: and their total power. Spec 0255: how to change it, in the note.
+    // And their total power. How to change it, in the note.
     return attacking.length > 0
       ? {
           word: `Attack with ${numberWord(attacking.length)}`,

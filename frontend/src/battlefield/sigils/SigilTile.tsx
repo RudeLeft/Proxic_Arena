@@ -1,4 +1,4 @@
-// Spec 0193 (Phase 12 Decision 65; Canvas 20 v2, "Pair 1", "Build it") -- the
+// The owner's choice ("Pair 1", "Build it"): the
 // sigil tile: a cut-corner tile with a silver metal frame whose rim light is
 // its group's colour (`--rim`, set by the `bf-rim-*` class: ice, orange, the
 // lose violet, bone; blue for blocking; grey for tapped -- never gold, never
@@ -150,9 +150,9 @@ function scratches(id: string): { d: string; o: number; w: number }[] {
 }
 
 /**
- * One sigil tile. [id] (with [colours], [letter] and [holds], spec 0220) names the emblem;
+ * One sigil tile. [id] (with [colours], [letter] and [holds]) names the emblem;
  * [bare]: none (a prepared spell's picture, laid over the face by its sigil).
- * Spec 0225 (fix 4): drawn again only when what it shows changed (`SigilTile`, below).
+ * (fix 4) drawn again only when what it shows changed (`SigilTile`, below).
  */
 function SigilTileView({
   mode,
@@ -167,7 +167,7 @@ function SigilTileView({
   id: SigilId;
   colours?: readonly string[] | undefined;
   letter?: string | undefined;
-  /** Spec 0220 -- what a protection or hexproof sigil names, when not a colour. */
+  /** What a protection or hexproof sigil names, when not a colour. */
   holds?: Holds | undefined;
   /** No emblem (a prepared spell's picture or a count stands there instead). */
   bare?: boolean | undefined;
@@ -178,7 +178,7 @@ function SigilTileView({
   const e = EMBLEM[mode];
   // Full: protection's mana symbol stands over the embossed shield, outside the
   // emboss, so its colour is the symbol's own (the emboss would darken it).
-  // Spec 0220: hexproof's over its hexagon, the same way.
+  // Hexproof's over its hexagon, the same way.
   const manaApart =
     mode === "full" &&
     own === undefined &&

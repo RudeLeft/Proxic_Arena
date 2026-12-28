@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0088 -- triggers from anywhere (F-0088-A), the gathered report window
-// (F-0088-C's window), the library's top card (F-0088-D's pieces) and the
-// sight corners for "targeted" (F-0088-E). The board as the game screen
+// Triggers from anywhere, the gathered report window
+// ('s window), the library's top card ('s pieces) and the
+// sight corners for "targeted". The board as the game screen
 // draws it, handed one board and then the next, and the pure pieces under it.
 
 import { fireEvent, render } from "@testing-library/react";
@@ -166,9 +166,9 @@ const stackRow = (id: string, kind: string, source: string, name: string, contro
 });
 const g = geometry({ width: 1920, height: 1080 });
 
-// --- F-0088-A: where a trigger comes from, as the page reads it --------------------------------------
+// --- where a trigger comes from, as the page reads it --------------------------------------
 
-describe("F-0088-A · a trigger from anywhere: where it rises from, read from the game", () => {
+describe("a trigger from anywhere: where it rises from, read from the game", () => {
   const solemn = cardRow("card:30", 1, "Solemn Simulacrum");
   const murdered = (seat: number) =>
     snap(seat, {
@@ -249,7 +249,7 @@ describe("F-0088-A · a trigger from anywhere: where it rises from, read from th
     expect(ability!.fromTheirHand).toBe(1);
     expect(ability!.showFrom).toBeUndefined();
     expect(trigger!.showFrom?.came).toBe("hand");
-    // In Alice's own view the ability lifts off her hand card (spec 0084), not a back.
+    // In Alice's own view the ability lifts off her hand card, not a back.
     const own = boardFromSnapshot(snap(1, body(1)), snap(1, { hand: [gem] })).stack[1]!;
     expect(own.fromTheirHand).toBeUndefined();
     expect(own.leftFrom).toBe("card:51");
@@ -264,7 +264,7 @@ describe("F-0088-A · a trigger from anywhere: where it rises from, read from th
   });
 });
 
-// --- F-0088-A: the board raises them ----------------------------------------------------------------
+// --- the board raises them ----------------------------------------------------------------
 
 function Tiles() {
   return (
@@ -352,7 +352,7 @@ const solemnTrigger: StackView = {
   card: null,
 };
 
-describe("F-0088-A · the board: the tile glows, the card rises and is shown, the trigger lifts off it", () => {
+describe("the board: the tile glows, the card rises and is shown, the trigger lifts off it", () => {
   it("the shown card rises out of the Graveyard tile, held enlarged, and sinks back", () => {
     const view = render(draw([]));
     view.rerender(draw([solemnTrigger]));
@@ -537,7 +537,7 @@ describe("F-0088-A · the board: the tile glows, the card rises and is shown, th
   });
 });
 
-// --- F-0088-C: the report window gathers ------------------------------------------------------------
+// --- the report window gathers ------------------------------------------------------------
 
 const report = (n: number, said: string, extra: Partial<SnapshotReveal> = {}): SnapshotReveal => ({
   key: `action:${n}`,
@@ -564,7 +564,7 @@ const report = (n: number, said: string, extra: Partial<SnapshotReveal> = {}): S
   ...extra,
 });
 
-describe("F-0088-C · reports gather in one window", () => {
+describe("reports gather in one window", () => {
   const window_ = {
     ...report(3, "Bob surveilled 1 and put Lightning Bolt into their graveyard."),
     gathered: [
@@ -583,7 +583,7 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(openReports({ ...report(1, "x"), stamp: 0 }, 9)?.key).toBe("action:1");
   });
 
-  it("Spec 0258 item 23: the last 10; the rest are named as earlier, in the play log", () => {
+  it("the last 10; the rest are named as earlier, in the play log", () => {
     const twelve = {
       ...report(12, "Bob surveilled 1."),
       gathered: Array.from({ length: 11 }, (_, i) => report(i + 1, `report ${i + 1}`)),
@@ -604,7 +604,7 @@ describe("F-0088-C · reports gather in one window", () => {
     );
   });
 
-  it("Spec 0191 (Decision 63): no report closes alone; CLOSE closes the column", () => {
+  it("no report closes alone; CLOSE closes the column", () => {
     const three = { ...report(3, "Bob surveilled 1."), gathered: [report(1, "a"), report(2, "b")] };
     const closed: string[] = [];
     const c = render(
@@ -628,12 +628,12 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(closed).toEqual(["all"]);
   });
 
-  it("Amendment 1: the rows never scroll (no height cap, nothing to scroll)", () => {
+  it("the rows never scroll (no height cap, nothing to scroll)", () => {
     const css = gameText("game.css");
     const rule = /\.gs-report-rows \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).not.toMatch(/max-height/);
     expect(rule).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
-    expect(ROWS).toBe(9); // spec 0258 item 23: the last 10
+    expect(ROWS).toBe(9); // The last 10
   });
 
   it("layoutOf: the newest in full, the others its rows; a clicked row opens in full", () => {
@@ -660,7 +660,7 @@ describe("F-0088-C · reports gather in one window", () => {
   it("one column: the newest in full at the top, the older ones as one-line rows under it (WHO · CARD, the sentence)", () => {
     const c = render(tray(window_)).container;
     expect(c.querySelectorAll(".gs-reveal")).toHaveLength(1);
-    // Spec 0172 -- the column (canvas 9 v3); spec 0191 (Decision 63, Canvas 19 B): 440 at 1080.
+    // The column (canvas 9 v3); spec 0191 (the owner's choice: Canvas 19 B): 440 at 1080.
     expect(c.querySelector<HTMLElement>(".gs-reveal")!.style.width).toBe("440px");
     const rows = [...c.querySelectorAll<HTMLElement>(".gs-report-row")];
     // Newest first, under the open one.
@@ -672,7 +672,7 @@ describe("F-0088-C · reports gather in one window", () => {
     const full = c.querySelector<HTMLElement>(".gs-report-full")!;
     expect(full.dataset["report"]).toBe("action:3");
     expect(full.textContent).toContain("Surveilled 1");
-    // Spec 0172 -- the full report sits above the rows.
+    // The full report sits above the rows.
     expect(full.compareDocumentPosition(rows[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -716,9 +716,9 @@ describe("F-0088-C · reports gather in one window", () => {
   });
 });
 
-// --- F-0088-D: the top of the library (the pure pieces) ---------------------------------------------
+// --- the top of the library (the pure pieces) ---------------------------------------------
 
-describe("F-0088-D · the top card's place and its rise and show", () => {
+describe("the top card's place and its rise and show", () => {
   it("stands on the right end of the Library tile, clear of its count and its word", () => {
     const k = 1080 / 900;
     for (const [side, sideboard, w, h] of [
@@ -749,7 +749,7 @@ describe("F-0088-D · the top card's place and its rise and show", () => {
     const held = frames.find((f) => f.offset === (TOP_RISE_MS + TOP_HOLD_MS) / TOP_SHOW_MS)!;
     expect(held.transform).toBe(shown.transform);
     expect(frames[frames.length - 1]!.transform).toBe("translate(0px, 0px) scale(1, 1)");
-    // Spec 0106: the rise and settle paced; the hold (to be read) is not.
+    // The rise and settle paced; the hold (to be read) is not.
     expect(TOP_SHOW_MS).toBe(paced(300) + 600 + paced(400));
     // The back covers it for the first 40% of the rise, then is gone.
     const back = topBackFrames();
@@ -759,10 +759,10 @@ describe("F-0088-D · the top card's place and its rise and show", () => {
   });
 });
 
-// --- F-0088-E: targeted wears the pointer (spec 0190; was the sight corners) -------------------------------------------------------
+// --- targeted wears the pointer (was the sight corners) -------------------------------------------------------
 
-// Spec 0190 (Decision 62): the corners became the pointer above the card.
-describe("F-0088-E · targeted: the pointer (0190, was four still corners); pickable: the breath", () => {
+// The owner's choice: the corners became the pointer above the card.
+describe("targeted: the pointer (0190, was four still corners); pickable: the breath", () => {
   let entered = 0;
   const bear = (id: string, name = "Grizzly Bears"): BoardCard => ({
     id,

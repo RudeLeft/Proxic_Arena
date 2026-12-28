@@ -5,7 +5,7 @@ import net.barnflix.proxic.base.warnCoded
 // The test folder for emails, and which mailer a server uses.
 
 /**
- * TEST ONLY -- spec 0154 (PROXIC_TEST_MAIL_DIR). Instead of sending, every
+ * TEST ONLY (PROXIC_TEST_MAIL_DIR). Instead of sending, every
  * email is written to [folder] as a text file: who it was to, its subject
  * and its plain text, links and all. Only once an email account is set up
  * (as the real one): with none, nothing is "sent", as [SmtpMailer] says.

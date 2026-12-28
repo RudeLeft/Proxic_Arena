@@ -177,7 +177,7 @@ class LobbySocketTest {
             val client = createClient { install(ClientWebSockets) }
             val hostToken = tokenFor("RudeLeft")
             val guestToken = tokenFor("Pat")
-            // P11-E5 -- the guest wears one; the host the default face.
+            // The guest wears one; the host the default face.
             Database.connect(config())!!.use { database ->
                 database.dataSource().connection.use {
                     it
@@ -239,7 +239,7 @@ class LobbySocketTest {
                     for (message in listOf(guestRoom, hostRoom)) {
                         val members = message["room"]!!.jsonObject["members"]!!.jsonArray
                         assertEquals(2, members.size, message.toString())
-                        // P11-E5 -- each seat's face comes with the room, the default as null.
+                        // Each seat's face comes with the room, the default as null.
                         val faces =
                             members.associate {
                                 it.jsonObject["displayName"]!!.jsonPrimitive.content to it.jsonObject["avatar"]
@@ -358,7 +358,7 @@ class LobbySocketTest {
             }
         }
 
-    /** §5.17 — you cannot invite into a room you do not host. */
+    /** You cannot invite into a room you do not host. */
     @Test
     fun `inviting without hosting a room is refused`() =
         testApplication {
@@ -400,7 +400,7 @@ class LobbySocketTest {
 
     // --- chat ---------------------------------------------------------------
 
-    /** AMENDMENT 3 — one channel, and everybody signed in sees it. */
+    /** One channel, and everybody signed in sees it. */
     @Test
     fun `a chat message reaches everyone online`() =
         testApplication {
@@ -432,7 +432,7 @@ class LobbySocketTest {
             }
         }
 
-    /** Spec 0013 — a game line from somebody in no game goes nowhere, and they are told. */
+    /** A game line from somebody in no game goes nowhere, and they are told. */
     @Test
     fun `a game chat line outside a game is refused and reaches nobody`() =
         testApplication {
@@ -542,7 +542,7 @@ class LobbySocketTest {
             }
         }
 
-    // --- reactions (spec 0007) ---------------------------------------------
+    // --- reactions ---------------------------------------------
 
     /** A reaction reaches everybody, says who sent it, and can be taken back. */
     @Test
@@ -614,7 +614,7 @@ class LobbySocketTest {
             }
         }
 
-    // --- away (spec 0009) -------------------------------------------------------
+    // --- away -------------------------------------------------------
 
     /**
      * Away only when every tab is: one idle tab of two changes nothing;
@@ -701,7 +701,7 @@ class LobbySocketTest {
      *
      * Through the HTTP route rather than the service, so these
      * tests exercise the same door the lobby page uses. The second
-     * login is deliberate: the route needs the CSRF pair (§3.51)
+     * login is deliberate: the route needs the CSRF pair
      * and the socket tests only ever captured the session cookie.
      */
     private suspend fun ApplicationTestBuilder.createRoom(username: String): UUID {

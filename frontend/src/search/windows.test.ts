@@ -1,4 +1,4 @@
-// Spec 0273 -- the same results and the same counts as the Windows Deck
+// The same results and the same counts as the Windows Deck
 // Builder, for the 258 searches its own code answered over the test cards
 // (testdata/windows-expected.json.gz; scripts/upkeep/search-windows-expected.py says
 // how it was made). Each search is checked whole: the printings found and
@@ -16,7 +16,7 @@ function criteriaOf(windows: Record<string, unknown>): Criteria {
   for (const [key, value] of Object.entries(windows)) {
     const name = camel(key);
     if (key === "status_properties" && (value as string[]).includes("game_changer")) {
-      // Spec 0287: a filter of its own in Arena.
+      // A filter of its own in Arena.
       out.gameChangers = windows.status_property_mode === "none" ? "none" : "only";
       continue;
     }

@@ -13,7 +13,7 @@ import java.util.Properties
  * apart because somebody edited one of them.
  *
  * If the running worker ever reports a different commit, that is a
- * bug worth failing readiness over, not a cosmetic mismatch (§1.61).
+ * bug worth failing readiness over, not a cosmetic mismatch.
  * The worker therefore reports its own and the two are COMPARED
  * rather than assumed equal.
  */

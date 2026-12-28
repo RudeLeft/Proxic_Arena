@@ -39,7 +39,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Spec 0014 — invitations over HTTP: who may invite, and what a stranger with a link may do. */
+/** Invitations over HTTP: who may invite, and what a stranger with a link may do. */
 class InviteApiTest {
     private var container: FreshDatabase? = null
     private val password = "a perfectly fine passphrase"
@@ -134,7 +134,7 @@ class InviteApiTest {
             assertEquals(HttpStatusCode.OK, peek.status, "a stranger may ask about a live link")
             assertEquals("""{"email":"sam@example.com","invitedBy":"RudeLeft"}""", peek.bodyAsText())
 
-            // Spec 0154: no username; a display name and password, and the invited address signs in.
+            // No username; a display name and password, and the invited address signs in.
             val joined =
                 anonymous(
                     "/api/auth/join",
@@ -153,7 +153,7 @@ class InviteApiTest {
             assertTrue(again.bodyAsText().contains("INVITE_INVALID"), again.bodyAsText())
         }
 
-    /** Spec 0041 — a display name is required at sign-up, at most 12 characters. */
+    /** A display name is required at sign-up, at most 12 characters. */
     @Test
     fun `an account needs a display name of at most 12 characters, and the link stays usable`() =
         testApplication {
@@ -177,7 +177,7 @@ class InviteApiTest {
             assertEquals(HttpStatusCode.UnprocessableEntity, empty.status, empty.bodyAsText())
             assertTrue(empty.bodyAsText().contains("INVALID_DISPLAY_NAME"), empty.bodyAsText())
             assertEquals(HttpStatusCode.UnprocessableEntity, join("Kimberly Anne").status, "13 is too many")
-            // Spec 0154 decision 1: a name another account has, in any capitals.
+            // The owner's choice: a name another account has, in any capitals.
             val taken = join(" pat ")
             assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
             assertTrue(taken.bodyAsText().contains("Someone already uses that name. Try another."), taken.bodyAsText())
@@ -185,7 +185,7 @@ class InviteApiTest {
             assertEquals(HttpStatusCode.Created, join("Kimberly Ann").status)
         }
 
-    /** Spec 0154 — an address that is an account already is refused at the invitation. */
+    /** An address that is an account already is refused at the invitation. */
     @Test
     fun `an invitation to an email that already has an account is refused`() =
         testApplication {
@@ -214,7 +214,7 @@ class InviteApiTest {
             assertEquals(HttpStatusCode.TooManyRequests, answers.last())
         }
 
-    // --- the Email tab (amendment 1) ---------------------------------------
+    // --- the Email tab ---------------------------------------
 
     private suspend fun ApplicationTestBuilder.asAdmin(
         who: Signed,
@@ -293,7 +293,7 @@ class InviteApiTest {
             assertEquals(HttpStatusCode.Conflict, resend(emailOf("Sam")))
         }
 
-    /** Spec 0305: an administrator no more, by a demotion or a disabling. */
+    /** An administrator no more, by a demotion or a disabling. */
     @Test
     fun `an administrator's waiting invitations end when they stop being one, and nobody else's`() =
         testApplication {

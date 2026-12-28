@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 
 /**
  * The server checks WHAT it launched before it trusts it with a
- * match — PHASE_06 §6.26, acceptance P6-AU and P6-AV.
+ * match §6.26, acceptance P6-AU and P6-AV.
  *
  * Run, not reasoned about: each test launches a real process, an
  * impostor worker compiled here, that greets the server with an

@@ -11,10 +11,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0134 (owner decision 2, "only played-out games"), F-0134-A: a game
+ * The owner's choice ("only played-out games"): a game
  * ended by a concession counts for the rating, wins, form, the board, the
  * Belt and Latest, but for no record and no badge. And the qualifying
- * players' full rows (F-0134-B's data), which name nobody new.
+ * players' full rows ('s data), which name nobody new.
  */
 class HallConcessionTest {
     private val ids = HashMap<String, UUID>()
@@ -69,7 +69,7 @@ class HallConcessionTest {
         ) + last("Pat", "RudeLeft")
 
     @Test
-    fun `F-0134-A a turn-1 concession win moves the rating and the wins, not Fastest win, Speed Demon or On Fire`() {
+    fun `a turn-1 concession win moves the rating and the wins, not Fastest win, Speed Demon or On Fire`() {
         val before = RatingTable.of(season { _, _ -> game("Bree", "Cole", "Bree") }.take(4)).line(id("Pat"))
         val conceded = view(season { pat, rude -> game(pat, rude, pat, turn = 1, conceded = rude) })
 
@@ -148,7 +148,7 @@ class HallConcessionTest {
     }
 
     @Test
-    fun `F-0134-B qualifying players come as full rows, and name nobody new`() {
+    fun `qualifying players come as full rows, and name nobody new`() {
         val games =
             (1..5).map { game("Pat", "Ash", "Pat") } +
                 game("Dana", "Cole", "Dana", turn = 9) +
@@ -166,7 +166,7 @@ class HallConcessionTest {
         assertEquals(listOf("loss", "Pat"), bree.last!!.let { listOf(it.result, name(it.opponent)) })
         assertEquals(14, bree.last!!.turn)
 
-        // The rows add nobody to the faces the Hall names (Phase 11: no new pictures).
+        // The rows add nobody to the faces the Hall names (no new pictures).
         val bare = view.copy(qualifying = view.qualifying.map { QualifyingView(it.userId, it.games, it.wins) })
         assertEquals(bare.named(), view.named())
         val opponents = view.qualifying.mapNotNull { it.last?.opponent }.toSet()

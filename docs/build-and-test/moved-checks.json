@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "was": "expect(kwMarksSeen, \"the sweep measured protection and gained squares (F-0085-D)\").toBeGreaterThan(0)",
+    "now": "battlefield.spec.ts, the same check: its message no longer names an old paper"
+  },
+  {
+    "was": "expect(afterCombat!.guest, \"guest: the Knight's first strike stays (spec 0178)\").toBeGreaterThan(0)",
+    "now": "match-outcomes.spec.ts, the same check: its message no longer names an old paper"
+  }
+]

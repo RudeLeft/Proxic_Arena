@@ -12,7 +12,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0270 (P13-02) -- the picture copy in PostgreSQL (V053__picture_copy.sql):
+// (P13-02) the picture copy in PostgreSQL (V053__picture_copy.sql):
 // which printings of the live card list still need their pictures, what was
 // copied (card_picture, its files in the picture store with an art_asset row
 // each), and the copy's own state (picture_copy_state).
@@ -299,7 +299,7 @@ class PictureCopyStore(
     }
 
     companion object {
-        /** A printing has a picture: Scryfall gives one, and not "missing" or "placeholder" (Decision 141). */
+        /** A printing has a picture: Scryfall gives one, and not "missing" or "placeholder" (the owner's choice). */
         const val HAS_PICTURE =
             "p.image_png IS NOT NULL AND coalesce(p.image_status, '') NOT IN ('missing', 'placeholder')"
 

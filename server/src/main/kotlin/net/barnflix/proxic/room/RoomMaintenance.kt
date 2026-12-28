@@ -10,7 +10,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import javax.sql.DataSource
 
-// The room sweep — PHASE_05 §5.124–§5.126, and spec 0054 (owner
+// The room sweep §5.124–§5.126, and spec 0054 (owner
 // 2026-11-03), which replaced owner decision D4's 24 hours.
 //
 // Same shape as SessionMaintenance (carry-forward C6: mirror the
@@ -23,7 +23,7 @@ import javax.sql.DataSource
 // closes an idle room — the read queries ask for status, not for age —
 // so a room is abandoned exactly when this says it is.
 //
-// Spec 0054: every minute, each room in the lobby is checked against the
+// Every minute, each room in the lobby is checked against the
 // owner's rules (RoomTimeouts, idleSteps): 30 minutes with nothing
 // happening while the host is alone, 2 hours with two players, a host
 // offline 10 minutes closes it, a guest offline 10 minutes leaves it.
@@ -48,7 +48,7 @@ class RoomMaintenance(
      */
     private val alsoSweep: () -> Unit = {},
     /**
-     * Spec 0146 — while an update is coming, when this room (with no game)
+     * While an update is coming, when this room (with no game)
      * closes: 10 minutes after the hold first saw it. Null: no such close.
      */
     private val updateCloses: (java.util.UUID, Instant) -> Instant? = { _, _ -> null },
@@ -82,7 +82,7 @@ class RoomMaintenance(
         var closed = 0
         val now = clock()
         for (room in idle.lobbyRooms()) {
-            // Spec 0241 -- each room on its own: one that failed used to end
+            // Each room on its own: one that failed used to end
             // the sweep, so the rooms after it stayed open, and the hourly
             // work below never ran, for as long as it kept failing.
             runCatching { sweep(room, now) }
@@ -107,7 +107,7 @@ class RoomMaintenance(
         room: Room,
         now: Instant,
     ): Int {
-        // Spec 0146 — an update is coming and this room's 10 minutes are up.
+        // An update is coming and this room's 10 minutes are up.
         if (updateCloses(room.roomId, now)?.isAfter(now) == false) return closeForUpdate(room)
         return idleSteps(room, now, presence::offlineSince, timeouts()).sumOf { step ->
             // Asked again under the room's lock: Keep it open, or somebody back, since the first look.
@@ -148,7 +148,7 @@ class RoomMaintenance(
             }
         }
 
-    /** Spec 0146 — the room closes for the update; its players are told why. */
+    /** The room closes for the update; its players are told why. */
     private fun closeForUpdate(room: Room): Int =
         runBlocking {
             val members = idle.close(room.roomId) ?: return@runBlocking 0
@@ -166,10 +166,10 @@ class RoomMaintenance(
     }
 
     companion object {
-        /** Spec 0146 — ROOM_CLOSED's reason when an update closed it. */
+        /** ROOM_CLOSED's reason when an update closed it. */
         const val UPDATE_COMING = "UPDATE_COMING"
 
-        /** §5.126 — a diagnostics window, not an archive. */
+        /** A diagnostics window, not an archive. */
         private val DEFAULT_RETENTION: Duration = Duration.ofDays(7)
 
         /** The hourly hooks, on a one-minute sweep. */

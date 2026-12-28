@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0095 -- snappy frames: less page work per game update. The browser
+// Snappy frames: less page work per game update. The browser
 // test (e2e/match-speed.spec.ts) times a real game; these pin each cause's
 // fix where it lives: nothing redraws on a frame where nothing it shows has
 // changed, and nothing is measured on a board where nothing will use it.

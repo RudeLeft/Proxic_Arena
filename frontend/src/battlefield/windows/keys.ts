@@ -1,4 +1,4 @@
-// Spec 0170, Standard 1 item 7 (Decision 22) -- one key, one owner. Escape
+// The owner's choice: one key, one owner. Escape
 // and Space each go to ONE piece: the open one that comes first in the
 // order layers.ts states (ESCAPE_ORDER: close-up, game menu, plate pop-out,
 // action pop-up, cancel a target or payment, unselect attackers; SPACE_ORDER:
@@ -8,7 +8,7 @@
 // the status list AND cancelled the spell).
 import { useEffect, useRef } from "react";
 
-/** The keys with one owner each (spec 0170; Enter since spec 0176). */
+/** The keys with one owner each (Enter since spec 0176). */
 type OwnedKey = "Escape" | "Space" | "Enter";
 
 type Owner = {
@@ -29,7 +29,7 @@ export function typing(target: EventTarget | null): boolean {
 
 function keyOf(event: KeyboardEvent): string | null {
   if (event.key === "Escape") return "Escape";
-  // Spec 0176 (Decision 41) -- Enter presses a window's gold button.
+  // The owner's choice: Enter presses a window's gold button.
   if (event.key === "Enter") return "Enter";
   if (event.code === "Space" || event.key === " ") return "Space";
   return null;
@@ -103,7 +103,7 @@ export function useKeyOwner(
 }
 
 /**
- * Spec 0171 (Standard 2, the white ring) -- how focus last moved: the Tab key
+ * (Standard 2, the white ring) how focus last moved: the Tab key
  * ("key") or the pointer ("pointer"), on <html data-focus-by>. A typing box
  * counts as focus-visible on a click too; the sheet shows its ring only after
  * the Tab key. Listens for Tab and pointer presses only: Escape and Space stay

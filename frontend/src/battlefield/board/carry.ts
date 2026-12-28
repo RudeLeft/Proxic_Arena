@@ -51,7 +51,7 @@ export function carryMoments(board: Snapshot, skipped: readonly Snapshot[]): Sna
       (m) => m.card && m.why === "flickered" && onBoard.has(m.card) && !flickeredNow.has(m.card),
     ),
   );
-  // P11-A1 -- and the skipped boards' other moves (a death, a discard, a card
+  // And the skipped boards' other moves (a death, a discard, a card
   // exiled, returned or put into a library, a token gone): each card's last
   // one, where the board drawn does not contradict it and moves it no
   // further itself. The table's leave and the pile's stream then play from
@@ -94,7 +94,7 @@ function zoneOf(board: Snapshot, card: string): string | null {
 }
 
 /**
- * P11-A1 -- the moves of boards never drawn ([gap], oldest first) that the
+ * The moves of boards never drawn ([gap], oldest first) that the
  * board drawn still needs: for a named card, its LAST move in the gap, unless
  * the drawn board moves it itself or has it somewhere else than that move
  * put it (it moved again in a round this seat was not told of). A card the

@@ -66,7 +66,7 @@ export function playLife({
   const where = anchors(g);
   const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where);
   // A stack object that resolved in this update and targeted a player: its
-  // spark (spec 0028) is travelling to that shield now.
+  // spark is travelling to that shield now.
   const stackNow = new Set((stack ?? []).map((s) => s.id));
   const beamed = new Set<number>();
   for (const { s } of previous.current?.stack ?? []) {

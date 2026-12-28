@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9 -- did the Lab's games really show each credited behaviour group? (Decisions 8, 66, 67)
+"""Did the Lab's games really show each credited behaviour group? (the owner's choice)
 
     python -I -X utf8 scripts/traces/check-group-witness.py --summarise <trace.jsonl>...  > witness-N.txt
     python -I -X utf8 scripts/traces/check-group-witness.py <witness-N.txt or trace.jsonl>...
@@ -48,10 +48,10 @@ GROUPS = ROOT / "docs" / "register" / "behaviour-groups.json"
 
 # The report's verb -> ActionReports.Kind (forge-worker .../ActionReports.java, enum Kind).
 REPORT_VERBS = [
-    # Specs 0100 and 0097: "Bob changed your Lightning Bolt's target to Spellskite.", "Bob restarted the game."
+    # "Bob changed your Lightning Bolt's target to Spellskite.", "Bob restarted the game."
     ("RETARGET", r"\bchanged your .*'s target to\b"), ("RESTART", r"\brestarted the game\b"),
-    # Spec 0214: "Burning Wish found nothing: this deck has no sideboard.", "Lurrus ... can't be your companion: ..."
-    # Spec 0215: "... found nothing: your sideboard has no card it can take.", "Pat's companion is Lurrus of the Dream-Den."
+    # "Burning Wish found nothing: this deck has no sideboard.", "Lurrus ... can't be your companion: ..."
+    # "... found nothing: your sideboard has no card it can take.", "Pat's companion is Lurrus of the Dream-Den."
     ("FOUND_NOTHING", r"\bfound nothing: (?:this deck has no sideboard|your sideboard has no card it can take)\b"),
     ("NO_COMPANION", r"\bcan't be your companion\b"), ("COMPANION", r"'s companion is\b"),
     ("SCRY", r"\bscried\b"), ("SURVEIL", r"\bsurveilled\b"), ("MILL", r"\bmilled\b"),
@@ -450,7 +450,7 @@ def self_test():
         bites["field on one seat"] = "CNT-P1P1" not in credit(one_seat, groups, members, None)
         bites["scenario that failed"] = not credit(facts, groups, members, set())
         assert report_kind("Alice surveilled 2 and kept both on top.") == "SURVEIL"
-        # Spec 0205: a put-back to the bottom or shuffled in is still PUT_BACK.
+        # A put-back to the bottom or shuffled in is still PUT_BACK.
         assert report_kind("Alice put a card from their hand on the bottom of their library.") == "PUT_BACK"
         assert report_kind("Bob shuffled a card from your hand into your library.") == "PUT_BACK"
         assert scenario_of("x/cost-kinds-reveal-chosen.jsonl", {"cost-kinds", "cost"}) == "cost-kinds"

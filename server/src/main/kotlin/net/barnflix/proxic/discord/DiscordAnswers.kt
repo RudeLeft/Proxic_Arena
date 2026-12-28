@@ -12,7 +12,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
-// Spec 0155 — reading Discord's answers (DiscordRest): its rate-limit
+// Reading Discord's answers (DiscordRest): its rate-limit
 // headers, a 429's wait, and an error in words for the Admin page.
 
 private const val MILLIS = 1000
@@ -99,7 +99,7 @@ internal fun failure(
     val detail = listOfNotNull(message, code?.let { "code $it" }).joinToString(", ")
     return DiscordFailure(
         "$what to $method $path" + (if (detail.isEmpty()) "." else ": $detail.") +
-            // Spec 0155 Amendment 1 — the key is pasted in Admin's Discord box now.
+            // The key is pasted in Admin's Discord box now.
             if (status == UNAUTHORIZED) " Paste a new one." else "",
         down = status == UNAUTHORIZED || status >= SERVER_ERROR,
     )

@@ -1,4 +1,4 @@
-// A card shows its art crop in its art window -- spec 0051, F-0051-F.
+// A card shows its art crop in its art window -- spec 0051, .
 //
 // The deck is sixty Mountains whose package carries a picture (a solid
 // colour) and an art crop (a yellow-and-blue checkered JPEG). A Mountain on

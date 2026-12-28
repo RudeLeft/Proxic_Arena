@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0198 (Decision 68) -- the component catalog: the page mounts every
+// Spec 0198 (the owner's choice) -- the component catalog: the page mounts every
 // family in the standards' order, draws every entry with the game's own
 // component without one failing, and every entry and family has its row in
 // the compliance matrix (and no row names a piece the page doesn't draw).
@@ -46,7 +46,7 @@ beforeAll(() => {
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1080);
 });
 
-describe("spec 0198: the catalog's families and entries", () => {
+describe("the catalog's families and entries", () => {
   it("the ten families, in the standards' order", () => {
     expect(FAMILIES.map((f) => f.fid)).toEqual(ORDER);
   });
@@ -86,7 +86,7 @@ describe("spec 0198: the catalog's families and entries", () => {
   });
 });
 
-describe("spec 0198: the page", () => {
+describe("the page", () => {
   it("mounts every family and draws every entry, none failing", async () => {
     const c = render(
       <MemoryRouter initialEntries={["/dev/catalog?all=1"]}>

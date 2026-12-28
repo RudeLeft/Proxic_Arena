@@ -1,4 +1,4 @@
-// The card search's fixed choices -- the Windows app's keys (spec 0273), and
+// The card search's fixed choices -- the Windows app's keys, and
 // the bits the search file and the index keep them as.
 
 import { COLOR_BITS } from "./semantics";

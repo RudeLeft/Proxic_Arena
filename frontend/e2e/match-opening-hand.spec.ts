@@ -1,4 +1,4 @@
-// Phase 9 W-15 -- the start of the game, with the opening hand laid out.
+// The start of the game, with the opening hand laid out.
 //
 // A real game from the Leyline deck: whoever is asked to play or draw
 // answers in the window; the host mulligans once and puts a card back by
@@ -58,7 +58,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
   let putBack = false;
   let toldMulligan = false;
   try {
-    // Spec 0271: the guest (who keeps) is dealt a Leyline, so the first game offers one.
+    // The guest (who keeps) is dealt a Leyline, so the first game offers one.
     for (let game = 0; game < 2 && !(ticked && putBack); game++) {
       const deck = await sharedDeck(host, guest, pkg);
       await startAMatch(host, guest, deck, {
@@ -79,7 +79,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
           for (const page of [host, guest]) {
             const window = page.locator(".gs-opening");
             if ((await window.count()) === 0) continue;
-            // Spec 0089 (Q2 A) -- the one window stays between the opening's
+            // The one window stays between the opening's
             // questions (waiting for the next) and while Keep closes it: nothing
             // to answer there.
             if (
@@ -91,7 +91,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
             const title = (await page.locator(".gs-opening-title").textContent(SOON)) ?? "";
             const line = (await page.locator(".gs-opening-line").textContent(SOON)) ?? "";
             const buttons = page.locator(".gs-opening-button");
-            // The question's kind, not its words (PROTO-006, spec 0113).
+            // The question's kind, not its words (PROTO-006).
             if ((await window.getAttribute("data-kind", SOON)) === "tuckCardsViaMulligan") {
               expect(title).toMatch(/^Put one card back/i);
               await page.locator(".gs-opening-card:not(.gs-opening-still)").first().click(SOON);

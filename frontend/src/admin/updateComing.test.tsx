@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0146 — "Update coming": an update never ends a game. The Admin
+// "Update coming": an update never ends a game. The Admin
 // panel's lines (a release ready and safe, still waiting, cancelled, a hold
 // by hand), the rooms it waits for, the lobby's words (no room opens, a room
 // with no game closes for the update), and the notice (on every page since
@@ -41,7 +41,7 @@ const room = {
   closesAt: "2026-12-04T12:10:00Z",
 };
 
-describe("the Admin panel's line (spec 0146)", () => {
+describe("the Admin panel's line", () => {
   it("a release ready and nothing left: the owner's words", () => {
     expect(updateHeadline(state())).toEqual({
       text: "Update 1.83.0 is ready — safe to update now: no games, no rooms",
@@ -85,7 +85,7 @@ describe("the Admin panel's line (spec 0146)", () => {
   });
 });
 
-describe("the panel on the page (spec 0146)", () => {
+describe("the panel on the page", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
@@ -151,7 +151,7 @@ describe("the panel on the page (spec 0146)", () => {
   });
 });
 
-describe("the lobby while an update is coming (spec 0146)", () => {
+describe("the lobby while an update is coming", () => {
   it("no room opens, in the owner's words", () => {
     expect(UPDATE_WAITING_ROOM).toBe(
       "An update is coming. New games start again in a few minutes.",
@@ -196,7 +196,7 @@ describe("the lobby while an update is coming (spec 0146)", () => {
     );
   });
 
-  it("every page is told the update is coming, and that a game carries on (spec 0153)", () => {
+  it("every page is told the update is coming, and that a game carries on", () => {
     const notice = updateWaitingNotice();
     expect(`${notice.title}: ${notice.line}`).toBe(
       "An Update Is Coming: New games start again in a few minutes. A game already being played finishes as usual.",

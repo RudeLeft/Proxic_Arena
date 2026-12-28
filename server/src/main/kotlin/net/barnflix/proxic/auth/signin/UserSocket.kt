@@ -22,11 +22,11 @@ import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
-// The authenticated WebSocket — PHASE_03 §3.77–§3.82.
+// The authenticated WebSocket.
 //
 // A proof that the session cookie authenticates an upgrade, and
 // that an authorised connection does not stay authorised forever.
-// No gameplay messages (§3.79); those are Phase 6's.
+// No gameplay messages; those are Phase 6's.
 
 private val userConnectionSequence = AtomicLong(0)
 
@@ -39,7 +39,7 @@ private val wireJson =
 /**
  * How often an open connection is re-checked against the database.
  *
- * §3.81: a connection must not remain authorised after revocation,
+ * A connection must not remain authorised after revocation,
  * account disable or absolute expiry. A WebSocket is long-lived by
  * nature, so "authorised at connect" is not good enough — the
  * interesting case is a session revoked WHILE someone is connected,
@@ -72,11 +72,11 @@ fun Route.userSocket(
 ) {
     webSocket("/ws/user") {
         val principal = socketPrincipal(sessions, config) ?: return@webSocket
-        // Re-checked every REVALIDATE_SECONDS (§3.81).
+        // Re-checked every REVALIDATE_SECONDS.
         val token = call.request.cookies[SESSION_COOKIE]!!
 
         val connectionId = "uconn-${userConnectionSequence.incrementAndGet()}"
-        // §3.82 — connection, session and user together. NEVER the
+        // Connection, session and user together. NEVER the
         // token: a log is the one place a session secret must not
         // reach, because logs are copied, shipped and kept.
         LogContext.withFields(
@@ -92,7 +92,7 @@ fun Route.userSocket(
                 "HELLO",
                 buildJsonObject {
                     put("connectionId", connectionId)
-                    // Safe identity only (§3.79): who, not what they
+                    // Safe identity only: who, not what they
                     // may do. Authorisation is never a client claim.
                     put("userId", principal.user.userId.toString())
                     put("displayName", principal.user.displayName)

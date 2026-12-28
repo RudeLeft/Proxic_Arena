@@ -1,16 +1,16 @@
-// No report window for a mana colour, no priority dot -- spec 0092
-// (owner 2026-11-16, items 1 and 5), F-0092-A and F-0092-B.
+// No report window for a mana colour, no priority dot
+// (owner 2026-11-16, items 1 and 5), .
 //
 // A real game, both players with the mana colours test deck: every land is
 // a two-colour land (gain lands and guildgates, all with {B}), so every
 // spell is paid by a real click on one, and Forge announces the colour to
 // the other player
-// ("Bob picked {B}."). Since spec 0075 each of those opened a report
+// ("Bob picked {B}."). Each of those opened a report
 // window for the other seat; now none does, for anyone, and no grey line
 // says it either. Both plates, all game long: no priority dot.
 //
 // Each seat is dealt two untapped guildgates and two one-mana creatures
-// (spec 0271): the lands all enter tapped, so it casts both on its first turn.
+// : the lands all enter tapped, so it casts both on its first turn.
 //
 // Uses protocol/fixtures/mana-colours-deck. CI builds it; locally:
 //
@@ -188,7 +188,7 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
     ] as const) {
       const seen = await seenOn(page);
       console.log(`${name} saw: ${JSON.stringify(seen.windows).slice(0, 800)}`);
-      // F-0092-B: no window, notice or line for a mana colour.
+      // No window, notice or line for a mana colour.
       expect(
         seen.windows.filter((t) => /\bpicked\b|\{[WUBRGC]\}\./.test(t)),
         `${name} was shown a mana colour`,
@@ -199,12 +199,12 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
           .filter({ hasText: /picked/ })
           .count(),
       ).toBe(0);
-      // F-0092-A: no priority dot on either plate, at any moment of the game.
+      // No priority dot on either plate, at any moment of the game.
       expect(seen.dots, `${name} saw a priority dot`).toBe(0);
       await expect(page.locator(".gs-seat")).toHaveCount(2);
       await expect(page.locator(".gs-priority-dot")).toHaveCount(0);
       // The screen reader is told who has it instead (one plate or none, never both).
-      // Read from the plates' data-priority, not their words (PROTO-006, spec 0113).
+      // Read from the plates' data-priority, not their words (PROTO-006).
       expect(await page.locator('.gs-seat[data-priority="true"]').count()).toBeLessThanOrEqual(1);
     }
     await host.screenshot({ path: "test-results/0092/host-end.png" });

@@ -135,7 +135,7 @@ MIGRATION = re.compile(r"^V(\d{3})__\w+\.sql$")
 
 
 def migration_problems(text, files):
-    """Spec 0241: database/README.md names the last migration and the next number.
+    """database/README.md names the last migration and the next number.
 
     It said V048 and V049 for two migrations after V048: whoever follows it
     makes a file Flyway refuses, or one that repeats a number.

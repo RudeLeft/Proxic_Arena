@@ -22,7 +22,7 @@ import java.sql.ResultSet
 import java.util.zip.GZIPInputStream
 import javax.sql.DataSource
 
-// Spec 0273 (P13-04) -- the search file (SearchFile.kt), made once per card
+// (P13-04) the search file (SearchFile.kt), made once per card
 // list update and kept in memory, and its two routes:
 //
 //   GET /api/cards/search        where the current file is: its address
@@ -32,7 +32,7 @@ import javax.sql.DataSource
 //                                year (an old id is never served again).
 //
 // Any signed-in player, like the Deck Builder page itself since Gate A
-// (Decision 158). Only that page asks for it.
+// (the owner's choice). Only that page asks for it.
 
 /** The current search file: its id (part of its address) and its gzipped bytes. */
 class SearchFileBuilt(
@@ -42,7 +42,7 @@ class SearchFileBuilt(
 
 class CardSearch(
     private val dataSource: DataSource,
-    /** The engine's deck rules (spec 0021); null when no worker could answer. */
+    /** The engine's deck rules; null when no worker could answer. */
     private val rules: () -> DeckRules.Document?,
 ) {
     private val log = LoggerFactory.getLogger(CardSearch::class.java)
@@ -208,7 +208,7 @@ class CardSearch(
 data class SearchFileAddress(
     val file: String,
     val bytes: Int,
-    /** Spec 0274 -- its size unzipped, so the page can say how much has arrived. */
+    /** Its size unzipped, so the page can say how much has arrived. */
     val unpacked: Long,
 )
 

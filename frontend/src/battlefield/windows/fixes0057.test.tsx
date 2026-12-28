@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0057 -- windows by the card asking, plainer words, Peek footers
-// (F-0057-B, C, D, E, F, H).
+// Windows by the card asking, plainer words, Peek footers
+// (C, D, E, F, H).
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,7 +95,7 @@ function decision(over: Record<string, unknown>): Decision {
 
 // --- item 2: Peek footers ------------------------------------------------------------------
 
-describe("every window's Peek says 'or hold Space' (F-0057-C)", () => {
+describe("every window's Peek says 'or hold Space'", () => {
   const hint = (c: Element) => {
     const foot = c.querySelector(".gs-peek-foot");
     expect(foot).not.toBeNull();
@@ -187,7 +187,7 @@ describe("every window's Peek says 'or hold Space' (F-0057-C)", () => {
 
 // --- item 3: a cost you chose to pay ------------------------------------------------------
 
-describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => {
+describe("a chosen cost: the effect, 'Cancel' and the action", () => {
   const eulogist = decision({
     prompt: "Sacrifice Elvish Eulogist?",
     options: [{ actionId: "confirm:yes", role: "yes", label: "Pay the cost" }],
@@ -268,7 +268,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => 
 
 // --- item 4: the To pay pill ---------------------------------------------------------------
 
-describe("what's still to pay, under the stack card (F-0057-E)", () => {
+describe("what's still to pay, under the stack card", () => {
   beforeEach(() => {
     // jsdom does no layout: give the board a size and a ResizeObserver.
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
@@ -286,7 +286,7 @@ describe("what's still to pay, under the stack card (F-0057-E)", () => {
     vi.unstubAllGlobals();
   });
 
-  // Spec 0254 (Decision 120) -- small circles under the card, no words.
+  // The owner's choice: small circles under the card, no words.
   it("shows the cost's circles under the top stack card, with no words", () => {
     const c = render(
       <Board
@@ -313,7 +313,7 @@ describe("what's still to pay, under the stack card (F-0057-E)", () => {
 
 // --- item 5: play it, or throw it away ----------------------------------------------------
 
-describe("a card's play is the main choice; discarding it is marked (F-0057-H)", () => {
+describe("a card's play is the main choice; discarding it is marked", () => {
   const cave = card({ id: "card:5", name: "Forgotten Cave", kind: "land", types: "Land" });
   const options: DecisionOption[] = [
     {
@@ -406,7 +406,7 @@ describe("a card's play is the main choice; discarding it is marked (F-0057-H)",
 });
 
 // --- item 6: windows by the card asking ----------------------------------------------------
-// Spec 0173 (Decision 35) replaced item 6's rule ("else by the stack"): the
+// Spec 0173 (the owner's choice) replaced item 6's rule ("else by the stack"): the
 // window now always points at its card, by pointing.ts; these keep item 6's
 // intent (above a hand card, beside a battlefield card, never over a card to
 // click) under the new rule.
@@ -473,7 +473,7 @@ describe("windows sit by the card asking (F-0057-F, as amended by spec 0173)", (
     expect(subjectOf(about({ card: "card:1" }), b, at, null)?.id).toBe("card:1");
     // getAbilityToPlay: which way to cast the card in hand.
     expect(subjectOf(about({ kind: "card", card: "card:4" }), b, at, null)?.inHand).toBe(true);
-    // Spec 0173: a trigger points at its source while you choose.
+    // A trigger points at its source while you choose.
     expect(subjectOf(about({ kind: "trigger", card: "card:1" }), b, at, null)?.id).toBe("card:1");
     expect(subjectOf(decision({}), b, at, null)).toBeNull();
   });
@@ -499,7 +499,7 @@ describe("windows sit by the card asking (F-0057-F, as amended by spec 0173)", (
 
 // Spec 0068 supersedes item 1's "does not move aside" and "stays where it
 // was between questions": the card never moves from its one place, so there
-// is no spot to keep. Its flight back starts there. Spec 0110: that place
+// is no spot to keep. Its flight back starts there. That place
 // is the stack's next slot (castingStackBox), no longer the middle.
 describe("the card being cast (F-0057-B, as specs 0068 and 0110)", () => {
   it("flies back from its place at the stack's next slot, where it always is", () => {

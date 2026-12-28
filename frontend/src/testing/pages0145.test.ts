@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0145 — the page fixes of 2026-12-04: the pieces that are plain
+// The page fixes of 2026-12-04: the pieces that are plain
 // functions or plain CSS. The pages themselves are drawn in
 // hall0141.test.tsx (1), depot0137.test.tsx (2-6), account0138.test.tsx (7)
 // and admin0139.test.tsx (9-11).

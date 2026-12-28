@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 
-// Spec 0107 -- trample. The real game screen, its socket replaced, handed the
+// Trample. The real game screen, its socket replaced, handed the
 // boards and the question the worker sent seat 1 in two Lab games
 // (check-combat-choices.py trample-auto and trample-deathtouch, cut into
 // fixes0107.round.json): a Colossal Dreadmaw blocked by a Grizzly Bears, and
 // a Typhoid Rats with Rancor blocked by a Wall of Wood.
 //
-// F-0107-J: "Change split" stands under its attacker, only while the
+// "Change split" stands under its attacker, only while the
 // attacker's player is asked, and its click answers with its option; the
-// damage question that follows opens the window filled in 2 / 4 (spec 0177,
-// Decision 38: dealt by clicking now, from 6 left: 2 on the Bears, 4 to the
+// damage question that follows opens the window filled in 2 / 4
+// (the owner's choice: dealt by clicking now, from 6 left: 2 on the Bears, 4 to the
 // player).
-// F-0107-G: the blow on the shield lands at the carry-on's moment, after the
-// blocker's. F-0107-H: the trample square pops then (and deathtouch's too).
-// F-0107-I: no words over the table.
+// The blow on the shield lands at the carry-on's moment, after the
+// blocker's. The trample square pops then (and deathtouch's too).
+// No words over the table.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -138,7 +138,7 @@ const delays = (c: HTMLElement, selector: string) => {
   return played.filter((p) => els.has(p.el)).map((p) => p.delay);
 };
 
-describe("F-0107-J · Change split, under the attacker, while its player is asked", () => {
+describe("Change split, under the attacker, while its player is asked", () => {
   it("stands under the Dreadmaw, on its own (not a card action), and a click answers with it", () => {
     const c = open();
     send(ROUND.auto.stopBoard);
@@ -161,7 +161,7 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
     expect(socket.answered).toEqual(["split:card:7"]);
   });
 
-  it("the damage question that follows is dealt by clicking (spec 0177): 2 on the Bears, 4 to the player", () => {
+  it("the damage question that follows is dealt by clicking: 2 on the Bears, 4 to the player", () => {
     const c = open();
     send(ROUND.auto.stopBoard);
     frame(ROUND.auto.stop);
@@ -201,7 +201,7 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
       "2",
     );
     expect(life.querySelector(".bf-gem-damage")?.getAttribute("data-gem")).toBe("4");
-    // Spec 0177 -- the − on a gem takes one back; another click gives it again.
+    // The − on a gem takes one back; another click gives it again.
     fireEvent.click(life.querySelector(".bf-gem-minus")!);
     expect(life.querySelector(".bf-gem-damage")?.getAttribute("data-gem")).toBe("3");
     expect(win.querySelector<HTMLButtonElement>("[data-deal-done]")!.disabled).toBe(true);
@@ -214,7 +214,7 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
   });
 });
 
-describe("F-0107-G, H, I · the carry-on, the pop, no words (a real round)", () => {
+describe("the carry-on, the pop, no words (a real round)", () => {
   it("the shield's blow lands after the blocker's; the trample square pops with it; no words", () => {
     const c = open();
     send(ROUND.auto.beforeDamage);
@@ -227,10 +227,10 @@ describe("F-0107-G, H, I · the carry-on, the pop, no words (a real round)", () 
     expect(onShield[0]!).toBeGreaterThan(Math.max(...onBears));
     // The number on the shield at the same moment.
     expect(delays(c, '[data-fight="number"][data-of="player:2"]')).toEqual(onShield);
-    // F-0107-H: the trample square pops on the shield hit, not on the blocker's.
+    // The trample square pops on the shield hit, not on the blocker's.
     const pops = delays(c, '.bf-mark[data-mark="kw:trample"]');
     expect(pops).toEqual(onShield);
-    // F-0107-I: no words over the table: what a fight shows is numbers and marks.
+    // No words over the table: what a fight shows is numbers and marks.
     for (const mark of c.querySelectorAll("[data-fight]"))
       expect(mark.textContent).toMatch(/^([−+]?\d+)?$/);
   });

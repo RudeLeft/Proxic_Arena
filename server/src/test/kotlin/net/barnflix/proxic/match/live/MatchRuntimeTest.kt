@@ -16,7 +16,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * A real Forge game, started by the server — PHASE_06 §6.15,
+ * A real Forge game, started by the server §6.15,
  * §6.17, §6.26, acceptance P6-D.
  *
  * This exists because the first version of this slice was verified
@@ -58,7 +58,7 @@ class MatchRuntimeTest {
     ) = listOf(DeckEntry(count, name, null, null, "$count $name", 1))
 
     /**
-     * P6-D — a real game, reaching a real priority window.
+     * A real game, reaching a real priority window.
      *
      * Sixty basic lands a side. Not a good deck: a deliberately
      * boring one, so what is proved is the RUNTIME rather than
@@ -76,7 +76,7 @@ class MatchRuntimeTest {
         // first priority window, which is the thing `start` waits
         // for, so a test that drives the worker without answering
         // them waits for ever: a start never times out while a
-        // player is being asked (§6.29), and the hang is really
+        // player is being asked, and the hang is really
         // the test's own silence.
         //
         // Answering the first option is "keep" and "play first" —
@@ -113,7 +113,7 @@ class MatchRuntimeTest {
     }
 
     /**
-     * §6.15 — a worker that is not there is a RESULT, not a crash.
+     * A worker that is not there is a RESULT, not a crash.
      *
      * The server must survive every one of §1.66's cases, and this
      * is the one an operator meets: a deployment where the jar
@@ -142,7 +142,7 @@ class MatchRuntimeTest {
     }
 
     /**
-     * §6.32 — a deck Forge cannot build does not start a
+     * A deck Forge cannot build does not start a
      * match.
      *
      * The preflight should have caught this at preparation. If it

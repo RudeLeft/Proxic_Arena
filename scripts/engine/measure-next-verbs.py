@@ -1,7 +1,7 @@
-"""Spec 0266 item 10, step 1 -- how many targeted spells give the Next label a clean verb line.
+"""How many targeted spells give the Next label a clean verb line.
 
 Kept as evidence: Decision 135's numbers came from this run, and a rerun shows
-them again (spec 0267, Decision 138 Q8). Nothing calls it.
+them again (the owner's choice). Nothing calls it.
 
     python -I -X utf8 scripts/engine/measure-next-verbs.py <forge-res-root> [--seed N]
     python -I -X utf8 scripts/engine/measure-next-verbs.py --self-test <forge-res-root>

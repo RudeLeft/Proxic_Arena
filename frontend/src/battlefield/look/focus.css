@@ -1,27 +1,27 @@
 /* The keyboard's ring, one for the whole screen. */
 
-/* Spec 0171 (Phase 12 Standard 2 item 4, the white ring) -- ONE keyboard focus
+/* (the white ring) ONE keyboard focus
    look on the game screen: a white 2 px ring with a dark halo, on whatever the
    Tab key reaches -- cards, the act button, window buttons, options, menu rows,
    the chat. :focus-visible only, so a mouse click never shows it; it replaced
    seven looks and eleven border-only focus rules. A typing box counts as
    focus-visible on a click too, so there the ring waits for the Tab key
    (`data-focus-by`, set by keys.ts). */
-/* Spec 0267 (A-04) -- a stack card's ring is drawn round the part of it that
+/* A stack card's ring is drawn round the part of it that
    shows (battlefield.css), not here. */
 .gs-screen :focus-visible:not(:where([data-window], [data-scrolls], .bf-stack-card)) {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);
 }
-/* Spec 0239 (G22) -- the same ring on a card marked for combat or a discard,
+/* The same ring on a card marked for combat or a discard,
    whose own rule is the stronger. */
 .gs-screen :is(.bf-marked, .bf-picked).bf-card:focus-visible {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);
 }
-/* Spec 0238 -- an open window holds the keyboard itself (focusHold.ts): no ring
+/* An open window holds the keyboard itself (focusHold.ts): no ring
    round the window, its first Tab shows it on a button. */
 .gs-screen :is([data-window], [data-scrolls]):focus {
   outline: none;

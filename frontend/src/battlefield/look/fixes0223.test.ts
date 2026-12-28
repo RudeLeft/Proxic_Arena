@@ -1,4 +1,4 @@
-// Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- the look tidied with nothing
+// The owner's choice (AGENTS UI-015): the look tidied with nothing
 // visible changing: every shadow, time and easing curve in the battlefield's sheets named
 // once in look-tokens.css, and the line icons drawn in several places written once.
 // The gate is `node ci/look/check-look-tokens.mjs` (CI's checks job); the proof that nothing
@@ -12,10 +12,10 @@ import { gameFiles, gameText } from "../../testing/gameFiles";
 const sheet = (name: string) => gameText(name);
 const SHEETS = ["battlefield.css", "game.css"];
 
-describe("F-0223-A · the sheets read the one list", () => {
+describe("the sheets read the one list", () => {
   it("the list is imported once, and every name each sheet uses is in it", () => {
     const tokens = lookTokens();
-    // Spec 0225 (fix 5): battlefield.css only, so its block ships once (F-0225-E).
+    // (fix 5) battlefield.css only, so its block ships once.
     expect(sheet("battlefield.css")).toMatch(/@import "[./]+look\/look-tokens\.css";/);
     expect(sheet("game.css")).not.toMatch(/@import "[./]+look\/look-tokens\.css";/);
     for (const name of SHEETS) {
@@ -28,7 +28,7 @@ describe("F-0223-A · the sheets read the one list", () => {
 
   it("one value, one name; a time is its own number of milliseconds", () => {
     const tokens = lookTokens();
-    // Spec 0226: within a family -- its spacing, radius and border names may share a value
+    // Within a family -- its spacing, radius and border names may share a value
     // (an 8px gap and an 8px corner are two meanings); spec 0223's own names never do.
     const values = [...tokens]
       .filter(([name]) => !/^--(?:space|radius|o|weight|lh|border)-/.test(name))
@@ -38,7 +38,7 @@ describe("F-0223-A · the sheets read the one list", () => {
       const t = /^--t-(\d+)$/.exec(name);
       if (t) expect(value).toBe(`${t[1]}ms`);
     }
-    // The window family's shadow (spec 0171) lives in the list too.
+    // The window family's shadow lives in the list too.
     expect(lookTokensText()).toContain("--gs-window-shadow:");
   });
 
@@ -50,7 +50,7 @@ describe("F-0223-A · the sheets read the one list", () => {
   });
 });
 
-describe("F-0223-B · each shared line icon written once", () => {
+describe("each shared line icon written once", () => {
   it("the eye and the poison drop paths appear only in iconPaths.ts", () => {
     const code = gameFiles().filter(({ name }) => name !== "iconPaths.ts");
     const users = { eye: [] as string[], drop: [] as string[] };

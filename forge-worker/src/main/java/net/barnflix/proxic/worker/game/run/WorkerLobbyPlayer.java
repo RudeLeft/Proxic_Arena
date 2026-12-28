@@ -9,7 +9,7 @@ import forge.game.player.PlayerController;
 import net.barnflix.proxic.worker.game.ask.MatchController;
 
 /**
- * One seat's identity to Forge — PHASE_06 §6.20, §6.35, §6.37.
+ * One seat's identity to Forge
  *
  * Forge creates its own Player objects during `createGame`, through
  * this factory. That is why the controller is installed HERE rather

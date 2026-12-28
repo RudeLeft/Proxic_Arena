@@ -18,7 +18,7 @@ private const val MAX_LIST_CHARS = 20_000
 
 /** For any signed-in player: the gate over /api/cards has asked (DatabaseRoutes.kt). */
 fun Route.cardLookupRoutes(lookup: CardLookup) {
-    // Spec 0274 -- the printings window.
+    // The printings window.
     get("/cards/printings") {
         val name =
             call.request.queryParameters["name"]

@@ -12,7 +12,7 @@ import java.util.zip.DeflaterOutputStream
 import javax.imageio.ImageIO
 import kotlin.math.abs
 
-// Spec 0279 (Phase 13 step 9; Decision 155) -- the proxy sheet's PDF, by the
+// The owner's choice: the proxy sheet's PDF, by the
 // Windows Deck Builder's print rules (its printing/renderer.py, PRN-001 to
 // PRN-003, ported): US Letter, cards 2.5 x 3.5 in, a 3 x 3 grid of nine a page
 // centred on it, a 0.04 in cutting gap, rounded hairline borders, and each

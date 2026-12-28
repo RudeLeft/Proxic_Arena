@@ -1,6 +1,6 @@
 // How long the stack's card has stood still.
 
-/** Spec 0105 -- one resting stack card as this page drew it (performance.now() times). */
+/** One resting stack card as this page drew it (performance.now() times). */
 interface StackRestSeen {
   id: string;
   name: string;
@@ -15,9 +15,9 @@ interface StackRestSeen {
 }
 
 /**
- * Spec 0105 -- the page's own record of the resting stack cards it drew, on
+ * The page's own record of the resting stack cards it drew, on
  * the window (`__proxicStackRests`), for the real-click game to read at its
- * end (F-0105-I): presentation only, the last 50.
+ * end: presentation only, the last 50.
  */
 export function stackRestRecord(): StackRestSeen[] {
   if (typeof window === "undefined") return [];

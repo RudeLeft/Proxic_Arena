@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 
-// Spec 0203 (Phase 12 Decisions 72 and 73) -- paying a tax or an "unless"
+// The owner's choice: paying a tax or an "unless"
 // says what it is for, on the real game screen (its socket replaced, handed
 // the questions the worker sends; harness as fixes0180screen's).
 //
-// F-0203-F  Propaganda's tax: from-line PROPAGANDA, its picture, "Pay {2} for
+// Propaganda's tax: from-line PROPAGANDA, its picture, "Pay {2} for
 //           Grizzly Bears to attack", the line, "Don't attack with Grizzly
 //           Bears / Nothing is spent.", the coins at the Bears' foot, no
 //           ABILITY card, Propaganda lit in the other player's colour.
-// F-0203-G  the block form (War Cadence) and two taxes (Propaganda and Ghostly
+// the block form (War Cadence) and two taxes (Propaganda and Ghostly
 //           Prison): "to block", "Don't block with Wall of Wood", both named.
-// F-0203-H  paying for Make Disappear's "unless": "Pay {2} for Giant
+// paying for Make Disappear's "unless": "Pay {2} for Giant
 //           Growth?", the asking spell's sentence, "Don't pay / Giant Growth
 //           is countered.", no corner picture, the coins on its stack card.
-// F-0203-I  the words alone: cancelWords and payTitle for each case.
+// the words alone: cancelWords and payTitle for each case.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -212,7 +212,7 @@ const cancelOf = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".gs-act
 const slotOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!;
 
-describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the Bears", () => {
+describe("Propaganda's tax names Propaganda; the coins go with the Bears", () => {
   it("from-line, picture, title, line and the escape button", () => {
     const c = open();
     send({ battlefield: [bears, ...forests, propaganda] });
@@ -232,7 +232,7 @@ describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the B
     const picture = win(c).querySelector(".gs-win-picture");
     expect(picture?.textContent).toContain("Propaganda");
     const cancel = cancelOf(c);
-    // Spec 0255: the button's two lines; the creature is named in its note.
+    // The button's two lines; the creature is named in its note.
     expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't Attack");
     expect(cancel.querySelector(".gs-act-sub")?.textContent).toBe("Nothing is spent (Esc)");
     expect(cancel.dataset["hoverNote"]).toBe("Don't attack with Grizzly Bears");
@@ -255,7 +255,7 @@ describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the B
   });
 });
 
-describe("F-0203-G · the block form, and two taxes at once", () => {
+describe("the block form, and two taxes at once", () => {
   it("War Cadence: Pay {2} for Wall of Wood to block; Don't block with Wall of Wood", () => {
     const c = open();
     send({ battlefield: [wall, ...forests, cadence], activeSeat: 2 });
@@ -305,7 +305,7 @@ describe("F-0203-G · the block form, and two taxes at once", () => {
   });
 });
 
-describe("F-0203-H · paying for Make Disappear's unless", () => {
+describe("paying for Make Disappear's unless", () => {
   const growth = {
     id: "stack:11",
     kind: "spell",
@@ -363,7 +363,7 @@ describe("F-0203-H · paying for Make Disappear's unless", () => {
   });
 });
 
-describe("F-0203-I · the words", () => {
+describe("the words", () => {
   const about = (over: Partial<DecisionAbout>): DecisionAbout => ({
     name: "Propaganda",
     kind: "tax",

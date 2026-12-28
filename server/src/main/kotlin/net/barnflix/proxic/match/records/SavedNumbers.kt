@@ -3,10 +3,10 @@ package net.barnflix.proxic.match.records
 import java.sql.Connection
 import java.util.UUID
 
-/** Spec 0136 -- the first of the numbers' columns in the insert (after match and user). */
+/** The first of the numbers' columns in the insert (after match and user). */
 private const val FIRST_NUMBER = 3
 
-/** Spec 0136 -- one batch: a row per player (match_player_numbers, V040; spec 0141's four counts, V041). */
+/** One batch: a row per player (match_player_numbers, V040; spec 0141's four counts, V041). */
 internal fun saveNumbers(
     connection: Connection,
     matchId: UUID,

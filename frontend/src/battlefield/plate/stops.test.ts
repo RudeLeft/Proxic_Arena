@@ -1,4 +1,4 @@
-// The Pass button's words — PHASE_07 §7.53, specs 0034 and 0035.
+// The Pass button's words.
 
 import { describe, expect, it } from "vitest";
 import type { MatchOutcome } from "../../lobby/state";
@@ -41,7 +41,7 @@ const creature = (id: string, seat: number, power: number, more: object = {}) =>
 describe("passWords", () => {
   it("says what passing does next, as MTG Arena's button does", () => {
     expect(passWords(board("UPKEEP", 1), 1).word).toBe("Next");
-    // Spec 0255 (Canvas 53 section 5): a short line; the note says it whole.
+    // A short line; the note says it whole.
     expect(passWords(board("MAIN2", 1), 1)).toEqual({
       word: "End Turn",
       sub: "Their turn next",
@@ -64,7 +64,7 @@ describe("passWords", () => {
     });
   });
 
-  it("from Main 1, says where a pass lands: attacks only when something could attack (spec 0034)", () => {
+  it("from Main 1, says where a pass lands: attacks only when something could attack", () => {
     const ready = board("MAIN1", 1, [], [creature("card:1", 1, 2)] as never[]);
     expect(passWords(ready, 1)).toEqual({ word: "Next", sub: "To attacks", note: "To attacks" });
     // Tapped, summoning sick or a defender: nothing can attack.
@@ -83,7 +83,7 @@ describe("passWords", () => {
     expect(passWords(hasty, 1).sub).toBe("To attacks");
   });
 
-  it("on the opponent's turn says where they go next (spec 0034)", () => {
+  it("on the opponent's turn says where they go next", () => {
     expect(passWords(board("MAIN1", 2), 1)).toEqual({
       word: "Pass",
       sub: "On to combat",
@@ -95,10 +95,10 @@ describe("passWords", () => {
     expect(passWords(board("END_OF_TURN", 2), 1).sub).toBe("Your turn next");
   });
 
-  it("names whose spell resolves and what it targets (spec 0034)", () => {
+  it("names whose spell resolves and what it targets", () => {
     const bolt = (controller: number, targets: object[]) =>
       board("MAIN1", 1, [{ name: "Lightning Bolt", kind: "spell", controller, targets } as never]);
-    // Spec 0255: the button says whose and what; the note names it and its target.
+    // The button says whose and what; the note names it and its target.
     expect(passWords(bolt(2, [{ player: 1 }]), 1)).toEqual({
       word: "Resolve",
       sub: "Their spell",
@@ -114,7 +114,7 @@ describe("passWords", () => {
     expect(passWords(bolt(2, []), 1).note).toBe("Bob's Lightning Bolt");
   });
 
-  it("while they attack, says the blocks come next, with the power coming (owner 2026-10-22, spec 0034)", () => {
+  it("while they attack, says the blocks come next, with the power coming", () => {
     const attacking = [
       creature("card:1", 2, 3, { attacking: true }),
       creature("card:2", 2, 4, { attacking: true }),
@@ -146,7 +146,7 @@ describe("passWords", () => {
   });
 });
 
-describe("gameOverWords (spec 0034)", () => {
+describe("gameOverWords", () => {
   const outcome = (winningSeat: number | null, more: object = {}) =>
     ({
       kind: "WINNER",
@@ -182,7 +182,7 @@ describe("gameOverWords (spec 0034)", () => {
     expect(gameOverWords(lives(5, 5), 1, outcome(1)).sub).toBe("");
   });
 
-  it("gives Forge's reason for the loss (spec 0045)", () => {
+  it("gives Forge's reason for the loss", () => {
     expect(gameOverWords(lives(5, 5), 1, outcome(1, { lossReason: "Milled" })).sub).toBe(
       "Bob had to draw from an empty library",
     );
@@ -194,7 +194,7 @@ describe("gameOverWords (spec 0034)", () => {
     );
   });
 
-  // Spec 0067, item 8 (F-0067-B) -- a negative life is said as it is.
+  // A negative life is said as it is.
   it("says where a life fell to, below zero too", () => {
     expect(gameOverWords(lives(14, -3), 1, outcome(1, { lossReason: "LifeReachedZero" }))).toEqual({
       word: "You won",
@@ -221,7 +221,7 @@ describe("gameOverWords (spec 0034)", () => {
     );
   });
 
-  it("gives Forge's own sentence for an alternate win, word for word (P6-AP)", () => {
+  it("gives Forge's own sentence for an alternate win, word for word", () => {
     const maniac = outcome(1, { reason: "has won due to effect of 'Laboratory Maniac'" });
     expect(gameOverWords(lives(20, 20), 2, maniac)).toEqual({
       word: "Alice won",
@@ -239,8 +239,8 @@ describe("gameOverWords (spec 0034)", () => {
   });
 });
 
-// Spec 0002 -- owner report 2026-10-23: while Krenko made Goblins, each
-// screen said it was waiting for the other player. Phase 9 W-25: whose
+// Owner report 2026-10-23: while Krenko made Goblins, each
+// screen said it was waiting for the other player. Whose
 // move, in plain words, what the screen shows them doing, and the seat.
 describe("waitingLine", () => {
   const krenko = { name: "Krenko, Mob Boss", controller: 1 };
@@ -250,7 +250,7 @@ describe("waitingLine", () => {
 
   it("while nobody is asked, both players read Resolving, naming the top of the stack", () => {
     const busy = table(2, [krenko]);
-    // Spec 0255: whose it is on the button, the card named in the note.
+    // Whose it is on the button, the card named in the note.
     const resolving = (sub: string) => ({
       word: "Resolving…",
       sub,
@@ -288,7 +288,7 @@ describe("waitingLine", () => {
     expect(waitingLine(table(2), 1, { seat: null }, null, false)).toEqual(moment);
   });
 
-  it("says what the other player is doing when the screen shows it (spec 0034)", () => {
+  it("says what the other player is doing when the screen shows it", () => {
     const at = (phase: string, active: number, field: object[] = [], stack: object[] = []) =>
       ({
         ...board(phase, active, stack as { name: string }[], field as never[]),
@@ -306,11 +306,11 @@ describe("waitingLine", () => {
       waitingLine(at("MAIN1", 1, [], [{ name: "Shock", controller: 1 }]), 1, { seat: 2 }, 2, false)
         .note,
     ).toBe("May respond to your Shock");
-    // Phase 9 Amendment 21: the server's word for what they are doing wins,
+    // The server's word for what they are doing wins,
     // and a choice that isn't priority is never "May respond".
-    // Spec 0173 (Decision 39): "for" names the decision's SUBJECT, never the
+    // The owner's choice: "for" names the decision's SUBJECT, never the
     // stack's top; no subject, no "for".
-    // Spec 0255: the card is named in the note; the button says what.
+    // The card is named in the note; the button says what.
     const doing = (b: Snapshot, word: string | null, subject: string | null = null) =>
       waitingLine(b, 1, { seat: 2, doing: word, subject }, 2, false).note;
     const doingShort = (b: Snapshot, word: string | null, subject: string | null = null) =>
@@ -348,7 +348,7 @@ describe("waitingLine", () => {
     ).toBe("Making a choice for The Monarch");
   });
 
-  it("names the decision's subject, from the reader's own board, never a hidden card (spec 0173)", () => {
+  it("names the decision's subject, from the reader's own board, never a hidden card", () => {
     // Boggart Shenanigans' trigger: its source on the battlefield, nothing on the stack yet.
     const shenanigans = {
       ...board("MAIN1", 2, [], [
@@ -362,7 +362,7 @@ describe("waitingLine", () => {
     expect(line("Choosing a target", "card:41")).toBe(
       "Choosing a target for their Boggart Shenanigans",
     );
-    // Spec 0255: no card name on the button.
+    // No card name on the button.
     expect(
       waitingLine(
         shenanigans,
@@ -422,7 +422,7 @@ describe("waitingLine", () => {
   });
 });
 
-describe("combatPart (spec 0030)", () => {
+describe("combatPart", () => {
   it("names the part of combat the ladder's Combat row shows", () => {
     expect(combatPart("COMBAT_DECLARE_ATTACKERS")).toBe("Attackers");
     expect(combatPart("COMBAT_DECLARE_BLOCKERS")).toBe("Blockers");

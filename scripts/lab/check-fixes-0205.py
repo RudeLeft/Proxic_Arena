@@ -1,4 +1,4 @@
-"""Spec 0205 -- Gate 9's word, window and mark fixes, held in real Lab games.
+"""Gate 9's word, window and mark fixes, held in real Lab games.
 
     python -I scripts/lab/check-fixes-0205.py <worker.jar> <res> [trace.jsonl]
     python -I scripts/lab/check-fixes-0205.py --self-test

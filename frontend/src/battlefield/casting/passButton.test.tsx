@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Which "no" Esc presses (Decision 41; the owner, 2026-12-26: every window's). keyButton
+// Which "no" Esc presses (the owner's choice: the owner, 2026-12-26: every window's). keyButton
 // presses the one button marked data-key="esc", so a window may never mark two.
 
 import { render } from "@testing-library/react";

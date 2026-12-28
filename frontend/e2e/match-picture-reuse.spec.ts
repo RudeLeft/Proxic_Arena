@@ -1,4 +1,4 @@
-// A second game downloads no picture again -- spec 0052, F-0052-B and F-0052-C.
+// A second game downloads no picture again -- spec 0052, .
 //
 // Two games in a row, the same two players in the same browsers, the same
 // deck. The first game downloads each picture (the table copy, the

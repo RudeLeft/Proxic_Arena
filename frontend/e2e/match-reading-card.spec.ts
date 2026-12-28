@@ -1,9 +1,9 @@
-// The reading card -- spec 0094 (owner 2026-11-16, A · whole card, 2.6x,
+// The reading card (owner 2026-11-16, A · whole card, 2.6x,
 // lifted clear). TEST-012: in a real game, the player really slides the
 // mouse along a 7-card hand and then casts by clicking a hand card.
 //
 // A real game with the landing test deck (Forests, one-mana elves); each seat
-// is dealt a Forest and Llanowar Elves in hand (spec 0271). The first player
+// is dealt a Forest and Llanowar Elves in hand. The first player
 // to have their move with seven cards in hand slides the real mouse along the
 // hand, card by card. At each card: the reading card shows
 // that card's whole picture; the pointer is still on the hovered hand card
@@ -72,7 +72,7 @@ async function handPoints(page: Page) {
 /**
  * [handPoints] once the hand has stopped moving: read again every 250 ms
  * until two reads agree (up to 5 s). A card just drawn lifts off the
- * Library tile and the fan closes up to take it (spec 0123) -- points read
+ * Library tile and the fan closes up to take it -- points read
  * during that glide are where the cards were, not where they stop.
  */
 async function settledHandPoints(page: Page) {
@@ -259,7 +259,7 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
             expect(s.zoomed, `${where}: pointed at`).toBe("true");
             expect(s.readings, `${where}: one reading card`).toBe(1);
             expect(s.reading, `${where}: a reading card`).not.toBeNull();
-            // Spec 0170 (Standard 1, item 6): the reading card takes the
+            // The reading card takes the
             // pointer only to hand a click to its own hand card; the pointer
             // stays on the hovered card (checked below).
             expect(s.pointerEvents, `${where}: clicks go to its card`).toBe("auto");
@@ -311,7 +311,7 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
             await page.waitForTimeout(300);
             mark("forest", page);
             // Only if the Forest is still what the mouse hits there: the
-            // fan can close up between the read and the click (P11-B7). The
+            // fan can close up between the read and the click. The
             // loop reads the hand again if it did not take.
             await clickAt(page, p, page.locator(`.bf-cards button[data-object-id="${p.id}"]`));
             await page.waitForTimeout(1_200);
@@ -360,7 +360,7 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
           return out;
         });
         // At the point the reading card was measured from (the subject),
-        // only if the card is still what the mouse hits there (P11-B7).
+        // only if the card is still what the mouse hits there.
         expect(
           await clickAt(page, p, page.locator(`.bf-cards button[data-object-id="${p.id}"]`)),
           `${p.name} takes the click`,

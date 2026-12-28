@@ -1,4 +1,4 @@
-"""How a game is won and lost, decided by Forge. P6-AP.
+"""How a game is won and lost, decided by Forge.
 
     python -I scripts/lab/check-results.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 

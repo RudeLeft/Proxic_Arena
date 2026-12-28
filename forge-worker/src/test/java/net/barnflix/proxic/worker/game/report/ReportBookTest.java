@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0088 (owner 2026-11-13) -- reports that stay and gather. Q2 A: a
+ * The owner's choice: reports that stay and gather. Q2 A: a
  * report stays until its reader closes the window (no turn line clears it).
  * Q3 C: a newer report gathers the older ones; closing clears the gathered
  * set, for that reader only.
@@ -23,7 +23,7 @@ class ReportBookTest {
 
     @Test
     void aRestartForgetsEveryReportForEveryReader() {
-        // F-0102-D (Decided 1): game 1's open reports never gather into the
+        // (Decided 1) game 1's open reports never gather into the
         // RESTART window: the book is cleared, then the RESTART report made.
         ReportBook<String, String> book = new ReportBook<>();
         book.add(3, null, "Bob scried 1");
@@ -36,7 +36,7 @@ class ReportBookTest {
 
     @Test
     void aReportStaysUntilItsReaderClosesIt() {
-        // F-0088-B: Bob's Opt in Alice's end step, then Bob's turn begins.
+        // Bob's Opt in Alice's end step, then Bob's turn begins.
         ReportBook<String, String> book = new ReportBook<>();
         book.add(7, null, "Bob scried 1");
         assertEquals(List.of("Bob scried 1"), open(book, ALICE));
@@ -46,7 +46,7 @@ class ReportBookTest {
 
     @Test
     void newerReportsGatherTheOlderOnesOldestFirst() {
-        // F-0088-C: two fetch lands, then Consider.
+        // Two fetch lands, then Consider.
         ReportBook<String, String> book = new ReportBook<>();
         book.add(3, null, "Strand");
         book.add(5, null, "Delta");
@@ -56,7 +56,7 @@ class ReportBookTest {
 
     @Test
     void theWindowHoldsTheNewestAndAtMostNineOlderOnes() {
-        // Spec 0258 item 23 (Decision 125): the last 10; the two before them
+        // The owner's choice: the last 10; the two before them
         // are named in the footer, "Earlier: Ponder and Opt -- in the play log".
         List<String> twelve = List.of("Ponder", "Opt", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10");
         assertEquals(twelve.subList(2, 12), ReportBook.window(twelve));
@@ -117,7 +117,7 @@ class ReportBookTest {
 
     @Test
     void aReportThatIsOverGoesForEveryone() {
-        // F-0242-D: "Bob controls you while you search your library." when the search ends.
+        // "Bob controls you while you search your library." when the search ends.
         ReportBook<String, String> book = new ReportBook<>();
         book.add(1, null, "an older one");
         book.add(2, null, "while the search lasts");

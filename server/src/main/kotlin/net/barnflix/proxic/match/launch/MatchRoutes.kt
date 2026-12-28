@@ -20,7 +20,7 @@ import net.barnflix.proxic.web.respondError
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
-// Match routes — PHASE_06 §6.10, §6.11, §6.114.
+// Match routes
 //
 // Starting a match and finding the one you are in; also abandoning one,
 // watching a room's game, one match by id, and its pictures.
@@ -54,7 +54,7 @@ fun Route.matchRoutes(
     route("/matches") {
         matchAssetRoute(assets, artStore)
 
-        // §6.10, §6.11 — the host starts it.
+        // The host starts it.
         post {
             val body =
                 runCatching { call.receive<LaunchRequest>() }.getOrNull()
@@ -82,7 +82,7 @@ fun Route.matchRoutes(
                     }
                     tellOrLog(result.match) { matchAnnouncer.matchChanged(result.match, null, null) }
 
-                    // §6.17 — the answer is LAUNCHING. Forge starts
+                    // The answer is LAUNCHING. Forge starts
                     // behind it, and the match becomes RUNNING when
                     // it does. Waiting here would hold the request
                     // open across a JVM spawn.
@@ -95,7 +95,7 @@ fun Route.matchRoutes(
             }
         }
 
-        // §6.114 — what a page asks on load, so a refresh puts you
+        // What a page asks on load, so a refresh puts you
         // back into the match rather than outside it.
         get("/current") {
             val match = matches.activeMatchOf(callerId())
@@ -103,7 +103,7 @@ fun Route.matchRoutes(
         }
 
         /*
-         * §6.17 (TERMINATED) — the escape hatch.
+         * (TERMINATED) the escape hatch.
          *
          * A match that has stopped responding leaves its room
          * locked IN_MATCH: §6.152 means no lobby action can end
@@ -129,7 +129,7 @@ fun Route.matchRoutes(
 
             val match = matches.find(matchId)
             // A match you are not in and one that does not exist
-            // are the same answer (§4.65).
+            // are the same answer.
             if (match == null || match.participants.none { it.userId == callerId() }) {
                 return@post call.respondError(HttpStatusCode.NotFound, "MATCH_NOT_FOUND", ErrorWords.NO_GAME)
             }
@@ -151,8 +151,8 @@ fun Route.matchRoutes(
 
         watchRoute(matches, rooms, assets)
 
-        // §6.108 — participants only. Knowing a match id is not
-        // sufficient; spectators come in by room (spec 0047, above).
+        // Participants only. Knowing a match id is not
+        // sufficient; spectators come in by room (above).
         get("/{$MATCH_ID}") {
             val matchId =
                 call.parameters[MATCH_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
@@ -224,13 +224,13 @@ private suspend fun Handler.respondRefusal(error: LaunchError) {
             // issued are the same answer.
             LaunchError.SetupNotFound -> HttpStatusCode.NotFound
 
-            // §6.11 — you are allowed to ask; you are not the host.
+            // You are allowed to ask; you are not the host.
             LaunchError.HostRequired -> HttpStatusCode.Forbidden
 
             // The request was well formed and the world disagrees.
             LaunchError.AlreadyLaunched,
             LaunchError.SetupNotReady,
-            // Spec 0056 — not now; once the update is done.
+            // Not now; once the update is done.
             LaunchError.UpdateWaiting,
             -> HttpStatusCode.Conflict
 

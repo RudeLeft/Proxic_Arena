@@ -76,15 +76,15 @@ function draw(battlefield: BoardCard[]) {
     .container;
 }
 
-/** Spec 0178 -- what pointing at each piece of a card's column says, bottom up. */
+/** What pointing at each piece of a card's column says, bottom up. */
 const notes = (card: HTMLElement) =>
   [...card.querySelectorAll<HTMLElement>(".bf-badges .bf-badge-at")].map((a) => a.dataset.note);
 
 const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!;
 
-describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
-  it("F-0076-A: +1/+1 x2 and stun are 2 picture badges, 2 and 1, no word pill", () => {
+describe("counters and the Ring-bearer as pictures", () => {
+  it("+1/+1 x2 and stun are 2 picture badges, 2 and 1, no word pill", () => {
     const bears = permanent({
       power: 4,
       toughness: 4,
@@ -110,8 +110,8 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(card.textContent).not.toMatch(/\+1\/\+1|Stun/);
   });
 
-  // Spec 0265 (Decision 132 Q3 A): a rare kind is a plain counter picture, no word.
-  it("F-0076-A: a kind not drawn yet is grey with a plain counter picture", () => {
+  // The owner's choice: a rare kind is a plain counter picture, no word.
+  it("a kind not drawn yet is grey with a plain counter picture", () => {
     const lions = permanent({ counters: [{ name: "QUEST", count: 1 }] });
     const badge = cardOf(draw([lions]), lions.id).querySelector<HTMLElement>(".bf-badge")!;
     expect(badge.style.getPropertyValue("--k")).toBe(OTHER_COLOUR);
@@ -119,9 +119,9 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badge.textContent).toBe("1");
   });
 
-  // Spec 0178: the fold is "+N" (a dark round with the count), and pointing
+  // The fold is "+N" (a dark round with the count), and pointing
   // at each piece of the column says its own words (the one tooltip is gone).
-  it("F-0076-B: 4 or more kinds -- 3 badges, then '+N'; pointing says each", () => {
+  it("4 or more kinds -- 3 badges, then '+N'; pointing says each", () => {
     const angel = permanent({
       name: "Serra Angel",
       counters: [
@@ -137,7 +137,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badges.map((b) => b.dataset.counter)).toEqual(["CHARGE", "STUN", "OIL", "more"]);
     const more = badges[3]!;
     expect(more.classList.contains("bf-badge-more")).toBe(true);
-    // Spec 0257: no count on it; two folded.
+    // No count on it; two folded.
     expect(card.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("2");
     expect(card.querySelector(".bf-badges")!.getAttribute("title")).toBeNull();
     expect(notes(card)).toEqual([
@@ -157,13 +157,13 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(cardOf(draw([three]), three.id).querySelector(".bf-badge-more")).toBeNull();
   });
 
-  // Spec 0178: the Ring-bearer is a sigil now -- the ring picture, a bone rim (never gold).
-  it("F-0076-C: the Ring-bearer is the ring sigil, bone-rimmed, no word", () => {
+  // The Ring-bearer is a sigil now -- the ring picture, a bone rim (never gold).
+  it("the Ring-bearer is the ring sigil, bone-rimmed, no word", () => {
     const frodo = permanent({ name: "Frodo, Sauron's Bane", ringBearer: true });
     const card = cardOf(draw([frodo]), frodo.id);
     const ring = card.querySelector(".bf-badges .bf-mark.bf-mark-ring")!;
     expect(ring).not.toBeNull();
-    // Spec 0193: the emblem's two rounds (the dark copy under it aside).
+    // The emblem's two rounds (the dark copy under it aside).
     expect(ring.querySelectorAll(".bf-emblem > circle")).toHaveLength(2);
     expect(ring.getAttribute("data-rim")).toBe("bone");
     expect(ring.textContent).toBe("");
@@ -171,7 +171,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(notes(card)).toEqual(["Ring-bearer"]);
   });
 
-  it("F-0076-D: badges never sit under or over the state word, zZz, x N, mana or name", () => {
+  it("badges never sit under or over the state word, zZz, x N, mana or name", () => {
     const soldier = () =>
       permanent({
         name: "Soldier",
@@ -228,7 +228,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       );
     const px = 1 / 96;
     const tag = 0.07 * 1.44 + 2 * px; // .bf-pile: font 0.07, padding 0.22em, borders
-    // Spec 0178: the middle strip is sigils (MARK_H tall), centred.
+    // The middle strip is sigils (MARK_H tall), centred.
     expect(rule(".bf-strip")).toMatch(/top: 50%/);
     expect(STATE_BAND[0]).toBeLessThanOrEqual(0.5 - MARK_H / 2);
     expect(STATE_BAND[1]).toBeGreaterThanOrEqual(0.5 + MARK_H / 2);
@@ -270,7 +270,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     ) => {
       const at = stands(card);
       expect(at.length).toBeGreaterThan(0);
-      // Spec 0178: a sigil-wide square may stand level with the strip when
+      // A sigil-wide square may stand level with the strip when
       // the strip makes way (stripPlace); a counter's wider badge never.
       const strip = card.querySelector<HTMLElement>(".bf-strip");
       const stripClears =
@@ -288,12 +288,12 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
           expect(b.y >= band[1] - 1e-6 || b.top <= band[0] + 1e-6).toBe(true);
         }
       }
-      // Spec 0178: one left column, never a second.
+      // One left column, never a second.
       expect(Math.max(...at.map((b) => b.column))).toBe(0);
       return at;
     };
     // The coordinator's case: an attacking card with four kinds -- every
-    // badge whole, the strip clear. Spec 0178: one column, so one counter
+    // badge whole, the strip clear. One column, so one counter
     // below the strip and the "+N" above it.
     const corpse = permanent({
       name: "Walking Corpse",
@@ -308,7 +308,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       ],
     });
     const attacking = cardOf(draw([corpse]), corpse.id);
-    // Spec 0211 (Decision 85): tapped is the corner's tap mark; the strip holds attacking.
+    // The owner's choice: tapped is the corner's tap mark; the strip holds attacking.
     expect(attacking.querySelector(".bf-strip")!.getAttribute("data-strip")).toBe("attacking");
     const placed = clear(attacking, [STATE_BAND], BADGE_FLOOR, BADGE_ROOF);
     expect(placed).toHaveLength(2);
@@ -326,9 +326,9 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     });
     const s = cardOf(draw([sick]), sick.id);
     expect(s.querySelector(".bf-zz")).not.toBeNull();
-    // Spec 0092: the zZz's box sits above the strip. Spec 0178's one column:
+    // The zZz's box sits above the strip. Spec 0178's one column:
     // a counter at its foot, then a sigil-wide square, below the zZz; nothing
-    // covered. Spec 0211: tapped is the corner's tap mark, so no strip here.
+    // covered. Tapped is the corner's tap mark, so no strip here.
     expect(s.querySelector(".bf-strip")).toBeNull();
     expect(clear(s, [ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(2);
     // A pile: below its x N; a land: above its mana symbols.
@@ -362,7 +362,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     ).toBeNull();
   });
 
-  it("F-0076-E: pointing and the close-up keep spec 0045's words", () => {
+  it("pointing and the close-up keep spec 0045's words", () => {
     const from = [
       {
         counter: "P1P1",
@@ -378,7 +378,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     const words =
       "2 +1/+1 counters, the last from Ajani's Pridemate's trigger, when Pat gained 1 life (Soul Warden)";
     const card = cardOf(draw([mate]), mate.id);
-    // Spec 0178: each piece of the column has its own note (data-note).
+    // Each piece of the column has its own note (data-note).
     expect(notes(card)).toEqual([words.charAt(0).toUpperCase() + words.slice(1)]);
 
     const snap = {
@@ -414,7 +414,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
         onClose={vi.fn()}
       />,
     ).container;
-    // Spec 0187 -- the close-up's Counters section, one line each, capitalised.
+    // The close-up's Counters section, one line each, capitalised.
     const counters = [...closeUp.querySelectorAll(".gs-cu-section")].find(
       (s) => s.querySelector(".gs-cu-title")?.textContent === "Counters",
     )!;

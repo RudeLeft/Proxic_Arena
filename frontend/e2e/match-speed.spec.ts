@@ -1,4 +1,4 @@
-// A real game's speed, in the browser -- spec 0095 (owner 2026-11-16, item 3:
+// A real game's speed, in the browser (owner 2026-11-16, item 3:
 // "the game needs to be very snappy").
 //
 // Two players play the mono-green deck (protocol/fixtures/green-deck) until
@@ -18,16 +18,16 @@
 // updates the match socket brought; and, for idle, every repaint (Chrome's
 // own trace, "Paint" events of each page's frame).
 //
-// Budgets: SPEED_BUDGETS in e2e/speed-budgets.ts. F-0095-B: the waiting player's view of the
+// Budgets: SPEED_BUDGETS in e2e/speed-budgets.ts. The waiting player's view of the
 // glowing plate is screenshot at four moments of the glow, and again with
 // the glow as it was before 0095 (its box-shadow keyframes, put back), and
-// the two must match as F-0090-B's glow does.
+// the two must match as 's glow does.
 //
 // PROXIC_SPEED_OUT=<folder> writes every number and a screenshot of each
 // moment there; PROXIC_SPEED_PROFILE=1 adds the host page's CPU profile of
 // each moment (<cpu>x-<moment>.cpuprofile), to find where its time goes;
 // PROXIC_SPEED_TRACE=1 keeps Chrome's trace of each (<cpu>x-<moment>.trace.json),
-// with PROXIC_SPEED_TRACE_CATEGORIES's categories too (spec 0096: gpu, cc, v8...).
+// with PROXIC_SPEED_TRACE_CATEGORIES's categories too (gpu, cc, v8...).
 
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -74,7 +74,7 @@ const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const OUT = process.env.PROXIC_SPEED_OUT ?? join("test-results", "speed");
 const PROFILE = process.env.PROXIC_SPEED_PROFILE === "1";
 const TRACE = process.env.PROXIC_SPEED_TRACE === "1";
-/** Spec 0096 -- more of Chrome's trace for diagnosis (comma-separated categories), with PROXIC_SPEED_TRACE=1. */
+/** More of Chrome's trace for diagnosis (comma-separated categories), with PROXIC_SPEED_TRACE=1. */
 const TRACE_CATEGORIES = (process.env.PROXIC_SPEED_TRACE_CATEGORIES ?? "")
   .split(",")
   .map((c) => c.trim())
@@ -165,7 +165,7 @@ async function measure(
       waiting: r1(of(paints.frame).length / secs),
     };
     // A loop, not Math.min(...): a trace with PROXIC_SPEED_TRACE_CATEGORIES
-    // holds more events than a call's arguments may (RangeError, P11-C6).
+    // holds more events than a call's arguments may (RangeError).
     const t0 = trace.traceEvents.reduce((m, e) => (e.ts && e.ts < m ? e.ts : m), Infinity);
     const who = (frame: string) =>
       of(frame).map(
@@ -295,7 +295,7 @@ async function warmProfiler(p: Probe) {
 /**
  * P11-C6 follow-up (owner 2026-11-25, "Measure one page"): the game's end as
  * one player sees it. Both players' pages run in this one browser and share
- * its GPU process (spec 0096: at the end the other page's drawing held up this
+ * its GPU process (at the end the other page's drawing held up this
  * page's frame), while a player's browser draws only their own page. So the
  * other page is paused for the moment and woken only while the bot acts on it
  * ([act]); the boards it is sent, the game's end among them, wait until it is
@@ -334,13 +334,13 @@ async function guestPaused(
   }
 }
 
-// --- F-0095-B: the waiting plate's glow, as it was ------------------------------------------------
+// --- the waiting plate's glow, as it was ------------------------------------------------
 
 async function plateGlowMatches(guest: Page) {
   const plate = guest.locator(".gs-seat.gs-seat-deciding").first();
   await expect(plate, "the guest sees the host's plate glowing").toBeVisible();
   const box = (await plate.boundingBox())!;
-  // 30 px around it, on the screen: the plate stands closer than that to the top edge (spec 0250).
+  // 30 px around it, on the screen: the plate stands closer than that to the top edge.
   const top = Math.max(0, box.y - 30);
   const clip = {
     x: box.x - 30,
@@ -495,7 +495,7 @@ async function playAndTime(
     const deck = await sharedDeck(host, guest, pkg);
     // luck: every shuffle of the all-green deck reaches the big table; the
     // limits (CI_TIMINGS) were measured on shuffled games, and a dealt game
-    // times a cast moment with a third of the updates (spec 0271, As built)
+    // times a cast moment with a third of the updates (As built)
     await startAMatch(host, guest, deck);
     hostProbe = await probe(host, cpu);
     if (cpu === 4) await warmProfiler(hostProbe);
@@ -603,7 +603,7 @@ async function playAndTime(
   }
 }
 
-// Spec 0280 (Decision 156): the daily run on GitHub plays this five times and judges the
+// The owner's choice: the daily run on GitHub plays this five times and judges the
 // median of each number (ci/speed/speed-median.mjs, .github/workflows/speed-daily.yml): one game
 // on a shared machine swings too much to hold up a push. PROXIC_SPEED_JUDGE=median makes a
 // game write its numbers (speed-<cpu>x.json) and print its misses without failing on them;
@@ -621,13 +621,13 @@ function judge(rows: Row[], cpu: 1 | 4, headed: boolean) {
 // that would be timed as the game's own work.
 test.use({ trace: "off", screenshot: "off" });
 
-test.describe("a real game's speed (spec 0095)", () => {
+test.describe("a real game's speed", () => {
   test.describe.configure({ timeout: 25 * 60_000 });
   test.beforeEach(() => {
     test.skip(!existsSync(pkg), "no green deck package (CI builds it)");
   });
 
-  test("F-0095-A, F-0095-B · at real speed: frames, re-renders, idle repaints; the plate's glow as it was", async ({
+  test("at real speed: frames, re-renders, idle repaints; the plate's glow as it was", async ({
     browser,
     headless,
   }) => {
@@ -639,7 +639,7 @@ test.describe("a real game's speed (spec 0095)", () => {
       "gs-deciding-soft::after:opacity",
       "gs-deciding-strong::before:opacity",
     ]);
-    // As F-0090-B: the glow within a few levels of 255; along the edge, where
+    // As the glow within a few levels of 255; along the edge, where
     // two still shadows fading into each other meet the old animated one's
     // in-between looks, the ring on average.
     for (const d of glow!.diffs) {
@@ -649,7 +649,7 @@ test.describe("a real game's speed (spec 0095)", () => {
     }
   });
 
-  test("F-0095-A · with the CPU slowed 4x: frames, JavaScript, re-renders, idle repaints", async ({
+  test("with the CPU slowed 4x: frames, JavaScript, re-renders, idle repaints", async ({
     browser,
     headless,
   }) => {

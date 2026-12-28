@@ -1,4 +1,4 @@
-// Spec 0089 (Q1 A -- owner 2026-11-13, canvas deep2-gameflow-1113) -- the end
+// (Q1 A -- owner 2026-11-13, canvas deep2-gameflow-1113) the end
 // of the game: hold the banner, break the loser's shield, flare the winner.
 //
 // The result banner waits until the last hit has landed and the count reads
@@ -34,7 +34,7 @@ export interface Ending {
 /**
  * The game's result as the plates play it, or null (a draw, a game that
  * stopped, nobody won): read from the result the game sent, never from life
- * totals (P6-AP). A concession wins over the loss reason.
+ * totals. A concession wins over the loss reason.
  */
 export function endingOf(outcome: MatchOutcome | null, board: Snapshot | null): Ending | null {
   if (!outcome || outcome.kind !== "WINNER" || outcome.winningSeat === null || !board) return null;
@@ -67,7 +67,7 @@ export function endReady(ending: Ending, board: Snapshot, landed: boolean): bool
 }
 
 /** Never held longer than this for a board that does not come: the banner shows anyway. */
-export const END_WAIT_MAX_MS = 3000; // not paced: a limit (spec 0106)
+export const END_WAIT_MAX_MS = 3000; // not paced: a limit
 
 // The moments, in ms from the end's start (the canvas's, from the count's 0).
 

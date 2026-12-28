@@ -7,7 +7,7 @@ import java.sql.Statement
 import javax.sql.DataSource
 
 /**
- * Spec 0241 -- a database that fails at one save: any statement whose SQL
+ * A database that fails at one save: any statement whose SQL
  * holds [at] throws instead of running. Not a `SQLException`, on purpose:
  * the copies this spec replaced undid their work on that kind only.
  * With [then], that runs before each such statement instead.

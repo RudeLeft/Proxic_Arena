@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0008 — the Deck Depot's close-up and its quick-click rule, in a
+// The Deck Depot's close-up and its quick-click rule, in a
 // browser-like page without a server: fetch answers as the server would.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -14,7 +14,7 @@ import { forgetKept } from "../early/kept";
 
 // The page reads avatars from the shell's lobby connection; no socket here.
 vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
-// P11-E8: the library is kept per person.
+// The library is kept per person.
 vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: {
@@ -77,7 +77,7 @@ describe("the close-up (Z1)", () => {
     const view = render(
       <CardZoom cards={cards} index={index} onIndex={(next) => (index = next)} onClose={onClose} />,
     );
-    // The table copy until the close-up has arrived whole (spec 0015).
+    // The table copy until the close-up has arrived whole.
     expect(document.querySelector(".pa-zoom-art img")!.getAttribute("src")).toBe(cards[0]!.artUrl);
     expect(screen.getByText("Mountain")).toBeTruthy();
     expect(screen.getByText("4 copies · 1 of 3")).toBeTruthy();

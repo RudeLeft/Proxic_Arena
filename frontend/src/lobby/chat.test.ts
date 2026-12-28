@@ -1,4 +1,4 @@
-// Spec 0007 — the chat's rules, tested without a browser: reactions,
+// The chat's rules, tested without a browser: reactions,
 // runs of lines and the unread count.
 
 import { describe, expect, it } from "vitest";

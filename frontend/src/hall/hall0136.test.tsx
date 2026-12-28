@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0136 -- the ten badges and seven records from each game's numbers, on
+// The ten badges and seven records from each game's numbers, on
 // the real page from a served /api/hall: the ten medallions are on the wall,
 // each drawn from the page's own symbols, "Nobody yet" until somebody earns
 // one (games from before have no numbers: they start empty), and each new
@@ -113,8 +113,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0136 · the ten badges from each game's numbers", () => {
-  it("F-0136-C: all ten are on the wall, with their tier in words and their own drawn symbol", async () => {
+describe("the ten badges from each game's numbers", () => {
+  it("all ten are on the wall, with their tier in words and their own drawn symbol", async () => {
     await open(hall());
     for (const [key, name, tier, symbol] of NEW) {
       const medal = card(key);
@@ -133,7 +133,7 @@ describe("spec 0136 · the ten badges from each game's numbers", () => {
     expect(NEW.filter(([, , , symbol]) => older.has(symbol))).toEqual([]);
   });
 
-  it("F-0136-C: nobody has one yet -- the wall says so; a holder shows with the date", async () => {
+  it("nobody has one yet -- the wall says so; a holder shows with the date", async () => {
     await open(hall());
     expect(card("flawless").textContent).toContain("Nobody yet");
     expect(card("flawless").classList.contains("pa-hp-locked")).toBe(true);
@@ -144,7 +144,7 @@ describe("spec 0136 · the ten badges from each game's numbers", () => {
   });
 });
 
-describe("spec 0136 · the seven records from each game's numbers", () => {
+describe("the seven records from each game's numbers", () => {
   const people = peopleOf([ash, { userId: "u-dana", displayName: "Dana" }]);
   const at = "2026-12-12T21:00:00Z";
   const rec = (key: string, value: number, detail = "") => ({

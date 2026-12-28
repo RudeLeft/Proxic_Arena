@@ -1,4 +1,4 @@
-// P11-D6 (spec 0119) -- a page's game connection over a link the test controls.
+// A page's game connection over a link the test controls.
 //
 // Chrome's network emulation does not reach WebSocket frames (RUN
 // 2026-11-26, spec 0119 "inferences checked" 9), so a slow link is made
@@ -36,7 +36,7 @@ export type LinkOptions = {
   bufferBytes?: number;
   plain?: boolean;
   /**
-   * Spec 0120 -- the line is down: a new connection never gets through (it
+   * The line is down: a new connection never gets through (it
    * is closed at once, as a dead network fails it), so a page that gives up
    * and reconnects gets no further.
    * Read when each connection opens: set it, and clear it, on the options
@@ -45,7 +45,7 @@ export type LinkOptions = {
   down?: boolean;
 };
 
-/** D6's poor link (owner decision 4): 1 Mbit/s, 300 ms each way. */
+/** D6's poor link (the owner's choice): 1 Mbit/s, 300 ms each way. */
 export const POOR_LINK: LinkOptions = {
   delayMs: 300,
   bytesPerSecond: 125_000,
@@ -111,7 +111,7 @@ export class Link {
   }
 
   /**
-   * Spec 0120 -- the page goes away cleanly (a tab closed): a close frame
+   * The page goes away cleanly (a tab closed): a close frame
    * (1001, "going away") to the server, as a browser sends, then the socket ends.
    */
   goAway() {
@@ -150,7 +150,7 @@ export class Link {
   }
 
   async open(context: BrowserContext) {
-    // Spec 0120 -- the line is down: the connection never gets through.
+    // The line is down: the connection never gets through.
     if (this.options.down) {
       this.finish(1011, "the line is down");
       return;
@@ -315,7 +315,7 @@ export class Link {
     this.toPage += 1;
     const text = data.toString("utf8");
     const head = text.slice(0, 80);
-    // P11-D6 (spec 0119) -- a quiet line's beat is not a game message (it still reaches the page).
+    // A quiet line's beat is not a game message (it still reaches the page).
     if (!head.includes('"MATCH_BEAT"')) this.at.push(Date.now());
     if (head.includes('"MATCH_SNAPSHOT"') || head.includes('"MATCH_DELTA"')) {
       this.whole.take(text);
@@ -371,8 +371,7 @@ export class Link {
 /**
  * The newest board a page was sent over all its [links] (each connection's
  * own `whole.last`), newest link first, or null. A connection that came back
- * holding the newest board is sent no board at all (spec 0119,
- * `firstBoards`' Resume.Newest), so the newest link alone can have none while
+ * holding the newest board is sent no board at all (`firstBoards`' Resume.Newest), so the newest link alone can have none while
  * the page draws, correctly, the board the link before it sent.
  */
 export function newestSent(
@@ -419,7 +418,7 @@ export async function serverBoard(
 ): Promise<Record<string, unknown>> {
   const target = new URL(url);
   target.searchParams.delete("deltas");
-  // P11-D6 (spec 0119) -- a fresh connection, never a resume (that may send no board at all).
+  // A fresh connection, never a resume (that may send no board at all).
   target.searchParams.delete("resume");
   const origin = `http://${target.host}`;
   const cookie = (await context.cookies(origin)).map((c) => `${c.name}=${c.value}`).join("; ");

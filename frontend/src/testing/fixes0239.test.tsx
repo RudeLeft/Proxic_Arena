@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0239 (Phase 12 Decision 103) -- what outlives its game or its player:
+// The owner's choice: what outlives its game or its player:
 // the last game's chat (G20) and the last person's bug-report log (G21); and a
 // sigil's note that outlived its sigil (G18), tabs by the arrow keys (G22).
 
@@ -22,7 +22,7 @@ const { reduceLobby } = await import("../lobby/reduce");
 const { useSigilPointing } = await import("../battlefield/sigils/SigilParts");
 const { arrowKeys } = await import("../ui/arrowKeys");
 
-describe("F-0239-V · G20: the last game's chat goes with its game", () => {
+describe("G20: the last game's chat goes with its game", () => {
   const line = { id: "l-1", from: { userId: "u-2", displayName: "Bob" }, text: "gg", sentAt: "" };
   const playing = {
     ...EMPTY_LOBBY,
@@ -62,7 +62,7 @@ describe("F-0239-V · G20: the last game's chat goes with its game", () => {
   });
 });
 
-describe("F-0239-W · G21: the bug-report log goes with its person", () => {
+describe("G21: the bug-report log goes with its person", () => {
   afterEach(() => clearLog());
   function Buttons() {
     const auth = useAuth();
@@ -100,7 +100,7 @@ describe("F-0239-W · G21: the bug-report log goes with its person", () => {
   });
 });
 
-describe("F-0239-X · G18: a sigil's note goes with its sigil", () => {
+describe("G18: a sigil's note goes with its sigil", () => {
   function Card() {
     const [there, setThere] = useState(true);
     const { pointed, on } = useSigilPointing();
@@ -121,7 +121,7 @@ describe("F-0239-X · G18: a sigil's note goes with its sigil", () => {
   });
 });
 
-describe("F-0239-Y · G22: tabs by the arrow keys", () => {
+describe("G22: tabs by the arrow keys", () => {
   it("in the chat's own window too: the keyboard is that document's", () => {
     const frame = document.body.appendChild(document.createElement("iframe"));
     const own = frame.contentDocument!;

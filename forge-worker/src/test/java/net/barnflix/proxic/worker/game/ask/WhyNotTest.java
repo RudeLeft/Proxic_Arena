@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Spec 0108, item 11 -- why a spell with nothing to target is not offered, in Forge's own target words. */
+/** Why a spell with nothing to target is not offered, in Forge's own target words. */
 class WhyNotTest {
 
     @Test
@@ -15,7 +15,7 @@ class WhyNotTest {
                 WhyNot.noTargetWords("Select target Vampire, Werewolf, or Zombie"));
         assertEquals("There's no creature you control to target.",
                 WhyNot.noTargetWords("Select target creature you control"));
-        // Forge's script shorthand said in words first (spec 0057).
+        // Forge's script shorthand said in words first.
         assertEquals("There's no nonland permanent to target.",
                 WhyNot.noTargetWords("Select target Permanent.nonLand"));
     }

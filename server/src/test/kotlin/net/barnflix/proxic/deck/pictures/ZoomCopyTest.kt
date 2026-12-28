@@ -10,8 +10,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0015, 0051 and 0121 -- the copy: the picture scaled, its see-through
- * corners in the border colour, handed to the WebP encoder. Spec 0165: the
+ * The copy: the picture scaled, its see-through
+ * corners in the border colour, handed to the WebP encoder. The
  * JPEG writer is gone, and the close-up is always the original.
  */
 class ZoomCopyTest {

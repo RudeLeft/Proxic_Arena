@@ -1,4 +1,4 @@
-// The Belt and the purge on the Admin page (spec 0048): their requests, and what a purge will delete, in words.
+// The Belt and the purge on the Admin page: their requests, and what a purge will delete, in words.
 
 import { gameDate } from "../base/dates";
 import { andList, counted } from "../base/words";
@@ -62,10 +62,10 @@ export const previewPurge = (scope: PurgeScope, fetchFn: typeof fetch = fetch) =
 export const purge = (scope: PurgeScope, confirm: string, fetchFn: typeof fetch = fetch) =>
   adminAct("/api/admin/purge", "POST", { ...scope, confirm }, countsOf, fetchFn);
 
-/** "Nov 1" from "2026-11-01" (spec 0232: the game's one date style, month first). */
+/** "Nov 1" from "2026-11-01" (the game's one date style, month first). */
 export const dayText = (date: string) => gameDate(`${date}T12:00:00Z`, { utc: true });
 
-/** Spec 0048 — what a purge will delete, in one sentence. */
+/** What a purge will delete, in one sentence. */
 export function purgeText(scope: PurgeScope, counts: PurgeCounts, who = "This player"): string {
   switch (scope.scope) {
     case "player": {

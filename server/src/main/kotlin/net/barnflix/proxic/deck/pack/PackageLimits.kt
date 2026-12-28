@@ -1,7 +1,7 @@
 package net.barnflix.proxic.deck.pack
 
 /**
- * Deck package resource limits — PHASE_02 §2.30, §2.31.
+ * Deck package resource limits
  *
  * §2.30 says to measure real exports and leave a safety margin, and
  * explicitly not to pick arbitrary tiny values. These come from the
@@ -25,9 +25,9 @@ object PackageLimits {
      * Largest accepted upload.
      *
      * A 65-card deck of entirely distinct cards is ~65 images at
-     * ~1.1 MB, so ~70 MB is a plausible honest maximum. (Spec 0051: a
+     * ~1.1 MB, so ~70 MB is a plausible honest maximum. (a
      * 100-card deck sends light JPEGs: planned at about 22 MB, measured
-     * 30.3 MB with its art crops (F-0051-G); the limit stays for
+     * 30.3 MB with its art crops; the limit stays for
      * PNG packages from older Deck Builders.) 150 MB is
      * roughly double that: generous enough that a legitimate deck is
      * never refused, small enough that filling a disk takes
@@ -53,7 +53,7 @@ object PackageLimits {
     const val MAX_COMPRESSION_RATIO: Double = 10.0
 
     /**
-     * One deck list and its pictures, plus margin. Spec 0051: 100 cards,
+     * One deck list and its pictures, plus margin. 100 cards,
      * their back faces, tokens, and an art crop for each -- up to
      * [MAX_IMAGE_COUNT] pictures.
      */
@@ -71,7 +71,7 @@ object PackageLimits {
     const val MAX_DECK_TEXT_BYTES: Long = 1L * 1024 * 1024
 
     /**
-     * Spec 0051: 100 distinct cards is the format maximum. Each may bring
+     * 100 distinct cards is the format maximum. Each may bring
      * a picture, a back face's and an art crop of each, and tokens bring
      * theirs: about 450 at the very most. (200 when decks were 65 cards
      * and art crops did not exist.)

@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import type { Snapshot, SnapshotPassing } from "../../match/board";
 import { T } from "../look/lookValues";
 
-/** Spec 0002 — how long nobody must be asked before the rail says "Resolving…". */
-const RESOLVING_AFTER_MS = T[500]; // not paced: a wait (spec 0106)
+/** How long nobody must be asked before the rail says "Resolving…". */
+const RESOLVING_AFTER_MS = T[500]; // not paced: a wait
 
 /**
- * Spec 0002 — true once nobody has been asked for [RESOLVING_AFTER_MS]:
+ * True once nobody has been asked for [RESOLVING_AFTER_MS]:
  * questions follow each other in milliseconds, and saying "Resolving…"
  * for each gap would flicker.
  */
@@ -25,7 +25,7 @@ export function useResolving(asking: { seat: number | null } | null): boolean {
 }
 
 /**
- * Spec 0097, item 2 -- the viewer's own turn being passed for them, from the
+ * The viewer's own turn being passed for them, from the
  * board: only while it is still that turn and theirs. Null otherwise (a
  * spectator never).
  */
@@ -36,7 +36,7 @@ export function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | nu
 }
 
 /**
- * Spec 0124 (Q2 "Bob's move") -- the other player is acting during your turn:
+ * (Q2 "Bob's move") the other player is acting during your turn:
  * they are being asked something, or something is on the stack (theirs, or
  * a trigger resolving). "Passing" then gives way to the waiting line.
  */
@@ -48,7 +48,7 @@ export function othersMove(
   return board.stack.length > 0 || (asking?.seat != null && asking.seat !== mySeat);
 }
 
-/** Spec 0002 — the last seat the server said was asked. */
+/** The last seat the server said was asked. */
 export function useLastAsked(asking: { seat: number | null } | null): number | null {
   const [last, setLast] = useState<number | null>(null);
   const seat = asking?.seat ?? null;

@@ -6,7 +6,7 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-// Seasons — spec 0018 H3; spec 0142 (owner 2026-12-03): two months.
+// Seasons (owner 2026-12-03): two months.
 //
 // A season is a calendar month by the server's clock, up to November 2026;
 // from December 2026 it is two calendar months (Dec-Jan, Feb-Mar, Apr-May,
@@ -37,7 +37,7 @@ class Seasons(
             .toInstant()
 
     /**
-     * The season's games that ended by [until]. Spec 0142: by the season's
+     * The season's games that ended by [until]. By the season's
      * first and last moments, not each game's month (a request reads this, so
      * it stays one comparison per game: HallMeasure).
      */
@@ -60,14 +60,14 @@ class Seasons(
         const val RANKED = 5
 
         /**
-         * Spec 0142 -- the first two-month season begins with this month
+         * The first two-month season begins with this month
          * (December 2026 + January 2027). Every month before it is a
          * one-month season, exactly as before, so Past seasons and the
          * badges earned in them do not change.
          */
         val TWO_MONTHS_FROM: YearMonth = YearMonth.of(2026, 12)
 
-        /** Spec 0142 -- a season's length in months from [TWO_MONTHS_FROM] on. */
+        /** A season's length in months from [TWO_MONTHS_FROM] on. */
         const val MONTHS = 2
 
         /** The first month of the season [month] is in. */

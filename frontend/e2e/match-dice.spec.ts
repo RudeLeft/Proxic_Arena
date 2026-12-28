@@ -1,4 +1,4 @@
-// Phase 9 W-17 (Amendment 19, owner 2026-11-05) -- dice, rolls and the
+// The owner's choice: dice, rolls and the
 // Un-set choices, in a real game on the real server.
 //
 // What the game sends was proven by the Mechanics Lab (check-dice: each
@@ -43,8 +43,8 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     client = ws;
     const server = ws.connectToServer();
     server.onMessage((message) => {
-      // P11-D3: kept whole, so the boards made from it below are whole boards.
-      // P11-D4: a delta too, and the page is handed the whole board (it takes
+      // Kept whole, so the boards made from it below are whole boards.
+      // A delta too, and the page is handed the whole board (it takes
       // one at any time), so a board said again below never meets a delta
       // built on the server's board instead of the one this test sent.
       if (typeof message === "string" && /"MATCH_(SNAPSHOT|DELTA)"/.test(message)) {
@@ -195,7 +195,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     await expect(die.locator(".gs-die-cube .gs-die-face")).toHaveCount(6);
     const dieBox = (await die.boundingBox())!;
     // Beside the card on the stack: touching its left edge, not elsewhere.
-    // Spec 0066: the ability rises out of Ebony Fly to its place on the
+    // The ability rises out of Ebony Fly to its place on the
     // stack (RISE_MS, 650 ms paced) while the die tumbles out beside that place -- the
     // card is measured where it lands, once its rise is over.
     const stackCard = panel.locator('[data-zone="stack"][data-object-id="stack:14"]');
@@ -317,7 +317,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     });
     const sprocket = window(/^Put Goblin Slingshot on a sprocket$/i);
     await expect(sprocket.locator(".gs-place")).toHaveText([
-      /Cranks next turn, empty/i, // spec 0172: no ' · ' inside a sentence
+      /Cranks next turn, empty/i, // No ' · ' inside a sentence
       /Cranks in 2 turns, empty/i,
       /Cranks in 3 turns, Goblin Slingshot/i,
     ]);

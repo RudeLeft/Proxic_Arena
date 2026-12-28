@@ -1,4 +1,4 @@
-// Concede and Abandon, in the browser — PHASE_07 §7.55, P7-T.
+// Concede and Abandon, in the browser.
 //
 // Concede is FORGE's concession: a real loss, and Forge names the
 // winner. Abandon stays, for a stuck or broken game, and has no winner.
@@ -66,7 +66,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
   const { host, guest } = await twoPlayers(browser);
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
-    // Spec 0134 (F-0134-A in a real game): the Hall before the concession.
+    // (in a real game) the Hall before the concession.
     const before = await hallOf(guest);
     // luck: conceded at the first decision, whoever holds it
     await startAMatch(host, guest, deckName);
@@ -76,11 +76,11 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
 
     const menu = matchPanel(host);
 
-    // Chat opens from Chat & Log beside List choices (spec 0256). The guest
+    // Chat opens from Chat & Log beside List choices. The guest
     // says something, and the host's button counts it until the host opens it.
     await expect(chatButton(host)).toHaveText("Chat & Log");
     const guestChat = await openChatOn(guest, /^Chat/);
-    // Spec 0013 — the game's own chat, not the lobby's.
+    // The game's own chat, not the lobby's.
     await guestChat.getByPlaceholder("Type a message…").fill("good game");
     await guestChat.getByRole("button", { name: "Send" }).click();
     await expect(chatButton(host)).toHaveText("Chat & Log1", { timeout: 15_000 });
@@ -90,7 +90,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await expect(chat).toContainText("good game");
     const box = await chat.boundingBox();
     expect(box?.x ?? 99, "the chat should open on the left").toBeLessThan(10);
-    // Spec 0262 (A-07): the cross says what it does in the note a player sees on it.
+    // The cross says what it does in the note a player sees on it.
     const closeChat = chat.locator('[data-hover-note="Close the chat"]');
     expect(await noteOf(host, closeChat)).toEqual({
       title: "Close the chat",
@@ -107,7 +107,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });
     await menu.getByRole("button", { name: "Concede" }).click();
     // It asks first, and keeping playing changes nothing.
-    // Spec 0242: in the shared game window, naming who wins; the gold button,
+    // In the shared game window, naming who wins; the gold button,
     // Escape and Enter each keep playing.
     const ask = menu.locator(".gs-end-ask").filter({ hasText: "Concede This Game?" });
     for (const keep of ["button", "Escape", "Enter"]) {
@@ -126,12 +126,12 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await host.screenshot({ path: "test-results/seen/conceded-host.png", fullPage: true });
     await guest.screenshot({ path: "test-results/seen/conceded-guest.png", fullPage: true });
 
-    // Phase 9 W-24: the banner says it once, and can be put away to look
+    // The banner says it once, and can be put away to look
     // at the board; the column's button then goes back to the room.
     const banner = guest.locator(".gs-over");
     await expect(banner.getByRole("heading", { name: "You Won" })).toBeVisible();
     await expect(banner.locator(".gs-over-why")).toHaveText(
-      new RegExp(`^${testUser} conceded\\. Turn \\d+\\.$`), // spec 0172: whole sentences
+      new RegExp(`^${testUser} conceded\\. Turn \\d+\\.$`), // Whole sentences
     );
     await expect(
       host.locator(".gs-over").getByRole("heading", { name: `${secondUser} Won` }),
@@ -145,7 +145,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await guest.getByRole("button", { name: /^Back to the room/i }).click();
     await expect(guest).toHaveURL(/\/play$/);
 
-    // Spec 0134 (owner decision 2): the concession counts for the winner's
+    // The owner's choice: the concession counts for the winner's
     // wins and the latest results, but for no record.
     await expect
       .poll(async () => (await hallOf(guest)).wins, { timeout: 30_000 })
@@ -158,7 +158,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
       .getByRole("link", { name: "Hall of Champions", exact: true })
       .click();
     await guest.getByRole("button", { name: "Latest", exact: true }).click();
-    // Spec 0141: each result is a card -- W, the winner's face, the line, then turn and when.
+    // Each result is a card -- W, the winner's face, the line, then turn and when.
     const latest = guest.locator(".pa-hp-tab-body li").first();
     await expect(latest.locator(".pa-hp-lt-mark")).toHaveText("W");
     await expect(latest.locator("b")).toHaveText(`${secondUser} beat ${testUser}`);
@@ -186,7 +186,7 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
     await ask.getByRole("button", { name: "End the Game" }).click();
 
     for (const page of [host, guest]) {
-      // Spec 0050 — a card: the title, and what it means.
+      // A card: the title, and what it means.
       await expect(noticeCard(page, "The game was abandoned")).toContainText(
         "Nobody won it, and the room is open again.",
         { timeout: 60_000 },

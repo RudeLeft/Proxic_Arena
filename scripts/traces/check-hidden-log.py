@@ -1,4 +1,4 @@
-"""Spec 0064 -- the play log names nothing a seat may not see, over whole games.
+"""The play log names nothing a seat may not see, over whole games.
 
     python -I scripts/traces/check-hidden-log.py <trace.jsonl>...
 
@@ -12,7 +12,7 @@ applied (HID-001, HID-002):
             have named by then (any zone, its own hand, otherHands, the
             stack, the card being cast, what Forge showed it in a reveal
             or a report) -- the log can't be the first to name a card.
-            One exception (spec 0200): a card put into a graveyard and
+            One exception: a card put into a graveyard and
             out again in the same revision (Cantankerous Keepers mills
             four and takes the Elves back) was public in between, yet no
             snapshot showed it there. It may be named when, in that
@@ -29,8 +29,8 @@ applied (HID-001, HID-002):
             unknown (face down to it) is named by a line
   timing    every line arrives in the snapshot of the revision it carries,
             never in an earlier one: the board shows the event first or
-            with it (HID-005); the one exception is the public log (seat 0,
-            spec 0067): its first snapshot to a spectator carries the lines
+            with it (HID-005); the one exception is the public log (seat 0)
+            : its first snapshot to a spectator carries the lines
             kept while nobody watched, each from an earlier revision
   seats     lines are numbered per seat without gaps; the public log
             (seat 0) is checked against seat 0's public snapshots like any
@@ -91,7 +91,7 @@ def own_name(name):
 
 
 def through_graveyard(boards, seat):
-    """Spec 0200 -- names of cards that went into a graveyard in this revision (public there,
+    """Names of cards that went into a graveyard in this revision (public there,
     CR 400.2), each as a board of the revision names the card its own `moves` put there, while
     [seat]'s own `moves` show a card going into that same graveyard. Cantankerous Keepers mills
     four and takes the Elves back in one revision: no snapshot shows them in the graveyard."""

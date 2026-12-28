@@ -1,4 +1,4 @@
-// Spec 0095 -- props compared by what they hold, for React.memo: a change
+// Props compared by what they hold, for React.memo: a change
 // elsewhere on the board (a new board object with this card unchanged) does
 // not redraw this part. Plain objects and arrays are compared by their
 // contents, a few levels down; functions, elements and anything else by
@@ -29,7 +29,7 @@ function same(a: unknown, b: unknown, depth: number): boolean {
 }
 
 /**
- * Spec 0096 -- two keys of a drawing the same, by contents (as above, a level
+ * Two keys of a drawing the same, by contents (as above, a level
  * deeper: a key holds the card, which holds its counters).
  */
 export function sameContent(a: unknown, b: unknown): boolean {

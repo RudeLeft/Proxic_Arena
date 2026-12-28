@@ -1,4 +1,4 @@
-// The match, as DATA — PHASE_06 §6.99–§6.104, §6.110–§6.113: what the page
+// The match, as DATA: what the page
 // holds of a game, and how each server message changes it.
 //
 // UI-free, like lobby/state.ts and decks.ts, and for the same reason:
@@ -13,7 +13,7 @@
 // and never answers on the player's behalf. It renders the
 // question the server sent and sends back the answer the player
 // picked. A client that filtered its own options would be a
-// second rules engine (§6.50), and a second rules engine is a
+// second rules engine, and a second rules engine is a
 // disagreement waiting to happen.
 
 import { asTexts, asText } from "../base/read";
@@ -37,7 +37,7 @@ const RECENT_KEPT = 50;
 
 export interface MatchState {
   connection: MatchConnection;
-  /** Your own seat, as the server greeted you (§6.110). */
+  /** Your own seat, as the server greeted you. */
   seat: number | null;
   /** What Forge is waiting for, or null when it is not waiting on you. */
   decision: Decision | null;
@@ -51,12 +51,12 @@ export interface MatchState {
    */
   awaiting: number | null;
   /**
-   * Spec 0239 (G1) -- the question whose answer was on its way when the
+   * The question whose answer was on its way when the
    * connection went: asked again by the same id, the answer never got there.
    */
   lostAnswer?: number | null;
   /**
-   * Spec 0239 (G1) -- answers that did not take (refused, or lost with the
+   * Answers that did not take (refused, or lost with the
    * connection), counted: the question on screen is the player's to answer
    * again, and whatever the page still meant to answer after it is dropped.
    */
@@ -79,92 +79,92 @@ export interface MatchState {
    */
   recent?: Snapshot[];
   /**
-   * PHASE_07 §7.55 — a concession: "SENT" once the server has passed
+   * A concession: "SENT" once the server has passed
    * it to Forge (the game's end follows), or why it was not taken.
    */
   concession: string | null;
   /**
-   * Spec 0054 — "End the game" for an away player: "SENT" once the server
+   * "End the game" for an away player: "SENT" once the server
    * took it (the game's end follows), or why it was not.
    */
   awayEnd?: string | null;
   /**
-   * Spec 0002 — who the server says is being asked: `{ seat: null }`
+   * Who the server says is being asked: `{ seat: null }`
    * when nobody is and the rules engine is working; null before it has
    * said (an older server never does, and the screen then guesses from
-   * priority as it used to). Phase 9 Amendment 21 -- `doing`: the server's
-   * word for what they are doing ("Splitting the cards"). Spec 0173
-   * (Decision 39) -- `subject`: what everyone can see they are choosing
+   * priority as it used to). `doing`: the server's
+   * word for what they are doing ("Splitting the cards").
+   * The owner's choice: `subject`: what everyone can see they are choosing
    * for ("card:N" on the battlefield, "stack:N", or "casting"), named and
    * ringed from this reader's own board; absent for anything hidden.
    */
   asking: { seat: number | null; doing?: string | null; subject?: string | null } | null;
-  /** Spec 0047 -- how many people are watching (players are told). */
+  /** How many people are watching (players are told). */
   watching: number;
-  /** Spec 0067 -- who is watching, by display name (players are told). */
+  /** Who is watching, by display name (players are told). */
   watchers?: string[];
   /**
-   * Spec 0067 -- the game is over, as the server told a SPECTATOR on this
+   * The game is over, as the server told a SPECTATOR on this
    * socket (players hear it as the lobby's MATCH): its status and result,
    * by seat. Null until then.
    */
   ended?: MatchEnding | null;
   /**
-   * Spec 0054 -- minutes the other player is offline before "End the
+   * Minutes the other player is offline before "End the
    * game" is offered: the server's setting, from the greeting.
    */
   awayMinutes: number;
   /**
-   * Spec 0056 — the server said it is stopping under this game (an update):
+   * The server said it is stopping under this game (an update):
    * the game cannot be finished, and the screen says so plainly.
    */
   serverStopping?: boolean;
   /**
-   * Spec 0064 -- this seat's play log, oldest first, as far as it has come
+   * This seat's play log, oldest first, as far as it has come
    * (each line says which board it came with; the screen holds back a line
    * until that board is on the table).
    */
   playLog?: PlayLogLine[];
   /**
-   * P11-D3 -- the history lists (payments, rolls) as the board this
+   * The history lists (payments, rolls) as the board this
    * page last took had them: a board sends only the entries the page lacks.
    */
   history?: HeldHistory;
   /**
-   * P11-D4 -- the BASE: the last whole board this page took, as sent (after
+   * The BASE: the last whole board this page took, as sent (after
    * the history is rebuilt, before `asSnapshot`). A MATCH_DELTA builds on it.
    * Kept apart from `board`: MATCH_STEP moves the board shown, never this.
    */
   base?: Record<string, unknown> | null;
   /**
-   * P11-D4 -- a delta did not fit (it builds on a board this page does not
+   * A delta did not fit (it builds on a board this page does not
    * have): the page has asked for a full board and drops deltas until one
-   * comes. The table stays as it is meanwhile (owner decision 3: nothing shown).
+   * comes. The table stays as it is meanwhile (the owner's choice: nothing shown).
    */
   resync?: boolean;
   /**
-   * P11-D6 (spec 0119) -- boards that came late (a stall) or were sent again
+   * Boards that came late (a stall) or were sent again
    * on a resume (MATCH_CATCHUP), not yet drawn: the screen replays them or
    * jumps to now (battlefield/board/catchUp.ts). `board` is the newest meanwhile.
    */
   catchUp?: CatchUp | null;
   /**
-   * P11-D6 (spec 0119; owner answer 4) -- nothing heard on an open
+   * (owner answer 4) nothing heard on an open
    * connection for SILENCE_MS: the screen says "Reconnecting to the game…"
    * after its usual settle (about 6.5 s in all).
    */
   stalled?: boolean;
   /**
-   * Spec 0120 -- the game is paused: each dropped seat (a player's game
+   * The game is paused: each dropped seat (a player's game
    * connection is down), by seat. Times are this page's clock (ms). Empty or
    * absent: the game is live. Told again on every connection (the greeting).
    */
   paused?: Readonly<Record<number, SeatPaused>>;
-  /** Spec 0120 (Q4 B) -- the last seat back (MATCH_RESUMED) and when (this page's ms). */
+  /** The last seat back (MATCH_RESUMED) and when (this page's ms). */
   resumed?: { seat: number; at: number } | null;
 }
 
-/** Spec 0120 -- one dropped seat, as MATCH_PAUSED said it (in this page's time). */
+/** One dropped seat, as MATCH_PAUSED said it (in this page's time). */
 export interface SeatPaused {
   /** Which drop this is: the server's own `since`, the same in every message about it. */
   key: number;
@@ -176,7 +176,7 @@ export interface SeatPaused {
   back: boolean;
 }
 
-/** P11-D6 (spec 0119) -- what the page is catching up on (catchUpQueue.ts `arrive`, catchUp.ts). */
+/** What the page is catching up on (catchUpQueue.ts `arrive`, catchUp.ts). */
 export interface CatchUp {
   /** The boards not yet drawn, oldest first. */
   boards: Snapshot[];
@@ -198,7 +198,7 @@ export interface CatchUp {
   tail?: number;
 }
 
-/** Spec 0067 -- how a game ended, told to a spectator (MATCH_ENDED). */
+/** How a game ended, told to a spectator (MATCH_ENDED). */
 interface MatchEnding {
   matchId: string | null;
   status: string;
@@ -223,10 +223,10 @@ export const EMPTY_MATCH: MatchState = {
 /**
  * A whole board in (a MATCH_SNAPSHOT's, or one a MATCH_DELTA rebuilt), as
  * the worker made it: the play log merged, then the board taken unless it is
- * older than the one shown. P11-D4: it becomes the base too.
+ * older than the one shown. It becomes the base too.
  */
 function takeBoard(state: MatchState, raw: unknown, history: HeldHistory): MatchState {
-  // Spec 0064 -- the play log first: a stale board (a reconnect's stored
+  // The play log first: a stale board (a reconnect's stored
   // one) still brings the log's history, which the page keeps by number.
   const lines = asPlayLog(
     typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>)["playLog"] : null,
@@ -234,7 +234,7 @@ function takeBoard(state: MatchState, raw: unknown, history: HeldHistory): Match
   if (lines.length > 0) state = { ...state, playLog: mergePlayLog(state.playLog ?? [], lines) };
   const board = asSnapshot(raw);
   if (!board) return state;
-  // §6.41 — the revision is monotonic, so an older snapshot
+  // The revision is monotonic, so an older snapshot
   // arriving late must not overwrite a newer one. Frames are
   // ordered on one socket, but a reconnect sends the stored
   // snapshot while the live one may already be in flight.
@@ -264,7 +264,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
   const type = typeof message["type"] === "string" ? message["type"] : "";
 
   switch (type) {
-    // Spec 0056 — no words come with it: the screen has them.
+    // No words come with it: the screen has them.
     case "SERVER_STOPPING":
       return { ...state, serverStopping: true, decision: null, awaiting: null };
 
@@ -276,22 +276,22 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
         ...state,
         connection: "open",
         stalled: false,
-        // Spec 0120 -- a new connection is told every pause under way again, after its hello.
+        // A new connection is told every pause under way again, after its hello.
         paused: {},
-        // P11-D6 -- a new connection: nothing more comes from the last one's catch-up.
+        // A new connection: nothing more comes from the last one's catch-up.
         ...(state.catchUp ? { catchUp: { ...state.catchUp, missed: 0 } } : {}),
         seat,
         ...(away !== null && away > 0 ? { awayMinutes: away } : {}),
       };
     }
 
-    // Spec 0047 -- how many people are watching this game; spec 0067 -- and who.
+    // How many people are watching this game; and who.
     case "WATCHING": {
       const names = asTexts(message["names"]);
       return { ...state, watching: asNumber(message["count"]) ?? 0, watchers: names };
     }
 
-    // Spec 0067 -- the game is over (to a spectator): who won and why, by
+    // The game is over (to a spectator): who won and why, by
     // seat. The socket is closed after it; nothing more is asked.
     case "MATCH_ENDED": {
       const status = asText(message["status"]);
@@ -310,11 +310,11 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     }
 
     case "MATCH_SNAPSHOT": {
-      // P11-D3 -- the history lists come once: the whole board first, from
+      // The history lists come once: the whole board first, from
       // the lists this page holds (history.ts), so everything below reads
       // the board the worker made.
       const whole = withHistory(state.history, message["state"]);
-      // P11-D4 -- a full board is taken at any time, and ends a wait for one.
+      // A full board is taken at any time, and ends a wait for one.
       return takeBoard(
         state.resync ? { ...state, resync: false } : state,
         whole.state,
@@ -322,7 +322,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       );
     }
 
-    // P11-D4 -- only what changed since the board this page was last sent.
+    // Only what changed since the board this page was last sent.
     case "MATCH_DELTA": {
       // Waiting for a full board: deltas are dropped until it comes.
       if (state.resync) return state;
@@ -353,7 +353,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       return takeBoard(state, whole.state, whole.history);
     }
 
-    // P11-D6 (spec 0119) -- a resume: the next `count` updates are the ones missed.
+    // A resume: the next `count` updates are the ones missed.
     case "MATCH_CATCHUP": {
       const count = asNumber(message["count"]);
       if (count === null || count <= 0) return state;
@@ -361,7 +361,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       return { ...state, catchUp: { ...now, missed: now.missed + count } };
     }
 
-    // P11-D6 (spec 0119) -- a quiet line's beat: the board this connection
+    // A quiet line's beat: the board this connection
     // was sent last. A page holding an older one (a board lost on the way)
     // asks for the whole board (D4's way back); otherwise nothing.
     case "MATCH_BEAT": {
@@ -376,7 +376,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     }
 
     case "MATCH_STEP": {
-      // PHASE_07 AMENDMENT 13 — the game passed through a step nobody is
+      // The game passed through a step nobody is
       // asked at: the step bar moves; the cards stay as the last board
       // has them (the next board comes with the next question).
       const step = message["state"];
@@ -401,7 +401,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       const decision = asDecision(message);
       if (!decision) return state;
       const { decisionId } = decision;
-      // Spec 0239 (G8) -- the same question again on the same connection
+      // The same question again on the same connection
       // (a full board asked for): its answer is still on its way, and the
       // server replies to it.
       if (state.awaiting === decisionId) return { ...state, decision };
@@ -416,7 +416,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
           ? {}
           : {
               lostAnswer: null,
-              // Spec 0239 (G1) -- asked again: the answer never got there.
+              // Asked again: the answer never got there.
               untaken: (state.untaken ?? 0) + (state.lostAnswer === decisionId ? 1 : 0),
             }),
       };
@@ -444,7 +444,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     }
 
     case "MATCH_ASKING": {
-      // Spec 0002 — a seat, or null for nobody; anything else is ignored.
+      // A seat, or null for nobody; anything else is ignored.
       const seat = message["seat"];
       if (seat === null) return { ...state, asking: { seat: null } };
       const asked = asNumber(seat);
@@ -492,7 +492,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     case "AWAY_END_REFUSED":
       return { ...state, awayEnd: asText(message["reason"]) ?? "REFUSED" };
 
-    // Spec 0120 -- a player's game connection dropped (or is back and catching up).
+    // A player's game connection dropped (or is back and catching up).
     case "MATCH_PAUSED": {
       const seat = asNumber(message["seat"]);
       const since = asNumber(message["since"]);
@@ -525,11 +525,11 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
 
     case "DECISION_REFUSED": {
       const decisionId = asNumber(message["decisionId"]);
-      // Spec 0239 (G8) -- about a question no longer on screen: it says
+      // About a question no longer on screen: it says
       // nothing on the next one, and leaves that one's answer on its way.
       if (decisionId === null || state.decision?.decisionId !== decisionId) return state;
       const untaken = (state.untaken ?? 0) + 1;
-      // Spec 0120 -- refused because the game is paused: quietly (the pause's
+      // Refused because the game is paused: quietly (the pause's
       // own look is the answer), and the question stays for when it goes on.
       if (message["reason"] === "PAUSED") return { ...state, awaiting: null, untaken };
       // The question STAYS. A refusal means the answer did not
@@ -548,7 +548,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
   }
 }
 
-/** P11-D6 (spec 0119) -- a catch-up starting now: from the board on the table and the log as it is. */
+/** A catch-up starting now: from the board on the table and the log as it is. */
 export function beginCatchUp(state: MatchState): CatchUp {
   const log = state.playLog ?? [];
   return {

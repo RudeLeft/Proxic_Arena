@@ -7,7 +7,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0272 (Phase 13 P13-03; Decisions 140, 149) -- working decks: every deck
+// The owner's choice (Phase 13 P13-03): working decks: every deck
 // a player is building in the Deck Builder, finished or not, kept on the
 // server (V054__working_decks.sql) until the player deletes it.
 //
@@ -150,7 +150,7 @@ class WorkingDecks(
         }
 
     /**
-     * Edit on one's own Depot deck (Decision 149 Q1): its working deck,
+     * Edit on one's own Depot deck (the owner's choice): its working deck,
      * made from the deck's lines the first time and reopened after. Null
      * when [owner] does not own [deckId].
      */
@@ -173,7 +173,7 @@ class WorkingDecks(
         }
 
     /**
-     * Edit a copy of a deck shared with [owner] (Decision 140 Q8): a working
+     * Edit a copy of a deck shared with [owner] (the owner's choice): a working
      * deck of their own named like it (or the next free name), linked to
      * nothing, so it can only be added as a new deck. The owner's deck is
      * only read.
@@ -378,7 +378,7 @@ class WorkingDecks(
         }
 
         /**
-         * Decision 149 Q5 -- how many cards differ between a Depot deck's
+         * The owner's choice: how many cards differ between a Depot deck's
          * lines and a working deck's: per card (name, set and number; main
          * deck and sideboard apart), the copies taken out and the copies put
          * in, and the larger of the two, so each card swapped, added or taken

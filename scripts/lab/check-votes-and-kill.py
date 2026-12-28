@@ -1,4 +1,4 @@
-"""Spec 0243 (Phase 12 Decision 106, S7 A and S8 D) -- whose vote it is, and the damage that kills.
+"""The owner's choice: whose vote it is, and the damage that kills.
 
     python -I -X utf8 scripts/lab/check-votes-and-kill.py <worker.jar> <res> [trace.jsonl] [game ...]   (CI's Lab list: votes-and-kill)
 

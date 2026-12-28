@@ -1,4 +1,4 @@
-"""Spec 0214 -- a card that reaches outside the game and finds nothing says so (Phase 12 Decision 88).
+"""A card that reaches outside the game and finds nothing says so (the owner's choice).
 
     python -I scripts/lab/check-found-nothing.py <worker.jar> <res> [trace.jsonl]
     python -I scripts/lab/check-found-nothing.py --self-test

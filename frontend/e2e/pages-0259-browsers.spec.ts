@@ -1,4 +1,4 @@
-// Spec 0259 items 4 and 7 (Canvas 57 12.16 and 12.19, Decision 125), in the
+// Spec 0259 items 4 and 7 (Canvas 57 12.16 and 12.19; the owner's choice), in the
 // main browsers: Chrome and Edge by PROXIC_E2E_CHANNEL, Firefox as an
 // ENGINE_SPEC project (PROXIC_E2E_ENGINES=firefox, playwright.config.ts):
 //

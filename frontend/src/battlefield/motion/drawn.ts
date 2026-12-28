@@ -7,7 +7,7 @@ import type { Figure } from "../card/SizeFigure";
 import type { Hue, Look } from "../card/CardFace";
 
 /**
- * Spec 0108, items 8/9 -- a slot's own card button: its child, or, for a
+ * A slot's own card button: its child, or, for a
  * flyer, its bobbing wrapper's (`.bf-flight`).
  */
 export const SLOT_CARD = ":scope > .bf-card, :scope > .bf-flight > .bf-card";
@@ -15,13 +15,13 @@ export const SLOT_CARD = ":scope > .bf-card, :scope > .bf-flight > .bf-card";
 /** Enough of a card to draw it on its way out, after it has left. */
 export interface Drawn {
   name: string;
-  /** Spec 0218 (Q5 A) -- the words name stickers put in its name. */
+  /** The words name stickers put in its name. */
   nameStickers?: readonly string[] | undefined;
   look: Look;
   type: string;
   pt: string;
   art: string | null;
-  /** Spec 0051 -- the art crop's URL, drawn in the art window instead of zooming into `art`. */
+  /** The art crop's URL, drawn in the art window instead of zooming into `art`. */
   crop?: string | null;
   faceDown: boolean;
   known?: boolean;
@@ -31,21 +31,21 @@ export interface Drawn {
   costChange?: "down" | "up" | null;
   /** The cost before the name: a hand card's right side is under the next card. */
   costFirst?: boolean;
-  /** Spec 0089 (Q6 A) -- a stack card's look: its name fits its bar (CardFace's `fit`). */
+  /** A stack card's look: its name fits its bar (CardFace's `fit`). */
   fit?: boolean;
-  /** Spec 0220 -- its rules text, for a card with no picture (CardFace's `text`). */
+  /** Its rules text, for a card with no picture (CardFace's `text`). */
   text?: string | null | undefined;
-  /** Spec 0266 item 9 -- a table card with no picture: its name on its colour (CardFace's `hue`). */
+  /** A table card with no picture: its name on its colour (CardFace's `hue`). */
   hue?: Hue | undefined;
-  /** Spec 0230 -- a flipped card: its picture upside down (CardFace's `flipped`). */
+  /** A flipped card: its picture upside down (CardFace's `flipped`). */
   flipped?: boolean | undefined;
   side: "viewer" | "opponent";
   /** A permanent on the table (not a hand card): it can be defeated or exiled. */
   table?: boolean;
-  /** Spec 0078 -- its number, counting and tinted (a permanent on the table). */
+  /** Its number, counting and tinted (a permanent on the table). */
   figure?: Figure | undefined;
   /**
-   * Spec 0083 (15 A) -- a Room on the table: unlocking a door renames it, and
+   * A Room on the table: unlocking a door renames it, and
    * only that half's door opens (RoomDoors) -- never A-09's whole-card flip.
    */
   room?: boolean;
@@ -59,7 +59,7 @@ export const atRest = (slot: Element) =>
 export const gliding = new WeakMap<Element, Animation>();
 
 /**
- * Phase 10 A-00 -- run one Glide on a card's element: linear over MOVE_MS
+ * Run one Glide on a card's element: linear over MOVE_MS
  * (the easing is in the frames), lifted (a deeper shadow) while it travels.
  */
 export function glide(element: HTMLElement, frames: Keyframe[], delay = 0, duration = MOVE_MS) {
@@ -84,7 +84,7 @@ export function glide(element: HTMLElement, frames: Keyframe[], delay = 0, durat
 }
 
 /**
- * Spec 0073 -- a pile's number changing as its cards land and lift off: the
+ * A pile's number changing as its cards land and lift off: the
  * badge React drew says the newest number; until the last change it is
  * hidden, and each number before it is held over it, from `start` cards, as
  * a copy shown only for its own stretch of time (popping as it begins). All
@@ -120,7 +120,7 @@ export function tickBadge(slot: HTMLElement, start: number, changes: readonly Ba
 }
 
 /**
- * Spec 0079 (Q3 B) -- a stack card's "xN" (a storm's copies) changing as
+ * A stack card's "xN" (a storm's copies) changing as
  * copies peel onto it and resolve off it: spec 0073's ticking badge, on the
  * stack card's own number. On the board's animation clock.
  */
@@ -153,8 +153,8 @@ export function tickMany(slot: HTMLElement, start: number, changes: readonly Bad
 }
 
 /**
- * Spec 0074 -- a plate tile's number (the library's, a graveyard's, exile's)
- * changing as its cards leave and land, as a pile's badge does (spec 0073):
+ * A plate tile's number (the library's, a graveyard's, exile's)
+ * changing as its cards leave and land, as a pile's badge does:
  * the number drawn is the newest, hidden until the last change; each number
  * before it is held over it as the page's own copy, shown for its stretch,
  * popping as it starts. One length of time, on the board's animation clock.

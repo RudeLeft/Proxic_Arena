@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// PHASE_11 P11-E2 -- avatars without the socket. A page that draws people
+// Avatars without the socket. A page that draws people
 // from its own data drew the default face until the lobby connection's
 // PLAYERS list arrived, then swapped. The data that names a person now
 // carries their avatar's name, every name learned is kept for the tab, and

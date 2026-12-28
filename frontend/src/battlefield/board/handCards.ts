@@ -4,7 +4,7 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { BoardHandCard, OpponentHandCard } from "./boardTypes";
 import { preparedSpells } from "./tableCards";
 
-/** Spec 0082 -- the exile pile as drawn: without the spells prepared on a creature. */
+/** The exile pile as drawn: without the spells prepared on a creature. */
 export function exilePile(snapshot: Snapshot): SnapshotCard[] {
   const on = new Set([...preparedSpells(snapshot).values()].map((c) => c.id));
   return on.size === 0 ? snapshot.exile : snapshot.exile.filter((c) => !on.has(c.id));
@@ -26,7 +26,7 @@ function toHandCard(card: SnapshotCard): BoardHandCard {
   };
 }
 
-/** P11-C2 -- each hand card's drawing, by its card object (kept from the socket on: readCards.ts `keptCards`). */
+/** Each hand card's drawing, by its card object (kept from the socket on: readCards.ts `keptCards`). */
 const handDrawn = new WeakMap<SnapshotCard, BoardHandCard>();
 
 export function keptHandCard(card: SnapshotCard): BoardHandCard {
@@ -38,7 +38,7 @@ export function keptHandCard(card: SnapshotCard): BoardHandCard {
   return out;
 }
 
-/** Spec 0031 — what the viewer may see of the opponent's hand. */
+/** What the viewer may see of the opponent's hand. */
 export function opponentHandOf(snapshot: Snapshot): OpponentHandCard[] {
   const them = snapshot.players.find((p) => p.seat !== snapshot.seat);
   if (!them) return [];

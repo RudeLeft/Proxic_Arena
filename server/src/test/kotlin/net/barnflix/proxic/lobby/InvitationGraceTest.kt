@@ -33,7 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * PHASE_07 Amendment 11 — an invitation lasts "until either of you
+ * An invitation lasts "until either of you
  * signs out", and a reload is not signing out.
  *
  * Against the service directly, with a short grace in place of the
@@ -182,7 +182,7 @@ class InvitationGraceTest {
         }
 
     /**
-     * Spec 0054 -- inviting is something happening in the host's room: the
+     * Inviting is something happening in the host's room: the
      * room's idle clock starts again (the same hook a chat line uses).
      */
     @Test

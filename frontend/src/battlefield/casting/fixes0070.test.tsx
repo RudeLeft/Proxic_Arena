@@ -199,24 +199,24 @@ function askPick(
 const cardOnBoard = (c: ParentNode, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!;
 const placeOf = (c: ParentNode, id: string) => cardOnBoard(c, id).parentElement!;
-/** Amendment 1: the corner sign beside a card ("tap", "sacrifice"... or "seen"). */
+/** The corner sign beside a card ("tap", "sacrifice"... or "seen"). */
 const ribbonOf = (c: ParentNode, id: string) => {
   const sign = placeOf(c, id).querySelector<HTMLElement>(":scope > .bf-pay-sign");
   return sign ? { textContent: (sign.dataset["sign"] ?? "").toUpperCase(), sign } : null;
 };
 
-/** Spec 0216 -- the seen eye beside a card: the mark tile, never a round pay sign. */
+/** The seen eye beside a card: the mark tile, never a round pay sign. */
 const seenOf = (c: ParentNode, id: string) =>
   placeOf(c, id).querySelector<HTMLElement>(':scope > .bf-seen[data-sign="seen"]');
 
-/** Spec 0211 -- the cost a card is picked for, from its gold edge (TAP has no corner sign). */
+/** The cost a card is picked for, from its gold edge (TAP has no corner sign). */
 const payPickedOf = (c: ParentNode, id: string) => cardOnBoard(c, id).dataset["payPicked"];
 
 function open(me = "u-1") {
   return render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 }
 
-describe("each card chosen to tap is marked at once and leans (F-0070-A)", () => {
+describe("each card chosen to tap is marked at once and leans", () => {
   it("TAP on the picked Elf, leaning 5 degrees; the others upright and choosable", () => {
     const c = open();
     board({});
@@ -226,7 +226,7 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
     const picked = cardOnBoard(c, "card:10");
     expect(picked.dataset["payPicked"]).toBe("TAP");
     expect(picked.className).toContain("bf-pay-tap");
-    // Spec 0211: no TAP sign; the gold edge carries it.
+    // No TAP sign; the gold edge carries it.
     expect(ribbonOf(c, "card:10")).toBeNull();
     // Leans as a tapped card does -- never sideways -- and is not tapped yet.
     expect(placeOf(c, "card:10").style.transform).toContain(`rotate(${TAPPED_TILT}deg)`);
@@ -263,7 +263,7 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
     });
     expect(c.querySelectorAll("[data-pay-picked]")).toHaveLength(0);
     expect(cardOnBoard(c, "card:10").dataset["tapped"]).toBe("true");
-    // Spec 0211: tapped, it wears the one tap mark on its corner.
+    // Tapped, it wears the one tap mark on its corner.
     expect(placeOf(c, "card:10").querySelector(":scope > .bf-tap")).not.toBeNull();
     expect(placeOf(c, "card:10").style.transform).toContain(`rotate(${TAPPED_TILT}deg)`);
   });
@@ -293,7 +293,7 @@ describe("between a pick and the next question (no flicker)", () => {
   });
 });
 
-describe("a picked card clicked again is taken back (F-0070-B)", () => {
+describe("a picked card clicked again is taken back", () => {
   it("answers with its take-back, not as a pick", () => {
     const c = open();
     board({});
@@ -310,7 +310,7 @@ describe("a picked card clicked again is taken back (F-0070-B)", () => {
   });
 });
 
-describe("every card-by-card cost shows its word (F-0070-C)", () => {
+describe("every card-by-card cost shows its word", () => {
   it("SACRIFICE: a red Ribbon, no lean", () => {
     const c = open();
     board({ battlefield: [mountain(30), mountain(31), mountain(32)] });
@@ -357,7 +357,7 @@ describe("every card-by-card cost shows its word (F-0070-C)", () => {
       mana: false,
     });
     expect(payMarks(null).size).toBe(0);
-    // Each tone has its sign (Amendment 1): a colour and an icon, no words.
+    // Each tone has its sign: a colour and an icon, no words.
     for (const tone of PAY_TONES) {
       const sign = render(<PaySign tone={tone} />).container.querySelector(".bf-pay-sign")!;
       expect(SIGN_COLOUR[tone]).toMatch(/^#[0-9a-f]{6}$/);
@@ -401,7 +401,7 @@ describe("every card-by-card cost shows its word (F-0070-C)", () => {
   });
 });
 
-describe("the other player sees nothing until it is paid (F-0070-D)", () => {
+describe("the other player sees nothing until it is paid", () => {
   it("their table, while seat 1 picks: no Ribbon, nothing leaning", () => {
     // Bob's page: the game sends him the board, never seat 1's question.
     const c = open("u-2");
@@ -413,7 +413,7 @@ describe("the other player sees nothing until it is paid (F-0070-D)", () => {
   });
 });
 
-describe("Reduce motion (F-0070-E)", () => {
+describe("Reduce motion", () => {
   it("the Ribbon still shows; the lean is not animated -- and is, with motion", () => {
     const leanAnimations = (c: ParentNode) =>
       animations.filter(
@@ -445,12 +445,12 @@ describe("Reduce motion (F-0070-E)", () => {
   });
 });
 
-describe("no words on a picked card: a corner sign (F-0070-F)", () => {
+describe("no words on a picked card: a corner sign", () => {
   it("the canvas's sign for each cost, beside the card, and no word anywhere on it", () => {
     const c = open();
     board({ battlefield: [...ELVES, mountain(30), mountain(31)] });
     askPick("CostTapType", ["card:11"], ["card:10"], "TAP", "tap", true);
-    // Spec 0211 (Decision 85): no TAP sign on the table; the gold edge only.
+    // The owner's choice: no TAP sign on the table; the gold edge only.
     expect(placeOf(c, "card:10").querySelector(":scope > .bf-pay-sign")).toBeNull();
     expect(cardOnBoard(c, "card:10").className).toContain("bf-pay-tap");
     expect(placeOf(c, "card:10").textContent).not.toMatch(/TAP/);
@@ -460,7 +460,7 @@ describe("no words on a picked card: a corner sign (F-0070-F)", () => {
   });
 });
 
-describe("the seen eye, both ways (F-0070-G, F-0070-H)", () => {
+describe("the seen eye, both ways", () => {
   it("your hand card the other player has seen wears the eye until it leaves your hand", () => {
     const c = open();
     board({

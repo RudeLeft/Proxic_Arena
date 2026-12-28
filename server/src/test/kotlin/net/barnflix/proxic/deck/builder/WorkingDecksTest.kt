@@ -45,7 +45,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0272 (P13-03; Decisions 140, 141, 149) -- working decks and Put in
+ * The owner's choice: working decks and Put in
  * Deck Depot against a real PostgreSQL, the test card file as the live card
  * list, copied pictures recorded as the picture copy records them, and a
  * stand-in card checker (FakeChecker) as the engine's resolve. What the
@@ -419,7 +419,7 @@ class WorkingDecksTest {
     }
 
     @Test
-    fun `spec 0284 -- open tabs keep their order, a closed tab keeps its deck, and a copy stands on its own`() {
+    fun `open tabs keep their order, a closed tab keeps its deck, and a copy stands on its own`() {
         val burn = working(sixty())
         assertIs<PutResult.Put>(runBlocking { put().put(rude, burn, update = false, name = "Red Burn") })
         val fresh = decks.create(rude)

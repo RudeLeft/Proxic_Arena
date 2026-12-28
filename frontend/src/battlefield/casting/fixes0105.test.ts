@@ -1,4 +1,4 @@
-// Spec 0105 -- F-0105-F: the page's arrivals fit the worker's allowances.
+// The page's arrivals fit the worker's allowances.
 //
 // The worker holds an unanswered stack object ARRIVE + REST ms
 // (forge-worker StackRests: ARRIVE_SPELL_MS, ARRIVE_ABILITY_MS), so each
@@ -30,7 +30,7 @@ function worker(name: string): number {
   return Number(m[1]);
 }
 
-describe("F-0105-F · the page's arrivals fit the worker's allowances", () => {
+describe("the page's arrivals fit the worker's allowances", () => {
   it("the worker's numbers are the owner's (Q2 B)", () => {
     expect(worker("REST_MS")).toBe(2500);
     expect(worker("REST_NEXT_MS")).toBe(800);
@@ -38,17 +38,17 @@ describe("F-0105-F · the page's arrivals fit the worker's allowances", () => {
     expect(worker("ARRIVE_ABILITY_MS")).toBe(700);
   });
 
-  // Amendment 1 (owner 2026-11-19): the caster's mana balls land before the
+  // The owner's choice: the caster's mana balls land before the
   // other player's card turns over, and the stack card fades in after the
   // flight -- both are in the arrival (measured 2495-2553 ms in the real game).
   const theirArrival = BALL_MS + FLIP_MS + HOLD_MS + FLY_MS + LANDED_FADE_MS;
 
   it("the other player's spell reaches the stack within ARRIVE_SPELL_MS", () => {
-    // Spec 0106: the movements in it are paced (1.25x); the face-up hold is a wait.
+    // The movements in it are paced (1.25x); the face-up hold is a wait.
     expect(PACE).toBe(1.25);
     expect(theirArrival).toBe(paced(620) + paced(420) + 650 + paced(560) + paced(176));
     expect(theirArrival).toBeLessThanOrEqual(worker("ARRIVE_SPELL_MS"));
-    // Amendment 2 (owner 2026-11-20, "Wait 0.3 s longer"): a slow CI runner's
+    // (owner 2026-11-20, "Wait 0.3 s longer") a slow CI runner's
     // card arrived at 3150.7 ms against the paper 2870, so the allowance keeps
     // 530 ms spare over the paper arrival (was 230).
     expect(theirArrival).toBe(2870);
@@ -70,7 +70,7 @@ describe("F-0105-F · the page's arrivals fit the worker's allowances", () => {
 
   it("the cascade trigger's safety wait outlasts the longest rest", () => {
     expect(SPELL_WAIT_MS).toBeGreaterThan(worker("ARRIVE_SPELL_MS") + worker("REST_MS"));
-    // ...with room for a slow board (Amendment 2: 6500 over 5900).
+    // ...with room for a slow board (6500 over 5900).
     expect(SPELL_WAIT_MS - worker("ARRIVE_SPELL_MS") - worker("REST_MS")).toBeGreaterThanOrEqual(
       500,
     );

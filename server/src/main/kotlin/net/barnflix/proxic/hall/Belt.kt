@@ -4,7 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-// The Champion's Belt — spec 0018 H4, H7.
+// The Champion's Belt.
 //
 // One title that changes hands in a single game, so a player who seldom
 // plays can still hold something. From BELT_START it belongs to the player
@@ -33,11 +33,11 @@ data class BeltEvent(
 )
 
 /**
- * Spec 0135 -- one holder's time with the Belt: from [from] until [to] (null:
+ * One holder's time with the Belt: from [from] until [to] (null:
  * still holding it), the played-out defences' dates, and whether it was
  * taken by beating the holder in a played-out game (Usurper). Defences and
  * takings in a game ended by a concession still count for the Belt itself,
- * but for no badge or record (spec 0134), so they are not listed here.
+ * but for no badge or record, so they are not listed here.
  */
 data class Reign(
     val holder: UUID,
@@ -52,9 +52,9 @@ data class BeltState(
     val since: Instant?,
     val defences: Int,
     val events: List<BeltEvent>,
-    /** Spec 0048 -- when the holder must have finished a game by; null with no holder. */
+    /** When the holder must have finished a game by; null with no holder. */
     val defendBy: Instant? = null,
-    /** Spec 0135 -- every reign, oldest first, the last one open while somebody holds it. */
+    /** Every reign, oldest first, the last one open while somebody holds it. */
     val reigns: List<Reign> = emptyList(),
 )
 
@@ -72,7 +72,7 @@ class Belt(
     private val events = mutableListOf<BeltEvent>()
     private val lastPlayed = HashMap<UUID, Instant>()
 
-    // Spec 0135 -- the reign being walked: its played-out defences, and how it began.
+    // The reign being walked: its played-out defences, and how it began.
     private val reigns = mutableListOf<Reign>()
     private var reignDefences = mutableListOf<Instant>()
     private var usurped = false
@@ -189,7 +189,7 @@ class Belt(
         defences = 0
     }
 
-    /** Spec 0135 -- the holder's reign ends at [at] (the next starts with no defences, not usurped). */
+    /** The holder's reign ends at [at] (the next starts with no defences, not usurped). */
     private fun closeReign(at: Instant) {
         holder?.let { reigns += Reign(it, since ?: START, at, reignDefences.toList(), usurped) }
         reignDefences = mutableListOf()
@@ -200,10 +200,10 @@ class Belt(
         /** When the Belt began (spec 0018's release). */
         val START: Instant = Instant.parse("2026-10-27T00:00:00Z")
 
-        /** A holder who plays nothing for this long hands it on (owner H7; 3 days, spec 0142). */
+        /** A holder who plays nothing for this long hands it on (owner H7; 3 days). */
         val IDLE: Duration = Duration.ofDays(3)
 
-        /** The rule before [THREE_DAYS_FROM]: seven days (spec 0048; it was 14). */
+        /** The rule before [THREE_DAYS_FROM]: seven days (it was 14). */
         val IDLE_BEFORE: Duration = Duration.ofDays(7)
 
         /**
@@ -214,8 +214,8 @@ class Belt(
         val PLAYING_FROM: Instant = Instant.parse("2026-12-28T07:00:00Z")
 
         /**
-         * Spec 0142 Amendment 1 (owner 2026-12-03, "Keep history, 3 days from
-         * now on"): the three days apply from this moment. The Belt's history
+         * (owner 2026-12-03, "Keep history, 3 days from
+         * now on") the three days apply from this moment. The Belt's history
          * before it stays as the seven-day rule made it.
          */
         val THREE_DAYS_FROM: Instant = Instant.parse("2026-12-04T00:00:00Z")

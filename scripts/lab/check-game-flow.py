@@ -1,4 +1,4 @@
-"""Spec 0089 -- game end, the opening hand and mulligans, extra combat, umbra
+"""Game end, the opening hand and mulligans, extra combat, umbra
 saves and tokens many at once (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-game-flow.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -7,31 +7,31 @@ Each scenario is a real game against the worker. What it checks is read from
 the snapshots BOTH seats were sent and the GAME_ENDED frame -- what the page
 needs to play each moment, never inferred:
 
-  bolt        F-0089-A: Alice's Lightning Bolts until Bob is dead. Both seats
+  bolt        Alice's Lightning Bolts until Bob is dead. Both seats
               were sent the board the Bolt killed him on: his life at 0 or
               less, and that round's `life` holds the Bolt's 3 to him (the
               hit the page lands before the banner); then GAME_ENDED, Alice
               the winner, lossReason LifeReachedZero
-  poison      F-0089-A: Glistener Elves until Bob has 10 poison: both seats
+  poison      Glistener Elves until Bob has 10 poison: both seats
               were sent the board with his 10 (the badge's tenth notch) and
               that round's poison change; Poisoned; his life never moved
-  concede     F-0089-A: Bob concedes in his first main phase: GAME_ENDED
+  concede     Bob concedes in his first main phase: GAME_ENDED
               names him (concededSeat 2), Alice the winner, and no board
               before it changed anyone's life (no hit to play)
-  mulligan    F-0089-B: Alice mulligans once and puts one card on the
+  mulligan    Alice mulligans once and puts one card on the
               bottom. Both seats were told, in order: 7 library -> hand (the
               deal), 7 hand -> library "shuffled" with her library shuffled
               (the riffle) and 7 library -> hand (dealt again) in one round,
               then 1 hand -> library "bottom". Bob was told every move with
               no card in it, never a name or an id of her hand; Alice keeps 6
-  aurelia     F-0089-C: Aurelia, the Warleader attacks: when the second
+  aurelia     Aurelia, the Warleader attacks: when the second
               combat begins Bob gets a report -- "Extra combat: Alice attacks
               again." -- with Aurelia's picture, once; Alice, who played the
-              card, gets none (Amendment 1, owner 2026-11-15)
-  relentless  F-0089-C: Raging Goblin attacks, then Relentless Assault in the
+              card, gets none (the owner's choice)
+  relentless  Raging Goblin attacks, then Relentless Assault in the
               second main phase: the same report at the extra combat, with
               Relentless Assault (in Alice's graveyard)
-  umbra       F-0089-D: Alice's Grizzly Bears wear Hyena Umbra (a second Bears
+  umbra       Alice's Grizzly Bears wear Hyena Umbra (a second Bears
               beside them, Bob's Savannah Lions); Bob's Wrath of God: both
               seats were told survived {Bears, "umbra", by the Umbra}, those
               Bears still there (the others and the Lions gone), the Umbra ->
@@ -39,11 +39,11 @@ needs to play each moment, never inferred:
               2026-11-18, spec 0101's rule: the shield on the table shows
               it) -- no report from the Umbra, with its picture, or saying
               it was "destroyed instead of" the Bears
-  krenko      F-0089-E: Krenko, Mob Boss doubling: an activation that makes
+  krenko      Krenko, Mob Boss doubling: an activation that makes
               more than 8 Goblins at once -- both seats told every one in the
               same round (nowhere -> battlefield, each its own new id on the
               table): the page plays them in waves of 8
-  scute       F-0089-E: Scute Swarm with six lands: each landfall trigger
+  scute       Scute Swarm with six lands: each landfall trigger
               copies Scute Swarm. Forge resolves each Scute's trigger on its
               own: both seats are told each copy; the most made in one round
               is recorded (as many as one trigger makes)
@@ -147,7 +147,7 @@ def ended(g):
     return {k: e.get(k) for k in ("outcome", "winningSeat", "concededSeat", "lossReason")}
 
 
-# --- F-0089-A ---------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 def bolt():
     def policy(g, f):
@@ -265,7 +265,7 @@ def concede():
     return result(problems, "a concession: GAME_ENDED names Bob, no life changed", found)
 
 
-# --- F-0089-B ---------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 def mulligan():
     st = {"mulliganed": False, "kept": False, "tucked": None}
@@ -335,7 +335,7 @@ def mulligan():
                             "bottom; Bob told every move as a back", found)
 
 
-# --- F-0089-C ---------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 def extra(name, deck, deal, card, cast_main2=None):
     st = {"attacks": 0, "cast": False}
@@ -399,7 +399,7 @@ def extra(name, deck, deal, card, cast_main2=None):
                 return settle(problems, "", found, "neither seat's boards reached the extra combat")
             problems.append(f"seat {seat}: its boards never showed the extra combat the other seat's did")
             continue
-        # Amendment 1 (owner 2026-11-15): Alice played the card; she is not told.
+        # The owner's choice: Alice played the card; she is not told.
         if words is None:
             if told:
                 problems.append(f"seat {seat} played the card and is told of its extra combat: {told[:1]}")
@@ -439,7 +439,7 @@ def relentless():
                  "Relentless Assault", cast_main2="Relentless Assault")
 
 
-# --- F-0089-D ---------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 def umbra():
     st = {"wrath": False, "umbra": False}
@@ -535,7 +535,7 @@ def umbra():
                             "no report window for either seat", found)
 
 
-# --- F-0089-E ---------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 def made(w, seat, name):
     """Each round's tokens of [name] this seat was told arrived (nowhere -> battlefield)."""

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0082 -- copies versus cast copies (owner: C · copy versus
-// cast-a-copy, following Magic's own rule), F-0082-A..E. The real game
+// Copies versus cast copies (owner: C · copy versus
+// cast-a-copy, following Magic's own rule), . The real game
 // screen, its socket replaced, is handed the boards the worker sends:
 //
 // - a copy put straight onto the stack (storm, Fork, a Strionic Resonator's
@@ -44,7 +44,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen, THEIR_SPELL_HOLD_MS } = await import("../GameScreen");
 
 type Recorded = {
@@ -283,9 +283,9 @@ const runsOn = (el: Element) => animations.filter((a) => a.element === el);
 const castCard = (c: ParentNode) => c.querySelector<HTMLElement>(".gs-cast:not(.gs-cast-leaving)");
 const isGlow = (a: Recorded) => String(a.frames[1]?.filter ?? "").includes("drop-shadow");
 
-// --- F-0082-A · storm --------------------------------------------------------------------
+// --- storm --------------------------------------------------------------------
 
-describe("F-0082-A · Grapeshot storm 4: copies peel off and wait beside it, ×N counts up, one card to the end", () => {
+describe("Grapeshot storm 4: copies peel off and wait beside it, ×N counts up, one card to the end", () => {
   it("the game's boards: copies on their way are one card counting up, then the same card on the stack", () => {
     const boards = stormBoards(1, [BOB, BOB, BOB, BOB]).map(
       (s) => reduceMatch({ ...EMPTY_STATE }, { type: "MATCH_SNAPSHOT", state: s }).board!,
@@ -434,7 +434,7 @@ describe("F-0082-A · Grapeshot storm 4: copies peel off and wait beside it, ×N
   });
 });
 
-// --- F-0082-B · prepare ------------------------------------------------------------------
+// --- prepare ------------------------------------------------------------------
 
 const firstYear = (over: Record<string, unknown> = {}) => ({
   id: "card:1",
@@ -483,7 +483,7 @@ const firstYearOn = {
   description: "Studious First-Year",
 };
 
-describe("F-0082-B · Studious First-Year enters prepared; its Rampant Growth is cast out of the mark", () => {
+describe("Studious First-Year enters prepared; its Rampant Growth is cast out of the mark", () => {
   for (const seat of [1, 2]) {
     it(`seat ${seat}: the mark settles on the creature, nothing in exile; cast, it rises out of the mark; done, motes`, () => {
       const c = open(seat === 1 ? "u-1" : "u-2");
@@ -608,9 +608,9 @@ describe("F-0082-B · Studious First-Year enters prepared; its Rampant Growth is
   });
 });
 
-// --- F-0082-C · Fork unchanged -------------------------------------------------------------
+// --- Fork unchanged -------------------------------------------------------------
 
-describe("F-0082-C · Fork: a copy straight onto the stack still peels off the Bolt (0079)", () => {
+describe("Fork: a copy straight onto the stack still peels off the Bolt (0079)", () => {
   it("a copy that never waited (no new target asked) peels off the Bolt to the front", () => {
     const c = open();
     const bolt = {
@@ -657,9 +657,9 @@ describe("F-0082-C · Fork: a copy straight onto the stack still peels off the B
   });
 });
 
-// --- F-0082-D · an ability copy ------------------------------------------------------------
+// --- an ability copy ------------------------------------------------------------
 
-describe("F-0082-D · Strionic Resonator copies Flametongue Kavu's trigger", () => {
+describe("Strionic Resonator copies Flametongue Kavu's trigger", () => {
   it("the copy peels off the trigger with the copy mark and waits beside it; the Resonator pulses; it lands as the same card", () => {
     const c = open();
     const kavu = {
@@ -747,9 +747,9 @@ describe("F-0082-D · Strionic Resonator copies Flametongue Kavu's trigger", () 
   });
 });
 
-// --- F-0082-E · hurry, reduce motion -------------------------------------------------------
+// --- hurry, reduce motion -------------------------------------------------------
 
-describe("F-0082-E · a click hurries it; reduce motion shows the marks and counts", () => {
+describe("a click hurries it; reduce motion shows the marks and counts", () => {
   it("a click hurries the peel (A-00)", () => {
     const c = open();
     const boards = stormBoards(1, [BOB, BOB, BOB, BOB]);

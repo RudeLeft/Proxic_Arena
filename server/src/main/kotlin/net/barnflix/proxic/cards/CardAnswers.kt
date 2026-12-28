@@ -13,11 +13,11 @@ data class FoundPrinting(
     val number: String,
     val lang: String,
     val released: String?,
-    /** Scryfall gives it a picture (Decision 141: not "missing" or "placeholder"). */
+    /** Scryfall gives it a picture (the owner's choice: not "missing" or "placeholder"). */
     val hasPicture: Boolean,
 )
 
-/** Spec 0274 -- one printing in the Deck Builder's printings window. */
+/** One printing in the Deck Builder's printings window. */
 @Serializable
 data class WindowPrinting(
     val id: String,
@@ -28,7 +28,7 @@ data class WindowPrinting(
     val artist: String,
     val lang: String,
     val paper: Boolean,
-    /** Scryfall gives it a picture (Decision 141: not "missing" or "placeholder"). */
+    /** Scryfall gives it a picture (the owner's choice: not "missing" or "placeholder"). */
     val hasPicture: Boolean,
     /** Its second face has a picture of its own (a two-faced card): Flip shows it. */
     val backFace: Boolean,
@@ -40,11 +40,11 @@ data class CardPrintings(
     val name: String,
     /** Newest first. */
     val printings: List<WindowPrinting>,
-    /** Spec 0292 -- the formats it can be played in, by how many copies. */
+    /** The formats it can be played in, by how many copies. */
     val formats: List<CardFormats>,
 )
 
-/** Spec 0278 -- what one card line of a pasted list read as. */
+/** What one card line of a pasted list read as. */
 sealed interface ReadLine
 
 /** A line of a pasted list that named a card. */
@@ -56,11 +56,11 @@ data class ListLine(
     /** "main" or "side". */
     val board: String,
     val printing: FoundPrinting,
-    /** Spec 0278 -- the printing the line named had no picture: that one (and [printing] is the swap). */
+    /** The printing the line named had no picture: that one (and [printing] is the swap). */
     val swappedFrom: FoundPrinting? = null,
 ) : ReadLine
 
-/** Spec 0278 -- a line that named no card, as it was typed. */
+/** A line that named no card, as it was typed. */
 @Serializable
 data class MissingLine(
     val line: Int,
@@ -69,7 +69,7 @@ data class MissingLine(
     val board: String,
 ) : ReadLine
 
-/** Spec 0278 -- a section not read (Maybeboard and the like): its heading as typed and how many lines it had. */
+/** A section not read (Maybeboard and the like): its heading as typed and how many lines it had. */
 @Serializable
 data class SkippedSection(
     val line: Int,
@@ -81,10 +81,10 @@ data class SkippedSection(
 data class ReadList(
     /** The deck's name from a "// Name" first line; null when there is none. */
     val name: String?,
-    /** Spec 0292 -- the format in brackets after that name ("// Burn (modern)"). */
+    /** The format in brackets after that name ("// Burn (modern)"). */
     val format: DeckFormat?,
     val lines: List<ListLine>,
-    /** Every line that named no card (spec 0278: all of them, never only the first 30). */
+    /** Every line that named no card (all of them, never only the first 30). */
     val notFound: List<MissingLine>,
     val skipped: List<SkippedSection>,
 )

@@ -1,4 +1,4 @@
-// PHASE_11 P11-E6 -- the mana symbols' pictures are built as files of their
+// The mana symbols' pictures are built as files of their
 // own, never inlined as text into the board's code (they were 145 KB of
 // base64 in it). The build's rule, read from the build's own config.
 
@@ -8,7 +8,7 @@ import { isManaPicture } from "../../src/early/earlyPages";
 
 const inline = config.build?.assetsInlineLimit;
 
-describe("P11-E6: mana pictures are files", () => {
+describe("mana pictures are files", () => {
   it("names a mana picture by its source path, either slash", () => {
     expect(isManaPicture("C:/x/frontend/src/assets/mana/sym_U.png")).toBe(true);
     expect(isManaPicture("C:\\x\\frontend\\src\\assets\\mana\\sym_2W.png")).toBe(true);

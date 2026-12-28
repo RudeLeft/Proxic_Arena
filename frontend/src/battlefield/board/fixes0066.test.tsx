@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0066 -- arrows arrive with their card (F-0066-A); start at the stud,
-// under the stack's words (F-0066-B, also Board.test.tsx); "Still to pay"
-// keeps its size until it goes (F-0066-E); no "Died" on the table (F-0066-F,
-// the worker's ThrownAwayTest and Lab check-moves). The arcs' geometry is
-// effects.test.ts (F-0066-C); the swords Board.test.tsx (F-0066-D).
+// Arrows arrive with their card; start at the stud,
+// under the stack's words (also Board.test.tsx); "Still to pay"
+// keeps its size until it goes; no "Died" on the table (the worker's ThrownAwayTest and Lab check-moves). The arcs' geometry is
+// effects.test.ts; the swords Board.test.tsx.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,7 +89,7 @@ const lines = (c: Element, kind: string) =>
   [...c.querySelectorAll(`[data-line="${kind}"]`)].map(
     (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
   );
-// Spec 0190 (Decision 62) -- no beam from a stack card: what wears the pointer.
+// The owner's choice: no beam from a stack card: what wears the pointer.
 const pointed = (c: Element) =>
   [...c.querySelectorAll<HTMLElement>("[data-pointer]")]
     .map(
@@ -101,7 +100,7 @@ const pointed = (c: Element) =>
 const shock = s8.stack[0]!; // Shock at White Knight (card:202), on top
 const bolt = s8.stack[1]!;
 
-// Spec 0190 (Decision 62): no arrow at all from a stack card; the target's
+// The owner's choice: no arrow at all from a stack card; the target's
 // pointer never runs ahead of the table (HID-005) -- not while the card is
 // still hidden on its way.
 describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
@@ -121,7 +120,7 @@ describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
 
   it("the other player's cast is hidden on the stack while it turns over, is held and flies too", () => {
     const reveal = { card: { id: "card:77" }, hidden: false };
-    // Its reveal flight (spec 0066: no longer left out).
+    // Its reveal flight (no longer left out).
     expect(castOnItsWay(reveal, null, null, null)).toBe("card:77");
     // The first frame after the cast, before the flight exists: hidden then too.
     expect(castOnItsWay(null, null, "card:77", null)).toBe("card:77");
@@ -187,7 +186,7 @@ describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
     });
     expect(lines(c, "target")).toEqual([]);
     expect(pointed(c)).toEqual(["card:215"]);
-    // Spec 0189 (Decision 61): no thread back to the Angel, ever.
+    // The owner's choice: no thread back to the Angel, ever.
     expect(lines(c, "source")).toEqual([]);
   });
 
@@ -238,7 +237,7 @@ describe("no thread back to an ability's source (spec 0189, Decision 61; was spe
   });
 });
 
-describe("the pay pips keep their size until they go (F-0066-E)", () => {
+describe("the pay pips keep their size until they go", () => {
   const pips: PayPip[] = [
     { symbol: "1", paid: false },
     { symbol: "G", paid: true, colour: "G", ball: "7:0" },
@@ -247,7 +246,7 @@ describe("the pay pips keep their size until they go (F-0066-E)", () => {
     c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!.style.transform;
 
   // Spec 0184 (Standard 5 item 9, Decision 47 E7 b) overturns the step back
-  // while paying: the stack keeps its one readable size (spec 0179), the
+  // while paying: the stack keeps its one readable size, the
   // ability's own card paying at ABILITY_PAY_SCALE instead.
   it("the stack keeps its readable size while the pill is held after the question", () => {
     const ability: StackView = { ...shock, id: "stack:5", kind: "ability", targets: [] };
@@ -272,7 +271,7 @@ describe("the pay pips keep their size until they go (F-0066-E)", () => {
   });
 });
 
-describe("the block tethers fade when combat ends (P10-R1; spec 0188)", () => {
+describe("the block tethers fade when combat ends", () => {
   it("each tether goes over 160 ms, outside the tethers' count", () => {
     vi.useFakeTimers();
     const s2 = combatScript(2);
@@ -298,7 +297,7 @@ describe("the block tethers fade when combat ends (P10-R1; spec 0188)", () => {
   });
 });
 
-describe("no Died, Destroyed or Sacrificed on the table (F-0066-F)", () => {
+describe("no Died, Destroyed or Sacrificed on the table", () => {
   function snapshot(revision: number, state: Record<string, unknown>): Snapshot {
     return reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",
@@ -353,7 +352,7 @@ describe("no Died, Destroyed or Sacrificed on the table (F-0066-F)", () => {
     });
     const data = boardFromSnapshot(after, before);
     expect(data.departures.get("card:50")).toBe("opponent:graveyard"); // the shatter plays
-    // Spec 0075: nor a cycled card -- the report window explains it.
+    // Nor a cycled card -- the report window explains it.
     expect("graves" in data).toBe(false);
   });
 });

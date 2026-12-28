@@ -1,4 +1,4 @@
-// P11-C6 -- whether the player asked for less motion, read once per call from
+// Whether the player asked for less motion, read once per call from
 // one query list. A list's `matches` follows the setting live, so the page
 // keeps the browser's own list and reads it each time; making a new one on
 // every call (several per card and update in the Board) was about 1% of the

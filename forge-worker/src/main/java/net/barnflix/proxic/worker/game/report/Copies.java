@@ -11,7 +11,7 @@ import forge.game.zone.ZoneType;
 import java.util.Map;
 
 /**
- * Spec 0079, item 1 -- what a copy copied, as Forge keeps it.
+ * What a copy copied, as Forge keeps it.
  *
  * Three kinds of copy, each read from Forge's own record:
  * <ul>
@@ -83,7 +83,7 @@ public final class Copies {
         }
     }
 
-    // --- spec 0082: copies put onto the stack, and copies cast ------------------------
+    // --- Copies put onto the stack, and copies cast ------------------------
 
     /**
      * The copies Forge is putting onto the stack right now (Fork's, storm's,
@@ -200,7 +200,7 @@ public final class Copies {
     }
 
     /**
-     * Spec 0082 -- a prepared spell's creature: Forge links the creature to
+     * A prepared spell's creature: Forge links the creature to
      * its prepared spell (Card#getPreparedSpell, AlterAttributeEffect
      * "Prepared"), and unlinks it the moment the copy is cast. Read from
      * each creature on the battlefield as the board is described, and kept,
@@ -219,7 +219,7 @@ public final class Copies {
     }
 
     /**
-     * Spec 0082 -- a copy that is CAST (a prepared spell, Isochron Scepter's
+     * A copy that is CAST (a prepared spell, Isochron Scepter's
      * or Mizzix's Mastery's "cast a copy"): a token spell, not a copy put
      * straight onto the stack. Forge makes it a token (CopyPermanentEffect
      * #getProtoType for prepare; PlayEffect "CopyCard" sets the copied card).
@@ -276,7 +276,7 @@ public final class Copies {
         if (card.isToken() && card.getCopiedPermanent() != null) {
             return true;
         }
-        // Spec 0082 -- a prepared spell is a copy of its creature's spell.
+        // A prepared spell is a copy of its creature's spell.
         if (card.isToken() && card.getCurrentStateName() == forge.card.CardStateName.PreparedSpell) {
             return true;
         }
@@ -307,7 +307,7 @@ public final class Copies {
             origin = card.getCopiedPermanent();
         } else if (card.isToken()) {
             Integer id = tokens.get(card.getId());
-            // Spec 0082 -- a prepared spell copies its creature; a "cast a
+            // A prepared spell copies its creature; a "cast a
             // copy" token (PlayEffect CopyCard) the real card it was made
             // from (a token copy's prototype is in no zone: findById misses it).
             Integer prepared = preparedOn.get(card.getId());

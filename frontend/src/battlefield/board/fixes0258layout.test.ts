@@ -1,6 +1,6 @@
-// Spec 0258 item 24 (Decision 123) -- tapping lands never moves the untapped
+// The owner's choice: tapping lands never moves the untapped
 // ones: the tapped group stays at the row's far left and closes up onto
-// itself. F-0258-P. (The live game: Soul Summons, then foretelling Saw It
+// itself. (The live game: Soul Summons, then foretelling Saw It
 // Coming, tapped lands beside a Bonesplitter; the tapped group jumped right.)
 
 import { describe, expect, it } from "vitest";
@@ -79,7 +79,7 @@ function holds(steps: ReturnType<typeof play>) {
   }
 }
 
-describe("F-0258-P · item 24: the land row on a tap", () => {
+describe("the land row on a tap", () => {
   it("tap two of four lands: the untapped ones keep their places, the tapped ones at the row's left", () => {
     const row = ["Island", "Mountain", "Forest", "Plains"].map((n) => permanent(n));
     holds(play(row, [{ tap: [] }, { tap: [2, 3], pay: true }, { tap: [2, 3] }]));

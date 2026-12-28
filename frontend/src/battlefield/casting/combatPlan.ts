@@ -1,4 +1,4 @@
-// Phase 9 W-14 (owner 2026-11-03, Amendment 11) -- select several, then
+// The owner's choice: select several, then
 // point: your creatures are selected on the page, and one click on what
 // they attack or block sends them all there.
 //
@@ -75,7 +75,7 @@ export function toggleSelected(
 
 /**
  * What the selection can be pointed at. Attacking: what the game says can be
- * attacked, sent with its question (spec 0239, G3) -- never worked out here: a
+ * attacked, sent with its question -- never worked out here: a
  * Siege is attacked where its protector is the other player, so your own Siege
  * can be and one you protect can't (CR 310.9b, 310.12a, 508.1b). Blocking: their
  * attackers. The game still decides which one each creature may take.

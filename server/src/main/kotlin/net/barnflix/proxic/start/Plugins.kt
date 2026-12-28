@@ -67,7 +67,7 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
         )
     }
 
-    // §1.43: every HTTP request carries an id, so a log line can be
+    // Every HTTP request carries an id, so a log line can be
     // traced to a request and later to a connection, session, player
     // and match.
     install(CallId) {
@@ -80,11 +80,11 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
     install(CallLogging) {
         level = Level.INFO
         callIdMdc("requestId")
-        // §1.42: no println. Logback owns output.
+        // No println. Logback owns output.
 
         // Ktor colourises the status line by default, which reaches
         // for jansi, which unpacks a .so into /tmp and executes it.
-        // /tmp is a noexec tmpfs on purpose (§1.59), so every startup
+        // /tmp is a noexec tmpfs on purpose, so every startup
         // printed an UnsatisfiedLinkError stack trace -- alarming,
         // harmless, and the first thing anyone reads in a deployment
         // log.
@@ -97,7 +97,7 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
         disableDefaultColors()
     }
 
-    // §1.99, §1.100 — bounded HTTP body, before the bytes are read.
+    // Bounded HTTP body, before the bytes are read.
     install(BodySizeLimit)
 
     // Answer HEAD wherever GET is answered.
@@ -109,31 +109,31 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
     // and a monitor that cries wolf is worse than no monitor.
     install(AutoHeadResponse)
 
-    // §3.99-§3.101 -- nosniff, clickjacking, referrer and CSP on
+    // Nosniff, clickjacking, referrer and CSP on
     // every response, including error responses and static assets.
     install(SecurityHeaders)
 
-    // Phase 11 E3/E4/E17: gzip for text, and who may keep what (HttpEfficiency.kt).
+    // Gzip for text, and who may keep what (HttpEfficiency.kt).
     installHttpEfficiency()
 
     install(WebSockets) {
         // Ktor 3 takes kotlin.time.Duration here (Ktor 2 took java.time's).
         pingPeriod = Limits.WS_PING_SECONDS.seconds
         timeout = Limits.WS_TIMEOUT_SECONDS.seconds
-        // §1.100 — a hostile or broken client must not be able to
+        // A hostile or broken client must not be able to
         // make the server allocate without bound. Idle sockets are
         // handled by the ping/timeout pair above: a peer that stops
         // answering pings is closed rather than held open forever.
         maxFrameSize = Limits.MAX_WS_FRAME_BYTES
-        // PHASE_11 P11-D2 -- permessage-deflate, when the browser offers it.
+        // Permessage-deflate, when the browser offers it.
         extensions { install(SocketCompression) }
     }
 
-    // §1.44: one error shape, everywhere. A thrown exception must not
-    // leak a stack trace to a client (§1.26, §2.76).
+    // One error shape, everywhere. A thrown exception must not
+    // leak a stack trace to a client.
     install(StatusPages) {
         exception<Throwable> { call, cause ->
-            // Spec 0118: a body that passed its limit while a route read it
+            // A body that passed its limit while a route read it
             // (BodySizeLimit) is the caller's 413, not the server's error.
             if (call.bodyLimitPassed()) {
                 return@exception call.respondError(
@@ -157,7 +157,7 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
         }
     }
 
-    // §1.36-§1.38. Null when no database is configured, which is a
+    // Null when no database is configured, which is a
     // supported Phase 1 state, not a failure.
     val database = Database.connect(config)
 
@@ -183,7 +183,7 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
 
     monitor.subscribe(ApplicationStopped) { database?.close() }
 
-    // §1.65 — one handshake at startup. A worker costs ~611 MB and
+    // One handshake at startup. A worker costs ~611 MB and
     // ~2.8 s, so probing per readiness request would be a
     // self-inflicted load generator; Phase 6 owns per-match spawning.
     val forgeWorker = ForgeWorker(config)

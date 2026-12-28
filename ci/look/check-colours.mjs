@@ -1,4 +1,4 @@
-// Spec 0171 (Phase 12 Standard 2, Decision 26; AGENTS UI-010) -- every colour
+// The owner's choice (AGENTS UI-010): every colour
 // on the game screen is a name from frontend/src/battlefield/look/colours.ts.
 //
 // Fails the build when a game-screen file writes a colour itself instead of
@@ -23,13 +23,13 @@
 //
 // Scope: frontend/src/battlefield (its code and its sheets), the report
 // dialog (ReportDialog.tsx, report.css), the Hourglass, every shared piece the game draws
-// from outside the folder (spec 0238), and since spec 0260 part 2 (spec 0259 item 2's
-// leftover, Decision 125) the page sheets whole: every rule of frontend/src/shell/*.css, the sheets app.css brings in and styles.css,
+// from outside the folder, and since spec 0260 part 2 (spec 0259 item 2's
+// leftover; the owner's choice) the page sheets whole: every rule of frontend/src/shell/*.css, the sheets app.css brings in and styles.css,
 // gated, no longer counted. A page's own `--pa-*` name stays, its value a
-// `var(--c-...)`. Since spec 0262 (B-04) every page component too: each .tsx
+// `var(--c-...)`. (B-04) every page component too: each .tsx
 // under frontend/src.
 //
-// And the list holds no dead name (spec 0262, B-05): a name no code or sheet
+// And the list holds no dead name: a name no code or sheet
 // draws (`COLOUR.<key>`, `var(--c-<name>)`, `--c-<name>-rgb`; the catalog,
 // which shows every name, and tests aside) fails.
 //
@@ -322,14 +322,14 @@ function* files(dir) {
     }
 }
 
-/** Spec 0262 (B-04): every page component too (.tsx under frontend/src), not only the pieces the game imports. */
+/** Every page component too (.tsx under frontend/src), not only the pieces the game imports. */
 export function scopeFiles() {
     const pageCode = [...files(SRC)].filter((p) => p.endsWith(".tsx"));
     return [...new Set([...files(BATTLEFIELD), ...EXTRA, ...PAGES, ...pageCode])];
 }
 
 /**
- * Spec 0262 (B-05): a name no code or sheet uses fails -- as `COLOUR.<key>`, `var(--c-<name>)` or
+ * A name no code or sheet uses fails -- as `COLOUR.<key>`, `var(--c-<name>)` or
  * `--c-<name>-rgb` in [texts] (frontend/src without tests and the catalog, which shows every name).
  */
 export function unusedNames(listSource, texts) {
@@ -454,7 +454,7 @@ function selfTest() {
         1,
         "a keyword inside a CSS template string",
     );
-    // Spec 0238 (deep dive 3, finding 12): the newer ways to write a colour.
+    // The newer ways to write a colour.
     for (const c of [
         "oklch(70% 0.2 30)",
         "hwb(12 50% 0%)",
@@ -511,7 +511,7 @@ function selfTest() {
         console.error("self-test: colours.css does not write a colour and its channels");
         process.exit(1);
     }
-    // Spec 0262 (B-04): a page component is read; (B-05) a name nothing draws fails.
+    // A page component is read; (B-05) a name nothing draws fails.
     cases += 1;
     if (!scope.includes("frontend/src/lobby/LobbyVoice.tsx")) {
         console.error("self-test: the page component LobbyVoice.tsx is not read");

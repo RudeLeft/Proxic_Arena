@@ -1,11 +1,11 @@
-// Spec 0090 -- speed checks for Phase 10's animations.
+// Speed checks for Phase 10's animations.
 //
 //   npx playwright test e2e/bench-scenes.spec.ts [--headed]
 //   [PROXIC_BENCH_OUT=file.json]  every frame time, with the machine named
 //   [PROXIC_BENCH_CPU=4]          the page's CPU slowed that many times (CDP),
 //                                 as a slower laptop would run it
 //
-// F-0090-A: each of the speed test's Phase 10 scenes (/dev/bench?scene=,
+// Each of the speed test's Phase 10 scenes (/dev/bench?scene=,
 // benchScenes.ts) is played RUNS times at 1920x1080 and its frame intervals
 // recorded; the slowest are held to the scene's budget (benchBudgets.ts).
 // It runs in the browser suite, so CI's machine is held to it on every run
@@ -17,10 +17,10 @@
 // every animation then running to its end (A-00: about a tenth of a second),
 // and with reduce motion the moment plays nothing that lasts or loops.
 //
-// F-0090-B: the glow is the same, by screenshot -- the board's breath now
+// The glow is the same, by screenshot -- the board's breath now
 // against the breath as it was before 0090 (its box-shadow keyframes, put
 // back on the same cards), at the same moments of the breath -- and only an
-// opacity animates for it. F-0090-C: flyers in step above 12, paused while
+// opacity animates for it. Flyers in step above 12, paused while
 // the tab is hidden.
 
 import { expect, test, type Page } from "@playwright/test";
@@ -38,7 +38,7 @@ interface Bench {
 }
 
 const RUNS = 3;
-/** F-0090-B: how near the glow must look to the old one (levels of 255). */
+/** How near the glow must look to the old one (levels of 255). */
 const GLOW = { mean: 3, worst: 24 };
 const RING = { mean: 30 };
 const CPU = Number(process.env.PROXIC_BENCH_CPU ?? 1);
@@ -71,7 +71,7 @@ async function showScene(page: Page, scene: SceneName): Promise<number> {
 
 const report: Record<string, unknown>[] = [];
 
-test.describe("Phase 10's moments, timed (spec 0090)", () => {
+test.describe("Phase 10's moments, timed", () => {
   test.describe.configure({ timeout: 10 * 60_000 });
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -79,7 +79,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
   });
 
   for (const scene of SCENES) {
-    test(`F-0090-A · ${scene}: its slowest frames within the budget`, async ({ page }) => {
+    test(`${scene}: its slowest frames within the budget`, async ({ page }) => {
       const frames: number[] = [];
       let longTasks = 0;
       // The page's main-thread work while it plays (style, layout, paint,
@@ -175,7 +175,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
       army: 0,
       storm: 900,
       reports: 2500,
-      // Spec 0108: the flyer's bob only loops; nothing in it ends.
+      // The flyer's bob only loops; nothing in it ends.
       "flyer-tab": 0,
     };
     const hurried: Record<string, unknown> = {};
@@ -268,7 +268,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
     report.push({ hurried, reduceMotion: calm });
   });
 
-  test("F-0090-B · the glow looks as it did, and only an opacity animates", async ({ page }) => {
+  test("the glow looks as it did, and only an opacity animates", async ({ page }) => {
     await showScene(page, "army");
     await page.getByRole("button", { name: "Play" }).click();
     await page.locator(".bf-card.bf-choosable").first().waitFor();
@@ -427,9 +427,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
     }
   });
 
-  test("F-0090-C · 20 flyers bob in step, and not at all while the tab is hidden", async ({
-    page,
-  }) => {
+  test("20 flyers bob in step, and not at all while the tab is hidden", async ({ page }) => {
     await showScene(page, "flyers");
     const phases = () =>
       page.evaluate(() =>
@@ -443,7 +441,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
           )
           .map((a) => ({
             state: a.playState,
-            // For the failure's words: unsynced, or falling into step (spec 0256)?
+            // For the failure's words: unsynced, or falling into step?
             rate: a.playbackRate,
             started: a.startTime,
             // Where in its 5 s bob it is, in ms (its own offset counted).
@@ -483,7 +481,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
     );
   });
 
-  test("F-0108-B · a flyer's tab and glow keep their place on it through a bob, lit mid-bob", async ({
+  test("a flyer's tab and glow keep their place on it through a bob, lit mid-bob", async ({
     page,
   }) => {
     const shots = process.env.PROXIC_SHOTS ?? "test-results/seen";

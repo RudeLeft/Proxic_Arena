@@ -1,12 +1,12 @@
-// Spec 0231 (Phase 12 Decision 99; AGENTS UI-016) -- one window shell.
+// The owner's choice (AGENTS UI-016): one window shell.
 //
 // Every game window is drawn by ONE shell, `WindowShell` in
 // frontend/src/battlefield/windows/GameWindow.tsx: it owns the frame (its classes are
 // the `FRAMES` list there), the kicker and title (`WindowHead`,
 // `WindowKicker`), the footer with Peek and the window's buttons
-// (`WindowActions`, `PeekFoot`, `WindowButton`), the Tab hold (spec 0222),
+// (`WindowActions`, `PeekFoot`, `WindowButton`), the Tab hold,
 // Escape and a close-up's click-away, and the placement beside its card
-// (spec 0173). The second deep dive (2026-12-17) found about twelve windows
+// . The second deep dive (2026-12-17) found about twelve windows
 // that copied that markup by hand, and copies drift.
 //
 // Fails the build when, in frontend/src/battlefield (tests, the Dev*Page
@@ -16,9 +16,9 @@
 //     parts (PARTS below) in a string -- a className, a template, a variable;
 //     a selector naming one (".gs-win") is reading it, not drawing it, and
 //     passes;
-//   - draws the browser's own <dialog> (spec 0238). A role or aria mark is
-//     check-spoken.mjs's: it fails them anywhere, however given (spec 0262);
-//   - (spec 0238) draws an element named as a window (a class ending in win,
+//   - draws the browser's own <dialog>. A role or aria mark is
+//     check-spoken.mjs's: it fails them anywhere, however given;
+//   - draws an element named as a window (a class ending in win,
 //     window, dialog, popup, modal or overlay) with a button in it: a
 //     window without a role is a window all the same;
 //   - calls useHoldsFocus, usePeek, useMeasuredHeight or placeWindow, or
@@ -128,7 +128,7 @@ export function checkText(text, forbidden, file = "<text>") {
     return faults;
 }
 
-/** Spec 0238 -- windows drawn by hand, read by the compiler: the browser's <dialog>, or by their name. */
+/** Windows drawn by hand, read by the compiler: the browser's <dialog>, or by their name. */
 export function handWindows(text, file = "<text>") {
     const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const faults = [];
@@ -296,7 +296,7 @@ function selfTest() {
     );
     expect('<span className="gs-win-prompt gs-bubble-left gs-win-picture-open" />', 0, "the window's own body classes");
     expect("export function usePeek(active: boolean) {}", 0, "a definition is not a call");
-    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted (its role cases are check-spoken's since spec 0262).
+    // Each gap it found, planted (its role cases are check-spoken's since spec 0262).
     expect("const a = <dialog open />;", 1, "the browser's own dialog");
     expect('const a = <div className="gs-mywin"><h2>Choose a card</h2><button>Close</button></div>;', 1, "a window with no role");
     expect('const a = <span className="gs-my-win">2</span>;', 0, "a name with no button is not a window");

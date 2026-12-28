@@ -6,7 +6,7 @@ import javax.sql.DataSource
 
 // Starting the Belt again.
 
-/** Spec 0048 — Reset the Belt: from now nobody holds it; the next game's winner takes it. */
+/** Reset the Belt: from now nobody holds it; the next game's winner takes it. */
 class BeltReset(
     private val dataSource: DataSource,
 ) {

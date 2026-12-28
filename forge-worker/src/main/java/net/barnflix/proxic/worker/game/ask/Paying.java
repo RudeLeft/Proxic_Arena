@@ -29,7 +29,7 @@ final class Paying {
     }
 
     /**
-     * Spec 0043 (owner 2026-10-31) -- a trigger's own cost, "you may pay
+     * The owner's choice: a trigger's own cost, "you may pay
      * {2}{R}" (Skirk Drill Sergeant): asked as a yes/no BEFORE the
      * payment, and not asked at all when Forge's own check says it cannot
      * be paid -- not paying is then the only answer, and the trigger does
@@ -52,7 +52,7 @@ final class Paying {
         String words = cost.getTotalMana().toString();
         String name = sa.getHostCard() == null ? "this trigger" : sa.getHostCard().getName();
         if (!CanPay.payable(sa, player)) {
-            // Spec 0097, item 3 (owner) -- the fizzle window, to both players;
+            // The owner's choice: the fizzle window, to both players;
             // no grey line.
             ActionReports reports = seat.host.actions();
             if (reports != null) {
@@ -98,8 +98,7 @@ final class Paying {
      * a spell nobody could answer resolved before it was ever drawn, and
      * read as being skipped; the page holds it a moment). Both ways of
      * passing for a player come here (nothing at all to do, and the
-     * player's stops) unless the stack rests first (spec 0105,
-     * host.restBeforePass). Public: the stack is.
+     * player's stops) unless the stack rests first (host.restBeforePass). Public: the stack is.
      */
     void showTheirStack() {
         forge.game.zone.MagicStack stack = player.getGame().getStack();
@@ -110,7 +109,7 @@ final class Paying {
     }
 
     /**
-     * THE PLAYER TAPS THE LANDS — §6.91, §6.105.
+     * THE PLAYER TAPS THE LANDS
      *
      * Forge's human input asks for permanents one at a time and
      * offers automatic payment only as a BUTTON (InputPayMana's Auto,
@@ -130,7 +129,7 @@ final class Paying {
             String prompt,
             forge.game.mana.ManaConversionMatrix matrix,
             boolean effect) {
-        // Spec 0113 (W1-312) -- Forge's prompt that is only the card's name
+        // Forge's prompt that is only the card's name
         // ("Monitor Monitor (38)\n"): dropped, the pay window says what it is for.
         if (prompt != null && ability != null && ability.getHostCard() != null
                 && PlainWords.tidy(prompt).equals(ability.getHostCard().getName())) {
@@ -146,7 +145,7 @@ final class Paying {
     }
 
     /**
-     * §6.91 — FORGE decides what is affordable, not Proxic.
+     * FORGE decides what is affordable, not Proxic.
      *
      * Every cost type is refused loudly by default and the few
      * that are supported are overridden explicitly, so a cost this
@@ -158,7 +157,7 @@ final class Paying {
         // The host and both seats, because some costs are a real
         // choice -- which permanent a counter goes on -- and a cost
         // maker that cannot ask would have to guess.
-        // Spec 0243 -- a payment whose questions were all asked before Forge
+        // A payment whose questions were all asked before Forge
         // began it (payWhileResolving) keeps its answers.
         if (seat.paying != null && seat.paying.getPlayer() == payer && payingFor == ability) {
             return seat.paying;
@@ -171,7 +170,7 @@ final class Paying {
 
     /**
      * Pay [cost] while something resolves (PlaySpellAbility
-     * #payCostDuringAbilityResolve). Spec 0243: a cost of several parts
+     * #payCostDuringAbilityResolve). A cost of several parts
      * ("unless you sacrifice 3 creatures and pay 3 life") is one move as well.
      * Forge pays each part here as soon as it is decided, the mana last, so
      * every question is asked first, then the mana is paid on its own -- the
@@ -248,7 +247,7 @@ final class Paying {
             if (labels.isEmpty()) {
                 break;
             }
-            // Spec 0113 (W1-193) -- "First of 2 mana: which color?"
+            // "First of 2 mana: which color?"
             String answer = seat.askOne("specifyManaCombo", ActionWords.manaComboWords(source, n, manaAmount, different), labels, true);
             String id = answer == null ? labels.keySet().iterator().next() : answer;
             result.merge(Byte.parseByte(id.substring("color:".length())), 1, Integer::sum);
@@ -278,7 +277,7 @@ final class Paying {
         } else if (sa.isKeyword(forge.game.keyword.Keyword.CUMULATIVE_UPKEEP)) {
             prompt = "Cumulative upkeep for " + card + ": pay all of it, or pass and " + card + " is sacrificed.";
         } else if (sa.hasParam("UnlessCost") && cost.isOnlyManaCost()) {
-            // Spec 0203 (Decision 73) -- an "unless" (Make Disappear, Mana
+            // The owner's choice: an "unless" (Make Disappear, Mana
             // Leak): the asking ability's sentence, what paying is for, and
             // what passing does. Mana only: a confirm for another kind of
             // cost keeps Forge's own "(or: ...)" words, which a prompt drops.
@@ -304,7 +303,7 @@ final class Paying {
     public boolean payCombatCost(forge.game.card.Card card, forge.game.cost.Cost cost, SpellAbility sa, String prompt) {
         String name = CardNames.nameFor(card, player.getView());
         boolean blocks = prompt != null && prompt.contains("blocker");
-        // Spec 0203 (Decision 72) -- a tax (Propaganda, Ghostly Prison, War
+        // The owner's choice: a tax (Propaganda, Ghostly Prison, War
         // Cadence) is not the creature's ability: the window comes from its
         // source(s), found by Forge's own getAttackCost / getBlockCost loop.
         List<forge.game.card.Card> sources = PayingFor.taxSources(card, blocks);
@@ -393,7 +392,7 @@ final class Paying {
         java.util.List<forge.game.spellability.OptionalCostValue> taken = new java.util.ArrayList<>();
         while (!left.isEmpty()) {
             java.util.List<String> texts = new java.util.ArrayList<>();
-            // Spec 0113 (W1-212, W1-260) -- "Kicker {2}{R}", never Forge's en dash.
+            // "Kicker {2}{R}", never Forge's en dash.
             left.forEach(v -> texts.add(ActionWords.optionalCostWords(String.valueOf(v))));
             int picked = seat.askIndex("chooseOptionalCosts", texts, false,
                     "Pay any optional costs for " + chosen.getHostCard().getName()
@@ -408,7 +407,7 @@ final class Paying {
     }
 
     /**
-     * Delve (Treasure Cruise) — PHASE_06 §6.92, P6-AN.
+     * Delve (Treasure Cruise).
      *
      * Each card exiled from the graveyard pays {1} of the generic
      * cost; how many, and which, is the player's. Forge's own human
@@ -432,14 +431,14 @@ final class Paying {
             // priority (Lab costs delve trace, 2026-11-08).
             return new forge.game.card.CardCollection(grave.subList(0, most));
         }
-        // Spec 0071 -- each card picked shows the exile star, and can be taken back.
+        // Each card picked shows the exile star, and can be taken back.
         return new forge.game.card.CardCollection(seat.picks.chooseEntities(
                 grave, 0, most, null, null,
                 "Delve: exile cards from your graveyard, each paying {1}.", CostPicks.EXILE));
     }
 
     /**
-     * Convoke and Improvise — PHASE_06 §6.92, P6-AN.
+     * Convoke and Improvise.
      *
      * A port of Forge's own InputSelectCardsForConvokeOrImprovise:
      * tap creatures (Convoke), artifacts (Improvise) or either
@@ -461,7 +460,7 @@ final class Paying {
             return couldConvoke(manaCost, untappedCards, artifacts, creatures, maxReduction);
         }
         java.util.Map<forge.game.card.Card, forge.card.mana.ManaCostShard> chosen = new java.util.LinkedHashMap<>();
-        // Spec 0070 -- the colour each pick paid, so a take-back can work the
+        // The colour each pick paid, so a take-back can work the
         // cost out again from the picks left.
         java.util.Map<forge.game.card.Card, Byte> colourOf = new java.util.LinkedHashMap<>();
         forge.game.mana.ManaCostBeingPaid remaining = new forge.game.mana.ManaCostBeingPaid(manaCost);
@@ -546,13 +545,13 @@ final class Paying {
                 colourOf.put(picked, colour);
             }
         }
-        // Spec 0062 -- a ball from each tapped creature (or artifact) to the
+        // A ball from each tapped creature (or artifact) to the
         // symbol it paid; the mana payment after it is the same payment.
-        // Spec 0070 -- once the picking is over, not as each is picked: a
+        // Once the picking is over, not as each is picked: a
         // pick may be taken back, and the other player is shown nothing
         // until the cost is paid.
         if (!CanPay.CHECKING.get() && !chosen.isEmpty()) {
-            // Spec 0183 -- so the mana payment after it can say why these stay tapped.
+            // So the mana payment after it can say why these stay tapped.
             seat.host.questionFacts.noteConvoked(sa, keyword.toLowerCase(java.util.Locale.ROOT), chosen.keySet());
             Payments.Payment payment = seat.host.payments().open(sa, manaCost.toString(), true);
             forge.game.mana.ManaCostBeingPaid owing = new forge.game.mana.ManaCostBeingPaid(manaCost);
@@ -614,10 +613,10 @@ final class Paying {
     }
 
     /**
-     * In what order are the parts of a cost paid — §6.91.
+     * In what order are the parts of a cost paid
      *
      * NOT ASKED: the order is chosen for the player, and the rules let
-     * them pay in any order (CR 601.2h). Spec 0243 (Decision 106): every
+     * them pay in any order (CR 601.2h). The owner's choice: every
      * question of the cost is asked here, before Forge pays any part
      * (OneMove), so backing out has paid nothing. Then the mana, which can
      * still be backed out of and is given back; what Forge can give back;

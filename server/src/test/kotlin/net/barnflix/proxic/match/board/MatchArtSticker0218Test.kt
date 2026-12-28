@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Spec 0218 (Phase 12 Decision 92) -- a card a name sticker renamed
+ * The owner's choice: a card a name sticker renamed
  * ("Minotaur Goblin") keeps its picture: the worker sends the name it was
  * printed with (`printedName`) and the table looks the picture up by it,
  * by printing first as always. A card the viewer may not identify carries
@@ -41,7 +41,7 @@ class MatchArtSticker0218Test {
             ?.content
 
     @Test
-    fun `F-0218-H a renamed card wears the picture of its printed name`() {
+    fun `a renamed card wears the picture of its printed name`() {
         val renamed =
             """{"id":"card:7","seat":1,"owner":1,"name":"Minotaur Goblin","printedName":"_____ Goblin",""" +
                 """"known":true,"printing":"UNF/107"}"""

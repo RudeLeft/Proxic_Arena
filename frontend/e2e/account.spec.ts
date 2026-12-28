@@ -1,15 +1,15 @@
-// Spec 0138 — Account in two columns, against the real stack.
+// Account in two columns, against the real stack.
 //
-// F-0138-B: at 1920x1080 the page's content fits without scrolling, as a
+// At 1920x1080 the page's content fits without scrolling, as a
 // player and as the administrator.
-// F-0138-C: "Your Season" reads /api/hall once, not at all after a Hall visit
+// "Your Season" reads /api/hall once, not at all after a Hall visit
 // in the same tab, and nothing on the page moves when it lands.
-// (F-0138-A, every section working as before, is the Account tests already in
+// (every section working as before, is the Account tests already in
 // auth, admin and lobby.)
-// F-0167-A: with 25 and with all 48 badges (the Hall's answer changed here),
+// with 25 and with all 48 badges (the Hall's answer changed here),
 // the badges are the Hall's own 22 px medallions, every one shown and named,
 // at most two lines, and the page still fits 1920x1080 as a player and as the
-// administrator, the Discord panel (spec 0156) shown too.
+// administrator, the Discord panel shown too.
 
 import { test, expect, type Page } from "@playwright/test";
 import { BADGES } from "../src/hall/hallBadges";
@@ -39,7 +39,7 @@ const panels = (page: Page) =>
   );
 
 for (const who of ["player", "administrator"] as const) {
-  test(`F-0138-B: Account fits 1920x1080 without scrolling, as the ${who}`, async ({ page }) => {
+  test(`Account fits 1920x1080 without scrolling, as the ${who}`, async ({ page }) => {
     expect(page.viewportSize()).toEqual({ width: 1920, height: 1080 });
     if (who === "player") await signInAs(page, secondUser, secondPassword);
     else await signIn(page);
@@ -62,7 +62,7 @@ for (const who of ["player", "administrator"] as const) {
 
 for (const who of ["player", "administrator"] as const) {
   for (const count of [25, 48]) {
-    test(`F-0167-A: ${count} badges still fit 1920x1080 at the Hall's size, as the ${who}`, async ({
+    test(`${count} badges still fit 1920x1080 at the Hall's size, as the ${who}`, async ({
       page,
     }) => {
       expect(page.viewportSize()).toEqual({ width: 1920, height: 1080 });
@@ -185,7 +185,7 @@ for (const who of ["player", "administrator"] as const) {
   }
 }
 
-test("F-0138-C: Your season reads the Hall once, never after a Hall visit, and moves nothing", async ({
+test("Your season reads the Hall once, never after a Hall visit, and moves nothing", async ({
   page,
 }) => {
   const hallReads: string[] = [];

@@ -1,4 +1,4 @@
-// Bug reports and ideas — spec 0039.
+// Bug reports and ideas.
 //
 // One button, the same everywhere: a gold bug beside the gear in a game,
 // "Report" beside Sign out on every other page. Pressing it takes a
@@ -69,7 +69,7 @@ const ABOUT = [
 ];
 const MATTERS = ["Nice to Have", "I'd Use It Every Game", "I'd Play More with It"];
 
-/** Spec 0086, Amendment 2 -- the screen picture's JPEG quality: no visible loss. */
+/** The screen picture's JPEG quality: no visible loss. */
 export const SCREEN_QUALITY = 0.92;
 
 /**
@@ -161,7 +161,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
     // The picture first, before the form covers the screen.
     let shot: string | null;
     try {
-      // Spec 0086, Amendment 2 (owner 2026-11-14) -- a JPEG, not a PNG: a
+      // The owner's choice: a JPEG, not a PNG: a
       // board full of card art was over 1 MB as a PNG (the report was
       // refused); at this quality it looks the same, a fraction of the size.
       shot = await toJpeg(document.body, {
@@ -200,7 +200,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           className="pa-report-coin"
           disabled={busy}
           onClick={() => void press()}
-          // Spec 0262 (D-01) -- the coin is drawn only in the game: the game's note (UI-017), not the browser's box.
+          // The coin is drawn only in the game: the game's note (UI-017), not the browser's box.
           data-hover-note="Report a problem or an idea"
           data-report-skip="true"
         >
@@ -216,7 +216,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
             onClose={() => {
               setOpen(false);
               setPicture(null);
-              // Spec 0240: the button was off while the picture was taken, which
+              // The button was off while the picture was taken, which
               // drops the focus, so the window cannot give it back by itself.
               requestAnimationFrame(() => {
                 if (document.activeElement === document.body) button.current?.focus();
@@ -229,7 +229,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
 }
 
 /**
- * Spec 0170 (Standard 1, move 5) -- on the game screen the dialog is drawn
+ * (Standard 1, move 5) on the game screen the dialog is drawn
  * with the close-ups (`.gs-screen > .pa-report-backdrop`, LAYER.closeups),
  * not inside the gear's box, so the chat can no longer cover it.
  */
@@ -315,7 +315,7 @@ export function ReportDialog({
   const first = useRef<HTMLButtonElement | null>(null);
 
   const box = useRef<HTMLDivElement | null>(null);
-  // Spec 0240: Tab stays in the window, Escape closes it, and Report has the focus again after.
+  // Tab stays in the window, Escape closes it, and Report has the focus again after.
   usePageWindow(box, onClose, first);
   useEffect(() => {
     void fetch("/api/version")
@@ -373,7 +373,7 @@ export function ReportDialog({
             ...(helps ? { helps } : {}),
             ...(matters ? { matters } : {}),
           };
-    // Spec 0039 (F-0039-C): an idea sends its words, picture, page and
+    // An idea sends its words, picture, page and
     // version only; the game, browser and screen go with a problem.
     const problem = kind === "PROBLEM";
     const context = {
@@ -447,7 +447,7 @@ export function ReportDialog({
         data-window=""
         onPaste={(event) => addPicture(event.clipboardData.files[0])}
       >
-        {/* Spec 0132 (review #16) -- the window's title in the card-title face,
+        {/* (review #16) the window's title in the card-title face,
             on the panel top every page uses; the tabs below choose which. */}
         <div className="pa-panel-head pa-report-head">
           <h2 className="pa-panel-title">
@@ -507,7 +507,7 @@ export function ReportDialog({
                   </Field>
                 )}
               </div>
-              {/* Spec 0132 (review #16) -- asked only about a game. */}
+              {/* (review #16) asked only about a game. */}
               {where === "In a Game" && (
                 <div className="pa-report-field">
                   <span>

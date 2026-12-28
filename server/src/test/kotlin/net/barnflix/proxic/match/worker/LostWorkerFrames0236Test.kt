@@ -14,7 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0236 (STUB-002) -- a message from the game that can't be read is never
+ * (STUB-002) a message from the game that can't be read is never
  * lost in silence. The game waits on an answer to the question it asked; if the
  * server never understood the question, nobody is asked, and the game stands
  * still for good. So a lost question or a lost result ends the match as failed.
@@ -57,7 +57,7 @@ class LostWorkerFrames0236Test {
     }
 
     /**
-     * Nothing waits on these: the game goes on. Spec 0260 item 7 (C-31): a
+     * Nothing waits on these: the game goes on. A
      * readable frame comes last, and frames are read in order, so once its
      * event is here the three before it were read: no sleep decides it.
      */

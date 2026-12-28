@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Phase 9 Amendment 21 — what the asked player is doing, for the others' waiting line. */
+/** What the asked player is doing, for the others' waiting line. */
 class AskingWordsTest {
     private fun question(
         kind: String,
@@ -36,7 +36,7 @@ class AskingWordsTest {
         assertEquals("Choosing a sector", doingWord(question("chooseSector")))
         assertEquals("Choosing a sticker", doingWord(question("chooseSticker")))
         assertEquals("Choosing a sticker", doingWord(question("chooseStickerNamePosition")))
-        // Spec 0238: who plays first is nobody's opening hand.
+        // Who plays first is nobody's opening hand.
         assertEquals("Choosing who goes first", doingWord(question("chooseStartingPlayer")))
         assertNull(doingWord(question("chooseSpellAbilityToPlay")))
         assertEquals("Choosing", doingWord(question("chooseEntitiesForEffect")))
@@ -44,7 +44,7 @@ class AskingWordsTest {
 
     @Test
     fun `a choice from your own hand says so to you, and only to you`() {
-        // Spec 0104: Alice (seat 2 here) chooses from Bob's (seat 1) hand.
+        // Alice (seat 2 here) chooses from Bob's (seat 1) hand.
         val hand =
             buildJsonObject {
                 put("zone", "hand")
@@ -61,7 +61,7 @@ class AskingWordsTest {
     }
 
     @Test
-    fun `F-0215-R a wish choosing from a sideboard says so, never what is there or a companion`() {
+    fun `a wish choosing from a sideboard says so, never what is there or a companion`() {
         val wish = buildJsonObject { put("zone", "sideboard") }
         assertEquals(
             "Choosing a card from outside the game",
@@ -79,7 +79,7 @@ class AskingWordsTest {
 
     @Test
     fun `an each-player sacrifice tells the next chooser, and only them`() {
-        // Spec 0112: Alice (seat 2 here) chooses first; Bob (seat 1) is next.
+        // Alice (seat 2 here) chooses first; Bob (seat 1) is next.
         val asked = question("choosePermanentsToSacrifice").copy(nextSeats = listOf(1))
         assertEquals("Choosing what to sacrifice. You choose next.", doingWord(asked, 1))
         // Another reader, a spectator, the reconnect path (no reader): the plain words.
@@ -104,8 +104,8 @@ class AskingWordsTest {
     }
 
     @Test
-    fun `the subject is what everyone can see -- the resolving entry, else the worker's seen (F-0173-D)`() {
-        // Spec 0173 (Decision 39): Boggart Shenanigans' trigger, its source face up on the battlefield.
+    fun `the subject is what everyone can see -- the resolving entry, else the worker's seen`() {
+        // The owner's choice: Boggart Shenanigans' trigger, its source face up on the battlefield.
         val trigger =
             question("chooseTargetsFor").copy(
                 about = mapOf("name" to "Boggart Shenanigans", "seen" to "card:41"),
@@ -119,7 +119,7 @@ class AskingWordsTest {
         // A hand card is never "seen" (the worker never sets it): no subject, and nothing else passes.
         assertNull(subjectWord(about(mapOf("card" to "card:7"))))
         assertNull(subjectWord(about(mapOf("seen" to "Secret Card"))))
-        // Spec 0245: each reader gets the number the card goes by on their own board.
+        // Each reader gets the number the card goes by on their own board.
         val elsewhere = trigger.copy(subjectFor = mapOf(0 to "card:1000001", 2 to "card:1000004"))
         assertEquals("card:1000004", subjectWord(elsewhere, 2))
         assertEquals("card:1000001", subjectWord(elsewhere, 0))

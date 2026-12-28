@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- no beam from a stack card
-// to its target; a pointer above the target instead. F-0190-A no beam (nor a
-// stud, an overloaded fan or an evoked grey beam); F-0190-B the pointer on
+// The owner's choice: no beam from a stack card
+// to its target; a pointer above the target instead. no beam (nor a
+// stud, an overloaded fan or an evoked grey beam); the pointer on
 // the front item's targets in its owner's colour, and on a stack card;
-// F-0190-C a lower item's targets while it is pointed at; F-0190-D the
-// targets you choose wear it gold, a share beside it; F-0190-G
-// never ahead of the table (HID-005, Decision 39). The player's life shield is
-// in fixes0100screen.test.tsx (item 9 / F-0190-F); F-0190-G's game-screen half
+// a lower item's targets while it is pointed at; the
+// targets you choose wear it gold, a share beside it;
+// never ahead of the table (HID-005; the owner's choice). The player's life shield is
+// in fixes0100screen.test.tsx (item 9 / ); 's game-screen half
 // in fixes0179screen.test.tsx.
 
 import { fireEvent, render } from "@testing-library/react";
@@ -113,7 +113,7 @@ const pointers = (c: Element) =>
     })
     .sort();
 
-describe("F-0190-A · no beam from a stack card", () => {
+describe("no beam from a stack card", () => {
   it("no target line, no stud, for any stack item", () => {
     const c = render(board(pile)).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
@@ -154,7 +154,7 @@ describe("F-0190-A · no beam from a stack card", () => {
   });
 });
 
-describe("F-0190-B · the pointer on the front item's targets, in its owner's colour", () => {
+describe("the pointer on the front item's targets, in its owner's colour", () => {
   it("your trigger at your creature: gold, on that creature, nowhere else", () => {
     const c = render(board([myTrigger])).container;
     expect(pointers(c)).toEqual(["card:214 mine"]);
@@ -199,7 +199,7 @@ describe("F-0190-B · the pointer on the front item's targets, in its owner's co
   });
 });
 
-describe("F-0190-C · pointing at a lower stack card shows its targets instead", () => {
+describe("pointing at a lower stack card shows its targets instead", () => {
   it("point at Bree's Shock: the White Knight wears it, your Shock no longer; let go: back", () => {
     const c = render(board(pile)).container;
     const lower = c.querySelector('[data-object-id="stack:2"]')!;
@@ -213,7 +213,7 @@ describe("F-0190-C · pointing at a lower stack card shows its targets instead",
   });
 });
 
-describe("F-0190-D · while you choose, and divided damage", () => {
+describe("while you choose, and divided damage", () => {
   it("the targets you have chosen wear the pointer, gold, with no stack at all", () => {
     const c = render(board([], { chosenTargets: new Set(["card:202"]) })).container;
     expect(pointers(c)).toEqual(["card:202 mine"]);
@@ -247,10 +247,10 @@ describe("F-0190-D · while you choose, and divided damage", () => {
 });
 
 // Gate 9 (2026-12-12): the guard "never while the other player's cast is
-// hidden, never their targets before they are sent" (HID-005, Decision 39)
+// hidden, never their targets before they are sent" (HID-005; the owner's choice)
 // had no test of its own (HID-004, TEST-004). The game screen's half (their
-// card still turning over and flying in) is F-0190-G in fixes0179screen.
-describe("F-0190-G · never ahead of the table (HID-005, Decision 39)", () => {
+// card still turning over and flying in) is in fixes0179screen.
+describe("never ahead of the table (HID-005, Decision 39)", () => {
   it("their Shock while its card is still hidden on its way: no pointer on its target; landed: there", () => {
     const view = render(board([theirShock], { hiddenStack: theirShock.id }));
     expect(pointers(view.container)).toEqual([]);

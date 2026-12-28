@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
 /**
- * Spec 0252 (Decision 117) -- the rules on a player, the fuller "this turn"
+ * The owner's choice: the rules on a player, the fuller "this turn"
  * and the combats still waiting, read from Forge's own state with its cards.
  */
 class PlayerRules0252Test extends RealCardsTest {

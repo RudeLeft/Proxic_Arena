@@ -1,4 +1,4 @@
-"""Spec 0195 (Phase 12 Decisions 66, 67) -- the test-only battlefield deal, in real games.
+"""The owner's choice: the test-only battlefield deal, in real games.
 
     python -I scripts/lab/check-battlefield-deal.py <worker.jar> <res> [trace.jsonl]
 

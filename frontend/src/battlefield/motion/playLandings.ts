@@ -113,7 +113,7 @@ export function playLandings(
 
   for (const item of items) {
     if (before.mounted.has(item.id)) continue; // the same element: CSS glides it
-    // Spec 0079: a held spot is drawn where its card stood, from the first frame.
+    // A held spot is drawn where its card stood, from the first frame.
     if (item.id.startsWith("held:")) continue;
     // The cast card is flying onto it: it appears where that lands.
     if (item.id === flyingOnto && item.ids.length === 1) continue;
@@ -130,7 +130,7 @@ export function playLandings(
       );
       continue;
     }
-    // Spec 0073: a token grows out of what made it, then Glides here.
+    // A token grows out of what made it, then Glides here.
     const nth = tokenIndex.get(item.id);
     if (nth !== undefined) {
       const delay = madeAt(nth);
@@ -155,7 +155,7 @@ export function playLandings(
       landAt.set(item.id, delay + TOKEN_MS);
       continue;
     }
-    // Spec 0074 (H · Rise and show): out of a graveyard or exile onto the
+    // (H · Rise and show) out of a graveyard or exile onto the
     // table or into a hand you can see -- the same element all the way,
     // landing as that card; or the other player's new back, taking over
     // a card risen into his hidden hand (it turns face down near his fan).
@@ -165,7 +165,7 @@ export function playLandings(
       const r = (rise ?? into)!;
       glide(element, risen(r, item.box, item.origin, into ? "after" : null), r.start, SHOW_MS);
       landAt.set(item.id, r.start + SHOW_MS);
-      // Spec 0085 -- freed from its holder: it glows gold as it rises.
+      // Freed from its holder: it glows gold as it rises.
       const freedAt = freedRise.get(item.id);
       const face = element.querySelector<HTMLElement>(SLOT_CARD);
       if (freedAt !== undefined && face && typeof face.animate === "function")
@@ -184,7 +184,7 @@ export function playLandings(
         );
       continue;
     }
-    // Spec 0073: out of the other player's hidden hand, from the back
+    // Out of the other player's hidden hand, from the back
     // that left, turning face up on the way (the back narrows away).
     if (fromTheirHand(item.id)) {
       glide(
@@ -200,7 +200,7 @@ export function playLandings(
       landAt.set(item.id, hold + MOVE_MS);
       continue;
     }
-    // Spec 0079 (Q1 A) -- a permanent spell that enters as a copy (Clone):
+    // A permanent spell that enters as a copy (Clone):
     // it glides to its place as it was on the stack; a see-through copy
     // of what it copied lifts off that creature and glides onto it; then
     // it lifts, flips (A-09) and settles as the copied face, and the gold
@@ -314,7 +314,7 @@ export function playLandings(
     const fromStack = was ? undefined : before.stack.find((e) => e.s.card === item.id);
     // A-17: off its tab (Equipment left behind by a host that went).
     const offTab = before.tabs.get(item.id);
-    // Phase 10 A-00: Glide, from wherever it was drawn.
+    // Glide, from wherever it was drawn.
     const fromBox = offTab
       ? offTab.box
       : was
@@ -336,7 +336,7 @@ export function playLandings(
       markReturn(item.id, back, hold);
       continue;
     }
-    // Spec 0123 (P11-A2, owner 2026-11-27: "As it leaves") -- drawn, or
+    // The owner's choice ("As it leaves"): drawn, or
     // found by a search, from a library into a hand: it lifts off its
     // owner's Library tile and glides to the hand, the number dropping
     // by one as it leaves. After the spell that did it has resolved
@@ -382,7 +382,7 @@ export function playLandings(
     glide(
       element,
       glideFrames(fromBox, item.box, g.cardW, g.cardH, fromOrigin, item.origin, {
-        // Spec 0184 (E5 A) -- a permanent spell leaves the stack as its
+        // A permanent spell leaves the stack as its
         // own card, solid: never faint at its stack spot.
         from: was || fromStack ? 1 : 0.2,
         to: 1,

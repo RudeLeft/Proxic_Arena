@@ -1,5 +1,4 @@
-// A two-faced card turns over, in the browser — PHASE_06 §6.79,
-// §6.81, P6-BF and P6-AJ.
+// A two-faced card turns over, in the browser.
 //
 // Delver of Secrets // Insectile Aberration. The worker-level check
 // (scripts/lab/check-multiface.py) proves the protocol: one object id,
@@ -11,7 +10,7 @@
 //                already said which card is on top
 //   the back     the same card now reads Insectile Aberration, 3/2,
 //                and does NOT wear the front's picture -- a package
-//                carries front images only (§6.81: "where available"),
+//                carries front images only ("where available"),
 //                and a transformed card shown as its front is a lie
 //
 // The deck is protocol/fixtures/delver-deck. CI builds it; locally:
@@ -52,7 +51,7 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    // Dealt (spec 0271): the host opens with Delver and an Island, and its
+    // Dealt: the host opens with Delver and an Island, and its
     // next two draws are instants, so the upkeep look always finds one to
     // reveal whichever seat plays first.
     await startAMatch(host, guest, deckName, {
@@ -117,14 +116,14 @@ ${await screens()}`);
         pick = find(/Keep/);
       } else if (live === host && /reveal cards to other players/i.test(heading)) {
         // The look reached the player before the question did: the card,
-        // face up in the reveal tray (spec 0045; it was a fading line).
+        // face up in the reveal tray (it was a fading line).
         await expect(panel.locator(".gs-reveal")).toContainText("Delver of Secrets");
         if (!sawLook) {
           await host.screenshot({ path: "test-results/seen/delver-look.png", fullPage: true });
           sawLook = true;
         }
         // The yes: listed first (the worker sends the yes, then the no), its words
-        // the worker's for the kind (spec 0221) -- here the engine's own, "Yes".
+        // the worker's for the kind -- here the engine's own, "Yes".
         pick = find(/^Yes/);
         if (pick < 0) pick = 0;
       } else if (live === host) {
@@ -156,7 +155,7 @@ ${said}`,
 ${said}`,
     ).toBe(true);
     // The same card, turned over: the back face's name and numbers, and
-    // the back face's OWN picture (PHASE_07 §7.59, P7-W: the package
+    // the back face's OWN picture (the package
     // carries it under "Insectile Aberration") -- never the front's.
     await expect(back.first()).toBeVisible({ timeout: 60_000 });
     await expect(back.first()).toContainText("3/2");

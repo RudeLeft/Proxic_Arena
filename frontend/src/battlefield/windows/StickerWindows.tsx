@@ -1,4 +1,4 @@
-// Spec 0218 (Phase 12 Decision 92, Canvas 39) -- Unfinity's sticker
+// The owner's choice: Unfinity's sticker
 // questions, each in the standard window beside the card asking:
 //
 //   - Q1 A, which sticker: the player's three sheets laid out as on paper.
@@ -8,7 +8,7 @@
 //     card says "may" (the question is not mandatory);
 //   - Q2 A, where a name sticker's word goes: each finished name a button.
 //
-// Spec 0250 -- the same sheets to look at, with nothing to choose, from the
+// The same sheets to look at, with nothing to choose, from the
 // Stickers row on a plate (PlateRows.tsx PlateSheets). Every fact is
 // the game's, in `decision.arrange` (stickers, stickerName); the answers are
 // always the game's own options, by id (UI-001: nothing worked out here).
@@ -160,7 +160,7 @@ export function StickerWindow(props: Common) {
       title={title}
       titleClass="gs-question-title"
       kind={decision.kind}
-      // Canvas 39 Q1 A: the three sheets side by side, every word whole --
+      // The three sheets side by side, every word whole --
       // the widest window (its catch, as the owner was shown it).
       width={stickerWindowWidth(props.geometry)}
       picture={

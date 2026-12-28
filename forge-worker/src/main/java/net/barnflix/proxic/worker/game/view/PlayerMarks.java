@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0086 (owner 2026-11-13, canvas gaps-players-1113) -- what the page
+ * (owner 2026-11-13, canvas gaps-players-1113) what the page
  * needs to draw the players' own marks, read from Forge's state, never from
  * a card's name or rules text:
  *
@@ -22,16 +22,16 @@ import java.util.Map;
  *              that made it (Forge's own record, Mana#getSourceCard), in the
  *              pool's order: [{colour, from: "card:N", n}] -- so the page's
  *              balls fly from the land or spell that made each one
- *              (Amendment 1). A mana with no source card has no `from`.
+ *              . A mana with no source card has no `from`.
  *   designation  a stack entry's trigger that is the monarch's or the
  *              initiative's own (the effect card Forge keeps for each in its
  *              command zone, Player#createMonarchEffect and
  *              #createInitiativeEffect), so it rises from the crown or the
- *              initiative token (Amendment 1).
+ *              initiative token.
  *   emblem     an emblem in a command zone with the card that made it
  *              (Forge's Card#getEffectSource: Chandra, Torch of Defiance for
  *              her emblem), so its tile wears its planeswalker's picture.
- *   coolness   a player's coolness in percent (Rainbow Dash, spec 0242).
+ *   coolness   a player's coolness in percent (Rainbow Dash).
  *
  * All public: a mana pool, the command zone and the stack are on the table.
  * Every id is an id only -- HiddenIds.strip removes it, per seat, when that
@@ -89,7 +89,7 @@ final class PlayerMarks {
     private static final String COOLNESS_BADGE = "Coolness Badge";
 
     /**
-     * Spec 0242 (Phase 12 Decision 105 S6 A) -- how cool [player] is, in
+     * The owner's choice: how cool [player] is, in
      * percent (Rainbow Dash): 20 for each of Forge's badges they have, as her
      * own ability counts them. The player's, not the card's: it stays when
      * she leaves. 0 when there is none.

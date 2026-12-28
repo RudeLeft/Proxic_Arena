@@ -66,7 +66,7 @@ export function castAside({
     asideSeen.current = board;
     const before = frames.current.previous;
     const atBefore = atRef.current;
-    // Amendment 1 (owner, 2026-11-15) -- the card just cast, held aside for
+    // The owner's choice: the card just cast, held aside for
     // its step, whose spell leaves the stack now (it resolved first): the
     // step is cut short and the card flies from where it is to the spell's
     // spot there, whose stack card waits unseen until it has landed. Never
@@ -105,7 +105,7 @@ export function castAside({
         castingStackBox(
           g,
           stackUnder(board, shown.id).count,
-          // Spec 0179 -- where it is drawn: beside the readable stack (CAST_PLACE).
+          // Where it is drawn: beside the readable stack (CAST_PLACE).
           CAST_PLACE,
           stackUnder(board, shown.id).many,
         ),
@@ -191,7 +191,7 @@ export function castGone({
   fieldWhileCasting: RefObject<Set<string>>;
 }) {
   const before = lastCasting.current;
-  // Spec 0072 -- the other player's spell, cancelled, is already gliding back (theirBack).
+  // The other player's spell, cancelled, is already gliding back (theirBack).
   if (before && before.card.id !== casting?.id && theirBack.current?.id !== before.card.id) {
     // The opponent's card is a back to this viewer: cancelled, it went
     // back to their hand (one more card there); otherwise it was cast --

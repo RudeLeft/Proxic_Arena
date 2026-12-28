@@ -13,7 +13,7 @@ import { abilityParts } from "../card/abilities";
 import { screenZoom, unzoomRect } from "../board/uiScale";
 
 /**
- * Phase 9 W-16 (owner 2026-11-03, option A) -- what a card can do: its
+ * The owner's choice: what a card can do: its
  * picture and name once; each ability with its cost first and large (a
  * green +1, a red -3, mana), then its words; the abilities it can't use
  * now greyed with why; and for a card that can't be played, the reason.
@@ -32,7 +32,7 @@ export function ActionPopup({
   onInspect,
   onClose,
 }: {
-  /** Spec 0173 (Decision 43) -- its card and what it keeps clear (pointing.ts). */
+  /** The owner's choice: its card and what it keeps clear (pointing.ts). */
   anchor: Anchor;
   geometry: Geometry;
   name: string;
@@ -48,7 +48,7 @@ export function ActionPopup({
 }) {
   const first = useRef<HTMLButtonElement | null>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
-  // Spec 0267 item 20 (Decision 139 Q3 B) -- a row without its own cost starts at the left (gs-ab-bare).
+  // The owner's choice: a row without its own cost starts at the left (gs-ab-bare).
   const cost = (c: string | null, kind: string | null) =>
     c ? (
       <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`}>
@@ -56,10 +56,10 @@ export function ActionPopup({
       </span>
     ) : null;
   return (
-    // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
-    // Spec 0170 (Decision 22) -- Escape closes the pop-up, after a close-up, the
-    // game menu and a plate pop-out. Spec 0173 (Decision 43, replacing the
-    // owner's 2026-11-03 "centred over the card") -- a window like any other:
+    // Space or Peek fades the ability menu too (owner 2026-11-06).
+    // The owner's choice: Escape closes the pop-up, after a close-up, the
+    // game menu and a plate pop-out. The owner's choice (replacing the
+    // owner's 2026-11-03 "centred over the card"): a window like any other:
     // beside its card by Decision 35's order, its notch at the card with the
     // same gap, never off the table.
     <WindowShell
@@ -84,7 +84,7 @@ export function ActionPopup({
       )}
       {(options.length > 0 || notNow.length > 0) && (
         <ul className="gs-popup-actions">
-          {/* Spec 0061, item 1 -- the play this card can't make now, first and
+          {/* The play this card can't make now, first and
               greyed, with why: its only choices throw it away. */}
           {notNow
             .filter((row) => row.use)
@@ -99,7 +99,7 @@ export function ActionPopup({
           {playFirst(options).map((o, i) => {
             const use = o.use ?? null;
             if (use) {
-              // Spec 0057, item 5 -- play it (gold, the main choice), or
+              // Play it (gold, the main choice), or
               // throw it away for something (red: says what is lost).
               const plays = use.kind === "land" || use.kind === "spell";
               const price = use.cost ?? (plays ? o.cost : null);
@@ -108,7 +108,7 @@ export function ActionPopup({
                   <button
                     ref={i === 0 ? first : undefined}
                     type="button"
-                    // Spec 0258 item 20 -- cast face down: neither the main play nor a discard.
+                    // Cast face down: neither the main play nor a discard.
                     className={`gs-option gs-ab gs-ab-use${plays ? " gs-ab-play" : use.kind === "facedown" ? "" : " gs-ab-discard"}${
                       o.payable ? "" : " gs-option-unpayable"
                     }`}
@@ -148,7 +148,7 @@ export function ActionPopup({
                 >
                   {cost(parts.cost, parts.kind)}
                   <span className="gs-ab-words">
-                    {/* Amendment 13 (item 4) -- one paragraph, symbols inline. */}
+                    {/* One paragraph, symbols inline. */}
                     <span className="gs-ab-said">
                       <ManaText text={parts.text} />
                     </span>
@@ -193,16 +193,16 @@ export function ActionPopup({
   );
 }
 
-/** Spec 0222 (F-LAY-14) -- the "nothing to do" note's time (game.css `.gs-nothing-note`, 2.7s). */
-export const NOTHING_NOTE_MS = 2700; // not paced: a limit (spec 0106)
+/** (F-LAY-14) the "nothing to do" note's time (game.css `.gs-nothing-note`, 2.7s). */
+export const NOTHING_NOTE_MS = 2700; // not paced: a limit
 
-/** Spec 0173 -- the action pop-up's width (game.css `.gs-popup`). */
+/** The action pop-up's width (game.css `.gs-popup`). */
 const POPUP_W = 380;
 
 /**
- * Spec 0058, item 4 -- the note by a clicked card that has nothing to do
+ * The note by a clicked card that has nothing to do
  * right now (it keeps its blue ring); it fades after about two seconds.
- * Spec 0189 (Decision 59) -- its words from choosing.ts `nothingWords`.
+ * The owner's choice: its words from choosing.ts `nothingWords`.
  */
 export function NothingNote({ box, text, onDone }: { box: Box; text: string; onDone: () => void }) {
   return (
@@ -216,18 +216,18 @@ export function NothingNote({ box, text, onDone }: { box: Box; text: string; onD
 }
 
 /**
- * Spec 0176 (Decision 40) -- a wrong click's note: the game's reason (or,
+ * The owner's choice: a wrong click's note: the game's reason (or,
  * spec 0189, choosing.ts `nothingWords`), at the card once it has
  * shaken, for about three seconds (GameScreen's `wrong`).
  */
 export function WrongNote({ box, text }: { box: Box; text: string }) {
   const self = useRef<HTMLDivElement | null>(null);
-  // Spec 0177 (the 0176 note fix) -- placed once measured: never over its
+  // (the 0176 note fix) placed once measured: never over its
   // card or any gem (choosing.ts notePlace). Above the card until then.
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
     const note = self.current;
-    // Spec 0212 -- in the screen's own units (its zoom undone).
+    // In the screen's own units (its zoom undone).
     const z = screenZoom(note);
     const parent = (note?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
     const frame = parent ? unzoomRect(parent, z) : undefined;
@@ -261,7 +261,7 @@ export function WrongNote({ box, text }: { box: Box; text: string }) {
   );
 }
 
-/** Spec 0057, item 5 -- the card's play first, then the rest in the game's order. */
+/** The card's play first, then the rest in the game's order. */
 export function playFirst(options: DecisionOption[]): DecisionOption[] {
   const plays = (o: DecisionOption) => o.use?.kind === "land" || o.use?.kind === "spell";
   return [...options.filter(plays), ...options.filter((o) => !plays(o))];

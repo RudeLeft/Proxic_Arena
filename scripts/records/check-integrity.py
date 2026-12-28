@@ -1,6 +1,6 @@
-"""Project integrity, as a run. P6-BM.
+"""Project integrity, as a run.
 
-PHASE_06 P6-BM: verify (Proxic_Arena_OLD, deleted 2026-12-02, and
+Verify (Proxic_Arena_OLD, deleted 2026-12-02, and
 Proxic_Deck_Builder, retired 2026-12-26, are no longer checked) the canonical Test Deck TXT and CSV unchanged, and the
 pinned Forge tree free of unapproved Proxic edits. Required evidence:
 an integrity check.
@@ -16,7 +16,7 @@ only with --record.
 
   Test Deck    the canonical TXT and CSV: their COMMITTED bytes
                (`git show HEAD:<path>`) match the recorded SHA-256, and
-               the working copy is as committed. Spec 0169 (B7): the
+               the working copy is as committed. The
                working copy's bytes differ by line endings between
                checkouts (CRLF on a Windows checkout, LF in a worktree),
                so the committed bytes are what is hashed
@@ -28,7 +28,7 @@ only with --record.
                spikes/forge-phase0a/forge-upstream and
                local/forge-2.0.16-src (in this checkout, then in the
                main one) whose HEAD is the pin; with none at the pin,
-               the first that exists is reported (spec 0169, B7: the
+               the first that exists is reported (the
                spike's clone exists only in the main checkout, and
                local/forge-2.0.16-src is the owner's pinned copy)
   Patches      the approved patches in forge_patches/, by name (a

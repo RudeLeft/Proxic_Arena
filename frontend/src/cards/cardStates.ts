@@ -1,4 +1,4 @@
-// Spec 0186 (Phase 12 Standard 6 step e) -- a card's states as the game sends
+// (Phase 12 Standard 6 step e) a card's states as the game sends
 // them (the worker's `states`, States.java), and the parser that keeps them to
 // their shapes. The sigils they become are battlefield/sigils/states.ts's.
 
@@ -24,41 +24,41 @@ export interface CardStates {
   classLevel?: number;
   chosenColors?: string[];
   chosenType?: string;
-  /** Spec 0196: the card names it named (Pithing Needle, Meddling Mage). */
+  /** The card names it named (Pithing Needle, Meddling Mage). */
   chosenNames?: string[];
-  /** Spec 0197 (Decision 69): a Case solved. */
+  /** The owner's choice: a Case solved. */
   solved?: true;
-  /** Spec 0197: harnessed (its ∞ ability works). */
+  /** Harnessed (its ∞ ability works). */
   harnessed?: true;
-  /** Spec 0197: the seat that protects this battle. */
+  /** The seat that protects this battle. */
   protector?: number;
-  /** Spec 0197: its exhaust and power-up abilities, sent once one is used. */
+  /** Its exhaust and power-up abilities, sent once one is used. */
   onceOnly?: OnceOnly[];
   /** When it leaves and where to. */
   leaves?: { at: string; to: string };
   /**
-   * Spec 0213 (Decision 87): the attackers ("card:N") it must block this turn
+   * The owner's choice: the attackers ("card:N") it must block this turn
    * if able, and the card that did it (Hunt Down); `each`: it blocks each
    * combat if able.
    */
   mustBlock?: { attackers?: string[]; from?: string; each?: true };
-  /** Spec 0213: its perpetual changes, oldest first, each with the card that made it when known. */
+  /** Its perpetual changes, oldest first, each with the card that made it when known. */
   perpetual?: PerpetualChange[];
-  /** Spec 0213: the words a text change replaced (Mind Bend), with its card and how long when known. */
+  /** The words a text change replaced (Mind Bend), with its card and how long when known. */
   changed?: {
     words: { was: string; now: string }[];
     from?: string;
     how?: "while" | "eot" | "nextTurn" | "game";
   };
   /**
-   * Spec 0218 (Decision 92, Q5 A): its stickers, oldest first, each with its
+   * The owner's choice: its stickers, oldest first, each with its
    * sheet. Known cards only (a face-down card says nothing).
    */
   stickers?: StickerFacts[];
 }
 
 /**
- * Spec 0218 (Phase 12 Decision 92) -- one sticker on a card, or on a sheet:
+ * The owner's choice: one sticker on a card, or on a sheet:
  * its kind ("pt" is a size sticker), the name word, the ability's words, or
  * the size; its ticket cost; the sheet it came from (on a card); on a sheet,
  * its slot and whether it is used.
@@ -77,7 +77,7 @@ export interface StickerFacts {
 
 const STICKER_KINDS = ["name", "art", "ability", "pt"] as const;
 
-/** Spec 0218 -- one sticker off the wire, kept to StickerFacts; null when it is not one. */
+/** One sticker off the wire, kept to StickerFacts; null when it is not one. */
 export function asSticker(value: unknown): StickerFacts | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const r = value as Record<string, unknown>;
@@ -98,7 +98,7 @@ export function asSticker(value: unknown): StickerFacts | null {
   };
 }
 
-/** Spec 0213 -- one perpetual change, as the worker describes it (Lasting.perpetualOne). */
+/** One perpetual change, as the worker describes it (Lasting.perpetualOne). */
 export interface PerpetualChange {
   kind:
     | "pt"
@@ -121,7 +121,7 @@ export interface PerpetualChange {
   from?: string;
 }
 
-/** Spec 0197 -- one exhaust or power-up ability: its words, and whether it is spent. */
+/** One exhaust or power-up ability: its words, and whether it is spent. */
 interface OnceOnly {
   kind: "exhaust" | "powerUp";
   text: string;
@@ -134,7 +134,7 @@ export interface StatePeople {
   owner: number;
   controller: number;
   names: Readonly<Record<number, string>>;
-  /** Spec 0213: the names of the cards its states point at (the attackers it must block), as this viewer sees them. */
+  /** The names of the cards its states point at (the attackers it must block), as this viewer sees them. */
   cards?: Readonly<Record<string, string>> | undefined;
 }
 
@@ -211,7 +211,7 @@ export function asStates(value: unknown): CardStates | undefined {
     });
     if (once.length > 0) out.onceOnly = once;
   }
-  // Spec 0213 (Decision 87): must block, perpetual changes, a changed text.
+  // The owner's choice: must block, perpetual changes, a changed text.
   const mb = v["mustBlock"];
   if (mb && typeof mb === "object" && !Array.isArray(mb)) {
     const m = mb as Record<string, unknown>;
@@ -266,7 +266,7 @@ export function asStates(value: unknown): CardStates | undefined {
       out.changed = { words, ...(from ? { from } : {}), ...(how ? { how } : {}) };
     }
   }
-  // Spec 0218 (Decision 92): its stickers.
+  // The owner's choice: its stickers.
   if (Array.isArray(v["stickers"])) {
     const list = (v["stickers"] as unknown[]).flatMap((x) => {
       const one = asSticker(x);

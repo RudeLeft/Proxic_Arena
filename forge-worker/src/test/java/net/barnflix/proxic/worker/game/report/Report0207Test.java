@@ -37,14 +37,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0207 (Phase 12 Decisions 74 and 76).
+ * Spec 0207 (the owner's choice).
  *
- * Decision 74: a trigger's words never carry the engine's note after them
+ * The owner's choice: a trigger's words never carry the engine's note after them
  * ("[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]"), cut in the
  * worker where the words are made; and the trigger's cause is never said
  * for a card that moved out of sight (the open point of the research).
  *
- * Decision 76: a card that specialized, flipped or was turned face up is told
+ * The owner's choice: a card that specialized, flipped or was turned face up is told
  * to the other player as the standard report -- "Skanos, Dragon Vassal
  * specialized into Skanos, White Dragon Vassal.", the chosen colour's plate,
  * no "where it went" -- and the player who did it gets no window.
@@ -72,7 +72,7 @@ class Report0207Test {
             + " creature connives X, where X is the number of attacking creatures."
             + " [Number Attackers: [Raffine, Scheming Seer (12), Grizzly Bears (14)]]";
 
-    /** F-0207-A -- the note goes, a list inside it too; the card's own words stay. */
+    /** The note goes, a list inside it too; the card's own words stay. */
     @Test
     void theEnginesNoteIsCutWhereTheWordsAreMade() {
         String words = PlainWords.stackDescription(PlainWords.stackText(RAFFINE), "Raffine, Scheming Seer");
@@ -85,11 +85,11 @@ class Report0207Test {
         assertEquals("When Goblin Arsonist dies, it deals 1 damage to any target.",
                 PlainWords.withoutNote("When Goblin Arsonist dies, it deals 1 damage to any target."
                         + " [Zone Changer: Goblin Arsonist (65)]"));
-        // A room's label is still folded into its words first (spec 0113, W1-197).
+        // A room's label is still folded into its words first (W1-197).
         assertEquals("Lost Well: Scry 2.", PlainWords.stackDescription("Lost Well — Scry 2. [Room: Lost Well]", null));
     }
 
-    /** F-0207-A -- a card's own brackets are its words, never a note. */
+    /** A card's own brackets are its words, never a note. */
     @Test
     void aCardsOwnBracketsStay() {
         for (String own : List.of("Hazmat Suit (Used) enters the battlefield.", "[+1]: Draw a card.",
@@ -164,7 +164,7 @@ class Report0207Test {
     }
 
     /**
-     * F-0207-B (HID-003, both halves) -- a card drawn or tutored into a hand,
+     * (HID-003, both halves) a card drawn or tutored into a hand,
      * or face down, is a hidden move: its trigger's cause names nothing. A
      * card that came from the table, a graveyard or the stack was public.
      */
@@ -209,7 +209,7 @@ class Report0207Test {
     }
 
     /**
-     * F-0207-C -- Skanos specializes (white): Bob's report says so, with the
+     * Skanos specializes (white): Bob's report says so, with the
      * new card, the white plate, no tag; Alice, who did it, gets none.
      */
     @Test
@@ -235,7 +235,7 @@ class Report0207Test {
                 "the chosen colour's plate");
     }
 
-    /** F-0207-D -- a flip card: "Bushi Tenderfoot flipped into Kenzo the Hardhearted.", no plate, no tag. */
+    /** A flip card: "Bushi Tenderfoot flipped into Kenzo the Hardhearted.", no plate, no tag. */
     @Test
     void aFlippedCardIsTheSameReport() {
         newGame();
@@ -249,7 +249,7 @@ class Report0207Test {
         assertFalse(reports[1].getAsJsonArray("cards").get(0).getAsJsonObject().has("to"));
     }
 
-    /** F-0207-D -- a face-down card turned face up by an effect. */
+    /** A face-down card turned face up by an effect. */
     @Test
     void aCardTurnedFaceUpIsTheSameReport() {
         newGame();

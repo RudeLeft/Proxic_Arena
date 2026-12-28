@@ -45,7 +45,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0233 (owner 2026-12-18) -- the words the Deck Depot shows when a
+ * The owner's choice: the words the Deck Depot shows when a
  * card's picture fails to load: each deck line carries its card's type line
  * and rules text as Forge answered them (ARCH-001: the engine decides what is
  * playable; the card list is for search only, CARD-001), to the owner and to a player the deck is shared with; a deck
@@ -223,7 +223,7 @@ class Words0233Test {
         }
 
     @Test
-    fun `F-0233-S1 a deck imported before the words is asked once and keeps Forge's words`() {
+    fun `a deck imported before the words is asked once and keeps Forge's words`() {
         val deckId = oldDeck("RudeLeft")
         assertEquals(false, wordsChecked(deckId), "a deck from before V050 has not been asked")
         assertEquals(listOf(Triple("Hill Giant", null, null), Triple("Bonecrusher Giant", null, null)), stored(deckId))
@@ -258,7 +258,7 @@ class Words0233Test {
     }
 
     @Test
-    fun `F-0233-S2 the deck's cards carry their type line and rules text, to the owner and a shared player only`() {
+    fun `the deck's cards carry their type line and rules text, to the owner and a shared player only`() {
         val deckId = oldDeck("RudeLeft")
         fill()
         share(deckId, "Pat")
@@ -287,7 +287,7 @@ class Words0233Test {
     }
 
     @Test
-    fun `F-0233-S4 an import keeps Forge's words with each line, through the real worker`() {
+    fun `an import keeps Forge's words with each line, through the real worker`() {
         val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
         val resRoot =
             listOfNotNull(
@@ -316,7 +316,7 @@ class Words0233Test {
     }
 
     @Test
-    fun `F-0233-S3 a deck not yet asked sends no words, never made-up ones`() {
+    fun `a deck not yet asked sends no words, never made-up ones`() {
         val deckId = oldDeck("RudeLeft")
         testApplication {
             application { module(config()) }

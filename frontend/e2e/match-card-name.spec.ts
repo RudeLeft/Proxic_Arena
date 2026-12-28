@@ -1,6 +1,6 @@
-// Naming a card, in a real match, through the page — PHASE_06 P6-AG.
+// Naming a card, in a real match, through the page.
 //
-// Owner decision 2026-10-20: search, then pick. Forge allows tens of
+// The owner's choice: search, then pick. Forge allows tens of
 // thousands of names, so the question arrives SEARCHABLE: the page
 // shows a box, sends what the player types, and offers only names
 // the server sent back. The answer is one of those, and the game
@@ -17,7 +17,7 @@
 // offer it at all for the Revoker. Both lists are FORGE's; the page
 // only displays them.
 //
-// Phase 9 W-12 (Amendment 16): the window sits beside the card asking,
+// The window sits beside the card asking,
 // each result shows its cost and type, and the cards on the table it
 // may name glow -- the Needle names a Mountain by a click on one; for
 // the Revoker a Mountain does not glow, and a click says why.
@@ -65,7 +65,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
 
   try {
     const deckName = await sharedDeck(host, guest, namingPackage);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, both naming cards
+    // DEALT (P11 test sweep, habit 2). Undealt, both naming cards
     // (4 of 60 each) had to be drawn by luck; CI once missed the Needle (the
     // note below). Each seat opens with lands, a Pithing Needle and a
     // Phyrexian Revoker, so both naming questions come on the first turns.
@@ -122,7 +122,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
         fullPage: true,
       });
 
-      // Spec 0260 item 8: the board's cards are the battlefield's. The other
+      // The board's cards are the battlefield's. The other
       // player holds cards, and none of them is among theirs.
       await expect(page.locator('.bf-cards [data-zone="opponent:hand"]')).not.toHaveCount(0);
       expect(

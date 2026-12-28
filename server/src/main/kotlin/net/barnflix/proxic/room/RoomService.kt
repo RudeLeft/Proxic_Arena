@@ -5,7 +5,7 @@ import net.barnflix.proxic.lobby.AccountNames
 import java.util.UUID
 import javax.sql.DataSource
 
-// The room service — PHASE_05 §5.14–§5.27, §5.36, §5.40–§5.51.
+// The room service.
 //
 // Every room rule lives here, for the reason §4.45 gave about decks
 // and §5.x repeats: a rule enforced in three routes is a rule that
@@ -21,7 +21,7 @@ import javax.sql.DataSource
 private const val OPEN_FORMAT_PLAYERS = 2
 
 /**
- * §5.135–§5.137 — has the room moved since the client looked?
+ * Has the room moved since the client looked?
  *
  * Checked INSIDE the transaction, after the row lock, because
  * anywhere else it is a guess: between an unlocked read and the
@@ -58,13 +58,13 @@ internal fun RoomStore.lockedRoomFor(
 class RoomService(
     dataSource: DataSource,
     internal val deckAuthorization: DeckAuthorization,
-    /** Spec 0146 — "Update coming": no new room while it is on. */
+    /** "Update coming": no new room while it is on. */
     private val newGames: NewGames = NewGames.OPEN,
 ) {
     internal val store = RoomStore(dataSource)
     // --- reads --------------------------------------------------------
 
-    /** A room as one viewer may see it, with each seat's avatar (P11-E5). */
+    /** A room as one viewer may see it, with each seat's avatar. */
     val views = RoomViews(AccountNames(dataSource))
 
     /**
@@ -77,13 +77,13 @@ class RoomService(
      */
     fun find(roomId: UUID): Room? = store.withConnection { connection -> store.load(connection, roomId) }
 
-    /** PHASE_07 §7.64 — the room list everybody sees (RoomDirectory). */
+    /** The room list everybody sees (RoomDirectory). */
     val list = RoomList(store)
 
-    /** PHASE_07 §7.67 — what an administrator may do to any room. */
+    /** What an administrator may do to any room. */
     val admin = RoomAdmin(store)
 
-    /** §5.5 — the one room this user is in, if any. */
+    /** The one room this user is in, if any. */
     fun roomOf(userId: UUID): Room? =
         store.withConnection { connection ->
             val roomId =
@@ -106,9 +106,9 @@ class RoomService(
     // --- lifecycle ----------------------------------------------------
 
     /**
-     * §5.14 — create a room and seat the host in it.
+     * Create a room and seat the host in it.
      *
-     * The host is a player too (§5.16), so creation is one
+     * The host is a player too, so creation is one
      * transaction that writes both rows: a room with a host who is
      * not seated is a state nothing else in this service expects.
      *
@@ -119,7 +119,7 @@ class RoomService(
         hostUserId: UUID,
         name: String? = null,
     ): RoomResult =
-        // Spec 0146 — checked while the hold cannot switch on, so a room is
+        // Checked while the hold cannot switch on, so a room is
         // either refused or written before "safe to update" is counted.
         newGames.admitting {
             if (newGames.held) return@admitting RoomResult.Refused(RoomError.UpdateComing)
@@ -151,7 +151,7 @@ class RoomService(
         }
 
     /**
-     * §5.20, §5.21 — join, with every precondition checked inside
+     * Join, with every precondition checked inside
      * the transaction that does the seating.
      */
     fun join(
@@ -178,12 +178,12 @@ class RoomService(
                     }
 
                     room.isFull() -> {
-                        // §5.22 — never silently create another seat.
+                        // Never silently create another seat.
                         RoomResult.Refused(RoomError.Full)
                     }
 
                     else -> {
-                        // §5.27 — the next free seat, not a chosen one.
+                        // The next free seat, not a chosen one.
                         val taken = room.members.map { it.seatNumber }.toSet()
                         val seatNumber = (1..room.desiredPlayerCount).first { it !in taken }
                         store.seat(connection, roomId, userId, seatNumber)
@@ -195,7 +195,7 @@ class RoomService(
         }
 
     /**
-     * §5.18 — a member leaves; if the HOST leaves, the room closes.
+     * A member leaves; if the HOST leaves, the room closes.
      *
      * Phase 5 implements no host transfer, so a host leaving is the
      * end of that room rather than a succession puzzle. Everyone
@@ -219,7 +219,7 @@ class RoomService(
             if (!room.isMember(userId)) {
                 return@inTransaction RoomResult.Refused(RoomError.NotFound)
             }
-            // §6.152 — a match is not left through the lobby.
+            // A match is not left through the lobby.
             if (room.status == RoomStatus.IN_MATCH) {
                 return@inTransaction RoomResult.Refused(RoomError.MatchInProgress)
             }
@@ -237,7 +237,7 @@ class RoomService(
             RoomResult.Ok(store.load(connection, roomId)!!)
         }
 
-    /** §5.17 — the host removes somebody. Not themselves. */
+    /** The host removes somebody. Not themselves. */
     fun remove(
         roomId: UUID,
         hostUserId: UUID,
@@ -255,7 +255,7 @@ class RoomService(
                     RoomResult.Refused(RoomError.HostRequired)
                 }
 
-                // §6.152 — and the host cannot remove somebody out
+                // And the host cannot remove somebody out
                 // of a game they are playing.
                 room.status == RoomStatus.IN_MATCH -> {
                     RoomResult.Refused(RoomError.MatchInProgress)
@@ -287,7 +287,7 @@ class RoomService(
             }
         }
 
-    /** §5.17 — the host closes the room. */
+    /** The host closes the room. */
     fun close(
         roomId: UUID,
         hostUserId: UUID,
@@ -299,7 +299,7 @@ class RoomService(
             if (!room.isHost(hostUserId)) {
                 return@inTransaction RoomResult.Refused(RoomError.HostRequired)
             }
-            // §6.152 — closing the room would end the other
+            // Closing the room would end the other
             // player's game without them conceding, and leave a
             // 611 MB worker with nothing to report to.
             if (room.status == RoomStatus.IN_MATCH) {
@@ -312,7 +312,7 @@ class RoomService(
     // --- configuration --------------------------------------------------
 
     /**
-     * §5.33–§5.36 — the host changes the player count.
+     * The host changes the player count.
      *
      * Open Format is two players, so today this can only ever be
      * asked for as 2. The path exists because §5.35's rule — never
@@ -337,7 +337,7 @@ class RoomService(
                     RoomResult.Refused(RoomError.HostRequired)
                 }
 
-                // §6.152 — nor can the player count change under a
+                // Nor can the player count change under a
                 // game being played.
                 room.status == RoomStatus.IN_MATCH -> {
                     RoomResult.Refused(RoomError.MatchInProgress)
@@ -355,7 +355,7 @@ class RoomService(
                     )
                 }
 
-                // §5.35 — a seat cannot be configured away from the
+                // A seat cannot be configured away from the
                 // person sitting in it.
                 count < room.members.size -> {
                     RoomResult.Refused(
@@ -374,7 +374,7 @@ class RoomService(
                             it.setObject(2, roomId)
                             it.executeUpdate()
                         }
-                    // §5.36 — a material configuration change
+                    // A material configuration change
                     // invalidates readiness. Everyone agreed to the
                     // old shape, not this one.
                     store.clearReadiness(connection, roomId)
@@ -386,7 +386,7 @@ class RoomService(
 }
 
 /**
- * §5.5 — the check before each seating reads before it writes, so two
+ * The check before each seating reads before it writes, so two
  * tabs at the same instant both pass it; the database's one-room index
  * (V036) refuses the second, and it gets the same answer.
  */

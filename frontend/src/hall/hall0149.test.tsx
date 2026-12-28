@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0149 -- the Hall's leaderboard the whole width, the Records box below
+// The Hall's leaderboard the whole width, the Records box below
 // it, then the Badges. Read off the real page from a served /api/hall: the
 // order, "Season N Standings" (the server's number), the leaderboard as tall
 // as its header and five rows (useFiveRows), the rival as one pill. The look
@@ -136,7 +136,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0149 · the order: leaderboard, Records box, Badges", () => {
+describe("the order: leaderboard, Records box, Badges", () => {
   it("the leaderboard closes the first screen; the Records box follows it, then the wall", async () => {
     await open(hall({ board: [row(1)] }));
     const screenEl = document.querySelector(".pa-hp-screen")!;

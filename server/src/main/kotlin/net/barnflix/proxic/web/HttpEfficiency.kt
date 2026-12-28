@@ -24,7 +24,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
-// Phase 11, step 2 (P11-E3, E4, E17): what the server sends, and for how
+// What the server sends, and for how
 // long anyone may keep it. The game and lobby sockets are not here (D2).
 //
 // E4 -- gzip for text: the built JavaScript, CSS, SVG and the page, and
@@ -41,7 +41,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Never compressed here, whatever their type: sign-in and account answers and mail settings. And the
- * search file (spec 0273): its route sends its own gzip, and compressing it again would send it
+ * search file: its route sends its own gzip, and compressing it again would send it
  * gzipped twice, which nothing could read (spec 0147 found that).
  */
 private val NEVER_COMPRESSED =
@@ -66,7 +66,7 @@ fun Application.installHttpEfficiency() {
         // Answers only. Ktor 3's Compression also unpacks gzipped REQUEST
         // bodies by default (Mode.All); Ktor 2's never did, and BodySizeLimit
         // (BodySizeLimit.kt) counts the bytes a route reads as the bytes sent, so a
-        // small gzipped body must not become a large one (spec 0130 step 4).
+        // small gzipped body must not become a large one.
         mode = CompressionConfig.Mode.CompressResponse
         gzip {
             minimumSize(MIN_COMPRESSED_BYTES)
@@ -96,7 +96,7 @@ fun Application.installHttpEfficiency() {
 }
 
 /**
- * P11-E17 -- an /api answer is kept by nobody unless its route says
+ * An /api answer is kept by nobody unless its route says
  * otherwise (a picture, kept by the viewer's own browser for a year, and
  * the deck rules, `private, no-cache`). Each answer is one person's: a
  * shared cache (Cloudflare) must never hand it to someone else, and the
@@ -120,7 +120,7 @@ private const val TAG_HEX = 32
 private const val BUILD_TAG_HEX = 16
 
 /**
- * P11-E16 -- which build served the page, without naming it: the first
+ * Which build served the page, without naming it: the first
  * hex of SHA-256 of the build id, written into the page as
  * `<meta name="proxic-build">`. The page's "a new version is ready" check
  * (PageNotices.tsx) compares it with `/api/version`'s build id, hashed the
@@ -165,7 +165,7 @@ internal fun pageBytes(
 }
 
 /**
- * P11-E3 -- the app's page (index.html): asked for again every time
+ * The app's page (index.html): asked for again every time
  * (`no-cache`: it names this build's scripts, and a kept copy named the
  * last build's, 2026-10-21), but with a validator, so an unchanged page
  * is a 304 and no body. The page is the same for everyone: it carries

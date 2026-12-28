@@ -1,4 +1,4 @@
-// Spec 0250 (Phase 12 Decision 115, Canvas 47; owner 2026-12-19) -- every mark
+// The owner's choice: every mark
 // a player has, in ONE ordered list: what they count, the titles they hold and
 // the rules on them. The plate's rows and the player's list (PlateRows.tsx)
 // both read it, so a mark is the same name, picture, number and place in both.
@@ -33,7 +33,7 @@ import { COUNT_LOOK, CROWN, INITIATIVE, countKind } from "./playerMarks";
 import { SHIELD, type SigilRim } from "../sigils/sigils";
 
 /**
- * The one order (Decision 115): counts, then titles, then rules. A kind the
+ * The one order (the owner's choice): counts, then titles, then rules. A kind the
  * game names that has no place here of its own is "other" (a counter) or
  * "thing" (a command-zone piece), each with the plain tile.
  */
@@ -267,7 +267,7 @@ export const MARK_PICTURES: Record<Exclude<MarkKind, "dungeon" | "emblem" | "cur
     </>,
   ),
   noMaxHand: HAND,
-  // Spec 0252 (Canvas 49).
+  // Spec 0252.
   cantGainLife: line(<path d={`${HEART}M4 21L20 3`} />),
   cantCast: line(<path d={`${SPELL}M3 20L21 4`} />),
   castLimit: line(<path d={`${SPELL}M10.5 9.5l2-1.5v8`} />),
@@ -760,7 +760,7 @@ export function plateMarks(facts: MarkFacts): PlateMark[] {
 /** Rows a plate has room for: one fewer while mana floats. "See all" takes one of them. */
 export const ROWS = 6;
 
-/** The marks with a row of their own, and those behind "See all" (spec 0257: it names them). */
+/** The marks with a row of their own, and those behind "See all" (it names them). */
 export function rowsOf(
   marks: readonly PlateMark[],
   room: number,

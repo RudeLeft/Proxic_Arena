@@ -1,11 +1,11 @@
-// The Account page — PHASE_07 §7.66, spec 0006 (the avatar), laid out again
+// The Account page (the avatar), laid out again
 // by spec 0138 (canvas 4 of the 2026-12-03 redesign, owner-approved).
 //
-// Two columns: you on the left (Profile, Discord once it is set up (spec
-// 0156), Your season, Sounds), keeping your account safe on the right (Email,
+// Two columns: you on the left (Profile, Discord once it is set up
+// , Your season, Sounds), keeping your account safe on the right (Email,
 // Password, Sign out everywhere). Every section does
 // exactly what it did before; only its place and look changed. At 1920x1080
-// the page fits without scrolling (F-0138-B).
+// the page fits without scrolling.
 //
 // Its own file since 2026-10-24: it was in LoginPage.tsx, and so in the
 // code a stranger receives with the sign-in screen, avatar pictures and
@@ -46,13 +46,13 @@ import { useLobbyConnection } from "../shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "../base/sounds";
 import { countWords, ordinalNumber } from "../base/words";
 
-/** Spec 0240 -- no reply at all: said in the words Email has always used. */
+/** No reply at all: said in the words Email has always used. */
 const NOT_REACHED = `${NETWORK_FAILURE.detail} Try again.`;
 
-/** The role in words (PHASE_07 §7.66), never the server's enum. */
+/** The role in words, never the server's enum. */
 const roleWords = (role: string) => (role === "ADMIN" ? "Administrator" : "Player");
 
-/** Spec 0138 — the display name's hint (review #10), replacing "Needed, up to 12 characters". */
+/** The display name's hint (review #10), replacing "Needed, up to 12 characters". */
 export const DISPLAY_NAME_HINT = `Up to ${MAX_DISPLAY_NAME} characters. Shown in the lobby, at the table and in chat.`;
 
 export function AccountPage() {
@@ -69,13 +69,13 @@ export function AccountPage() {
       <div className="pa-account-columns">
         <div className="pa-account-column">
           <ProfilePanel />
-          {/* Spec 0156 -- Link Discord, when Discord is set up. */}
+          {/* Link Discord, when Discord is set up. */}
           <AccountDiscord />
           <SeasonPanel />
           <SoundsSection />
         </div>
         <div className="pa-account-column">
-          {/* Spec 0026 — where a password reset goes. */}
+          {/* Where a password reset goes. */}
           <AccountEmail />
           <PasswordPanel />
           <SignOutEverywhere />
@@ -86,10 +86,10 @@ export function AccountPage() {
 }
 
 /**
- * Spec 0138 (pin 2) — Profile: today's Identity, Display name and Avatar in
+ * (pin 2) Profile: today's Identity, Display name and Avatar in
  * one gold panel, so you see yourself as the others do.
  *
- * Spec 0006 (owner 2026-10-24) — your avatar, from the owner's set (132
+ * The owner's choice: your avatar, from the owner's set (132
  * since 2026-10-28). Saved with your account; everybody's Players list is
  * told at once, so the lobby shows it without a reload. Your current one
  * comes from that same list. The set opens on request (owner 2026-10-28):
@@ -100,12 +100,12 @@ function ProfilePanel() {
   const { lobby } = useLobbyConnection();
   const user = state.status === "authenticated" ? state.user : null;
   const me = user?.userId ?? null;
-  // P11-E2: known from /api/auth/me before the lobby's list arrives.
+  // Known from /api/auth/me before the lobby's list arrives.
   const saved = me ? avatarOf(lobby, me) : null;
   const [chosen, setChosen] = useState<string | null>(null);
   const [avatarMessage, setAvatarMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [open, setOpen] = useState(false);
-  // P11-E2 — the 132 pictures are fetched once the set is first opened, not
+  // The 132 pictures are fetched once the set is first opened, not
   // with the page (WebKit fetched all of them, folded, on every visit).
   const [opened, setOpened] = useState(false);
   const current = chosen ?? saved;
@@ -160,7 +160,7 @@ function ProfilePanel() {
       <div className="pa-account-body">
         <div className="pa-account-me">
           <span className="pa-account-face">
-            {/* The one avatar fetched on arrival, as before (P11-E2); asked for at once. */}
+            {/* The one avatar fetched on arrival, as before; asked for at once. */}
             <Avatar avatar={current} size={PICTURE_XL} eager first />
           </span>
           <div className="pa-account-me-text">
@@ -169,7 +169,7 @@ function ProfilePanel() {
               {/* Shown for information. The server never trusts it coming
                   back -- authorisation is decided from the session (§3.19). */}
               <span className="pa-tag">{roleWords(user.role)}</span>
-              {/* Spec 0154: the email you sign in with, where the username was;
+              {/* The email you sign in with, where the username was;
                   it is changed in the Email panel. */}
               {user.email && (
                 <span className="pa-account-username">
@@ -224,7 +224,7 @@ function ProfilePanel() {
               Save
             </button>
           </div>
-          {/* Spec 0041: required, at most 12, so every place shows it whole. */}
+          {/* Required, at most 12, so every place shows it whole. */}
           <p className="pa-account-hint">{DISPLAY_NAME_HINT}</p>
           {nameMessage && <Notice className="pa-account-message" {...nameMessage} />}
         </form>
@@ -251,7 +251,7 @@ function SeasonPanel() {
         <h2 className="pa-panel-title" id="season-head">
           Your Season
         </h2>
-        {/* Spec 0140 (3) -- a link styled as a second button, no arrow;
+        {/* A link styled as a second button, no arrow;
             spec 0157 -- named as the top menu names the Hall, on one line. */}
         <div className="pa-panel-actions">
           <Link className="pa-btn pa-btn-sm pa-btn-second pa-btn-hall" to="/hall">
@@ -262,7 +262,7 @@ function SeasonPanel() {
       <div className="pa-account-body pa-season-tiles pa-season-tiles-ranked">
         <SeasonStanding facts={facts} loading={!facts && !failed} />
       </div>
-      {/* Spec 0140 (1): the panel note is gone; a failed read still says so,
+      {/* The panel note is gone; a failed read still says so,
           as a body line. */}
       {failed && !facts && (
         <LoadFailed text="The Hall could not be read just now." onRetry={refresh} />
@@ -272,13 +272,13 @@ function SeasonPanel() {
 }
 
 /**
- * Spec 0145 (7, Option A) — a ranked player's season: the place in a ring
+ * A ranked player's season: the place in a ring
  * (gold 1st, silver 2nd, bronze 3rd, plain after), "3rd of 6" and the points
  * to the place above, the rating, and the badges as the Hall's mini
  * medallions under both. Drawn empty, at the same size, until the Hall lands.
  * Before the fifth game the same two rows (the ring shows "2/5"), so the
  * panel is one height whatever the Hall says and nothing below it moves
- * (F-0138-C).
+ * .
  */
 function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading: boolean }) {
   const ranked = facts?.kind === "ranked" ? facts : null;
@@ -308,7 +308,7 @@ function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading
                 {qualifying.games} of {RANKED_GAMES} games
               </span>
             )}
-            {/* Spec 0259 item 8: said while the Hall is read, not empty boxes. */}
+            {/* Said while the Hall is read, not empty boxes. */}
             {loading && "Loading…"}
           </div>
           <div className="pa-season-sub">
@@ -318,7 +318,7 @@ function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading
                 : ranked.behind.points === 0
                   ? `Level with ${ordinalNumber(ranked.behind.place)}`
                   : `${countWords(ranked.behind.points, "point")} behind ${ordinalNumber(ranked.behind.place)}`)}
-            {/* Spec 0145 (7): "your", and nothing cut (the tails of y and g). */}
+            {/* "your", and nothing cut (the tails of y and g). */}
             {qualifying && "Playing your way in"}
           </div>
         </div>
@@ -354,7 +354,7 @@ function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading
   );
 }
 
-/** Spec 0050 — the chime for an invitation or a request to join; kept in this browser. */
+/** The chime for an invitation or a request to join; kept in this browser. */
 function SoundsSection() {
   const [on, setOn] = useState(soundsOn);
   return (
@@ -391,8 +391,8 @@ function SoundsSection() {
 const SIGN_OUT_AFTER_MS = 1200;
 
 /**
- * Sign out once the message has shown; not once the page is left (spec 0260,
- * D6). The server has ended the session already.
+ * Sign out once the message has shown; not once the page is left
+ * . The server has ended the session already.
  */
 function useSignOutSoon(): () => void {
   const { signOut } = useAuth();
@@ -427,7 +427,7 @@ function PasswordPanel() {
     setNewPassword("");
     setNewAgain("");
     if (response.ok) {
-      // §3.36 — the change revoked every session INCLUDING this
+      // The change revoked every session INCLUDING this
       // one. Being signed out here is the rule working, and saying
       // so is better than letting the next click look broken.
       setPasswordMessage({ ok: true, text: "Password changed. Signing you out of every device…" });
@@ -459,7 +459,7 @@ function PasswordPanel() {
           onChange={(event) => setCurrentPassword(event.target.value)}
           required
         />
-        {/* Spec 0138: the two new-password boxes side by side. */}
+        {/* The two new-password boxes side by side. */}
         <div className="pa-account-pair">
           <div>
             <label className="pa-label" htmlFor="new">
@@ -476,7 +476,7 @@ function PasswordPanel() {
             />
             <CheckRule ok={passwordOk(newPassword)}>{passwordRule(newPassword)}</CheckRule>
           </div>
-          {/* Spec 0041: typed twice, so a slip can't lock you out. */}
+          {/* Typed twice, so a slip can't lock you out. */}
           <div>
             <label className="pa-label" htmlFor="new-again">
               Confirm Password
@@ -533,7 +533,7 @@ function PasswordPanel() {
   );
 }
 
-/** §3.34 — signing out of THIS device is in the header on every page; this is the act you cannot do from there. */
+/** Signing out of THIS device is in the header on every page; this is the act you cannot do from there. */
 function SignOutEverywhere() {
   const { signOutEverywhere } = useAuth();
   const signOutSoon = useSignOutSoon();

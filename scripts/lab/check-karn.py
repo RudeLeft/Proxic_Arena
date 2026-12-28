@@ -52,7 +52,7 @@ from lab import Frames, verdict  # noqa: E402
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
 DECK = [("Plains", 40), ("Karn Liberated", 20)]
-# Spec 0102: Bob's deck -- one Enlightened Tutor leaves a game-1 report open.
+# Bob's deck -- one Enlightened Tutor leaves a game-1 report open.
 DECK2 = [("Plains", 40), ("Enlightened Tutor", 20)]
 TUTOR = "Enlightened Tutor"
 KARN = "Karn Liberated"
@@ -98,14 +98,14 @@ found = {
     "exiled_by_karn": [],    # seat 2's permanent cards exiled by the +4s (ids)
     "exiled_other": [],      # ... any non-permanent card (a Tutor): stays out of play
     "after": None,           # game 2's first board, as seat 1 sees it
-    "restart_told": {},      # spec 0097: each seat's game-2 report sentences
+    "restart_told": {},      # Each seat's game-2 report sentences
     "epochs_seen": [],       # every distinct epoch on snapshots
     "question_epochs": [],   # every distinct epoch on questions
     "stale_answer": None,    # the gate's verdict on game 1's last answer
     "stale_action": None,    # ... on a game 1 action id, against a game 2 question
-    "game1_reports": [],     # spec 0102: report keys game 1's boards carried (either seat)
-    "game2_others": [],      # spec 0102: any game-2 report other than the restart's
-    "tutor": False,          # spec 0102: Bob cast his Enlightened Tutor
+    "game1_reports": [],     # Report keys game 1's boards carried (either seat)
+    "game2_others": [],      # Any game-2 report other than the restart's
+    "tutor": False,          # Bob cast his Enlightened Tutor
 }
 probing = None               # which stale probe is outstanding
 returned = set()             # every card seen on seat 1's battlefield in game 2
@@ -153,7 +153,7 @@ for line in Frames(proc):
             returned.update(c["id"] for c in s.get("battlefield", []) if c.get("seat") == 1)
         if epoch not in found["epochs_seen"]:
             found["epochs_seen"].append(epoch)
-        # Spec 0102, item 1 -- game 1's reports, and anything but the
+        # Game 1's reports, and anything but the
         # restart's in game 2's windows (nothing may gather into it).
         report = s.get("action") or {}
         for one in ([report] if report else []) + list(report.get("gathered") or []):
@@ -164,7 +164,7 @@ for line in Frames(proc):
                 found["game2_others"].append(said)
             if epoch == 2 and report.get("gathered"):
                 found.setdefault("game2_gathered", True)
-        # Spec 0097, item 4 -- the restart's report window, by seat.
+        # The restart's report window, by seat.
         if epoch == 2:
             report = s.get("action") or {}
             for one in [report] + list(report.get("gathered") or []):
@@ -314,7 +314,7 @@ else:
     wrong = [cid for cid in found["exiled_other"] if cid and cid in returned]
     if wrong:
         problems.append(f"a non-permanent card exiled with Karn came onto the battlefield: {wrong}")
-    # Spec 0097, item 4 (owner): seat 1 played Karn -- the other player is
+    # The owner's choice: seat 1 played Karn -- the other player is
     # told in a report window, seat 1 is not; nobody gets a grey line.
     if found["restart_told"].get("2") != "Alice restarted the game. This is game 2." and \
             not (found["restart_told"].get("2") or "").endswith("restarted the game. This is game 2."):
@@ -323,7 +323,7 @@ else:
         problems.append(f"seat 1, who restarted it, got a window: {found['restart_told']}")
     if found.get("restart_notices"):
         problems.append(f"a grey restart notice was still sent: {found['restart_notices']}")
-    # Spec 0102, item 1 (Decided 1): game 1's open reports are cleared.
+    # (Decided 1) game 1's open reports are cleared.
     if not found["game1_reports"]:
         problems.append("game 1 left no report open (Bob's Tutor), so the clear was not tested")
     if found["game2_others"] or found.get("game2_gathered"):

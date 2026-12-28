@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spec 0085 -- what a permanent has gained, what it has lost, and what it is
+ * What a permanent has gained, what it has lost, and what it is
  * holding, read from Forge's own state (never a card name, never rules
  * text). All of it is public: it is about a permanent on the table, and the
  * held cards are in exile, where the snapshot already lists them as each
@@ -51,7 +51,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0178 (Decision 49 D1) -- haste matters on the battlefield this
+     * The owner's choice: haste matters on the battlefield this
      * turn: the creature came under its controller's control this turn
      * (Forge's raw summoning sickness) yet is not sick, because haste lets
      * it attack and tap. Off the battlefield, Forge's view still says
@@ -111,7 +111,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0182 (Standard 6 item 4, Decision 50 D3) -- one card that gives
+     * The owner's choice: one card that gives
      * [card] something: its id and name as this viewer may know them (null
      * when it may not), whether it is attached to [card] (an Aura or
      * Equipment: its tab), the keywords it gives (Forge's titles, in the
@@ -200,7 +200,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0182 -- who gives [card] what, read from Forge's own records,
+     * Who gives [card] what, read from Forge's own records,
      * never inferred: each keyword it has that a static ability of ANOTHER
      * card added (KeywordInterface#getStatic: Rancor, Goblin King, an
      * Equipment), and each power/toughness boost a static ability of another
@@ -269,7 +269,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0187 (Standard 6 item 6, Decision 50 D5) -- the timestamps of the
+     * The owner's choice: the timestamps of the
      * changes a resolved effect made to [card] (Forge's static id 0: Giant
      * Growth's +3/+3, Seasoned Dungeoneer's protection, Mutavault's 2/2), in
      * Forge's three tables. Causes records who made each as it happens.
@@ -295,7 +295,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0187 -- how long a resolved change lasts, from the ability part's
+     * How long a resolved change lasts, from the ability part's
      * own Duration (Forge's addUntilCommand): none is until end of turn. Only
      * the kinds a player reads plainly; any other (Permanent, Perpetual, an
      * upkeep, a step) is null -- left out, never guessed. [whose]: the
@@ -320,7 +320,7 @@ public final class Marks {
             ApiType.ProtectionAll, ApiType.Animate, ApiType.AnimateAll, ApiType.Debuff);
 
     /**
-     * Spec 0187 -- how long the change [sa] made lasts: the Duration of its
+     * How long the change [sa] made lasts: the Duration of its
      * parts that make such changes (a later "then it gains trample" part
      * included). When they differ, or none of its parts is such a kind, null:
      * which part made which change is not known, so nothing is said.
@@ -345,7 +345,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0187 -- what a resolving [sa] is called as the maker of a change:
+     * What a resolving [sa] is called as the maker of a change:
      * "Giant Growth", "Seasoned Dungeoneer's trigger", "Mutavault's ability",
      * "a copy of Giant Growth". Null for a face-down card's (hidden).
      */
@@ -374,7 +374,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0187 (Decision 50 D5) -- the parts of [card]'s power and toughness
+     * The owner's choice: the parts of [card]'s power and toughness
      * that Forge keeps apart, for the close-up's "Power and toughness" lines.
      * Every number is Forge's own: <ul>
      * <li>`counters`: what its counters add (Card#getPowerBonusFromCounters);</li>
@@ -463,7 +463,7 @@ public final class Marks {
                     p.keywords.forEach(kw::add);
                     one.add("keywords", kw);
                 }
-                // Spec 0218 (Q5 A) -- an ability sticker's keyword names the sticker.
+                // An ability sticker's keyword names the sticker.
                 String sticker = Stickers.fromStamp(card, each.getKey());
                 Causes.Made by = sticker != null || causes == null ? null : causes.madeOf(card, each.getKey());
                 if (sticker != null) {
@@ -489,7 +489,7 @@ public final class Marks {
     }
 
     /**
-     * Spec 0187 -- a power or toughness an effect SET (Forge's layer 7a/7b
+     * A power or toughness an effect SET (Forge's layer 7a/7b
      * tables, read in Forge's own order: the latest wins), with who set it:
      * `own` for its own characteristic-defining ability or static, `from` for
      * another card's static (as givenBy names it) or a recorded resolved
@@ -526,7 +526,7 @@ public final class Marks {
             if (each.getKey()) {
                 own = true;
             } else if (cell.getColumnKey() == 0 && Stickers.fromStamp(card, cell.getRowKey()) != null) {
-                // Spec 0218 (Q5 A) -- a size sticker sets the base power and toughness.
+                // A size sticker sets the base power and toughness.
                 from = Stickers.fromStamp(card, cell.getRowKey());
                 sticker = true;
             } else if (cell.getColumnKey() == 0) {

@@ -1,4 +1,4 @@
-// Spec 0090 (F-0090-A) -- the speed test's Phase 10 moments, for /dev/bench
+// The speed test's Phase 10 moments, for /dev/bench
 // (?scene=<name>). Each scene is a board drawn first, then the boards the
 // game would send for the moment, each at its time; the page records frame
 // times over `ms` (the moment's length, with a margin) and the benchmark
@@ -157,7 +157,7 @@ function wipe(): BenchScene {
   };
 }
 
-/** Spec 0089 -- 64 tokens in one update: eight waves of eight. */
+/** 64 tokens in one update: eight waves of eight. */
 function tokens(): BenchScene {
   const ground = [...lands(1, 1), ...lands(2, 11), ...creatures(2, 200, 6)];
   const maker = card("card:40", 1, "Krenko, Mob Boss");
@@ -277,11 +277,11 @@ function flyers(): BenchScene {
   };
 }
 
-/** Spec 0108 (F-0108-B) -- when the flyer becomes choosable: mid-bob. */
-export const FLYER_TAB_LIT_MS = T[1300]; // not paced: a wait (spec 0106)
+/** When the flyer becomes choosable: mid-bob. */
+export const FLYER_TAB_LIT_MS = T[1300]; // not paced: a wait
 
 /**
- * Spec 0108 (F-0108-B) -- Bob's Mist Raven carrying Sharpened Pitchfork,
+ * Bob's Mist Raven carrying Sharpened Pitchfork,
  * bobbing; part way through a bob it becomes choosable (its glow and its
  * tab's light up). The tab and the glow keep their place on the card.
  */
@@ -352,7 +352,7 @@ function army(): BenchScene {
 
 /** Storm x10: Grapeshot's copies, as the worker sends them, through the page's parser. */
 export const STORM_COPIES = 10;
-const STORM_BEAT_MS = T[250]; // not paced: a wait (spec 0106)
+const STORM_BEAT_MS = T[250]; // not paced: a wait
 function storm(): BenchScene {
   let revision = 0;
   const ground = [...lands(1, 1), ...lands(2, 11), ...creatures(2, 200, 8)];
@@ -463,9 +463,9 @@ function storm(): BenchScene {
   };
 }
 
-/** Spec 0088 -- a report window gathering five reports, one after another. */
+/** A report window gathering five reports, one after another. */
 export const REPORTS = 5;
-const REPORT_BEAT_MS = T[600]; // not paced: a wait (spec 0106)
+const REPORT_BEAT_MS = T[600]; // not paced: a wait
 function reports(): BenchScene {
   const cards = [
     ...lands(1, 1),

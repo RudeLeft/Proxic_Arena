@@ -2,10 +2,10 @@ package net.barnflix.proxic.room
 
 // What a room may be named.
 
-/** Optional room names — PHASE_07 Amendment 9. */
+/** Optional room names. */
 object RoomNames {
     /**
-     * Spec 0259 item 7 (owner 2026-12-21, Decision 125): the most letters that
+     * The owner's choice: the most letters that
      * stay on one line in the Lobby's Players box, measured with the widest
      * letter (W) at 1920 x 1080 in Chrome, Edge and Firefox: 17 in all three,
      * set by the narrowest row, a room member's as a third player sees it with

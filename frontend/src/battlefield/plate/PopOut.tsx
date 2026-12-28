@@ -11,7 +11,7 @@
 // chat's floating window is placed from the rail's: the corner the rail's
 // CSS put it at (so many rail units left of the tray, so many above its
 // top) becomes the same pixels on the screen, and the pop-out keeps the
-// rail's units by scaling as the rail does (Phase 10: nothing moves).
+// rail's units by scaling as the rail does (nothing moves).
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { screenZoom, unzoomRect } from "../board/uiScale";
@@ -90,7 +90,7 @@ export function PopOut({
     if (found !== holder) setHolder(found);
     const place = () => {
       if (!anchor || !found) return;
-      // Spec 0212 -- in the screen's own units (its zoom undone): the
+      // In the screen's own units (its zoom undone): the
       // holder is inside the zoomed screen.
       const z = screenZoom(found);
       const a = unzoomRect(anchor.getBoundingClientRect(), z);

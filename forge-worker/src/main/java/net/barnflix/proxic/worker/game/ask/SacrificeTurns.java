@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.function.ToIntFunction;
 
 /**
- * Spec 0112 -- Barter in Blood's "each player sacrifices": who still chooses
+ * Barter in Blood's "each player sacrifices": who still chooses
  * after the player being asked, and what the players before them sacrificed.
  *
  * Forge's `SacrificeEffect` asks the players one at a time, in its own list's

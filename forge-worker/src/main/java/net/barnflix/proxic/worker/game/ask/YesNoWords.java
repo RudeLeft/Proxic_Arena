@@ -7,15 +7,15 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 
 /**
- * Spec 0221 (Phase 12 Decision 95 S7, F-WIN-03 and F-WIN-04; Gate 5
- * proposal 3d rules 1-4) -- a yes-or-no question in our words, one sentence
+ * The owner's choice (F-WIN-03 and F-WIN-04; Gate 5
+ * proposal 3d rules 1-4): a yes-or-no question in our words, one sentence
  * for each kind of question, made from facts the game holds (the question's
  * kind, the ability's ApiType and its parameters), never by rewriting the
- * engine's English: the title is the question ("Draw 2 cards?", spec 0232), and the
+ * engine's English: the title is the question ("Draw 2 cards?"), and the
  * two buttons say what happens ("Draw 2 cards" / "Don't draw").
  *
  * The page tells the yes from the no by the role the worker gives each
- * option ("yes", "no"; QuestionFacts#roleOf), never by its words (spec 0172), so
+ * option ("yes", "no"; QuestionFacts#roleOf), never by its words, so
  * the buttons may say anything.
  *
  * A question with no pattern here keeps the engine's own sentence, only

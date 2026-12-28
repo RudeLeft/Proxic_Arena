@@ -1,4 +1,4 @@
-// Spec 0120 (F-0120-G, Amendment 2: decision 7) -- a tab that is only hidden
+// (the owner's choice) a tab that is only hidden
 // never pauses the game; a tab the browser freezes keeps its connection (the
 // browser answers the pings), so it is not a drop either, and when it wakes it
 // reconnects, catches up and draws the server's board. Only if the browser
@@ -50,7 +50,7 @@ async function heard(page: Page) {
   };
 }
 
-test("F-0120-G: a hidden tab never pauses the game; a frozen tab comes back cleanly, pausing the game once the browser lets go", async ({
+test("a hidden tab never pauses the game; a frozen tab comes back cleanly, pausing the game once the browser lets go", async ({
   browser,
 }) => {
   test.skip(

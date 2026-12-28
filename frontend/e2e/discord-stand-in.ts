@@ -1,4 +1,4 @@
-// Spec 0155 -- a stand-in Discord for the browser tests: the REST calls the
+// A stand-in Discord for the browser tests: the REST calls the
 // server makes for the tables (channels, a move, a delete), its live
 // connection (Hello, Identify, Ready, Guild Create, voice updates and
 // heartbeats) and the picture server. The real Discord is never called.
@@ -37,13 +37,13 @@ export class DiscordStandIn {
   identifies = 0;
   /** The live connection refuses everybody while set (the box says "Voice list unavailable"). */
   gatewayDown = false;
-  /** Spec 0156 -- the bot's application; its ID is the OAuth2 client ID. */
+  /** The bot's application; its ID is the OAuth2 client ID. */
   readonly applicationId = "400000000000000001";
-  /** Spec 0156 -- the app's Client Secret (a test value; Admin's box is given it). */
+  /** The app's Client Secret (a test value; Admin's box is given it). */
   readonly clientSecret = "test-only-client-secret";
-  /** Spec 0156 -- who "authorizes" on Discord's page next (the test says). */
+  /** Who "authorizes" on Discord's page next (the test says). */
   authorizing: { id: string; name: string } | null = null;
-  /** Spec 0156 -- every authorize request's query, to check what was asked for. */
+  /** Every authorize request's query, to check what was asked for. */
   readonly authorizeAsks: URLSearchParams[] = [];
   private codes = new Map<string, { id: string; name: string }>();
   private tokens = new Map<string, { id: string; name: string }>();
@@ -84,7 +84,7 @@ export class DiscordStandIn {
     return [...this.channels.values()].filter((c) => c.name === name);
   }
 
-  /** Spec 0156 -- a voice channel the Arena did not make (a music channel, say). */
+  /** A voice channel the Arena did not make (a music channel, say). */
   addVoice(name: string): StandInChannel {
     const made = this.make(name, 2, null);
     this.broadcast("CHANNEL_CREATE", { ...made, guild_id: GUILD });
@@ -109,7 +109,7 @@ export class DiscordStandIn {
   }
 
   /**
-   * Spec 0156 -- Discord's authorize page, as the browser meets it: the
+   * Discord's authorize page, as the browser meets it: the
    * player "authorizes" as [authorizing] at once, and is sent back to the
    * redirect address's path on [origin] (the stack's own address; the
    * redirect address names the public one) with a code and the state.
@@ -210,7 +210,7 @@ export class DiscordStandIn {
     }
   }
 
-  /** Spec 0156 -- the bot's app, the code exchange and revoke, and /users/@me. True: answered. */
+  /** The bot's app, the code exchange and revoke, and /users/@me. True: answered. */
   private oauth(
     req: IncomingMessage,
     path: string,

@@ -1,4 +1,4 @@
-"""Cards that are more than one card. P6-AJ, P6-BF, §6.82.
+"""Cards that are more than one card.
 
     python -I scripts/lab/check-shapes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -9,7 +9,7 @@ by them: each half must be offered under its own name at its own cost.
   adventure  Bonecrusher Giant: Stomp ({1}{R}) kills a creature; the Giant
              waits in EXILE; then it is cast from exile ({2}{R})
   split      Fire // Ice: Fire's 2 damage over two targets, Bob and his
-             Bears -- 1 each, so no split is asked (Phase 9 Amendment 14)
+             Bears -- 1 each, so no split is asked
              and Bob loses 1; Ice at the Bears draws a card (the tap
              itself is recorded, not checked)
   aftermath  Commit // Memory: Commit from hand; later Memory from the
@@ -25,7 +25,7 @@ by them: each half must be offered under its own name at its own cost.
              door is `locked`; with both open, nothing is
   mutate     Gemrazer mutated ON TOP of Grizzly Bears: one creature, now
              Gemrazer's 4/4; both seats told Gemrazer went stack -> merged
-             `into` the Bears (Phase 10 A-10)
+             `into` the Bears
   mutate-under  the same, Gemrazer put UNDER (the controller's "which is
              the top" answered with the Bears): still named Grizzly Bears
   mutate-two  spec 0058, items 7-8: Glowstone Recluse mutated over Grizzly
@@ -39,8 +39,8 @@ by them: each half must be offered under its own name at its own cost.
              combat: the Rats' id is now Chittering Host; both seats told
              the Scavengers went battlefield -> exile `into` the Rats
   battle     Invasion of Zendikar: the Siege enters with 3 defense counters
-             and its protector, the order of those two never asked (spec 0258
-             item 16), is attacked until defeated, and comes back as
+             and its protector, the order of those two never asked
+             , is attacked until defeated, and comes back as
              Awakened Skyclave
   prepare    Studious First-Year and Emeritus of Ideation enter prepared;
              each prepared spell's copy is cast. Spec 0082, both seats: the
@@ -140,7 +140,7 @@ def adventure():
             exiled = [c for c in g.zone(1, "exile", owner=1, name="Bonecrusher Giant")]
             if st["stomp"] and exiled and not st["giant"] and len(g.untapped_lands(1)) >= 3:
                 o = next((o["actionId"] for o in f["options"]
-                          # Spec 0113 (W1-332): "Cast it from exile (after Stomp)", not Forge's "Creature 4 / 3 by Stomp".
+                          # "Cast it from exile (after Stomp)", not Forge's "Creature 4 / 3 by Stomp".
                           if card_of(o["actionId"]) == exiled[0]["id"]
                           and ("Cast it" in o["label"] or "creature" in o["label"].lower())), None)
                 if o:
@@ -212,7 +212,7 @@ def split():
             labels = [o["label"] for o in f["options"]]
             if st["fire"] and not st["ice"]:
                 # Fire: one point to the opponent, one to a creature. Every
-                # target is chosen first, then the split (Phase 9 Amendment 14).
+                # target is chosen first, then the split.
                 player = next((o["actionId"] for o in f["options"] if o["label"] == "Bob"), None)
                 creature = next((o["actionId"] for o in f["options"] if "Grizzly" in o["label"]), None)
                 pick = player if st["targeted"] == 0 else creature
@@ -237,7 +237,7 @@ def split():
     if not st["fire"] or not st["ice"]:
         return "inconclusive", "both halves were never cast", found
     problems = [found["stopped"]] if found["stopped"] else []
-    # Two damage over two targets is 1 and 1: nothing to ask (Amendment 14).
+    # Two damage over two targets is 1 and 1: nothing to ask.
     if st["divided"]:
         problems.append(f"Fire's 1 and 1 has no other answer, yet it was asked: {st['divided']}")
     if found["their_life"][0] is not None and found["their_life"][1] != found["their_life"][0] - 1:
@@ -327,7 +327,7 @@ def fuse():
                 o = (starts(f, "Wear // Tear · {1}{R}{W}") or starts(f, "Wear // Tear · {1}{W}{R}"))
                 if o:
                     st["targets"] = []
-                    # P7-F: one card, three ways to cast it -- every one
+                    # One card, three ways to cast it -- every one
                     # offered for that card, none only by default.
                     card = next((x.get("objectId") for x in f["options"] if x["actionId"] == o), None)
                     st["offered"] = [x["label"] for x in f["options"] if card and x.get("objectId") == card]
@@ -345,7 +345,7 @@ def fuse():
     def until(g):
         for entry in g.state.get(1, {}).get("stack") or []:
             text = entry.get("description") or ""
-            # Spec 0113 (W1-249): the stack words no longer repeat Forge's "Wear // Tear (N)->"; the name is its own field.
+            # The stack words no longer repeat Forge's "Wear // Tear (N)->"; the name is its own field.
             if "Wear // Tear" in (entry.get("name") or "") + text and "artifact" in text and "enchantment" in text:
                 st["cast"] = True
         return st["cast"] and calm(g) and len(g.zone(1, "graveyard", owner=1, name="Wear // Tear")) >= 1
@@ -414,7 +414,7 @@ def rooms():
         return DEFAULT
 
     def until(g):
-        # Spec 0083 -- each Room as each seat sees it: its name and its locked doors.
+        # Each Room as each seat sees it: its name and its locked doors.
         for seat in (1, 2):
             for c in g.zone(seat, "battlefield", owner=1):
                 if "Room" in (c.get("types") or ""):
@@ -452,7 +452,7 @@ def rooms():
 
 
 def merges_seen(g, st):
-    """Phase 10 A-10 -- every move with `into`, as each seat was told it."""
+    """Every move with `into`, as each seat was told it."""
     for seat in (1, 2):
         for m in g.state.get(seat, {}).get("moves") or []:
             if m.get("into"):
@@ -535,7 +535,7 @@ def mutate(under=False):
     others = [e for seat in (1, 2) for e in st["into"].get(seat, []) if e[0] != st["gem"]]
     if others:
         problems.append(f"only Gemrazer merged into anything: {others}")
-    # Spec 0058, item 8: the creature lists its cards, top first, for both seats.
+    # The creature lists its cards, top first, for both seats.
     want_parts = [(st["host"], "Grizzly Bears"), (st["gem"], "Gemrazer")]
     if not under:
         want_parts.reverse()
@@ -553,7 +553,7 @@ def mutate(under=False):
 
 
 def mutate_two():
-    """Spec 0058, items 7 and 8: two mutate triggers at once, each named by its own card."""
+    """Two mutate triggers at once, each named by its own card."""
     g = game("mutate-two", [("Forest", 30), ("Grizzly Bears", 10), ("Glowstone Recluse", 10),
                             ("Trumpeting Gnarr", 10)],
              deal=deal(["Forest"] * 4 + ["Grizzly Bears", "Glowstone Recluse", "Trumpeting Gnarr"],
@@ -697,7 +697,7 @@ def battle():
         if f["authorisedSeat"] == 2:
             return seat2(g, f)
         kind = f.get("kind")
-        # Spec 0258 item 16: the battle's two effects are not asked; seen as it lands.
+        # The battle's two effects are not asked; seen as it lands.
         if st["cast"]:
             if kind == "chooseSingleReplacementEffect":
                 st.setdefault("replacement", []).append(Game.labels(f))
@@ -725,7 +725,7 @@ def battle():
             new = [o for o in f["options"] if o["actionId"].startswith("attacker:")]
             mine = g.mine(1, name="Invasion of Zendikar")
             if mine and new:
-                # Spec 0239 (G3): the question says what can be attacked: the
+                # The question says what can be attacked: the
                 # Siege is Alice's, and Bob, who protects it, defends it.
                 if sorted((f.get("arrange") or {}).get("attack") or []) != sorted(["player:2", mine[0]["id"]]):
                     st["wrong"] = [mine[0]["id"], f.get("arrange")]
@@ -837,7 +837,7 @@ def prepare():
         # check stopped before the land arrived (one CI run). A copy that
         # never delivers runs to the turn limit and is reported.
         lands = len([c for c in g.mine(1) if c.get("kind") == "land"])
-        # Spec 0082: and both seats have seen both copies end.
+        # And both seats have seen both copies end.
         ended = all(len({m.get("card") for b in seen[s_].values() for m in b.get("moves") or []
                          if m.get("to", {}).get("zone") == "nowhere"}) >= 2 for s_ in (1, 2))
         return st["growth"] and st["recall"] and calm(g) and ended \
@@ -870,7 +870,7 @@ def prepare():
 
 
 def prepared_seen(boards, seat, found):
-    """Spec 0082 -- the prepared spell, as [seat] saw it: the creature names it
+    """The prepared spell, as [seat] saw it: the creature names it
     (`prepared`), it is a copy of the creature (`copy`, `copyOf`) in exile and
     while it is cast, its stack entry is a copy, and it ends "nowhere" (a
     token spell: never a graveyard). The link is the game's, never a name."""

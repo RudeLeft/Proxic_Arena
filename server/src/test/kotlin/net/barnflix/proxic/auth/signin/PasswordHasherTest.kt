@@ -12,7 +12,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * Password hashing — PHASE_03 §3.11–§3.17.
+ * Password hashing.
  *
  * The failures these guard against are all silent: a hash that is
  * really plaintext, a salt that is really shared, a verify that
@@ -44,7 +44,7 @@ class PasswordHasherTest {
 
     @Test
     fun `two hashes of one password differ`() {
-        // §3.14 — a unique salt per hash. Identical hashes would
+        // A unique salt per hash. Identical hashes would
         // mean a shared salt, and a shared salt means one rainbow
         // table breaks every account at once.
         val first = PasswordHasher.hash(password)
@@ -83,7 +83,7 @@ class PasswordHasherTest {
 
     @Test
     fun `a malformed hash fails the login instead of throwing`() {
-        // §3.104 — a corrupt row must not 500 the server.
+        // A corrupt row must not 500 the server.
         for (broken in listOf("", "not-a-hash", "\$argon2id\$", "\$bcrypt\$v=19\$m=1,t=1,p=1\$a\$b")) {
             assertFalse(PasswordHasher.verify(password, broken), "accepted: $broken")
             assertTrue(PasswordHasher.needsRehash(broken))
@@ -92,7 +92,7 @@ class PasswordHasherTest {
 
     @Test
     fun `password rules are length only`() {
-        // §3.15 — no composition requirements. "Must contain
+        // No composition requirements. "Must contain
         // uppercase" pushes people toward Password1! and away from
         // length, which is the only property that reliably helps.
         assertEquals(null, PasswordHasher.rejectionReason("a".repeat(12)))
@@ -106,7 +106,7 @@ class PasswordHasherTest {
 
     @Test
     fun `whitespace inside a password is preserved`() {
-        // §3.16 — trimming would silently change the password
+        // Trimming would silently change the password
         // someone chose, and they would never be able to log in
         // from a client that did not trim identically.
         val spaced = "  two  spaces  everywhere  "

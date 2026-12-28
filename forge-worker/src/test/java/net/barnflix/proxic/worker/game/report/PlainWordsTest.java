@@ -9,7 +9,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Spec 0057 -- the game's words as a player reads them. */
+/** The game's words as a player reads them. */
 class PlainWordsTest {
 
     // --- item 1: Allosaurus Rider, and Forge's script shorthand ------------------------
@@ -51,10 +51,10 @@ class PlainWordsTest {
     void theButtonIsTheCostsAction() {
         assertEquals("Sacrifice", CostSentences.costAct("Sacrifice Elvish Eulogist?"));
         assertEquals("Exile", CostSentences.costAct("Exile Grizzly Bears?"));
-        // Spec 0208 (Canvas 32 v2): Arc-Slogger's yes is "Exile ten".
+        // Arc-Slogger's yes is "Exile ten".
         assertEquals("Exile ten", CostSentences.costAct("Exile the top ten cards of your library?"));
         assertEquals("Exile", CostSentences.costAct("Exile the top card of your library?"));
-        // Spec 0208 -- the engine's selection rules never reach a label.
+        // The engine's selection rules never reach a label.
         assertEquals("Exile one or more black cards from your graveyard",
                 PlainWords.tidy("Exile 1+ black cardwithTotalManaSymbols_Black_GE15 cards from your graveyard"));
         assertEquals("Exile three black cards from your graveyard instead of paying {4}{B}{B}",
@@ -107,7 +107,7 @@ class PlainWordsTest {
                 EngineWords.revealWhy("Wren's Run Vanquisher", true, "{1}{G}", null));
         assertEquals("to pay for Kindred Dominance", EngineWords.revealWhy("Kindred Dominance", false, null, null));
     }
-    // --- spec 0058, item 3: Gempalm Incinerator's X, counted --------------------------
+    // --- Gempalm Incinerator's X, counted --------------------------
 
     @Test
     void aCountedXIsFilledInAndSaysWhatWasCounted() {
@@ -130,7 +130,7 @@ class PlainWordsTest {
                 CostSentences.countedX("Pay {X}: it gets +X/+X, where X is the number of Elves you control.", 2, false));
     }
 
-    // --- spec 0108, item 12: Forge's code notes on a stack entry ------------------------
+    // --- Forge's code notes on a stack entry ------------------------
 
     @Test
     void theTargetingNoteLeavesTheStackWords() {
@@ -162,7 +162,7 @@ class PlainWordsTest {
         assertEquals(null, PlainWords.stackText(null));
     }
 
-    /** Spec 0266 item 4 -- the ten scripts' "a instant" reads "an instant"; nothing else changes. */
+    /** The ten scripts' "a instant" reads "an instant"; nothing else changes. */
     @Test
     void aInstantReadsAnInstant() {
         assertEquals("You choose an instant or sorcery card from it.",

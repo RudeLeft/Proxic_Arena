@@ -7,7 +7,7 @@ import net.barnflix.proxic.auth.mail.MailSettings
 
 /**
  * How an account is reached beyond the browser: the Email tab's settings
- * (spec 0014 amendment 1) and password resets that send with them (spec 0026).
+ * and password resets that send with them.
  */
 internal class AccountReach(
     val mail: MailSettings,

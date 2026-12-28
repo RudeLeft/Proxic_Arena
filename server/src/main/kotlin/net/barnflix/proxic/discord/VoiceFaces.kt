@@ -19,13 +19,13 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.Collections
 
-// Spec 0155 — the Voice Chat box's pictures, through this server.
+// The Voice Chat box's pictures, through this server.
 //
 // The page's pictures all come from this server (the security policy's
 // img-src is 'self'), and a player's browser asks nothing of Discord until
 // the player chooses to open it. So each face is fetched here, once, from
 // Discord's picture server and kept in memory: only for somebody in voice in
-// the owner's server now, or (spec 0156, DiscordLinkRoutes) the signed-in
+// the owner's server now, or (DiscordLinkRoutes) the signed-in
 // player's own linked account (never a picture address a page names), at
 // most [MAX_KEPT] of them.
 

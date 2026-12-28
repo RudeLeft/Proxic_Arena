@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0061 -- nothing thrown away by one click; say why a card left
-// (F-0061-A, C, D, E; B's notice words are the worker's, its showing here).
+// Nothing thrown away by one click; say why a card left
+// (C, D, E; B's notice words are the worker's, its showing here).
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -59,7 +59,7 @@ const land: DecisionOption = {
 
 // --- item 1: a card that would be thrown away never goes with one click -------------
 
-describe("a cycling card with only cycling offered opens its menu (F-0061-A)", () => {
+describe("a cycling card with only cycling offered opens its menu", () => {
   const visible = new Set(["card:5", "card:6"]);
 
   it("one click on Forgotten Cave after the land drop offers, never answers", () => {
@@ -75,7 +75,7 @@ describe("a cycling card with only cycling offered opens its menu (F-0061-A)", (
         "offer",
       );
     }
-    // The play alone (Amendment 12): the click is the choice, as before.
+    // The play alone: the click is the choice, as before.
     expect(clickOn(questionOf(decision(PRIORITY_KIND, [land]), visible), "card:5")).toEqual({
       kind: "answer",
       actionId: land.actionId,
@@ -130,7 +130,7 @@ describe("a cycling card with only cycling offered opens its menu (F-0061-A)", (
 
 // --- item 3: the end-of-turn discard is on purpose ----------------------------------
 
-describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
+describe("the hand-size discard needs a pick and Discard", () => {
   it("a click picks; another click changes the pick; with 2 to go, 2 are picked", () => {
     expect(togglePick([], "card:9", 1)).toEqual(["card:9"]);
     expect(togglePick(["card:9"], "card:4", 1)).toEqual(["card:4"]);
@@ -157,7 +157,7 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
       note: "Choose a card in your hand.",
       ready: false,
     });
-    // Spec 0255: one line each -- the card named where it fits (the note always).
+    // One line each -- the card named where it fits (the note always).
     expect(discardWords(["Shock"], 1)).toEqual({
       word: "Discard Shock",
       sub: "Or choose another",
@@ -205,7 +205,7 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
 
 // --- item 4: every card going to a graveyard says why -------------------------------
 
-// Spec 0097, item 9 (owner 2026-11-16): the tag was retired -- no page showed
+// The owner's choice: the tag was retired -- no page showed
 // it since 0074/0075 -- and the worker no longer sends one. The why stays.
 describe("a card going to a graveyard carries no word tag (F-0061-D, retired by spec 0097)", () => {
   it("a move's why reaches the board; a stray word tag is not read", () => {
@@ -251,7 +251,7 @@ function fromSnapshotInput() {
 
 // --- item 5: the payment window says what it's for ----------------------------------
 
-describe("the ability payment title names the ability (F-0061-E)", () => {
+describe("the ability payment title names the ability", () => {
   const pay = decision("applyManaToCost", [], {
     owing: "{R}",
     about: {

@@ -18,7 +18,7 @@ question open, before it answers.
 
 The standard "answer" step; the browser half also answers a yes/no window (a "may" trigger),
 whose buttons are no listed choices ("first" is its Yes). "asks": the question must hold these
-words (Lab only, spec 0237).
+words (Lab only).
 
     {"custom": "settle"}   {"custom": "stacked"}
 
@@ -43,26 +43,26 @@ for the page to take each click.
 
     {"custom": "refunded", "what": "<card>", "lands": n}
 
-Spec 0199: an activation the player could not finish was taken back whole -- on the step's
+An activation the player could not finish was taken back whole -- on the step's
 seat's next chance to act, no stack, `what` still on the table as it was, and `n` untapped
 lands (the mana paid for it came back). Not done (so the recipe stops INCONCLUSIVE at it)
 when anything was kept.
 
     {"custom": "became", "what": "<new name>", "keyword": "<keyword>"}
 
-Spec 0199: a card turned into another face -- a card named `what` on BOTH seats' tables,
+A card turned into another face -- a card named `what` on BOTH seats' tables,
 with `keyword` among its keywords when given (Skanos, White Dragon Vassal's lifelink).
 
     {"custom": "reported", "seat": 2, "said": "<sentence>", "mark": "<color>"}
 
-Spec 0207 (Phase 12 Decision 76): a card that changed in place (specialized, flipped,
+The owner's choice: a card that changed in place (specialized, flipped,
 turned face up) is the standard report on the step's seat (the other player): its
 reveal says `said`, carries the color plate `mark` when given (none when not), and no
 card in it has a "where it went" tag; the other seat, who did it, has no such report.
 
     {"custom": "close-up", "what": "<card>", "moment": "<shot>"}
 
-Spec 0199: browser only -- the card's close-up opened on each page and shot. Done here.
+Browser only -- the card's close-up opened on each page and shot. Done here.
 
 Read by scripts/lab/lab_groups.py (load_steps(1)); the browser half is
 frontend/e2e/groups-steps-1.ts, the same names.
@@ -132,7 +132,7 @@ def declare(kind):
 
 
 def refunded(runner, game, frame, step):
-    """Spec 0199: the cancelled activation left nothing behind -- checked when the seat may act again."""
+    """The cancelled activation left nothing behind -- checked when the seat may act again."""
     seat = step.get("seat", 1)
     if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != seat:
         return NOT_MINE
@@ -146,7 +146,7 @@ def refunded(runner, game, frame, step):
 
 
 def became(runner, game, frame, step):
-    """Spec 0199: the new face, on both seats' tables (with its keyword)."""
+    """The new face, on both seats' tables (with its keyword)."""
     for s in (1, 2):
         found = [c for c in (game.state.get(s) or {}).get("battlefield") or [] if c.get("name") == step["what"]]
         if not found:
@@ -159,7 +159,7 @@ def became(runner, game, frame, step):
 
 
 def reported(runner, game, frame, step):
-    """Spec 0207: the other player's report of a card changed in place; none for the one who did it."""
+    """The other player's report of a card changed in place; none for the one who did it."""
     seat = step.get("seat", 2)
     shown = (game.state.get(seat) or {}).get("reveal") or {}
     if shown.get("said") != step["said"]:
@@ -177,7 +177,7 @@ def reported(runner, game, frame, step):
 
 
 def click(runner, game, frame, step):
-    """Spec 0236: a card on the table clicked for what it offers this seat, whoever controls it."""
+    """A card on the table clicked for what it offers this seat, whoever controls it."""
     if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != step.get("seat", 1):
         return NOT_MINE
     option = game.option(frame, name=step["name"], zone="battlefield", land=False)

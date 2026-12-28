@@ -1,4 +1,4 @@
-// Spec 0225 (Phase 12 Decision 98 S1 A) -- the four small speed fixes change
+// The owner's choice: the four small speed fixes change
 // nothing a player sees. In a REAL game on the real server and worker
 // (TEST-003, TEST-012), with real clicks, the parts now drawn only when they
 // show something still come the moment they are needed:
@@ -14,7 +14,7 @@
 //     attacking, wear the tap mark.
 //
 // The renders themselves are counted in fixes0225.test.tsx and by the speed
-// kit (ci/speed/measure.mjs). Dealt (spec 0098), the green deck
+// kit (ci/speed/measure.mjs). Dealt, the green deck
 // (protocol/fixtures/green-deck); CI builds it. Locally:
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/green-deck.zip" protocol/fixtures/green-deck
 
@@ -62,7 +62,7 @@ async function watchCard(page: Page, id: string) {
   await page.evaluate((id) => {
     const w = window as unknown as { __p0225: Record<string, unknown> };
     const seen = (w.__p0225 = w.__p0225 ?? {});
-    // Spec 0276: frames and the last data-attacking read, so a strip never caught says
+    // Frames and the last data-attacking read, so a strip never caught says
     // whether this watch ran (CI 50494433528: guestStrip null, seen once, not reproduced).
     seen[id] = { turning: false, attackStrip: null as string | null, frames: 0, attacking: null };
     const tick = () => {

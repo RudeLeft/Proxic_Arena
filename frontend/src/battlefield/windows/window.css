@@ -1,8 +1,8 @@
 /* One look for every game window: its frame, notch, buttons and tiles. */
 
-/* --- PHASE_09 W-00: one look for every game window ------------------------- */
+/* --- One look for every game window ------------------------- */
 /* A bubble beside the card asking; a tray from the bottom for many cards. */
-/* Spec 0171 (Phase 12 Standard 2 item 1, Decision 24) -- ONE window family:
+/* The owner's choice: ONE window family:
    every game window is today's green question window -- the green, the 1 px
    edge, 12 px corners, the thin gold inner line and the same shadow. The
    close-up, the game menu, the fallback question, the action pop-up, the zone
@@ -37,7 +37,7 @@
   pointer-events: auto;
   transition: opacity var(--t-120) ease;
 }
-/* Spec 0170 (Standard 1, item 6) -- a window faded by Peek takes no clicks
+/* A window faded by Peek takes no clicks
    while faded; its own Peek button keeps the pointer that holds it. */
 .gs-win-peek {
   opacity: var(--o-6);
@@ -49,7 +49,7 @@
 .gs-bubble {
   flex-direction: column;
 }
-/* Spec 0173 (Decision 35, Canvas 10 v3 "a") -- the notch: a 16 px square
+/* The owner's choice (Canvas 10 v3 "a"): the notch: a 16 px square
    turned 45 degrees, its centre ON the window's outer edge (the edge's 1 px
    border is why the offsets are 9, not 8), so its tip stands
    pointing.ts NOTCH_DEPTH (8 x root 2) out of the edge on every side. It
@@ -94,7 +94,7 @@
 [data-side="middle"] > .gs-bubble-pointer {
   display: none;
 }
-/* Spec 0173 (Decision 35, step 4; Decision 39) -- the gold ring on the card a
+/* The owner's choice: the gold ring on the card a
    window at the far spot is about, and on the card the other player is
    choosing for. Outside the card's edge, never over its picture. */
 .gs-asking-ring {
@@ -144,7 +144,7 @@
   stroke-dasharray: 6 6;
   stroke-linecap: round;
 }
-/* Spec 0251 (Decision 116) -- as wide as its cards or its buttons need, with
+/* The owner's choice: as wide as its cards or its buttons need, with
    a least width for the words; the same space on both sides. */
 .gs-tray {
   bottom: 12px;
@@ -155,7 +155,7 @@
   max-height: calc(100% - 24px);
   transform: translateX(-50%);
 }
-/* Spec 0264 item 2 -- a tray about a stack card stands left of it (GameWindow
+/* A tray about a stack card stands left of it (GameWindow
    trayBeside: its right edge at `left`), its notch on the right edge at the card. */
 .gs-tray-beside {
   transform: translateX(-100%);
@@ -165,7 +165,7 @@
   right: -9px;
   transform: rotate(45deg);
 }
-/* Spec 0253 -- the choices list closes by its corner's cross (or a click outside). */
+/* The choices list closes by its corner's cross (or a click outside). */
 .gs-tray > .gs-ztray-close {
   position: absolute;
   top: 12px;
@@ -181,7 +181,7 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
-  /* Amendment 13 (item 6) -- the scroll edge clipped a chosen card's
+  /* The scroll edge clipped a chosen card's
      outline (4px out) and its number bubble (10px out): 16px of room. */
   padding: var(--space-16);
 }
@@ -189,12 +189,12 @@
   flex: none;
   padding: 0 var(--space-16) var(--space-4);
 }
-/* Spec 0251 -- a window's words wrap inside it: they never set its width. */
+/* A window's words wrap inside it: they never set its width. */
 .gs-tray-body > :is(.gs-win-from, .gs-win-title, .gs-win-prompt),
 .gs-ztray > :is(.gs-ztray-head, .gs-ztray-since) {
   contain: inline-size;
 }
-/* Spec 0251 -- what is chosen (cards, piles, dice, colors, short answers) stands
+/* What is chosen (cards, piles, dice, colors, short answers) stands
    in the middle, each wrapped row too. Spec 0266 item 1: not List choices' groups,
    whose last row starts at the left in the columns above it. */
 :is(
@@ -226,7 +226,7 @@
   width: 62px;
   height: 87px;
 }
-/* Spec 0266 item 12 (Decision 134 Q12 A) -- a small picture in a window shows
+/* The owner's choice: a small picture in a window shows
    its whole name: a name too long for the bar wraps to a second line at the
    usual size, the bar growing down over the picture. */
 .gs-win-face > .bf-bar-top {
@@ -247,7 +247,7 @@
   gap: var(--space-6);
   min-width: 0;
 }
-/* Spec 0171 -- ONE WHO line: questions, reports, lists (the report's blue went). */
+/* ONE WHO line: questions, reports, lists (the report's blue went). */
 .gs-win-from,
 .gs-reveal-by {
   display: block;
@@ -286,7 +286,7 @@
 }
 .gs-win-peek-hint {
   display: inline-flex;
-  /* Spec 0057, item 2 -- in a narrow window "or hold Space" goes under Peek. */
+  /* In a narrow window "or hold Space" goes under Peek. */
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4) var(--space-8);
@@ -294,7 +294,7 @@
   font-size: var(--pa-size-xs);
   color: var(--c-grey-57);
 }
-/* Spec 0057, item 2 -- every window's footer: Peek and its hint on the left,
+/* Every window's footer: Peek and its hint on the left,
    the window's buttons on the right, never touching. */
 .gs-peek-foot {
   display: flex;
@@ -314,7 +314,7 @@
   gap: var(--space-8);
   margin-left: auto;
 }
-/* Amendment 18 -- Peek: hold to fade every window and see the table. */
+/* Peek: hold to fade every window and see the table. */
 .gs-win-btn.gs-peek-btn {
   display: inline-flex;
   align-items: center;
@@ -332,7 +332,7 @@
   stroke-width: 2;
 }
 /* Rule 4: one button style -- the main answer gold, the others outlined. */
-/* Spec 0171 (Standard 2 item 3) -- ONE button set: the second button (outlined gold; CLOSE is one), the main button (the window gold), and one unavailable look. */
+/* ONE button set: the second button (outlined gold; CLOSE is one), the main button (the window gold), and one unavailable look. */
 .gs-win-btn {
   margin: 0;
   padding: var(--space-10) var(--space-16);
@@ -369,7 +369,7 @@
   font-size: var(--pa-size-base);
   font-family: var(--pa-card);
 }
-/* Spec 0242 (Decision 105 S5) -- the same button, smaller: in the card pop-up and
+/* The owner's choice: the same button, smaller: in the card pop-up and
    the pile tabs, inside a spectator's chip, and beside the round corner buttons. */
 .gs-win-btn.gs-btn-small {
   padding: var(--space-6) var(--space-12);
@@ -466,7 +466,7 @@
 .gs-win-tile:disabled .gs-win-bigcard {
   opacity: var(--o-55);
 }
-/* Spec 0222 (F-WIN-05) -- a card you are looking at that is only shown, not
+/* (F-WIN-05) a card you are looking at that is only shown, not
    chosen from: full strength, never the faded disabled tile. */
 .gs-win-tile-shown:disabled {
   cursor: default;
@@ -474,7 +474,7 @@
 .gs-win-tile-shown:disabled .gs-win-bigcard {
   opacity: 1;
 }
-/* Spec 0104 (canvas Q1) -- the card you may take from another player's hand
+/* (canvas Q1) the card you may take from another player's hand
    breathes gold among the dimmed ones, as a choosable card on the table does
    (gs-breathe's colours and clock); nothing happens until it is clicked. */
 .gs-win-tile-lit .gs-win-bigcard {
@@ -495,7 +495,7 @@
     box-shadow: var(--shadow-win-bigcard);
   }
 }
-/* Spec 0071, item 3 -- a card picked so far in a window: it stays, dimmed,
+/* A card picked so far in a window: it stays, dimmed,
    with the corner sign of what will happen to it (PaySign, 0070's signs)
    and an outline in the sign's colour; a click takes it back. The sign sits
    inside the picture's top-right corner (the tiles' row may clip outside
@@ -509,7 +509,7 @@
   outline-offset: 2px;
   box-shadow: var(--shadow-viewer-card-ztray-card);
 }
-/* Spec 0256 item 20 -- a chosen target: full strength, its gem's gold edge. */
+/* A chosen target: full strength, its gem's gold edge. */
 .gs-win-tile.gs-win-tile-picked.gs-win-tile-pressed:not([data-picked]) .gs-win-bigcard {
   opacity: 1;
   outline-color: var(--c-gold);

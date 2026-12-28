@@ -1,4 +1,4 @@
-// Spec 0235 (Phase 12 Decision 99; AGENTS UI-015) -- the look list's TypeScript mirror.
+// The owner's choice (AGENTS UI-015): the look list's TypeScript mirror.
 //
 // WRITTEN by `node ci/look/check-look-tokens.mjs --write-mirror` from look-tokens.css, the one
 // list: never edit it by hand. A new value is added to look-tokens.css, then this file is

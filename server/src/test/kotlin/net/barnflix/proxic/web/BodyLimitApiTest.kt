@@ -38,7 +38,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0118 -- the body limit counts every byte, on the real routes.
+ * The body limit counts every byte, on the real routes.
  *
  * Each body here is just over or exactly at its route's limit: what is
  * tested is where the line is, never how much a server can take.
@@ -127,7 +127,7 @@ class BodyLimitApiTest {
     private val joinPeek = "/api/auth/join/peek"
     private val wrongLink = """{"token":"not-a-link"}"""
 
-    /** F-0118-A: the outside test's case -- chunked, just over 1 MB -- now 413, not 410. */
+    /** The outside test's case -- chunked, just over 1 MB -- now 413, not 410. */
     @Test
     fun `an open POST refuses a chunked body one byte over its limit`() =
         testApplication {
@@ -138,7 +138,7 @@ class BodyLimitApiTest {
                 .assertTooLarge("chunked, limit + 1")
         }
 
-    /** F-0118-B: exactly at the limit, the route reads it and answers as it always did. */
+    /** Exactly at the limit, the route reads it and answers as it always did. */
     @Test
     fun `an open POST reads a chunked body exactly at its limit`() =
         testApplication {
@@ -149,7 +149,7 @@ class BodyLimitApiTest {
             assertEquals("INVITE_INVALID", response.errorCode())
         }
 
-    /** F-0118-C: a declared length over the limit is refused first, as before. */
+    /** A declared length over the limit is refused first, as before. */
     @Test
     fun `an open POST still refuses a declared length over its limit`() =
         testApplication {
@@ -162,7 +162,7 @@ class BodyLimitApiTest {
                 }.assertTooLarge("declared, limit + 1")
         }
 
-    /** F-0118-D: a real sign-in still works -- declared or chunked. */
+    /** A real sign-in still works -- declared or chunked. */
     @Test
     fun `a real sign-in still works, declared or chunked`() =
         testApplication {
@@ -173,7 +173,7 @@ class BodyLimitApiTest {
             assertEquals(HttpStatusCode.OK, chunked.status, chunked.bodyAsText())
         }
 
-    /** F-0118-A/B on a second route with its own limit: a problem report (5 MB, 32 MiB from 2026-12-06). */
+    /** On a second route with its own limit: a problem report (5 MB, 32 MiB from 2026-12-06). */
     @Test
     fun `the report route counts against its own limit`() =
         testApplication {
@@ -208,7 +208,7 @@ class BodyLimitApiTest {
         }
 
     /**
-     * F-0118-E: the deck import keeps its 150 MB. A 2 MB upload (twice the
+     * The deck import keeps its 150 MB. A 2 MB upload (twice the
      * global limit) sent chunked as multipart is read by the route, which
      * answers for itself: it isn't a deck package.
      */

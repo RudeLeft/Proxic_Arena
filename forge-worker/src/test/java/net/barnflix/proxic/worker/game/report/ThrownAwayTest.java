@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Spec 0061 -- nothing thrown away by one click; say why a card left. The
+ * Nothing thrown away by one click; say why a card left. The
  * words the worker writes (items 2, 4, 5), as plain functions. Items 1 and 3
  * (the missing play's reason, the discard count) are driven against Forge by
  * the Mechanics Lab (scripts/lab/check-thrown-away.py).
@@ -22,7 +22,7 @@ class ThrownAwayTest {
 
     // --- item 2: a turn passed for you says so ---------------------------------------
 
-    // Spec 0097, item 2: said on the act button ("Passing", then "Nothing to
+    // Said on the act button ("Passing", then "Nothing to
     // play: One land; no land in hand"), so the worker sends only the why.
     @Test
     void theOwnersGameOneLandNoLandInHand() {
@@ -49,13 +49,13 @@ class ThrownAwayTest {
                 sacrificed, destroyed, creature));
     }
 
-    // Spec 0097, item 9: the why only -- the word tags are gone.
+    // The why only -- the word tags are gone.
     @Test
     void theCanvasFourReasons() {
         assertEquals("cycled", reason("hand", true, true, false, null, false, false, false));
         assertEquals("discarded", reason("hand", true, false, true, null, false, false, true));
         assertEquals("countered", reason("stack", false, false, false, "Counterspell", false, false, false));
-        // Spec 0066, item 6: a creature Forge destroyed (Murder; lethal damage
+        // A creature Forge destroyed (Murder; lethal damage
         // is "died", DestroyWatch): the shatter shows it, and A-00's why stays.
         assertEquals("destroyed", reason("battlefield", false, false, false, null, false, true, true));
     }
@@ -84,7 +84,7 @@ class ThrownAwayTest {
                 .withWhy("cycled", "Forgotten Cave");
         JsonObject mine = Moves.forViewer(List.of(cycled), 2).get(0).getAsJsonObject();
         assertEquals("cycled", mine.get("why").getAsString());
-        // Spec 0097, item 9: no word pill rides on the card any more.
+        // No word pill rides on the card any more.
         assertFalse(mine.has("said"));
         // The name is for what the game tells the players, never the move.
         assertFalse(mine.has("name"));

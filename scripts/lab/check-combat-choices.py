@@ -1,4 +1,4 @@
-"""Combat damage the attacking player decides: it lands where they said. PHASE_08 P8-E.
+"""Combat damage the attacking player decides: it lands where they said.
 
     python -I scripts/lab/check-combat-choices.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -10,7 +10,7 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                   Bears offered -- that one dies, the other is untouched.
                   Each question carries the whole fight for the page's one
                   window (owner item 5): 3 damage, both Bears needing 2.
-                  Phase 10 A-13: the damage wave says so -- "regular",
+                  The damage wave says so -- "regular",
                   one fight (the Giant, both Bears), every hit
   trample-auto    spec 0107: a Colossal Dreadmaw (6/6 trample) blocked by one
                   Grizzly Bears; its seat follows the stops rule and is asked
@@ -127,7 +127,7 @@ def outcome(problems, ok, found):
 
 
 class Waves:
-    """Phase 10 A-13 -- every damage wave each seat was sent, and every
+    """Every damage wave each seat was sent, and every
     card's name as either seat saw it (for a failure report)."""
 
     def __init__(self, g):
@@ -263,7 +263,7 @@ def double_block():
         problems.append(f"all 3 damage went to {st['picked']}, but it is not in the graveyard: {after}")
     if any(b not in after.get("bears", []) for b in spared):
         problems.append(f"{spared} took no damage, but did not survive: {after}")
-    # Phase 10 A-13: the wave the page plays the fight from.
+    # The wave the page plays the fight from.
     problems += w.problems()
     waves = w.combat(1)
     wave = waves[0] if len(waves) == 1 else {}
@@ -282,7 +282,7 @@ def double_block():
 
 
 class Trample:
-    """Spec 0107 -- what one trample game saw: the stops that offered "Change
+    """What one trample game saw: the stops that offered "Change
     split" (each split option's fight, the phase), every damage question
     (its phase and fight), and every report each seat was sent."""
 
@@ -353,7 +353,7 @@ def trample_game(name, seat1, seat2=BEARS, deal=None, stops=None):
 
 
 def trample(change):
-    """F-0107-A (change=False) and F-0107-B (change=True): a Colossal
+    """(change=False) and (change=True): a Colossal
     Dreadmaw (6/6 trample) blocked by a Grizzly Bears. Seat 1 follows the
     stops rule, so it is asked at declare blockers only because "Change
     split" is there. Passed: no damage question, 2 to the Bears and 4 to the
@@ -449,7 +449,7 @@ def trample(change):
 
 
 def trample_unblocked():
-    """F-0107-F: a Colossal Dreadmaw nobody blocks: no "Change split", no
+    """A Colossal Dreadmaw nobody blocks: no "Change split", no
     damage question, all 6 to the player."""
     g = trample_game("trample-unblocked", [("Forest", 30), ("Colossal Dreadmaw", 30)])
     t = Trample(g)
@@ -496,7 +496,7 @@ def trample_unblocked():
 
 
 def trample_two_blockers():
-    """F-0107-C: a Colossal Dreadmaw blocked by a Grizzly Bears and a
+    """A Colossal Dreadmaw blocked by a Grizzly Bears and a
     Llanowar Elves: the usual split is 2 and 1, the rest 3 to the player,
     no question."""
     seat2 = [("Forest", 30), ("Grizzly Bears", 15), ("Llanowar Elves", 15)]
@@ -590,7 +590,7 @@ def trample_two_blockers():
 
 
 def trample_elf(plan):
-    """F-0107-D: Heedless One (an Elf; power and toughness each the number of
+    """Heedless One (an Elf; power and toughness each the number of
     Elves on the battlefield, five) and a Llanowar Elves attack; a Grizzly
     Bears blocks Heedless One and a White Knight (first strike) the Elves.
     The Elves dies in the first-strike step, so Heedless One deals 4: the
@@ -721,7 +721,7 @@ def trample_elf(plan):
 
 
 def trample_deathtouch():
-    """F-0107-E: a Typhoid Rats (deathtouch) with Rancor (+2/+0, trample),
+    """A Typhoid Rats (deathtouch) with Rancor (+2/+0, trample),
     3/1, blocked by a Wall of Wood (0/3): lethal is 1, so the split is 1 and
     2, no question. The Wall deals nothing, so the Rats lives (its squares
     are on the table for the page's pops, fixes0107screen.test.tsx)."""
@@ -914,7 +914,7 @@ def exert(pick):
     if pick:
         if (them0 - them1, me1 - me0) != (7, 4):
             problems.append(f"one exerted: 7 damage and 4 gained, got {them0 - them1} and {me1 - me0}")
-        # Phase 10 A-13: unblocked, each Initiate hits player 2 in its own
+        # Unblocked, each Initiate hits player 2 in its own
         # fight; the 4 gained is the exerted one's lifelink, named.
         waves = [d for d in w.combat(1) if any(h.get("source") in st["attackers"] for h in d.get("hits", []))]
         wave = waves[0] if waves else {}
@@ -1082,7 +1082,7 @@ def enlist(pick):
 
 
 def first_strike():
-    """Phase 10 A-13: a White Knight (2/2 first strike) blocked by a Grizzly
+    """A White Knight (2/2 first strike) blocked by a Grizzly
     Bears. The first-strike step's wave: "first-strike", the fight (the
     Knight, the Bears), the Knight's 2 to the Bears -- and the dead Bears
     deals nothing in the regular step."""
@@ -1131,7 +1131,7 @@ def first_strike():
 
 
 def planeswalker():
-    """Phase 10 A-13: a Grizzly Bears attacks Liliana of the Veil (3
+    """A Grizzly Bears attacks Liliana of the Veil (3
     loyalty) and nobody blocks. The wave's one fight is the Bears at her,
     and her 2 damage is a hit -- Forge fires no damage event for a
     planeswalker that is not a creature, so the worker reads it from
@@ -1186,7 +1186,7 @@ def planeswalker():
 
 
 def deathtouch():
-    """Phase 10 A-13: a Vampire Nighthawk (2/3 flying, deathtouch, lifelink)
+    """A Vampire Nighthawk (2/3 flying, deathtouch, lifelink)
     blocked by a Giant Spider (2/4 reach). The hit on the Spider is marked
     deathtouch, the 2 gained is named as the Nighthawk's lifelink, the
     Spider dies and the Nighthawk lives."""
@@ -1258,5 +1258,5 @@ SCENARIOS = {"double-block": double_block, "trample-auto": lambda: trample(False
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

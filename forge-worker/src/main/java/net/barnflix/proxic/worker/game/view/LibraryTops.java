@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spec 0088 (owner 2026-11-13, Q4 C) -- the top card of a library, when it
+ * The owner's choice: the top card of a library, when it
  * may be seen.
  *
  * Until 0088 the page was sent only a library's count, so a public or
@@ -56,7 +56,7 @@ public final class LibraryTops {
     }
 
     /**
-     * Spec 0245 -- the cards a question shows while a library is searched (or
+     * The cards a question shows while a library is searched (or
      * its top few looked at), and who looks: Forge lets them be seen for that
      * question, which is no reason to lay the library's top card open on its
      * tile. Bob's was, to everybody, while Alice's Opposition Agent searched
@@ -118,7 +118,7 @@ public final class LibraryTops {
         }
     }
 
-    /** One player's use of a library top card, as the page reads a pile card's (spec 0087). */
+    /** One player's use of a library top card, as the page reads a pile card's. */
     static JsonObject use(int seat) {
         JsonObject one = new JsonObject();
         one.addProperty("seat", seat);

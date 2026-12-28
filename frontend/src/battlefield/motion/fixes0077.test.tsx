@@ -184,7 +184,7 @@ beforeEach(() => {
   });
 });
 
-/** Spec 0077: nothing that says "life" for [of] -- no gain float, glow, crack or hurt glow. */
+/** Nothing that says "life" for [of] -- no gain float, glow, crack or hurt glow. */
 function noLifeLook(c: HTMLElement, of: string) {
   for (const kind of ["gain", "glow", "crack", "number", "plate"])
     expect(
@@ -202,7 +202,7 @@ function at(view: ReturnType<typeof render>, t: number, el: Parameters<typeof dr
   view.rerender(draw(el));
 }
 
-describe("Lightning Bolt to Bob's face (F-0077-A)", () => {
+describe("Lightning Bolt to Bob's face", () => {
   const after = {
     damage: { key: "damage:5", hits: [{ source: "card:41", target: { player: 2 }, amount: 3 }] },
     life: {
@@ -243,7 +243,7 @@ describe("Lightning Bolt to Bob's face (F-0077-A)", () => {
   });
 });
 
-describe("Sign in Blood (F-0077-B)", () => {
+describe("Sign in Blood", () => {
   it("a loss looks exactly as damage: crack, red −2, point by point", () => {
     const after = {
       life: {
@@ -267,7 +267,7 @@ describe("Sign in Blood (F-0077-B)", () => {
   });
 });
 
-describe("Soul Warden x3 (F-0077-C)", () => {
+describe("Soul Warden x3", () => {
   it("three green ticks, one after another, with no crack and no shake", () => {
     const after = {
       life: {
@@ -304,7 +304,7 @@ describe("Soul Warden x3 (F-0077-C)", () => {
   });
 });
 
-describe("Gray Merchant drains 5 (F-0077-D)", () => {
+describe("Gray Merchant drains 5", () => {
   it("both shields step point by point, together", () => {
     const after = {
       life: {
@@ -366,7 +366,7 @@ function infectPlan() {
   })!;
 }
 
-describe("infect is poison, never life (F-0077-E)", () => {
+describe("infect is poison, never life", () => {
   it("an infect hit counts on the row at its blow and never off the life", () => {
     const plan = infectPlan();
     expect(plan.fights[0]!.strikes[0]!.poison).toBe(true);
@@ -486,7 +486,7 @@ describe("infect is poison, never life (F-0077-E)", () => {
   });
 });
 
-describe("hurry, reduce motion and what is sent (F-0077-F)", () => {
+describe("hurry, reduce motion and what is sent", () => {
   const after = {
     life: {
       key: "life:20",

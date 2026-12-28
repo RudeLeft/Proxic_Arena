@@ -10,7 +10,7 @@ import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.room.RoomView
 import java.util.UUID
 
-// What the socket says about a ROOM — PHASE_05 §5.76, §5.79, §5.81.
+// What the socket says about a ROOM
 //
 // Split from LobbyMessages, which speaks about the lobby: who is
 // here, who invited whom, who said what. These are about one room, its
@@ -32,8 +32,8 @@ private val viewJson = Json { encodeDefaults = true }
  * client can tell a stale view from a current one.
  *
  * The SAME [RoomView] the HTTP routes return, deliberately. A lobby
- * learns the room two ways — it asks after a refresh (§5.139) and it
- * is told when something changes (§5.76) — and two hand-built copies
+ * learns the room two ways — it asks after a refresh and it
+ * is told when something changes — and two hand-built copies
  * of one shape disagree eventually, in a way that surfaces as a
  * client bug long after the cause.
  *
@@ -43,14 +43,14 @@ private val viewJson = Json { encodeDefaults = true }
  * differs by viewer. The table learns that a seat has chosen; what
  * it chose is the chooser's business. The view is made by
  * `RoomService.views`, as the HTTP answers are (with each seat's
- * avatar, P11-E5).
+ * avatar).
  */
 fun roomMessage(view: RoomView): JsonObject =
     envelope("ROOM") {
         put("room", viewJson.encodeToJsonElement(RoomView.serializer(), view))
     }
 
-/** Spec 0019 — the host's Start is checking both decks (or stopped checking). */
+/** The host's Start is checking both decks (or stopped checking). */
 fun roomCheckingMessage(
     roomId: UUID,
     checking: Boolean,
@@ -61,7 +61,7 @@ fun roomCheckingMessage(
     }
 
 /**
- * You are out of that room, and it carries on without you (§5.81).
+ * You are out of that room, and it carries on without you.
  *
  * Distinct from ROOM_CLOSED: the room is fine, you are not in it.
  * Telling a removed client "closed" would be a lie it could
@@ -87,7 +87,7 @@ fun roomClosedMessage(
     }
 
 /**
- * Your deck, your problem — §5.100.
+ * Your deck, your problem
  *
  * Addressed to one player. The detail is written for them and is
  * never broadcast: §5.101 says the rest of the table needs to know
@@ -105,10 +105,10 @@ fun setupProblemMessage(
     }
 
 /**
- * Your match moved — PHASE_06 §6.17.
+ * Your match moved
  *
  * Built per recipient, like ROOM: a participant sees their own
- * deck by name and everybody else's as a fact (§5.47). A match is
+ * deck by name and everybody else's as a fact. A match is
  * not a reason to relax that — it is the moment somebody would
  * most like to know what they are facing.
  */
@@ -123,7 +123,7 @@ fun matchMessage(
         put("matchId", matchId)
         put("status", status)
         failureCode?.let { put("failureCode", it) }
-        // §6.149 — FORGE's result, by seat. The browser turns a
+        // FORGE's result, by seat. The browser turns a
         // seat into a name using the participant list it already
         // has; the server does not send "Pat won", because a
         // display name is not an identity.
@@ -132,9 +132,9 @@ fun matchMessage(
             it.winningSeat?.let { seat -> put("winningSeat", seat) }
             put("endedOnTurn", it.turn)
             it.reason?.let { reason -> put("reason", reason) }
-            // §7.55 — who conceded, by seat, as Forge recorded it.
+            // Who conceded, by seat, as Forge recorded it.
             it.concededSeat?.let { seat -> put("concededSeat", seat) }
-            // Spec 0045 — why the loser lost, Forge's reason by name.
+            // Why the loser lost, Forge's reason by name.
             it.lossReason?.let { why -> put("lossReason", why) }
         }
         putJsonArray("participants") {
@@ -151,7 +151,7 @@ fun matchMessage(
     }
 
 /**
- * Spec 0056 — "Update waiting" is on (or off again), to everybody: a room
+ * "Update waiting" is on (or off again), to everybody: a room
  * cannot start a game while it is on and says why, and a player in a game
  * sees a notice that stays until it is off. Sent on every connect, on or off.
  * The words are the page's; this carries only the state.

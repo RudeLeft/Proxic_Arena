@@ -1,5 +1,5 @@
-// Spec 0239 (Phase 12 Decision 103; deep dive 3, G2, G15 and G27; AGENTS
-// UI-019) -- one style name means one thing.
+// The owner's choice (AGENTS
+// UI-019): one style name means one thing.
 //
 // A class name two different pieces of the game screen both use gets both
 // sets of style rules on both pieces. `.gs-popout` was the plate's pop-outs

@@ -1,4 +1,4 @@
-// React entry point — PHASE_01 §1.16, §1.109.
+// React entry point
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,12 +11,12 @@ import { installUpdateReload } from "./shell/updateReload";
 import { startEarly } from "./early/early";
 import "./styles.css";
 
-// Spec 0039 — the page's own log, for a report: from the first moment.
+// The page's own log, for a report: from the first moment.
 installReportLog();
 // A page open across an update reloads itself, once (owner 2026-11-06).
 installUpdateReload();
 
-// P11-E5 — with a session hint, this page's code, data and lobby
+// With a session hint, this page's code, data and lobby
 // connection start now, beside "who am I", not one after another.
 startEarly(location.pathname, { who: true });
 

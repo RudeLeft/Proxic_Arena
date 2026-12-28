@@ -1,4 +1,4 @@
-// Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the state sigils
+// The owner's choice: the state sigils
 // the game now sends (the worker's `states`, States.java), each a sigil in the
 // card's left column with its pointing note. Read only from what the game
 // sent (ARCH-002, UI-005): never the card's name or its rules text, and a
@@ -10,13 +10,13 @@
 //   - borrowed (D8c, "sigil only"): group 3, violet, its note naming the
 //     owner and how long ("Owned by Pat. Yours until end of turn (Act of
 //     Treason)."). The card already crosses to its controller's side and back
-//     (spec 0109); the owner's row closes the gap as before (no ghost).
+//     ; the owner's row closes the gap as before (no ghost).
 //   - monstrous, renowned, suspected, saddled, a Class level, a chosen colour,
-//     type or card name (spec 0196), leaves at end of turn: group 5, bone.
-//   - spec 0197 (Decision 69, Canvas 23): Case solved, harnessed, an exhaust
+//     type or card name, leaves at end of turn: group 5, bone.
+//   - spec 0197 (the owner's choice): Case solved, harnessed, an exhaust
 //     or power-up ability used (one sigil per card, its note naming which),
 //     a battle's protector (a helm; the name in their colour): group 5, bone.
-//   - spec 0213 (Decision 87, Canvas 36 Q4): must block (whom, and the card
+//   - spec 0213 (the owner's choice): must block (whom, and the card
 //     that did it): group 3, violet; perpetual (each change, and its card):
 //     group 5, bone.
 
@@ -81,7 +81,7 @@ export function borrowedFor(
 }
 
 /**
- * Spec 0213 -- "Must block Grizzly Bears this turn if able. From Hunt Down.";
+ * "Must block Grizzly Bears this turn if able. From Hunt Down.";
  * "It blocks each combat if able." The attacker as this viewer sees it
  * ([people].cards); the card only when the game named it.
  */
@@ -105,7 +105,7 @@ const lowerList = (words: readonly string[]) => {
   return andList(w);
 };
 
-/** Spec 0213 -- one perpetual change in words: "Perpetually -1/-2". */
+/** One perpetual change in words: "Perpetually -1/-2". */
 function perpetualChange(p: PerpetualChange): string {
   switch (p.kind) {
     case "pt":
@@ -141,7 +141,7 @@ function perpetualChange(p: PerpetualChange): string {
 }
 
 /**
- * Spec 0213 -- the perpetual sigil's line: each change and, when the game
+ * The perpetual sigil's line: each change and, when the game
  * named it, the card that made it; then that it stays with the card.
  */
 export function perpetualWords(changes: readonly PerpetualChange[]): string {
@@ -150,7 +150,7 @@ export function perpetualWords(changes: readonly PerpetualChange[]): string {
 }
 
 /**
- * Spec 0218 (Decision 92, Q5 A) -- one sticker in words, as the game sent
+ * The owner's choice: one sticker in words, as the game sent
  * it: "Minotaur (name)", "5/4 (size)", "Flying (ability)", "an art sticker".
  */
 function stickerWords(st: StickerFacts): string {
@@ -166,7 +166,7 @@ function stickerWords(st: StickerFacts): string {
   }
 }
 
-/** Spec 0218 -- the sticker sigil's line: each sticker, then the sheets they came from. */
+/** The sticker sigil's line: each sticker, then the sheets they came from. */
 export function stickerList(stickers: readonly StickerFacts[]): string {
   const each = stickers.map(stickerWords);
   const list = andList(each);
@@ -185,7 +185,7 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
   else if (states.cantBlock) plain("noblock");
   if (states.mustAttack) plain("mustattack");
   if (states.lure) add("lure", SIGILS.lure.name, LURE[states.lure] ?? LURE["by"]!);
-  // Spec 0213 (Decision 87): must block -- whom, and the card that did it, when the game says.
+  // The owner's choice: must block -- whom, and the card that did it, when the game says.
   if (states.mustBlock)
     add("mustblock", SIGILS.mustblock.name, mustBlockWords(states.mustBlock, people));
   if (states.goadedBy?.length) {
@@ -252,12 +252,12 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
   const chosen = [
     ...(states.chosenColors ?? []).map((c) => c.toLowerCase()),
     ...(states.chosenType ? [states.chosenType] : []),
-    // Spec 0196: a named card on the same sigil (the sheet's "Chosen colour,
+    // A named card on the same sigil (the sheet's "Chosen colour,
     // type or name"), as the game spelled it.
     ...(states.chosenNames ?? []),
   ];
   if (chosen.length > 0) add("chosen", `Chosen: ${andList(chosen)}`, "The choice made for it.");
-  // Spec 0197 (Decision 69, Canvas 23): Case solved, harnessed, the once-only
+  // The owner's choice: Case solved, harnessed, the once-only
   // abilities spent (one sigil per card, naming which), a battle's protector.
   if (states.solved) plain("casesolved");
   if (states.harnessed) plain("harnessed");
@@ -288,7 +288,7 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
       used.length > 1 ? { n: used.length } : {},
     );
   }
-  // Spec 0218 (Decision 92, Q5 A): one sticker sigil with the count, naming each sticker.
+  // The owner's choice: one sticker sigil with the count, naming each sticker.
   if (states.stickers?.length)
     add(
       "sticker",
@@ -296,7 +296,7 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
       stickerList(states.stickers),
       states.stickers.length > 1 ? { n: states.stickers.length } : {},
     );
-  // Spec 0213 (Decision 87): perpetual -- what changed and from where, one sigil per card.
+  // The owner's choice: perpetual -- what changed and from where, one sigil per card.
   if (states.perpetual?.length)
     add("perpetual", SIGILS.perpetual.name, perpetualWords(states.perpetual));
   if (states.protector !== undefined) {

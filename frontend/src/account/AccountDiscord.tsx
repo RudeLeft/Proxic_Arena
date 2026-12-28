@@ -1,5 +1,5 @@
-// Spec 0156 (owner, by prompt, 2026-12-06, Q1 "A: a Link Discord button";
-// canvas local/canvases/discord-auto-join.html) — the Account page's Discord
+// (owner, by prompt, 2026-12-06, Q1 "A: a Link Discord button";
+// canvas local/canvases/discord-auto-join.html) the Account page's Discord
 // panel, after Profile.
 //
 // Not linked: a line saying what linking does and a blue LINK DISCORD

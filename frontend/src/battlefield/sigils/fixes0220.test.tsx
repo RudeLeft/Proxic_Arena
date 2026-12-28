@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0220 (Phase 12 Decision 95 S1-S4, Canvas 40) -- the last Gate 2
+// (Phase 12 Decision 95 S1-S4) the last Gate 2
 // findings on cards and plates:
 //
-// F-0220-A  S1 A: a protection or hexproof sigil holds what it names -- a
+// S1 A: a protection or hexproof sigil holds what it names -- a
 //           colour's mana symbol (hexproof from black holds black, as
 //           protection from red holds red), a claw for creatures, a gear for
 //           artifacts, a star for everything; anything else the plain picture.
-// F-0220-B  S2 A: several regeneration shields are one sigil with the count
+// S2 A: several regeneration shields are one sigil with the count
 //           drawn on it, as prevent damage and a sprocket draw theirs.
-// F-0220-C  S3 A: dungeons completed on the plate (plate0250.test.tsx).
-// F-0220-D  S4 A: a card or token with no picture shows its rules text, with
+// S3 A: dungeons completed on the plate (plate0250.test.tsx).
+// S4 A: a card or token with no picture shows its rules text, with
 //           mana symbols, in the picture's place -- on the table (the real
 //           game screen), in the close-up and in a report's big card; a card
 //           with a picture is unchanged.
@@ -161,7 +161,7 @@ function open(seat: number) {
 
 const kw = (keywords: string[]) => cardMarks({ keywords });
 
-describe("F-0220-A · a protection or hexproof sigil holds what it names (S1 A)", () => {
+describe("a protection or hexproof sigil holds what it names (S1 A)", () => {
   it("hexproof from black holds the black symbol, as protection from red holds red", () => {
     const [hex] = kw(["Hexproof from black"]);
     expect(hex!.sigil).toBe("hexproof");
@@ -186,7 +186,7 @@ describe("F-0220-A · a protection or hexproof sigil holds what it names (S1 A)"
   });
 
   it("a claw for creatures, a gear for artifacts, a star for everything", () => {
-    // Forge's own titles (RulesText0220Test F-0220-W5): "creature", "artifact".
+    // Forge's own titles (RulesText0220Test ): "creature", "artifact".
     const cases: [string, string][] = [
       ["Protection from creature", "creatures"],
       ["Protection from artifact", "artifacts"],
@@ -238,7 +238,7 @@ describe("F-0220-A · a protection or hexproof sigil holds what it names (S1 A)"
   });
 });
 
-describe("F-0220-B · several regeneration shields: one sigil with the count (S2 A)", () => {
+describe("several regeneration shields: one sigil with the count (S2 A)", () => {
   it("2 shields draw a 2 on the one sigil; one shield draws no number", () => {
     const two = columnSigils({ shields: 2 }).filter((m) => m.sigil === "regen");
     expect(two).toHaveLength(1);
@@ -266,8 +266,8 @@ const FOOD = {
   rulesText: "{2}, {T}, Sacrifice this token: You gain 3 life.",
 };
 
-describe("F-0220-D · no picture: the card's words in the picture's place (S4 A)", () => {
-  // Spec 0266 item 9 (Decision 134 Q9) replaced S4 A on the table: its name on its face, no
+describe("no picture: the card's words in the picture's place (S4 A)", () => {
+  // Spec 0266 item 9 (the owner's choice) replaced S4 A on the table: its name on its face, no
   // small words (the close-up and the stack keep them).
   it("on the table: its name in the art window, not its words", () => {
     const c = open(1).container;
@@ -281,7 +281,7 @@ describe("F-0220-D · no picture: the card's words in the picture's place (S4 A)
     const c = open(1).container;
     send(
       state(1, {
-        // Spec 0230: the server sends a pictured card's words too; the page shows none.
+        // The server sends a pictured card's words too; the page shows none.
         battlefield: [{ ...FOOD, id: "card:6", art: "f".repeat(64) }],
       }),
     );
@@ -331,7 +331,7 @@ describe("F-0220-D · no picture: the card's words in the picture's place (S4 A)
     expect(art.querySelectorAll(".bf-mana-inline").length).toBe(2);
   });
 
-  it("spec 0262 (Decision 128 S3 A): a picture that will not load -- the name and type on the block", () => {
+  it("a picture that will not load -- the name and type on the block", () => {
     const bears = asCard({
       name: "Grizzly Bears",
       types: "Creature — Bear",

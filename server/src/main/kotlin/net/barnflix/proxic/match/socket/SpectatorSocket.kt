@@ -15,7 +15,7 @@ import java.util.UUID
 // A spectator's connection to a game.
 
 /**
- * Spec 0047 — one spectator connection: the public view (now and as it
+ * One spectator connection: the public view (now and as it
  * changes) and the steps; nothing they send is read. The players are
  * told how many people are watching as it changes.
  */
@@ -25,14 +25,14 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
     runtime: MatchRuntime,
     hub: MatchHub,
     deltas: Boolean,
-    /** P11-D6 -- the public board this page holds, when it came back and the switch is on; else null. */
+    /** The public board this page holds, when it came back and the switch is on; else null. */
     resumeFrom: ResumePoint? = null,
 ) = LogContext.withMatch(matchId) {
     val userId = user.userId
     val connectionId = "mwatch-${connectionSequence.incrementAndGet()}"
     hub.spectatorNames[userId] = user.displayName
     val live = runtime.liveMatch(matchId)
-    // P11-D6 -- a spectator's connection has its own queue too: nothing waits on it.
+    // A spectator's connection has its own queue too: nothing waits on it.
     // Opened, greeted and given its first boards under the replay's lock (as a player's).
     val connection =
         synchronized(live?.replay ?: Any()) {
@@ -48,9 +48,9 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
                     behind = { stuck, waiting, oldest -> fellBehind(matchId, stuck, waiting, oldest) },
                 )
             opened.offer(Outgoing.Message(matchHelloMessage(matchId, PUBLIC_SEAT)))
-            // Spec 0120 (D11, answer 6) -- spectators are told every pause under way too.
+            // (D11, answer 6) spectators are told every pause under way too.
             hub.pauses.greeting(live).forEach { opened.offer(Outgoing.Message(it)) }
-            // Spec 0067 — with the public play log so far. P11-D6: or, coming
+            // With the public play log so far. Or, coming
             // back (the switch on), the public boards missed: the public view's
             // own kept list, never a seat's.
             firstBoards(opened, spectatorResume(live, resumeFrom)) { live?.publicSnapshotWithLog() }

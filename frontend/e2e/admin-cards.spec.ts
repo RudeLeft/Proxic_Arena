@@ -1,7 +1,7 @@
-// Spec 0268 (Canvas 73, Decision 144) -- Admin's "Cards and Pictures": the
+// The owner's choice: Admin's "Cards and Pictures": the
 // card list line in each state the canvas drew, on a 1920 x 1080 screen, and
-// the red dot on the Admin menu word after three failed days. Spec 0270
-// (Canvas 73 q3 A, Decision 147 q4 A): the Card pictures panel's lines in
+// the red dot on the Admin menu word after three failed days.
+// (Canvas 73 q3 A, Decision 147 q4 A) the Card pictures panel's lines in
 // each state, and the dot when the copy stopped on the disk floor.
 //
 // The owner: "make sure the lines dont awkwardly cut to a second line". Each

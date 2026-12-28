@@ -22,7 +22,7 @@ final class Divisions {
     }
 
     /**
-     * Phase 9 Amendment 14 -- the split, once every target is chosen: each
+     * The split, once every target is chosen: each
      * target but the last is asked its share in the order chosen, from 1
      * up to what leaves 1 for each target after it; the last takes the
      * rest (finishDivision). Every question carries the whole split
@@ -98,7 +98,7 @@ final class Divisions {
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("divide", split);
         seat.host.questionFacts.offerSubject(ability);
-        // Spec 0113 (W1-184) -- "How much damage goes to Bob? (Five left to divide.)"
+        // "How much damage goes to Bob? (Five left to divide.)"
         String prompt = ActionWords.divideWords(String.valueOf(ability.getApi()), target instanceof forge.game.card.Card card
                 ? CardNames.nameFor(card, player.getView()) : String.valueOf(target), left);
         try {
@@ -165,7 +165,7 @@ final class Divisions {
             for (int amount = 0; amount <= most; amount++) {
                 amounts.add(String.valueOf(amount));
             }
-            // Spec 0113 (W1-206) -- "Harm's Way prevents 2 damage. How much goes to Bob? (2 left; it would take 3.)"
+            // "Harm's Way prevents 2 damage. How much goes to Bob? (2 left; it would take 3.)"
             int picked = Math.max(0, seat.askIndex("divideShield", amounts, true, source + " prevents " + shieldAmount
                     + " damage. How much goes to " + who + "? (" + left + " left; it would take "
                     + affected.get(entity) + ".)"));

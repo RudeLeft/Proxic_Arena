@@ -3,11 +3,11 @@
 
 import { UI_BASE_HEIGHT } from "./uiScale";
 
-// --- the lines (spec 0040) ---------------------------------------------------
+// --- the lines ---------------------------------------------------
 
 /**
- * Spec 0040 (owner 2026-10-30, replacing the contract's six fixed boxes a
- * side): each side of the table is a band of LINES running the whole play
+ * (owner 2026-10-30, replacing the contract's six fixed boxes a
+ * side) each side of the table is a band of LINES running the whole play
  * width, and a line holds one kind only -- creatures nearest the middle,
  * then everything else, then lands at the player's own edge.
  *
@@ -17,11 +17,11 @@ import { UI_BASE_HEIGHT } from "./uiScale";
  * it reaches on to the land line's edge, LAND_GAP from the hand (BAND_EDGE),
  * so the land line sits lower; the lines from the middle are where they were.
  *
- * Spec 0059 (owner 2026-11-07): before a side shrinks for want of lines, the
+ * The owner's choice: before a side shrinks for want of lines, the
  * other permanents share a line, each kind from its own end (planShared).
  *
- * Spec 0150 (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
- * Compact 75%"): the other (noncreature) permanents no longer take a centred
+ * (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
+ * Compact 75%") the other (noncreature) permanents no longer take a centred
  * line of their own under the creatures. They gather at the RIGHT end of the
  * land row, as many as fit beside the lands without costing the lands any
  * room (planRegionSide); the rest stand right-aligned at the right end of the
@@ -36,14 +36,13 @@ export const LINE_PITCH = 0.2302 - HALF_TOP; // of board height, between line to
 export type Side = "viewer" | "opponent";
 export type Kind = "creature" | "land" | "other";
 /** A line: its side, its kind, and its place among that kind's lines
- * (1 = nearest the middle for creatures, at the edge for lands; spec 0150:
- * the rest's 1 is the land row's end, at the edge, and 2 on are nearer the
+ * (1 = nearest the middle for creatures, at the edge for lands; the rest's 1 is the land row's end, at the edge, and 2 on are nearer the
  * middle). */
 export type RowId = `${Side}:${Kind}-${number}`;
 
 /**
- * Spec 0150 (owner 2026-12-04, "Normal + Compact 75%", replacing spec 0040's
- * 100/90/80/75/70): a side's cards are Normal or Compact, nothing between.
+ * (owner 2026-12-04, "Normal + Compact 75%", replacing spec 0040's
+ * 100/90/80/75/70) a side's cards are Normal or Compact, nothing between.
  * 75% is where a fourth line opens, so Compact holds a whole line more.
  */
 export const SIZE_STEPS = [1, 0.75] as const;
@@ -61,11 +60,11 @@ export const CARD_H_OF_ZONE = 0.9479;
 export const CARD_ASPECT = 0.7143; // w / h, 5:7
 export const INSET = 0.00347; // of board height: the minimum gap and the line inset
 export const REFERENCE_PITCH = 0.09375; // of board height; = card width + minimum gap
-export const SLIVER = 0.33; // of card width (§7.51 decision 1): the least ever showing
+export const SLIVER = 0.33; // of card width (the owner's choice): the least ever showing
 export const RAIL_X = 0.8529; // the rail starts here on the 16:9 board
 export const HAND_BASELINE = 0.9167; // of board height: the top of a resting hand card
 /**
- * Spec 0059 item 11 (owner 2026-11-07, Option 1 "lands lower"): the land
+ * (owner 2026-11-07, Option 1 "lands lower") the land
  * line's bottom edge sits this far above the hand's resting top (4 px at
  * 1920x1080, scaling with the board's height like everything else); the
  * other player's mirrors it. It was 0.0131 (14 px; a land's edge 18 px)
@@ -81,17 +80,17 @@ export const BAND_EDGE = 1 - (HAND_BASELINE - LAND_GAP);
 export const HAND_DIP = 5 / 900; // per card from the middle of the hand
 export const HAND_TILT = 2.4; // degrees per card from the middle of the hand
 export const HAND_PITCH = 0.78; // of card width
-/** Spec 0040: 5 degrees (was 15), so a tapped card fits its line and
+/** 5 degrees (was 15), so a tapped card fits its line and
  * nothing of it is cut. */
 export const TAPPED_TILT = 5;
 /**
- * Spec 0188 (owner 2026-12-11, by prompt) -- while blocks are set, the gap
+ * The owner's choice: while blocks are set, the gap
  * between a fight's blockers and its attacker across the middle opens to
  * this (28 px at 1920x1080), so the blue tether's curves and shield show.
  */
 export const FIGHT_GAP = 28 / UI_BASE_HEIGHT;
 /**
- * Phase 10 A-17 (owner 2026-11-06, Amendment 9): an attached card is a TAB
+ * The owner's choice: an attached card is a TAB
  * on its host's right edge, the card's full height, this wide (of the card's
  * height: the old name tag's height). The host's slot is wider by its tabs,
  * so the cards beside it make room; past TAB_FAN the tabs fan over each
@@ -118,5 +117,5 @@ export function tabAt(i: number, n: number): number {
  * transform-origin percentages of the card box. */
 export const TAPPED_ORIGIN = { x: 0.5, y: 0.92 } as const;
 export const HAND_ORIGIN = { x: 0.5, y: 1.2 } as const;
-/** Spec 0031 — the opponent's hand turns about a point above its cards. */
+/** The opponent's hand turns about a point above its cards. */
 export const OPPONENT_HAND_ORIGIN = { x: 0.5, y: -0.2 } as const;

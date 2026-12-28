@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0115 (F-0115-A) -- the Admin page's words as the owner reads them on
+// The Admin page's words as the owner reads them on
 // the page (docs/features/wording/0115-wording-table.md): the page is
 // rendered from what the Admin API answers and the words are read off it.
 // The plain functions are in wording0115.test.ts.
@@ -183,7 +183,7 @@ const menuItem = (name: string, words: string) =>
 /** What the page says after an action. */
 const said = () => document.querySelector(".pa-admin-message")!.textContent;
 
-describe("spec 0115: the Admin page", () => {
+describe("the Admin page", () => {
   it("W3-011, W3-012: the Manage menu's words", async () => {
     page("/admin");
     await settle();
@@ -231,7 +231,7 @@ describe("spec 0115: the Admin page", () => {
   it("W3-013, W3-022: a game with no players is Nobody, its stop in words", async () => {
     page("/admin?tab=games");
     await settle();
-    const records = screen.getByRole("heading", { name: "Games" }).closest("section")!; // spec 0139: the section's name
+    const records = screen.getByRole("heading", { name: "Games" }).closest("section")!; // The section's name
     expect(within(records).getByText("Nobody")).toBeTruthy();
     expect(within(records).queryByText("none")).toBeNull();
     const outcome = within(records).getByText("Stopped · the rules engine stopped");

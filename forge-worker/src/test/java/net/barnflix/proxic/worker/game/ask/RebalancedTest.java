@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-/** Spec 0245 (Decision 107 S10) -- MTG Arena's rebalanced cards by their real name, marked. */
+/** The owner's choice: MTG Arena's rebalanced cards by their real name, marked. */
 class RebalancedTest {
 
     private static final List<String> PLAYERS = List.of("A-Team", "Bob");

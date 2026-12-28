@@ -1,4 +1,4 @@
-// Spec 0019 — the deck check both players see, the Belt holder, and what
+// The deck check both players see, the Belt holder, and what
 // each Hall of Champions badge means.
 
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,7 @@ import { holdsBelt } from "./lobbyView";
 
 const inRoom = { ...EMPTY_LOBBY, room: { roomId: "r-1", revision: 3 } as RoomView } as LobbyState;
 
-describe("the deck check (F-0019-A)", () => {
+describe("the deck check", () => {
   it("shows for the room it is about, and stops when the room moves on", () => {
     let state = reduceLobby(inRoom, { type: "ROOM_CHECKING", roomId: "r-1", checking: true });
     expect(state.checking).toBe("r-1");

@@ -1,6 +1,6 @@
 /* A report beside the column, and what a cost or target line says. */
 
-/* Spec 0172 (Phase 12 Standard 3, Decision 30; canvas 9 v3, Q1) -- the
+/* The owner's choice (canvas 9 v3, Q1): the
    report column: docked at the top left of the battlefield
    (RevealTray sets its place and width), the newest open at the
    top, at most nine older folded under it (spec 0258: the last 10);
@@ -61,7 +61,7 @@
   width: 58px;
   height: 58px;
 }
-/* Spec 0207 (Decision 76) -- a card with no picture: its words stay inside
+/* The owner's choice: a card with no picture: its words stay inside
    the 84 x 117 tile (a specialized card's ran over the caption under it), the
    name in three lines at most and the type line in two. */
 .gs-report-column .gs-win-bigcard-words {
@@ -140,7 +140,7 @@
     animation: bf-read-in var(--t-160) ease-out;
   }
 }
-/* Spec 0172 (Decision 31) -- a window's small picture opens the close-up. */
+/* The owner's choice: a window's small picture opens the close-up. */
 .gs-win-picture-open {
   display: block;
   padding: 0;
@@ -155,7 +155,7 @@
 .gs-cost-next {
   margin-top: var(--space-6);
 }
-/* Spec 0267 item 5 (Decision 138 Q4 B) -- the chosen targets one per line
+/* The owner's choice: the chosen targets one per line
    under "Chosen so far:" (the owner: "a clear list and easier to read"). */
 .gs-targets-chosen-one {
   display: block;

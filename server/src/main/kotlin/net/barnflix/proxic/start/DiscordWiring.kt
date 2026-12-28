@@ -18,11 +18,11 @@ import net.barnflix.proxic.discord.voiceFaceRoutes
 import net.barnflix.proxic.lobby.LobbyService
 import net.barnflix.proxic.room.RoomService
 
-// Spec 0155 — Discord voice channels for the tables, wired. Its own file,
+// Discord voice channels for the tables, wired. Its own file,
 // as RoomWiring is: Application.kt is at detekt's limits.
 
 /**
- * Discord's tables and the Voice Chat box. Spec 0155 Amendment 1: the
+ * Discord's tables and the Voice Chat box. The
  * settings are Admin's Discord box's once saved (else the settings file's),
  * and a Save there switches the running Discord over at once ([DiscordSwitch]).
  * With neither, nothing runs and no box or button shows. The lobby only
@@ -35,7 +35,7 @@ internal fun Route.startDiscord(
     config: ServerConfig,
     database: Database,
 ): DiscordSwitch {
-    // Spec 0156 — linked Discord accounts, and the Link Discord round trip.
+    // Linked Discord accounts, and the Link Discord round trip.
     val links = DiscordLinks(database.dataSource())
     val linking = DiscordLinking(links, config.publicOrigin.trimEnd('/') + LINK_BACK_PATH)
     val switch =

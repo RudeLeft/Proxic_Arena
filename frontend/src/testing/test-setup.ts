@@ -1,4 +1,4 @@
-// Vitest setup — PHASE_01 §1.109 (Testing Library).
+// Vitest setup (Testing Library).
 //
 // Testing Library registers its own afterEach cleanup ONLY when
 // vitest globals are enabled. They are not here, because this
@@ -10,7 +10,7 @@
 
 // First, before react-dom loads: the browser's AnimationEvent (test-env.ts).
 import "./test-env";
-// Then React's DevTools hook, also before react-dom loads (spec 0225, test-renders.ts).
+// Then React's DevTools hook, also before react-dom loads (test-renders.ts).
 import "./test-renders";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0243 (Phase 12 Decision 106, S7 A) -- what lets a player vote again, in
+ * The owner's choice: what lets a player vote again, in
  * the window that asks: "Ballot Broker lets you vote an additional time.",
  * "Your two Ballot Brokers let you vote up to two additional times." Words
  * only; who may vote, and how often, is the game's.

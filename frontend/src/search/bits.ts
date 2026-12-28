@@ -1,4 +1,4 @@
-// Sets of printings, one bit each -- the card search's arithmetic (spec 0273).
+// Sets of printings, one bit each -- the card search's arithmetic.
 
 export type Bits = Uint32Array;
 

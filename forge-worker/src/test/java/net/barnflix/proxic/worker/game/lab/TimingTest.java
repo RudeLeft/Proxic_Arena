@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** P11-D0 (test only) -- the timing marks: nothing while off, one JSON line each while on. */
+/** (test only) the timing marks: nothing while off, one JSON line each while on. */
 class TimingTest {
 
     private final ByteArrayOutputStream written = new ByteArrayOutputStream();

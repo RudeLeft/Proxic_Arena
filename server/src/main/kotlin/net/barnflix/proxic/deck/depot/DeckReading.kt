@@ -9,7 +9,7 @@ import javax.sql.DataSource
 // Reading a deck, its tokens and its records for the routes.
 
 /**
- * Spec 0137 — [library] with [userId]'s record on each deck, from the Hall's
+ * [library] with [userId]'s record on each deck, from the Hall's
  * kept games: one pass over them, no read and no query per deck. Null [hall]
  * (the tests that mount the deck routes alone) leaves every record at 0–0.
  */
@@ -115,14 +115,14 @@ internal fun deckDetail(
             importedAt = summary[3] as String,
             entries = entries,
             ownerDisplayName = summary[4] as String,
-            // §4.41 — the server states the relationship; the client
+            // The server states the relationship; the client
             // uses it to decide what to SHOW, never what to allow.
             access = access.name,
             tokens = deckTokens(connection, deckId),
         )
     }
 
-/** Spec 0022 — the deck's token section, in its order. */
+/** The deck's token section, in its order. */
 private fun deckTokens(
     connection: java.sql.Connection,
     deckId: UUID,

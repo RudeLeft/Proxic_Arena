@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0207 (Phase 12 Decision 76, F-0207-F) -- a card that specialized or
+// The owner's choice: a card that specialized or
 // flipped is the standard report on the other player's screen: the real game
 // screen, its socket replaced (the test hands it the worker's reveal itself),
 // shows the sentence, the new card, the chosen colour's plate, no "where it
@@ -131,7 +131,7 @@ function open() {
   return render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
 }
 
-describe("a card that changed in place is the standard report (F-0207-F)", () => {
+describe("a card that changed in place is the standard report", () => {
   const skanos = {
     key: "reveal:4",
     stamp: 4,

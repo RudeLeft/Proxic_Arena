@@ -1,4 +1,4 @@
-// The capitals standard (spec 0290, Decision 166, docs/development/CAPITALS.md):
+// The capitals standard (the owner's choice: docs/development/CAPITALS.md):
 // a button, a title, a heading, a column, a menu choice, a setting's name and
 // a box's label have their main words capitalized. Notes, statuses and sentences are
 // read, not named, and are left to the eye.

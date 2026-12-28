@@ -1,4 +1,4 @@
-// Phase 9 W-14 (Amendment 11): select several, then point -- the
+// Select several, then point -- the
 // selection, what it can be pointed at, and the answers the plan gives to
 // the game's one-creature-at-a-time questions.
 

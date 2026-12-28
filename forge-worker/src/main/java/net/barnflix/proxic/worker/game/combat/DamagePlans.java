@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0107 -- the trample splits a player changed with "Change split",
+ * The trample splits a player changed with "Change split",
  * kept until combat damage.
  *
  * A trampler's split is made for its player at damage (lethal to each
@@ -17,7 +17,7 @@ import java.util.Map;
  * answer waits here, per seat, per attacker, for this combat only, and is
  * used at damage when it still fits. Nothing here goes to Forge before
  * damage, and nothing here is in any board: the plan is the attacker's
- * private intent until the damage lands (spec 0107, Risks 1). Forge still
+ * private intent until the damage lands (Risks 1). Forge still
  * applies whatever map it is given; the fit check below only decides
  * whether the plan is still the player's answer or must be asked again.
  */
@@ -31,8 +31,8 @@ public final class DamagePlans {
          * Still the player's answer: the same combat, the same blockers
          * still blocking, the same damage, and trample's lethal-first still
          * holding with the blockers' lethal NOW (damage marked since, a
-         * deathtouch gained or lost). Otherwise it is asked again (spec 0107,
-         * item 7: owner decision default).
+         * deathtouch gained or lost). Otherwise it is asked again
+         * (owner decision default).
          */
         boolean fits(Combat now, Card attacker, forge.game.card.CardCollectionView current, int damageNow) {
             if (now != combat || damageNow != damage || current.size() != blockers.size()) {

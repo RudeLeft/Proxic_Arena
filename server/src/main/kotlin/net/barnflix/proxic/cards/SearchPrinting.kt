@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.text.Normalizer
 
-// Spec 0273 -- one printing as the search file (SearchFile.kt) needs it, and
+// One printing as the search file (SearchFile.kt) needs it, and
 // the engine's playable names, read from the deck rules document.
 
 /** One printing of the live list, as the search file needs it. */

@@ -6,11 +6,11 @@ import { adminRead } from "./adminCall";
 export interface SignInEvent {
   at: string;
   kind: "SIGNED_IN" | "FAILED" | "THROTTLED";
-  /** Spec 0154 — the email used or tried. */
+  /** The email used or tried. */
   email: string;
   known: boolean;
   address: string | null;
-  /** Spec 0139 (review #19) — the account's own name when the name matched one. */
+  /** (review #19) the account's own name when the name matched one. */
   displayName?: string | null;
 }
 
@@ -47,9 +47,9 @@ export function groupSignIns(events: SignInEvent[]): SignInLine[] {
 
 /** One person's sign-ins in the last day, newest first. */
 interface SignInPerson {
-  /** Spec 0154 — the email tried (where the username was). */
+  /** The email tried (where the username was). */
   email: string;
-  /** Spec 0139 — the account's own name, when the name tried matched one. */
+  /** The account's own name, when the name tried matched one. */
   displayName: string | null;
   known: boolean;
   signedIn: number;
@@ -60,7 +60,7 @@ interface SignInPerson {
   lines: SignInLine[];
 }
 
-/** Sign-ins grouped by the name tried (spec 0010): a person, not forty rows. */
+/** Sign-ins grouped by the name tried: a person, not forty rows. */
 export function signInsByPerson(events: SignInEvent[]): SignInPerson[] {
   const people = new Map<string, SignInPerson>();
   for (const event of events) {

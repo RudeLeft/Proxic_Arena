@@ -4,15 +4,15 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.lobby.AccountNames
 import java.util.UUID
 
-// What a room looks like on the wire — PHASE_05 §5.138–§5.141.
+// What a room looks like on the wire.
 //
 // ONE shape, used by the HTTP routes and by the socket's ROOM
 // message. A lobby learns the room two ways -- it asks after a
-// refresh (§5.139) and it is told when something changes (§5.76) --
+// refresh and it is told when something changes --
 // and if those two disagreed, the disagreement would appear as a
 // client bug long after the cause.
 //
-// §5.140, §5.46, §5.47 — THE VIEW IS PER VIEWER. This started as
+// THE VIEW IS PER VIEWER. This started as
 // one payload sent to everybody, carrying every member's deck id
 // and deck name. The §5.228 audit caught it: §5.47 says another
 // participant does not need an opponent's deck display NAME, and
@@ -33,13 +33,13 @@ import java.util.UUID
 @Serializable
 data class RoomMemberView(
     val userId: String,
-    // Spec 0154 (HID-001): no username or email; other players see the display name only.
+    // (HID-001) no username or email; other players see the display name only.
     val displayName: String,
     val seatNumber: Int,
     val ready: Boolean,
     val isHost: Boolean,
     /**
-     * §5.46, §5.141 — what the TABLE may know.
+     * What the TABLE may know.
      *
      * Whether this seat has chosen, and nothing about what. A lobby
      * where you cannot tell if the other player is still deciding
@@ -48,7 +48,7 @@ data class RoomMemberView(
      */
     val deckSelected: Boolean,
     /**
-     * §5.47 — present ONLY on the viewer's own seat.
+     * Present ONLY on the viewer's own seat.
      *
      * Null on everybody else's, which is the difference between a
      * personalized snapshot and a broadcast.
@@ -56,10 +56,10 @@ data class RoomMemberView(
     val selectedDeckId: String? = null,
     val selectedDeckName: String? = null,
     /**
-     * P11-E5 (owner 2026-11-22) — the seat's avatar ("avatar-07"), or null
+     * The owner's choice: the seat's avatar ("avatar-07"), or null
      * for the default face, so a freshly opened room draws the other seat's
      * own face before the socket's PLAYERS list lands. Only an ACTIVE
-     * account's, as PLAYERS lists them (P11-E2): a disabled player shows
+     * account's, as PLAYERS lists them: a disabled player shows
      * the default face. No default value, so it is always sent, null too:
      * absent means an older server, null means the default face.
      */
@@ -69,14 +69,14 @@ data class RoomMemberView(
 @Serializable
 data class RoomView(
     val roomId: String,
-    /** PHASE_07 Amendment 9 — the host's name for it, or "<host>'s room". */
+    /** The host's name for it, or "<host>'s room". */
     val name: String,
     val hostUserId: String,
     val presetId: String,
     val desiredPlayerCount: Int,
     val status: String,
     /**
-     * The optimistic-concurrency token (§5.136).
+     * The optimistic-concurrency token.
      *
      * Sent so a client can hand it back on the next mutation. A
      * client that does is told 409 rather than quietly overwriting
@@ -92,11 +92,11 @@ data class RoomView(
  *
  * [viewerId] is who will read it, and it is never a client claim:
  * HTTP takes it from the authenticated principal and the socket
- * from the connection's own session (§5.67).
+ * from the connection's own session.
  */
 fun Room.viewFor(
     viewerId: UUID,
-    /** P11-E5 — each member's avatar, active accounts only (RoomViews.of); absent is the default face. */
+    /** Each member's avatar, active accounts only (RoomViews.of); absent is the default face. */
     avatars: Map<UUID, String?> = emptyMap(),
 ): RoomView =
     RoomView(
@@ -117,7 +117,7 @@ fun Room.viewFor(
                     ready = member.ready,
                     isHost = member.isHost,
                     deckSelected = member.selectedDeckId != null,
-                    // §5.47 — your own deck, and only your own.
+                    // Your own deck, and only your own.
                     selectedDeckId =
                         member.selectedDeckId.takeIf { member.userId == viewerId }?.toString(),
                     selectedDeckName =
@@ -128,7 +128,7 @@ fun Room.viewFor(
     )
 
 /**
- * [Room.viewFor] with each seat's avatar (P11-E5, owner 2026-11-22): every
+ * [Room.viewFor] with each seat's avatar (the owner's choice): every
  * room answer and ROOM message goes through here (`RoomService.views`), so
  * the room data and PLAYERS name the same faces.
  */
@@ -141,14 +141,14 @@ class RoomViews(
     ): RoomView = room.viewFor(viewerId, names.avatarsOf(room.members.map { it.userId }))
 }
 
-/** §5.137 — which HTTP status a refusal deserves. */
+/** Which HTTP status a refusal deserves. */
 fun RoomError.httpStatus(): io.ktor.http.HttpStatusCode =
     when (this) {
         // §4.65's lesson, carried forward: a room you may not see
         // and a room that is not there are the same answer.
         RoomError.NotFound -> io.ktor.http.HttpStatusCode.NotFound
 
-        // §5.17 — you are allowed to ask, you are not the host.
+        // You are allowed to ask, you are not the host.
         RoomError.HostRequired -> io.ktor.http.HttpStatusCode.Forbidden
 
         // The request was well formed and the room disagrees: a
@@ -158,7 +158,7 @@ fun RoomError.httpStatus(): io.ktor.http.HttpStatusCode =
         RoomError.Full,
         RoomError.AlreadyInARoom,
         RoomError.AlreadyMember,
-        // Spec 0146 — not now; once the update is done.
+        // Not now; once the update is done.
         RoomError.UpdateComing,
         is RoomError.StaleRevision,
         -> io.ktor.http.HttpStatusCode.Conflict

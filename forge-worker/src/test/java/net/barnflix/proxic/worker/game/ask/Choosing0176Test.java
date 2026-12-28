@@ -36,11 +36,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0176 (Phase 12 Standard 4, Decisions 36, 37, 40 and 53) -- the
- * worker's half: a "may" trigger's target step has no "no" (F-0176-D), the
- * reason a card can't be targeted (F-0176-A), the other one-at-a-time
- * questions held and signed so Done comes at the count (F-0176-F), and what
- * backing out gives back (F-0176-E). The game itself: the Mechanics Lab and
+ * The owner's choice: the
+ * worker's half: a "may" trigger's target step has no "no", the
+ * reason a card can't be targeted, the other one-at-a-time
+ * questions held and signed so Done comes at the count, and what
+ * backing out gives back. The game itself: the Mechanics Lab and
  * the browser's match-clicks spec.
  */
 class Choosing0176Test {
@@ -115,7 +115,7 @@ class Choosing0176Test {
         return game.getCardState(card);
     }
 
-    /** F-0176-D (Decision 53, rule 603.3d) -- no trigger's target step has a "no": a "may" is asked when it resolves. */
+    /** The owner's choice (rule 603.3d): no trigger's target step has a "no": a "may" is asked when it resolves. */
     @Test
     void aMayTriggerHasNoNoAtItsTargets() {
         Game game = game();
@@ -130,7 +130,7 @@ class Choosing0176Test {
         assertTrue(Targets.targetsCancellable(null));
     }
 
-    /** F-0176-A (Decision 40) -- the game's reason a card on the table can't be its target, by Forge's own facts. */
+    /** The owner's choice: the game's reason a card on the table can't be its target, by Forge's own facts. */
     @Test
     void theReasonACardCantBeTargeted() {
         Game game = game();
@@ -153,7 +153,7 @@ class Choosing0176Test {
         assertEquals("Shock can't target Bob.", WhyNot.target(shock, bob, alice));
     }
 
-    /** F-0176-F (Decision 37) -- enlist, exert, splice, crank and reveal hold their picks and sign them. */
+    /** The owner's choice: enlist, exert, splice, crank and reveal hold their picks and sign them. */
     @Test
     void theOtherPickingQuestionsAreSigned() {
         assertEquals("ENLIST", CostPicks.ENLIST.word());
@@ -163,7 +163,7 @@ class Choosing0176Test {
         assertFalse(CostPicks.ENLIST.lean(), "an enlisting attacker is not tapped by the pick");
     }
 
-    /** F-0176-E (Standard 4 item 3) -- with nothing paid, backing out names nothing kept or untapped. */
+    /** With nothing paid, backing out names nothing kept or untapped. */
     @Test
     void nothingPaidNothingToSay() {
         Game game = game();

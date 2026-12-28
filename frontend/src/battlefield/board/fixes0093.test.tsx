@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0093 -- lands that stay put when tapped, nearer the hand (owner
+// Lands that stay put when tapped, nearer the hand (owner
 // 2026-11-16, canvas sections 2 C and 4 L-1). The real game screen, its
 // socket replaced, handed the boards and questions the worker sends; the
 // lands are clicked as a player clicks them (TEST-003: nothing is handed
-// the board as props). F-0093-A..D; layout.test.ts "lands that stay put"
+// the board as props). ; layout.test.ts "lands that stay put"
 // has the geometry.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -152,7 +152,7 @@ function askMana(ids: readonly string[]) {
     prompt: "Pay {B}{B}{B}",
   });
 }
-/** A pick question (spec 0070): [left] to pick from, [picked] so far, tapping. */
+/** A pick question: [left] to pick from, [picked] so far, tapping. */
 function askPick(left: readonly string[], picked: readonly string[]) {
   asked += 1;
   send({
@@ -201,7 +201,7 @@ const buttonAt = (c: ParentNode, spot: { x: number; y: number }) =>
 const tappedRow = (tapped: ReadonlySet<string>) =>
   ROW.map((c) => (tapped.has(c.id) ? { ...c, tapped: true } : c));
 
-describe("F-0093-A · three Swamps tapped by clicking the same spot", () => {
+describe("three Swamps tapped by clicking the same spot", () => {
   it("each click taps an untapped Swamp, and no untapped pile moves at all", () => {
     const c = open();
     board({});
@@ -245,7 +245,7 @@ describe("F-0093-A · three Swamps tapped by clicking the same spot", () => {
   });
 });
 
-describe("F-0093-B · the tapped group at the far left; the row tidies up at the untap step", () => {
+describe("the tapped group at the far left; the row tidies up at the untap step", () => {
   it("re-packs once, into arrival order, when that side's turn begins -- not before, not again", () => {
     const c = open();
     board({});
@@ -291,7 +291,7 @@ describe("F-0093-B · the tapped group at the far left; the row tidies up at the
   });
 });
 
-describe("F-0093-C · the row grows left from a 7-card hand's edge, and stays there", () => {
+describe("the row grows left from a 7-card hand's edge, and stays there", () => {
   it("land 1 just left of x 542 at 1920x1080, each later land further left; a hand of any size moves none; the opponent's mirrors it", () => {
     const c = open();
     const theirs = [ROW[0]!, ROW[1]!, ROW[3]!].map((r, i) => ({ ...land(20 + i, r.name, 2) }));
@@ -325,7 +325,7 @@ describe("F-0093-C · the row grows left from a 7-card hand's edge, and stays th
   });
 });
 
-describe("F-0093-D · picking a land to pay (0070) moves only that land", () => {
+describe("picking a land to pay (0070) moves only that land", () => {
   it("picked, it leans at the row's far left; clicked again it is taken back, to its own place", () => {
     const c = open();
     board({});

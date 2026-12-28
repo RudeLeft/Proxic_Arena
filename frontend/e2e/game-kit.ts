@@ -1,5 +1,5 @@
-// The small reads and paths the game specs had each copied (spec 0228, Phase 12
-// Decision 99: the test and check-run tidy).
+// The small reads and paths the game specs had each copied
+// (the owner's choice: the test and check-run tidy).
 //
 // Each lived as an identical private copy in several match-*.spec.ts files
 // (stepOf in 11, priorityHere in 12, lit in 16 under two names, still in 8 in
@@ -51,8 +51,8 @@ export const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) 
 export const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
 
 /**
- * The step the turn bar shows ("" when there is none, or more than one bar). Spec 0260
- * item 7: a bar not there is "" in a second, not after the whole action timeout.
+ * The step the turn bar shows ("" when there is none, or more than one bar).
+ * A bar not there is "" in a second, not after the whole action timeout.
  */
 export const stepOf = async (page: Page) =>
   (
@@ -114,7 +114,7 @@ export async function still(page: Page, timeout = 8_000, rest = 400) {
   await motionOver(page, timeout, rest);
 }
 
-/** Spec 0267 (B-18) -- a picture of the page once it is [still], saved as [path]. */
+/** A picture of the page once it is [still], saved as [path]. */
 export async function shot(page: Page, path: string) {
   await still(page);
   await page.screenshot({ path });

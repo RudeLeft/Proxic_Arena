@@ -1,13 +1,13 @@
-// Spec 0178 (Phase 12 Standard 6 step 1; Decisions 49-52) -- sigils on cards,
+// The owner's choice: sigils on cards,
 // in a real game page on the real server (TEST-003):
 //
 //  - every combat ability, printed or given, as a sigil in the left column in
 //    the fixed order, rims by group, 23 px on a Normal card;
 //  - a crowded side goes Compact and its sigils stay at least 20 px;
-//  - too many fold into a "…" mark at the column's top (spec 0257), and
+//  - too many fold into a "…" mark at the column's top, and
 //    pointing at it (a real mouse move) names what folded; pointing at a sigil shows its note;
 //  - attacking and blocking as state sigils in the middle strip, tapped as
-//    one top-left mark (spec 0211),
+//    one top-left mark,
 //    side by side, and no word tag left on any card;
 //  - haste where the zZz would be, on the turn it matters (`hasty`).
 //
@@ -159,7 +159,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       await expect(page.locator(".bf-badges[title]")).toHaveCount(0);
     }
 
-    // The attacking, tapped Nighthawk (Decision 49 D1): flying, deathtouch and
+    // The attacking, tapped Nighthawk (the owner's choice): flying, deathtouch and
     // lifelink up the column, no "+N"; the strip: attacking and tapped side
     // by side, moved right to clear the column.
     const attacker = card(guest, ATTACKER);
@@ -170,7 +170,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
         .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.sigil)),
     ).toEqual(["flying", "deathtouch", "lifelink"]);
     await expect(attacker.locator(".bf-badge-more")).toHaveCount(0);
-    // Spec 0178: ONE left column on every card, never a second.
+    // ONE left column on every card, never a second.
     for (const page of [guest, host])
       expect(
         await page
@@ -182,7 +182,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     // The tap mark is drawn beside the card button (the card clips its edge),
     // in the same place wrapper.
     const tapOf = (c: Locator) => c.locator("xpath=../*[contains(@class,'bf-tap')]");
-    // Spec 0211 (Decision 85): tapped is one mark on the top-left corner; the
+    // The owner's choice: tapped is one mark on the top-left corner; the
     // strip holds attacking and blocking only.
     await expect(attacker.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking");
     await expect(tapOf(attacker)).toHaveCount(1);
@@ -214,7 +214,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     await expect(card(guest, HASTY).locator(".bf-haste [data-sigil='haste']")).toHaveCount(1);
     await expect(card(guest, HASTY).locator(".bf-zz")).toHaveCount(0);
 
-    // The "…" mark on the crowded card, at the column's top (spec 0257: no
+    // The "…" mark on the crowded card, at the column's top (no
     // count; pointing names what folded); the protections kept.
     const crowded = card(guest, CROWDED);
     const more = crowded.locator(".bf-badge-more");
@@ -299,7 +299,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     // Compact: the crowded side's cards are smaller than the Normal ones.
     expect(compactCard).toBeLessThan(normalCard * 0.9);
     expect(compact).toBeGreaterThanOrEqual(19.5);
-    // What a Compact attacker's column holds (reported, Decision 49 D1): the
+    // What a Compact attacker's column holds (reported; the owner's choice): the
     // Compact side's attacker, in the combat lane at its side's size, seen
     // by the guest.
     const ca = card(guest, COMPACT_ATTACKER);

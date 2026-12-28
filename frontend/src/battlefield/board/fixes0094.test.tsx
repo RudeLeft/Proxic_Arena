@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0094 (owner 2026-11-16, A) -- pointing at a hand card shows the whole
+// (owner 2026-11-16, A) pointing at a hand card shows the whole
 // printed card, 2.6x, lifted clear of the fan, as a reading card that can't
-// be clicked (F-0094-A); the hand card's marks show on it (F-0094-C). The
+// be clicked; the hand card's marks show on it. The
 // real game screen, its socket replaced: the test hands it the server's
 // messages itself. The real mouse along a real hand, and the cast rising
-// from the reading card (F-0094-B), are e2e/match-reading-card.spec.ts.
+// from the reading card, are e2e/match-reading-card.spec.ts.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -171,7 +171,7 @@ function open() {
   return render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
 }
 
-describe("the reading card along a 7-card hand (F-0094-A)", () => {
+describe("the reading card along a 7-card hand", () => {
   for (const [w, h] of [
     [1920, 1080],
     [2560, 1440],
@@ -211,8 +211,8 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
     });
   }
 
-  it("holds no button of its own; its click goes to its own card (spec 0170)", () => {
-    // Spec 0170 (Standard 1, item 6): the reading card takes the pointer only
+  it("holds no button of its own; its click goes to its own card", () => {
+    // The reading card takes the pointer only
     // to hand a click to its own hand card (until then it was pointer-events:
     // none, and a click on it reached whatever lay under it, F-LAY-11).
     const css = gameText("battlefield.css");
@@ -261,7 +261,7 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
   });
 });
 
-describe("the hand card's marks show on the reading card (F-0094-C)", () => {
+describe("the hand card's marks show on the reading card", () => {
   it("cost now (0058): the lower cost, over the printed one", () => {
     const c = open();
     board({ hand: HAND.map((x) => (x.id === "card:2" ? { ...x, costNow: "{G}" } : x)) });

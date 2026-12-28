@@ -1,11 +1,11 @@
-// Lands stay put when tapped -- spec 0093 (owner 2026-11-16, C · tapped lands
+// Lands stay put when tapped (owner 2026-11-16, C · tapped lands
 // glide to the end; L-1 · the row grows left from a 7-card hand's edge).
 // TEST-012: in a real game, the player really pays by clicking the same
 // spot again and again.
 //
 // A real game with the sacrifice test deck (28 Swamps, black creatures). Each
 // seat is dealt three Swamps on the battlefield and Scathe Zombies in hand
-// (spec 0271). When a player has three or more untapped Swamps (one pile) and
+// . When a player has three or more untapped Swamps (one pile) and
 // a creature of 3+ mana in hand, they cast it, and at each payment step click -- with the real
 // mouse -- the very spot the Swamp pile stood at when payment began. Each click
 // must land on an untapped Swamp and tap it, and no untapped pile may move at
@@ -194,7 +194,7 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
           expect(hit!.label, `click ${clicks + 1}: a Swamp under the pointer`).toContain("Swamp");
           expect(hit!.tapped, `click ${clicks + 1}: untapped`).toBe(false);
           expect(hit!.choosable, `click ${clicks + 1}: it can pay`).toBe(true);
-          // A raw click on purpose (P11-B7): the subject is the SPOT -- the
+          // A raw click on purpose: the subject is the SPOT -- the
           // same point clicked each time, the pile must still be there --
           // and what is under it was asserted just above.
           await page.mouse.move(paying.x, paying.y, { steps: 4 });
@@ -280,7 +280,7 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
           payer = page;
           mark("cast", page);
           await clickNow(big);
-          // Spec 0249 -- the lands can pay at once, the box comes when the card is at
+          // The lands can pay at once, the box comes when the card is at
           // its place: waited for, so the first Swamp is tapped by the step above.
           await expect.poll(() => kind(page), { timeout: 10_000 }).toBe("applyManaToCost");
           continue;

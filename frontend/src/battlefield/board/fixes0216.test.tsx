@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0216 (Phase 12 Decision 91, Canvas 38) -- four small looks.
+// The owner's choice: four small looks.
 //
-// F-0216-A  Q1, the six fades spec 0209 found: no stack or casting card goes
+// Q1, the six fades spec 0209 found: no stack or casting card goes
 //           see-through. F1 a stack card with nothing flying it in slides in
 //           solid; F2 a stack card under its own flying copy switches at
 //           once (no opacity ease); F3 a casting card with no place to rise
@@ -11,12 +11,12 @@
 //           was shown glides, solid, to its owner's graveyard (or exile) tile,
 //           and with no tile is gone at once. The gate's PENDING list is
 //           empty.
-// F-0216-B  Q2 A, a nearly empty library: a light violet edge and number at
+// Q2 A, a nearly empty library: a light violet edge and number at
 //           3 or fewer, the full violet when empty, no gold; the graveyard and
 //           exile "playable" gold stays.
-// F-0216-C  Q3 A, combat on the act button: attack orange with the dark sword,
+// Q3 A, combat on the act button: attack orange with the dark sword,
 //           block blue with the light shield, never red.
-// F-0216-D  Q4 A, the "seen" eye: the cut-corner mark tile with a bone rim,
+// Q4 A, the "seen" eye: the cut-corner mark tile with a bone rim,
 //           no ring, never gold, never under 20 px, on your hand card's
 //           top-left and their hand card's bottom-left, never over the hand's
 //           pick gem nor any other mark, the bar starting after it.
@@ -109,7 +109,7 @@ beforeEach(() => {
     },
   );
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: false }));
-  // Motion on: the casting card's movements obey the setting (spec 0238).
+  // Motion on: the casting card's movements obey the setting.
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   Element.prototype.animate = function (this: Element, frames: Keyframe[], options: unknown) {
     animations.push({
@@ -153,7 +153,7 @@ const castAt = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-cast")!;
 const ownAnimations = (el: Element) => animations.filter((a) => a.element === el);
 const centreOf = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
+describe("Q1: no stack or casting card goes see-through", () => {
   it("F1: a stack card with nothing flying it in slides in solid (bf-stack-in moves, never fades)", () => {
     const k = keyframes(BOARD_CSS, "bf-stack-in");
     expect(k).not.toMatch(/opacity/);
@@ -360,7 +360,7 @@ describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
   });
 });
 
-describe("F-0216-B · Q2 A: a nearly empty library is light violet, never gold", () => {
+describe("Q2 A: a nearly empty library is light violet, never gold", () => {
   it("3 or fewer: the light violet edge and number; empty: the full violet", () => {
     expect(libraryWarning(4)).toBeNull();
     expect(libraryWarning(3)).toBe("low");
@@ -381,13 +381,13 @@ describe("F-0216-B · Q2 A: a nearly empty library is light violet, never gold",
   });
 });
 
-describe("F-0216-C · Q3 A: attack orange, block blue, never red", () => {
+describe("Q3 A: attack orange, block blue, never red", () => {
   it("the tone by what is being chosen", () => {
     expect(combatTone("declareAttackers")).toBe("gs-act-attack");
     expect(combatTone("declareBlockers")).toBe("gs-act-block");
   });
 
-  // Spec 0254 (Decision 121): the coin is dark with the owner's picture; its ring keeps the colour.
+  // The owner's choice: the coin is dark with the owner's picture; its ring keeps the colour.
   it("the attack button: orange edge, orange coin ring", () => {
     expect(rule(GAME_CSS, ".gs-act.gs-act-attack")).toContain("border-color: var(--c-attack);");
     expect(rule(GAME_CSS, ".gs-act.gs-act-attack .gs-coin")).toContain(
@@ -409,7 +409,7 @@ describe("F-0216-C · Q3 A: attack orange, block blue, never red", () => {
   });
 });
 
-describe("F-0216-D · Q4 A: the seen eye on the mark tile", () => {
+describe("Q4 A: the seen eye on the mark tile", () => {
   it("is a state sigil with the bone rim: never gold, never theirs", () => {
     expect(SIGILS.seen.rim).toBe("bone");
     expect(SIGILS.seen.group).toBeNull();

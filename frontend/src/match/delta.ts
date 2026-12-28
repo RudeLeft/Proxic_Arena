@@ -1,5 +1,5 @@
 /**
- * P11-D4 (spec 0117, 2026-11-23) -- each page is sent only what changed.
+ * Each page is sent only what changed.
  *
  * The server sends a board as a MATCH_DELTA made from the board THIS
  * connection was last sent (server `BoardDelta.kt`, `BoardStream.kt`):
@@ -95,7 +95,7 @@ export function keyedBy(old: readonly Json[], now: readonly Json[]): "id" | "sea
 }
 
 /**
- * P11-C2 (2026-11-25) -- a list this page rebuilt, and the key of each item
+ * A list this page rebuilt, and the key of each item
  * in it, so the next delta to that list need not read every item again.
  */
 interface ListKeys {
@@ -105,7 +105,7 @@ interface ListKeys {
 const listKeys = new WeakMap<readonly Json[], ListKeys>();
 
 /**
- * P11-C2 -- the common patch, in time with what changed: items put in their
+ * The common patch, in time with what changed: items put in their
  * own places (none new, none dropped, the order kept) on a list rebuilt here
  * before. Returns null for anything else (the full rule below). The same
  * answer as the full rule: the same checks on `put` (objects, keyed the same

@@ -28,7 +28,7 @@
 # The repository is public, so the machines cost nothing -- but GitHub runs
 # at most 20 jobs at once, so the wave after the build is 20: server 1, Lab
 # 4, engines 2, browser 13, one of which (other 2/2) also runs the server
-# tests' parts 2 and 3 (spec 0260 item 2: it was 21 from the Lab's fourth
+# tests' parts 2 and 3 (it was 21 from the Lab's fourth
 # machine, 2026-12-13, so one job always waited; the two shortest by the
 # last twelve green runs' times, other 2/2 ~8.5 min and server 2/2 ~10 min,
 # share a machine). Every part is defined as "the rest" or dealt from the
@@ -52,7 +52,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Spec 0280 (Decision 156): every change runs this whole workflow on a test branch
+  # The owner's choice: every change runs this whole workflow on a test branch
   # first (ci/run/test-first.mjs pushes refs/heads/test/<sha> and starts it here), and
   # main is fast-forwarded to that same commit only when the run is green. Main's own
   # run of that commit then only promotes the image that passed ("What changed" says
@@ -90,7 +90,7 @@ jobs:
     name: What changed
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    # Spec 0280: reads this commit's test-branch run (ci/run/tested.py).
+    # Reads this commit's test-branch run (ci/run/tested.py).
     permissions:
       contents: read
       packages: read
@@ -113,7 +113,7 @@ jobs:
         run: |
           python3 -I ci/run/changes.py | tee -a "$GITHUB_OUTPUT"
           grep -q 'code=true' "$GITHUB_OUTPUT"             && echo '### Full suite' >> "$GITHUB_STEP_SUMMARY"             || echo '### Documentation only: the checks alone' >> "$GITHUB_STEP_SUMMARY"
-      # Spec 0280: a push to main whose exact commit passed every part on its test
+      # A push to main whose exact commit passed every part on its test
       # branch is not tested twice; anything uncertain runs everything.
       - name: Already tested on its test branch?
         id: tested
@@ -168,7 +168,7 @@ jobs:
   checks:
     name: Static analysis and unit tests
     needs: changes
-    # Spec 0280: not again for a commit that passed on its test branch.
+    # Not again for a commit that passed on its test branch.
     if: needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-26.04
     # Every push, documentation included: it runs the Mechanics Lab ledger
@@ -176,10 +176,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
+      # Java 25 compiles and tests the server (the Gradle
       # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
       # runs on 17, listed last so it stays JAVA_HOME, because Kotlin 2.0.21
-      # cannot run inside a Java 25 JVM (gradle.properties; spec 0130 step 5).
+      # cannot run inside a Java 25 JVM (gradle.properties).
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
@@ -213,7 +213,7 @@ jobs:
       # edited without regenerating, and the ledger is lying.
       - run: python3 scripts/records/mechanics-lab-ledger.py --check
 
-      # Phase 12 Gate 9 (Decisions 66, 67): every behaviour group in exactly one
+      # The owner's choice: every behaviour group in exactly one
       # evidence batch, no "verified" without a machine PASS and a seen shot, no
       # disposition without the owner's decisionRef, the generated files current.
       - run: python3 -I -X utf8 scripts/card-groups/evidence.py --self-test && python3 -I -X utf8 scripts/card-groups/evidence.py --check
@@ -223,57 +223,57 @@ jobs:
           python3 -I -X utf8 scripts/lab/check-groups.py --self-test
           python3 -I -X utf8 scripts/traces/check-group-witness.py --self-test
           python3 -I -X utf8 scripts/card-groups/pick-representatives.py --self-test
-      # Spec 0198 (Phase 12 Decisions 66, 68): the compliance matrix has a row
+      # The owner's choice: the compliance matrix has a row
       # for every entry of /dev/catalog, names only test files that exist, and
       # its .md and the page's copy are generated from the JSON, not stale.
       - run: python3 -I scripts/card-groups/matrix.py --self-test && python3 -I scripts/card-groups/matrix.py --check
 
-      # PHASE_08 P8-C, P8-D: every piece of evidence the record of Forge's
+      # Every piece of evidence the record of Forge's
       # questions names exists and runs in CI. (The worker's own build holds
       # the record to the compiled code: ForgeQuestionRecordTest.)
       - run: python3 -I scripts/records/check-question-record.py
 
-      # Spec 0025 F-0025-A: the Forge release watch's report reads a new
+      # The Forge release watch's report reads a new
       # question, a stale patch and a printing-dependent card correctly.
       - run: python3 -I scripts/engine/forge-release-report.py --self-test
 
-      # Spec 0268 (Decision 145, AGENTS CARD-002): the weekly Scryfall check's
+      # The owner's choice (AGENTS CARD-002): the weekly Scryfall check's
       # headers, spacing, 429 wait, new-word report and one-issue rule.
       - run: python3 -I scripts/upkeep/scryfall-weekly.py --self-test
 
-      # Spec 0098 F-0098-B: the test-only deal switch is set by the local
+      # The test-only deal switch is set by the local
       # and CI overrides only, never by a production compose file or the image.
-      # Spec 0219: and only LabDice sets Forge's MyRandom, only from a deal's dice.
+      # And only LabDice sets Forge's MyRandom, only from a deal's dice.
       - run: python3 -I scripts/records/check-test-switch.py
       - run: python3 -I scripts/records/check-test-switch.py --self-test
       # check-moves' own rule, on saved boards (Chaos Warp's reveal, 2026-11-18).
       - run: python3 -I scripts/lab/check-moves.py --self-test
-      # check-hidden-tops' table-link rule (spec 0103): a library card's link fails.
+      # check-hidden-tops' table-link rule: a library card's link fails.
       - run: python3 -I scripts/traces/check-hidden-tops.py --self-test
       # check-hidden-mulligans' one exception (Gate 9 groups-4, SA-MAYPLAY): a
       # deal Forge revealed as it was drawn passes; each planted fault fails.
       - run: python3 -I scripts/traces/check-hidden-mulligans.py --self-test
-      # P11-B4: each rule of the board-shape hidden check, of the Lab's owner and
+      # Each rule of the board-shape hidden check, of the Lab's owner and
       # creature-type scenarios, and the as-sent rewrite the hidden checks read
-      # (P11-R4), on made-up boards: a clean board passes, each planted fault fails.
+      # , on made-up boards: a clean board passes, each planted fault fails.
       - run: python3 -I scripts/traces/check-hidden-information.py --self-test
       - run: python3 -I scripts/lab/check-card-owner.py --self-test
       - run: python3 -I scripts/lab/check-semantic-choices.py --self-test
       - run: python3 -I scripts/traces/as-sent-traces.py --self-test
-      # P11-D4: the Lab gate's model held to the server's and the page's (the shared
+      # The Lab gate's model held to the server's and the page's (the shared
       # fixtures in protocol/fixtures/delta/), and its planted faults caught.
       - run: python3 -I scripts/traces/check-deltas.py --self-test
-      # Spec 0205 (Gate 9's word, window and mark fixes): each of its Lab games'
+      # (Gate 9's word, window and mark fixes) each of its Lab games'
       # trace checks passes a planted good trace and fails a planted bad one.
       - run: python3 -I -X utf8 scripts/lab/check-fixes-0205.py --self-test
-      # Spec 0215: the optional sideboard's Lab check, its planted faults caught.
+      # The optional sideboard's Lab check, its planted faults caught.
       - run: python3 -I scripts/lab/check-sideboard.py --self-test
-      # Spec 0218: the sticker Lab check, its planted faults caught.
+      # The sticker Lab check, its planted faults caught.
       - run: python3 -I scripts/lab/check-stickers.py --self-test
-      # Phase 12 Decision 8: the 24 cards the register could not place, one strict
+      # The owner's choice: the 24 cards the register could not place, one strict
       # Lab game (or more) each; every game's checks fail a planted bad result.
       - run: python3 -I -X utf8 scripts/lab/check-worked-cards.py --self-test
-      # Spec 0237: every Lab scenario script judges in lab.py's one order (a crash,
+      # Every Lab scenario script judges in lab.py's one order (a crash,
       # then a wrong answer, then "never reached"), so neither can be played again.
       - run: python3 -I scripts/records/check-lab-verdicts.py
       # AGENTS EVID-006: live docs name code by file and symbol, never by line number.
@@ -281,7 +281,7 @@ jobs:
       # AGENTS ENV-005 (owner 2026-12-02): every version the code sets is the one
       # docs/operations/SOFTWARE_INDEX.md states, changed in the same commit.
       - run: python3 -I scripts/records/check-software-index.py --self-test && python3 -I scripts/records/check-software-index.py
-      # Spec 0146 ("Releases only"): what release.yml moves to :latest, and what it refuses.
+      # ("Releases only") what release.yml moves to :latest, and what it refuses.
       - run: python3 -I ci/run/release_latest.py --self-test
       # The weekly version watch (owner 2026-12-02) finds a rebuilt image, a newer
       # tag and a newer Playwright, and only those, on made-up registry answers.
@@ -291,7 +291,7 @@ jobs:
       - run: node ci/tests/flaky-report.mjs --self-test
       - run: node ci/tests/close-calls.mjs --self-test
       - run: node ci/speed/speed-median.mjs --self-test
-      # Spec 0152, the local preflight and its parts: the touch map selects what 0150
+      # The local preflight and its parts: the touch map selects what 0150
       # needed (bench-scenes included), documentation selects no browser run, and an
       # unmapped file every game spec; every deck is read from this file; a browser skip
       # CI does not make is caught; the preflight's gate covers this job's steps.
@@ -299,79 +299,79 @@ jobs:
       - run: node ci/tests/ci-decks.mjs --self-test
       - run: node ci/tests/check-browser-skips.mjs --self-test
       - run: node ci/run/preflight.mjs --self-test
-      # Spec 0269: which changes run the Mechanics Lab on CI first, read from the Lab job below.
-      # Spec 0280: one path to main -- the test branch's run and its verdict.
+      # Which changes run the Mechanics Lab on CI first, read from the Lab job below.
+      # One path to main -- the test branch's run and its verdict.
       - run: node ci/run/test-first.mjs --self-test
       - run: python3 -I ci/run/tested.py --self-test
-      # Spec 0271 (TEST-013 item 5): every browser game and Lab scenario sets its cards or says
+      # (TEST-013 item 5) every browser game and Lab scenario sets its cards or says
       # why any shuffle will do; no Lab scenario replays its own games.
       - run: node ci/tests/check-luck.mjs --self-test && node ci/tests/check-luck.mjs
-      # Spec 0280 stage 2 (docs/build-and-test/TESTING.md): the testing rules about the code, each
+      # (docs/build-and-test/TESTING.md) the testing rules about the code, each
       # against its list of today's offenders, which may only shrink (compared with main's copy).
       # (main's copy is fetched for the comparison; this PC's checkout has it already.)
       - run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
       - run: node ci/tests/check-testing.mjs --self-test && node ci/tests/check-testing.mjs
-      # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
+      # (AGENTS ARCH-007) every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
       - run: python3 -I -X utf8 scripts/records/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/records/check-rules-fidelity.py
-      # Spec 0152 Amendment 1: the Lab and the page specs are dealt by measured
+      # The Lab and the page specs are dealt by measured
       # time, every scenario and every page spec to exactly one machine.
       - run: python3 -I ci/tests/lab-shard.py --self-test
       - run: node ci/tests/browser-shard.mjs --check 11 --other 2
 
       - run: npm ci
         working-directory: frontend
-      # Spec 0280 stage 3: the check that no test's checks go missing (it reads TypeScript).
+      # The check that no test's checks go missing (it reads TypeScript).
       - run: node ci/tests/check-moves.mjs --self-test
-      # Spec 0114 F-0114-E: the player pages' and the server's sentences follow
+      # The player pages' and the server's sentences follow
       # the word rules (no "Forge", no dashes, no "colour", no "(s)"); admin and
       # logs exempt. Needs frontend/node_modules (TypeScript reads the pages).
       # Spec 0113, safety net 1: one case per wording rule. After npm ci: since
       # spec 0114 its cases include the source sweep, which needs TypeScript.
       - run: python3 -I scripts/traces/check-wording.py --self-test
       - run: python3 -I scripts/traces/check-wording.py --source
-      # Spec 0172 (Phase 12 Standard 3, AGENTS UI-011): the battlefield's words
+      # (AGENTS UI-011) the battlefield's words
       # follow the word list ("Choose", "battlefield", no "Seat N", one middle
       # dot); beside check-colours in spirit, here because it reads the pages
       # through TypeScript (after npm ci).
       - run: node ci/look/check-words.mjs --self-test && node ci/look/check-words.mjs
-      # Spec 0290 (AGENTS UI-022): a button, title or label has its main words capitalized.
+      # (AGENTS UI-022) a button, title or label has its main words capitalized.
       - run: node ci/look/check-capitals.mjs --self-test && node ci/look/check-capitals.mjs
-      # Spec 0238: the looks checks read the code through TypeScript too (ci/look/game-scope.mjs),
+      # The looks checks read the code through TypeScript too (ci/look/game-scope.mjs),
       # so they run after npm ci.
-      # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game
+      # (AGENTS UI-009) every z-index on the game
       # screen is a name from frontend/src/battlefield/look/layers.ts; a bare number fails.
       - run: node ci/look/check-layers.mjs --self-test && node ci/look/check-layers.mjs
-      # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
+      # (AGENTS UI-010) every colour on the game
       # screen is a name from frontend/src/battlefield/look/colours.ts; a loose colour fails.
       - run: node ci/look/check-colours.mjs --self-test && node ci/look/check-colours.mjs
-      # Spec 0223 (Phase 12 Decision 95 S8 B, AGENTS UI-015): every shadow, time and easing
+      # The owner's choice (AGENTS UI-015): every shadow, time and easing
       # curve in the battlefield sheets is a name from look-tokens.css, one name per value.
       - run: node ci/look/check-look-tokens.mjs --self-test && node ci/look/check-look-tokens.mjs
-      # Spec 0209 (Phase 12 Decision 80, AGENTS UI-014): the sigils keep one language --
+      # The owner's choice (AGENTS UI-014): the sigils keep one language --
       # rims by group, never gold or theirs, never under 20 px, the tile, no words across a card.
       - run: node ci/look/check-sigils.mjs --self-test && node ci/look/check-sigils.mjs
-      # Spec 0209 (AGENTS UI-013, Standard 5): no stack card or casting card fades; the
+      # (AGENTS UI-013, Standard 5) no stack card or casting card fades; the
       # fades found when it was written are listed as pending the owner and only shrink.
       - run: node ci/look/check-stack-fades.mjs --self-test && node ci/look/check-stack-fades.mjs
-      # Spec 0231 (Phase 12 Decision 99, AGENTS UI-016): every game window is drawn by the
+      # The owner's choice (AGENTS UI-016): every game window is drawn by the
       # one shell (WindowShell); none builds its frame, Peek, Tab hold or buttons by hand.
       - run: node ci/look/check-windows.mjs --self-test && node ci/look/check-windows.mjs
-      # Spec 0234 (Phase 12 Decision 101 S2 A, AGENTS UI-017): a game-screen control explains
+      # The owner's choice (AGENTS UI-017): a game-screen control explains
       # itself with the game's own note (ControlNote.tsx), never the browser's title tooltip.
       - run: node ci/look/check-notes.mjs --self-test && node ci/look/check-notes.mjs
-      # Spec 0238 (Phase 12 Decision 103, AGENTS UI-018): every movement on the game screen
+      # The owner's choice (AGENTS UI-018): every movement on the game screen
       # obeys the player's reduced-motion setting, read by one helper (reducedMotion.ts).
       - run: node ci/look/check-motion.mjs --self-test && node ci/look/check-motion.mjs
-      # Spec 0239 (Phase 12 Decision 103, AGENTS UI-019): a style name means one thing; two
+      # The owner's choice (AGENTS UI-019): a style name means one thing; two
       # pieces of the game screen sharing one get each other's look.
       - run: node ci/look/check-style-names.mjs --self-test && node ci/look/check-style-names.mjs
-      # Spec 0247 (Phase 12 Decision 109, AGENTS TEST-014), 0260 (Decision 125): no screen
+      # Spec 0247 (the owner's choice: AGENTS TEST-014), 0260 (the owner's choice): no screen
       # reader pieces at all.
       - run: node ci/look/check-spoken.mjs --self-test && node ci/look/check-spoken.mjs
       - run: npx tsc --noEmit
         working-directory: frontend
-      # P11-B5: the browser tests and tools type-check too (they had 11
+      # The browser tests and tools type-check too (they had 11
       # errors nothing caught, 2026-11-21).
       - run: npx tsc -p tsconfig.e2e.json --noEmit
         working-directory: frontend
@@ -388,15 +388,14 @@ jobs:
     # About twice a normal run (9-10 min), so a sick machine fails in 20
     # minutes, not 46 (run 42037203224).
     timeout-minutes: 20
-    # Spec 0152 Amendment 2 (owner 2026-12-05, "A: Server tests on 2"):
-    # GitHub runs at most 20 jobs of a free account at once, and the wave
+    # The owner's choice: GitHub runs at most 20 jobs of a free account at once, and the wave
     # after the build was 22, so two waited every run and a long one that
     # waited made the run 3-6 min longer (runs 47562666792, 47564462185).
     # The suite's three parts (server/build.gradle.kts) now run on two
     # machines: part 1 (deck, admin; the longest) and then the Lab's two
     # timings, which need a machine to themselves (they were the job
     # "Mechanics Lab timings"); parts 2 and 3 one after the other.
-    # Spec 0260 item 2: parts 2 and 3 (machine 2) run on the browser machine
+    # Parts 2 and 3 (machine 2) run on the browser machine
     # "other 2/2" after its specs (the browser-tests job, its last steps), so
     # this wave is 20; this job is machine 1 alone.
     strategy:
@@ -408,10 +407,10 @@ jobs:
             timings: true
     steps:
       - uses: actions/checkout@v7.0.1
-      # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
+      # Java 25 compiles and tests the server (the Gradle
       # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
       # runs on 17, listed last so it stays JAVA_HOME, because Kotlin 2.0.21
-      # cannot run inside a Java 25 JVM (gradle.properties; spec 0130 step 5).
+      # cannot run inside a Java 25 JVM (gradle.properties).
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
@@ -476,7 +475,7 @@ jobs:
           # one 429 into hundreds of requests (CI run 45906524872).
           resolve() { for c in compileClasspath testRuntimeClasspath; do ./gradlew :server:dependencies --configuration "$c" --no-daemon -q > /dev/null || return 1; done; }
           resolve || { sleep 60; resolve; } || { sleep 120; resolve; }
-      # Spec 0121: the server makes card pictures' WebP copies with libwebp's
+      # The server makes card pictures' WebP copies with libwebp's
       # `cwebp` (Alpine's libwebp-tools in the image). Its tests that need the
       # real encoder (WebpPicturesTest) skip without it, and a skip fails this
       # job below, so the tools are installed here: Ubuntu's `webp` package
@@ -540,10 +539,10 @@ jobs:
           # Thousands of tokens at once (Krenko, Mob Boss) stay playable. A
           # benchmark, on a development machine: forge-2.0.15 took 110 s without
           # forge_patches/0002 and ~41 s with it; forge-2.0.16, with the patch
-          # dropped (owner 2026-11-29, spec 0129), 38.9 s -- Forge's own lookup
+          # dropped (the owner's choice), 38.9 s -- Forge's own lookup
           # is hashed now. The CI budget is generous and unchanged.
           timeout 900 python3 -I scripts/engine/check-token-speed.py "$jar" "$res" 100
-          # §6.29: a player's pregame thinking time is not Forge's start budget.
+          # A player's pregame thinking time is not Forge's start budget.
           python3 -I scripts/engine/check-start-budget.py "$jar" "$res"
       - name: Sign out of ghcr.io
         if: always()
@@ -558,7 +557,7 @@ jobs:
     # Its own job since 2026-10-20: fifteen scenario games after the
     # server suite ran the Server tests job into its 45-minute limit.
     # Two machines since 2026-10-21, three since 2026-11-05, four since
-    # 2026-12-13 (Phase 12 Gate 9: the five groups-N scenarios, one game per
+    # 2026-12-13 (the five groups-N scenarios, one game per
     # behaviour group, about 390 games when the batches are full; added once in
     # Batch 0 so the batches never edit this job); dealt by
     # measured time since spec 0152 Amendment 1 (see the list below).
@@ -571,7 +570,7 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7.0.1
-      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
+      # The Forge worker runs on Java 25, as in the image;
       # since step 3b it is Java 25 bytecode, so it MUST (17 cannot load it).
       - uses: actions/setup-java@v6.3.0
         with:
@@ -635,8 +634,8 @@ jobs:
           traces="$RUNNER_TEMP/lab-traces"
           mkdir -p "$traces"
           export traces
-          # Dealt by measured time (ci/tests/lab-shard.py, ci/tests/lab-durations.json;
-          # spec 0152 Amendment 1, 2026-12-05): longest first, each to the
+          # Dealt by measured time (ci/tests/lab-shard.py, ci/tests/lab-durations.json)
+          # : longest first, each to the
           # machine with the least so far, and each machine plays its own
           # longest first, so none starts last. Dealt round-robin until then,
           # one machine always got the most (up to 17.5 min against 10). The
@@ -644,7 +643,7 @@ jobs:
           # group scenarios had weighed 5-10 s, and Lab 1/4 had 17.3 min of
           # games against Lab 2/4's 12.1; ~12.6 each by the new times). Every
           # scenario CI plays is in this list exactly once (lab-shard.py
-          # refuses a name listed twice); a new one goes anywhere in it. (P11-B4: every
+          # refuses a name listed twice); a new one goes anywhere in it. (every
           # scenario script is here; check-hidden-information reads the traces below,
           # and check-x-announcement was retired into check-numbers' x. Every one
           # writes its trace to the file named here, or beside it, one per game.)
@@ -692,11 +691,11 @@ jobs:
           # Spec 0088, over the same games: a library's top card reaches only a
           # seat the game lets see it (its id nowhere else), and every gathered
           # report's cards carry the report's own ids, hidden ones nameless.
-          # Spec 0103: `knownTop` reaches its owner alone, under stand-in ids,
+          # `knownTop` reaches its owner alone, under stand-in ids,
           # and a report card's `table` link only to a card the board shows.
-          # Spec 0105: a stack entry's `rest` is {ms, arriveMs} only, on the
+          # A stack entry's `rest` is {ms, arriveMs} only, on the
           # top, the same on every seat's board.
-          # (Spec 0237: "nothing to check", exit 2, is a failure here too: 38 of the
+          # ("nothing to check", exit 2, is a failure here too: 38 of the
           # 96 scenarios hold something, so a machine with none has gone blind.)
           python3 -I scripts/traces/check-hidden-tops.py "$traces"/*.jsonl
           # Spec 0089, over the same games: before the first turn the other
@@ -706,10 +705,10 @@ jobs:
           # viewer's own, no library or hand lists, a card the viewer may not see
           # nameless, typed ids, no revision backwards; the public view too.
           python3 -I scripts/traces/check-hidden-information.py "$traces"/*.jsonl
-          # P11-R4 (P11-B4, P11-D4): the same games as a page receives them. The
+          # The same games as a page receives them. The
           # traces are the worker's whole boards; the server sends each connection
-          # only what changed since its own last board (MATCH_DELTA, spec 0117),
-          # history once (P11-D3). check-deltas.py replays every seat's stream and
+          # only what changed since its own last board (MATCH_DELTA),
+          # history once. check-deltas.py replays every seat's stream and
           # the public one as the server sends it and as the page rebuilds it: 0
           # boards rebuilt differently, every id a delta names in its base or its
           # board, every checkpoint whole, and deltas in every game (HID-004).
@@ -738,10 +737,10 @@ jobs:
           same scripts/traces/check-hidden-information.py
           same scripts/traces/check-kinds.py
           same scripts/traces/check-wording.py --res "$res"
-          # PHASE_08: every question these games asked, for the job below,
+          # Every question these games asked, for the job below,
           # which reads all three parts of the Lab together.
           python3 -I scripts/traces/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
-          # Phase 12 Gate 9: what each behaviour group showed in these games, for
+          # What each behaviour group showed in these games, for
           # the witness job below (every credited group still witnessed).
           python3 -I -X utf8 scripts/traces/check-group-witness.py --summarise "$traces"/*.jsonl \
             > "$RUNNER_TEMP/group-witness-$shard.txt"
@@ -767,7 +766,7 @@ jobs:
         if: always()
         run: docker logout ghcr.io
 
-  # PHASE_08: a question the record says Proxic answers must have been
+  # A question the record says Proxic answers must have been
   # asked in this run's Mechanics Lab games -- all three parts. A
   # scenario that stops reaching its question fails here, instead of
   # passing for a check that no longer checks anything.
@@ -786,7 +785,7 @@ jobs:
           path: asked
       - run: python3 -I scripts/traces/check-questions-asked.py asked/*.txt
 
-  # Phase 12 Gate 9 (Decisions 66, 67): a behaviour group the evidence records
+  # The owner's choice: a behaviour group the evidence records
   # credit to a Lab scenario must still be witnessed by that scenario's games in
   # this run -- all four parts. A scenario that stops showing its group fails
   # here instead of keeping a machine PASS it no longer earns.
@@ -813,15 +812,15 @@ jobs:
     # 2026-11-29: each game machine is dealt ~14 min of games
     # (`node ci/tests/browser-shard.mjs --check 8` then; `--check 11 --other 2`
     # since spec 0152) plus ~2 min of setup, so a
-    # normal run is ~16 min (~11 and ~13 over eleven machines, spec 0152)
+    # normal run is ~16 min (~11 and ~13 over eleven machines)
     # and 25 leaves room for a test's one CI retry
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
     # the old 45. Over six machines the deal had grown to ~18 min each and
     # machine 4 hit the limit (run 46214730647); when the deal nears 18 min
     # again, add machines or refresh ci/tests/browser-durations.json, do not
-    # raise this. Refreshed 2026-12-17 (spec 0228, run 50143550111): the
+    # raise this. Refreshed 2026-12-17 (run 50143550111): the
     # deal had drifted to 10-14 min of games a machine; ~12 min each now.
-    # "other 2/2" also runs server tests parts 2 and 3 (spec 0260 item 2):
+    # "other 2/2" also runs server tests parts 2 and 3:
     # ~8.5 + ~10 min, so twice that.
     timeout-minutes: ${{ matrix.server && 35 || 25 }}
     # Thirteen machines, each with its own server and database, so the
@@ -832,15 +831,15 @@ jobs:
     # 0152 Amendment 1 (the same day): eleven, and "other" (14-15 min on one
     # machine, the slowest job once the Lab was dealt by time) on two.
     # Thirteen because GitHub runs at most 20 jobs of a free account at once,
-    # and this wave is exactly 20 (server 1, Lab 4, engines 2, browser 13;
-    # spec 0260 item 2): a machine added anywhere makes a job wait. Playwright's
+    # and this wave is exactly 20 (server 1, Lab 4, engines 2, browser 13)
+    # : a machine added anywhere makes a job wait. Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:
       fail-fast: false
       matrix:
         part: [other 1/2, other 2/2, match 1/11, match 2/11, match 3/11, match 4/11, match 5/11, match 6/11, match 7/11, match 8/11, match 9/11, match 10/11, match 11/11]
-        # Spec 0260 item 2: the shortest browser machine runs server tests
+        # The shortest browser machine runs server tests
         # parts 2 and 3 after its specs (the server-tests job's machine 2 until then).
         include:
           - part: other 2/2
@@ -859,7 +858,7 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: sh ci/run/ghcr-login.sh
 
-      # Spec 0280 (Decision 156, TESTING.md T9): every test stack, GitHub's and this
+      # The owner's choice (TESTING.md T9): every test stack, GitHub's and this
       # PC's, starts one way -- the same compose file, settings, health wait and test
       # accounts (ci/run/test-stack.sh). The candidate is pulled first (retried: ghcr.io
       # drops connections now and then); the stack never pulls or builds it.
@@ -871,7 +870,7 @@ jobs:
           bash ci/run/test-stack.sh ci
 
       # Every test deck the browser suites play, from one list: ci/tests/decks.json
-      # says each one's fixture and why it exists (spec 0228; 56 steps until
+      # says each one's fixture and why it exists (56 steps until
       # then). The real Deck Builder export is gitignored because it carries
       # Wizards of the Coast artwork, so CI builds legal stand-ins; without
       # them every import test would skip and the gate would pass having
@@ -964,13 +963,13 @@ jobs:
           PROXIC_REPORT_LABEL: ${{ matrix.part }}
         run: node ci/tests/flaky-report.mjs frontend/playwright-report/results.json
 
-      # Spec 0152: a skipped test proves nothing. Every skip here must be one
+      # A skipped test proves nothing. Every skip here must be one
       # ci/tests/expected-browser-skips.txt lists with its reason (the local preflight
       # holds a developer's PC to the same list).
       - name: Fail on undeclared browser skips
         if: ${{ !cancelled() }}
         run: node ci/tests/check-browser-skips.mjs frontend/playwright-report/results.json
-      # Spec 0280: passed, but used half or more of the time allowed -- the next flake.
+      # Passed, but used half or more of the time allowed -- the next flake.
       # Report only; the rows are kept 30 days.
       - name: Close calls
         if: ${{ !cancelled() }}
@@ -983,7 +982,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      # Spec 0260 item 2: server tests parts 2 and 3 on this machine, after the
+      # Server tests parts 2 and 3 on this machine, after the
       # browser specs and whatever they did; the same steps as the server-tests
       # job (its comments say why each is there).
       - if: ${{ !cancelled() && matrix.server }}
@@ -1052,7 +1051,7 @@ jobs:
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
 
-      # Spec 0126: the whole server log as well, kept as a file. The 200
+      # The whole server log as well, kept as a file. The 200
       # lines above did not reach back to the moment a deck check gave no
       # answer (CI run 46174852258, match-stolen-picture). Named per
       # machine: job-index, since a part's name holds a "/".
@@ -1086,10 +1085,10 @@ jobs:
         if: always()
         run: docker logout ghcr.io
 
-  # PHASE_11 P11-F1 (step 1): Firefox and WebKit. Every page loads, signed
+  # Firefox and WebKit. Every page loads, signed
   # out and in, a room, a game started and watched, through the loading
   # measure (frontend/tools/measure/loading.spec.ts) on the local and slow-4G
-  # links: its numbers are printed and kept, not enforced (P11-R6: off CI).
+  # links: its numbers are printed and kept, not enforced (off CI).
   # CI is Firefox's gate. It did not start on the owner's PC until 2026-12-21; it
   # does now, with the browsers in the working folder's tools\ms-playwright (PLAYWRIGHT_BROWSERS_PATH).
   # Firefox is a main browser (AGENTS UI-007, owner 2026-12-19): its failure
@@ -1119,7 +1118,7 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: sh ci/run/ghcr-login.sh
-      # Spec 0280 (Decision 156, TESTING.md T9): every test stack, GitHub's and this
+      # The owner's choice (TESTING.md T9): every test stack, GitHub's and this
       # PC's, starts one way -- the same compose file, settings, health wait and test
       # accounts (ci/run/test-stack.sh). The candidate is pulled first (retried: ghcr.io
       # drops connections now and then); the stack never pulls or builds it.
@@ -1129,7 +1128,7 @@ jobs:
         run: |
           sh ci/run/retry.sh docker pull "$PROXIC_CI_IMAGE"
           bash ci/run/test-stack.sh ci
-      # Three decks of ci/tests/decks.json (spec 0228): the speed game's, the WebP pictures' and the whole game's.
+      # Three decks of ci/tests/decks.json: the speed game's, the WebP pictures' and the whole game's.
       - name: Build the three deck packages
         run: |
           node ci/tests/ci-decks.mjs --only green-deck.zip,webp-deck.zip,menace-prevention-deck.zip
@@ -1172,7 +1171,7 @@ jobs:
           PROXIC_LOAD_LINKS: local,slow4g
           PROXIC_MEASURE_OUT: test-results/measure
         run: npx playwright test -c playwright.measure.config.ts --project=${{ matrix.engine }} loading.spec.ts
-      # P11-E13: a hidden tab's slowed and frozen timers keep its lobby connection.
+      # A hidden tab's slowed and frozen timers keep its lobby connection.
       - name: A hidden tab keeps its connection in ${{ matrix.engine }}
         if: ${{ !cancelled() }}
         working-directory: frontend
@@ -1180,7 +1179,7 @@ jobs:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
           PROXIC_E2E_JSON: playwright-report/hidden-tab.json
         run: npx playwright test --project=${{ matrix.engine }} hidden-tab.spec.ts
-      # Spec 0121, F-0121-G: the game's and the Deck Depot's pictures come as WebP and draw.
+      # The game's and the Deck Depot's pictures come as WebP and draw.
       - name: Card pictures come as WebP and draw in ${{ matrix.engine }}
         if: ${{ !cancelled() }}
         working-directory: frontend
@@ -1196,8 +1195,8 @@ jobs:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
           PROXIC_E2E_JSON: playwright-report/whole-game.json
         run: npx playwright test --project=${{ matrix.engine }} match-game-numbers.spec.ts
-      # Spec 0259: Tab skips the header in a game, the header's focus ring, and
-      # the room-name limit, in this engine too (Decision 113: Firefox is a main browser).
+      # Tab skips the header in a game, the header's focus ring, and
+      # the room-name limit, in this engine too (the owner's choice: Firefox is a main browser).
       - name: Header and room names in ${{ matrix.engine }}
         if: ${{ !cancelled() }}
         working-directory: frontend
@@ -1211,7 +1210,7 @@ jobs:
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.engine }}
         run: node ci/tests/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json
-      # Spec 0280: passed, but used half or more of the time allowed -- the next flake.
+      # Passed, but used half or more of the time allowed -- the next flake.
       # Report only; the rows are kept 30 days.
       - name: Close calls
         if: ${{ !cancelled() }}
@@ -1226,7 +1225,7 @@ jobs:
       - name: Server log, if anything failed
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
-      # Spec 0126: the whole server log as well, as the browser machines keep it.
+      # The whole server log as well, as the browser machines keep it.
       - name: Keep the whole server log, if anything failed
         if: failure() || cancelled()
         run: >-
@@ -1253,7 +1252,7 @@ jobs:
         if: always()
         run: docker logout ghcr.io
 
-  # Spec 0146 ("Releases only"): a green push moves :main and :<sha>, never
+  # ("Releases only") a green push moves :main and :<sha>, never
   # :latest. Unraid pulls :latest, which only release.yml moves, from the
   # :<sha> this job made for the release's commit. scripts/upkeep/release.py
   # looks for this job's name (and the old one) to know a commit passed.
@@ -1265,7 +1264,7 @@ jobs:
     # changes nothing anyone can deploy. A documentation-only push tests
     # no image, so it promotes none. Every need must have succeeded --
     # unless this exact commit passed every part on its test branch
-    # (spec 0280, ci/run/tested.py), when they are skipped and the image that
+    # (ci/run/tested.py), when they are skipped and the image that
     # passed there (ci-<sha>) is promoted. A failed or cancelled need
     # never reaches here.
     if: >-

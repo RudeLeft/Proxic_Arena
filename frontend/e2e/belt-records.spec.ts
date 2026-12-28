@@ -1,6 +1,6 @@
-// Spec 0048 — the Belt's rule as players see it (three days since spec
-// 0142; it was seven), and the Admin Belt and records tab (F-0048-C,
-// F-0048-G, F-0142-E).
+// The Belt's rule as players see it (three days since spec
+// 0142; it was seven), and the Admin Belt and records tab
+// .
 //
 // What the server works out (who holds the Belt, when it is due, what a
 // purge deletes) is proved by HallTest and AdminPurgeTest on a real
@@ -26,7 +26,7 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
 }) => {
   await signIn(page);
   const me = await myId(page);
-  // Spec 0142: three days to defend it; two days and an hour are left.
+  // Three days to defend it; two days and an hour are left.
   const defendBy = new Date(Date.now() + 2 * DAY + 3_600_000).toISOString();
   let holder: string | null = me;
   await page.route("**/api/hall", async (route) => {
@@ -50,7 +50,7 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
   await expect(page.getByTestId("belt-defend")).toHaveText(
     /^Defend by \w{3}, \w{3} \d{1,2}(, \d{4})? · 2 days left$/i,
   );
-  // Spec 0134: the rule in the canvas's words, and the date in gold.
+  // The rule in the canvas's words, and the date in gold.
   await expect(belt).toContainText(
     "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
   );
@@ -78,7 +78,7 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
 }) => {
   await signIn(page);
   const me = await myId(page);
-  // Spec 0142: one day before (it was two).
+  // One day before (it was two).
   let dueIn = 0.5 * DAY;
   // The server's STANDINGS, with this player holding the Belt and due soon.
   await page.routeWebSocket("**/ws/user", (client) => {
@@ -98,7 +98,7 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
   await page.goto("/lobby");
   const reminder = page.getByTestId("belt-remind");
   await expect(reminder).toHaveText(
-    // Spec 0114 (W2-155): "Sun, Nov 22", the American order.
+    // "Sun, Nov 22", the American order.
     /^Defend your belt by \w{3}, \w{3} \d{1,2}(, \d{4})?: finish a game, or it passes on\.$/,
   );
   await page.screenshot({ path: "test-results/seen/lobby-belt-reminder.png" });

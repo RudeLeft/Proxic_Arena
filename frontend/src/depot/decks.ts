@@ -11,14 +11,14 @@ export interface DeckSummary {
   totalCards: number;
   distinctCards: number;
   importedAt: string;
-  /** PHASE_04 §4.73 — who owns it. "Shared by Pat" needs a name. */
+  /** Who owns it. "Shared by Pat" needs a name. */
   ownerDisplayName: string;
-  /** Spec 0012 — the deck's colours in WUBRG order ("" colourless); absent until Forge has said. */
+  /** The deck's colours in WUBRG order ("" colourless); absent until Forge has said. */
   colors?: string | null;
-  /** Spec 0012 — the owner's chosen icon; absent shows the suggestion from [colors]. */
+  /** The owner's chosen icon; absent shows the suggestion from [colors]. */
   icon?: string | null;
   /**
-   * Spec 0137 — your wins and losses with this deck, from the games already
+   * Your wins and losses with this deck, from the games already
    * saved (concessions count, a draw is neither); absent from an older server.
    */
   wins?: number;
@@ -26,7 +26,7 @@ export interface DeckSummary {
 }
 
 /**
- * The Deck Depot library — §4.58, §4.59.
+ * The Deck Depot library
  *
  * Two named lists rather than one array with a flag, because §4.60
  * asks that nobody assume they may manage a deck merely shared with
@@ -48,23 +48,23 @@ export interface DeckEntryView {
   collectorNumber?: string;
   resolutionStatus: string;
   artUrl?: string;
-  /** PHASE_07 Amendment 10 — Forge's answer; absent until an older deck is sorted. */
+  /** Forge's answer; absent until an older deck is sorted. */
   category?: CardCategory;
-  /** Spec 0008 — the face it turns over to, when the deck has its picture. */
+  /** The face it turns over to, when the deck has its picture. */
   backFaceName?: string;
   backArtUrl?: string;
-  /** Spec 0215 -- a card of the deck's sideboard (Phase 12 Decision 90), not of the deck. */
+  /** A card of the deck's sideboard (the owner's choice), not of the deck. */
   sideboard?: boolean;
   /**
-   * Spec 0233 -- the printed card's type line and rules text, as Forge
+   * The printed card's type line and rules text, as Forge
    * answered them at import: shown in the picture's place when it fails to
    * load. Null or absent while the server has not asked (an older deck).
    */
   typeLine?: string | null;
   rulesText?: string | null;
   /**
-   * Spec 0259 item 9 -- the Lobby's last deck check could not build this card:
-   * marked "Not playable yet" in its name line (spec 0265) and named under the deck's name.
+   * The Lobby's last deck check could not build this card:
+   * marked "Not playable yet" in its name line and named under the deck's name.
    */
   notPlayable?: boolean;
 }
@@ -78,7 +78,7 @@ export interface CardBand {
   entries: DeckEntryView[];
 }
 
-/** Spec 0022 — a token card a deck brought, for its picture in play. */
+/** A token card a deck brought, for its picture in play. */
 interface DeckTokenView {
   quantity: number;
   name: string;
@@ -93,7 +93,7 @@ const BANDS: { category: CardCategory; label: string }[] = [
   { category: "SPELL", label: "Spells" },
 ];
 
-/** Spec 0215 -- the deck page's band for the sideboard, shown last. */
+/** The deck page's band for the sideboard, shown last. */
 export const SIDEBOARD_BAND = "Sideboard";
 
 /** Deck Depot's own order of the bands. */
@@ -115,7 +115,7 @@ export function bandsOf(
     count: of.reduce((sum, entry) => sum + entry.quantity, 0),
     entries: of,
   });
-  // Spec 0215 -- the sideboard's cards are a band of their own, never the deck's.
+  // The sideboard's cards are a band of their own, never the deck's.
   const deck = entries.filter((entry) => !entry.sideboard);
   const bands = order
     .map((category) => BANDS.find((b) => b.category === category)!)
@@ -141,7 +141,7 @@ export function bandsOf(
 }
 
 export interface DeckDetail {
-  /** §4.41 — OWNER or SHARED, decided by the server. */
+  /** OWNER or SHARED, decided by the server. */
   access?: "OWNER" | "SHARED";
   ownerDisplayName?: string;
   deckId: string;
@@ -150,14 +150,14 @@ export interface DeckDetail {
   distinctCards: number;
   importedAt: string;
   entries: DeckEntryView[];
-  /** Spec 0022 — the token pictures it brought, outside the card count. */
+  /** The token pictures it brought, outside the card count. */
   tokens?: DeckTokenView[];
 }
 
 /**
  * Your library; null when it could not be read. Not an empty library:
  * "No decks yet" would be untrue when the server did not answer
- * (spec 0008).
+ * .
  */
 export async function listDecks(fetchFn: typeof fetch = primedFetch): Promise<DeckLibrary | null> {
   try {
@@ -174,7 +174,7 @@ export async function getDeck(
   fetchFn: typeof fetch = fetch,
 ): Promise<DeckDetail | null> {
   try {
-    // Spec 0259 item 5: a 401 here tells the page you were signed out.
+    // A 401 here tells the page you were signed out.
     const response = heard(await fetchFn(`/api/decks/${deckId}`, { credentials: "same-origin" }));
     if (!response.ok) return null;
     return (await response.json()) as DeckDetail;
@@ -187,18 +187,18 @@ interface ShareRecipient {
   userId: string;
   displayName: string;
   sharedAt: string;
-  /** P11-E2 — their avatar name, while their account is active; absent for the default. */
+  /** Their avatar name, while their account is active; absent for the default. */
   avatar?: string | null;
 }
 
-/** P11-E2 — a recipient's face is known before the lobby's list (not a disabled one's). */
+/** A recipient's face is known before the lobby's list (not a disabled one's). */
 function learnRecipients(shares: ShareRecipient[]): void {
   learnAvatars(shares.filter((r) => "avatar" in r).map((r) => [r.userId, r.avatar] as const));
 }
 
 /**
- * Somebody the owner could share with — PHASE_07 Amendment 10. Spec 0154:
- * an id and a display name (unique), never an email or a username.
+ * Somebody the owner could share with.
+ * An id and a display name (unique), never an email or a username.
  */
 interface ShareCandidate {
   userId: string;
@@ -212,7 +212,7 @@ export interface ShareList {
 }
 
 /**
- * The share list — PHASE_04 §4.99, and since PHASE_07 Amendment 10
+ * The share list §4.99, and since PHASE_07 Amendment 10
  * the players it could still go to.
  *
  * Only the owner may read this; a recipient gets 403 and the page
@@ -236,7 +236,7 @@ export async function listShares(
   }
 }
 
-/** PHASE_07 §7.65 — the outcome of a rename, in words a person can act on. */
+/** The outcome of a rename, in words a person can act on. */
 type RenameOutcome = { ok: true; displayName: string } | { ok: false; message: string };
 
 /**
@@ -272,7 +272,7 @@ export async function renameDeck(
 }
 
 /**
- * Spec 0012 — set a deck's icon (one of the 100 names), or null to go
+ * Set a deck's icon (one of the 100 names), or null to go
  * back to the suggestion. The owner only; the server refuses anybody else.
  */
 export async function setDeckIcon(
@@ -296,12 +296,12 @@ export async function setDeckIcon(
   }
 }
 
-/** §4.72 — every outcome the owner needs to be told about. */
+/** Every outcome the owner needs to be told about. */
 type ShareOutcome =
   { ok: true; created: boolean; recipient: ShareRecipient } | { ok: false; message: string };
 
 /**
- * Share a deck with a player picked from the list, by id — §4.32, §4.72
+ * Share a deck with a player picked from the list, by id
  * (by username until spec 0154).
  *
  * The server decides; this turns its answer into something a person
@@ -330,7 +330,7 @@ export async function shareDeck(
   if (response.ok) {
     const recipient = (await response.json()) as ShareRecipient;
     learnRecipients([recipient]);
-    // 201 created it; 200 means it was already shared (§4.33).
+    // 201 created it; 200 means it was already shared.
     return { ok: true, created: response.status === 201, recipient };
   }
 
@@ -341,7 +341,7 @@ export async function shareDeck(
   return { ok: false, message: body?.detail ?? "The deck could not be shared." };
 }
 
-/** §4.34 — revoke by recipient. Idempotent server-side. */
+/** Revoke by recipient. Idempotent server-side. */
 export async function revokeShare(
   deckId: string,
   userId: string,

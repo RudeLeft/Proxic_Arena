@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 
-// Spec 0100 (owner 2026-11-17, deep dive 3) -- the game screen's half. The
+// The owner's choice: the game screen's half. The
 // real game screen, its socket replaced, handed the boards the worker sends:
 //
-//  F-0100-D  Meren's end-step trigger on Llanowar Elves (card:28) in Alice's
+//  Meren's end-step trigger on Llanowar Elves (card:28) in Alice's
 //            graveyard: the Elves peek out of the Graveyard tile wearing the
 //            pointer (no beam since spec 0190), and opening the pile shows
 //            the pointer on them there -- on both seats.
-//  F-0100-F  Bob's Curse on Alice: a row on Alice's plate, the card still in
+//  Bob's Curse on Alice: a row on Alice's plate, the card still in
 //            Bob's rows; the tab glows when its trigger rises.
-//  F-0100-C  the screen's part of item 1 and the close-up: the X medallion
+//  the screen's part of item 1 and the close-up: the X medallion
 //            on the card flying to the stack; "X is 6", the modes and the
 //            extra costs in the close-up.
 //  item 9    the life shield follows the stack entry pointed at, not the
-//            front one; F-0190-F its pointer above the shield in the item's
+//            front one; its pointer above the shield in the item's
 //            owner's colour, gold on a player you chose.
 //  item 8    a spell's target changed: the board is held RETARGET_HOLD_MS so
-//            its pointer is seen on the new target (spec 0190: no swing).
+//            its pointer is seen on the new target (no swing).
 
 import { withLookTokens } from "./look/lookTokens";
 import { act, fireEvent, render } from "@testing-library/react";
@@ -173,9 +173,9 @@ const card = (id: string, seat: number, name: string, extra: Record<string, unkn
   ...extra,
 });
 
-// --- F-0100-D ------------------------------------------------------------------------------------
+// --- ----------------------------------------------------------------------------------
 
-describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
+describe("Meren's trigger on a card in Alice's graveyard", () => {
   const meren = card("card:14", 1, "Meren of Clan Nel Toth", { power: 3, toughness: 4 });
   const elves = card("card:28", 1, "Llanowar Elves");
   const trigger = {
@@ -191,11 +191,11 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
     [1, "u-1"],
     [2, "u-2"],
   ] as const)
-    it(`seat ${seat}: no beam; the card stands by the trigger, saying whose graveyard (spec 0258 item 6); the opened pile wears the pointer`, () => {
+    it(`seat ${seat}: no beam; the card stands by the trigger, saying whose graveyard; the opened pile wears the pointer`, () => {
       const c = open(me);
       send(state(seat, { battlefield: [meren], graveyard: [elves] }));
       send(state(seat, { battlefield: [meren], graveyard: [elves], stack: [trigger] }));
-      // Its arrows wait until it has arrived on the stack (spec 0066).
+      // Its arrows wait until it has arrived on the stack.
       act(() => {
         vi.advanceTimersByTime(30_000);
       });
@@ -203,7 +203,7 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
       expect(c.querySelector('[data-line="target"]')).toBeNull();
       const peek = c.querySelector<HTMLElement>('[data-peek-of="card:28"]')!;
       expect(peek).toBeTruthy();
-      // Spec 0258 item 6: beside the trigger it says whose graveyard instead of a pointer.
+      // Beside the trigger it says whose graveyard instead of a pointer.
       expect(peek.querySelector("[data-pointer]")).toBeNull();
       expect(peek.querySelector(".bf-peek-whose")?.textContent).toBe(
         seat === 1 ? "Your graveyard" : "Alice's graveyard",
@@ -222,9 +222,9 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
     });
 });
 
-// --- F-0100-F ------------------------------------------------------------------------------------
+// --- ----------------------------------------------------------------------------------
 
-describe("F-0100-F · Bob's Curse on Alice", () => {
+describe("Bob's Curse on Alice", () => {
   const curse = card("card:40", 2, "Curse of the Pierced Heart", {
     kind: "other",
     types: "Enchantment — Aura Curse",
@@ -286,9 +286,9 @@ describe("F-0100-F · Bob's Curse on Alice", () => {
   });
 });
 
-// --- F-0100-C, the screen's part ---------------------------------------------------------------------
+// --- , the screen's part ---------------------------------------------------------------------
 
-describe("F-0100-C · the X medallion flies with the card; the close-up's words", () => {
+describe("the X medallion flies with the card; the close-up's words", () => {
   const fireball = card("card:50", 2, "Fireball", {
     kind: "other",
     types: "Sorcery",
@@ -382,13 +382,13 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
     expect(shield().querySelector("[data-pointer]")).toBeNull();
     fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:7"]')!);
     expect(shield().className).toContain("gs-targeted");
-    // Spec 0190 (F-0190-F): Bob's Shock -- the red pointer above Alice's shield.
+    // Bob's Shock -- the red pointer above Alice's shield.
     expect(shield().className).toContain("gs-targeted-theirs");
     expect(shield().querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("theirs");
     expect(shield().querySelector("[data-pointer] [data-pointer-arrow]")).toBeTruthy();
   });
 
-  it("F-0190-F: Alice's own Shock at Bob, in front: a gold pointer above Bob's shield, none on hers", () => {
+  it("Alice's own Shock at Bob, in front: a gold pointer above Bob's shield, none on hers", () => {
     const c = open("u-1");
     const shock = {
       id: "stack:7",
@@ -414,7 +414,7 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
   });
 });
 
-// --- item 8 (owner 2026-11-18; spec 0190): held so the pointer is seen on the new target ---
+// --- item 8 (the owner's choice): held so the pointer is seen on the new target ---
 
 describe("item 8 · a spell's target changed: held while its pointer shows the new target (0190)", () => {
   const goblin = card("card:30", 2, "Goblin Guide", { power: 2, toughness: 2 });

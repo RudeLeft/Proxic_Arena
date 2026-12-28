@@ -1,4 +1,4 @@
-// Spec 0267 (Decisions 138 and 139, deep dive 8) -- the fixes on the game page,
+// The owner's choice: the fixes on the game page,
 // on the real server (TEST-011, TEST-012), read as a player reads them.
 //
 //   real clicks  Fireball with X = 2 at the guest's Gray Ogre and Hill Giant: the

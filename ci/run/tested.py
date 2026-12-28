@@ -1,7 +1,7 @@
 """Did this exact commit already pass every test, on a test branch?
 
-Prints ``tested=true`` or ``tested=false`` (for $GITHUB_OUTPUT). Spec 0280
-(Decision 156): a change reaches main through ci/run/test-first.mjs, which runs the
+Prints ``tested=true`` or ``tested=false`` (for $GITHUB_OUTPUT).
+The owner's choice: a change reaches main through ci/run/test-first.mjs, which runs the
 whole of ci.yml on refs/heads/test/<sha> first and fast-forwards main to that
 same commit only when the run is green. The push to main then needs no second
 full run: its candidate image (ci-<sha>) is the one that passed, so main's run

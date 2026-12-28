@@ -90,9 +90,9 @@ export function pickCard({
   setNothing: Dispatch<SetStateAction<{ objectId: string; n: number; text: string } | null>>;
   gameAsking: MatchState["asking"];
 }) {
-  // Spec 0239 (G8) -- the answer is on its way: the table holds too.
+  // The answer is on its way: the table holds too.
   if (decision && answered.current === decision.decisionId) return;
-  // Spec 0177 (Decision 38) -- dealing damage: a blocker, a target or a
+  // The owner's choice: dealing damage: a blocker, a target or a
   // life total clicked gets 1 more, while any is left.
   if (dealing) {
     const ids = dealIds(dealing);
@@ -106,7 +106,7 @@ export function pickCard({
       return;
     }
   }
-  // Spec 0070 -- a card picked to pay a cost, clicked again: taken back.
+  // A card picked to pay a cost, clicked again: taken back.
   const back = payPicks.get(objectId);
   if (back) {
     setHeldPicks(withoutPick(payPicks, objectId));
@@ -116,7 +116,7 @@ export function pickCard({
     answer(back.actionId);
     return;
   }
-  // Spec 0176 (Decision 36) -- a chosen target clicked again: taken back.
+  // The owner's choice: a chosen target clicked again: taken back.
   const untarget = targetTakeBack(decision, members && members.length > 0 ? members : [objectId]);
   if (untarget) {
     setSelected(null);
@@ -126,7 +126,7 @@ export function pickCard({
     answer(untarget);
     return;
   }
-  // Spec 0061, item 3 -- discarding to hand size: a click only picks
+  // Discarding to hand size: a click only picks
   // the card (red outline); the act button discards it.
   if (decision?.kind === DISCARD_KIND && question?.onBoard.has(objectId)) {
     setDiscardPick((picked) => togglePick(picked, objectId, discardCount(decision)));
@@ -144,7 +144,7 @@ export function pickCard({
     // Pointed at a target: the selection goes there.
     if (aimAt && ids.some((id) => aimAt.has(id))) {
       const targets = ids.filter((id) => aimAt.has(id));
-      // Spec 0239 (G1) -- paused, or the last answer still on its way: stay selected.
+      // Paused, or the last answer still on its way: stay selected.
       if (answered.current === decision.decisionId || refusedWhilePaused()) return;
       planRef.current = planFor(decision, marked, targets);
       planHandled.current = null;
@@ -172,7 +172,7 @@ export function pickCard({
       return;
     }
   }
-  // Amendment 13 (item 3) -- a cost asked right after a target (Wirewood
+  // A cost asked right after a target (Wirewood
   // Symbiote: untap a creature, then return an Elf): a click on a pile
   // takes another of its cards than the one just targeted, when it can.
   if (
@@ -185,16 +185,16 @@ export function pickCard({
     if (other) objectId = other;
   }
   if (decision?.kind === "chooseTargetsFor") lastTarget.current = objectId;
-  // Spec 0042: where a card rose from, if this click casts it.
+  // Where a card rose from, if this click casts it.
   const box = atRef.current?.(objectId);
   if (box) castFrom.current = { id: objectId, box };
   const result = clickOn(question, objectId, decision?.notNow?.[objectId]?.length ?? 0);
-  // Spec 0005: a card you could play pauses the response window.
+  // A card you could play pauses the response window.
   if (result.kind !== "select" && decision?.window) setPaused(true);
   const reason = result.kind === "select" ? decision?.unavailable[objectId] : undefined;
   setWhy(reason ? { objectId, text: reason } : null);
   if (result.kind === "answer") {
-    // Spec 0070: the card picked is marked at once, before the game asks again.
+    // The card picked is marked at once, before the game asks again.
     const pickedId = decision?.options.find((o) => o.actionId === result.actionId)?.objectId;
     if (decision?.picking && pickedId) {
       setHeldPicks(withPick(payPicks, decision.picking, pickedId, paysMana(decision)));
@@ -202,12 +202,12 @@ export function pickCard({
     answer(result.actionId);
     return;
   }
-  // Spec 0028 — a stack card with nothing to do opens its close-up.
+  // A stack card with nothing to do opens its close-up.
   if (result.kind === "select" && objectId.startsWith("stack:")) {
     setInspecting(objectId);
     return;
   }
-  // Spec 0176 (Decision 40) -- the game is asking for a choice and this
+  // The owner's choice: the game is asking for a choice and this
   // is not one: a shake, then the game's reason at the card; the picks
   // so far are kept and nothing is answered.
   if (result.kind === "select" && isWrongClick(decision, question?.onBoard, objectId)) {
@@ -223,12 +223,12 @@ export function pickCard({
     return;
   }
   // A card with nothing to do is only highlighted: no window
-  // (AMENDMENT 12). Right-click is the close look (§7.30).
+  // . Right-click is the close look.
   setSelected(objectId);
   setOffer(result.kind === "offer" ? result.options : null);
-  // Spec 0058, item 4 -- and says so, briefly, when nothing else will
+  // And says so, briefly, when nothing else will
   // (no reason to show, no greyed abilities).
-  // Spec 0189 (Decision 59) -- its words say whose move it is: the
+  // The owner's choice: its words say whose move it is: the
   // other player's when nothing is asked of you and your own turn is not
   // passing for you (the act button's "Bob's move", ActBar `waiting`).
   const theirMove =

@@ -23,8 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * Paying for something, one permanent at a time — PHASE_06 §6.91,
- * §6.105, §6.189.
+ * Paying for something, one permanent at a time
  *
  * THE PLAYER TAPS THE LANDS. Forge's own human input works this
  * way and its automatic payment is a button the player presses
@@ -51,7 +50,7 @@ import java.util.List;
 public final class ManaPayment {
 
     /**
-     * §6.189 — the loop guard, and it is not decoration.
+     * The loop guard, and it is not decoration.
      *
      * Forge's 999-iteration safety valve is AI-only, so a
      * human-shaped controller that fails to make progress is
@@ -69,7 +68,7 @@ public final class ManaPayment {
     private final Player player;
     private final int actedForSeat;
     private final int authorisedSeat;
-    /** Spec 0243 -- what this same cost taps ({T}, or a creature picked to tap): no mana from tapping it. */
+    /** What this same cost taps ({T}, or a creature picked to tap): no mana from tapping it. */
     private java.util.Set<Card> tappedByCost = java.util.Set.of();
 
     public ManaPayment(
@@ -128,16 +127,16 @@ public final class ManaPayment {
         // when the whole cost is paid (Forge's done()), so cancelling
         // halfway costs nothing.
         int lifeToLose = 0;
-        // Spec 0062 -- each step's mana, told to every seat as it is paid.
+        // Each step's mana, told to every seat as it is paid.
         Payments.Payment payment = host.payments().open(paidFor, toPay.toString(), false);
-        // Spec 0183 -- each permanent tapped for this payment, in order: one
+        // Each permanent tapped for this payment, in order: one
         // may be clicked again to take it back.
         List<Tapped> tapped = new ArrayList<>();
 
         while (!toPay.isPaid()) {
             LinkedHashMap<String, Card> sources = usableSources(toPay, paidFor);
             LinkedHashMap<String, Byte> floating = usableFloating(toPay, paidFor);
-            // Spec 0236 (E9) -- K'rrik: "for each {B} in a cost, you may pay 2
+            // K'rrik: "for each {B} in a cost, you may pay 2
             // life", as Forge's own input offers it, after Phyrexian symbols.
             boolean lifeForBlack = lifeForBlack(player) && toPay.hasAnyKind(ManaAtom.BLACK);
             boolean lifeForMana = (toPay.containsPhyrexianMana() || lifeForBlack)
@@ -151,7 +150,7 @@ public final class ManaPayment {
             LinkedHashMap<String, String> labels = new LinkedHashMap<>();
             // Floating mana first: it is already made, and it empties at the
             // end of the step whether it is spent or not.
-            // Phase 9 Amendment 13 (item 9, owner-approved words): what is
+            // (item 9, owner-approved words) what is
             // still due is shown on the card (sent as its own field), so the
             // buttons say only what each one does.
             floating.forEach((id, kind) -> labels.put(id, "Use {" + id.substring(POOL.length())
@@ -164,10 +163,10 @@ public final class ManaPayment {
 
             host.questionFacts.offerSubject(paidFor);
             offerPurpose(paidFor);
-            // Spec 0203 -- a tax or an "unless": what the payment is for.
+            // A tax or an "unless": what the payment is for.
             host.questionFacts.dressPayment(paidFor);
             host.questionFacts.offerOwing(toPay.toString());
-            // Spec 0183 -- what was tapped for this payment and can be taken
+            // What was tapped for this payment and can be taken
             // back wears the TAP sign, and a click on it takes it back; a
             // tapped permanent that can't be, says why at the card.
             LinkedHashMap<String, Tapped> backs = new LinkedHashMap<>();
@@ -259,7 +258,7 @@ public final class ManaPayment {
             }
             tapped.add(made);
 
-            // §6.189 — an ability really activated: did it change anything?
+            // An ability really activated: did it change anything?
             String nowRemaining = toPay.toString();
             stalled = nowRemaining.equals(lastRemaining) ? stalled + 1 : 0;
             lastRemaining = nowRemaining;
@@ -310,7 +309,7 @@ public final class ManaPayment {
         for (Card card : player.getCardsIn(MANA_FROM)) {
             for (SpellAbility ability : manaAbilitiesOf(card)) {
                 if (ability.isManaAbilityFor(paidFor, canUse)) {
-                    // §6.46 — typed, because a card id and a
+                    // Typed, because a card id and a
                     // player id share a number space.
                     sources.put("mana:" + CardNames.choiceId(card), card);
                     break;
@@ -431,7 +430,7 @@ public final class ManaPayment {
             return null;
         }
 
-        // Spec 0183 -- what it made, and Forge's own word on whether tapping
+        // What it made, and Forge's own word on whether tapping
         // it can be undone, read now: a trigger on the tap says no at once,
         // and a later clean-up of Forge's undo list would say yes again.
         List<forge.game.mana.Mana> made = new ArrayList<>();
@@ -457,7 +456,7 @@ public final class ManaPayment {
     }
 
     /**
-     * Spec 0062 -- Forge's ManaPool.payManaFromAbility, step for step (the
+     * Forge's ManaPool.payManaFromAbility, step for step (the
      * same calls in the same order: the ability is recorded as paying, each
      * mana it just made that may pay is offered to the cost), reading the
      * unpaid symbols around each one mana: so what EACH mana paid is
@@ -490,7 +489,7 @@ public final class ManaPayment {
     }
 
     /**
-     * Spec 0062 -- one step paid, recorded: every seat is told it on the
+     * One step paid, recorded: every seat is told it on the
      * next snapshot, which follows at once -- the next payment question's,
      * or, after the last mana, the one with the spell on the stack (the
      * page keeps the card in place until that last ball lands). Not a
@@ -507,7 +506,7 @@ public final class ManaPayment {
     }
 
     /**
-     * Spec 0061, item 5 -- paying for an activated ability: what it is for
+     * Paying for an activated ability: what it is for
      * ("Pay {R} to cycle Forgotten Cave"), read off Forge's ability (its
      * keyword, its words). Spells and triggers keep their windows as they were.
      */
@@ -521,7 +520,7 @@ public final class ManaPayment {
         String effect = PlainWords.effectWords(
                 paidFor.getParamOrDefault("SpellDescription", String.valueOf(paidFor.getDescription())),
                 card.getName());
-        // Spec 0113 (W1-333) -- a face-down card has no name to say: "the face-down creature".
+        // A face-down card has no name to say: "the face-down creature".
         String name = card.isFaceDown() || card.getName().isBlank() ? "the face-down creature" : card.getName();
         String[] words = CostSentences.payFor(way, name, effect);
         host.questionFacts.offerPurpose(words[0], words[1]);
@@ -562,10 +561,10 @@ public final class ManaPayment {
         return DecisionGate.PASS.equals(choice) ? null : byId.get(choice);
     }
 
-    // --- Spec 0183: taking back one permanent tapped for this payment ---------
+    // --- Taking back one permanent tapped for this payment ---------
 
     /**
-     * Spec 0183 (Phase 12 Decision 54) -- one permanent tapped for this
+     * The owner's choice: one permanent tapped for this
      * payment: the ability used, every mana it made, the mana of it that paid
      * this cost, and how that changed the cost (Forge's unpaid symbols after
      * less before; what X was paid with). Taking it back is that change, the
@@ -598,13 +597,13 @@ public final class ManaPayment {
     static final String X_COUNTED = "Its mana can't be taken back: this spell counts the colors spent on X.";
     static final String TAPPED_BEFORE = "It was tapped before you started paying for this.";
 
-    /** Spec 0183 -- "It was tapped for convoke. Cancel to start over." (improvise, waterbend the same). */
+    /** "It was tapped for convoke. Cancel to start over." (improvise, waterbend the same). */
     static String tappedFor(String how) {
         return "It was tapped for " + how + ". Cancel to start over.";
     }
 
     /**
-     * Spec 0183 -- why [one] can't be taken back now, or null when it can.
+     * Why [one] can't be taken back now, or null when it can.
      * Forge's facts only: its undo (CR 733's reversible mana abilities), the
      * mana it made still in the pool or in this payment, the cost's symbols.
      */
@@ -639,7 +638,7 @@ public final class ManaPayment {
     }
 
     /**
-     * Spec 0183 -- X paid by color matters only where the cost says which
+     * X paid by color matters only where the cost says which
      * color X takes (a colored X) or the card counts it (xColorPaid): there
      * Forge keeps a count a take-back can't give back.
      */
@@ -662,7 +661,7 @@ public final class ManaPayment {
     }
 
     /**
-     * Spec 0183 -- the player's other tapped permanents: tapped for convoke
+     * The player's other tapped permanents: tapped for convoke
      * (or improvise, waterbend) for this, or before this payment began.
      */
     private void tappedBefore(List<Tapped> tapped, SpellAbility paidFor, java.util.Map<String, String> why) {
@@ -677,7 +676,7 @@ public final class ManaPayment {
     }
 
     /**
-     * Spec 0183 -- take [one] back: its mana out of this payment and back
+     * Take [one] back: its mana out of this payment and back
      * where it was made, Forge's own undo of the ability (the mana leaves the
      * pool, the permanent untaps: SpellAbility.undo, as Forge's refund does
      * for a cancelled spell), and the cost's symbols as they were before it.
@@ -704,7 +703,7 @@ public final class ManaPayment {
         return true;
     }
 
-    /** Spec 0183 -- the cost's symbols, and X's colors, as they were before [one] paid. */
+    /** The cost's symbols, and X's colors, as they were before [one] paid. */
     static void undoChange(ManaCostBeingPaid toPay, Tapped one) {
         one.change.forEach((shard, n) -> {
             if (n < 0) {

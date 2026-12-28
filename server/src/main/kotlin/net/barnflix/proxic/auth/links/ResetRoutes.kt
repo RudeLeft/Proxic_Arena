@@ -24,14 +24,14 @@ import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.Refusal
 import net.barnflix.proxic.web.respondError
 
-// The page behind a password reset link — spec 0026. Mounted under
+// The page behind a password reset link. Mounted under
 // /api/auth beside the join page's routes, and guarded the same way: a
 // stranger reaches it (the gate lets it through), so it gets the sign-in
 // route's origin check and throttle, and every bad link the same answer.
 //
 //   POST /api/auth/reset/peek   whether the link still works, and the
 //                               account's email, which the page shows above
-//                               the boxes (spec 0154; until then it said
+//                               the boxes (until then it said
 //                               nothing of whose it was, owner 2026-10-28)
 //   POST /api/auth/reset        the new password; signs the player in
 
@@ -40,7 +40,7 @@ data class ResetPeekRequest(
     val token: String = "",
 )
 
-/** Spec 0154 — whose password the link sets: the account's email. */
+/** Whose password the link sets: the account's email. */
 @Serializable
 data class ResetPeekResponse(
     val email: String,

@@ -1,4 +1,4 @@
-// Spec 0267 item 7 (Phase 12 Decision 138 Q6, B-10 and B-19) -- the pages draw
+// The owner's choice: the pages draw
 // close and the drop-down arrow one way each: the game's CloseMark, and DropArrow.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -13,7 +13,7 @@ const pages = readdirSync(here, { recursive: true, encoding: "utf8" })
   .filter((n) => n.endsWith(".tsx") && !n.includes(".test."))
   .map((name) => ({ name, text: readFileSync(join(here, name), "utf8") }));
 
-describe("F-0267-F · item 7: one close mark and one drop-down arrow on the pages", () => {
+describe("one close mark and one drop-down arrow on the pages", () => {
   it("no page draws its own close (a typed × or a button holding its own cross)", () => {
     const own = pages.filter(
       ({ text }) =>

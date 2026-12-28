@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /**
- * Spec 0089 -- an extra combat's report (F-0089-C) and an umbra destroyed
- * instead of its creature (F-0089-D): who is told, in their words, and the
+ * An extra combat's report and an umbra destroyed
+ * instead of its creature: who is told, in their words, and the
  * survivor the page draws the shield for (the umbra has no report window
  * since 2026-11-18, owner). The games themselves are
  * scripts/lab/check-game-flow.py (Aurelia, Relentless Assault; Hyena Umbra and
@@ -26,7 +26,7 @@ class GameFlowTest {
 
     @Test
     void anExtraCombatIsToldOnlyToThePlayerWhoDidNotPlayTheCard() {
-        // F-0089-C, Amendment 1 (owner 2026-11-15): Alice's Aurelia -- Bob's window, not hers.
+        // The owner's choice: Alice's Aurelia -- Bob's window, not hers.
         assertFalse(ReportWords.tells(ActionReports.Kind.EXTRA_COMBAT, ALICE, ALICE, ALICE, ALICE));
         assertTrue(ReportWords.tells(ActionReports.Kind.EXTRA_COMBAT, BOB, ALICE, ALICE, ALICE));
         // A combat Alice gave Bob's turn: Bob is told, Alice (who played it) is not.

@@ -1,4 +1,4 @@
-// Spec 0041 — every box says whether it's right, and the button what's missing.
+// Every box says whether it's right, and the button what's missing.
 
 import { describe, expect, it } from "vitest";
 import { fitScale } from "../ui/FitName";

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// PHASE_11 P11-E15 -- a page clock that only keeps words up to date rests
+// A page clock that only keeps words up to date rests
 // while its tab is hidden, and is read again the moment the tab is shown.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

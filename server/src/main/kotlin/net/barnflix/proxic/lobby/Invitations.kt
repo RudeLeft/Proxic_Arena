@@ -2,8 +2,7 @@ package net.barnflix.proxic.lobby
 
 import java.util.UUID
 
-// Pending invitations — PHASE_05 AMENDMENT 1, PHASE_07 §7.64 and
-// Amendment 11.
+// Pending invitations.
 //
 // Split from LobbyHub, which holds connections. The seam is real:
 // presence is plumbing that answers "who is connected", and this is
@@ -11,10 +10,10 @@ import java.util.UUID
 //
 // This class is the reason an invitation is not just a message.
 // Without a server-side record, accepting would need only a room id
-// — and now that every room is listed (§7.64), a room id is public,
+// — and now that every room is listed, a room id is public,
 // so the record is the ONLY thing standing between a list and a seat.
 //
-// Amendment 11 (owner decisions 2026-10-21) changed its shape:
+// Amendment 11 (the owner's choice) changed its shape:
 //
 // - ONE AT A TIME, both ways. A host has at most one invitation out,
 //   and a player holds at most one: two rooms asking at once is a
@@ -42,7 +41,7 @@ enum class InvitationEnd {
 
 /**
  * One held seat. [fromUserId] is always the host and [toUserId] the
- * player; [asked] says who began it. Spec 0016 R3: a player asking to
+ * player; [asked] says who began it. A player asking to
  * join is the same record the other way round, so "one at a time, both
  * ways" and every ending hold for requests exactly as for invitations.
  */
@@ -50,7 +49,7 @@ data class Invitation(
     val roomId: UUID,
     val fromUserId: UUID,
     val toUserId: UUID,
-    /** Spec 0016 — the player asked (Ask to join); the host answers. */
+    /** The player asked (Ask to join); the host answers. */
     val asked: Boolean = false,
 )
 
@@ -94,7 +93,7 @@ class Invitations {
      * key.
      *
      * [asked] must match: a player cannot accept their own request
-     * (spec 0016) -- only the host answers one, and an invitation is
+     * -- only the host answers one, and an invitation is
      * only the player's to accept.
      */
     @Synchronized

@@ -1,6 +1,6 @@
 // Phase 11's measuring kit, run and compared (PHASE_11 "The measuring kit":
 // P11-C1 redraw, P11-D1 wire, P11-E1 loading). Each measure runs three times
-// (P11-R5) into its own folder, then the runs are compared: every number of
+//  into its own folder, then the runs are compared: every number of
 // every row, its median, and whether each run is within 10% of the median
 // (or a small absolute step: half a render or millisecond, a frame for a
 // page's load times, 256 bytes), which
@@ -17,12 +17,12 @@
 //   (any of them) --pw-output DIR   Playwright's own files (traces, attachments) under DIR,
 //                                   not beside the run's numbers (--out's playwright-<k>-<project>)
 //   node ci/speed/measure.mjs timeline [--runs 3] [--out DIR] [--cpu 1,4]
-//   node ci/speed/measure.mjs session [--runs 1] [--out DIR]   (P11-E15: half an hour, then three games)
+//   node ci/speed/measure.mjs session [--runs 1] [--out DIR]   (half an hour, then three games)
 //   node ci/speed/measure.mjs timeline-chart DIR
 //   node ci/speed/measure.mjs compare DIR [--against BEFORE_DIR]
 //   node ci/speed/measure.mjs touched [--base REF | --range A..B | --files a,b] [--runs 3] [--out DIR]
 //
-// `touched` (spec 0152) runs only the measures the change needs, as the touch
+// `touched` runs only the measures the change needs, as the touch
 // map (ci/tests/touch-map.json, ci/tests/touch.mjs) names them: none for a page-only change,
 // the four board measures (redraw's bench and game, repaint's repaint and busy
 // board) for a battlefield change. Each into DIR/<measure>/, three runs as
@@ -31,14 +31,13 @@
 //
 // The measures play the decks CI builds (Test Deck/green-deck.zip, karn-deck.zip):
 // a missing one is built first (ci/tests/ci-decks.mjs), and one that cannot be built
-// stops the run, rather than letting every game measure skip itself (spec 0152).
+// stops the run, rather than letting every game measure skip itself.
 //
 // `redraw` is frontend/tools/measure/redraw.spec.ts (the replayed table and
 // the real game, which also writes the wire numbers); `repaint` is
-// repaint.spec.ts (P11-C5: what one update draws again, from the
+// repaint.spec.ts (what one update draws again, from the
 // compositor's layer snapshots, and P11-B2's busy board); `loading` is
-// loading.spec.ts, once per engine; `timeline` is timeline.spec.ts (P11-D0:
-// four moments, click to both screens, every step timed; the stack must run
+// loading.spec.ts, once per engine; `timeline` is timeline.spec.ts (four moments, click to both screens, every step timed; the stack must run
 // with PROXIC_TEST_TIMING=true), which also writes DIR/timeline-chart.html,
 // one page per moment (ci/speed/timeline-chart.mjs). DIR defaults to
 // frontend/test-results/measure/<measure>-<time>; each run writes DIR/run-<k>/,
@@ -171,7 +170,7 @@ async function decksFor(spec) {
 }
 
 // Playwright's own command line, run by this Node with no shell: a shell on
-// Windows split a --grep holding "|" or a space into pieces (spec 0152).
+// Windows split a --grep holding "|" or a space into pieces.
 const playwrightCli = join(frontend, "node_modules", "@playwright", "test", "cli.js");
 
 async function run(spec, runs, out, env, projects, grep) {
@@ -237,7 +236,7 @@ if (what === "compare") {
     if (!dir || !existsSync(dir)) usage();
     timelineChart(resolve(dir));
 } else if (what === "session") {
-    // P11-E15: one long session (heap and timers are counts, not timings): one run by default.
+    // One long session (heap and timers are counts, not timings): one run by default.
     const out = resolve(opt("out", join(frontend, "test-results", "measure", `session-${stamp}`)));
     await run("session.spec.ts", Number(opt("runs", "1")), out, {}, ["chromium"], opt("grep"));
 } else if (what === "touched") {

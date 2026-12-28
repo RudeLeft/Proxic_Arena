@@ -8,35 +8,35 @@ export interface DecisionOption {
   actionId: string;
   label: string | null;
   /**
-   * PHASE_07 §7.61 B5 — what the option is about: "card:N", "stack:N"
+   * What the option is about: "card:N", "stack:N"
    * or "player:SEAT", so the board can be clicked to answer. The page
    * never parses an actionId to find this out. Several options may
-   * share an object (a card's abilities, §7.29).
+   * share an object (a card's abilities).
    */
   objectId: string | null;
   /**
-   * §7.61 B8 — false when Forge's own payment check says this cannot
-   * be paid right now. Shown dimmed, still choosable (§7.54): Forge
+   * False when Forge's own payment check says this cannot
+   * be paid right now. Shown dimmed, still choosable: Forge
    * has the last word. Absent from the frame means payable.
    */
   payable: boolean;
   /** What a spell costs right now, Forge's reckoning ("{R}"); null otherwise. */
   cost: string | null;
-  /** Phase 9 W-12 -- a named card's type line ("Creature — Goblin Scout"). */
+  /** A named card's type line ("Creature — Goblin Scout"). */
   types?: string | null;
   /**
-   * Spec 0057, item 5 -- for a card that can be played or discarded for
+   * For a card that can be played or discarded for
    * something: what this option does with it, in the game's words.
    */
   use?: OptionUse | null;
   /**
-   * Spec 0107 -- a "Change split" option (a blocked trampler's, at declare
+   * A "Change split" option (a blocked trampler's, at declare
    * blockers): the fight it changes. It is about no object; the board draws
    * it as its own small button under the attacker (`fight.attacker`).
    */
   fight?: DamageFight | null;
   /**
-   * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 2) -- a yes/no
+   * (proposal 3d rule 2) a yes/no
    * question's yes or no, from the worker; absent for any other option. The
    * page never tells them apart by a label's first word.
    */
@@ -44,7 +44,7 @@ export interface DecisionOption {
 }
 
 /**
- * Phase 9 W-16 -- something a card can't do now, and why. Spec 0061, item 1:
+ * Something a card can't do now, and why.
  * `use` "land" or "spell" for the PLAY of a card whose only choices throw it
  * away ("Play it as your land" -- "You've already played a land this turn").
  */
@@ -54,11 +54,11 @@ export interface NotNowRow {
   use?: "land" | "spell";
 }
 
-/** Spec 0057, item 5 -- an option of a play-or-discard card. */
+/** An option of a play-or-discard card. */
 export interface OptionUse {
   /**
    * "land" | "spell" (the play), "cycling" | "landcycling" | "channel" (discards
-   * it), or "facedown" (cast face down, spec 0258 item 20).
+   * it), or "facedown" (cast face down).
    */
   kind: string;
   /** "Play it as your land", "Cast it", "Cycle it instead"… */
@@ -80,7 +80,7 @@ export interface Decision {
    *
    * There is no `authorisedSeat` here on purpose: that is the
    * server's conclusion, and this frame only ever reaches the
-   * player it authorised (§6.38).
+   * player it authorised.
    */
   actedForSeat: number;
   kind: string;
@@ -104,7 +104,7 @@ export interface Decision {
    */
   prompt: string | null;
   /**
-   * P6-AG — answered by SEARCHING, not by choosing from a list.
+   * Answered by SEARCHING, not by choosing from a list.
    *
    * Naming any card allows ~30,000 names. The question arrives
    * with `optionCount` and no options; the page sends what the
@@ -115,17 +115,17 @@ export interface Decision {
   optionCount: number;
   results: SearchResults | null;
   /**
-   * PHASE_07 B7 (owner 2026-10-21) — why each of your cards that is not
+   * The owner's choice: why each of your cards that is not
    * offered cannot act now, by object id ("card:N"): "Came in this turn
    * — it can't attack yet." Shown when such a card is clicked.
    */
   unavailable: Record<string, string>;
-  /** Phase 9 W-16 -- each permanent's abilities not offered now, and why, by object id. */
+  /** Each permanent's abilities not offered now, and why, by object id. */
   notNow?: Record<string, NotNowRow[]> | undefined;
-  /** Phase 9 Amendment 13 -- on a payment question, the mana still due ("{1}{R}"). */
+  /** On a payment question, the mana still due ("{1}{R}"). */
   owing?: string | null;
   /**
-   * Spec 0097 -- why the game refused the answer just given, on the question
+   * Why the game refused the answer just given, on the question
    * asked again: an attack or a block a rule forbids (said on the combat
    * button), a name the card won't take (said in red in the naming window).
    */
@@ -137,13 +137,13 @@ export interface Decision {
    */
   about: DecisionAbout | null;
   /**
-   * Spec 0173 (Decision 35) -- the stack entry ("stack:N") this question
+   * The owner's choice: the stack entry ("stack:N") this question
    * belongs to while it resolves: its window points at that card. Absent
    * otherwise.
    */
   resolving?: string | null;
   /**
-   * Spec 0001 D3 (owner 2026-10-22) — the cards this question shows you
+   * The owner's choice: the cards this question shows you
    * alone (a scry's or a surveil's top cards), as pictures, described as
    * a snapshot describes a card. Empty for every other question.
    */
@@ -157,13 +157,13 @@ export interface Decision {
    */
   arrange?: DecisionArrange | null;
   /**
-   * Spec 0005 — a response window: your OWN spell or trigger is on top of
+   * A response window: your OWN spell or trigger is on top of
    * the stack. The page counts down and passes for you if you let it run
-   * out (Phase 8 Amendment 4); anything that shows you are acting pauses it.
+   * out; anything that shows you are acting pauses it.
    */
   window: boolean;
   /**
-   * Spec 0070 -- a cost paid by picking cards one at a time: what it does to
+   * A cost paid by picking cards one at a time: what it does to
    * the cards picked so far, and which they are. Each is marked on the
    * table at once (a Ribbon; a tap leans), and clicking one again takes it
    * back with its `actionId` -- an answer the question accepts beside its
@@ -171,7 +171,7 @@ export interface Decision {
    */
   picking?: DecisionPicking | null;
   /**
-   * Spec 0112 -- an "each player" sacrifice (Barter in Blood): what each
+   * An "each player" sacrifice (Barter in Blood): what each
    * player asked before you sacrificed, in the game's order, the cards now in
    * a graveyard. The window's first line. Empty for every other question,
    * and when they sacrificed nothing.
@@ -179,14 +179,14 @@ export interface Decision {
   earlier?: DecisionEarlier[];
 }
 
-/** Spec 0112 -- one earlier player's sacrifice (see Decision.earlier). */
+/** One earlier player's sacrifice (see Decision.earlier). */
 export interface DecisionEarlier {
   seat: number;
   /** The board's ids and names, in the order they chose. */
   cards: { id: string; name: string }[];
 }
 
-/** Spec 0070 -- the cards picked so far for a cost (see Decision.picking). */
+/** The cards picked so far for a cost (see Decision.picking). */
 export interface DecisionPicking {
   /** The Ribbon's word, the game's: "TAP", "SACRIFICE", "TO HAND"... */
   word: string;
@@ -197,7 +197,7 @@ export interface DecisionPicking {
   /** In the order picked. */
   picked: { objectId: string; actionId: string; label: string }[];
   /**
-   * Spec 0175 (Decision 36) -- how many the question needs, when the game
+   * The owner's choice: how many the question needs, when the game
    * says: at least `least`, at most `most` ("1 of 2" in the window).
    */
   least?: number;
@@ -214,7 +214,7 @@ export interface DamageFight {
   /** The defending player may take any of it (it divides as it chooses). */
   divides: boolean;
   /**
-   * Spec 0107 -- on a "Change split" option: the split the game makes for
+   * On a "Change split" option: the split the game makes for
    * the player when they don't change it (lethal to each blocker in order,
    * the rest to the player); absent on a damage question.
    */
@@ -224,12 +224,12 @@ export interface DamageFight {
 /** Phase 9 W-07..W-10 — how a tray question is laid out (see Decision.arrange). */
 export interface DecisionArrange {
   /**
-   * Spec 0239 (G3) -- an attack: what the creatures still offered can attack
+   * An attack: what the creatures still offered can attack
    * ("player:2", "card:9": players, planeswalkers and battles), the game's
    * own answer. Null on any other question.
    */
   attack?: string[] | null;
-  /** Spec 0239 (G12) -- two piles: the card's own words for what happens to them. */
+  /** Two piles: the card's own words for what happens to them. */
   says?: string | null;
   /** Where the cards go: "top", "bottom" (of the library), "graveyard", … */
   to: string | null;
@@ -239,21 +239,21 @@ export interface DecisionArrange {
   shuffle: boolean;
   /**
    * The hidden zone the cards are in: "library", another player's "hand",
-   * (spec 0215) the chooser's own "sideboard", or "other": several places,
+   * the chooser's own "sideboard", or "other": several places,
    * or none yet (a spellbook's cards).
    */
   zone: string | null;
   /**
-   * Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
+   * The owner's choice: the engine's companion choice
    * before the opening hands: the page asks "Use Lurrus of the Dream-Den as
-   * your companion?" (spec 0227; Use Lurrus / Not this game). Sent to the
+   * your companion?" (Use Lurrus / Not this game). Sent to the
    * chooser only.
    */
   companion?: boolean;
-  /** Spec 0104 -- another player's hand: whose (their seat). */
+  /** Another player's hand: whose (their seat). */
   owner?: number | null;
   /**
-   * Spec 0104 -- per card shown with the question but not offered (its id
+   * Per card shown with the question but not offered (its id
    * in `looking`), the game's reason in plain words: "mana value 1", "a
    * land". Sent to the chooser only, with the question.
    */
@@ -269,21 +269,21 @@ export interface DecisionArrange {
    * its damage as it chooses).
    */
   damage?: DamageFight | null;
-  /** Phase 9 W-11 (Amendment 14) -- a number question, for the dial. */
+  /** A number question, for the dial. */
   number?: NumberLayout | null;
-  /** Phase 9 W-11 (Amendment 14) -- one share of a split, with the whole split. */
+  /** One share of a split, with the whole split. */
   divide?: DivideLayout | null;
-  /** Phase 9 W-12 (Amendment 16) -- naming a card. */
+  /** Naming a card. */
   name?: NameLayout | null;
-  /** Phase 9 Amendment 17 -- a target question: what is chosen so far. */
+  /** A target question: what is chosen so far. */
   targets?: TargetsLayout | null;
-  /** Phase 9 W-17 (Amendment 19) -- a roll question's dice. */
+  /** A roll question's dice. */
   dice?: DiceLayout | null;
-  /** Phase 9 W-17 -- a two-way choice's kind (Forge's BinaryChoiceType: "HeadsOrTails", "IncreaseOrDecrease"...). */
+  /** A two-way choice's kind (Forge's BinaryChoiceType: "HeadsOrTails", "IncreaseOrDecrease"...). */
   binary?: string | null;
-  /** Phase 9 W-17 -- the sprocket the crank marker moves to next turn. */
+  /** The sprocket the crank marker moves to next turn. */
   crankNext?: number | null;
-  /** Phase 9 Amendment 21 -- a mode question's count (see ModesWindow). */
+  /** A mode question's count (see ModesWindow). */
   modes?: {
     num: number;
     min: number;
@@ -294,34 +294,34 @@ export interface DecisionArrange {
     paws: number[];
     escalate: string | null;
     /**
-     * Spec 0258 item 2 -- the printed modes the rules leave out now, each
+     * The printed modes the rules leave out now, each
      * with why ("No spell to counter"); `at` is how many offered modes come
      * before it.
      */
     cant?: { at: number; text: string; why: string }[];
   } | null;
-  /** Phase 9 Amendment 20 -- the dungeons offered, each with its rooms (the game's words). */
+  /** The dungeons offered, each with its rooms (the game's words). */
   dungeons?: { name: string; rooms: { name: string; says: string; next: string[] }[] }[] | null;
   /**
-   * Spec 0058, item 8 -- "which resolves first?" for a mutated creature:
+   * "which resolves first?" for a mutated creature:
    * by option id, the card among its cards that printed that trigger, on
    * top or underneath, and the ability's words.
    */
   sources?: Record<string, TriggerSource> | null;
-  /** Spec 0061, item 3 -- discarding to hand size: how many cards are still to go. */
+  /** Discarding to hand size: how many cards are still to go. */
   discard?: number | null;
   /**
-   * Spec 0204 -- on willPutCardOnTop: the game's clash (both players' top
+   * On willPutCardOnTop: the game's clash (both players' top
    * cards were revealed to both), not a scry of one card.
    */
   clash?: boolean;
-  /** Spec 0218 (Q1 A) -- the sticker window's sheets. */
+  /** The sticker window's sheets. */
   stickers?: StickerLayout | null;
-  /** Spec 0218 (Q2 A) -- a name sticker's word and the card it goes on. */
+  /** A name sticker's word and the card it goes on. */
   stickerName?: { word: string; target: string | null } | null;
 }
 
-/** Spec 0218 -- one sticker in the sticker window: an answer, used, or not offered and why. */
+/** One sticker in the sticker window: an answer, used, or not offered and why. */
 export interface WindowSticker extends StickerFacts {
   /** The answer's option id ("chooseSticker:N"), when the game offers it. */
   option?: string;
@@ -330,7 +330,7 @@ export interface WindowSticker extends StickerFacts {
 }
 
 /**
- * Spec 0218 (Phase 12 Decision 92, Q1 A) -- the sticker window's facts:
+ * The owner's choice: the sticker window's facts:
  * the card it goes on, the chooser's tickets, the card's own limits, and the
  * three sheets with each sticker an answer, used, or dimmed with a reason.
  * Sent to the chooser only, with the question.
@@ -344,7 +344,7 @@ export interface StickerLayout {
   sheets: { name: string; stickers: WindowSticker[] }[];
 }
 
-/** Spec 0058, item 8 -- the card of a mutated creature a trigger came from. */
+/** The card of a mutated creature a trigger came from. */
 export interface TriggerSource {
   /** "card:N", one of the creature's `merged` cards. */
   card: string;
@@ -354,7 +354,7 @@ export interface TriggerSource {
 }
 
 /**
- * Phase 9 W-17 (Amendment 19) -- what a roll question's window draws: how
+ * What a roll question's window draws: how
  * the roll may change ("reroll", "nudge", "swap", "swapValue", "ignore"),
  * the die's sides, the rolls offered, the cards letting the player change
  * it (snapshot ids) and its price ("{1}"); for "swapValue" the creature's
@@ -371,7 +371,7 @@ export interface DiceLayout {
 }
 
 /**
- * Phase 9 Amendment 17 -- a target question's state, from the game:
+ * A target question's state, from the game:
  * the targets chosen so far (snapshot ids, in order), whether that is
  * enough (a pass then goes on with them: Done), how many more may be
  * chosen, and the answer that backs out (the act button and Esc).
@@ -381,43 +381,43 @@ export interface TargetsLayout {
   enough: boolean;
   more: number;
   cancel: string | null;
-  /** Spec 0266 item 3 -- the game's least and most targets (Forge's min and max). */
+  /** The game's least and most targets (Forge's min and max). */
   least?: number;
   most?: number;
   /**
-   * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+   * The owner's choice: what each target after the first
    * adds to the cost, as a mana cost ("{1}", "{W}{U}"), when the spell's own
    * card raises its cost per extra target (Fireball, strive). From the game.
    */
   perTarget?: string;
   /**
-   * Spec 0109, item 5 -- the target is for one mode of a modal spell (a
+   * The target is for one mode of a modal spell (a
    * charm, escalate): the short window beside the big card keeps that
    * mode's line. From the game, never from the words.
    */
   mode?: boolean;
   /**
-   * Spec 0172 (Decision 31) -- this part's own damage when it is a fixed
+   * The owner's choice: this part's own damage when it is a fixed
    * number (Arc Trail: 2, then 1), and whether it must be another target
    * than the parts before it ("any other target"). From the game.
    */
   damage?: number;
   other?: boolean;
   /**
-   * Spec 0175 (Decision 37) -- a trigger the player may decline (Forge's
+   * The owner's choice: a trigger the player may decline (Forge's
    * "may", OptionalDecider): its window's one "no" is the decline. From the
    * game; a trigger that must happen has no `cancel` and no `may`.
    */
   may?: boolean;
   /**
-   * Spec 0176 (Decision 36) -- each chosen target's take-back answer, in the
+   * The owner's choice: each chosen target's take-back answer, in the
    * order of `chosen`: a second click on it sends this. From the game.
    */
   back?: string[];
 }
 
 /**
- * Phase 9 W-12 -- naming a card: the window's title ("Name a nonland
+ * Naming a card: the window's title ("Name a nonland
  * card"), the card's own sentence about the name, and the cards this
  * player can see whose names it may name (they glow; a click names one).
  */
@@ -428,7 +428,7 @@ export interface NameLayout {
 }
 
 /**
- * Phase 9 W-11 -- what the dial needs besides the options: each option's
+ * What the dial needs besides the options: each option's
  * number in the options' order (a number is never read from a label),
  * how much mana can be made (null when no mana is asked), the keyword
  * paid each time and what each time costs, and the card's own sentence.
@@ -440,16 +440,15 @@ export interface NumberLayout {
   each: string | null;
   says: string | null;
   /**
-   * Spec 0201 -- what the number counts, when it is not an X: "bid" (Pain's
-   * Reward's starting bid, asked while the spell resolves); spec 0204:
-   * "extra" (an optional extra cost paid that many times, Taste of
+   * What the number counts, when it is not an X: "bid" (Pain's
+   * Reward's starting bid, asked while the spell resolves); "extra" (an optional extra cost paid that many times, Taste of
    * Paradise). Absent: an X.
    */
   counts?: string | null;
 }
 
 /**
- * Phase 9 W-11 -- a split ("divided as you choose"): the total, every
+ * A split ("divided as you choose"): the total, every
  * target in the order chosen with what a creature still needs to die,
  * which target this question is about, and each option's amount.
  */
@@ -470,51 +469,51 @@ export interface DecisionAbout {
   /** For a spell: the zone it is cast from ("hand", "graveyard", …). */
   from: string | null;
   /**
-   * Phase 9 W-06 — this trigger is copy `copy` of `copies` copies of one
+   * This trigger is copy `copy` of `copies` copies of one
    * trigger going on the stack together (seven Boggart Shenanigans
    * triggers), so one answer can serve them all. Null otherwise.
    */
   copy: number | null;
   copies: number | null;
-  /** Spec 0057, item 6 -- the card itself ("card:N"), on the battlefield or in your hand. */
+  /** The card itself ("card:N"), on the battlefield or in your hand. */
   card?: string | null;
-  /** Spec 0057, item 3 -- a cost you chose to pay: its action ("Sacrifice"). */
+  /** A cost you chose to pay: its action ("Sacrifice"). */
   act?: string | null;
   /**
-   * Spec 0243 (Decision 106, S3 C) -- one choice of a cost with several parts:
+   * The owner's choice: one choice of a cost with several parts:
    * the question naming them all ("Pay 1 life and sacrifice which creature?")
    * and the line under it ("Click the creature. That pays both.").
    */
   title?: string | null;
   line?: string | null;
   /**
-   * Spec 0243 (Decision 106, S7 A) -- a vote: the seat whose vote it is. Not
+   * The owner's choice: a vote: the seat whose vote it is. Not
    * always the one choosing (Illusion of Choice).
    */
   vote?: number;
-  /** Spec 0057, item 3 -- what the ability does. */
+  /** What the ability does. */
   effect?: string | null;
   /**
-   * Spec 0061, item 5 -- paying for an ability: what for, after "Pay {R}"
+   * Paying for an ability: what for, after "Pay {R}"
    * ("to cycle Forgotten Cave"), and the line under it.
    */
   pay?: string | null;
   then?: string | null;
-  /** Spec 0172 (Decision 31) -- an equip or fortify ability, by its keyword ("Equip"). */
+  /** The owner's choice: an equip or fortify ability, by its keyword ("Equip"). */
   keyword?: string | null;
   /**
-   * Spec 0176 (Standard 4 item 3) -- what backing out gives back, from the
+   * What backing out gives back, from the
    * mana paid so far: `untap` some cards untap; `kept` the cards whose mana
    * can't be undone (it stays in the pool, they stay as they are); `cancel`
    * "stop" when backing out only stops choosing new targets (the spell keeps
-   * its own). From the game, on the asker's own question only. Spec 0180:
+   * its own). From the game, on the asker's own question only.
    * "cast" when backing out cancels the spell at its first "Choose one".
    */
   untap?: boolean;
   kept?: string[];
   cancel?: "stop" | "cast" | "decline";
   /**
-   * Spec 0203 (Decision 72) -- an attack or block tax (`kind` "tax"):
+   * The owner's choice: an attack or block tax (`kind` "tax"):
    * "attack" or "block", the creature paid for (its name; `card` is its id),
    * the first source's card ("card:N", the window's picture) and every
    * source on the battlefield (lit in its controller's colour). `name` is the
@@ -525,7 +524,7 @@ export interface DecisionAbout {
   source?: string;
   sources?: string[];
   /**
-   * Spec 0203 (Decision 73) -- paying for an "unless" (`cancel` "decline"):
+   * The owner's choice: paying for an "unless" (`cancel` "decline"):
    * what the payment keeps from happening to ("Giant Growth", for the title
    * "Pay {2} for Giant Growth?"; absent when it is no one card), and what
    * passing does ("Giant Growth is countered.").

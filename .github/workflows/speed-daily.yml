@@ -1,4 +1,4 @@
-# The daily speed run (spec 0280, Decision 156; docs/build-and-test/TESTING.md T11).
+# The daily speed run (the owner's choice: docs/build-and-test/TESTING.md T11).
 #
 # The speed test (frontend/e2e/match-speed.spec.ts) times how fast the page draws a real
 # game -- frames, the page's own JavaScript, re-renders, idle repaints -- at normal speed
@@ -10,7 +10,7 @@
 # CI_TIMINGS, unchanged). A red run is still a defect: it is fixed (a flake row, AGENTS
 # TEST-013), but it never blocks a push or a release.
 #
-# The same run lists what is overdue (spec 0280 stage 2, owner 2026-12-25, option A): a test
+# The same run lists what is overdue (the owner's choice): a test
 # in the close-call record for a week, a flake seen twice and still open, yesterday's runs
 # over their time budgets (TESTING.md T7, T8, T10). It turns this run red and names them; it
 # never blocks a push.

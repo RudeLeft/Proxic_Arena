@@ -1,4 +1,4 @@
-// Spec 0235 (Phase 12 Decision 99; AGENTS UI-015) -- the looks written in the code are the
+// The owner's choice (AGENTS UI-015): the looks written in the code are the
 // look list's names: lookValues.ts mirrors look-tokens.css, value for value, and the code
 // hands the browser exactly what it handed it before the names.
 import { describe, expect, it } from "vitest";
@@ -40,7 +40,7 @@ function resolved(value: string): string {
     .replace(/var\(--c-([\w-]+)\)/g, (_m, c: string) => colour(c));
 }
 
-describe("F-0235-A · the mirror is the list (spec 0235)", () => {
+describe("the mirror is the list", () => {
   const tokens = lookTokens();
 
   it("every mirrored name is in look-tokens.css with the same value, and every list name is mirrored", () => {

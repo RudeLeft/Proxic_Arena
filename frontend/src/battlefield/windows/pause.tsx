@@ -1,11 +1,11 @@
-// Spec 0120 (P11, the hard pause; owner 2026-11-26; Amendment 1 2026-11-27,
-// withdrawn by Amendment 2) -- what a page shows while a player's game connection is down.
+// (P11, the hard pause; owner 2026-11-26; Amendment 1 2026-11-27,
+// withdrawn by Amendment 2) what a page shows while a player's game connection is down.
 //
 // One standard look for every drop (owner answer 7), whichever seat drops
 // and whatever the game was doing (canvas pause-1119.html "Q1" option B):
 //   - the table dims a little (not the rail);
 //   - the act button: a pause sign, "Game paused", "<name> dropped · 0:04"
-//     (the clock counting up; spec 0255: one line each, the window's sentence
+//     (the clock counting up; one line each, the window's sentence
 //     its hover note);
 //   - the plate: a sign on the picture, the picture greyed, a pill: "Dropped"
 //     for the first minute, then "Away · N min" (answer 4);
@@ -42,10 +42,10 @@ export const FLAP_MS = 10_000; // not paced: a limit
 /** Answer 4 -- "Dropped" for this long, then "Away · N min". */
 export const DROPPED_WORD_MS = 60_000; // not paced: a limit
 
-/** Spec 0255 -- the widest the act button's clock is measured at. */
+/** The widest the act button's clock is measured at. */
 export const LONGEST_CLOCK = "59:59";
 
-/** Spec 0255 -- "Bob dropped" before the clock, or "Dropped" where the name leaves it no room. */
+/** "Bob dropped" before the clock, or "Dropped" where the name leaves it no room. */
 function droppedLine(name: string): string {
   const who = `${name} dropped`;
   return fitsAct(`${who} · ${LONGEST_CLOCK}`, "line") ? who : "Dropped";
@@ -57,7 +57,7 @@ function pauseClock(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** Answer 4 -- the pill under the dropped player's name (spec 0242: "Away 12 min", short enough to clear the poison ring). */
+/** Answer 4 -- the pill under the dropped player's name ("Away 12 min", short enough to clear the poison ring). */
 export function droppedWord(ms: number): string {
   return ms < DROPPED_WORD_MS ? "Dropped" : `Away ${Math.floor(ms / 60_000)} min`;
 }
@@ -160,7 +160,7 @@ export function usePauseLook(
   };
 }
 
-/** Spec 0254 (Decision 121) -- the coin, with the owner's picture. */
+/** The owner's choice: the coin, with the owner's picture. */
 function PauseCoin({ picture }: { picture: ActPicture }) {
   return (
     <span className="gs-coin">
@@ -254,7 +254,7 @@ export function PauseAct({
       <span className="gs-act-text">
         <span className="gs-waiting-name">Game paused</span>
         <span className="gs-waiting-sub">
-          {/* Spec 0255: the name where it fits. */}
+          {/* The name where it fits. */}
           {droppedLine(d.name)}
           <span> · {pauseClock(look.now - d.at.since)}</span>
         </span>

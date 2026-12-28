@@ -6,10 +6,10 @@ import com.google.gson.JsonObject;
 import java.util.List;
 
 /**
- * Phase 10 A-13 (Amendment 15) -- a combat damage step's damage, told
+ * A combat damage step's damage, told
  * plainly, so the page can play one fight at a time without guessing.
  *
- * The round's damage wave (PHASE_07 §7.61 B13: {key, hits}) gains, when it is
+ * The round's damage wave ({key, hits}) gains, when it is
  * the damage a combat damage step dealt:
  *
  *   combat   "first-strike" or "regular" -- which step dealt it
@@ -28,7 +28,7 @@ import java.util.List;
  * deathtouch damage (GameEventCardDamaged.DamageType.Deathtouch).
  *
  * Everything here is public: combat and damage are seen by both players
- * (§7.61 B4, B13), and an id is all a face-down creature is named by.
+ * , and an id is all a face-down creature is named by.
  */
 public final class CombatDamage {
 

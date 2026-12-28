@@ -11,7 +11,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * Spec 0241 -- a real server on a real socket, for what Ktor's test engine
+ * A real server on a real socket, for what Ktor's test engine
  * cannot show: an address exactly as it was sent (its client tidies one
  * first), and which threads a request holds. Listens on 127.0.0.1 only.
  */

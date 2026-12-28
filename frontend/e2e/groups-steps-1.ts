@@ -36,7 +36,7 @@
 //   {"custom": "became", "what": <new name>}
 //     Spec 0199: a card named `what` on both seats' tables (Skanos, White Dragon Vassal).
 //   {"custom": "reported", "seat": 2, "said": <sentence>, "mark": <color>}
-//     Spec 0207 (Phase 12 Decision 76): the step's seat (the other player) shows the
+//     Spec 0207 (the owner's choice): the step's seat (the other player) shows the
 //     standard report saying `said` -- the color's plate when `mark` is given, no
 //     "where it went" tag on its card -- and the seat who did it shows no such report.
 //   {"custom": "close-up", "what": <card>, "moment": <shot>}
@@ -378,7 +378,7 @@ const declare =
   };
 
 /**
- * Spec 0199: the cancelled activation left nothing behind (the mana back, the card unchanged).
+ * The cancelled activation left nothing behind (the mana back, the card unchanged).
  * The page piles like lands into one card ("+5"), so the browser reads "none of the seat's
  * lands tapped" where the Lab counts `lands` untapped cards.
  */
@@ -396,7 +396,7 @@ const refunded: StepHandler = async (ctx: Ctx, step: Step) => {
   return (await lands(true)) === 0 && (await lands(false)) > 0;
 };
 
-/** Spec 0199: the new face on both seats' tables. */
+/** The new face on both seats' tables. */
 const became: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
   for (const seat of [1, 2] as const)
@@ -404,7 +404,7 @@ const became: StepHandler = async (ctx: Ctx, step: Step) => {
   return true;
 };
 
-/** Spec 0207: the other player's report of a card that changed in place; none for the one who did it. */
+/** The other player's report of a card that changed in place; none for the one who did it. */
 const reported: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
   const seat = s.seat ?? 2;
@@ -423,7 +423,7 @@ const reported: StepHandler = async (ctx: Ctx, step: Step) => {
   return true;
 };
 
-/** Spec 0199: the card's close-up, from both seats, shot, then shut. */
+/** The card's close-up, from both seats, shot, then shut. */
 const closeUp: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
   for (const seat of [1, 2] as const) {

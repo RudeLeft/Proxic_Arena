@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Spec 0012 — the icon names, and a deck's colours. */
+/** The icon names, and a deck's colours. */
 class DeckIconsTest {
     @Test
     fun `the server knows exactly the icons the Deck Depot ships`() {

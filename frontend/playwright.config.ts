@@ -1,15 +1,15 @@
-// Playwright — PHASE_01 §1.78–§1.80, acceptance tests P1-C and P1-L.
+// Playwright §1.78–§1.80, acceptance tests P1-C and P1-L.
 //
-// Runs against the ACTUAL running application (§1.78), not a dev
+// Runs against the ACTUAL running application, not a dev
 // server and not a mock. By default that is the production Docker
 // stack on 127.0.0.1:8080, which is what makes P1-C evidence rather
 // than a screenshot I looked at once.
 //
 // Override with PROXIC_E2E_URL to point at any deployment, including
-// https://proxic.barnflix.net (PHASE 1 AMENDMENT 1).
+// https://proxic.barnflix.net.
 
 import { defineConfig, devices } from "@playwright/test";
-// P11-B7: PROXIC_E2E_CPU=4 slows every page's CPU (ci/speed/ci-speed.mjs); off by default.
+// PROXIC_E2E_CPU=4 slows every page's CPU (ci/speed/ci-speed.mjs); off by default.
 import "./e2e/cpu-slowdown";
 
 // The game specs (frontend/e2e/match*.spec.ts) play real games and take
@@ -31,11 +31,11 @@ const chromium = {
 };
 
 // The specs every engine runs (P11-E13's hidden tab; spec 0121's WebP
-// pictures; spec 0122's early game connection, F-0122-E; spec 0136's game
+// pictures; spec 0122's early game connection, ; spec 0136's game
 // played to its end; Phase 12 Gate 9's match-screens, which has tests only with PROXIC_SCREENS,
 // run by hand; spec 0259's header and room-name checks, pages-0259-browsers), as projects named for the engines in PROXIC_E2E_ENGINES
 // ("firefox,webkit": CI's engines job), Playwright's bundled ones. Without it, none: a plain run here never starts Firefox (it
-// doesn't start on the owner's PC, PHASE_11 decision 11). Chromium runs them
+// doesn't start on the owner's PC; the owner's choice). Chromium runs them
 // in "other", or "match" for a game spec. Here a test gets the page limit
 // (45 s), so a game spec on this list sets its own.
 const ENGINE_SPEC =
@@ -102,15 +102,15 @@ export default defineConfig({
   // a Linux CI runner the bundled Chromium works, so PROXIC_E2E_
   // CHANNEL can be left unset there.
   //
-  // "warm-up" (P11-B3) loads the sign-in, the lobby and the Admin page once
+  // "warm-up" loads the sign-in, the lobby and the Admin page once
   // before "other" starts, so its first tests (admin, auth) are not the ones
   // that meet a cold stack (e2e/warm-up.setup.ts). Run with --project=other,
   // it runs first by itself.
   projects: [
     // A game test's trace is large (a 20-minute game, about 500 MB of screen
     // pictures), and Playwright writes it, after a failure, within the
-    // project's timeout: at 45 s it was cut off and would not open (spec 0276
-    // item 1). Every game test sets its own limit (test.setTimeout or
+    // project's timeout: at 45 s it was cut off and would not open
+    // . Every game test sets its own limit (test.setTimeout or
     // describe.configure), so this 5 minutes bounds only the cleanup and the
     // trace's writing, never a game.
     { name: "match", testMatch: MATCH_SPEC, use: chromium, timeout: 300_000 },

@@ -19,7 +19,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0104 -- you always choose: the pure parts of the change. The game
+ * You always choose: the pure parts of the change. The game
  * itself (Alice asked with one option, the hand shown, Bob's window, the
  * reveal kept) is the Lab's, `check-always-choose.py`.
  */
@@ -30,7 +30,7 @@ class AlwaysChooseTest {
 
     @Test
     void aHandExileIsToldToTheHandsOwnerOnlyNeverTheChooser() {
-        // F-0104-D: Alice's Appetite for Brains takes Bob's Hill Giant.
+        // Alice's Appetite for Brains takes Bob's Hill Giant.
         assertTrue(ReportWords.tells(ActionReports.Kind.HAND_EXILE, BOB, ALICE, BOB, ALICE));
         assertFalse(ReportWords.tells(ActionReports.Kind.HAND_EXILE, ALICE, ALICE, BOB, ALICE));
         // Her own card, by her own effect: nobody.
@@ -50,7 +50,7 @@ class AlwaysChooseTest {
 
     @Test
     void whyAShownCardCannotBeChosenIsSaidFromItsOwnValues() {
-        // F-0104-C: Appetite's Card.cmcGE4 on Lightning Bolt, on Island.
+        // Appetite's Card.cmcGE4 on Lightning Bolt, on Island.
         assertEquals("mana value 1", NotChosen.reason("cmcGE4", false, 1));
         assertEquals("mana value 2", NotChosen.reason("cmcGE4", false, 2));
         assertEquals("a land", NotChosen.reason("cmcGE4", true, 0));
@@ -94,7 +94,7 @@ class AlwaysChooseTest {
 
     @Test
     void aRevealClosesWithTheReportsCloseMessage() {
-        // F-0104-F: closing up to a stamp closes the reveal stamped at or below it.
+        // Closing up to a stamp closes the reveal stamped at or below it.
         assertTrue(Causes.closes(3, 3));
         assertTrue(Causes.closes(2, 5));
         assertFalse(Causes.closes(6, 5));
@@ -102,7 +102,7 @@ class AlwaysChooseTest {
 
     @Test
     void thePlayLogNamesTheChooserAndWhoseHand() {
-        // F-0104-D: "Alice exiled Hill Giant from Bob's hand (Appetite for Brains)".
+        // "Alice exiled Hill Giant from Bob's hand (Appetite for Brains)".
         JsonObject giant = new JsonObject();
         giant.addProperty("name", "Hill Giant");
         JsonArray line = MoveLines.handExile(new MoveLines.Chooser(1, "Appetite for Brains"), 2, List.<JsonElement>of(giant));

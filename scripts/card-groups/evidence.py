@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9 -- the behaviour-group evidence records and their gate (Decisions 8, 66, 67).
+"""The behaviour-group evidence records and their gate (the owner's choice).
 
 Source of truth: docs/register/group-evidence/batch-1..5.json, one entry per
 behaviour group (keyed by its code), every one of behaviour-groups.json's groups in
@@ -14,7 +14,7 @@ Generated from them (never edit by hand):
     python -I -X utf8 scripts/card-groups/evidence.py             write the generated files
     python -I -X utf8 scripts/card-groups/evidence.py --check     fail on a bad record or a stale file (CI)
     python -I -X utf8 scripts/card-groups/evidence.py --check --shots   also each shot file and its sha256 (local only:
-                                                              shots stay on the owner's PC, Decision 14)
+                                                              shots stay on the owner's PC; the owner's choice)
     python -I -X utf8 scripts/card-groups/evidence.py --self-test planted faults, each must be caught
     python -I -X utf8 scripts/card-groups/evidence.py --init      write the five batch files, every group
                                                               NOT_RUN (refuses one that exists)
@@ -23,7 +23,7 @@ Generated from them (never edit by hand):
 status or kind; a machine PASS without a Lab scenario in ci.yml's Lab list or an existing
 e2e spec, or (Lab) without its witness; a seen shot without its path, sha256, seat or line;
 a "replay" shot for a group that asks a question, aims or costs something -- by its family,
-the register's screen column, or (spec 0226) its own recipe: a step of the group's own card
+the register's screen column, or its own recipe: a step of the group's own card
 that targets, answers a question or activates an ability (a cost paid by clicking), or a
 special cast (plot); a "replay" recipe for such a group too; "verified"
 without a machine PASS AND a seen shot; any other disposition without its decisionRef (a
@@ -70,7 +70,7 @@ DISPOSITIONS = ("excluded-unreachable", "unsupported-pending-stickers", "no-scre
 # The plan's proposals, for the batches to confirm or drop; not a disposition until the owner rules.
 PROPOSED = {
     "excluded-unreachable": ["BG-206", "BG-281", "BG-289", "BG-308", "BG-311", "BG-312", "BG-314", "BG-367"],
-    # BG-309 and BG-270 left it when spec 0218 built the stickers (Decision 92, 2026-12-17).
+    # BG-309 and BG-270 left it when spec 0218 built the stickers (the owner's choice).
     "unsupported-pending-stickers": [],
     "no-screen-piece": ["BG-184", "BG-179", "BG-264"],
     # BG-012, 174, 177, 050, 006 and 086 left this list when specs 0196/0197 built their pieces (2026-12-13);
@@ -94,12 +94,12 @@ def batch_of(code):
 
 
 def no_choice(group):
-    """Decision 67: a group with no question, target, cost or click may be seen through a replay."""
+    """The owner's choice: a group with no question, target, cost or click may be seen through a replay."""
     s = group.get("screen") or {}
     return family(group["code"]) not in FAMILIES_WITH_A_CHOICE and not s.get("questionOrWindow") and not s.get("arrow")
 
 
-# Spec 0226 -- the replay guard's gap (found by Decision 98 S3 A's live reshoot, f616f5ff): CNT, ST, SA,
+# The replay guard's gap (found by Decision 98 S3 A's live reshoot, f616f5ff): CNT, ST, SA,
 # DUR and GRANT groups carry neither a choice family nor a flag in the register's screen column, so a
 # group whose card targets (Battlegrowth), or whose cost is paid by clicking (Fleecemane Lion's
 # monstrosity), passed as "no choice". The recipe says what the game asked: these are read from it.
@@ -465,7 +465,7 @@ def self_test():
          lambda b: entry(b, plain["code"])["screen"]["shots"][0].update(path="test-results/x.png"), "not under")
     bite("replay for a target group", lambda b: verified(entry(b, choice["code"]), kind="replay"), "a replay shot")
 
-    # Spec 0226 -- the gap the live reshoot found: a state group (no choice family, no screen flag) whose
+    # The gap the live reshoot found: a state group (no choice family, no screen flag) whose
     # own card targets or pays by clicking, seen by replay. Planted as it was before f616f5ff.
     state = next(g for g in groups if g["code"] == "CNT-P1P1")
     assert no_choice(state), "CNT-P1P1 is a no-choice group by family and register: the gap needs it"

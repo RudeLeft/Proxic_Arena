@@ -1,22 +1,21 @@
-// The Deck Builder's results -- spec 0274 (Phase 13 step 5, Decision 150,
-// Canvas 77): the middle column. The count and the Pictures / List switch at
+// The Deck Builder's results (the owner's choice): the middle column. The count and the Pictures / List switch at
 // its top; under them every result of the last Search, reachable by
 // scrolling, with only the rows on screen drawn (no paging, no cap). The
 // results are held in the search worker; the rows are read from it a
 // stretch at a time as they come into view.
 //
-// Pictures (Q2 A, Q3 A): one result per card, five a row at first,
+//Pictures (Q2 A, Q3 A): one result per card, five a row at first,
 // the name under each. Pointing at a card gives a gold edge and its round
 // buttons at its top right (Side +, +, the close-up, Compare); a plain click opens its printings. A card Arena
 // can't play has a dark band across its picture: "Can't be played yet".
 // List (Q4 B): one row per printing, in the player's own columns (BuilderList).
-// Spec 0283: a third round button, Compare (at a List row's end); a picked card
+// A third round button, Compare (at a List row's end); a picked card
 // keeps a gold mark. The compare bar sits under the results.
-// Spec 0285: the card-size slider, two to eight pictures a row. The cards
+// The card-size slider, two to eight pictures a row. The cards
 // glide from their old places to the new ones, and the top left one stays.
-// Spec 0286: the Columns button in List, and a tag for each heading's filter,
+// The Columns button in List, and a tag for each heading's filter,
 // in Pictures too.
-// Spec 0292: Side + beside the +, for the sideboard; both add the printing on show.
+// Side + beside the +, for the sideboard; both add the printing on show.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { reducedMotion } from "../battlefield/motion/reducedMotion";
@@ -78,7 +77,7 @@ export function BuilderResults({
   client: SearchClient | null;
   held: Held | null;
   view: View;
-  /** The List's columns, sort and headings' filters (spec 0286). */
+  /** The List's columns, sort and headings' filters. */
   list: ListProps;
   onView: (view: View) => void;
   /** A card's printings window, with this printing picked. */
@@ -86,9 +85,9 @@ export function BuilderResults({
   onAdd: (row: PagePrinting, sideboard: boolean) => void;
   /** The close-up of [row], among the [around] rows read with it. */
   onZoom: (row: PagePrinting, around: PagePrinting[]) => void;
-  /** Spec 0277 -- Deck Stats, while a deck is open (null: no button; "wait": it is loading). */
+  /** Deck Stats, while a deck is open (null: no button; "wait": it is loading). */
   onStats: (() => void) | "wait" | null;
-  /** Spec 0283 -- the printings picked for comparing; a press picks one or takes it out. */
+  /** The printings picked for comparing; a press picks one or takes it out. */
   compared: ReadonlySet<string>;
   onCompare: (row: PagePrinting) => void;
   /** The compare bar, along the column's bottom. */
@@ -139,7 +138,7 @@ export function BuilderResults({
   const first = Math.min(firstRow * perRow, leaving?.first ?? Infinity);
   const last = Math.min(total - 1, Math.max((lastRow + 1) * perRow - 1, leaving?.last ?? 0));
 
-  // -- the card-size slider (spec 0285) --------------------------------------------
+  // -- the card-size slider --------------------------------------------
   const resize = (next: number) => {
     savePerRow(next);
     setPerRowNow(next);

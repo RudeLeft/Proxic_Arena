@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0268 (P13-01; AGENTS CARD-001, CARD-002) -- the daily card update,
+ * (P13-01; AGENTS CARD-001, CARD-002) the daily card update,
  * against a stand-in Scryfall and a real PostgreSQL: a new date downloads and
  * switches; the same date downloads nothing; a broken, short or cut-off file
  * leaves the old list in place and says so.

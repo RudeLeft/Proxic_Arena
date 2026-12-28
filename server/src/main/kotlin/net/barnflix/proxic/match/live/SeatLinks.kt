@@ -1,7 +1,6 @@
 package net.barnflix.proxic.match.live
 
-// Spec 0120 (P11, the hard pause; owner 2026-11-26, Amendment 1 2026-11-27)
-// -- which seats have a game connection, which have dropped, and when the
+// The owner's choice (P11, the hard pause): which seats have a game connection, which have dropped, and when the
 // game may go on.
 //
 // A seat is DROPPED when its user has no open player connection to the match
@@ -14,14 +13,14 @@ package net.barnflix.proxic.match.live
 // The game is PAUSED from the moment a seat drops (the safe side) until the
 // resume rule holds for every dropped seat (owner Q3 A): it has an open
 // connection again; that connection's page said its table is live
-// (CAUGHT_UP, spec 0119) at least 2 s ago and the connection is at least 2 s
+// (CAUGHT_UP) at least 2 s ago and the connection is at least 2 s
 // old -- or, a cap, the connection is 8 s old; and no other seat is dropped.
 //
 // The away clock (D8) and the budget (Q6 B): "End the game · you win" is
 // offered `away` after the drop, or sooner once the seat's paused time this
 // game reaches `away` in all (budget); [awayAt].
 
-/** Spec 0120 -- what changed in [SeatLinks], for the hub to tell. */
+/** What changed in [SeatLinks], for the hub to tell. */
 sealed interface LinkEvent {
     /** [seat] dropped at [since] (ms, the server's clock); the away window opens at [awayAt]. */
     data class Dropped(
@@ -43,7 +42,7 @@ sealed interface LinkEvent {
     ) : LinkEvent
 }
 
-/** Spec 0120 -- one dropped seat's pause, as the pages are told it. */
+/** One dropped seat's pause, as the pages are told it. */
 data class SeatPause(
     val seat: Int,
     val since: Long,

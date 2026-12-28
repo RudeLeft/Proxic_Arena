@@ -1,4 +1,4 @@
-// Spec 0120 (owner decision 7) -- a REAL hidden and frozen game tab.
+// The owner's choice: a REAL hidden and frozen game tab.
 //
 // Playwright keeps every page it drives visible (RUN 2026-11-26: a page
 // behind another tab, and one in a minimised window, both still said

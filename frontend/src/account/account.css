@@ -8,7 +8,7 @@
    At 1920x1080 the page fits without scrolling (F-0138-B), so its spacing is
    a little tighter than the canvas's. */
 
-/* Spec 0160: the shared page frame (base.css) places it: 1,400 px wide (it
+/* The shared page frame (base.css) places it: 1,400 px wide (it
    was 1,464 with its own 32 px sides), centred (Amendment 1). */
 main.pa-main.pa-account {
   padding-bottom: var(--space-12);
@@ -64,7 +64,7 @@ main.pa-main.pa-account {
   line-height: 1.45;
   color: var(--pa-muted);
 }
-/* Spec 0244 (Decision 107 S5) -- an email change that waits for its link. */
+/* The owner's choice: an email change that waits for its link. */
 .pa-email-waiting {
   margin: var(--space-10) 0 0;
   padding: var(--space-10) var(--space-14);
@@ -135,7 +135,7 @@ main.pa-main.pa-account {
   align-items: center;
   gap: var(--space-22);
 }
-/* Spec 0168 (Q4 A) -- the picture itself is XL 120; the 3 px border goes
+/* The picture itself is XL 120; the 3 px border goes
    outside it (126 in all, the column's own width). */
 .pa-account-face {
   display: block;
@@ -145,7 +145,7 @@ main.pa-main.pa-account {
   border-radius: var(--radius-round);
   line-height: 0;
 }
-/* Spec 0140 (7) -- the picture fills the ring's inside (the face is a
+/* The picture fills the ring's inside (the face is a
    border-box: 120 px less the 3 px ring each side), not 120 px of its own,
    which sat 6 px low and right over the ring. */
 .pa-account-face .pa-avatar {
@@ -201,7 +201,7 @@ main.pa-main.pa-account {
   line-height: 32px;
   color: var(--pa-ink-hi);
 }
-/* Spec 0145 (7, Option A) -- ranked: the place (ring and words) and the
+/* Ranked: the place (ring and words) and the
    rating side by side, the badges under both. Each piece keeps its size
    empty until the Hall lands, so nothing below moves. */
 .pa-season-tiles-ranked {
@@ -269,7 +269,7 @@ main.pa-main.pa-account {
   min-height: 30px;
   margin-top: var(--space-10);
 }
-/* Spec 0167 (option B) -- the Hall's own mini medallions, at the Hall's own
+/* The Hall's own mini medallions, at the Hall's own
    size (.pa-hp-badges, .pa-hp-chip: 22 px, overlapped by 5, rows 3 px
    apart), every badge shown: one line holds 36, so all 48 take two lines
    and the page still fits 1920x1080 (F-0138-B, F-0167-A). They were 30 px,
@@ -306,7 +306,7 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-md);
 }
 
-/* The avatar picker (spec 0006): the 132 open on request, in a scrolling
+/* The avatar picker: the 132 open on request, in a scrolling
    box, and are fetched only then (P11-E2). */
 .pa-avatar-toggle-mark {
   font-size: var(--pa-size-md);
@@ -324,7 +324,7 @@ main.pa-main.pa-account {
 }
 .pa-avatar-grid {
   display: grid;
-  /* Spec 0168 (Q1): L 80 faces, each in a 92 px choice (4 px gap and 2 px edge round it). */
+  /* L 80 faces, each in a 92 px choice (4 px gap and 2 px edge round it). */
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--pa-picture-l) + 12px), 1fr));
   gap: var(--space-8);
   padding: var(--space-12);
@@ -380,7 +380,7 @@ main.pa-main.pa-account {
   }
 }
 
-/* Spec 0156 -- the Account page's Discord panel: Discord's own blue button. */
+/* The Account page's Discord panel: Discord's own blue button. */
 .pa-btn.pa-btn-discord {
   border-color: var(--c-blue-49b);
   background: var(--c-blue-49b);

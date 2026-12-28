@@ -1,12 +1,12 @@
 import type { Snapshot } from "../../match/board";
 
 /**
- * Spec 0189 (Phase 12 Decision 57, Canvas 15 A) -- the ring on the waiting
- * screen while the other player chooses (spec 0173, Decision 39): which card
+ * The owner's choice: the ring on the waiting
+ * screen while the other player chooses (the owner's choice): which card
  * it is on and whose colour it wears, or null for no ring.
  *
  * - No ring on a card shown on the stack: the stack item already wears its
- *   owner's outline (spec 0181, `bf-stack-theirs` / `bf-stack-mine`). That is
+ *   owner's outline (`bf-stack-theirs` / `bf-stack-mine`). That is
  *   the item itself ("stack:N"), a copy on its way ("copying:N", drawn
  *   beside the stack in its owner's outline too) and a spell's
  *   own card ("card:N" as a spell entry's source; a trigger's or an

@@ -7,7 +7,7 @@
 //
 // 1. First combat, blocked: the guest REALLY blocks with a Grizzly Bears.
 //    "Change split" stands under Thrasta on the host's page only; the host
-//    REALLY clicks it and the damage window (spec 0177: dealt by clicking on
+//    REALLY clicks it and the damage window (dealt by clicking on
 //    the table) offers the Bears (needs 2), then Liliana (needs 3), then the
 //    guest (the planeswalker is in the split: spec 0162). The host REALLY
 //    clicks 2 / 3 / 2, Done, then the act button: asked once, the guest
@@ -237,7 +237,7 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
             await dealByClicking(page);
             continue;
           }
-          // Spec 0177 -- what it offers: each target's need, then the player.
+          // What it offers: each target's need, then the player.
           const offer = await dealOffer(page);
           if (!offer) continue;
           current.trayFilled = [
@@ -355,7 +355,7 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
     expect(unblocked.lifeAfter, "all on Liliana: the guest's life is unchanged").toBe(
       unblocked.lifeBefore,
     );
-    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    // The owner's choice: who and the card on the WHO line, the sentence without the name.
     expect(unblocked.told).toMatch(/\S+ · Thrasta, Tempest's Roar/);
     expect(unblocked.told).toContain("Put all 7 on your Liliana of the Veil");
     expect(unblocked.told).toContain("none trampled over.");

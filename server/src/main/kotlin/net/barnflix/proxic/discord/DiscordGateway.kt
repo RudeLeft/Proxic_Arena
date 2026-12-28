@@ -23,7 +23,7 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
-// Spec 0155 — the bot's live connection to Discord (its gateway), so the
+// The bot's live connection to Discord (its gateway), so the
 // Voice Chat box can say who is in voice. Over the JDK's own WebSocket
 // client; checked against Discord's gateway documentation on 2026-12-05:
 //
@@ -103,7 +103,7 @@ class DiscordGateway(
 
     fun stop() {
         stopped = true
-        // Spec 0155 Amendment 1 — a stop is no longer only at shutdown (a
+        // A stop is no longer only at shutdown (a
         // Save in Admin's Discord box replaces this connection): late
         // callbacks from this connection change nothing.
         generation.incrementAndGet()

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-// Spec 0222 (Phase 12 Decision 95 S9, Canvas 40 section 9) -- the seven
-// behind-the-scenes fixes. The question bar's retirement (F-0222-D) is on the
+// The owner's choice: the seven
+// behind-the-scenes fixes. The question bar's retirement is on the
 // real game screen, in fixes0222screen.test.tsx.
 //
-// F-0222-A  Tab stays inside the open window; a close-up holds it first; the chat keeps its own.
-// F-0222-B  the attacker pointed at is let go when it leaves or stops attacking.
-// F-0222-C  a mark that plays once goes in its time, whether or not its animation ran.
-// F-0222-E  the tray's floating mana opens the status list, as every other tray item does.
-// F-0222-F  the window helpers are written once.
+// Tab stays inside the open window; a close-up holds it first; the chat keeps its own.
+// the attacker pointed at is let go when it leaves or stops attacking.
+// a mark that plays once goes in its time, whether or not its animation ran.
+// the tray's floating mana opens the status list, as every other tray item does.
+// the window helpers are written once.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { useRef, useState } from "react";
@@ -64,7 +64,7 @@ const tab = (shift = false) =>
   fireEvent.keyDown(document.activeElement ?? document.body, { key: "Tab", shiftKey: shift });
 const focused = () => (document.activeElement as HTMLElement | null)?.textContent?.trim() ?? "";
 
-// --- F-0222-A · Tab stays inside the open window --------------------------------------------
+// --- Tab stays inside the open window --------------------------------------------
 
 /** A table card behind, a chat box, and a test window that holds the keyboard. */
 function Scene({ modal = false, withWindow = true }: { modal?: boolean; withWindow?: boolean }) {
@@ -98,7 +98,7 @@ function TestWindow({ modal, name }: { modal: boolean; name: string }) {
   );
 }
 
-describe("F-0222-A · Tab stays inside the open window (F-LAY-12)", () => {
+describe("Tab stays inside the open window (F-LAY-12)", () => {
   it("from the table, Tab goes into the window and round it, never back to the cards", () => {
     const c = render(<Scene />).container;
     const bears = c.querySelector<HTMLButtonElement>(".table-card")!;
@@ -185,9 +185,9 @@ describe("F-0222-A · Tab stays inside the open window (F-LAY-12)", () => {
   });
 });
 
-// --- F-0222-B · the attacker pointed at is let go when it leaves ----------------------------
+// --- the attacker pointed at is let go when it leaves ----------------------------
 
-describe("F-0222-B · the attacker pointed at outlives no card (F-LAY-13)", () => {
+describe("the attacker pointed at outlives no card (F-LAY-13)", () => {
   const art = (a: string) => a;
   const tethers = (c: Element) =>
     [...c.querySelectorAll<SVGGElement>("[data-block-tether]")].map((m) => ({
@@ -247,9 +247,9 @@ describe("F-0222-B · the attacker pointed at outlives no card (F-LAY-13)", () =
   });
 });
 
-// --- F-0222-C · a mark that plays once goes in its time -------------------------------------
+// --- a mark that plays once goes in its time -------------------------------------
 
-describe("F-0222-C · marks go in their time, not only at their animation's end (F-LAY-14)", () => {
+describe("marks go in their time, not only at their animation's end (F-LAY-14)", () => {
   it("the dusk wash goes with no animation end (a hidden or hurried tab)", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const draw = (dayTime: "day" | "night") => (
@@ -300,9 +300,9 @@ describe("F-0222-C · marks go in their time, not only at their animation's end 
   });
 });
 
-// --- F-0222-F · the window helpers, written once --------------------------------------------
+// --- the window helpers, written once --------------------------------------------
 
-describe("F-0222-F · one shared piece for the window helpers (F-WIN-23)", () => {
+describe("one shared piece for the window helpers (F-WIN-23)", () => {
   const sources = gameFiles().map(({ name, text }) => ({ f: name, text }));
 
   it("Picture, BigCard and targetName are defined in windowParts.tsx alone", () => {

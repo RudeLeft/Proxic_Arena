@@ -1,4 +1,4 @@
-// Phase 9 W-16 -- what a card can do, cost first, and why not.
+// What a card can do, cost first, and why not.
 //
 // A real game. (1) On your own move, the question the game sends is given
 // one ability it does not offer now, for a card you control, as the
@@ -50,7 +50,7 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
   // one ability not offered now, on each question with options.
   // Set from the socket handler, which TypeScript cannot see.
   let mine = [] as string[];
-  // P11-D4: the host's boards read through WholeBoards (read only: the page
+  // The host's boards read through WholeBoards (read only: the page
   // is sent the frames as they came, deltas too).
   const whole = new WholeBoards();
   await host.routeWebSocket("**/ws/matches/**", (ws: WebSocketRoute) => {
@@ -78,7 +78,7 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
   let whyNot = false;
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Spec 0271: the host's Plains in hand, to play one and be told why not for the next.
+    // The host's Plains in hand, to play one and be told why not for the next.
     await startAMatch(host, guest, deck, {
       deal: {
         host: {
@@ -93,10 +93,10 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
       await watch.check();
       for (const page of [host, guest]) {
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
-        // Not the last button held for a moment between questions (spec
-        // 0058, item 5): its question is gone, and a click then is no answer.
+        // Not the last button held for a moment between questions
+        // : its question is gone, and a click then is no answer.
         // Spec 0061's paced passed turns make those moments longer.
         const priority =
           (await panel

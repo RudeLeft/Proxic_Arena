@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0089 -- token waves (F-0089-E), the umbra's shield (F-0089-D), the
-// opening's deal and mulligan on the table (F-0089-B: the other player's
-// backs, the libraries' counts), stack names that fit (F-0089-F), and the
+// Token waves, the umbra's shield, the
+// opening's deal and mulligan on the table (the other player's
+// backs, the libraries' counts), stack names that fit, and the
 // pure pieces under them. The real Board, handed one board and then the
 // next, as the game screen hands them. (Harness as fixes0073's.)
 
@@ -218,9 +218,9 @@ function snap(seat: number, body: Record<string, unknown>, revision = 1): Snapsh
   }).board!;
 }
 
-// --- F-0089-E: tokens many at once come in waves of 8 --------------------------------------------
+// --- tokens many at once come in waves of 8 --------------------------------------------
 
-describe("F-0089-E · many tokens at once: waves of 8, each with its +8", () => {
+describe("many tokens at once: waves of 8, each with its +8", () => {
   it("up to 8 come one by one as before; more come in waves of 8, 330 ms apart", () => {
     expect([0, 1, 7].map((i) => tokenStart(i, 8, 120))).toEqual([0, 120, 840]);
     expect([0, 1, 7, 8, 9, 16, 19].map((i) => tokenStart(i, 20, 120))).toEqual([
@@ -327,12 +327,12 @@ describe("F-0089-E · many tokens at once: waves of 8, each with its +8", () => 
   });
 });
 
-// --- F-0089-D: the umbra becomes a shield ---------------------------------------------------------
+// --- the umbra becomes a shield ---------------------------------------------------------
 
-describe("F-0089-D · an umbra destroyed instead: its tab unfolds into a shield that shatters", () => {
+describe("an umbra destroyed instead: its tab unfolds into a shield that shatters", () => {
   it("the shield is whole before the blow; a blow sooner than that waits for it", () => {
     expect(umbraTimes(2000)).toEqual({ start: 2000 - SHIELD_LEAD_MS, blow: 2000 });
-    // Spec 0101: whole 150 ms before the blow, after its unfold.
+    // Whole 150 ms before the blow, after its unfold.
     expect(umbraTimes(SHIELD_LEAD_MS + 100)).toEqual({ start: 100, blow: SHIELD_LEAD_MS + 100 });
     expect(umbraTimes(SHIELD_LEAD_MS - 100)).toEqual({ start: 0, blow: SHIELD_LEAD_MS });
     expect(umbraTimes(380).blow).toBe(UNFOLD_MS + paced(150));
@@ -341,7 +341,7 @@ describe("F-0089-D · an umbra destroyed instead: its tab unfolds into a shield 
   it("its marks: the tab held then swung out, the shield unfolding and gone, 18 pieces", () => {
     const host = { x: 400, y: 600, w: 97, h: 136, scale: 1, rotation: 0, z: 1 };
     const tab = { x: 497, y: 602, w: 16, h: 132, scale: 1, rotation: 0, z: 2 };
-    // Spec 0106: the blow a whole (paced) lead after the shield starts.
+    // The blow a whole (paced) lead after the shield starts.
     const blow = 100 + SHIELD_LEAD_MS;
     const marks = umbraMarks("u", "card:9", host, tab, 100, blow, -1);
     const tabMark = marks.find((m) => m.kind === "umbratab")!;
@@ -459,9 +459,9 @@ describe("F-0089-D · an umbra destroyed instead: its tab unfolds into a shield 
   });
 });
 
-// --- F-0089-B: the opening, on the table ---------------------------------------------------------
+// --- the opening, on the table ---------------------------------------------------------
 
-describe("F-0089-B · the opening on the table: counts, the other player's backs, the riffle", () => {
+describe("the opening on the table: counts, the other player's backs, the riffle", () => {
   const move = (from: string, to: string, seat: number, extra: Record<string, unknown> = {}) => ({
     from: { zone: from, seat },
     to: { zone: to, seat },
@@ -598,9 +598,9 @@ describe("F-0089-B · the opening on the table: counts, the other player's backs
   });
 });
 
-// --- F-0089-F: stack names that fit ---------------------------------------------------------------
+// --- stack names that fit ---------------------------------------------------------------
 
-describe("F-0089-F · a stack card's name shrinks to fit its bar (FitName's rule)", () => {
+describe("a stack card's name shrinks to fit its bar (FitName's rule)", () => {
   it("the stack card's name fits; a table card's name does not take the rule", () => {
     const sizes = new Map<string, number>();
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (

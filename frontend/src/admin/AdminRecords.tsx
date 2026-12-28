@@ -1,4 +1,4 @@
-// The Belt and records tab — spec 0048 (owner 2026-11-01).
+// The Belt and records tab (owner 2026-11-01).
 //
 // The Champion's Belt as it stands, and Reset the Belt (from then nobody
 // holds it; the next game's winner takes it). Then the purge: one player's
@@ -184,7 +184,7 @@ function PurgeBox({
   const [read, setRead] = useState<{ key: string; round: number; counts: PurgeCounts } | null>(
     null,
   );
-  /** Spec 0240 — why it could not be counted, for the choice it was asked for. */
+  /** Why it could not be counted, for the choice it was asked for. */
   const [uncounted, setUncounted] = useState<{ key: string; round: number; why: string } | null>(
     null,
   );

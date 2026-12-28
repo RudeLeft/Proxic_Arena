@@ -7,7 +7,7 @@ test, and the checks job still runs the ledger check that reads
 docs/build-and-test/.
 
 Compared with the last commit that passed EVERYTHING -- the revision label
-on :main, which only a fully green run on main promotes (spec 0146; it was
+on :main, which only a fully green run on main promotes (it was
 :latest until :latest became the releases' tag) -- not with the
 previous push, so a code push whose run was folded into a later docs push
 is still tested. Anything uncertain counts as code: another event or

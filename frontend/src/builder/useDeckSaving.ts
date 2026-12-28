@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getWorkingDeck, saveLines, type WorkingDeck, type WorkingLine } from "./workingDecks";
 import { sameList, type Edit } from "./workingLines";
 
-/** Saved about 2 s after the last change (Decision 149 Q2). */
+/** Saved about 2 s after the last change (the owner's choice). */
 const SAVE_AFTER_MS = 2000;
 /** A failed save is tried again this often until it works. */
 const RETRY_MS = 3000;

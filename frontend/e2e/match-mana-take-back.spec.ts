@@ -60,8 +60,8 @@ const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
 /**
- * The act button's Cancel: its two lines, whether either is cut off, its hover note (spec
- * 0255: the card and the whole sentence), and what it overlaps.
+ * The act button's Cancel: its two lines, whether either is cut off, its hover note
+ * (the card and the whole sentence), and what it overlaps.
  */
 const cancelFit = (page: Page) =>
   matchPanel(page)
@@ -97,7 +97,7 @@ const cancelFit = (page: Page) =>
     });
 const paidPips = (page: Page) => page.locator(".gs-cast-cost .gs-cast-pip-paid").count();
 const cardById = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
-/** Spec 0210 -- the host's cards wearing a numbered gem. */
+/** The host's cards wearing a numbered gem. */
 const gemsOnMine = (page: Page) =>
   page.locator('button.bf-card[data-controller="viewer"][data-gem]').count();
 
@@ -287,7 +287,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
     }
 
     // 1. One legal mode, a button; Cancel's short line whole on the act button, and its
-    //    whole sentence in the hover note (spec 0255).
+    //    whole sentence in the hover note.
     expect(st.modes, "Abrade asked Choose one").not.toBeNull();
     expect(st.modes!.buttons.length, "the one legal mode is a button").toBe(1);
     expect(st.modes!.buttons[0]).toMatch(/damage/i);
@@ -313,7 +313,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
     expect(st.back!.pips, "the symbols count back down").toBe(0);
     // 4. Paid again: the Goblin dies.
     expect(st.done, "Abrade resolved: the Goblin is gone").toBe(true);
-    // Spec 0210: no numbered gem on a Mountain paying mana, during or after.
+    // No numbered gem on a Mountain paying mana, during or after.
     expect(st.gems, "no gem on the host's lands paying mana").toBe(0);
   } finally {
     console.log(`0183 game: ${JSON.stringify(st)}`);

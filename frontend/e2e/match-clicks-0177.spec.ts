@@ -1,4 +1,4 @@
-// Spec 0177 (Phase 12 Standard 4 step 4; Decisions 38, 42) -- ordering and
+// The owner's choice: ordering and
 // damage by clicking, and the two 0176 fixes, in a real game page on the
 // real server, with real mouse clicks and real keys (TEST-003):
 //
@@ -64,7 +64,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    // Spec 0271 -- three land names in the guest's hand, every game.
+    // Three land names in the guest's hand, every game.
     await startAMatch(host, guest, deck, {
       deal: { guest: { hand: ["Plains", "Island", "Swamp"] } },
     });
@@ -197,7 +197,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     expect(await answered(1)).toBe("picks:done");
     let n = 1;
 
-    // 3. Ordering a library's top (Decision 42): gems, "N of 3", the last too, take-back.
+    // 3. Ordering a library's top (the owner's choice): gems, "N of 3", the last too, take-back.
     const lib = (gSnap.state["hand"] as Frame[]).slice(0, 3);
     const libIds = lib.map((c) => String(c["id"]));
     ask({
@@ -253,7 +253,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     await guest.keyboard.press("Escape");
     await expect(trig.locator(".gs-pick-count")).toHaveText("0 of 3");
 
-    // 5. Combat damage (Decision 38): the guest's attacker blocked by two.
+    // 5. Combat damage (the owner's choice): the guest's attacker blocked by two.
     const combat = {
       phase: "COMBAT_DAMAGE",
       combat: {

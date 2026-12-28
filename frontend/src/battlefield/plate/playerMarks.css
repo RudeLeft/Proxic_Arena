@@ -1,6 +1,6 @@
 /* A player's sigils, counts and lists beside the plate. */
 
-/* Spec 0250 (Decision 115, Canvas 47) -- a player's marks (PlateRows.tsx):
+/* The owner's choice: a player's marks (PlateRows.tsx):
    a row each, its own box, the number in a shaded end; "See all" when there
    are more, and floating mana at the plate's inner edge. On the other plate
    they stand under the piles, on yours over the picture, a thin line between.
@@ -93,7 +93,7 @@
   font: var(--weight-600) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
   font-variant-numeric: tabular-nums;
 }
-/* Spec 0257 (Decision 124) -- "See all", the marks behind it named under it, wrapping. */
+/* The owner's choice: "See all", the marks behind it named under it, wrapping. */
 .gs-mark-more {
   flex-direction: column;
   justify-content: center;
@@ -129,7 +129,7 @@
   right: 0;
   pointer-events: none;
 }
-/* A Curse landing (Decision 118): a thin light from its card to its row's
+/* A Curse landing (the owner's choice): a thin light from its card to its row's
    picture, then it fades. Its path starts at the edge of the block that stays. */
 .gs-curse-light {
   position: absolute;

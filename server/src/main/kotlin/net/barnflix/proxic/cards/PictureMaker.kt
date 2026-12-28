@@ -4,7 +4,7 @@ import net.barnflix.proxic.deck.pictures.CwebpEncoder
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-// Spec 0270 (P13-02; AGENTS CARD-003, Decision 147) -- Arena's three pictures
+// The owner's choice (P13-02; AGENTS CARD-003): Arena's three pictures
 // of a card face, from Scryfall's PNG and art crop.
 //
 // The close-up is the PNG as it is (745 wide) at WebP 90; the table picture
@@ -87,7 +87,7 @@ class CwebpPictureMaker(
         const val CLOSE_UP_QUALITY = 90
         const val TABLE_QUALITY = 80
 
-        /** ArtStore's table width (spec 0121). */
+        /** ArtStore's table width. */
         const val TABLE_WIDTH = 384
         private const val METHOD = 4
 

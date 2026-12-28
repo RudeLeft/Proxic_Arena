@@ -10,7 +10,7 @@
 //
 //   watchPips  before the click: a frame watcher on the payer's page records, every frame,
 //              where each cost pip is drawn -- the paying card's, the landed stack card's
-//              and a casting card's -- against its card (spec 0265: no words plate on it), and
+//              and a casting card's -- against its card (no words plate on it), and
 //              shoots the first moment the landed card's pips (or a spell's) are drawn
 //   pipsSeen   the record read: never a column, never inside the card
 //
@@ -74,7 +74,7 @@ function watch() {
       pips: els.length,
       rows: tops.length,
       insideCard: !below,
-      // Spec 0254 -- as drawn: the row is scaled back inside a scaled card.
+      // As drawn: the row is scaled back inside a scaled card.
       wider: pill.getBoundingClientRect().width > cardOf.getBoundingClientRect().width + 1,
     });
   };

@@ -1,4 +1,4 @@
-// Spec 0090 (F-0090-A) -- the speed test's Phase 10 scenes (benchScenes.ts)
+// The speed test's Phase 10 scenes (benchScenes.ts)
 // and the budget each is held to by e2e/bench-scenes.spec.ts. Kept apart,
 // with no imports, so the browser spec can read them.
 

@@ -1,4 +1,4 @@
-// Spec 0278 (Phase 13 step 8, Decision 154, Canvas 80) -- decklists in and
+// The owner's choice: decklists in and
 // out by real clicks, as the administrator RudeLeft, with the canvas's Rakdos
 // Goblins list copied from Moxfield: From a list under the tabs' +; the list
 // pasted into the box and read as it arrives ("56 of 60 main-deck cards
@@ -91,7 +91,7 @@ const savedLines = (name: string) =>
       `USING (working_deck_id) WHERE d.display_name = ${q(name)} AND d.owner_user_id = '${userId()}'`,
   ).split("|");
 
-/** What the list copied from Moxfield names (Canvas 80), and the card the typo means. */
+/** What the list copied from Moxfield names, and the card the typo means. */
 const CARDS: Card[] = [
   { name: "Goblin Bushwhacker", set: "ZEN", number: "125" },
   { name: "Goblin Guide", set: "ZEN", number: "126" },
@@ -152,7 +152,7 @@ const LIST = [
 ].join("\n");
 
 let slotWasEmpty = false;
-/** "Lightning Bolt (PLST) CLB-187": the newest English paper Lightning Bolt with a picture (Decision 141 Q3). */
+/** "Lightning Bolt (PLST) CLB-187": the newest English paper Lightning Bolt with a picture (the owner's choice). */
 let swapped = "";
 
 const forget = () =>

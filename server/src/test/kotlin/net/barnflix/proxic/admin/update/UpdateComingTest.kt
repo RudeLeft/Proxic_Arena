@@ -25,7 +25,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0146 — "Update coming", without a database: the release check
+ * "Update coming", without a database: the release check
  * (newer / same / older / GitHub unreachable, and what it reads), the hold
  * (automatic, by hand, cancelled for one release, the stop), the hold's
  * lock against a room or game half-made, "safe" (games AND rooms), the

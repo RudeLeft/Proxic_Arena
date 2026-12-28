@@ -4,7 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-// The Hall's records -- spec 0018 H4 (today's four), spec 0135 (seven more),
+// The Hall's records (today's four), spec 0135 (seven more),
 // spec 0136 (seven from each game's numbers).
 //
 // Each player's best for each record is kept as the walk goes (HallWalk);
@@ -12,7 +12,7 @@ import java.util.UUID
 // whoever set it first: a player's best only moves when it is beaten, not
 // equalled, and between players the earlier date wins. (Today's Longest win
 // streak and Most decks won with keep their own tie rule, by player.) Only
-// played-out games set a record (spec 0134).
+// played-out games set a record.
 
 /** A player's best for one record. */
 class Best(
@@ -27,7 +27,7 @@ class RecordCounts {
     private val bests = HashMap<String, HashMap<UUID, Best>>()
     private val seasonWins = HashMap<UUID, Int>()
 
-    /** Spec 0136 -- each player's bests from the games' numbers, by [NUMBER_KEYS]' order. */
+    /** Each player's bests from the games' numbers, by [NUMBER_KEYS]' order. */
     private val numberBests = HashMap<UUID, Array<Best?>>()
 
     fun newSeason() = seasonWins.clear()
@@ -81,7 +81,7 @@ class RecordCounts {
     }
 
     /**
-     * Spec 0136 -- a played-out game's numbers (none for a game from before):
+     * A played-out game's numbers (none for a game from before):
      * the most damage in a game and in a turn (detail: the opponent), the
      * highest life, the most life gained, the most spells in a turn and the
      * most tokens (detail: the deck), and Closest call, the lowest life a

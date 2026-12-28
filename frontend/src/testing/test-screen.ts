@@ -1,4 +1,4 @@
-// Tests only. Spec 0262 (C-11) -- what the game-screen tests read and do, one
+// Tests only. What the game-screen tests read and do, one
 // copy for every test file: the words a piece shows, the hover note drawn on
 // the screen, and the mouse pointing at a control and leaving it (TEST-014).
 

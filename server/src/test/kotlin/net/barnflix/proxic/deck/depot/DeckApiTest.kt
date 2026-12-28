@@ -40,7 +40,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The deck API — PHASE_02 §2.19, §2.59, §2.61, §2.74–§2.80.
+ * The deck API.
  *
  * Driven over real HTTP with a real multipart upload, because the
  * things worth asserting live in the HTTP layer: the status code a
@@ -62,7 +62,7 @@ class DeckApiTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
-        // Spec 0165: every picture is a WebP, read by libwebp's `dwebp`; the
+        // Every picture is a WebP, read by libwebp's `dwebp`; the
         // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
@@ -94,7 +94,7 @@ class DeckApiTest {
         )
 
     /**
-     * PHASE 3 AMENDMENT 1 — every deck endpoint needs a session now.
+     * Every deck endpoint needs a session now.
      *
      * These tests predate authentication and failed when it landed,
      * which is the rule working. They sign in rather than being
@@ -175,11 +175,11 @@ class DeckApiTest {
             assertEquals(65, accepted.totalCards)
             assertEquals(11, accepted.distinctCards)
 
-            // §2.77 — the deck is listed.
+            // The deck is listed.
             val list = client.get("/api/decks") { authed() }.bodyAsText()
             assertTrue(list.contains(accepted.deckId), list)
 
-            // §2.78 — detail carries entries and ART URLS, never paths.
+            // Detail carries entries and ART URLS, never paths.
             val detail =
                 json.decodeFromString(
                     DeckDetail.serializer(),
@@ -189,12 +189,12 @@ class DeckApiTest {
             val withArt = detail.entries.filter { it.artUrl != null }
             assertEquals(11, withArt.size)
             assertTrue(
-                // Spec 0052: each picture's one address.
+                // Each picture's one address.
                 withArt.all { it.artUrl!!.startsWith("/api/pictures/") },
                 "art must be an Arena URL, not a filesystem path",
             )
 
-            // §2.61 — the asset serves as a picture, cacheable: a WebP since
+            // The asset serves as a picture, cacheable: a WebP since
             // spec 0165 (the table's copy, or the WebP original where no
             // copy could be made).
             val asset = client.get(withArt.first().artUrl!!) { authed() }
@@ -244,7 +244,7 @@ class DeckApiTest {
             assertTrue(rejected.problems.contains(deckId), "should name the existing deck")
         }
 
-    /** §2.75 — structured problems, never an opaque 500. */
+    /** Structured problems, never an opaque 500. */
     @Test
     fun `an invalid package returns structured problems`() =
         testApplication {
@@ -266,12 +266,12 @@ class DeckApiTest {
                     response.bodyAsText(),
                 )
             assertEquals("NOT_A_ZIP", rejected.errorCode)
-            // §2.76 — no stack trace, no server path.
+            // No stack trace, no server path.
             assertTrue(!rejected.detail.contains("Exception"), rejected.detail)
             assertTrue(!rejected.detail.contains("build"), rejected.detail)
         }
 
-    /** §2.21 — the switch still works, even though it defaults on. */
+    /** The switch still works, even though it defaults on. */
     @Test
     fun `import can be disabled`() =
         testApplication {
@@ -324,7 +324,7 @@ class DeckApiTest {
             }
         }
 
-    /** §2.79, §2.80 — deletion removes the deck and its entries only. */
+    /** Deletion removes the deck and its entries only. */
     @Test
     fun `deleting a deck removes it without touching shared art`() =
         testApplication {
@@ -349,9 +349,9 @@ class DeckApiTest {
             assertEquals(HttpStatusCode.NotFound, client.delete("/api/decks/$deckId") { authed() }.status)
 
             // The art survives: it is content-addressed and another deck
-            // may be using it (§2.135, §2.60).
+            // may be using it.
             val store = ArtStore(dataRoot)
-            // Spec 0165: kept as the WebP sent.
+            // Kept as the WebP sent.
             val anyArt =
                 File(
                     dataRoot,

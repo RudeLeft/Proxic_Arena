@@ -1,5 +1,4 @@
-// Spec 0209 (Phase 12 Decision 80; AGENTS UI-013, Standard 5 items 2 and 4)
-// -- one card, one journey: no swap, dim, swell, vanish or fade-in, and
+// The owner's choice (AGENTS UI-013, Standard 5 items 2 and 4): one card, one journey: no swap, dim, swell, vanish or fade-in, and
 // pointing over the stack fades nothing (Decisions 46 E2 B and 47 E1).
 //
 // Fails the build when a stack card or the casting card fades:
@@ -17,26 +16,26 @@
 //   - in CastingCard.tsx, a Web Animation on the casting card itself
 //     (`el.animate(...)`) with a keyframe at an opacity other than 1 or
 //     `FLIGHT_END_OPACITY`, or `FLIGHT_END_OPACITY` other than 1;
-//   - in any of the battlefield's code (spec 0238), a stack card or the
+//   - in any of the battlefield's code, a stack card or the
 //     casting card, found by its class, given an opacity other than 1: in its
 //     `style`, by `.style.opacity =` or in a Web Animation's keyframes.
 //
 // Allowed, by name (the standard's own exceptions):
-//   - the see-through over a card you can choose (spec 0068, narrowed by
+//   - the see-through over a card you can choose (narrowed by
 //     0174 and 0179: never over a stack card): `.gs-cast.gs-cast-see` and the
 //     `.gs-cast` opacity transition that takes it there;
-//   - the countered card's grey ash (Decision 46 E5 A) and the embers, cost
+//   - the countered card's grey ash (the owner's choice) and the embers, cost
 //     line and turning flash are parts round the card, not the card, and are
 //     not selected here (`.bf-mote*`, `.gs-cast-embers`, `.gs-cast-cost`,
 //     `.gs-cast-flash`);
 //   - a stack card whose own flying copy is the one drawn (stackViews.tsx
 //     `hiddenStack`, opacity 0): one card, never two.
 //
-// PENDING lists what the scan found on the tree when it was written (spec
-// 0209, 2026-12-15), reported to the owner and not yet decided: each is
+// PENDING lists what the scan found on the tree when it was written
+// , reported to the owner and not yet decided: each is
 // printed as a warning, not a failure, and the self-test fails once one no
 // longer exists, so the list only shrinks. A new fade is a failure.
-// Spec 0216 (Phase 12 Decision 91 Q1, Canvas 38, owner 2026-12-17) emptied
+// Spec 0216 (the owner's choice) emptied
 // it: all six went solid (F1 the stack card slides in, F2 switches at once,
 // F3 and F4 rise solid, F5 and F6 glide to the owner's graveyard or exile
 // tile). The self-test plants each of the six as it was and fails unless it
@@ -82,8 +81,8 @@ export function opacityOf(value) {
     return m ? Number(m[1]) / (m[2] ? 100 : 1) : null;
 }
 /**
- * Found 2026-12-15 (spec 0209), reported, awaiting the owner: "<file> |
- * <selector or marker> | <kind>". Empty since spec 0216 (Decision 91): it
+ * Found 2026-12-15, reported, awaiting the owner: "<file> |
+ * <selector or marker> | <kind>". Empty since spec 0216 (the owner's choice): it
  * only shrinks, so it stays empty.
  */
 export const PENDING = Object.freeze([]);
@@ -231,7 +230,7 @@ export function checkCastingCard(file, text, times = text) {
 }
 
 /**
- * Spec 0238 -- a stack card or the casting card faded by the code: its
+ * A stack card or the casting card faded by the code: its
  * `style`, `.style.opacity =`, or the keyframes of `.animate()` on it. The
  * card is known by a class in the text: the JSX element's own className, or
  * the selector the element was found with (followed through one `const`).
@@ -418,7 +417,7 @@ function selfTest() {
         "the floating card fading",
     );
     expect(sheet("/* .bf-stack-slot { opacity: 0; } */\n"), 0, "a comment");
-    // Spec 0238 (deep dive 3 B3): the dim as it is really written today.
+    // The dim as it is really written today.
     const dim = (v) => sheet(`.bf-stack-card {\n  ${v};\n}\n`);
     expect(dim("opacity: var(--o-60)"), 1, "a dim by its name");
     expect(dim("opacity: 60%"), 1, "a dim as a percentage");
@@ -478,7 +477,7 @@ function selfTest() {
         1,
         "a flight that ends faded",
     );
-    // Spec 0216 (Decision 91 Q1) -- the six fades spec 0209 found, each
+    // The owner's choice: the six fades spec 0209 found, each
     // planted as it was on the tree: every one is caught again.
     const sixKeyframes = fadingKeyframes([
         "@keyframes bf-stack-in {\n  from {\n    opacity: 0;\n    translate: 24px 0;\n  }\n}\n",

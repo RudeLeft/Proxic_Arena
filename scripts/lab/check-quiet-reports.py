@@ -1,4 +1,4 @@
-"""No report window for what the animation showed -- spec 0109, item 7 (owner 2026-11-20, canvas "7" A).
+"""No report window for what the animation showed (owner 2026-11-20, canvas "7" A).
 
     python -I scripts/lab/check-quiet-reports.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -9,7 +9,7 @@ sees it, nothing was hidden and it was the effect's one visible result
 (ActionReports#quiet). The play log keeps a line, and the board shows the
 move (its `moves`), for both seats.
 
-F-0109-C -- no window, for either seat; a play-log line naming the card,
+No window, for either seat; a play-log line naming the card,
 for both; the move on both seats' boards:
 
   mist-raven     Bob's Mist Raven's trigger returns Alice's Grizzly Bears to
@@ -24,7 +24,7 @@ for both; the move on both seats' boards:
                  there was never a report; a control change is no Kind.CONTROL,
                  which is Mindslaver's turn)
 
-F-0109-D -- the window stays (one of the five tests fails):
+The window stays (one of the five tests fails):
 
   griptide       Bob's Griptide puts Alice's Bears on top of her library
                  (test 2: a library can't be seen): "Bob put your Grizzly Bears
@@ -38,7 +38,7 @@ F-0109-D -- the window stays (one of the five tests fails):
                  Bears in answer: the Bolt fizzles and both read "... did
                  nothing" (test 5: a non-event; a fizzle keeps its window)
 
-F-0109-E -- no report taken away carried a hidden fact: in every quiet
+No report taken away carried a hidden fact: in every quiet
 scenario each seat's own board (`moves`) shows the card's move, and it went
 where that seat may see it (a hand, a graveyard, the battlefield), never
 into a library or face down. griptide is the bite: with test 2 removed it
@@ -268,7 +268,7 @@ def fizzle():
 
 
 SCENARIOS = {
-    # F-0109-C: no window.
+    # No window.
     "mist-raven": dict(at_alices_bears("Mist Raven", "Island", [("Island", 30), ("Mist Raven", 30)], 4),
                        quiet=True, to="hand", logged=r"Grizzly Bears returned to <1>'s hand"),
     "unsummon": dict(at_alices_bears("Unsummon", "Island", [("Island", 30), ("Unsummon", 30)], 1),
@@ -282,7 +282,7 @@ SCENARIOS = {
                            quiet=True, to="battlefield", control=True,
                            # No line for the control change itself: the cast names its target.
                            logged=r"cast Act of Treason targeting <1>'s Grizzly Bears"),
-    # F-0109-D: the window stays.
+    # The window stays.
     "griptide": dict(at_alices_bears("Griptide", "Island", [("Island", 30), ("Griptide", 30)], 4),
                      to="library", said={1: r"^Bob put your Grizzly Bears on top of your library\.$"}),
     "untargeted": dict(at_alices_bears("Evacuation", "Island", [("Island", 30), ("Evacuation", 30)], 5),
@@ -368,13 +368,13 @@ def judge(name, g, w, st):
         found[f"log{seat}"] = [line for line in log if "Grizzly Bears" in line][-4:]
         want = (sc.get("said") or {}).get(seat)
         if sc.get("quiet"):
-            # F-0109-C: no window for anyone.
+            # No window for anyone.
             if told:
                 problems.append(f"seat {seat}: no report window for {sc['card']}: {found[f'told{seat}']}")
             # The play log keeps its line, for both seats.
             if not any(re.search(sc["logged"], line) for line in log):
                 problems.append(f"seat {seat}: the play log says {sc['logged']!r}: {found[f'log{seat}']}")
-            # F-0109-E: the move is on this seat's own board, somewhere it may see.
+            # The move is on this seat's own board, somewhere it may see.
             if sc.get("control"):
                 if seat not in st["control"]:
                     problems.append(f"seat {seat}: its board never showed the Bears under Bob's control")

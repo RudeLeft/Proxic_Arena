@@ -1,4 +1,4 @@
-"""Measure what Phase 6 still owes — PHASE_06 §6.105, §6.106.
+"""Measure what Phase 6 still owes
 
 The rest of this phase is a loop: play, find the interaction Forge
 wants that the adapter cannot represent, implement it, repeat. That

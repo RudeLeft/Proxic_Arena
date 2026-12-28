@@ -37,7 +37,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0275 (Phase 13 step 6) -- the deck column's check against a real
+ * The deck column's check against a real
  * PostgreSQL, the test card file as the live card list and a fixed deck
  * rules document as the engine's. The page's warnings and the server's
  * refusals agree word for word on a fixed set of decks: each deck goes
@@ -223,7 +223,7 @@ class WorkingDeckCheckTest {
         }
         val shown = check.check(decks.getValue("101 cards")).reasons.map { it.text }
         assertEquals(listOf("Open Format allows at most 100 cards. This deck has 101."), shown)
-        // Spec 0298 (F-0298-H): the size it missed comes with the reason, and with no other.
+        // The size it missed comes with the reason, and with no other.
         val limits = decks.mapValues { (_, lines) -> check.check(lines).reasons.map { it.limit } }
         assertEquals(listOf(60, null), limits["41 cards and five copies"])
         assertEquals(listOf(100), limits["101 cards"]!!.filterNotNull())
@@ -342,7 +342,7 @@ class WorkingDeckCheckTest {
     }
 
     @Test
-    fun `spec 0294 -- a token wears the picture picked for it, in the check, in Deck Depot and in a copy`() {
+    fun `a token wears the picture picked for it, in the check, in Deck Depot and in a copy`() {
         val krenko = printingOf("Krenko, Mob Boss")
         // The test cards have one Goblin token: a second printing of it.
         sql(
@@ -423,7 +423,7 @@ class WorkingDeckCheckTest {
         }
     }
 
-    /** Spec 0287: each card of a deck in the live list, by its name. */
+    /** Each card of a deck in the live list, by its name. */
     private fun named(
         quantity: Int,
         name: String,
@@ -445,7 +445,7 @@ class WorkingDeckCheckTest {
     }
 
     @Test
-    fun `spec 0287 -- the format check says what to fix, by Scryfall's own lists`() {
+    fun `the format check says what to fix, by Scryfall's own lists`() {
         val commander =
             formatOf(
                 "commander",
@@ -494,7 +494,7 @@ class WorkingDeckCheckTest {
     }
 
     @Test
-    fun `spec 0287 -- what the format check can't know, it says`() {
+    fun `what the format check can't know, it says`() {
         val limited = formatOf("tlr", named(1, "Mountain"), WorkingLine(1, "No Such Card"))
         assertEquals(emptyList(), limited.problems)
         assertEquals(

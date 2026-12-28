@@ -38,10 +38,10 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0056 — an update waits for games to finish: the launcher refuses
- * a new game while "Update waiting" is on (F-0056-A), and a server that
+ * An update waits for games to finish: the launcher refuses
+ * a new game while "Update waiting" is on, and a server that
  * stops under a game tells its players and ends it as the server was
- * updated, never a result (F-0056-C's list, F-0056-D). Split from
+ * updated, never a result ('s list). Split from
  * MatchLauncherTest, which detekt found large enough; the same harness.
  */
 class UpdateWaitsForGamesTest {
@@ -163,7 +163,7 @@ class UpdateWaitsForGamesTest {
         }
 
     /**
-     * F-0056-A — with "Update waiting" on, a game cannot start; with it off
+     * With "Update waiting" on, a game cannot start; with it off
      * again, the same room starts at once. Refused BEFORE the claim, so the
      * setup is still there to launch: nothing has to be prepared again.
      */
@@ -195,7 +195,7 @@ class UpdateWaitsForGamesTest {
     }
 
     /**
-     * F-0056-C, F-0056-D — a game being played is listed for the Admin page
+     * A game being played is listed for the Admin page
      * (who, which turn); when the server stops under it, its players are
      * told first, then it ends as SERVER_RESTARTED with NO result, the room
      * comes back and the worker is gone.
@@ -257,7 +257,7 @@ class UpdateWaitsForGamesTest {
             assertIs<WorkerStart.Running>(runtime.beginBlocking(launched.match))
             val pid = kotlin.test.assertNotNull(ImpostorWorker.pidOf(heard), "the impostor never started")
 
-            // F-0056-C — the Admin page's list: this game, and its turn once a board said it.
+            // The Admin page's list: this game, and its turn once a board said it.
             val deadline = System.currentTimeMillis() + 30_000
             while (System.currentTimeMillis() < deadline && runtime.games.firstOrNull()?.turn != 3) {
                 Thread.sleep(50)
@@ -267,7 +267,7 @@ class UpdateWaitsForGamesTest {
             assertEquals(listOf("RudeLeft", "Pat"), game.match.participants.map { it.displayName })
             assertEquals(3, game.turn)
 
-            // F-0056-D — the stop.
+            // The stop.
             val told = mutableListOf<UUID>()
             assertEquals(1, runtime.stopAll { match -> told += match.matchId })
 
@@ -430,7 +430,7 @@ class UpdateWaitsForGamesTest {
     }
 
     /**
-     * Spec 0146 — the safety net, through the real runtime and a real
+     * The safety net, through the real runtime and a real
      * process: told to stop while a game runs, the server switches the
      * hold on and waits (here a 1-second cap; 2 hours in production) before
      * spec 0056's stop. With no wait set, it stops at once as before.

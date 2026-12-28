@@ -6,7 +6,7 @@ import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
 
 /**
- * Spec 0118 -- a request body sent with no declared length (chunked), in
+ * A request body sent with no declared length (chunked), in
  * pieces, the way a client that leaves out `Content-Length` sends it.
  */
 class ChunkedBody(

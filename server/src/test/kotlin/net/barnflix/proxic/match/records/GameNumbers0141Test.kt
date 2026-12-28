@@ -17,13 +17,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /**
- * Spec 0141 (F-0141-B) -- the four board counts behind the five new badges
+ * The four board counts behind the five new badges
  * (Pacifist, Board Wipe, Mana Screwed, Domain, Mana Flooded), from recorded
  * Mechanics Lab games (protocol/fixtures/numbers/board-*.jsonl, cut from the
  * Lab's wipes-wrath, combat-choices trample-two-blockers and player-state
  * traces), both seats' boards handed to the real routing as the pump does:
  * each counted once, though every board is on both seats' streams; and
- * nothing hidden read or kept (as F-0136-D).
+ * nothing hidden read or kept (as ).
  */
 class GameNumbers0141Test {
     private val alice = UUID.randomUUID()
@@ -66,22 +66,22 @@ class GameNumbers0141Test {
     }
 
     @Test
-    fun `F-0141-B Wrath of God -- fifteen creatures died at once, nobody attacked, six and five Forests`() {
+    fun `Wrath of God -- fifteen creatures died at once, nobody attacked, six and five Forests`() {
         assertEquals(mapOf(1 to listOf(0, 15, 6, 1), 2 to listOf(0, 15, 5, 1)), played("board-wipe-wrath"))
     }
 
     @Test
-    fun `F-0141-B a trampling attack -- Alice attacked in one turn, Bob never, two creatures died at once`() {
+    fun `a trampling attack -- Alice attacked in one turn, Bob never, two creatures died at once`() {
         assertEquals(mapOf(1 to listOf(1, 2, 7, 1), 2 to listOf(0, 2, 6, 1)), played("board-combat-trample"))
     }
 
     @Test
-    fun `F-0141-B mixed lands -- three basic land types for Alice, two for Bob`() {
+    fun `mixed lands -- three basic land types for Alice, two for Bob`() {
         assertEquals(mapOf(1 to listOf(1, 0, 6, 3), 2 to listOf(0, 0, 6, 2)), played("board-player-state"))
     }
 
     @Test
-    fun `F-0141-B each counted once -- either seat's boards alone give the same counts`() {
+    fun `each counted once -- either seat's boards alone give the same counts`() {
         for (name in GAMES) {
             val both = played(name)
             assertEquals(both, fromSeat(name, 1), "$name: seat 1's boards alone")
@@ -125,7 +125,7 @@ class GameNumbers0141Test {
     }
 
     /**
-     * F-0141-B's hidden half -- Alice's own face-down permanent (her board
+     * 's hidden half -- Alice's own face-down permanent (her board
      * carries its real card: here, a land with every basic type), a hand, a
      * library and an exiled card with land types, and an "attacker" id that is
      * a hand card: the counts equal those of the same board as Bob sees it
@@ -133,7 +133,7 @@ class GameNumbers0141Test {
      * tally keeps no card id.
      */
     @Test
-    fun `F-0141-B nothing hidden is read or kept`() {
+    fun `nothing hidden is read or kept`() {
         val forest = """{"id":"card:1","seat":1,"types":"Basic Land - Forest"}"""
         val everyBasic = "Land - Plains Island Swamp Mountain Forest"
         val realFaceDown = """{"id":"card:2","seat":1,"faceDown":true,"name":"Hidden","types":"$everyBasic"}"""

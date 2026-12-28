@@ -17,14 +17,14 @@ import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0284 (Phase 13 P13-11; Decision 161) -- the Deck Builder's deck tabs:
+// The owner's choice (Phase 13 P13-11): the Deck Builder's deck tabs:
 // which working decks a player has open, in order (V056__deck_tabs.sql), and
 // Make a copy from a tab's menu. Closing a tab only puts its deck away.
 
 class WorkingDeckTabs(
     private val dataSource: DataSource,
 ) {
-    /** Spec 0284 -- the player's open tabs, in order; every other deck of theirs is put away. */
+    /** The player's open tabs, in order; every other deck of theirs is put away. */
     fun open(
         owner: UUID,
         ids: List<UUID>,
@@ -49,7 +49,7 @@ class WorkingDeckTabs(
         Unit
     }
 
-    /** Spec 0284 -- Make a copy: the same cards under the next free name, from no Deck Depot deck. */
+    /** Make a copy: the same cards under the next free name, from no Deck Depot deck. */
     fun copy(
         owner: UUID,
         id: UUID,
@@ -78,7 +78,7 @@ data class TabsRequest(
 
 private const val MAX_TABS = 500
 
-/** Spec 0284 -- the deck tabs. */
+/** The deck tabs. */
 internal fun Route.tabRoutes(desk: WorkingDesk) {
     put("/tabs") {
         val owner = callerId()

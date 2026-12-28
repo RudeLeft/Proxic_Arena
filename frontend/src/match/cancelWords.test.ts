@@ -24,7 +24,7 @@ describe("what Cancel says", () => {
         copies: null,
       }).sub,
     ).toBe("It goes back to your graveyard. Nothing is spent.");
-    // Spec 0255: a zone too long for the button's line is said short there.
+    // A zone too long for the button's line is said short there.
     expect(
       cancelWords({
         name: "Faithless Looting",

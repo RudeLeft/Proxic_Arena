@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fetchAuthState, isSessionExpired, login } from "./auth";
 
 /**
- * Authentication client — PHASE_03 §3.68, §3.72, §3.74.
+ * Authentication client
  */
 
 function respondWith(status: number, body: unknown, headers: Record<string, string> = {}) {
@@ -16,7 +16,7 @@ function respondWith(status: number, body: unknown, headers: Record<string, stri
   ) as unknown as typeof fetch;
 }
 
-describe("fetchAuthState (§3.72)", () => {
+describe("fetchAuthState", () => {
   it("reports an authenticated user", async () => {
     const state = await fetchAuthState(
       respondWith(200, {
@@ -29,7 +29,7 @@ describe("fetchAuthState (§3.72)", () => {
   });
 
   it("reports anonymous without erroring", async () => {
-    // §3.49 — the server answered 200 with authenticated:false (since
+    // The server answered 200 with authenticated:false (since
     // 2026-10-24 it answers an empty 204; both read as signed out). A
     // page that treated this as an error would show "broken"
     // instead of a login form.
@@ -57,7 +57,7 @@ describe("login", () => {
   });
 
   it("passes the server's own message through, inventing nothing", async () => {
-    // §3.44 — the server never says "no such user", and the page
+    // The server never says "no such user", and the page
     // must not add it. A helpful-looking client-side message would
     // reintroduce the enumeration oracle the server avoids.
     const result = await login(
@@ -83,7 +83,7 @@ describe("login", () => {
   });
 });
 
-describe("isSessionExpired (§3.74)", () => {
+describe("isSessionExpired", () => {
   it("recognises a 401 and nothing else", () => {
     expect(isSessionExpired(new Response("", { status: 401 }))).toBe(true);
     // 403 is a CSRF or permission failure: the session is fine and

@@ -1,4 +1,4 @@
-// Spec 0275 (Phase 13 step 6, Decision 151, Canvas 78) -- the Deck Builder's
+// The owner's choice: the Deck Builder's
 // deck column by real clicks, as the administrator RudeLeft: a 101-card deck
 // warned at once and refused by Put in Deck Depot in the same words, left in
 // the builder; five Lightning Bolts' red mark on its line; two Krenkos' gold
@@ -192,7 +192,7 @@ test.beforeAll(() => {
     type: "Token Creature — Goblin",
     kind: "token",
   });
-  // Another printing of it, and a card of the same name, which is no token (spec 0294).
+  // Another printing of it, and a card of the same name, which is no token.
   printing({
     name: "Goblin",
     set: "e75b",
@@ -481,7 +481,7 @@ test("two Krenkos only warn; Brisela, the Role sheet, the Goblin and five faces 
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "brought-with-the-deck");
 
-  // Spec 0294: the Goblin's picture, picked from the token's own two printings, still there on coming back.
+  // The Goblin's picture, picked from the token's own two printings, still there on coming back.
   const change = brought.getByRole("button", { name: "Change Picture" });
   await expect(change).toHaveCount(1);
   await change.click();

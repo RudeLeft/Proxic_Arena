@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the states of a
+ * The owner's choice: the states of a
  * permanent the game did not send before, read from Forge's own state (never
  * a card's name or its rules text, ARCH-006), for the page's state sigils:
  *
@@ -48,10 +48,10 @@ import java.util.Set;
  * a lasting effect (Control Magic) gives it now -- never guessed;</li>
  * <li>monstrous, renowned, suspected, saddled;</li>
  * <li>a Class's level, a chosen colour or creature type, a chosen card
- * name (spec 0196) (known cards only);</li>
+ * name (known cards only);</li>
  * <li>leaves at a set time: unearthed, cast for dash, blitz or warp, or its
  * own end-step trigger that sacrifices or exiles it with no condition.</li>
- * <li>spec 0213 (Decision 87, {@link Lasting}): must block (the attackers and
+ * <li>spec 0213 (the owner's choice: {@link Lasting}): must block (the attackers and
  * the card that did it, public); perpetual changes and a changed text (known
  * cards only).</li>
  * </ul>
@@ -61,7 +61,7 @@ import java.util.Set;
  * the snapshot gets only the ones that say nothing of what the card is
  * ({@link #of} with {@code known} false: no Class level, no chosen colour,
  * type or name). Sent as one {@code states} object, only when the card has one, so
- * the per-card update (P11-D4) sends it only when it changes.
+ * the per-card update sends it only when it changes.
  */
 public final class States {
 
@@ -77,7 +77,7 @@ public final class States {
             return null;
         }
         JsonObject out = new JsonObject();
-        // Spec 0205 (B4-D1) -- each state read on its own: one read Forge
+        // (B4-D1) each state read on its own: one read Forge
         // can't answer loses only its own sigil, said loudly (STUB-002),
         // never every sigil of the card silently, as one catch around them
         // all did.
@@ -93,7 +93,7 @@ public final class States {
                 }
             });
         }
-        // Spec 0213 (Decision 87) -- must block: public, as the requirement
+        // The owner's choice: must block: public, as the requirement
         // was announced (Hunt Down's targets) or is on the battlefield.
         read("mustBlock", card, () -> {
             JsonObject mustBlock = Lasting.mustBlock(card);
@@ -167,7 +167,7 @@ public final class States {
                 if (type != null && !type.isBlank()) {
                     out.addProperty("chosenType", type);
                 }
-                // Spec 0196: the card name it named (Pithing Needle, Meddling
+                // The card name it named (Pithing Needle, Meddling
                 // Mage), announced as it was chosen; known cards only, like the
                 // chosen colour and type.
                 JsonArray names = new JsonArray();
@@ -183,7 +183,7 @@ public final class States {
                     out.add("chosenNames", names);
                 }
             });
-            // Spec 0197 (Decision 69, Canvas 23): a solved Case, a harnessed
+            // The owner's choice: a solved Case, a harnessed
             // card, a battle's protector, and the once-only abilities used.
             read("solved", card, () -> {
                 if (card.isSolved()) {
@@ -208,7 +208,7 @@ public final class States {
                     out.add("onceOnly", once);
                 }
             });
-            // Spec 0213 (Decision 87): its perpetual changes, and the words a
+            // The owner's choice: its perpetual changes, and the words a
             // text change replaced -- known cards only (what they change says
             // what the card is).
             read("perpetual", card, () -> {
@@ -223,7 +223,7 @@ public final class States {
                     out.add("changed", changed);
                 }
             });
-            // Spec 0218 (Phase 12 Decision 92, Q5 A): its stickers, oldest
+            // The owner's choice: its stickers, oldest
             // first, with their sheets -- the name bar's word, the sticker
             // sigil and the close-up's Stickers section. Known cards only.
             read("stickers", card, () -> {
@@ -243,7 +243,7 @@ public final class States {
     public static final java.util.concurrent.atomic.AtomicInteger FAILED = new java.util.concurrent.atomic.AtomicInteger();
 
     /**
-     * Spec 0205 -- one state read; if Forge can't answer it, that sigil is
+     * One state read; if Forge can't answer it, that sigil is
      * left out (a sigil is presentation) and the failure is said on the
      * worker's log, once per state and error, with the card.
      */
@@ -259,14 +259,14 @@ public final class States {
         }
     }
 
-    // --- once-only abilities (spec 0197) ----------------------------------------
+    // --- once-only abilities ----------------------------------------
 
     /** The reminder Forge's scripts put after an exhaust or power-up ability. */
     private static final java.util.regex.Pattern ONCE_REMINDER = java.util.regex.Pattern.compile(
             "\\s*\\((?:Activate|Use) each (?:exhaust|power-up)[^)]*\\)", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /**
-     * Spec 0197 (Decision 69): the card's exhaust and power-up abilities, each
+     * The owner's choice: the card's exhaust and power-up abilities, each
      * {kind, text, used}, or null when none of them is used. Used is Forge's own
      * test for activating it again (SpellAbilityRestriction): its activations
      * this game -- the count lives on this card object, so it starts again when
@@ -460,7 +460,7 @@ public final class States {
         Player owner = card.getOwner();
         Player controller = card.getController();
         if (owner == null || controller == null || owner == controller) {
-            // Spec 0236 (E16) -- back with its owner: that loan is over, and the next has its own card to name.
+            // Back with its owner: that loan is over, and the next has its own card to name.
             Lends.of(card.getGame()).forget(card.getId());
             return null;
         }
@@ -566,13 +566,13 @@ public final class States {
             if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
                 SpellAbility sa = Copies.resolved(game, resolved);
                 recordControl(game, sa);
-                // Spec 0213 -- must block, a text change, a perpetual change: their card.
+                // Must block, a text change, a perpetual change: their card.
                 read("lasting", null, () -> Lasting.resolved(game, sa));
             } else if (event instanceof forge.game.event.GameEventCardChangeZone moved && moved.card() != null) {
                 Lends.of(game).forget(moved.card().getId());
                 Lasting.moved(game, moved.card().getId());
             } else if (event instanceof forge.game.event.GameEventTurnPhase began) {
-                // Spec 0213 -- a step that begins after all was not skipped.
+                // A step that begins after all was not skipped.
                 Lasting.began(game, began.phase(), game.getPhaseHandler().getTurn());
             } else if (event instanceof forge.game.event.GameEventGameRestarted) {
                 Lends.of(game).clear();
@@ -645,7 +645,7 @@ public final class States {
     }
 
     /**
-     * Spec 0205 (B4-D1) -- "Dash", "Blitz" or "Warp" when the card was cast
+     * (B4-D1) "Dash", "Blitz" or "Warp" when the card was cast
      * that way, else Forge's SVar. Measured with a real dash and blitz cast
      * (Gate 9 b4-dash.py): Forge's PermanentEffect first registers the
      * delayed trigger, which marks the card "EndOfTurnLeavePlay" = "AtEOT"

@@ -36,10 +36,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0175 (Phase 12 Standard 4, Decisions 36, 37) -- the worker's half of
+ * The owner's choice: the worker's half of
  * the choosing rules: several picks wait for Done at the count, the picking
  * says how many are needed, and a trigger that must happen offers no Cancel
- * (F-0175-C, F-0175-D). The game itself: scripts/lab/check-pay-picks.py,
+ * . The game itself: scripts/lab/check-pay-picks.py,
  * check-numbers.py and the browser's match-choosing spec.
  */
 class Choosing0175Test {
@@ -108,7 +108,7 @@ class Choosing0175Test {
         return new WrappedAbility(trigger, sa, sa.isOptionalTrigger() ? controller : null);
     }
 
-    /** F-0175-D (Decision 37, Gate 6 I-5) -- no Cancel on a trigger that must happen; a "may" and a spell keep theirs. */
+    /** The owner's choice: no Cancel on a trigger that must happen; a "may" and a spell keep theirs. */
     @Test
     void cancelOnlyWhereBackingOutIsLegal() {
         Game game = game();
@@ -119,7 +119,7 @@ class Choosing0175Test {
         assertFalse(Targets.optionalTrigger(kavu));
 
         WrappedAbility boggart = triggered(card(game, alice, "Boggart Shenanigans"), alice);
-        // Spec 0176 (Decision 53): a may's targets are chosen, its "no" asked when it resolves.
+        // The owner's choice: a may's targets are chosen, its "no" asked when it resolves.
         assertFalse(Targets.targetsCancellable(boggart), "Boggart Shenanigans' trigger: no no at its targets");
         assertTrue(Targets.optionalTrigger(boggart));
 
@@ -129,7 +129,7 @@ class Choosing0175Test {
         assertTrue(Targets.targetsCancellable(null));
     }
 
-    /** F-0175-C (Decision 37) -- several picks wait for Done at the count; one pick is its click. */
+    /** The owner's choice: several picks wait for Done at the count; one pick is its click. */
     @Test
     void severalPicksWaitForDoneAtTheCount() {
         // One pick needed: the click answers.
@@ -145,7 +145,7 @@ class Choosing0175Test {
         assertEquals("picks:done", CostPicks.DONE);
     }
 
-    /** F-0175-B (Decision 36) -- the picking says how many are needed ("1 of 2" in the window). */
+    /** The owner's choice: the picking says how many are needed ("1 of 2" in the window). */
     @Test
     void thePickingSaysHowManyAreNeeded() {
         Game game = game();

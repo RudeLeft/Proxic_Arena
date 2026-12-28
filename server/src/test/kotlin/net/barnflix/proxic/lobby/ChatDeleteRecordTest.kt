@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0158: an administrator's delete of somebody else's line is recorded.
+ * An administrator's delete of somebody else's line is recorded.
  * The record is written with the delete, before anybody's page hears of it,
  * and a page that closes in between does not lose it.
  *

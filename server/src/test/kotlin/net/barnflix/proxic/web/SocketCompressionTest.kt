@@ -17,7 +17,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * PHASE_11 P11-D2 -- permessage-deflate on the sockets.
+ * Permessage-deflate on the sockets.
  *
  * Negative controls throughout: a client that offers nothing gets
  * plain frames (the "proxy drops the header" case), an offer we can't

@@ -1,13 +1,13 @@
-// Spec 0224 (Phase 12 Decision 95 S8, the second analysis, finding 8) -- every
+// The owner's choice (the second analysis, finding 8): every
 // window on the game screen has a catalog entry.
 //
 // A window component is a top-level function in frontend/src/battlefield/*.tsx
 // whose body draws the one window family's shell (`<Tray` or `<Bubble`,
 // GameWindow.tsx). Each must be drawn by an entry in entries.tsx (`<Name`).
-// Spec 0263 (Decision 129 Q6 A): no exception -- the last four (Deal, Sector,
+// The owner's choice: no exception -- the last four (Deal, Sector,
 // Sprocket, Dungeon) have entries, and the PENDING list is gone.
 //
-// Spec 0231 (Decision 99) -- the one shell: a window drawn by `<WindowShell`
+// The owner's choice: the one shell: a window drawn by `<WindowShell`
 // is a window too (the second deep dive found about twelve hand-built windows
 // this test could not see), and so is a function that is not exported.
 // GameWindow.tsx itself (the shell and its two frames) is not a window.
@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gameFiles } from "../../testing/gameFiles";
 
-// An entry's `component: "<Name>"` label is not a drawing of it (spec 0263).
+// An entry's `component: "<Name>"` label is not a drawing of it.
 const ENTRIES = readFileSync(join(__dirname, "entries.tsx"), "utf8").replace(
   /component: "[^"]*"/g,
   "",
@@ -48,12 +48,12 @@ function allWindows(): { file: string; name: string }[] {
     .flatMap(({ name: file, text }) => windowComponents(text).map((name) => ({ file, name })));
 }
 
-describe("F-0224-C · every game window has a catalog entry", () => {
+describe("every game window has a catalog entry", () => {
   it("finds the windows (the reader works on the real files)", () => {
     const names = allWindows().map((w) => w.name);
     for (const known of ["ChoiceWindow", "LookingWindow", "HiddenZoneTray", "StickerWindow"])
       expect(names).toContain(known);
-    // Spec 0231 -- the windows once built by hand, now drawn by the shell.
+    // The windows once built by hand, now drawn by the shell.
     for (const known of [
       "AwayWindow",
       "PauseWindow",
@@ -81,7 +81,7 @@ describe("F-0224-C · every game window has a catalog entry", () => {
       "export function NewWindow() {\n  return <Tray title='x' />;\n}\n" +
       "export function helper() {\n  return 1;\n}\n";
     expect(windowComponents(planted)).toEqual(["NewWindow"]);
-    // Spec 0231 -- a window drawn by the shell, not exported, is found too.
+    // A window drawn by the shell, not exported, is found too.
     expect(
       windowComponents("function Hidden() {\n  return <WindowShell frame='popup' />;\n}\n"),
     ).toEqual(["Hidden"]);

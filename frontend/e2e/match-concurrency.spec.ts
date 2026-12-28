@@ -1,5 +1,4 @@
-// Several matches at once, a crash, and a restart — PHASE_06 P6-AY,
-// P6-AX, P6-AZ.
+// Several matches at once, a crash, and a restart.
 //
 // These need to reach INTO the server container: a crash is a
 // worker killed with SIGKILL, memory is the resident size of each
@@ -192,7 +191,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     for (const pair of all)
       decks.push(await sharedDeck(pair.host, pair.guest, anyPackage()!, pair.guestName));
 
-    // --- P6-AY: launched together, measured ---------------------
+    // --- Launched together, measured ---------------------
     //
     // Startup is the time from Start to the first question of the
     // game: by then Forge has booted, built both decks, constructed
@@ -262,14 +261,14 @@ test("three matches at once stay separate, and one crashing leaves the others pl
       );
       expect(viaOther.status(), "another match's route does not serve this match's art").toBe(404);
       // This match's own route (kept for open pages) still refuses a
-      // non-participant; the picture's own address (spec 0052, owner D1)
+      // non-participant; the picture's own address (the owner's choice)
       // serves any signed-in player.
       const ownRoute = `/api/matches/${ids[0]!.matchId}/assets/${assetId}`;
       const direct = await all[1]!.host.request.get(ownRoute);
       expect(direct.status(), "a non-participant cannot use this match's route").toBe(404);
       expect(src).toBe(`/api/pictures/${assetId}`);
       expect((await all[1]!.host.request.get(src)).status(), "the picture's own address").toBe(200);
-      // The close-up's full scan (AMENDMENT 8): exactly the same rule.
+      // The close-up's full scan: exactly the same rule.
       const fullViaOther = await all[1]!.host.request.get(
         `/api/matches/${otherMatch}/assets/${assetId}?size=full`,
       );
@@ -281,7 +280,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
       leakChecked = true;
     }
 
-    // --- P6-AX: crash one, the others go on ---------------------
+    // --- Crash one, the others go on ---------------------
     //
     // SIGKILL, so the worker gets no chance to say anything. What
     // the server sees is a pipe that closed.
@@ -355,7 +354,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
 });
 
 test("a server restart during a match follows the documented policy", async ({ browser }) => {
-  // P6-AZ. The documented policy (MatchRecovery, §6.157): a match
+  // The documented policy (MatchRecovery): a match
   // that was LAUNCHING or RUNNING when the server went down is
   // FAILED_RUNTIME with SERVER_RESTARTED, its room is given back,
   // and no worker survives — a JVM orphaned by a restart is a

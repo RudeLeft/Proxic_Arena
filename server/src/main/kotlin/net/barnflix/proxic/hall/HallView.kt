@@ -4,7 +4,7 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
-// What GET /api/hall answers — spec 0018. Players by id only: names
+// What GET /api/hall answers. Players by id only: names
 // come from the PLAYERS list the page already has (as spec 0011's
 // STANDINGS do), so a renamed player is renamed here too; since P11-E2
 // their pictures come with the answer (HallView.avatars).
@@ -32,9 +32,9 @@ data class SeasonView(
     val month: String,
     val endsAt: String,
     val places: List<PlaceView>,
-    /** Spec 0141 -- the season's finished games (Past seasons' cards). */
+    /** The season's finished games (Past seasons' cards). */
     val games: Int = 0,
-    /** Spec 0142 -- "2027-01": the season's last month, left out for a one-month season. */
+    /** "2027-01": the season's last month, left out for a one-month season. */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val lastMonth: String? = null,
 )
 
@@ -43,9 +43,9 @@ data class BeltView(
     val holder: String? = null,
     val since: String? = null,
     val defences: Int = 0,
-    /** Spec 0048 -- when the holder must finish a game by. */
+    /** When the holder must finish a game by. */
     val defendBy: String? = null,
-    /** Spec 0048 -- the rule's days, for the Hall's one plain line (3 since spec 0142). */
+    /** The rule's days, for the Hall's one plain line (3 since spec 0142). */
     val idleDays: Int = 0,
 )
 
@@ -62,26 +62,26 @@ data class BadgeView(
     @EncodeDefault(EncodeDefault.Mode.NEVER) val label: String? = null,
 )
 
-/** Spec 0135 -- a player who has a badge, and when they earned it (Regular/Veteran/Centurion: [level] 1-3). */
+/** A player who has a badge, and when they earned it (Regular/Veteran/Centurion: [level] 1-3). */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BadgeHolderView(
     val userId: String,
     val at: String,
-    /** Left out when there is none (spec 0141: every holder is sent, 48 badges). */
+    /** Left out when there is none (every holder is sent, 48 badges). */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val level: Int? = null,
     /** On Fire only: the wins in a row. */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val run: Int? = null,
 )
 
-/** Spec 0135 -- one badge on the wall: who has it, newest first. */
+/** One badge on the wall: who has it, newest first. */
 @Serializable
 data class BadgeWallView(
     val key: String,
     val holders: List<BadgeHolderView>,
 )
 
-/** Spec 0135 -- how far the viewer is towards a badge they do not have yet ("31 / 100"). */
+/** How far the viewer is towards a badge they do not have yet ("31 / 100"). */
 @Serializable
 data class BadgeProgressView(
     val key: String,
@@ -106,7 +106,7 @@ data class RowView(
     val deck: DeckView? = null,
 )
 
-/** Spec 0134 -- a qualifying player's last game this season, as their row's last line says it. */
+/** A qualifying player's last game this season, as their row's last line says it. */
 @Serializable
 data class LastGameView(
     /** "win", "loss" or "draw" */
@@ -122,7 +122,7 @@ data class QualifyingView(
     val userId: String,
     val games: Int,
     val wins: Int,
-    /** Spec 0134 -- a full row: the record, the last five and the last game. */
+    /** A full row: the record, the last five and the last game. */
     val losses: Int = 0,
     val draws: Int = 0,
     /** The last five, oldest first: W, L or D. */
@@ -141,9 +141,9 @@ data class RecordView(
      * season's months, or "now" for a reign still going; empty for none.
      */
     val detail: String,
-    /** Spec 0134 -- when it was set (a run: its last game). */
+    /** When it was set (a run: its last game). */
     val at: String? = null,
-    /** Spec 0134 -- a run's first game. */
+    /** A run's first game. */
     val from: String? = null,
 )
 
@@ -154,7 +154,7 @@ data class RivalryView(
     val aWins: Int,
     val bWins: Int,
     val draws: Int,
-    /** Spec 0141 -- the last game between them: who won (null: a draw), on which turn, and when. */
+    /** The last game between them: who won (null: a draw), on which turn, and when. */
     val lastWinner: String? = null,
     val lastTurn: Int? = null,
     val lastAt: String? = null,
@@ -188,7 +188,7 @@ data class HallView(
     val latest: List<LatestView>,
     val past: List<SeasonView>,
     /**
-     * P11-E2 — each named player's avatar ("avatar-07", or null for the
+     * Each named player's avatar ("avatar-07", or null for the
      * default), for those whose account is active (as the lobby's Players
      * list has them; anybody else shows the default, as before), so the
      * Hall's faces don't wait for the lobby connection. Names still come
@@ -196,12 +196,12 @@ data class HallView(
      */
     val avatars: Map<String, String?> = emptyMap(),
     /**
-     * Spec 0135 -- the badge wall: each badge somebody has, with who and when.
+     * The badge wall: each badge somebody has, with who and when.
      * Its players are not added to [named]: the page draws a holder the
      * answer names nowhere else with the default face.
      */
     val badges: List<BadgeWallView> = emptyList(),
-    /** Spec 0135 -- the viewer's progress towards the badges that count. */
+    /** The viewer's progress towards the badges that count. */
     val progress: List<BadgeProgressView> = emptyList(),
 ) {
     /** Every player this Hall names, by id. */
@@ -210,7 +210,7 @@ data class HallView(
             (listOf(season) + past).forEach { s -> s.places.forEach { add(it.userId) } }
             belt.holder?.let(::add)
             (board + allTime).forEach { add(it.userId) }
-            // Spec 0134: a qualifying row's last opponent is not added here. They
+            // A qualifying row's last opponent is not added here. They
             // played this season, so they are already on the board or qualifying
             // (or, disabled, not sent at all): no new face for the Hall to fetch.
             qualifying.forEach { add(it.userId) }

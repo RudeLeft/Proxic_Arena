@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0261 (Phase 12 Decision 126, Canvas 58 A) -- the stack card's line of
+// The owner's choice: the stack card's line of
 // words goes: a spell aiming at one target, and one aiming at three, show no
 // words under their name bar; what they aim at wears the target pointer and
-// the Next label names it (Decisions 62 and 123, unchanged). What a player
+// the Next label names it (the owner's choice: unchanged). What a player
 // sees, on the real board (TEST-014).
 //
-// F-0261-A  one target and three: no words under the name bar; the pointer on
+// one target and three: no words under the name bar; the pointer on
 //           the front item's targets, a lower item's while it is pointed at;
 //           the Next label names the front item's targets.
 
@@ -91,7 +91,7 @@ const pointed = (c: Element) =>
     .map((slot) => slot.querySelector(".bf-name")!.textContent)
     .sort();
 
-describe("F-0261-A · Decision 126: no line of words on a stack card", () => {
+describe("no line of words on a stack card", () => {
   it("one target and three: nothing under the name bar; the pointer and the Next label say what they aim at", () => {
     const mine = s8.board.battlefield.filter((c) => c.seat === 1).map((c) => c.id);
     expect(mine.length).toBeGreaterThanOrEqual(3);

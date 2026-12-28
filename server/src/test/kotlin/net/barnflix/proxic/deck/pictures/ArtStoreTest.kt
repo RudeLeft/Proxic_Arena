@@ -49,12 +49,12 @@ class ArtStoreTest {
 
     private val root = File("build/test-art-store").apply { mkdirs() }
 
-    // Spec 0165: WebP only; read by a stand-in where `dwebp` is missing (this PC).
+    // WebP only; read by a stand-in where `dwebp` is missing (this PC).
     private val store = ArtStore(root, decoder = StandInWebpDecoder())
 
     private fun file(name: String) = File(root, name).apply { parentFile.mkdirs() }
 
-    /** A WebP (VP8X) header claiming [width] x [height], and nothing after it (spec 0165; a PNG's IHDR before). */
+    /** A WebP (VP8X) header claiming [width] x [height], and nothing after it (a PNG's IHDR before). */
     private fun headerOnly(
         width: Int,
         height: Int,
@@ -103,7 +103,7 @@ class ArtStoreTest {
     }
 
     /**
-     * F-0241-G (C33) -- one picture sent many times at once: every send
+     * One picture sent many times at once: every send
      * stores it. They shared the name of the half-written file, so one could
      * move another's into place, or find its own gone.
      */
@@ -123,7 +123,7 @@ class ArtStoreTest {
                                 store.store(card, "Card.webp")
                             }
                         }.map { it.get(60, TimeUnit.SECONDS) }
-                // Spec 0276: seen failing once on CI (51278485028), not reproduced; the
+                // Seen failing once on CI (51278485028), not reproduced; the
                 // failure now names what every sender got.
                 results.forEach { assertIs<ArtResult.Ok>(it, "round $round: $results") }
                 val sha = (results.first() as ArtResult.Ok).art.sha256

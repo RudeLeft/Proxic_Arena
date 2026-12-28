@@ -49,7 +49,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0246 -- no whole email address in the server's log. The lines are
+ * No whole email address in the server's log. The lines are
  * read as the server writes them: through logback.xml's own STDOUT encoder,
  * exceptions and all, and as a player's report would carry them.
  */

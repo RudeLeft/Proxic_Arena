@@ -88,7 +88,7 @@ export function GhostCard({
         pulled.cancel();
       };
     }
-    // Spec 0074: its whole movement, worked out already (graves.ts).
+    // Its whole movement, worked out already (graves.ts).
     if (ghost.own) {
       const run = element.animate(ghost.own.frames, {
         duration: ghost.own.duration,
@@ -98,7 +98,7 @@ export function GhostCard({
       });
       element.classList.add("bf-moving");
       run.onfinish = done;
-      // Spec 0079: and the card inside it turning (Clone's old face, flipping away).
+      // And the card inside it turning (Clone's old face, flipping away).
       const card = ghost.inner ? element.querySelector<HTMLElement>(SLOT_CARD) : null;
       const turn =
         ghost.inner && card && typeof card.animate === "function"
@@ -115,9 +115,9 @@ export function GhostCard({
         turn?.cancel();
       };
     }
-    // Phase 10 A-00: Glide to where it went -- first showing it was
-    // defeated or exiled (A-04, A-05), in the same animation. Spec 0073:
-    // out of a pile, it peels off the top first.
+    // Glide to where it went -- first showing it was
+    // defeated or exiled (A-04, A-05), in the same animation.
+    // Out of a pile, it peels off the top first.
     const fated = ghost.fate
       ? ghost.peel
         ? peelFrames(
@@ -133,7 +133,7 @@ export function GhostCard({
           )
         : fateFrames(ghost.fate, ghost.box, ghost.to, cardW, cardH, ghost.origin, ghost.toOrigin)
       : null;
-    // Spec 0073: a token grows out of its source, then Glides to its pile;
+    // A token grows out of its source, then Glides to its pile;
     // a card out of the other player's hidden hand turns face up on the way.
     const made = ghost.token
       ? tokenFrames(ghost.box, ghost.to, cardW, cardH, ghost.toOrigin, ghost.spread)
@@ -179,7 +179,7 @@ export function GhostCard({
           (returned ? RETURN_MS : made ? TOKEN_MS : ghost.chained ? PULL_MS : MOVE_MS),
         easing: "linear",
         delay: ghost.delay,
-        // Spec 0073: one waiting under its pile is unseen until it starts.
+        // One waiting under its pile is unseen until it starts.
         fill: ghost.waits ? "forwards" : "both",
       },
     );
@@ -187,7 +187,7 @@ export function GhostCard({
     animation.onfinish = done;
     // A-13: killed in a fight -- its moves in the fight, on its card, first.
     const card = ghost.fight ? element.querySelector<HTMLElement>(SLOT_CARD) : null;
-    // Spec 0184 (E5 A) -- the resolved spell lifting off the stack while its
+    // The resolved spell lifting off the stack while its
     // spark runs, and settling as it lands (its card inside: transform only).
     const lifted =
       ghost.lift && typeof element.querySelector === "function"
@@ -235,7 +235,7 @@ export function GhostCard({
     // Runs once: a ghost goes where it was sent when it appeared.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // Spec 0091 Amendment 1 -- unseen until the casting card flying onto its
+  // Unseen until the casting card flying onto its
   // spot has landed (made after its own movement, so it wins until then).
   useLayoutEffect(() => {
     const element = ref.current;
@@ -268,11 +268,11 @@ export function GhostCard({
         ...(ghost.fate
           ? { ["--fx-delay" as string]: `${ghost.delay + (ghost.peel ? PEEL_MS : 0)}ms` }
           : {}),
-        // Spec 0074: a countered spell's ash rises as the beam strikes it;
+        // A countered spell's ash rises as the beam strikes it;
         // an exiled card's light as it rises.
         ...(ghost.ash ? { ["--fx-delay" as string]: `${ghost.delay + STRIKE_MS}ms` } : {}),
         ...(ghost.motes ? { ["--fx-delay" as string]: `${ghost.delay}ms` } : {}),
-        // Spec 0079: a copy's gold motes as it ends; a fizzled spell's smoke.
+        // A copy's gold motes as it ends; a fizzled spell's smoke.
         ...(ghost.gold || ghost.smoke
           ? { ["--fx-delay" as string]: `${ghost.delay + (ghost.fxAt ?? 0)}ms` }
           : {}),
@@ -287,12 +287,12 @@ export function GhostCard({
       data-bundled={ghost.bundled ? "true" : undefined}
     >
       {ghost.turn === "back" ? (
-        // Spec 0073 -- the other player's card back, as their fan draws it.
+        // The other player's card back, as their fan draws it.
         <div className="bf-card bf-opp-hand">
           <img className="bf-opp-back" src={cardBack} alt="" draggable={false} />
         </div>
       ) : ghost.stack ? (
-        // Amendment 13 (item 13) -- as it was on the stack.
+        // As it was on the stack.
         <div className={`bf-card bf-stack-card bf-look-artifact${ghost.stack.whose}`}>
           <SharpCard low={ghost.stack.low} high={ghost.stack.high} className="bf-stack-whole" />
           {ghost.returning?.back && <ReturnBack />}

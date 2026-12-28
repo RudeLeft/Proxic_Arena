@@ -1,4 +1,4 @@
-// Spec 0176 (Phase 12 Standard 4 step 3; Decisions 36, 38, 40, 41, 53) -- the
+// The owner's choice: the
 // rest of clicks and choices, in a real game page on the real server, with
 // real mouse clicks and real keys (TEST-003):
 //
@@ -56,7 +56,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    // Spec 0271 -- three land names in the guest's hand, every game.
+    // Three land names in the guest's hand, every game.
     await startAMatch(host, guest, deck, {
       deal: { guest: { hand: ["Plains", "Island", "Swamp"] } },
     });
@@ -141,7 +141,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       expect(g.answers[n - 1]!["actionId"]).toBe(actionId);
     };
 
-    // 1. A wrong click (Decision 40): the first card picked, the second can't
+    // 1. A wrong click (the owner's choice): the first card picked, the second can't
     // be targeted -- it shakes, then the game's reason at it; nothing sent.
     const hexproof = "Hexproof: your spells and abilities can't target it.";
     twoTargets([ids[0]!], [], { unavailable: { [ids[1]!]: hexproof, [ids[2]!]: hexproof } });
@@ -168,14 +168,14 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     await guest.screenshot({ path: join(SHOTS, "1b-guest-wrong-click-reason.png") });
     await expect(note).toHaveCount(0, { timeout: 6_000 });
 
-    // 2. Take-back (Decision 36): the chosen card clicked again.
+    // 2. Take-back (the owner's choice): the chosen card clicked again.
     expect(await realClick(guest, card(guest, ids[0]!))).toBe(true);
     await answered(1, `unpick:${ids[0]}`);
     twoTargets([], [target(0), target(1), target(2)]);
     await expect(guest.locator(".bf-gem")).toHaveCount(0, QUICK);
     await shot(guest, join(SHOTS, "2-guest-target-taken-back.png"));
 
-    // 3. Enter and Esc (Decision 41): no number key; Enter presses the gold Done.
+    // 3. Enter and Esc (the owner's choice): no number key; Enter presses the gold Done.
     const them = `player:${h.seat}`;
     twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
     await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with 2 Targets", QUICK);
@@ -192,7 +192,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       options: [target(2), cancel],
     });
     const actCancel = guest.locator(".gs-act-cancel");
-    // Spec 0255: short on the button; the card and the whole sentence in its note.
+    // Short on the button; the card and the whole sentence in its note.
     await expect(actCancel).toContainText(/Cancel\s*Back to your hand \(Esc\)/i, QUICK);
     await expect(actCancel).toHaveAttribute("data-hover-note", "Cancel Shock");
     await expect(actCancel).toHaveAttribute(
@@ -203,7 +203,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     await guest.keyboard.press("Escape");
     await answered(3, "target:cancel");
 
-    // 4. A may (Decision 53): its target with no "no"; then one window as it
+    // 4. A may (the owner's choice): its target with no "no"; then one window as it
     // resolves, named for the effect, Esc its decline.
     ask({
       kind: "chooseTargetsFor",

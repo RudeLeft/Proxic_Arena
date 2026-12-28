@@ -26,7 +26,7 @@ export function idleText(lastActivityAt: string, now: number): string {
 }
 
 /**
- * Spec 0054, 0115 (W3-035) — when an idle room closes on its own: "closes
+ * When an idle room closes on its own: "closes
  * in 2 hours", "closes in 15 min", and "closes now", never "closes in now".
  */
 export function closesText(now: number, clearsAt: string): string {
@@ -36,7 +36,7 @@ export function closesText(now: number, clearsAt: string): string {
 }
 
 /**
- * Spec 0115 (W3-009, W3-017) — after Force Close, the page's own sentence;
+ * After Force Close, the page's own sentence;
  * the server's `detail` is never pasted in. A room in a game says so, and
  * who was told: the [players] who were in it.
  */

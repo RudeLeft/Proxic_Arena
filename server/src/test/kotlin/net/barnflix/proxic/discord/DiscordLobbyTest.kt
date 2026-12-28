@@ -232,7 +232,7 @@ class DiscordLobbyTest {
 
                 closeRoom(me, roomId)
                 voiceWhere { it["tables"]!!.jsonArray.isEmpty() }!!
-                // Spec 0156 Amendment 1: the host's Close room deletes the
+                // The host's Close room deletes the
                 // channel at once (the pass it asks for), not after the minute
                 // other closes keep. Ten seconds is well inside that minute.
                 val until = System.nanoTime() + 10_000_000_000

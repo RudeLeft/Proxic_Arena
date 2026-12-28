@@ -99,15 +99,15 @@ export function playMoves(
 
   const pulls: { key: string; from: Point; to: Point }[] = [];
   const flips: Ghost[] = [];
-  // Phase 10 A-10 -- the cards merged into a permanent this update, each
+  // The cards merged into a permanent this update, each
   // played by its merge (not a Glide to exile, not a stack card resolving).
   const merged = new Set<string>();
   const fused: Fusion[] = [];
-  // Phase 10 A-00 -- the same card, somewhere new (a tap, a row
+  // The same card, somewhere new (a tap, a row
   // re-centring, a stolen creature crossing the table): Glide there,
   // not the old straight CSS slide. A pointed-at hand card rising is
   // not a journey: its quick CSS settle stays.
-  // Spec 0072, item 1 -- the other player cast from their hidden hand:
+  // The other player cast from their hidden hand:
   // the back at `handLeft` rose to the middle (the casting card starts
   // there), so each back after it takes the place of the one after it
   // and the fan closes on the gap -- not its last back vanishing.
@@ -116,7 +116,7 @@ export function playMoves(
       const [, seat, index] = id.split(":");
       if (Number(index) >= gap) return before.at.get(`hidden-hand:${seat}:${Number(index) + 1}`);
     }
-    // Spec 0074: their discards left the middle of the fan; it closes.
+    // Their discards left the middle of the fan; it closes.
     if (discardGap !== null && isBack(id)) {
       const [, seat, index] = id.split(":");
       if (Number(index) >= discardGap)
@@ -124,12 +124,12 @@ export function playMoves(
     }
     return before.at.get(id);
   };
-  // Spec 0080 (Q1 A) -- flickered (Ephemerate): Banished (A-05) to its
+  // Flickered (Ephemerate): Banished (A-05) to its
   // exile, then risen and shown (0074) straight back to its place. Once
   // per board: pointing at a card re-runs this.
   const flickering =
     survive && survive.key !== playedFlickers.current ? survive.flickers : undefined;
-  // Spec 0095 -- what each card is playing, read once for the whole
+  // What each card is playing, read once for the whole
   // table (the first time a card has to glide) instead of once per card
   // between the animations this loop starts: asking each card in turn
   // made the browser work out every style again for each.
@@ -202,7 +202,7 @@ export function playMoves(
       landAt.set(item.id, start + SHOW_MS);
       continue;
     }
-    // A-10 (owner 2026-11-06, Amendment 13): two cards become one -- the
+    // A-10 (the owner's choice): two cards become one -- the
     // table dims, both are pulled together and slam at the merged card's
     // spot, a flash with sparks and a ring, and the merged card rises
     // out of the light and settles. Its new face is NOT also flipped
@@ -310,7 +310,7 @@ export function playMoves(
       item.drawn.table &&
       oldFace &&
       (oldFace.faceDown !== item.drawn.faceDown ||
-        // Spec 0083 (15 A): a Room's door unlocking renames it; only that
+        // A Room's door unlocking renames it; only that
         // door opens (RoomDoors), the card does not turn over.
         (oldFace.name !== item.drawn.name && !(oldFace.room && item.drawn.room)))
     ) {
@@ -340,14 +340,14 @@ export function playMoves(
       Math.abs(was.box.y - item.box.y) < 0.5 &&
       Math.abs(was.box.scale - item.box.scale) < 0.001 &&
       was.box.rotation === item.box.rotation;
-    // A hand card pointed at rises on its own (CSS); played, it glides (spec 0256).
+    // A hand card pointed at rises on its own (CSS); played, it glides.
     const inHand = !item.drawn.table && !before.drawn.get(item.id)?.table;
     if (same || (inHand && (item.id === pointed || before.pointed === item.id))) continue;
     const element = elements.current.get(item.id);
     if (!element || typeof element.animate !== "function") continue;
     // Still gliding from the last board: set off from where it is now.
     const moving = animationsOf(element).some((a) => a.playState === "running" && a.id !== "fight");
-    // Spec 0072: a back closing the gap sets off from the place of the
+    // A back closing the gap sets off from the place of the
     // back after it (the CSS transition the new place just started says
     // nothing about that).
     const start = moving && was === before.at.get(item.id) ? placedNow(element) : null;
@@ -398,7 +398,7 @@ export function playMoves(
       continue;
     }
     const { delay, duration } = pace(item.id);
-    // Spec 0074: a hand closes on its discards as they lift, not before.
+    // A hand closes on its discards as they lift, not before.
     const closing =
       item.origin === HAND_ORIGIN
         ? closeAt.get("viewer")

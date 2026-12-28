@@ -130,23 +130,23 @@ export function stackViews({
     }),
   ].map(({ s, i, box }) => {
     const a = act([s.id]);
-    // Spec 0082 -- a card of copies on its way: not on the stack yet.
+    // A card of copies on its way: not on the stack yet.
     const waiting = i < 0;
-    // Spec 0245 -- out of sight right behind the card that covers it.
+    // Out of sight right behind the card that covers it.
     const covered = !waiting && places.covered[i] === true;
     const rk = keyOf(s);
-    // Spec 0028: whose (gold yours, red theirs), its place in the
+    // Whose (gold yours, red theirs), its place in the
     // order (1 resolves next), its caster's picture; pointing at it
     // shows its line and fades the rest.
     const whose =
       s.seat === undefined ? "" : s.seat === viewerSeat ? " bf-stack-mine" : " bf-stack-theirs";
-    // Spec 0100, item 9 (combat Q3 C) -- pointing at one no longer fades
+    // (combat Q3 C) pointing at one no longer fades
     // the others: nothing dims; its source and targets lift instead.
     // W-20: the whole card, readable, when it has a picture this
     // viewer may see; a trigger or ability with its own words on it.
     const whole = drawnWhole(s, box.scale);
     const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
-    // Spec 0105 -- resting, nobody able to answer: how long its ring runs here.
+    // Resting, nobody able to answer: how long its ring runs here.
     const ringMs = restRing(s, i);
     return (
       <div
@@ -177,25 +177,25 @@ export function stackViews({
           height: g.cardH,
           transformOrigin: "0 0",
           transform: `translate3d(${box.x}px, ${box.y}px, 0) scale(${box.scale})`,
-          // Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- pointing
+          // The owner's choice: pointing
           // brings nothing forward: each card keeps its place in the
           // pile (a pointed card lower in the stack used to jump to the
           // front, and back when the pointer moved on).
-          // Spec 0082: copies on their way are in front of it all.
+          // Copies on their way are in front of it all.
           zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
           ["--stack-scale" as string]: String(box.scale),
-          // Spec 0267 (A-02, A-04, A-05) -- the share of it that shows: its note,
+          // The share of it that shows: its note,
           // keyboard ring and Tab place go by it.
           ...(waiting ? {} : { ["--stack-band" as string]: places.band[i]!.toFixed(4) }),
           ...(rolled.mine ? { ["--move-ms" as string]: "var(--t-200)" } : {}),
-          // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
+          // Hidden under its own flight,
           // it takes no clicks until it lands (F-LAY-11).
           ...(hiddenStack === s.id ? { opacity: 0, pointerEvents: "none" as const } : {}),
-          // Spec 0174 (Gate 7a E0 0.1) -- its flight has landed on it:
+          // (Gate 7a E0 0.1) its flight has landed on it:
           // shown whole at once, under the flight still there (no
           // 160 ms fade-in from nothing after the flight has gone).
           ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
-          // Spec 0184 (E5 A) -- an entry just left: the rest move down
+          // An entry just left: the rest move down
           // once it has lifted off (RESOLVE_MS), not under it.
           ...(stackLeftNow && !waiting
             ? { transitionDelay: `calc(${RESOLVE_MS}ms * var(--pa-catch-up, 1))` }
@@ -208,7 +208,7 @@ export function stackViews({
             : {}),
         }}
       >
-        {/* Spec 0190 -- a spell a spell targets (Counterspell's) wears the pointer too, above it
+        {/* A spell a spell targets (Counterspell's) wears the pointer too, above it
                   (spec 0212 left the pile's case as it was, Decision 66). */}
         {a.targeted && (
           <TargetPointer
@@ -220,24 +220,24 @@ export function stackViews({
             shown={i > 0 && !covered && box.h > 0 ? strip / box.h : undefined}
           />
         )}
-        {/* Spec 0175 (Decision 36) -- a spell chosen as a target: its gold gem. */}
+        {/* The owner's choice: a spell chosen as a target: its gold gem. */}
         {a.gem !== undefined && <PickGem n={a.gem} />}
         <button
           type="button"
           className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
           data-object-id={s.id}
           data-zone="stack"
-          // Spec 0088 (Q1 A) -- a spell's own triggers (cascade) lift off it.
+          // A spell's own triggers (cascade) lift off it.
           data-rise-from={s.kind === "spell" && s.card ? `spell:${s.card}` : undefined}
           data-order={i + 1}
           data-copy={s.copy ? "true" : undefined}
           data-count={s.count}
-          // Spec 0082 -- the copies this card draws, for the jump check
+          // The copies this card draws, for the jump check
           // (one still peeling onto it is drawn by its own peel).
           data-members={
             s.things
               ? s.things.filter((t) => !peeling.current.has(t)).join(" ") || undefined
-              : // Spec 0083 (L2) -- an "xN" card of identical triggers draws
+              : // An "xN" card of identical triggers draws
                 // each of them: the next takes over as the one leading resolves.
                 s.members && s.members.length > 1
                 ? s.members.join(" ")
@@ -245,7 +245,7 @@ export function stackViews({
           }
           {...a.data}
           {...a.handlers}
-          // Spec 0265 (Decision 133) -- pointing at it (or Tab) opens its popup: what it is,
+          // The owner's choice: pointing at it (or Tab) opens its popup: what it is,
           // whose (the Next label's words), and the game's words for it or its chosen modes.
           {...cardNoteAttrs({
             kicker: kind === "Spell" ? null : kind,
@@ -277,27 +277,27 @@ export function stackViews({
               faceDown={s.name === "Face-down"}
               known={false}
               cost={s.manaCost ?? null}
-              // Spec 0230 (Decision 100) -- a spell whose picture is missing or failed: its words.
+              // The owner's choice: a spell whose picture is missing or failed: its words.
               text={s.art ? null : (s.rulesText ?? null)}
               flipped={s.flipped}
               fit
             />
           )}
           {s.copy && <CopyMark onPicture={whole} />}
-          {/* Spec 0083 (18 B) -- what the spell is: split second's
+          {/* What the spell is: split second's
                     stopwatch, can't be countered's seal. */}
           {(s.splitSecond || s.cantBeCountered) && (
             <SpellMark splitSecond={!!s.splitSecond} above={!!s.copy} />
           )}
         </button>
         {a.breathing && !a.pay && !a.still && <Breath />}
-        {/* Spec 0100, item 1 (round 2 Q1 B) -- the X its caster paid, a gold
+        {/* (round 2 Q1 B) the X its caster paid, a gold
                   medallion on the card's top-right corner while it is on the stack. */}
         {s.x !== undefined && <XMedallion x={s.x} right={xmedRight(g, box)} />}
-        {/* Spec 0083 (18 B) -- split second: a gold ring closes round
+        {/* Split second: a gold ring closes round
                   the card while it is on the stack (nobody may answer). */}
         {s.splitSecond && !waiting && <span className="bf-split-ring" data-split-ring={s.id} />}
-        {/* Spec 0105 (owner Q2 B) -- the act button's "Resolves in" coin
+        {/* The owner's choice: the act button's "Resolves in" coin
                   on the card's corner, no words and nothing to click: its gold
                   ring empties until the game resolves it. */}
         {ringMs !== null && (
@@ -327,16 +327,16 @@ export function stackViews({
             {restPause.held && <span className="bf-stack-rest-word">Paused</span>}
           </span>
         )}
-        {/* Amendment 13 (item 8) -- paying for this one: what's still due,
+        {/* Paying for this one: what's still due,
                   under it, as on a card being cast (a trigger's own card). */}
         {i === 0 &&
           stackPay &&
           stackPay.length > 0 &&
-          // Spec 0254 -- a tax's circles are at its creature's foot only.
+          // A tax's circles are at its creature's foot only.
           !stackPayAt &&
-          // Spec 0184 (E7 b) -- the ability its own card was paid for:
+          // The ability its own card was paid for:
           // its pips stay under it, as they were while it was paid.
-          // Spec 0254 -- never under another card (the ability being paid
+          // Never under another card (the ability being paid
           // for has its own card at the stack's next spot).
           (!payCard ||
             (payLanded &&

@@ -22,7 +22,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0279 (Decision 155) -- a Depot deck's printing changed to print it:
+// The owner's choice: a Depot deck's printing changed to print it:
 // the lines of one card in one printing take another, with the engine's
 // answer and the pictures, in place. Not a card change: the version stays,
 // so the record stays.
@@ -51,7 +51,7 @@ sealed interface ReprintResult {
 }
 
 /**
- * Spec 0279 (Decision 155) -- a printing picked in the print window from Deck
+ * The owner's choice: a printing picked in the print window from Deck
  * Depot, saved: the lines take the new printing with the engine's answer for
  * it (CardResolver, as Put in Deck Depot asks) and its pictures (BuiltPictures,
  * from the picture copy); the deck's version stays, so its wins and losses

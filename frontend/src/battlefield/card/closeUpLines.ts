@@ -1,5 +1,4 @@
-// Spec 0187 (Phase 12 Standard 6 item 6, Decision 50 D5, Decision 49 D7/D8)
-// -- what the close-up says, one item per line, read from the board as the
+// The owner's choice: what the close-up says, one item per line, read from the board as the
 // game sent it (never inferred, UI-005): the power and toughness, line by
 // line with a total; printed and given abilities; counters; each attached
 // card and the pair; the sigils on the card; the owner. Pure: the close-up
@@ -46,7 +45,7 @@ function countersLabel(card: SnapshotCard): string {
 }
 
 /**
- * Decision 50 D5 -- the "Power and toughness" table: what it was printed
+ * The owner's choice: the "Power and toughness" table: what it was printed
  * (or set to), one line per source, then the total; if damaged, an orange
  * damage line and the toughness left. A part the game did not name is
  * "Other effects" (what makes the table add up), never a guess. Null for a
@@ -101,7 +100,7 @@ export function ptRows(card: SnapshotCard, board: Pick<Snapshot, "battlefield">)
       });
     }
   }
-  // Spec 0243 (Decision 106, S8 D) -- damage counted against its power (Zilortha).
+  // The owner's choice: damage counted against its power (Zilortha).
   if (card.dies?.left !== undefined) {
     rows.push({
       label:
@@ -115,7 +114,7 @@ export function ptRows(card: SnapshotCard, board: Pick<Snapshot, "battlefield">)
   return rows;
 }
 
-// Spec 0221 -- written once, in marks.tsx (the sigil note's title reads it too).
+// Written once, in marks.tsx (the sigil note's title reads it too).
 export { abilityWords };
 
 const same = (a: string, b: string) => a.toLowerCase().trim() === b.toLowerCase().trim();
@@ -141,7 +140,7 @@ function givenWhile(g: GivenBy, card: Pick<SnapshotCard, "pairedWith">): string 
 }
 
 /**
- * Decision 50 D3/D5 -- each given ability with its source and how long, as
+ * The owner's choice: each given ability with its source and how long, as
  * the game recorded them: a keyword counter's; each card's that gives it
  * (givenBy); a resolved effect's (pt.pumps: "from Seasoned Dungeoneer's
  * trigger, until end of turn"); otherwise "from an effect".
@@ -175,12 +174,12 @@ export function givenAbilities(
   });
 }
 
-/** Spec 0187 -- its counters, one line each, with the rewritten source sentence. */
+/** Its counters, one line each, with the rewritten source sentence. */
 /** A changed word as the card says it: colour words in lower case, land types as they are. */
 const said = (word: string) => (colourLetter(word) ? word.toLowerCase() : word);
 
 /**
- * Spec 0213 (Decision 87, Canvas 36 Q4 3 A) -- the close-up's "Changed"
+ * The owner's choice: the close-up's "Changed"
  * lines: for each word a text change replaced, the ability that now says it
  * ("Protection from green (was white)"), else the word itself; then the card
  * that did it and how long, when the game named them ("From Mind Bend, for
@@ -239,7 +238,7 @@ function givesWords(g: GivenBy | undefined): string {
 }
 
 /**
- * Decision 50 D5 -- each attached card on its own line, with its picture and
+ * The owner's choice: each attached card on its own line, with its picture and
  * what it gives; the card this one is attached to; the pair.
  */
 export function linkLines(
@@ -284,9 +283,9 @@ export function linkLines(
 }
 
 /**
- * Decision 49 D7 (Reading 1) -- the mark key: every sigil on the card, in the
+ * The owner's choice (Reading 1): the mark key: every sigil on the card, in the
  * column's order, then haste and the middle strip, as the board draws them.
- * Spec 0196: the game's states too (spec 0186's state sigils: a chosen
+ * The game's states too (spec 0186's state sigils: a chosen
  * colour, type or name, goaded, borrowed...), with who is who for their
  * words, as the board's column has them; [mySeat] is the viewer ("you").
  */
@@ -326,7 +325,7 @@ export function cardSigils(
           owner: card.owner ?? card.seat,
           controller: card.seat,
           names: Object.fromEntries((board.players ?? []).map((p) => [p.seat, p.name])),
-          // Spec 0213 -- the attackers it must block, by name.
+          // The attackers it must block, by name.
           ...(stateCards(card, board.battlefield)
             ? { cards: stateCards(card, board.battlefield) }
             : {}),
@@ -338,7 +337,7 @@ export function cardSigils(
   return [...out, ...stripSigils(card)];
 }
 
-/** Decision 49 D8 -- whose it is: "Owned by Pat, controlled by you", "Yours", "Pat's". */
+/** The owner's choice: whose it is: "Owned by Pat, controlled by you", "Yours", "Pat's". */
 export function ownerLine(
   card: Pick<SnapshotCard, "seat" | "owner">,
   board: Pick<Snapshot, "players">,

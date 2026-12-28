@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Spec 0201 (Phase 12 Decision 71) -- Pain's Reward's starting bid can't be
+ * The owner's choice: Pain's Reward's starting bid can't be
  * passed.
  *
  * Forge's BidLifeEffect asks the caster's opening bid with
@@ -131,7 +131,7 @@ class StartingBid0201Test {
     }
 
     /**
-     * F-0201-A -- the crash path, resolved by Forge's own BidLifeEffect: the
+     * The crash path, resolved by Forge's own BidLifeEffect: the
      * opening bid is asked of Alice only, mandatory (a pass is refused, so it
      * never reaches the int), worded as a bid with the card's own line and
      * opening at 0; Bob may not answer it. Her bid of 3 stands when both
@@ -192,7 +192,7 @@ class StartingBid0201Test {
                 break;
             }
             assertEquals("confirmBidAction", top.kind());
-            // A yes/no: answered either way. Spec 0221: the buttons say what happens,
+            // A yes/no: answered either way. The buttons say what happens,
             // "Top the bid" / "Don't top it", and the question is the prompt.
             assertEquals("Top the bid", labels.get().get("confirm:yes"), "topping the bid is offered");
             assertTrue(top.prompt().startsWith("Top the bid? "), top.prompt());
@@ -211,7 +211,7 @@ class StartingBid0201Test {
     }
 
     /**
-     * F-0201-B -- narrow: a real X while being cast (Fireball) still offers
+     * Narrow: a real X while being cast (Fireball) still offers
      * its pass, which backs out of the cast, and keeps its X words.
      */
     @Test
@@ -242,7 +242,7 @@ class StartingBid0201Test {
         assertNull(answer.get(), "the pass reaches Forge as null: the cast is unwound");
     }
 
-    /** F-0201-A's words: the card's own sentences, whichever it has. */
+    /** 's words: the card's own sentences, whichever it has. */
     @Test
     void theBidSentenceIsTheCardsOwn() {
         String oracle = "Each player may bid life. You start the bidding with a bid of any number. In turn order, "

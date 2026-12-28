@@ -28,7 +28,7 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 
 const RESOLVE_MS = paced(380);
 const GREEN = "#7be08a";
-// Spec 0171 (Decision 26): down and damage are the attack orange (was coral #ff6b57);
+// The owner's choice: down and damage are the attack orange (was coral #ff6b57);
 // the grey is the list's grey82 (#c9d2cc, one name with #c6cfca).
 const RED = "#ff6a2a";
 const GREY = "#c6cfca";
@@ -198,8 +198,8 @@ const GROWTH = (target: string): StackView => ({
   targets: [{ object: target }],
 });
 
-describe("Giant Growth, then the turn's end (F-0078-A)", () => {
-  // Spec 0182 (Decision 50 D4): at rest the number is the size it has now,
+describe("Giant Growth, then the turn's end", () => {
+  // The owner's choice: at rest the number is the size it has now,
   // uncoloured -- no green or red against printed; the printed size is the close-up's.
   it("pops and switches 2/2 -> 5/5 at once with a green +3/+3, plain at rest; back in grey", () => {
     const bears = permanent({});
@@ -222,7 +222,7 @@ describe("Giant Growth, then the turn's end (F-0078-A)", () => {
     expect(callOf(float!)[0]!.options.delay).toBe(RESOLVE_MS);
     expect(glows(cardOf(c, bears.id))).toHaveLength(1);
     expect(shakes(cardOf(c, bears.id))).toHaveLength(0);
-    // Amendment 1: one switch, no count.
+    // One switch, no count.
     const seen: string[] = [];
     for (const t of [RESOLVE_MS, RESOLVE_MS + TICK_LEAD_MS - 1, RESOLVE_MS + TICK_LEAD_MS]) {
       at(view, t, el);
@@ -230,7 +230,7 @@ describe("Giant Growth, then the turn's end (F-0078-A)", () => {
     }
     expect(seen).toEqual(["2/2", "2/2", "5/5"]);
     expect(ptOf(c, bears.id).dataset.tint).toBe(GREEN);
-    // The clock ends: at rest, plain (spec 0182), the size it has now said.
+    // The clock ends: at rest, plain, the size it has now said.
     act(() => endSizeSteps());
     expect(ptOf(c, bears.id).dataset.tint).toBeUndefined();
     expect(ptOf(c, bears.id).textContent).toBe("5/5");
@@ -252,7 +252,7 @@ describe("Giant Growth, then the turn's end (F-0078-A)", () => {
   });
 });
 
-describe("Soul Warden and Ajani's Pridemate (F-0078-B)", () => {
+describe("Soul Warden and Ajani's Pridemate", () => {
   it("the badge grows in, then the number pops and switches, the +1/+1 rising off the badge", () => {
     const pride = permanent({ name: "Ajani's Pridemate" });
     const more = { ...pride, power: 3, toughness: 3, counters: [{ name: "P1P1", count: 1 }] };
@@ -284,7 +284,7 @@ describe("Soul Warden and Ajani's Pridemate (F-0078-B)", () => {
   });
 });
 
-describe("Grasp of Darkness (F-0078-C)", () => {
+describe("Grasp of Darkness", () => {
   it("on a 5/5 that lives: the small shake, a red −4/−4, straight to 1/1, plain at rest", () => {
     const baloth = permanent({
       name: "Durkwood Baloth",
@@ -307,7 +307,7 @@ describe("Grasp of Darkness (F-0078-C)", () => {
     expect(ptOf(c, baloth.id).dataset.size).toBe("1/1");
     expect(ptOf(c, baloth.id).dataset.tint).toBe(RED);
     act(() => endSizeSteps());
-    // Spec 0182: smaller than printed is not coloured at rest; only damage is.
+    // Smaller than printed is not coloured at rest; only damage is.
     expect(ptOf(c, baloth.id).textContent).toBe("1/1");
     expect(ptOf(c, baloth.id).querySelectorAll("span")).toHaveLength(0);
   });
@@ -348,7 +348,7 @@ describe("Grasp of Darkness (F-0078-C)", () => {
   });
 });
 
-describe("Glorious Anthem (F-0078-D)", () => {
+describe("Glorious Anthem", () => {
   it("every creature pops, switches and floats +1/+1 at the same moment", () => {
     const team = [
       permanent({}),
@@ -387,7 +387,7 @@ describe("Glorious Anthem (F-0078-D)", () => {
   });
 });
 
-describe("A 4/4 left with 3 damage (F-0078-E)", () => {
+describe("A 4/4 left with 3 damage", () => {
   it("reads 4/1, the 1 in red, until the turn's end; pointing says 3 damage", () => {
     const baloth = permanent({
       name: "Rumbling Baloth",
@@ -411,10 +411,10 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
     expect(ptOf(c, baloth.id).querySelector(".dmg")).toBeNull();
     at(view, 1000, el);
     expect(ptOf(c, baloth.id).textContent).toBe("4/1");
-    // Spec 0182: the toughness damage took down, orange (.dmg).
+    // The toughness damage took down, orange (.dmg).
     expect(ptOf(c, baloth.id).querySelector(".dmg")!.textContent).toBe("1");
     expect(ptOf(c, baloth.id).dataset["hoverNoteLine"]).toBe("4/4 with 3 damage");
-    // The turn ends: the damage goes, grey, with a grey "+3" rising (Amendment 1).
+    // The turn ends: the damage goes, grey, with a grey "+3" rising.
     calls.length = 0;
     const el2 = draw([baloth], [], then([hurt], [baloth], { wornOff: true }));
     view.rerender(el2);
@@ -429,7 +429,7 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
   });
 });
 
-describe("A planeswalker, and a counter taken off (F-0078-F)", () => {
+describe("A planeswalker, and a counter taken off", () => {
   const jace = permanent({
     name: "Jace Beleren",
     kind: "other",
@@ -463,7 +463,7 @@ describe("A planeswalker, and a counter taken off (F-0078-F)", () => {
     }
     expect(seen).toEqual(["5", "2", "2"]);
     expect(ptOf(c, jace.id).dataset.tint).toBe(RED);
-    // No loyalty badge: loyalty is the number (spec 0076).
+    // No loyalty badge: loyalty is the number.
     expect(cardOf(c, jace.id).querySelector('[data-counter="LOYALTY"]')).toBeNull();
     void GOLD;
   });
@@ -500,7 +500,7 @@ describe("A planeswalker, and a counter taken off (F-0078-F)", () => {
   });
 });
 
-describe("No counting on cards (Amendment 1)", () => {
+describe("No counting on cards", () => {
   it("a card's number never shows a value between the old and the new", () => {
     const cases: [BoardCard, BoardCard][] = [];
     const bears = permanent({});
@@ -533,7 +533,7 @@ describe("No counting on cards (Amendment 1)", () => {
   });
 });
 
-describe("Hurry, reduce motion, hidden information (F-0078-G)", () => {
+describe("Hurry, reduce motion, hidden information", () => {
   it("a click hurries the count with everything else (A-00)", () => {
     const bears = permanent({});
     const grown = { ...bears, power: 5, toughness: 5 };

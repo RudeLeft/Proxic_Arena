@@ -1,4 +1,4 @@
-// Spec 0238 (Phase 12 Decision 103, AGENTS UI-018): with the player's
+// The owner's choice (AGENTS UI-018): with the player's
 // reduced-motion setting on, nothing on the game screen moves.
 //
 // ci/look/check-motion.mjs reads the sheets and the code; this is the same rule in
@@ -49,7 +49,7 @@ const moved = (page: Page) =>
   page.evaluate(() => Object.keys((window as unknown as { __moved: object }).__moved).sort());
 const notKept = (names: string[]) => names.filter((n) => !KEPT.some(([re]) => re.test(n)));
 
-test.describe("spec 0238: reduced motion, nothing moves", () => {
+test.describe("reduced motion, nothing moves", () => {
   test.setTimeout(240_000);
   test.use({ viewport: { width: 1920, height: 1080 } });
 

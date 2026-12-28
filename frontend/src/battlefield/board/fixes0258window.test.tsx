@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0258 (Phase 12 Decision 125) -- where game windows stand.
-// F-0258-N  item 11: the name window keeps its place while you type: its
+// The owner's choice: where game windows stand.
+// item 11: the name window keeps its place while you type: its
 //           top-left corner does not move as its results come and its height
 //           grows. (jsdom lays nothing out: each window's height is given.)
-// F-0258-R  item 12: the damage window stands clear of the fight.
+// item 12: the damage window stands clear of the fight.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,7 +95,7 @@ const props = (d: Decision) => ({
   naming: null,
 });
 
-describe("F-0258-N · item 11: the name window stays put while you type", () => {
+describe("the name window stays put while you type", () => {
   it("typing 'Ll' into Pithing Needle's window: results come, its top-left corner does not move", () => {
     const view = render(<NameWindow {...props(ask())} />);
     const win = () => view.container.querySelector<HTMLElement>(".gs-win")!;
@@ -119,10 +119,10 @@ describe("F-0258-N · item 11: the name window stays put while you type", () => 
   });
 });
 
-// Spec 0258 item 12 -- the damage window stands clear of every card of the
+// The damage window stands clear of every card of the
 // fight: at 1536x864 at 125% (1229x691) it covered the attacking Serra Angel
 // beside Yargle. The boxes are the live game's, scaled to 691 high.
-describe("F-0258-R · item 12: the damage window clear of the fight", () => {
+describe("the damage window clear of the fight", () => {
   it("Yargle blocked by Craw Wurm and Grizzly Bears, Serra Angel attacking beside it: none under the window", () => {
     const g = tableGeometry(1229, 691);
     const card = (x: number, y: number) => ({ x, y, w: 62, h: 87, scale: 1, rotation: 0, z: 1 });
@@ -158,9 +158,9 @@ describe("F-0258-R · item 12: the damage window clear of the fight", () => {
   });
 });
 
-// Spec 0262 (deep dive 6 B-07) -- a count is written by the game, never in the
+// A count is written by the game, never in the
 // viewer's computer language: a German browser reads "1,234" too.
-describe("F-0262-C · the name window's count in the game's words", () => {
+describe("the name window's count in the game's words", () => {
   it("Showing 8 of 1,234 on a German browser", () => {
     const spy = vi
       .spyOn(Number.prototype, "toLocaleString")

@@ -1,4 +1,4 @@
-// Spec 0260 items 9 and 10 (deep dive 5, D1 and D2): the Lobby's connection, in a real
+// The Lobby's connection, in a real
 // browser against the real server.
 //
 //  - item 9: a frame of the next protocol version is acted on by nothing, and the page

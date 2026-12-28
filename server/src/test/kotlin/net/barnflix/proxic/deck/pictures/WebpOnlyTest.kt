@@ -19,12 +19,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0165 -- card pictures as WebP only, step 2 (step 1 was spec 0161's).
+ * Card pictures as WebP only, step 2 (step 1 was spec 0161's).
  *
- * F-0165-A: a deck with a PNG or a JPEG card picture or art crop is refused
- * whole, with one sentence, before anything is unpacked (it was F-0161-B:
- * such a picture was kept as a WebP made from it). F-0165-B: a PNG or a JPEG
- * renamed `.webp` is refused by its first bytes. F-0165-C: a WebP card
+ * A deck with a PNG or a JPEG card picture or art crop is refused
+ * whole, with one sentence, before anything is unpacked (it was
+ * such a picture was kept as a WebP made from it). A PNG or a JPEG
+ * renamed `.webp` is refused by its first bytes. A WebP card
  * picture or art crop is kept as it came, its own close-up, with only its
  * table copy made; a picture stored before (spec 0161 made it a WebP under the
  * hash of the bytes first sent) is still found and served.
@@ -82,10 +82,10 @@ class WebpOnlyTest {
             .also { ImageIO.write(BufferedImage(60, 84, BufferedImage.TYPE_INT_RGB), "jpg", it) }
             .toByteArray()
 
-    // --- F-0165-A: a PNG or JPEG anywhere refuses the deck --------------------
+    // --- a PNG or JPEG anywhere refuses the deck --------------------
 
     @Test
-    fun `F-0165-A a PNG or JPEG card picture or art crop refuses the whole deck with one sentence`() {
+    fun `a PNG or JPEG card picture or art crop refuses the whole deck with one sentence`() {
         val old =
             listOf(
                 "real_cards/Mountain [CI].png" to pngBytes(),
@@ -112,7 +112,7 @@ class WebpOnlyTest {
         // expect, listed first, does not hide it.
         val first = zip("extra.exe" to ByteArray(4), list, "real_cards/Mountain [CI].png" to pngBytes())
         assertEquals("OLD_PICTURE_FORMAT", assertIs<PackageResult.Rejected>(PackageInspector.inspect(first)).code)
-        // Pictures held already and only named in pictures.json (spec 0022), as 1.4.8 names its JPEG crops.
+        // Pictures held already and only named in pictures.json, as 1.4.8 names its JPEG crops.
         val sha = "a".repeat(64)
         val named = zip(list, "pictures.json" to """{"art_crops/Mountain [CI].jpg":"$sha"}""".toByteArray())
         assertEquals("OLD_PICTURE_FORMAT", assertIs<PackageResult.Rejected>(PackageInspector.inspect(named)).code)
@@ -135,15 +135,15 @@ class WebpOnlyTest {
     }
 
     @Test
-    fun `F-0165-A a PNG outside the picture folders is still an unexpected file`() {
+    fun `a PNG outside the picture folders is still an unexpected file`() {
         val refused = assertIs<PackageResult.Rejected>(PackageInspector.inspect(zip(list, "cover.png" to pngBytes())))
         assertEquals("UNEXPECTED_ENTRY", refused.code)
     }
 
-    // --- F-0165-B: the first bytes are checked --------------------------------
+    // --- the first bytes are checked --------------------------------
 
     @Test
-    fun `F-0165-B a PNG or a JPEG renamed webp is refused as not a WebP`() {
+    fun `a PNG or a JPEG renamed webp is refused as not a WebP`() {
         val store = ArtStore(data, StandInEncoder(), StandInWebpDecoder())
         for ((name, bytes) in listOf("png" to pngBytes(), "jpeg" to jpegBytes())) {
             val source = File(dir, "$name.webp").also { it.writeBytes(bytes) }
@@ -155,10 +155,10 @@ class WebpOnlyTest {
         assertTrue(data.walkTopDown().none { it.isFile }, "nothing kept")
     }
 
-    // --- F-0165-C: a WebP is kept as it came ----------------------------------
+    // --- a WebP is kept as it came ----------------------------------
 
     @Test
-    fun `F-0165-C a WebP card picture or crop is kept as it came, its own close-up, with a table copy`() {
+    fun `a WebP card picture or crop is kept as it came, its own close-up, with a table copy`() {
         val encoder = StandInEncoder()
         val decoder = StandInWebpDecoder()
         val store = ArtStore(data, encoder, decoder)
@@ -187,7 +187,7 @@ class WebpOnlyTest {
     }
 
     @Test
-    fun `F-0165-C a picture spec 0161 made a WebP is served under the hash of the bytes first sent`() {
+    fun `a picture spec 0161 made a WebP is served under the hash of the bytes first sent`() {
         // As spec 0161's job left a PNG sent by Deck Builder 1.3: the WebP
         // under the PNG's hash, its table copy, and a close-up mark.
         val sha = ArtStore.sha256Of(File(dir, "old.png").also { it.writeBytes(pngBytes()) })
@@ -202,7 +202,7 @@ class WebpOnlyTest {
     }
 
     @Test
-    fun `F-0165-C with no table copy the original is served at the table too`() {
+    fun `with no table copy the original is served at the table too`() {
         val store = ArtStore(data, { _, _ -> throw EncoderMissing("not in this test") }, StandInWebpDecoder())
         val source = TestWebp.write(File(dir, "card.webp"), 745, 1040)
         val art = assertIs<ArtResult.Ok>(store.store(source, "real_cards/Mountain [CI].webp")).art
@@ -213,7 +213,7 @@ class WebpOnlyTest {
     // --- the real dwebp (CI and the Docker stacks) -----------------------------
 
     @Test
-    fun `F-0165-C the real tools read the tests' hand-made WebP and keep it as sent`() {
+    fun `the real tools read the tests' hand-made WebP and keep it as sent`() {
         assumeTrue(
             CwebpEncoder.shared.available && dwebpHere,
             "SKIPPED: cwebp and dwebp are not installed here (CI's server-tests job installs them)",

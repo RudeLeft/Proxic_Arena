@@ -95,11 +95,11 @@ export function playSizes({
   const hitAt = (card: string) => {
     const item = positions.get(card)?.item;
     const end = item !== undefined ? fightEnds.current.get(item) : undefined;
-    // Spec 0084: a fight or bite spell's blow -- as it lands.
+    // A fight or bite spell's blow -- as it lands.
     const blow = item !== undefined ? strikeAt.current.get(item) : undefined;
     if (blow !== undefined && hold > 0) return Math.max(0, blow - fightNow);
     if (end !== undefined && hold > 0) return Math.max(0, end - fightNow - T[150]);
-    // Spec 0083 (13 B): a spell's damage shows on the card's number as its
+    // A spell's damage shows on the card's number as its
     // crack and rising "−N" land (the spark arriving), not after.
     if (spellHits.current?.ids.has(card))
       return hitLeft(

@@ -1,4 +1,4 @@
-// Spec 0175 (Phase 12 Standard 4 step 2; Decisions 36, 37, 39) -- the
+// The owner's choice: the
 // choosing look and the click / Done rules, in a real game page on the real
 // server, with real mouse clicks (TEST-003):
 //
@@ -7,7 +7,7 @@
 //  - one target needed: the click on the card is the answer, no Done;
 //  - several: a gold Done with the count, sending the game's Done;
 //  - a second click on a picked card sends its take-back;
-//  - the other player sees the card ringed and no gem (Decision 39).
+//  - the other player sees the card ringed and no gem (the owner's choice).
 //
 // What the game sends was proven by the worker (Choosing0175Test: Done at
 // the count, the counts on the picking, Cancel only where legal) and the
@@ -57,7 +57,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    // Spec 0271 -- three land names in the guest's hand, every game.
+    // Three land names in the guest's hand, every game.
     await startAMatch(host, guest, deck, {
       deal: { guest: { hand: ["Plains", "Island", "Swamp"] } },
     });
@@ -156,7 +156,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with One Target");
     h.send({ type: "MATCH_ASKING", seat: g.seat, doing: "Choosing targets", subject: ids[0] });
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toBeVisible(QUICK);
-    // Spec 0189 (Decision 57): in their colour, red (colours.ts `theirs`), never gold.
+    // The owner's choice: in their colour, red (colours.ts `theirs`), never gold.
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toHaveCSS(
       "border-top-color",
       "rgb(168, 28, 28)",

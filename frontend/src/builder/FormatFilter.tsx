@@ -27,7 +27,7 @@ const GAME_CHANGERS: [GameChangers, string][] = [
 ];
 
 /**
- * Spec 0287 (Decision 164 Q1 A, Q3 A, Canvas 87) -- Format: Any, or one, with
+ * The owner's choice: Format: Any, or one, with
  * its three choices under it; and Commander's Game Changers. For decks played
  * elsewhere: every Arena game is Open Format (FMT-001).
  */

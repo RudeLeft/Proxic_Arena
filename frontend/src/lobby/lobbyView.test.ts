@@ -1,4 +1,4 @@
-// PHASE_07 §7.64, Amendments 9 and 11 — what the Lobby decides,
+// What the Lobby decides,
 // tested without a browser.
 
 import { describe, expect, it } from "vitest";
@@ -62,7 +62,7 @@ function lobby(overrides: Partial<LobbyState> = {}): LobbyState {
 const row = (state: LobbyState, who: string) =>
   playerRows(state, me.userId).find((r) => r.user.userId === who)!;
 
-describe("the players list (Amendment 11)", () => {
+describe("the players list", () => {
   it("lists everybody but you, online first, offline greyed with no button", () => {
     const rows = playerRows(lobby(), me.userId);
     expect(rows.map((r) => r.user.displayName)).toEqual(["Pat", "Sam", "Kim"]);
@@ -125,7 +125,7 @@ describe("the players list (Amendment 11)", () => {
       where: "In Late night",
       control: { kind: "blocked", why: "Sam is already in a room", word: "In a room" },
     });
-    // Spec 0133: where they are playing, and the word "In a game" beside it.
+    // Where they are playing, and the word "In a game" beside it.
     expect(row(state, pat.userId)).toMatchObject({
       where: `Playing ${playing.name}`,
       control: { kind: "blocked", word: "In a game" },
@@ -162,7 +162,7 @@ describe("the players list (Amendment 11)", () => {
 });
 
 describe("rooms", () => {
-  it("reads its one status in plain words (spec 0006)", () => {
+  it("reads its one status in plain words", () => {
     const second = (ready: boolean) => ({
       seatNumber: 2,
       userId: "x",
@@ -179,7 +179,7 @@ describe("rooms", () => {
     expect(roomStatus(listed({ status: "IN_MATCH" }))).toBe("In a game");
   });
 
-  it("says when a room closes only in its last 3 hours (spec 0006 D3)", () => {
+  it("says when a room closes only in its last 3 hours", () => {
     const now = Date.parse("2026-10-21T12:00:00Z");
     expect(closesSoon("2026-10-22T11:30:00Z", now)).toBeNull();
     expect(closesSoon("2026-10-21T14:30:00Z", now)).toBe("Closes in 2 hours");
@@ -189,7 +189,7 @@ describe("rooms", () => {
   });
 });
 
-describe("the lobby's new messages (§7.64, Amendment 11)", () => {
+describe("the lobby's new messages", () => {
   it("takes the room list and the players as sent", () => {
     let state = reduceLobby(EMPTY_LOBBY, {
       type: "ROOMS",

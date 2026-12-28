@@ -13,7 +13,7 @@ with menace.
             defender ("... cannot be blocked with 1 creatures ..."), they
             are asked again, take the Bear back out and are done; the
             lone block never stands, and the Brute's damage reaches the
-            player. Spec 0125, item 1: the board after the refusal tells
+            player. The board after the refusal tells
             BOTH seats, once, `blockRefused [{attacker: the Brute, blockers:
             [the Bear], why: "menace"}]`, with the lone block still in
             `combat.blocks` (the defender takes it back herself); no other
@@ -66,7 +66,7 @@ def menace():
 
     def policy(g, f):
         kind, seat = f.get("kind"), f["authorisedSeat"]
-        # Spec 0097: the refusal now rides on the question asked again
+        # The refusal now rides on the question asked again
         # (decision.refused, the combat button's note), not a grey notice.
         if seat == 2 and f.get("refused"):
             st["notes"].append(f["refused"])
@@ -109,7 +109,7 @@ def menace():
         return DEFAULT
 
     def until(g):
-        # Spec 0125 -- every board each seat was sent that carries blockRefused.
+        # Every board each seat was sent that carries blockRefused.
         for seat in (1, 2):
             s = g.state.get(seat) or {}
             rev = s.get("stateRevision")
@@ -149,7 +149,7 @@ def menace():
     if None not in (st["life_before"], st["life_after"]) and st["life_before"] - st["life_after"] != 3:
         problems.append(f"the Brute's 3 damage should reach the player: life {st['life_before']} -> "
                         f"{st['life_after']}")
-    # Spec 0125, item 1 -- the refusal on both seats' next board, once, with
+    # The refusal on both seats' next board, once, with
     # the lone block still standing there (the defender takes it back).
     for seat in (1, 2):
         told = st["refusals"][seat]

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec 0062: what each mana paid, told to each seat as far as it may know. */
+/** What each mana paid, told to each seat as far as it may know. */
 class PaymentsTest {
 
     private static JsonObject only(JsonArray records) {

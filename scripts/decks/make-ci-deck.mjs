@@ -5,13 +5,13 @@
 //                                 [--no-picture=<Name>...]
 //                                 [--old-pictures] [--pictures <dir>]
 //
-// --pictures <dir> is LOCAL ONLY (Phase 12 Gate 9): real pictures from the
+// --pictures <dir> is LOCAL ONLY: real pictures from the
 // owner's corpus, written under local/, never committed, never in ci.yml.
 // See docs/build-and-test/GATE_9_REAL_PICTURES.md.
 //
 // --crops, --printings, --not-a-picture=, --no-picture= and --old-pictures are described
-// where they are read below (specs 0051, 0053, 0114 and 0165). Every
-// picture is a WebP (spec 0165), drawn by hand below. Any further arguments are face names to draw a picture for besides the
+// where they are read below. Every
+// picture is a WebP, drawn by hand below. Any further arguments are face names to draw a picture for besides the
 // decklist's -- the back of a card that turns over, as Deck Builder
 // bundles it (spec 0008's Turn over: "Insectile Aberration" beside a
 // list of "Delver of Secrets").
@@ -44,7 +44,7 @@ import { deflateSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Phase 12 Gate 9 -- LOCAL ONLY: --pictures <dir> (or --pictures=<dir>) gives
+// LOCAL ONLY: --pictures <dir> (or --pictures=<dir>) gives
 // every card whose name has a picture in <dir> ("Opt [J25].png", the Mechanics
 // Lab corpus's naming) that real picture instead of its colour block, so the
 // owner can read a screenshot. Wizards artwork: such a package is written under
@@ -144,7 +144,7 @@ function png(width, height, rgb) {
 }
 
 /**
- * Spec 0165 -- a lossless WebP (VP8L), written by hand as the PNG above is:
+ * A lossless WebP (VP8L), written by hand as the PNG above is:
  * since spec 0165 Arena takes WebP card pictures and art crops only.
  *
  * No transforms, no colour cache, one group of five prefix codes (green, red,
@@ -236,7 +236,7 @@ if (members.length !== 1) {
   throw new Error(`expected exactly one .txt in ${fixtureDir}, found ${members.length}`);
 }
 
-// One image per distinct card NAME (§5), under real_cards/.
+// One image per distinct card NAME, under real_cards/.
 //
 // READ OFF THE DECKLIST rather than listed here, so a new fixture
 // needs no edit to this file and cannot be half-added -- a deck
@@ -254,7 +254,7 @@ if (members.length !== 1) {
 const extra = args.slice(2);
 const withCrops = extra.includes("--crops");
 const withPrintings = extra.includes("--printings");
-// Spec 0165 -- with --old-pictures, the card pictures are PNGs, as Deck
+// With --old-pictures, the card pictures are PNGs, as Deck
 // Builders before 1.4.8 sent them (and the PNG writer above is kept for
 // this alone): Arena refuses the whole deck with one sentence asking for
 // Deck Builder 1.4.9 or later (OLD_PICTURE_FORMAT; the refusal test in
@@ -264,14 +264,13 @@ const oldPictures = extra.includes("--old-pictures");
 const pictureKind = oldPictures ? "png" : "webp";
 const picture = (rgb) =>
   oldPictures ? png(60, 84, rgb) : webp(60, 84, () => rgb);
-// Spec 0114 -- with --not-a-picture=<Name>, that card's picture is a few
+// With --not-a-picture=<Name>, that card's picture is a few
 // bytes of text under its picture name (.webp since spec 0165), so the
-// import refuses it as "not a WebP file" (F-0114-F,
-// frontend/e2e/match-wording-pages.spec.ts).
+// import refuses it as "not a WebP file" (frontend/e2e/match-wording-pages.spec.ts).
 const notPictures = new Set(
   extra.filter((arg) => arg.startsWith("--not-a-picture=")).map((arg) => arg.slice(16)),
 );
-// Spec 0220 (Decision 95 S4 A) -- with --no-picture=<Name>, that card has no
+// The owner's choice: with --no-picture=<Name>, that card has no
 // picture in the package at all, as a Deck Builder export that could not
 // fetch one: the game shows its words in the picture's place
 // (frontend/e2e/match-card-words.spec.ts).
@@ -292,7 +291,7 @@ const cardNames = [
       // the real exporter does ("Reckless Stormseeker [MID].png");
       // the full "A // B" would put a slash in the member path. Its
       // BACK face gets its own image under its own name, as the
-      // exporter does since 2026-10-21 (PHASE_07 §7.59): "Insectile
+      // exporter does since 2026-10-21: "Insectile
       // Aberration [CI].png" beside "Delver of Secrets [CI].png".
       .flatMap((name) => name.split(" // ").map((face) => face.trim()))
       .filter(Boolean)
@@ -380,7 +379,7 @@ const artwork = cardNames.filter((name) => !noPictures.has(name)).map((name) => 
 
 members.push(...artwork);
 
-// Spec 0053 -- with --printings, a picture of its own for every printing of a
+// With --printings, a picture of its own for every printing of a
 // name after the deck's first, as the Deck Builder sends them:
 // real_cards/<Name> [SET-NUM].webp ("4 Mountain [DD1:60]" -> "Mountain
 // [DD1-60].webp"). The first printing keeps the name's picture above. Each
@@ -402,8 +401,8 @@ if (withPrintings) {
   }
 }
 
-// Spec 0051 -- with --crops, an art crop for every picture, as the Deck
-// Builder sends them: art_crops/<Name> [CI].webp (spec 0165; a JPEG before).
+// With --crops, an art crop for every picture, as the Deck
+// Builder sends them: art_crops/<Name> [CI].webp (a JPEG before).
 // One small yellow-and-blue checker for all of them, unlike any card's solid
 // colour, so a screenshot tells the crop from the zoomed picture at a
 // glance: 96 by 72 in 12-pixel squares, drawn by the WebP writer above (it

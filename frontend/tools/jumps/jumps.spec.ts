@@ -1,4 +1,4 @@
-// Phase 10 -- the "nothing jumps" check (P10-R1), kept from A-01's audit.
+// The "nothing jumps" check, kept from A-01's audit.
 //
 // Replays Mechanics Lab games' boards into a real game page, one board
 // after another, and records where every card is drawn on every frame
@@ -21,11 +21,11 @@
 // instead films those boards at a tenth of the speed, a screenshot every
 // 250 ms, into <out>/clips/. A clip's "more": N films the N boards after it
 // too, each "every" shots after the one before, or at the shots in "at"
-// (spec 0062: a whole payment, the last boards a moment apart).
-// JUMPS_HISTORY_ONCE=1 (P11-D3) sends each board as the server now does,
+// (a whole payment, the last boards a moment apart).
+// JUMPS_HISTORY_ONCE=1 sends each board as the server now does,
 // its history lists trimmed to what the page holds (test-boards.ts trimHistory),
 // so the page's rebuild is what is drawn; unset, whole boards as before.
-// JUMPS_DELTAS=1 (P11-D4) sends each board as the server now sends it: the
+// JUMPS_DELTAS=1 sends each board as the server now sends it: the
 // first whole, then a MATCH_DELTA from the board before (test-boards.ts DeltaStream,
 // the server's rule, with the turn checkpoint and D3's trimming), so the page
 // draws what it rebuilt through applyDelta. A page that asks for a whole board
@@ -68,10 +68,10 @@ function boards(file: string, seat: number): Snap[] {
       s.stack,
       s.otherHands,
       s.casting,
-      // Spec 0082 -- copies on their way (one board per "new target?").
+      // Copies on their way (one board per "new target?").
       s.copying,
       s.players.map((p) => [p.life, p.handCount, p.libraryCount, p.poison, p.counters]),
-      // Spec 0062 -- a payment step can change nothing else (a creature
+      // A payment step can change nothing else (a creature
       // chosen for convoke is tapped only at the end).
       s.payments,
     ]);
@@ -103,12 +103,12 @@ function recorder() {
         "[data-object-id], [data-ghost-of], .gs-cast-leaving[data-card], [data-mark-of], [data-door-open]",
       )) {
         const ghost = el.dataset.ghostOf;
-        // Spec 0082 -- a card of copies made together draws each of them
+        // A card of copies made together draws each of them
         // (`data-members`, the ones landed on it): one row per copy, so each
         // is followed on its way, on the stack and ticking down, whatever
         // the card's own id is at the time. A prepared spell is drawn as its
         // mark on its creature (`data-mark-of`).
-        // Spec 0083 -- a Room's door opening on it (`door:` and the card).
+        // A Room's door opening on it (`door:` and the card).
         const ids = el.dataset.members
           ? el.dataset.members.split(" ")
           : [
@@ -222,7 +222,7 @@ async function settled(page: Page) {
           );
         },
         undefined,
-        // Phase 10 A-13: a combat damage step's fights play one at a time,
+        // A combat damage step's fights play one at a time,
         // for several seconds; wait for them, as a player watching would.
         { timeout: 12_000, polling: 50 },
       )
@@ -239,7 +239,7 @@ async function settled(page: Page) {
 test("record every Lab board, frame by frame", async ({ browser }) => {
   test.setTimeout(6 * 3_600_000);
   mkdirSync(OUT, { recursive: true });
-  // P11-D4: any MATCH_RESYNC a page sends (none expected).
+  // Any MATCH_RESYNC a page sends (none expected).
   const resyncs: string[] = [];
   const pages: { page: Page; client: WebSocketRoute | null; seat: number | null; name: string }[] =
     [];
@@ -264,16 +264,16 @@ test("record every Lab board, frame by frame", async ({ browser }) => {
           entry.seat = (JSON.parse(m) as { state: { seat: number } }).state.seat;
           return;
         }
-        // P11-D4: the real game's deltas never reach the page; this tool sends the boards.
+        // The real game's deltas never reach the page; this tool sends the boards.
         if (typeof m === "string" && m.includes('"MATCH_DELTA"')) return;
-        // P11-D6 (spec 0119): nor the real game's beat (it names the real game's boards).
+        // Nor the real game's beat (it names the real game's boards).
         if (typeof m === "string" && m.includes('"MATCH_BEAT"')) return;
         if (typeof m === "string" && (m.includes('"DECISION_') || m.includes('"MATCH_ASKING"')))
           return;
         ws.send(m);
       });
       ws.onMessage((m) => {
-        // P11-D4: a page asking for a whole board means a delta did not fit: a failure here.
+        // A page asking for a whole board means a delta did not fit: a failure here.
         if (typeof m === "string" && m.includes('"MATCH_RESYNC"')) {
           resyncs.push(`${who}: ${m}`);
           return;
@@ -397,9 +397,9 @@ test("record every Lab board, frame by frame", async ({ browser }) => {
     await Promise.all(
       pages.map(async (p) => {
         const list = boards(trace, p.seat!);
-        // P11-D3: what this page holds (a fresh page holds nothing).
+        // What this page holds (a fresh page holds nothing).
         let held: HeldHistory = {};
-        // P11-D4: what this page's connection was last sent (a fresh page: nothing).
+        // What this page's connection was last sent (a fresh page: nothing).
         const stream = new DeltaStream();
         const file = join(OUT, `${trace.replace(/\.jsonl$/, "")}.seat${p.seat}.jsonl`);
         writeFileSync(file, "");

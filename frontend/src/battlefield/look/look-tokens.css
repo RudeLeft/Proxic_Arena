@@ -1,4 +1,4 @@
-/* Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- the game screen's look tokens:
+/* The owner's choice (AGENTS UI-015): the game screen's look tokens:
    every shadow, time and easing curve the battlefield's style sheets use, named once;
    and since spec 0226 (Decisions 98 S2 A and 99) every spacing, corner radius, opacity,
    font weight, line height and border width, named by its value (--space-8 is 8px).
@@ -119,7 +119,7 @@
   --ease-steps-1-end: steps(1, end);
   --ease-thisturn-list: cubic-bezier(0.3, 0.7, 0.2, 1);
 
-  /* Spec 0171 -- the window family's shadow (Standard 2 item 1): the drop and
+  /* The window family's shadow (Standard 2 item 1): the drop and
      the thin gold inner line of today's question window. */
   --gs-window-shadow:
     0 16px 44px rgb(var(--c-black-rgb) / 70%), inset 0 0 0 1px rgb(var(--c-gold-line-rgb) / 20%);
@@ -349,7 +349,7 @@
   --drop-tethers-path: drop-shadow(0 0 4px rgb(var(--c-gold-rgb) / 70%));
   --drop-vortex-pip-img: drop-shadow(0 0 10px rgb(var(--c-gold-89-rgb) / 55%));
 
-  /* Spec 0226 -- Spacing (px): every padding, margin and gap; --space-n<N> is -N px. */
+  /* Spacing (px): every padding, margin and gap; --space-n<N> is -N px. */
   --space-n40: -40px;
   --space-n25: -25px;
   --space-n24: -24px;
@@ -403,7 +403,7 @@
   --space-80: 80px;
   --space-330: 330px;
 
-  /* Spec 0226 -- Corner radii (px), and --radius-round (50%). */
+  /* Corner radii (px), and --radius-round (50%). */
   --radius-2: 2px;
   --radius-4: 4px;
   --radius-8: 8px;
@@ -411,7 +411,7 @@
   --radius-999: 999px;
   --radius-round: 50%;
 
-  /* Spec 0226 -- Opacity levels: --o-<N> is N% (0 and 1 are written as they are). */
+  /* Opacity levels: --o-<N> is N% (0 and 1 are written as they are). */
   --o-6: 0.06;
   --o-14: 0.14;
   --o-20: 0.2;
@@ -433,12 +433,12 @@
   --o-90: 0.9;
   --o-95: 0.95;
 
-  /* Spec 0226 -- Font weights (font-weight, and the weight in a font shorthand). */
+  /* Font weights (font-weight, and the weight in a font shorthand). */
   --weight-400: 400;
   --weight-600: 600;
   --weight-700: 700;
 
-  /* Spec 0226 -- Line heights (line-height, and the one after the / in a font
+  /* Line heights (line-height, and the one after the / in a font
      shorthand): a plain number, or px / em when the unit is written. */
   --lh-1: 1;
   --lh-1-1: 1.1;
@@ -452,7 +452,7 @@
   --lh-1-5: 1.5;
   --lh-14px: 14px;
 
-  /* Spec 0226 -- Border and outline widths (px). */
+  /* Border and outline widths (px). */
   --border-1: 1px;
   --border-1-5: 1.5px;
   --border-2: 2px;

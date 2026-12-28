@@ -1,5 +1,4 @@
-// The Deck Builder's List -- spec 0274's rows with spec 0286's columns (Phase
-// 13 step 13, Decision 163, Canvas 86). A heading sorts, its arrow opens its
+// The Deck Builder's List -- spec 0274's rows with spec 0286's columns (the owner's choice). A heading sorts, its arrow opens its
 // filter; dragged sideways it moves, and the line at its right end sizes it.
 // Wider than the page's column, the list slides sideways and the Name (with
 // the Cost, when that stands first before it) stays in sight.

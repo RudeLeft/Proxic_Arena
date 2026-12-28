@@ -1,4 +1,4 @@
-// Pages keep their data -- PHASE_11 P11-E7 and P11-E8.
+// Pages keep their data.
 //
 // A page used to forget everything when the player left it: coming back to
 // the Hall, the Deck Depot or Admin asked the server again and waited a
@@ -25,7 +25,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /** The deck library (`/api/decks`): the Deck Depot's and the lobby's deck list. */
 export const DECKS_KEY = "decks";
-/** The Hall (`/api/hall`): the Hall of Champions' data, and Account's "Your Season" (spec 0138). */
+/** The Hall (`/api/hall`): the Hall of Champions' data, and Account's "Your Season". */
 export const HALL_KEY = "hall";
 
 interface Kept {
@@ -157,7 +157,7 @@ export function useKept<T>(
   const skipIfKept = useRef(onlyIfMissing);
   skipIfKept.current = onlyIfMissing;
   useEffect(() => {
-    // Spec 0240 -- a failure is this visit's: coming back to it loads, it has not failed yet.
+    // A failure is this visit's: coming back to it loads, it has not failed yet.
     setFailed(false);
     if (skipIfKept.current && key && keptFor<T>(user, key) !== undefined) return;
     void refresh();

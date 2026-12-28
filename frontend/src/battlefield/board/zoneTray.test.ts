@@ -1,4 +1,4 @@
-// Phase 9 W-18 and W-19 -- the tray's grouping and words, and the close-up's
+// The tray's grouping and words, and the close-up's
 // printed power and toughness.
 
 import { describe, expect, it } from "vitest";

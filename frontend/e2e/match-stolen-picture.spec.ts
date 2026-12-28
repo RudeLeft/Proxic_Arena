@@ -1,5 +1,5 @@
 // A stolen creature wears its owner's picture, and the graveyard shows
-// pictures -- spec 0049.
+// pictures.
 //
 // The host plays the Treason deck (Mountains and "gain control of target
 // creature" spells, no creatures); the guest the Goblin deck (Mountains
@@ -63,7 +63,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
   try {
     const treason = await sharedDeck(host, guest, treasonPackage);
     const goblins = await sharedDeck(host, guest, goblinPackage);
-    // Spec 0271 -- the guest opens with a Mountain and Raging Goblin, the host
+    // The guest opens with a Mountain and Raging Goblin, the host
     // with Act of Treason and three Mountains to pay for it.
     await startAMatch(host, guest, treason, {
       settle: false,
@@ -171,7 +171,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
       timeout: 60_000,
     });
     await graveyard.click();
-    // Phase 9 W-18: your own pile is "Your graveyard".
+    // Your own pile is "Your graveyard".
     const viewer = host
       .locator("[data-window]")
       .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your Graveyard" }) });
@@ -181,7 +181,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
       "a graveyard card looked at shows its picture",
     ).toBeVisible({ timeout: 30_000 });
     await expect(host.locator(".gs-inspect-noart")).toHaveCount(0);
-    // Phase 9 W-19: the close-up opens on top of the tray, nothing over it.
+    // The close-up opens on top of the tray, nothing over it.
     const art = (await host.locator("img.gs-inspect-art").boundingBox())!;
     expect(
       await host.evaluate(

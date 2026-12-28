@@ -14,7 +14,7 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-// Spec 0270 (P13-02; Decisions 140 Q3/Q4, 141 and 147) -- the picture copy.
+// (P13-02; Decisions 140 Q3/Q4, 141 and 147) the picture copy.
 //
 // One background job copies every printing of the live card list that has a
 // picture and none in the copy, or whose Scryfall picture address (with its
@@ -295,7 +295,7 @@ class PictureCopy(
         const val DOWNLOADS = 8
         const val CONVERSIONS = 2
 
-        /** Decision 140 Q3: the copy stops itself below 50 GB free. */
+        /** The owner's choice: the copy stops itself below 50 GB free. */
         const val FLOOR_GB = 50L
 
         /** The counts are read again at most this often (a read joins the whole list). */

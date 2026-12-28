@@ -1,4 +1,4 @@
-// Phase 9 W-15 (owner 2026-11-03, option A) -- the start of the game:
+// The owner's choice: the start of the game:
 // play or draw, keep or mulligan, the cards put back, and a Leyline begun
 // in play, all with the opening hand laid out across the table, large
 // enough to read. The game still asks one question at a time; the page
@@ -57,12 +57,12 @@ export function toGo(decision: Decision): number {
   return match ? Number(match[1]) : 1;
 }
 
-/** "once", "twice", "3 times" (spec 0113, W1-086: `timesWord`). */
+/** "once", "twice", "3 times" (W1-086: `timesWord`). */
 export function times(n: number): string {
   return timesWord(n);
 }
 
-/** Spec 0089 (Q2 A) -- what the viewer's own hand did this update, before the first turn. */
+/** What the viewer's own hand did this update, before the first turn. */
 function ownOpening(board: Snapshot): {
   out: number;
   where: string | null;
@@ -123,18 +123,18 @@ export function OpeningHand({
   /** The cards to begin in play, in the order ticked; then no more. */
   onBegin: (cards: string[]) => void;
   /**
-   * Spec 0089 (Q2 A) -- the question was answered and the next one is still to
+   * The question was answered and the next one is still to
    * come (a mulligan's new seven, the cards to put back): the window stays,
    * playing the deal, with nothing to press.
    */
   waiting?: boolean;
-  /** Spec 0089 (Q2 A) -- kept: the hand glides down into place as the window fades. */
+  /** Kept: the hand glides down into place as the window fades. */
   closing?: boolean;
-  /** Spec 0089 (Q2 A) -- the deal waits this long (the loading screen still up). */
+  /** The deal waits this long (the loading screen still up). */
   delay?: number;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
-  // One window for the whole opening (spec 0089): each question starts unpicked.
+  // One window for the whole opening: each question starts unpicked.
   const askedFor = useRef(decision.decisionId);
   if (askedFor.current !== decision.decisionId) {
     askedFor.current = decision.decisionId;
@@ -172,7 +172,7 @@ export function OpeningHand({
   let most = 0;
 
   if (kind === "chooseStartingPlayer") {
-    // Spec 0221 (Decision 95 S6) -- the question as the title; the line says why you choose.
+    // The owner's choice: the question as the title; the line says why you choose.
     title = "Play first or draw first?";
     line = decision.prompt ?? "";
     buttons = decision.options.map((o, i) => ({
@@ -188,7 +188,7 @@ export function OpeningHand({
     }));
   } else if (kind === "mulliganKeepHand") {
     title = "Keep this hand?";
-    // Spec 0113 (W1-087): "7 cards, 3 lands", then the other player's line.
+    // "7 cards, 3 lands", then the other player's line.
     line = [
       capital(
         [
@@ -251,7 +251,7 @@ export function OpeningHand({
     // Leyline of the Void and the like: begin the game with it in play.
     most = hand.length;
     title = "Your opening hand";
-    // Spec 0265 (Decision 132 Q3 A) -- the question in the window's line, not on the cards.
+    // The owner's choice: the question in the window's line, not on the cards.
     line = "Which cards start on the battlefield? They aren't cast, and nothing is paid.";
     pickable = (card) => !!optionFor(decision, card);
     buttons = [
@@ -268,8 +268,8 @@ export function OpeningHand({
 
   if (waiting || closing) buttons = [];
   return (
-    // Spec 0222 (F-LAY-12) -- Tab stays inside the open window. Amendment 18
-    // -- Space or Peek fades this window too.
+    // (F-LAY-12) Tab stays inside the open window.
+    // Space or Peek fades this window too.
     <WindowShell
       frame="opening"
       className={closing ? "gs-opening-closing" : undefined}
@@ -297,8 +297,8 @@ export function OpeningHand({
                   className={`gs-opening-card${still ? " gs-opening-still" : ""}${on ? " gs-opening-on" : ""}${kind === "tuckCardsViaMulligan" && on ? " gs-opening-back" : ""}`}
                   data-object-id={card.id}
                   data-zone="opening"
-                  // Decision 127 -- a card drawn only as its picture: its name is its hover note,
-                  // in the card note's look (spec 0265, Decision 133).
+                  // The owner's choice: a card drawn only as its picture: its name is its hover note,
+                  // in the card note's look (the owner's choice).
                   {...(card.art ? cardNoteAttrs({ name: card.name, seat: card.seat }) : {})}
                   onClick={still ? undefined : () => toggle(card.id, most)}
                 >
@@ -310,12 +310,12 @@ export function OpeningHand({
                       <span>{card.types}</span>
                     </span>
                   )}
-                  {/* Spec 0265 (Decision 132 Q3 A) -- picked to start on the battlefield: the gold tick gem. */}
+                  {/* The owner's choice: picked to start on the battlefield: the gold tick gem. */}
                   {on && kind === "chooseSaToActivateFromOpeningHand" && <PickGem corner="top" />}
-                  {/* Spec 0089 (Q2 A) -- its back, laid over it while it is face down on its way. */}
+                  {/* Its back, laid over it while it is face down on its way. */}
                   <img className="gs-opening-cardback" src={cardBack} alt="" draggable={false} />
                 </button>
-                {/* Spec 0265 -- going to the bottom: the "to the bottom" mark, clear of the darkened card. */}
+                {/* Going to the bottom: the "to the bottom" mark, clear of the darkened card. */}
                 {on && kind === "tuckCardsViaMulligan" && (
                   <span className="gs-opening-bottom">
                     <svg viewBox="0 0 24 24">
@@ -335,7 +335,7 @@ export function OpeningHand({
           })}
         </ul>
       )}
-      {/* Spec 0089 (Q2 A) -- the cards on their way out: swept back, put back. */}
+      {/* The cards on their way out: swept back, put back. */}
       {leaving.map((g) => (
         <OpeningGhost key={g.key} ghost={g} artUrl={artUrl} />
       ))}
@@ -361,13 +361,13 @@ export function OpeningHand({
 /** Where an element stands, relative to the window. */
 function within(el: Element, win: DOMRect): { x: number; y: number; w: number; h: number } {
   const r = el.getBoundingClientRect();
-  // Spec 0212 -- in the screen's own units (its zoom undone).
+  // In the screen's own units (its zoom undone).
   const z = screenZoom(el);
   return { x: (r.left - win.left) / z, y: (r.top - win.top) / z, w: r.width / z, h: r.height / z };
 }
 
 /**
- * Spec 0089 (Q2 A) -- the window's cards, dealt from the Library tile, swept
+ * The window's cards, dealt from the Library tile, swept
  * back into it by a mulligan and dealt again, one put back to the bottom,
  * and -- kept -- gliding down into the hand. Once per update, from the
  * game's own moves (ownOpening); a window that opens on a hand already dealt
@@ -628,7 +628,7 @@ function useOpeningMotion(
   return leaving;
 }
 
-/** Spec 0089 (Q2 A) -- one card of the window on its way out, as the window drew it. */
+/** One card of the window on its way out, as the window drew it. */
 function OpeningGhost({ ghost, artUrl }: { ghost: Leaving; artUrl: (art: string) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLImageElement>(null);

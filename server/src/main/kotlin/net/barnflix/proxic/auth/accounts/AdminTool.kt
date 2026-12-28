@@ -18,11 +18,11 @@ import java.io.InputStream
 import javax.sql.DataSource
 import kotlin.system.exitProcess
 
-// Account administration — PHASE_03 §3.56–§3.64, §3.110, §3.150.
+// Account administration.
 //
 // §3.57 forbids shipping or auto-creating default credentials, and
 // §3.112 forbids an open registration API, so this tool was the
-// registration path. Since spec 0014 an account can also come from an
+// registration path. An account can also come from an
 // invitation link's sign-up page (InviteRoutes.kt); there is still no
 // open registration.
 //
@@ -79,7 +79,7 @@ class AdminTool(
     private val stdin: InputStream = System.`in`,
     /**
      * "Your password was changed", as the Account page and a reset link
-     * send it (spec 0026). Nothing when no email is set up; a failure is
+     * send it. Nothing when no email is set up; a failure is
      * logged by the sender and never undoes the change.
      * Last, so a trailing lambda is still this.
      */
@@ -96,7 +96,7 @@ class AdminTool(
         try {
             run(args)
         } catch (e: java.sql.SQLException) {
-            // Spec 0115 (W3-033): nothing of the driver's goes on the line.
+            // Nothing of the driver's goes on the line.
             // Owner 2026-11-29: nor its message in the log, which can carry
             // a URL or host; the kind, SQL state and root cause class only,
             // as the server's own log line (Database.describeFailure).
@@ -105,7 +105,7 @@ class AdminTool(
         }
 
     fun run(args: List<String>): AdminResult {
-        // §3.58, §3.139 — a password given as an argument is
+        // A password given as an argument is
         // REFUSED, not used and warned about. Warning would leave it
         // in shell history and in whatever logged the command line,
         // and the account would exist with a compromised password.
@@ -142,10 +142,10 @@ class AdminTool(
             args.indexOf("--name").let { if (it >= 0) args.getOrNull(it + 1) else null }
                 ?: return AdminResult.failure("Give a display name with --name <display name>.")
 
-        // Spec 0154 — checked before the password is asked for, so a typo
+        // Checked before the password is asked for, so a typo
         // in the email or a taken name is said at once. Named plainly here:
         // this is an operator at a terminal, not a sign-in form, so there is
-        // no enumeration concern to balance (§3.60).
+        // no enumeration concern to balance.
         val address = Emails.normalize(email) ?: return AdminResult.failure("\"$email\" is not an email address.")
         DisplayNames.rejectionReason(displayName)?.let { return AdminResult.failure(it) }
         if (accounts.findByEmail(address) != null) {
@@ -205,7 +205,7 @@ class AdminTool(
             accounts.named(args, if (status == AccountStatus.DISABLED) "disable <email>" else "enable <email>")
         if (user == null) return refused!!
 
-        // §3.110 — refuse to leave the installation with no usable
+        // Refuse to leave the installation with no usable
         // administrator. An operator who locks themselves out has no
         // second tool to recover with: this IS the recovery tool.
         // The Admin page's own rule, so the two at once cannot leave none.
@@ -215,7 +215,7 @@ class AdminTool(
                     "Create another admin first, or this installation would have none.",
             )
         }
-        // Spec 0115 (W3-031): words, not the enum; disabling signs them out everywhere.
+        // Words, not the enum; disabling signs them out everywhere.
         return AdminResult.ok(
             if (status == AccountStatus.DISABLED) {
                 "${user.displayName} is now disabled and signed out everywhere."
@@ -245,7 +245,7 @@ class AdminTool(
         )
         runCatching { passwordChanged(user) }
             .onFailure { log.warnCoded("EMAIL_NOT_SENT", "password-changed email not sent: {}", it.message) }
-        // §3.36 — changePassword revokes every session, and the
+        // changePassword revokes every session, and the
         // operator should be told rather than discover it when
         // someone is signed out.
         return AdminResult.ok("Password changed for ${user.displayName}, and they are signed out everywhere.")
@@ -255,7 +255,7 @@ class AdminTool(
      * Spec 0154 decision 2, from the host: give an account its email, the
      * Admin page's "Change email" for an operator at a terminal. An account
      * that had none is named by its stand-in address, as [list] shows it
-     * ([NoEmailYet], spec 0246). Nobody is emailed from here.
+     * ([NoEmailYet]). Nobody is emailed from here.
      */
     private fun setEmail(args: List<String>): AdminResult {
         val (user, refused) = accounts.named(args, "set-email <email> <new email>")
@@ -304,7 +304,7 @@ class AdminTool(
      * shell history and in any process-listing log. A pipe is
      * visible to nothing but the two processes.
      *
-     * This exists because the browser end-to-end tests (§3.140)
+     * This exists because the browser end-to-end tests
      * need an account, and the alternative was a test-only
      * bootstrap credential — which §3.57 forbids outright, and
      * rightly.
@@ -411,7 +411,7 @@ internal sealed interface PasswordChoice {
 }
 
 /**
- * Spec 0115 (W3-018, W3-032) -- "Signed Pat out of 3 devices.", on
+ * "Signed Pat out of 3 devices.", on
  * the Admin page and from `arena-admin` alike.
  */
 internal fun signedOutWords(

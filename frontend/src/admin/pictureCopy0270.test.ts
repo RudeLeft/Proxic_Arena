@@ -1,4 +1,4 @@
-// Spec 0270 (Canvas 73 q3 A, Canvas 75 q4 A, Decision 147) -- the words of
+// The owner's choice: the words of
 // the Admin page's Card pictures panel in each state, spelled out, and the
 // red dot's words when the copy stopped on the disk floor.
 

@@ -9,7 +9,7 @@
 // with pictures at a scan's full size ("full", as served today) and at the
 // size the table draws them ("fit", the planned srcset), five runs each.
 //
-// Budgets (§6):
+// Budgets:
 //   60 fps sustained through a full re-centre at 80 permanents
 //   a new face visible <= 100 ms after entering play
 //   <= 150 MB decoded-image memory with 60 distinct faces at 4K

@@ -19,7 +19,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * The Mechanics Lab corpus, whole — PHASE_06 §6.4, §6.6 Layer A, P6-AS.
+ * The Mechanics Lab corpus, whole Layer A, P6-AS.
  *
  * PASSING THIS DOES NOT MEAN ALL MECHANICS IN THE CORPUS ARE
  * SUPPORTED. It proves the corpus is read as written, every card is
@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
  * card in docs/build-and-test/MECHANICS_LAB_COVERAGE.md.
  *
  * WHY NOT THROUGH THE UPLOAD ROUTE. The corpus is 390 cards and its
- * art is 289 MB. Open Format allows 100 cards (spec 0051) and a
+ * art is 289 MB. Open Format allows 100 cards and a
  * package 150 MB, so the product refuses it — correctly, and that refusal is
  * asserted below rather than worked around. Each importer stage is
  * run here on its own instead: the parser, the Forge resolver, Forge
@@ -61,7 +61,7 @@ class MechanicsLabCorpusTest {
     private fun corpus(): ParsedDeck = assertIs<DeckParseResult.Ok>(DeckListParser.parse(SOURCE.readText())).deck
 
     /**
-     * §6.4 — "Do not edit, regenerate, normalize, reorder, or rewrite
+     * "Do not edit, regenerate, normalize, reorder, or rewrite
      * them unless the project owner explicitly authorizes a
      * test-corpus change." This is the check that they were not.
      *
@@ -74,7 +74,7 @@ class MechanicsLabCorpusTest {
         assertEquals(COVERAGE_SHA256, sha256(COVERAGE), "Mechanics Lab CSV changed")
     }
 
-    /** §6.4 — the TXT is authoritative for entries, quantities and printings. */
+    /** The TXT is authoritative for entries, quantities and printings. */
     @Test
     fun `the source corpus parses as written`() {
         val deck = corpus()
@@ -96,7 +96,7 @@ class MechanicsLabCorpusTest {
      *
      * By FRONT face: the CSV writes most two-faced cards in full but
      * Studious First-Year and Trystan by their front alone. Both
-     * files are read-only (§6.4), so the comparison adapts to them.
+     * files are read-only, so the comparison adapts to them.
      */
     @Test
     fun `the coverage CSV classifies exactly the corpus`() {
@@ -112,7 +112,7 @@ class MechanicsLabCorpusTest {
      * The upload route refuses this deck, and says why.
      *
      * Not a defect being tolerated: Open Format is 60-100 cards
-     * ([OpenFormat.MAX_CARDS], spec 0051) and Proxic enforces it at
+     * ([OpenFormat.MAX_CARDS]) and Proxic enforces it at
      * import. If this ever starts
      * passing legality, the format check has broken.
      */
@@ -124,11 +124,11 @@ class MechanicsLabCorpusTest {
     }
 
     /**
-     * P6-AS — "card identities resolve as required".
+     * "card identities resolve as required".
      *
      * As required means §2.46-§2.49 and owner decision D2: a card
      * resolves to the printing that was asked for, or it is refused
-     * BY NAME with a reason. Never a substitute (§2.94), and never
+     * BY NAME with a reason. Never a substitute, and never
      * silently dropped.
      *
      * The refused list is pinned. A Forge upgrade that starts or
@@ -165,7 +165,7 @@ class MechanicsLabCorpusTest {
         )
     }
 
-    /** P6-AS — "Forge deck construction succeeds", counted by FORGE. */
+    /** "Forge deck construction succeeds", counted by FORGE. */
     @Test
     fun `Forge builds a deck from every resolvable card`() {
         val playable = resolvable()
@@ -177,7 +177,7 @@ class MechanicsLabCorpusTest {
     }
 
     /**
-     * P6-AS — "runtime can load the deck".
+     * "runtime can load the deck".
      *
      * Both seats get the corpus and a real game is started: Forge
      * loads it into a library, deals from it, asks the pregame and
@@ -242,7 +242,7 @@ class MechanicsLabCorpusTest {
          * Measured 2026-10-20 against the pinned Forge (4ec5f1a2):
          * NONE. All 275 entries resolve to the printing the TXT
          * names, promo and List printings included. Measured again
-         * 2026-11-29 at forge-2.0.16 (583714b8, spec 0129): NONE.
+         * 2026-11-29 at forge-2.0.16 (583714b8): NONE.
          *
          * PHASE_02 recorded "roughly 26 unsupported cards in the
          * Mechanics Lab corpus"; that number is the Deck Builder's

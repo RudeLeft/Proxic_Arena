@@ -148,7 +148,7 @@ describe("the lobby connection", () => {
   });
 
   /**
-   * P11-E13: a hidden tab's timers run late -- Chromium's once a minute
+   * A hidden tab's timers run late -- Chromium's once a minute
    * after 5 minutes hidden -- while its connection is fine and every PING
    * is answered at once. Here the clock jumps 40 s before each of the page's
    * timers fires (each runs once, a minute apart), as in such a tab. The old
@@ -173,7 +173,7 @@ describe("the lobby connection", () => {
   });
 
   /**
-   * P11-E13: a frozen tab (Edge's sleeping tabs, Chrome's savers) runs no
+   * A frozen tab (Edge's sleeping tabs, Chrome's savers) runs no
    * code at all for minutes; its connection stays open. On waking, the
    * first beat is ten minutes late: that is the page asleep, not the
    * connection silent, so it asks again rather than dropping it -- and a
@@ -206,7 +206,7 @@ describe("the lobby connection", () => {
   });
 
   /**
-   * P11-E13: and a connection that really died is still found -- in a
+   * And a connection that really died is still found -- in a
    * slowed hidden tab (its fresh PING unanswered at the next wake-up), and
    * in a tab that woke from a freeze onto a dead network (WAKE_REPLY_MS on).
    */
@@ -417,7 +417,7 @@ describe("the game connection", () => {
     expect(now().connection).toBe("open");
   });
 
-  // Spec 0067 (F-0067-D) -- a spectator's game ended: told, then closed
+  // A spectator's game ended: told, then closed
   // normally by the server. No retry, no "no longer connected".
   it("does not retry once the game has ended", () => {
     const now = game();
@@ -439,7 +439,7 @@ describe("the game connection", () => {
     expect(FakeSocket.made).toHaveLength(1);
   });
 
-  // Spec 0067 (F-0067-D) -- a hiccup while spectating: back on its own.
+  // A hiccup while spectating: back on its own.
   it("a spectator's dropped connection comes back, and the game is not over", () => {
     const now = game();
     FakeSocket.made[0]!.opened();
@@ -485,12 +485,12 @@ describe("the game connection", () => {
 });
 
 /**
- * Spec 0260 item 10 (deep dive 5, D2): back from the browser's back/forward
+ * Back from the browser's back/forward
  * cache while a retry waits. One connection, not two: the waiting retry is
  * the one that opens, and the old connection's late close and messages are
  * not this page's.
  */
-describe("spec 0260 item 10: one Lobby connection", () => {
+describe("one Lobby connection", () => {
   it("back while a retry waits: one new connection, and the old one's close and messages are ignored", () => {
     const { now } = lobby();
     const old = FakeSocket.made[0]!;
@@ -532,11 +532,11 @@ describe("spec 0260 item 10: one Lobby connection", () => {
 });
 
 /**
- * Spec 0260 item 9 (deep dive 5, D1): a frame of the next protocol version,
+ * A frame of the next protocol version,
  * on the Lobby's connection and on a game's, is acted on by neither; the page
  * is told the server is newer (its update notice asks for a reload).
  */
-describe("spec 0260 item 9: a newer server's frame", () => {
+describe("a newer server's frame", () => {
   it("the Lobby and a game act on nothing in it, and the page is told once", () => {
     const told = vi.fn();
     const stop = onServerNewer(told);

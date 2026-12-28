@@ -5,12 +5,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 import javax.sql.DataSource
 
-// The game chat — spec 0013 (owner 2026-10-25).
+// The game chat (owner 2026-10-25).
 //
 // A chat line or a reaction marked `scope: "game"` goes to the players
 // seated in the sender's game and to nobody else: one that is starting
 // or running, or that ended within the last half hour, so the two can
-// still talk on the end screen. Spec 0158: its lines are kept for exactly
+// still talk on the end screen. Its lines are kept for exactly
 // that long (ChatStore), and sent again to its players when a page
 // connects; then the room sweep deletes them.
 

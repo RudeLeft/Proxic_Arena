@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Configuration, secrets and static serving — PHASE_01 §1.27, §1.45–§1.47.
+ * Configuration, secrets and static serving.
  *
  * The failures these guard against are all silent: a secret printed
  * into a log, a production server that boots happily with no session
@@ -117,7 +117,7 @@ class ConfigAndStaticTest {
         }
     }
 
-    /** No URL means no pool, and no pool is not an error (§1.69). */
+    /** No URL means no pool, and no pool is not an error. */
     @Test
     fun `an unconfigured database produces no pool and no failure`() {
         val config = ServerConfig("0.0.0.0", 0, null, null, "build/test-data")
@@ -169,7 +169,7 @@ class ConfigAndStaticTest {
         }
 
     /**
-     * The fallback must not swallow API or WebSocket paths (§1.27).
+     * The fallback must not swallow API or WebSocket paths.
      *
      * Answering /api/nope with index.html gives a client HTML where it
      * expected JSON — a typo'd endpoint becomes a confusing success
@@ -261,7 +261,7 @@ class ConfigAndStaticTest {
             }
         }
 
-    /** An unbuilt frontend is its own state, not a missing route (§1.71). */
+    /** An unbuilt frontend is its own state, not a missing route. */
     @Test
     fun `an unbuilt frontend says so instead of 404`() =
         testApplication {

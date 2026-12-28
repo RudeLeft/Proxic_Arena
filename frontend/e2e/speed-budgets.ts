@@ -1,6 +1,6 @@
 // Spec 0095's speed budgets and the judge of a run's numbers against them, shared by
-// e2e/match-speed.spec.ts (one game, locally or on CI) and ci/speed/speed-median.mjs (spec 0280,
-// Decision 156: the daily run on GitHub judges the median of 5 games). Plain TypeScript
+// e2e/match-speed.spec.ts (one game, locally or on CI) and ci/speed/speed-median.mjs
+// (the owner's choice: the daily run on GitHub judges the median of 5 games). Plain TypeScript
 // only -- no Playwright -- so Node reads it as it is (its type stripping).
 
 /**
@@ -156,7 +156,7 @@ export interface Row {
  * took 250 ms to finish the end banner's frame (As built: P11-C6 follow-up),
  * so there it is printed, not judged. CI has no screen: its runs
  * are headless, so CI never judges that one frame; its other timings are
- * judged against CI_TIMINGS (spec 0152).
+ * judged against CI_TIMINGS.
  */
 export function misses(
   rows: Row[],

@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * V002 deck schema — PHASE_02 §2.68, §2.71, §2.113.
+ * V002 deck schema
  *
  * Against a real PostgreSQL, because the things worth asserting here
  * are constraints — a UNIQUE that stops a duplicate import, a
@@ -95,7 +95,7 @@ class DeckSchemaTest {
                 statement.setString(2, name)
                 statement.setString(3, "$name.zip")
                 statement.setString(4, checksum)
-                // PHASE_04 §4.16 — there is no such thing as an
+                // There is no such thing as an
                 // ownerless deck any more, so even a schema test needs a
                 // user. That constraint is the point of the phase.
                 statement.setObject(5, ownerId())
@@ -104,7 +104,7 @@ class DeckSchemaTest {
         return id
     }
 
-    /** Created on first use; every deck needs an owner (§4.16). */
+    /** Created on first use; every deck needs an owner. */
     private fun ownerId(): UUID {
         val accounts =
             Accounts(database!!.dataSource())
@@ -168,11 +168,10 @@ class DeckSchemaTest {
 
     @Test
     fun `a different package with the same display name is allowed`() {
-        // Names are not identity (§2.66), so the schema allows this. The
-        // importer refuses a name its owner already has (PHASE_07 §7.65,
-        // DeckNames.taken); that is code, not a constraint.
+        // Names are not identity, so the schema allows this. The
+        // importer refuses a name its owner already has (DeckNames.taken); that is code, not a constraint.
         //
-        // A BLOCK body, not `= withConnection { ... }`. An expression
+        //A BLOCK body, not `= withConnection { ... }`. An expression
         // body here returns whatever the last statement returns, and
         // JUnit SILENTLY DOES NOT RUN a @Test method that returns a
         // value. This test and the next one vanished that way: not
@@ -214,7 +213,7 @@ class DeckSchemaTest {
                     }
             }
 
-            // One row of art, two decks referencing it (§2.135).
+            // One row of art, two decks referencing it.
             connection.createStatement().executeQuery("SELECT count(*) FROM art_asset").use {
                 it.next()
                 assertEquals(1, it.getInt(1))
@@ -222,7 +221,7 @@ class DeckSchemaTest {
         }
 
     /**
-     * §2.60 — imported art is immutable for a deck.
+     * Imported art is immutable for a deck.
      *
      * Deleting an asset another deck still references would leave
      * that deck rendering nothing, so the database refuses.
@@ -265,7 +264,7 @@ class DeckSchemaTest {
             assertTrue(failure != null, "art in use was deleted")
         }
 
-    /** §2.80 — deleting a deck takes its entries with it. */
+    /** Deleting a deck takes its entries with it. */
     @Test
     fun `deleting a deck removes its entries`() =
         withConnection { connection ->

@@ -29,7 +29,7 @@ final class Reveals {
     // ---- notifications, not decisions ------------------------------------
 
     /**
-     * §6.96, §6.98 — FORGE says these cards are unsupported.
+     * FORGE says these cards are unsupported.
      *
      * Not a decision: Forge is telling us, at game start, that it
      * cannot play some of what is in the deck. Swallowing it would
@@ -52,7 +52,7 @@ final class Reveals {
     }
 
     /**
-     * Forge SHOWS this player some cards — §6.42, P6-J.
+     * Forge SHOWS this player some cards.
      *
      * "Look at the top card of your library" (Delver of Secrets),
      * "reveal your hand", a card revealed to every player: Forge calls
@@ -65,12 +65,12 @@ final class Reveals {
      * "looked at" a card never saw it: Delver's controller was asked
      * "Reveal cards to other players?" about a card nobody had shown
      * them, and an opponent never saw what was revealed to them.
-     * Found while building the multi-face check (P6-BF).
+     * Found while building the multi-face check.
      *
      * Shown to this seat alone, through tellRevealed: the cards face
-     * up in a tray or the report window (specs 0045, 0075), never a
+     * up in a tray or the report window, never a
      * grey notice; with no tray (before the game) it is only logged
-     * (spec 0097, item 9).
+     * .
      */
     public void reveal(
             forge.game.card.CardCollectionView cards,
@@ -88,7 +88,7 @@ final class Reveals {
                 inHand.add(card.getId());
             }
         }
-        // Spec 0070, Amendment 1 -- another player's hand card shown to
+        // Another player's hand card shown to
         // this seat: remembered until it leaves that hand (SeenHands).
         if (to != player && zone == forge.game.zone.ZoneType.Hand) {
             seat.host.seenCards.seenInHand(seat.actedForSeat, inHand);
@@ -109,7 +109,7 @@ final class Reveals {
             ids.add(card.getId());
         }
         boolean own = to != null && to.equals(player.getView());
-        // Spec 0070, Amendment 1 -- as above, for Forge's view-based reveal.
+        // As above, for Forge's view-based reveal.
         if (!own && zone == forge.game.zone.ZoneType.Hand) {
             java.util.List<Integer> inHand = new java.util.ArrayList<>();
             for (forge.game.card.CardView card : cards) {
@@ -123,13 +123,13 @@ final class Reveals {
     }
 
     /**
-     * Ante cards taken out before the game -- Phase 8. Forge removes any
+     * Ante cards taken out before the game. Forge removes any
      * card that says "remove this from your deck if you're not playing
      * for ante" (Contract from Below, Darkpact, Jeweled Bird...) and
      * announces it here. Was a loud stub, so a deck holding one could not
      * even start a game. Each player is told about their OWN cards only:
-     * less than Forge shows, never more. Spec 0124 (owner 2026-11-27, Q3
-     * "Report window"): in the standard report window, with each card's
+     * less than Forge shows, never more. (owner 2026-11-27, Q3
+     * "Report window") in the standard report window, with each card's
      * picture, once the opening hands are kept (TurnReports#releaseAnte);
      * it was the last grey "GAME" notice.
      */
@@ -143,7 +143,7 @@ final class Reveals {
     }
 
     /**
-     * A reveal to this player only, in our words (spec 0113): the tray
+     * A reveal to this player only, in our words: the tray
      * or the report window, or a log line when there is neither --
      * never a grey notice.
      */
@@ -156,7 +156,7 @@ final class Reveals {
             boolean own,
             String message,
             boolean addSuffix) {
-        // Spec 0075 -- a look at a hand or a library with no cards in it is
+        // A look at a hand or a library with no cards in it is
         // the report window's ("You looked at Bob's hand. It has no cards."),
         // for the one who was shown it -- the one who looked, too: there was
         // nothing to choose. No grey line.
@@ -165,13 +165,13 @@ final class Reveals {
             if (reports != null) {
                 reports.emptyLook(player, owner == null ? player : owner, zone);
             } else {
-                // Spec 0097, item 9 -- before a game has begun there is no
+                // Before a game has begun there is no
                 // report window: logged, never a grey notice.
                 System.err.println("proxic: empty look before the game, not shown: " + zone);
             }
             return;
         }
-        // Phase 9 Amendment 13 (item 7) -- the player making the choices for
+        // The player making the choices for
         // an effect that is reported (ActionReports) is not shown what they
         // are choosing again, nor told afterwards: the other player is.
         if (WhoChooses.choosingNow(player.getGame(), player)) {
@@ -180,15 +180,15 @@ final class Reveals {
         String whose = own ? "your" : (ownerName == null ? "a player's" : ownerName + "'s");
         String text;
         {
-            // Spec 0113 (W1-161, W1-328..W1-330, W1-366, W1-367) -- our own
+            // (W1-161, W1-328..W1-330, W1-366, W1-367) our own
             // zone words, and Forge's reveal messages in ours.
             String said = EngineWords.revealTitle(message, addSuffix, whose, ReportWords.zoneWords(zone));
             text = said + ": " + String.join(", ", names);
-            // Spec 0057, item 7 -- a reveal paid as a cost (Wren's Run
+            // A reveal paid as a cost (Wren's Run
             // Vanquisher's Elf): who, what and why, as a report.
             QuestionFacts.CostReveal paid = own ? null : seat.host.questionFacts.costRevealOf(ids);
             Causes.Told told = paid == null ? null : toldOf(paid, names, zone);
-            // Spec 0207 (Phase 12 Decision 76) -- a card that specialized, flipped or
+            // The owner's choice: a card that specialized, flipped or
             // was turned face up: the engine shows it to the other player as
             // "Transformed cards in ...". The standard report instead, "Skanos,
             // Dragon Vassal specialized into Skanos, White Dragon Vassal.", with the
@@ -198,7 +198,7 @@ final class Reveals {
             if (told == null && !own && EngineWords.changedReveal(message, addSuffix)) {
                 told = changedInPlace(ids, owner);
             }
-            // Spec 0083 (17, owner) -- a card revealed from an opening hand
+            // The owner's choice: a card revealed from an opening hand
             // before the game began (Chancellor of the Annex): the report
             // window, with who and which card, as every other reveal --
             // never a grey "Looking at ..." line (it was not even that: the
@@ -208,23 +208,23 @@ final class Reveals {
                 told = new Causes.Told(seat.seatOfPlayer(owner), names.get(0),
                         EngineWords.revealSaid(owner.getName(), names, "opening hand"), null);
             }
-            // Spec 0045 -- the cards themselves, face up in a tray,
-            // for this seat alone (Forge told this controller). Spec 0075:
-            // the tray (or a report after it) says it -- no "Looking at ..."
+            // The cards themselves, face up in a tray,
+            // for this seat alone (Forge told this controller).
+            // The tray (or a report after it) says it -- no "Looking at ..."
             // line repeats it; only a reveal with no tray is told in words.
-            // Spec 0097, item 7: the seat's own cards, shown to another
+            // The seat's own cards, shown to another
             // too, are that player's tray only (Causes#revealFor).
             if (seat.host.revealed(seat.actedForSeat, ids, said, told, own)) {
                 return;
             }
         }
-        // Spec 0097, item 9 -- a reveal with no tray (before a game has
+        // A reveal with no tray (before a game has
         // begun): logged, never a grey notice.
         System.err.println("proxic: reveal with no tray, not shown: " + text.length() + " chars");
     }
 
     /**
-     * Spec 0057, item 7 -- the sentence for a reveal paid as a cost: "Pat
+     * The sentence for a reveal paid as a cost: "Pat
      * revealed Llanowar Elves from their hand" and "to cast Wren's Run
      * Vanquisher for {1}{G} instead of {4}{G}" -- the other way to pay, for
      * a card whose additional cost is "reveal ... or pay {3}" -- else "to pay
@@ -270,7 +270,7 @@ final class Reveals {
     }
 
     /**
-     * Spec 0207 (Decision 76) -- the report for cards the engine changed in
+     * The owner's choice: the report for cards the engine changed in
      * place, or null (the old reveal) for anything it can't say plainly: a card
      * now face down, a card back to its first face. Each card's sentence from
      * its state as the engine has it -- a Specialize face (the chosen colour,
@@ -319,7 +319,7 @@ final class Reveals {
         return new Causes.Told(by == null ? 0 : seat.seatOfPlayer(by), source, String.join(" ", said), null, colour, true);
     }
 
-    /** Spec 0207 -- a Specialize face's colour, as the colour question words it ("white"); null for any other state. */
+    /** A Specialize face's colour, as the colour question words it ("white"); null for any other state. */
     static String specializedColour(forge.card.CardStateName state) {
         if (state == null) {
             return null;

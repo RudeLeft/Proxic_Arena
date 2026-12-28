@@ -1,15 +1,15 @@
-// Spec 0222 (Phase 12 Decision 95 S9, finding F-LAY-12) -- with a window
+// The owner's choice: with a window
 // open, the keyboard stays inside it: Tab and Shift+Tab go round the open
 // window's own buttons and fields, and never reach the cards behind it. Only
 // Tab is held. The pointer still reaches the table (a target is chosen by
 // clicking its card), so the table is not made inert. Escape, Space and Enter
-// keep their one owner each (keys.ts, spec 0170).
+// keep their one owner each (keys.ts).
 //
 // The window that holds the keyboard is the newest open one, a close-up
 // (modal) before any other. Typing in the chat keeps its own Tab: the chat is
-// on top of every window (spec 0170, Standard 1).
+// on top of every window.
 //
-// Spec 0238 (Phase 12 Decision 103, deep dive 3 B5) -- and an opening window
+// The owner's choice: and an opening window
 // takes the keyboard, a closing one gives it back to what had it. The window
 // itself is focused, not its first button: a focused button would keep its
 // own Enter and Space, and those stay the gold button's and Peek's (keys.ts).
@@ -90,7 +90,7 @@ function focused(): HTMLElement | null {
 function take(win: HTMLElement): void {
   const at = focused();
   if (at && (win.contains(at) || typing(at) || at.closest(FREE))) return;
-  // Spec 0251 -- cards that scroll take it, so the arrows and Page Down scroll them at once.
+  // Cards that scroll take it, so the arrows and Page Down scroll them at once.
   const to = win.querySelector<HTMLElement>("[data-scrolls]") ?? win;
   if (!to.hasAttribute("tabindex")) to.setAttribute("tabindex", "-1");
   to.focus({ preventScroll: true });
@@ -117,7 +117,7 @@ function onPress(event: PointerEvent) {
 
 /**
  * This window holds the keyboard while it is open (`active`). `modal`: a
- * close-up, which holds it before any other open window. Spec 0238: it takes
+ * close-up, which holds it before any other open window. It takes
  * the keyboard as it opens and gives it back as it closes.
  */
 export function useHoldsFocus(

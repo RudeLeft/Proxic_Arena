@@ -13,7 +13,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Spec 0105 -- the stack always shows. A spell, ability or trigger nobody
+ * The stack always shows. A spell, ability or trigger nobody
  * can answer used to resolve a few thousandths of a second after it was put
  * on the stack: both seats were passed for at once (PriorityStops), and the
  * object was gone before either screen had drawn it there. Now the pass that
@@ -49,10 +49,10 @@ public final class StackRests {
      * unpaced, 2870 at spec 0106's 1.25 pace (the face-up hold is a wait, not
      * paced). A presentation allowance held here so each seat's ring runs at
      * least REST_MS after its card lands; the page tests pin the page to it
-     * (fixes0105.test.ts). Spec 0105 Amendment 1 (owner 2026-11-19, "Wait 1 s
-     * longer"): 3100, was 2000, which left the other player about 2.0 s of
-     * ring. Spec 0105 Amendment 2 (owner 2026-11-20, "Wait 0.3 s longer"):
-     * 3400, was 3100 -- on a slow CI runner the other player's card arrived
+     * (fixes0105.test.ts). (owner 2026-11-19, "Wait 1 s
+     * longer") 3100, was 2000, which left the other player about 2.0 s of
+     * ring.
+     * (owner 2026-11-20, "Wait 0.3 s longer") 3400, was 3100 -- on a slow CI runner the other player's card arrived
      * at 3150.7 ms and its ring ran 2493.5 ms; the spare time over the paper
      * arrival goes from 230 ms to 530 ms.
      */
@@ -208,7 +208,7 @@ public final class StackRests {
     }
 
     /**
-     * Spec 0120 -- one piece of a rest (DecisionGate#waitOut, the way a rest
+     * One piece of a rest (DecisionGate#waitOut, the way a rest
      * is waited out in play): as `sleep`, without forgetting a wake that came
      * before it. False when the rest was ended early (woken, over,
      * interrupted).
@@ -243,7 +243,7 @@ public final class StackRests {
         }
     }
 
-    /** Spec 0120 -- a new rest begins: a wake from before it is forgotten. */
+    /** A new rest begins: a wake from before it is forgotten. */
     void unwake() {
         synchronized (wake) {
             woken = false;
@@ -251,7 +251,7 @@ public final class StackRests {
     }
 
     /**
-     * Spec 0120 (D10) -- how long a rest runs again after a pause: a whole
+     * How long a rest runs again after a pause: a whole
      * REST_MS (the card is already on the stack, so no arrival allowance),
      * or the shorter rest of a run.
      */

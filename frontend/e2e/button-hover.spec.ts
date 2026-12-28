@@ -1,4 +1,4 @@
-// Spec 0267 item 2 (Phase 12 Decision 138, A-03): pointing at a window's
+// The owner's choice: pointing at a window's
 // button keeps its look. The gold main button stays gold (it only brightens),
 // the outlined second button and a window's card tile stay see-through: the
 // pages' own button hover (slate blue) no longer reaches them. Read on the
@@ -16,7 +16,7 @@ const fill = (el: Locator) =>
     return { picture: s.backgroundImage, colour: s.backgroundColor };
   });
 
-test("spec 0267 item 2: pointing at a window's buttons keeps their look", async ({ page }) => {
+test("pointing at a window's buttons keeps their look", async ({ page }) => {
   await signIn(page);
   await page.goto("/dev/catalog?all=1");
   await expect(page.locator("[data-family]").last()).toBeAttached();

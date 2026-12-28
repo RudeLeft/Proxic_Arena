@@ -1,23 +1,23 @@
 // @vitest-environment jsdom
 
-// Spec 0193 (Phase 12 Decision 65; Canvas 20 v2) -- the sigils in the owner's
+// The owner's choice: the sigils in the owner's
 // tile style.
 //
-// F-0193-A  every sigil is a cut-corner tile whose rim light is its group's
+// every sigil is a cut-corner tile whose rim light is its group's
 //           token: ice (group 2), the lose token (group 3), orange or bone
 //           (group 4), bone (groups 5 and 6); attacking orange, blocking
 //           blue, tapped grey.
-// F-0193-B  nothing in the tile is gold or the other player's colour.
-// F-0193-C  hexproof (H1, a hexagon with a crossed-out aim mark) and ward
+// nothing in the tile is gold or the other player's colour.
+// hexproof (H1, a hexagon with a crossed-out aim mark) and ward
 //           (W1, a dome barrier with a coin) are new, and neither is the
 //           protection shield.
-// F-0193-D  on a card the emblem fills at least 75% of the sigil (80%); in
+// on a card the emblem fills at least 75% of the sigil (80%); in
 //           the full tile, 70% of the face.
-// F-0193-E  no ring: no round in the tile, none behind the emblem.
-// F-0193-F  drawn large -- the close-up's "Sigils on this card" and a
+// no ring: no round in the tile, none behind the emblem.
+// drawn large -- the close-up's "Sigils on this card" and a
 //           sigil's note -- the full tile, bevel and rim light; protection
 //           holds the game's own mana symbol.
-// F-0193-G  the full tile's rim light reads at 40 px; protection's mana
+// the full tile's rim light reads at 40 px; protection's mana
 //           symbol is drawn outside the emboss, at its own colour.
 
 import { withLookTokens } from "../look/lookTokens";
@@ -67,7 +67,7 @@ const markOf = (id: SigilId) => ({
   meaning: SIGILS[id].meaning,
 });
 
-describe("F-0193-A · every sigil is a tile rimmed by its group's token", () => {
+describe("every sigil is a tile rimmed by its group's token", () => {
   it("the card tile, with its rim light in --rim, the group's token", () => {
     expect(rulesOf(css, [".bf-tile-rim {"]).join()).toContain("stroke: var(--rim)");
     expect(rulesOf(css, [".bf-tile-glow {"]).join()).toContain("stroke: var(--rim)");
@@ -95,7 +95,7 @@ describe("F-0193-A · every sigil is a tile rimmed by its group's token", () => 
   });
 });
 
-describe("F-0193-B · nothing gold, nothing theirs", () => {
+describe("nothing gold, nothing theirs", () => {
   it("the tile's rules and the defs' colours", () => {
     const rules = [
       ...rulesOf(css, [".bf-tile", ".bf-gl", ".bf-rim-", ".bf-mark {", ".bf-mark-pair"]),
@@ -112,7 +112,7 @@ describe("F-0193-B · nothing gold, nothing theirs", () => {
   });
 });
 
-describe("F-0193-C · hexproof H1 and ward W1, never the protection shield", () => {
+describe("hexproof H1 and ward W1, never the protection shield", () => {
   const html = (id: SigilId, colours?: string[]) =>
     render(<SigilPicture id={id} colours={colours} />).container.innerHTML;
   it("hexproof is a hexagon with a crossed-out aim mark; ward a dome with a coin", () => {
@@ -129,7 +129,7 @@ describe("F-0193-C · hexproof H1 and ward W1, never the protection shield", () 
   });
 });
 
-describe("F-0193-D · the emblem's share of the tile", () => {
+describe("the emblem's share of the tile", () => {
   const share = (mode: "card" | "full") => {
     const { container, unmount } = render(<SigilTile mode={mode} id="flying" />);
     const t = container.querySelector(".bf-emblem")!.getAttribute("transform")!;
@@ -217,7 +217,7 @@ function outline(d: string): [number, number] {
   return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
 }
 
-describe("F-0193-G · the full tile's rim light and the mana symbol", () => {
+describe("the full tile's rim light and the mana symbol", () => {
   it("the rim light reads at 40 px: at least 1.2 px on the frame, the face's rim lit too", () => {
     const rule = (sel: string) => rulesOf(css, [sel]).join("\n");
     const width = (sel: string) => Number(/stroke-width:\s*([\d.]+)/.exec(rule(sel))![1]);
@@ -238,7 +238,7 @@ describe("F-0193-G · the full tile's rim light and the mana symbol", () => {
   });
 });
 
-describe("F-0193-E · no ring", () => {
+describe("no ring", () => {
   it("no round in either tile, and none behind any emblem", () => {
     for (const mode of ["card", "full"] as const)
       for (const id of IDS) {
@@ -252,7 +252,7 @@ describe("F-0193-E · no ring", () => {
   });
 });
 
-describe("F-0193-F · drawn large: the full tile", () => {
+describe("drawn large: the full tile", () => {
   it("a sigil's note draws the full tile; the defs are written once", () => {
     const holder = document.body.appendChild(document.createElement("div"));
     holder.className = "gs-popouts";

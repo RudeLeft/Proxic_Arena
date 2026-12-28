@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-// Spec 0146 — the server notices a release (owner: "Yes, automatic").
+// The server notices a release (owner: "Yes, automatic").
 //
 // Every few minutes (PROXIC_RELEASE_CHECK_MINUTES, 10 by default, 0 = never;
 // off in tests unless set) the server asks GitHub for the newest PUBLISHED
@@ -163,7 +163,7 @@ class GitHubReleases(
 }
 
 /**
- * Spec 0146 — asks [ask] for the newest release every [every], and the
+ * Asks [ask] for the newest release every [every], and the
  * desk whether it is safe every minute. [checkOnce] is the whole of one ask,
  * for tests.
  */
@@ -230,7 +230,7 @@ class ReleaseCheck(
         }
     }
 
-    /** Spec 0241 -- a failure to tell was dropped: the update waited on and the log said nothing. */
+    /** A failure to tell was dropped: the update waited on and the log said nothing. */
     private fun tellQuietly(desk: UpdateDesk) {
         runCatching { desk.tellIfSafe() }
             .onFailure { log.warnCoded("RELEASE_CHECK_FAILED", "safe-to-update check failed; will try again", it) }

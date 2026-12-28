@@ -1,10 +1,10 @@
-// Spec 0255 (Phase 12 Decision 122, AGENTS UI-020) -- the act button is one
+// The owner's choice (AGENTS UI-020): the act button is one
 // box that never grows: each of its two lines is ONE line, and the game's
 // own words are never cut with "…". This module knows how wide a line is,
 // so the words can choose a shorter form where the long one would not fit
 // (and the test can check them all).
 //
-// The button's words are drawn in the app's two faces (spec 0288), both sent
+// The button's words are drawn in the app's two faces, both sent
 // with the app, so they are the same letters on every computer: Beleren for a
 // button's heading, Inter for whose move it is and the short line.
 //

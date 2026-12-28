@@ -1,5 +1,4 @@
-// Spec 0088 (owner 2026-11-13, Q4 C, canvas "deep2-triggers-reports-1113")
-// -- the top of a library, on its tile.
+// (owner 2026-11-13, Q4 C, canvas "deep2-triggers-reports-1113") the top of a library, on its tile.
 //
 // When the top card is public (Courser of Kruphix, Future Sight) or the
 // viewer may look at it or play it (Bolas's Citadel), the game sends it
@@ -31,13 +30,13 @@ import { cardNoteAttrs } from "../sigils/ControlNote";
 
 /** The rise out of the tile, the hold, the settle (the canvas's 0.3, 0.6, 0.4 s). */
 export const TOP_RISE_MS = paced(T[300]);
-export const TOP_HOLD_MS = T[600]; // not paced: a wait (spec 0106)
+export const TOP_HOLD_MS = T[600]; // not paced: a wait
 export const TOP_SETTLE_MS = paced(T[400]);
 export const TOP_SHOW_MS = TOP_RISE_MS + TOP_HOLD_MS + TOP_SETTLE_MS;
 /** A top card that leaves (drawn, played, cast): it fades where it stood. */
 export const TOP_LEAVE_MS = paced(T[250]);
 /**
- * Spec 0250 -- the small card on its tile, in the rail's units: clear of the
+ * The small card on its tile, in the rail's units: clear of the
  * count on the left, and standing above the tile so "Library" is read below
  * it. Smaller where your Sideboard makes the row four tiles.
  */
@@ -189,7 +188,7 @@ function LibraryTopView({
     }
     const el = ref.current;
     if (!el) return;
-    // Spec 0095: nothing is measured for the same card (every other board).
+    // Nothing is measured for the same card (every other board).
     if (was?.id === card.id) return;
     if (was) setLeaving(was);
     if (quiet || reducedMotion() || typeof el.animate !== "function") return;
@@ -240,19 +239,19 @@ function LibraryTopView({
           data-choosable={choosable ? "true" : undefined}
           disabled={busy && choosable}
           onClick={() => onPick(card.id)}
-          // Spec 0265 item 5a (Decision 132 Q3 A) -- its picture is clean; pointing names it.
+          // Spec 0265 item 5a (the owner's choice) -- its picture is clean; pointing names it.
           {...cardNoteAttrs({ name: card.name, seat: card.seat, line: `Top of ${whose} library` })}
         >
           <span
             className="gs-libtop-art"
             style={pic ? { backgroundImage: `url(${pictureUrl(pic)})` } : undefined}
           />
-          {/* No picture: its name is its face (Decision 132 Q5 A). */}
+          {/* No picture: its name is its face (the owner's choice). */}
           {!pic && <span className="gs-libtop-name">{card.name}</span>}
           <span ref={backRef} className="gs-libtop-back" />
         </button>
       )}
-      {/* Spec 0090 (2) -- its "you can pick this" glow, a soft layer over its edge. */}
+      {/* Its "you can pick this" glow, a soft layer over its edge. */}
       {card && choosable && <Breath className=" bf-breath-libtop" style={place} />}
     </>
   );

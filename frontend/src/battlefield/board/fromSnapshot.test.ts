@@ -1,4 +1,4 @@
-// Phase 10 A-00 -- the board takes each card's destination from the game's
+// The board takes each card's destination from the game's
 // own move record; it compares boards (and guessed) only without one.
 import { describe, expect, it } from "vitest";
 import type { Snapshot } from "../../match/board";
@@ -47,7 +47,7 @@ const before = snapshot(1, {
   ],
 });
 
-describe("where a card went (Phase 10 A-00)", () => {
+describe("where a card went", () => {
   it("goes where the game says: a library, the other player's hand, a graveyard", () => {
     const after = snapshot(2, {
       battlefield: [],
@@ -111,7 +111,7 @@ describe("where a card went (Phase 10 A-00)", () => {
     expect(boardFromSnapshot(after, before).departures.size).toBe(0);
   });
 
-  // Phase 10 A-10 -- as the Lab measured them (seat 2's snapshots).
+  // As the Lab measured them (seat 2's snapshots).
   it("a meld: the partner exiled `into` the melded card is one merge, not a departure guessed", () => {
     const ratsAndScavengers = snapshot(1, {
       battlefield: [card("card:12", 1, "Graf Rats"), card("card:28", 1, "Midnight Scavengers")],
@@ -179,7 +179,7 @@ describe("where a card went (Phase 10 A-00)", () => {
   });
 });
 
-describe("back to a hand, onto or into a library (Phase 10 A-14)", () => {
+describe("back to a hand, onto or into a library", () => {
   it("reads whose, and top, bottom or shuffled, from the game's record; never guessed", () => {
     const after = snapshot(2, {
       battlefield: [],

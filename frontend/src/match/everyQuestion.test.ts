@@ -1,8 +1,8 @@
-// Phase 9 Amendment 20 -- the audit, kept: every question the game can put
+// The audit, kept: every question the game can put
 // to a player (the Phase 8 record, forge-worker's forge-questions.tsv, the
 // one list of them) has its own window title and its own help line or
 // none: never the "Your move" fallback title, never the filler that a kind
-// the page has never seen gets ("Choose one of these.", §7.33). A new
+// the page has never seen gets ("Choose one of these."). A new
 // question added to the record without words fails here.
 
 import { readFileSync } from "node:fs";
@@ -38,7 +38,7 @@ function askedKinds(): string[] {
 const NOT_A_WINDOW = new Set(["chooseSpellAbilityToPlay"]);
 const UNSEEN = "aKindThisPageHasNeverSeen";
 
-describe("every question the game asks (Phase 9 Amendment 20)", () => {
+describe("every question the game asks", () => {
   const kinds = askedKinds();
 
   it("reads the record: dozens of kinds", () => {

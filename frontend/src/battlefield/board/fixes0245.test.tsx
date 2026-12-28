@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0245 (Phase 12 Decision 107 S8 to S10) -- the game choices of Canvas 45.
+// (Phase 12 Decision 107 S8 to S10) the game choices of Canvas 45.
 //
-// F-0245-C  a long stack rolls by the wheel, a drag and its arrow marks; what it marks and when.
-// F-0245-D  a hand you have seen: backs on the table, and the list as it was, with what everybody saw since.
-// F-0245-E  MTG Arena's rebalanced card: its real name, one line in its window, still its own card.
-// F-0245-F  two triggers of one card say their words; "target player draw a card".
+// a long stack rolls by the wheel, a drag and its arrow marks; what it marks and when.
+// a hand you have seen: backs on the table, and the list as it was, with what everybody saw since.
+// MTG Arena's rebalanced card: its real name, one line in its window, still its own card.
+// two triggers of one card say their words; "target player draw a card".
 // How far it rolls: stackRoll.test.ts. The real-click games: e2e/match-game-choices.spec.ts.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -100,7 +100,7 @@ const marks = (c: Element): { above?: number; below?: number } =>
     ]),
   );
 
-describe("F-0245-C · a long stack rolls", () => {
+describe("a long stack rolls", () => {
   const stack = spells(18);
   const ids = stack.map((s) => s.id);
 
@@ -240,7 +240,7 @@ const hand = (over: Partial<SeenHand> = {}): SeenHand => ({
   ...over,
 });
 
-describe("F-0245-D · a hand you have seen", () => {
+describe("a hand you have seen", () => {
   it("says what everybody saw since, and that it could be any of them only while one is unseen", () => {
     expect(sinceThen(hand())).toBe(
       "1 card played face down. It could be one of these, or a card drawn later.",
@@ -296,7 +296,7 @@ describe("F-0245-D · a hand you have seen", () => {
   });
 });
 
-describe("F-0245-E · MTG Arena's rebalanced card", () => {
+describe("MTG Arena's rebalanced card", () => {
   const cat = (over = {}) =>
     snapCard("card:7", "Cauldron Familiar", {
       art: null,
@@ -358,7 +358,7 @@ describe("F-0245-E · MTG Arena's rebalanced card", () => {
   });
 });
 
-describe("F-0245-F · small words", () => {
+describe("small words", () => {
   it("two triggers of one card are told apart by their words; a lone one is not repeated", () => {
     const ask = (labels: [string, string][]) =>
       render(
@@ -400,7 +400,7 @@ describe("F-0245-F · small words", () => {
     const says = [...c.querySelectorAll(".gs-win-tile")].map(
       (t) => t.querySelector(".gs-win-tile-says")?.textContent ?? null,
     );
-    // Spec 0258 item 21: every tile is named; the lone one's ability is not repeated.
+    // Every tile is named; the lone one's ability is not repeated.
     expect(says.sort()).toEqual([
       "Omnath, Locus of Creation When this creature enters, draw a card.",
       "Omnath, Locus of Creation Whenever a land you control enters, you gain 4 life.",

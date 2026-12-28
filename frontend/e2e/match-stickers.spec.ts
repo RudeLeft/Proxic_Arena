@@ -1,4 +1,4 @@
-// Unfinity's stickers, in a real game -- spec 0218 (Phase 12 Decision 92), AGENTS TEST-012.
+// Unfinity's stickers, in a real game (the owner's choice), AGENTS TEST-012.
 //
 // Both seats bring protocol/fixtures/stickers-deck (56 Mountain, four _____ Goblin): a deck
 // with a card that uses stickers, so Arena gives it ten sheets and the game deals three.

@@ -3,13 +3,13 @@ package net.barnflix.proxic.match.launch
 import net.barnflix.proxic.match.worker.GameOutcome
 import java.util.UUID
 
-// Launching a match — PHASE_06 §6.9–§6.19.
+// Launching a match.
 //
 // Phase 5 ends at a frozen setup. This is the vocabulary for
 // consuming one, kept separate from the service so the rules below
 // read as rules rather than as column juggling.
 
-/** §6.17 — the match lifecycle, as the database CHECK enforces it. */
+/** The match lifecycle, as the database CHECK enforces it. */
 enum class MatchStatus {
     LAUNCHING,
     RUNNING,
@@ -19,7 +19,7 @@ enum class MatchStatus {
     TERMINATED,
 }
 
-/** §6.19 — a seat, as it stood at launch. */
+/** A seat, as it stood at launch. */
 data class MatchParticipant(
     val userId: UUID,
     val seatNumber: Int,
@@ -36,7 +36,7 @@ data class Match(
     val status: MatchStatus,
     val presetId: String,
     val participants: List<MatchParticipant>,
-    /** Why it stopped, when it failed (spec 0056: SERVER_RESTARTED is said as the update). */
+    /** Why it stopped, when it failed (SERVER_RESTARTED is said as the update). */
     val failureCode: String? = null,
 )
 
@@ -61,14 +61,14 @@ sealed interface LaunchError {
         override val detail = "That game is no longer being set up. Press Start game again."
     }
 
-    /** §6.11 — only the host of the source room may launch. */
+    /** Only the host of the source room may launch. */
     data object HostRequired : LaunchError {
         override val code = "MATCH_HOST_REQUIRED"
         override val detail = "Only the host can start the game."
     }
 
     /**
-     * §6.9 — somebody else got there first.
+     * Somebody else got there first.
      *
      * Distinct from SetupNotFound on purpose: the host who lost the
      * race is a legitimate participant who should be told the match
@@ -86,7 +86,7 @@ sealed interface LaunchError {
     }
 
     /**
-     * §6.12 — something changed between preparation and launch.
+     * Something changed between preparation and launch.
      *
      * A deck deleted, a share revoked, an account disabled. The
      * detail names which seat so the host can act, and §5.101's
@@ -100,14 +100,14 @@ sealed interface LaunchError {
     }
 
     /**
-     * Spec 0056 — the owner has switched on "Update waiting": the games
+     * The owner has switched on "Update waiting": the games
      * being played finish, and no new one starts until the update is done.
      * The lobby's own words (owner-approved).
      */
     data object UpdateWaiting : LaunchError {
         override val code = "UPDATE_WAITING"
 
-        // Spec 0146 — the owner's newer words, shared with a refused room.
+        // The owner's newer words, shared with a refused room.
         override val detail = net.barnflix.proxic.room.UPDATE_COMING_WORDS
     }
 }
@@ -149,14 +149,14 @@ fun interface MatchStarter {
 }
 
 /**
- * Ending a match that is not ending by itself — §6.17 (TERMINATED).
+ * Ending a match that is not ending by itself (TERMINATED).
  *
  * Separate from [MatchStarter] because starting and abandoning
  * are different authorities: anybody may be told to start a
  * match they host, and abandoning is the escape hatch for a game
  * that has stopped responding.
  *
- * §6.164 — the browser cannot kill a worker. It names a MATCH it
+ * The browser cannot kill a worker. It names a MATCH it
  * participates in; the server decides what that means and which
  * process, if any, is involved. No pid, no path, no handle ever
  * crosses that line.
@@ -171,7 +171,7 @@ fun interface MatchControl {
 }
 
 /**
- * May this player fetch this image — PHASE_06 §6.122, §6.129.
+ * May this player fetch this image
  *
  * Separate from MatchControl because it answers a question rather
  * than performing an action, and because the answer is per VIEWER:
@@ -183,7 +183,7 @@ fun interface MatchControl {
  * opponent's deck readable.
  */
 fun interface MatchAssets {
-    /** Spec 0047 — is this match being played on this server now. */
+    /** Is this match being played on this server now. */
     fun isLive(matchId: java.util.UUID): Boolean = false
 
     fun mayFetch(
@@ -198,7 +198,7 @@ fun interface MatchAssets {
 }
 
 /**
- * Telling the players what their match is doing — PHASE_06 §6.17.
+ * Telling the players what their match is doing
  *
  * Declared in `match` and implemented over in `lobby`, the same
  * direction as RoomAnnouncer: the match rules have no idea a
@@ -219,11 +219,11 @@ fun interface MatchAssets {
 fun interface MatchAnnouncer {
     /**
      * The match moved. Sent to its participants, one message each
-     * so a player's own deck stays their own (§5.47).
+     * so a player's own deck stays their own.
      *
      * [failureCode] is null unless the match failed.
-     * [outcome] is null unless it finished (§6.149).
-     * [awaySeat] (spec 0128) is null unless the match ended with no winner
+     * [outcome] is null unless it finished.
+     * [awaySeat] is null unless the match ended with no winner
      * before its first turn, TERMINATED as Abandon match, because the player
      * left waiting pressed "End the game" for that away seat.
      */

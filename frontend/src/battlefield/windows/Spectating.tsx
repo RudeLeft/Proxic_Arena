@@ -8,7 +8,7 @@ import { T } from "../look/lookValues";
 import { Titled } from "./Titled";
 import { type GameOver, overWhy } from "./ResultBanner";
 
-// --- spectating (spec 0067) -----------------------------------------------------------
+// --- spectating -----------------------------------------------------------
 
 /** What the one loading screen says while a spectator's game comes (WatchPage too). */
 export const SPECTATE_LOADING_WORDS = "Finding the game…";
@@ -17,7 +17,7 @@ export const SPECTATE_LOADING_WORDS = "Finding the game…";
 export const SWITCH_SIDES_MS = paced(T[700]);
 
 /**
- * Spec 0067 (checklist 7) -- the public view from the other player's side:
+ * (checklist 7) the public view from the other player's side:
  * the same board, drawn with the other seat at the bottom. Nothing is
  * added or uncovered (a spectator is only ever sent public cards).
  */
@@ -34,7 +34,7 @@ const EYE = (
   </svg>
 );
 
-/** Spec 0067 (item 10, B) -- top left: "Spectating Alice vs Bob · Stop". */
+/** Top left: "Spectating Alice vs Bob · Stop". */
 export function SpectatingChip({ names, onStop }: { names: string[]; onStop: () => void }) {
   return (
     <span className="gs-spectating" data-testid="spectating-chip">
@@ -49,7 +49,7 @@ export function SpectatingChip({ names, onStop }: { names: string[]; onStop: () 
   );
 }
 
-/** Spec 0067 (checklist 7) -- bottom left: which side you look from, and the switch. */
+/** (checklist 7) bottom left: which side you look from, and the switch. */
 export function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => void }) {
   return (
     <span className="gs-spectating gs-switch-sides">
@@ -70,7 +70,7 @@ export function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch:
 }
 
 /**
- * Spec 0067 (item 9, B) -- the game is over, for a spectator: one slim card
+ * The game is over, for a spectator: one slim card
  * over the final board -- who won and why, Back to the lobby, and Spectate
  * another game when one is running.
  */

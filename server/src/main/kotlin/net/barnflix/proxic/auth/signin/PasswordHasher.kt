@@ -8,7 +8,7 @@ import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.Semaphore
 
-// Password hashing — PHASE_03 §3.11–§3.17.
+// Password hashing.
 //
 // Argon2id through BouncyCastle. §3.12 forbids implementing the
 // primitive by hand, which is not a style preference: a hand-rolled
@@ -29,7 +29,7 @@ import java.util.concurrent.Semaphore
  */
 object PasswordHasher {
     /**
-     * Cost parameters (§3.13).
+     * Cost parameters.
      *
      * ```text
      * [BENCHMARK] 2026-10-16, this development machine, JIT warm
@@ -53,18 +53,18 @@ object PasswordHasher {
     private const val ITERATIONS = 3
     private const val PARALLELISM = 1
 
-    /** 16 bytes is the Argon2 recommendation; unique per hash (§3.14). */
+    /** 16 bytes is the Argon2 recommendation; unique per hash. */
     private const val SALT_BYTES = 16
 
     /** 32 bytes of output. */
     private const val HASH_BYTES = 32
 
-    /** §3.15 — length only. No composition rules. */
+    /** Length only. No composition rules. */
     const val MIN_PASSWORD_LENGTH = 12
     const val MAX_PASSWORD_LENGTH = 1024
 
     /**
-     * Spec 0241 -- how many passwords are worked out at once. Each takes
+     * How many passwords are worked out at once. Each takes
      * [MEMORY_KIB], and since sign-in left the request threads nothing else
      * bounds how many arrive together (64 at once would be 4 GB); the rest
      * wait their turn. One per core as the request threads had it, at most 8, and never more
@@ -102,7 +102,7 @@ object PasswordHasher {
                 "A password must be at least $MIN_PASSWORD_LENGTH characters long."
             }
 
-            // §3.16: whitespace is NOT stripped — a space is a character
+            // Whitespace is NOT stripped — a space is a character
             // like any other, and trimming would silently change the
             // password someone chose. But an all-whitespace password is
             // a mistake, not a choice.
@@ -122,7 +122,7 @@ object PasswordHasher {
             }
         }
 
-    /** Hash a password with a fresh random salt (§3.14). */
+    /** Hash a password with a fresh random salt. */
     fun hash(password: String): String {
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val hash = derive(password, salt, MEMORY_KIB, ITERATIONS, PARALLELISM)
@@ -134,7 +134,7 @@ object PasswordHasher {
      * Verify a password against an encoded hash.
      *
      * Returns false for a malformed hash rather than throwing: a
-     * corrupt row must fail the login, not 500 the server (§3.104).
+     * corrupt row must fail the login, not 500 the server.
      */
     fun verify(
         password: String,
@@ -156,7 +156,7 @@ object PasswordHasher {
     }
 
     /**
-     * Does this hash use weaker parameters than we now use (§3.105)?
+     * Does this hash use weaker parameters than we now use?
      *
      * The caller re-hashes on the next successful login, which is the
      * only moment the plaintext is available.

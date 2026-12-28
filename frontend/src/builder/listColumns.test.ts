@@ -1,4 +1,4 @@
-// Spec 0286 -- the List's columns: choosing, moving, a filter's tag, and what
+// The List's columns: choosing, moving, a filter's tag, and what
 // each heading's filter keeps.
 
 import { describe, expect, it } from "vitest";
@@ -29,7 +29,7 @@ const card = (over: Partial<PagePrinting>): PagePrinting => ({
   ...over,
 });
 
-describe("spec 0286: the List's columns", () => {
+describe("the List's columns", () => {
   it("ticks a column on at the end and off again, never the Name", () => {
     const more = ticked(STARTING, "set");
     expect(names(more)).toEqual(["cost", "name", "type", "power", "toughness", "rarity", "set"]);
@@ -57,7 +57,7 @@ describe("spec 0286: the List's columns", () => {
   });
 });
 
-describe("spec 0286: a heading's filter", () => {
+describe("a heading's filter", () => {
   const keeps = (filters: HeadingFilters, over: Partial<PagePrinting> = {}) =>
     passing(filters)(card(over));
 

@@ -18,7 +18,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0098 -- the test-only deal: the store, the worker's switch, the frame. */
+/** The test-only deal: the store, the worker's switch, the frame. */
 class TestDealsTest {
     private val host = UUID.randomUUID()
     private val guest = UUID.randomUUID()
@@ -103,7 +103,7 @@ class TestDealsTest {
         assertNull((players[1] as JsonObject)["labDeal"])
     }
 
-    /** Spec 0195 -- the battlefield travels in labDeal only when named, and is held to its own limits. */
+    /** The battlefield travels in labDeal only when named, and is held to its own limits. */
     @Test
     fun `a dealt battlefield reaches the worker's labDeal, within its limits`() {
         val cards =
@@ -132,7 +132,7 @@ class TestDealsTest {
         assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", battlefield = listOf("")), pat))))
     }
 
-    /** Spec 0208 -- cantPayYet travels in labDeal only when named, at most ten names. */
+    /** cantPayYet travels in labDeal only when named, at most ten names. */
     @Test
     fun `cards that can't pay yet reach the worker's labDeal, within their limit`() {
         val cards = listOf(DeckEntry(60, "Plains", null, null, "60 Plains", 1))
@@ -159,7 +159,7 @@ class TestDealsTest {
         assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", cantPayYet = listOf(" ")), pat))))
     }
 
-    /** Spec 0219 -- the random picks and dice travel in labDeal only when named, within their limits. */
+    /** The random picks and dice travel in labDeal only when named, within their limits. */
     @Test
     fun `the random picks and dice reach the worker's labDeal, within their limits`() {
         val cards = listOf(DeckEntry(60, "Plains", null, null, "60 Plains", 1))

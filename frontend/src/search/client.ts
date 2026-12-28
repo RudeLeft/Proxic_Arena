@@ -1,4 +1,4 @@
-// Spec 0273 -- the page's side of the search: starts the worker, and asks it
+// The page's side of the search: starts the worker, and asks it
 // for searches. Each answer belongs to the newest search asked: an older one
 // still on its way is dropped, so the counts on screen are never a pick behind.
 
@@ -22,7 +22,7 @@ export class SearchClient {
   private ready: Promise<Ready>;
   private readonly waiting = new Map<number, (answer: WorkerAnswer) => void>();
 
-  /** Spec 0274 -- the card file arriving: bytes so far and in all. */
+  /** The card file arriving: bytes so far and in all. */
   onProgress: ((received: number, total: number) => void) | null = null;
 
   constructor() {
@@ -100,7 +100,7 @@ export class SearchClient {
     return answer.type === "suggestions" ? answer.names : [];
   }
 
-  /** Spec 0298 -- every filter's count at its widest: nothing picked, every language and kind. */
+  /** Every filter's count at its widest: nothing picked, every language and kind. */
   async widest(): Promise<Context | null> {
     await this.ready;
     const id = ++this.nextId;
@@ -108,7 +108,7 @@ export class SearchClient {
     return answer.type === "widest" ? answer.context : null;
   }
 
-  /** Spec 0292 -- how many cards, or printings, each of [criteria] finds. */
+  /** How many cards, or printings, each of [criteria] finds. */
   async counts(criteria: Criteria[], cards: boolean): Promise<number[]> {
     await this.ready;
     const id = ++this.nextId;
@@ -117,10 +117,10 @@ export class SearchClient {
   }
 
   /**
-   * Spec 0274 -- a Search: its results held in the worker, one per card or
+   * A Search: its results held in the worker, one per card or
    * every printing, in a List heading's order when [sort] names one. Answers
    * the id to read rows under, how many there are with the headings' [filters]
-   * (spec 0286), and without.
+   * , and without.
    */
   async results(
     criteria: Criteria,
@@ -137,7 +137,7 @@ export class SearchClient {
       : { id, total: 0, of: 0 };
   }
 
-  /** Spec 0286 -- what [column]'s filter can tick among what [criteria] find. */
+  /** What [column]'s filter can tick among what [criteria] find. */
   async values(
     criteria: Criteria,
     filters: HeadingFilters,
@@ -157,7 +157,7 @@ export class SearchClient {
     return answer.type === "rows" ? answer.rows : [];
   }
 
-  /** Spec 0277 -- each name's card file facts, for the deck stats (null: not in the file). */
+  /** Each name's card file facts, for the deck stats (null: not in the file). */
   async facts(names: string[]): Promise<(CardFacts | null)[]> {
     await this.ready;
     const id = ++this.nextId;

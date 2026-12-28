@@ -18,7 +18,7 @@ import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// Renaming a deck — PHASE_07 §7.65, owner decisions 17 and 18.
+// Renaming a deck (the owner's choice).
 //
 // The owner only, to a name they do not already use. Allowed while
 // the deck is selected in a room, because a room, a setup and a match
@@ -100,7 +100,7 @@ private fun rename(
 ): RenameResult =
     dataSource.inTransaction { connection ->
         DeckNames.lockOwner(connection, owner)
-        // Spec 0272 -- its own working deck in the Deck Builder is the same deck, not a clash.
+        // Its own working deck in the Deck Builder is the same deck, not a clash.
         val working = WorkingDecks.workingOf(connection, deckId)
         if (DeckNames.taken(connection, owner, name, except = deckId, exceptWorking = working)) {
             return@inTransaction RenameResult.Taken
@@ -116,7 +116,7 @@ private fun rename(
                     it.executeUpdate()
                 }
         if (updated == 0) return@inTransaction RenameResult.Gone
-        // Spec 0272 -- and its working deck in the Deck Builder, which is the same
+        // And its working deck in the Deck Builder, which is the same
         // deck to the player: a Put in Deck Depot under way takes the new name too.
         if (working != null) {
             connection.prepareStatement("UPDATE working_deck SET display_name = ? WHERE working_deck_id = ?").use {

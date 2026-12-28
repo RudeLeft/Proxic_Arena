@@ -1,4 +1,4 @@
-// A long session -- PHASE_11 P11-E15.
+// A long session.
 //
 // One player sits in the lobby for half an hour, then plays three games in a
 // row (the other player beside them), as a long evening does. The page's
@@ -15,7 +15,7 @@
 // A headless page is never hidden by the browser, so "hidden" here is the
 // page told so (`document.hidden`, `visibilityState`, a `visibilitychange`
 // event), as a real hidden tab's code sees it; the browser's own slowing of
-// hidden tabs (P11-E13) is not in it. So this lists what OUR code does while
+// hidden tabs is not in it. So this lists what OUR code does while
 // hidden, which is what the item asks.
 //
 // It also counts the lobby connection's lists (P11-E10's question): every

@@ -17,7 +17,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 
-// Spec 0155 — the few Discord API calls the tables need, over the JDK's own
+// The few Discord API calls the tables need, over the JDK's own
 // HTTP client (no library). Checked against Discord's documentation on
 // 2026-12-05 (the spec's As built lists the pages):
 //

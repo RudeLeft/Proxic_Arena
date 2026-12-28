@@ -1,4 +1,4 @@
-// Spec 0173 (Phase 12 Standard 4 item 1, Decision 35; AGENTS UI-012) -- the
+// The owner's choice (AGENTS UI-012): the
 // gate: every pointing window, at every place its card can be, points at the
 // card from beside, above/below, over cards not asked about, or the far spot;
 // never covers what it must leave clear; and its notch tip is the same gap
@@ -219,7 +219,7 @@ describe("every pointing window at every place (F-0173-A: 13 families x 8 places
     expect(placed.tip!.y).toBeLessThan(drawn.get("card:bones")!.y + H);
   });
 
-  it("resolving under another stack card: beside it, past its badges, now that no words stand there (spec 0256)", () => {
+  it("resolving under another stack card: beside it, past its badges, now that no words stand there", () => {
     const two = stackSpotBoxes(g, 2);
     const ask = windowAsk({
       subject: { id: "stack:1", box: two[0]!, inHand: false },
@@ -245,7 +245,7 @@ describe("every pointing window at every place (F-0173-A: 13 families x 8 places
   });
 });
 
-describe("a crowded table (F-0173-B)", () => {
+describe("a crowded table", () => {
   // The card in the middle of a table full of cards, every 110 x 150.
   const subject = box(700, 500);
   const grid: Rect[] = [];
@@ -350,7 +350,7 @@ describe("a crowded table (F-0173-B)", () => {
   });
 });
 
-describe("the notch's gap is the same on every side (F-0173-C)", () => {
+describe("the notch's gap is the same on every side", () => {
   const subject = box(700, 500);
   // Only one side left open: the opposite half of the table is kept clear,
   // and so are the strips beside the card on the two other sides (a window
@@ -410,12 +410,12 @@ describe("the notch's gap is the same on every side (F-0173-C)", () => {
   });
 });
 
-describe("one placement for every pointing window (F-0173-F)", () => {
+describe("one placement for every pointing window", () => {
   const read = (f: string) => gameText(f);
   it("the window and the action pop-up both place by placeWindow; the old anchors are gone", () => {
     const windowSrc = read("GameWindow.tsx");
     const screenSrc = read("ActionPopup.tsx");
-    // Spec 0231 -- the one shell places them: the bubble and the pop-up hand it
+    // The one shell places them: the bubble and the pop-up hand it
     // their card and width, and it places by placeWindow at the measured height.
     expect(windowSrc).toMatch(/const ask = place \? askOf\(place\.anchor\)/);
     expect(windowSrc).toMatch(/placeWindow\(ask, \{ w: place\.width, h: height \}/);

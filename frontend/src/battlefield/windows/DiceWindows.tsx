@@ -1,4 +1,4 @@
-// Phase 9 W-17 (Amendment 19, owner 2026-11-05) -- dice, rolls and the
+// The owner's choice: dice, rolls and the
 // Un-set choices, each a bubble beside the card asking (W-00):
 //
 //   - a roll question draws the rolled dice in 3D (Die3D) and you click a
@@ -37,8 +37,8 @@ export const DICE_KINDS = new Set([
 ]);
 
 /**
- * Forge's BinaryChoiceType, as a window title. Spec 0221 (Decision 95 S6):
- * the question the two buttons answer, naming what is called ("Heads or
+ * Forge's BinaryChoiceType, as a window title.
+ * The owner's choice: the question the two buttons answer, naming what is called ("Heads or
  * tails?" for Stitch in Time's coin, "Odd or even?").
  */
 const BINARY_TITLES: Record<string, string> = {
@@ -146,7 +146,7 @@ export function DiceWindow(props: Common) {
     dice.how === "swapValue"
       ? decision.options.map((o) => {
           const which = /power/i.test(o.label ?? "")
-            ? // Spec 0113 (W1-360): no "(?)" for a value the game didn't send.
+            ? // No "(?)" for a value the game didn't send.
               `Power${dice.power != null ? ` (${dice.power})` : ""}`
             : /toughness/i.test(o.label ?? "")
               ? `Toughness${dice.toughness != null ? ` (${dice.toughness})` : ""}`
@@ -226,7 +226,7 @@ function whose(board: Snapshot, card: SnapshotCard): string {
 }
 
 /**
- * Spec 0258 item 3 (Decision 125) -- who is in a sector, repeats grouped:
+ * The owner's choice: who is in a sector, repeats grouped:
  * "your Grizzly Bears, their 6 Warrior Tokens", never one name six times.
  */
 function sectorWords(board: Snapshot, cards: readonly SnapshotCard[]): string {
@@ -403,7 +403,7 @@ export function CrankWindow(props: Common) {
             onClick={() => onAnswer(option.actionId)}
             {...cardNote(card)}
           >
-            {/* Spec 0251 -- three stand two to a row, so the buttons stay on the screen. */}
+            {/* Three stand two to a row, so the buttons stay on the screen. */}
             <BigCard card={card} artUrl={artUrl} small={cards.length > 2} named />
           </button>
         </li>
@@ -440,7 +440,7 @@ export function CrankWindow(props: Common) {
 }
 
 /** How long a die stays after its ability has left the stack. */
-export const ROLL_LINGER_MS = T[3000]; // not paced: a wait (spec 0106)
+export const ROLL_LINGER_MS = T[3000]; // not paced: a wait
 const ROLL_SIZE = 60;
 
 /**
@@ -467,14 +467,14 @@ export function RollsOverlay({
   now: number;
   at: (objectId: string) => { x: number; y: number; w: number; h: number } | null;
   /**
-   * Spec 0075 -- where a roll whose card is no longer drawn tumbles: the
+   * Where a roll whose card is no longer drawn tumbles: the
    * stack's spot (Bob's Goblin Tutor rolled and resolved in one go, now in
    * his graveyard). With the grey "Bob rolled 3" line gone, the die is how
    * the roll is told.
    */
   spot?: { x: number; y: number; w: number; h: number } | null;
 }) {
-  // Spec 0075 -- the rolls seen beside their card on the stack: those fade
+  // The rolls seen beside their card on the stack: those fade
   // as it resolves; one never seen there (rolled and resolved at once) tosses
   // in and fades by itself.
   const onStack = useRef(new Set<number>());
@@ -524,7 +524,7 @@ export function RollsOverlay({
 
 type Dungeon = NonNullable<NonNullable<Decision["arrange"]>["dungeons"]>[number];
 
-/** Amendment 20 -- how many rooms deep a dungeon is, along its longest way through. */
+/** How many rooms deep a dungeon is, along its longest way through. */
 export function dungeonDepth(dungeon: Dungeon): number {
   const byName = new Map(dungeon.rooms.map((r) => [r.name, r]));
   const deep = (name: string, seen: Set<string>): number => {
@@ -537,14 +537,14 @@ export function dungeonDepth(dungeon: Dungeon): number {
 }
 
 /**
- * "Scry 1." -> "scry 1". Spec 0266 item 13 (Decision 134 Q13 A): the room's
+ * "Scry 1." -> "scry 1". The owner's choice: the room's
  * words whole, never cut; the line wraps and the window grows.
  */
 const effectWords = (says: string) => says.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
 
 /**
- * Amendment 20 -- a dungeon in a few words: its rooms, how deep, first and
- * last room. Spec 0113 (W1-080): "Four rooms, four deep: Yawning Portal
+ * A dungeon in a few words: its rooms, how deep, first and
+ * last room. "Four rooms, four deep: Yawning Portal
  * (gain 1 life) to Throne of the Dead Three (...)", no arrows.
  */
 export function dungeonWords(dungeon: Dungeon): string {
@@ -554,7 +554,7 @@ export function dungeonWords(dungeon: Dungeon): string {
   return `${capitalNumber(dungeon.rooms.length)} rooms, ${numberWord(dungeonDepth(dungeon))} deep: ${first.name} (${effectWords(first.says)}) to ${last.name} (${effectWords(last.says)})`;
 }
 
-/** Amendment 20 -- which dungeon to venture into: each with its rooms, in the game's words. */
+/** Which dungeon to venture into: each with its rooms, in the game's words. */
 export function DungeonWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
   const dungeons = decision.arrange?.dungeons ?? [];
@@ -599,8 +599,8 @@ export function DungeonWindow(props: Common) {
 }
 
 /**
- * Amendment 21 -- the title of a modes window: what to choose, and how far
- * along. Spec 0113 (W1-081..W1-083): "Choose modes: 3 of 5 paw prints used",
+ * The title of a modes window: what to choose, and how far
+ * along. (W1-081..W1-083) "Choose modes: 3 of 5 paw prints used",
  * "Choose 2 (one chosen)", "Choose one to 3 (2 chosen)"; nothing in
  * brackets before the first is chosen.
  */
@@ -612,12 +612,12 @@ export function modesTitle(
 ): string {
   if (modes.budget != null) return `Choose modes: ${used} of ${modes.budget} paw prints used`;
   const so = count > 0 ? ` (${numberWord(count)} chosen)` : "";
-  // Spec 0169 Amendment 1 (Decision 23): the card's own header.
+  // The owner's choice: the card's own header.
   return `${modesHeading(modes.min, modes.num, offered)}${so}`;
 }
 
 /**
- * Phase 9 Amendment 21 (owner: tick them, then Done) -- a card that
+ * (owner: tick them, then Done) a card that
  * chooses several modes: every mode in one window, ticked (or counted,
  * when a mode may be taken again), "Choose two (one chosen)"; modes that can't
  * be added any more dim; Done gives the screen the modes in order, which
@@ -638,7 +638,7 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
   const canAdd = (i: number) =>
     modes.budget != null ? used + paws(i) <= modes.budget : count < modes.num;
   const title = modesTitle(modes, count, used, decision.options.length);
-  // Spec 0239 (G6) -- "any number" may be none, when the game lets the question pass.
+  // "any number" may be none, when the game lets the question pass.
   const enough = count >= modes.min && (count > 0 || !decision.mandatory);
   const plan = () =>
     decision.options.flatMap(

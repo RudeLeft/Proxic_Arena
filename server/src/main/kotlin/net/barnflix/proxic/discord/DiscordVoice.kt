@@ -11,8 +11,8 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-// Spec 0155 — a Discord voice channel for each table (owner decisions
-// 2026-12-05: anyone in the server may enter, voice only, deleted one minute
+// A Discord voice channel for each table
+// (the owner's choice: anyone in the server may enter, voice only, deleted one minute
 // after its room closes, everyone still in it moved to the permanent Lobby
 // channel first; a rematch keeps the same channel).
 //
@@ -74,16 +74,16 @@ data class DiscordStatusView(
 )
 
 class DiscordVoice(
-    /** The settings it runs with (spec 0156: Link Discord reads the Client Secret here). */
+    /** The settings it runs with (Link Discord reads the Client Secret here). */
     val config: DiscordConfig,
     /** The rooms open now (RoomList.active), read on this class's thread. */
     rooms: () -> List<TableRoom>,
     private val log: Logger,
     private val clock: Clock = Clock.systemUTC(),
-    /** One minute (owner decision 3). */
+    /** One minute (the owner's choice). */
     closeDelay: Duration = Duration.ofMinutes(1),
     private val rest: DiscordRest = DiscordRest(config),
-    /** Spec 0156 — linked players: Discord account -> Arena account. */
+    /** Linked players: Discord account -> Arena account. */
     private val links: () -> Map<String, UUID> = { emptyMap() },
 ) {
     private val thread: ScheduledExecutorService = singleThread("proxic-discord")
@@ -131,7 +131,7 @@ class DiscordVoice(
     var view: VoiceView = VoiceView(available = false)
         private set
 
-    /** Spec 0156 — linked players: where each is in voice, a click's move, a leave's. */
+    /** Linked players: where each is in voice, a click's move, a leave's. */
     val players: VoicePlayers =
         VoicePlayers(
             tables,
@@ -145,7 +145,7 @@ class DiscordVoice(
 
     private val pending = AtomicBoolean(false)
 
-    /** Both settings are there (spec 0155 Amendment 1: DiscordSwitch asks). */
+    /** Both settings are there (DiscordSwitch asks). */
     val configured: Boolean get() = config.configured
 
     /** The settings are there: start the live connection and the passes. */
@@ -243,7 +243,7 @@ class DiscordVoice(
                 )
             }.onFailure { log.warnCoded("NOTICE_NOT_SENT", "Discord: telling the lobby failed", it) }
         }
-        // Spec 0156 — and each linked player, where they are in voice.
+        // And each linked player, where they are in voice.
         players.publish(next.available)
     }
 

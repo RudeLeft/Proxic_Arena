@@ -1,4 +1,4 @@
-// Phase 12 Gate 9 (Decisions 8, 66, 67) -- each behaviour group of one batch, seen.
+// The owner's choice: each behaviour group of one batch, seen.
 //
 //   PROXIC_GROUP_BATCH=3 [PROXIC_GROUP_ONLY=EF-SCRY,...] \
 //   PROXIC_GROUP_SHOTS=<main checkout>/local/notes/phase-12/shots/gate-9-groups \
@@ -10,7 +10,7 @@
 // One real game per recipe (scripts/card-groups/recipes/groups-N.json), both seats bringing
 // the batch's deck (protocol/fixtures/groups-N, built by
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/groups-N-deck.zip" protocol/fixtures/groups-N)
-// and dealt the recipe's hand, top and battlefield (specs 0098, 0195: the stack must run
+// and dealt the recipe's hand, top and battlefield (the stack must run
 // with PROXIC_TEST_DEALS). Live recipes are played by real clicks (groups-driver.ts);
 // replay recipes push their Lab boards into the real game page. Every shot has a sidecar;
 // the batch ends with contact sheets of the crops. Each shot is then READ and its line

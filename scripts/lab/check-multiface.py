@@ -1,4 +1,4 @@
-"""A two-faced card turns over: same object, Forge's other face. P6-BF.
+"""A two-faced card turns over: same object, Forge's other face.
 
 PHASE_06 §6.79, §6.81, acceptances P6-BF and P6-AJ.
 
@@ -21,7 +21,7 @@ protocol:
             not the printed front
   the look  "look at the top card" REACHES the player: when asked
             "Reveal?", seat 1 has already been shown which card it is (its
-            report window, `reveal`; spec 0075: no "Looking at ..." line
+            report window, `reveal`; no "Looking at ..." line
             repeats it).
             Found missing while building this check: reveals were a
             no-op, and the question was answered about a card nobody
@@ -80,7 +80,7 @@ state = {}
 found = {"front": None, "back": None, "reveal_questions": 0,
          "seen_when_asked": [],   # seat 1's latest reveal window's cards at each "Reveal?" question
          "opponent_told": [],     # the cards of each NEW reveal window seat 2 is shown
-         "looking_lines": [],     # any "Looking at ..." line: none may come (spec 0075)
+         "looking_lines": [],     # any "Looking at ..." line: none may come
          "answered": []}          # (card looked at, revealed?) per question
 seen_2 = set()
 stop_at = None                    # the revision at which seat 1 saw the back
@@ -172,7 +172,7 @@ for line in Frames(proc):
         found["seen_when_asked"].append(looked)
         reveal = looked == "Opt"
         found["answered"].append((looked, reveal))
-        # Spec 0221 -- the yes and the no by their roles, whatever their words.
+        # The yes and the no by their roles, whatever their words.
         want = "yes" if reveal else "no"
         pick = next((o for o in options if o.get("role") == want), None)
     elif dkind in ("applyManaToCost", "mulliganKeepHand", "chooseStartingPlayer",

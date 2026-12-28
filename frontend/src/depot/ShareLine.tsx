@@ -9,7 +9,7 @@ import { PICTURE_S } from "../ui/pictureSizes";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 
 /**
- * Who holds this deck, and lending it — PHASE_04 §4.70-§4.72 and
+ * Who holds this deck, and lending it §4.70-§4.72 and
  * Amendment 10's list of players; spec 0137 puts it on one line under the
  * deck's header.
  *
@@ -53,7 +53,7 @@ export function ShareLine({
     const outcome = await shareDeck(detail.deckId, chosen);
     setBusy(false);
     if (!outcome.ok) {
-      // §4.72 — the server's wording, because it knows which case.
+      // The server's wording, because it knows which case.
       setMessage({ ok: false, text: outcome.message });
       return;
     }
@@ -109,7 +109,7 @@ export function ShareLine({
             <option value="">
               {list.candidates.length === 0 ? "Nobody Else to Share With" : "Share with a Player…"}
             </option>
-            {/* Spec 0154: picked by display name (unique since then), sent by id. */}
+            {/* Picked by display name (unique since then), sent by id. */}
             {list.candidates.map((candidate) => (
               <option key={candidate.userId} value={candidate.userId}>
                 {candidate.displayName}

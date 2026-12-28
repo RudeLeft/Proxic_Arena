@@ -1,5 +1,5 @@
 // /dev/bench — the performance budget, measured (BATTLEFIELD_RENDERING.md
-// §6 "The performance budget -- a gate, not a hope", §7 step 6).
+// §6 "The performance budget -- a gate, not a hope").
 //
 //   ?permanents=80&faces=60&seed=1&res=full|fit|served
 //
@@ -19,13 +19,13 @@
 //   New face        a never-seen picture enters play: until it is decoded
 //                   and painted (budget 100 ms)
 //
-// Spec 0090 (F-0090-A) -- `?scene=<name>` instead plays one of Phase 10's
+// `?scene=<name>` instead plays one of Phase 10's
 // busiest moments (benchScenes.ts: wipe, tokens, combat, flyers, wash, army,
 // storm, reports, flyer-tab): "Show board" draws its first board, "Play" sends the
 // moment's boards at their times and records every frame interval for the
 // moment's length (`window.__bench.scene`), for e2e/bench-scenes.spec.ts.
 //
-// Spec 0191 -- `&reportCards=N` (the reports scene) gives the newest report
+// `&reportCards=N` (the reports scene) gives the newest report
 // N cards, so the report column's centred, wrapping cards can be looked at
 // and measured (e2e/report-window.spec.ts). Not part of the timed scene.
 //
@@ -117,9 +117,9 @@ interface BenchResults {
   /** Decoded size of every distinct picture on the board, at its own
    * resolution (what a browser holds for an undownscaled PNG). */
   decodedBytes?: number;
-  /** Spec 0090 -- a scene played: its frame intervals from Play, over its length. */
+  /** A scene played: its frame intervals from Play, over its length. */
   scene?: { name: string; frames: number[]; longTasks: number; ms: number };
-  /** Spec 0090 -- how long a scene records from Play. */
+  /** How long a scene records from Play. */
   sceneMs?: number;
 }
 
@@ -144,7 +144,7 @@ export default function DevBenchPage() {
   );
 }
 
-/** Spec 0191 -- the newest report with [n] cards (copies of its first), or as it was. */
+/** The newest report with [n] cards (copies of its first), or as it was. */
 function withCards(reveal: SnapshotReveal, n: number): SnapshotReveal {
   const first = reveal.cards[0];
   if (n === 0 || !first) return reveal;
@@ -160,7 +160,7 @@ function withCards(reveal: SnapshotReveal, n: number): SnapshotReveal {
   };
 }
 
-/** Spec 0090 -- one Phase 10 moment, played and timed. */
+/** One Phase 10 moment, played and timed. */
 function SceneBench({ name, reportCards }: { name: string; reportCards: number }) {
   const scene = useMemo<BenchScene | null>(() => benchScene(name), [name]);
   const [art, setArt] = useState<Map<string, string> | null>(null);
@@ -406,7 +406,7 @@ function RowBench({ params }: { params: URLSearchParams }) {
     let last = await nextFrame();
     // The whole move: a re-centre is the Glide (motion.ts MOVE_MS, paced(450)
     // since Phase 10 A-00 and spec 0106). It was a fixed 400 ms, set when the
-    // move was 250 ms (PHASE 7 AMENDMENT 6), so the move's end went unrecorded.
+    // move was 250 ms, so the move's end went unrecorded.
     const end = last + MOVE_MS;
     while (last < end) {
       const now = await nextFrame();

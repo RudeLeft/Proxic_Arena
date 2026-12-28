@@ -1,4 +1,4 @@
-// Phase 11's repaint measure (P11-C5) and the busy board's (P11-B2). Not
+// Phase 11's repaint measure and the busy board's. Not
 // part of the browser suite: run it through ci/speed/measure.mjs (three runs,
 // compared), against the local stack on :8080, with nothing else using the
 // shared test accounts:
@@ -53,7 +53,7 @@ const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const CPUS = (process.env.PROXIC_MEASURE_CPU ?? "1,4").split(",").map(Number);
 /** Permanents a side the repaint moments run on. */
 const SIDES = [10, 40, 100];
-/** P11-B2: flyers a side on the busy board (spec 0090's FLY_SYNC_AT is 12 on the whole table). */
+/** Flyers a side on the busy board (spec 0090's FLY_SYNC_AT is 12 on the whole table). */
 const FLYERS = 16;
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chrome's DevTools protocol only");
@@ -110,7 +110,7 @@ test("repaint: what one update draws again, at 10, 40 and 100 a side, and the bu
       await expect(host.locator(".bf-cards [data-zone^='viewer:']").first()).toBeVisible();
       await still(host);
       const cards = await tableSize(host);
-      // Spec 0194: an idle game screen with nothing asked, nothing on the
+      // An idle game screen with nothing asked, nothing on the
       // stack and no attackers picked runs no looping animation.
       expect(await loops(host), `${side} a side: looping while idle`).toEqual([]);
       const idle = await probe.time(
@@ -131,11 +131,11 @@ test("repaint: what one update draws again, at 10, 40 and 100 a side, and the bu
         8,
       );
     }
-    // P11-B2 -- the busy board: 40 a side, 16 of each side's creatures flying.
+    // The busy board: 40 a side, 16 of each side's creatures flying.
     bench.send({ ...bigTable(bench.base, 40, FLYERS), hand: [] });
     await still(host);
     const cards = await tableSize(host);
-    // Spec 0194: on the busy board only the flyers loop (spec 0090's flight).
+    // On the busy board only the flyers loop (spec 0090's flight).
     expect(
       (await loops(host)).filter((n) => n !== "bf-fly" && n !== "bf-fly-shadow"),
       "busy board: looping while idle besides the flyers",
@@ -188,7 +188,7 @@ async function longTasks(page: Page, during: () => Promise<unknown>) {
   };
 }
 
-test("busy board: frames and long tasks, 40 a side with flyers (P11-B2)", async ({ browser }) => {
+test("busy board: frames and long tasks, 40 a side with flyers", async ({ browser }) => {
   test.setTimeout(30 * 60_000);
   for (const cpu of CPUS) {
     const { host, guest, deck, done } = await twoPlayers(browser, pkg);

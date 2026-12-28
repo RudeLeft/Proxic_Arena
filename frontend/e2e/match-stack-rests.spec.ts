@@ -1,16 +1,16 @@
-// The stack always shows, in a real game -- spec 0105 (F-0105-I), AGENTS
+// The stack always shows, in a real game -- spec 0105, AGENTS
 // TEST-012.
 //
 // 1. The host REALLY casts Raging Goblin (a real click on the hand card,
 //    clamped with hitPoint) and pays, the guest holding nothing it could
 //    cast: nobody can answer it. Both pages show its stack card with the
-//    resting ring, and the act line "Nobody can respond" (spec 0255); then
+//    resting ring, and the act line "Nobody can respond"; then
 //    the Goblin is on the battlefield. From each page's own record
 //    (`window.__proxicStackRests`, performance.now() stamps the page writes
 //    when the resting card is first drawn, when it lands and when a board no
 //    longer has it) it stayed on the stack the whole rest, 5.9 s, from the
 //    board that said so, and at least 2.5 s after it landed on EACH page
-//    (spec 0105 Amendment 1, owner 2026-11-19: the guest's card lands about
+//    (the owner's choice: the guest's card lands about
 //    3.0 s after the rest board -- its mana balls, then the flip, hold and
 //    flight -- inside the 3400 ms allowance since Amendment 2, owner
 //    2026-11-20, after a slow runner's 3150.7 ms arrival) -- "at least",
@@ -21,7 +21,7 @@
 //    no rest on either page.
 //
 // Waits on states (a ring there, the record written, the card on the
-// battlefield), never on an animation frame. Dealt (spec 0098). The deck is
+// battlefield), never on an animation frame. Dealt. The deck is
 // protocol/fixtures/interaction-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/interaction-deck.zip" protocol/fixtures/interaction-deck
@@ -306,16 +306,16 @@ test("a creature nobody can answer rests on the stack with its ring on both page
     expect(goblinCast, "the host really clicked Raging Goblin").toBe(true);
     expect(rings.host, "the host's page showed the ring").not.toBeNull();
     expect(rings.guest, "the guest's page showed the ring").not.toBeNull();
-    // Spec 0255: "Resolving. Nobody can respond." is the note; the line is short.
+    // "Resolving. Nobody can respond." is the note; the line is short.
     expect(rings.guest!.act, "the guest's act line").toContain("Nobody can respond");
     expect(rings.host!.act, "the host's act line").toContain("Nobody can respond");
     expect(goblinDown, "the Goblin landed on the battlefield").toBe(true);
     expect(goblin(guestSeen), "the guest's page recorded the resting card").toBeTruthy();
     expect(goblin(hostSeen), "the host's page recorded the resting card").toBeTruthy();
     expect(goblin(guestSeen)!.ms).toBe(ARRIVE_SPELL_MS + REST_MS);
-    // F-0105-I: the least any seat sees is the owner's 2.5 s (Amendment 1)
+    // The least any seat sees is the owner's 2.5 s
     // when its card arrived inside the server's 3400 ms allowance
-    // (Amendment 2). A page whose card arrived later -- a very slow
+    // . A page whose card arrived later -- a very slow
     // computer -- gets what the server's hold leaves: the hold still has to
     // run out (the rest board's 5900 ms) before the card goes, so the rest
     // after landing may be short by the lateness, never more (owner

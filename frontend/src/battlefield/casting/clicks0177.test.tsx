@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0177 -- ordering by clicking (Decision 42), damage dealt by clicking
-// (Decision 38), the wrong-click note's place and the "targets chosen" title.
-// F-0177-A..E (docs/features/0177-ordering-damage-private-combat.md).
+// Ordering by clicking (the owner's choice), damage dealt by clicking
+// (the owner's choice), the wrong-click note's place and the "targets chosen" title.
+// (docs/features/0177-ordering-damage-private-combat.md).
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -112,7 +112,7 @@ const fight = (trample: boolean, labels: [string, string] = ["", ""]) =>
     },
   });
 
-describe("F-0177-B · damage dealt by clicking (dealing.ts)", () => {
+describe("damage dealt by clicking (dealing.ts)", () => {
   it("starts with everything left; each click gives 1; none past the total", () => {
     const d = dealingOf(fight(false), board())!;
     expect(d.total).toBe(5);
@@ -184,7 +184,7 @@ describe("F-0177-B · damage dealt by clicking (dealing.ts)", () => {
   });
 });
 
-describe("F-0177-A · ordering by clicking pictures", () => {
+describe("ordering by clicking pictures", () => {
   const ponder = decision({
     kind: "orderMoveToZoneList",
     options: ["card:1", "card:2", "card:3"].map((id) => option(`order:${id}`, { objectId: id })),
@@ -279,7 +279,7 @@ describe("F-0177-A · ordering by clicking pictures", () => {
   });
 });
 
-describe("F-0177-D · the wrong-click note never covers its card or a gem", () => {
+describe("the wrong-click note never covers its card or a gem", () => {
   const bounds = { x: 0, y: 0, w: 1600, h: 1000 };
   const cardBox = { x: 500, y: 400, w: 120, h: 168 };
   const note = { w: 240, h: 40 };

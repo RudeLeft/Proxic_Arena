@@ -8,7 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Something about an account that other players see changed -- a display
- * name or an avatar (spec 0006). The lobby listens, and sends everybody
+ * name or an avatar. The lobby listens, and sends everybody
  * the Players list again, so nobody needs a reload to see it.
  */
 class AccountChanges {
@@ -24,7 +24,7 @@ class AccountChanges {
         listeners.forEach { listener -> quietly { listener() } }
     }
 
-    /** Spec 0041 Amendment 3 — an administrator renamed this player: tell them, if they are here. */
+    /** An administrator renamed this player: tell them, if they are here. */
     fun onRenamed(listener: suspend (UUID) -> Unit) {
         renameListeners += listener
     }
@@ -35,7 +35,7 @@ class AccountChanges {
 
     /**
      * The change is saved, so a page that could not be told costs the news
-     * and nothing else; the log says so (spec 0241: it used to say nothing).
+     * and nothing else; the log says so (it used to say nothing).
      */
     private suspend fun quietly(tell: suspend () -> Unit) {
         try {

@@ -15,7 +15,7 @@ import net.barnflix.proxic.web.Limits
 import kotlin.system.exitProcess
 
 /**
- * Arena Server — Phase 1 Application Foundation.
+ * Arena Server Application Foundation.
  *
  * What this process owns (`PHASE_01` §1.7): HTTP, WebSocket, static
  * serving, sessions and worker lifecycle. What it must never become:
@@ -25,7 +25,7 @@ import kotlin.system.exitProcess
 fun main() {
     val config = ServerConfig.fromEnvironment()
 
-    // §1.46: a production run with a missing or placeholder secret
+    // A production run with a missing or placeholder secret
     // must not start. Failing here is loud and cheap; starting with
     // an insecure default is quiet and expensive.
     val problems = config.startupProblems()
@@ -39,14 +39,14 @@ fun main() {
     embeddedServer(
         Netty,
         configure = {
-            // Ktor 3 (spec 0130 step 4): the port and host are a connector
+            // Ktor 3: the port and host are a connector
             // here, beside the engine's settings; Ktor 3 has no overload
             // taking both a port and an engine configuration.
             connector {
                 port = config.port
                 host = config.host
             }
-            // §1.100 — a connection that opens and then says nothing
+            // A connection that opens and then says nothing
             // holds a thread and a socket. These bound both ends.
             requestReadTimeoutSeconds = Limits.REQUEST_READ_TIMEOUT_SECONDS
             responseWriteTimeoutSeconds = Limits.RESPONSE_WRITE_TIMEOUT_SECONDS
@@ -89,7 +89,7 @@ class StartupStopped(
  * different reasons and read better apart.
  */
 fun Application.module(config: ServerConfig = ServerConfig.fromEnvironment()) {
-    // TEST ONLY -- Phase 11 P11-D0. Timing marks in the log, off unless
+    // TEST ONLY. Timing marks in the log, off unless
     // PROXIC_TEST_TIMING=true (the local override only).
     MatchTiming
         .enable(config.testTiming)

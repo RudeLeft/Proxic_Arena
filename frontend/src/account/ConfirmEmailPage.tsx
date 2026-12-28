@@ -1,4 +1,4 @@
-// Confirm your new email — spec 0154 decision 3 (owner 2026-12-05).
+// Confirm your new email (the owner's choice) (owner 2026-12-05).
 //
 // The page the "Confirm your new email" message opens (/confirm-email#<code>).
 // A player's new address takes effect only here, so a typo on the Account
@@ -51,7 +51,7 @@ export function ConfirmEmailPage() {
         if (response.ok && body?.email) {
           setStage({ kind: "done", email: body.email });
         } else if (response.status >= 500 || response.status === 429) {
-          // Spec 0240: the link was not tried, so it is not dead.
+          // The link was not tried, so it is not dead.
           setStage({ kind: "unchecked", why: { reached: true, detail: body?.detail } });
         } else {
           setStage({ kind: "dead", detail: response.status === 410 ? undefined : body?.detail });

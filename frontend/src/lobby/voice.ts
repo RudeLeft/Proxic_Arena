@@ -1,4 +1,4 @@
-// Spec 0155 — Discord voice, worked out for the page: the Voice Chat box's
+// Discord voice, worked out for the page: the Voice Chat box's
 // list and fold (owner's "A: Faces strip"), and each room's Join voice link.
 // Pure, so the box and the buttons are tested without a page.
 
@@ -26,7 +26,7 @@ export function voiceFold(
   return { listed: people.slice(0, SHOWN), folded: people.slice(SHOWN) };
 }
 
-/** The strip's words: "See All 11", everyone in voice (spec 0257, Decision 124: never "more"). */
+/** The strip's words: "See All 11", everyone in voice (the owner's choice: never "more"). */
 export function seeAllWords(people: readonly VoicePerson[]): string {
   return `See All ${people.length}`;
 }
@@ -43,7 +43,7 @@ export function tableVoiceUrl(lobby: LobbyState, roomId: string | null | undefin
 }
 
 /**
- * Spec 0156 — what Join voice in YOUR OWN room does (owner: nobody is put
+ * What Join voice in YOUR OWN room does (owner: nobody is put
  * into a table's voice without clicking it first):
  * - "in": you are in this table's channel already ("In voice");
  * - "move": your Discord is linked and you are in Lobby or another table's
@@ -69,7 +69,7 @@ export function ownVoice(
   return { url, mode: "open" };
 }
 
-/** Spec 0156 — the line under your room's title: where you are in voice, when your Discord is linked. */
+/** The line under your room's title: where you are in voice, when your Discord is linked. */
 export function ownVoiceLine(
   lobby: LobbyState,
   roomId: string | null | undefined,
@@ -86,7 +86,7 @@ export function ownVoiceLine(
 /** What the bot answered a Join voice click. */
 type MoveAnswer = "MOVED" | "ALREADY" | "NOT_IN_VOICE" | "ELSEWHERE" | "NO_CHANNEL" | "FAILED";
 
-/** Spec 0156 — asks the bot to move you into your own room's channel (POST /api/voice/move). */
+/** Asks the bot to move you into your own room's channel (POST /api/voice/move). */
 export async function moveIntoTable(fetchFn: typeof fetch = fetch): Promise<MoveAnswer> {
   try {
     const response = await apiFetch("/api/voice/move", { method: "POST" }, fetchFn);

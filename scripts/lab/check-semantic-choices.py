@@ -1,9 +1,9 @@
-"""A creature type chosen from Forge's own list -- P6-AH; P11-B4 (2026-11-22).
+"""A creature type chosen from Forge's own list (2026-11-22).
 
     python -I scripts/lab/check-semantic-choices.py <worker.jar> <res-root> [trace.jsonl]
     python -I scripts/lab/check-semantic-choices.py --self-test
 
-P6-AH: the values a player picks a WORD from must come from Forge, because
+The values a player picks a WORD from must come from Forge, because
 a list of creature types kept anywhere else is a second rules engine that
 goes stale the day a set is released. Adaptive Automaton (a required card
 of the Lab's corpus) is the one card that asks it as it enters:

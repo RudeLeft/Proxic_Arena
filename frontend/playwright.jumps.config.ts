@@ -1,4 +1,4 @@
-// Phase 10 -- the "nothing jumps" check (tools/jumps/jumps.spec.ts). Its own
+// The "nothing jumps" check (tools/jumps/jumps.spec.ts). Its own
 // config so the browser suite never runs it: it needs a real window and a
 // folder of Mechanics Lab traces. See the spec for how to run it.
 import { defineConfig, devices } from "@playwright/test";

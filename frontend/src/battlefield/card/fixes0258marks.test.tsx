@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0258 (Phase 12 Decision 125, Canvas 57) -- a card's marks.
-// F-0258-H  item 22: no lone "…": a card with room for one mark shows its
+// The owner's choice: a card's marks.
+// item 22: no lone "…": a card with room for one mark shows its
 //           first mark, and pointing at it also names the marks that did not fit.
-// F-0258-O  item 25: a mark's hover note moves with its card as it slides.
+// item 25: a mark's hover note moves with its card as it slides.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +13,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("F-0258-H · item 22: room for one mark shows the mark, never a lone '…'", () => {
+describe("room for one mark shows the mark, never a lone '…'", () => {
   it("Nadaar just arrived (room for one): its Vigilance picture shows; its note names the rest", () => {
     const holder = document.body.appendChild(document.createElement("div"));
     holder.className = "gs-popouts";
@@ -39,7 +39,7 @@ describe("F-0258-H · item 22: room for one mark shows the mark, never a lone '�
   });
 });
 
-describe("F-0258-O · item 25: a hover note follows its card", () => {
+describe("a hover note follows its card", () => {
   it("pointing at a mark, then the card slides 200 px left: the note stands beside it, not where it was", () => {
     vi.useFakeTimers();
     const holder = document.body.appendChild(document.createElement("div"));

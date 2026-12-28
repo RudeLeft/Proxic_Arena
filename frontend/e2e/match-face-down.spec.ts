@@ -1,4 +1,4 @@
-// A face-down creature on the board — PHASE_06 §6.44, P6-I.
+// A face-down creature on the board.
 //
 // The worker-level check (scripts/lab/check-face-down.py) reads every frame
 // the opponent is sent while a morph is face down. This proves what
@@ -45,12 +45,12 @@ test("a face-down creature is named for its controller and hidden from the oppon
 
   try {
     const deckName = await sharedDeck(host, guest, morphPackage);
-    // Spec 0271 -- the host opens with a morph and three untapped Islands.
+    // The host opens with a morph and three untapped Islands.
     await startAMatch(host, guest, deckName, {
       deal: { host: { hand: ["Willbender"], battlefield: ["Island", "Island", "Island"] } },
     });
 
-    // PHASE_07 §7.18: a face-down permanent is a card back with its
+    // A face-down permanent is a card back with its
     // public power/toughness; its name only for the controller.
     const faceDownMine = matchPanel(host).locator(
       '.bf-cards button.bf-card[data-controller="viewer"][data-face="down"]',
@@ -98,12 +98,12 @@ test("a face-down creature is named for its controller and hidden from the oppon
     await expect(hidden.first()).toBeVisible({ timeout: 30_000 });
     await expect(hidden.first().locator("img")).toHaveCount(0);
     await expect(hidden.first().locator(".bf-name")).toHaveCount(0);
-    // What the rules make public (owner decision 2026-10-20): a 2/2
+    // What the rules make public (the owner's choice): a 2/2
     // creature, drawn among the creatures.
     await expect(hidden.first()).toContainText("2/2");
     await expect(hidden.first()).toHaveAttribute("data-zone", /creature/i);
     await expect(hidden.first().locator(".bf-type")).toHaveText("Face down");
-    // Spec 0260 item 5 (C-19): nowhere on the opponent's page -- board,
+    // Nowhere on the opponent's page -- board,
     // stack, log, notes -- leaving out only the opponent's own cards (the
     // deck is shared, so their own hand may hold the same morphs).
     const opponentWords = await seenText(

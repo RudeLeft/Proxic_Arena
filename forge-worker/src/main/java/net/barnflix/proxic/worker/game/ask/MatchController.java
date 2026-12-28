@@ -14,14 +14,14 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * One seat's decisions — PHASE_06 §6.20, §6.105.
+ * One seat's decisions
  *
  * Every decision Forge asks of this seat goes to the player through
  * the gate (host.gate().ask) and the page; nothing here chooses for
  * them. The first priority window marks the match RUNNING
  * (host.markRunning, in chooseSpellAbilityToPlay), §6.17's "Forge is
  * alive and authoritative; viewer state exists and gameplay input may
- * occur". Forge ends the game and says who lost (§6.149).
+ * occur". Forge ends the game and says who lost.
  *
  * EVERYTHING ELSE INHERITS THE LOUD FAILURE from the generated
  * base, and that is the design rather than an omission. §6.105
@@ -35,10 +35,10 @@ public final class MatchController extends GeneratedControllerBase {
     final GameHost host;
     final AtomicInteger priorityWindows = new AtomicInteger();
 
-    /** §6.38 — the Forge player this controller decides for. */
+    /** The Forge player this controller decides for. */
     final int actedForSeat;
 
-    /** §6.38 — the seat whose human is allowed to answer. */
+    /** The seat whose human is allowed to answer. */
     final int authorisedSeat;
 
     final PlayLines lines = new PlayLines(this);
@@ -111,7 +111,7 @@ public final class MatchController extends GeneratedControllerBase {
     public List<forge.item.PaperCard> sideboard(
             forge.deck.Deck deck, forge.game.GameType gameType, String message) {
         // Sideboarding between games: a match is one game, and a
-        // sideboard is never swapped (spec 0215, Decision 90 R5).
+        // sideboard is never swapped (the owner's choice).
         return null;
     }
 
@@ -126,14 +126,14 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
-     * Spec 0180 (Decision 55) -- the card id of the spell or ability being
+     * The owner's choice: the card id of the spell or ability being
      * cast from priority (playChosenSpellAbility), or -1. Only its own first
      * "Choose one" may be cancelled.
      */
     int castingAtPriority = -1;
 
     /**
-     * Spec 0180 -- the player cancelled at a spell's first "Choose one".
+     * The player cancelled at a spell's first "Choose one".
      * Thrown from chooseModeForAbility and caught in playChosenSpellAbility;
      * between them run only CharmEffect.makeChoices,
      * PlaySpellAbility.playAbility and PlaySpellAbility.playSpellAbility,
@@ -197,7 +197,7 @@ public final class MatchController extends GeneratedControllerBase {
         return costsPaid.getCostDecisionMaker(payer, ability, effect, prompt);
     }
 
-    /** Spec 0243 -- the payment being made while something resolves, its questions answered; null otherwise. */
+    /** The payment being made while something resolves, its questions answered; null otherwise. */
     OneMove paying;
 
     @Override
@@ -801,7 +801,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
-     * §6.94 — combat, which is the player's and Forge's together.
+     * Combat, which is the player's and Forge's together.
      *
      * Who attacks and who blocks is entirely the player's. What
      * is LEGAL is Forge's, asked through CombatUtil every time.

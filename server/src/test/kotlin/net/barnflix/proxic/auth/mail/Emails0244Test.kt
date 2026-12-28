@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0244 (Phase 12 Decision 107 S2) -- all nine emails in the one look: the logo and the frame,
+ * The owner's choice: all nine emails in the one look: the logo and the frame,
  * dark words on the gold button, a bottom line that can be read, and the same small words. Each is
  * also written to `build/emails/` so it can be looked at; nothing is sent.
  */

@@ -1,14 +1,14 @@
-// Spec 0140 — page fixes after 1.81.0, against the real stack.
+// Page fixes after 1.81.0, against the real stack.
 //
-// F-0140-A (browser half): no page outside the game draws a sub-line or a
+// (browser half) no page outside the game draws a sub-line or a
 // panel note, but the chat's unread count — every page, every Admin section.
-// F-0140-C: the Hall button is a link with the button classes, and goes to /hall;
-// spec 0157: it says Open Hall of Champions, on one line with 20% to spare.
-// F-0140-D (browser half): the deck picture is asked for only by the Deck
+// The Hall button is a link with the button classes, and goes to /hall;
+// it says Open Hall of Champions, on one line with 20% to spare.
+// (browser half) the deck picture is asked for only by the Deck
 // Depot's Choose a deck view, never on another page.
-// F-0140-E: Build a New Deck is first in the library, or in the empty
-// library (spec 0291; before it, the Windows Deck Builder's box).
-// F-0140-F: Account's picture fills its ring's inside, measured.
+// Build a New Deck is first in the library, or in the empty
+// library (before it, the Windows Deck Builder's box).
+// Account's picture fills its ring's inside, measured.
 
 import { test, expect, type Page } from "@playwright/test";
 import { section, signIn } from "./helpers";
@@ -34,7 +34,7 @@ const ADMIN_SECTIONS = [
   "Email Account",
 ];
 
-test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck picture, Build a New Deck, the face", async ({
+test("titles stand alone, Open Hall of Champions, the deck picture, Build a New Deck, the face", async ({
   page,
 }) => {
   // Every picture asked for, and on which page (built names are hashed, so
@@ -63,7 +63,7 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   await expect(page).toHaveURL(/\/hall$/);
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
-  // F-0140-B: under the podium, centred.
+  // Under the podium, centred.
   const line = await page.getByTestId("hall-countdown").evaluate((p) => {
     const panel = p.closest(".pa-hp-podium-panel")!.getBoundingClientRect();
     const places = p.parentElement!.querySelector(".pa-hp-places")!.getBoundingClientRect();
@@ -87,7 +87,7 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   await expect(seasonLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
   await expect(seasonLink).toHaveAttribute("href", "/hall");
   await expectOneLine(seasonLink);
-  // F-0140-F: the picture's box is the ring's inside box.
+  // The picture's box is the ring's inside box.
   const face = await page.locator(".pa-account-face").evaluate((ring) => {
     const r = ring.getBoundingClientRect();
     const b = parseFloat(getComputedStyle(ring).borderTopWidth);
@@ -98,7 +98,7 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
     };
   });
   expect(face.picture).toEqual(face.ring);
-  // F-0168-B: the picture itself is XL 120 (spec 0168 Q4 A), the border outside it.
+  // The picture itself is XL 120, the border outside it.
   expect(face.picture.slice(2)).toEqual([120, 120]);
 
   // Admin, every section.
@@ -123,12 +123,12 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   const empty = page.getByRole("heading", { name: "Your Library Is Empty" });
   await expect(page.getByRole("button", { name: "Build a New Deck" })).toHaveCount(1);
   if (!(await empty.isVisible())) {
-    // F-0140-E: first in the library, under its title.
+    // First in the library, under its title.
     const order = await library.evaluate((panel) =>
       [...panel.children].map((child) => child.className.split(" ")[0]),
     );
     expect(order.slice(0, 2)).toEqual(["pa-panel-head", "pa-depot-build"]);
-    // F-0140-D: the picture, at 160 px, once; no deck icon in the view.
+    // The picture, at 160 px, once; no deck icon in the view.
     const picture = page.getByTestId("deck-default-picture");
     await expect(picture).toBeVisible();
     expect(

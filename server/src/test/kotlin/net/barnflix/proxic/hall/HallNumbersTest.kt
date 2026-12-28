@@ -10,9 +10,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0136 -- the ten badges and seven records from each game's numbers.
- * F-0136-C: for each, a game that just earns it and one that just misses it;
- * a game ended by a concession earns none and sets none (spec 0134); a game
+ * The ten badges and seven records from each game's numbers.
+ * For each, a game that just earns it and one that just misses it;
+ * a game ended by a concession earns none and sets none; a game
  * from before the numbers were kept earns none ("start empty").
  */
 class HallNumbersTest {
@@ -284,7 +284,7 @@ class HallNumbersTest {
         )
 
     @Test
-    fun `F-0136-C a game ended by a concession earns none of the ten and sets none of the seven`() {
+    fun `a game ended by a concession earns none of the ten and sets none of the seven`() {
         val hall = bothWays(conceded = "Ash")
         for (key in KEYS) assertFalse(hall.has("RudeLeft", key), "a concession earned $key")
         for (key in RECORDS) assertNull(hall.record(key), "a concession set $key")

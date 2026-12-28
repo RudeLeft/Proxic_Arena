@@ -24,7 +24,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Accounts and sessions — PHASE_03 §3.2–§3.37.
+ * Accounts and sessions.
  *
  * Against a real PostgreSQL, because most of what matters here is
  * enforced in SQL: a unique normalized email and display name, an expiry that is
@@ -85,7 +85,7 @@ class AccountsTest {
 
     @Test
     fun `sign-in by email takes any capitals and spaces round it`() {
-        // Spec 0154 (as §3.4, §3.5 for usernames): sign-in compares the
+        // (as §3.4, §3.5 for usernames) sign-in compares the
         // normalized email; the display name is kept as typed.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         for (attempt in listOf("rudeleft@example.test", "RUDELEFT@EXAMPLE.TEST", "  RudeLeft@Example.Test  ")) {
@@ -136,7 +136,7 @@ class AccountsTest {
 
     @Test
     fun `every login failure looks identical`() {
-        // §3.42-§3.44 — unknown user, wrong password and disabled
+        // Unknown user, wrong password and disabled
         // account must be indistinguishable. Anything else is a
         // username oracle wearing a generic error message.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
@@ -150,7 +150,7 @@ class AccountsTest {
 
     @Test
     fun `an unknown user costs about as much as a wrong password`() {
-        // §3.44 — without the dummy hash, "no such user" returns in
+        // Without the dummy hash, "no such user" returns in
         // microseconds and "wrong password" takes ~100 ms. That
         // difference is measurable over a few hundred attempts and
         // turns the generic message above into an oracle anyway.
@@ -185,7 +185,7 @@ class AccountsTest {
 
     @Test
     fun `the raw token is never stored`() {
-        // §3.21 — a database dump must not hand over live sessions.
+        // A database dump must not hand over live sessions.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         val token = (accounts.login(emailOf("RudeLeft"), password) as LoginResult.Success).token
 
@@ -216,7 +216,7 @@ class AccountsTest {
 
     @Test
     fun `changing a password revokes every session`() {
-        // §3.36 — a password change is what someone does when they
+        // A password change is what someone does when they
         // think a session is compromised. Leaving the old sessions
         // alive makes the change cosmetic.
         val user = accounts.createUser("RudeLeft", password, Role.ADMIN)
@@ -233,7 +233,7 @@ class AccountsTest {
 
     @Test
     fun `disabling an account ends its sessions immediately`() {
-        // §3.37 — not whenever they happen to expire.
+        // Not whenever they happen to expire.
         val user = accounts.createUser("Player", password, Role.PLAYER)
         val token = (accounts.login(emailOf("Player"), password) as LoginResult.Success).token
         assertNotNull(sessions.authenticate(token))
@@ -244,7 +244,7 @@ class AccountsTest {
 
     @Test
     fun `re-enabling an account does not resurrect its old sessions`() {
-        // §3.130. The sessions were revoked, and revocation is not
+        // The sessions were revoked, and revocation is not
         // undone by the account coming back.
         val user = accounts.createUser("Player", password, Role.PLAYER)
         val token = (accounts.login(emailOf("Player"), password) as LoginResult.Success).token
@@ -257,7 +257,7 @@ class AccountsTest {
 
     @Test
     fun `an idle session expires`() {
-        // §3.28. The clock is moved in the database rather than
+        // The clock is moved in the database rather than
         // waiting seven days.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         val token = (accounts.login(emailOf("RudeLeft"), password) as LoginResult.Success).token
@@ -268,7 +268,7 @@ class AccountsTest {
 
     @Test
     fun `an actively used session still dies at its absolute expiry`() {
-        // §3.29 — the ceiling is independent of activity, so a
+        // The ceiling is independent of activity, so a
         // session someone uses daily cannot live forever.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         val token = (accounts.login(emailOf("RudeLeft"), password) as LoginResult.Success).token
@@ -296,7 +296,7 @@ class AccountsTest {
 
     @Test
     fun `using a session refreshes its idle clock`() {
-        // §3.30 — otherwise every session would expire seven days
+        // Otherwise every session would expire seven days
         // after login regardless of use, which is the absolute
         // ceiling wearing the idle rule's name.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
@@ -320,7 +320,7 @@ class AccountsTest {
 
     @Test
     fun `multiple sessions coexist`() {
-        // §3.32 — logging in on a phone must not sign you out on a
+        // Logging in on a phone must not sign you out on a
         // desktop.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         val tokens =

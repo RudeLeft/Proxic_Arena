@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Spec 0101, item 2 -- stack entries that left the stack without resolving.
+ * Stack entries that left the stack without resolving.
  *
  * Forge does not move a countered ability anywhere (CounterEffect
  * #removeFromStack moves nothing for an ability) and Time Stop clears the

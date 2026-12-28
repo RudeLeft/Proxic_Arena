@@ -1,4 +1,4 @@
-// PHASE_11 P11-E6 -- the game's code before the game.
+// The game's code before the game.
 //
 // While a player sits in a room, the game's code and the common mana
 // pictures are fetched ahead (filesAhead.ts `preloadGame`, shell/Shell.tsx
@@ -58,7 +58,7 @@ async function gameOnlyScripts(page: Page): Promise<string[]> {
   });
 }
 
-test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead; Start game asks for none of the code again", async ({
+test("sitting in a room fetches the game's code and mana pictures ahead; Start game asks for none of the code again", async ({
   browser,
 }) => {
   test.skip(!pkg, "no deck package available");
@@ -113,8 +113,8 @@ test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead;
         hostSeen.filter((r) => r.path === f),
         `${f} once`,
       ).toHaveLength(1);
-    // The game's links are gone once their files are in (WebKit, PHASE_11
-    // E7/E8); the start-up's own (P11-E5) stay, as they always have.
+    // The game's links are gone once their files are in (WebKit)
+    // ; the start-up's own stay, as they always have.
     await expect
       .poll(() =>
         host.evaluate(

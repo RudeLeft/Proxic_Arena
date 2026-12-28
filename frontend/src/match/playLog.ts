@@ -4,7 +4,7 @@ import { asText } from "../base/read";
 import { asNumber, asHash } from "./readValues";
 
 /**
- * Spec 0064 -- one card a play log line names: only a card the worker let
+ * One card a play log line names: only a card the worker let
  * this seat identify (anything else is plain words, "a card"). `art` is the
  * picture the server put on it for this seat; `label` is how it reads when
  * that differs from its name (a token: "Goblin" for "Goblin Token").
@@ -25,7 +25,7 @@ export interface PlayLogCard {
 type PlayLogPart = string | { player: number } | PlayLogCard;
 
 /**
- * Spec 0064 -- one line of this seat's play log, as the worker wrote it for
+ * One line of this seat's play log, as the worker wrote it for
  * this seat. `rev` is the board it came with: the page shows it only once
  * the board on the table is at least that one (HID-005).
  */
@@ -44,7 +44,7 @@ export interface PlayLogLine {
   private?: boolean;
 }
 
-/** Spec 0064 -- how many play log lines the page keeps (the server keeps as many). */
+/** How many play log lines the page keeps (the server keeps as many). */
 const PLAY_LOG_KEPT = 2000;
 
 /** The lines of a snapshot's `playLog`, as far as they are well formed. */
@@ -109,7 +109,7 @@ export function asPlayLog(value: unknown): PlayLogLine[] {
 }
 
 /**
- * Spec 0064 -- the log with [incoming] added: by number, so a line sent
+ * The log with [incoming] added: by number, so a line sent
  * twice (the whole log again on a reconnect) is kept once; oldest first;
  * bounded as the server bounds it.
  */

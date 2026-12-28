@@ -223,7 +223,7 @@ function open() {
   const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
   return view.container;
 }
-/** Spec 0110 -- the centre of the card's one place at this size: the stack's next slot. */
+/** The centre of the card's one place at this size: the stack's next slot. */
 const placeCentre = (width: number, height: number, stack = 0) => {
   const b = castingStackBox(layoutGeometry({ width, height }), stack);
   return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
@@ -258,7 +258,7 @@ describe("the casting card stays in its one place (F-0068-A, the place as spec 0
   });
 });
 
-describe("see-through over what it covers (F-0068-B)", () => {
+describe("see-through over what it covers", () => {
   it("pointing at the Elf under it fades the card, the click reaches the Elf; off it, solid", () => {
     const c = open();
     board({ casting: [wurm] });
@@ -305,7 +305,7 @@ describe("see-through over what it covers (F-0068-B)", () => {
   });
 });
 
-// Spec 0173 (Decision 35) -- the window beside the casting card is placed by
+// The owner's choice: the window beside the casting card is placed by
 // pointing.ts now: spec 0068's order (left, then above) is kept as steps 1-2,
 // and "left anyway" became step 3 / the far spot (it never covers a target).
 describe("the question's window beside the casting card (F-0068-B, as amended by spec 0173)", () => {
@@ -335,7 +335,7 @@ describe("the question's window beside the casting card (F-0068-B, as amended by
     expect(place([], () => null).side).toBe("left");
   });
 
-  // Spec 0110: its right is the stack now, never clear; above it is next.
+  // Its right is the stack now, never clear; above it is next.
   it("moves off the creature to target, still pointing at it", () => {
     const left = place([], () => null);
     const sliver: Box = { ...middle, x: left.x + left.w - 60, y: left.y + 30, w: 98, h: 137 };
@@ -380,7 +380,7 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
     expect(leaving).not.toBeNull();
     expect(leaving.querySelector(".gs-cast-turn")).not.toBeNull();
     expectNearPx(centreOf(leaving), placeCentre(1920, 947));
-    // Spec 0179 (E6 C) -- the same element that rose there: only its moves from now count.
+    // The same element that rose there: only its moves from now count.
     const mark = animations.length;
     const moves = () =>
       animations
@@ -398,7 +398,7 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
   });
 });
 
-describe("the obsidian pointer on the game screen (F-0068-D)", () => {
+describe("the obsidian pointer on the game screen", () => {
   it("on the table, cards and buttons, disabled ones too; text boxes keep the text cursor", () => {
     const style = document.createElement("style");
     style.textContent = gameText("game.css");

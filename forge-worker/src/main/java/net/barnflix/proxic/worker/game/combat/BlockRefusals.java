@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spec 0125, item 1 (owner 2026-11-27, "At the refusal") -- a lone block of a
+ * (owner 2026-11-27, "At the refusal") a lone block of a
  * menace attacker, refused, told to every board.
  *
  * Forge refuses the whole block when the defender says "done"

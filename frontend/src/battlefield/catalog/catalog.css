@@ -1,4 +1,4 @@
-/* Spec 0198 -- /dev/catalog's own frame: the top bar, the pinned index and
+/* /dev/catalog's own frame: the top bar, the pinned index and
    the entries. The pieces inside the stages are the game's, styled by the
    game's own sheets (battlefield.css, game.css); nothing here restyles them,
    except that a stage's `.gs-screen` and windows sit in the page, not over

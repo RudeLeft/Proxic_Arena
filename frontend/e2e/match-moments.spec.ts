@@ -1,6 +1,6 @@
-// Moments no browser game had clicked -- Phase 11 P11-B6, AGENTS TEST-012.
+// Moments no browser game had clicked P11-B6, AGENTS TEST-012.
 //
-// Dealt (spec 0098). The host (Alice) holds the moments; the guest (Bob)
+// Dealt. The host (Alice) holds the moments; the guest (Bob)
 // lands and Grizzly Bears. With REAL clicks (TEST-003) the host:
 //
 // 1. clicks Smitten Swordmaster in hand and casts its adventure, Curry

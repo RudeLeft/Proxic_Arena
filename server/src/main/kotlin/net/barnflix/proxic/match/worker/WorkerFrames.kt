@@ -16,8 +16,7 @@ import kotlinx.serialization.json.putJsonArray
 import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
-// Reading and writing the worker's wire — PHASE_06 §6.24, §6.99,
-// §6.100.
+// Reading and writing the worker's wire
 //
 // Split out of MatchWorker, which owns a process, a pipe and two
 // threads and should not also own a parser. Everything here is a
@@ -29,7 +28,7 @@ import java.util.UUID
 // output, and a server that fell over on an unexpected line would
 // be a server that fell over whenever Forge logged something new.
 
-/** §6.99 — the question Forge is blocked on. */
+/** The question Forge is blocked on. */
 fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
     runCatching {
         DecisionRequest(
@@ -38,7 +37,7 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
                     .getValue("decisionId")
                     .jsonPrimitive.content
                     .toLong(),
-            // §6.37 — BOTH seats, and neither inferred from the
+            // BOTH seats, and neither inferred from the
             // other. A frame missing either is unreadable rather
             // than half-understood: guessing the authorised seat
             // is how a Mindslavered player answers for themselves.
@@ -86,7 +85,7 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
             arrange = frame["arrange"] as? JsonObject,
             window = (frame["window"] as? JsonPrimitive)?.booleanOrNull == true,
             picking = frame["picking"] as? JsonObject,
-            // Spec 0112 -- seat numbers only; anything else is dropped.
+            // Seat numbers only; anything else is dropped.
             nextSeats =
                 (frame["nextSeats"] as? JsonArray).orEmpty().mapNotNull {
                     (it as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
@@ -95,7 +94,7 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
         )
     }.getOrNull()
 
-/** P6-AG — what a search found, for the seat that searched. */
+/** What a search found, for the seat that searched. */
 fun readOptionsFrame(frame: JsonObject): WorkerEvent.Options? =
     runCatching {
         WorkerEvent.Options(
@@ -119,7 +118,7 @@ private fun readOptions(value: JsonElement?): List<DecisionOption> =
             actionId,
             option["label"]?.jsonPrimitive?.contentOrNull,
             objectId = option["objectId"]?.jsonPrimitive?.contentOrNull,
-            // Only an explicit false: absent means payable (§7.54).
+            // Only an explicit false: absent means payable.
             payable = option["payable"]?.jsonPrimitive?.contentOrNull != "false",
             cost = option["cost"]?.jsonPrimitive?.contentOrNull,
             types = option["types"]?.jsonPrimitive?.contentOrNull,
@@ -129,7 +128,7 @@ private fun readOptions(value: JsonElement?): List<DecisionOption> =
         )
     }
 
-/** §6.149, §6.151 — what Forge said, read without interpretation. */
+/** What Forge said, read without interpretation. */
 fun readOutcomeFrame(frame: JsonObject): GameOutcome? =
     runCatching {
         GameOutcome(
@@ -160,11 +159,11 @@ fun readRefusal(frame: JsonObject): DecisionRefusal =
     }.getOrDefault(DecisionRefusal.NOT_PENDING)
 
 /**
- * §6.10 — what the worker is told to start.
+ * What the worker is told to start.
  *
  * Card NAMES and printings, not deck ids: the worker has no
  * database, and its decks are built from the stored resolution
- * (§6.32).
+ * .
  */
 fun startGameFrame(
     matchId: UUID,
@@ -184,7 +183,7 @@ fun startGameFrame(
                         put("seatNumber", seat.seatNumber)
                         put("cards", cardsOf(seat))
                         if (seat.stops) put("stops", true)
-                        // TEST ONLY -- spec 0098. Only MatchRuntime attaches
+                        // TEST ONLY. Only MatchRuntime attaches
                         // one, and only with PROXIC_TEST_DEALS on.
                         seat.deal?.let { deal ->
                             put(
@@ -192,15 +191,15 @@ fun startGameFrame(
                                 buildJsonObject {
                                     putJsonArray("hand") { deal.hand.forEach { add(it) } }
                                     putJsonArray("top") { deal.top.forEach { add(it) } }
-                                    // Spec 0195 -- only when named, so an older worker's deal is unchanged.
+                                    // Only when named, so an older worker's deal is unchanged.
                                     if (deal.battlefield.isNotEmpty()) {
                                         putJsonArray("battlefield") { deal.battlefield.forEach { add(it) } }
                                     }
-                                    // Spec 0208 -- the same: only when named.
+                                    // The same: only when named.
                                     if (deal.cantPayYet.isNotEmpty()) {
                                         putJsonArray("cantPayYet") { deal.cantPayYet.forEach { add(it) } }
                                     }
-                                    // Spec 0219 -- the random picks and dice, only when named.
+                                    // The random picks and dice, only when named.
                                     if (deal.contraptions.isNotEmpty()) {
                                         putJsonArray("contraptions") { deal.contraptions.forEach { add(it) } }
                                     }
@@ -228,7 +227,7 @@ private fun cardsOf(seat: WorkerSeat): JsonArray =
                     card.setCode?.let { put("set", it) }
                     card.collectorNumber?.let { put("number", it) }
                     put("quantity", card.quantity)
-                    // Spec 0215 -- a sideboard card is dealt to the player's sideboard.
+                    // A sideboard card is dealt to the player's sideboard.
                     if (card.sideboard) put("section", "SIDEBOARD")
                 },
             )
@@ -236,7 +235,7 @@ private fun cardsOf(seat: WorkerSeat): JsonArray =
     }
 
 /**
- * P6-AG — a search, for the seat the SERVER authorised.
+ * A search, for the seat the SERVER authorised.
  *
  * Not an answer: the gate is not touched and nothing in the game
  * moves. The seat is the server's for the same reason an answer's
@@ -257,7 +256,7 @@ fun decisionSearchFrame(
     }
 
 /**
- * §6.100 — an answer the SERVER authorised.
+ * An answer the SERVER authorised.
  *
  * `seat` and `stateVersion` are the server's, never the browser's.
  * A client that could name its own state version could defeat

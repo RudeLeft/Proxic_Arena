@@ -8,7 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
-// P11-D3 (2026-11-22) -- history sent once.
+// History sent once.
 //
 // A board carries two history lists that the worker builds as "the last
 // N" and sends whole on every board: `payments` (the last 24 payment steps,
@@ -47,13 +47,13 @@ import kotlinx.serialization.json.put
 // round's lines) and the server adds the whole log to a joining
 // connection's first board (LiveMatch.snapshotFor).
 
-/** P11-D3 -- the lists sent once, by the snapshot key. */
+/** The lists sent once, by the snapshot key. */
 val HISTORY_KEYS: List<String> = listOf("payments", "rolls")
 
-/** P11-D3 -- the key that says how many of each list the page keeps. */
+/** The key that says how many of each list the page keeps. */
 const val KEPT_KEY = "kept"
 
-/** P11-D3 -- the trimming itself, pure: a board and what the page holds in; what to send and hold out. */
+/** The trimming itself, pure: a board and what the page holds in; what to send and hold out. */
 object BoardHistory {
     class Trimmed(
         val board: JsonObject,

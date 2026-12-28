@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// Room routes — PHASE_05 §5.14, §5.58, §5.76–§5.81, §5.138, §5.139.
+// Room routes.
 //
 // Thin on purpose. Every rule about who may do what lives in
 // RoomService, inside the transaction that does the writing, for the
@@ -42,7 +42,7 @@ data class RoomResponse(
     val room: RoomView,
 )
 
-/** §5.139 — null is a real answer, not a missing one: no room. */
+/** Null is a real answer, not a missing one: no room. */
 @Serializable
 data class CurrentRoomResponse(
     val room: RoomView? = null,
@@ -61,7 +61,7 @@ data class ReadyRequest(
     val expectedRoomRevision: Long? = null,
 )
 
-/** PHASE_07 Amendment 9 — the body is optional, and so is the name. */
+/** The body is optional, and so is the name. */
 @Serializable
 data class CreateRoomRequest(
     val name: String? = null,
@@ -76,7 +76,7 @@ data class PlayerCountRequest(
 fun Route.roomRoutes(
     rooms: RoomService,
     announcer: RoomAnnouncer = SilentAnnouncer,
-    /** Spec 0054 — Keep it open; none without a database. */
+    /** Keep it open; none without a database. */
     idle: RoomIdle? = null,
 ) {
     route("/rooms") {
@@ -87,7 +87,7 @@ fun Route.roomRoutes(
     }
 }
 
-// --- spec 0054: Keep it open ---------------------------------------------
+// --- Keep it open ---------------------------------------------
 
 private fun Route.keepOpenRoute(
     idle: RoomIdle,
@@ -107,13 +107,13 @@ private fun Route.keepOpenRoute(
 // --- reads ---------------------------------------------------------------
 
 private fun Route.readRoutes(rooms: RoomService) {
-    // §5.139 — what the lobby asks on load, so a refresh puts you
+    // What the lobby asks on load, so a refresh puts you
     // back where you were rather than outside it.
     get("/current") {
         call.respond(CurrentRoomResponse(rooms.roomOf(callerId())?.let { rooms.views.of(it, callerId()) }))
     }
 
-    // §5.138 — members only. A non-member gets exactly the answer
+    // Members only. A non-member gets exactly the answer
     // somebody naming a room id that was never issued gets.
     get("/{$ROOM_ID}") {
         val roomId = roomIdOrNull() ?: return@get respondBadRoomId()
@@ -129,8 +129,8 @@ private fun Route.lifecycleRoutes(
     rooms: RoomService,
     announcer: RoomAnnouncer,
 ) {
-    // §5.14 — create a room and sit down in it. The host is a player
-    // (§5.16), so there is no separate "take a seat" step.
+    // Create a room and sit down in it. The host is a player
+    // , so there is no separate "take a seat" step.
     post {
         val request = runCatching { call.receive<CreateRoomRequest>() }.getOrNull()
         val name = RoomNames.typed(request?.name)
@@ -153,7 +153,7 @@ private fun Route.lifecycleRoutes(
         }
     }
 
-    // §5.76 — a member leaves. §5.18 — if that member is the host,
+    // A member leaves. If that member is the host,
     // the room goes with them.
     post("/{$ROOM_ID}/leave") {
         val roomId = roomIdOrNull() ?: return@post respondBadRoomId()
@@ -179,15 +179,15 @@ private fun Route.lifecycleRoutes(
                 } else {
                     announcer.roomChanged(result.room)
                 }
-                // Spec 0156 — after the room's own news, so its Discord channel is known as closed.
-                // Amendment 1: the host leaving closed it, so everyone in its voice goes to Lobby too.
+                // After the room's own news, so its Discord channel is known as closed.
+                // The host leaving closed it, so everyone in its voice goes to Lobby too.
                 announcer.leftRoom(callerId(), roomId, result.room.status == RoomStatus.CLOSED)
                 call.respond(RoomResponse(rooms.views.of(result.room, callerId())))
             }
         }
     }
 
-    // §5.78, §5.79 — the host closes it.
+    // The host closes it.
     post("/{$ROOM_ID}/close") {
         val roomId = roomIdOrNull() ?: return@post respondBadRoomId()
         val before =
@@ -204,7 +204,7 @@ private fun Route.lifecycleRoutes(
 
             is RoomResult.Ok -> {
                 announcer.roomClosed(roomId, before, "CLOSED_BY_HOST")
-                // Spec 0156 — the host chose to leave by closing it: they go to Lobby at once;
+                // The host chose to leave by closing it: they go to Lobby at once;
                 // Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once"): so does everybody else in it.
                 announcer.leftRoom(callerId(), roomId, true)
                 call.respond(RoomResponse(rooms.views.of(result.room, callerId())))
@@ -212,14 +212,14 @@ private fun Route.lifecycleRoutes(
         }
     }
 
-    // §5.17 — the host chooses the player count.
+    // The host chooses the player count.
     //
     // Open Format is two players (FMT-001), so the only accepted
     // value today is 2 and this endpoint cannot change anything. It
     // exists because §5.35's rule — never shrink below the seats
     // already taken — is far easier to write now than to remember
     // when a preset with a range arrives. For a later format; no page
-    // reads it yet (spec 0267, Decision 138 Q8).
+    // reads it yet (the owner's choice).
     put("/{$ROOM_ID}/player-count") {
         val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
         val body =
@@ -240,7 +240,7 @@ private fun Route.memberRoutes(
     rooms: RoomService,
     announcer: RoomAnnouncer,
 ) {
-    // §5.80 — the host removes somebody who is not the host.
+    // The host removes somebody who is not the host.
     delete("/{$ROOM_ID}/members/{memberUserId}") {
         val roomId = roomIdOrNull() ?: return@delete respondBadRoomId()
         val targetId =
@@ -257,7 +257,7 @@ private fun Route.memberRoutes(
             }
 
             is RoomResult.Ok -> {
-                // §5.81 — the removed user is told separately,
+                // The removed user is told separately,
                 // because they are no longer in the list that gets
                 // the room.
                 announcer.removedFromRoom(roomId, targetId, "REMOVED_BY_HOST")
@@ -267,7 +267,7 @@ private fun Route.memberRoutes(
         }
     }
 
-    // §5.40 — each member chooses their OWN deck. There is no
+    // Each member chooses their OWN deck. There is no
     // parameter for whose, and that is how §5.44 is enforced: the
     // host cannot assign a deck because the endpoint cannot say it.
     put("/{$ROOM_ID}/my-deck") {
@@ -284,7 +284,7 @@ private fun Route.memberRoutes(
 
         // §5.42 is deliberately NOT checked here. canUseDeck runs
         // inside the service's transaction, where the answer cannot
-        // go stale between the check and the write (§5.51).
+        // go stale between the check and the write.
         respondRoom(
             rooms,
             rooms.selectDeck(roomId, callerId(), deckId, body.expectedRoomRevision),
@@ -292,7 +292,7 @@ private fun Route.memberRoutes(
         )
     }
 
-    // §5.58 — ready, or not.
+    // Ready, or not.
     put("/{$ROOM_ID}/ready") {
         val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
         val body =

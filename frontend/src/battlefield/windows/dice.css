@@ -1,6 +1,6 @@
 /* Dice, sectors and sprockets. */
 
-/* --- PHASE_09 W-17 (Amendment 19): the 3D die ----------------------------- */
+/* --- The 3D die ----------------------------- */
 .gs-die {
   position: relative;
   display: inline-block;
@@ -99,7 +99,7 @@
   opacity: 0;
   transition: opacity var(--t-600) ease var(--t-2400);
 }
-/* Spec 0075 -- a die whose card was never on the stack with it (rolled and
+/* A die whose card was never on the stack with it (rolled and
    resolved at once): it tosses in, lingers, and fades by itself. */
 .gs-roll-toss.gs-roll-brief {
   animation:

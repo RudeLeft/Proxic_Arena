@@ -1,9 +1,8 @@
-// "Are you sure?" on every page outside the game -- spec 0244 (Phase 12
-// Decision 107 S1 A, Canvas 45). One look and one order: "no" first, saying
+// "Are you sure?" on every page outside the game (the owner's choice). One look and one order: "no" first, saying
 // what you keep, then "yes", saying what it does, in red when it is risky.
-// The keyboard starts on "no" (spec 0240), Escape is "no" too, and the button
+// The keyboard starts on "no", Escape is "no" too, and the button
 // that asked gets the keyboard back. The game's own questions are windows
-// (Canvas 44).
+// .
 
 import type { ReactNode, RefObject } from "react";
 

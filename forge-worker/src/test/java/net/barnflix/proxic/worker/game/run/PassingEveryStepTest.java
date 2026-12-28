@@ -10,7 +10,7 @@ import forge.game.phase.PhaseType;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0124 (A4, owner 2026-11-27, Q1 "Every step") -- "Nothing to play" is
+ * (A4, owner 2026-11-27, Q1 "Every step") "Nothing to play" is
  * re-checked at every priority point of the seat's own turn: it goes the
  * moment there is something to play (asked, or offered outside a stop) and
  * comes back later that turn with the reason as it is then. The rule as

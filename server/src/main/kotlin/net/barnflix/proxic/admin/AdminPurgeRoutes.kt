@@ -18,7 +18,7 @@ import java.time.ZoneId
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0048 (owner 2026-11-01) — the Admin "Belt and records" tab: the
+// The owner's choice: the Admin "Belt and records" tab: the
 // Belt as it stands and Reset the Belt (type RESET), and the purge, each
 // previewed with its counts and done only when PURGE is typed. Every one
 // is in the admin record.
@@ -48,7 +48,7 @@ class AdminRecordsDesk(
     val purge: AdminPurge,
     val belt: BeltReset,
     val zone: ZoneId = ZoneId.systemDefault(),
-    /** P11-E10 — the server's kept Hall; read afresh when none is given. */
+    /** The server's kept Hall; read afresh when none is given. */
     val hall: HallCache = HallCache.uncached(HallGameSource(dataSource)),
 )
 

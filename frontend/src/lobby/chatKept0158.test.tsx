@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-// Spec 0158 (owner, by prompt, 2026-12-06) -- the chat is kept, and you can
+// The owner's choice: the chat is kept, and you can
 // edit or delete your own messages, in look A (compact rows).
 //
-// F-0158-A: the kept history a page is sent on connect fills the lobby's or
+// The kept history a page is sent on connect fills the lobby's or
 // the game's chat, and none of it is "new" after a refresh; a reconnect's
 // missed line is.
-// F-0158-B: edits and deletes land on the list the server names; a deleted
+// Edits and deletes land on the list the server names; a deleted
 // line has no words and no reactions.
-// F-0158-C: the toolbar: edit and delete on your own lines only, delete on
+// The toolbar: edit and delete on your own lines only, delete on
 // anybody's for an administrator; editing in place (Enter saves, Esc
 // cancels); delete asks once; "(edited)" and "Message deleted".
 
@@ -40,7 +40,7 @@ afterEach(() => {
   Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
 });
 
-describe("F-0158-A: the kept history", () => {
+describe("the kept history", () => {
   it("fills the lobby's chat on a new page, all of it seen already, and says whether you moderate", () => {
     const state = reduceLobby(
       EMPTY_LOBBY,
@@ -92,7 +92,7 @@ describe("F-0158-A: the kept history", () => {
   });
 });
 
-describe("F-0158-B: edits and deletes", () => {
+describe("edits and deletes", () => {
   const start = (scope?: string) =>
     reduceLobby(
       EMPTY_LOBBY,
@@ -131,7 +131,7 @@ describe("F-0158-B: edits and deletes", () => {
   });
 });
 
-describe("F-0158-C: the toolbar, editing and deleting", () => {
+describe("the toolbar, editing and deleting", () => {
   const line = (id: string, who: typeof me, extra: Record<string, unknown> = {}) => ({
     id,
     fromUserId: who.userId,

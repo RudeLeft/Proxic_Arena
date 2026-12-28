@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0039 — the page's own log, and the report form's plain words.
+// The page's own log, and the report form's plain words.
 import { beforeEach, describe, expect, it } from "vitest";
 import { browserOf, pageOf } from "./ReportDialog";
 import {

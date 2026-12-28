@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0279 (Phase 13 step 9, Decision 155, Canvas 81) -- the print window
+// The owner's choice: the print window
 // against a stand-in server with the canvas's Rakdos Goblins: the red block
 // for Mogg Fanatic's printing with no picture and its pictured printings
 // (Q4 A), Make the PDF off until it is picked, the ticks recounting the pages
@@ -149,7 +149,7 @@ const pagesLine = () => document.querySelector(".pa-print-pages-line")?.textCont
 const tick = (title: string) => screen.getByRole("button", { name: new RegExp(`^.?${title}`) });
 const working = { workingDeckId: "w1", lines: [] };
 
-describe("spec 0279: the print window", () => {
+describe("the print window", () => {
   it("holds Make the PDF until Mogg Fanatic's printing is picked, from its pictured printings", async () => {
     const reprint = vi.fn();
     const { rerender } = render(

@@ -1,4 +1,4 @@
-// Spec 0273 -- the search file the server sends (server cards/SearchFile.kt),
+// The search file the server sends (server cards/SearchFile.kt),
 // the criteria a search is made of, and what the engine answers.
 
 /** The search file, as GET /api/cards/search/{id} sends it (columns, one entry per card / set / printing). */
@@ -43,7 +43,7 @@ export interface SearchFile {
     type: (string | null)[];
     universesBeyond: number[];
   };
-  /** Spec 0287 -- Scryfall's formats, the well-known ones first. */
+  /** Scryfall's formats, the well-known ones first. */
   formats: { key: string[]; name: string[] };
   /** The distinct sets of statuses: for each format, l(egal), r(estricted), b(anned), n(ot legal) or -. */
   legalities: string[];
@@ -71,7 +71,7 @@ export type ColorMatch = "within" | "includes" | "exact";
 export type FormatStatus = "playable" | "banned" | "restricted";
 export type GameChangers = "any" | "none" | "only";
 
-/** One search: every filter of the Windows Deck Builder's Search (spec 0273), plus Arena's "Only cards Arena can play". */
+/** One search: every filter of the Windows Deck Builder's Search, plus Arena's "Only cards Arena can play". */
 export interface Criteria {
   name: string;
   /** Exact names (a picked suggestion); they win over `name`. */
@@ -124,7 +124,7 @@ export interface Criteria {
   lang: string;
   contentTypes: string[];
   onlyPlayable: boolean;
-  /** Spec 0287 -- a format's key, or null for any; for decks played elsewhere (FMT-001). */
+  /** A format's key, or null for any; for decks played elsewhere (FMT-001). */
   fmt: string | null;
   fmtStatus: FormatStatus;
   /** Commander's Game Changers. */
@@ -187,7 +187,7 @@ export const DEFAULT_CRITERIA: Criteria = {
 };
 
 /**
- * Spec 0287 -- [q] for [fmt], or for any format. Game Changers are
+ * [q] for [fmt], or for any format. Game Changers are
  * Commander's: another format has none to filter by.
  */
 export const inFormat = (q: Criteria, fmt: string | null): Criteria => ({
@@ -202,7 +202,7 @@ export type NumberField = "cmc" | "power" | "toughness" | "loyalty" | "defense";
 /** The live counts: for every choice, how many printings picking it would leave. */
 export interface Context {
   resultCount: number;
-  /** Spec 0292 -- the cards those printings are of. */
+  /** The cards those printings are of. */
   cardCount: number;
   cardTypeCounts: Record<string, number>;
   supertypeCounts: Record<string, number>;
@@ -255,7 +255,7 @@ export interface Vocabulary {
   formats: [string, string][];
 }
 
-/** Spec 0277 -- what the deck stats read of a card: masks are COLOR_BITS (W 1, U 2, B 4, R 8, G 16, C 32). */
+/** What the deck stats read of a card: masks are COLOR_BITS (W 1, U 2, B 4, R 8, G 16, C 32). */
 export interface CardFacts {
   name: string;
   typeLine: string;

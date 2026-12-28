@@ -4,7 +4,7 @@
 import { article, orList, lowerFirst, numberWord, capital } from "../base/words";
 
 /**
- * Spec 0055 (owner 2026-11-06, "A · Say what it does") -- a target window
+ * (owner 2026-11-06, "A · Say what it does") a target window
  * says what the card will do, from the card's own words the game sends:
  * the title is the action ("Deal 1 damage"), then the sentence made plain
  * ("Boggart Shenanigans may deal 1 damage to a player or planeswalker."),
@@ -17,26 +17,26 @@ interface TargetWords {
   said: string;
   hint: string;
   /**
-   * Spec 0109, item 5 -- the hint as an instruction, for the short window
+   * The hint as an instruction, for the short window
    * beside your own spell's big card ("Choose a creature that isn't a
    * Vampire, Werewolf or Zombie.").
    */
   choose: string;
   decline: string | null;
-  /** Spec 0266 item 3 -- what one target is ("creature card"), when the words say; else null. */
+  /** What one target is ("creature card"), when the words say; else null. */
   noun: string | null;
 }
 
 const TITLE_MOST = 40;
 /**
- * Where a target's noun phrase ends. Spec 0109, item 5: not at a comma --
+ * Where a target's noun phrase ends. Not at a comma --
  * "target non-Vampire, non-Werewolf, non-Zombie creature" and "target
  * artifact, enchantment, or land" run on (`readNoun` decides).
  */
 const NOUN_END =
   /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and(?!\/or (?!up ))|each|can't|becomes?|has|have|with|that|this|from|on|in|for)\b|\s?\(|[.;]|$/;
 const WORD = String.raw`[\w'-]+`;
-/** Spec 0245 -- "target player draw a card" ("may have target player draw ..."): the player, not what they do. */
+/** "target player draw a card" ("may have target player draw ..."): the player, not what they do. */
 const PLAYER_ACTS =
   /^((?:player|opponent)(?:,? or \w+)*) (?:adds?|chooses?|creates?|discards?|draws?|exiles?|gets?|looks?|may|mills?|pays?|puts?|returns?|sacrifices?|scry|scries|searches|search|shuffles?|skips?|surveils?|takes?|untaps?)\b.*$/i;
 /** "non-Vampire, non-Werewolf, non-Zombie creature" (or "non-A, non-B or non-C creature"). */
@@ -51,7 +51,7 @@ const OR_LIST = new RegExp(
 );
 
 /**
- * Spec 0109, item 5 -- the kind of thing a target names, whole: the words
+ * The kind of thing a target names, whole: the words
  * after "target" up to where the phrase ends, a comma list kept when it is
  * one ("artifact, enchantment, or land"). A run of "non-" words before the
  * noun, for one target, reads "creature that isn't a Vampire, Werewolf or
@@ -112,7 +112,7 @@ function askedTarget(sentence: string, { least, most }: TargetCounts) {
   return (most !== undefined && fits) || said[0]!;
 }
 
-/** A target count: the card's own words, a figure in digits (spec 0232, "up to 2"). */
+/** A target count: the card's own words, a figure in digits ("up to 2"). */
 function countWord(count: string): string {
   return lowerFirst(count)
     .replace(/^x$/, "X")
@@ -127,7 +127,7 @@ const VERBS =
   /^(deal|destroy|return|exile|gain|get|lose|tap|untap|sacrifice|counter|draw|put|create|fight|attach|copy|choose|reveal|discard|mill|shuffle|regenerate|prevent|transform|goad|double|cast|block|attack)$/i;
 
 /**
- * Spec 0172 (Phase 12 Standard 3, Decisions 29 and 31) -- the words keep
+ * The owner's choice: the words keep
  * what the rules say exactly: "target", "may", "up to" and each count; the
  * instruction is "Choose ..." (never "Click" or "pick"); "any target" is any
  * creature, player, planeswalker or battle, so it is said as the card says
@@ -141,7 +141,7 @@ export function targetWords(
 ): TargetWords | null {
   if (!prompt) return null;
   let sentence = prompt.trim();
-  // Spec 0172 -- the cost that follows is its own line (`costLine`), not the sentence's.
+  // The cost that follows is its own line (`costLine`), not the sentence's.
   sentence = sentence.replace(/\s*Next, you'll pay its cost:.*$/s, "").trim();
   // The worker's "Mogg Fanatic: It deals ..." form: the name, then the effect.
   if (name && sentence.startsWith(`${name}: `)) sentence = sentence.slice(name.length + 2);
@@ -194,13 +194,13 @@ export function targetWords(
   }
   optional ||= /\bmay\b/i.test(said);
   action = action.replace(/\.$/, "");
-  // Spec 0243 -- "up to one" is a count ("Put a -1/-1 counter on up" was Yawgmoth's
+  // "up to one" is a count ("Put a -1/-1 counter on up" was Yawgmoth's
   // title): the act ends before "on up to", and "Tap up to two" runs on.
   for (const cut of [/ until /, / on up to /, /(?<!\bup) to /]) {
     const at = action.search(cut);
     if (at > 0 && action.slice(0, at).trim().includes(" ")) action = action.slice(0, at);
   }
-  // Spec 0172 -- this part's own amount, when the game says it (Arc Trail's 2, then 1).
+  // This part's own amount, when the game says it (Arc Trail's 2, then 1).
   if (part?.damage) action = `Deal ${part.damage} damage`;
   const title = action.length > 0 && action.length <= TITLE_MOST ? capital(action) : null;
   return {
@@ -208,7 +208,7 @@ export function targetWords(
     said,
     hint,
     choose: hint,
-    // Decision 31 (canvas option c): "Don't deal damage" -- the decline names the act, not its amount.
+    // The owner's choice (canvas option c): "Don't deal damage" -- the decline names the act, not its amount.
     decline:
       optional && title ? `Don't ${lowerFirst(title.replace(/\b\d+ (?=damage\b)/, ""))}` : null,
     noun: one,
@@ -216,7 +216,7 @@ export function targetWords(
 }
 
 /**
- * Spec 0172 (Decision 31) -- a target question's title: an equip by its
+ * The owner's choice: a target question's title: an equip by its
  * keyword and card ("Equip Bonesplitter", never the sentence twice), else
  * the action its words say ("Deal 2 damage"), else null.
  */
@@ -239,11 +239,11 @@ export function targetTitle(decision: {
   if (about?.keyword) return `${about.keyword} ${about.name}`;
   const t = decision.arrange?.targets ?? null;
   const words = targetWords(decision.prompt, about?.name ?? null, t);
-  // Spec 0266 item 4 (Decision 134 Q4) -- a modal spell's every target window
+  // The owner's choice: a modal spell's every target window
   // is headed by its mode's words, whole (a long one wraps).
   if (t?.mode && words) return words.said.replace(/\.$/, "");
   if (words?.title) return words.title;
-  // Spec 0266 item 3 (Decision 134 Q3) -- else what is chosen and how many,
+  // The owner's choice: else what is chosen and how many,
   // from the game's counts and the card's words; never a plain "Choose a target".
   if (t?.most !== undefined && t.most > 1)
     return (t.least ?? t.most) < t.most
@@ -256,7 +256,7 @@ export function targetTitle(decision: {
 }
 
 /**
- * Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own
+ * The owner's choice: "Next, you'll pay its cost: ..." on its own
  * line, after the target words; null when the prompt has none.
  */
 export function costLine(prompt: string | null): string | null {

@@ -1,5 +1,5 @@
 // A printing Forge does not have, kept as the player picked it — spec
-// 0024, F-0024-D.
+// 0024, .
 //
 // The deck is sixty Mountains in "ZZZ 1", a printing no Forge has. The
 // server-level tests prove import keeps it and the room's check passes;

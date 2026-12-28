@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0170 -- Phase 12 Standard 1: the battlefield's one layer list, the
+// The battlefield's one layer list, the
 // one arrow drawing, the pop-out portal, the input rule and "one key, one
-// owner" (F-0170-A to F-0170-G).
+// owner" (to ).
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -51,7 +51,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("F-0170-A · the one list (Standard 1, items 1 and 2)", () => {
+describe("the one list (Standard 1, items 1 and 2)", () => {
   it("names the standard's twenty-four layers, bottom to top, and never goes down", () => {
     expect(LAYER_ORDER).toEqual([
       "table",
@@ -108,7 +108,7 @@ describe("F-0170-A · the one list (Standard 1, items 1 and 2)", () => {
     expect(LEVEL.effectsBox).toBeLessThan(LAYER.marks);
   });
 
-  it("the chat stays over every game window (Decision 20); only close-ups and loading above it", () => {
+  it("the chat stays over every game window; only close-ups and loading above it", () => {
     for (const under of ["reports", "decision", "state", "gear"] as const)
       expect(LAYER.chat).toBeGreaterThan(LAYER[under]);
     expect(LAYER.closeups).toBeGreaterThan(LEVEL.chatFloating);
@@ -148,7 +148,7 @@ describe("F-0170-A · the one list (Standard 1, items 1 and 2)", () => {
   }, 30_000);
 });
 
-describe("F-0170-B · one arrow drawing (move 1; Decision 21)", () => {
+describe("one arrow drawing (move 1; Decision 21)", () => {
   const s8 = combatScript(8);
   const geo = geometry(size);
   const from = { x: 838, y: 365, w: 244, h: 350, scale: 2.5, rotation: 0, z: 0 };
@@ -209,7 +209,7 @@ function screen(inside: React.ReactNode) {
   );
 }
 
-describe("F-0170-C · the plate pop-outs leave the rail through the portal (move 2)", () => {
+describe("the plate pop-outs leave the rail through the portal (move 2)", () => {
   it("a status list opens in the pop-out layer, not in the rail; a click inside it is not a click away; Escape closes it", () => {
     const c = render(
       screen(<TestPlate player={plainPlayer({ command: ["Chandra emblem"] })} />),
@@ -303,7 +303,7 @@ describe("F-0170-C · the plate pop-outs leave the rail through the portal (move
   });
 });
 
-describe("F-0170-D · moves 3 to 5: game-state windows, notices, the Report dialog", () => {
+describe("moves 3 to 5: game-state windows, notices, the Report dialog", () => {
   it("the pause and result windows' holder is at the game-state layer with the away window; 0169's lift is gone", () => {
     const css = src("game.css");
     expect(css).toMatch(/\.bf-gamestate \{[^}]*z-index: var\(--layer-state\);/);
@@ -333,7 +333,7 @@ describe("F-0170-D · moves 3 to 5: game-state windows, notices, the Report dial
   });
 });
 
-describe("F-0170-E · the input rule (Standard 1, item 6)", () => {
+describe("the input rule (Standard 1, item 6)", () => {
   it("a window faded by Peek takes no clicks; its Peek button still does", () => {
     const css = src("game.css");
     expect(css).toMatch(/\.gs-win-peek \{[^}]*pointer-events: none;/);
@@ -405,7 +405,7 @@ describe("F-0170-E · the input rule (Standard 1, item 6)", () => {
   });
 });
 
-describe("F-0170-F · one key, one owner (Standard 1, item 7; Decision 22)", () => {
+describe("one key, one owner", () => {
   beforeEach(() => resetKeyOwners());
 
   function Owner({

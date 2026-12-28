@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The V006 room schema — PHASE_05 §5.128–§5.131.
+ * The V006 room schema.
  *
  * These assert the rules the DATABASE enforces, not the ones the
  * service will. The distinction matters: a rule in code is a rule
@@ -161,7 +161,7 @@ class RoomSchemaTest {
 
     // --- the lifecycle ----------------------------------------------
 
-    /** §5.86 — a status nobody decided on cannot be written. */
+    /** A status nobody decided on cannot be written. */
     @Test
     fun `a room status outside the lifecycle is refused`() {
         assertTrue(runCatching { room(status = "PLAYING") }.isFailure)
@@ -171,7 +171,7 @@ class RoomSchemaTest {
         assertEquals(4, count("SELECT count(*) FROM room"))
     }
 
-    /** PHASE 5 AMENDMENT 1 — there is no code to store. */
+    /** There is no code to store. */
     @Test
     fun `the room table has no join code`() {
         assertEquals(
@@ -186,7 +186,7 @@ class RoomSchemaTest {
     // --- membership --------------------------------------------------
 
     /**
-     * §5.5, §5.6 — one membership per user per room, and several
+     * One membership per user per room, and several
      * browser sessions are one player.
      *
      * Enforced by the primary key because two tabs racing would both
@@ -211,7 +211,7 @@ class RoomSchemaTest {
     }
 
     /**
-     * §5.56 — ready without a deck is not a state that should
+     * Ready without a deck is not a state that should
      * exist. The service will also refuse it, with an explanation;
      * this makes it unrepresentable rather than merely unlikely.
      */
@@ -225,7 +225,7 @@ class RoomSchemaTest {
     }
 
     /**
-     * §5.50, §5.51 — a deleted deck empties the seat; it does not
+     * A deleted deck empties the seat; it does not
      * remove the player.
      *
      * The alternative (CASCADE) would mean deleting your own deck
@@ -311,7 +311,7 @@ class RoomSchemaTest {
         assertEquals(3, count("SELECT count(*) FROM match_setup"))
     }
 
-    /** §5.114 — a setup status outside the three is not writable. */
+    /** A setup status outside the three is not writable. */
     @Test
     fun `a setup status outside the lifecycle is refused`() {
         val roomId = room()
@@ -331,7 +331,7 @@ class RoomSchemaTest {
         withConnection { connection ->
             connection
                 .prepareStatement(
-                    // display_name since V007 (§5.105, §5.106): the
+                    // display_name since V007: the
                     // snapshot keeps the name the match was prepared
                     // with rather than joining the live account.
                     "INSERT INTO match_setup_player " +

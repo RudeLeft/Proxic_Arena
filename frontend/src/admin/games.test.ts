@@ -1,9 +1,9 @@
-// PHASE_07 §7.67 — the Admin page: a game's record size and how it ended, without a browser.
+// The Admin page: a game's record size and how it ended, without a browser.
 
 import { describe, expect, it } from "vitest";
 import { outcomeText, sizeText, type AdminMatch } from "./games";
 
-describe("game record sizes (§7.56)", () => {
+describe("game record sizes", () => {
   it("read as KB or MB, never 0 KB", () => {
     expect(sizeText(120)).toBe("1 KB");
     expect(sizeText(6_400)).toBe("6 KB");
@@ -22,7 +22,7 @@ const match = (overrides: Partial<AdminMatch>): AdminMatch => ({
   ...overrides,
 });
 
-describe("the overview (spec 0010)", () => {
+describe("the overview", () => {
   it("says how a game ended in plain words, keeping the code for the tooltip", () => {
     expect(outcomeText(match({ status: "ENDED", ending: "RudeLeft won" })).text).toBe(
       "Finished · RudeLeft won",
@@ -38,7 +38,7 @@ describe("the overview (spec 0010)", () => {
     expect(
       outcomeText(match({ status: "FAILED_RUNTIME", ending: "Stopped: SERVER_RESTARTED" })).text,
     ).toBe("Stopped · the server restarted");
-    // Spec 0115 (W3-004): a reason it has no words for is never shown raw;
+    // A reason it has no words for is never shown raw;
     // the code is in the tooltip only.
     expect(
       outcomeText(match({ status: "FAILED_RUNTIME", ending: "Stopped: SOMETHING_NEW" })),

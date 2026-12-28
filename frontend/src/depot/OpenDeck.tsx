@@ -17,14 +17,14 @@ import { PrintProxies } from "../builder/PrintProxies";
 import { editDepotDeck } from "../builder/workingDecks";
 import { andList } from "../base/words";
 
-/** "Nov 28" (spec 0232: the game's one date style), or nothing for a date that cannot be read. */
+/** "Nov 28" (the game's one date style), or nothing for a date that cannot be read. */
 function sentOn(importedAt: string): string | null {
   if (!importedAt) return null;
   return gameDate(importedAt) || null;
 }
 
 /**
- * The open deck's header (spec 0137): its icon, name, colors and buttons,
+ * The open deck's header: its icon, name, colors and buttons,
  * then Delete deck set apart at the end, the stats bar, and who holds it.
  */
 export function OpenDeck({
@@ -37,7 +37,7 @@ export function OpenDeck({
   onShared,
 }: {
   detail: DeckDetail;
-  /** Spec 0012 — the library's line for this deck: its colors, icon and record. */
+  /** The library's line for this deck: its colors, icon and record. */
   summary: DeckSummary | undefined;
   bands: CardBand[];
   onRenamed: (displayName: string) => Promise<void>;
@@ -47,7 +47,7 @@ export function OpenDeck({
   onShared: () => Promise<void>;
 }) {
   const [renaming, setRenaming] = useState(false);
-  // Spec 0022 — a deck now arrives from the Deck Builder, not from this
+  // A deck now arrives from the Deck Builder, not from this
   // page, so the icon is chosen from Change icon; the suggestion shows
   // until then.
   const [choosingIcon, setChoosingIcon] = useState(false);
@@ -57,15 +57,15 @@ export function OpenDeck({
   const [name, setName] = useState(detail.displayName);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Amendment 10 — Delete asks first; spec 0137 moved it here from the row.
+  // Delete asks first; spec 0137 moved it here from the row.
   const [confirming, setConfirming] = useState(false);
-  // Spec 0008 — a delete that did not happen says so.
+  // A delete that did not happen says so.
   const [deleteFailed, setDeleteFailed] = useState(false);
   const deleteButton = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const renameButton = useRef<HTMLButtonElement | null>(null);
   const owned = detail.access !== "SHARED";
-  // Spec 0272 (Decision 149 Q1) -- Edit / Edit a copy; every player since Gate A (spec 0282).
+  // The owner's choice: Edit / Edit a copy; every player since Gate A.
   const navigate = useNavigate();
   const [editFailed, setEditFailed] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -87,7 +87,7 @@ export function OpenDeck({
       {owned ? "Edit" : "Edit a Copy"}
     </button>
   );
-  // Spec 0279 (Decision 155 Q1 A) -- Print proxies after Edit; every player since Gate A (spec 0282).
+  // The owner's choice: Print proxies after Edit; every player since Gate A.
   const [printing, setPrinting] = useState(false);
   const printButton = (
     <button type="button" className="pa-btn" onClick={() => setPrinting(true)}>
@@ -180,14 +180,14 @@ export function OpenDeck({
             </form>
           ) : (
             <>
-              {/* Spec 0140 (1): the "Your deck" / "From Ash" words are gone
+              {/* The "Your deck" / "From Ash" words are gone
                   (the library row still says whose it is); the date stays. */}
               {sent && <div className="pa-deck-head-label">Added {sent}</div>}
               <h2 className="pa-deck-head-name">{detail.displayName}</h2>
-              {/* Spec 0145 (3): the mana symbols only. */}
+              {/* The mana symbols only. */}
               <div className="pa-deck-head-colors">
                 <ColorPips colors={summary?.colors} size={22} />
-                {/* Spec 0259 item 9 (Canvas 57 S17 A): every card the Lobby's
+                {/* Every card the Lobby's
                     deck check could not build, named, never "and N more". */}
                 {notPlayable.length > 0 && (
                   <span className="pa-deck-not-playable">

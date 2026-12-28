@@ -1,4 +1,4 @@
-// A hidden tab keeps its lobby connection -- PHASE_11 P11-E13.
+// A hidden tab keeps its lobby connection.
 //
 // A browser slows a hidden tab's timers (Chromium: at most once a minute
 // after 5 minutes hidden; Firefox and Safari by budgets of their own) or

@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Spec 0204 (Phase 12 Decision 73, bullets 2 and 3) -- the extra-cost dial
+ * The owner's choice (bullets 2 and 3): the extra-cost dial
  * and the clash say what they are.
  *
  * An optional extra cost paid any number of times (Taste of Paradise, the
@@ -172,7 +172,7 @@ class ExtraCost0204Test {
     }
 
     /**
-     * F-0204-A -- Taste of Paradise being cast: counts "extra", the card's own
+     * Taste of Paradise being cast: counts "extra", the card's own
      * sentence, "None" / "Pay it once" / "Pay it twice" / "Pay it three times",
      * each count priced as the card's {3}{G} plus {1}{G} that many times,
      * what six Forests can't make marked, and the Pass kept (it unwinds the
@@ -213,7 +213,7 @@ class ExtraCost0204Test {
         assertEquals(2, answer.get());
     }
 
-    /** F-0204-A, the pass: it still reaches the engine as nothing, unwinding the cast. */
+    /** The pass: it still reaches the engine as nothing, unwinding the cast. */
     @Test
     void theExtraCostKeepsItsPass() throws Exception {
         newGame();
@@ -230,7 +230,7 @@ class ExtraCost0204Test {
     }
 
     /**
-     * F-0204-B -- an Adversary's "you may pay {1}{W} any number of times": the
+     * An Adversary's "you may pay {1}{W} any number of times": the
      * whole cost is the extra, so 0 costs nothing and each count {1}{W} more;
      * Primitive Justice's second colour adds the first one's chosen count.
      */
@@ -262,7 +262,7 @@ class ExtraCost0204Test {
         answer(g.q(), "number:1");
     }
 
-    /** F-0204-C -- narrow: a real X keeps its words; the other announces are not extra costs. */
+    /** Narrow: a real X keeps its words; the other announces are not extra costs. */
     @Test
     void aRealXIsNotAnExtraCost() throws Exception {
         assertFalse(Numbers.isExtraCost("X"));
@@ -282,7 +282,7 @@ class ExtraCost0204Test {
     }
 
     /**
-     * F-0204-D -- the engine's own top-or-bottom (ClashEffect's question) is
+     * The engine's own top-or-bottom (ClashEffect's question) is
      * marked a clash with the game's own line; a scry of one card asks the
      * same two rows with no clash mark.
      */

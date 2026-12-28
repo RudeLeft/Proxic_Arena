@@ -7,7 +7,7 @@ import java.util.UUID
 import javax.sql.DataSource
 
 /**
- * Spec 0026 — each account's email address, where a password reset goes.
+ * Each account's email address, where a password reset goes.
  * Apart from [Accounts] because it is a different question: not who
  * someone is, but how to reach them.
  */
@@ -25,7 +25,7 @@ class EmailAddresses(
             }?.takeUnless(NoEmailYet::isOne)
 
     /**
-     * [email] already normalised ([Emails.normalize]). Spec 0154: false, and
+     * [email] already normalised ([Emails.normalize]). False, and
      * nothing changed, when another account has it (the address is what an
      * account signs in with, so it is one account's only). Any link waiting
      * to confirm a new address for this account ends ([EmailChanges]).
@@ -35,14 +35,14 @@ class EmailAddresses(
         email: String,
     ): Boolean = dataSource.inTransaction { set(it, userId, email) }
 
-    /** Spec 0154 — whether an account other than [except] signs in with [email] (normalised). */
+    /** Whether an account other than [except] signs in with [email] (normalised). */
     fun usedByAnother(
         email: String,
         except: UUID? = null,
     ): Boolean = dataSource.connection.use { taken(it, email, except) }
 
     /**
-     * Spec 0146 — every active administrator's address, for "update ready,
+     * Every active administrator's address, for "update ready,
      * safe to update now" (and spec 0148's report emails). Accounts with no
      * address to write to ([NoEmailYet]) are left out.
      */
@@ -62,7 +62,7 @@ class EmailAddresses(
     fun user(userId: UUID): User? = dataSource.connection.use { user(it, userId) }
 
     companion object {
-        /** Spec 0154 — an address is one account's only. */
+        /** An address is one account's only. */
         const val TAKEN = "Another account already uses that email."
 
         /** [EmailAddresses.user] on the caller's connection. */

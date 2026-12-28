@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0138 — Account in two columns. "Your Season" reads /api/hall once,
+// Account in two columns. "Your Season" reads /api/hall once,
 // through the Hall's own kept entry, and not at all after a Hall visit in the
-// same tab (F-0138-C); it is not one of Account's early reads; its tiles hold
+// same tab; it is not one of Account's early reads; its tiles hold
 // their space before the answer lands. The picker's pictures are fetched only
-// once it is opened (P11-E2). The layout itself (two columns, fits 1920x1080)
+// once it is opened. The layout itself (two columns, fits 1920x1080)
 // is checked in the browser.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -134,13 +134,13 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("Account, spec 0138", () => {
+describe("Account", () => {
   it("has the title row, the 2 columns' panels in order, and the new hint", async () => {
     serve(hall([row("u-pat", 1, 1086, 7)]));
     page();
     await settle();
     expect(screen.getByRole("heading", { level: 1, name: "Account" })).toBeTruthy();
-    // Spec 0140 (1): the title stands alone (the role is the Profile's tag).
+    // The title stands alone (the role is the Profile's tag).
     expect(screen.queryByText("Signed in as Pat · Player")).toBeNull();
     const columns = [...document.querySelectorAll(".pa-account-column")].map((column) =>
       [...column.querySelectorAll("h2")].map((h) => h.textContent),
@@ -150,22 +150,22 @@ describe("Account, spec 0138", () => {
       ["Email", "Password", "Sign Out Everywhere"],
     ]);
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
-    // F-0140-C (spec 0157: Open Hall of Champions) is a link with the button classes, to /hall, no arrow.
+    // (Open Hall of Champions) is a link with the button classes, to /hall, no arrow.
     const hallLink = screen.getByRole("link", { name: "Open Hall of Champions" });
     expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
     expect(hallLink.getAttribute("href")).toBe("/hall");
     expect(hallLink.textContent).toBe("Open Hall of Champions");
-    // F-0140-A (unit): no panel note on Account at all.
+    // (unit) no panel note on Account at all.
     expect(document.querySelector(".pa-panel-note")).toBeNull();
     expect(DISPLAY_NAME_HINT).toBe(
       "Up to 12 characters. Shown in the lobby, at the table and in chat.",
     );
-    // Spec 0154: "Email: …" where the username was; no username anywhere.
+    // "Email: …" where the username was; no username anywhere.
     expect(screen.getByText("Email:", { exact: false }).textContent).toBe("Email: pat@example.com");
     expect(document.body.textContent).not.toMatch(/username/i);
   });
 
-  it("F-0138-C: Your season reads the Hall once, and shows place, rating and badges", async () => {
+  it("Your season reads the Hall once, and shows place, rating and badges", async () => {
     serve(hall([row("u-sam", 1, 1200, 2), row("u-pat", 2, 1086, 7)]));
     const first = page();
     await settle();
@@ -179,7 +179,7 @@ describe("Account, spec 0138", () => {
     expect(hallReads).toBe(1);
   });
 
-  it("F-0138-C: after a Hall visit in the same tab, Account reads nothing new", async () => {
+  it("after a Hall visit in the same tab, Account reads nothing new", async () => {
     serve(hall([row("u-pat", 1, 1086, 7)]));
     // What the Hall page keeps under its own key when it is visited.
     keepFor("u-pat", HALL_KEY, hall([row("u-pat", 1, 1086, 7)]));
@@ -189,7 +189,7 @@ describe("Account, spec 0138", () => {
     expect(tiles()).toEqual(RANK_ONE);
   });
 
-  it("F-0138-C: the tiles hold their space while the Hall is read", async () => {
+  it("the tiles hold their space while the Hall is read", async () => {
     serve(hall([row("u-pat", 1, 1086, 7)]));
     let land: () => void = () => {};
     const body = JSON.stringify(hall([row("u-pat", 1, 1086, 7)]));
@@ -200,7 +200,7 @@ describe("Account, spec 0138", () => {
     page();
     await settle();
     // Not landed: the three tiles and their labels are already drawn, and
-    // the place says it is loading (spec 0259 item 8).
+    // the place says it is loading.
     expect(tiles()).toEqual(["Your place | Loading…", "Rating", "Badges"]);
     expect(document.querySelectorAll(".pa-season-tile")).toHaveLength(3);
     expect(document.querySelectorAll(".pa-season-sub")).toHaveLength(2);
@@ -218,7 +218,7 @@ describe("Account, spec 0138", () => {
     );
     page();
     await settle();
-    // Spec 0145 (7): "your", not "their"; the same two rows as a ranked
+    // "your", not "their"; the same two rows as a ranked
     // player (the ring shows 3/5), so the panel's height never changes.
     expect(tiles()).toEqual([
       "Your place | 3 of 5 games | Playing your way in",
@@ -234,18 +234,18 @@ describe("Account, spec 0138", () => {
     answer = () => Promise.resolve(new Response(null, { status: 500 }));
     page();
     await settle();
-    // Spec 0140 (1): a body line under the tiles now, not the panel's note.
+    // A body line under the tiles now, not the panel's note.
     const failed = screen.getByText("The Hall could not be read just now.");
     expect(failed.closest(".pa-panel-note")).toBeNull();
     expect(failed.closest("section")!.querySelector("h2")!.textContent).toBe("Your Season");
     expect(tiles()).toEqual(["Your place", "Rating", "Badges"]);
   });
 
-  it("is not one of Account's early reads (P11-E5)", () => {
+  it("is not one of Account's early reads", () => {
     expect(earlyPageFor("/account")?.data("/account")).toEqual([]);
   });
 
-  it("P11-E2: one avatar on arrival; the picker's pictures only once it is opened", async () => {
+  it("one avatar on arrival; the picker's pictures only once it is opened", async () => {
     serve(hall([]));
     page();
     await settle();
@@ -311,7 +311,7 @@ describe("Account, spec 0145 (7): Your season, Option A", () => {
     await as("u-pat");
     const chips = [...document.querySelectorAll(".pa-season-badges .pa-hp-chip")];
     expect(chips).toHaveLength(3);
-    // Spec 0259 item 1: the wall is one Tab stop, the first badge.
+    // The wall is one Tab stop, the first badge.
     expect(chips.map((c) => c.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
     for (const chip of chips) {
       expect(chip.querySelector(".pa-hp-chip-tip")!.textContent).toBeTruthy();

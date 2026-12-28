@@ -1,4 +1,4 @@
-// A player's name on one line, whole -- spec 0041 (owner 2026-10-30).
+// A player's name on one line, whole (owner 2026-10-30).
 //
 // Display names are at most 12 characters, and every place a name shows
 // must show 12 in full. Where a place is narrower than the name at its
@@ -29,7 +29,7 @@ export function FitName({
   name: string;
   className?: string;
   as?: "span" | "b";
-  /** Spec 0234 -- on the game screen, the game's own note in place of the browser's `title`. */
+  /** On the game screen, the game's own note in place of the browser's `title`. */
   note?: { "data-hover-note": string; "data-hover-note-line"?: string } | undefined;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -42,7 +42,7 @@ export function FitName({
 }
 
 /**
- * Spec 0089 (Q6 A) -- the same rule for any element that shows a name on one
+ * The same rule for any element that shows a name on one
  * line (a stack card's top bar, the casting card's name): smaller in 5% steps
  * until it fits, never below MIN, and only then cut by its own CSS ("…").
  * [ref]'s element keeps its CSS; this sets only its font-size, again when its

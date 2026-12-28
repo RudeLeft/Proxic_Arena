@@ -131,7 +131,7 @@ class SmtpMailer(
                     "The email server refused that address."
                 }
 
-                // The class name is in the log line above, never in the sentence (spec 0115, W3-024).
+                // The class name is in the log line above, never in the sentence (W3-024).
                 else -> {
                     "The email server refused the message. Check the settings and try again."
                 }

@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * The decision boundary — PHASE_06 §6.101-§6.104, from PHASE_0A
+ * The decision boundary §6.101-§6.104, from PHASE_0A
  * §0A.8 (P0A-G, P0A-H).
  *
  * Sits between Forge's SYNCHRONOUS PlayerController call and
@@ -39,9 +39,9 @@ import java.util.function.Consumer;
  * decision id, state version. It does NOT know whether a target is
  * legal, what a card costs, or whose turn it is. Those are Forge's,
  * and a transport that second-guesses them is a second rules
- * engine (§6.50).
+ * engine.
  *
- * TWO SEATS, NEVER ONE — §6.37, §6.38, §0A.8.
+ * TWO SEATS, NEVER ONE
  *
  * `actedForSeat` is the Forge player the decision is ABOUT.
  * `authorisedSeat` is the seat whose human may answer it. They are
@@ -59,7 +59,7 @@ import java.util.function.Consumer;
  */
 public final class DecisionGate {
 
-    /** What waitOut reads the time from: the machine's, or a test's own (spec 0260 item 7). */
+    /** What waitOut reads the time from: the machine's, or a test's own. */
     private final java.util.function.LongSupplier nanoTime;
 
     public DecisionGate() {
@@ -107,7 +107,7 @@ public final class DecisionGate {
      * A client's answer.
      *
      * `seat` is the seat the SERVER authorised, resolved from the
-     * authenticated connection. §6.100: never a seat the browser
+     * authenticated connection. Never a seat the browser
      * supplied.
      */
     public record Response(long decisionId, int seat, long expectedStateVersion,
@@ -133,7 +133,7 @@ public final class DecisionGate {
     private final BlockingQueue<String> accepted = new ArrayBlockingQueue<>(1);
 
     /**
-     * PHASE_07 §7.55 — work that must run on FORGE's thread, at the
+     * Work that must run on FORGE's thread, at the
      * question it is waiting on. A concession changes the game, and
      * the game belongs to the thread blocked in `ask`: doing it from
      * the worker's reader thread would be a second thread mutating
@@ -149,7 +149,7 @@ public final class DecisionGate {
      */
     private volatile boolean closed;
 
-    /** Run `task` on Forge's thread at its current or next question (§7.55). */
+    /** Run `task` on Forge's thread at its current or next question. */
     public void interject(Runnable task) {
         interjections.add(task);
     }
@@ -161,7 +161,7 @@ public final class DecisionGate {
     private static final int MOST_AFTER_CLOSE = 200;
 
     /**
-     * Spec 0236 (E3) -- some loops ask again until the answer is legal (Forge's
+     * Some loops ask again until the answer is legal (Forge's
      * own: a creature that must attack, menace's one blocker, a search for
      * exactly two cards), and "no" never is: a conceded game then never ended.
      * After so many questions the game's thread is unwound instead; GameHost
@@ -181,7 +181,7 @@ public final class DecisionGate {
         return choice == null || PASS.equals(choice) ? -1 : Integer.parseInt(choice.substring(kind.length() + 1));
     }
 
-    /** Nothing more is asked: the game is over (§7.55). */
+    /** Nothing more is asked: the game is over. */
     public void close() {
         closed = true;
     }
@@ -261,7 +261,7 @@ public final class DecisionGate {
             accepted.clear();
             pending = question;
         }
-        // P11-D0 (test only): the question is built and sent from here.
+        // (test only) the question is built and sent from here.
         Timing.mark("ask", "decisionId", id, "seat", authorisedSeat);
         deliver.accept(question);
 
@@ -285,7 +285,7 @@ public final class DecisionGate {
             answered.add(id);  // already there: `submit` wrote it on acceptance
             pending = null;
         }
-        // P11-D0 (test only): Forge's thread has the answer; the engine decides from here.
+        // (test only) Forge's thread has the answer; the engine decides from here.
         Timing.mark("wake", "decisionId", id);
         return answer;
     }
@@ -304,7 +304,7 @@ public final class DecisionGate {
             // outstanding, if queued, answers the NEXT question.
             return Reject.NOT_PENDING;
         }
-        // §6.102 — against the AUTHORISED seat, not the one the
+        // Against the AUTHORISED seat, not the one the
         // decision is about. Under Mindslaver the player being
         // acted for must not be able to answer for themselves.
         if (question.authorisedSeat() != response.seat()) {
@@ -326,7 +326,7 @@ public final class DecisionGate {
             return Reject.PASS_NOT_ALLOWED;
         }
         if (response.choice() != null && !question.options().contains(response.choice())) {
-            // §6.101 — the answer must name one of the candidates
+            // The answer must name one of the candidates
             // THIS decision offered. An id from a previous question
             // is not a legal answer to this one.
             return Reject.STALE_DECISION;
@@ -336,7 +336,7 @@ public final class DecisionGate {
             return Reject.DUPLICATE;
         }
         if (response.choice() == null) {
-            // Spec 0042: a player's own "no" -- Cancel on a target or a
+            // A player's own "no" -- Cancel on a target or a
             // payment among them. The loop guard reads this to tell a
             // cast the player backed out of from one that failed.
             playerPasses.incrementAndGet();
@@ -351,7 +351,7 @@ public final class DecisionGate {
     }
 
     /**
-     * Spec 0105 -- run the pending interjections now, from Forge's thread
+     * Run the pending interjections now, from Forge's thread
      * while it waits out a stack rest (StackRests), as a question's wait
      * does: a concession during a rest is not held up by it.
      */
@@ -376,7 +376,7 @@ public final class DecisionGate {
     private final Object holdLock = new Object();
     private boolean held;
 
-    /** Spec 0120 -- the server said HOLD: our own waits stop until GO. */
+    /** The server said HOLD: our own waits stop until GO. */
     public void hold() {
         synchronized (holdLock) {
             held = true;
@@ -384,7 +384,7 @@ public final class DecisionGate {
         }
     }
 
-    /** Spec 0120 -- the server said GO. */
+    /** The server said GO. */
     public void go() {
         synchronized (holdLock) {
             held = false;
@@ -399,7 +399,7 @@ public final class DecisionGate {
     }
 
     /**
-     * Spec 0120 -- on Forge's thread: wait while held, running the pending
+     * On Forge's thread: wait while held, running the pending
      * interjections (a concession) as a question's wait does; ends when GO
      * comes or `over` (the game ended, the match stopping). True when it
      * waited at all.
@@ -433,7 +433,7 @@ public final class DecisionGate {
     }
 
     /**
-     * Spec 0120 (D10) -- wait out `ms` in pieces of at most HOLD_LOOK_MS.
+     * Wait out `ms` in pieces of at most HOLD_LOOK_MS.
      * While held the count stops; after a hold the wait starts again from
      * `again` (its full length: the stack's rest is a whole 2.5 s again, so
      * both screens see it). Ends at once when `over` or when a piece is woken.
@@ -464,7 +464,7 @@ public final class DecisionGate {
         }
     }
 
-    /** Spec 0120 -- how often a held wait looks again (and the longest piece of a wait). */
+    /** How often a held wait looks again (and the longest piece of a wait). */
     static final long HOLD_LOOK_MS = 20;
 
     /** What a pass looks like in the slot, since null cannot be queued. */
@@ -478,7 +478,7 @@ public final class DecisionGate {
     }
 
     /**
-     * Spec 0058, item 1: a "no" given as a named answer rather than a
+     * A "no" given as a named answer rather than a
      * pass -- Cancel while choosing targets answers "target:cancel".
      * The player backed out, exactly as a pass on a payment does, so
      * the loop guard must not hold the card back.

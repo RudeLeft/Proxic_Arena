@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0270, F-0270-H (AGENTS CARD-003, Decision 147) -- the real `cwebp`'s
+ * The owner's choice (AGENTS CARD-003): the real `cwebp`'s
  * three pictures from a PNG and an art crop drawn like Scryfall's (no card
  * artwork in git, GIT-001; `resources/pictures/README.md`), for a two-faced
  * card, a split card, a borderless card, a token and a white-bordered card: the
@@ -44,7 +44,7 @@ class PictureMakerTest {
     private fun webp(file: File): BufferedImage = DwebpDecoder.shared.decode(file)
 
     @Test
-    fun `F-0270-H the three pictures keep the card's size and corners and match the Windows app's inside the card`() {
+    fun `the three pictures keep the card's size and corners and match the Windows app's inside the card`() {
         val maker = CwebpPictureMaker()
         assumeTrue(
             runCatching { ProcessBuilder("cwebp", "-version").start().waitFor() == 0 }.getOrDefault(false) &&

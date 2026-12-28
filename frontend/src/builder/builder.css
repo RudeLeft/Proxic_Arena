@@ -1,6 +1,6 @@
 /* The Deck Builder. */
 
-/* Spec 0272 (Phase 13 step 3, Canvas 76) -- the deck column's parts; spec
+/* The deck column's parts; spec
    0274 (Decision 150, Canvas 77) put them in the page's right column. */
 .pa-builder-deck {
   position: relative;
@@ -18,7 +18,7 @@
 .pa-builder-decks .pa-ask {
   flex: 1;
 }
-/* Spec 0298 (Canvas 94 section 4) -- a deck's row: its name, shortened when it
+/* A deck's row: its name, shortened when it
    is long, its cards, and the small x that asks, then deletes it. */
 .pa-builder-deck-name {
   flex: 1;
@@ -181,7 +181,7 @@
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
-/* Decision 149 Q3 -- Put in Deck Depot, for a deck that is there. */
+/* The owner's choice: Put in Deck Depot, for a deck that is there. */
 .pa-db-window.pa-builder-choice {
   width: 680px;
   height: auto;
@@ -233,7 +233,7 @@
   margin-top: var(--space-20);
 }
 
-/* --- Spec 0274 (Phase 13 step 5, Decision 150, Canvas 77) -- the Deck
+/* --- The owner's choice: the Deck
    Builder page. Three columns at 1920 x 1080: filters 540, results the rest
    (845), deck 440 (spec 0297), 20 apart, as Deck Depot's page padding. The page
    itself does not scroll: each column scrolls inside itself. */
@@ -263,7 +263,7 @@ main.pa-main.pa-db {
   background: var(--pa-panel);
   overflow: hidden;
 }
-/* Spec 0275 (Decision 151 Q6 A) -- the deck column does not scroll as a
+/* The owner's choice: the deck column does not scroll as a
    whole: its top stays, its list scrolls inside it. With no deck open the
    page's list of decks fills it and scrolls (spec 0284: with one open, the + beside the
    tabs holds them). */
@@ -280,7 +280,7 @@ main.pa-main.pa-db {
   scrollbar-width: thin;
 }
 
-/* Spec 0284 (Phase 13 step 11, Decision 161, Canvas 84) -- the deck tabs: on
+/* The owner's choice: the deck tabs: on
    the line under the page's title, beside it. The open tab is lit; a tab
    narrows to 120 before the row uses its button for the rest. */
 .pa-db .pa-page-head {
@@ -481,7 +481,7 @@ main.pa-main.pa-db {
 .pa-db-menu .pa-builder-decks {
   padding: 0;
 }
-/* Spec 0287 (Decision 164, Canvas 87) -- the format a deck is built for: under
+/* The owner's choice: the format a deck is built for: under
    the deck's name, and the Format filter under the card's name. */
 .pa-builder-format,
 .pa-builder-download {
@@ -544,7 +544,7 @@ main.pa-main.pa-db {
   display: none;
 }
 
-/* Spec 0278 (Decision 154, Canvas 80) -- From a list beside New deck, and
+/* The owner's choice: From a list beside New deck, and
    Download on the open deck's Saved line. */
 .pa-builder-list-buttons {
   display: flex;
@@ -557,7 +557,7 @@ main.pa-main.pa-db {
   justify-content: space-between;
   gap: var(--space-4);
 }
-/* Spec 0279 (Q1 A) -- Print proxies beside Download, 8 apart. */
+/* Print proxies beside Download, 8 apart. */
 .pa-builder-saved-buttons {
   display: flex;
   gap: var(--space-8);
@@ -778,7 +778,7 @@ main.pa-main.pa-db {
 .pa-db-search {
   flex: 1;
 }
-/* Spec 0292: nothing fits; what to take off. */
+/* Nothing fits; what to take off. */
 .pa-db-loosen {
   flex: none;
   display: flex;
@@ -802,7 +802,7 @@ main.pa-main.pa-db {
 .pa-db-loosen + .pa-db-filters-foot {
   border-top: 0;
 }
-/* Spec 0292: what the filter pointed at does, beside the column. */
+/* What the filter pointed at does, beside the column. */
 .pa-db-filter-note {
   position: fixed;
   z-index: 40;
@@ -1341,7 +1341,7 @@ main.pa-main.pa-db {
   stroke: currentColor;
   stroke-width: 2;
 }
-/* Spec 0283: a card picked for comparing keeps a gold mark. */
+/* A card picked for comparing keeps a gold mark. */
 .pa-db-round.pa-db-round-on {
   border-color: var(--pa-brass-hi);
   background: linear-gradient(180deg, var(--c-gold-77), var(--c-gold-60));
@@ -1362,7 +1362,7 @@ main.pa-main.pa-db {
   background: linear-gradient(180deg, var(--c-gold-77), var(--c-gold-60));
   color: var(--c-gold-6);
 }
-/* Spec 0292: Side +, for the sideboard. */
+/* Side +, for the sideboard. */
 .pa-db-round-side,
 .pa-db-grid-small .pa-db-round-side {
   width: auto;
@@ -1403,7 +1403,7 @@ main.pa-main.pa-db {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Spec 0285: pointed at, a name too long for a small card shows in full, over
+/* Pointed at, a name too long for a small card shows in full, over
    its neighbours and always inside the column. */
 .pa-db-tile {
   transform-origin: 0 0;
@@ -1490,7 +1490,7 @@ main.pa-main.pa-db {
   border-bottom: 1px solid var(--pa-line);
   background: var(--pa-panel);
 }
-/* Spec 0286: the list's left margin covers what slides under it. */
+/* The list's left margin covers what slides under it. */
 .pa-db-list-side,
 .pa-db-stays {
   position: sticky;
@@ -1593,7 +1593,7 @@ main.pa-main.pa-db {
   margin-left: var(--space-4);
   letter-spacing: 0;
 }
-/* A heading's filter, and the Columns menu (Canvas 86). */
+/* A heading's filter, and the Columns menu. */
 .pa-db-head > .pa-db-under-left,
 .pa-db-columns > .pa-db-under-left {
   left: auto;
@@ -1780,7 +1780,7 @@ main.pa-main.pa-db {
   color: var(--pa-bad);
 }
 
-/* Spec 0283: the picked cards along the bottom of Results. */
+/* The picked cards along the bottom of Results. */
 .pa-db-compare-bar {
   flex: none;
   display: flex;
@@ -1849,7 +1849,7 @@ main.pa-main.pa-db {
   }
 }
 
-/* Spec 0283: the comparison. Every card as big as fits: --card-h is what one
+/* The comparison. Every card as big as fits: --card-h is what one
    row, or each of two, leaves after the window's head, gaps and buttons. */
 .pa-db-window.pa-db-compare {
   --card-h: min(599px, 100dvh - 260px);
@@ -2038,7 +2038,7 @@ main.pa-main.pa-db {
 .pa-db-picked-add {
   flex: 1;
 }
-/* Spec 0292: where the card can be played, across the top of its printings. */
+/* Where the card can be played, across the top of its printings. */
 .pa-db-played-in {
   grid-column: 1 / -1;
   display: flex;
@@ -2213,7 +2213,7 @@ main.pa-main.pa-db {
   vertical-align: -0.2em;
 }
 
-/* --- Spec 0275 (Phase 13 step 6, Decision 151, Canvas 78) -- the deck
+/* --- The owner's choice: the deck
    column: its top never moves (Q6 A), the main deck scrolls under it in Deck
    Depot's groups with the group in view staying at the top (Q2 A), lines 32
    high with five 28-pixel buttons on pointing and the picture beside the
@@ -2607,7 +2607,7 @@ main.pa-main.pa-db {
   color: var(--c-slate-66);
 }
 
-/* Spec 0279 (Decision 155, Canvas 81) -- the print window: 1000 wide in the
+/* The owner's choice: the print window: 1000 wide in the
    printings window's frame (Q2 A), as tall as what it shows; the ticks on the
    left, the pages (sheets 8.5 x 11 at 6.4 px an inch) in a 290 column beside
    them, the red blocks above both (Q4 A), the buttons in a bar at its foot. */
@@ -2975,7 +2975,7 @@ main.pa-main.pa-db {
   color: var(--pa-ink);
 }
 
-/* Spec 0277 (Decision 153, Canvas 79) -- the deck stats window: 1600 x 900 in
+/* The owner's choice: the deck stats window: 1600 x 900 in
    the printings window's frame (Q1 B), a top line 44 high, then three columns
    of about 496, 32 apart (Q2 A). */
 .pa-db-window.pa-db-stats {

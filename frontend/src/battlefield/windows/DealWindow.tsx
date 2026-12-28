@@ -1,4 +1,4 @@
-// Spec 0177 (Phase 12 Standard 4 item 4, Decision 38) -- the window for
+// The owner's choice: the window for
 // damage dealt by clicking (dealing.ts): it points at the attacker (or the
 // spell), says "Assign 3 damage" and what is left; the points themselves
 // are the orange damage gems on the table. Start over clears (Esc), Done

@@ -1,7 +1,7 @@
-// The readable pile, in a real game -- spec 0181 (F-0181-F),
-// Phase 12 Standard 5 items 5 and 6, AGENTS TEST-012.
+// The readable pile, in a real game
+// TEST-012.
 //
-// Dealt (spec 0098): each seat holds two Mountains, Islands, two Shocks and
+// Dealt: each seat holds two Mountains, Islands, two Shocks and
 // Counterspell. Once both have two Mountains and two Islands on the table, in
 // the host's main phase, four spells pile up from both players, every click
 // real:
@@ -15,15 +15,15 @@
 // With all four landed, on both pages:
 // - every item is drawn, numbered 1-4, the other player's with the red
 //   edge and yours with the gold one (Decision 46's side answer);
-// - no stack card has a line of words saying what it aims at (spec 0261,
-//   Decision 126; was E3 A's strip): the pointer and the Next label say it;
-// - no item draws an arrow or a stud (spec 0190, Decision 62; was E3 A's
+// - no stack card has a line of words saying what it aims at
+//   (the owner's choice: was E3 A's strip): the pointer and the Next label say it;
+// - no item draws an arrow or a stud (the owner's choice: was E3 A's
 //   arrows): the front item's target -- the other Counterspell -- wears the
 //   pointer above it, gold on the page of the one whose Counterspell it is,
-//   red on the other (F-0190-G);
+//   red on the other;
 // - the Next label under the act button names the front item and its target
-//   (spec 0256, was the plaque); the act button says whose move it is;
-// - the stack is one size on both pages (spec 0179).
+//   (was the plaque); the act button says whose move it is;
+// - the stack is one size on both pages.
 // Screenshots of both seats go to PROXIC_SHOTS (0181-pile-*.png), at two
 // moments: the guest to move (its own countdown), then the host to move.
 //
@@ -79,7 +79,7 @@ type Pile = {
   studs: number;
   /** Every stack beam's source (none since spec 0190). */
   beams: string[];
-  /** Spec 0190 -- each target pointer: the card it is on, its colour, its arrow above the card. */
+  /** Each target pointer: the card it is on, its colour, its arrow above the card. */
   pointers: { on: string; tone: string; above: boolean; arrowColour: string }[];
   next: string[];
   act: string;
@@ -119,7 +119,7 @@ const pileOf = (page: Page): Promise<Pile> =>
         arrowColour: getComputedStyle(arrow).fill,
       };
     });
-    // Spec 0181b -- every number fully seen: its centre and four inset corners are its own.
+    // Every number fully seen: its centre and four inset corners are its own.
     // (Both the number and the target pointer take no clicks; for this look
     // only, the number and the pointer's parts are made hit-testable.)
     const probe = document.createElement("style");
@@ -389,10 +389,10 @@ test("four spells from both players: every number readable, no line of words, th
           if (item.theirs)
             expect(item.outline, `${at}: item ${i + 1}'s red edge`).toBe("rgb(168, 28, 28)");
         });
-        // Spec 0261 (Decision 126): no line of words on a stack card.
+        // The owner's choice: no line of words on a stack card.
         for (const item of p.items)
           expect(item.words, `${at}: item ${item.order} says what it aims at`).not.toContain("→");
-        // Spec 0190 (F-0190-G): no arrow and no stud; the front's target (item
+        // No arrow and no stud; the front's target (item
         // 2, the other Counterspell) wears the pointer above it -- gold on the
         // page whose Counterspell is in front (the guest's), red on the other.
         expect(p.beams, `${at}: no stack beam`).toEqual([]);
@@ -414,7 +414,7 @@ test("four spells from both players: every number readable, no line of words, th
         const moverIsMe = (moment === "guest to move") === (seat === "guest");
         if (moverIsMe) expect(p.act, `${at}: your move`).toMatch(/Resolve/);
         else expect(p.act, `${at}: their move`).toContain(`${them}'s move`);
-        // Spec 0181b (F-0181b-C) -- every number seen.
+        // (F-0181b-C) every number seen.
         expect(p.hiddenNumbers, `${at}: stack numbers half hidden`).toEqual([]);
         // One size: every item the same width, and the same on both pages.
         expect(new Set(p.items.map((i) => Math.round(i.w))).size, `${at}: one size`).toBe(1);

@@ -1,4 +1,4 @@
-"""Spec 0084 -- spent not killed, library shuffles, coming alive, fights
+"""Spent not killed, library shuffles, coming alive, fights
 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-spent.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -9,35 +9,32 @@ snapshots both seats were sent (protocol/README.md), never inferred:
   treasures  Three Treasures (Strike It Rich) pay for Hill Giant: each one's
              move off the battlefield says `spent`, to both seats; a Shock
              that kills Bob's Grizzly Bears in the same game is NOT spent
-             (F-0084-A)
   wilds      Evolving Wilds and Windswept Heath cracked: each move `spent`;
              the Forest fetched comes in tapped; Alice's library `shuffles`
-             told to both seats (F-0084-B)
+             told to both seats
   clue       Thraben Inspector's Clue cracked for {2}: the Clue `spent`, and
              its ability on the stack names the Clue as its source, to both
-             seats (F-0084-C)
+             seats
   rampant    Rampant Growth, then Sylvan Scrying: each shuffles Alice's
-             library, told to both seats as `shuffles: [1]` (F-0084-D)
+             library, told to both seats as `shuffles: [1]`
   copter     Llanowar Elves crew Smuggler's Copter: `crewed` {Copter, by:
              [Elves]} to both seats; the Copter is a 3/3 creature, and at
-             the next turn is not (F-0084-E)
+             the next turn is not
   mutavault  Mutavault animated for {1}: a 2/2 creature that turn, a land
-             with no power the next (F-0084-E)
+             with no power the next
   prey       Prey Upon: Alice's Centaur Courser fights Bob's Grizzly Bears:
              the damage wave says `fight`, one fight, both striking
-             (F-0084-F)
   ram        Ram Through: the Courser deals 3 to Bob's Bears: `fight`, one
-             bite, no blockers (F-0084-F)
+             bite, no blockers
   edict      Diabolic Edict: Bob sacrifices his Bears -- `sacrificed`, never
              `spent` (an edict kills; it keeps the defeated look)
   rites      Spec 0091 -- Village Rites sacrificing Alice's Grizzly Bears: the
              Bears' move says `spent`, to both seats, and on the board
              before that move the spell was being cast (`casting`): the
-             page keeps the casting card for its step aside (F-0091-B)
+             page keeps the casting card for its step aside
   elfpay     Spec 0091 -- Llanowar Elves tapped for {G} paying for Centaur
              Courser: a board where the Elves are tapped and a payment's mana
              is from them while Courser is still being cast, both seats
-             (F-0091-B)
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
@@ -646,7 +643,7 @@ def edict():
 
 
 def rites():
-    """Spec 0091 -- Village Rites sacrifices Grizzly Bears while it is being cast."""
+    """Village Rites sacrifices Grizzly Bears while it is being cast."""
     g = game("rites", [("Swamp", 15), ("Forest", 15), ("Grizzly Bears", 15), ("Village Rites", 15)], QUIET,
              deal={1: {"hand": ["Forest", "Swamp", "Grizzly Bears", "Village Rites", "Forest", "Swamp", "Swamp"],
                        "top": ["Swamp", "Forest"] * 4}})
@@ -706,7 +703,7 @@ def rites():
 
 
 def elfpay():
-    """Spec 0091 -- Llanowar Elves tapped for {G} while Centaur Courser is being cast."""
+    """Llanowar Elves tapped for {G} while Centaur Courser is being cast."""
     g = game("elfpay", [("Forest", 30), ("Llanowar Elves", 15), ("Centaur Courser", 15)], QUIET,
              deal={1: {"hand": ["Forest", "Llanowar Elves", "Forest", "Centaur Courser", "Forest", "Forest",
                                 "Forest"], "top": ["Forest"] * 6}})

@@ -50,7 +50,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Preparing and cancelling a match — PHASE_05 §5.91–§5.117.
+ * Preparing and cancelling a match.
  *
  * The Forge half of the preflight is substituted here, and that is
  * the point rather than a shortcut: these tests are about the RULES
@@ -172,7 +172,7 @@ class MatchSetupServiceTest {
 
     // --- the happy path -------------------------------------------------
 
-    /** §5.102–§5.105 — the snapshot, assembled from server records. */
+    /** The snapshot, assembled from server records. */
     @Test
     fun `preparing a ready room freezes a snapshot`() {
         val room = readyRoom()
@@ -184,7 +184,7 @@ class MatchSetupServiceTest {
         assertEquals(2, prepared.setup.players.size)
         assertEquals(room.revision, prepared.setup.sourceRoomRevision)
 
-        // §5.105, §5.106 — identity, seat, deck and the captured
+        // Identity, seat, deck and the captured
         // display name, which is the field V006 was missing.
         val seats = prepared.setup.players.sortedBy { it.seatNumber }
         assertEquals(listOf(1, 2), seats.map { it.seatNumber })
@@ -195,7 +195,7 @@ class MatchSetupServiceTest {
         )
     }
 
-    /** §5.115 — preparing twice is one preparation, not two rows. */
+    /** Preparing twice is one preparation, not two rows. */
     @Test
     fun `preparing twice returns the same setup`() {
         val room = readyRoom()
@@ -207,7 +207,7 @@ class MatchSetupServiceTest {
         assertEquals(first.setup.setupId, second.setup.setupId)
     }
 
-    /** §5.117 — cancel returns the room and resets readiness. */
+    /** Cancel returns the room and resets readiness. */
     @Test
     fun `cancelling returns the room to open and clears readiness`() {
         val room = readyRoom()
@@ -228,7 +228,7 @@ class MatchSetupServiceTest {
 
     // --- host authority and preconditions --------------------------------
 
-    /** §5.91 — host-only. */
+    /** Host-only. */
     @Test
     fun `a member cannot prepare the match`() {
         val room = readyRoom()
@@ -254,7 +254,7 @@ class MatchSetupServiceTest {
         assertEquals(RoomError.NotFound, assertIs<RoomResult.Refused>(setups().cancel(room.roomId, stranger)).error)
     }
 
-    /** §5.92 — the exact required number of members. */
+    /** The exact required number of members. */
     @Test
     fun `a half empty room cannot be prepared`() {
         val rooms = rooms()
@@ -266,7 +266,7 @@ class MatchSetupServiceTest {
         assertIs<RoomError.InvalidConfiguration>(refused.error)
     }
 
-    /** §5.92 — all players ready. */
+    /** All players ready. */
     @Test
     fun `an unready player blocks preparation and is named`() {
         val room = readyRoom()
@@ -279,7 +279,7 @@ class MatchSetupServiceTest {
         assertEquals("NOT_READY", notReady.problems.single().code)
     }
 
-    /** §5.92 — present, not merely seated. */
+    /** Present, not merely seated. */
     @Test
     fun `a disconnected player blocks preparation`() {
         val room = readyRoom()
@@ -292,7 +292,7 @@ class MatchSetupServiceTest {
     }
 
     /**
-     * §5.98 — Forge rejects a deck.
+     * Forge rejects a deck.
      *
      * The room stays OPEN, no setup is written, and the readiness
      * that rested on the rejected deck is cleared. Leaving it set
@@ -334,7 +334,7 @@ class MatchSetupServiceTest {
     }
 
     /**
-     * §5.93 — the room moving during the slow preflight.
+     * The room moving during the slow preflight.
      *
      * This is the case the three-step design exists for: the Forge
      * check runs outside the row lock, so something CAN change
@@ -412,7 +412,7 @@ class MatchSetupServiceTest {
         assertIs<RoomError.StaleRevision>(late.error)
     }
 
-    /** §5.136 — the host's own stale click, before any of this. */
+    /** The host's own stale click, before any of this. */
     @Test
     fun `a stale revision is refused`() {
         val room = readyRoom()
@@ -421,7 +421,7 @@ class MatchSetupServiceTest {
         assertIs<RoomError.StaleRevision>(refused.error)
     }
 
-    /** §5.116 — ordinary mutation is blocked once prepared. */
+    /** Ordinary mutation is blocked once prepared. */
     @Test
     fun `a prepared room refuses ordinary changes until cancelled`() {
         val room = readyRoom()
@@ -440,7 +440,7 @@ class MatchSetupServiceTest {
     }
 
     /**
-     * §5.114 — a cancelled setup must not hold a deck hostage.
+     * A cancelled setup must not hold a deck hostage.
      *
      * `match_setup_player.deck_id` is ON DELETE RESTRICT, which is
      * right for a setup that could still launch and wrong for one
@@ -533,7 +533,7 @@ class MatchSetupServiceTest {
         }
     }
 
-    /** §5.79 — closing a room does not leave a launchable setup. */
+    /** Closing a room does not leave a launchable setup. */
     @Test
     fun `closing a prepared room invalidates its setup`() {
         val room = readyRoom()
@@ -557,7 +557,7 @@ class MatchSetupServiceTest {
             }
         }
 
-    /** F-0241-G (C33) -- the deck of a prepared game goes: the game can't start, so the room is open again. */
+    /** The deck of a prepared game goes: the game can't start, so the room is open again. */
     @Test
     fun `deleting a deck in a prepared room opens the room again and the delete works`() {
         val room = readyRoom()
@@ -580,7 +580,7 @@ class MatchSetupServiceTest {
         assertEquals(1, delete(deckId), "and its hold on the deck with it")
     }
 
-    /** F-0241-G -- the same when the deck is no longer shared with the player who chose it. */
+    /** The same when the deck is no longer shared with the player who chose it. */
     @Test
     fun `a deck no longer shared opens a prepared room again`() {
         val room = readyRoom()
@@ -735,7 +735,7 @@ class MatchSetupServiceTest {
         }
     }
 
-    /** F-0241-G -- a check that breaks tells the room it is over, as one that finds a problem does. */
+    /** A check that breaks tells the room it is over, as one that finds a problem does. */
     @Test
     fun `a deck check that breaks still ends the checking note on both pages`() =
         testApplication {

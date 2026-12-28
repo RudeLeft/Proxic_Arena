@@ -47,7 +47,7 @@ import { cardOf } from "../windows/windowParts";
 import { pictureUrl } from "../../cards/closeUp";
 
 /**
- * Spec 0072 -- where the other player's spell was cast from, on the table:
+ * Where the other player's spell was cast from, on the table:
  * the back that left their fan (as it was drawn), a card of theirs you were
  * shown, their hand's place (a spectator's bottom player, whose hand is not
  * drawn), or their pile's tile.
@@ -60,10 +60,10 @@ function placeOf(
   card?: string,
 ): TheirGlide {
   const where = anchors(g);
-  // Spec 0087 -- a card cast from a fan beside a plate (Light Up the
+  // A card cast from a fan beside a plate (Light Up the
   // Stage's, a foretold card, a suspended one at 0) rises from where it
   // stood there, as one cast from the hand does.
-  // Spec 0088 (Q4 C) -- one cast from the top of a library its viewer saw
+  // One cast from the top of a library its viewer saw
   // on the tile (Future Sight's) rises from the small card there.
   if (origin.zone === "library" && origin.faceUp)
     return { box: libraryTopBox(g, origin.side), origin: { x: 0, y: 0 } };
@@ -71,7 +71,7 @@ function placeOf(
     const stood = at(card);
     if (stood) return { box: stood, origin: { x: 0, y: 0 } };
   }
-  // Spec 0082 -- out of the prepared mark on its creature.
+  // Out of the prepared mark on its creature.
   if (origin.zone === "prepared") {
     const creature = origin.on && at ? at(origin.on) : null;
     if (creature)
@@ -102,14 +102,14 @@ function placeOf(
   return { box: boxAt(where[`${origin.side}:${origin.zone}`], g), origin: { x: 0.5, y: 0.5 } };
 }
 
-/** P11-C4 -- a roll has been made since this page opened ([since]: the newest before it). */
+/** A roll has been made since this page opened ([since]: the newest before it). */
 function rollsSince(board: Snapshot, since: number | null): boolean {
   const newest = since ?? Number.MAX_SAFE_INTEGER;
   return (board.rolls ?? []).some((roll) => roll.n > newest);
 }
 
 /**
- * P11-C4 -- the overlay's parts, drawn again only when what they are given
+ * The overlay's parts, drawn again only when what they are given
  * changed: not for the board's own marks and ghosts coming and going. The
  * dice and the turn's sweep by what they show (the sweep by whose turn it
  * is); the flights and the mana balls on every new board, as before (each
@@ -126,7 +126,7 @@ const KeptManaBalls = memo(ManaBalls);
 const NO_PAYMENTS: NonNullable<Snapshot["payments"]> = [];
 
 /**
- * Spec 0103, item 3 -- the medallion's ring, filled to [progress] (0..1) as
+ * The medallion's ring, filled to [progress] (0..1) as
  * the replay plays: set on the ring itself, so the screen is not redrawn for it.
  */
 function replayRing(progress: number) {
@@ -340,7 +340,7 @@ export function tableOverlay({
   atRef.current = at;
   geometryRef.current = geometry;
   const aside = casting && asideRun.current?.card === casting.id ? asideRun.current : null;
-  // Spec 0072 -- their fan as drawn now; the casting card, first
+  // Their fan as drawn now; the casting card, first
   // seen, rises from the fan as it was drawn just before.
   const fan = { hidden: [] as Box[], shown: new Map<string, Box>() };
   for (const card of data.opponentHand) {
@@ -358,7 +358,7 @@ export function tableOverlay({
   lastFan.current = fan;
   return (
     <>
-      {/* P11-C4 -- only once a roll has been made since the page opened. */}
+      {/* Only once a roll has been made since the page opened. */}
       {board && rollsSince(board, rollsBefore.current) && (
         <KeptRollsOverlay
           rolls={board.rolls ?? []}
@@ -370,7 +370,7 @@ export function tableOverlay({
           spot={stackSpotBoxes(geometry, 1)[0] ?? null}
         />
       )}
-      {/* Spec 0086 -- the crown, the initiative, emblems, the Ring,
+      {/* The crown, the initiative, emblems, the Ring,
                     energy's sparks and mana coming in, flying (flights.tsx);
                     and, when the turn becomes yours, the band of light. */}
       {board && <KeptPlayerFlights board={board} />}
@@ -387,7 +387,7 @@ export function tableOverlay({
           aside={aside}
         />
       )}
-      {/* Spec 0254, items 1 and 3 -- the fire arrow from the
+      {/* The fire arrow from the
                       attackers (blockers, blue) chosen so far to the pointer. */}
       {declaring && aimAt && (
         <CombatAim
@@ -415,7 +415,7 @@ export function tableOverlay({
           attach={aimAttach}
         />
       )}
-      {/* Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- one card, one
+      {/* The owner's choice: one card, one
                       journey: the card cast (or cancelled) goes on as the SAME
                       element, keyed by its card, from its place to where it
                       went; never replaced by a second drawing. One list, so the
@@ -542,7 +542,7 @@ export function tableOverlay({
           hidden
         />
       )}
-      {/* Spec 0103, item 3 -- the replay's layer, over the table. */}
+      {/* The replay's layer, over the table. */}
       {replayNow && (
         <ReplayLayer
           key={replayNow.n}
@@ -553,7 +553,7 @@ export function tableOverlay({
           onDone={() => setReplaying(null)}
         />
       )}
-      {/* Spec 0127 -- "End the game" refused by the game: the report window, until closed. */}
+      {/* "End the game" refused by the game: the report window, until closed. */}
       {awayRefusal && (
         <RevealTray
           reveal={awayRefusal}
@@ -563,7 +563,7 @@ export function tableOverlay({
           onClose={() => setGame((previous) => ({ ...previous, awayEnd: null }))}
         />
       )}
-      {/* P11-D6 -- reports gather while the table catches up, and open once it is live. */}
+      {/* Reports gather while the table catches up, and open once it is live. */}
       {reveal && !catching && !awayRefusal && (
         <RevealTray
           viewerSeat={board?.seat ?? 0}
@@ -591,7 +591,7 @@ export function tableOverlay({
           drainMs={holdingWindow === reveal.key ? RESTART_HOLD_MS : null}
         />
       )}
-      {/* Amendment 22: every window shows a refusal, and who it answers for. */}
+      {/* Every window shows a refusal, and who it answers for. */}
       <WindowFacts.Provider
         value={{
           notice: game.notice,
@@ -606,8 +606,8 @@ export function tableOverlay({
         {gameWindow(geometry)}
       </WindowFacts.Provider>
       {awayLong && !finished && (
-        // W-26 (Amendment 20): a game window beside their plate.
-        // Spec 0128 (owner 2026-11-29): in front of this player's
+        // W-26: a game window beside their plate.
+        // The owner's choice: in front of this player's
         // own windows (the opening questions), so End the game can
         // be pressed without answering first; Keep waiting puts it
         // away and their question is in front again. Its own layer,
@@ -642,10 +642,10 @@ export function tableOverlay({
         </div>
       )}
       {(() => {
-        // Spec 0173 (Decision 39) -- the card the other player is
+        // The owner's choice: the card the other player is
         // choosing for, ringed on this screen (only what the
         // server says everyone can see; never a hidden card).
-        // Spec 0189 (Decision 57) -- red, theirs; none on a
+        // The owner's choice: red, theirs; none on a
         // card shown on the stack (it wears its own outline) or
         // on the card being cast (it shows big, floating).
         const ring = board ? theirRing(game.asking, board) : null;
@@ -663,7 +663,7 @@ export function tableOverlay({
       })()}
       {wrong &&
         (() => {
-          // Spec 0176 (Decision 40) -- the reason, after the shake.
+          // The owner's choice: the reason, after the shake.
           const box = at(wrong.objectId);
           return box ? <WrongNote key={wrong.n} box={box} text={wrong.text} /> : null;
         })()}
@@ -682,12 +682,12 @@ export function tableOverlay({
           ) : null;
         })()}
       {selected && (offer || why || (decision?.notNow?.[selected]?.length ?? 0) > 0) ? (
-        // Phase 9 W-16: one panel -- what it can do, cost first;
+        // One panel -- what it can do, cost first;
         // what it can't do now, greyed with why; or, for a card
         // that can't be played, the reason, until clicked away.
         <ActionPopup
           anchor={(() => {
-            // Spec 0173 (Decision 43) -- beside its card, like every window.
+            // The owner's choice: beside its card, like every window.
             const box = at(selected);
             const casting = castingAt(geometry);
             return windowAsk({

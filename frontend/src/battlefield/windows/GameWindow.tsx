@@ -1,4 +1,4 @@
-// One look for every game window — PHASE_09 W-00 (owner 2026-10-30).
+// One look for every game window (owner 2026-10-30).
 //
 // Quick questions are a BUBBLE beside the card asking (on the stack, on the
 // board, in the hand), pointing at it; big ones with many cards are a TRAY
@@ -9,10 +9,10 @@
 // rules allow (the question's own business) and clicking away answers
 // nothing.
 //
-// Spec 0231 (Phase 12 Decision 99) -- ONE shell for every game window
+// The owner's choice: ONE shell for every game window
 // (`WindowShell` below): the frame, the kicker and title (`WindowHead`), the
 // footer with Peek (`WindowActions`, `PeekFoot`) and its buttons
-// (`WindowButton`), the Tab hold (spec 0222), Escape and the click-away of a
+// (`WindowButton`), the Tab hold, Escape and the click-away of a
 // close-up, and the placement (pointing.ts). The question windows, the
 // reports column, the close-ups, the zone viewer, the opening hand, the away,
 // pause and game-over windows and the status list are all drawn by it; a
@@ -54,7 +54,7 @@ import { CloseMark } from "./CloseMark";
 import { noteAttrs } from "../sigils/ControlNote";
 import { Titled } from "./Titled";
 
-// Rule 6 (Amendment 18): holding Space, or holding any window's Peek
+// Rule 6: holding Space, or holding any window's Peek
 // button, fades EVERY open window at once to show the table; letting go
 // brings them back. One switch for the whole page, so a Peek pressed in
 // one window and Space behave the same.
@@ -71,7 +71,7 @@ const watchPeek = (watcher: () => void) => {
 };
 
 /**
- * Phase 9 second audit (Amendment 22) -- what every question window shows,
+ * Phase 9 second audit -- what every question window shows,
  * whichever window it is: the game's refusal of the last answer (W-23:
  * "refusals stay inside their question window") and, under Mindslaver,
  * that the answer is for another seat. Given once, by the game screen,
@@ -88,7 +88,7 @@ export function WindowFactLines({ title }: { title?: string }) {
   const { notice, actingFor } = useContext(WindowFacts);
   return (
     <>
-      {/* Not when the window's own title already says it (the general window; spec 0102: "Playing for Alice"). */}
+      {/* Not when the window's own title already says it (the general window; "Playing for Alice"). */}
       {actingFor && title !== actingFor && (
         <p className="gs-win-prompt gs-win-acting">{actingFor}</p>
       )}
@@ -108,7 +108,7 @@ export function usePeek(active: boolean): boolean {
     () => peeking,
     () => false,
   );
-  // Spec 0170 (Decision 22) -- Space's owners in order: typing in the chat,
+  // The owner's choice: Space's owners in order: typing in the chat,
   // spec 0035's countdown ("resolve now"), then Peek (keys.ts decides).
   useKeyOwner("Space", SPACE_ORDER.peek, active, () => setPeeking(true));
   useEffect(() => {
@@ -130,7 +130,7 @@ export function usePeek(active: boolean): boolean {
 }
 
 /**
- * The Peek button (Amendment 18): press and hold to fade every window and
+ * The Peek button: press and hold to fade every window and
  * see the table, let go and they're back. Holding, not a click, so no
  * question is ever left hidden.
  */
@@ -159,7 +159,7 @@ export function PeekButton({ className = "" }: { className?: string }) {
 }
 
 /**
- * Spec 0057, item 2 -- the Peek footer's left half, the same in every
+ * The Peek footer's left half, the same in every
  * window: Peek, then "or hold Space" (under it, in a narrow window).
  */
 export function PeekHint({
@@ -167,7 +167,7 @@ export function PeekHint({
   className = "",
 }: {
   after?: ReactNode;
-  /** Spec 0222 (F-WIN-23) -- the opening hand's own place for it. */
+  /** (F-WIN-23) the opening hand's own place for it. */
   className?: string;
 }) {
   return (
@@ -179,7 +179,7 @@ export function PeekHint({
 }
 
 /**
- * Spec 0057, item 2 -- a window's footer: the Peek hint on the left, the
+ * A window's footer: the Peek hint on the left, the
  * window's own buttons on the right, a clear gap between.
  */
 export function PeekFoot({
@@ -189,7 +189,7 @@ export function PeekFoot({
 }: {
   className?: string;
   children?: ReactNode;
-  /** Spec 0103, item 3 -- words after "or hold Space" (a report's ". Press R to replay"). */
+  /** Words after "or hold Space" (a report's ". Press R to replay"). */
   after?: ReactNode;
 }) {
   return (
@@ -201,7 +201,7 @@ export function PeekFoot({
 }
 
 /**
- * Spec 0173 (Decision 35) -- what a window points at: the request
+ * The owner's choice: what a window points at: the request
  * `windowAsk` builds (pointing.ts), or a card's box alone (points at it,
  * nothing else to keep clear).
  */
@@ -224,14 +224,14 @@ export function askOf(anchor: Anchor): PointAsk {
 }
 
 /**
- * Spec 0173 -- a window's own height, measured before it paints (so a tall
+ * A window's own height, measured before it paints (so a tall
  * window is never placed as if it were short); the estimate until then and
  * where nothing is laid out (tests).
  */
 export function useMeasuredHeight(
-  /** Spec 0231 -- the window's own element, when its caller keeps one. */
+  /** The window's own element, when its caller keeps one. */
   given?: RefObject<HTMLDivElement | null>,
-  /** Spec 0231 -- measured only for a window that is placed by it (the shell's other frames are not). */
+  /** Measured only for a window that is placed by it (the shell's other frames are not). */
   active = true,
 ): [RefObject<HTMLDivElement | null>, number, boolean] {
   const own = useRef<HTMLDivElement | null>(null);
@@ -249,7 +249,7 @@ export function useMeasuredHeight(
 }
 
 /**
- * Spec 0173 (Decision 35) -- the far spot's gold ring on the card and the thin
+ * The owner's choice: the far spot's gold ring on the card and the thin
  * dashed gold line to it (step 4 only); nothing otherwise.
  */
 export function FarMarks({
@@ -282,19 +282,19 @@ function notchStyle(placed: Placed): Record<string, string> {
 }
 
 /**
- * Spec 0231 (Phase 12 Decision 99) -- every game window's frame, by name: the
+ * The owner's choice: every game window's frame, by name: the
  * classes its outside is drawn with, written here and nowhere else (the gate,
  * `ci/look/check-windows.mjs`, reads this list and fails any of them written by
  * hand). The look itself is game.css's, unchanged.
  */
 export const FRAMES = {
-  /** A quick question beside its card (and the pointing window family, spec 0173). */
+  /** A quick question beside its card (and the pointing window family). */
   bubble: "gs-win gs-bubble",
   /** A big question with many cards, rising from the bottom of the table. */
   tray: "gs-win gs-tray",
-  /** The other player is away (Phase 9 W-26), beside their plate. */
+  /** The other player is away, beside their plate. */
   away: "gs-win gs-bubble gs-away-win",
-  /** Their connection dropped (spec 0120): the away window's look and place. */
+  /** Their connection dropped: the away window's look and place. */
   pause: "gs-win gs-bubble gs-away-win gs-pause-win",
   /** What a card can do (the action pop-up), beside its card. */
   popup: "gs-popup",
@@ -302,15 +302,15 @@ export const FRAMES = {
   closeUp: "gs-inspect",
   /** A graveyard, exile, sideboard or a shown hand, over the dimmed screen. */
   zone: "gs-viewer gs-ztray",
-  /** The game is over (Phase 9 W-24), across the table. */
+  /** The game is over, across the table. */
   over: "gs-over",
-  /** The game is over, for a spectator (spec 0067). */
+  /** The game is over, for a spectator. */
   spectatorOver: "gs-spectator-over",
-  /** The opening hand, over the table (spec 0089). */
+  /** The opening hand, over the table. */
   opening: "gs-opening",
-  /** A plate's status list, beside its tray (Phase 9 W-21). */
+  /** A plate's status list, beside its tray. */
   status: "gs-status-list",
-  /** The reports column at the top left (spec 0172). */
+  /** The reports column at the top left. */
   reports: "gs-reveal gs-report-column",
 } as const;
 
@@ -320,7 +320,7 @@ export type Frame = keyof typeof FRAMES;
 const SIDED: Partial<Record<Frame, string>> = { bubble: "gs-bubble-" };
 
 /**
- * Who holds the keyboard (spec 0222): a window ("window"), a close-up before any
+ * Who holds the keyboard: a window ("window"), a close-up before any
  * other ("closeUp"), or nobody -- the reports column, which waits beside the
  * game while you play on, and leaves Tab to the table.
  */
@@ -340,12 +340,12 @@ const NOTHING = () => {};
 const stay = (event: ReactMouseEvent) => event.stopPropagation();
 
 /**
- * Spec 0231 (Phase 12 Decision 99) -- the one shell every game window is drawn
+ * The owner's choice: the one shell every game window is drawn
  * in. It owns the frame (`FRAMES`), the Peek
- * fade, the Tab hold (spec 0222), Escape at its place in the one order (spec
- * 0170, `escape`), a close-up's dimmed backdrop and its click-away
+ * fade, the Tab hold, Escape at its place in the one order
+ * (`escape`), a close-up's dimmed backdrop and its click-away
  * (`backdrop`), and the placement beside its card with the notch and the far
- * spot's marks (`place`, spec 0173). What is inside -- the head, the body, the
+ * spot's marks (`place`). What is inside -- the head, the body, the
  * footer -- is the window's own, drawn with `WindowHead`, `WindowActions`,
  * `PeekFoot` and `WindowButton`.
  */
@@ -391,15 +391,15 @@ export function WindowShell({
   const own = usePeek(given === undefined);
   const peek = given ?? own;
   const [self, height, measured] = useMeasuredHeight(rootRef, place !== undefined);
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  // (F-LAY-12) Tab stays inside the open window.
   useHoldsFocus(self, holds === "closeUp", holds !== "none");
-  // Spec 0170 (Decision 22) -- Escape's one owner at this window's place.
+  // The owner's choice: Escape's one owner at this window's place.
   useKeyOwner("Escape", escape?.rank ?? ESCAPE_ORDER.closeUp, !!escape, escape?.on ?? NOTHING);
   const ask = place ? askOf(place.anchor) : null;
   const table = place ? tableFor(place.geometry) : null;
   const fresh =
     place && ask && table ? placeWindow(ask, { w: place.width, h: height }, table) : null;
-  // Spec 0258 item 11 (Decision 125) -- placed once its height is measured,
+  // The owner's choice: placed once its height is measured,
   // a window keeps its place while its words change its height (a name typed,
   // its results coming); it moves up only as far as keeps it on the table.
   // Placed again when what it points at, or the table, changes.
@@ -458,7 +458,7 @@ export function WindowShell({
 }
 
 /**
- * Spec 0231 -- the small gold line (the card asking, whose it is) and the
+ * The small gold line (the card asking, whose it is) and the
  * window's title, as every window writes them.
  */
 export function WindowKicker({
@@ -481,7 +481,7 @@ export function WindowKicker({
   );
 }
 
-/** Spec 0231 -- a window's head: its picture (when it has one) beside the kicker and title. */
+/** A window's head: its picture (when it has one) beside the kicker and title. */
 export function WindowHead({
   picture,
   pictureClass,
@@ -509,7 +509,7 @@ export function WindowHead({
 }
 
 /**
- * Spec 0231 -- a window's button row: Peek and "or hold Space" on the left,
+ * A window's button row: Peek and "or hold Space" on the left,
  * its own buttons (`WindowButton`) on the right.
  */
 export function WindowActions({ children }: { children?: ReactNode }) {
@@ -522,8 +522,7 @@ export function WindowActions({ children }: { children?: ReactNode }) {
 }
 
 /**
- * Spec 0231 -- how a window's button looks. Spec 0267 item 15 (Decision 138 Q6,
- * B-07): the two looks drawn, two names -- the main answer (gold) and the second
+ * How a window's button looks. The owner's choice: the two looks drawn, two names -- the main answer (gold) and the second
  * (outlined, the default).
  */
 type ButtonLook = "main" | "second";
@@ -534,10 +533,10 @@ const LOOKS: Record<ButtonLook, string> = {
 };
 
 /**
- * Spec 0231 -- every button in a game window, drawn once: the one button set
+ * Every button in a game window, drawn once: the one button set
  * (Standard 2 item 3) by its look. The one place a window's buttons are made,
- * so the game's own hover note on a button (Decision 101) and the button look
- * the pages will share (Decision 102) are each added here once, for every
+ * so the game's own hover note on a button (the owner's choice) and the button look
+ * the pages will share (the owner's choice) are each added here once, for every
  * window.
  */
 export function WindowButton({
@@ -549,7 +548,7 @@ export function WindowButton({
   ...rest
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
   look?: ButtonLook;
-  /** Spec 0267 item 15 -- the window's decline ("Don't ..."), drawn as the second button. */
+  /** The window's decline ("Don't ..."), drawn as the second button. */
   decline?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }) {
@@ -566,7 +565,7 @@ export function WindowButton({
 }
 
 /**
- * Spec 0258 item 17 -- the open question window says its title here, so the
+ * The open question window says its title here, so the
  * act button's second line is the window's own question ("Split these into 2
  * piles", "Assign 9 damage"), never a general "Make a choice".
  */
@@ -582,8 +581,8 @@ function useAskedTitle(title: string) {
 }
 
 /**
- * A quick question, pointing at the card it is about (spec 0173, Decision
- * 35: placed by pointing.ts, its notch on the edge facing the card; at the
+ * A quick question, pointing at the card it is about
+ * (the owner's choice: placed by pointing.ts, its notch on the edge facing the card; at the
  * far spot with a ring and a dashed line; mid-table with no notch when it is
  * about no card).
  */
@@ -610,12 +609,12 @@ export function Bubble({
   /** The question's kind, as `data-kind` (the scripted games read it). */
   kind?: string;
   picture?: ReactNode;
-  /** Spec 0112 -- a line above the question itself (what the players before you sacrificed). */
+  /** A line above the question itself (what the players before you sacrificed). */
   lead?: ReactNode;
   children?: ReactNode;
   actions: ReactNode;
   /**
-   * Spec 0218 (Canvas 39 Q1 A) -- a window wider than the standard one, for
+   * A window wider than the standard one, for
    * what must be laid out side by side (three sticker sheets as on paper).
    */
   width?: number;
@@ -647,14 +646,14 @@ export function Bubble({
 /** The tray's gap to the table's top and bottom edges (game.css .gs-tray). */
 export const TRAY_EDGE = 12;
 
-/** Spec 0264 item 2 -- the stack card a tray is about, and the stack's left edge with its badges. */
+/** The stack card a tray is about, and the stack's left edge with its badges. */
 export interface TrayBeside {
   card: Rect;
   left: number;
 }
 
 /**
- * Spec 0264 item 2 (Decision 131 Q3 A; Standard 4 item 1) -- a tray about a
+ * The owner's choice: a tray about a
  * stack card (Demonic Tutor's search) never covers it, nor the stack with
  * its badges: its right edge stands the windows' gap (the notch and its 8
  * px) left of them, and it is never wider than the table left of there.
@@ -668,7 +667,7 @@ export function trayBeside(
 }
 
 /**
- * Spec 0264 item 2 -- the notch on that tray's right edge, from its top: at
+ * The notch on that tray's right edge, from its top: at
  * the card's middle, kept NOTCH_END from the corners; null when the tray
  * (top [top], [height] tall) doesn't reach beside the card.
  */
@@ -693,7 +692,7 @@ export function trayLift(
 }
 
 /**
- * Spec 0205 (Gate 9 G9-B2-D04) -- a lifted tray's place: raised by the lift,
+ * (Gate 9 G9-B2-D04) a lifted tray's place: raised by the lift,
  * and its tallest made shorter by the same amount, so its top stays
  * TRAY_EDGE inside the table. It once kept its full height and a long list
  * ("Choose a type", 382 types) pushed its title off the screen.
@@ -725,13 +724,13 @@ export function Tray({
   children: ReactNode;
   actions: ReactNode;
   /**
-   * Spec 0104 (owner 2026-11-19) -- another player's hand: room for seven
+   * The owner's choice: another player's hand: room for seven
    * cards in one row at 1920x1080 (more may still wrap), still clear of the
    * stack on the right.
    */
   wide?: boolean;
   /**
-   * Spec 0264 item 2 -- the resolving stack card the tray is about (Demonic
+   * The resolving stack card the tray is about (Demonic
    * Tutor's search), and the stack's left edge with its badges: the tray
    * stands left of them, its notch at the card (trayBeside).
    */
@@ -742,7 +741,7 @@ export function Tray({
    * ("Discard a card from Pat's hand."), not "Look at Pat's hand".
    */
   asked?: string | null;
-  /** A cross in its corner, and a click outside it, close it (spec 0253). */
+  /** A cross in its corner, and a click outside it, close it. */
   onClose?: () => void;
 }) {
   useAskedTitle(asked ?? title);
@@ -752,13 +751,13 @@ export function Tray({
   const maxWidth = geometry.play.w * (wide ? 0.88 : 0.82);
   const by = beside ? trayBeside(beside, geometry) : null;
   const [notch, setNotch] = useState<number | null>(null);
-  // Amendment 22: a wide tray reached under the corner buttons (gear,
+  // A wide tray reached under the corner buttons (gear,
   // Report, List choices), which stay on top (rule 5): it then rises
   // just above them instead.
   const self = useRef<HTMLDivElement | null>(null);
   const [lift, setLift] = useState<number | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
-  // Spec 0251 -- too tall for the table: its scrollbar's width is kept on both sides.
+  // Too tall for the table: its scrollbar's width is kept on both sides.
   const [scrolls, setScrolls] = useState(false);
   useLayoutEffect(() => {
     setScrolls(body.current!.scrollHeight > body.current!.clientHeight);
@@ -766,7 +765,7 @@ export function Tray({
     const frame = (self.current?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
     const dock = document.querySelector(".gs-dock-anchor")?.getBoundingClientRect();
     if (!tray || !frame || !dock || dock.width === 0) return;
-    // Spec 0212 -- in the screen's own units (its zoom undone).
+    // In the screen's own units (its zoom undone).
     const z = screenZoom(self.current);
     const box = unzoomRect(tray, z);
     const parent = unzoomRect(frame, z);

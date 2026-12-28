@@ -11,7 +11,7 @@ import { newWorkingDeck } from "../builder/workingDecks";
 import { counted } from "../base/words";
 
 /**
- * A row's one line. Spec 0145 (4, 5): the card count first; one of yours says
+ * A row's one line. The card count first; one of yours says
  * only that ("60 cards": who it is shared with is on the deck's own page), one
  * shared with you adds whose it is ("60 cards · shared by Ash").
  */
@@ -25,7 +25,7 @@ export function rowLine(
 
 /**
  * One group of the library — My decks or Shared with me, never merged
- * (§4.59, §4.60). Spec 0137: the whole row is the button that opens the
+ * . The whole row is the button that opens the
  * deck; nothing else is in the list.
  */
 export function DeckGroup({
@@ -63,7 +63,7 @@ export function DeckGroup({
                 className={`pa-deck-row${open ? " pa-deck-row-open" : ""}`}
                 onClick={() => onOpen(deck.deckId)}
               >
-                {/* Spec 0012 — the deck's icon, its owner's choice or the suggestion. */}
+                {/* The deck's icon, its owner's choice or the suggestion. */}
                 <DeckIcon name={iconOf(deck)} size={PICTURE_M} />
                 <span className="pa-deck-text">
                   <span className="pa-name pa-deck-name">{deck.displayName}</span>
@@ -81,7 +81,7 @@ export function DeckGroup({
 }
 
 /**
- * Spec 0291 (Canvas 91, Decision 168) — decks are made in the Deck Builder:
+ * The owner's choice: decks are made in the Deck Builder:
  * the one gold button opens it with a new, empty deck. First in the library,
  * and all an empty library has to press.
  */

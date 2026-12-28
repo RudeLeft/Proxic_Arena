@@ -47,7 +47,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * The Admin API — PHASE_07 §7.67, §7.68, Amendment 9.
+ * The Admin API.
  *
  * §7.68 asks two things of these tests in particular: that a player
  * cannot reach ANY admin route, and that the last-admin rule holds
@@ -215,7 +215,7 @@ class AdminApiTest {
             val patSession = session("Pat")
             val last = call(patSession, "PUT", "/api/admin/accounts/$pat/status", """{"status":"DISABLED"}""")
             assertEquals(HttpStatusCode.Conflict, last.status)
-            // The demoted administrator lost the API on the very next request (§3.19).
+            // The demoted administrator lost the API on the very next request.
             assertEquals(HttpStatusCode.Forbidden, call(admin, "GET", "/api/admin/accounts").status)
         }
 
@@ -278,11 +278,11 @@ class AdminApiTest {
             val short = """{"email":"${emailOf("oxbow")}","displayName":"Oxbow","password":"short"}"""
             val weak = call(admin, "POST", accounts, short)
             assertEquals(HttpStatusCode.UnprocessableEntity, weak.status)
-            // Spec 0041: a display name is required, at most 12 characters.
+            // A display name is required, at most 12 characters.
             val unnamed = call(admin, "POST", accounts, """{"email":"${emailOf("nameless")}","password":"$password"}""")
             assertEquals(HttpStatusCode.UnprocessableEntity, unnamed.status)
             assertTrue(unnamed.bodyAsText().contains("INVALID_DISPLAY_NAME"), unnamed.bodyAsText())
-            // CSRF, like every other change (§3.52).
+            // CSRF, like every other change.
             val forged =
                 call(
                     admin,
@@ -295,7 +295,7 @@ class AdminApiTest {
         }
 
     @Test
-    fun `no administrator can set a password, and an email address is the player's to have (spec 0026)`() =
+    fun `no administrator can set a password, and an email address is the player's to have`() =
         testApplication {
             application { module(config()) }
             val admin = session("RudeLeft")
@@ -343,14 +343,14 @@ class AdminApiTest {
             assertTrue(body.contains("\"email\":\"$nobody\",\"known\":false,\"address\":\"203.0.113.8\""), body)
             val signedIn = "\"kind\":\"SIGNED_IN\",\"email\":\"$pat\",\"known\":true,\"address\":\"198.51.100.2\""
             assertTrue(body.contains(signedIn), body)
-            // Spec 0139 (review #19): the account's own name when the name matched one; none otherwise.
+            // (review #19) the account's own name when the name matched one; none otherwise.
             assertTrue(body.contains("\"address\":\"198.51.100.2\",\"displayName\":\"Pat\""), body)
             assertFalse(body.contains("\"address\":\"203.0.113.8\",\"displayName\":\""), body)
             assertFalse(body.contains("wrong password") || body.contains("whatever it is"))
         }
 
     /**
-     * P11-E2 — the admin list and the Hall's lookup carry an active account's
+     * The admin list and the Hall's lookup carry an active account's
      * avatar, so their faces don't wait for the lobby connection; never a
      * disabled one's, which the lobby's Players list (and so the page) has
      * always shown as the default face.
@@ -413,18 +413,18 @@ class AdminApiTest {
             val admin = session("RudeLeft")
             val done = call(admin, "POST", "/api/admin/accounts/${userId("Pat")}/sign-out")
             assertEquals(HttpStatusCode.OK, done.status)
-            // Spec 0115 (W3-018): a sentence, never the audit text "sessions=1".
+            // A sentence, never the audit text "sessions=1".
             assertTrue(done.bodyAsText().contains("\"detail\":\"Signed Pat out of one device.\""), done.bodyAsText())
             assertFalse(done.bodyAsText().contains("sessions="), done.bodyAsText())
             assertEquals(HttpStatusCode.Unauthorized, call(pat, "GET", "/api/rooms/current").status)
         }
 
     @Test
-    fun `the purge and the Belt reset do nothing without the typed word, and are recorded when done (spec 0048)`() =
+    fun `the purge and the Belt reset do nothing without the typed word, and are recorded when done`() =
         testApplication {
             application { module(config()) }
             val admin = session("RudeLeft")
-            // F-0048-D: preview first, then only with PURGE.
+            // Preview first, then only with PURGE.
             val before = """{"scope":"before","before":"2026-10-01"}"""
             val preview = call(admin, "POST", "/api/admin/purge/preview", before)
             assertEquals(HttpStatusCode.OK, preview.status, preview.bodyAsText())
@@ -508,7 +508,7 @@ class AdminApiTest {
             assertTrue(body.contains("\"gamesRunning\":0"), body)
         }
 
-    /** Spec 0268 — the card list's state, before the first list: nothing yet, no check yet; Check now. */
+    /** The card list's state, before the first list: nothing yet, no check yet; Check now. */
     @Test
     fun `the card list's state says there is no list yet`() =
         testApplication {
@@ -525,7 +525,7 @@ class AdminApiTest {
         }
 
     /**
-     * PHASE_07 §7.56, P7-U — a game record holds both players' hidden
+     * A game record holds both players' hidden
      * information, so only an administrator can download one (the player
      * case is in the every-route test above).
      */
@@ -565,7 +565,7 @@ class AdminApiTest {
         }
 
     /**
-     * Spec 0039 (F-0039-B, D, E, F) — a player's report reaches the
+     * (D, E, F) a player's report reaches the
      * administrators, its zip holds the report and its files, and only an
      * administrator reads any of it.
      */
@@ -612,7 +612,7 @@ class AdminApiTest {
             val idea =
                 call(pat, "POST", "/api/reports", """{"kind":"IDEA","answers":{"title":"A sound on my turn"}}""")
             assertEquals(HttpStatusCode.Created, idea.status)
-            // F-0039-C (owner 2026-11-04): an idea keeps its words, picture,
+            // The owner's choice: an idea keeps its words, picture,
             // page and version, whatever else the page sends with it.
             val fullIdea =
                 call(
@@ -683,7 +683,7 @@ class AdminApiTest {
         }
 
     /**
-     * Spec 0086, Amendment 2 (owner 2026-11-14) -- the screen comes as a JPEG
+     * The owner's choice: the screen comes as a JPEG
      * and the report route takes up to 5 MB: a 3 MB report is kept (its
      * picture as screen.jpg, served as a JPEG), one over the route's limit
      * is refused before it is read. (The limit is 32 MiB since 2026-12-06.)
@@ -723,7 +723,7 @@ class AdminApiTest {
             val tooBig = report(jpeg(4_000_000)).padEnd((Limits.REPORT_BODY_BYTES + 1).toInt(), ' ')
             val refused = call(pat, "POST", "/api/reports", tooBig)
             assertEquals(HttpStatusCode.PayloadTooLarge, refused.status)
-            // Spec 0114 (W2-138): the page shows these words; the limit is in the log.
+            // The page shows these words; the limit is in the log.
             assertTrue(refused.bodyAsText().contains("That was too much to send at once."), refused.bodyAsText())
         }
 }
@@ -736,7 +736,7 @@ private val everyRoute =
         "PUT" to "/api/admin/accounts/{id}/role",
         "POST" to "/api/admin/accounts/{id}/password-reset",
         "PUT" to "/api/admin/accounts/{id}/email",
-        // Spec 0041 Amendment 3 — renaming a player.
+        // Renaming a player.
         "PUT" to "/api/admin/accounts/{id}/display-name",
         "POST" to "/api/admin/accounts/{id}/sign-out",
         "GET" to "/api/admin/rooms",
@@ -744,43 +744,43 @@ private val everyRoute =
         "GET" to "/api/admin/server",
         "GET" to "/api/admin/card-list",
         "POST" to "/api/admin/card-list/check",
-        // Spec 0270 -- the picture copy's panel, Stop and Resume.
+        // The picture copy's panel, Stop and Resume.
         "GET" to "/api/admin/pictures",
         "POST" to "/api/admin/pictures/stop",
         "POST" to "/api/admin/pictures/resume",
-        // P11-E7 — the tiles' and tabs' numbers.
+        // The tiles' and tabs' numbers.
         "GET" to "/api/admin/overview?since=2026-01-01T00:00:00Z",
         "GET" to "/api/admin/sign-ins",
         "GET" to "/api/admin/matches",
         "GET" to "/api/admin/matches/{room}/record",
-        // Spec 0039 — the Reports tab.
+        // The Reports tab.
         "GET" to "/api/admin/reports",
         "GET" to "/api/admin/reports/1",
         "PUT" to "/api/admin/reports/1",
         "DELETE" to "/api/admin/reports/1",
         "GET" to "/api/admin/reports/1/files/screen.png",
         "GET" to "/api/admin/reports/1/zip",
-        // Spec 0148 — "Email new reports".
+        // "Email new reports".
         "PUT" to "/api/admin/report-emails",
-        // Spec 0048 — the Belt and records tab.
+        // The Belt and records tab.
         "GET" to "/api/admin/belt",
         "POST" to "/api/admin/belt/reset",
         "POST" to "/api/admin/purge/preview",
         "POST" to "/api/admin/purge",
-        // Spec 0056 — "Update waiting".
+        // "Update waiting".
         "GET" to "/api/admin/update-waiting",
         "POST" to "/api/admin/update-waiting",
-        // Spec 0014 — invitations (added 2026-12-07).
+        // Invitations (added 2026-12-07).
         "GET" to "/api/admin/invites",
         "POST" to "/api/admin/invites",
         "POST" to "/api/admin/invites/{room}/resend",
         "POST" to "/api/admin/invites/{room}/cancel",
-        // Spec 0014 — the Email box (added 2026-12-07).
+        // The Email box (added 2026-12-07).
         "GET" to "/api/admin/email",
         "PUT" to "/api/admin/email",
         "DELETE" to "/api/admin/email",
         "POST" to "/api/admin/email/test",
-        // Spec 0155 Amendment 1 — the Discord box (added 2026-12-07).
+        // The Discord box (added 2026-12-07).
         "GET" to "/api/admin/discord",
         "PUT" to "/api/admin/discord",
         "DELETE" to "/api/admin/discord",

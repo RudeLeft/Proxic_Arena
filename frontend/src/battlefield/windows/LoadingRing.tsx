@@ -1,4 +1,4 @@
-// While a game starts -- spec 0065, option A "Mana vortex" (owner
+// While a game starts "Mana vortex" (owner
 // 2026-11-07, canvas loading-1107): no logo; the five mana symbols orbit
 // with glowing trails, faster and faster into a swirl, and when the table
 // arrives they collapse into the centre and burst into light, the table
@@ -28,18 +28,18 @@ const LIGHT: Record<ColourLetter, string> = {
 };
 
 /** The ending: the symbols fall into the centre... */
-export const COLLAPSE_MS = T[300]; // not paced: the loading screen, not the table (spec 0106)
+export const COLLAPSE_MS = T[300]; // not paced: the loading screen, not the table
 /** ...the flash and the opening circle reach the screen's corners... */
-export const REVEAL_MS = T[600]; // not paced: the loading screen, not the table (spec 0106)
+export const REVEAL_MS = T[600]; // not paced: the loading screen, not the table
 /** ...and the last sparks fade: then the loading screen is gone (under 1.5 s). */
-export const BURST_MS = T[1200]; // not paced: the loading screen, not the table (spec 0106)
+export const BURST_MS = T[1200]; // not paced: the loading screen, not the table
 
 const BACKDROP = COLOUR.black;
 const ORBIT = 112;
 const PIP = 50;
 
 const rgba = (c: string, a: number) => tint(c, a);
-// Spec 0267 item 11 (B-05) -- the shared curve, read from the list; t clamped to 0..1.
+// The shared curve, read from the list; t clamped to 0..1.
 const cubicIn = curveOf(EASE.cubicIn);
 const riseIn = (t: number) => cubicIn(Math.max(0, Math.min(1, t)));
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -69,7 +69,7 @@ interface Spark {
 const swirl = { angle: 0, clock: 0, seen: 0 };
 
 /**
- * When the loading screen shows (spec 0065): from [due] while nothing is
+ * When the loading screen shows: from [due] while nothing is
  * [drawn], and -- once it has shown -- on past the board's arrival, as
  * the burst, until it calls [done]. A board that arrives before [due]
  * never sees it.

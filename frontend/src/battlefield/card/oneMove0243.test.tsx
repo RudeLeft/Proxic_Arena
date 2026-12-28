@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0243 (Phase 12 Decision 106; Canvas 44 S3 C, S7 A, S8 D) -- what the
+// The owner's choice: what the
 // page makes of the facts the worker sends: a cost named whole, whose vote it
 // is, how many extra votes, and the damage that kills. The real games are
 // scripts/lab/check-one-move.py and scripts/lab/check-votes-and-kill.py.

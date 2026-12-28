@@ -1,4 +1,4 @@
-// PHASE_09 W-04, W-05, W-06 — many copies of one trigger, answered once.
+// Many copies of one trigger, answered once.
 import { describe, expect, it } from "vitest";
 import type { StackEntry } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
@@ -30,7 +30,7 @@ const option = (
   objectId,
   payable: true,
   cost: null,
-  // Spec 0172 -- the worker's roles for a yes/no question's options.
+  // The worker's roles for a yes/no question's options.
   ...(actionId === "confirm:yes" ? { role: "yes" as const } : {}),
   ...(actionId === "confirm:no" ? { role: "no" as const } : {}),
 });
@@ -125,7 +125,7 @@ describe("many copies of one trigger (W-06)", () => {
 
   it("counts the copies on the stack, this one included", () => {
     // As Forge words them: each copy ends with what caused it.
-    // Spec 0108, item 12: the worker strips Forge's "(Targeting: ...)" note,
+    // The worker strips Forge's "(Targeting: ...)" note,
     // so copies aimed differently are told apart by `targets` alone.
     const entry = (
       n: number,
@@ -149,7 +149,7 @@ describe("many copies of one trigger (W-06)", () => {
     expect(
       copiesOnStack([...stack, entry(6, BOGGART, "deal 1 damage", [{ player: 1 }])], BOGGART),
     ).toBe(4);
-    // Spec 0108 F-0108-F: seven Shenanigans, five at Bob and two at his creature.
+    // Seven Shenanigans, five at Bob and two at his creature.
     const seven = [
       ...[1, 2, 3, 4, 5].map((n) => entry(n)),
       ...[6, 7].map((n) => entry(n, BOGGART, "deal 1 damage", [{ object: "card:44" }])),
@@ -162,9 +162,9 @@ describe("many copies of one trigger (W-06)", () => {
   });
 });
 
-// Spec 0236 (D-26). The stack and questions of a real game (scripts/lab/check-deep-dive-3.py
+// The stack and questions of a real game (scripts/lab/check-deep-dive-3.py
 // d26_two_triggers): Dimir Guildmage (blue and black) entered, and Brineborn Cutthroat in answer.
-describe("Yes to both answers only the copies it was said about (spec 0236)", () => {
+describe("Yes to both answers only the copies it was said about", () => {
   const DIRE = "Dire Undercurrents";
   const trigger = (id: string, does: "draw" | "discard", controller = 1): StackEntry => ({
     id,
@@ -294,7 +294,7 @@ describe("the order tray groups copies (W-05)", () => {
   });
 });
 
-describe("calmer trigger storms (spec 0043)", () => {
+describe("calmer trigger storms", () => {
   const SERGEANT = "Skirk Drill Sergeant";
   const pay = decision({
     kind: "confirmPayment",
@@ -351,8 +351,8 @@ describe("calmer trigger storms (spec 0043)", () => {
   });
 });
 
-// Spec 0207 (Phase 12 Decision 74, F-0207-E) -- the engine's note never reaches a player.
-describe("a trigger's words without the engine's note (spec 0207)", () => {
+// The owner's choice: the engine's note never reaches a player.
+describe("a trigger's words without the engine's note", () => {
   it("cuts a note holding a list, which the old pattern left half on screen", () => {
     const raffine =
       "Raffine, Scheming Seer - Whenever you attack, target attacking creature connives X, where X is the number of attacking creatures. [Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]";

@@ -11,8 +11,8 @@
 // playwright.config.ts, and every one is dealt to exactly one machine. A
 // spec missing from ci/tests/browser-durations.json still runs, weighted as
 // defaultSeconds. The "other" project is the complement: every other spec
-// file of the folder, dealt the same way over its own machines (spec 0152
-// Amendment 1: on one machine it took 14-15 min, the slowest job).
+// file of the folder, dealt the same way over its own machines
+// (on one machine it took 14-15 min, the slowest job).
 //
 //   node ci/tests/browser-shard.mjs <k> <n>   the filters for machine k of n,
 //                                       one per line
@@ -21,10 +21,10 @@
 //                                       covers every game spec (and every
 //                                       page spec) exactly once
 //
-// ci/run/preflight.mjs (spec 0152) deals its specs over the local stacks with
+// ci/run/preflight.mjs deals its specs over the local stacks with
 // the same dealing (dealFiles), any spec file weighted by its seconds here.
 //
-// Spec 0280 (Decision 156, TESTING.md T11): the speed test (DAILY below) is
+// The owner's choice (TESTING.md T11): the speed test (DAILY below) is
 // dealt to no push machine. It runs once a day on its own
 // (.github/workflows/speed-daily.yml), judged on the median of 5 games, so a
 // shared machine's slow minute never holds up a push or a release; --check
@@ -39,7 +39,7 @@ export const MATCH_SPEC = /^match[^\\/]*\.spec\.ts$/;
 
 const durations = JSON.parse(readFileSync(join(root, "ci", "tests", "browser-durations.json"), "utf8"));
 
-/** Game specs that run in the daily speed run, never on a push machine (spec 0280). */
+/** Game specs that run in the daily speed run, never on a push machine. */
 export const DAILY = ["match-speed.spec.ts"];
 
 /** Every game spec file name, sorted. */

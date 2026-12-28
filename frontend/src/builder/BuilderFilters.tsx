@@ -1,14 +1,13 @@
-// The Deck Builder's filters -- spec 0274 (Phase 13 step 5, Decision 150,
-// Canvas 77): the left-hand column. The Windows Deck Builder's filters in its
+// The Deck Builder's filters (the owner's choice): the left-hand column. The Windows Deck Builder's filters in its
 // order (mtgdb/ui/search.py, search_filters.py), from spec 0273's engine:
 // "Only cards Arena can play" at the top, Card Name with suggestions, Format
-// (spec 0287),
+// ,
 // Supertype, Card Type, Subtype, Mana Color, Power and Toughness, then one
 // Advanced filters button (Q6 A) with the four groups in order. Each choice
 // shows its live count in a small dark box; a choice that would leave nothing
 // is faded and can't be picked (one already picked stays removable); each
 // pick made in a list is a grey round-ended tag with an x (Q7 B). Search and
-// Clear stay at the bottom of the column. Spec 0292: Search says how many fit,
+// Clear stay at the bottom of the column. Search says how many fit,
 // and at none which pick to take off; a note says what each filter does.
 
 import { Sign } from "../ui/Sign";
@@ -36,17 +35,17 @@ export interface FiltersProps {
   client: SearchClient | null;
   criteria: Criteria;
   context: Context | null;
-  /** Spec 0298 -- every filter's count at its widest; null until it is here. */
+  /** Every filter's count at its widest; null until it is here. */
   widest: Context | null;
   vocabulary: Vocabulary | null;
   onChange: (next: Criteria) => void;
   onSearch: () => void;
   onClear: () => void;
-  /** Spec 0292 -- the results come as cards (Pictures), or printings (List). */
+  /** The results come as cards (Pictures), or printings (List). */
   cards: boolean;
   /** While the card list loads: what to say instead of the filters. */
   loading: ReactNode | null;
-  /** Spec 0287 -- [key, name] of every format, and the open deck's own (a key). */
+  /** [key, name] of every format, and the open deck's own (a key). */
   formats: [string, string][];
   deckFormat: string | null;
 }

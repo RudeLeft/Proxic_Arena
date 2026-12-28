@@ -1,7 +1,7 @@
-// The browser tab's title: the open page first, then the app (spec 0244,
-// Phase 12 Decision 107 S3: "Deck Depot - Proxic Arena"), with a count of what
-// is waiting in front: unread lobby chat (spec 0013) and questions (spec
-// 0050). Each source sets its own count; the title shows the sum.
+// The browser tab's title: the open page first, then the app
+// (the owner's choice: "Deck Depot - Proxic Arena"), with a count of what
+// is waiting in front: unread lobby chat and questions
+// . Each source sets its own count; the title shows the sum.
 
 import { pageAddress } from "./address";
 

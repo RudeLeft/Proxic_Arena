@@ -1,19 +1,19 @@
-// The battlefield, drawn — PHASE_07 §7.15–§7.20, BATTLEFIELD_RENDERING.md
+// The battlefield, drawn §7.15–§7.20, BATTLEFIELD_RENDERING.md
 // §5, §7 steps 2 and 4.
 //
 // Draws what layout() decides and nothing else: every position comes from
 // it, every card is a real <button> placed by transform, and each carries
 // its Phase 6 id and state as data attributes so a test reads the board
-// the way a player sees it (§7.42, §7.45). No game logic: what a card IS
+// the way a player sees it. No game logic: what a card IS
 // is Forge's, from the snapshot; where it is, is layout()'s.
 //
-// Movement (step 4, PHASE 7 AMENDMENT 6). Every card is one element keyed
+// Movement. Every card is one element keyed
 // by its object id, in one layer, so when its box changes -- a tap, a row
 // re-centring, a land played from the hand, a creature returned to it --
 // the same element glides there (a CSS transition on `transform`). A card
 // that was nowhere on the board travels in from its zone in the rail; a
 // card that left travels to its zone as a "ghost" (no id, no clicks) and
-// fades. None of it gates input (§7.36): the board's state is always the
+// fades. None of it gates input: the board's state is always the
 // newest snapshot's, and an animation only decorates the way there.
 //
 // Lines and effects (step 5, PHASE 7 AMENDMENTS 4 and 7; restyled MTG
@@ -22,7 +22,7 @@
 // the stack (drawn large at the right edge of the play area) to what it
 // targets, which glows, and a chain while an Aura or Equipment's host is
 // chosen -- in one SVG layer that takes no clicks. Combat damage plays one
-// fight at a time (Phase 10 A-13, fights.ts): the table dims, the fighters
+// fight at a time (fights.ts): the table dims, the fighters
 // rear back and lunge, slash marks and numbers land; other damage shows a
 // burst and the amount. All of it is drawn from data Forge supplies (§7.61
 // B2-B4, B13, and the damage wave's fights); none of it is inferred here.
@@ -242,7 +242,7 @@ import { fanViews } from "./fanViews";
 import { stackViews } from "./stackViews";
 import { effectViews, fusionViews } from "../motion/effectViews";
 
-// Spec 0170 -- the layer list as CSS custom properties, once per document.
+// The layer list as CSS custom properties, once per document.
 ensureLayerStyles();
 
 export type { TargetRef } from "../motion/arcs";
@@ -332,15 +332,15 @@ export function Board({
   landingOnStack = null,
 }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
-  // Spec 0258 item 1 -- Tab among the cards in screen order.
+  // Tab among the cards in screen order.
   useScreenTabOrder(ref);
   const cardsRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState<Viewport | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
-  // Spec 0059 item 9 -- the attacker pointed at (or focused, or tapped on a
+  // The attacker pointed at (or focused, or tapped on a
   // touch screen): its attack line shows; at rest none do, its badge says.
   const [aimedSet, setAimed] = useState<string | null>(null);
-  // Spec 0222 (F-LAY-13) -- only while that card is still attacking: an
+  // (F-LAY-13) only while that card is still attacking: an
   // attacker that dies or leaves under the pointer (or a combat that ends
   // with it pointed at) gets no pointer-leave, and its line and the dimming
   // of the other fights outlived it. Read from the combat itself, as the
@@ -349,7 +349,7 @@ export function Board({
   useEffect(() => {
     if (aimedSet !== null && aimed === null) setAimed(null);
   }, [aimedSet, aimed]);
-  // Spec 0254, item 2 (Decision 120 B) -- an attack just declared strikes,
+  // (Decision 120 B) an attack just declared strikes,
   // then fades: when each attacker was first seen attacking (those already
   // attacking when the board first drew, long ago), and a redraw when the
   // last strike is over (its line then fades out as every line does).
@@ -368,48 +368,48 @@ export function Board({
   useEffect(() => {
     const left = lastStrike + ATTACK_SHOWN_MS - performance.now();
     if (!(left > 0)) return undefined;
-    // Spec 0276: a timer's delay is a whole number of ms (849.7 runs as 849), so
+    // A timer's delay is a whole number of ms (849.7 runs as 849), so
     // it could fire a fraction early; the redraw then still saw the strike as
     // showing, and with lastStrike unchanged no timer came again -- the attack
     // line stayed drawn. Rounded up, plus a millisecond for the two clocks.
     const timer = window.setTimeout(() => setStruck((n) => n + 1), Math.ceil(left) + 1);
     return () => window.clearTimeout(timer);
   }, [lastStrike]);
-  // Spec 0111 -- the one of a soulbond pair pointed at (or keyboard-focused):
+  // The one of a soulbond pair pointed at (or keyboard-focused):
   // its partner lifts (`lifted`, below) and both link marks glow.
   const [pointedPair, setPointedPair] = useState<string | null>(null);
-  // Spec 0028 — the stack card the player points at: its line shows
+  // The stack card the player points at: its line shows
   // instead of the front card's, and the rest of the stack fades.
   const [pointedOnStack, setPointedOnStack] = useState<string | null>(null);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
-  /** Phase 10 A-07: the board wipe's flash, keyed by when it began. */
+  /** The board wipe's flash, keyed by when it began. */
   const [sweep, setSweep] = useState<number | null>(null);
-  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its animation ran.
+  // (F-LAY-14) gone in its time, whether or not its animation ran.
   useGoneAfter(sweep, SWEEP_MS, setSweep);
-  /** Spec 0089 (Q2 A) -- the opening update last played. */
+  /** The opening update last played. */
   const playedOpening = useRef<string | null>(null);
-  /** Spec 0102, item 1 -- the restart last swept. */
+  /** The restart last swept. */
   const playedRestart = useRef<string | null>(null);
-  /** Phase 10 A-08: the gold lines pulling stolen creatures across. */
+  /** The gold lines pulling stolen creatures across. */
   const [tethers, setTethers] = useState<{ key: string; from: Point; to: Point }[]>([]);
-  /** Phase 10 A-10: the merges' bursts. */
+  /** The merges' bursts. */
   const [fusions, setFusions] = useState<Fusion[]>([]);
-  /** Phase 10 A-14: the riffling libraries; spec 0073: tokens' sparks. */
+  /** The riffling libraries; tokens' sparks. */
   const [returnMarks, setReturnMarks] = useState<ReturnMark[]>([]);
-  /** Spec 0074: the countering spells' beams striking. */
+  /** The countering spells' beams striking. */
   const [strikes, setStrikes] = useState<Strike[]>([]);
-  /** Spec 0079: the fizzled spells' beams finding nothing. */
+  /** The fizzled spells' beams finding nothing. */
   const [fizzles, setFizzles] = useState<Fizzle[]>([]);
   const [effects, setEffects] = useState<Effect[]>([]);
   const wave = useRef<{ key: string } | null>(null);
-  /** Spec 0080 -- the last update whose flickers, and whose survivors, were played. */
+  /** The last update whose flickers, and whose survivors, were played. */
   const playedFlickers = useRef<string | null>(null);
   const playedSurvive = useRef<string | null>(null);
-  /** Spec 0080 -- survivors already shown in a fight (their dome played with the blow). */
+  /** Survivors already shown in a fight (their dome played with the blow). */
   const fightSurvivors = useRef(new Set<string>());
-  /** Phase 10 A-13: the fights' marks, the clock they all run on, and the dead's part in them. */
+  /** The fights' marks, the clock they all run on, and the dead's part in them. */
   const [marks, setMarks] = useState<FightMark[]>([]);
-  /** Spec 0085 -- each card's marks just ended, shrinking away. */
+  /** Each card's marks just ended, shrinking away. */
   const [goneMarks, setGoneMarks] = useState<ReadonlyMap<string, readonly GoneMark[]>>(
     () => new Map(),
   );
@@ -426,25 +426,25 @@ export function Board({
     });
   }, []);
   const fightClock = useRef<Animation | null>(null);
-  /** Spec 0078 -- the clock a creature shrunk to death counts down on before it breaks. */
+  /** The clock a creature shrunk to death counts down on before it breaks. */
   const deathClock = useRef<Animation | null>(null);
-  // Spec 0067 -- a board that goes takes its fights' life steps with it.
+  // A board that goes takes its fights' life steps with it.
   useEffect(() => () => endLifeSteps(), []);
   /** A spell's damage: what it hit waits for its burst before it leaves. */
-  /** Spec 0084 -- the update whose library shuffles have riffled. */
+  /** The update whose library shuffles have riffled. */
   const shuffledKey = useRef<string | null>(null);
-  /** Spec 0084 -- the board whose comings alive have played (each once). */
+  /** The board whose comings alive have played (each once). */
   const aliveSeen = useRef<unknown>(null);
   const spellHits = useRef<{
     ids: Set<string>;
     delay: number;
-    /** Spec 0083 -- when each hit lands (its crack and number). */
+    /** When each hit lands (its crack and number). */
     landed: Map<string, number>;
-    /** When they were worked out: the delays count from here (spec 0239, G18). */
+    /** When they were worked out: the delays count from here. */
     at: number;
   } | null>(null);
   /**
-   * Spec 0239 (G18) -- what is left of a wait a spell's hits gave, [ms] from
+   * What is left of a wait a spell's hits gave, [ms] from
    * when they came: a creature leaving turns later never waits for the old hit.
    */
   const hitLeft = useCallback((ms: number): number => {
@@ -459,15 +459,15 @@ export function Board({
   const fightGhosts = useRef(
     new Map<string, { frames: Keyframe[]; duration: number; delay: number; shatterAt: number }>(),
   );
-  /** Spec 0073 -- when each drawn card's fight ends (its dead shatter), on the fights' clock. */
+  /** When each drawn card's fight ends (its dead shatter), on the fights' clock. */
   const fightEnds = useRef(new Map<string, number>());
   /**
-   * Spec 0084 -- a fight or bite spell's blows: when each card was struck, on
+   * A fight or bite spell's blows: when each card was struck, on
    * the fight clock, so its power/toughness changes with its slashes and
    * number (never at the fight's end).
    */
   const strikeAt = useRef(new Map<string, number>());
-  /** Spec 0084 -- the fight clock of a fight or bite spell (its spell need not wait for it). */
+  /** The fight clock of a fight or bite spell (its spell need not wait for it). */
   const spellFight = useRef<Animation | null>(null);
   const timers = useRef<number[]>([]);
   useLayoutEffect(
@@ -477,8 +477,8 @@ export function Board({
     [],
   );
   const elements = useRef(new Map<string, HTMLDivElement>());
-  // Spec 0096 -- one callback for every slot, so a slot kept as it was is not redrawn for it.
-  /** Spec 0256 (item 14) -- where a card moving or hovering was drawn as its element went. */
+  // One callback for every slot, so a slot kept as it was is not redrawn for it.
+  /** Where a card moving or hovering was drawn as its element went. */
   const leftFrom = useRef(new Map<string, Placed>());
   const registerSlot = useCallback((id: string, element: HTMLDivElement | null) => {
     const was = elements.current.get(id);
@@ -488,12 +488,12 @@ export function Board({
     const at = !element && was && !atRest(was) ? drawnNow(was) : null;
     if (at) leftFrom.current.set(id, at);
   }, []);
-  /** Phase 10 A-10: the merges already played (each board's are played once). */
+  /** The merges already played (each board's are played once). */
   const playedMerges = useRef<ReadonlyMap<string, Merge> | undefined>(undefined);
-  /** Spec 0074: the tile moves already played (each board's are played once). */
+  /** The tile moves already played (each board's are played once). */
   const playedTiles = useRef<readonly TileMove[] | undefined>(undefined);
   /**
-   * Spec 0099 Amendment 1 (3) -- each plate tile's last number run: its
+   * Each plate tile's last number run: its
    * changes, its newest number's animation (the clock it runs on) and the
    * number it ends on, so the next board carries what it has not reached.
    */
@@ -505,22 +505,22 @@ export function Board({
     at: Map<string, { box: Box; origin: { x: number; y: number } }>;
     drawn: Map<string, Drawn>;
     mounted: Set<string>;
-    /** Spec 0028 — the stack as it was drawn: each object and its card's box. */
+    /** The stack as it was drawn: each object and its card's box. */
     stack: { s: StackView; box: Box }[];
     /** The hand card pointed at then: its rise is a settle, not a Glide. */
     pointed: string | null;
-    /** Phase 10 A-17 -- every attached card's tab then. */
+    /** Every attached card's tab then. */
     tabs: Map<string, Tab>;
-    /** Phase 10 A-13 -- the drawn card each object was drawn as. */
+    /** The drawn card each object was drawn as. */
     itemOf: Map<string, string>;
-    /** Spec 0073 -- each pile then, by its card: its members, oldest first. */
+    /** Each pile then, by its card: its members, oldest first. */
     piles: Map<string, string[]>;
     cards: Map<string, BoardCard>;
-    /** Phase 10 A-11/A-12 -- the drawn cards attacking or blocking then. */
+    /** The drawn cards attacking or blocking then. */
     roles: Map<string, "attack" | "block">;
   } | null>(null);
 
-  /** Phase 10 A-13: how long the fights still playing hold the table (on the animation clock). */
+  /** How long the fights still playing hold the table (on the animation clock). */
   const holdLeft = () => {
     const clock = fightClock.current;
     if (!clock || clock.playState !== "running") return 0;
@@ -539,7 +539,7 @@ export function Board({
     return () => observer.disconnect();
   }, []);
 
-  // Phase 10 A-13 (found filming the rebuilt stack): the board a combat
+  // (found filming the rebuilt stack) the board a combat
   // damage step's wave comes on has already lost the dead, and Forge has
   // already ended the blocks (a dead attacker has none), so its layout is
   // the RESULT -- survivors home, the dead gone. From its very first frame,
@@ -563,7 +563,7 @@ export function Board({
     };
   }
   const pinned = pins.current && pins.current.key !== released ? pins.current.boxes : null;
-  // Spec 0079 (owner) -- the HELD SPOT: a permanent gone while a spell on
+  // The owner's choice: the HELD SPOT: a permanent gone while a spell on
   // the stack still aims at it keeps its place, a dashed outline with its
   // name faint inside, until every spell aimed at it is done (a spell that
   // fizzled at it: until its fizzle has played). Remembered between boards,
@@ -618,7 +618,7 @@ export function Board({
     );
     return () => window.clearTimeout(t);
   }, [heldNow]);
-  /** Spec 0079 -- the held spots whose outline is breaking up now (the fizzle playing). */
+  /** The held spots whose outline is breaking up now (the fizzle playing). */
   const breaking = useRef(new Set<string>());
   const releaseHeld = (card: string) => {
     const spot = heldMemory.current.held.get(card);
@@ -630,7 +630,7 @@ export function Board({
   };
   const laidOut = useMemo(() => {
     const fighting = combat ? inCombat(table, combat) : table;
-    // Spec 0070: a card picked to pay stands apart from its pile, and a
+    // A card picked to pay stands apart from its pile, and a
     // card picked to tap leans (layout's TAPPED_TILT); paid, it is tapped.
     if (!payPicks || payPicks.size === 0) return fighting;
     return fighting.map((card) => {
@@ -638,13 +638,13 @@ export function Board({
       return mark ? { ...card, paying: mark.lean ? ("lean" as const) : ("mark" as const) } : card;
     });
   }, [table, combat, payPicks]);
-  // Spec 0040 — each side's card size last time, so a side grows back only
+  // Each side's card size last time, so a side grows back only
   // with room to spare. Kept in state, so layout() itself stays pure.
   const [sideSizes, setSideSizes] = useState<Partial<Record<Side, number>>>({});
-  // Spec 0087 -- each side's hand keeps clear of the fan beside its plate.
+  // Each side's hand keeps clear of the fan beside its plate.
   const fanViewer = fans.filter((card) => card.side === "viewer").length;
   const fanOpponent = fans.length - fanViewer;
-  // Spec 0215 -- the sides with a companion waiting, as a stable value.
+  // The sides with a companion waiting, as a stable value.
   const companionViewer = companions?.viewer;
   const companionOpponent = companions?.opponent;
   const companionSides = useMemo<CompanionSides | undefined>(() => {
@@ -664,13 +664,12 @@ export function Board({
         : undefined,
     [fanViewer, fanOpponent, viewport, companionSides],
   );
-  // Spec 0093 -- each side's land row last time, so a land that taps (or is
+  // Each side's land row last time, so a land that taps (or is
   // picked to pay) leaves every other pile in its place; it re-packs once at
   // that side's untap step. Kept here, so layout() itself stays pure.
-  // The same ref keeps each side's noncreatures on a middle line (spec 0150:
-  // one moves back only with a card's room to spare) and its piles' order (spec
-  // 0256). A ref: it changes nothing drawn by itself, so it costs no render.
-  // Spec 0256 (item 12): with whose view it was, so Switch sides lays each
+  // The same ref keeps each side's noncreatures on a middle line (one moves back only with a card's room to spare) and its piles' order
+  // . A ref: it changes nothing drawn by itself, so it costs no render.
+  // With whose view it was, so Switch sides lays each
   // player's side from that player's own rows.
   const laidBefore = useRef<{ seat: number; out: Layout } | null>(null);
   const turnNumber = turnNow?.turn ?? 0;
@@ -706,7 +705,7 @@ export function Board({
             }
           : {}),
         landTurns,
-        // Spec 0096 -- places, boxes and lines unchanged keep their objects.
+        // Places, boxes and lines unchanged keep their objects.
         previousLayout: was?.out,
       },
       viewport,
@@ -725,14 +724,14 @@ export function Board({
     sideboard,
     landTurns,
   ]);
-  // Spec 0087 -- where each fan card stands now, and where each stood on the
+  // Where each fan card stands now, and where each stood on the
   // board before (kept until the next board: a card cast from the fan rises
   // from there, a trigger or ability of it lifts off there).
   const fanBoxesNow = useMemo(
     () => (result ? fanBoxes(fans, result.geometry) : new Map<string, Box>()),
     [fans, result],
   );
-  // Spec 0106 -- each side's "+N", past its fan's places.
+  // Each side's "+N", past its fan's places.
   const fanMoreNow = useMemo(() => (result ? fanMore(fans, result.geometry) : []), [fans, result]);
   const fanWas = useRef<FanBefore>({
     fans: NO_FANS,
@@ -751,11 +750,11 @@ export function Board({
     }
   }, [scales, sideSizes]);
   const byId = useMemo(() => new Map(table.map((card) => [card.id, card])), [table]);
-  // Phase 9 W-20 -- the stack readable (the whole card, close-up size).
-  // Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- one size, for both
+  // The stack readable (the whole card, close-up size).
+  // The owner's choice: one size, for both
   // players: a question no longer shrinks it (it zoomed 3 -> 1.5 -> 3 within
   // one cast). It steps back to STACK_SCALE only while a card the question
-  // lets you choose lies under the readable column, and (spec 0066, item 5)
+  // lets you choose lies under the readable column, and
   // while "Still to pay" is shown, held a moment after the payment question
   // for its last ball: it keeps its size till it goes.
   const stackCount = (stack ?? []).length;
@@ -767,11 +766,11 @@ export function Board({
       chooseUnderStack(result.geometry, result.boxes, choosable, stackCount),
     [asking, result, choosable, stackCount],
   );
-  // Spec 0184 (Standard 5 item 9) -- paying for an ability no longer shrinks
+  // Paying for an ability no longer shrinks
   // the stack: the ability's card pays at ABILITY_PAY_SCALE and lands on the
   // readable stack with only a slight grow (lands to tap under the column
   // still step it back, spec 0179's chooseUnder).
-  // Spec 0258 item 6 (Decision 125, Canvas 57 S13 C) -- the front spell's
+  // The owner's choice: the front spell's
   // targets in a graveyard stand beside it at table size while it waits: it
   // steps down to its 1.5 size at the top of its big space. Not while a card
   // under the column may be chosen: they go back to the strip then.
@@ -786,7 +785,7 @@ export function Board({
   }, [stack, choosableUnderStack, fans, piled]);
   const stackScale = stackScaleSeen(choosableUnderStack || withSpell.length > 0, false);
   const stackHigh = withSpell.length > 0;
-  // Spec 0245 (Decision 107 S8) -- a stack longer than fits rolls behind its front card.
+  // The owner's choice: a stack longer than fits rolls behind its front card.
   const stackIds = useMemo(
     () => (stack ?? []).map((s) => (s.count ? `${s.id}x${s.count}` : s.id)),
     [stack],
@@ -795,13 +794,13 @@ export function Board({
   const rolled = useStackRoll(stackIds, slots > 1 ? Math.max(0, stackCount - slots) : 0);
 
   /**
-   * What one object's button does and says (§7.24-§7.30). A pile answers
+   * What one object's button does and says. A pile answers
    * as its first choosable member (tapping "a Forest" is choosing one of
-   * them, §7.58), else as its lead.
+   * them), else as its lead.
    */
-  // Spec 0190 (Decision 62, Canvas 18 D) -- what the stack item in focus
+  // The owner's choice: what the stack item in focus
   // targets wears the pointer: always the front item's, the one pointed at
-  // instead while it is pointed at. Spec 0100, item 3 -- an overloaded
+  // instead while it is pointed at. An overloaded
   // spell's pointer goes on all it would hit.
   const targeted = useMemo(
     () =>
@@ -818,7 +817,7 @@ export function Board({
       ),
     [stack, pointedStack, pointedOnStack, hiddenStack],
   );
-  // Spec 0100, item 4 -- divided damage: each target's share, beside its pointer.
+  // Divided damage: each target's share, beside its pointer.
   const targetShares = useMemo(() => {
     const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
     return new Map(Object.entries(s?.shares ?? {}));
@@ -829,14 +828,14 @@ export function Board({
     const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
     return s?.seat !== undefined && s.seat !== viewerSeat;
   }, [stack, pointedStack, pointedOnStack, viewerSeat]);
-  // Spec 0100, item 9 -- the game screen's life shields follow the entry in focus.
+  // The game screen's life shields follow the entry in focus.
   const focusNow = stackFocus(stack, pointedOnStack ?? pointedStack);
   useEffect(() => {
     onStackFocus?.(focusNow);
   }, [focusNow, onStackFocus]);
-  // Spec 0100, item 9 (combat Q3 C) -- pointing at a stack card lifts its
+  // (combat Q3 C) pointing at a stack card lifts its
   // source and its targets a little, glowing gold; nothing dims.
-  // Spec 0111 (canvas "1" A) -- and pointing at one of a soulbond pair lifts
+  // (canvas "1" A) and pointing at one of a soulbond pair lifts
   // its partner, the same light.
   const pairPartner = pointedPair ? byId.get(pointedPair)?.pairedWith : undefined;
   // A pair that ended (or a card that left) under the pointer is let go: its
@@ -847,7 +846,7 @@ export function Board({
   const lifted = useMemo(() => {
     const out = new Set<string>();
     if (pairPartner && byId.has(pairPartner)) out.add(pairPartner);
-    // Spec 0203 -- a payment's sources (a tax's Propaganda), lit while it is asked.
+    // A payment's sources (a tax's Propaganda), lit while it is asked.
     for (const id of sourceLight ?? []) if (byId.has(id)) out.add(id);
     if (pointedOnStack === null) return out;
     const s = (stack ?? []).find((e) => e.id === pointedOnStack);
@@ -856,15 +855,15 @@ export function Board({
     for (const t of s.targets) if ("object" in t) out.add(t.object);
     return out;
   }, [stack, pointedOnStack, pairPartner, byId, sourceLight]);
-  // Spec 0189 (Decision 61) -- the pointed stack item's source lights in the
-  // item's owner's colour, as its stack edge (spec 0181, the same rule for a
+  // The owner's choice: the pointed stack item's source lights in the
+  // item's owner's colour, as its stack edge (the same rule for a
   // spectator): red when theirs; yours stays gold.
   const liftedTheirs = useMemo(() => {
     if (pointedOnStack === null) return null;
     const s = (stack ?? []).find((e) => e.id === pointedOnStack);
     return s?.source && s.seat !== undefined && s.seat !== viewerSeat ? s.source : null;
   }, [stack, pointedOnStack, viewerSeat]);
-  // Spec 0203 -- the lit sources the other player controls, in their colour.
+  // The lit sources the other player controls, in their colour.
   const sourceTheirs = useMemo(
     () =>
       new Set(
@@ -919,19 +918,19 @@ export function Board({
     onInspect,
   ]);
 
-  // Spec 0090 (3) -- more than FLY_SYNC_AT flyers on the table bob in step,
+  // More than FLY_SYNC_AT flyers on the table bob in step,
   // and stay in step until none is left (going out of step would jump them).
   const flyingNow = battlefield.filter(flies).length;
   const inStepRef = useRef(false);
   const inStep = flyingNow > FLY_SYNC_AT || (inStepRef.current && flyingNow > 0);
   inStepRef.current = inStep;
-  // Spec 0092 (3) -- and more than ZZ_SYNC_AT sick creatures drift their z's in step.
+  // And more than ZZ_SYNC_AT sick creatures drift their z's in step.
   const sickNow = battlefield.filter(sick).length;
   const zzStepRef = useRef(false);
   const zzStep = sickNow > ZZ_SYNC_AT || (zzStepRef.current && sickNow > 0);
   zzStepRef.current = zzStep;
 
-  // Spec 0096 -- each object's drawing as last made, by its key: an object
+  // Each object's drawing as last made, by its key: an object
   // nothing happened to keeps its drawing and its Item, so the board's own
   // drawing skips it (SlotView) and React never walks into it.
   const drawings = useRef(new Map<string, Drawing>());
@@ -1001,7 +1000,7 @@ export function Board({
     dropGoneMark,
     zzStep,
   ]);
-  // Spec 0256 (item 18) -- the cards are drawn in the order they first came,
+  // The cards are drawn in the order they first came,
   // whoever attacks (each one's layer says what is on top): a card moved in the
   // page would start its hover again, and lose the keyboard's focus.
   const cameInOrder = useRef<readonly string[]>([]);
@@ -1011,7 +1010,7 @@ export function Board({
     cameInOrder.current = [...ids];
     return cameInOrder.current.map((id) => now.get(id)!);
   }, [items]);
-  // Spec 0094 -- the reading card of the hand card pointed at (or focused):
+  // The reading card of the hand card pointed at (or focused):
   // yours above your hand, a card of theirs you may see below theirs.
   const reading = useMemo((): Reading | null => {
     return readingOf({
@@ -1035,8 +1034,8 @@ export function Board({
     setPointed(null);
   }, [pointed, hand, opponentHand]);
   // A card selected to attack or block draws over its neighbours, the steal
-  // tether and the wash (LEVEL.picked, spec 0258 item 5); one wearing the
-  // target pointer (spec 0190) over its neighbours too (LEVEL.marked): its
+  // tether and the wash (LEVEL.picked); one wearing the
+  // target pointer over its neighbours too (LEVEL.marked): its
   // arrow stands above it, over the row above, never under that row's cards.
   const zOf = (item: Item) =>
     item.ids.some((one) => marked?.includes(one))
@@ -1055,7 +1054,7 @@ export function Board({
     return at;
   }, [items]);
 
-  // Spec 0066, item 1 -- a stack card's arrows wait until it has arrived.
+  // A stack card's arrows wait until it has arrived.
   // A card cast is hidden under its flight (`hiddenStack`, yours and the
   // other player's); a trigger or ability rises out of its card (RISE_MS);
   // anything else slides in (STACK_IN_MS). `arriving` says until when.
@@ -1063,7 +1062,7 @@ export function Board({
   const arriving = useRef(new Map<string, number>());
   const rose = useRef(new Set<string>());
   /**
-   * Spec 0184 (E7 b) -- where the ability being paid for was drawn last (its
+   * Where the ability being paid for was drawn last (its
    * card at the stack's next spot), by its source: its stack card rises from
    * there, solid, once paid.
    */
@@ -1073,7 +1072,7 @@ export function Board({
   // never a moment with neither.
   // The real game showed one frame with neither between the question's end
   // and the stack card's board, so it also lingers PAY_LINGER_MS after that.
-  // Spec 0254 -- it may be paid over a stack that is not empty: `before` holds
+  // It may be paid over a stack that is not empty: `before` holds
   // the stack entries there when it began, so its own stack card is the new one.
   const heldPayCard = useRef<{
     card: NonNullable<typeof stackPayCard>;
@@ -1100,10 +1099,10 @@ export function Board({
       heldPayCard.current = null;
   }
   const payHeld = heldPayCard.current;
-  // Spec 0203 -- a tax's card, where it is drawn now (none: the stack spot, as before).
+  // A tax's card, where it is drawn now (none: the stack spot, as before).
   const payFoot = stackPayAt ? (positions.get(stackPayAt)?.box ?? null) : null;
   const payCard = stackPayCard ?? payHeld?.card ?? null;
-  // Spec 0254 -- the ability's own stack card, once it is there (the front one).
+  // The ability's own stack card, once it is there (the front one).
   const payLanded =
     !!payHeld &&
     (stack ?? []).some(
@@ -1123,7 +1122,7 @@ export function Board({
   }, [payUntil]);
   const paidFrom = (s: StackView): Box | undefined => {
     const was = payRise.current;
-    // Spec 0254 -- or the card sacrificed to pay for it (a Food), gone since.
+    // Or the card sacrificed to pay for it (a Food), gone since.
     const from = s.source ?? s.leftFrom;
     return s.kind === "ability" &&
       !!from &&
@@ -1132,18 +1131,18 @@ export function Board({
       ? was.box
       : undefined;
   };
-  // Spec 0088 (Q1 A) -- triggers waiting for their spell to land (cascade), by the spell's stack id
-  // (spec 0239, G18: each of them, a spell can have two).
+  // Triggers waiting for their spell to land (cascade), by the spell's stack id
+  // (each of them, a spell can have two).
   const afterLanding = useRef(new Map<string, (() => void)[]>());
   const [, setArrived] = useState(0);
-  // Spec 0082 -- each card of copies made together is ONE element while it
+  // Each card of copies made together is ONE element while it
   // lasts: on its way (beside the entry it copies), landing on the stack and
   // ticking down. Its React key is its lasting key -- or, when that key is
   // new and a copy on it was drawn just before on a card now gone (the one
   // being aimed picked its target; the cards landed), that card's key.
   // `copyCards` is what each was last drawn as: its key, count, box, things.
   const copyCards = useRef(new Map<string, { n: number; box: Box; things: readonly string[] }>());
-  // Spec 0083 (L2) -- the element each stack entry was last drawn on, by
+  // The element each stack entry was last drawn on, by
   // entry id (every member of an "xN" card too): when the entry leading a
   // card of identical triggers resolves, the next one takes the card over
   // -- the same element, never a new card popping in at full strength.
@@ -1186,14 +1185,14 @@ export function Board({
     return out;
   }, [stack, copying]);
   const keyOf = (s: StackView) => renderKeys.get(s.id) ?? s.key ?? s.id;
-  // Spec 0082 -- copies still peeling onto their card: not drawn on it yet.
+  // Copies still peeling onto their card: not drawn on it yet.
   const peeling = useRef(new Set<string>());
-  // Spec 0079 (Q3 B): every entry an "xN" card stood for was seen -- the
+  // Every entry an "xN" card stood for was seen -- the
   // next of a storm's copies leading the card is no new card.
   const seenStack = previous.current
     ? new Set(previous.current.stack.flatMap((was) => [was.s.id, ...(was.s.members ?? [])]))
     : null;
-  // Spec 0184 (E5 A) -- an entry left the stack with this stack (kept for
+  // An entry left the stack with this stack (kept for
   // every render of it, so the wait is not dropped by a re-render).
   const stackSeen = useRef<{ stack: typeof stack; left: boolean }>({ stack, left: false });
   if (stackSeen.current.stack !== stack) {
@@ -1206,16 +1205,16 @@ export function Board({
   const stackLeftNow = stackSeen.current.left;
   const freshOnStack = (s: StackView) =>
     seenStack !== null && !seenStack.has(s.id) && s.id !== hiddenStack && !quietStack?.has(s.id);
-  // Spec 0084 -- an ability whose card left the table as it was played (a
+  // An ability whose card left the table as it was played (a
   // Treasure, a Clue, a fetch land sacrificed to pay for it; Karn going to
   // 0 loyalty) lifts off where that card was, as it goes: never fades in at
   // the stack spot.
-  // Spec 0086, Amendment 1 -- a trigger whose card is not on the table but
+  // A trigger whose card is not on the table but
   // drawn in the rail rises from its picture there: the monarch's draw from
   // the crown, the initiative's venture, a dungeon room's, an emblem's: each
   // from its tile on the player's plate (marked data-rise-from).
   const railBox = (s: StackView): Box | undefined => {
-    // Spec 0087 -- and an ability or trigger of a card in a pile: from the
+    // And an ability or trigger of a card in a pile: from the
     // card in its fan, else from its pile's tile (riseFrom "pile:...").
     if (
       (s.kind !== "trigger" && s.kind !== "ability") ||
@@ -1253,7 +1252,7 @@ export function Board({
       z: 0,
     };
   };
-  // Spec 0087 -- and a card standing in a fan (now, or on the board before).
+  // And a card standing in a fan (now, or on the board before).
   const sourceBox = (id: string): Box | undefined =>
     positions.get(id)?.box ?? previous.current?.at.get(id)?.box ?? fanBox(id);
   for (const s of stack ?? []) {
@@ -1270,7 +1269,7 @@ export function Board({
       rose.current.add(s.id);
   }
   // A cast card that has just landed: its stack card is shown whole at
-  // once under the flight (spec 0174; spec 0216: the slot no longer eases
+  // once under the flight (the slot no longer eases
   // its opacity at all); its arrows wait for that too.
   const wasHidden = useRef<string | null>(null);
   const justLanded = wasHidden.current !== hiddenStack ? wasHidden.current : null;
@@ -1279,7 +1278,7 @@ export function Board({
     s.id === justLanded ||
     freshOnStack(s) ||
     (arriving.current.get(s.id) ?? 0) > performance.now();
-  // Spec 0105 -- the top of the stack resting (nobody can answer it): the
+  // The top of the stack resting (nobody can answer it): the
   // ring on its corner empties from the moment its card has landed on this
   // screen until `rest.ms` after the board that said so arrived -- one CSS
   // animation of that length. The card itself leaves with the next board
@@ -1288,7 +1287,7 @@ export function Board({
   // with its rest; `restLanded`: when it had landed.
   const restSeen = useRef(new Map<string, number>());
   const restLanded = useRef(new Map<string, number>());
-  // Spec 0120 (D10) -- after a pause the rest runs again, whole: from when the game went on.
+  // After a pause the rest runs again, whole: from when the game went on.
   const restAgain = useRef<{ epoch: number; at: number }>({ epoch: restPause.epoch, at: 0 });
   if (restAgain.current.epoch !== restPause.epoch)
     restAgain.current = { epoch: restPause.epoch, at: performance.now() };
@@ -1317,7 +1316,7 @@ export function Board({
     }
     return Math.max(0, s.rest.ms - (landed - seen));
   };
-  // Spec 0174 (Gate 7a E0 0.2) -- the front card still on its way: the
+  // (Gate 7a E0 0.2) the front card still on its way: the
   // response countdown waits for it (GameScreen `counting`), told before
   // this frame is painted, so no ring is drawn for it while it is unseen.
   const frontCard = stack?.[0];
@@ -1341,7 +1340,7 @@ export function Board({
     const was = wasHidden.current;
     wasHidden.current = hiddenStack;
     if (!was || was === hiddenStack) return;
-    // Spec 0088 (Q1 A) -- the spell landed: its cascade trigger lifts off it now.
+    // The spell landed: its cascade trigger lifts off it now.
     const lifts = afterLanding.current.get(was) ?? [];
     afterLanding.current.delete(was);
     for (const lift of lifts) lift();
@@ -1359,13 +1358,12 @@ export function Board({
     if (fading) void fading.finished.then(done, done);
   }, [hiddenStack]);
   // Damage, once per wave. Declared before the stack's and the movement
-  // effects, so what arrives in the same update waits for the fights (spec
-  // 0086: a trigger the hit caused -- the monarch's, a "deals combat damage"
+  // effects, so what arrives in the same update waits for the fights
+  // (a trigger the hit caused -- the monarch's, a "deals combat damage"
   // trigger -- rises only once that hit has landed).
-  // Phase 10 A-13 (owner
-  // 2026-11-06, Amendment 15): a combat damage step's damage plays one fight
+  // The owner's choice: a combat damage step's damage plays one fight
   // at a time (fights.ts) -- the game says who fought whom; anything else
-  // (a spell) cracks what it hit (spec 0083) and the amount rises there.
+  // (a spell) cracks what it hit and the amount rises there.
   useLayoutEffect(() => {
     if (!result || !damage || damage.key === wave.current?.key) return;
     return playDamage({
@@ -1429,7 +1427,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
   }, [stack, copying]);
 
-  // Spec 0082 (owner C) -- a creature that enters prepared (or becomes
+  // (owner C) a creature that enters prepared (or becomes
   // prepared): it pulses gold and the gold square with its spell's picture
   // settles on it (0076's grow), once it has arrived. Nothing goes to the
   // exile pile. Reduce motion: the square is simply there.
@@ -1462,7 +1460,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [battlefield]);
 
-  // Spec 0077 (owner 2026-11-12, canvas life-1112) -- every life change
+  // (owner 2026-11-12, canvas life-1112) every life change
   // that is not combat's (combat's play with the fights above), once per
   // round: damage and loss look alike (A · Impact: the shield shakes, a
   // crack flashes, a red "−N" rises), a gain rises green with a soft glow,
@@ -1490,13 +1488,13 @@ export function Board({
   }, [life, result]);
   useEffect(() => () => lifeClock.current?.cancel(), []);
 
-  // Spec 0083 (14 C, owner) -- day becoming night (or back): a short, light
+  // The owner's choice: day becoming night (or back): a short, light
   // wash crosses the table -- blue dusk for night, gold dawn for day -- and
   // fades (the turn ladder's medallion says which it is now). Not the first
   // day or night a daybound card makes: only a change.
   const dayWas = useRef(dayTime);
   const [wash, setWash] = useState<{ key: number; to: "day" | "night" } | null>(null);
-  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its animation ran.
+  // (F-LAY-14) gone in its time, whether or not its animation ran.
   useGoneAfter(wash, WASH_MS, setWash);
   useLayoutEffect(() => {
     const was = dayWas.current;
@@ -1505,7 +1503,7 @@ export function Board({
     setWash({ key: performance.now(), to: dayTime === "night" ? "night" : "day" });
   }, [dayTime]);
 
-  // Spec 0083 (17, owner) -- identical replacement effects applied without a
+  // The owner's choice: identical replacement effects applied without a
   // question (two Leylines of the Void exiling a card): no words; their
   // permanents pulse gold as the card moves.
   const pulseSeen = useRef<string | null>(null);
@@ -1524,7 +1522,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per pulse
   }, [pulse, result]);
 
-  // Spec 0083 (18 B) -- a split-second spell leaving the stack (it
+  // A split-second spell leaving the stack (it
   // resolved): its gold ring lifts, fading where it was, as the card glows
   // and goes; the dimmed hand brightens with it (CSS, the board's
   // data-split-second).
@@ -1558,7 +1556,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
   }, [stack]);
 
-  // Spec 0078 (owner 2026-11-12, canvas pt-1112) -- a permanent's number
+  // (owner 2026-11-12, canvas pt-1112) a permanent's number
   // and badges changing (sizeTicks.ts), once per round, all on one clock on
   // the board so a click hurries it (A-00): together (an Anthem's creatures
   // all at once, 4 A), when the resolving spell's beam lands on it (a
@@ -1589,10 +1587,10 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per round
   }, [sizes0078, result]);
 
-  // Spec 0085 (owner 2026-11-13, canvas gaps-marks-1113) -- marks and held
+  // (owner 2026-11-13, canvas gaps-marks-1113) marks and held
   // cards changing, once per board, on the board's clock (a click hurries
   // them, A-00). A mark a permanent did not have grows in place in its tile
-  // (spec 0254 item 7; spec 0085's riser rose off the card in a gold square):
+  // (spec 0085's riser rose off the card in a gold square):
   // all its new marks together, several cards a beat apart (Heroic
   // Intervention's three at once). It starts with the round's number changes: when the
   // resolving spell's beam lands (after any fights). A mark that ends shrinks
@@ -1600,7 +1598,7 @@ export function Board({
   // gone into exile, with a glow, and the holder glows. A card new to the
   // table simply wears its marks. Reduce motion: they are simply there.
   const marksThen = useRef<Map<string, { marks: CardMark[]; holding: string[] }> | null>(null);
-  /** Spec 0085 -- cards whose holder has gone, still in exile: they glow when they come out. */
+  /** Cards whose holder has gone, still in exile: they glow when they come out. */
   const freed = useRef(new Set<string>());
   useLayoutEffect(() => {
     return playGoneMarks({
@@ -1627,13 +1625,13 @@ export function Board({
   );
 
   /**
-   * Phase 10 A-13 -- play a combat damage step's fights, after any still
+   * Play a combat damage step's fights, after any still
    * playing (`hold`). Every part is an animation on the board's clock -- the
    * fighters' moves (on their cards, so their places can hold or Glide on
    * their own), the dimming, the slash marks and numbers -- so a
    * click hurries all of it together and nothing waits on a timer.
    */
-  /** Spec 0101 -- a square on a drawn card ([selector] inside it) pulses once at [delay] (0085's why-pulse). */
+  /** A square on a drawn card ([selector] inside it) pulses once at [delay] (0085's why-pulse). */
   function pulseSquare(
     item: string,
     selector: string,
@@ -1647,7 +1645,7 @@ export function Board({
   }
 
   /**
-   * Spec 0101, item 3 (combat Q1 A) -- each combat square pops as it works:
+   * (combat Q1 A) each combat square pops as it works:
    * first strike (and double strike) as the first-strike damage lands,
    * deathtouch with its deathtouch hit, lifelink as the life rises, trample
    * as a blocked attacker's damage reaches the player. Read from the damage
@@ -1679,7 +1677,7 @@ export function Board({
           for (const id of from) pop(id, "deathtouch", strike.at);
         }
       }
-      // Spec 0107 -- trample pops as the attacker, past its blockers, reaches
+      // Trample pops as the attacker, past its blockers, reaches
       // the shield (or what it attacks): the carry-on's hit, not the blocker's.
       if (fight.carry) pop(fight.attacker, "trample", fight.carry.at);
       for (const gain of fight.gains) for (const id of fighters) pop(id, "lifelink", gain.at);
@@ -1693,7 +1691,7 @@ export function Board({
     lifeOf: (seat: number) => Point,
     g: Geometry,
     /**
-     * Spec 0084: false for a fight or bite spell -- each card's
+     * False for a fight or bite spell -- each card's
      * power/toughness changes as its blow lands.
      */
     combatStep = true,
@@ -1727,7 +1725,7 @@ export function Board({
     });
   }
 
-  // Spec 0101, row 6 (combat Q6 v3; Decided 2) -- ward. As a ward trigger
+  // (combat Q6 v3; Decided 2) ward. As a ward trigger
   // rises onto the stack (`ward`: the game's keyword origin), its creature's
   // ward square flares and a ring pulses out from it; as the trigger leaves,
   // the square flares again, and when it countered the spell (`left`, by the
@@ -1765,7 +1763,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [stack, result]);
 
-  // Spec 0125, item 1 (owner 2026-11-27, "At the refusal") -- a lone block
+  // (owner 2026-11-27, "At the refusal") a lone block
   // the game refused because the attacker has menace: the attacker's menace
   // square pops (0101's combat pulse), on both screens, once per board. The
   // block stays where the defender put it (nothing moves). Reduce motion:
@@ -1784,7 +1782,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [moments]);
 
-  // Spec 0080 (owner 2026-11-12, canvas survive-1112) -- once per update:
+  // (owner 2026-11-12, canvas survive-1112) once per update:
   // a regeneration shield breaking instead of its card (Q3 B), the hex dome
   // round an indestructible card something tried to destroy (Q4b F1: a
   // Wrath, a Murder; a lethal fight plays its dome with the blow, above),
@@ -1812,7 +1810,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per update
   }, [survive, result]);
 
-  // Spec 0091 -- read as each update's movements start.
+  // Read as each update's movements start.
   const castCoverRef = useRef(castCover);
   castCoverRef.current = castCover;
   const castCoverSeenRef = useRef(castCoverSeen);
@@ -1832,7 +1830,7 @@ export function Board({
       for (const id of item.ids) now.set(id, { box: item.box, origin: item.origin });
       drawn.set(item.id, item.drawn);
     }
-    // Phase 10 A-17 -- every attached card's tab, now.
+    // Every attached card's tab, now.
     const tabs = new Map<string, Tab>();
     for (const slot of result.slots) {
       slot.attached.forEach((id, i) => {
@@ -1863,10 +1861,10 @@ export function Board({
     const resized =
       before !== null && (before.viewport.width !== g.width || before.viewport.height !== g.height);
     const still = reducedMotion();
-    // Phase 10 A-13: while fights play, everything else that moves waits for
+    // While fights play, everything else that moves waits for
     // them (held where it was), then goes -- the survivors home with the rest.
     let hold = still ? 0 : holdLeft();
-    // Phase 10 A-11/A-12: who attacks and who blocks, now.
+    // Who attacks and who blocks, now.
     const roles = new Map<string, "attack" | "block">();
     for (const item of items) {
       const card = byId.get(item.id);
@@ -1877,7 +1875,7 @@ export function Board({
     // slower than a Glide, each a beat after the one before.
     let stepping = 0;
     let facing = 0;
-    // Spec 0084 (6 B, "Power flows in") -- a permanent that became a
+    // (6 B, "Power flows in") a permanent that became a
     // creature (a vehicle crewed, Mutavault animated), or stopped being one
     // at the turn's end: the game's kind says so. Gold motes run from what
     // made it alive (the creatures that crewed it, or its own ability's stack
@@ -1944,7 +1942,7 @@ export function Board({
     };
 
     if (resized && cardsRef.current) {
-      // Spec 0256 (item 9): a card on its way goes on from where it is drawn to
+      // A card on its way goes on from where it is drawn to
       // its place in the new size, in the time it had left.
       const { cardW, cardH } = geometry(before.viewport);
       for (const item of items) {
@@ -1978,7 +1976,7 @@ export function Board({
       delete cardsRef.current.dataset.instant;
     }
 
-    // Spec 0102, item 1 -- the game restarted: the sweep alone. The table now
+    // The game restarted: the sweep alone. The table now
     // drawn is the empty one between the games; nothing on it is compared
     // with game 1's (ids are kept across a restart).
     const restartNow = restart !== null && playedRestart.current !== restart.key;
@@ -2002,10 +2000,10 @@ export function Board({
       const key = restart.key;
       timers.current.push(window.setTimeout(() => onRestartSwept?.(key), 0));
     } else if (before && !resized && !still) {
-      // Phase 10 A-14 (owner 2026-11-06, Amendment 17): back to a hand, onto
+      // The owner's choice: back to a hand, onto
       // or into a library -- "D · Lift and glide". Shuffled in, the riffle
       // once it has landed: one per destination, however many cards went
-      // there together. Spec 0075 (owner 2026-11-12): no word pill ("Back to
+      // there together. The owner's choice: no word pill ("Back to
       // your hand", "On top of Bob's library") -- the report window explains
       // it, to the player it happened to.
       const returning: ReturnMark[] = [];
@@ -2014,7 +2012,7 @@ export function Board({
         id: string,
         ret: Return,
         delay: number,
-        // Spec 0074: out of a graveyard, it lands after rising and being shown.
+        // Out of a graveyard, it lands after rising and being shown.
         ms = RETURN_MS,
       ) => {
         if (ret.zone !== "library" || ret.where !== "shuffled") return;
@@ -2121,7 +2119,7 @@ export function Board({
         backGhost,
       } = readHands(update, { hold });
 
-      // Spec 0074 (owner 2026-11-12, canvas "grave-1112") -- discards, mills,
+      // (owner 2026-11-12, canvas "grave-1112") discards, mills,
       // and cards out of a graveyard or exile, each from where the game moved
       // it; after the spell that did it has glowed (it leaves at RESOLVE_MS).
       const graveGhosts: Ghost[] = [];
@@ -2253,7 +2251,7 @@ export function Board({
         markIn,
         spark,
       } = readTokensMade(update, { hold });
-      // Spec 0123 (P11-A2) -- when a library's first drawn card lifts off:
+      // When a library's first drawn card lifts off:
       // after the spell that did it has glowed, and after this board's mill
       // stream off that library (its cards counted by the mill above).
       const drawn0 = new Map<string, number>();
@@ -2344,7 +2342,7 @@ export function Board({
       const { umbrasGoing } = playLeavingTabs(update, { leaving });
       playDeaths(update, { leaving, umbrasGoing, hold });
       if (leaving.length + joins.length > 0) setGhosts((list) => [...list, ...joins, ...leaving]);
-      // Spec 0078, item 4 -- the shrinking dead count down on a clock of
+      // The shrinking dead count down on a clock of
       // their own on the board (a click hurries it with their shatter).
       if (shrinks.length > 0 && ref.current && typeof ref.current.animate === "function") {
         const length = sizesLength(shrinks) + 50;
@@ -2361,7 +2359,7 @@ export function Board({
         clock.onfinish = over;
         clock.oncancel = over;
       }
-      // Spec 0073 -- each pile's number, as the cards joining it land and the
+      // Each pile's number, as the cards joining it land and the
       // cards leaving it lift off: the number it showed, then each change at
       // its moment (popping), on the board's animation clock (a click hurries
       // it with the cards).
@@ -2382,7 +2380,7 @@ export function Board({
         const element = elements.current.get(lead);
         if (element && changes.some((c) => c.at > 0)) tickBadge(element, then.length, changes);
       }
-      // Spec 0089 (Q5 B) -- each wave of tokens lands with its own rising
+      // Each wave of tokens lands with its own rising
       // "+8" (or the rest) beside the pile it joins.
       const waveNumbers: FightMark[] = [];
       waves(made.length).forEach((size, w) => {
@@ -2407,7 +2405,7 @@ export function Board({
             { offset: 0.7, opacity: 1, transform: `translate(-50%, calc(-50% - ${21 * k}px))` },
             { offset: 1, opacity: 0, transform: `translate(-50%, calc(-50% - ${30 * k}px))` },
           ],
-          duration: T[1100], // not paced: a number to read (spec 0106)
+          duration: T[1100], // not paced: a number to read
           delay: madeAt(w * 8) + TOKEN_MS + WAVE_NUMBER_AT,
           text: `+${size}`,
           of: first,
@@ -2415,7 +2413,7 @@ export function Board({
       });
       if (waveNumbers.length > 0) setMarks((list) => [...list, ...waveNumbers]);
 
-      // Spec 0028 — a stack object that resolved (or was countered) glows,
+      // A stack object that resolved (or was countered) glows,
       // its spark runs to what it targeted, then it leaves: a spell to its
       // owner's graveyard, an ability into the permanent it came from. A
       // permanent spell flies onto the table instead (the arrivals above).
@@ -2423,16 +2421,16 @@ export function Board({
       const sparks: Effect[] = [];
       const gone: Ghost[] = [];
       const struck: Strike[] = [];
-      /** Spec 0079: the fizzled spells' beams finding nothing. */
+      /** The fizzled spells' beams finding nothing. */
       const fizzles: Fizzle[] = [];
-      /** Spec 0080: the pale shield in front of a target that could no longer be chosen. */
+      /** The pale shield in front of a target that could no longer be chosen. */
       const fizzleWards: FightMark[] = [];
-      // Spec 0084: a fight or bite spell resolves and goes to its graveyard
+      // A fight or bite spell resolves and goes to its graveyard
       // before its fight plays (the canvas's), never held on the stack
       // through it; everything else still waits for the fights.
       const fightsHold = hold;
       if (spellFight.current && spellFight.current === fightClock.current) hold = 0;
-      // Spec 0091 Amendment 1 -- the held casting card is flying onto it.
+      // The held casting card is flying onto it.
       const landing = landingRef.current;
       if (landing && before.stack.some((e) => e.s.id === landing.id)) {
         hold = Math.max(hold, landing.ms);
@@ -2473,19 +2471,19 @@ export function Board({
             Math.abs(at.y - (ghost.to.y + ghost.to.h / 2)) < 1,
         )?.[0];
         if (!tile) continue;
-        // Spec 0099 (Q2a, Q2c) -- a card now in that pile (a creature that
+        // A card now in that pile (a creature that
         // died, one paid as a cost) is counted as it lands even when nothing
         // else lands there: the number waits for it, and the fan's card
         // rises after it (`landed` below). A token is gone, never counted.
         if (before.cards.get(ghost.id)?.token === true) continue;
-        // Spec 0099 Amendment 1 -- a spell's ghost carries the stack's id;
+        // A spell's ghost carries the stack's id;
         // it is counted by its card.
         if (!ticks.has(tile) && !pileCards?.has(ghost.card ?? ghost.id)) continue;
         const lead = ghost.fate ? fateMs(ghost.fate) + (ghost.peel ? PEEL_MS : 0) : 0;
         tick(tile, ghost.delay + lead + MOVE_MS, 1);
       }
       playTicks(update, { ticks });
-      // Spec 0106 Amendment 1 (owner 2026-11-19) -- what an EARLIER board is
+      // The owner's choice: what an EARLIER board is
       // still bringing to a tile (Glimpse's ten-card mill, its cards still
       // flying when the board that makes them usable arrives): how long
       // until its last card lands there, on the tile's own count-up run.
@@ -2495,7 +2493,7 @@ export function Board({
         const last = Math.max(0, ...run.changes.map((c) => c.at));
         return Math.max(0, last - Number(run.run.currentTime ?? 0));
       };
-      // Spec 0087 -- the fans, once per board: what this board brings
+      // The fans, once per board: what this board brings
       // (pileFan.ts says which cards, Board draws them at rest).
       if (fanWas.current.fans !== fans)
         playFans({
@@ -2556,7 +2554,7 @@ export function Board({
     }
 
     if (fanWas.current.fans !== fans) {
-      // Spec 0087 -- what each fan card looked like and where it stood, for
+      // What each fan card looked like and where it stood, for
       // the next board: a card that leaves the fan into its tile is that
       // look, sinking; one cast from it rises from that place.
       const clones = new Map<string, HTMLElement>();
@@ -2640,7 +2638,7 @@ export function Board({
     sizes0078,
   ]);
 
-  // Phase 10 A-00 (owner, at lock and on the canvas): the player acts while
+  // (owner, at lock and on the canvas) the player acts while
   // cards move -- a click, a key -- and what is moving finishes in a tenth
   // of a second. Never a snap, never a wait.
   useEffect(() => {
@@ -2655,13 +2653,13 @@ export function Board({
     };
   }, []);
 
-  // Spec 0063 -- a line that goes (the pointer leaves an attacker, a spell
+  // A line that goes (the pointer leaves an attacker, a spell
   // resolves) fades out over LINE_OUT_MS instead of vanishing: after each
   // drawing, a copy of every line drawn is kept; one no longer drawn is
   // put back, fading, outside React's lines (with reduced motion asked
   // for, it just goes).
   const linesRef = useRef<SVGSVGElement>(null);
-  // Spec 0170 -- the aiming beam (AimPointer) draws into the one arrow SVG,
+  // The aiming beam (AimPointer) draws into the one arrow SVG,
   // in this group over the settled lines: one drawing, one level.
   const [aimLayer, setAimLayer] = useState<SVGGElement | null>(null);
   const leavingRef = useRef<SVGGElement>(null);
@@ -2692,11 +2690,11 @@ export function Board({
     lastLines.current = now;
   });
 
-  // Spec 0090 (2, 3) -- after every drawing, and after every other effect has
+  // After every drawing, and after every other effect has
   // started its animations: each glow layer plays its card's movements; the
   // flyers bob in step (more than FLY_SYNC_AT), or not at all while the tab
   // is hidden. Once more on the next frame, for anything started late.
-  // Spec 0095: only the cards that started moving (followStarted); the
+  // Only the cards that started moving (followStarted); the
   // next frame's look does nothing when nothing started since.
   const bobRoot = useRef<Element | null>(null);
   useLayoutEffect(() => {
@@ -2725,7 +2723,7 @@ export function Board({
     };
   }, []);
 
-  // P11-C4 -- "where is it", for the game screen's overlay (a spell cast
+  // "where is it", for the game screen's overlay (a spell cast
   // flies there, mana balls leave from there): one function while none of
   // what it reads changed, so the overlay's parts are not drawn again when
   // only the board's own marks or ghosts did.
@@ -2746,7 +2744,7 @@ export function Board({
       if (!box) continue;
       for (const id of [w.id, ...(w.members ?? [])]) waitAt.set(id, box);
     }
-    // Spec 0094 -- a hand card pointed at is "where" its reading card
+    // A hand card pointed at is "where" its reading card
     // is: a card cast from there rises from it.
     return (id: string): Box | null =>
       (reading?.id === id ? reading.box : null) ??
@@ -2761,16 +2759,15 @@ export function Board({
 
   if (!result) return <div ref={ref} className="bf-board" data-testid="battlefield" />;
   const g = result.geometry;
-  // Spec 0083 (18 B) -- whose hand a split-second spell locks: the side that
+  // Whose hand a split-second spell locks: the side that
   // did not cast it.
   const splitEntry = (stack ?? []).find((s) => s.splitSecond);
   const splitLock = splitEntry ? (splitEntry.seat === viewerSeat ? "opponent" : "viewer") : null;
   const where = anchors(g);
   const sizes = effectSizes(g);
 
-  // The lines (AMENDMENT 7): every end is a drawn object or a rail point.
-  // Spec 0066 (A · Soft arc, replacing spec 0063's ride along the middle):
-  // every arrow is one smooth curve that rises off the table and comes
+  // The lines: every end is a drawn object or a rail point.
+  // (A · Soft arc, replacing spec 0063's ride along the middle) every arrow is one smooth curve that rises off the table and comes
   // down onto the top of what it points at. An attack leaves its
   // attacker's edge facing the middle (on its frame, never inside its
   // picture); a stack card's arrow leaves its stud.
@@ -2782,7 +2779,7 @@ export function Board({
   };
   // A life circle: the arc stops a hair off its rim, never over the total.
   const lifeR = LIFE_R * g.height;
-  // Spec 0066: never across a player's picture, name or tiles.
+  // Never across a player's picture, name or tiles.
   const plates = plateRects(g);
   const onto = (
     from: Port | null,
@@ -2791,7 +2788,7 @@ export function Board({
     fromCard?: Box,
   ): Route | null => {
     if (!from) return null;
-    // Spec 0069, item 3 -- a spell at a player: the beam onto that player's
+    // A spell at a player: the beam onto that player's
     // life shield, one gentle arc from the stack card's best edge.
     if ("player" in to && fromCard)
       return beamToBanner(fromCard, playerPoint(to.player, viewerSeat, where), lifeR + gap);
@@ -2816,10 +2813,10 @@ export function Board({
     ].map((el) => el.getBoundingClientRect());
     return boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
   };
-  // Spec 0245 -- every entry has its box; past what fits the strips roll.
+  // Every entry has its box; past what fits the strips roll.
   const places = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh);
   const spot = places.boxes;
-  // Spec 0082 -- the copies on their way, each card beside the entry it
+  // The copies on their way, each card beside the entry it
   // copies; every copy on it (and the card) answers to "where is it".
   const waitingAt = waitingBoxes(copying, stack ?? [], spot);
   const waitingBox = new Map<string, Box>();
@@ -2856,7 +2853,7 @@ export function Board({
         ...(aim ? { aim } : {}),
       });
   };
-  // Spec 0069 -- where a pointer's ripple is: round a player's life shield
+  // Where a pointer's ripple is: round a player's life shield
   // (never over the number); on a card, on its picture.
   const aimOf = (to: TargetRef, route: Route | null): { at: Point; r: number } | undefined => {
     if (!route) return undefined;
@@ -2866,21 +2863,21 @@ export function Board({
     if (!p) return undefined;
     return { at: pointOn(p.box, p.origin, 0.5, 0.42), r: g.cardH * 0.1 };
   };
-  // Spec 0037 — a blocked attacker hits its blockers, not the player.
-  // Phase 10 A-12: a blocker standing facing its attacker needs no block
+  // A blocked attacker hits its blockers, not the player.
+  // A blocker standing facing its attacker needs no block
   // line to it (one blocking several has lines to the others).
   const blockedIds = new Set((combat?.blocks ?? []).map((b) => b.attacker));
   const faced = new Map<string, string>();
   for (const slot of result?.slots ?? []) {
     if (slot.faces) for (const id of slot.ids) faced.set(id, slot.faces);
   }
-  // Spec 0254, items 1-2 (Decision 120) -- ONE fire arrow per place
+  // The owner's choice: ONE fire arrow per place
   // attacked, from every unblocked attacker going there (one stud each, a
-  // pile one card), their lines joined into one with one head. Spec 0066,
-  // item 4: a blocked one has none -- its fights are tied by the blue tether
-  // (spec 0188). It shows as the attack is declared, then fades; pointing at
-  // (focusing, tapping) one of its attackers shows it again (spec 0059 item
-  // 9). Spec 0069: an attack at a planeswalker or battle shows all the time
+  // pile one card), their lines joined into one with one head.
+  // A blocked one has none -- its fights are tied by the blue tether
+  // . It shows as the attack is declared, then fades; pointing at
+  // (focusing, tapping) one of its attackers shows it again
+  // . An attack at a planeswalker or battle shows all the time
   // -- it is the unusual one, and the count at the player does not cover it.
   const strikeNow = performance.now();
   const groups = new Map<string, { to: TargetRef; ids: string[] }>();
@@ -2923,9 +2920,9 @@ export function Board({
       fire,
     });
   }
-  // Spec 0186 (Decision 51 D8b) -- each blocked attacker is tied to the
-  // blockers standing in line with it (Phase 10 A-12); since spec 0188
-  // (Decision 56) by a blue tether (below), which replaced 0186's clasp and
+  // (Decision 51 D8b) each blocked attacker is tied to the
+  // blockers standing in line with it; since spec 0188
+  // (the owner's choice) by a blue tether (below), which replaced 0186's clasp and
   // spec 0069's shield-and-swords marks. Gone when combat ends. A blocker not
   // in line with its attacker (one blocking several) keeps its block line.
   const lined = new Map<string, string[]>();
@@ -2957,20 +2954,20 @@ export function Board({
     const xs = [0, 1].map((fx) => pointOn(p.box, p.origin, fx, 0.5).x);
     return { x0: Math.min(...xs), x1: Math.max(...xs) };
   };
-  // Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether of each fight: a
+  // The owner's choice: the blue tether of each fight: a
   // short blue line from the foot of each blocker curving to its attacker,
   // the lines of one fight meeting at one small blue shield in the gap just
   // above the attacker. The shield sits in the gap, touching neither card
   // (never a name, never a bottom line). Same for one, two or three
   // blockers, either side.
   const blockTethers = tethersOf({ lined, bounds, g, edgeYAt, drawn });
-  // Spec 0043: every object, a "×9" card counting nine.
-  // Spec 0086, Amendment 3 (owner 2026-11-14) -- the Next label tells only
+  // Every object, a "×9" card counting nine.
+  // The owner's choice: the Next label tells only
   // the cards that have landed there: one still held for the
   // fights, rising out of its card or sliding in is not "next" yet. Its
   // words come when it lands (a click hurries its arrival, and so them).
   const landed = (stack ?? []).filter((s) => !stackWaiting(s));
-  // Spec 0181 (E3 A, E4 a) -- the stack's words: who is who, what is what.
+  // The stack's words: who is who, what is what.
   const speaker: Speaker = {
     viewerSeat,
     viewerName,
@@ -2984,7 +2981,7 @@ export function Board({
     const pile = piled?.get(id);
     return pile ? { name: pile.faceDown ? "a face-down card" : pile.name, seat: pile.seat } : null;
   };
-  // Spec 0245 (Decision 107 S8) -- past what fits even as name bars (spec 0181
+  // The owner's choice: past what fits even as name bars (spec 0181
   // counted them, "+N"): an arrow mark at each end that has more, its count on
   // it, gold when one of them can be chosen, ringed when one is aimed at.
   const rollMarks = (["above", "below"] as const).flatMap((side) => {
@@ -3017,7 +3014,7 @@ export function Board({
   });
   const focus = stackFocus(stack, pointedOnStack ?? pointedStack);
   const shown = (stack ?? []).filter((s) => s.id === focus);
-  // Spec 0100, item 5 -- the cards the focused entry aims at in a pile,
+  // The cards the focused entry aims at in a pile,
   // peeking out of their tiles (face up only), with their corners.
   const peeking = shown
     .filter((s) => !stackWaiting(s))
@@ -3032,8 +3029,8 @@ export function Board({
         return [{ card, side, theirs: s.seat !== undefined && s.seat !== viewerSeat }];
       }),
     );
-  // Side by side, past that side's fan (spec 0256); the front spell's
-  // graveyard targets beside it instead (spec 0258 item 6).
+  // Side by side, past that side's fan; the front spell's
+  // graveyard targets beside it instead.
   const beside = withSpellBoxes(g, (stack ?? []).length, withSpell.length);
   const inStrip = peeking.filter((p) => !withSpell.includes(p.card.id));
   // (They stand by the front spell while another item is pointed at too.)
@@ -3057,14 +3054,14 @@ export function Board({
     const box = peekBox(p.side, taken, fans.filter((c) => c.side === p.side).length, g);
     return { ...p, tile, box, label: undefined };
   });
-  // Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- no beam from a stack
+  // The owner's choice: no beam from a stack
   // card to what it targets (spec 0069's look, every item's since spec
   // 0181): its targets wear the pointer instead (TargetPointer, `targeted`),
   // and the words under the stack say what it aims at. So no stud either
-  // (spec 0066 item 2: where the beams left). Kicked, overloaded and evoked
+  // (where the beams left). Kicked, overloaded and evoked
   // are said in the stack card's close-up (SpellMarks' words); a share of
   // divided damage stands beside its target's pointer.
-  // Spec 0082 -- a card of copies on its way aims from where it waits,
+  // A card of copies on its way aims from where it waits,
   // once it has peeled on (the target being picked shows no line yet).
   for (const w of copying) {
     const box = waitingAt.get(w.id);
@@ -3079,10 +3076,10 @@ export function Board({
       add("target", w.id, refKey(t), route, aimOf(t, route));
     }
   }
-  // Spec 0189 (Decision 61) -- no thread back to the permanent it came from
-  // (specs 0028, 0066, 0181c): pointing at the stack card lights that card.
+  // The owner's choice: no thread back to the permanent it came from
+  // : pointing at the stack card lights that card.
   const lines = [...byKey.values()];
-  // Spec 0063 (R2) -- each player attacked by unblocked attackers: how many.
+  // Each player attacked by unblocked attackers: how many.
   const underAttack: { seat: number; at: Point; count: number; hot: boolean }[] = [];
   for (const a of combat?.attackers ?? []) {
     if (blockedIds.has(a.id) || !("player" in a.target)) continue;
@@ -3101,10 +3098,10 @@ export function Board({
       ref={ref}
       className={`bf-board${veilHand ? " bf-veil-hand" : ""}`}
       data-testid="battlefield"
-      // Spec 0083 (18 B) -- a split-second spell on the stack: the other
+      // A split-second spell on the stack: the other
       // player's hand dims (battlefield.css) until it resolves.
       data-split-second={splitLock ?? undefined}
-      // Spec 0245 -- the wheel anywhere over the stack (its cards, their
+      // The wheel anywhere over the stack (its cards, their
       // badges, the marks); and the click that ends a drag chooses nothing.
       onWheel={(event) => {
         if (places.above + places.below > 0 && overStack(event.clientX, event.clientY))
@@ -3119,7 +3116,7 @@ export function Board({
     >
       <div className="bf-felt-edge" style={{ width: g.play.w }} />
       {wash && (
-        // Spec 0083 (14 C) -- the dusk or dawn wash, across the table.
+        // The dusk or dawn wash, across the table.
         <div
           key={wash.key}
           className={`bf-wash bf-wash-${wash.to}`}
@@ -3145,7 +3142,7 @@ export function Board({
         }}
       >
         {rail}
-        {/* Spec 0256 item 1 -- what resolves next, under the act button. */}
+        {/* What resolves next, under the act button. */}
         {landed[0] && <NextLabel {...nextSaid(landed[0], nameOfTarget, speaker)} />}
       </aside>
       {top && (
@@ -3169,13 +3166,13 @@ export function Board({
         className={`bf-cards${asking ? " bf-asking" : ""}`}
         style={{
           ["--card-h" as string]: `${g.cardH}px`,
-          // Spec 0168 (Q5 A) -- the table's size against a 1080-high screen:
+          // The table's size against a 1080-high screen:
           // its faces (the stack's "cast by") are the standard size at 1080
           // and grow with it.
           ["--bf-table-scale" as string]: String(g.height / UI_BASE_HEIGHT),
           // CSS settles only what is not a journey (a hand card rising);
           // journeys are Glide, run by glide().
-          // Spec 0106 -- the canvas's time: the sheet paces it (--pa-pace), so
+          // The canvas's time: the sheet paces it (--pa-pace), so
           // reduce motion's pace of 1 (game.css) reaches it too.
           ["--move-ms" as string]: `${Math.round(SETTLE_MS / PACE)}ms`,
           ["--move-easing" as string]: SETTLE_EASING,
@@ -3197,11 +3194,11 @@ export function Board({
           </SlotView>
         ))}
         {reading && <ReadingCard reading={reading} />}
-        {/* Spec 0087 -- the cards you (or they) may still use from a pile, in
+        {/* The cards you (or they) may still use from a pile, in
             the fan beside that pile's plate. */}
         {fanViews({ fans, fanBoxesNow, act, artUrl })}
         {(splits ?? []).map((split) => {
-          // Spec 0107 -- on its attacker, as drawn now; spec 0256 (item 17): over its
+          // On its attacker, as drawn now; spec 0256 (item 17): over its
           // picture, no wider than it (its side tabs show), below the names of its line and
           // above its attack sign.
           const at = positions.get(split.attacker);
@@ -3233,7 +3230,7 @@ export function Board({
             onOpen={onFanMore ? (m) => onFanMore(m.side, m.zone) : undefined}
           />
         ))}
-        {/* Spec 0203 (Decision 72) -- a tax's pips at the foot of the
+        {/* The owner's choice: a tax's pips at the foot of the
             creature paid for: the coins go with their card (spec 0066). */}
         {payFoot && !!stackPay && stackPay.length > 0 && (
           <div
@@ -3259,11 +3256,11 @@ export function Board({
             (!!payCard && !!payHeld && payHeld.pips.length > 0 && !payLanded)) &&
           (() => {
             const pips = payCard && payHeld ? payHeld.pips : stackPay!;
-            // Spec 0062 -- an ability is on the stack only once it is paid:
-            // its pips stand where it will go. Spec 0184 (E7 b) -- an
+            // An ability is on the stack only once it is paid:
+            // its pips stand where it will go. An
             // activated ability: its own card there, paid like a spell at
             // ABILITY_PAY_SCALE; its stack card rises from here (payRise).
-            // Spec 0254 -- over a stack that is not empty too, where a spell
+            // Over a stack that is not empty too, where a spell
             // being cast waits (castingStackBox), never on another card.
             const paying = payCard;
             const box = paying
@@ -3355,7 +3352,7 @@ export function Board({
           payLanded,
           payHeld,
         })}
-        {/* Spec 0245 -- the arrow marks: how many are out of sight at each end;
+        {/* The arrow marks: how many are out of sight at each end;
             a click rolls there, as the wheel and a drag do. */}
         {rollMarks.map((m) => (
           <button
@@ -3379,7 +3376,7 @@ export function Board({
             {m.count} more
           </button>
         ))}
-        {/* Spec 0063 (R2): an attacked player's life circle glows, with
+        {/* An attacked player's life circle glows, with
             how many attack it; brighter while one of them is pointed at. */}
         {underAttack.map((u) => (
           <div
@@ -3416,7 +3413,7 @@ export function Board({
           className="bf-lines"
           width={g.width}
           height={g.height}
-          // Spec 0170 (Decision 21, place 2) -- the ONE arrow drawing, over
+          // The owner's choice (place 2): the ONE arrow drawing, over
           // every card: the table's, the stack's, the fans' and the hand's;
           // under the casting card, pop-outs, notices and every window. Spec
           // 0066's routing round the stack stays (it was "under the stack"
@@ -3429,15 +3426,15 @@ export function Board({
             </filter>
           </defs>
           {lineViews({ lines, sizes, g })}
-          {/* Spec 0188 (Decision 56) -- the blue tether of each fight: its
+          {/* The owner's choice: the blue tether of each fight: its
               lines under, its shield on top; pointing at one of its cards
               brightens it and dims the rest. */}
           {tetherViews({ blockTethers, aimed, drawn })}
-          {/* Spec 0063: a line that goes fades out here (never just vanishes). */}
+          {/* A line that goes fades out here (never just vanishes). */}
           <g ref={leavingRef} className="bf-lines-leaving" />
           <g ref={setAimLayer} className="bf-lines-aim" />
         </svg>
-        {/* A stack object is "where" its spot is: a spell cast flies there (spec 0044). */}
+        {/* A stack object is "where" its spot is: a spell cast flies there. */}
         <AimLayerContext.Provider value={aimLayer}>
           {overlay?.(overlayAt, g)}
         </AimLayerContext.Provider>

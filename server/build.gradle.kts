@@ -44,7 +44,7 @@ dependencies {
     implementation("io.ktor:ktor-server-auto-head-response-jvm:$ktorVersion")
     implementation("io.ktor:ktor-server-status-pages-jvm:$ktorVersion")
     implementation("io.ktor:ktor-server-cors-jvm:$ktorVersion")
-    // P11-E4: gzip for the built files and the JSON lists (HttpEfficiency.kt).
+    // Gzip for the built files and the JSON lists (HttpEfficiency.kt).
     implementation("io.ktor:ktor-server-compression-jvm:$ktorVersion")
     implementation("ch.qos.logback:logback-classic:$logbackVersion")
     // Not used directly: a constraint, so the transitive SLF4J API (logback,
@@ -72,7 +72,7 @@ dependencies {
     // thing in that specification to get subtly wrong.
     implementation("org.bouncycastle:bcprov-jdk18on:$bouncycastleVersion")
 
-    // Spec 0014 — the invitation email. Jakarta Mail (its Angus
+    // The invitation email. Jakarta Mail (its Angus
     // implementation) speaks SMTP to any ordinary email account; the
     // owner approved adding it 2026-10-25.
     implementation("org.eclipse.angus:angus-mail:$angusMailVersion")
@@ -92,7 +92,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:$testcontainersVersion")
 }
 
-// Spec 0130 step 2: compiled against, and tested on, Java 25 (the
+// Compiled against, and tested on, Java 25 (the
 // toolchain; gradle.properties says where Gradle finds it). The bytecode
 // stays Java 17's, like the worker's: Kotlin 1.9 can emit at most Java 21
 // bytecode and Kotlin 2.0 at most 22, so neither can say 25, and without
@@ -106,14 +106,14 @@ kotlin {
 tasks.withType<JavaCompile>().configureEach { options.release.set(17) }
 
 // The Forge pin comes from ONE file, shared with the Maven worker
-// build (§1.25). Generating a resource rather than hardcoding a
+// build. Generating a resource rather than hardcoding a
 // constant means the server and the worker cannot claim different
 // commits because someone edited one of them.
 val forgePin = Properties().apply {
     rootProject.file("forge-pin.properties").inputStream().use { load(it) }
 }
 
-// The app's release number lives in VERSION (spec 0152), not in the pin
+// The app's release number lives in VERSION, not in the pin
 // file: it changes every release, and the image build copies the pin file
 // in before downloading the libraries, so a version there made every
 // release re-download them (and rebuild the worker, which filters the same
@@ -210,7 +210,7 @@ tasks.test {
     useJUnitPlatform()
     testLogging { events("passed", "failed", "skipped") }
 
-    // Spec 0229: ErrorRepliesTest (and SessionsOffLoopTest) read the server's
+    // ErrorRepliesTest (and SessionsOffLoopTest) read the server's
     // source text, so the text is an input: a changed comment or sentence
     // must run them again, never come back from the build cache.
     inputs.dir("src/main/kotlin").withPropertyName("serverSource").withPathSensitivity(PathSensitivity.RELATIVE)
@@ -243,11 +243,11 @@ tasks.test {
     // 1.44 is supported by every engine we target (Docker 25+).
     systemProperty("api.version", "1.44")
 
-    // P11-E10 -- the Hall's measure (hall/HallMeasure.kt) runs only when
+    // The Hall's measure (hall/HallMeasure.kt) runs only when
     // asked: -PmeasureHall=0,500,2000 (the numbers of finished games).
     project.findProperty("measureHall")?.let { systemProperty("proxic.measure.hall", it.toString()) }
     project.findProperty("measureHallNumbers")?.let { systemProperty("proxic.measure.hall.numbers", it.toString()) }
-    // Spec 0136 -- the server's time per board (match/board/BoardMeasure.kt), only
+    // The server's time per board (match/board/BoardMeasure.kt), only
     // when asked: -PmeasureBoards=<a folder of Mechanics Lab traces>.
     project.findProperty("measureBoards")?.let { systemProperty("proxic.measure.boards", it.toString()) }
 
@@ -266,7 +266,7 @@ tasks.test {
         null -> Unit
         else -> throw GradleException("testShard is 1, 2 or 3")
     }
-    // Spec 0152: the local preflight (ci/run/preflight.mjs) runs the three parts
+    // The local preflight (ci/run/preflight.mjs) runs the three parts
     // at once, as three Gradle runs of one checkout, after one run compiled
     // everything. Each part then needs its own results folders, or each run
     // would clear and overwrite the others' (-PtestResults=shard-1, ...). CI

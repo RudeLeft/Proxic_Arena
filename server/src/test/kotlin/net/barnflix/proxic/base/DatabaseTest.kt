@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Database and migrations — PHASE_01 §1.36–§1.38.
+ * Database and migrations.
  *
  * Runs against a THROWAWAY PostgreSQL started by Testcontainers, so
  * the migration is proven against a clean database every time and
@@ -42,7 +42,7 @@ class DatabaseTest {
     @BeforeTest
     fun start() {
         requireDocker()
-        // TestPostgres pins the image by digest, not `latest` (§1.5, §1.58).
+        // TestPostgres pins the image by digest, not `latest`.
         container =
             TestPostgres.fresh(migrated = false)
     }
@@ -75,7 +75,7 @@ class DatabaseTest {
             assertTrue(it.migrate() >= 1, "migrations should apply on a clean database")
 
             // The history row is the observable evidence that Flyway
-            // owns the schema -- V001 itself creates no tables (§1.36).
+            // owns the schema -- V001 itself creates no tables.
             it.dataSource().connection.use { conn ->
                 conn.createStatement().use { st ->
                     st
@@ -103,7 +103,7 @@ class DatabaseTest {
     }
 
     /**
-     * §1.36/§1.37 — no speculative schema.
+     * No speculative schema.
      *
      * Phase 1 created no tables at all. Phase 2 added exactly three.
      * The assertion is the EXACT set rather than a count, so a table
@@ -126,24 +126,24 @@ class DatabaseTest {
                             """.trimIndent(),
                         ).use { rows ->
                             val tables = buildList { while (rows.next()) add(rows.getString(1)) }
-                            // Phase 2: imported_deck, deck_entry, art_asset.
-                            // Phase 3: app_user, user_session.
-                            // Phase 4: deck_share. Ownership is a COLUMN
-                            // on imported_deck, not a table -- §4.10.
-                            // Phase 5: room, room_member, match_setup,
+                            // imported_deck, deck_entry, art_asset.
+                            // app_user, user_session.
+                            // deck_share. Ownership is a COLUMN
+                            // on imported_deck, not a table
+                            // Room, room_member, match_setup,
                             // match_setup_player. NOT a chat table then:
                             // messages were ephemeral by owner decision
                             // D3 (until spec 0158, below).
-                            // Phase 6: match, match_participant. This
+                            // Match, match_participant. This
                             // is the match RECORD, not match history: it
                             // says what is running and what ran, and
                             // §6.186 kept a match history UI and a
                             // replay system out of Phase 6.
-                            // Phase 7 (§7.67, Amendment 9): sign_in_event
+                            // sign_in_event
                             // and admin_action, what the Admin page reads.
                             // Records of attempts and of administrators'
                             // actions, not of play.
-                            // Phase 7 (§7.59): deck_face_art, a deck's back-face
+                            // deck_face_art, a deck's back-face
                             // pictures. (Amendment 13's player_stops went with
                             // spec 0035: one stops rule, nothing to save.)
                             // Spec 0014: account_invite, invitations; and
@@ -151,33 +151,33 @@ class DatabaseTest {
                             // (Spec 0021's device_code and device_link went with
                             // spec 0291: no computer is linked any more.)
                             // Spec 0022: deck_token, a deck's token pictures.
-                            // Spec 0026: password_reset, emailed reset links.
-                            // Spec 0039: bug_report, players' reports and ideas.
-                            // Spec 0048: belt_reset, Admin's Reset the Belt.
-                            // Spec 0051: deck_crop_art, each picture's art crop.
-                            // Spec 0136: match_player_numbers, each finished
+                            // password_reset, emailed reset links.
+                            // bug_report, players' reports and ideas.
+                            // belt_reset, Admin's Reset the Belt.
+                            // deck_crop_art, each picture's art crop.
+                            // match_player_numbers, each finished
                             // game's public numbers per player (life, damage,
                             // spells, tokens...), saved with its result.
-                            // Spec 0148: report_email_switch, Admin's "Email
+                            // report_email_switch, Admin's "Email
                             // new reports" (one row at most).
-                            // Spec 0154: email_change, a player's new email
+                            // email_change, a player's new email
                             // waiting for its confirmation link.
-                            // Spec 0155 Amendment 1: discord_settings, the
+                            // discord_settings, the
                             // Admin page's Discord box (one row at most).
-                            // Spec 0156: discord_link, a player's linked
+                            // discord_link, a player's linked
                             // Discord account (its number, name, picture).
-                            // Spec 0158: chat_message and chat_reaction, the
+                            // chat_message and chat_reaction, the
                             // kept chat (owner 2026-12-06): the lobby's last
                             // 100 lines, a game's while it exists.
-                            // Spec 0268 (P13-01): card_printing (with its two
+                            // (P13-01) card_printing (with its two
                             // slots, card_printing_1 and _2), card_catalog and
                             // card_list_state, Scryfall's card list for search
                             // and deck building (CARD-001).
-                            // Spec 0270 (P13-02): card_picture and
+                            // (P13-02) card_picture and
                             // picture_copy_state, the picture copy (CARD-003).
-                            // Spec 0272 (P13-03): working_deck and
+                            // (P13-03) working_deck and
                             // working_deck_line, the Deck Builder's decks.
-                            // Spec 0294: working_deck_token, a token's picked
+                            // working_deck_token, a token's picked
                             // picture.
                             // Still no table for friends, ratings or
                             // spectators.

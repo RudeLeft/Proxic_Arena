@@ -7,7 +7,7 @@
   }
 }
 
-/* --- Phone header (spec 0006) -------------------------------------------- */
+/* --- Phone header -------------------------------------------- */
 .pa-menu-toggle {
   display: none;
 }
@@ -58,9 +58,9 @@
   }
 }
 
-/* --- notices (spec 0050) -------------------------------------------------
+/* --- notices -------------------------------------------------
  * One card for every notice, top right under the header on every page and
- * top right of the table in a game (Phase 9 W-22). Gold: invitations and
+ * top right of the table in a game. Gold: invitations and
  * rooms; red: problems; blue: the connection and new versions; grey: the
  * game's own messages. */
 .pa-notes {
@@ -160,7 +160,7 @@
 .pa-note-button-main:hover {
   background: linear-gradient(180deg, var(--c-gold-84c), var(--c-gold-72));
 }
-/* Spec 0132 -- on a page, a notice's buttons are the page family's small
+/* On a page, a notice's buttons are the page family's small
    "second" and "main" (base.css .pa-btn); on the table they stay as they are.
    Spec 0234 (Decision 102 S2 A): that family wears the game's look now -- its
    gold, 8 px corners, outlined second button, letter spacing and focus ring. */
@@ -225,7 +225,7 @@
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
-/* Spec 0257 (Decision 124) -- the waiting notices named on one small line, wrapping. */
+/* The owner's choice: the waiting notices named on one small line, wrapping. */
 .pa-notes-more {
   padding: var(--space-6) var(--space-12);
   border: var(--border-1) solid var(--c-slate-23);

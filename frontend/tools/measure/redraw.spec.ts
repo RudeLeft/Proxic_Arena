@@ -1,4 +1,4 @@
-// Phase 11's redraw and wire measures (P11-C1, P11-D1). Not part of the
+// Phase 11's redraw and wire measures. Not part of the
 // browser suite: run it through ci/speed/measure.mjs (three runs, compared), against
 // the local stack on :8080, with nothing else using the shared test accounts:
 //
@@ -18,9 +18,9 @@
 //    - "tap-one-land": 20 boards, each tapping or untapping one Forest;
 //    - "bench-40": 20 boards of a busy table (a land taps, a creature enters,
 //      one attacks, life drops, one dies), one a second;
-//    - "tap-one-land-10", "tap-one-land-100" (P11-C2): the land tap again on
+//    - "tap-one-land-10", "tap-one-land-100": the land tap again on
 //      a table of 10 and of 100 permanents a side, for how the work scales.
-//    The boards go as the server sends them (P11-C2: a whole board, then
+//    The boards go as the server sends them (a whole board, then
 //    MATCH_DELTAs, test-boards.ts DeltaStream); PROXIC_MEASURE_WHOLE=1 sends each whole.
 // 2. "game": match-speed's real game (speed-kit's bot, the mono-green deck)
 //    over its fixed moments (idle, hover, cast, combat, end), timed on the
@@ -64,9 +64,9 @@ import { boardMakeup, countBytes, wireBytesIn, wireNumbers, type Counter } from 
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const CPUS = (process.env.PROXIC_MEASURE_CPU ?? "1,4").split(",").map(Number);
-/** P11-C2: the bench sends every board whole (as before P11-D4's deltas reached it). */
+/** The bench sends every board whole (as before P11-D4's deltas reached it). */
 const WHOLE = process.env.PROXIC_MEASURE_WHOLE === "1";
-/** P11-C2: the table sizes (permanents a side) the land tap is also timed on, beside 40. */
+/** The table sizes (permanents a side) the land tap is also timed on, beside 40. */
 const SIDES = [10, 100];
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chrome's DevTools protocol only");
@@ -124,7 +124,7 @@ test("bench: a 40-a-side table and one land tapping, replayed", async ({ browser
       });
       rows.push({ key: `${cpu}x bench-40`, table, ...perUpdate(busy, 20) });
 
-      // P11-C2 -- how the work scales with the table: the same land tap on a
+      // How the work scales with the table: the same land tap on a
       // table of 10 and of 100 permanents a side.
       for (const side of SIDES) {
         send(bigTable(b, side));

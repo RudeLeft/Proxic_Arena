@@ -153,7 +153,7 @@ final class TapCosts {
             return MatchCostDecision.paid(decision.pickUntilDone("tap which creatures with total power " + least + " or more", list,
                     CostPicks.TAP, "CostTapType",
                     chosen -> forge.game.card.CardLists.getTotalPower(chosen, ability) >= least,
-                    // Spec 0113 (W1-240) -- "Crew 3: tap creatures with total power 3 or more (2 so far), or choose Done."
+                    // "Crew 3: tap creatures with total power 3 or more (2 so far), or choose Done."
                     (chosen, enough) -> (ability.isCrew() ? "Crew " + least + ": tap" : "Tap")
                             + " creatures with total power " + least + " or more ("
                             + forge.game.card.CardLists.getTotalPower(chosen, ability) + " so far)"
@@ -175,7 +175,7 @@ final class TapCosts {
             return null;
         }
         java.util.List<Card> chosen = decision.pickCards(CostPicks.TAP, list, needed, "CostTapType",
-                "Tap " + PlainWords.counted(needed, what) + "."); // spec 0113: "tap 2 creatures"
+                "Tap " + PlainWords.counted(needed, what) + "."); // "tap 2 creatures"
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
 
@@ -197,11 +197,11 @@ final class TapCosts {
         while (true) {
             MatchCostDecision.Pick next;
             if (tapped.size() < count) {
-                // Spec 0113 (W1-241) -- "Tap 2 creatures that share a creature type." Spec 0267
+                // "Tap 2 creatures that share a creature type." Spec 0267
                 // (A-06): the window shows its own count, so no "(1 of 2)" here.
                 next = decision.pick(left, tapped, CostPicks.TAP, "CostTapType", said + ".", false, count);
             } else if (CostPicks.waitsForDone(count, tapped.size(), true)) {
-                // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
+                // The owner's choice: Done at the count, as every cost of several cards.
                 next = decision.pick(new forge.game.card.CardCollection(), tapped, CostPicks.TAP, "CostTapType",
                         said + ".", true, count);
                 if (next.done()) {

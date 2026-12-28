@@ -17,12 +17,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /**
- * Spec 0136 -- each game's numbers, counted from the boards.
+ * Each game's numbers, counted from the boards.
  *
- * F-0136-A: recorded Mechanics Lab games (NumbersFixtures), both seats' boards
+ * Recorded Mechanics Lab games (NumbersFixtures), both seats' boards
  * handed to the real routing (MatchDecisions.handle) as the pump does, give
  * the numbers each scenario was built to make -- each change counted once,
- * though every change is on both seats' boards. F-0136-D: nothing hidden is
+ * though every change is on both seats' boards. Nothing hidden is
  * read or kept.
  */
 class GameNumbersTest {
@@ -65,7 +65,7 @@ class GameNumbersTest {
     }
 
     @Test
-    fun `F-0136-A Lightning Bolt at Bob -- three damage dealt by Alice, once`() {
+    fun `Lightning Bolt at Bob -- three damage dealt by Alice, once`() {
         val n = played("life-bolt")
         assertEquals(3, n.getValue(1).damageDealt)
         assertEquals(3, n.getValue(1).mostDamageInTurn)
@@ -79,7 +79,7 @@ class GameNumbersTest {
     }
 
     @Test
-    fun `F-0136-A combat damage, trampling over two blockers -- three, from the attacker's side`() {
+    fun `combat damage, trampling over two blockers -- three, from the attacker's side`() {
         val n = played("combat-trample-two-blockers")
         assertEquals(3, n.getValue(1).damageDealt)
         assertEquals(3, n.getValue(2).lifeLost)
@@ -87,7 +87,7 @@ class GameNumbersTest {
     }
 
     @Test
-    fun `F-0136-A Soul Warden -- three life gained, highest life 23`() {
+    fun `Soul Warden -- three life gained, highest life 23`() {
         val n = played("life-warden")
         assertEquals(3, n.getValue(1).lifeGained)
         assertEquals(23, n.getValue(1).highestLife)
@@ -98,7 +98,7 @@ class GameNumbersTest {
     }
 
     @Test
-    fun `F-0136-A Gray Merchant -- a loss of five is life lost, not damage dealt, and five gained`() {
+    fun `Gray Merchant -- a loss of five is life lost, not damage dealt, and five gained`() {
         val n = played("life-merchant")
         assertEquals(5, n.getValue(2).lifeLost)
         assertEquals(0, n.getValue(1).damageDealt)
@@ -108,7 +108,7 @@ class GameNumbersTest {
     }
 
     @Test
-    fun `F-0136-A Glistener Elves -- ten poison given, no life lost, and the game ended by poison`() {
+    fun `Glistener Elves -- ten poison given, no life lost, and the game ended by poison`() {
         val n = played("life-infect")
         assertEquals(10, n.getValue(1).poisonGiven)
         assertEquals(0, n.getValue(2).lifeLost)
@@ -118,21 +118,21 @@ class GameNumbersTest {
     }
 
     @Test
-    fun `F-0136-A Krenko -- 31 Goblins made (1, 2, 4, 8, 16), all Alice's`() {
+    fun `Krenko -- 31 Goblins made (1, 2, 4, 8, 16), all Alice's`() {
         val n = played("flow-krenko")
         assertEquals(31, n.getValue(1).tokensCreated)
         assertEquals(0, n.getValue(2).tokensCreated)
     }
 
     @Test
-    fun `F-0136-A a mulligan -- Alice one, Bob none`() {
+    fun `a mulligan -- Alice one, Bob none`() {
         val n = played("mulligan")
         assertEquals(1, n.getValue(1).mulligans)
         assertEquals(0, n.getValue(2).mulligans)
     }
 
     @Test
-    fun `F-0136-A each change once -- either seat's boards alone give the same numbers`() {
+    fun `each change once -- either seat's boards alone give the same numbers`() {
         for (name in GAMES) {
             val first = fromSeat(name, 1)
             assertEquals(first, fromSeat(name, 2), name)
@@ -165,13 +165,13 @@ class GameNumbersTest {
     }
 
     /**
-     * F-0136-D -- a board carrying a hand, another player's revealed hand
+     * A board carrying a hand, another player's revealed hand
      * card, a card looked at and moves out of a library, with ids, and a life
      * change naming a hand card as its source: the numbers are exactly those
      * of the same board without any of it, and the tally keeps no id at all.
      */
     @Test
-    fun `F-0136-D nothing hidden is read or kept`() {
+    fun `nothing hidden is read or kept`() {
         val hidden =
             """
             "hand":[{"id":"card:77","seat":1,"name":"Lightning Bolt","token":true},{"id":"card:78","seat":1}],

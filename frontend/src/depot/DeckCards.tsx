@@ -1,5 +1,5 @@
 // The open deck's cards in Deck Depot: their sections, size and close-up
-// (spec 0008), and the tokens the deck brought.
+// , and the tokens the deck brought.
 
 import { useState } from "react";
 import {
@@ -34,13 +34,13 @@ export function savedSize(): CardSize {
   }
 }
 
-/** Spec 0137 (canvas 3) — creatures first, then spells, then lands. */
+/** (canvas 3) creatures first, then spells, then lands. */
 const SHOWN_ORDER = ["Creatures", "Spells", "Lands"];
 
 /** The sections in the order the page shows them; any other band (not sorted yet) last. */
 export function shownBands(entries: DeckEntryView[]): CardBand[] {
   const rank = (band: CardBand) => {
-    // Spec 0215 -- the sideboard last, after anything not sorted yet.
+    // The sideboard last, after anything not sorted yet.
     if (band.label === SIDEBOARD_BAND) return SHOWN_ORDER.length + 1;
     const at = SHOWN_ORDER.indexOf(band.label);
     return at === -1 ? SHOWN_ORDER.length : at;
@@ -48,7 +48,7 @@ export function shownBands(entries: DeckEntryView[]): CardBand[] {
   return [...bandsOf(entries)].sort((a, b) => rank(a) - rank(b));
 }
 
-/** §2.87 and Amendment 10 — the cards, in sections as Forge sorted them; click one to zoom. */
+/** The cards, in sections as Forge sorted them; click one to zoom. */
 export function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }) {
   const [size, setSize] = useState<CardSize>(savedSize);
   const [zoomed, setZoomed] = useState<number | null>(null);
@@ -118,7 +118,7 @@ export function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardB
                     onClick={() => setZoomed(index)}
                   >
                     {entry.artUrl ? (
-                      // Spec 0233 -- its words when the picture fails to load.
+                      // Its words when the picture fails to load.
                       <CardPicture
                         src={entry.artUrl}
                         lazy
@@ -133,7 +133,7 @@ export function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardB
                   {/* The copy count on a gold-ringed coin over the corner
                       (spec 0137); outside the picture's clipped box. */}
                   <span className="pa-card-qty">{entry.quantity}</span>
-                  {/* Spec 0265 (Decision 132 Q3 A) -- not on the picture: the name line's end, in red. */}
+                  {/* The owner's choice: not on the picture: the name line's end, in red. */}
                   <figcaption>
                     {realName(entry.cardName)}
                     {entry.notPlayable && (
@@ -155,7 +155,7 @@ export function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardB
 }
 
 /**
- * Spec 0022 — the token pictures the deck brought: shown in play when a
+ * The token pictures the deck brought: shown in play when a
  * token of that name arrives, never counted with the cards.
  */
 function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
@@ -175,7 +175,7 @@ function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
           <figure key={`${token.name}-${index}`} className="pa-card">
             <div className="pa-card-art pa-token-art">
               {token.artUrl ? (
-                // Spec 0233 -- a token's name (Arena keeps no words for one) when its picture fails.
+                // A token's name (Arena keeps no words for one) when its picture fails.
                 <CardPicture src={token.artUrl} lazy name={token.name} typeLine="Token" />
               ) : (
                 <span className="pa-card-noart">No art</span>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0114 (F-0114-D) -- the player pages' words as a player reads them
+// The player pages' words as a player reads them
 // on the page (docs/features/wording/0114-wording-table.md): each page
 // is rendered from what its server answers, and the words -- visible, or
 // in a hover note -- are read off it.
@@ -115,7 +115,7 @@ describe("the account pages (W2-008..W2-017)", () => {
   it("W2-008, W2-014, W2-015, W2-016: the Account page", async () => {
     serve({});
     page(<AccountPage />);
-    // Spec 0138 (review #10): the hint replaced "Needed, up to 12 characters".
+    // (review #10) the hint replaced "Needed, up to 12 characters".
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     expect(screen.queryByText("Needed, up to 12 characters")).toBeNull();
     expect(screen.getByRole("button", { name: /^Change Avatar/ })).toBeTruthy();
@@ -150,7 +150,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     expect(
       await screen.findByText(/What other players see, up to 12 characters\. You can change it/),
     ).toBeTruthy();
-    // Spec 0154: no Username box; the invited email is shown, not typed.
+    // No Username box; the invited email is shown, not typed.
     expect(screen.queryByLabelText("Username")).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("a@b.c");
   });
@@ -286,8 +286,8 @@ describe("the lobby (W2-033..W2-040)", () => {
     );
     expect(screen.getByText("Invited, waiting for an answer")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Go to the Deck Depot to add a deck" })).toBeTruthy();
-    // Spec 0133 (2): titled groups, always open, nothing to fold.
-    // Spec 0140 (1): no "Three in this Arena" beside the title; the groups count.
+    // Titled groups, always open, nothing to fold.
+    // No "Three in this Arena" beside the title; the groups count.
     expect(screen.queryByText("3 in this Arena")).toBeNull();
     expect(screen.getByRole("heading", { name: "Online 2" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Offline 1" })).toBeTruthy();
@@ -300,7 +300,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);
     await settle();
-    // Spec 0133 (2): you are in the Online group, so it is never empty.
+    // You are in the Online group, so it is never empty.
     expect(screen.getByText("Nobody else is online right now.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Online 1" })).toBeTruthy();
   });
@@ -448,7 +448,7 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
         }),
     });
     page(<DecksPage />);
-    // Spec 0145 (4): the row says the count only; who it is shared with is on the deck's page.
+    // The row says the count only; who it is shared with is on the deck's page.
     expect(await screen.findAllByText("60 cards")).toHaveLength(2);
     expect(screen.queryByText(/shared with (one|two) player/)).toBeNull();
 
@@ -466,7 +466,7 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     ]);
     const coins = [...document.querySelectorAll(".pa-card-qty")].map((c) => c.textContent);
     expect(coins).toEqual(["1", "4", "24"]);
-    // Spec 0137 (canvas 3, approved): the stats bar's label is "Different".
+    // (canvas 3, approved) the stats bar's label is "Different".
     expect(screen.getByText("Different")).toBeTruthy();
     expect(screen.queryByText("Distinct")).toBeNull();
 
@@ -551,7 +551,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     held.lobby = { ...EMPTY_LOBBY, players: [me, pat, sam] };
     serve({ "/api/hall": () => json(hall()) });
     page(<HallPage />);
-    // Spec 0134: the podium says "First", "Second"...
+    // The podium says "First", "Second"...
     await screen.findByRole("heading", { name: /Standings$/ });
     // In the podium's order: Second, First (centred), Third, Last.
     const places = [...document.querySelectorAll(".pa-hp-places > li")];
@@ -598,7 +598,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     page(<HallPage />);
     await screen.findByRole("heading", { name: /Standings$/ });
     expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended once$/);
-    // Spec 0134: the qualifying player still has a full row under the line.
+    // The qualifying player still has a full row under the line.
     expect(
       screen.getByText("Nobody is ranked yet: 5 finished games put a player on the board."),
     ).toBeTruthy();
@@ -643,7 +643,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
     expect(whoseTurnWords(true, "Me")).toBe("Your turn");
   });
 
-  it("spec 0132 (F-0132-F): the title, a dim example, and 'Which cards?' only in a game", async () => {
+  it("the title, a dim example, and 'Which cards?' only in a game", async () => {
     serve({ "/api/version": () => json({ proxicVersion: "1.80.0" }) });
     page(<ReportDialog picture={null} onClose={() => {}} />, "/play");
     await settle();

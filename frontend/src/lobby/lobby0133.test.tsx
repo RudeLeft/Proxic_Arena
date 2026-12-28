@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0133 -- the Lobby redesign, drawn from a lobby state: the title row
+// The Lobby redesign, drawn from a lobby state: the title row
 // (its count line gone since spec 0140), Players in two groups that never
 // fold (with "(you)", "Last seen ..." since spec 0144, and a word instead of
 // a faded Invite), the invitation as the gold
@@ -180,7 +180,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("STANDINGS for Around the Arena (spec 0133)", () => {
+describe("STANDINGS for Around the Arena", () => {
   it("reads the defences and the results, newest first, and drops a malformed one", () => {
     const state = reduceLobby(EMPTY_LOBBY, {
       type: "STANDINGS",
@@ -211,16 +211,16 @@ describe("STANDINGS for Around the Arena (spec 0133)", () => {
 const panel = (title: string) =>
   screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
 
-describe("the Lobby page (spec 0133)", () => {
+describe("the Lobby page", () => {
   it("1: one title row; no 'Play a game' panel (spec 0140: no count line; spec 0159: Open a room in Open Rooms)", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
     expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
-    // Spec 0140 (1): the title stands alone.
+    // The title stands alone.
     expect(
       screen.queryByText("Five players online · two rooms open · one game being played"),
     ).toBeNull();
-    // Spec 0159: "Lobby" stands alone; the room-name box and Open a room are
+    // "Lobby" stands alone; the room-name box and Open a room are
     // in the Open Rooms panel's title row, on the right of its title.
     const head = document.querySelector(".pa-page-head") as HTMLElement;
     expect(head.querySelector("form, input, button")).toBeNull();
@@ -251,7 +251,7 @@ describe("the Lobby page (spec 0133)", () => {
     expect(name.value).toBe("");
   });
 
-  it("F-0133-A: Online and Offline always open, last seen, words not faded buttons, (you)", async () => {
+  it("Online and Offline always open, last seen, words not faded buttons, (you)", async () => {
     await lobbyPage();
     const players = panel("Players");
     const online = within(players).getByRole("heading", { name: "Online 5" })
@@ -278,7 +278,7 @@ describe("the Lobby page (spec 0133)", () => {
     expect(names).toEqual(["Ash", "Cole", "Dana", "Pat", "RudeLeft"]);
   });
 
-  it("F-0133-B: the invitation is the gold card at the top of Open rooms, and Accept and Decline send", async () => {
+  it("the invitation is the gold card at the top of Open rooms, and Accept and Decline send", async () => {
     await lobbyPage();
     const rooms = panel("Open Rooms");
     const cards = within(rooms).getAllByRole("article");
@@ -307,7 +307,7 @@ describe("the Lobby page (spec 0133)", () => {
     expect(held.sent).toEqual([{ type: "INVITE_ACCEPT", roomId: "r-friday" }]);
   });
 
-  it("F-0133-D: a running game is under Games being played, not Open rooms", async () => {
+  it("a running game is under Games being played, not Open rooms", async () => {
     await lobbyPage();
     const rooms = panel("Open Rooms");
     const games = panel("Games Being Played");
@@ -322,7 +322,7 @@ describe("the Lobby page (spec 0133)", () => {
     ).toBe("/watch/r-late");
   });
 
-  it("F-0133-E: Around the Arena shows the holder, defences, defend-by and the last three results", async () => {
+  it("Around the Arena shows the holder, defences, defend-by and the last three results", async () => {
     await lobbyPage();
     const around = panel("Around the Arena");
     expect(around.querySelector(".pa-around-holder")!.textContent).toContain("Pat");
@@ -333,14 +333,14 @@ describe("the Lobby page (spec 0133)", () => {
       "WAsh beat Cole on turn\u00a09 · Cole conceded",
       "DDana and Bree drew on turn\u00a015",
     ]);
-    // Spec 0140 (3, F-0140-C): a link styled as a second button, no arrow.
+    // A link styled as a second button, no arrow.
     const hallLink = within(around).getByRole("link", { name: "Open Hall of Champions" });
     expect(hallLink.getAttribute("href")).toBe("/hall");
     expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
     expect(hallLink.textContent).toBe("Open Hall of Champions");
   });
 
-  it("F-0133-E: Around the Arena reads nothing of its own (no /api/hall)", async () => {
+  it("Around the Arena reads nothing of its own (no /api/hall)", async () => {
     await lobbyPage();
     const asked = (globalThis.fetch as unknown as { mock: { calls: [string][] } }).mock.calls.map(
       (call) => call[0],
@@ -432,15 +432,15 @@ describe("the invitation's pop-up (spec 0133, question A; UI-004)", () => {
   });
 });
 
-describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () => {
+describe("the Lobby page while an update is coming", () => {
   it("Open a room is off, with no line beside it; it comes back when the hold ends", async () => {
     held.lobby = patsLobby({ invitation: null, updateWaiting: true });
     const view = await lobbyPage();
-    // Spec 0159: the button is in the Open Rooms title row.
+    // The button is in the Open Rooms title row.
     const head = panel("Open Rooms").querySelector(":scope > .pa-panel-head") as HTMLElement;
     const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a Room" });
     expect(open.disabled).toBe(true);
-    // Spec 0153 — the reason is the page's Update notice, not a line here.
+    // The reason is the page's Update notice, not a line here.
     expect(head.querySelector(".pa-room-warning")).toBeNull();
     expect(head.textContent).not.toContain("An update is coming");
 
@@ -457,7 +457,7 @@ describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () =
   });
 });
 
-describe("the Update notice on every page (spec 0153)", () => {
+describe("the Update notice on every page", () => {
   afterEach(() => vi.useRealTimers());
 
   const stackOn = (path: string) => {

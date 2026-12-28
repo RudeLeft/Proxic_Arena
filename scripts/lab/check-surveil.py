@@ -1,4 +1,4 @@
-"""Surveil: the cards go where the player put them. Phase 8 Part 1 (spec 0001).
+"""Surveil: the cards go where the player put them. Phase 8 Part 1.
 
     python -I scripts/lab/check-surveil.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -10,26 +10,26 @@ the right order the wrong way round and the other card is drawn, every
 time, with nothing to say so.
 
   consider-top        Consider, surveil 1, "Keep it on top": Consider's
-                      own draw is that card  (F-0001-E)
+                      own draw is that card
   consider-graveyard  the same, "Put it into your graveyard": it is in
-                      the graveyard, and the card drawn is another  (F-0001-E)
+                      the graveyard, and the card drawn is another
   fame-away           Price of Fame, surveil 2: the LAST card offered to
                       the graveyard, the other kept -- the next draw is
-                      the kept one  (F-0001-F)
+                      the kept one
   fame-order          the same, none to the graveyard, then the LAST card
                       offered on top -- the next two draws are that card,
-                      then the other  (F-0001-F)
+                      then the other
   preordain-order     scry, moved to the same look (0001 D3): Preordain,
                       scry 2, none to the bottom, the LAST offered on top
                       -- its own draw is that card
-  opt-top             scry 1 (Phase 8, willPutCardOnTop): Opt, "Top" --
+  opt-top             scry 1 (willPutCardOnTop): Opt, "Top" --
                       its own draw is that card
   opt-bottom          the same, "Bottom" -- the card drawn is another
 
 Every scenario also checks spec 0001 D3 and HID: each surveil question
 carries the cards as pictures (`looking`, names known) to the surveilling
 player, and the other player is sent none of them -- no `looking`, no
-named sighting -- while they are in the library (F-0001-G).
+named sighting -- while they are in the library.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
@@ -46,7 +46,7 @@ ARG = sys.argv[3] if len(sys.argv) > 3 else ""
 TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
 ONLY = [a for a in sys.argv[3:] if a != TRACES]
 SURVEIL = "arrangeForSurveil"
-# Scry asks the same shape under its own name (spec 0001 D3).
+# Scry asks the same shape under its own name.
 LOOKING = {SURVEIL, "arrangeForScry", "willPutCardOnTop"}
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 

@@ -1,6 +1,6 @@
-// The Deck Depot, through the real UI — PHASE_02 §2.81–§2.87.
+// The Deck Depot, through the real UI §2.81–§2.87.
 //
-// Since spec 0022 a deck arrives from a linked Deck Builder, and the
+// A deck arrives from a linked Deck Builder, and the
 // Depot's upload box is gone. These tests send a package through the
 // import route with the page's own session (uploadPackage), so the
 // import pipeline is still the real one, then check the page. Everything
@@ -57,7 +57,7 @@ function anyPackage(): string | null {
 
 /** Remove every deck, so a run does not depend on what came before. */
 async function clearDecks(page: Page) {
-  // The CSRF header is required on DELETE (§3.52). Without it every
+  // The CSRF header is required on DELETE. Without it every
   // delete returned 403 and this helper silently did nothing, so a
   // second run met "that deck has already been imported" instead of
   // a clean slate — a test-harness failure that looked exactly like
@@ -65,9 +65,9 @@ async function clearDecks(page: Page) {
   const cookies = await page.context().cookies();
   const csrf = cookies.find((cookie) => cookie.name === "proxicarena_csrf")?.value ?? "";
 
-  // PHASE_04 §4.58/§4.59 — the library is two named lists now.
+  // The library is two named lists now.
   // Only `mine` is deletable; a deck shared with you is not yours to
-  // clear (§4.80), and the server would refuse anyway.
+  // clear, and the server would refuse anyway.
   const library = (await (await page.request.get("/api/decks")).json()) as {
     mine: { deckId: string }[];
   };
@@ -80,7 +80,7 @@ async function clearDecks(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  // PHASE 3 AMENDMENT 1 — every deck endpoint needs a session now.
+  // Every deck endpoint needs a session now.
   // These tests predate authentication and failed when it landed,
   // which is the rule working. They sign in rather than being
   // exempted.
@@ -88,9 +88,7 @@ test.beforeEach(async ({ page }) => {
   await clearDecks(page);
 });
 
-test("an empty Deck Depot leads to the Deck Builder with a new deck (spec 0291)", async ({
-  page,
-}) => {
+test("an empty Deck Depot leads to the Deck Builder with a new deck", async ({ page }) => {
   await page.goto("/decks");
   await expect(page.getByRole("heading", { name: "Your Library Is Empty" })).toBeVisible();
   await expect(page.getByText("Build your first deck and put it in Deck Depot.")).toBeVisible();
@@ -103,14 +101,14 @@ test("an empty Deck Depot leads to the Deck Builder with a new deck (spec 0291)"
 });
 
 test("a real package imports and its artwork renders", async ({ page }) => {
-  test.skip(!existsSync(realExport), "no real export (PHASE_02 §2.3)");
+  test.skip(!existsSync(realExport), "no real export");
   // Forge loads ~97,000 cards on the first resolve.
   test.setTimeout(120_000);
 
   await page.goto("/decks");
   const imported = await uploadPackage(page, realExport);
   expect(imported.status()).toBe(201);
-  // §2.85 — what was imported, counted.
+  // What was imported, counted.
   expect(await imported.json()).toMatchObject({
     displayName: "Basic_Mono_Red_65_Card_Deck",
     totalCards: 65,
@@ -119,15 +117,15 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   });
   await page.reload();
 
-  // §2.87 — the images actually render. Checking naturalWidth, not
+  // The images actually render. Checking naturalWidth, not
   // merely that the element exists: a broken image is still an
   // <img>, and the point of this test is the pipeline.
   await page.locator(".pa-deck-row").click();
   const panel = section(page, "Cards", true);
   const cards = panel.locator(".pa-card-art img");
   await expect(cards).toHaveCount(11);
-  // Amendment 10 — banded the way Forge sorted them; the bands add
-  // up to the deck. Spec 0137 (canvas 3): creatures first, lands last.
+  // Banded the way Forge sorted them; the bands add
+  // up to the deck. (canvas 3) creatures first, lands last.
   const bands = cardBands(panel);
   await expect(bands.first().locator(".pa-band-title")).toHaveText("Creatures");
   await expect(bands.last().locator(".pa-band-title")).toHaveText("Lands");
@@ -159,12 +157,12 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   );
   expect(widths.every((width) => width > 0)).toBe(true);
   // Served from the display derivative, not the 745px original
-  // (§2.134).
+  // .
   expect(widths.every((width) => width <= 384)).toBe(true);
 });
 
 test("a rejected package explains itself without mentioning logs", async ({ page }) => {
-  // §2.86 — the error view, which is the half of this page a user
+  // The error view, which is the half of this page a user
   // meets when something is wrong.
   const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
   const notAPackage = join(directory, "not-a-deck.zip");
@@ -233,7 +231,7 @@ test("importing the same package twice is refused and points at the deck", async
 });
 
 /**
- * Spec 0008 -- a package with a card that turns over: Delver of Secrets,
+ * A package with a card that turns over: Delver of Secrets,
  * and the picture of its back, as Deck Builder bundles it.
  */
 function delverPackage(directory: string) {
@@ -260,7 +258,7 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   await importPackage(page, pkg);
   await deckRow(page, "Delver Zoom").click();
 
-  // Spec 0137: creatures first, then lands: Delver is 1 of 2, Island 2 of 2.
+  // Creatures first, then lands: Delver is 1 of 2, Island 2 of 2.
   const delver = deckCard(page, "Delver of Secrets");
   await delver.click();
   const zoom = page.locator(".pa-zoom");
@@ -298,7 +296,7 @@ test("a card opens large, steps through the deck, turns over, and the size is re
 });
 
 test("a failed delete says so, and the deck stays", async ({ page }) => {
-  // Spec 0008 C1. (Its phone fold, P1, is no longer tested: phones are
+  // (Its phone fold, P1, is no longer tested: phones are
   // best effort, AGENTS UI-006.)
   test.setTimeout(240_000);
   const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
@@ -309,7 +307,7 @@ test("a failed delete says so, and the deck stays", async ({ page }) => {
   await page.route("**/api/decks/*", (route) =>
     route.request().method() === "DELETE" ? route.fulfill({ status: 500 }) : route.fallback(),
   );
-  // Spec 0137: Delete is in the open deck's header, and asks first.
+  // Delete is in the open deck's header, and asks first.
   await deckRow(page, "Phone Deck").click();
   await page.getByRole("button", { name: "Delete Deck" }).click();
   await page.locator(".pa-ask").getByRole("button", { name: "Delete Deck" }).click();
@@ -329,7 +327,7 @@ function mountainPackage(directory: string, file: string, name: string, mountain
 test("one name per player: a clash asks for another, rename refuses one, delete asks first", async ({
   page,
 }) => {
-  // PHASE_07 §7.65 and Amendment 10, through real clicks (§7.68).
+  // PHASE_07 §7.65 and Amendment 10, through real clicks.
   // Two DIFFERENT packages (so not the duplicate-package rule) that
   // declare the SAME name.
   test.setTimeout(240_000);
@@ -342,7 +340,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   await importPackage(page, first);
 
   // The clash: refused, said in words, with the name; sent again under a
-  // new one, as the Deck Builder's export window does (spec 0022, S2).
+  // new one, as the Deck Builder's export window does.
   const clash = await uploadPackage(page, second);
   expect(clash.status()).toBe(409);
   expect(await clash.json()).toMatchObject({
@@ -369,7 +367,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
     "61",
   );
 
-  // Delete asks first; Keep keeps it. Spec 0137 (F-0137-B): it is in the open
+  // Delete asks first; Keep keeps it. It is in the open
   // deck's header, never in the list.
   await expect(mine.getByRole("button", { name: /Delete/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Delete Deck" }).click();
@@ -386,7 +384,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
 test("a deck selected in a room can be renamed, and the other player sees the new name", async ({
   browser,
 }) => {
-  // PHASE_07 P7-AA, §7.65 owner decision 17: everything refers to the deck
+  // The owner's choice: everything refers to the deck
   // id, so a rename while the deck is chosen in a room is allowed -- and
   // Pat, playing RudeLeft's shared copy, is shown the new name.
   test.setTimeout(300_000);
@@ -427,7 +425,7 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
 
     // Pat, still in the room, sees the new name on the deck chosen there.
     const patsChoice = guest.locator(".pa-deck-select select");
-    // Spec 0019: "Name (60 cards) · shared by …".
+    // "Name (60 cards) · shared by …".
     await expect(patsChoice.locator("option:checked")).toHaveText(new RegExp(`^${renamed} \\(`), {
       timeout: 15_000,
     });
@@ -448,9 +446,9 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
 test("an imported deck shows the icon its colours suggest, keeps the one chosen, and shows it in a room", async ({
   page,
 }) => {
-  // Spec 0012, F-0012-E. Delver of Secrets and Islands: a blue deck,
-  // so the Water drop is suggested -- Forge's colours, at import. Since
-  // spec 0022 the deck arrives from the Deck Builder, so the suggestion
+  // Delver of Secrets and Islands: a blue deck,
+  // so the Water drop is suggested -- Forge's colours, at import.
+  // The deck arrives from the Deck Builder, so the suggestion
   // shows until one is chosen from Change icon.
   test.setTimeout(240_000);
   const pkg = delverPackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
@@ -488,7 +486,7 @@ test("an imported deck shows the icon its colours suggest, keeps the one chosen,
   await clearEverything(page);
 });
 
-/** A 60-Forest deck whose token section brings an Ape picture (spec 0022). */
+/** A 60-Forest deck whose token section brings an Ape picture. */
 function apePackage(directory: string) {
   const fixture = join(directory, "ape");
   mkdirSync(fixture);
@@ -503,7 +501,7 @@ function apePackage(directory: string) {
 }
 
 test("a deck's token pictures show in their own band, outside the card count", async ({ page }) => {
-  // Spec 0022, F-0022-H.
+  // Spec 0022, .
   test.setTimeout(240_000);
   const pkg = apePackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");

@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0173 (Phase 12 Decisions 35 and 39) -- what a question's subject is,
+ * The owner's choice: what a question's subject is,
  * as everyone may be told it (`about.seen`), and the stack entry it belongs
  * to while that resolves (`resolving`). Never a card in a hand, never a
  * face-down card (HID-001). The real game is the browser's 0173 shots.
@@ -84,7 +84,7 @@ class Subject0173Test {
         return CardFactory.getCard(paper, owner, game);
     }
 
-    /** F-0173-D: a face-up battlefield card is seen by everyone; a hand card and a face-down card never. */
+    /** A face-up battlefield card is seen by everyone; a hand card and a face-down card never. */
     @Test
     void theSeenSubjectIsOnlyWhatEveryoneCanSee() {
         Game game = game();
@@ -103,7 +103,7 @@ class Subject0173Test {
         assertNull(QuestionFacts.seenSubject(game, null, ZoneType.Battlefield));
     }
 
-    /** F-0173-D: the spell being cast (in the stack zone, not yet an entry) is "casting". */
+    /** The spell being cast (in the stack zone, not yet an entry) is "casting". */
     @Test
     void theSpellBeingCastIsCasting() {
         Game game = game();
@@ -111,7 +111,7 @@ class Subject0173Test {
         assertEquals("casting", QuestionFacts.seenSubject(game, shock, ZoneType.Stack));
     }
 
-    /** F-0173-E: nothing resolving, no stack entry; resolving over an empty stack, none either. */
+    /** Nothing resolving, no stack entry; resolving over an empty stack, none either. */
     @Test
     void resolvingNamesNoEntryWhenNothingResolves() {
         Game game = game();
@@ -123,7 +123,7 @@ class Subject0173Test {
         assertNull(new GameHost().questionFacts.resolving(), "no game yet");
     }
 
-    /** F-0173-A: a spell from the asker's hand, not yet an entry (Abrade's "Choose one"), is named for the asker. */
+    /** A spell from the asker's hand, not yet an entry (Abrade's "Choose one"), is named for the asker. */
     @Test
     void aSpellCastFromTheHandIsTheAskersHandCardUntilItIsAnEntry() {
         Game game = game();

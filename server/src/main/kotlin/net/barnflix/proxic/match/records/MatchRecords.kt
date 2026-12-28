@@ -5,7 +5,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// What a match runtime writes down — PHASE_06 §6.17, §6.18, §6.33.
+// What a match runtime writes down
 //
 // Split from MatchRuntime when detekt found that class past its
 // function limit. The seam is the usual one: MatchRuntime holds the
@@ -16,14 +16,14 @@ import javax.sql.DataSource
 /** The worker's reason a match stopped, as long as anybody needs to read it. */
 private const val MAX_FAILURE_DETAIL = 2000
 
-/** Spec 0136 -- a loss reason is one of Forge's enum names; anything longer is not one. */
+/** A loss reason is one of Forge's enum names; anything longer is not one. */
 private const val MAX_LOSS_REASON = 64
 
 internal class MatchRecords(
     internal val dataSource: DataSource,
 ) {
     /**
-     * §6.17 — Forge reached the running milestone. False: the match was ended
+     * Forge reached the running milestone. False: the match was ended
      * while it started, and stays ended.
      */
     fun recordRunning(
@@ -51,7 +51,7 @@ internal class MatchRecords(
         at: Instant,
     ): Boolean =
         dataSource.connection.use { connection ->
-            // Spec 0128 -- only a start still LAUNCHING: a match ended while
+            // Only a start still LAUNCHING: a match ended while
             // it started (Abandon, or "End the game" before the first turn,
             // which stops the worker and so fails the start) stays TERMINATED.
             connection
@@ -84,7 +84,7 @@ internal class MatchRecords(
             val released =
                 connection
                     .prepareStatement(
-                        // Spec 0054: back in the lobby with a fresh clock -- it was
+                        // Back in the lobby with a fresh clock -- it was
                         // counted from the game's start, and a room back from a
                         // two-hour game closed at the next sweep.
                         "UPDATE room SET status = 'OPEN', revision = revision + 1, last_activity_at = now() " +
@@ -110,7 +110,7 @@ internal class MatchRecords(
     }
 
     /**
-     * §6.151, §6.149 — the game finished, and this is Forge's word.
+     * The game finished, and this is Forge's word.
      *
      * `result_summary` holds what FORGE reported and nothing Arena
      * concluded. A failure writes FAILED_RUNTIME with no summary
@@ -122,7 +122,7 @@ internal class MatchRecords(
         outcome: GameOutcome,
         at: Instant,
         /**
-         * Spec 0136 -- each player's numbers ([GameNumbers]), saved with the
+         * Each player's numbers ([GameNumbers]), saved with the
          * result in the same transaction: one row per player, only when this
          * call is the one that ended it, and never for a game with no result.
          */
@@ -143,7 +143,7 @@ internal class MatchRecords(
                         // Why, for the Admin page (V016); never for the players.
                         it.setString(4, if (failed) outcome.detail?.take(MAX_FAILURE_DETAIL) else null)
                         it.setTimestamp(5, java.sql.Timestamp.from(at))
-                        // Spec 0136 -- how the game ended (Forge's loss reason), now kept.
+                        // How the game ended (Forge's loss reason), now kept.
                         it.setString(6, if (failed) null else outcome.lossReason?.take(MAX_LOSS_REASON))
                         it.setObject(7, matchId)
                         it.executeUpdate()
@@ -156,7 +156,7 @@ internal class MatchRecords(
      * Forge's result as one readable line.
      *
      * By SEAT, because a display name is not an identity: it can
-     * change. An alternate win (P6-AP) keeps Forge's sentence
+     * change. An alternate win keeps Forge's sentence
      * for it, so the record says WHICH rule ended the game.
      */
     private fun summaryOf(outcome: GameOutcome): String =
@@ -177,7 +177,7 @@ internal class MatchRecords(
         }
 
     /**
-     * Spec 0056 — the server stopped under this match: FAILED_RUNTIME,
+     * The server stopped under this match: FAILED_RUNTIME,
      * no result. Conditional on the match still being live; returns
      * whether this call was the one that ended it.
      */
@@ -186,7 +186,7 @@ internal class MatchRecords(
         at: Instant,
     ): Boolean =
         dataSource.connection.use { connection ->
-            // Spec 0056 — the restart's own code (MatchRecovery), and no summary: no result.
+            // The restart's own code (MatchRecovery), and no summary: no result.
             connection
                 .prepareStatement(
                     "UPDATE match SET status = 'FAILED_RUNTIME', failure_code = 'SERVER_RESTARTED', ended_at = ? " +

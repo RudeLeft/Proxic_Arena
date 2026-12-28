@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Forge worker handshake and failure handling — PHASE_01 §1.65,
+ * Forge worker handshake and failure handling §1.65,
  * §1.66, and acceptance tests P1-J / P1-K.
  *
  * §1.66 lists five failures the server must survive: worker could
@@ -84,7 +84,7 @@ class ForgeWorkerTest {
         assertEquals("unreachable", worker.state())
     }
 
-    /** F-0241-F (C5) -- why the worker can't be used is in the log, with what it wrote as it went. */
+    /** Why the worker can't be used is in the log, with what it wrote as it went. */
     @Test
     fun `a probe that fails says why in the log`() {
         val logger = LoggerFactory.getLogger(ForgeWorker::class.java) as Logger
@@ -116,7 +116,7 @@ class ForgeWorkerTest {
         )
     }
 
-    /** P1-J — a real handshake against the real worker. */
+    /** A real handshake against the real worker. */
     @Test
     fun `a real worker reports the pinned Forge commit`() {
         requireWorker()

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0265 item 5 (Decision 132 Q3 A, Canvas 63) -- no words on a card's
+// The owner's choice: no words on a card's
 // picture: a rare counter's badge and the opening hand's picked cards say
 // what they say with pictures. On the real game screen (its socket replaced,
 // handed the worker's frames), read as a player sees it (TEST-014).

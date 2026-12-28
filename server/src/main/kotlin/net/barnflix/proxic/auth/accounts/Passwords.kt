@@ -14,7 +14,7 @@ import java.util.UUID
 // Outside [Accounts] because detekt counts its functions; it needs nothing private.
 
 /**
- * The Account page's "current password" (§3.35): whether [password] is
+ * The Account page's "current password": whether [password] is
  * [userId]'s, for an active account. Takes the same time whether or not the account exists.
  */
 fun Accounts.passwordMatches(
@@ -32,7 +32,7 @@ fun Accounts.passwordMatches(
                     }
                 }
         }
-    // Spec 0241: checked with no connection held, as [Accounts.login] does.
+    // Checked with no connection held, as [Accounts.login] does.
     val storedHash = row?.first ?: dummyHash
     val matches = PasswordHasher.verify(password, storedHash)
     if (row == null || !matches || row.second != AccountStatus.ACTIVE.name) return false
@@ -58,7 +58,7 @@ internal fun Accounts.passwordChanged(
 )
 
 /**
- * §3.105 -- the same password stored again at today's cost, only while
+ * The same password stored again at today's cost, only while
  * [old] is still what is stored: changed meanwhile, the new one stands.
  */
 internal fun Accounts.rehash(
@@ -82,9 +82,9 @@ internal fun Accounts.rehash(
 
 /**
  * A new password and everything that ends with it, on the caller's
- * transaction: any reset link still out (spec 0026), any change of email
+ * transaction: any reset link still out, any change of email
  * still waiting (whoever asked for it may be who the change is against)
- * and every session (§3.36). Returns the sessions ended.
+ * and every session. Returns the sessions ended.
  */
 internal fun savePassword(
     connection: Connection,

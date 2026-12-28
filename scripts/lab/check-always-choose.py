@@ -1,4 +1,4 @@
-"""Spec 0104 -- you always choose: every card or player an effect has you
+"""You always choose: every card or player an effect has you
 choose is asked, even when only one fits (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-always-choose.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -40,7 +40,7 @@ from the questions and the snapshots both seats were sent, never inferred:
                  owner 2026-11-19); a card cast from hand with one ability is
                  never asked (reckoning)
   bladehold-one  Hero of Bladehold attacks, Bob the one possible defender: the
-                 one exception (spec 0256 item 6, Decision 123) -- nobody is
+                 one exception (the owner's choice) -- nobody is
                  asked what the two Soldiers attack, and both attack Bob
   bladehold-two  the same with Bob's Jace Beleren on the battlefield: asked for
                  each Soldier, Bob and Jace the two options
@@ -264,7 +264,7 @@ def appetite(which):
             continue
         if why.get(cid) != WHY_WANT[name]:
             problems.append(f"F-0104-C: {name}'s reason is {WHY_WANT[name]!r}: {why.get(cid)!r}")
-    # F-0104-D: Bob's window, and none for Alice.
+    # Bob's window, and none for Alice.
     told = [(b, a) for b in boards2 for a in windows(b) if "exiled your" in (a.get("said") or "")]
     if not told:
         problems.append("F-0104-D: Bob has no window for his card")
@@ -293,7 +293,7 @@ def appetite(which):
         found[f"log{seat}"] = lines
         if "Alice exiled Hill Giant from Bob's hand (Appetite for Brains)" not in lines:
             problems.append(f"F-0104-D: seat {seat}'s play log: {lines}")
-    # F-0104-E(1): Bob's boards carry no reasons, no question about his hand.
+    # (1): Bob's boards carry no reasons, no question about his hand.
     if any("mana value 1" in json.dumps(b) for b in boards2):
         problems.append("F-0104-E: Bob's boards carry the reasons")
     return result(problems, f"{which}: Alice asked ({want} option{'s' if want > 1 else ''}), the whole hand "
@@ -453,7 +453,7 @@ def spellskite():
             return next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) == st["bears"]), DEFAULT)
         if kind == "chooseTargetsFor" and st["changed"]:
             return next((o["actionId"] for o in f["options"]
-                         # Spec 0113 (W1-003): the spell's button by its id, its card's name in the label.
+                         # The spell's button by its id, its card's name in the label.
                          if o["actionId"].startswith("target:stack:") and "Lightning Bolt" in (o.get("label") or "")),
                         DEFAULT)
         return DEFAULT
@@ -484,7 +484,7 @@ def adventure():
             return f["options"][0]["actionId"]
         if seat == 1 and kind == "confirmAction" and "Giant Killer" in json.dumps(f):
             st["cast"] = True
-            # Spec 0221 -- the yes by its role: its words are the worker's for the kind.
+            # The yes by its role: its words are the worker's for the kind.
             return next((o["actionId"] for o in f["options"] if o.get("role") == "yes"),
                         f["options"][0]["actionId"])
         if kind == "chooseSpellAbilityToPlay" and seat == 1:

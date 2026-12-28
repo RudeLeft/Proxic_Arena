@@ -1,4 +1,4 @@
-"""A coin flip: Forge flips, the player calls, everyone is told. P6-AM, §6.89.
+"""A coin flip: Forge flips, the player calls, everyone is told.
 
     python -I scripts/lab/check-coin-flip.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -50,9 +50,9 @@ def seat2_bears(g, frame):
     return DEFAULT
 
 
-TOLD = {1: [], 2: []}     # every flip report each seat was sent (spec 0075), one per report
+TOLD = {1: [], 2: []}     # every flip report each seat was sent, one per report
 KEYS = {1: set(), 2: set()}
-GREY = {1: [], 2: []}     # any grey line about a flip: none may come (spec 0075)
+GREY = {1: [], 2: []}     # any grey line about a flip: none may come
 LAST = {1: [], 2: []}     # the notices window in that seat's previous board
 
 

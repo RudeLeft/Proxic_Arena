@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0225 (Phase 12 Decision 98 S1 A) -- the four small speed fixes, with
+// The owner's choice: the four small speed fixes, with
 // nothing visible changing: the parts drawn for every card are drawn only
 // when they show something, and nothing is drawn again that changes nothing.
 //
@@ -9,17 +9,17 @@
 // (test-renders.ts), walks each commit and counts the components that did
 // work, by name.
 //
-// F-0225-A  StateStrip: a card with no attacking or blocking sigil mounts no
+// StateStrip: a card with no attacking or blocking sigil mounts no
 //           strip; the update that brings the first one mounts it, with it.
-// F-0225-B  NameWords: a name with no sticker is plain text (no NameWords);
+// NameWords: a name with no sticker is plain text (no NameWords);
 //           a sticker in the name still shows as its little sticker.
-// F-0225-C  TapMark: drawn again only when its size, gem or pick changes; an
+// TapMark: drawn again only when its size, gem or pick changes; an
 //           update to anything else (its own card's counters, another card)
 //           leaves it as it was; its clicks are still the card's (the newest
 //           onPick), and it comes back when the card taps again.
-// F-0225-D  Sigil and SigilTile: a card drawn again with the same sigils does
+// Sigil and SigilTile: a card drawn again with the same sigils does
 //           not draw them again.
-// F-0225-E  look-tokens.css is imported once (battlefield.css), and every page
+// look-tokens.css is imported once (battlefield.css), and every page
 //           with game.css draws the Board, which brings battlefield.css.
 
 import { readFileSync } from "node:fs";
@@ -98,7 +98,7 @@ function board(cards: BoardCard[], extra: Partial<Parameters<typeof Board>[0]> =
   return <Board battlefield={cards} hand={[]} viewerSeat={1} artUrl={(a) => a} {...extra} />;
 }
 
-describe("F-0225-A · the status strip only with a sigil to show", () => {
+describe("the status strip only with a sigil to show", () => {
   it("no strip for a card with no marks; the update that brings one mounts it at once", () => {
     const bear = permanent({});
     const land = forest({ tapped: true });
@@ -122,7 +122,7 @@ describe("F-0225-A · the status strip only with a sigil to show", () => {
   });
 });
 
-describe("F-0225-B · a name is plain text unless a sticker is in it", () => {
+describe("a name is plain text unless a sticker is in it", () => {
   it("no NameWords for a plain name; a name sticker still shows", () => {
     const plain = permanent({ name: "Goblin Piker" });
     const stickered = permanent({
@@ -146,7 +146,7 @@ describe("F-0225-B · a name is plain text unless a sticker is in it", () => {
   });
 });
 
-describe("F-0225-B · on a stack card too (its name fits its bar)", () => {
+describe("on a stack card too (its name fits its bar)", () => {
   it("a stack card: no NameWords for a plain name; a name sticker still shows", () => {
     const face = (name: string, nameStickers?: string[]) => (
       <span className="bf-card">
@@ -172,7 +172,7 @@ describe("F-0225-B · on a stack card too (its name fits its bar)", () => {
   });
 });
 
-describe("F-0225-C · the tap mark drawn again only when it changes", () => {
+describe("the tap mark drawn again only when it changes", () => {
   it("an update to anything else leaves it; its clicks stay the card's; it comes back on a new tap", () => {
     const land = forest({ tapped: true });
     const bear = permanent({});
@@ -202,7 +202,7 @@ describe("F-0225-C · the tap mark drawn again only when it changes", () => {
     expect(second).toHaveBeenCalledWith(land.id, [land.id]);
     expect(first).not.toHaveBeenCalled();
 
-    // Spec 0258 item 13: a gem stands on the picture, so the tap mark stays as it was.
+    // A gem stands on the picture, so the tap mark stays as it was.
     renders.clear();
     view.rerender(board([land, bear], { onPick: second, gems: new Map([[land.id, 1]]) }));
     expect(n("TapMarkView")).toBe(0);
@@ -216,7 +216,7 @@ describe("F-0225-C · the tap mark drawn again only when it changes", () => {
   });
 });
 
-describe("F-0225-D · sigils drawn again only when they change", () => {
+describe("sigils drawn again only when they change", () => {
   it("a card drawn again with the same sigils keeps them", () => {
     const flyer = permanent({ name: "Serra Angel", keywords: ["Flying", "Vigilance"] });
     const view = render(board([flyer]));
@@ -256,7 +256,7 @@ describe("F-0225-D · sigils drawn again only when they change", () => {
   });
 });
 
-describe("F-0225-E · look-tokens.css imported once", () => {
+describe("look-tokens.css imported once", () => {
   it("battlefield.css imports it; game.css does not; every page with game.css draws the Board", () => {
     const IMPORT = /@import "[./]+(?:look\/)?look-tokens\.css";/g;
     expect(gameText("battlefield.css").match(IMPORT)).toHaveLength(1);

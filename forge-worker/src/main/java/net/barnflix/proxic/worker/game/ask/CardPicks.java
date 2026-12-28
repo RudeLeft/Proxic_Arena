@@ -71,7 +71,7 @@ final class CardPicks {
                     return chosen;
                 }
 
-                // Spec 0061, item 3 -- how many cards are still to go, so the
+                // How many cards are still to go, so the
                 // page can let the player pick them all, then confirm.
                 com.google.gson.JsonObject how = new com.google.gson.JsonObject();
                 how.addProperty("discard", nDiscard - chosen.size());
@@ -87,7 +87,7 @@ final class CardPicks {
                 forge.game.card.Card card = byId.get(choice);
                 if (card == null && seat.host.gate().closed()) {
                     // A concession ended the game while this was asked
-                    // (§7.55): the gate now answers every question "no"
+                    // : the gate now answers every question "no"
                     // at once, and asking again would spin Forge's thread
                     // for ever -- the game never reached its end (CI
                     // 2026-11-09, a spectator never told the result).
@@ -109,7 +109,7 @@ final class CardPicks {
     }
 
     /**
-     * Choose SEVERAL things for an effect — §6.90, §6.93.
+     * Choose SEVERAL things for an effect
      *
      * The plural of chooseSingleEntityForEffect, and not a rare one: it is
      * what Elspeth Resplendent's -3 asks, and what every "choose up
@@ -142,7 +142,7 @@ final class CardPicks {
 
     /**
      * {@link #chooseEntitiesForEffect}, with what happens to the cards picked
-     * (spec 0071: the sign each pick shows while the window is open --
+     * (the sign each pick shows while the window is open --
      * Escape's and Delve's exile star, a search's "to your hand").
      */
     <T extends forge.game.GameEntity> java.util.List<T> chooseEntities(
@@ -169,7 +169,7 @@ final class CardPicks {
         // names above every pick is noise, and the player has
         // already read them.
         String context = Looking.revealed(delayedReveal);
-        // Phase 9 W-10 -- Fact or Fiction's split: the cards are picked
+        // Fact or Fiction's split: the cards are picked
         // for pile 1 one at a time; the page shows both piles. W-09 -- a
         // search, the top few, another player's hand: the cards as
         // pictures in the tray.
@@ -186,7 +186,7 @@ final class CardPicks {
                 seat.looking.whoseLibrary(zone, list, how);
             }
         }
-        // Spec 0071 -- the picks so far stay in the window, signed, and can
+        // The picks so far stay in the window, signed, and can
         // be taken back; not where that would be wrong (CostPicks.takesBack).
         com.google.gson.JsonObject outer = how != null ? how : seat.host.questionFacts.arrange();
         boolean split = outer != null && outer.has("split");
@@ -195,7 +195,7 @@ final class CardPicks {
                 Math.min(max, list.size()), Looking.cardsAmong(list).size() == list.size(),
                 split ? "split" : to != null ? "to" : null, to) ? pay : null;
         if (how == null) {
-            // Spec 0264 item 3 -- Brainstorm's put-back says its count itself ("Put 2 cards ...").
+            // Brainstorm's put-back says its count itself ("Put 2 cards ...").
             return pickSeveral("chooseEntitiesForEffect", optionList, min, max, title, context,
                     "top".equals(to) ? null : "or pass", signed);
         }
@@ -222,7 +222,7 @@ final class CardPicks {
     }
 
     /**
-     * The same; with [pay] (spec 0071) each question carries the cards
+     * The same; with [pay] each question carries the cards
      * picked so far and what happens to them (`picking`, to the asking
      * seat only), and accepts a take-back of any of them, which offers the
      * card again in Forge's order. Forge is handed the list only when the
@@ -234,7 +234,7 @@ final class CardPicks {
         java.util.List<T> chosen = new java.util.ArrayList<>();
         java.util.List<T> remaining = new java.util.ArrayList<>();
         options.forEach(remaining::add);
-        // Spec 0175 (Decision 37) -- a pass, or an unanswerable question, ends
+        // The owner's choice: a pass, or an unanswerable question, ends
         // the picking; reaching the count does not (Done, below).
         boolean stopped = false;
 
@@ -243,7 +243,7 @@ final class CardPicks {
                 java.util.LinkedHashMap<String, T> byId = new java.util.LinkedHashMap<>();
                 java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
                 for (T candidate : remaining) {
-                    // §6.46 — typed, because a card id and a player id
+                    // Typed, because a card id and a player id
                     // share a number space.
                     String id = (candidate instanceof forge.game.card.Card card)
                             ? "card:" + card.getId()
@@ -259,7 +259,7 @@ final class CardPicks {
 
                 boolean mandatory = chosen.size() < min;
                 // A lone required pick needs no count: the title says it; nor a
-                // question that says its own (stop null, spec 0264 item 3).
+                // question that says its own (stop null).
                 String prompt = min == 1 && max == 1 || stop == null
                         ? title
                         : title + (mandatory
@@ -298,7 +298,7 @@ final class CardPicks {
                     }
                     forge.game.card.Card back = pay == null ? null : CostPicks.taken(choice, pickedCards);
                     if (back != null) {
-                        // Spec 0071 -- taken back: offered again where it was.
+                        // Taken back: offered again where it was.
                         chosen.remove(back);
                         remaining = CostPicks.left(options, chosen);
                         continue;
@@ -323,7 +323,7 @@ final class CardPicks {
                 remaining.remove(picked);
                 chosen.add(picked);
             }
-            // Spec 0175 (Decision 37) -- several picks, nothing more to pick: never
+            // The owner's choice: several picks, nothing more to pick: never
             // sent by themselves. Done, or a click on a picked card takes it back
             // (only where picks are held and signed, [pay]: spec 0071's windows).
             if (stopped || pay == null
@@ -341,7 +341,7 @@ final class CardPicks {
     }
 
     /**
-     * Spec 0175 (Decision 37) -- the last question of several picks: "Done"
+     * The owner's choice: the last question of several picks: "Done"
      * (or a pass, the same), or a take-back of one picked card, which is
      * returned. Asked with the picks so far, as every pick question is.
      */
@@ -376,7 +376,7 @@ final class CardPicks {
 
     /**
      * "Sacrifice a creature" as an EFFECT -- Eldrazi Monument, Diabolic
-     * Edict, Innocent Blood, Emerge, Balance (Phase 8 Part 1, spec 0001).
+     * Edict, Innocent Blood, Emerge, Balance (Phase 8 Part 1).
      * Was a loud stub: Eldrazi Monument stopped the owner's game at turn
      * 10 (2026-10-22). A port of Forge's own human controller
      * (choosePermanentsTo): never more than there are; asked even when
@@ -415,7 +415,7 @@ final class CardPicks {
                 ? verb + " " + count
                 : CardNames.nameFor(source, player.getView()) + ": "
                         + verb.toLowerCase(java.util.Locale.ROOT) + " " + count;
-        // Spec 0112 -- an "each player" sacrifice: who chooses after this
+        // An "each player" sacrifice: who chooses after this
         // player (for the server's waiting line) and what the players before
         // them sacrificed (for this player's window), on every question of it.
         boolean sacrifice = "choosePermanentsToSacrifice".equals(kind);
@@ -454,13 +454,13 @@ final class CardPicks {
             return forge.game.card.CardCollection.EMPTY;
         }
         if (seat.paying != null && seat.paying.asked(cost)) {
-            return seat.paying.cardsFor(cost); // spec 0243: chosen before any part was paid
+            return seat.paying.cardsFor(cost); // Chosen before any part was paid
         }
         if (options == null || options.size() < amount) {
             return null;
         }
         seat.host.questionFacts.offerSubject(sa, player.getView());
-        // Spec 0208 -- Jotun Grunt's cumulative upkeep (two cards from a
+        // Jotun Grunt's cumulative upkeep (two cards from a
         // single graveyard): the player says no at "from whose graveyard?",
         // which Forge asks first. Here Forge's own code cannot take a pass
         // (PlaySpellAbility hands the null straight to
@@ -473,10 +473,10 @@ final class CardPicks {
         // cards with their ids ("Coral Atoll (7)"): filled, and taken out.
         String what = prompt == null || prompt.isBlank() ? "Choose cards to pay with"
                 : prompt.replaceAll(" \\(\\d+\\)", "").replace("( ", "(").replace(" )", ")")
-                        // Phase 9 Amendment 20: Forge's "card(s)" as plain words.
+                        // Forge's "card(s)" as plain words.
                         .replace(" card(s)", amount == 1 ? "" : " cards");
         boolean saysOr = what.contains("(or:");
-        // Spec 0070 -- what the cost does to the cards picked for it.
+        // What the cost does to the cards picked for it.
         CostPicks.Pay pay = CostPicks.of(cost == null ? null : cost.getClass().getSimpleName());
         forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();
         while (chosen.size() < amount) {
@@ -617,7 +617,7 @@ final class CardPicks {
         forge.game.card.CardCollection result = new forge.game.card.CardCollection();
         for (java.util.Map.Entry<String, forge.game.card.CardCollection> e : validMap.entrySet()) {
             // "Creature", "Card.Cleric", "Card.withFlying": Forge's filter, in words ("creature card").
-            // Spec 0113 (W1-199) -- Forge's filter through humanise, never "matching".
+            // Forge's filter through humanise, never "matching".
             String kind = PlainWords.humanise(e.getKey() + " card").replaceAll("(?i)\\bcard card$", "card");
             result.addAll(chooseCardsForEffect(e.getValue(), sa, (card == null ? "Choose" : card + ": choose")
                     + " up to one " + PlainWords.lowerType(kind) + ".",
@@ -637,7 +637,7 @@ final class CardPicks {
     public forge.game.card.CardCollectionView chooseCardsForEffect(
             forge.game.card.CardCollectionView sourceList, SpellAbility sa, String title,
             int min, int max, boolean isOptional, java.util.Map<String, Object> params) {
-        // Spec 0214 -- Wizened Arbiter: a white card from outside the game, and there is no sideboard.
+        // Wizened Arbiter: a white card from outside the game, and there is no sideboard.
         seat.oneChoice.foundNothingOutside(sa, choiceZones(sa), sourceList);
         if (min == 1 && max == 1) {
             forge.game.card.Card one = seat.chooseSingleEntityForEffect(sourceList, sa, title, isOptional, params);
@@ -650,7 +650,7 @@ final class CardPicks {
                 sourceList, isOptional ? 0 : min, max, null, sa, title, null, params));
     }
 
-    /** As [#arranged], for a gate question asked directly (spec 0061, item 3). */
+    /** As [#arranged], for a gate question asked directly. */
     private String arrangedAsk(com.google.gson.JsonObject how, Looking.Asking<String> ask) throws InterruptedException {
         com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
         seat.host.questionFacts.arranging(how);
@@ -675,7 +675,7 @@ final class CardPicks {
             int max,
             forge.game.card.CardCollectionView visibleToChooser) {
         String whose = discarder == player ? "your hand" : discarder.getName() + "'s hand";
-        // Spec 0113 (W1-211) -- "Discard 2 cards from your hand.", "Discard up to one card from Bob's hand."
+        // "Discard 2 cards from your hand.", "Discard up to one card from Bob's hand."
         String title = (min == max ? "Discard " : "Discard up to ") + PlainWords.count(max, "card") + " from " + whose
                 + ".";
         return new forge.game.card.CardCollection(
@@ -688,9 +688,9 @@ final class CardPicks {
      *
      * Forge's own human controller hands it straight to
      * chooseEntitiesForEffect; this asks the same question, each pick
-     * signed with where it goes (spec 0071) -- except Brainstorm's
+     * signed with where it goes -- except Brainstorm's
      * put-back from the hand to the top, laid out in draw order
-     * (Phase 9 W-07).
+     * .
      */
     public java.util.List<forge.game.card.Card> chooseCardsForZoneChange(
             forge.game.zone.ZoneType destination,
@@ -702,10 +702,10 @@ final class CardPicks {
             forge.game.player.DelayedReveal delayedReveal,
             String selectPrompt,
             Player decider) {
-        // Spec 0214 -- Research: up to four from outside the game, and there is no sideboard.
+        // Research: up to four from outside the game, and there is no sideboard.
         seat.oneChoice.foundNothingOutside(sa, origin, fetchList);
-        // Phase 9 W-07 -- Brainstorm's two from the hand go on top. Spec 0264
-        // item 3 (Decision 131 Q4 A): said as it is ("Put 2 cards from your
+        // Brainstorm's two from the hand go on top.
+        // The owner's choice: said as it is ("Put 2 cards from your
         // hand on top of your library", never Forge's "up to" with "2 more
         // needed"), picked with gems and Done, and then the order question
         // (orderMoveToZoneList) asked of the player (CR 401.4).
@@ -715,13 +715,13 @@ final class CardPicks {
             return seat.looking.arranged(MatchController.layout("to", "top"), () -> chooseEntitiesForEffect(
                     fetchList, min, max, delayedReveal, sa, putBackWords(max), decider, null));
         }
-        // Spec 0071 -- each pick signed with where it goes (Escape: exile).
+        // Each pick signed with where it goes (Escape: exile).
         return chooseEntities(fetchList, min, max, delayedReveal, sa, selectPrompt,
                 CostPicks.toZone(destination == null ? null : destination.name()));
     }
 
     /**
-     * Spec 0264 item 3 -- Brainstorm's put-back question: "Put 2 cards from
+     * Brainstorm's put-back question: "Put 2 cards from
      * your hand on top of your library. Choose 2 cards in your hand. You
      * choose their order next." (the window's title is the first sentence).
      */
@@ -731,7 +731,7 @@ final class CardPicks {
                 + (n > 1 ? " You choose their order next." : "");
     }
 
-    /** Spec 0214 -- the zones an effect's ChoiceZone names (ChooseCardEffect: Wizened Arbiter's Sideboard). */
+    /** The zones an effect's ChoiceZone names (ChooseCardEffect: Wizened Arbiter's Sideboard). */
     private static java.util.List<forge.game.zone.ZoneType> choiceZones(SpellAbility sa) {
         if (sa == null || !sa.hasParam("ChoiceZone")) {
             return java.util.List.of();

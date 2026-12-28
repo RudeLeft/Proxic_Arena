@@ -1,4 +1,4 @@
-"""Spec 0185 -- a player's states for the plate's sigils: can't be targeted,
+"""A player's states for the plate's sigils: can't be targeted,
 can't lose, life can't change, each with the card the game links to it and
 how long (Mechanics Lab, Layer B).
 
@@ -9,15 +9,15 @@ the snapshots both seats were sent -- a player's `states` -- never inferred:
 
   leyline   Alice's Leyline of Sanctity: Alice has `hexproof` from "Leyline
             of Sanctity", "while" it stays, on both seats' boards; Bob has
-            no states (F-0185-A)
+            no states
   grace     Alice casts Angel's Grace: `cantLose` from "Angel's Grace" until
             end of turn ("eot"), both seats; at the next turn it is gone from
-            both (nothing stale) (F-0185-A, F-0185-E)
+            both (nothing stale)
   teferi    Alice casts Teferi's Protection: `lifeCantChange` from "Teferi's
             Protection" until seat 1's next turn ("nextTurn", until 1), and
             `protection` from "everything" with no source (a pump Forge links
             to no card: never guessed); at Alice's next turn both are gone,
-            both seats (F-0185-A, F-0185-E)
+            both seats
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.

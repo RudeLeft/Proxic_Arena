@@ -1,12 +1,12 @@
-// Big combats, in the browser — specs 0036 and 0037 (owner 2026-10-29),
-// and Phase 9 W-14 (Amendment 11, owner 2026-11-03).
+// Big combats, in the browser (owner 2026-10-29),
+// and Phase 9 W-14 (the owner's choice).
 //
 // Both players flood the board with identical 1/1 Goblin tokens (the swarm
 // deck). They stack (0036). The host selects everything ("All attack") and
 // points it at the guest. The guest clicks its own Goblin stack once per
 // Goblin to select ("✓ 2"), then the attacking stack: one blocker on each
 // (W-14, replacing 0037's "Block how many?" box). Each blocker then stands
-// facing the attacker it blocks (Phase 10 A-12, replacing 0037's riding): no
+// facing the attacker it blocks (replacing 0037's riding): no
 // block lines.
 
 import { test, expect, type Page } from "@playwright/test";
@@ -61,7 +61,7 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
   await clearEverything(guest);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Spec 0271 -- each seat's only spell is paid from its dealt Mountains on its
+    // Each seat's only spell is paid from its dealt Mountains on its
     // first turn: the host's Goblin Rally makes four Goblins, the guest's
     // Hordeling Outburst three. Every other card it sees is a Mountain.
     const mountains = (n: number) => Array.from({ length: n }, () => "Mountain");
@@ -92,7 +92,7 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         const kind =
           (await panel

@@ -8,8 +8,7 @@ import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
 import java.util.UUID
 
-// Asking somebody into a room — PHASE_05 AMENDMENT 1, PHASE_07 §7.64
-// and Amendment 11.
+// Asking somebody into a room.
 //
 // Split from LobbyService when Amendment 11 gave invitations endings
 // that both sides hear about: the service announces rooms and
@@ -17,7 +16,7 @@ import java.util.UUID
 // player.
 //
 // Every ending is told to BOTH sides, the one who caused it included,
-// because a player with two tabs open is one player (§5.6): the tab
+// because a player with two tabs open is one player: the tab
 // that did not click must stop showing the invitation too.
 //
 // Spec 0016 (owner R3, 2026-10-26) added Ask to join: the same record
@@ -30,10 +29,10 @@ class InvitationDesk(
     private val invitations: Invitations,
     /** A display name for anybody with an account, online or not. */
     private val nameOf: (UUID) -> String?,
-    /** Spec 0016 R2 — a held seat started or ended: the room list says so. */
+    /** A held seat started or ended: the room list says so. */
     private val changed: suspend () -> Unit = {},
     /**
-     * Spec 0054 — inviting is something happening in the host's room: its
+     * Inviting is something happening in the host's room: its
      * idle clock starts again (the chat's hook, RoomIdle.chatted).
      */
     private val activity: (UUID) -> Boolean = { false },
@@ -94,7 +93,7 @@ class InvitationDesk(
     }
 
     /**
-     * §5.17 — only a host invites, and only into their own room.
+     * Only a host invites, and only into their own room.
      *
      * The room is read from the SERVER's idea of where this user is,
      * not from the message. A client naming a room it does not host
@@ -118,7 +117,7 @@ class InvitationDesk(
                 // D2 — online only.
                 hub.entryFor(targetId) == null -> "USER_NOT_ONLINE" to "That player is not signed in."
 
-                // One room at a time (§5.5): accepting would be refused,
+                // One room at a time: accepting would be refused,
                 // so the invitation is refused now, where it explains.
                 rooms.roomOf(targetId) != null -> "PLAYER_IN_A_ROOM" to "That player is already in a room."
 
@@ -166,7 +165,7 @@ class InvitationDesk(
      * Accepting is where an invitation becomes a seat.
      *
      * The invitation is CONSUMED first: every room is listed now
-     * (§7.64), so a room id is public, and without this check it
+     * , so a room id is public, and without this check it
      * would be a key.
      */
     suspend fun accept(
@@ -182,7 +181,7 @@ class InvitationDesk(
     }
 
     /**
-     * Spec 0016 R3 — a player asks for a room's open seat. Only into an
+     * A player asks for a room's open seat. Only into an
      * open room with a seat and nobody held, only by somebody in no
      * room, and only while the host is here to answer.
      */
@@ -227,7 +226,7 @@ class InvitationDesk(
         }
     }
 
-    /** Spec 0016 R3 — the host says yes to the request: it becomes a seat, as an accepted invitation does. */
+    /** The host says yes to the request: it becomes a seat, as an accepted invitation does. */
     suspend fun admit(
         host: User,
         reply: suspend (JsonObject) -> Unit,

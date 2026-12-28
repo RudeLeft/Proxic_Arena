@@ -1,4 +1,4 @@
-// Tests only. Spec 0225: React's DevTools hook, put in before react-dom loads
+// Tests only. React's DevTools hook, put in before react-dom loads
 // (test-setup.ts imports this right after test-env.ts), so a test can count
 // the components each commit drew, by name -- as the speed kit's RECORDER
 // counts them in the real page (e2e/speed-kit.ts): a component that did work

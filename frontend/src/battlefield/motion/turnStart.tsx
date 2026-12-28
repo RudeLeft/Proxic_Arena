@@ -1,4 +1,4 @@
-// Spec 0086 (10, owner C + B on the canvas gaps-players-1113) -- a turn
+// (10, owner C + B on the canvas gaps-players-1113) a turn
 // starting, about forty times a game, so quick and never in the way:
 //
 //   - every turn, the new active player's plate lights up: a light runs

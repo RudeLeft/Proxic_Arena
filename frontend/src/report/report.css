@@ -1,4 +1,4 @@
-/* Spec 0039 — the Report button and the form it opens (canvas
+/* The Report button and the form it opens (canvas
    https://claude.ai/artifact/Wmfu4cPwY6yH3Qr73buB8D). */
 
 /* The header's Report is a small "second" button of the page family
@@ -51,7 +51,7 @@
   color: var(--c-slate-92);
   font-family: var(--pa-text);
 }
-/* Spec 0132 -- the title is the panel top (.pa-panel-head, base.css); the
+/* The title is the panel top (.pa-panel-head, base.css); the
    two kinds are tabs under it. */
 .pa-report-head {
   flex: none;
@@ -120,7 +120,7 @@
   padding: var(--space-8) var(--space-10);
   resize: vertical;
 }
-/* Spec 0244 (Canvas 45 section 6): the pages' one little arrow instead of the
+/* The pages' one little arrow instead of the
    browser's, and the one white keyboard ring. */
 .pa-report-field select {
   appearance: none;
@@ -139,7 +139,7 @@
 .pa-report-cards input:focus-visible {
   outline: none;
 }
-/* Spec 0132 (review #16) -- an example, plainly not typed text: dim, in
+/* (review #16) an example, plainly not typed text: dim, in
    italics, and it starts "For example:". */
 .pa-report-field textarea::placeholder,
 .pa-report-field input::placeholder {
@@ -284,7 +284,7 @@
   color: var(--c-gold-86);
 }
 
-/* Spec 0171 (Phase 12 Standard 2, Decision 24) -- on the game screen the
+/* The owner's choice: on the game screen the
    Report dialog is one of the game's windows: the green window family, and
    the game's button set (the main button gold, the others outlined gold).
    Other pages keep the page style (spec 0132). */

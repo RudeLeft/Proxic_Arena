@@ -11,7 +11,7 @@ import { counted } from "../base/words";
 export type Sent = PutOutcome & { cardsChanged?: boolean };
 
 /**
- * Decision 149 Q3 -- Put in Deck Depot for a deck that came from Deck Depot:
+ * The owner's choice: Put in Deck Depot for a deck that came from Deck Depot:
  * a window in the middle of the page with the two choices side by side and
  * the note on the record under them.
  */

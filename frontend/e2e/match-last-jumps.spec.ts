@@ -1,4 +1,4 @@
-// The last two jumps, in a real game -- spec 0099 (F-0099-G, F-0099-M), AGENTS TEST-012.
+// The last two jumps, in a real game -- spec 0099, AGENTS TEST-012.
 //
 // Q1: the host cracks Evolving Wilds and, while it searches the library,
 // really clicks "Yes" to casting Panglacial Wurm from it. On the host's own
@@ -11,14 +11,14 @@
 // Agent is still on its way; the fan Agent is there afterwards; and the
 // Graveyard number stays as it was until the Agent has landed (Q2c).
 //
-// Q3 (Amendment 1): Village Rites' own card counts as it lands too -- the
+// Q3: Village Rites' own card counts as it lands too -- the
 // Graveyard number never shows 1 before the Agent has landed, never 2 before
 // Village Rites has, and then shows 2 (it used to go 0 -> 2 as the Agent
 // landed). Then the guest casts Think Twice and really clicks it in the
 // graveyard fan for flashback: its card flies to the guest's Exile tile (it
 // used to fly to the Graveyard tile), and the Exile number turns only then.
 //
-// Dealt (spec 0098), so every moment comes on the first game. The deck is
+// Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/last-jumps-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/last-jumps-deck-2.zip" protocol/fixtures/last-jumps-deck
@@ -119,7 +119,7 @@ async function recorder(page: Page) {
     };
     /**
      * The stack id of the newest stack card of this name: its bar starts so, or (a whole
-     * card, spec 0265) its note names the spell in the Next label's words ("Your Think Twice").
+     * card) its note names the spell in the Next label's words ("Your Think Twice").
      */
     const stackId = (name: string) =>
       [...document.querySelectorAll('[data-zone="stack"]')]
@@ -236,7 +236,7 @@ const flashSeen = (page: Page) =>
     return `${w.__flashId ?? "-"}/${w.__flashes.length}/${w.__flashes.filter((f) => f.ghost > 0.15).length}`;
   });
 
-// realClick: match-helpers.ts (P11-B7). Its point is confirmed with
+// realClick: match-helpers.ts. Its point is confirmed with
 // elementFromPoint; the casting card is pointer-events: none, so a card under
 // it is still hit through it.
 
@@ -284,7 +284,7 @@ function graceAt(samples: { t: number }[], i: number) {
   return Math.max(50, gap);
 }
 
-/** Q2's look on one page, from its frames (F-0099-C, E, and Amendment 1's F-0099-M). */
+/** Q2's look on one page, from its frames (E, and Amendment 1's ). */
 function checkQ2(name: string, samples: Sample[], tile: 0 | 1) {
   const firstGhost = samples.findIndex((s) => s.ghost > 0.15);
   const lastGhost = lastGhostAt(samples);
@@ -494,8 +494,8 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
         q2 = q2Over(await samplesOf(host)) && q2Over(await samplesOf(guest));
       }
       // The click cast it: Think Twice is on the stack again. The caster's
-      // own page can draw it there only as its casting card landing (spec
-      // 0091), so the other page names its stack id for both.
+      // own page can draw it there only as its casting card landing
+      // , so the other page names its stack id for both.
       if (clicks > 0 && !flashed) {
         const ids = await Promise.all([host, guest].map(flashIdOf));
         const id = ids.find((x) => x !== null) ?? null;
@@ -567,7 +567,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          // Spec 0266 item 7: while a spell is still arriving on the stack the act button waits
+          // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (Think Twice was cast over Village Rites there).
           if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
@@ -656,7 +656,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
     console.log(`flashback: ${clicks} click(s) on the fan card`);
     expect(q3, "Think Twice's flashback resolved and its card flew on both pages").toBe(true);
 
-    // F-0099-A -- on the caster's page, the Wurm set off from the Library tile.
+    // On the caster's page, the Wurm set off from the Library tile.
     const wurm = (await castsOf(host)).find((c) => c.label === WURM);
     expect(wurm, "the host's page drew the Wurm being cast").toBeTruthy();
     const fromTile = Math.hypot(wurm!.x - wurm!.lib.x, wurm!.y - wurm!.lib.y);
@@ -675,12 +675,12 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
         `guest's view of the Wurm first drawn at (${theirs.x.toFixed(0)}, ${theirs.y.toFixed(0)})`,
       );
 
-    // F-0099-C, E, M -- the Agent and Village Rites, on both pages.
+    // The Agent and Village Rites, on both pages.
     const n0 = checkQ2("guest (the caster)", await samplesOf(guest), 0);
     checkQ2("host (the other player)", await samplesOf(host), 1);
     expect(n0, "the guest's Graveyard read 0 before the Agent").toBe(0);
 
-    // F-0099-J, M -- Think Twice's flashback, on both pages: to the guest's Exile tile.
+    // Think Twice's flashback, on both pages: to the guest's Exile tile.
     console.log(
       `flashback stack id: host ${await flashIdOf(host)}, guest ${await flashIdOf(guest)}`,
     );

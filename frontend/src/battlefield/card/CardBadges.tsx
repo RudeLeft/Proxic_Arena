@@ -1,5 +1,4 @@
-// Spec 0076 (owner 2026-11-12, option A on the canvas counters-1112) --
-// counters and the Ring-bearer as pictures. A round badge with a picture
+// (owner 2026-11-12, option A on the canvas counters-1112) counters and the Ring-bearer as pictures. A round badge with a picture
 // and a number is something you count (one per kind of counter, the number
 // always shown, "1" too); a gold-rimmed square is something the card is
 // (the Ring-bearer: a gold ring, no number). They stack upward from the
@@ -86,7 +85,7 @@ const GLYPH: Record<string, ReactNode> = {
       strokeWidth="1"
     />
   ),
-  // Spec 0265 (Decision 132 Q3 A) -- a rare kind: a plain counter, named on pointing.
+  // The owner's choice: a rare kind: a plain counter, named on pointing.
   plain: (
     <>
       <circle cx="10" cy="10" r="6.5" fill="none" stroke={W} strokeWidth="2.6" />
@@ -114,22 +113,22 @@ export const COUNTER_KIND: Record<string, { colour: string; glyph: string; pt?: 
   LORE: { colour: COLOUR.gold56, glyph: "lore" },
   TIME: { colour: COLOUR.teal58, glyph: "time" },
 };
-/** Any other kind: grey, with a plain counter picture (spec 0265; its word before, spec 0182). */
+/** Any other kind: grey, with a plain counter picture (its word before). */
 export const OTHER_COLOUR = COLOUR.grey43;
 
-/** Past this many kinds, the rest fold into "··· N" (spec 0076 item 2). */
+/** Past this many kinds, the rest fold into "··· N". */
 const SHOWN_KINDS = 3;
 
 function Glyph({ name }: { name: string }) {
   const kind = COUNTER_KIND[name];
-  // Spec 0157 -- the time counter's hourglass is the canvas's "B: glass
+  // The time counter's hourglass is the canvas's "B: glass
   // only", with gradients of its own (on a 24x24 box).
   if (kind?.glyph === "time") return <Hourglass />;
   return <svg viewBox="0 0 20 20">{GLYPH[kind?.glyph ?? "plain"]}</svg>;
 }
 
 /**
- * Spec 0079 -- the copy mark's picture: two overlapping cards, gold (the
+ * The copy mark's picture: two overlapping cards, gold (the
  * canvas copies-1112's). A gold-rimmed square, as the Ring-bearer's: a copy
  * is something the card is.
  */
@@ -159,7 +158,7 @@ export const TWIN = (
 );
 
 /**
- * Spec 0083 (owner 2026-11-13, canvas gaps-polish-1113, 18 B) -- two more
+ * (owner 2026-11-13, canvas gaps-polish-1113, 18 B) two more
  * "something the card is" squares, on a spell's stack card: split second (a
  * stopwatch) and can't be countered (a seal with a tick). The canvas's.
  */
@@ -195,7 +194,7 @@ export const SEAL = (
 );
 
 /**
- * Spec 0080 (owner 2026-11-12, canvas survive-1112) -- more "something the
+ * (owner 2026-11-12, canvas survive-1112) more "something the
  * card is" squares, the canvas's pictures exactly: a regeneration shield (a
  * green shield with a tick: Q3 B), indestructible (a gold hexagon in a
  * hexagon: Q4b F1's mark at rest). Phased out is drawn in sigils.tsx.
@@ -219,7 +218,7 @@ function badgeOrder(counters: readonly Counter[]): Counter[] {
   const pt = (c: Counter) => (COUNTER_KIND[c.name]?.pt ? 1 : 0);
   return (
     counters
-      // Loyalty, and a battle's defense (spec 0182, Decision 50 D4), are its bottom bar's number.
+      // Loyalty, and a battle's defense (the owner's choice), are its bottom bar's number.
       .filter((c) => c.name !== "LOYALTY" && c.name !== "DEFENSE")
       .slice()
       .sort((a, b) => pt(b) - pt(a) || b.count - a.count)
@@ -232,9 +231,9 @@ export const MARK_H = SIGIL_H;
 
 /**
  * Where badges may stand, in fractions of the card's height measured up
- * from its bottom edge. Spec 0076 item 5: a badge never sits under (or
+ * from its bottom edge. A badge never sits under (or
  * over) anything else on the card -- the bars, the x N, a land's mana
- * symbols, the middle strip (spec 0178: the attacking, blocking and tapped
+ * symbols, the middle strip (the attacking, blocking and tapped
  * sigils where the words were), the zZz or the haste sigil in its place.
  * Each band below is that mark's box (battlefield.css), padded for its 1px
  * borders at the smallest card.
@@ -253,14 +252,14 @@ export const BADGE_ROOF = 0.86;
  * that is below BADGE_ROOF. It did not matter while the column never
  * reached its roof; spec 0178's 20 px sigils fill it on a shrunk card (90
  * px, the 200-permanent board at 1920x947), and the "+N" met the name bar
- * (CI run 48819142537; F-0076-D).
+ * (CI run 48819142537).
  */
 export function badgeRoof(drawnH: number | undefined): number {
   if (drawnH === undefined || !(drawnH > 0)) return BADGE_ROOF;
   return Math.min(BADGE_ROOF, 1 - 0.132 - 2 / drawnH);
 }
 /**
- * Spec 0211 (Decision 85) -- the roof on a tapped card drawn [drawnH] px
+ * The owner's choice: the roof on a tapped card drawn [drawnH] px
  * tall: below the tap mark's foot (SigilParts.tapPlace). On a card 100 px
  * and taller that foot is on the name bar's, so badgeRoof already keeps
  * below it; on a smaller one (90 px, 1920x947 Compact) the 20 px sigil
@@ -275,7 +274,7 @@ export function tapRoof(drawnH: number | undefined): number {
   return 1 - 1 / drawnH - (at.top + h);
 }
 /**
- * Spec 0212 (Decision 86 F-B) -- the roof on a card wearing the target
+ * (Decision 86 F-B) the roof on a card wearing the target
  * pointer inside it, drawn [drawnH] px tall: below the pointer's foot
  * (TargetPointer.pointerFoot, the share included), by the column's own gap.
  * The column stands in the padding box (1 px border), as tapRoof's.
@@ -286,18 +285,18 @@ export function pointerRoof(drawnH: number | undefined, share = false): number {
 }
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
-/** Spec 0178 -- the middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
+/** The middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
 function stateBand(h: number = MARK_H): readonly [number, number] {
   return [0.5 - h / 2, 0.5 + h / 2];
 }
 export const STATE_BAND: readonly [number, number] = stateBand();
-/** The zZz's box (top 0.145, 0.27 tall): above the middle strip (spec 0092; spec 0178 raised
+/** The zZz's box (top 0.145, 0.27 tall): above the middle strip (spec 0178 raised
  *  it 0.005 so the strip's sigils clear it); haste stands in it. */
 export const ZZZ_BAND: readonly [number, number] = [0.585, 0.855];
 /** A sector or sprocket word (top 38%, 0.1 tall + borders): gone since spec 0178 (they are sigils). */
 const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
 /**
- * Spec 0178 (Standard 6 item 3; the catalog's Akroma example) -- ONE left
+ * (Standard 6 item 3; the catalog's Akroma example) ONE left
  * column: what does not fit up it folds into the "+N" at its top, never a
  * second column to the right.
  */
@@ -309,21 +308,21 @@ interface BadgeRoom {
   /** The middle strip is drawn (attacking, blocking, tapped). */
   state: boolean;
   /**
-   * Spec 0178 -- how many sigils the strip holds. Known, the column steps
+   * How many sigils the strip holds. Known, the column steps
    * over the strip only where it really overlaps it (stripPlace: a sigil
    * clears it, a counter's wider badge may not); unknown, everywhere.
    */
   stripN?: number;
-  /** Spec 0256 -- how much of the card shows, from its left, in an overlapped row. */
+  /** How much of the card shows, from its left, in an overlapped row. */
   shown?: number;
   /** The zZz, or haste in its place. */
   zzz: boolean;
   /** A sector or sprocket word (none since spec 0178). */
   zone?: boolean;
-  /** Spec 0211 -- tapped: the column's top keeps below the tap mark (tapRoof). */
+  /** Tapped: the column's top keeps below the tap mark (tapRoof). */
   tapped?: boolean;
   /**
-   * Spec 0212 -- the target pointer stands inside the card, under its name
+   * The target pointer stands inside the card, under its name
    * (with the divided-damage share): the column's top keeps below it
    * (pointerRoof).
    */
@@ -382,7 +381,7 @@ export function placeBadges(
 }
 
 /**
- * Spec 0178 (Decision 50, "too many fold into a +N") -- which go first when
+ * The owner's choice ("too many fold into a +N"): which go first when
  * the column is full: "more abilities", then what it is, then combat, then
  * can't / must; protection and survival fold last. Lower folds first;
  * inside a rank, the higher on the card first. Counters (group 1) are not
@@ -425,7 +424,7 @@ export function fitColumn(
     );
     if (placed && shown.length > 0) return { keep, placed, folded };
     if (next >= order.length) {
-      // Spec 0258 item 22 (Decision 125) -- room for one mark (or less): the
+      // The owner's choice: room for one mark (or less): the
       // first one (the last to fold) where the "…" would stand, never a lone
       // "…"; its note names the rest.
       const first = order[order.length - 1]!;
@@ -438,7 +437,7 @@ export function fitColumn(
 }
 
 /**
- * Spec 0085 -- a sigil that has just ended (the turn's end took the trample
+ * A sigil that has just ended (the turn's end took the trample
  * away): drawn where it stood until it has shrunk away (0078's leaving
  * look), then gone. `key` is this leaving's own (one per round).
  */
@@ -449,7 +448,7 @@ export interface GoneMark {
   delay: number;
 }
 
-/** Spec 0085 -- a sigil shrinks away over this long (the canvas's 0.35 s). */
+/** A sigil shrinks away over this long (the canvas's 0.35 s). */
 export const MARK_OUT_MS = paced(T[350]);
 
 /** One piece of the column: a counter badge or a sigil, what pointing says, what it folds into. */
@@ -462,8 +461,8 @@ interface ColumnItem {
 }
 
 /**
- * A permanent's left column, or nothing: its counters (round badges, spec
- * 0076) and its sigils in the fixed order (spec 0178), up from the lower
+ * A permanent's left column, or nothing: its counters (round badges)
+ * and its sigils in the fixed order, up from the lower
  * left. Loyalty is not one: it is the planeswalker's number in the bottom
  * bar (`figure`), unchanged.
  */
@@ -477,29 +476,29 @@ function CardBadgesView({
   drawnH,
 }: {
   card: {
-    /** Spec 0078 -- its id: a change to its counters plays on its badges. */
+    /** Its id: a change to its counters plays on its badges. */
     id?: string;
-    /** Spec 0187 -- its name: a counter from its own ability says so. */
+    /** Its name: a counter from its own ability says so. */
     name?: string;
     counters?: readonly Counter[];
     counterFrom?: readonly { counter: string; added: number; from: string }[] | undefined;
-    /** Spec 0082 -- prepared: the spell's picture in its sigil. */
+    /** Prepared: the spell's picture in its sigil. */
     prepared?: { id: string; name: string; art: string | null; crop: string | null } | undefined;
   } & ColumnFacts;
-  /** Spec 0082 -- a picture's address (the prepared spell's). */
+  /** A picture's address (the prepared spell's). */
   artUrl?: ((art: string) => string) | undefined;
   /** A pile: its cards are identical, counters included -- "on each". */
   pile: boolean;
   /** What else is on the card, which the badges keep clear of. */
   room: BadgeRoom;
-  /** Spec 0085 -- its sigils that have just ended, shrinking away. */
+  /** Its sigils that have just ended, shrinking away. */
   gone?: readonly GoneMark[] | undefined;
-  /** Spec 0085 -- one of them has gone. */
+  /** One of them has gone. */
   onGone?: ((key: string) => void) | undefined;
-  /** Spec 0178 -- how tall the card is drawn, in pixels: its sigils never go under 20 px. */
+  /** How tall the card is drawn, in pixels: its sigils never go under 20 px. */
   drawnH?: number | undefined;
 }) {
-  // Spec 0078 (2 A, 8 B) -- a counter taken off for good: its badge stays,
+  // A counter taken off for good: its badge stays,
   // with the number it had, until it has shrunk away.
   const changes = useBadgeChanges(card.id ?? "");
   const leaving: Counter[] = [];
@@ -507,7 +506,7 @@ function CardBadgesView({
     for (const b of p.change.badges)
       if (b.to === 0 && p.wait + BADGE_OUT_MS > 0 && !card.counters?.some((c) => c.name === b.name))
         leaving.push({ name: b.name, count: b.from });
-  // Spec 0254 item 7 -- a badge's number changes as its change plays (when
+  // A badge's number changes as its change plays (when
   // the effect reaches the card), with its pop, never before.
   const shownCount = (c: Counter): number => {
     let next: { wait: number; from: number } | null = null;
@@ -524,9 +523,9 @@ function CardBadgesView({
     playBadges(ref.current, card.id ? changes : []);
     playGone(ref.current, gone ?? [], onGone);
   });
-  // Spec 0178 -- its sigils in the fixed order, with those just ended (spec 0085).
+  // Its sigils in the fixed order, with those just ended.
   const now = columnSigils(card);
-  // Spec 0182 (Standard 6 item 10) -- a keyword counter its sigil shows is not a badge too.
+  // A keyword counter its sigil shows is not a badge too.
   const onSigil = new Set(now.flatMap((m) => (m.kwCounter ? [m.kwCounter] : [])));
   const kinds = badgeOrder([...(card.counters ?? []), ...leaving]).filter(
     (c) => !onSigil.has(c.name),
@@ -573,7 +572,7 @@ function CardBadgesView({
     if (m.sigil === "prevent")
       node = <PreventSquare id={card.id} n={card.preventNext ?? 0} used={card.preventUsed} />;
     else if (m.sigil === "prepared" && card.prepared) {
-      // Spec 0082 -- the prepared spell's picture (its art crop, else the
+      // The prepared spell's picture (its art crop, else the
       // card; the sprout without one) in its sigil.
       const art = card.prepared.crop ?? card.prepared.art;
       node = (
@@ -601,7 +600,7 @@ function CardBadgesView({
       key: "more",
       h,
       group: 6,
-      // Spec 0257 (Decision 124) -- a "…" mark, no count; its note names each.
+      // The owner's choice: a "…" mark, no count; its note names each.
       note: {
         title: "Also on this card",
         list: foldedItems.map((i) => i.note.title),
@@ -654,13 +653,13 @@ function CardBadgesView({
 
 export const CardBadges = memo(CardBadgesView, sameProps);
 
-/** Spec 0101, row 7 -- when the count starts ticking after the board arrives (a resolving spell's blow, plus a beat), and each step. */
+/** When the count starts ticking after the board arrives (a resolving spell's blow, plus a beat), and each step. */
 export const PREVENT_TICK_AT_MS = paced(T[430]);
-export const PREVENT_STEP_MS = T[100]; // not paced: a wait (spec 0106)
+export const PREVENT_STEP_MS = T[100]; // not paced: a wait
 
 /**
- * Spec 0101, row 7 -- the square, and its count ticking down when used (CSS
- * on the board's arrival; compositor-only). Spec 0125: the tick starts as
+ * The square, and its count ticking down when used (CSS
+ * on the board's arrival; compositor-only). The tick starts as
  * the blow lands -- in a fight, at its moment on the fight clock (the same
  * moment the creature's damage shows; lifeTicks' preventedBlowIn, read again
  * when the board's fight clock starts after this square is drawn, before
@@ -690,7 +689,7 @@ function PreventSquare({
       data-used={used ? "true" : undefined}
       style={goneAt !== null ? { ["--gone-at" as string]: `${goneAt}ms` } : undefined}
     >
-      {/* Spec 0178 -- the shield sigil, its count ticking inside (spec 0101 row 7);
+      {/* The shield sigil, its count ticking inside;
           spec 0193 -- in its tile, the ivory shield, the count dark on it. */}
       <SigilTile mode="card" id="prevent" body={<path className="f" d={SHIELD} />} />
       {steps.map((k, i) => (
@@ -714,7 +713,7 @@ function PreventSquare({
 }
 
 /**
- * Spec 0125 -- when a used square's tick starts, from the moment it was
+ * When a used square's tick starts, from the moment it was
  * drawn used: its fight blow's (if a fight clock is playing one on [id]),
  * else the resolving spell's beat. Timed again only before the tick began.
  */
@@ -744,10 +743,10 @@ function usePreventStart(
   return blow && blow.used === used ? blow.at : PREVENT_TICK_AT_MS;
 }
 
-/** Spec 0085 -- each mark's leaving plays once (its key is the round's). */
+/** Each mark's leaving plays once (its key is the round's). */
 const goneStarted = new Set<string>();
 
-/** Spec 0085 -- a mark just ended shrinks away (0078's leaving look), then it is gone. */
+/** A mark just ended shrinks away (0078's leaving look), then it is gone. */
 function playGone(
   root: HTMLElement,
   gone: readonly GoneMark[],
@@ -796,7 +795,7 @@ function backOut(p: number): number {
 }
 
 /**
- * Spec 0078 -- a counter arriving (2 A): its badge grows in with a ring in
+ * A counter arriving (2 A): its badge grows in with a ring in
  * its colour, or its number pops; one taken off (8): its number pops down,
  * the last one's badge shrinks away. On the board's clock (A-00).
  */

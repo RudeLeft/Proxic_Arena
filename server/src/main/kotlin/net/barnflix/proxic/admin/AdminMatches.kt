@@ -17,7 +17,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Game records, for an administrator — PHASE_07 §7.56, P7-U.
+// Game records, for an administrator.
 //
 // The recent matches, each with its record if one is still kept, and
 // the record itself as a download. A record holds BOTH players' hidden
@@ -37,16 +37,15 @@ data class AdminMatchView(
     /**
      * How it ended, in a line: Forge's result, or the stored code of why
      * it stopped ("Stopped: WORKER_STOPPED"), which the page words. Admin
-     * only. The worker's own detail is [failureDetail] (spec 0172; spec
-     * 0115, W3-022 had kept it to the server log and the record).
+     * only. The worker's own detail is [failureDetail]
+     * (W3-022 had kept it to the server log and the record).
      */
     val ending: String? = null,
-    /** Spec 0139 (review #14) — the turns a finished game lasted; null when unknown. */
+    /** (review #14) the turns a finished game lasted; null when unknown. */
     val turns: Int? = null,
     /**
-     * Spec 0172 (Phase 12 Decision 33: "Makes sure that the logging on the
-     * issue is good so that the admin can determine the problem later") --
-     * for a game that stopped while it was played, the worker's record of
+     * The owner's choice ("Makes sure that the logging on the
+     * issue is good so that the admin can determine the problem later"): for a game that stopped while it was played, the worker's record of
      * why: the engine question, the card, the turn, the step and the stack
      * (`failure_detail`, V016). Admin only, never a player's screen. Null for
      * every other ending.
@@ -60,7 +59,7 @@ data class AdminMatchesResponse(
     val keepDays: Long,
 )
 
-/** Spec 0241 -- [AdminMatches.countSince]. */
+/** [AdminMatches.countSince]. */
 data class GamesBegun(
     val all: Int,
     val didNotStart: Int,
@@ -121,7 +120,7 @@ class AdminMatches(
                 }
         }
 
-    /** Spec 0241 -- every game begun since [since], and those that never started: counted, not listed. */
+    /** Every game begun since [since], and those that never started: counted, not listed. */
     fun countSince(since: Instant): GamesBegun =
         dataSource.connection.use { connection ->
             connection
@@ -166,9 +165,9 @@ class AdminMatches(
          * How a match ended, for the Admin list (owner 2026-10-22): a game
          * that stopped at Eldrazi Monument's trigger said only "Stopped".
          *
-         * Spec 0115 (W3-022): the stored code only, which the page turns
+         * The stored code only, which the page turns
          * into words (`games.ts` `REASON_WORDS`). The worker's detail goes
-         * beside it as `failureDetail` (spec 0172, Decision 33).
+         * beside it as `failureDetail` (the owner's choice).
          */
         fun endingOf(
             status: String,
@@ -183,7 +182,7 @@ class AdminMatches(
                 else -> null
             }
 
-        /** Spec 0139 (review #14) — a finished game's turns, from Forge's result; null otherwise. */
+        /** (review #14) a finished game's turns, from Forge's result; null otherwise. */
         fun turnsOf(
             status: String,
             summary: String?,
@@ -195,7 +194,7 @@ class AdminMatches(
         private val REASON = Regex("""\(([^)]*)\)""")
 
         /**
-         * Spec 0019 (11) — a finished game in words, by name: "RudeLeft won
+         * A finished game in words, by name: "RudeLeft won
          * on turn 19", "… · Pat conceded", "… · Laboratory Maniac" (a card's
          * own rule won it), "Draw on turn 17". Null for a record it cannot
          * read: the page then says "Finished" alone, never the raw record.
@@ -206,7 +205,7 @@ class AdminMatches(
         ): String? {
             val (winner, turn, conceded) = HallGame.result(summary) ?: return null
             if (winner == null) return "Draw on turn $turn"
-            // Spec 0115 (W3-023): never "Seat 2", a code word, when a name is missing.
+            // Never "Seat 2", a code word, when a name is missing.
             val name = names[winner] ?: "Someone"
             val reason =
                 HallGame.alternateWinCard(summary)

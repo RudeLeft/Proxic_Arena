@@ -59,7 +59,7 @@ const option = (actionId: string, objectId: string | null, label = actionId) => 
   label,
   payable: true,
   cost: null,
-  // Spec 0172 -- the worker's roles for a yes/no question's options.
+  // The worker's roles for a yes/no question's options.
   ...(actionId === "confirm:yes" ? { role: "yes" as const } : {}),
   ...(actionId === "confirm:no" ? { role: "no" as const } : {}),
 });
@@ -221,12 +221,12 @@ describe("a search as one picture per card", () => {
       ["Swamp", 0, "can't be chosen"],
       ["Lightning Bolt", 0, "mana value 1"],
     ]);
-    // Spec 0104: the game's words, never the page's guess from the types.
+    // The game's words, never the page's guess from the types.
     expect(notOffered("card:9", { "card:9": "a land" })).toBe("a land");
     expect(notOffered("card:9", undefined)).toBe("can't be chosen");
   });
 
-  it("drops a leading card name the tray already shows (spec 0104)", () => {
+  it("drops a leading card name the tray already shows", () => {
     expect(
       plainPrompt(
         "Appetite for Brains: You choose a card from it with mana value 4 or greater and exile that card.",
@@ -307,7 +307,7 @@ describe("combat damage among blockers (owner 2026-11-01, item 5)", () => {
   });
 });
 
-// W-11 (Amendment 14): a split "divided as you choose", in one tray.
+// W-11: a split "divided as you choose", in one tray.
 describe("the split", () => {
   const thunder = {
     total: 5,

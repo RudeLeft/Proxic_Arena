@@ -16,7 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0126 (item 1) -- a deck check that gets no answer says why, in
+ * A deck check that gets no answer says why, in
  * the log: how long it took, whether the checker exited and with what
  * code or timed out, and the tail of its stderr, bounded.
  *
@@ -93,7 +93,7 @@ class CardCheckerSilenceTest {
         assertTrue(line.contains("step=reply") && line.contains("still running after 3s"), line)
     }
 
-    /** F-0241-F (C5) -- a deck import asks its own way, and its silent checker used to say nothing. */
+    /** A deck import asks its own way, and its silent checker used to say nothing. */
     @Test
     fun `a checker that dies while a deck is imported is logged the same`() {
         val cards = resolver("exit").resolve(deck)

@@ -34,7 +34,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Spec 0128 (owner 2026-11-29, Option B) -- "End the game" before the first
+ * The owner's choice: "End the game" before the first
  * turn ends the game with no winner. Each player's lobby hears their own
  * side of it: the one left waiting AWAY_BEFORE_START, the away player
  * ENDED_WHILE_AWAY, both with the away seat; and the away player, whose page

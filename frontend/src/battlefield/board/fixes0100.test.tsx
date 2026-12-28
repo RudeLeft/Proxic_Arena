@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
-// Spec 0100 (owner 2026-11-17, deep dive 3) -- spells: what they chose and
+// The owner's choice: spells: what they chose and
 // what they aim at. The real Board, handed the boards the page makes from the
 // worker's snapshots (readBoard.ts, then fromSnapshot):
 //
-//  F-0100-C  X medallion on the stack card (the modes left the card in spec
+//  X medallion on the stack card (the modes left the card in spec
 //            0265: the Next label names them); divided damage's number
-//            beside each target's pointer. Since spec 0190 (Decision 62) no
+//            beside each target's pointer. (the owner's choice) no
 //            beam at all: kicked, evoked and overloaded draw none (the
 //            pointer goes on all an overload hits).
-//  F-0100-E  the pointer's colour: the other player's red, yours gold; a
+//  the pointer's colour: the other player's red, yours gold; a
 //            new target simply moves it (no swing since 0190); pointing at a
 //            stack card lifts its source and targets and dims nothing.
 //  item 5    a target in a graveyard: the card peeking out of its tile,
@@ -166,15 +166,15 @@ function draw(
 }
 const slotOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!;
-// Spec 0190 (Decision 62): no beam from a stack card; its targets wear the pointer.
+// The owner's choice: no beam from a stack card; its targets wear the pointer.
 const beams = (c: HTMLElement) => [...c.querySelectorAll<SVGGElement>('[data-line="target"]')];
 /** The pointer on a card's slot (or null), and its colour. */
 const pointerOn = (c: HTMLElement, id: string) =>
   slotOf(c, id).querySelector<HTMLElement>("[data-pointer]");
 
-// --- F-0100-C ------------------------------------------------------------------------------------
+// --- ----------------------------------------------------------------------------------
 
-describe("F-0100-C · what the caster chose, on the spell", () => {
+describe("what the caster chose, on the spell", () => {
   it("Fireball X=6: the X medallion on the stack card's corner", () => {
     const { data } = boardOf({
       stack: [
@@ -197,7 +197,7 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     expect(render(draw(bolt.data)).container.querySelector(".bf-xmed")).toBeNull();
   });
 
-  // Spec 0265 item 1 (Decision 132 Q1 B) replaced the mode lines on the card: the Next
+  // Spec 0265 item 1 (the owner's choice) replaced the mode lines on the card: the Next
   // label names the chosen modes (fixes0265.test.tsx, F-0265-1).
 
   it("Arc Lightning 2 / 1: a 2 beside the Ogre's pointer (Alice's shield's 1 is the game screen's)", () => {
@@ -236,7 +236,7 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     expect(c.querySelector('.bf-xmed[data-x="8"]')).toBeTruthy();
   });
 
-  it("kicked Burst Lightning: no doubled beam (spec 0190); the Angel wears the pointer", () => {
+  it("kicked Burst Lightning: no doubled beam; the Angel wears the pointer", () => {
     const { data } = boardOf({
       stack: [
         spell("stack:4", "Burst Lightning", 2, {
@@ -314,7 +314,7 @@ describe("item 5 · a target in a graveyard: the card peeking out, wearing the p
     );
 
   for (const seat of [1, 2])
-    it(`seat ${seat}: the card stands by Reanimate at table size, saying whose graveyard (spec 0258 item 6); no beam`, () => {
+    it(`seat ${seat}: the card stands by Reanimate at table size, saying whose graveyard; no beam`, () => {
       const { data } = reanimate(seat);
       const pile = seat === 1 ? "Your graveyard" : "Alice's graveyard";
       const c = render(draw(data, seat, new Map([[wurm.id, { ...wurm, pile }]]))).container;
@@ -346,10 +346,10 @@ describe("item 5 · a target in a graveyard: the card peeking out, wearing the p
   });
 });
 
-// --- F-0100-E ------------------------------------------------------------------------------------
+// --- ----------------------------------------------------------------------------------
 
-// Spec 0190 (Decision 62): no beams, so no swing; whose it is shows in the pointer's colour.
-describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
+// The owner's choice: no beams, so no swing; whose it is shows in the pointer's colour.
+describe("whose pointer, a new target, pointing lifts", () => {
   it("Bob's Murder: a red pointer on the Bears; Alice's Bolt: a gold one on the Goblin", () => {
     const { data } = boardOf({
       stack: [
@@ -425,7 +425,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     ).toEqual([KAVU.id]);
   });
 
-  it("spec 0189 (Decision 61): their trigger lights its source red; yours gold; a spectator as 0181", () => {
+  it("their trigger lights its source red; yours gold; a spectator as 0181", () => {
     const kavu = (controller: number) =>
       boardOf({
         stack: [

@@ -7,7 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// Spec 0241 -- slow work leaves the request threads.
+// Slow work leaves the request threads.
 //
 // A request starts on one of the web server's few threads, which many
 // connections share. A database query, a password check (slow on purpose) or

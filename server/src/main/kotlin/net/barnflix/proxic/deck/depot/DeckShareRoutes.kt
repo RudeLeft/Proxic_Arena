@@ -15,13 +15,13 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
-// Deck sharing routes — PHASE_04 §4.29–§4.35, §4.99, §4.100.
+// Deck sharing routes.
 //
 // Split from DeckRoutes.kt when detekt found `deckRoutes` past its
 // length and complexity limits.
 //
 // Every route here answers the same way to someone with no access:
-// 404, never 403 (§4.65). The one deliberate exception is a share
+// 404, never 403. The one deliberate exception is a share
 // RECIPIENT asking who else holds the deck ([ownsOrRefused]).
 
 fun Route.shareRoutes(
@@ -31,7 +31,7 @@ fun Route.shareRoutes(
     // A first share earns Generous, and the last one taken back takes it: the Hall is read again.
     hall: net.barnflix.proxic.hall.HallCache? = null,
 ) {
-    // §4.32 — share with a named user.
+    // Share with a named user.
     post("/{deckId}/shares") {
         val deckId =
             deckIdOrNull()
@@ -56,7 +56,7 @@ fun Route.shareRoutes(
                     runCatching { UUID.fromString(body.userId) }.getOrNull(),
                 )
         ) {
-            // §4.33 — asking twice is idempotent, and says so
+            // Asking twice is idempotent, and says so
             // with 200 rather than 201.
             is ShareResult.AlreadyShared -> {
                 call.respond(HttpStatusCode.OK, result.recipient.view())
@@ -81,7 +81,7 @@ fun Route.shareRoutes(
         }
     }
 
-    // §4.99 — who holds this deck. The OWNER only: a recipient
+    // Who holds this deck. The OWNER only: a recipient
     // has no need of the sharing graph, and it would tell them
     // who else uses this server.
     get("/{deckId}/shares") {
@@ -95,7 +95,7 @@ fun Route.shareRoutes(
         call.respond(ShareListResponse(recipients, recipients.size, sharing.candidatesFor(deckId, callerId())))
     }
 
-    // §4.34 — revoke by recipient id, which is what the owner's
+    // Revoke by recipient id, which is what the owner's
     // UI holds after listing.
     delete("/{deckId}/shares/{userId}") {
         val deckId =
@@ -114,13 +114,13 @@ fun Route.shareRoutes(
             return@delete call.respondError(HttpStatusCode.Forbidden, refusal.code, refusal.detail)
         }
         hall?.invalidate()
-        // §5.51 — AFTER the revocation, because until it lands
+        // AFTER the revocation, because until it lands
         // `canUseDeck` still says yes. A recipient sitting in a
         // lobby, ready, with this deck selected loses both.
         deckAccess.deckAccessChanged(deckId, beingDeleted = false)
 
         // Idempotent: revoking a share that is not there leaves
-        // the state the caller asked for (§4.34).
+        // the state the caller asked for.
         call.respond(HttpStatusCode.NoContent)
     }
 }

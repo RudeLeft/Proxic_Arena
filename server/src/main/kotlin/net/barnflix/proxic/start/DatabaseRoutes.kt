@@ -83,10 +83,10 @@ private val GUARDED_API =
         "/api/match-presets",
         "/api/hall",
         "/api/reports",
-        "/api/voice", // spec 0155: the Voice Chat box's pictures; 0156: Link Discord and the move
-        "/api/working-decks", // spec 0272: the Deck Builder's working decks
-        "/api/cards", // spec 0273: the search file and the exact look-ups (any signed-in player)
-        "/api/print", // spec 0279: proxy print sheets (any signed-in player; CARD-004)
+        "/api/voice", // The Voice Chat box's pictures; 0156: Link Discord and the move
+        "/api/working-decks", // The Deck Builder's working decks
+        "/api/cards", // The search file and the exact look-ups (any signed-in player)
+        "/api/print", // Proxy print sheets (any signed-in player; CARD-004)
     )
 
 /**
@@ -104,7 +104,7 @@ internal fun Route.databaseRoutes(
     val sessions = Sessions(database.dataSource())
     val accounts = Accounts(database.dataSource(), sessions)
     val throttle = LoginThrottle()
-    // PHASE_07 §7.67 — sign-in attempts an administrator can read.
+    // Sign-in attempts an administrator can read.
     val signIns = SignInLog(database.dataSource())
     startSessionMaintenance(sessions, throttle, signIns, OldLinks(database.dataSource()))
     // Owner 2026-10-24: a stranger gets the sign-in screen and nothing else.
@@ -114,28 +114,28 @@ internal fun Route.databaseRoutes(
     val reach = accountReach(config, database, accounts, sessions) // specs 0014, 0021, 0026
     route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.resets) }
 
-    // §3.77-§3.82 — the authenticated WebSocket. Outside
-    // /api, beside /ws/system, the infrastructure socket (§3.83),
+    // The authenticated WebSocket. Outside
+    // /api, beside /ws/system, the infrastructure socket,
     // which carries no Magic but since the sign-in gate (owner
     // 2026-10-24, auth/signin/SignedInGate.kt installSignedInGate) also
     // needs a session.
     //
-    // PHASE_05 — presence, invitations and chat ride on this
-    // socket rather than a second endpoint (§5.66, and
+    // Presence, invitations and chat ride on this
+    // socket rather than a second endpoint (and
     // carry-forward C3): authentication and the 30-second
     // revalidation already live here, and a second socket
     // would have to reimplement both.
-    // Spec 0056 — "Update waiting", off at every start: the lobby tells
+    // "Update waiting", off at every start: the lobby tells
     // everybody, the launcher refuses new games, the Admin page switches it.
-    // Spec 0146 — "Update coming": a newer release switches it on too, and
+    // "Update coming": a newer release switches it on too, and
     // while it is on no room opens either (RoomService.create).
     val updateWaiting = UpdateWaiting()
     val roomService = RoomService(database.dataSource(), DeckAuthorization(database.dataSource()), updateWaiting)
     val lobbyHub = LobbyHub()
     val lobby = lobbyService(database, roomService, lobbyHub, accountChanges, updateWaiting)
-    // Before ApplicationStopped closes the database (spec 0130 step 4).
+    // Before ApplicationStopped closes the database.
     application.monitor.subscribe(ApplicationStopping) { lobby.timers.cancel() }
-    // PHASE_06 §6.107-§6.109 — where a decision reaches a
+    // Where a decision reaches a
     // human, and the runtime that publishes into it. Both live
     // out here with the other sockets rather than inside
     // /api: §6.107 names the endpoint /ws/matches/{matchId},
@@ -143,9 +143,9 @@ internal fun Route.databaseRoutes(
     // /api/ws/... behind the REST auth gate, which answers an
     // upgrade with a 401 the browser reports as "connection
     // failed".
-    // P11-D4 -- only what changed (MATCH_DELTA), behind its switches.
+    // Only what changed (MATCH_DELTA), behind its switches.
     val matchHub = matchHubFor(config, application.log)
-    // TEST ONLY -- spec 0098. Null unless PROXIC_TEST_DEALS=true (the local
+    // TEST ONLY. Null unless PROXIC_TEST_DEALS=true (the local
     // and CI overrides only): then no route below and no deal for any match.
     val testDeals =
         TestDeals()
@@ -162,8 +162,8 @@ internal fun Route.databaseRoutes(
             spectatorsTold = matchHub.endings,
             testDeals = testDeals,
         )
-    lobby.spectatable = { roomId -> matchRuntime.spectatableRoom(roomId) } // spec 0067: "Starting..." until then
-    // Spec 0056: told first. Spec 0146: waited for first, and the release check.
+    lobby.spectatable = { roomId -> matchRuntime.spectatableRoom(roomId) } // "Starting..." until then
+    // Told first. Waited for first, and the release check.
     val updates = startUpdateWatch(config, database, updateWaiting, matchRuntime, matchHub)
 
     userSocket(sessions, config, lobby)
@@ -174,12 +174,12 @@ internal fun Route.databaseRoutes(
         matchRuntime,
         matchHub,
         config,
-        // Spec 0122: the watch address finds a room's game.
+        // The watch address finds a room's game.
         rooms = roomService,
     )
 
     route("/api") {
-        // PHASE 3 AMENDMENT 1 (owner decision D1): every
+        // (owner decision D1) every
         // deck endpoint requires a session. This ends the
         // anonymous access PHASE 2 AMENDMENT 1 allowed,
         // which existed only because there was no
@@ -194,7 +194,7 @@ internal fun Route.databaseRoutes(
         // oversight.
         intercept(io.ktor.server.application.ApplicationCallPipeline.Plugins) {
             val path = call.routedPath().orEmpty()
-            // §5.31, §5.32 — /api/match-presets is in here too, and was
+            // /api/match-presets is in here too, and was
             // not at first. It answered 200 to anybody, which was
             // caught by probing the DEPLOYED server rather than by
             // any test: LOBBY_PROTOCOL.md said it was gated, the
@@ -205,7 +205,7 @@ internal fun Route.databaseRoutes(
             // player count. The reason to fix it is that a claim in
             // a document and the behaviour of the server must not
             // disagree, which is a Phase 5 exit criterion.
-            // PHASE_06 — /api/matches joins the list. The last
+            // /api/matches joins the list. The last
             // addition, /api/match-presets, was open to the world
             // because it did not share a prefix with anything here
             // and nothing noticed until the deployed server was
@@ -218,13 +218,13 @@ internal fun Route.databaseRoutes(
             call.attributes.put(PRINCIPAL_KEY, principal)
         }
 
-        // PHASE_05 §5.120, §5.122, §5.198, §5.213 — what a restart
+        // What a restart
         // has to put right: readiness nobody is behind, and a setup
         // frozen for players who have all gone. Before the routes
         // open, so no client is ever served a room claiming either.
         RoomRecovery(database.dataSource(), application.log).recover()
 
-        // §6.157 — and every match, because a worker is a CHILD
+        // And every match, because a worker is a CHILD
         // PROCESS of this server and died with the last one.
         // Without this, /api/matches/current hands players back a
         // match whose Forge is gone and both of them wait for a
@@ -240,7 +240,7 @@ internal fun Route.databaseRoutes(
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
         val cardList = startDataKeeping(config, database) // specs 0246, 0268
 
-        // PHASE_05 §5.14, §5.76-§5.81, §5.138, §5.139. The
+        // The
         // lobby is the announcer: an HTTP response reaches
         // the caller, and the other members learn through
         // the socket they already hold.
@@ -250,7 +250,7 @@ internal fun Route.databaseRoutes(
             RoomIdle(database.dataSource()),
         )
 
-        // PHASE_05 §5.91-§5.117 — prepare and cancel a
+        // Prepare and cancel a
         // match setup. Preparation starts nothing; it
         // validates and freezes the snapshot Phase 6 will
         // launch from.
@@ -268,7 +268,7 @@ internal fun Route.databaseRoutes(
             lobby,
         )
 
-        // PHASE_06 §6.10, §6.11, §6.114 — launch a match from a
+        // Launch a match from a
         // prepared setup, and find the one you are in. The record
         // exists in LAUNCHING before a worker starts, so one that
         // fails has somewhere to say so.
@@ -288,23 +288,23 @@ internal fun Route.databaseRoutes(
             artStore = ArtStore(File(config.dataRoot)),
         )
 
-        // TEST ONLY -- spec 0098: mounted only with the switch on.
+        // TEST ONLY: mounted only with the switch on.
         testDeals?.let { deals ->
             testDealRoute(deals) { accounts.findByEmail(it)?.userId }
         }
 
-        // PHASE_07 §7.67 — the Admin page's API, administrators only.
+        // The Admin page's API, administrators only.
         val parts =
             AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates, discord, cardList)
         adminRoutes(adminServices(config, database, health, parts))
 
-        // §5.32, §5.94 — the server says which presets
+        // The server says which presets
         // exist; a browser holding a stale list is
         // corrected rather than believed.
         matchPresetRoutes()
-        // Spec 0018; P11-E2: each player the Hall names comes with their avatar.
+        // Each player the Hall names comes with their avatar.
         hallRoutes(lobby.hall!!, AccountNames(database.dataSource())::avatarsOf)
-        // Spec 0039; spec 0148: each report emailed to the administrators once it is saved.
+        // Each report emailed to the administrators once it is saved.
         val reports = Reports(database.dataSource(), config.dataRoot, config.gameRecords())
         reportRoutes(reports, reportMail(config, database, reports)::reported)
 
@@ -313,7 +313,7 @@ internal fun Route.databaseRoutes(
         deckRoutes(
             config = config,
             dataSource = database.dataSource(),
-            // PHASE_05 §5.50, §5.51 — a deck deleted or a share
+            // A deck deleted or a share
             // revoked reaches whoever is sitting in a lobby with it
             // selected. The §5.228 audit found RoomDeckWatch
             // written, tested and called by nothing; this is the
@@ -321,9 +321,9 @@ internal fun Route.databaseRoutes(
             deckAccess = deckAccess,
             importer = importer,
             importEnabled = config.deckImportEnabled,
-            // Spec 0137 — each deck's record, from the Hall's kept games.
+            // Each deck's record, from the Hall's kept games.
             hall = lobby.hall,
-            pictures = cardList.pictures, // Spec 0270 -- the picture copy.
+            pictures = cardList.pictures, // The picture copy.
         )
 
         val deckRules = deckRulesOf(config)
@@ -331,7 +331,7 @@ internal fun Route.databaseRoutes(
     }
 }
 
-/** The lobby, with the account list its Players panel needs (PHASE_07 Amendment 11). */
+/** The lobby, with the account list its Players panel needs. */
 private fun lobbyService(
     database: Database,
     roomService: RoomService,
@@ -353,14 +353,14 @@ private fun lobbyService(
     chatted = RoomIdle(database.dataSource())::chatted,
     renameNotice = Renames(database.dataSource())::takeNotice,
     updateWaiting = updateWaiting,
-    // Spec 0158 — the chat is kept; an administrator's delete is recorded.
+    // The chat is kept; an administrator's delete is recorded.
     chatStore = DatabaseChat(database.dataSource()),
     adminDeletedChat = net.barnflix.proxic.admin
         .ChatDeletions(database.dataSource())::record,
 )
 
 /**
- * PHASE_07 Amendment 10 — decks imported before card categories
+ * Decks imported before card categories
  * existed get them from Forge, once, in the background. Only where a
  * worker can actually run.
  */
@@ -369,7 +369,7 @@ private fun Route.startCategoryFill(
     database: Database,
     hallCache: HallCache?,
 ) {
-    // Spec 0165 — every card picture is a WebP, read by libwebp's `dwebp`:
+    // Every card picture is a WebP, read by libwebp's `dwebp`:
     // asked once at start, so a server without it says so in its log at
     // once (an error naming the fix), not at the first deck sent. Spec
     // 0161's one-time job and spec 0121's copy pass are gone (their work is

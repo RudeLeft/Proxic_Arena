@@ -28,14 +28,14 @@ export function plainHint(kind: string, count: number, mandatory = false): strin
 
 /** An option's words without its card's name in front ("Faithless Looting — "). */
 export function optionWords(option: DecisionOption, name: string | null, kind = "option"): string {
-  // Spec 0267 item 18 -- a row leaves out a bracketed reminder.
+  // A row leaves out a bracketed reminder.
   return withoutReminder(withoutName(labelOf(option, kind), name));
 }
 
-/** A choice's words without its card's name before them (spec 0264: a greyed row's too). */
+/** A choice's words without its card's name before them (a greyed row's too). */
 export function withoutName(label: string, name: string | null): string {
   if (!name) return label;
-  // The worker joins a name and its words with " · " (Amendment 13); an
+  // The worker joins a name and its words with " · "; an
   // older one with " — ".
   for (const sep of [" · ", " — "]) {
     if (label.startsWith(`${name}${sep}`)) return label.slice(name.length + sep.length);
@@ -62,14 +62,14 @@ export function fitsBubble(options: readonly DecisionOption[], board: Snapshot):
  * The card a question is about: the one the game gives by its id, else by its
  * name (on the stack, then where everybody sees it), or, when it gives neither
  * ("Choose a mode for Fiery Confluence."), the card its words name. Never a
- * card of that name in your hand: yours is another card (spec 0248).
+ * card of that name in your hand: yours is another card.
  */
 export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | null {
-  // Spec 0203 (Decision 72) -- a tax's window shows its (first) source, by id.
+  // The owner's choice: a tax's window shows its (first) source, by id.
   const source = decision.about?.source;
   if (source) return cardOf(board, source);
   const name = decision.about?.name ?? null;
-  // Spec 0042: the card being cast first -- a second Sinew Sliver's
+  // The card being cast first -- a second Sinew Sliver's
   // payment showed the first one, already on the battlefield.
   const cast = board.casting.find((c) => !name || c.name === name);
   if (cast) return cast;
@@ -102,7 +102,7 @@ export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | nu
 }
 
 /**
- * Spec 0205 (Gate 9 G9-B2-D04) -- "Choose a type" lists its types A to Z (the
+ * (Gate 9 G9-B2-D04) "Choose a type" lists its types A to Z (the
  * game sends them in its own order). Only the order: every option is kept,
  * by its own words and answer (UI-002). Any other question keeps the game's order.
  */
@@ -128,14 +128,14 @@ interface ListGroup {
   card: SnapshotCard | null;
   count: number;
   options: DecisionOption[];
-  /** Spec 0264 item 1 -- what the card can't do now, greyed with why, in its place. */
+  /** What the card can't do now, greyed with why, in its place. */
   notNow: NotNowRow[];
 }
 
 /**
  * "List choices" by card. Copies of one card offering the same choices
  * (five untapped Mountains) are one picture, "x5", answered with the first.
- * Spec 0264 item 1: a card's greyed choices (the game's `notNow`) stand under
+ * A card's greyed choices (the game's `notNow`) stand under
  * its offered ones, and a card with only greyed ones (a foretold Saw It Coming
  * with nothing to counter) still has its group.
  */
@@ -177,8 +177,8 @@ export function listGroups(
 }
 
 /**
- * Spec 0042: the card being cast is already big in the middle. Spec 0044:
- * so is the hand card an optional cost is asked about.
+ * The card being cast is already big in the middle.
+ * So is the hand card an optional cost is asked about.
  */
 export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCard): boolean {
   return (
@@ -188,13 +188,13 @@ export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCar
 }
 
 /**
- * Spec 0061, item 5 -- paying for an ability, the window says what for:
+ * Paying for an ability, the window says what for:
  * "Pay {R} to cycle Forgotten Cave" (the game's words after the mana still
  * due). Null for anything else: a spell's payment stays "Pay the mana".
  */
 export function payTitle(decision: Decision): string | null {
   if (decision.kind !== "applyManaToCost") return null;
-  // Spec 0203 (Decision 73) -- paying for an "unless" is a question: "Pay
+  // The owner's choice: paying for an "unless" is a question: "Pay
   // {2} for Giant Growth?" ("Pay {1}?" when it is no one card).
   if (decision.about?.cancel === "decline") {
     const owing = decision.owing ? ` ${decision.owing}` : "";
@@ -205,7 +205,7 @@ export function payTitle(decision: Decision): string | null {
   return decision.owing ? `Pay ${decision.owing} ${pay}` : `Pay ${pay}`;
 }
 
-/** Spec 0061, item 5 -- the line under that title ("Then Forgotten Cave goes to your graveyard…"). */
+/** The line under that title ("Then Forgotten Cave goes to your graveyard…"). */
 export function payLine(decision: Decision): string | null {
   return decision.kind === "applyManaToCost" && decision.about?.pay
     ? (decision.about.then ?? null)
@@ -213,14 +213,14 @@ export function payLine(decision: Decision): string | null {
 }
 
 /**
- * Phase 9 Amendment 17 -- a target question's title once something is
+ * A target question's title once something is
  * chosen: how many more may be ("Choose up to one more target", spec 0113
  * W1-009: the count in words).
  */
 export function targetsTitle(decision: Decision, heading: string): string {
   const t = decision.arrange?.targets;
   if (decision.kind !== "chooseTargetsFor" || !t || t.chosen.length === 0) return heading;
-  // Spec 0177 -- the count reached (Electrolyze at "2 of 2"): the title says
+  // The count reached (Electrolyze at "2 of 2"): the title says
   // it is ready, never "Choose a target" again; Done stays lit.
   if (t.more <= 0) {
     if (!t.enough) return heading;
@@ -231,8 +231,8 @@ export function targetsTitle(decision: Decision, heading: string): string {
 }
 
 /**
- * Amendment 17 -- what is chosen so far, or nothing. Spec 0267 item 5
- * (Decision 138 Q4 B): each target as the Next label names it, with whose it
+ * What is chosen so far, or nothing.
+ * The owner's choice: each target as the Next label names it, with whose it
  * is ("RudeLeft's Grizzly Bears", "your Benalish Hero", "you"), one per line
  * under "Chosen so far:" (the owner: "a clear list and easier to read").
  */
@@ -263,7 +263,7 @@ export function chosenTargets(decision: Decision, board: Snapshot): string[] {
 }
 
 /**
- * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+ * The owner's choice: what each target after the first
  * costs, from the game: "Each target after the first costs 1 more mana."
  * (Fireball), "… costs {W}{U} more." (Officious Interrogation); null for a
  * spell whose targets cost nothing more.
@@ -278,8 +278,8 @@ export function perTargetLine(decision: Decision): string | null {
 }
 
 /**
- * Spec 0175 -- a Done that is a pass stands in for the window's "Pass": one way
- * to go on. Spec 0267 item 19 (Decision 139 Q2 B): so does the Done of picks
+ * A Done that is a pass stands in for the window's "Pass": one way
+ * to go on. The owner's choice: so does the Done of picks
  * all made (a pass there sends the same).
  */
 export function passUnlessDone(decision: Decision, word: string | null): string | null {
@@ -287,8 +287,8 @@ export function passUnlessDone(decision: Decision, word: string | null): string 
 }
 
 /**
- * Spec 0112 -- "Sacrificed Abattoir Ghoul and Makeshift Mauler." under the
- * "RUDELEFT · BARTER IN BLOOD" line (spec 0172, Decision 30: WHO · CARD
+ * "Sacrificed Abattoir Ghoul and Makeshift Mauler." under the
+ * "RUDELEFT · BARTER IN BLOOD" line (the owner's choice: WHO · CARD
  * once, the sentence without them).
  */
 export function earlierWords(row: DecisionEarlier): string {
@@ -296,12 +296,12 @@ export function earlierWords(row: DecisionEarlier): string {
 }
 
 /**
- * Spec 0109, item 5 -- a target question gets the short window (title and
+ * A target question gets the short window (title and
  * "Choose a target creature ..." only) when it is for the asked player's own
  * spell and that spell's big card is on screen: the snapshot's `casting`
  * entry, this seat's, the spell the question is about (PROTO-006: from the
- * board and the decision, never from the words). Spec 0172 (Decision 31):
- * a mode of a modal spell too (Abrade: the big card shows its modes), in
+ * board and the decision, never from the words).
+ * The owner's choice: a mode of a modal spell too (Abrade: the big card shows its modes), in
  * the choice window as in the table's (Counterspell), and an equip (its
  * title "Equip Bonesplitter" says it all). A trigger or another ability of
  * a battlefield card keeps its sentence: it has no big card.
@@ -314,7 +314,7 @@ export function shortTargetWindow(decision: Decision, board: Snapshot): boolean 
   return board.casting.some((c) => c.seat === board.seat && c.name === name);
 }
 
-/** Spec 0172 -- the target words of a question, with this part's own facts from the game. */
+/** The target words of a question, with this part's own facts from the game. */
 export function wordsOf(decision: Decision, name: string | null) {
   return decision.kind === "chooseTargetsFor"
     ? targetWords(decision.prompt, name, decision.arrange?.targets ?? null)
@@ -322,7 +322,7 @@ export function wordsOf(decision: Decision, name: string | null) {
 }
 
 /**
- * Spec 0266 item 3 (Decision 134 Q3) -- a line is said once: the heading
+ * The owner's choice: a line is said once: the heading
  * already names what to choose ("Choose a creature card"), so "Choose a target
  * creature card." is not said again under it.
  */
@@ -332,7 +332,7 @@ export function headingSays(words: { noun: string | null } | null, heading: stri
 
 /**
  * The kind's hint; none under a cost named whole, whose own line says what to
- * do (spec 0243), nor once every pick is made (spec 0267 item 19: "Choose them
+ * do, nor once every pick is made ("Choose them
  * one at a time." was for a step already done).
  */
 export function costHint(decision: Decision): string {
@@ -357,9 +357,9 @@ export function dialWords(
   title: string;
   says: string;
   button: (n: number) => string;
-  /** Spec 0258 item 10 -- under the dial: "You have 7 mana". */
+  /** Under the dial: "You have 7 mana". */
   have?: string | null;
-  /** Spec 0258 item 10 -- the second button, a spell's X: "Back to your hand" (Esc too). */
+  /** The second button, a spell's X: "Back to your hand" (Esc too). */
   back?: string | null;
 } {
   const layout = decision.arrange?.number;
@@ -367,7 +367,7 @@ export function dialWords(
   const said = layout?.says ? `${layout.says} ` : "";
   const make = layout?.canMake != null ? `You can make ${numberWord(layout.canMake)} mana.` : "";
   if (decision.kind === "announceRequirements" && layout?.counts === "bid") {
-    // Spec 0201 (Decision 71, Canvas 26 A) -- Pain's Reward's starting bid:
+    // The owner's choice: Pain's Reward's starting bid:
     // already cast and resolving, so no "Cast" and no X; the card's own words.
     return {
       title: "Your starting bid",
@@ -376,7 +376,7 @@ export function dialWords(
     };
   }
   if (decision.kind === "announceRequirements" && layout?.counts === "extra") {
-    // Spec 0204 (Decision 73, Canvas 28 A) -- an optional extra cost paid
+    // The owner's choice: an optional extra cost paid
     // any number of times (Taste of Paradise): not an X. At 0 a spell is
     // cast as it is; an ability (an Adversary's "you may pay") pays nothing.
     const spell = decision.about?.kind !== "ability";
@@ -387,7 +387,7 @@ export function dialWords(
     };
   }
   if (decision.kind === "announceRequirements") {
-    // Spec 0258 item 10 (Decision 125, owner's version) -- the card's words
+    // The owner's choice (owner's version): the card's words
     // alone; the mana you have under the dial; a spell backs out to the hand.
     const spell = decision.about?.kind !== "ability";
     return {
@@ -418,7 +418,7 @@ export function dialWords(
     };
   }
   if (layout?.counts === "votes") {
-    // Spec 0243 (Decision 106, S7 A) -- two or more extra votes (Ballot Brokers).
+    // The owner's choice: two or more extra votes (Ballot Brokers).
     return {
       title: decision.prompt ?? "How many extra votes?",
       says: said.trim(),

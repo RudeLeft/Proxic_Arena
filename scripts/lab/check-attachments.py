@@ -1,4 +1,4 @@
-"""Attachments, as Forge has them now. P6-AK.
+"""Attachments, as Forge has them now.
 
 PHASE_06 acceptance P6-AK: "Use representative equipment/aura/
 mutate/reconfigure/attachment behavior. Verify current relationships

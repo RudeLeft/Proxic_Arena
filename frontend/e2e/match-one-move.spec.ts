@@ -1,4 +1,4 @@
-// Spec 0243 (Phase 12 Decision 106; Canvas 44 S3 C, S7 A, S8 D) in two real
+// Spec 0243 (the owner's choice) in two real
 // games, every act a real click (AGENTS TEST-011, TEST-012):
 //
 //   costs  Polluted Delta: one window names both parts; Cancel there has paid
@@ -83,7 +83,7 @@ async function onTo(pages: Page[], done: () => Promise<boolean>) {
         const lands = page
           .locator('.bf-cards button[data-choosable="true"][data-controller="viewer"]')
           .filter({ hasText: /^(Island|Plains|Swamp|Mountain)/ });
-        // Spec 0249 -- by the time the box comes, the mouse resting on the hand has
+        // By the time the box comes, the mouse resting on the hand has
         // opened the next card's preview over the lands: off it, as a player would.
         if ((await lands.count()) > 0 && !(await realClick(page, lands.first())))
           await page.mouse.move(1300, 300);

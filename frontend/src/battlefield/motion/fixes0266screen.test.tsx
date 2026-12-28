@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0266 (Decision 134, Canvas 65) -- the 13 taste notes, on the real game
+// The owner's choice: the 13 taste notes, on the real game
 // screen (its socket replaced, handed the worker's frames), read as a player
 // reads it (TEST-014).
 //
@@ -527,7 +527,7 @@ describe("F-0266-6 · the other player's arriving spell wears their red from the
       const board = (over: Record<string, unknown>) =>
         send({ seat, activeSeat: 2, ...(seat === 2 ? { hand: [] } : {}), ...over });
       board({});
-      // Being paid for: Alice sees its back, Bob its face (spec 0044).
+      // Being paid for: Alice sees its back, Bob its face.
       board({ casting: [shock(seat === 2)] });
       const rising = c.querySelector<HTMLElement>(".gs-cast")!;
       expect(

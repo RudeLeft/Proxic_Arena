@@ -25,16 +25,16 @@ public final class Targets {
     }
 
     /**
-     * WHO OR WHAT this is aimed at — §6.93, §6.50.
+     * WHO OR WHAT this is aimed at
      *
      * "Legal targets come from Forge." Every candidate here is
      * `TargetRestrictions.getAllCandidates`, unreordered, plus the
      * spells on the stack Forge's canTargetSpellAbility accepts; the
      * only ones left out are targets already chosen, those the
      * caller's `filter` refuses, and a card on the stack, offered as
-     * its spell instead (spec 0116). This method decides nothing
+     * its spell instead. This method decides nothing
      * about legality and could not, because deciding it would make
-     * Proxic a second rules engine (§6.50).
+     * Proxic a second rules engine.
      *
      * Forge's own human path is TargetSelection, which lives in
      * forge-gui and takes a PlayerControllerHuman, so it cannot be
@@ -50,7 +50,7 @@ public final class Targets {
     }
 
     /**
-     * Phase 9 Amendment 13 (item 3) -- what a target is FOR, in the card's
+     * What a target is FOR, in the card's
      * own words, and that a cost choice follows: "Wirewood Symbiote: Untap
      * target creature. Next, you'll pay its cost: return an Elf you control
      * to its owner's hand." Without it the banner said only "Choose a
@@ -61,13 +61,13 @@ public final class Targets {
             return null;
         }
         String description = ability.getDescription() == null ? "" : ability.getDescription().trim();
-        // Spec 0266 item 3 (Decision 134 Q3) -- an Aura's spell has no words of
+        // The owner's choice: an Aura's spell has no words of
         // its own: what it enchants, as the card says it ("Enchant creature").
         String enchant = enchantWords(ability);
         if (enchant != null) {
             return ability.getHostCard().getName() + ": " + enchant;
         }
-        // Spec 0172 (Decision 31) -- a spell's later part has no words of its
+        // The owner's choice: a spell's later part has no words of its
         // own (Arc Trail's "1 damage to any other target"): the spell's own
         // sentence, so its window says what it is for (the part's amount and
         // "other" come from the ability's facts, `targetsSoFar`).
@@ -75,13 +75,13 @@ public final class Targets {
         if (description.isEmpty() && root != null && root != ability && root.getDescription() != null) {
             description = root.getDescription().trim();
         }
-        // Spec 0055 (owner 2026-11-06): a trigger's own words are its
+        // The owner's choice: a trigger's own words are its
         // trigger description, not its ability's (empty for most: Boggart
         // Shenanigans' target window said only "Choose a target").
         if (ability.isTrigger() && ability.getTrigger() != null) {
             String said = triggerEffect(ability.getTrigger().toString(), ability.getHostCard().getName());
             if (!said.isEmpty()) {
-                // Spec 0058, item 3: "deal 3 damage ... (3 Goblins on the
+                // "deal 3 damage ... (3 Goblins on the
                 // battlefield)", the X counted now (and again on resolving).
                 Integer x = countedX(ability);
                 return x == null ? said : CostSentences.countedX(said, x, false);
@@ -101,7 +101,7 @@ public final class Targets {
         if (effect.isEmpty()) {
             return null;
         }
-        // Amendment 17: Forge's "CARDNAME" is the card's own name. A
+        // Forge's "CARDNAME" is the card's own name. A
         // sentence that now starts with it needs no "Name: " before it.
         String name = ability.getHostCard().getName();
         effect = plainSubject(PlainWords.named(effect, name), name);
@@ -111,13 +111,13 @@ public final class Targets {
             prompt = CostSentences.countedX(prompt, x, false); // Spec 0058, item 3
         }
         if (!cost.isEmpty() && choosesForCost(ability)) {
-            cost = PlainWords.named(cost, name); // Spec 0205: "Sacrifice CARDNAME" (Sinister Concoction)
+            cost = PlainWords.named(cost, name); // "Sacrifice CARDNAME" (Sinister Concoction)
             prompt += " Next, you'll pay its cost: " + CostSentences.costInSentence(cost) + ".";
         }
         return prompt;
     }
 
-    /** Spec 0266 item 3 -- an Aura spell's "Enchant creature", from its Enchant keyword; null for anything else. */
+    /** An Aura spell's "Enchant creature", from its Enchant keyword; null for anything else. */
     static String enchantWords(SpellAbility ability) {
         forge.game.card.Card host = ability.getHostCard();
         if (!ability.isSpell() || !host.isAura()) {
@@ -132,7 +132,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0055 -- a trigger's effect, from its trigger description, as a
+     * A trigger's effect, from its trigger description, as a
      * sentence about the card: "Whenever another Goblin you control is put
      * into a graveyard from the battlefield, you may have CARDNAME deal 1
      * damage to target player or planeswalker." becomes "Boggart Shenanigans
@@ -158,7 +158,7 @@ public final class Targets {
         }
         text = PlainWords.named(text, name);
         text = text.replaceFirst("^you may have " + java.util.regex.Pattern.quote(name) + " ", name + " may ");
-        // Spec 0058, item 3: Gempalm Incinerator's "you may have it deal ...".
+        // Gempalm Incinerator's "you may have it deal ...".
         text = text.replaceFirst("^you may have it ", java.util.regex.Matcher.quoteReplacement(name) + " may ");
         text = plainSubject(text, name);
         if (text.isEmpty()) {
@@ -169,7 +169,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0058, item 3 -- the X of an ability that is a count the game can
+     * The X of an ability that is a count the game can
      * make right now ("SVar:X:Count$Valid Goblin", the Gempalms and the
      * like), worked out by Forge (AbilityUtils.calculateAmount); null when
      * the ability has no X, or its X is paid, chosen, or read off what
@@ -202,7 +202,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0116 -- a card Forge offers as a target is left out of the list
+     * A card Forge offers as a target is left out of the list
      * when it is in the stack zone and the target zone includes the stack:
      * that card is a spell, offered once as itself ("Lightning Bolt on the
      * stack", {@code target:stack:<id>}) when Forge's canTargetSpellAbility
@@ -217,7 +217,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0055 -- a target's name for the list, never Forge's internal
+     * A target's name for the list, never Forge's internal
      * number ("Glistener Elf (46)"); the same name twice is told apart by
      * order: "Storm-Charged Slasher (first)", "(second)".
      */
@@ -280,7 +280,7 @@ public final class Targets {
         }
         forge.game.spellability.TargetChoices old = sa.getTargets();
         sa.clearTargets();
-        // Spec 0113 (W1-182, W1-270) -- the targets by their names, never Forge's TargetChoices text.
+        // The targets by their names, never Forge's TargetChoices text.
         java.util.List<String> now = new java.util.ArrayList<>();
         for (forge.game.GameObject target : old) {
             now.add(target instanceof forge.game.card.Card card ? CardNames.nameFor(card, player.getView())
@@ -303,8 +303,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0176 (Standard 4 item 3, "Cancel ... saying what comes back") --
-     * while new targets are chosen for a spell already on the stack (a copy,
+     * (Standard 4 item 3, "Cancel ... saying what comes back") while new targets are chosen for a spell already on the stack (a copy,
      * a change of targets), backing out stops only the choosing: the spell
      * keeps the targets it had. The window says so ("Stop choosing").
      */
@@ -331,15 +330,15 @@ public final class Targets {
             return true;
         }
 
-        // Divided as you choose (Fire // Ice, P6-AJ): every target first,
-        // then how much each one gets (rule 601.2d's order; Phase 9
-        // Amendment 14, owner 2026-11-03: one split window). Every target
+        // Divided as you choose (Fire // Ice): every target first,
+        // then how much each one gets (rule 601.2d's order; the owner's choice:
+        // one split window). Every target
         // gets at least 1, so there are never more targets than there is
         // to divide.
         boolean divided = ability.isDividedAsYouChoose();
         int toDivide = divided ? ability.getStillToDivide() : 0;
         int most = toDivide > 0 ? Math.min(max, toDivide) : max;
-        // Spec 0175 (Decision 37, Gate 6 I-5) -- Cancel only where backing out
+        // The owner's choice: Cancel only where backing out
         // is legal: never on a trigger that must happen (rule 603.3d: its
         // targets are chosen as it goes on the stack, and only a "may" can be
         // declined). Forge's own fact, never read from the words.
@@ -350,9 +349,9 @@ public final class Targets {
             int count = ability.getTargets().size();
             if (count >= most || full) {
                 if (count >= min && CostPicks.waitsForDone(most, count, true)) {
-                    // Spec 0175 (Decision 37) -- several targets are never sent at
+                    // The owner's choice: several targets are never sent at
                     // the count by themselves: Done goes on, Cancel (where legal)
-                    // backs out. Spec 0176 (Decision 36) -- and a chosen target
+                    // backs out. The owner's choice: and a chosen target
                     // clicked again is taken back: the loop goes round again.
                     String done = askTargetsDone(ability, min, most, cancellable, prompt);
                     if (TAKEN_BACK.equals(done)) {
@@ -384,7 +383,7 @@ public final class Targets {
             // The spells are ported here; until then no counterspell
             // could be cast at all -- the target list was empty and the
             // cast rolled back silently (found by check-costs.py,
-            // 2026-10-20). Spec 0116: and a card on the stack is not
+            // 2026-10-20). And a card on the stack is not
             // offered as well, so a spell is offered once, as
             // "Lightning Bolt on the stack" -- its card entry did nothing
             // (counter, change-target, copy and control effects act on
@@ -404,7 +403,7 @@ public final class Targets {
                     }
                 }
             }
-            // Spec 0206 (Gate 9 B4-D4) -- "must target a Flagbearer if able"
+            // (Gate 9 B4-D4) "must target a Flagbearer if able"
             // (Standard Bearer, Coalition Flag, Coalition Honor Guard): the
             // engine's own filter, under the engine's own client's condition
             // (PlayerControllerHuman.chooseTargetsForStep), so only the cards it
@@ -432,14 +431,14 @@ public final class Targets {
                     new java.util.LinkedHashMap<>();
             java.util.List<String> names = new java.util.ArrayList<>();
             for (forge.game.GameEntity candidate : candidates) {
-                // §6.46 — TYPED ids. A card id and a player id
+                // TYPED ids. A card id and a player id
                 // share a number space, and a bare integer cannot
                 // say which it means.
                 String id = (candidate instanceof forge.game.card.Card card)
                         ? "target:card:" + card.getId()
                         : "target:player:" + candidate.getId();
                 byId.put(id, candidate);
-                // Spec 0055: the card's name, not Forge's "Name (46)".
+                // The card's name, not Forge's "Name (46)".
                 names.add(candidate instanceof forge.game.card.Card card
                         ? CardNames.nameFor(card, player.getView()) : candidate.toString());
             }
@@ -448,7 +447,7 @@ public final class Targets {
             for (String id : byId.keySet()) {
                 labels.put(id, shown.get(at++));
             }
-            // Spec 0113 (W1-003, W1-183, W1-250) -- the spell or ability by its card's name.
+            // The spell or ability by its card's name.
             java.util.List<String> stackWords = new java.util.ArrayList<>();
             onStack.forEach((id, spell) -> stackWords.add(ActionWords.onStackWords(spell.getHostCard() == null ? null
                     : CardNames.nameFor(spell.getHostCard(), player.getView()), spell.isSpell())));
@@ -457,7 +456,7 @@ public final class Targets {
             for (String id : onStack.keySet()) {
                 labels.put(id, stackShown.get(on++));
             }
-            // Phase 9 Amendment 17 -- backing out is its own answer, last
+            // Backing out is its own answer, last
             // (a pass with enough chosen means "no more", so it cannot
             // also mean "cancel"), and the page is told what is chosen
             // and whether that is enough, never reading it from words.
@@ -469,15 +468,15 @@ public final class Targets {
 
             seat.host.questionFacts.offerSubject(ability);
             subjectStops();
-            // Phase 9 W-06: one of several copies going on the stack
+            // One of several copies going on the stack
             // together -- "2 of 7", so one answer can serve them all.
             if (seat.triggers.copiesTotal > 1 && ability.isTrigger()) {
                 seat.host.questionFacts.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
             }
-            // Spec 0176 (Decision 40) -- why each card on the battlefield and
+            // The owner's choice: why each card on the battlefield and
             // each player not offered can't be chosen, for a wrong click's note.
             java.util.Map<String, String> why = targetWhy(ability, byId.values());
-            // Spec 0206 -- a card or player left out only by the must-target rule
+            // A card or player left out only by the must-target rule
             // says so at a wrong click (Decision 40's note), not "can't target it".
             if (leftOut != null && !leftOut.isEmpty()) {
                 why = new java.util.HashMap<>(why);
@@ -499,10 +498,10 @@ public final class Targets {
                                 seat.actedForSeat,
                                 seat.authorisedSeat,
                                 "chooseTargetsFor",
-                                // Spec 0176 (Decision 36) -- and a take-back of each target
+                                // The owner's choice: and a take-back of each target
                                 // chosen so far ("unpick:" + its id, never listed).
                                 CostPicks.answers(labels.keySet(), chosenIds(ability)),
-                                // Spec 0175 -- a trigger that must happen: no pass
+                                // A trigger that must happen: no pass
                                 // until enough are chosen (a pass was its cancel).
                                 !cancellable && !enough,
                                 prompt,
@@ -514,7 +513,7 @@ public final class Targets {
                 if (CANCEL_TARGETS.equals(choice)) {
                     // Back out, however many are chosen: Forge reads
                     // false as the player changing their mind.
-                    // Spec 0058, item 1: and it is the player's own "no",
+                    // And it is the player's own "no",
                     // so the loop guard keeps the card on offer (before,
                     // only a null answer counted, and a Cancel here hid
                     // the card until the game changed).
@@ -547,13 +546,13 @@ public final class Targets {
 
     }
 
-    /** Spec 0176 -- what askTargetsDone returns when a target was taken back. */
+    /** What askTargetsDone returns when a target was taken back. */
     private static final String TAKEN_BACK = "taken back";
 
     /**
-     * Spec 0175 (Decision 37) -- the last question of several targets: Done
+     * The owner's choice: the last question of several targets: Done
      * (or a pass, the same) returns CostPicks.DONE, the target question's own
-     * Cancel or an unanswerable question null. Spec 0176 (Decision 36): a
+     * Cancel or an unanswerable question null. The owner's choice: a
      * click on a chosen target takes it back and returns TAKEN_BACK.
      */
     private String askTargetsDone(SpellAbility ability, int min, int most, boolean cancellable, String prompt) {
@@ -592,7 +591,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0176 (Decision 36) -- the snapshot id of each target chosen so far,
+     * The owner's choice: the snapshot id of each target chosen so far,
      * in the order chosen: "card:N", "player:SEAT" or "stack:N" (the ids the
      * page draws the gems on), each with the target itself.
      */
@@ -623,7 +622,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0176 (Decision 36, Standard 4 item 2) -- [choice] takes back one of
+     * The owner's choice: [choice] takes back one of
      * [ability]'s chosen targets ("unpick:card:12"): it is removed, as Forge's
      * own target selection removes a target clicked again while choosing
      * (rule 601.2c: the targets are not final until the choosing is done).
@@ -638,7 +637,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0176 (Decision 40) -- the reason for each card on the battlefield,
+     * The owner's choice: the reason for each card on the battlefield,
      * and each player, that is not offered as a target of [ability] now
      * ([offered]) and not chosen already: the page shows it at the card when
      * it is clicked. Words read off Forge's facts (WhyNot.target).
@@ -663,7 +662,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0206 (Gate 9 B4-D4) -- the last spell or ability whose targets this
+     * (Gate 9 B4-D4) the last spell or ability whose targets this
      * controller chose (its root): the engine's "Not all target requirements
      * are met." names no ability ({@link #notifyOfValue}), and this is the one
      * it checked (SpellAbility.setupTargets runs right after the choosing).
@@ -671,7 +670,7 @@ public final class Targets {
     SpellAbility lastTargeted;
 
     /**
-     * Spec 0206 -- whether the engine's own client applies the must-target
+     * Whether the engine's own client applies the must-target
      * filter to [ability]'s choosing: not when a parent or a sub-ability also
      * targets (PlayerControllerHuman.chooseTargetsForStep's condition, copied
      * as a condition and nothing more: the filter itself is the engine's).
@@ -691,7 +690,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0206 (Gate 9 B4-D4) -- applies the engine's
+     * (Gate 9 B4-D4) applies the engine's
      * StaticAbilityMustTarget.filterMustTargetCards to [candidates] (cards
      * the engine does not allow, and every player and spell, are removed, as
      * its own client offers them); returns what was left out, or null when
@@ -722,7 +721,7 @@ public final class Targets {
         return leftOut;
     }
 
-    /** Spec 0206 -- a wrong click's note: "You must choose Standard Bearer if you can." */
+    /** A wrong click's note: "You must choose Standard Bearer if you can." */
     private String mustChooseNote(java.util.List<forge.game.GameEntity> offered) {
         java.util.List<String> names = new java.util.ArrayList<>();
         for (forge.game.GameEntity entity : offered) {
@@ -741,7 +740,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0206 (Gate 9 B4-D4) -- why [ability] was not cast or used: a
+     * (Gate 9 B4-D4) why [ability] was not cast or used: a
      * must-target rule it broke. The kinds the rule names are read off the
      * engine's own MustTarget statics that apply to it ("Flagbearer"):
      * "Shock wasn't cast: you must choose a Flagbearer if you can."
@@ -774,19 +773,19 @@ public final class Targets {
     }
 
     /**
-     * Spec 0175 (Decision 37, Gate 6 I-5) -- whether the player may back out
+     * The owner's choice: whether the player may back out
      * of choosing [ability]'s targets: yes for a spell or ability they
      * started and a copy's new targets; no for a trigger, a "may" trigger
      * included since spec 0176.
      */
     public static boolean targetsCancellable(SpellAbility ability) {
-        // Spec 0176 (Decision 53, rule 603.3d) -- a trigger's targets are chosen
+        // The owner's choice (rule 603.3d): a trigger's targets are chosen
         // as it goes on the stack, a "may" trigger's too: no "no" here. Its one
         // "no" is asked when it resolves (confirmTrigger, rule 603.5).
         return ability == null || !ability.isTrigger() || ability.isCopied();
     }
 
-    /** Spec 0175 -- a "may" trigger: Forge's own flag, on the ability or the trigger it is part of. */
+    /** A "may" trigger: Forge's own flag, on the ability or the trigger it is part of. */
     public static boolean optionalTrigger(SpellAbility ability) {
         if (ability == null || !ability.isTrigger()) {
             return false;
@@ -795,16 +794,16 @@ public final class Targets {
         return ability.isOptionalTrigger() || (root != null && root.isOptionalTrigger());
     }
 
-    /** Phase 9 Amendment 17 -- the target question's own "cancel" answer. */
+    /** The target question's own "cancel" answer. */
     static final String CANCEL_TARGETS = "target:cancel";
 
     /**
-     * Phase 9 Amendment 17 -- what a target question has chosen so far:
+     * What a target question has chosen so far:
      * chosen (the snapshot's ids, in the order chosen), enough (stopping
      * now goes on with them), more (how many more may be chosen) and
      * cancel (the answer that backs out). The page shows Done only when
-     * enough is true, and never works this out from the prompt. Spec 0266
-     * item 3 (Decision 134 Q3): least and most, the game's own counts, so
+     * enough is true, and never works this out from the prompt.
+     * The owner's choice: least and most, the game's own counts, so
      * the window says "Choose up to 8 targets" and "2 chosen".
      */
     private com.google.gson.JsonObject targetsSoFar(SpellAbility ability, boolean enough, int min, int most,
@@ -829,7 +828,7 @@ public final class Targets {
         }
         com.google.gson.JsonObject targets = new com.google.gson.JsonObject();
         targets.add("chosen", chosen);
-        // Spec 0176 (Decision 36) -- each chosen one's take-back answer, in the
+        // The owner's choice: each chosen one's take-back answer, in the
         // same order: a second click on it sends this (never listed).
         com.google.gson.JsonArray back = new com.google.gson.JsonArray();
         chosen.forEach(id -> back.add(CostPicks.unpickId(id.getAsString())));
@@ -838,13 +837,13 @@ public final class Targets {
         targets.addProperty("more", Math.max(0, most - ability.getTargets().size()));
         targets.addProperty("least", min);
         targets.addProperty("most", most);
-        // Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the
+        // The owner's choice: what each target after the
         // first adds to the cost, when the spell's own card says so.
         String perTarget = perTargetCost(ability);
         if (perTarget != null) {
             targets.addProperty("perTarget", perTarget);
         }
-        // Spec 0175 (Decision 37) -- the cancel answer only where backing out is
+        // The owner's choice: the cancel answer only where backing out is
         // legal, and "may" for a trigger the player may decline (its one "no").
         if (cancellable) {
             targets.addProperty("cancel", CANCEL_TARGETS);
@@ -852,7 +851,7 @@ public final class Targets {
         if (optionalTrigger(ability)) {
             targets.addProperty("may", true);
         }
-        // Spec 0109, item 5 -- a target for one mode of a modal spell (a
+        // A target for one mode of a modal spell (a
         // charm, escalate: Forge's Charm root, CharmEffect#chainAbilities):
         // the big card shows every mode, so the page's short window keeps
         // the line naming this one. A fact from Forge, not from the words.
@@ -860,7 +859,7 @@ public final class Targets {
         if (root != null && root != ability && root.getApi() == forge.game.ability.ApiType.Charm) {
             targets.addProperty("mode", true);
         }
-        // Spec 0172 (Decision 31) -- each of two differently-sized targets names
+        // The owner's choice: each of two differently-sized targets names
         // its own amount (Arc Trail: 2 damage, then 1 to "any other target"):
         // the damage this part deals when it is a fixed number (Forge's NumDmg),
         // and whether it must be another target (Forge's TargetUnique). Facts
@@ -875,7 +874,7 @@ public final class Targets {
         return targets;
     }
 
-    /** Spec 0172 -- a DealDamage ability's fixed amount ("NumDmg$ 2"), or null (X, a count, divided, not damage). */
+    /** A DealDamage ability's fixed amount ("NumDmg$ 2"), or null (X, a count, divided, not damage). */
     static Integer fixedDamage(SpellAbility ability) {
         if (ability == null || ability.getApi() != forge.game.ability.ApiType.DealDamage
                 || ability.isDividedAsYouChoose()) {
@@ -889,7 +888,7 @@ public final class Targets {
     }
 
     /**
-     * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+     * The owner's choice: what each target after the first
      * adds to [ability]'s cost, as a mana cost ("{1}", "{W}{U}"), or null: a
      * spell whose own card raises its cost per target beyond the first --
      * Forge's RaiseCost rule on the card itself whose amount is strive's or
@@ -925,7 +924,7 @@ public final class Targets {
      * Which of a spell's targets to change -- Phase 8, 43 cards (Spellskite,
      * Deflecting Swat: "change the target of target spell to this"). Forge's
      * human controller asks only when the spell has two or more; here one
-     * is asked too (spec 0104), each option the targeted object itself,
+     * is asked too, each option the targeted object itself,
      * labelled "Savannah Lions (targeted by Arc Lightning)". Was a loud stub.
      */
     public org.apache.commons.lang3.tuple.Pair<forge.game.spellability.SpellAbilityStackInstance, forge.game.GameObject>
@@ -935,7 +934,7 @@ public final class Targets {
         if (allTargets == null || allTargets.isEmpty()) {
             return null;
         }
-        // Spec 0104 (owner, Q1 A) -- one possible target to change is asked
+        // The owner's choice: one possible target to change is asked
         // too (Spellskite on a one-target spell): lit alone, clicked.
         // Each option IS the object targeted -- "card:N" or "player:N" -- so the
         // board lights it and a click answers. Two Lions targeted read the

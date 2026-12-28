@@ -210,10 +210,10 @@ export async function pageProbe(
     // The match socket's messages (the lobby's have other types). Read here, not
     // from Playwright's websocket event: the socket was opened before the probe.
     if (/"type":"(MATCH_|DECISION_)/.test(head)) probe.lastMatchMessage = Date.now();
-    // Spec 0002: who is asked now; a null seat is the game working (or resting).
+    // Who is asked now; a null seat is the game working (or resting).
     if (data.slice(0, 120).includes('"MATCH_ASKING"'))
       probe.seen.asking = !/"seat":null/.test(data);
-    // P11-D4: a delta names what changed: damage in `set`, a stack entry in `set` or `lists`.
+    // A delta names what changed: damage in `set`, a stack entry in `set` or `lists`.
     if (/"MATCH_(SNAPSHOT|DELTA)"/.test(data.slice(0, 120))) {
       if (data.includes('"damage":{')) probe.seen.damage++;
       if (data.includes('"stack":[{') || data.includes('"stack":{"put":[{')) probe.seen.stacked++;

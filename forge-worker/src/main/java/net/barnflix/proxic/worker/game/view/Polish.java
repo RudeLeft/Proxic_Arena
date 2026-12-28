@@ -6,9 +6,9 @@ import forge.game.spellability.Spell;
 import forge.game.spellability.SpellAbility;
 
 /**
- * Spec 0083 (18 B) -- what a spell on the stack IS, as Forge's own rules
+ * What a spell on the stack IS, as Forge's own rules
  * read it, for the page's gold-rimmed squares: split second and "can't be
- * countered"; and (spec 0101, row 6) whether a stack entry is ward's
+ * countered"; and whether a stack entry is ward's
  * trigger. Nothing here decides a rule; each asks the method Forge's own
  * rules call.
  */
@@ -18,7 +18,7 @@ final class Polish {
     }
 
     static boolean isWard(forge.game.spellability.SpellAbility sa) {
-        // Spec 0101, row 6 -- the trigger Forge made for the ward keyword
+        // The trigger Forge made for the ward keyword
         // (CardFactoryUtil: the BecomesTarget trigger, KeywordInstance
         // #addTrigger records the keyword on it).
         forge.game.trigger.Trigger trigger = sa == null ? null : sa.getTrigger();

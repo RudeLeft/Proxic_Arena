@@ -1,9 +1,9 @@
-// Spec 0085 (owner 2026-11-13, canvas gaps-marks-1113) -- how the marks and
+// (owner 2026-11-13, canvas gaps-marks-1113) how the marks and
 // the held-card tabs move. Pure, like motion.ts: the canvas's numbers and the
 // frames they make; the Board decides what changed (from the game's boards).
 //
-//   2 B · A new mark grows in place in its square (spec 0254 item 7, owner
-//   2026-12-20: it used to rise off the card in a gold square and drop back);
+//   2 B · A new mark grows in place in its square
+//   (the owner's choice: it used to rise off the card in a gold square and drop back);
 //   several cards a beat apart (MARK_BEAT_MS). A mark that ends shrinks away
 //   (CardBadges' MARK_OUT_MS).
 //   4 A · A picture tab on the holder: it shows once the held card has gone
@@ -19,11 +19,11 @@ import { EASE, SHADOW, T } from "../look/lookValues";
 /** Several cards gaining at once (Heroic Intervention) start this far apart (the canvas's 0.1 s). */
 export const MARK_BEAT_MS = paced(T[100]);
 
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeIO = curveOf(EASE.cubicInOut);
 
 /**
- * Spec 0085 -- the canvas's "the red mark pulses: that is why": a protection
+ * The canvas's "the red mark pulses: that is why": a protection
  * mark swells once (x1.35) as a spell aimed at its card does nothing.
  */
 export const WHY_PULSE_MS = paced(T[500]);
@@ -35,9 +35,9 @@ export function whyPulseFrames(): Keyframe[] {
 }
 
 /**
- * Spec 0101, item 3 (combat Q1 A) -- a printed combat square popping on as
+ * (combat Q1 A) a printed combat square popping on as
  * the attack is declared (the canvas's markIn: from nothing, past its size,
- * settling), compositor-only. Since spec 0254 (item 7) every new mark
+ * settling), compositor-only. (item 7) every new mark
  * grows in this way, in place, as its effect arrives.
  */
 export const COMBAT_POP_MS = paced(T[360]);

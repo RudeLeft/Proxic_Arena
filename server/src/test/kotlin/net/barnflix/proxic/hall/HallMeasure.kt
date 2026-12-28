@@ -29,7 +29,7 @@ import kotlin.test.Test
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * P11-E10 -- the measure: what the Hall and the lobby's STANDINGS cost the
+ * The measure: what the Hall and the lobby's STANDINGS cost the
  * server, against how many finished games there are. Not a check (it
  * asserts nothing); run on purpose:
  *
@@ -77,7 +77,7 @@ class HallMeasure {
                     players,
                     HallSeed.decks(source, players, 16),
                     size,
-                    // Spec 0136 -- every game with its numbers (the worst case), unless asked for the
+                    // Every game with its numbers (the worst case), unless asked for the
                     // games as they are today, from before the numbers were kept: -PmeasureHallNumbers=false.
                     numbers = System.getProperty("proxic.measure.hall.numbers") != "false",
                 )
@@ -86,7 +86,7 @@ class HallMeasure {
                 val load = timed { hallSource.hall() }
                 val hall = hallSource.hall()
                 val view = timed { hall.view(Instant.now(), players.first()) }
-                // Spec 0136 -- the first view of a Hall just read (after a game end): the
+                // The first view of a Hall just read (after a game end): the
                 // walk, the badges and the records worked out, before they are kept.
                 val games = hallSource.games()
                 val resets = hallSource.resets()
@@ -126,7 +126,7 @@ class HallMeasure {
                             client
                                 .get("/api/hall") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }
                                 .bodyAsText()
-                        // Spec 0135: the answer's size (UTF-8 bytes, before any compression).
+                        // The answer's size (UTF-8 bytes, before any compression).
                         hallBytes = body.toByteArray().size
                         hallGzip =
                             java.io

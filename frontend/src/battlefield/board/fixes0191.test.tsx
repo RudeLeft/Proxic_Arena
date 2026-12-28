@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0191 (Phase 12 Decision 63, Canvas 19 B) -- the report window: 440
-// wide at 1920 x 1080 (F-0191-A), no × and no small corner picture
-// (F-0191-B), the sentences in the 16 px reading text (F-0191-C), the cards
-// centred (F-0191-D; measured in a real browser by e2e/report-window.spec.ts).
+// The owner's choice: the report window: 440
+// wide at 1920 x 1080, no × and no small corner picture
+// , the sentences in the 16 px reading text, the cards
+// centred (measured in a real browser by e2e/report-window.spec.ts).
 import { readFileSync } from "node:fs";
 import { withLookTokens } from "../look/lookTokens";
 import { resolve } from "node:path";
@@ -73,7 +73,7 @@ const rule = (sel: string) => {
   return found.join("\n");
 };
 
-describe("F-0191-A · the report column is 440 wide at 1920 x 1080", () => {
+describe("the report column is 440 wide at 1920 x 1080", () => {
   it("440 at 1920 x 1080, scaling with the screen's height as before", () => {
     expect(COLUMN_W).toBe(440);
     const at = (w: number, h: number) =>
@@ -87,7 +87,7 @@ describe("F-0191-A · the report column is 440 wide at 1920 x 1080", () => {
   });
 });
 
-describe("F-0191-B · no × and no small corner picture", () => {
+describe("no × and no small corner picture", () => {
   it("no report has a × of its own; the button that says Close closes it", () => {
     let closed = 0;
     const c = column(1920, 1080, () => (closed += 1));
@@ -123,7 +123,7 @@ describe("F-0191-B · no × and no small corner picture", () => {
   });
 });
 
-describe("F-0191-C · the sentences in the 16 px reading text", () => {
+describe("the sentences in the 16 px reading text", () => {
   it("the open report and the folded lines: the text font, 16 px, not bold", () => {
     for (const sel of [".gs-report-column .gs-reveal-said", ".gs-report-row-said"]) {
       const r = rule(sel);
@@ -149,7 +149,7 @@ describe("F-0191-C · the sentences in the 16 px reading text", () => {
   });
 });
 
-describe("F-0191-D · the cards centred in the window", () => {
+describe("the cards centred in the window", () => {
   it("the column's cards wrap and are centred", () => {
     const r = rule(".gs-report-column .gs-reveal-cards");
     expect(r).toMatch(/justify-content: center;/);

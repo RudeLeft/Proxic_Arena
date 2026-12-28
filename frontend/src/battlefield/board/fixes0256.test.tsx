@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0256 -- the battlefield holds still, on the real Board. The places
+// The battlefield holds still, on the real Board. The places
 // themselves (items 2, 7, 11, 13) are in layout.test.ts; what the browser
 // paints is e2e/match-battlefield-steady.spec.ts.
 
@@ -369,7 +369,7 @@ describe("F-0256-16 · two targets in one graveyard", () => {
     at: 1,
   };
 
-  it("show as two cards, side by side, clear of the fan and each other -- beside the spell (spec 0258 item 6)", () => {
+  it("show as two cards, side by side, clear of the fan and each other -- beside the spell", () => {
     const spell: StackView = {
       id: "stack:1",
       card: "card:50",
@@ -406,7 +406,7 @@ describe("F-0256-16 · two targets in one graveyard", () => {
         .querySelector<HTMLElement>('[data-fan-card="card:9"], [data-object-id="card:9"]')!
         .closest<HTMLElement>("[style*='translate']")!.style.transform,
     );
-    // Spec 0258 item 6: beside the spell at table size, inside its big space --
+    // Beside the spell at table size, inside its big space --
     // side by side, clear of each other and of the fan.
     const g = geometry(size);
     const beside = withSpellBoxes(g, 1, 2).map((b) => b.box);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0015 — a close-up never shows half-painted, and is fetched once.
+// A close-up never shows half-painted, and is fetched once.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

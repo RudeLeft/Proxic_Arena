@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0092 -- no priority dot on the plates (F-0092-A: the real game
+// No priority dot on the plates (the real game
 // screen from real snapshots, priority passing), and summoning-sick z's
-// that never stack (F-0092-C: the real Board, 8 sick creatures with their
+// that never stack (the real Board, 8 sick creatures with their
 // own offsets; in step above ZZ_SYNC_AT; still in a hidden tab; the box
-// above the state word). F-0092-B (no window for a mana colour) is the
+// above the state word). (no window for a mana colour) is the
 // worker's (ManaValuesTest), the Lab's (check-card-actions.py) and the
 // browser's (match-mana-colours.spec.ts).
 
@@ -85,7 +85,7 @@ Object.defineProperty(HTMLElement.prototype, "clientHeight", {
   get: () => 1080,
 });
 
-// --- F-0092-A: no dot -------------------------------------------------------------------------
+// --- no dot -------------------------------------------------------------------------
 
 const match: MatchView = {
   matchId: "m-1",
@@ -138,7 +138,7 @@ function plates() {
   }));
 }
 
-describe("F-0092-A · no priority dot on either plate", () => {
+describe("no priority dot on either plate", () => {
   for (const spectator of [false, true]) {
     it(`priority passing changes nothing under the name (${spectator ? "watching" : "playing"})`, () => {
       render(
@@ -166,7 +166,7 @@ describe("F-0092-A · no priority dot on either plate", () => {
   }
 });
 
-// --- F-0092-C: the z's -----------------------------------------------------------------------
+// --- the z's -----------------------------------------------------------------------
 
 let entered = 0;
 function sickOne(id: string, seat: number, extra: Partial<BoardCard> = {}): BoardCard {
@@ -249,7 +249,7 @@ function zCss() {
   };
 }
 
-describe("F-0092-C · the z's never meet", () => {
+describe("the z's never meet", () => {
   it("8 sick creatures, each its own point in the loop: its three z's a third of a loop apart", () => {
     const view = render(drawBoard(sickOnes(8)));
     const all = zDelays(view.container);

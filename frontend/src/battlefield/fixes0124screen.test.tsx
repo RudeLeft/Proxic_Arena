@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0124 (owner 2026-11-27) -- P11-A4 and A5 on the page. The real game
+// The owner's choice: P11-A4 and A5 on the page. The real game
 // screen, its socket replaced, handed the boards and frames the worker sends:
-// F-0124-A "Bob's move" over "Passing" while the other player acts during
+// "Bob's move" over "Passing" while the other player acts during
 // your passing turn (Q2), and "Passing" back once the stack is empty;
-// F-0124-C the ante cards in the standard report window, under the game's
-// own medallion (Q3); the grey "GAME" notices are gone (fixes0097, F-0124-E).
+// the ante cards in the standard report window, under the game's
+// own medallion (Q3); the grey "GAME" notices are gone (fixes0097).
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -134,7 +134,7 @@ const passingNow = (c: HTMLElement) => c.querySelector("[data-passing]");
 const waitingWords = (c: HTMLElement) =>
   [...c.querySelectorAll(".gs-waiting")].map((n) => n.textContent ?? "").join(" | ");
 
-describe("F-0124-A · while Bob acts during your passing turn: Bob's move, then Passing again", () => {
+describe("while Bob acts during your passing turn: Bob's move, then Passing again", () => {
   const passing = { turn: 5, why: "Two lands; no land in hand" };
   const bolt = {
     id: "stack:9",
@@ -196,7 +196,7 @@ describe("F-0124-A · while Bob acts during your passing turn: Bob's move, then 
   });
 });
 
-describe("F-0124-C · the ante cards: the report window, the game's medallion", () => {
+describe("the ante cards: the report window, the game's medallion", () => {
   const ante = {
     key: "action:4",
     stamp: 4,

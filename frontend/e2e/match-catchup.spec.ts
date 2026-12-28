@@ -1,4 +1,4 @@
-// P11-D6 (spec 0119; F-0119-F, F-0119-H) -- catch-up after a stall, in a real
+// Catch-up after a stall, in a real
 // game on the local stack.
 //
 // One game of the green deck between the two local accounts, both pages
@@ -55,7 +55,7 @@ function watchThePage() {
     if (sign && (!open || open.off !== null))
       seen.signs.push({ on: Date.now(), off: null, text: sign.textContent ?? "" });
     if (!sign && open && open.off === null) open.off = Date.now();
-    // Spec 0221 (Decision 95 S7) -- the missed moves are in the play log, under its
+    // The owner's choice: the missed moves are in the play log, under its
     // "While you were away" mark (no window any more).
     const w = document.querySelector(".gs-log-away");
     if (w && !w.hasAttribute("data-seen")) {
@@ -111,7 +111,7 @@ async function filmed(page: Page, folder: string) {
 /**
  * Stall [link] for [ms] exactly: it reads on at the time even if the drive
  * meanwhile is still in a slow step (at 4x CPU one step can take seconds).
- * Over the server's 5 s pong wait (spec 0120) the stall would be a drop:
+ * Over the server's 5 s pong wait the stall would be a drop:
  * the server closes the line, the game pauses, the page comes back (CI run
  * 46102439643: a "3 s" stall that ran on with the drive did exactly that).
  */
@@ -251,7 +251,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
           );
       });
       before = link().boards;
-      // Spec 0120: under 5 s of silence (a longer stall is a drop: the game pauses).
+      // Under 5 s of silence (a longer stall is a drop: the game pauses).
       stall = stallFor(link(), 3_000);
       // The stall may end during the drive: the press waits for the sign from here on, and its
       // down and up go out together.
@@ -314,7 +314,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
     );
     expect(w.said).toMatch(/^You missed \S+ moves?\. The battlefield is up to date\.$/);
     expect(w.rows.length).toBeGreaterThan(0);
-    // Spec 0221 -- the log is opened AT the mark: it is in view, not above the top.
+    // The log is opened AT the mark: it is in view, not above the top.
     await expect(guest.locator(".gs-log-away")).toBeInViewport();
     expect.soft(link().url).toContain("resume=");
     await guest.screenshot({ path: test.info().outputPath("away-window.png") });

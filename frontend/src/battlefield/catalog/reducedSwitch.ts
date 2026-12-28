@@ -1,4 +1,4 @@
-// Spec 0198 -- the catalog's "Reduced motion" switch: the game's own setting
+// The catalog's "Reduced motion" switch: the game's own setting
 // turned on for this page. The game reads the player's setting in two places,
 // and the switch answers both:
 //   - the code: reducedMotion.ts (and the few files that ask the same media

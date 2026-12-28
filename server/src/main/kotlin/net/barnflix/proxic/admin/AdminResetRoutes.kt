@@ -21,7 +21,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.Refusal
 import net.barnflix.proxic.web.respondError
 
-// Spec 0026 — password resets and email addresses, from the Admin page.
+// Password resets and email addresses, from the Admin page.
 //
 // An administrator starts a reset; Arena emails the player a link and the
 // player chooses their own password. The administrator never sees the link
@@ -56,7 +56,7 @@ fun Route.adminResetRoutes(admin: AdminServices) {
 
             is ResetSend.Sent -> {
                 val user = desk.addresses.user(userId)
-                // Who and to which account; never the link (§7.67, spec 0026).
+                // Who and to which account; never the link.
                 admin.records.actions.record(
                     by.user.userId,
                     by.user.email,
@@ -92,7 +92,7 @@ fun Route.adminResetRoutes(admin: AdminServices) {
                     ErrorWords.NOT_AN_EMAIL,
                 )
         val old = addresses.of(userId)
-        // Spec 0154 decision 3 — an administrator's change takes effect at
+        // The owner's choice: an administrator's change takes effect at
         // once; an address another account uses is refused.
         if (!addresses.set(userId, email)) {
             return@put call.respondError(HttpStatusCode.Conflict, "EMAIL_TAKEN", EmailAddresses.TAKEN)

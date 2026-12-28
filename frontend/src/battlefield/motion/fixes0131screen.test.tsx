@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0131 -- the game screen's minor React risks the hooks study found
+// The game screen's minor React risks the hooks study found
 // (group c) and the "Yes to all" blink, on the real game screen: its socket
 // replaced and handed the server's messages as connectMatch hands them
 // (harness as endRefused0127screen's). Every commit React makes is recorded
@@ -199,7 +199,7 @@ function open() {
 }
 const take = () => frames.splice(0);
 
-describe("F-0131-A · a new question is drawn without the last one's list, selection or offer", () => {
+describe("a new question is drawn without the last one's list, selection or offer", () => {
   it("List choices opened for question A is not drawn open for question B, not even once", () => {
     const c = open();
     const listButton = () =>
@@ -224,11 +224,11 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
   });
 });
 
-// Spec 0172 (Decision 32) took the tick box away: the copies window offers
+// Spec 0172 (the owner's choice) took the tick box away: the copies window offers
 // "Choose Each One" instead. The same rule holds -- a new batch's first copy
 // is drawn as the one window for all of them from its first frame, never
 // with the last batch's "Choose Each One" still chosen.
-describe("F-0131-B · a new first copy is the window for all of them from its first frame", () => {
+describe("a new first copy is the window for all of them from its first frame", () => {
   it("Choose each one on one batch's first copy; the next batch's first copy asks for all at once", () => {
     const c = open();
     const eachButton = () =>
@@ -269,7 +269,7 @@ describe("F-0131-B · a new first copy is the window for all of them from its fi
   });
 });
 
-describe("F-0131-C · a new name question is drawn without the last one's look-up", () => {
+describe("a new name question is drawn without the last one's look-up", () => {
   it("Naming Grizzly Bears… on question A is never drawn on question B", () => {
     const c = open();
     const bears = {
@@ -309,7 +309,7 @@ describe("F-0131-C · a new name question is drawn without the last one's look-u
   });
 });
 
-describe("F-0131-D · the discard's picks never outlast it by a paint", () => {
+describe("the discard's picks never outlast it by a paint", () => {
   it("a picked card is not drawn picked once the discard question is gone", () => {
     const c = open();
     const picked = () => c.querySelectorAll('[data-zone="viewer:hand"][data-picked="true"]').length;
@@ -330,7 +330,7 @@ describe("F-0131-D · the discard's picks never outlast it by a paint", () => {
   });
 });
 
-describe("F-0131-F · after Yes to all, no copy's yes window is drawn, not even for a frame", () => {
+describe("after Yes to all, no copy's yes window is drawn, not even for a frame", () => {
   it("three Boggart Shenanigans copies: one click; the page answers two; no window for them", () => {
     const c = open();
     const boggartWindows = () =>
@@ -386,7 +386,7 @@ describe("F-0131-F · after Yes to all, no copy's yes window is drawn, not even 
   });
 });
 
-describe("F-0131-G · a spell held on screen is not drawn once the table catches up", () => {
+describe("a spell held on screen is not drawn once the table catches up", () => {
   it("Bob's spell held for a look; a stall's late boards start a catch-up: the held board is never drawn after", () => {
     const c = open();
     look = (el) => el.querySelector("[data-drawn]")?.getAttribute("data-drawn") ?? "none";

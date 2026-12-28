@@ -1,7 +1,7 @@
 // What the page asks the server about a room.
 //
 // Every mutation carries `expectedRoomRevision` where the server
-// accepts one (§5.136). That is the point of the field: a second
+// accepts one. That is the point of the field: a second
 // click on a view that has moved is refused with 409 instead of
 // overwriting a change this page never saw.
 
@@ -12,7 +12,7 @@ import { asRoom } from "./readMessages";
 import { call, MALFORMED, JSON_HEADERS, type RoomFailure } from "./request";
 import type { RoomView } from "./state";
 
-/** §5.139 — the room you are in (null: none), or that the server did not say. */
+/** The room you are in (null: none), or that the server did not say. */
 export async function currentRoomAnswer(
   fetchFn: typeof fetch = primedFetch,
 ): Promise<{ ok: true; room: RoomView | null } | { ok: false }> {
@@ -36,8 +36,8 @@ async function roomCall(...asked: Parameters<typeof call>): Promise<RoomResult> 
 }
 
 /**
- * PHASE_07 Amendment 9 — open a room, optionally named; blank is "<you>'s
- * room". Spec 0067 — every game can be spectated: nothing to choose.
+ * Open a room, optionally named; blank is "<you>'s
+ * room". Every game can be spectated: nothing to choose.
  */
 export function createRoom(fetchFn: typeof fetch = fetch, name?: string): Promise<RoomResult> {
   const trimmed = name?.trim();
@@ -60,7 +60,7 @@ export function closeRoom(roomId: string, fetchFn: typeof fetch = fetch): Promis
   return roomCall(`/api/rooms/${roomId}/close`, { method: "POST" }, fetchFn);
 }
 
-/** Spec 0054 — Keep it open: the room's clock starts again for everybody in it. */
+/** Keep it open: the room's clock starts again for everybody in it. */
 export function keepRoomOpen(roomId: string, fetchFn: typeof fetch = fetch): Promise<RoomResult> {
   return roomCall(`/api/rooms/${roomId}/keep-open`, { method: "POST" }, fetchFn);
 }
@@ -120,7 +120,7 @@ export function cancelPreparation(
 }
 
 /**
- * §5.91 — prepare the match.
+ * Prepare the match.
  *
  * Answers with the ROOM on success, because the room's status
  * changes to READY_FOR_MATCH and that is what the page renders. The
@@ -150,7 +150,7 @@ export async function prepareMatch(
 }
 
 /**
- * PHASE_06 §6.10 — the setup id the launch needs.
+ * The setup id the launch needs.
  *
  * Fetched rather than remembered. The host may have prepared the
  * match in a previous page load, or on another device, and a

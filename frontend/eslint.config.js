@@ -1,4 +1,4 @@
-// ESLint flat config — PHASE_01 §1.87.
+// ESLint flat config
 //
 // Type-aware linting is on deliberately. The rules that matter here
 // are the ones that need types: a floating promise, a misused
@@ -28,8 +28,8 @@ export default tseslint.config(
       // Only the two rules eslint-plugin-react-hooks 5.x had, at 5.x's
       // severities. 7.x's `recommended` also turns on the React
       // Compiler's rules (refs, set-state-in-effect, purity, ...);
-      // they stay off because the Compiler is not adopted -- spec
-      // 0131 records the owner's decision and the study's numbers.
+      // they stay off because the Compiler is not adopted
+      // records the owner's decision and the study's numbers.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       // An unhandled rejection in a status poller or a renderer

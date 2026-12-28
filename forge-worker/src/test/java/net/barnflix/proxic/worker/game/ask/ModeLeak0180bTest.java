@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0180b -- a mode question asked of a player who does not control the
+ * A mode question asked of a player who does not control the
  * card (Library of Lat-Nam: "An opponent chooses one") never names the card's
  * id while it is in its caster's hand (HiddenIds; the Lab's check-hidden-hands
  * over check-modes' chooser-lat-nam game).

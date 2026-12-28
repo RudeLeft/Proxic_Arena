@@ -19,7 +19,7 @@ import { tableVoiceUrl } from "./voice";
 import { BeltMark } from "../hall/BeltMark";
 import { capital, lowerFirst } from "../base/words";
 
-/** The gold top of an invitation's card, and its Accept and Decline (spec 0133, 3). */
+/** The gold top of an invitation's card, and its Accept and Decline (3). */
 function InvitationTop({
   roomId,
   roomName,
@@ -86,8 +86,8 @@ function seatLine(seat: DirectorySeat): string {
 }
 
 /**
- * Somebody else's room — spec 0016 R1-R3: its seats as anybody may see
- * them, where it stands, and what you can do about it. Spec 0133 (3): a
+ * Somebody else's room R1-R3: its seats as anybody may see
+ * them, where it stands, and what you can do about it. A
  * card with its name in the card-title face; the invitation for you on top,
  * in gold, with Accept and Decline.
  */
@@ -110,7 +110,7 @@ export function RoomCard({
   onAsk: (roomId: string) => void;
   onCancelAsk: () => void;
 }) {
-  // Spec 0240: the update's closing time when it comes first, and none while the game starts.
+  // The update's closing time when it comes first, and none while the game starts.
   const closes =
     room.status === "READY_FOR_MATCH"
       ? null
@@ -145,7 +145,7 @@ export function RoomCard({
             </span>
           </div>
           <span className="pa-room-action">
-            {/* Spec 0155 -- the table's own Discord voice channel. */}
+            {/* The table's own Discord voice channel. */}
             <JoinVoice url={tableVoiceUrl(lobby, room.roomId)} />
             {action.kind === "asked" && (
               <>
@@ -213,8 +213,8 @@ export function RoomCard({
 }
 
 /**
- * Spec 0133 (4) -- a game being played, in its own panel: the room's name,
- * who is playing, Live and Spectate (spec 0047; spec 0067: a greyed
+ * A game being played, in its own panel: the room's name,
+ * who is playing, Live and Spectate (a greyed
  * "Starting…" while they load and choose their hands, so the row does not shift).
  */
 export function GameRow({
@@ -252,7 +252,7 @@ export function GameRow({
           ))}
         </span>
       </span>
-      {/* Spec 0155 -- the table's own Discord voice channel. */}
+      {/* The table's own Discord voice channel. */}
       <JoinVoice url={tableVoiceUrl(lobby, room.roomId)} className="pa-game-voice" />
       {!mine &&
         (room.spectatable ? (

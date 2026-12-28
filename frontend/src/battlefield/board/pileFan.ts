@@ -1,5 +1,5 @@
-// Spec 0087 (owner 2026-11-13, A · glow and a fan beside the plate; canvas
-// gaps-marks-1113 sections 6-9, Amendment 1) -- the cards a player may still
+// (owner 2026-11-13, A · glow and a fan beside the plate; canvas
+// gaps-marks-1113 sections 6-9) the cards a player may still
 // use from a graveyard or an exile stand in a small fan on the table just
 // left of that player's plate, level with its Graveyard and Exile tiles (the
 // bottom-right corner for your own, the top-right for the other player's),
@@ -41,10 +41,10 @@ export interface FanCard {
   known: boolean;
   /** A suspended card's time counters. */
   time: number | null;
-  /** Amendment 1 -- the gold-rimmed square it wears: foretold (an eye) or plotted (a clock-hand). */
+  /** The gold-rimmed square it wears: foretold (an eye) or plotted (a clock-hand). */
   square: "foretold" | "plotted" | null;
   /**
-   * Spec 0106 -- when it arrived in its pile (Forge's timestamp, `enteredAt`;
+   * When it arrived in its pile (Forge's timestamp, `enteredAt`;
    * else its place in the pile): past seven places the fan shows the newest.
    */
   at: number;
@@ -104,7 +104,7 @@ export function fanCards(snapshot: Snapshot): FanCard[] {
 }
 
 /**
- * Spec 0087 -- a fan card the game has moved to the stack whose spell is not
+ * A fan card the game has moved to the stack whose spell is not
  * there yet (a suspended card cast at 0: one board has it in no list, the next
  * puts it on the stack). It keeps its place in the fan until then, so the cast
  * rises from where it stood -- never a card blinking out and a spell fading in.
@@ -136,11 +136,11 @@ export function pileGlows(cards: readonly FanCard[], side: Side): Record<FanZone
 // --- where the fan stands (the canvas's real table: 1920 x 1080 board px) ---
 
 const CANVAS_H = 1080;
-// Amendment 2 (owner, 2026-11-14: "move the fan off the lands") -- the fan
+// (owner, 2026-11-14: "move the fan off the lands") the fan
 // stands in the strip between a side's band (where its land line ends,
 // layout's BAND_EDGE: 94 px at 1080) and the screen's edge, never over a
 // table line.
-// Spec 0106 (owner 2026-11-19, Q4 B) -- whole cards, 88 x 63 at 1080, the
+// The owner's choice: whole cards, 88 x 63 at 1080, the
 // whole strip: the corner sign sits inside the card's top-right corner (it
 // no longer stands out above it), the cards stand 4 px apart and never
 // overlap, and at most seven places: past that, six cards and a "+N".
@@ -168,7 +168,7 @@ const FAN_MAX_W = 0.3;
 /** The hand keeps this far from the fan. */
 const FAN_HAND_GAP = 16 / CANVAS_H;
 
-// The fan's z is LAYER.fans (layers.ts, spec 0170): above the table's cards,
+// The fan's z is LAYER.fans (layers.ts): above the table's cards,
 // under the hand.
 
 /** A fan card's drawn size at this geometry. */
@@ -217,7 +217,7 @@ function fanName(card: FanCard): string {
 }
 
 /**
- * Spec 0106 -- the card in a side's last place, past its places: how many it
+ * The card in a side's last place, past its places: how many it
  * stands for, their names as this viewer may know them (spec 0257's "Open
  * pile" names each), and the pile it opens.
  */
@@ -251,7 +251,7 @@ export function fanMore(cards: readonly FanCard[], g: Geometry): FanMore[] {
 }
 
 /**
- * Spec 0100 item 5, spec 0256 item 16 -- where the cards a spell aims at in a
+ * Where the cards a spell aims at in a
  * side's piles peek out: the fan's next places, leftwards past its [taken]
  * cards, so each shows whole and none covers a permanent.
  */
@@ -262,7 +262,7 @@ export function peekBox(side: Side, i: number, taken: number, g: Geometry): Box 
 /** The i-th place of a side's fan, from the column leftwards. */
 function placeAt(side: Side, i: number, g: Geometry): Box {
   const { w, h, gap } = fanSize(g);
-  // Spec 0215 -- left of this side's companion, if one waits.
+  // Left of this side's companion, if one waits.
   const c = g.companions?.[side];
   const right = (c ? Math.min(g.rail.x, c.x) : g.rail.x) - FAN_RIGHT * g.height;
   return {
@@ -305,7 +305,7 @@ function fanLayout(
 
 /** How far each side's fan reaches into the table from the column (for the hands). */
 export function fanReach(counts: Record<Side, number>, g: Geometry): Record<Side, number> {
-  // Spec 0215 -- a side's fan stands left of its companion, if one waits.
+  // A side's fan stands left of its companion, if one waits.
   const reach = (n: number, side: Side) => {
     const c = g.companions?.[side];
     const past = c ? Math.max(0, g.rail.x - c.x) : 0;

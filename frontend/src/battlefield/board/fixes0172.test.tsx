@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0172 (Phase 12 Standard 3, Decisions 29-34) -- the battlefield's
-// words: the report column (F-0172-A), the copies window with no tick box
-// (F-0172-C), the failed game's words (F-0172-E). The target windows'
-// words are targetWords.test.ts (F-0172-B), the yes/no roles
-// triggers.test.ts and cardPlans.test.ts (F-0172-F), the word list's gate
-// ci/look/check-words.mjs --self-test (F-0172-G).
+// The owner's choice: the battlefield's
+// words: the report column, the copies window with no tick box
+// , the failed game's words. The target windows'
+// words are targetWords.test.ts, the yes/no roles
+// triggers.test.ts and cardPlans.test.ts, the word list's gate
+// ci/look/check-words.mjs --self-test.
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { geometry } from "./geometry";
@@ -59,7 +59,7 @@ function column(r: SnapshotReveal, onEarlier = () => {}) {
   ).container;
 }
 
-describe("F-0172-A · the report column", () => {
+describe("the report column", () => {
   it("WHO · CARD once; the sentence does not say them again", () => {
     expect(saidWithoutWho("RudeLeft scried 1: on top.", "RudeLeft", "Opt")).toBe(
       "Scried 1: on top.",
@@ -80,7 +80,7 @@ describe("F-0172-A · the report column", () => {
     expect(c.querySelector(".gs-reveal-said")!.textContent).toBe("Scried 1: on top.");
   });
 
-  it("the last 10, newest open at the top; the older ones named in the footer, which opens the log (spec 0258 item 23)", () => {
+  it("the last 10, newest open at the top; the older ones named in the footer, which opens the log", () => {
     // Twelve reports: Ponder and Opt are the oldest two.
     const older = ["Ponder", "Opt", ...Array.from({ length: 10 }, (_, i) => `Card ${i + 1}`)];
     const twelve = {
@@ -116,8 +116,8 @@ describe("F-0172-A · the report column", () => {
   });
 });
 
-describe("F-0172-C · no tick boxes in the battlefield's playing windows", () => {
-  it("no checkbox in any game window's source (Decision 32)", () => {
+describe("no tick boxes in the battlefield's playing windows", () => {
+  it("no checkbox in any game window's source", () => {
     for (const f of [
       "TriggerWindows.tsx",
       "questionParts.tsx",
@@ -134,7 +134,7 @@ describe("F-0172-C · no tick boxes in the battlefield's playing windows", () =>
   });
 });
 
-describe("F-0172-E · a failed game", () => {
+describe("a failed game", () => {
   it("says so in the owner's words, exactly", () => {
     expect(FAILED_WORDS).toBe(
       "Something went wrong, so this game has no winner. The admins have the details.",

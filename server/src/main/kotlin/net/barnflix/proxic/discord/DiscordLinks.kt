@@ -5,7 +5,7 @@ import java.sql.SQLException
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0156 (owner, by prompt, 2026-12-06) — which Discord account each
+// The owner's choice: which Discord account each
 // player linked from their Account page: the Discord account's number, to
 // know whom the bot may move when that player clicks Join voice, and its
 // name and picture hash for the player's own Account page (shown to nobody

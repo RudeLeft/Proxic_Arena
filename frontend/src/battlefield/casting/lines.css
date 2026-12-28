@@ -1,6 +1,6 @@
 /* The lines on the table: arrows, beams, and the tethers of blocks. */
 
-/* --- lines and combat effects (PHASE 7 AMENDMENTS 4 and 7; spec 0069) ------ */
+/* --- lines and combat effects (PHASE 7 AMENDMENTS 4 and 7) ------ */
 
 .bf-lines {
   position: absolute;
@@ -13,8 +13,8 @@
   stroke-linecap: round;
   fill: none;
 }
-/* Spec 0063: a line arrives over a moment and one that goes fades out
- * (bf-line-out); spec 0069: only opacity, transforms and dash offsets move. */
+/* A line arrives over a moment and one that goes fades out
+ * (bf-line-out); only opacity, transforms and dash offsets move. */
 .bf-line-chip {
   opacity: 0;
   animation: bf-line-in calc(var(--t-120) * var(--pa-pace, 1)) ease-out
@@ -44,7 +44,7 @@
     opacity: 1;
   }
 }
-/* Spec 0066 -- the thread back to an ability's source fades in, faint. */
+/* The thread back to an ability's source fades in, faint. */
 .bf-line-thread {
   opacity: 0;
   animation: bf-line-thread calc(var(--t-300) * var(--pa-pace, 1)) ease-out forwards;
@@ -60,7 +60,7 @@
 .bf-line-out .bf-line-thread {
   opacity: var(--o-80);
 }
-/* Spec 0254 (Decision 120, Canvas 51 look A · Fire arrow): it fades in from
+/* The owner's choice (Canvas 51 look A · Fire arrow): it fades in from
    its attacker; a light runs along it toward its head. The pointer's copy
    (CombatAim.tsx) is drawn at once. */
 .bf-line .bf-fire,
@@ -91,7 +91,7 @@
     stroke-dashoffset: 0;
   }
 }
-/* Spec 0069, items 2-5 (T4 · Beam): a glow, a gold body, light flowing
+/* (T4 · Beam) a glow, a gold body, light flowing
    along it toward what it points at. */
 .bf-beam-aura {
   opacity: var(--o-35);
@@ -108,7 +108,7 @@
     stroke-dashoffset: 0;
   }
 }
-/* Spec 0069 (L3 · Ripple and sparks): rings grow outward from the ring
+/* (L3 · Ripple and sparks) rings grow outward from the ring
    round the target and fade; small sparks fly off it. */
 .bf-ripple-ring {
   opacity: 0;
@@ -139,7 +139,7 @@
     translate: 0 var(--fly);
   }
 }
-/* Spec 0069, item 5 -- choosing targets: the beam follows the pointer from
+/* Choosing targets: the beam follows the pointer from
    the card being cast (AimPointer.tsx), over the cards on the table. */
 .bf-pointer {
   position: absolute;
@@ -156,7 +156,7 @@
 .bf-combat-aim[data-off="true"] {
   display: none;
 }
-/* Spec 0069, item 7 -- choosing where an Aura or Equipment goes: no line;
+/* Choosing where an Aura or Equipment goes: no line;
    the creature pointed at shows the tab the card will sit in. */
 .bf-tab-preview {
   position: absolute;
@@ -180,7 +180,7 @@
 .bf-tab-preview[data-off="true"] {
   display: none;
 }
-/* Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether that ties each
+/* The owner's choice: the blue tether that ties each
    blocked attacker to the blockers in line with it: a short line from each
    blocker's foot to one small blue shield just above the attacker, its soft
    blue glow under it. It replaced spec 0186's clasp. It arrives once the

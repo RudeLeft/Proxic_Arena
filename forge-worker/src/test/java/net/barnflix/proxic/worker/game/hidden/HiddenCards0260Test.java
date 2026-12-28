@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0260 item 5 (deep dive 5, C-01 and C-02) -- on Forge's own game, what
+ * On Forge's own game, what
  * each seat is SENT: another player's hand is in no snapshot but its owner's
  * (ViewerSnapshot's otherHands), and a draw is named to the drawer alone, never
  * in the other player's log line or the public one (PlayLog.cardFor). Before

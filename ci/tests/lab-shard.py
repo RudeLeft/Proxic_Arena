@@ -1,4 +1,4 @@
-"""Which Mechanics Lab scenarios one CI Lab machine plays (spec 0152, Amendment 1).
+"""Which Mechanics Lab scenarios one CI Lab machine plays.
 
 Until 2026-12-05 CI dealt the scenarios "one, two, three, one, two, three"
 down its list, whatever each took, so one machine always got the most: up to

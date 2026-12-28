@@ -35,7 +35,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0148 — the report emails against a real database and the real
+ * The report emails against a real database and the real
  * routes: the switch, and a report sent while the email cannot go.
  */
 class ReportEmailApiTest {
@@ -137,7 +137,7 @@ class ReportEmailApiTest {
     }
 
     /**
-     * Spec 0148 — Admin → Reports, "Email new reports": on by default, kept
+     * Admin → Reports, "Email new reports": on by default, kept
      * on the server across a restart, recorded when switched; and a report
      * sent while the email account cannot be reached is still saved, with
      * the player's answer unchanged.

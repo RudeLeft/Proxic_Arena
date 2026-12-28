@@ -1,4 +1,4 @@
-"""Phase 11's wire measure over Mechanics Lab traces (P11-D1), for before/after.
+"""Phase 11's wire measure over Mechanics Lab traces, for before/after.
 
 The boards the worker sends each seat, read from Lab traces (the worker's
 side: the server adds picture addresses before the browser gets them; the
@@ -7,7 +7,7 @@ browser's side is frontend/tools/measure/redraw.spec.ts's wire numbers).
     python -I scripts/traces/measure-wire.py <traces folder> [--set fixed|all] [--out file.json]
 
 `--set fixed` (the default) reads only the fixed traces below: the same
-games before and after each change to the update format (P11-R5). `all`
+games before and after each change to the update format. `all`
 reads every trace in the folder (the 2026-11-19 baseline read all 384).
 Traces come from a Lab run (CI's "mechanics-lab-traces-*" artifacts, or a
 local run of the scripts/lab/check-<scenario>.py named here into one folder).
@@ -25,7 +25,7 @@ connection; "deltaStreamed" is that deflated as sent; every update is rebuilt
 as the page does, `PageModel`, and must equal the worker's board:
 `deltaMismatches` 0; `wholeBoardsByReason` counts the boards sent whole),
 boards per game, boards per combat, and
-`payments` repeated unchanged from the board before. Since P11-D3 the
+`payments` repeated unchanged from the board before. The
 server sends each history entry once (`payments`, `rolls`; `notices` too
 until 2026-12-07; BoardHistory.kt): "once" is the board as the server now sends it, made
 here by the same rule (`trim`, one memory per seat's connection), and
@@ -75,7 +75,7 @@ def compact(x) -> bytes:
     return json.dumps(x, separators=(",", ":")).encode()
 
 
-# P11-D3 -- the server's rule (BoardHistory.kt), mirrored for the Lab's boards.
+# The server's rule (BoardHistory.kt), mirrored for the Lab's boards.
 HISTORY_KEYS = ("payments", "rolls")
 
 
@@ -119,7 +119,7 @@ def rebuild(sent, held):
     return out
 
 
-# P11-D4 -- only what changed: the server's rule (BoardDelta.kt, BoardStream.kt),
+# Only what changed: the server's rule (BoardDelta.kt, BoardStream.kt),
 # mirrored for the Lab's boards. Held to the Kotlin and the page's copies by
 # protocol/fixtures/delta/ (scripts/traces/check-deltas.py --self-test).
 NOT_PATCHED = set(HISTORY_KEYS) | {"kept"}
@@ -379,7 +379,7 @@ def measure(files):
             if not same_history(st, rebuild(sent, held.get(seat, {}))):
                 mismatches += 1
             held[seat] = held_now
-            # P11-D4: the update as the page now reads it (a delta, or the board), and its rebuild.
+            # The update as the page now reads it (a delta, or the board), and its rebuild.
             kind, body, why = d4.setdefault(seat, Stream()).step(st)
             if d4_pages.setdefault(seat, PageModel()).take(kind, body) != st:
                 delta_mismatches += 1

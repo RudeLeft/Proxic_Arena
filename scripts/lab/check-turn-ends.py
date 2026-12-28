@@ -1,4 +1,4 @@
-"""Spec 0102, item 3 -- a turn ended early, a turn or a step skipped
+"""A turn ended early, a turn or a step skipped
 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-turn-ends.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]

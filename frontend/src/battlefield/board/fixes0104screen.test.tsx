@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0104 -- you always choose. F-0104-G: Appetite for Brains with ONE card
+// You always choose. Appetite for Brains with ONE card
 // of mana value 4 or more in Bob's hand: the tray shows his whole hand, Hill
 // Giant lit, the other cards dimmed with the game's own reasons, and nothing
 // is answered until a real click; afterwards the caster has no window.
-// F-0104-H: a plain reveal stays across a turn-change board and closes on
+// A plain reveal stays across a turn-change board and closes on
 // Close. The real game screen, its socket replaced, handed the board and the
 // question the worker sent in a Lab game (check-always-choose, appetite-one).
 
@@ -198,7 +198,7 @@ function ask() {
 const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
 const tiles = (c: HTMLElement) => [...c.querySelectorAll<HTMLButtonElement>(".gs-win-tile")];
 
-describe("F-0104-G · one card fits: it is lit, the rest dimmed with the game's reasons, and it waits", () => {
+describe("one card fits: it is lit, the rest dimmed with the game's reasons, and it waits", () => {
   it("shows Bob's whole hand, Hill Giant lit and clickable, the others dimmed with why", () => {
     const c = open();
     send(state());
@@ -272,7 +272,7 @@ describe("F-0104-G · one card fits: it is lit, the rest dimmed with the game's 
   });
 });
 
-describe("F-0104-H · a plain reveal stays across the turn line until it is closed", () => {
+describe("a plain reveal stays across the turn line until it is closed", () => {
   it("Appetite for Brains on a hand with nothing to take: the reveal survives the next turn; Close closes it", () => {
     const c = open();
     const reveal = {

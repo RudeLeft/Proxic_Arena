@@ -8,7 +8,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.util.UUID
 
-// What the socket says about the kept chat — spec 0158. Next to CHAT and
+// What the socket says about the kept chat. Next to CHAT and
 // REACTION (LobbyMessages.kt), which a kept line still goes out as.
 
 /**

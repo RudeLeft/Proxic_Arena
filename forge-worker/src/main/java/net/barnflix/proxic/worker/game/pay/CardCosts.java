@@ -34,7 +34,7 @@ final class CardCosts {
     }
 
     /**
-     * Exile something to pay for it — §6.91, §6.105.
+     * Exile something to pay for it
      *
      * A graveyard ability whose cost is "exile this card", flashback-style
      * self-exile, "exile a card from your hand", "exile two cards
@@ -66,7 +66,7 @@ final class CardCosts {
             return null;
         }
 
-        // TEST ONLY (spec 0208) -- the Lab's or a browser test's deal may name
+        // TEST ONLY -- the Lab's or a browser test's deal may name
         // a card whose cost the safety net then takes back, so the net can be
         // seen in a real game while no real card reaches it (LabDeal, behind
         // spec 0098's switch; never set in a real game).
@@ -74,7 +74,7 @@ final class CardCosts {
             return decision.refuse("CostExile (a test deal's cantPayYet)");
         }
 
-        // Spec 0208 (Decision 81) -- the rarer selection rules, each as
+        // The owner's choice: the rarer selection rules, each as
         // Forge's human path (HumanCostDecision.visit(CostExile)) strips it
         // from the type before building the list, and asks it afterwards.
         boolean fromTopGrave = false;
@@ -115,7 +115,7 @@ final class CardCosts {
                         cost.zoneRestriction != 1 ? game.getCardsIn(cost.from) : player.getCardsIn(cost.from));
 
         if ("All".equals(type)) {
-            // Spec 0113 (W1-228) -- "Exile all 5 cards from your graveyard?"
+            // "Exile all 5 cards from your graveyard?"
             if (decision.confirm("Exile all " + PlainWords.count(list.size(), "card") + " from "
                     + PlainWords.yourZone(ReportWords.zoneWords(cost.from.get(0))) + "?")) {
                 return PaymentDecision.card(list);
@@ -148,14 +148,14 @@ final class CardCosts {
             forge.game.zone.ZoneType zone = cost.from.get(0);
             if (zone == forge.game.zone.ZoneType.Battlefield || zone == forge.game.zone.ZoneType.Hand) {
                 java.util.List<Card> chosen =
-                        // Spec 0113 (W1-229) -- "Exile 2 cards from your hand.", "Exile 2 permanents you control."
+                        // "Exile 2 cards from your hand.", "Exile 2 permanents you control."
                         decision.pickCards(CostPicks.EXILE, list, needed, "CostExile", zone == forge.game.zone.ZoneType.Hand
                                 ? "Exile " + PlainWords.counted(needed, "card") + " from your hand."
                                 : "Exile " + controlled(needed, cost.getDescriptiveType()) + ".");
                 return chosen == null ? null : PaymentDecision.card(chosen);
             }
             if (zone == forge.game.zone.ZoneType.Library) {
-                // Spec 0208 -- Forge's exileFromTop: a yes or no, then the top
+                // Forge's exileFromTop: a yes or no, then the top
                 // N cards of the library, whatever they are (Arc-Slogger).
                 if (!decision.confirm("Exile the top " + (needed == 1 ? "card" : PlainWords.number(needed) + " cards")
                         + " of your library?")) {
@@ -165,7 +165,7 @@ final class CardCosts {
             }
         }
         if (fromTopGrave) {
-            // Spec 0208 -- Forge's exileFromTopGraveType: the topmost cards of
+            // Forge's exileFromTopGraveType: the topmost cards of
             // the kind, nothing asked (Spinning Darkness, chosen as the
             // alternative cost when it was cast).
             java.util.List<Card> top = new java.util.ArrayList<>(list);
@@ -174,7 +174,7 @@ final class CardCosts {
         }
 
         if (cost.zoneRestriction == 0) {
-            // Spec 0208 -- Forge's exileFromSame (Night Soil): first WHOSE
+            // Forge's exileFromSame (Night Soil): first WHOSE
             // graveyard, among those holding enough, then exactly that many
             // cards from it.
             java.util.List<forge.game.player.Player> payable = new java.util.ArrayList<>();
@@ -211,7 +211,7 @@ final class CardCosts {
                     : null;
         }
         if (sharedType) {
-            // Spec 0208 -- Eye of Ojer Taq's craft: Forge's input refuses a
+            // Eye of Ojer Taq's craft: Forge's input refuses a
             // card that shares no card type with the first one chosen.
             return exileSharingAType(list, needed);
         }
@@ -219,7 +219,7 @@ final class CardCosts {
         if (cost.from.size() == 1 && !said.contains(" from ")) {
             said += " from " + PlainWords.yourZone(ReportWords.zoneWords(cost.from.get(0)));
         }
-        // Spec 0243 -- picked as every cost is: Cancel stays through Done (the
+        // Picked as every cost is: Cancel stays through Done (the
         // window for an effect's picks takes a pass there as "that's all").
         return MatchCostDecision.paid(decision.pickCards(CostPicks.EXILE, list, needed, "CostExile", said + "."));
     }
@@ -267,7 +267,7 @@ final class CardCosts {
 
         if ("All".equals(amount)) {
             if (decision.phase == MatchCostDecision.Phase.SCOUT) {
-                // Spec 0243 -- nothing asked, as before, but named with the rest of the cost.
+                // Nothing asked, as before, but named with the rest of the cost.
                 decision.agreed = "sacrifice all " + MatchCostDecision.many(cost.getDescriptiveType()) + " you control";
                 decision.quiet = true;
             }
@@ -278,7 +278,7 @@ final class CardCosts {
             return PaymentDecision.number(0);
         }
         if (differentNames) {
-            // Spec 0208 (Decision 81) -- Transmutation Font: as Forge's human
+            // The owner's choice: Transmutation Font: as Forge's human
             // path, one at a time, each later choice among the names not yet
             // chosen; the rest are refused with the reason.
             return MatchCostDecision.paid(oneNameEach(list, needed, CostPicks.SACRIFICE, "CostSacrifice",
@@ -289,7 +289,7 @@ final class CardCosts {
         }
         java.util.List<Card> chosen =
                 decision.pickCards(CostPicks.SACRIFICE, list, needed, "CostSacrifice",
-                        // Spec 0113 (W1-230) -- "Sacrifice 2 creatures."
+                        // "Sacrifice 2 creatures."
                         "Sacrifice " + PlainWords.counted(needed, cost.getDescriptiveType()) + ".");
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
@@ -357,11 +357,11 @@ final class CardCosts {
         while (true) {
             MatchCostDecision.Pick next;
             if (shown.size() < needed) {
-                // Spec 0113 (W1-231) -- "Reveal 2 cards that share a color." Spec 0267 (A-06):
+                // "Reveal 2 cards that share a color." Spec 0267 (A-06):
                 // the window shows its own count ("0 of 2"), so no "(1 of 2)" here.
                 next = decision.pick(left, shown, CostPicks.REVEAL, "CostReveal", said + ".", false, needed);
             } else if (CostPicks.waitsForDone(needed, shown.size(), true)) {
-                // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
+                // The owner's choice: Done at the count, as every cost of several cards.
                 next = decision.pick(new forge.game.card.CardCollection(), shown, CostPicks.REVEAL, "CostReveal",
                         said + ".", true, needed);
                 if (next.done()) {
@@ -387,7 +387,7 @@ final class CardCosts {
     /** "Reveal the chosen card" -- the choice was made already; nothing to ask (Forge's human path). */
     public PaymentDecision visit(forge.game.cost.CostRevealChosen cost) {
         if (decision.phase == MatchCostDecision.Phase.SCOUT) {
-            // Spec 0243 -- A Killer Among Us, Stalking Leonin: named with the rest.
+            // A Killer Among Us, Stalking Leonin: named with the rest.
             decision.agreed = "Player".equals(cost.getType()) ? "reveal the player you chose"
                     : "reveal the " + cost.getDescriptiveType().toLowerCase(java.util.Locale.ROOT) + " you chose";
             decision.quiet = true;
@@ -477,7 +477,7 @@ final class CardCosts {
      * of Forge's human path for the card itself (a yes or no), the hand and
      * your graveyard: exactly that many, one click each. Was a loud stub.
      *
-     * Spec 0208 (Decision 81) -- "from a single graveyard" (Jotun Grunt) is
+     * The owner's choice: "from a single graveyard" (Jotun Grunt) is
      * Forge's putFromSame: whose graveyard, among those holding enough, then
      * that many cards from it. Jotun Grunt's only such cost is its cumulative
      * upkeep, which Forge pays in PlaySpellAbility.payCostDuringAbilityResolve
@@ -580,7 +580,7 @@ final class CardCosts {
             return null;
         }
         if (needed == 1 && spells.size() == 1 && "Card.Self".equals(cost.getType())) {
-            // Spec 0243 -- the spell itself (Dragon's Approach): no choice, only named with the rest.
+            // The spell itself (Dragon's Approach): no choice, only named with the rest.
             decision.agreed = "exile " + CardNames.nameFor(source, player.getView());
             decision.quiet = true;
             return PaymentDecision.spellabilities(spells);
@@ -606,8 +606,8 @@ final class CardCosts {
      * Exactly [needed] cards out of [cards], one at a time; [whyNot] says,
      * given the cards chosen so far, why a card may not be chosen next (null:
      * it may). Those it refuses are not offered and carry their reason (a
-     * click on one shakes and says it, spec 0176); a card taken back is
-     * offered again; several wait for Done at the count (Decision 37).
+     * click on one shakes and says it); a card taken back is
+     * offered again; several wait for Done at the count (the owner's choice).
      */
     private java.util.List<Card> pickByRule(forge.game.card.CardCollectionView cards, int needed,
             CostPicks.Pay pay, String kind, String said,
@@ -647,7 +647,7 @@ final class CardCosts {
                     why.put("card:" + card.getId(), no);
                 }
             }
-            // Spec 0267 (A-06) -- the window shows its own count: no "(1 of 2)" here.
+            // The window shows its own count: no "(1 of 2)" here.
             MatchCostDecision.Pick next = decision.pick(open, chosen, pay, kind, prompt, false, needed, why);
             if (next.back() != null) {
                 chosen.remove(next.back());
@@ -736,7 +736,7 @@ final class CardCosts {
             return null;
         }
         java.util.List<Card> chosen = decision.pickCards(CostPicks.TO_HAND, valid, needed, "CostReturn",
-                // Spec 0113 (W1-239) -- "... to their owners' hands."
+                // "... to their owners' hands."
                 "Return " + PlainWords.counted(needed, cost.getDescriptiveType())
                         + (needed == 1 ? " to its owner's hand." : " to their owners' hands."));
         return chosen == null ? null : PaymentDecision.card(chosen);
@@ -779,7 +779,7 @@ final class CardCosts {
                     new forge.game.card.CardCollection(forge.util.Aggregates.random(hand, count))));
         }
         if (type.contains("+WithSameName")) {
-            // Spec 0208 (Decision 81) -- Sphinx of the Chimes: Forge's human
+            // The owner's choice: Sphinx of the Chimes: Forge's human
             // path offers the hand's cards of the kind that have a namesake,
             // then only the first one's namesakes; the rest are refused with
             // the reason.
@@ -809,7 +809,7 @@ final class CardCosts {
             return null;
         }
         java.util.List<Card> picked = decision.pickCards(CostPicks.DISCARD, valid, count, "CostDiscard",
-                // Spec 0113 (W1-242, W1-243) -- "Goblin Lore: discard 2 cards to pay its cost." (pickCards adds the rest)
+                // "Goblin Lore: discard 2 cards to pay its cost." (pickCards adds the rest)
                 "Discard " + PlainWords.counted(count, cost.getDescriptiveType()) + ".");
         return picked == null ? null : PaymentDecision.card(picked);
     }
@@ -840,11 +840,11 @@ final class CardCosts {
 
     /**
      * Cards about to be discarded together, in the order their owner puts them
-     * into the graveyard (CR 404.3; spec 0236, E10): asked only in a game where
+     * into the graveyard (CR 404.3): asked only in a game where
      * the order matters (orderMoveToZoneList), as Forge's human path does.
      */
     private forge.game.card.CardCollectionView inGraveyardOrder(forge.game.card.CardCollectionView cards) {
-        // Spec 0243 -- asked once everything is agreed to, just before it is paid.
+        // Asked once everything is agreed to, just before it is paid.
         return cards.size() < 2 || decision.phase == MatchCostDecision.Phase.SCOUT ? cards : player.getController().orderMoveToZoneList(
                 cards, forge.game.zone.ZoneType.Graveyard, ability);
     }

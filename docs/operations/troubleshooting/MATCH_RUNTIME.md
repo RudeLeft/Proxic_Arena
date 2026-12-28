@@ -113,7 +113,7 @@ should show each printing's own picture.
 ## Checking a deployment end to end
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run-production-check.ps1
+powershell -ExecutionPolicy Bypass -File scripts\upkeep\run-production-check.ps1
 ```
 
 Plays one real game on the live site as RudeLeft and Pat; see

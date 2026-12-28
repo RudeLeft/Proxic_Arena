@@ -1,10 +1,10 @@
-// The Account page's "Email" panel — spec 0026; laid out by spec 0138.
+// The Account page's "Email" panel; laid out by spec 0138.
 //
 // Where a password reset goes, and since spec 0154 what you sign in with.
-// Decision 3: a new address gets a link first, and nothing changes until
+// The owner's choice: a new address gets a link first, and nothing changes until
 // it is clicked (one use, one hour), so a typo cannot lock anyone out. The
 // old address is told when it changes. It asks for the current password
-// (spec 0305, owner 2026-12-27), so an open laptop is not enough to move an account.
+// (the owner's choice), so an open laptop is not enough to move an account.
 
 import { Sign } from "../ui/Sign";
 import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
@@ -12,7 +12,7 @@ import { LoadFailed, useRead } from "../ui/LoadState";
 import { Notice } from "../ui/Notice";
 import { NETWORK_FAILURE, apiFetch, postJson } from "./auth";
 
-/** Spec 0244 (Decision 107 S5) — a change that waits for its link to be opened. */
+/** The owner's choice: a change that waits for its link to be opened. */
 interface Waiting {
   email: string;
   expiresAt: string;
@@ -23,7 +23,7 @@ interface EmailAnswer {
   waiting?: Waiting | null;
 }
 
-/** The address in use, or null when it could not be read (spec 0240: never told as "no address"). */
+/** The address in use, or null when it could not be read (never told as "no address"). */
 async function readEmail(): Promise<EmailAnswer | null> {
   try {
     const response = await apiFetch("/api/auth/email");
@@ -123,7 +123,7 @@ export function AccountEmail() {
               id="account-email"
               type="email"
               autoComplete="email"
-              // Spec 0259 item 8: no sample address while the real one is read.
+              // No sample address while the real one is read.
               placeholder={email === undefined && !failed ? "Loading…" : "you@example.com"}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -144,7 +144,7 @@ export function AccountEmail() {
                 onChange={(event) => setPassword(event.target.value)}
                 required
               />
-              {/* "Change" (spec 0154 decision 3: it sends a link first); its name
+              {/* "Change" (the owner's choice: it sends a link first); its name
                   says what it changes, as there are two buttons on the page. */}
               <button
                 type="submit"

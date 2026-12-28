@@ -31,7 +31,7 @@ sealed interface ResetSend {
     ) : ResetSend
 }
 
-/** Spec 0115 (W3-025, W3-026) -- "5 minutes", "5 resets": counts in digits (spec 0232). */
+/** "5 minutes", "5 resets": counts in digits. */
 private val SPACING_WORDS = PlayerWords.count(PasswordResets.SPACING.toMinutes().toInt(), "minute")
 private val PER_DAY_WORDS = PlayerWords.count(PasswordResets.PER_DAY, "reset")
 
@@ -48,7 +48,7 @@ class ResetDesk(
     private val emailReady: () -> Boolean,
     private val publicOrigin: String,
     private val clock: () -> Instant = Instant::now,
-    /** Spec 0154 decision 3 — a player's own email change, confirmed from the new address. */
+    /** The owner's choice: a player's own email change, confirmed from the new address. */
     val changes: EmailChanges = EmailChanges(resets.dataSource, resets.clock),
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(ResetDesk::class.java)
@@ -56,7 +56,7 @@ class ResetDesk(
     /** The code goes after "#": a browser never sends it to the server or to Cloudflare's logs. */
     fun linkFor(token: String): String = "${publicOrigin.trimEnd('/')}/reset#$token"
 
-    /** Spec 0154 — the confirmation link, the same way. */
+    /** The confirmation link, the same way. */
     fun confirmLinkFor(token: String): String = "${publicOrigin.trimEnd('/')}/confirm-email#$token"
 
     /** "Send password reset" on the Admin page. Blocking: call it off the request thread. */
@@ -114,7 +114,7 @@ class ResetDesk(
         notify(to, AccountEmails.passwordChanged(clock(), publicOrigin))
     }
 
-    /** To the address that was replaced: it says what it became (spec 0154). */
+    /** To the address that was replaced: it says what it became. */
     fun emailChanged(
         oldEmail: String,
         newEmail: String,
@@ -124,7 +124,7 @@ class ResetDesk(
     }
 
     /**
-     * Spec 0154 decision 3 — the Account page's "change my email": a link to
+     * The owner's choice: the Account page's "change my email": a link to
      * the new address, and nothing changes until it is clicked. Refused when
      * the address is another account's, or no email can be sent (then an
      * administrator changes it). Blocking: call it off the request thread.

@@ -1,4 +1,4 @@
-// Spec 0264 (Decision 131, deep dive 7) -- the fixes in one real game, by
+// The owner's choice: the fixes in one real game, by
 // real clicks, on the real server (TEST-011).
 //
 //   item 1   The host's Saw It Coming in hand, nothing on the stack: its cast
@@ -283,7 +283,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
           // Targets and payments: the guest aims at the host; the host's
           // counterspell at the Bolt (the only spell there).
           const them = panel.locator(".gs-seat-opponent .gs-life.gs-choosable");
-          // Spec 0266 item 7: while the other player's spell is still arriving the act button
+          // While the other player's spell is still arriving the act button
           // waits to offer Resolve, and the hand's cards are choosable because they can be
           // cast: nothing is asked, so nothing is clicked (a Bolt was cast there).
           const asked = (await panel.locator(".gs-win, .gs-question").count()) > 0;

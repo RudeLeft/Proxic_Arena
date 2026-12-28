@@ -1,5 +1,4 @@
-// The guard in front of the Admin page -- spec 0244 (Phase 12 Decision 107
-// S3, owner 2026-12-18): Admin is not an option for a player. Somebody who
+// The guard in front of the Admin page (the owner's choice): Admin is not an option for a player. Somebody who
 // types its address, or whose role is taken away while it is open, lands in
 // the Lobby, with no notice. Presentation only: the server answers a
 // player's request without what an administrator sees

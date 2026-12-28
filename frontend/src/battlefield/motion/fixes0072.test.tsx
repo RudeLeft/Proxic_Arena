@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0072 -- the other player's spells rise from where they are cast
-// (F-0072-A, B, C, E). The real game screen, its socket replaced: the test
+// The other player's spells rise from where they are cast
+// (B, C, E). The real game screen, its socket replaced: the test
 // hands it the server's messages itself, as the worker sends them (the
 // round's `moves`, Bob's hand count; never which of his hidden cards).
 
@@ -62,7 +62,7 @@ beforeEach(() => {
     },
   );
   // Animations are recorded and never finish on their own; each can be
-  // hurried (Phase 10 A-00) like a real one.
+  // hurried like a real one.
   Element.prototype.animate = function (this: Element, frames: Keyframe[], options: unknown) {
     const record: Recorded = {
       element: this,
@@ -247,7 +247,7 @@ const expectNear = (
   expect(a.w).toBeCloseTo(b.w, 1);
 };
 
-describe("Bob casts from his hand: it rises from the middle of his fan (F-0072-A)", () => {
+describe("Bob casts from his hand: it rises from the middle of his fan", () => {
   it("a back leaves the middle back's place, glides to the middle; the fan closes on the gap", () => {
     const c = open();
     board(6);
@@ -283,7 +283,7 @@ describe("Bob casts from his hand: it rises from the middle of his fan (F-0072-A
     expect(card).not.toBeNull();
     // Its back, and who is casting; no fade in on the spot.
     expect(card.querySelector(".gs-cast-back")).not.toBeNull();
-    // Spec 0097, item 8: no caption under the back.
+    // No caption under the back.
     expect(card.textContent).not.toContain("is casting a spell");
     expect(card.classList.contains("gs-cast-glide")).toBe(true);
     // The A-00 Glide: 450 ms, linear over sampled frames (the easing in them).
@@ -351,7 +351,7 @@ describe("Bob casts from his hand: it rises from the middle of his fan (F-0072-A
   });
 });
 
-describe("flashback from his graveyard rises face up (F-0072-B)", () => {
+describe("flashback from his graveyard rises face up", () => {
   it("from the graveyard pile, face up the whole way; committed, it goes to the stack with no turn", () => {
     const c = open();
     board(5, { graveyard: [think] });
@@ -380,7 +380,7 @@ describe("flashback from his graveyard rises face up (F-0072-B)", () => {
   });
 });
 
-describe("cancelled, it goes back where it came from (F-0072-C)", () => {
+describe("cancelled, it goes back where it came from", () => {
   it("into his hand: the Glide back onto his fan's new back, turning to face him; one card at a time", () => {
     const c = open();
     board(6);
@@ -449,7 +449,7 @@ describe("cancelled, it goes back where it came from (F-0072-C)", () => {
   });
 });
 
-describe("reduce motion, and a click hurries it (F-0072-E)", () => {
+describe("reduce motion, and a click hurries it", () => {
   it("reduce motion: no glide, it appears in the middle as today; cancelled, it is simply back", () => {
     reduce = true;
     const c = open();

@@ -1,6 +1,6 @@
 // Tier 1 of BATTLEFIELD_RENDERING.md §6: the layout maths, proved before
 // a pixel exists. PHASE_07 §7.42's properties, across viewports × card
-// counts × both seats, plus every 2026-10-20 layout decision (§7.52a) and
+// counts × both seats, plus every 2026-10-20 layout decision and
 // spec 0040's lines.
 
 import { describe, expect, it } from "vitest";
@@ -115,7 +115,7 @@ describe("geometry", () => {
     expect(g.cardH).toBeCloseTo(136.5, 0);
     expect(g.lineH).toBeCloseTo(0.1333 * 1080, 6);
     // The opponent's band is where the contract's three rows were, reaching
-    // on (spec 0059) to LAND_GAP from their hand: 4 px at 1080.
+    // on to LAND_GAP from their hand: 4 px at 1080.
     expect(g.halves.opponent.y).toBeCloseTo(1080 - g.handTop + 4, 6);
     expect(g.halves.opponent.y).toBeLessThan(0.0964 * 1080);
     expect(g.halves.opponent.y + g.halves.opponent.h).toBeCloseTo((0.3642 + 0.1333) * 1080, 6);
@@ -132,7 +132,7 @@ describe("geometry", () => {
     }
   });
 
-  it("stretches lines on a wide window and keeps the rail's width to the height (§7.52a L1, L2)", () => {
+  it("stretches lines on a wide window and keeps the rail's width to the height", () => {
     const normal = geometry({ width: 2560, height: 1440 });
     const wide = geometry({ width: 3440, height: 1440 });
     expect(wide.cardW).toBeCloseTo(normal.cardW, 9);
@@ -164,7 +164,7 @@ describe("§7.42 properties, across viewports × counts × both seats", () => {
             // The right side of the table: own cards below the middle.
             const mine = c.seat === seat;
             expect(mine ? b.y >= vp.height / 2 : b.y + b.h <= vp.height / 2).toBe(true);
-            // No card escapes its line (§7.42), nor runs into the rail.
+            // No card escapes its line, nor runs into the rail.
             // Tilt included: a tapped card's drawn outline stays in its line.
             const r = reach(b);
             expect(b.x - r.left).toBeGreaterThanOrEqual(row.x - EPS);
@@ -189,7 +189,7 @@ describe("§7.42 properties, across viewports × counts × both seats", () => {
               const exposed = cur.x - prev.x;
               const group = rowId.startsWith("viewer") ? "viewer" : "opponent";
               const crowded = out.overcrowded.some((k) => k.startsWith(group));
-              // (Spec 0258 item 24, Decision 123: a land row's tapped group may
+              // (the owner's choice: a land row's tapped group may
               // overlap itself at the row's far left, an edge of each showing.)
               const tappedLands =
                 rowId.includes("land") && prev.rotation !== 0 && cur.rotation !== 0;
@@ -206,7 +206,7 @@ describe("§7.42 properties, across viewports × counts × both seats", () => {
   }
 });
 
-describe("mirror symmetry within a viewer (§7.8)", () => {
+describe("mirror symmetry within a viewer", () => {
   it("a board mirrored across the seats is laid out mirrored", () => {
     for (const vp of VIEWPORTS) {
       // The same permanents for both seats, in the same order.
@@ -225,7 +225,7 @@ describe("mirror symmetry within a viewer (§7.8)", () => {
 
 describe("continuity (§7.42 as amended: PHASE 7 AMENDMENT 2)", () => {
   /** The kind groups (side + kind) in which some card changed lines, and
-   * every group of a side that changed size (spec 0040). */
+   * every group of a side that changed size. */
   function hopped(
     input: LayoutInput,
     a: ReturnType<typeof layout>,
@@ -238,7 +238,7 @@ describe("continuity (§7.42 as amended: PHASE 7 AMENDMENT 2)", () => {
         groups.add(`${c.seat}:${c.kind}`);
       }
     }
-    // Spec 0093 Amendment 1: a land line that carries on right of the spot
+    // A land line that carries on right of the spot
     // re-splits when its left stretch holds one land more or fewer -- the
     // same capacity point within one line (today's code does it too, on a
     // board of lands alone). Spec 0150 lays the lands as with no others, so
@@ -249,7 +249,7 @@ describe("continuity (§7.42 as amended: PHASE 7 AMENDMENT 2)", () => {
       if (c.kind === "land" && rightOfSpot(a, c) !== rightOfSpot(b, c))
         groups.add(`${c.seat}:${c.kind}`);
     }
-    // Spec 0150: the others' overflow shares the creatures' last row, so
+    // The others' overflow shares the creatures' last row, so
     // when the creatures change rows the overflow's stretch changes with them.
     for (const c of input.battlefield) {
       if (c.kind === "other" && groups.has(`${c.seat}:creature`)) groups.add(`${c.seat}:other`);
@@ -268,7 +268,7 @@ describe("continuity (§7.42 as amended: PHASE 7 AMENDMENT 2)", () => {
       // At a capacity point one card changes lines and its line-mates
       // re-centre by half a card: that group is exempt, nothing else.
       if (skip.has(`${c.seat}:${c.kind}`)) continue;
-      // Spec 0256: one more of the others up a line leaves the creatures beside
+      // One more of the others up a line leaves the creatures beside
       // it less room, and the tapped lands beside the rest more.
       if (skip.has(`${c.seat}:other`) && (c.kind === "creature" || c.tapped)) continue;
       const ba = a.boxes.get(c.id)!;
@@ -348,11 +348,11 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     expect(out.rowOf.get(saga.id)).toBe("viewer:land-1");
     expect(out.rowOf.get(citadel.id)).toBe("viewer:land-1");
     expect(out.rowOf.get(karn.id)).toBe("viewer:other-1");
-    // An unrecognised kind falls back to the noncreature line, never vanishes (§7.10).
+    // An unrecognised kind falls back to the noncreature line, never vanishes.
     expect(out.rowOf.get(hidden.id)).toBe("opponent:other-1");
   });
 
-  it("a permanent that changes type moves lines at once (§7.11, P7-D)", () => {
+  it("a permanent that changes type moves lines at once", () => {
     // A creature-land animates, then stops; an Equipment that was a
     // creature (reconfigure) stops being one. Same card, same id: the next
     // layout puts it in the line its new type says, and nothing else moves lines.
@@ -401,7 +401,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     expect(at([land, rabbit, bear]).get(land.id)).toBe("viewer:land-1");
   });
 
-  it("F-0040-A: no line ever holds two kinds, on every named board and seeded boards up to 200", () => {
+  it("no line ever holds two kinds, on every named board and seeded boards up to 200", () => {
     const boards = [
       ...SCENARIO_NAMES.map((n) => scenarioBoard(n)!),
       ...[12, 40, 90, 200].map((n) => syntheticBoard(n, 30, n)),
@@ -415,8 +415,8 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
           const line = lines.get(slot.row)!;
           for (const id of slot.ids) expect(kindOf(byId.get(id)!)).toBe(line.kind);
         }
-        // From the middle outward: creatures, then lands at the edge. Spec
-        // 0150 (owner 2026-12-04): the rest stand on the land line at the edge
+        // From the middle outward: creatures, then lands at the edge.
+        // The owner's choice: the rest stand on the land line at the edge
         // (other-1), else (other-2 on) no nearer the middle than the
         // creatures' last row -- on it only when they share it -- never
         // further out than the lands.
@@ -449,7 +449,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     }
   });
 
-  it("F-0040-C: a normal midgame is full size, three lines a side", () => {
+  it("a normal midgame is full size, three lines a side", () => {
     const out = layout(scenarioBoard("mid")!, vp);
     expect(out.scales).toEqual({ viewer: 1, opponent: 1 });
     for (const side of ["viewer", "opponent"] as const) {
@@ -457,8 +457,8 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     }
   });
 
-  it("F-0040-C: cards overlap down to half before anything shrinks", () => {
-    // Spec 0150: 24 creatures now take the middle line (two clean rows, the
+  it("cards overlap down to half before anything shrinks", () => {
+    // 24 creatures now take the middle line (two clean rows, the
     // others at the land row's end) -- so 40, more than two rows hold.
     const creatures = many(40, 1, "creature");
     const out = layout(
@@ -484,7 +484,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     }
   });
 
-  it("F-0040-C: a horde takes the line no other kind needs, before shrinking", () => {
+  it("a horde takes the line no other kind needs, before shrinking", () => {
     const out = layout(scenarioBoard("horde")!, vp);
     expect(out.scales.viewer).toBe(1);
     const mine = out.lines.filter((l) => l.side === "viewer");
@@ -492,10 +492,10 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     expect(mine.filter((l) => l.kind === "other")).toHaveLength(0);
   });
 
-  it("F-0040-C: the biggest boards shrink in steps, each card still showing half", () => {
+  it("the biggest boards shrink in steps, each card still showing half", () => {
     for (const viewport of [vp, { width: 1920, height: 947 }]) {
       const out = layout(scenarioBoard("commander")!, viewport);
-      // A step, always (spec 0150: Normal or Compact, nothing between);
+      // A step, always (Normal or Compact, nothing between);
       // below full size at 1920x1080 (a browser window is wider for its
       // height, and fits it whole).
       expect([1, 0.75]).toContain(out.scales.viewer);
@@ -508,7 +508,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     }
   });
 
-  it("F-0040-C: four lines open at 75%", () => {
+  it("four lines open at 75%", () => {
     const out = layout(
       {
         viewerSeat: 1,
@@ -522,7 +522,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     expect(new Set(out.lines.filter((l) => l.side === "viewer").map((l) => l.rect.y)).size).toBe(4);
   });
 
-  it("F-0040-C: each side is sized alone", () => {
+  it("each side is sized alone", () => {
     const mine = many(5, 1, "creature").concat(many(4, 1, "land"));
     const quiet = layout({ viewerSeat: 1, hand: [], battlefield: mine }, vp);
     const busy = layout(
@@ -543,17 +543,16 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     for (const c of mine) expect(busy.boxes.get(c.id)).toEqual(quiet.boxes.get(c.id));
   });
 
-  it("F-0040-D: a side grows back only with room to spare", () => {
+  it("a side grows back only with room to spare", () => {
     const input = (n: number): LayoutInput => ({
       viewerSeat: 1,
       hand: [],
-      // Spec 0093: three lands, so the land row (4 to a line beside the
+      // Three lands, so the land row (4 to a line beside the
       // anchor) is not what sizes the side.
       battlefield: [...many(n, 1, "creature"), ...many(16, 1, "other"), ...many(3, 1, "land")],
     });
     // Some board is full size when seen fresh, yet stays Compact after a
-    // Compact layout: growing back needs GROW_SHOW, not SHOW_MIN (spec 0150:
-    // Compact is 75%, the only step).
+    // Compact layout: growing back needs GROW_SHOW, not SHOW_MIN (Compact is 75%, the only step).
     const held = Array.from({ length: 60 }, (_, i) => i + 20).filter((n) => {
       const fresh = layout(input(n), vp).scales.viewer;
       const after = layout({ ...input(n), previousScale: { viewer: 0.75 } }, vp).scales.viewer;
@@ -569,7 +568,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
     }
   });
 
-  it("F-0093-C: one land sits just left of a 7-card hand's left edge; one creature sits in the middle of the table", () => {
+  it("one land sits just left of a 7-card hand's left edge; one creature sits in the middle of the table", () => {
     const [land] = many(1, 1, "land");
     const [bear] = many(1, 1, "creature");
     const out = layout({ viewerSeat: 1, hand: [], battlefield: [land!, bear!] }, vp);
@@ -583,7 +582,7 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
   });
 });
 
-describe("order within a line (§7.52a L6)", () => {
+describe("order within a line", () => {
   const vp = { width: 1920, height: 1080 };
 
   it("is arrival order, by Forge's timestamp when given", () => {
@@ -617,7 +616,7 @@ describe("order within a line (§7.52a L6)", () => {
   });
 });
 
-describe("piles (§7.58, §7.52a L5, L8)", () => {
+describe("piles", () => {
   const vp = { width: 1920, height: 1080 };
   const forest = (over: Partial<LayoutCard> = {}) =>
     card({
@@ -679,7 +678,7 @@ describe("piles (§7.58, §7.52a L5, L8)", () => {
     }
   });
 
-  it("spec 0036: nonbasic lands and non-tokens pile; face-down cards never do", () => {
+  it("nonbasic lands and non-tokens pile; face-down cards never do", () => {
     const canopy = () =>
       card({
         seat: 1,
@@ -705,7 +704,7 @@ describe("piles (§7.58, §7.52a L5, L8)", () => {
   });
 });
 
-describe("attachments (§7.52a L7, PHASE 7 AMENDMENT 4)", () => {
+describe("attachments", () => {
   const vp = { width: 1920, height: 1080 };
 
   it("share the host's slot and box: they are drawn as name tags on it", () => {
@@ -725,7 +724,7 @@ describe("attachments (§7.52a L7, PHASE 7 AMENDMENT 4)", () => {
     expect(out.boxes.get(splitter.id)).toEqual(out.boxes.get(goblin.id));
   });
 
-  // Phase 10 A-17 (owner 2026-11-06, Amendment 9): side tabs need room.
+  // The owner's choice: side tabs need room.
   function row(attachedToSecond: number) {
     const cards = [0, 1, 2].map((i) => card({ seat: 1, name: `Creature ${i}` }));
     const gear = Array.from({ length: attachedToSecond }, (_, i) =>
@@ -833,10 +832,10 @@ describe("attachments (§7.52a L7, PHASE 7 AMENDMENT 4)", () => {
   });
 });
 
-describe("tapped cards (PHASE 7 AMENDMENT 3)", () => {
+describe("tapped cards", () => {
   const vp = { width: 1920, height: 1080 };
 
-  it("the overhang is computed from the rotation: ~1% left, ~11% right at 5 degrees (spec 0040)", () => {
+  it("the overhang is computed from the rotation: ~1% left, ~11% right at 5 degrees", () => {
     expect(TAPPED_TILT).toBe(5);
     const { left, right: r } = tiltOverhang(100, 140);
     expect(left).toBeGreaterThan(0.5);
@@ -848,7 +847,7 @@ describe("tapped cards (PHASE 7 AMENDMENT 3)", () => {
   it("a tapped card overlaps nothing while its line is not overflowing", () => {
     for (const viewport of VIEWPORTS) {
       for (const every of [1, 2, 3]) {
-        // (Spec 0093: creatures -- a land row's tapped group closes up by design.)
+        // (creatures -- a land row's tapped group closes up by design.)
         const lands = many(6, 1, "creature", every);
         const out = layout({ viewerSeat: 1, hand: [], battlefield: lands }, viewport);
         const g = out.geometry;
@@ -881,7 +880,7 @@ describe("tapped cards (PHASE 7 AMENDMENT 3)", () => {
     expect(tapped.overcrowded).toEqual([]);
   });
 
-  it("spec 0093: every land slot keeps a lean's room, tapped or not", () => {
+  it("every land slot keeps a lean's room, tapped or not", () => {
     const upright = layout({ viewerSeat: 1, hand: [], battlefield: many(3, 1, "land") }, vp);
     const tapped = layout({ viewerSeat: 1, hand: [], battlefield: many(3, 1, "land", 1) }, vp);
     const steps = (o: typeof upright) => {
@@ -894,7 +893,7 @@ describe("tapped cards (PHASE 7 AMENDMENT 3)", () => {
       expect(d).toBeCloseTo(g.referencePitch + left + r, 6);
   });
 
-  it("F-0093-A: tapping one land moves only that land; nothing else moves at all", () => {
+  it("tapping one land moves only that land; nothing else moves at all", () => {
     const lands = many(4, 1, "land");
     const before = layout({ viewerSeat: 1, hand: [], battlefield: lands }, vp);
     const withTap = lands.map((c, i) => (i === 1 ? { ...c, tapped: true } : c));
@@ -964,7 +963,7 @@ describe("combat and tapped", () => {
             const a = rects[i]!;
             const b = rects[j]!;
             const y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-            // Spec 0059: two kinds sharing a line keep to their own ends of it.
+            // Two kinds sharing a line keep to their own ends of it.
             const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
             if (Math.min(x, y) > EPS) bad.push(`${what}: ${side} lines ${i} and ${j}`);
           }
@@ -1059,8 +1058,8 @@ describe("combat and tapped", () => {
   });
 });
 
-// Spec 0059 item 10 (owner 2026-11-07): share a line before shrinking.
-describe("sharing a line before shrinking (spec 0059)", () => {
+// The owner's choice: share a line before shrinking.
+describe("sharing a line before shrinking", () => {
   const vp = { width: 1920, height: 1080 };
   /** A side in combat: `att` attackers, `cre` other creatures, `oth` other permanents, `lan` lands. */
   function side(att: number, cre: number, oth: number, lan: number, seat = 1) {
@@ -1084,7 +1083,7 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     ...s.lands,
   ];
 
-  it("F-0059-B: a 7-card side in combat stays at full size (the canvas's board), on every screen", () => {
+  it("a 7-card side in combat stays at full size (the canvas's board), on every screen", () => {
     const mine = side(2, 1, 1, 3);
     for (const viewport of VIEWPORTS) {
       for (const viewerSeat of [1, 2]) {
@@ -1106,7 +1105,7 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     });
   });
 
-  it("F-0059-B as amended by 0150: the lands stand as with no others, the others at the land row's right end, oldest first", () => {
+  it("as amended by 0150: the lands stand as with no others, the others at the land row's right end, oldest first", () => {
     const mine = side(2, 1, 3, 4);
     const out = layout({ viewerSeat: 1, hand: [], battlefield: all(mine) }, vp);
     const g = out.geometry;
@@ -1153,7 +1152,7 @@ describe("sharing a line before shrinking (spec 0059)", () => {
       for (let k = 1; k < xs.length; k++)
         expect(xs[k]! - xs[k - 1]!, id).toBeGreaterThanOrEqual(g.cardW - EPS);
     }
-    // Outside combat too: three others, at the land row's end (spec 0150; they
+    // Outside combat too: three others, at the land row's end (they
     // had a middle line of their own before).
     const calm = layout(
       {
@@ -1170,7 +1169,7 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     );
   });
 
-  it("F-0059-B as amended by 0150: the order -- the land row's end, then the middle line's right end beside the creatures, then a size step", () => {
+  it("as amended by 0150: the order -- the land row's end, then the middle line's right end beside the creatures, then a size step", () => {
     // Few others: all at the land row's end.
     const few = layout({ viewerSeat: 1, hand: [], battlefield: all(side(2, 2, 3, 6)) }, vp);
     expect(few.sharing.viewer).toBe("land");
@@ -1195,13 +1194,13 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     // The front line is never shared.
     expect(lines.get("viewer:creature-1")!.shared).toBeUndefined();
     // And when no shared line has room, the side steps down a size.
-    // (Spec 0093: 8 lands, not 26 -- 26 different lands now crowd the row beside the anchor.)
-    // (Spec 0150: 20 creatures now fill their row and the others take the
+    // (8 lands, not 26 -- 26 different lands now crowd the row beside the anchor.)
+    // (20 creatures now fill their row and the others take the
     // land row's end, so it takes 40 to run out of room.)
     const busy = layout({ viewerSeat: 1, hand: [], battlefield: all(side(2, 40, 14, 8)) }, vp);
     expect(busy.scales.viewer).toBeLessThan(1);
     // Every card in every case still shows at least half of itself -- but
-    // (spec 0093) a land row's tapped group, which closes up to a sliver
+    // a land row's tapped group, which closes up to a sliver
     // first, so the untapped places stay put.
     for (const o of [out, busy]) {
       for (const row of new Set(o.slots.map((s) => s.row))) {
@@ -1218,9 +1217,9 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     }
   });
 
-  it("F-0059-B: on the canvas's slider mix a side in combat stays full size to about 30 cards", () => {
+  it("on the canvas's slider mix a side in combat stays full size to about 30 cards", () => {
     // The canvas's mix: a quarter fighting, a fifth other creatures, 15%
-    // other permanents, the rest lands. (Spec 0150: the others stand at the
+    // other permanents, the rest lands. (the others stand at the
     // land row's end, the rest at the middle line's right end.)
     for (let n = 4; n <= 28; n++) {
       const a = Math.round(n * 0.25);
@@ -1236,8 +1235,8 @@ describe("sharing a line before shrinking (spec 0059)", () => {
   });
 });
 
-// Spec 0059 item 11 (owner 2026-11-07, Option 1): lands nearer the hand.
-describe("the land line (spec 0059)", () => {
+// (owner 2026-11-07, Option 1) lands nearer the hand.
+describe("the land line", () => {
   /** A box's four corners as drawn, rotated about its origin. */
   const outline = (b: Box, origin: { x: number; y: number }): [number, number][] => {
     const t = (b.rotation * Math.PI) / 180;
@@ -1269,7 +1268,7 @@ describe("the land line (spec 0059)", () => {
     return true;
   };
 
-  it("F-0059-C: sits 4 px above the hand's resting top at 1920x1080, scaled with the screen, mirrored", () => {
+  it("sits 4 px above the hand's resting top at 1920x1080, scaled with the screen, mirrored", () => {
     for (const vp of VIEWPORTS) {
       const out = layout(
         { viewerSeat: 1, hand: [], battlefield: [...many(5, 1, "land"), ...many(5, 2, "land")] },
@@ -1291,7 +1290,7 @@ describe("the land line (spec 0059)", () => {
     }
   });
 
-  it("F-0059-C: no land, tapped or not, touches either hand fan, at any hand size or screen", () => {
+  it("no land, tapped or not, touches either hand fan, at any hand size or screen", () => {
     for (const vp of VIEWPORTS) {
       for (const n of [1, 2, 7, 8, 15]) {
         const hand = Array.from({ length: n }, (_, i) => ({ id: `card:h${i}` }));
@@ -1316,13 +1315,13 @@ describe("the land line (spec 0059)", () => {
     }
   });
 
-  it("F-0059-C: only the land line moved -- the lines from the middle are where they were", () => {
+  it("only the land line moved -- the lines from the middle are where they were", () => {
     const vp = { width: 1920, height: 1080 };
     const out = layout(
       {
         viewerSeat: 1,
         hand: [],
-        // Spec 0150: creatures enough for two rows (the others stand at the
+        // Creatures enough for two rows (the others stand at the
         // land row's end, so the middle line is the creatures' second row).
         battlefield: [...many(20, 1, "creature"), ...many(3, 1, "other"), ...many(3, 1, "land")],
       },
@@ -1362,9 +1361,9 @@ describe("the hand", () => {
     }
   });
 
-  it("the opponent's mirrors yours from the top edge, above their lines (spec 0031)", () => {
+  it("the opponent's mirrors yours from the top edge, above their lines", () => {
     for (const vp of VIEWPORTS) {
-      // More than ten: yours closes up to keep clear of the corner buttons (spec 0256).
+      // More than ten: yours closes up to keep clear of the corner buttons.
       for (const n of [1, 7, 10]) {
         const hand = Array.from({ length: n }, (_, i) => ({ id: `card:h${i}` }));
         const theirs = Array.from({ length: n }, (_, i) => ({ id: `hidden-hand:2:${i}` }));
@@ -1402,8 +1401,8 @@ describe("stacking", () => {
   });
 });
 
-// Spec 0036 — identical cards stack, up to 15; any difference splits them.
-describe("stacking identical cards (spec 0036)", () => {
+// Identical cards stack, up to 15; any difference splits them.
+describe("stacking identical cards", () => {
   const vp = { width: 1920, height: 1080 };
   const bear = (over: Partial<LayoutCard> = {}) => card({ seat: 1, ...over });
   const pileSizes = (list: LayoutCard[]) =>
@@ -1411,7 +1410,7 @@ describe("stacking identical cards (spec 0036)", () => {
       .slots.map((s) => s.ids.length)
       .sort((a, b) => a - b);
 
-  it("F-0036-A: identical non-token creatures, nonbasic lands, artifacts and enchantments stack", () => {
+  it("identical non-token creatures, nonbasic lands, artifacts and enchantments stack", () => {
     const sol = () =>
       card({
         seat: 1,
@@ -1434,7 +1433,7 @@ describe("stacking identical cards (spec 0036)", () => {
     expect(pileSizes([sol(), sol(), anthem(), anthem()])).toEqual([2, 2]);
   });
 
-  it("F-0036-B: each fact splits a stack", () => {
+  it("each fact splits a stack", () => {
     const splits: Partial<LayoutCard>[] = [
       { tapped: true },
       { sick: true },
@@ -1445,7 +1444,7 @@ describe("stacking identical cards (spec 0036)", () => {
       { types: "Artifact Creature — Bear" },
       { ringBearer: true },
       { counters: [{ name: "P1P1", count: 1 }] },
-      // Spec 0101: a 'prevent the next N damage' shield keeps a card apart.
+      // A 'prevent the next N damage' shield keeps a card apart.
       { preventNext: 3 },
     ];
     for (const over of splits) {
@@ -1465,7 +1464,7 @@ describe("stacking identical cards (spec 0036)", () => {
     ).toEqual([1, 2]);
   });
 
-  it("F-0036-C: the same counters stack; a different count splits", () => {
+  it("the same counters stack; a different count splits", () => {
     const two = () => bear({ counters: [{ name: "P1P1", count: 2 }] });
     expect(pileSizes([two(), two()])).toEqual([2]);
     expect(pileSizes([two(), two(), bear({ counters: [{ name: "P1P1", count: 1 }] })])).toEqual([
@@ -1473,14 +1472,14 @@ describe("stacking identical cards (spec 0036)", () => {
     ]);
   });
 
-  it("F-0036-D: different artwork stacks; a token copy and the real card do not", () => {
+  it("different artwork stacks; a token copy and the real card do not", () => {
     // Artwork is not part of a layout card at all: nothing to compare.
     expect(
       pileSizes([bear({ token: false }), bear({ token: false }), bear({ token: true })]),
     ).toEqual([1, 2]);
   });
 
-  it("F-0036-E: at most 15 to a stack, oldest first", () => {
+  it("at most 15 to a stack, oldest first", () => {
     const goblins = Array.from({ length: 40 }, () =>
       card({ seat: 1, name: "Goblin Token", token: true, power: 1, toughness: 1 }),
     );
@@ -1489,7 +1488,7 @@ describe("stacking identical cards (spec 0036)", () => {
     expect(out.slots[0]!.ids).toEqual(goblins.slice(0, 15).map((g) => g.id));
   });
 
-  it("F-0036-F: attached, attached-to, blocking and face-down cards stand alone", () => {
+  it("attached, attached-to, blocking and face-down cards stand alone", () => {
     const host = bear();
     const aura = card({
       seat: 1,
@@ -1536,9 +1535,9 @@ function overlaps(out: ReturnType<typeof layout>): string[] {
   return found;
 }
 
-// Phase 10 A-12 (Amendment 15, replacing spec 0037's riding): a blocker
+// (replacing spec 0037's riding) a blocker
 // stands facing the attacker it blocks; identical pairs still stack.
-describe("big combats (spec 0037, Phase 10 A-12)", () => {
+describe("big combats", () => {
   const vp = { width: 1738, height: 1000 };
   const goblin = (seat: number, over: Partial<LayoutCard> = {}) =>
     card({
@@ -1566,7 +1565,7 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
     expect(facing).toHaveLength(2);
     const [l, r] = facing.map((s) => s.box).sort((p, q) => p.x - q.x);
     // Side by side, centred under it, in the viewer's front line, just
-    // across the middle -- facing it, never on it; spec 0188: while blocks
+    // across the middle -- facing it, never on it; while blocks
     // are set, FIGHT_GAP apart (28 px at 1920x1080).
     expect(l!.y).toBe(r!.y);
     expect(r!.x).toBeGreaterThan(l!.x + l!.w);
@@ -1586,7 +1585,7 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
     expect(t.x + t.w / 2).toBeCloseTo(m.x + m.w / 2, 6);
   });
 
-  it("F-0188-C: while blocks are set the fight's gap opens to 28 px (at least 26), lands, noncreatures and the hand stay, and after combat it is back", () => {
+  it("while blocks are set the fight's gap opens to 28 px (at least 26), lands, noncreatures and the hand stay, and after combat it is back", () => {
     const full = { width: 1920, height: 1080 };
     const attacker = goblin(2, { attacking: true, tapped: true });
     const b1 = goblin(1, { blocking: true, blocks: attacker.id });
@@ -1674,7 +1673,7 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
     expect(overlaps(out)).toEqual([]);
   });
 
-  it("F-0037-C: identical pairs stack, at most 15; a different blocker splits", () => {
+  it("identical pairs stack, at most 15; a different blocker splits", () => {
     const list: LayoutCard[] = [];
     for (let i = 0; i < 20; i++) {
       const a = goblin(2, { attacking: true, tapped: true });
@@ -1695,7 +1694,7 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
     expect(overlaps(out)).toEqual([]);
   });
 
-  it("F-0037-A: the owner's Goblin swarm, after 30 blocks, draws at most 16 cards a side", () => {
+  it("the owner's Goblin swarm, after 30 blocks, draws at most 16 cards a side", () => {
     const list: LayoutCard[] = [];
     const attackers = Array.from({ length: 85 }, () =>
       goblin(2, { attacking: true, tapped: true }),
@@ -1731,9 +1730,9 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
   });
 });
 
-// Spec 0093 (owner 2026-11-16, canvas sections 2 C and 4 L-1): lands that
+// (owner 2026-11-16, canvas sections 2 C and 4 L-1) lands that
 // stay put when tapped, in a row growing left from a 7-card hand's edge.
-describe("lands that stay put (spec 0093)", () => {
+describe("lands that stay put", () => {
   const land = (name: string, over: Partial<LayoutCard> = {}) =>
     card({
       seat: 1,
@@ -1766,7 +1765,7 @@ describe("lands that stay put (spec 0093)", () => {
   const slotOf = (out: ReturnType<typeof layout>, id: string) =>
     out.slots.find((s) => s.ids.includes(id))!;
 
-  it("F-0093-A: tap each Swamp in turn -- each click finds an untapped Swamp where the last was, and no untapped pile moves at all", () => {
+  it("tap each Swamp in turn -- each click finds an untapped Swamp where the last was, and no untapped pile moves at all", () => {
     for (const vp of [
       { width: 1920, height: 1080 },
       { width: 2560, height: 1440 },
@@ -1806,7 +1805,7 @@ describe("lands that stay put (spec 0093)", () => {
     }
   });
 
-  it("F-0093-A: without the row's memory the untapped lands would close up (the jump this spec removes)", () => {
+  it("without the row's memory the untapped lands would close up (the jump this spec removes)", () => {
     const vp = { width: 1920, height: 1080 };
     const row = spec();
     const tapped = tap(row, new Set([row[0]!.id, row[2]!.id, row[5]!.id]));
@@ -1818,7 +1817,7 @@ describe("lands that stay put (spec 0093)", () => {
     expect(Math.abs(forgot.boxes.get(island)!.x - fresh.boxes.get(island)!.x)).toBeGreaterThan(50);
   });
 
-  it("F-0093-B: the tapped group sits at the row's far left; at that side's untap step the row re-packs once, in arrival order", () => {
+  it("the tapped group sits at the row's far left; at that side's untap step the row re-packs once, in arrival order", () => {
     const vp = { width: 1920, height: 1080 };
     const row = spec();
     const tappedIds = new Set([row[0]!.id, row[3]!.id]); // a Swamp and the Backwater
@@ -1906,7 +1905,7 @@ describe("lands that stay put (spec 0093)", () => {
     ]);
   });
 
-  it("F-0093-C: the row grows left from a 7-card hand's left edge -- x 542 at 1080, 723 at 1440 -- and the opponent's mirrors it", () => {
+  it("the row grows left from a 7-card hand's left edge -- x 542 at 1080, 723 at 1440 -- and the opponent's mirrors it", () => {
     for (const [vp, x] of [
       [{ width: 1920, height: 1080 }, 542],
       [{ width: 2560, height: 1440 }, 723],
@@ -1932,7 +1931,7 @@ describe("lands that stay put (spec 0093)", () => {
     }
   });
 
-  it("F-0093-C: drawing or playing a card moves no land (the anchor never follows the hand)", () => {
+  it("drawing or playing a card moves no land (the anchor never follows the hand)", () => {
     const vp = { width: 1920, height: 1080 };
     const lands = [land("Swamp"), land("Island")];
     const hands = [0, 1, 3, 7, 9, 15].map((n) =>
@@ -1957,7 +1956,7 @@ describe("lands that stay put (spec 0093)", () => {
     for (const c of lands) expect(at(more.boxes.get(c.id))).toEqual(at(outs[0]!.boxes.get(c.id)));
   });
 
-  it("capacity (Amendment 1): a new land never moves a land already there -- 4 left of the spot, then on right of it, then the next line", () => {
+  it("capacity: a new land never moves a land already there -- 4 left of the spot, then on right of it, then the next line", () => {
     for (const vp of VIEWPORTS) {
       const all = Array.from({ length: 30 }, (_, i) => land(`Land ${i}`, { enteredAt: i + 1 }));
       const outs = play(
@@ -1996,9 +1995,9 @@ describe("lands that stay put (spec 0093)", () => {
     expect(new Set(at(14).slots.map((sl) => sl.row)).size).toBe(2);
   });
 
-  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up at the row's far left (spec 0258 item 24); full size, the untapped lands as with no others", () => {
+  it("capacity: with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up at the row's far left; full size, the untapped lands as with no others", () => {
     const vp = { width: 1920, height: 1080 };
-    // Creatures take the two lines from the middle (spec 0150: the others
+    // Creatures take the two lines from the middle (the others
     // stand at the land row's end, or the middle line's, never the lands').
     const rest = [...many(20, 1, "creature"), ...many(6, 1, "other")];
     const lands = ["Swamp", "Island", "Watery Grave", "Drowned Catacomb"].map((n) => land(n));
@@ -2014,7 +2013,7 @@ describe("lands that stay put (spec 0093)", () => {
     );
     const anchor = landAnchor(outs[0]!.geometry);
     // Spec 0150's land guards: the untapped lands stand as with no others at
-    // all (spec 0256: the tapped ones close up beside the others instead).
+    // all (the tapped ones close up beside the others instead).
     const bare = play(boards, vp);
     for (let k = 1; k < outs.length; k++) {
       expect(outs[k]!.scales.viewer).toBe(1);
@@ -2026,14 +2025,14 @@ describe("lands that stay put (spec 0093)", () => {
       for (const c of boards[k]!.filter((x) => !x.tapped))
         expect(outs[k]!.boxes.get(c.id)).toEqual(outs[0]!.boxes.get(c.id));
     }
-    // Spec 0258 item 24 (Decision 123): every tapped one stays left of the
+    // The owner's choice: every tapped one stays left of the
     // spot, overlapping the others (was: three tapped carried on right of it).
     for (let k = 1; k < outs.length; k++)
       for (const c of boards[k]!.filter((x) => x.tapped))
         expect(outs[k]!.boxes.get(c.id)!.x, `${k} tapped`).toBeLessThan(anchor);
   });
 
-  it("capacity (Amendment 1) as amended by 0150: when the others share the land line, the lands stand as with no others and end a gap before them", () => {
+  it("capacity as amended by 0150: when the others share the land line, the lands stand as with no others and end a gap before them", () => {
     const vp = { width: 1920, height: 1080 };
     // Attackers make a fourth kind of line: the others share the land line.
     const attackers = many(2, 1, "creature").map((c) => ({
@@ -2072,7 +2071,7 @@ describe("lands that stay put (spec 0093)", () => {
     );
   });
 
-  it("F-0093-D: picking a land to pay (0070) moves only that land, to the row's far left; taking it back returns it to its place", () => {
+  it("picking a land to pay (0070) moves only that land, to the row's far left; taking it back returns it to its place", () => {
     const vp = { width: 1920, height: 1080 };
     const row = spec();
     const swamp = row[0]!;
@@ -2114,7 +2113,7 @@ describe("lands that stay put (spec 0093)", () => {
       expect(done!.boxes.get(c.id)!.x).toBeCloseTo(picks!.boxes.get(c.id)!.x, 6);
   });
 
-  it("a held spot (spec 0079) takes its land's place when that place is empty", () => {
+  it("a held spot takes its land's place when that place is empty", () => {
     const vp = { width: 1920, height: 1080 };
     const row = [land("Swamp"), land("Dismal Backwater"), land("Plains")];
     const gone = row[1]!;
@@ -2135,10 +2134,10 @@ describe("lands that stay put (spec 0093)", () => {
   });
 });
 
-// Spec 0150 (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
-// Compact 75%"): noncreatures at the land row's right end, the rest at the
+// (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
+// Compact 75%") noncreatures at the land row's right end, the rest at the
 // middle line's right end; creature rows fill first; two sizes.
-describe("placement regions (spec 0150)", () => {
+describe("placement regions", () => {
   const vp = { width: 1920, height: 1080 };
   const noncreature = (seat: number, name: string, types: string, over: Partial<LayoutCard> = {}) =>
     card({ seat, name, kind: "other", types, power: null, toughness: null, ...over });
@@ -2236,7 +2235,7 @@ describe("placement regions (spec 0150)", () => {
     for (let i = 1; i < xs.length; i++) expect(xs[i]!).toBeGreaterThan(xs[i - 1]!);
     // Crowded (lands enough to leave room for only a few): the planeswalker
     // and the battle are the ones on the middle line, nearest the creatures.
-    // (Spec 0256: nine, not eleven -- room for tapped lands is kept beside them.)
+    // (nine, not eleven -- room for tapped lands is kept beside them.)
     const crowdedLands = many(9, 1, "land").map((c, i) => ({ ...c, enteredAt: 10 + i }));
     const crowded = layout(
       {
@@ -2255,7 +2254,7 @@ describe("placement regions (spec 0150)", () => {
 
   it("the overflow stands right-aligned at the middle line's right end, a gap from the creatures -- never centred under them", () => {
     const creatures = many(20, 1, "creature");
-    // (Spec 0256: 14, not 16 -- room for tapped lands is kept beside the lands.)
+    // (14, not 16 -- room for tapped lands is kept beside the lands.)
     const others = many(14, 1, "other");
     const out = layout(
       { viewerSeat: 1, hand: [], battlefield: [...creatures, ...others, ...many(8, 1, "land")] },
@@ -2429,7 +2428,7 @@ describe("placement regions (spec 0150)", () => {
           if (out.scales[side] !== bare.scales[side]) continue;
           boards++;
           for (const c of input.battlefield) {
-            // (Spec 0256: a tapped land closes up beside the others; the rest never move.)
+            // (a tapped land closes up beside the others; the rest never move.)
             if (kindOf(c) !== "land" || c.attachedTo !== null || c.tapped) continue;
             if ((c.seat === input.viewerSeat) !== (side === "viewer")) continue;
             expect(out.rowOf.get(c.id)).toBe(bare.rowOf.get(c.id));
@@ -2606,7 +2605,7 @@ describe("placement regions (spec 0150)", () => {
   });
 });
 
-// Combat boards laid one after another (specs 0163, 0164).
+// Combat boards laid one after another.
 /** Each card's drawn left and right edge, a tapped card's lean included. */
 const span = (b: Box) => [b.x - reach(b).left, b.x + b.w + reach(b).right] as const;
 const rowsOf = (out: ReturnType<typeof layout>, cards: readonly LayoutCard[]) =>
@@ -2663,11 +2662,11 @@ const attack = (cards: readonly LayoutCard[], who: readonly LayoutCard[]) =>
 const after = (cards: readonly LayoutCard[], who: readonly LayoutCard[]) =>
   cards.map((c) => (who.some((a) => a.id === c.id) ? { ...c, tapped: true } : c));
 
-// Spec 0163 (owner 2026-12-07, option B "Nothing moves"): a side in combat at
+// (owner 2026-12-07, option B "Nothing moves") a side in combat at
 // Normal size whose lands take two lines and whose every creature is on the
 // front line has no middle line. Its noncreatures keep the right end of the
 // front line, where they stood before the combat, and no land moves.
-describe("lands never move in combat (spec 0163)", () => {
+describe("lands never move in combat", () => {
   it("the attacking side keeps Normal; every land and every noncreature stays put before, during and after; the noncreatures at the front line's right end, covering nothing", () => {
     let cases = 0;
     for (const viewport of [
@@ -2687,7 +2686,7 @@ describe("lands never move in combat (spec 0163)", () => {
         );
         const label = `${viewport.width}x${viewport.height}, ${others} other`;
         // The case itself (EVID-003): before the attack the noncreatures stand
-        // on the middle line (no land row end is free, spec 0093 Amendment 1);
+        // on the middle line (no land row end is free);
         // during it the front line and two land lines take all three lines.
         expect(calm!.scales.viewer, label).toBe(1);
         expect(new Set(calm!.overflow.viewer), label).toEqual(new Set(stuff.map((c) => c.id)));
@@ -2811,12 +2810,12 @@ describe("lands never move in combat (spec 0163)", () => {
   });
 });
 
-// Spec 0164 (owner 2026-12-07, "B for both sides"): a side in combat at Normal
+// (owner 2026-12-07, "B for both sides") a side in combat at Normal
 // size whose lands take two lines and some of whose creatures stay home (not
 // attacking, not blocking) would need a fourth line for them. They stand at
 // the RIGHT END OF THE FRONT LINE instead, SHARE_GAP left of the noncreatures
 // spec 0163 keeps there; the lands never move, on either side.
-describe("creatures that stay home step aside (spec 0164)", () => {
+describe("creatures that stay home step aside", () => {
   /** The play area's right end, where a line ends. */
   const railEnd = (out: ReturnType<typeof layout>) =>
     out.geometry.play.x + out.geometry.play.w - out.geometry.inset;
@@ -2824,7 +2823,7 @@ describe("creatures that stay home step aside (spec 0164)", () => {
   const gapOf = (out: ReturnType<typeof layout>) => 0.5 * out.geometry.referencePitch;
   /** Where the stay-home group must end: SHARE_GAP left of the front line's noncreatures, else at the rail. */
   function homeEnd(out: ReturnType<typeof layout>, stuff: readonly LayoutCard[], y: number) {
-    // Spec 0188: while blocks are set the creatures step out from the middle
+    // While blocks are set the creatures step out from the middle
     // (at most half FIGHT_GAP) and the noncreatures beside them stay.
     const step = (FIGHT_GAP * out.geometry.height) / 2 + 1e-6;
     const beside = stuff.map((c) => out.boxes.get(c.id)!).filter((b) => Math.abs(b.y - y) <= step);
@@ -2999,8 +2998,8 @@ describe("creatures that stay home step aside (spec 0164)", () => {
   });
 });
 
-// Spec 0256 (Decision 123, Canvas 54) -- a full board holds still.
-describe("the battlefield holds still (spec 0256)", () => {
+// The owner's choice: a full board holds still.
+describe("the battlefield holds still", () => {
   const VPS: Viewport[] = [
     { width: 1920, height: 1080 },
     { width: 1920, height: 947 },
@@ -3072,7 +3071,7 @@ describe("the battlefield holds still (spec 0256)", () => {
               );
             // Every pile shows its marks, clear of what stands beside it --
             // but the tapped group may overlap itself to stay at the row's far
-            // left (spec 0258 item 24, Decision 123: an edge of each shows).
+            // left (the owner's choice: an edge of each shows).
             const landRow = out.slots.filter((s) => s.row === "viewer:land-1").map((s) => s.box);
             const end = out.slots.filter((s) => s.row === "viewer:other-1").map((s) => s.box.x);
             const sorted = [...landRow].sort((a, b) => a.x - b.x);

@@ -16,7 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0114, F-0114-A -- the server's sentences that need no database:
+ * The server's sentences that need no database:
  * the count and wait words, the account rules, a room's name, the
  * launch refusals and the password-reset email.
  */

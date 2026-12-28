@@ -58,7 +58,7 @@
   stroke-linejoin: round;
 }
 
-/* Spec 0008 — what did not work says so (spec 0240: every page's, LoadState.tsx). */
+/* What did not work says so (every page's, LoadState.tsx). */
 .pa-load-failed {
   display: flex;
   flex-wrap: wrap;
@@ -93,7 +93,7 @@
   border-radius: var(--radius-round);
   background: var(--c-slate-15);
 }
-/* Spec 0009 — online, away, offline: a badge on the avatar's corner. The
+/* Online, away, offline: a badge on the avatar's corner. The
    shape changes with the colour (dot, clock, cross). */
 .pa-avatar-wrap {
   position: relative;
@@ -133,7 +133,7 @@
   stroke-linecap: round;
 }
 
-/* Spec 0011 — a place in the Hall of Champions: a ring and a medal on the
+/* A place in the Hall of Champions: a ring and a medal on the
    corner the presence badge leaves free. Spec 0168 (Q2 A): the ring is drawn
    OUTSIDE the picture (--pa-ring wide, set by Avatar), behind it, so the face
    keeps its standard size and the box it lays out in: nothing around it
@@ -220,7 +220,7 @@
   letter-spacing: normal;
 }
 
-/* Spec 0050 — the Sounds switch: a real checkbox, drawn as
+/* The Sounds switch: a real checkbox, drawn as
    a slider; "On" / "Off" beside it, so it is never colour alone. */
 .pa-sound-switch {
   flex: none;

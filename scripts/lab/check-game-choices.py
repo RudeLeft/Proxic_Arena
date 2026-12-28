@@ -1,4 +1,4 @@
-"""Spec 0245 (Phase 12 Decision 107 S10) -- small game choices, in real two-seat Lab games.
+"""The owner's choice: small game choices, in real two-seat Lab games.
 
     python -I -X utf8 scripts/lab/check-game-choices.py <worker.jar> <res> [trace.jsonl]     (CI's Lab list: game-choices)
     CHOICES_ONLY=<game,game> plays only those.
@@ -54,7 +54,7 @@ def tops(want):
 
 
 ISLANDS, FOREST = dict(battlefield=lands(6, "Island"), fill="Island"), dict(battlefield=["Forest"], fill="Forest")
-# Spec 0258 item 18 (Decision 125): with one player who can split or choose, the card has said who, so
+# The owner's choice: with one player who can split or choose, the card has said who, so
 # Forge's "Chooser:" is not asked; the splitter is asked straight away ("Divide cards into two piles").
 HIS = "Alice puts one pile into their hand and the other into their graveyard."
 THAT = "Alice puts that pile into their hand and the other into their graveyard."

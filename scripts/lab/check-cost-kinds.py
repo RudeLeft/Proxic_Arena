@@ -1,4 +1,4 @@
-"""Costs built in Phase 8: what the player picks is what pays. PHASE_08 P8-F.
+"""Costs built in Phase 8: what the player picks is what pays.
 
     python -I scripts/lab/check-cost-kinds.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -25,7 +25,6 @@ with options no default would take, and checks the board:
   charge      Charge of the Forever-Beast (CostReveal): the LAST creature
               offered is revealed, and deals exactly its power; the
               opponent is shown the card, with no "Looking at ..." line
-              (spec 0075)
   draw-yes    Academy Wall's loot (CostDraw, a yes or no): yes draws a card
   draw-no     the same, no: nothing drawn
   exert-yes   Steward of Solidarity's ability, exert it (CostExert, a yes
@@ -265,7 +264,7 @@ def tap_two():
         return DEFAULT
 
     def until(g):
-        # Spec 0175: two picked wait for Done (the board between is not yet
+        # Two picked wait for Done (the board between is not yet
         # paid) -- read it once the ability has been on the stack and left.
         if st["used"] and not stack_empty(g):
             st["stacked"] = True
@@ -532,7 +531,7 @@ def gush():
             islands = g.mine(1, name="Island")
             if st["cast"] is None and len(islands) >= 3:
                 alt = [o for o in f["options"] if (o.get("label") or "").startswith("Gush")
-                       and "return two islands" in (o.get("label") or "").lower()]  # spec 0057: "Return two Islands ... instead of paying"
+                       and "return two islands" in (o.get("label") or "").lower()]  # "Return two Islands ... instead of paying"
                 if alt:
                     st["cast"] = card_of(alt[0]["actionId"])
                     st["islands"] = sorted(c["id"] for c in islands)
@@ -624,8 +623,8 @@ def manamorphose():
 def charge():
     """Charge of the Forever-Beast: reveal a creature card from your hand
     (CostReveal); damage equal to its power to Indomitable Ancients (2/10,
-    so it lives and shows the damage). The opponent is shown the card (spec
-    0075: in its report window, `reveal`; no "Looking at ..." line)."""
+    so it lives and shows the damage). The opponent is shown the card
+    (in its report window, `reveal`; no "Looking at ..." line)."""
     g = game("charge", [("Forest", 26), ("Charge of the Forever-Beast", 14), ("Grizzly Bears", 10),
                         ("Hill Giant", 10)], [("Plains", 30), ("Indomitable Ancients", 30)])
     st = {"cast": None, "asked": [], "picked": None, "power": None, "target": None, "after": None}
@@ -1145,7 +1144,7 @@ def concoction(yes):
     """Sinister Concoction: {B}, pay 1 life, mill a card, discard a card,
     sacrifice it: destroy target creature. The mill (CostMill) is named with
     the rest, in the card's order, in the one question: which card to discard
-    (spec 0243). Yes: the library is one card smaller and the Bears is
+    . Yes: the library is one card smaller and the Bears is
     destroyed. No: nothing is milled, the Bears lives, the Concoction is
     still there and no card was discarded."""
     g = game(f"mill-{'yes' if yes else 'no'}", [("Swamp", 36), ("Sinister Concoction", 24)])
@@ -1270,7 +1269,7 @@ def forage():
     problems = []
     if any(seat != 1 for seat, _, _ in st["asked"]) or len(st["asked"]) != 3:
         problems.append(f"three picks, all seat 1's: {st['asked']}")
-    # Amendment 13 (item 3): the card's name, what it takes, and that it is a cost.
+    # The card's name, what it takes, and that it is a cost.
     if not (st["asked"][0][2] or "").startswith(
             "Bushy Bodyguard: exile 3 cards from your graveyard to pay its cost."):
         problems.append(f"the question should say what forage takes: {st['asked'][0][2]!r}")
@@ -1607,7 +1606,7 @@ def lamenter(yes):
         if seat == 2 and k == "chooseSpellAbilityToPlay":
             return g.play_land(f)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
-            st["back"] = bool(st["asked"])  # the cost is asked before its mana (spec 0243)
+            st["back"] = bool(st["asked"])  # the cost is asked before its mana
             if not stack_empty(g):
                 return None
             land = g.play_land(f)
@@ -2101,7 +2100,7 @@ def golem():
         if seat == 2 and k == "chooseSpellAbilityToPlay":
             return g.play_land(f)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
-            st["back"] = bool(st["asked"])  # the cost is asked before its mana (spec 0243)
+            st["back"] = bool(st["asked"])  # the cost is asked before its mana
             if not stack_empty(g):
                 return None
             land = g.play_land(f)
@@ -2291,5 +2290,5 @@ SCENARIOS = {"tap-two": tap_two, "crew": crew, "atoll-pay": lambda: atoll(True),
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

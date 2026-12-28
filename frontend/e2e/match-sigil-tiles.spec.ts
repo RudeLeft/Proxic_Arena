@@ -1,4 +1,4 @@
-// Spec 0193 (Phase 12 Decision 65; Canvas 20 v2) -- the sigils in the owner's
+// The owner's choice: the sigils in the owner's
 // tile style, in a real game page on the real server (TEST-003):
 //
 //  - every sigil on the table is a cut-corner tile whose rim light is its
@@ -202,7 +202,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
         attackers: [{ id: NIGHTHAWK, target: { player: them } }],
         blocks: [{ blocker: BLOCKER, attacker: NIGHTHAWK }],
       };
-      // A player sigil on the host's plate, for the key (spec 0185, unchanged).
+      // A player sigil on the host's plate, for the key (unchanged).
       snap.state["players"] = (snap.state["players"] as Frame[]).map((p) =>
         p["seat"] === them
           ? { ...p, states: [{ kind: "cantLose", from: "Angel's Grace", how: "eot" }] }
@@ -388,7 +388,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     });
     await guest.mouse.move(960, 540);
 
-    // The host's "Can't lose" row opens the player's list (spec 0250).
+    // The host's "Can't lose" row opens the player's list.
     const lock = host.locator('.gs-seat-viewer .gs-mark[data-mark="cantLose"]');
     await expect(lock).toBeVisible(QUICK);
     await realClick(host, lock);

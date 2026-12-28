@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * How a claimed match becomes a running game, or a failed start (§6.15).
+ * How a claimed match becomes a running game, or a failed start.
  * Whatever goes wrong, it ends as one or the other: never a room left
  * locked behind "Starting".
  */
@@ -68,7 +68,7 @@ internal class MatchStarting(
         match: Match,
         begun: CompletableFuture<Boolean>,
     ): LiveMatch {
-        // §6.126 — the art each seat brought, read once. A deck
+        // The art each seat brought, read once. A deck
         // cannot change mid-match (§6.33 froze the printing at
         // setup), so there is nothing to re-read.
         val art = records.artFor(match)
@@ -83,7 +83,7 @@ internal class MatchStarting(
         // instant that makes the game RUNNING.
         lateinit var running: LiveMatch
 
-        // §6.151 — the match lifecycle is the runtime's: the database
+        // The match lifecycle is the runtime's: the database
         // row, the room and the process. Decisions are routing's.
         fun over(outcome: GameOutcome) {
             if (begun.get()) endings.finish(running, outcome, alreadyGone = live.remove(match.matchId) == null)
@@ -93,7 +93,7 @@ internal class MatchStarting(
                 when (event) {
                     is WorkerEvent.Ended -> over(event.outcome)
 
-                    // §6.154 — a pipe that closed is not a result.
+                    // A pipe that closed is not a result.
                     // A RUNNING match whose process is gone is
                     // FAILED_RUNTIME, and never a win for whoever
                     // happened to still be connected.
@@ -126,7 +126,7 @@ internal class MatchStarting(
     }
 
     /**
-     * §6.15 — a failed start is recorded and the process cleaned up. A
+     * A failed start is recorded and the process cleaned up. A
      * worker left running for a match nobody can join is 611 MB of nothing.
      */
     private fun failed(
@@ -137,7 +137,7 @@ internal class MatchStarting(
         live.remove(match.matchId)
         running?.worker?.stop()
         if (!endings.failedStart(match, result.code)) {
-            // Spec 0128 -- ended while it started (its worker was
+            // Ended while it started (its worker was
             // stopped for that): already told, and not a failure.
             log.info("match ${match.matchId}: the start stopped; the match had already ended")
             return result

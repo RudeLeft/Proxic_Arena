@@ -1,5 +1,4 @@
-// The deck stats window -- spec 0277 (Phase 13 step 7, Decision 153, Canvas
-// 79). Deck stats in the results header opens a window 1600 x 900 in the
+// The deck stats window (the owner's choice). Deck stats in the results header opens a window 1600 x 900 in the
 // printings window's frame (Q1 B): the deck's cards, average mana value and
 // lands on a top line with Show a sample hand, then three columns, all in view
 // at 1920 x 1080 (Q2 A): card types with the mana symbols against the cards
@@ -57,7 +56,7 @@ const SEGMENT_COLOURS: Record<string, string> = {
   Multi: COLOUR.statMulti,
   Colorless: COLOUR.statColorless,
 };
-/** Card types top to bottom, lands last (Canvas 79). */
+/** Card types top to bottom, lands last. */
 const TYPE_ROWS = [
   "Creatures",
   "Planeswalkers",

@@ -41,7 +41,7 @@ export function asCards(value: unknown): SnapshotCard[] {
 }
 
 /**
- * P11-C2 (2026-11-25) -- each card row the page has read once, as it read it.
+ * Each card row the page has read once, as it read it.
  * A MATCH_DELTA's rebuild keeps every card nothing happened to as the base's
  * own row object (`delta.ts` `applyDelta`), and a row is never changed after
  * it arrives, so the card read from it last time is the card it is now: the
@@ -113,7 +113,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     pairedWith: asText(row["pairedWith"]) ?? undefined,
     sector: asText(row["sector"]),
     sprocket: typeof row["sprocket"] === "number" ? row["sprocket"] : null,
-    // §6.123 — a content hash or nothing.
+    // A content hash or nothing.
     //
     // Validated to the same shape the server validates, so a
     // value that is not one cannot become part of a request
@@ -154,7 +154,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     indestructible: row["indestructible"] === true ? true : undefined,
     preventNext:
       (asNumber(row["preventNext"]) ?? 0) > 0 ? asNumber(row["preventNext"])! : undefined,
-    // Spec 0085 -- gained keywords, given "can't be blocked", lost abilities, held cards.
+    // Gained keywords, given "can't be blocked", lost abilities, held cards.
     gained: Array.isArray(row["gained"]) ? asTexts(row["gained"]) : undefined,
     unblockable: row["unblockable"] === true ? true : undefined,
     hasty: row["hasty"] === true ? true : undefined,
@@ -166,13 +166,13 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     holds: Array.isArray(row["holds"])
       ? asTexts(row["holds"]).filter((id) => /^card:\d+$/.test(id))
       : undefined,
-    // Spec 0083 (15 A) -- a Room: its faces, and its doors still locked.
+    // A Room: its faces, and its doors still locked.
     faces: Array.isArray(row["faces"]) ? asTexts(row["faces"]) : undefined,
     locked: Array.isArray(row["locked"]) ? asTexts(row["locked"]) : undefined,
   };
 }
 
-/** Spec 0087 -- a pile card's uses: a seat and a known kind each, or nothing. */
+/** A pile card's uses: a seat and a known kind each, or nothing. */
 function asUses(value: unknown): PileUse[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out: PileUse[] = [];
@@ -187,7 +187,7 @@ function asUses(value: unknown): PileUse[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
-/** Spec 0182 -- `givenBy`: each entry with a card id; anything else left out. */
+/** `givenBy`: each entry with a card id; anything else left out. */
 export function asGivenBy(value: unknown): GivenBy[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out = value.flatMap((entry): GivenBy[] => {
@@ -212,7 +212,7 @@ export function asGivenBy(value: unknown): GivenBy[] | undefined {
   return out.length ? out : undefined;
 }
 
-/** Spec 0243 -- the damage a creature dies at by its power, or nothing. */
+/** The damage a creature dies at by its power, or nothing. */
 function asDies(value: unknown): { at: number; left?: number } | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const row = value as Record<string, unknown>;
@@ -228,7 +228,7 @@ function asPair(value: unknown): [number, number] | undefined {
   return typeof p === "number" && typeof t === "number" ? [p, t] : undefined;
 }
 
-/** Spec 0187 -- `pt`: the parts as sent, anything misshapen left out. */
+/** `pt`: the parts as sent, anything misshapen left out. */
 export function asPtParts(value: unknown): PtParts | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
   const r = value as Record<string, unknown>;
@@ -274,7 +274,7 @@ export function asPtParts(value: unknown): PtParts | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
-/** Spec 0058, item 8 -- a mutated creature's cards; undefined for anything else. */
+/** A mutated creature's cards; undefined for anything else. */
 function asMerged(value: unknown): MergedCard[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const parts = value.flatMap((entry) => {

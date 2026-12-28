@@ -23,8 +23,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * What happens to a room when something outside it changes —
- * PHASE_05 §5.50, §5.51, §5.52, §5.120, §5.122, §5.198, §5.213.
+ * What happens to a room when something outside it changes
  *
  * Every test here exists because the §5.228 checklist audit found
  * the rule unenforced rather than wrong. The code for §5.51 was
@@ -129,7 +128,7 @@ class RoomRecoveryTest {
         return rooms.find(room.roomId)!!
     }
 
-    // --- §5.52, §5.51: a deck is deleted -----------------------------------
+    // --- A deck is deleted -----------------------------------
 
     /**
      * The constraint collision the audit found.
@@ -160,7 +159,7 @@ class RoomRecoveryTest {
         assertTrue(deleted.isSuccess, "the delete failed: ${deleted.exceptionOrNull()?.message}")
     }
 
-    /** §5.50 — and the room is left in a state it can act on. */
+    /** And the room is left in a state it can act on. */
     @Test
     fun `releasing a deck clears the selection and the readiness`() {
         val deckId = insertDeck(userId("RudeLeft"))
@@ -185,7 +184,7 @@ class RoomRecoveryTest {
         assertTrue(watch().releaseDeck(other).isEmpty())
     }
 
-    // --- PHASE_07 §7.65: a deck is renamed --------------------------------
+    // --- A deck is renamed --------------------------------
 
     /**
      * A rename moves nothing: the selection and the readiness stay,
@@ -214,10 +213,10 @@ class RoomRecoveryTest {
         assertTrue(watch().roomsHolding(insertDeck(userId("RudeLeft"))).isEmpty())
     }
 
-    // --- §5.51: a share is revoked -----------------------------------------
+    // --- A share is revoked -----------------------------------------
 
     /**
-     * §5.51 — "a share revoked a second ago is already false".
+     * "a share revoked a second ago is already false".
      *
      * Phase 4 made `canUseDeck` compute that on the asking, which
      * covers every future question and not the player who is
@@ -248,10 +247,10 @@ class RoomRecoveryTest {
         assertTrue(host.ready)
     }
 
-    // --- §5.120, §5.198, §5.213: a restart ----------------------------------
+    // --- A restart ----------------------------------
 
     /**
-     * §5.198 — readiness is reset conservatively.
+     * Readiness is reset conservatively.
      *
      * "Ready" is a claim about a person who is watching, and after
      * a restart nobody is: every socket died with the old process.
@@ -268,13 +267,13 @@ class RoomRecoveryTest {
         val after = rooms().find(room.roomId)!!
         assertEquals(RoomStatus.OPEN, after.status)
         assertEquals(2, after.members.size, "§5.120 — members remain")
-        assertTrue(after.members.none { it.ready }, "§5.198 — readiness is reset")
+        assertTrue(after.members.none { it.ready }, "readiness is reset")
         // §5.120 lists deck selections among what remains, and
         // re-picking a deck you already picked buys nothing.
         assertTrue(after.members.all { it.selectedDeckId == deckId })
     }
 
-    /** §5.122, §5.213 — never "probably still fine". */
+    /** Never "probably still fine". */
     @Test
     fun `a restart invalidates a prepared setup and reopens the room`() {
         val deckId = insertDeck(userId("RudeLeft"))
@@ -293,7 +292,7 @@ class RoomRecoveryTest {
         assertEquals(RoomStatus.OPEN, rooms().find(room.roomId)!!.status)
     }
 
-    /** §5.124, owner D4 — a restart is not activity in a room. */
+    /** The owner's choice: a restart is not activity in a room. */
     @Test
     fun `a restart does not extend a room's life`() {
         val deckId = insertDeck(userId("RudeLeft"))

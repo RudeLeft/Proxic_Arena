@@ -22,12 +22,12 @@
   margin: 0;
 }
 
-/* --- Lobby (§7.64) -------------------------------------------------------- */
+/* --- Lobby -------------------------------------------------------- */
 
 .pa-lobby {
   display: flex;
   flex-direction: column;
-  /* Spec 0160: the top and sides are the shared page frame's (base.css). */
+  /* The top and sides are the shared page frame's (base.css). */
   padding-bottom: 0;
 }
 .pa-lobby-players {
@@ -52,7 +52,7 @@
   font-weight: 600;
   font-family: var(--pa-card);
 }
-/* Bright enough to read at a glance (spec 0244): 6.7 to 1 and 6.0 to 1. */
+/* Bright enough to read at a glance: 6.7 to 1 and 6.0 to 1. */
 
 .pa-player-where {
   display: flex;
@@ -76,7 +76,7 @@
   flex: none;
   width: 98px;
 }
-/* Spec 0132: a small "second" button of the page family (.pa-btn). */
+/* A small "second" button of the page family (.pa-btn). */
 .pa-invite-out {
   border-color: var(--c-sand-39);
   background: var(--c-sand-15b);
@@ -166,14 +166,14 @@
   }
 }
 
-/* --- Lobby redesign (spec 0006, owner 2026-10-24) ------------------------
+/* --- Lobby redesign (the owner's choice) ------------------------
  * Players | your room and the other rooms | chat, filling the window's
  * height; chat moves under the room below ~1100 px; everything stacks on a
  * phone, room first. Scoped to .pa-lobby: the Admin page shares
  * .pa-player-offline (ui/ui.css). */
 .pa-lobby .pa-lobby-layout {
   display: grid;
-  /* Spec 0060: the players column grows with the screen -- 384 px at 1920,
+  /* The players column grows with the screen -- 384 px at 1920,
    * never under 300 or over 400 -- so a 12-letter name and "Away 6 min ·
    * in the lobby" fit beside the picture and the Invite button. */
   grid-template-areas: "players main chat";
@@ -233,7 +233,7 @@
   gap: var(--space-20);
   min-width: 0;
 }
-/* Spec 0048 — the holder's reminder, one day or less before the Belt is due. */
+/* The holder's reminder, one day or less before the Belt is due. */
 .pa-belt-remind {
   margin: 0;
   display: flex;
@@ -263,14 +263,14 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* Spec 0054 — the room closes soon: said in the room, with Keep it open. */
+/* The room closes soon: said in the room, with Keep it open. */
 .pa-room-warning {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-10) var(--space-16);
-  /* In line with the seats (spec 0244, Canvas 45 section 7). */
+  /* In line with the seats. */
   margin: 0 var(--space-24) var(--space-12);
   padding: var(--space-10) var(--space-14);
   border: 1px solid var(--c-orange-74);
@@ -415,12 +415,12 @@
   flex: 1 1 auto;
   width: auto;
 }
-/* Spec 0041 — "Checking both decks…" is the waiting box's size: the whole
+/* "Checking both decks…" is the waiting box's size: the whole
    step, Cancel (when the host still can) on the line under it. */
 .pa-start-row .pa-start-box {
   flex: 1 1 100%;
 }
-/* Spec 0013 — the joiner's Start: button-shaped, plainly not a button. */
+/* The joiner's Start: button-shaped, plainly not a button. */
 .pa-start-box {
   min-height: 44px;
   padding: var(--space-6) var(--space-10);
@@ -440,11 +440,11 @@
   border: 1px dashed var(--pa-line-strong);
   color: var(--pa-muted);
 }
-/* Spec 0157 -- hourglass B ("glass only") draws its own colours. */
+/* Hourglass B ("glass only") draws its own colours. */
 .pa-start-wait svg {
   flex: none;
 }
-/* Spec 0019 (1) — exactly the waiting box beside it, a spinner for the hourglass. */
+/* Exactly the waiting box beside it, a spinner for the hourglass. */
 .pa-start-loading {
   border: 1px dashed var(--pa-line-strong);
   color: var(--pa-muted);
@@ -470,7 +470,7 @@
   line-height: 1.45;
   color: var(--pa-sub);
 }
-/* The question in the actions' place (spec 0244, Ask.tsx). */
+/* The question in the actions' place (Ask.tsx). */
 .pa-room-mine > .pa-ask {
   margin: var(--space-16) var(--space-24) var(--space-20);
 }
@@ -485,7 +485,7 @@
   margin: var(--space-14) var(--space-24) var(--space-20);
 }
 
-/* Other rooms -- spec 0016 (owner R1-R3): a card anybody can read. */
+/* Other rooms (owner R1-R3): a card anybody can read. */
 .pa-room-invite-line {
   white-space: normal;
 }
@@ -559,7 +559,7 @@
 .pa-lobby .pa-room-action .pa-btn {
   width: auto;
 }
-/* Spec 0067 (item 4, B) -- Spectate: brass-edged, beside a small pulsing
+/* Spectate: brass-edged, beside a small pulsing
    red LIVE badge (the only thing that moves); a greyed "Starting…" holds
    its place while the game loads (item 5, A). */
 .pa-live {
@@ -592,23 +592,23 @@
   padding: var(--space-16) var(--space-20) var(--space-18);
 }
 
-/* --- Lobby redesign (spec 0133, canvas 1, owner 2026-12-03) ---------------
+/* --- Lobby redesign (canvas 1, owner 2026-12-03) ---------------
  * One title row (Open a room is in Open Rooms' title row since spec 0159);
  * Players in two titled groups, always open; your room as the gold hero; Open rooms as cards with the invitation for you
  * on top in gold; Games being played and Around the Arena as their own
  * panels; the chat's title in the card-title face. The page uses the whole
- * width, as the lobby did before (owner 2026-12-03, Amendment 2: the canvas's
- * 1,800 px stop only narrowed every box), inside the shared page frame (spec
- * 0160 Amendment 1, base.css: 20 px edges at any window width, like the Hall
+ * width, as the lobby did before (the owner's choice: the canvas's
+ * 1,800 px stop only narrowed every box), inside the shared page frame
+ * (base.css: 20 px edges at any window width, like the Hall
  * and the Deck Depot; it stretches as .pa-lobby's flex item, no width set). */
 .pa-lobby-page[hidden] {
   display: none;
 }
-/* Spec 0159 (owner 2026-12-06, option A) -- the room-name box and OPEN A
+/* The owner's choice: the room-name box and OPEN A
  * ROOM sit on the right of the Open Rooms title row, 32 px tall like the
  * other panel-head buttons (Open Hall of Champions); the 40 px box takes its
- * 8 more from the row's own padding, so the row is no taller than theirs (spec
- * 0298); they stay on one line (spec 0157). */
+ * 8 more from the row's own padding, so the row is no taller than theirs
+ * ; they stay on one line. */
 .pa-lobby .pa-open-room {
   flex: none;
   flex-wrap: nowrap;
@@ -867,7 +867,7 @@
 .pa-game-vs {
   color: var(--pa-brass);
 }
-/* Live: a state, a dot and a word (spec 0132), its dot still pulsing (spec 0067). */
+/* Live: a state, a dot and a word, its dot still pulsing. */
 .pa-lobby .pa-live {
   padding: 0;
   border: 0;
@@ -963,7 +963,7 @@
   color: var(--pa-muted);
 }
 
-/* Chat -- spec 0007 (owner 2026-10-24): the time beside the name, your
+/* Chat (owner 2026-10-24): the time beside the name, your
    own lines marked, a run of lines under one header (no bubbles since
    spec 0158, below), reactions, an emoji panel by Send, a "New" divider.
    Lobby events left the chat in spec 0007 Amendment 1. */
@@ -1325,7 +1325,7 @@
   }
 }
 
-/* Your room: a request to join, answered on the open seat (spec 0016 R3). */
+/* Your room: a request to join, answered on the open seat. */
 .pa-seat-answer {
   margin-left: auto;
   display: flex;
@@ -1343,7 +1343,7 @@
   flex: 1 1 120px;
 }
 
-/* Spec 0017 — the room's three steps are narrow at 1280px: their controls take
+/* The room's three steps are narrow at 1280px: their controls take
    the next step down so "Choose a deck" and the Start box's words fit. */
 .pa-steps .pa-select,
 .pa-steps .pa-start-box {
@@ -1353,7 +1353,7 @@
   padding-left: var(--space-11);
   padding-right: var(--space-30);
 }
-/* Spec 0019 (2) — the chosen deck's icon (40px since F2) has its own room:
+/* The chosen deck's icon (40px since F2) has its own room:
    the step's padding above had taken it away and the icon covered the name. */
 .pa-steps .pa-deck-pick .pa-select {
   padding-left: var(--space-54);
@@ -1368,7 +1368,7 @@
   min-width: 0;
 }
 
-/* --- Spec 0155: Discord voice ------------------------------------------------
+/* --- Discord voice ------------------------------------------------
  * The Voice Chat box above Chat (canvases discord-lobby-voice-box, button
  * look 1, show-more A "Faces strip"), and the Join voice buttons. The right
  * column holds both; Chat takes what the box leaves, so it is never pushed
@@ -1383,7 +1383,7 @@
   min-height: 360px;
 }
 .pa-lobby .pa-lobby-side > .pa-chat {
-  /* From 0, not its messages' height: a long chat had squeezed the voice box (spec 0244). */
+  /* From 0, not its messages' height: a long chat had squeezed the voice box. */
   flex: 1 1 0;
   height: auto;
   min-height: 240px;
@@ -1402,7 +1402,7 @@
   align-items: center;
   gap: var(--space-10);
 }
-/* Spec 0157 -- the round badge in front of the Voice Chat and Chat titles
+/* The round badge in front of the Voice Chat and Chat titles
    (canvas lobby-voice-chat-words-hourglass, sections 1 and 2): the same
    size, so the two titles line up. */
 .pa-title-badge {
@@ -1605,14 +1605,14 @@
 .pa-room-top .pa-room-voice {
   margin-left: auto;
 }
-/* Spec 0157 -- owner: every button label stays on one line. */
+/* Owner: every button label stays on one line. */
 .pa-voice-btn,
 .pa-btn-hall {
   flex: none;
   white-space: nowrap;
 }
 
-/* Spec 0156 -- in your table's voice (moved there by the bot on your click): green. */
+/* In your table's voice (moved there by the bot on your click): green. */
 .pa-voice-btn.pa-voice-btn-in {
   border-color: var(--c-green-46b);
   background: var(--c-moss-19);
@@ -1621,7 +1621,7 @@
 .pa-voice-btn.pa-voice-btn-in .pa-voice-dot {
   background: var(--c-green-75b);
 }
-/* Spec 0240: in line with the room's title and seats (their 24px, 14px when narrow). */
+/* In line with the room's title and seats (their 24px, 14px when narrow). */
 .pa-room-voice-line {
   margin: 0 var(--space-24) var(--space-8);
   font-size: var(--pa-size-md);

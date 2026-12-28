@@ -46,7 +46,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const user = asPresenceUser(message);
       if (!user) return state;
       // Replace rather than append: the server sends this only on a
-      // user's FIRST connection (§5.6), but a reconnect race can
+      // user's FIRST connection, but a reconnect race can
       // still deliver two, and a duplicated name in a list people
       // click on is worse than a missed animation.
       const without = state.presence.filter((p) => p.userId !== user.userId);
@@ -56,7 +56,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     case "PRESENCE_LEFT": {
       const userId = asFilled(message["userId"]);
       if (!userId) return state;
-      // Spec 0009 — "last seen" starts from the moment they left.
+      // "last seen" starts from the moment they left.
       const lastSeenAt = asTime(message["lastSeenAt"]);
       const players = lastSeenAt
         ? state.players.map((p) => (p.userId === userId ? { ...p, lastSeenAt } : p))
@@ -64,7 +64,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       return { ...state, players, presence: state.presence.filter((p) => p.userId !== userId) };
     }
 
-    // Spec 0009 — a player went idle, or came back.
+    // A player went idle, or came back.
     case "PRESENCE_AWAY": {
       const userId = asFilled(message["userId"]);
       if (!userId) return state;
@@ -83,8 +83,8 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const line = asChatLine(message);
       if (!line) return state;
       // Bounded in the page too: not a list that grows forever in a tab
-      // somebody leaves open all week. Spec 0158: the lobby's 100, as kept.
-      // Spec 0013 — a game line goes to the game's chat, never the lobby's.
+      // somebody leaves open all week. The lobby's 100, as kept.
+      // A game line goes to the game's chat, never the lobby's.
       if (message["scope"] === "game") {
         return { ...state, gameChat: [...state.gameChat, line].slice(-MAX_CHAT_LINES) };
       }
@@ -95,7 +95,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     case "REACTION":
       return react(state, message);
 
-    // Spec 0158 — the kept chat, on connect; an edit; a delete.
+    // The kept chat, on connect; an edit; a delete.
     case "CHAT_HISTORY":
       return chatHistory(state, message);
 
@@ -141,7 +141,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     }
 
     case "INVITATION_SENT": {
-      // Amendment 11 — the Players list shows it on the row ("Invited"),
+      // The Players list shows it on the row ("Invited"),
       // so there is no notice; and a new invitation clears the last
       // decline, which is what that note was waiting for.
       const to = asPresenceUser(message["to"]);
@@ -171,7 +171,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const other = message["other"] as Record<string, unknown> | undefined;
       if (!reason || !direction) return state;
       const otherName = asFilled(other?.["displayName"]);
-      // Spec 0016 R3 — a request to join, from either side.
+      // A request to join, from either side.
       if (message["asked"] === true) {
         if (direction === "FROM_YOU") {
           const ended = requestEnded(reason, otherName);
@@ -188,7 +188,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
           ...state,
           outgoing: null,
           declinedBy: reason === "DECLINED" ? asFilled(other?.["userId"]) : state.declinedBy,
-          // Spec 0016 (16) — the host hears a decline, not just a note on the row.
+          // The host hears a decline, not just a note on the row.
           news:
             reason === "DECLINED"
               ? [
@@ -238,7 +238,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       };
 
     case "ROOM_CHECKING": {
-      // Spec 0019 — the host's Start is checking both decks; both players see it.
+      // The host's Start is checking both decks; both players see it.
       const roomId = asFilled(message["roomId"]);
       if (!roomId || state.room?.roomId !== roomId) return state;
       return { ...state, checking: message["checking"] === true ? roomId : null };
@@ -260,7 +260,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const failureCode = asFilled(message["failureCode"]);
 
       if (status === "ENDED" || status === "FAILED_RUNTIME") {
-        // §6.151 — the game is over. The match STAYS on screen,
+        // The game is over. The match STAYS on screen,
         // because the result is the thing the players most want
         // to see and a panel that vanished at the final turn
         // would be the worst possible moment to disappear. The
@@ -279,10 +279,10 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       }
 
       if (status === "TERMINATED") {
-        // §6.17 — somebody ended it on purpose. Not a failure
+        // Somebody ended it on purpose. Not a failure
         // and not a result: nobody won, and the wording has to
         // say that rather than implying something went wrong.
-        // Spec 0128 -- or "End the game" ended it before the first turn:
+        // Or "End the game" ended it before the first turn:
         // the same ending, told from this player's side of it. That one may
         // come late (on the next connect of a page that was closed): it
         // never takes away a different game this page is in.
@@ -291,7 +291,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         return {
           ...state,
           match: late ? state.match : null,
-          // Spec 0239 (G20) -- the game's chat goes with it, as on leaving it.
+          // The game's chat goes with it, as on leaving it.
           gameChat: late ? state.gameChat : [],
           notice: {
             kind: "info",
@@ -322,7 +322,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       return {
         ...state,
         match: { matchId, status, failureCode, participants, outcome: null },
-        // Spec 0239 (G20) -- another game: never the last one's lines. A page
+        // Another game: never the last one's lines. A page
         // just opened may have been sent this game's before it, or the last
         // game's: those are kept for its end screen (GameChat.kt).
         gameChat: chatOf === matchId ? state.gameChat : [],
@@ -331,7 +331,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       };
     }
 
-    // Spec 0041 Amendment 3 — an administrator changed your display name:
+    // An administrator changed your display name:
     // a notice, once, and your own name follows.
     case "RENAMED": {
       const name = typeof message["displayName"] === "string" ? message["displayName"] : null;
@@ -346,23 +346,23 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       };
     }
 
-    // Spec 0056 — "Update waiting" switched on or off, to every page; said
+    // "Update waiting" switched on or off, to every page; said
     // on every connect, on or off.
     case "UPDATE_WAITING":
       return typeof message["on"] === "boolean"
         ? { ...state, updateWaiting: message["on"] }
         : state;
 
-    // Spec 0155 — Discord voice: on connect, and whenever it changes.
+    // Discord voice: on connect, and whenever it changes.
     case "VOICE":
       return { ...state, voice: asVoice(message["voice"]) };
 
-    // Spec 0156 — where you are in Discord voice: to you alone, on connect and on every change.
+    // Where you are in Discord voice: to you alone, on connect and on every change.
     case "VOICE_YOU":
       return { ...state, voiceYou: asVoiceYou(message["you"]) };
 
     case "SESSION_ENDED":
-      // Phase 3 §3.81 -- the session was ended (signed out elsewhere,
+      // The session was ended (signed out elsewhere,
       // or by an administrator). Said, rather than going quietly dead.
       return { ...state, connection: "ended" };
 
@@ -370,7 +370,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const errorCode = asFilled(message["errorCode"]);
       const detail = asFilled(message["detail"]);
       if (!errorCode || !detail) return state;
-      // Spec 0016 — answering a request that has just ended.
+      // Answering a request that has just ended.
       // Spec 0114 W2-156: the host did not ask, so the server's "That
       // request is no longer open." is the wrong reader's sentence.
       if (errorCode === "INVITATION_GONE" && state.askedBy && !state.invitation) {
@@ -413,9 +413,9 @@ export function adoptRoom(state: LobbyState, room: RoomView): LobbyState {
     ...state,
     room,
     invitation: null,
-    // Spec 0016 — seated: whatever you asked for is settled.
+    // Seated: whatever you asked for is settled.
     asking: null,
-    // Spec 0019 — a room that moved on (prepared, reopened) is not checking.
+    // A room that moved on (prepared, reopened) is not checking.
     checking: null,
     notice: gameNews(state.notice),
   };

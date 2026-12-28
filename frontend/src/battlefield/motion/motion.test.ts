@@ -67,7 +67,7 @@ function drawn(box: Box, cardW: number, cardH: number, origin: { x: number; y: n
   });
 }
 
-describe("tapped cards fit their line (spec 0040, F-0040-B)", () => {
+describe("tapped cards fit their line", () => {
   it("every card's drawn corners stay inside its line, so nothing is cut", () => {
     const boards = [syntheticBoard(90, 30, 3), ...SCENARIO_NAMES.map((n) => scenarioBoard(n)!)];
     for (const vp of VIEWPORTS) {
@@ -94,7 +94,7 @@ describe("tapped cards fit their line (spec 0040, F-0040-B)", () => {
   });
 });
 
-describe("the rail's zones (AMENDMENT 6)", () => {
+describe("the rail's zones", () => {
   it("are in the rail, the opponent's above the stack above the viewer's", () => {
     for (const vp of VIEWPORTS) {
       const g = geometry(vp);
@@ -106,14 +106,14 @@ describe("the rail's zones (AMENDMENT 6)", () => {
       expect(a["opponent:exile"].y).toBeLessThan(a.stack.y);
       expect(a.stack.y).toBeLessThan(a["viewer:life"].y);
       expect(a["opponent:life"].y).toBeLessThan(a["opponent:library"].y);
-      // Spec 0031: the opponent's hand fans down from the top edge, above
+      // The opponent's hand fans down from the top edge, above
       // their back row.
       expect(a["opponent:hand"].y).toBeLessThan(g.halves.opponent.y);
       expect(a["viewer:hand"].y).toBeGreaterThan(g.handTop);
     }
   });
 
-  it("sit on the plates' piles and the life shield (spec 0250)", () => {
+  it("sit on the plates' piles and the life shield", () => {
     const g = geometry({ width: 1600, height: 900 });
     const at = (x: number) => g.rail.x + x; // the rail is 900 high here: 1 px = 1 unit
     for (const sideboard of [false, true]) {
@@ -140,7 +140,7 @@ describe("the rail's zones (AMENDMENT 6)", () => {
   });
 });
 
-describe("a pointed-at hand card and its reading card (spec 0094, F-0094-A)", () => {
+describe("a pointed-at hand card and its reading card", () => {
   /** The four corners of a card placed at `box`, as drawn. */
   const cornersAt = (box: Box, cardW: number, cardH: number, origin: { x: number; y: number }) => {
     const at = drawn(box, cardW, cardH, origin);
@@ -301,7 +301,7 @@ describe("synthetic changes (the dev page's Next change)", () => {
   });
 });
 
-// Phase 10 A-00 -- "A · Glide" (owner 2026-11-06, Amendment 3).
+// "A · Glide" (the owner's choice).
 describe("Glide", () => {
   const box = (x: number, y: number, scale = 1, rotation = 0): Box => ({
     x,
@@ -390,7 +390,7 @@ describe("hurry: the player acts while cards move", () => {
   });
 });
 
-describe("defeated and exiled (Phase 10 A-04, A-05)", () => {
+describe("defeated and exiled", () => {
   const card = (x: number, y: number, scale = 1): Box => ({
     x,
     y,
@@ -419,7 +419,7 @@ describe("defeated and exiled (Phase 10 A-04, A-05)", () => {
   }
 });
 
-describe("Lift, flip, settle (Phase 10 A-09)", () => {
+describe("Lift, flip, settle", () => {
   it("the old face lifts and turns edge-on, then is gone; the new one turns round and settles", () => {
     const out = flipFrames(136, "out");
     const into = flipFrames(136, "in");
@@ -436,7 +436,7 @@ describe("Lift, flip, settle (Phase 10 A-09)", () => {
   });
 });
 
-describe("Fusion burst (Phase 10 A-10)", () => {
+describe("Fusion burst", () => {
   const card = (x: number, y: number, scale = 1): Box => ({
     x,
     y,
@@ -484,7 +484,7 @@ describe("Fusion burst (Phase 10 A-10)", () => {
     for (const frames of [coming, old]) {
       expect(frames[0]!["opacity"]).toBe(1);
       expect(frames.at(-1)!["opacity"]).toBe(0);
-      // Spec 0083 (L1): still seen at the slam, then fading out over
+      // Still seen at the slam, then fading out over
       // MERGE_FADE_MS from just after it -- never gone at full strength.
       const at = (ms: number) =>
         frames.find((f) => Math.abs(Number(f["offset"]) * MERGE_MS - ms) < 1e-6);
@@ -514,7 +514,7 @@ describe("Fusion burst (Phase 10 A-10)", () => {
     );
     for (const frames of parts) expect(frames.at(-1)!["offset"]).toBe(1);
     // The slam is the same moment in all three: the new face appears as the
-    // others are at their slam spot (spec 0083: they fade from there).
+    // others are at their slam spot (they fade from there).
     const slam = (MERGE_PULL_MS + 1) / MERGE_MS;
     expect(slamAt(parts[2]!, 1)).toBeCloseTo(MERGE_PULL_MS + 1, 6);
     for (const frames of parts) expect(frames.some((f) => f["offset"] === slam)).toBe(true);
@@ -536,7 +536,7 @@ describe("Fusion burst (Phase 10 A-10)", () => {
   });
 });
 
-describe("Lift and glide (Phase 10 A-14)", () => {
+describe("Lift and glide", () => {
   const box = (x: number, y: number, scale = 1, rotation = 0): Box => ({
     x,
     y,
@@ -645,7 +645,7 @@ describe("Lift and glide (Phase 10 A-14)", () => {
   });
 });
 
-// --- Spec 0106, item 1 (F-0106-A): the table's pace -------------------------------------------
+// --- The table's pace -------------------------------------------
 
 type PaceClass = "move" | "wait" | "limit" | "loop" | "screen" | "derived";
 /**
@@ -655,7 +655,7 @@ type PaceClass = "move" | "wait" | "limit" | "loop" | "screen" | "derived";
  * is made of the others. A new constant fails until it is classified here.
  */
 const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
-  // Spec 0120 -- the pause's looks: waits and limits, never the table's motion.
+  // The pause's looks: waits and limits, never the table's motion.
   "pause.tsx": {
     PAUSE_SETTLE_MS: "wait",
     BACK_LOOK_MS: "wait",
@@ -693,9 +693,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     RIFFLE_BEAT_MS: "move",
   },
   "boardTimes.ts": {
-    // Spec 0120 (D10) -- the game's own rest again after a pause.
+    // The game's own rest again after a pause.
     REST_AGAIN_MS: "wait",
-    // Spec 0239 (G18) -- one frame: the same board drawn again.
+    // One frame: the same board drawn again.
     SAME_BOARD_MS: "limit",
     FIZZLE_WARD_MS: "move",
     PHASE_IN_MS: "move",
@@ -731,7 +731,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     RESPONSE_WINDOW_MS: "wait",
   },
   "quietActs.tsx": {
-    // Spec 0120 -- a click's reply while paused (not the table's motion).
+    // A click's reply while paused (not the table's motion).
     PAUSE_SHAKE_MS: "wait",
     STEADY_MS: "wait",
     PLACING_QUIET_MS: "wait",
@@ -747,7 +747,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   },
   "castOnItsWay.ts": {
     RISE_CAP_MS: "limit",
-    // Spec 0174 (E0 0.1) -- the flight goes after a painted frame, or this at most.
+    // (E0 0.1) the flight goes after a painted frame, or this at most.
     AFTER_PAINT_CAP_MS: "limit",
   },
   "steadyAct.ts": {
@@ -761,10 +761,10 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     POISON_PULSE_MS: "move",
   },
   "ActionPopup.tsx": {
-    // Spec 0222 (F-LAY-14) -- the "nothing to do" note's own time (game.css).
+    // (F-LAY-14) the "nothing to do" note's own time (game.css).
     NOTHING_NOTE_MS: "limit",
   },
-  // Spec 0222 (F-LAY-14) -- a mark's lifetime, a little past its animation.
+  // (F-LAY-14) a mark's lifetime, a little past its animation.
   "goneAfter.ts": {
     GONE_MARGIN_MS: "limit",
   },
@@ -889,7 +889,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   },
   "opening.ts": {
     DEAL_BEAT_MS: "move",
-    // Spec 0123 -- a draw: each card a beat after the one before.
+    // A draw: each card a beat after the one before.
     DRAW_BEAT_MS: "move",
     DEAL_MS: "move",
     DEAL_NUMBER_AT: "move",
@@ -907,11 +907,11 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   "payPicks.ts": {
     PAY_HOLD_MS: "wait",
   },
-  // Spec 0176 (Decision 40): how long a wrong click's reason stays at the card.
+  // The owner's choice: how long a wrong click's reason stays at the card.
   "choosing.ts": {
     WRONG_NOTE_MS: "wait",
   },
-  // P11-D6 (spec 0119): the catch-up's limit, its floor, and its estimate of a board's moment.
+  // The catch-up's limit, its floor, and its estimate of a board's moment.
   "catchUp.ts": {
     CATCH_UP_LIMIT_MS: "limit",
     MOMENT_FLOOR_MS: "wait",
@@ -1002,7 +1002,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     FLY_MS: "move",
     DECIDE_MS: "wait",
     HOLD_MS: "wait",
-    // Spec 0179 -- the casting card calms as it sets off.
+    // The casting card calms as it sets off.
     CALM_MS: "move",
     SETTLE_MS: "move",
     FLIP_MS: "move",
@@ -1011,7 +1011,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     MEDALLION_MS: "move",
     TURN_MS: "move",
   },
-  // Spec 0184 -- how fresh the ability's paying card must be to rise from it.
+  // How fresh the ability's paying card must be to rise from it.
   "leaving.ts": {
     PAY_RISE_FRESH_MS: "wait",
     PAY_LINGER_MS: "wait",
@@ -1095,7 +1095,7 @@ const UNPACED: [string, string, number][] = [
   ["fights.ts", "FIGHT_BEAT_MS", 450],
   ["fights.ts", "SLASH_NUMBER_MS", 1400],
   ["fights.ts", "FIGHTS_MAX_MS", 8000],
-  // RevealTray.tsx's READ_MS went with the read-through (spec 0109, item 13).
+  // RevealTray.tsx's READ_MS went with the read-through.
   ["reports.ts", "FOLD_MS", 300],
   ["manaBalls.tsx", "BALLS_LONGEST_MS", 8000],
   ["replay.tsx", "REPLAY_MAX_MS", 12_000],
@@ -1116,7 +1116,7 @@ function declaration(source: string, name: string): { rhs: string; line: string 
   return m ? { rhs: m[1]!, line: m[0] } : null;
 }
 
-describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
+describe("the table's pace", () => {
   it("is 1.25x, rounded to a whole millisecond", () => {
     expect(PACE).toBe(1.25);
     expect(paced(450)).toBe(563);
@@ -1148,7 +1148,7 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
           wrong.push(`${file} ${name}: not found`);
           continue;
         }
-        // Spec 0235: the canvas's ms is a name from the look list, `paced(T[450])`.
+        // The canvas's ms is a name from the look list, `paced(T[450])`.
         const base = /^paced\(T\[(\d+)\]\)$/.exec(d.rhs);
         if (how === "move") {
           if (!d.rhs.includes("paced(")) wrong.push(`${file} ${name}: not paced`);
@@ -1164,14 +1164,14 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
     }
     expect(wrong).toEqual([]);
     // Every battlefield module is imported, GameScreen's whole tree with them: 1.4 s alone,
-    // over the 5 s default while both vitest halves run beside other builds (F-0106-A).
+    // over the 5 s default while both vitest halves run beside other builds.
   }, 30_000);
 
   it("the waits and limits spec 0106 names keep their numbers", async () => {
     for (const [file, name, ms] of UNPACED) {
       expect(PACE_TABLE[file]![name], `${file} ${name}`).toMatch(/wait|limit/);
       const d = declaration(sourceOf(file), name)!;
-      // Spec 0235: a wait is a name from the look list (`T[650]`); a limit stays a number.
+      // A wait is a name from the look list (`T[650]`); a limit stays a number.
       expect(Number(d.rhs.replace(/_/g, "").replace(/^T\[(\d+)\]$/, "$1")), `${file} ${name}`).toBe(
         ms,
       );

@@ -1,4 +1,4 @@
-// Spec 0045 (owner 2026-10-31, report 3) -- the cards a player was shown.
+// (owner 2026-10-31, report 3) the cards a player was shown.
 //
 // Goblin Ringleader reveals the top four: today that was a line of text
 // that faded ("Looking at your library: …"). Now the cards themselves,
@@ -37,7 +37,7 @@ export function wentWords(to: string | null | undefined): string | null {
       return "→ top of library";
     case "library":
       return "→ library";
-    // Spec 0075 -- bounced into a library that was then shuffled (Chaos Warp).
+    // Bounced into a library that was then shuffled (Chaos Warp).
     case "shuffled":
       return "→ shuffled into library";
     case "graveyard":
@@ -48,7 +48,7 @@ export function wentWords(to: string | null | undefined): string | null {
       return "→ exile";
     case "stack":
       return "→ stack";
-    // Spec 0124 -- an ante card taken out of the deck before the game.
+    // An ante card taken out of the deck before the game.
     case "out":
       return "→ out of the game";
     default:
@@ -57,12 +57,12 @@ export function wentWords(to: string | null | undefined): string | null {
 }
 
 /**
- * Spec 0075 -- a picture that is not a card, the size of the cards beside
+ * A picture that is not a card, the size of the cards beside
  * it: the colour chosen (its mana symbol), a coin flipped (won: bright gold
  * with a tick; lost: dull bronze with a cross).
  */
 export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
-  // Spec 0086 (8) -- a dungeon completed: its map.
+  // A dungeon completed: its map.
   if (mark.kind === "dungeon") {
     return (
       <span className="gs-reveal-mark gs-reveal-mark-dungeon">
@@ -135,7 +135,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
 }
 
 /**
- * Spec 0124 (owner Q3 "Report window") -- the game's own medallion, for a
+ * (owner Q3 "Report window") the game's own medallion, for a
  * report no player made (the ante cards taken out): the game's shield, gold
  * on the medallion's ground, the canvas's ("a4-a5", Option A).
  */
@@ -159,10 +159,9 @@ function GameMedallion({ size = 44 }: { size?: number }) {
 }
 
 /**
- * Who a report is by, as its line says it. Spec 0172 (Phase 12 Standard 3,
- * Decision 30): WHO · CARD once, "RUDELEFT · SHOCK" (capitals by the
+ * Who a report is by, as its line says it. The owner's choice: WHO · CARD once, "RUDELEFT · SHOCK" (capitals by the
  * style), and the sentence under it does not say them again; the game's own
- * (spec 0124): "Your deck · Contract from Below", under its shield.
+ * : "Your deck · Contract from Below", under its shield.
  */
 function reportWho(
   report: SnapshotReveal,
@@ -178,7 +177,7 @@ function reportWho(
   return { line: report.source ? `${name} · ${report.source}` : name, face: who?.face };
 }
 
-/** Spec 0075 -- the words under a picture that is not a card. */
+/** The words under a picture that is not a card. */
 function markWords(mark: ReportMark): [string, string] {
   if (mark.kind === "color") return [capital(mark.color), "Chosen"];
   if (mark.kind === "dungeon") return [mark.dungeon, "Completed"];
@@ -186,9 +185,9 @@ function markWords(mark: ReportMark): [string, string] {
 }
 
 /**
- * Spec 0088 (Q3 C) -- an older report folded into one line at the top of the
+ * An older report folded into one line at the top of the
  * window: its player's medallion, "WHO, with CARD", the sentence. A click
- * opens it in full. Spec 0191 (Decision 63): no small picture at its right,
+ * opens it in full. The owner's choice: no small picture at its right,
  * and no × (CLOSE closes the column).
  */
 function ReportRow({
@@ -200,13 +199,13 @@ function ReportRow({
   report: SnapshotReveal;
   who: { name: string; face: ReactNode } | null;
   onOpen: () => void;
-  /** Spec 0103, item 2 -- its place in the window, 1 the oldest (the stack's order badge). */
+  /** Its place in the window, 1 the oldest (the stack's order badge). */
   n: number;
 }) {
   const by = reportWho(report, who, 32);
   return (
     // Not a list item: the scripted games read a question's choices as
-    // list items' buttons, and a row is no choice. Spec 0109, item 13: a
+    // list items' buttons, and a row is no choice. A
     // row no longer lights the table; a click opens it.
     <div className="gs-report-row" data-report={report.key}>
       <button type="button" className="gs-report-row-open" onClick={onOpen}>
@@ -215,7 +214,7 @@ function ReportRow({
         <span className="gs-report-row-words">
           <span className="gs-reveal-by">{by.line}</span>
           <span className="gs-report-row-said">
-            {/* Spec 0208 -- "your {R} is back": mana in a report's words is drawn as symbols. */}
+            {/* "your {R} is back": mana in a report's words is drawn as symbols. */}
             <ManaText
               text={saidWithoutWho(report.said, report.byWords ? null : who?.name, report.source)}
             />
@@ -227,7 +226,7 @@ function ReportRow({
 }
 
 /**
- * Spec 0103, item 3 (Q3 A) -- a report's replay: which report it is for, and
+ * A report's replay: which report it is for, and
  * whether it is offered now (only while the table is unchanged since it,
  * Decided 5) or playing.
  */
@@ -253,30 +252,30 @@ export function RevealTray({
   replay = null,
   viewerSeat = 0,
 }: {
-  /** Spec 0103, items 1-2 -- whose side "viewer" is (which pile tile a card went to). */
+  /** Whose side "viewer" is (which pile tile a card went to). */
   viewerSeat?: number;
-  /** Spec 0103, item 3 -- the newest report's replay, or null. */
+  /** The newest report's replay, or null. */
   replay?: ReportReplay | null;
   /**
-   * Spec 0102, item 1 (round 2 Q6 B) -- the window holds the table (Karn's
+   * (round 2 Q6 B) the window holds the table (Karn's
    * restart) this long at most: a thin bar along its foot drains over it.
    */
   drainMs?: number | null;
-  /** Phase 9 Amendment 12 -- a report's acting player: their picture and name. */
+  /** A report's acting player: their picture and name. */
   who?: { name: string; face: ReactNode } | null;
-  /** Spec 0088 (Q3 C) -- any report's acting player, by seat (the rows' smaller medallions). */
+  /** Any report's acting player, by seat (the rows' smaller medallions). */
   whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
   reveal: SnapshotReveal;
   geometry: Geometry;
-  /** Spec 0172 -- no longer moves the column (it is docked at the top left); kept for callers. */
+  /** No longer moves the column (it is docked at the top left); kept for callers. */
   atTop?: boolean;
   artUrl: (art: string) => string;
-  /** CLOSE: every report in the column closes (spec 0191: the only way; no × per report). */
+  /** CLOSE: every report in the column closes (the only way; no × per report). */
   onClose: () => void;
-  /** Spec 0172 -- the footer's "… in the play log" link (spec 0258: "Earlier: Ponder and Opt"): opens the play log. */
+  /** The footer's "… in the play log" link ("Earlier: Ponder and Opt"): opens the play log. */
   onEarlier?: (() => void) | null;
 }) {
-  // Spec 0088 (Q3 C) -- the older reports gathered with this one fold into
+  // The older reports gathered with this one fold into
   // rows; the newest shows in full, unless a row was opened. A newer report
   // coming in shows in full again.
   const [opened, setOpened] = useState<{ at: string; key: string | null }>({ at: "", key: null });
@@ -295,12 +294,12 @@ export function RevealTray({
     return screenEl.current;
   };
   const all = reportsOf(reveal);
-  // Spec 0172 (canvas 9 v3, Q1) -- the newest at the top of the column, the older folded under it.
+  // (canvas 9 v3, Q1) the newest at the top of the column, the older folded under it.
   const column = [...all].reverse();
   const order = new Map(all.map((r, i) => [r.key, i + 1]));
   /** The picture clicked: its report and its card, while the table is dimmed to it. */
   const [lit, setLit] = useState<{ report: string; card: string } | null>(null);
-  // Spec 0172 (Decision 30) -- the picture pointed at, big beside the column (the reading card).
+  // The owner's choice: the picture pointed at, big beside the column (the reading card).
   const [reading, setReading] = useState<SnapshotCard | null>(null);
   const point = (key: string, card: SnapshotCard | null) => {
     // Dimmed only when something could be kept bright (lightOn's count).
@@ -374,7 +373,7 @@ export function RevealTray({
   const scale = geometry.height / UI_BASE_HEIGHT;
   const earlier = reveal.earlierCards ?? [];
   return (
-    // Amendment 18 -- Space or Peek fades this window too. Not a dialog: the
+    // Space or Peek fades this window too. Not a dialog: the
     // column waits beside the game while you play on, so Tab stays the table's.
     <WindowShell
       frame="reports"
@@ -383,7 +382,7 @@ export function RevealTray({
       data={{ "data-by": full.by || undefined, "data-gathered": all.length - 1 || undefined }}
       rootRef={trayRef}
       style={{
-        // Spec 0172 (Decision 30) -- docked at the top left of the
+        // The owner's choice: docked at the top left of the
         // battlefield (the chat opens over it).
         left: COLUMN_LEFT,
         top: geometry.play.y + COLUMN_TOP * scale,
@@ -417,7 +416,7 @@ export function RevealTray({
         )}
       </div>
       {earlier.length > 0 && (
-        // Spec 0258 item 23 (Decision 125) -- the older ones named; they are in the play log.
+        // The owner's choice: the older ones named; they are in the play log.
         <button
           type="button"
           className="gs-report-earlier"
@@ -427,12 +426,12 @@ export function RevealTray({
           Earlier: {andList(earlier)}, in the play log
         </button>
       )}
-      {/* Spec 0057, item 2 -- Peek on the left, Close (all) on the right. */}
+      {/* Peek on the left, Close (all) on the right. */}
       <PeekFoot
         className="gs-reveal-foot"
         after={
           replay?.offered ? (
-            // Spec 0103, item 3 -- the foot names the key.
+            // The foot names the key.
             <span className="gs-reveal-replay-key">
               {". Press "}
               <kbd className="gs-key">R</kbd> to replay
@@ -448,7 +447,7 @@ export function RevealTray({
         <span className="gs-reveal-drain" style={{ animationDuration: `${drainMs}ms` }} />
       )}
       {readCard && (
-        // Spec 0172 (Decision 30) -- the card pointed at, big beside the
+        // The owner's choice: the card pointed at, big beside the
         // column, as the hand's reading card; a face-down card stays
         // face-down (BigCard draws its back). Gone when the pointer leaves.
         <div className="gs-report-read" data-reading={readCard.id}>
@@ -459,9 +458,9 @@ export function RevealTray({
   );
 }
 
-/** Spec 0172 -- the column's left edge, at 1080. */
+/** The column's left edge, at 1080. */
 export const COLUMN_LEFT = 44;
-/** Spec 0172 -- the column's top, below the battlefield's top edge, at 1080. */
+/** The column's top, below the battlefield's top edge, at 1080. */
 const COLUMN_TOP = 12;
 
 /** One report in full: who, the sentence, the cards as pictures, then Peek and Close. */
@@ -476,13 +475,13 @@ function ReportBody({
   onPick,
   onRead,
 }: {
-  /** Spec 0172 (Decision 30) -- a picture pointed at (its reading card), or null when the pointer left. */
+  /** The owner's choice: a picture pointed at (its reading card), or null when the pointer left. */
   onRead: (card: SnapshotCard | null) => void;
-  /** Spec 0103, item 2 -- its order number in a gathered window; null alone. */
+  /** Its order number in a gathered window; null alone. */
   n: number | null;
-  /** Spec 0109, item 13 -- the picture the table is dimmed to now, or null. */
+  /** The picture the table is dimmed to now, or null. */
   litCard: string | null;
-  /** Spec 0109, item 13 -- a picture clicked (or Enter / Space on it). */
+  /** A picture clicked (or Enter / Space on it). */
   onPick: (card: SnapshotCard) => void;
   replay: ReportReplay | null;
   report: SnapshotReveal;
@@ -492,14 +491,14 @@ function ReportBody({
 }) {
   return (
     <div className="gs-report-full" ref={bodyRef} data-report={reveal.key}>
-      {/* Spec 0109, item 13 -- the top part points at nothing. */}
+      {/* The top part points at nothing. */}
       <div className="gs-reveal-head">
         {n !== null && <b className="gs-report-n gs-report-n-big">{n}</b>}
         {reveal.said ? (
-          // Amendment 12 -- who did it, with which card, and the whole action.
+          // Who did it, with which card, and the whole action.
           <div className="gs-reveal-who">
             {replay && (replay.offered || replay.playing) ? (
-              // Spec 0103, item 3 (Q3 A) -- the medallion replays the move: a
+              // The medallion replays the move: a
               // replay sign on pointing; its ring fills as it plays.
               <button
                 type="button"
@@ -561,7 +560,7 @@ function ReportBody({
                   )}
                 />
               </h2>
-              {/* Spec 0057, item 7 -- why: a reveal paid as a cost. */}
+              {/* Why: a reveal paid as a cost. */}
               {reveal.why && (
                 <p className="gs-reveal-why">
                   <ManaText text={reveal.why} />
@@ -582,7 +581,7 @@ function ReportBody({
             className="gs-reveal-card"
             data-revealed-id={card.id}
             data-to={card.to ?? undefined}
-            // Spec 0109, item 13 -- a click (Enter or Space) dims the table
+            // A click (Enter or Space) dims the table
             // to this card; again, the table comes back. Not a button: the
             // scripted games read list items' buttons as a question's choices.
             data-lit={litCard === card.id ? "true" : undefined}
@@ -603,13 +602,13 @@ function ReportBody({
             <span className="gs-reveal-name">
               {card.faceDown && !card.known ? "Face-down card" : card.name}
             </span>
-            {/* Spec 0079 -- a fizzle's card that left: where it is now ("in Bob's hand"). */}
+            {/* A fizzle's card that left: where it is now ("in Bob's hand"). */}
             {(card.toSaid ?? wentWords(card.to)) && (
               <span className="gs-reveal-to">{card.toSaid ?? wentWords(card.to)}</span>
             )}
           </li>
         ))}
-        {/* Spec 0075 -- the colour chosen, the coin flipped: pictures too. */}
+        {/* The colour chosen, the coin flipped: pictures too. */}
         {(reveal.marks ?? []).map((mark, i) => (
           <li key={`mark:${i}`} className="gs-reveal-card" data-mark={mark.kind}>
             <ReportMarkPicture mark={mark} />
@@ -622,5 +621,5 @@ function ReportBody({
   );
 }
 
-/** Spec 0109, item 13 -- a click inside one of these is not a click on the table. */
+/** A click inside one of these is not a click on the table. */
 const WINDOWS = ".gs-reveal, .gs-win, [data-window]";

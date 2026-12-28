@@ -22,7 +22,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0113 (F-0113-C) -- the worker's rows of the wording table, each by
+ * The worker's rows of the wording table, each by
  * its id: the exact new words, from the plain functions that build them.
  */
 class Words0113Test {
@@ -190,12 +190,12 @@ class Words0113Test {
                         "exile"));
         assertEquals("Goblin Ringleader revealed cards from your library",
                 EngineWords.revealTitle("Goblin Ringleader - Revealing cards from ", true, "your", "library"));
-        // Spec 0224 -- our verb, "chose" (Decision 29: never "pick").
+        // Our verb, "chose" (the owner's choice: never "pick").
         assertEquals("Alice chose cards from Bob's library",
                 EngineWords.revealTitle("Alice picked card(s) from ", true, "Bob's", "library"));
     }
 
-    /** Spec 0224 -- Forge's "Alice picked Goblin" (a type chosen) is told with "chose". */
+    /** Forge's "Alice picked Goblin" (a type chosen) is told with "chose". */
     @Test
     void forgesPickedIsChose() {
         assertEquals("Alice chose Goblin", EngineWords.chose("Alice picked Goblin"));
@@ -337,7 +337,7 @@ class Words0113Test {
     void w1_189_253_310_lookingAt() {
         assertEquals("You are looking at Island, Island, Impulse and Impulse.",
                 Looking.revealedWords(null, List.of("Island", "Island", "Impulse", "Impulse")));
-        // Spec 0267 (B-03): a list past what is shown is not said at all, so never "and 44 more".
+        // A list past what is shown is not said at all, so never "and 44 more".
         assertEquals("You are looking at Island.",
                 Looking.revealedWords("You are looking at:", List.of("Island")));
         assertEquals("Choose a card to put into your hand. You are looking at Island, Island, Impulse and Impulse.",
@@ -418,7 +418,7 @@ class Words0113Test {
         assertEquals("your graveyard", PlainWords.yourZone("graveyard"));
         assertEquals("a 6-sided die", MatchCostDecision.diceWords(1, "6"));
         assertEquals("2 dice with 6 sides", MatchCostDecision.diceWords(2, "6"));
-        // Spec 0232 (CI found "Roll a 8-sided die"): the article by the number's sound.
+        // (CI found "Roll a 8-sided die") the article by the number's sound.
         assertEquals("an 8-sided die", MatchCostDecision.diceWords(1, "8"));
         assertEquals("a 20-sided die", MatchCostDecision.diceWords(1, "20"));
         assertEquals("blood token", PlainWords.counterName("BLOOD_TOKEN"));
@@ -455,7 +455,7 @@ class Words0113Test {
 
     @Test
     void w1_309_313_343_348_362_365_forgeWords() {
-        // Lead, from the F-0113-E rerun: Forge's count, its "(or: Sacrifices X)" and its "Creature 1 / 2".
+        // Lead, from the rerun: Forge's count, its "(or: Sacrifices X)" and its "Creature 1 / 2".
         assertEquals("Choose one untapped Island to return to hand. (or sacrifice Lotus Atoll)",
                 EngineWords.forgeWords("Choose 1 untapped Island to return to hand. (or: Sacrifices Lotus Atoll)"));
         assertEquals("Choose one land you don't control to gain control.",

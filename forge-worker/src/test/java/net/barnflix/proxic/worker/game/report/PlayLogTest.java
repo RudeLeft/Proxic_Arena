@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0064 -- the play log's lines, from BOTH seats (HID-003): a card a
+ * The play log's lines, from BOTH seats (HID-003): a card a
  * seat may not identify (an item of null, as PlayLog builds it from Forge's
  * two visibility questions) never reaches that seat's line by name or id,
  * and the seat that may see it is told. The real game, with Forge deciding
@@ -170,7 +170,7 @@ class PlayLogTest {
     }
 
     /**
-     * Spec 0067 (F-0067-E) -- the public log, read by spectators: a draw
+     * The public log, read by spectators: a draw
      * says "Bob drew a card" with no name and no id, a line Forge told one
      * seat alone never reaches it, and the players' "private" marks are
      * measured between the players as before.

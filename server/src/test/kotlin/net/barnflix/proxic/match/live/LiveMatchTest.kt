@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Who may answer a decision — PHASE_06 §6.37, §6.38, §6.100-§6.104.
+ * Who may answer a decision.
  *
  * This is the class that decides whether one player can answer
  * another player's decision, which makes it the most
@@ -80,7 +80,7 @@ class LiveMatchTest {
     }
 
     /**
-     * P6-R — the same player in two tabs answers the same question.
+     * The same player in two tabs answers the same question.
      *
      * Measured in a browser before this existed: both tabs were told
      * DECISION_ACCEPTED. The worker's gate refused the second and
@@ -116,7 +116,7 @@ class LiveMatchTest {
     }
 
     /**
-     * Spec 0239 (G1) -- a page whose connection dropped as its answer left:
+     * A page whose connection dropped as its answer left:
      * asked again only while the server has not taken the answer.
      */
     @Test
@@ -136,7 +136,7 @@ class LiveMatchTest {
         assertEquals(8, live.unanswered?.decisionId)
     }
 
-    /** §6.102 — and nothing is forwarded to Forge. */
+    /** And nothing is forwarded to Forge. */
     @Test
     fun `the other player cannot answer`() {
         val live = live()
@@ -157,7 +157,7 @@ class LiveMatchTest {
     }
 
     /**
-     * §6.37 — MINDSLAVER. The decision is about Alice's player;
+     * MINDSLAVER. The decision is about Alice's player;
      * Bob is the one who answers it.
      *
      * The natural implementation routes on the seat the decision
@@ -192,7 +192,7 @@ class LiveMatchTest {
         assertTrue(sent.isEmpty())
     }
 
-    /** §6.101 — the choice must be one THIS decision offered. */
+    /** The choice must be one THIS decision offered. */
     @Test
     fun `an action that was not offered is refused`() {
         val live = live()
@@ -203,7 +203,7 @@ class LiveMatchTest {
     }
 
     /**
-     * Spec 0070 -- a card picked for a cost can be picked again to take it
+     * A card picked for a cost can be picked again to take it
      * back: that answer is accepted beside the options, and nothing else is.
      */
     @Test
@@ -253,7 +253,7 @@ class LiveMatchTest {
     }
 
     /**
-     * §6.100, §6.104 — the state version is the QUESTION's.
+     * The state version is the QUESTION's.
      *
      * Nothing in `answer`'s signature lets a caller supply one,
      * and that is the point: a client that could name its own
@@ -308,7 +308,7 @@ class LiveMatchTest {
         assertEquals(bob, live.authorisedUser())
     }
 
-    // --- P6-AG: naming a card, by searching ---------------------------
+    // --- Naming a card, by searching ---------------------------
 
     /** What reached the worker as a search, if anything. */
     private val searched = mutableListOf<String>()
@@ -396,7 +396,7 @@ class LiveMatchTest {
     }
 
     /**
-     * PHASE_07 §7.55 — a concession is for the player's OWN seat, the
+     * A concession is for the player's OWN seat, the
      * one the session says they hold. Nothing the browser sends can
      * name another, and a stranger to the match concedes nothing.
      */
@@ -425,7 +425,7 @@ class LiveMatchTest {
     }
 
     /**
-     * Spec 0088 (Q3 C) — closing the report window clears the gathered
+     * Closing the report window clears the gathered
      * reports of the player's OWN seat, never the other's; a stranger closes
      * nothing.
      */
@@ -472,7 +472,7 @@ class LiveMatchTest {
     }
 
     /**
-     * Spec 0054 — the player left waiting ends the game once the other
+     * The player left waiting ends the game once the other
      * has been offline 10 minutes: the OTHER seat concedes, so the game
      * names the one who stayed. Not before, not if they are back, and
      * never for somebody who is not playing.
@@ -486,7 +486,7 @@ class LiveMatchTest {
             conceded += seat
             true
         }
-        // Spec 0120 (D8) -- when the away window opens against a seat: the
+        // When the away window opens against a seat: the
         // game connection's drop plus the away setting (SeatLinks.awayAt).
         val bobGone = { minutes: Long -> { seat: Int -> if (seat == 2) now - minutes * 60_000 + 600_000 else null } }
 
@@ -497,7 +497,7 @@ class LiveMatchTest {
 
         assertNull(match.endForAway(alice, now, bobGone(10), send))
         assertEquals(listOf(2), conceded, "Bob's seat concedes, so Alice wins")
-        // Spec 0127 -- who asked is kept for the game's answer; a refused
+        // Who asked is kept for the game's answer; a refused
         // check (above) kept nothing, and a send that failed keeps nothing.
         assertEquals(mapOf(2 to alice), match.awayEnds.toMap())
         val other = live()

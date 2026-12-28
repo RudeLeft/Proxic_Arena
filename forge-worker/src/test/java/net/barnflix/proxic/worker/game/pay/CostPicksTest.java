@@ -15,13 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0070 -- a cost paid card by card says what is picked so far, and a
- * picked card can be taken back (F-0070-B, F-0070-C). The game itself is
+ * A cost paid card by card says what is picked so far, and a
+ * picked card can be taken back. The game itself is
  * proven by scripts/lab/check-pay-picks.py.
  */
 class CostPicksTest {
 
-    /** F-0070-C -- every card-by-card cost kind has its word, and only a tap leans. */
+    /** Every card-by-card cost kind has its word, and only a tap leans. */
     @Test
     void everyCostKindHasItsWord() {
         Map<String, String> words = new LinkedHashMap<>();
@@ -72,7 +72,7 @@ class CostPicksTest {
         assertEquals(0, CostPicks.picking(CostPicks.SACRIFICE, Map.of()).getAsJsonArray("picked").size());
     }
 
-    /** F-0070-B -- the gate accepts a take-back of each pick, and it names the card it gives back. */
+    /** The gate accepts a take-back of each pick, and it names the card it gives back. */
     @Test
     void aTakeBackIsAnAnswerForEachPick() {
         List<String> answers = CostPicks.answers(List.of("cost:card:4", "cost:card:5"), List.of("card:12"));
@@ -113,7 +113,7 @@ class CostPicksTest {
         assertEquals("unpick:card:12", answer.get());
     }
 
-    /** F-0071-C -- a window's picks are signed with where the cards go; a plain dot where there is no sign. */
+    /** A window's picks are signed with where the cards go; a plain dot where there is no sign. */
     @Test
     void windowPicksAreSignedByWhereTheyGo() {
         assertEquals("exile", CostPicks.toZone("Exile").tone());
@@ -125,7 +125,7 @@ class CostPicksTest {
         assertFalse(CostPicks.toZone("Exile").lean());
     }
 
-    /** F-0071-C -- where a window's picks may be taken back, and where not. */
+    /** Where a window's picks may be taken back, and where not. */
     @Test
     void windowPicksTakeBackOnlyWhereItIsRight() {
         // Escape's five from a graveyard, Delve, "up to two" from a search.
@@ -138,12 +138,12 @@ class CostPicksTest {
         assertFalse(CostPicks.takesBack(3, false, null, null));
         // The windows that lay their picks out themselves.
         assertFalse(CostPicks.takesBack(5, true, "split", null));
-        // Spec 0264 item 3 -- Brainstorm's put-back: gems, a take-back and Done.
+        // Brainstorm's put-back: gems, a take-back and Done.
         assertTrue(CostPicks.takesBack(2, true, "to", "top"));
         assertTrue(CostPicks.takesBack(2, true, "to", "graveyard"));
     }
 
-    /** F-0071-C -- a card taken back is offered again where it was, in Forge's order. */
+    /** A card taken back is offered again where it was, in Forge's order. */
     @Test
     void aCardTakenBackIsOfferedAgainWhereItWas() {
         List<String> grave = List.of("a", "b", "c", "d", "e", "f");

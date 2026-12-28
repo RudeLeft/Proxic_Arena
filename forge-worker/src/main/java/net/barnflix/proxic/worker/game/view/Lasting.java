@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0213 (Phase 12 Decision 87, Canvas 36 Q4-Q5) -- the lasting changes the
+ * The owner's choice (Canvas 36 Q4-Q5): the lasting changes the
  * game did not send before, read from Forge's own state (never a card's name or
  * its rules text, ARCH-006; no Forge change, VEND-001):
  *
@@ -160,7 +160,7 @@ public final class Lasting {
         }
         String from = said(sa.getHostCard());
         Book book = of(game);
-        // Spec 0236 (E16) -- Forge clears "must block" at cleanup: last turn's card is not this turn's.
+        // Forge clears "must block" at cleanup: last turn's card is not this turn's.
         int turn = game.getPhaseHandler().getTurn();
         if (mustBlock && book.mustBlockTurn != turn) {
             book.mustBlockFrom.clear();
@@ -190,7 +190,7 @@ public final class Lasting {
         }
     }
 
-    /** Spec 0252 -- the extra turns and combat phases [sa] just added, with its card. */
+    /** The extra turns and combat phases [sa] just added, with its card. */
     private static void added(Game game, SpellAbility sa) {
         Book book = of(game);
         for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
@@ -341,7 +341,7 @@ public final class Lasting {
         for (Skipped s : now) {
             JsonObject one = new JsonObject();
             one.addProperty("step", s.phase());
-            // Spec 0250 -- its card too, for the note's picture: still to be said now.
+            // Its card too, for the note's picture: still to be said now.
             String from = said(s.by());
             if (from != null) {
                 one.addProperty("from", from);

@@ -37,11 +37,11 @@ import net.barnflix.proxic.web.respondError
 data class EmailView(
     val email: String?,
     /**
-     * Spec 0154 decision 3 — the address a confirmation link was just sent
+     * The owner's choice: the address a confirmation link was just sent
      * to; the email itself has not changed (null when nothing was sent).
      */
     val sentTo: String? = null,
-    /** Spec 0244 (Decision 107 S5) -- the change still waiting for its link, for this account's own page only. */
+    /** The owner's choice: the change still waiting for its link, for this account's own page only. */
     val waiting: EmailWaiting? = null,
 )
 
@@ -57,7 +57,7 @@ data class EmailConfirmRequest(
 )
 
 /**
- * Spec 0026 — your email address. Spec 0154 decision 3: it is what you
+ * Your email address. The owner's choice: it is what you
  * sign in with, so changing it sends a link to the new address and nothing
  * changes until that is clicked (one use, one hour); the old address is
  * told when it does. An address another account uses is refused.
@@ -95,7 +95,7 @@ internal fun Route.accountEmailRoutes(
                 )
         val old = addresses.of(principal.user.userId)
         if (old == email) return@post call.respond(EmailView(old))
-        // Spec 0305 (owner 2026-12-27; Amendment 1 of spec 0026 had asked for none): before anything is told or sent.
+        // (owner 2026-12-27; Amendment 1 of spec 0026 had asked for none) before anything is told or sent.
         if (!call.provesPassword(principal, body.currentPassword, accounts, throttle, "email")) return@post
         when (val sent = withContext(Dispatchers.IO) { resets.requestEmailChange(principal.user, email) }) {
             is EmailChangeSend.Sent -> {

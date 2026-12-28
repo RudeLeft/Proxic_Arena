@@ -24,7 +24,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The administration tool — PHASE_03 §3.56–§3.64, §3.110, §3.139.
+ * The administration tool.
  *
  * In Phase 3 this tool was the only way an account came into
  * existence, and the only way to recover one (the Admin page and
@@ -106,11 +106,11 @@ class AdminToolTest {
         container?.stop()
     }
 
-    // --- §3.58, §3.139: the refusal that matters most ---------------
+    // --- The refusal that matters most ---------------
 
     @Test
     fun `a password on the command line is REFUSED, not used`() {
-        // §3.139. Refused rather than accepted-with-a-warning: a
+        // Refused rather than accepted-with-a-warning: a
         // warning leaves the password in shell history and in every
         // process listing, and the account exists with a
         // compromised password from its first second.
@@ -234,11 +234,11 @@ class AdminToolTest {
         assertNull(accounts.findByName("Another"))
     }
 
-    // --- §3.110: not leaving the installation unusable --------------
+    // --- Not leaving the installation unusable --------------
 
     @Test
     fun `the last active administrator cannot be disabled`() {
-        // §3.110. There is no second tool to recover with: THIS is
+        // There is no second tool to recover with: THIS is
         // the recovery tool, so locking yourself out of it is
         // unrecoverable short of editing the database by hand.
         tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
@@ -266,7 +266,7 @@ class AdminToolTest {
         tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
         val disabled = tool.run(listOf("disable", emailOf("Player")))
         assertEquals(0, disabled.exitCode)
-        // Spec 0115 (W3-031): never "is now DISABLED and their sessions were revoked".
+        // Never "is now DISABLED and their sessions were revoked".
         assertEquals("Player is now disabled and signed out everywhere.", disabled.message)
         assertEquals("Player is now active.", tool.run(listOf("enable", emailOf("Player"))).message)
     }
@@ -301,7 +301,7 @@ class AdminToolTest {
 
     @Test
     fun `revoke-sessions signs a user out everywhere`() {
-        // §3.34 — the operator's version of "sign out everywhere",
+        // The operator's version of "sign out everywhere",
         // for when a session is suspected rather than known bad.
         tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
         val tokens =
@@ -311,7 +311,7 @@ class AdminToolTest {
 
         val result = tool.run(listOf("revoke-sessions", emailOf("Player")))
         assertEquals(0, result.exitCode)
-        // Spec 0115 (W3-032): words, never "Revoked 3 session(s)".
+        // Words, never "Revoked 3 session(s)".
         assertEquals("Signed Player out of 3 devices.", result.message)
         assertTrue(tokens.all { sessions.authenticate(it) == null })
     }
@@ -332,7 +332,7 @@ class AdminToolTest {
         assertTrue(!result.message.contains(goodPassword), result.message)
     }
 
-    /** Spec 0041 — the tool keeps sign-up's 1-12 character name (2026-11-04). */
+    /** The tool keeps sign-up's 1-12 character name (2026-11-04). */
     @Test
     fun `create refuses a display name sign-up would refuse`() {
         val long = tool.run(listOf("create", emailOf("pat"), "--name", "Patricia Longname"))
@@ -345,7 +345,7 @@ class AdminToolTest {
         assertEquals(0, tool.run(listOf("create", emailOf("averyveryverylongname"), "--name", "Avery")).exitCode)
     }
 
-    /** Spec 0154 — the host's way to give an account its email (decision 2's fix). */
+    /** The host's way to give an account its email (decision 2's fix). */
     @Test
     fun `set-email moves the address an account signs in with, and refuses one in use`() {
         tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))

@@ -56,7 +56,7 @@ describe("STANDINGS", () => {
 });
 
 describe("Avatar with a place", () => {
-  // Spec 0168 (Q2 A): the ring goes OUTSIDE the picture; the face and its box
+  // The ring goes OUTSIDE the picture; the face and its box
   // stay the standard size (was: a ring inside the square, the face 34 of 40).
   it.each([
     [28, 2],

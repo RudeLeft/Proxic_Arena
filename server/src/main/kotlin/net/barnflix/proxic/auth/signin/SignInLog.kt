@@ -11,18 +11,18 @@ import java.time.Duration
 import java.time.Instant
 import javax.sql.DataSource
 
-// Sign-in activity an administrator can read — PHASE_07 §7.67,
-// Amendment 9 (with the address each attempt came from).
+// Sign-in activity an administrator can read
+// (with the address each attempt came from).
 //
 // A second copy of what AuthEvents already logs, for one reason: the
 // log is readable by whoever can reach the container, and the Admin
 // page is for the person who runs the server from a browser. The log
 // line is still written; this never replaces it.
 //
-// Never stores a password in any form (§3.95). The email is the
+// Never stores a password in any form. The email is the
 // normalized one that was TRIED, which §3.96 permits on a failure (the
 // username until spec 0154; the column keeps its old name, and V045
-// rewrote its old rows to emails, decision 4). Only administrators read it.
+// rewrote its old rows to emails; the owner's choice). Only administrators read it.
 
 enum class SignInKind { SIGNED_IN, FAILED, THROTTLED }
 
@@ -30,13 +30,13 @@ enum class SignInKind { SIGNED_IN, FAILED, THROTTLED }
 data class SignInView(
     val at: String,
     val kind: String,
-    /** Spec 0154 — the email that was used or tried. */
+    /** The email that was used or tried. */
     val email: String,
     /** False when the name matched no account ("No such account"). */
     val known: Boolean,
     val address: String? = null,
     /**
-     * Spec 0139 (review #19) — the account's own display name when the name
+     * (review #19) the account's own display name when the name
      * matched one; null when it matched none (the page then shows what was typed).
      */
     val displayName: String? = null,
@@ -126,7 +126,7 @@ class SignInLog(
         }
 
     /**
-     * Spec 0241 -- the Admin page's sign-in numbers, counted over every
+     * The Admin page's sign-in numbers, counted over every
      * attempt of the last 24 hours, the same window [recent] lists.
      */
     fun countSince(since: Instant): SignInCounts =
@@ -151,7 +151,7 @@ class SignInLog(
     fun purge(retention: Duration = Duration.ofDays(30)): Int =
         dataSource.inTransaction { connection ->
             val older = "${retention.seconds} seconds"
-            // Spec 0144 -- keep when they last signed in before the rows go.
+            // Keep when they last signed in before the rows go.
             LastSeen.keepSignIns(connection, "e.at + ?::interval < now()") { it.setString(1, older) }
             connection
                 .prepareStatement("DELETE FROM sign_in_event WHERE at < now() - ?::interval")

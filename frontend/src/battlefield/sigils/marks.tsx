@@ -1,4 +1,4 @@
-// Spec 0178 (Phase 12 Standard 6 step 1; Decisions 49-52) -- which sigils a
+// The owner's choice: which sigils a
 // card on the battlefield wears, read from what the game sent (ARCH-002,
 // UI-005): its keywords NOW (printed or given alike, after every effect:
 // Humility takes them away, an Aura gives one), a given "can't be blocked",
@@ -7,7 +7,7 @@
 // sigils.tsx's (the approved sheet).
 //
 //   - Every combat ability and every can't / must state shows all the time
-//     (Decision 49 D1): the 31 glance kinds the game sends as keywords, so a
+//     (the owner's choice): the 31 glance kinds the game sends as keywords, so a
 //     printed deathtouch is there while attackers are chosen (spec 0101 item
 //     3's "in combat only" and spec 0085's "given ones only" are replaced).
 //   - Haste is not in the column: it stands where the zZz would be, on the
@@ -19,7 +19,7 @@
 //     (`columnSigils`), from their own fields, as before.
 //
 // Spec 0085's motion is kept: `cardMarks` are the sigils that grow in their
-// place as they arrive (spec 0254 item 7), and shrink away as they end (the
+// place as they arrive, and shrink away as they end (the
 // Board compares them by `key` from one board to the next).
 
 import {
@@ -55,7 +55,7 @@ export interface CardMark {
   /** Protection's or hexproof's colours (W U B R G), or none for "from creatures" and the like. */
   colours?: readonly string[];
   /**
-   * Spec 0220 (Decision 95 S1 A) -- what a protection or hexproof sigil names
+   * The owner's choice: what a protection or hexproof sigil names
    * when it is not a colour: a claw for creatures, a gear for artifacts, a
    * star for everything. None for anything else (its note names it).
    */
@@ -63,7 +63,7 @@ export interface CardMark {
   /** A number drawn on the sigil: the "more abilities" count, a sprocket. */
   n?: number;
   /**
-   * Spec 0197 -- a name inside [words] that is the other player's, drawn in
+   * A name inside [words] that is the other player's, drawn in
    * their words' colour (`theirsText`) in the note and the close-up.
    */
   theirs?: string;
@@ -72,13 +72,13 @@ export interface CardMark {
   /** Spec 0101 item 3's in-place pop; no sigil sets it since spec 0178 (they show all the time). */
   combat?: boolean;
   /**
-   * Spec 0182 (Decision 50 D3) -- given, not printed: the plain "+" corner.
+   * The owner's choice: given, not printed: the plain "+" corner.
    * [by]: the cards the game named as giving it (pointing lights each: its
    * tab, or the card itself); [line]: where it came from, in the note.
    */
   given?: { by: readonly string[]; line: string } | undefined;
   /**
-   * Spec 0182 (Standard 6 item 10) -- the keyword counter that gives it
+   * The keyword counter that gives it
    * (its name as sent, "Flying"): shown once, on this sigil, not as a badge
    * as well.
    */
@@ -86,7 +86,7 @@ export interface CardMark {
 }
 
 /**
- * Spec 0182 (Standard 6 item 10; rule 122.1b) -- the keyword counters, by
+ * (Standard 6 item 10; rule 122.1b) the keyword counters, by
  * their keyword (lower case): a counter of one of these kinds is the keyword
  * it gives, so it shows once, on that keyword's sigil.
  */
@@ -177,7 +177,7 @@ const BY_TITLE: ReadonlySet<SigilId> = new Set<SigilId>([
 
 /**
  * "Protection from red", "Protection from white and from blue": the colours
- * named, in WUBRG order. Spec 0220: "Hexproof from black" too.
+ * named, in WUBRG order. "Hexproof from black" too.
  */
 export function protectionColours(title: string): string[] {
   const words = title.toLowerCase().replace(/^(?:protection|hexproof) from /, "");
@@ -186,7 +186,7 @@ export function protectionColours(title: string): string[] {
 }
 
 /**
- * Spec 0220 (Decision 95 S1 A) -- what "Protection from creatures",
+ * The owner's choice: what "Protection from creatures",
  * "Hexproof from artifacts" or "Protection from everything" names, as a
  * picture: null for a colour or anything else ("from Dragons", "from
  * monocolored"), which keep the plain picture and say it in the note.
@@ -230,7 +230,7 @@ const TYPE_PLURALS: Record<string, string> = {
 };
 
 /**
- * Spec 0221 (Decision 95 S5; CR 702.11d) -- what "hexproof from [quality]"
+ * The owner's choice (CR 702.11d): what "hexproof from [quality]"
  * stops, in our words: "Hexproof from black" is "Your opponents can't target
  * it with black spells or with abilities from black sources." Null for no
  * "from" (plain hexproof keeps its own meaning).
@@ -264,21 +264,21 @@ export interface Marked {
   gained?: readonly string[] | undefined;
   unblockable?: boolean | undefined;
   lostAbilities?: boolean | undefined;
-  /** Spec 0101, item 3 -- in this combat (fromSnapshot's withOutcomes); no longer changes the sigils. */
+  /** In this combat (fromSnapshot's withOutcomes); no longer changes the sigils. */
   inCombat?: boolean | undefined;
   faceDown?: boolean;
   known?: boolean;
-  /** Spec 0111 -- soulbond: the partner's id, and its name as the viewer may know it. */
+  /** Soulbond: the partner's id, and its name as the viewer may know it. */
   pairedWith?: string | undefined;
   pairedName?: string | undefined;
-  /** Spec 0182 -- which other card gives it what, as the game recorded it. */
+  /** Which other card gives it what, as the game recorded it. */
   givenBy?: readonly GivenBy[] | undefined;
-  /** Spec 0182 -- its counters: a keyword counter is its keyword's sigil, once. */
+  /** Its counters: a keyword counter is its keyword's sigil, once. */
   counters?: readonly { name: string; count: number }[] | undefined;
 }
 
 /**
- * Spec 0182 (Decision 50 D3) -- the note's line for a given keyword: who gave
+ * The owner's choice: the note's line for a given keyword: who gave
  * it, as the game recorded it. "From Rancor, while attached." "From Goblin
  * King." A source the game did not name: "Given by an effect." (never a
  * guess). A face-down source: "a face-down card".
@@ -290,7 +290,7 @@ export function givenLine(sources: readonly GivenBy[]): string {
   return `From ${andList(names)}${attached ? ", while attached" : ""}.`;
 }
 
-/** Spec 0182 -- a keyword counter's line: "From a flying counter." "From 2 flying counters." */
+/** A keyword counter's line: "From a flying counter." "From 2 flying counters." */
 export function counterLine(kind: string, count: number): string {
   return count > 1 ? `From ${count} ${kind} counters.` : `From ${withArticle(kind)} counter.`;
 }
@@ -300,12 +300,12 @@ function keywordMark(title: string, id: SigilId): CardMark {
   const t = title.toLowerCase().trim();
   const kind = SIGILS[id];
   const key = BY_TITLE.has(id) ? `kw:${t}` : `kw:${kind.name.toLowerCase()}`;
-  // Spec 0221 (Decision 95 S5) -- a protection from a card type in the plural, as a player
+  // The owner's choice: a protection from a card type in the plural, as a player
   // reads it: Forge's "Protection from creature" is "Protection from creatures".
   const words =
     BY_TITLE.has(id) || id === "trample" ? capital(abilityWords(title.trim())) : kind.name;
   const mark: CardMark = { key, sigil: id, words, meaning: kind.meaning };
-  // Spec 0220 (Decision 95 S1 A) -- protection and hexproof hold what they
+  // The owner's choice: protection and hexproof hold what they
   // name: a colour's mana symbol, or a claw, a gear or a star.
   if (id === "protection" || id === "hexproof") {
     const colours = protectionColours(title);
@@ -316,7 +316,7 @@ function keywordMark(title: string, id: SigilId): CardMark {
   // Ward's mana cost, as the number on its sigil (any other cost: in its note).
   const ward = id === "ward" ? wardNumber(title) : null;
   if (ward !== null) mark.n = ward;
-  // Spec 0221 -- "hexproof from black" says what it stops, not plain hexproof's meaning.
+  // "hexproof from black" says what it stops, not plain hexproof's meaning.
   if (id === "hexproof" && t !== "hexproof") {
     const from = hexproofFrom(title);
     if (from) mark.meaning = from;
@@ -327,7 +327,7 @@ function keywordMark(title: string, id: SigilId): CardMark {
 }
 
 /**
- * Spec 0182 -- a keyword sigil with where it came from: a keyword counter's
+ * A keyword sigil with where it came from: a keyword counter's
  * (shown once, here), or given ("+": `gained`, not printed) with the cards
  * the game named as giving it. A printed keyword is left as it is.
  */
@@ -387,7 +387,7 @@ export function cardMarks(card: Marked): CardMark[] {
       words: "Lost all its abilities",
       meaning: SIGILS.lost.meaning,
     });
-  // Spec 0111 (owner 2026-11-19b, canvas "1" A) -- a soulbond pair: the same
+  // (owner 2026-11-19b, canvas "1" A) a soulbond pair: the same
   // chain-link sigil on both cards, from Forge's current pair (never the
   // card's text, ARCH-006).
   if (card.pairedWith)
@@ -408,7 +408,7 @@ export function cardMarks(card: Marked): CardMark[] {
     add({
       key: "more",
       sigil: "more",
-      // Spec 0257 (Decision 124) -- no count in the title; the list names each.
+      // The owner's choice: no count in the title; the list names each.
       words: summary.length === 1 ? "Other ability" : "Other abilities",
       meaning: summary.join(", "),
       n: summary.length,
@@ -436,7 +436,7 @@ export interface ColumnFacts extends Marked {
   prepared?: { name: string } | undefined;
   sector?: string | null | undefined;
   sprocket?: number | null | undefined;
-  /** Spec 0186 -- its states, and who is who for their notes. */
+  /** Its states, and who is who for their notes. */
   states?: CardStates | undefined;
   statePeople?: StatePeople | undefined;
 }
@@ -453,7 +453,7 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
     out.push({ key, sigil, words, meaning: SIGILS[sigil].meaning, ...extra });
   if (card.indestructible) state("indestructible", "indestructible", "Indestructible");
   const shields = card.shields ?? 0;
-  // Spec 0220 (Decision 95 S2 A) -- two or more shields: one sigil with the
+  // The owner's choice: two or more shields: one sigil with the
   // count drawn on it, as prevent damage and a sprocket draw theirs.
   if (shields > 0)
     state(
@@ -483,7 +483,7 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
       n: card.sprocket,
       meaning: `The Contraption is on sprocket ${card.sprocket}.`,
     });
-  // Spec 0186 -- the states the game sends (can't / must, goaded, borrowed...).
+  // The states the game sends (can't / must, goaded, borrowed...).
   out.push(...stateMarks(card.states, card.statePeople));
   return sortMarks(out);
 }
@@ -509,7 +509,7 @@ export function stripSigils(card: {
 }
 
 /**
- * Spec 0211 (Decision 85, Canvas 34 A) -- what the card's middle strip shows:
+ * The owner's choice: what the card's middle strip shows:
  * attacking or blocking only. Tapped is the tap mark on the top-left corner
  * (SigilParts' `TapMark`); `stripSigils` still lists all three for the
  * close-up's list of states.

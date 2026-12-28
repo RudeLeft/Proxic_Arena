@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0062 -- a spark of mana for every payment: what each step of a
+ * A spark of mana for every payment: what each step of a
  * payment paid, as it happened, for every seat.
  *
  * The page used to learn what a mana paid only from the NEXT payment
@@ -29,7 +29,7 @@ import java.util.Map;
  * one payment light together. Bounded: only the latest are kept.
  *
  * Hidden information (AGENTS HID-001, HID-005): a spell still being cast
- * is drawn face down to everyone but its caster (spec 0044), so for any
+ * is drawn face down to everyone but its caster, so for any
  * other seat -- and spectators -- such a record carries no cost, no
  * "still owing" and no symbol paid: only the colour and the source, which
  * the board already shows (the land tapped, the mana display, the life
@@ -104,7 +104,7 @@ public final class Payments {
     }
 
     /**
-     * Spec 0183 -- step [step] of [payment] taken back (its permanent untapped,
+     * Step [step] of [payment] taken back (its permanent untapped,
      * its mana out of the cost): a record with no mana and `back` = that
      * step's number, so a page drops that step's symbols; [owing] is what is
      * due again after it.
@@ -114,7 +114,7 @@ public final class Payments {
         add(new Paid(++seen, seat, payment.id(), forId, kind, hidden, payment.cost(), owing, List.of(), step));
     }
 
-    /** Spec 0245 -- the number of the latest record. */
+    /** The number of the latest record. */
     public synchronized int latest() {
         return seen;
     }

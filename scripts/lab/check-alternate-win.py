@@ -1,4 +1,4 @@
-"""An alternate win, read from Forge. P6-AP.
+"""An alternate win, read from Forge.
 
 PHASE_06 §6.149, acceptance P6-AP. Required evidence: a run.
 

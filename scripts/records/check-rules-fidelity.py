@@ -1,4 +1,4 @@
-"""AGENTS ARCH-007 (spec 0209, Phase 12 Decision 80) -- the rules-fidelity records hold.
+"""AGENTS ARCH-007 (the owner's choice) -- the rules-fidelity records hold.
 
     python -I -X utf8 scripts/records/check-rules-fidelity.py [repo-root]
     python -I -X utf8 scripts/records/check-rules-fidelity.py --self-test
@@ -290,7 +290,7 @@ def check_discrepancies(text):
     entries = rd_entries(text)
     if not entries:
         return ["RULES_DISCREPANCIES.md: no '## RD-NNN' entry found: nothing was checked"]
-    # A heading this check can't read would leave its entry unchecked (spec 0237).
+    # A heading this check can't read would leave its entry unchecked.
     for line in text.splitlines():
         if re.match(r"#+\s*\W*RD\b", line, re.I) and not RD_HEAD.match(line):
             faults.append(f"RULES_DISCREPANCIES.md: a heading not written '## RD-NNN', so its entry is not checked: {line!r}")

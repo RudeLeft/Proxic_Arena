@@ -1,5 +1,5 @@
 /* The game screen's styles, a file for each part, in the order they load: a later file wins
- * over an earlier one (spec 0306). battlefield.css, the table's own, loads first and brings the names
+ * over an earlier one. battlefield.css, the table's own, loads first and brings the names
  * in look-tokens.css, once for both. */
 
 @import "./board/screen.css";

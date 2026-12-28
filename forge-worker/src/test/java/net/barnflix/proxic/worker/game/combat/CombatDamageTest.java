@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Phase 10 A-13: a combat damage step's wave says which step, who fought whom, and the life gained. */
+/** A combat damage step's wave says which step, who fought whom, and the life gained. */
 class CombatDamageTest {
 
     private static JsonObject hit(String source, String target, int amount) {

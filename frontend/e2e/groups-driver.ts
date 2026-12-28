@@ -1,8 +1,8 @@
-// Phase 12 Gate 9 (Decisions 8, 66, 67) -- the browser half of a behaviour-group recipe.
+// The owner's choice: the browser half of a behaviour-group recipe.
 //
 // A recipe (scripts/card-groups/recipes/recipe.schema.json) is played in a REAL game on the
 // local stack, with real clicks through the existing helpers (TEST-003, TEST-012): the
-// seats are dealt the recipe's hand, top and -- spec 0195 -- battlefield, then each step
+// seats are dealt the recipe's hand, top and -- battlefield, then each step
 // is done the way a player does it (the card's line in "List choices", a board card
 // clicked as a target, the question's own buttons). Routine questions are answered the
 // plain way (no attack, pay with the first source, pass). A "shoot" step takes the shot:
@@ -11,7 +11,7 @@
 //   <SHOTS>/<group>--<moment>--seat<N>.crop.png   the card's DOM rectangle (with a margin)
 //   <SHOTS>/<group>--<moment>--seat<N>.json       the sidecar: groups, card id and name, rect, sha256
 //
-// A "replay" recipe (no question, target, cost or click -- Decision 67) is not clicked:
+// A "replay" recipe (no question, target, cost or click; the owner's choice) is not clicked:
 // its Lab game's recorded boards (scripts/lab/lab_groups.py "shoot" -> <trace>.moments.json)
 // are pushed into the real game page through routeWebSocket (match-given.spec.ts's
 // pattern), each card given the real game's picture of the same name, and shot the same
@@ -133,7 +133,7 @@ export type Ctx = {
 };
 /**
  * A custom step: true when done, false when its moment has not come yet (the game goes
- * on), or the reason it failed (spec 0260 item 7: the game ends at once, with it).
+ * on), or the reason it failed (the game ends at once, with it).
  */
 export type StepHandler = (ctx: Ctx, step: Step) => Promise<boolean | string>;
 
@@ -157,7 +157,7 @@ export const ROUTINE = new Set([
 ]);
 /** A window the page draws with no data-kind ("weren't blocked", optional costs): never routine. */
 export const UNKINDED = "window";
-/** Discarding to hand size (spec 0061): the act button, its group carrying the kind. */
+/** Discarding to hand size: the act button, its group carrying the kind. */
 const DISCARDING = "chooseCardsToDiscardToMaximumHandSize";
 const TARGETS =
   '[data-kind="chooseTargetsFor"], [data-kind="chooseSingleEntityForEffect"], [data-kind="chooseEntitiesForEffect"], [data-kind="chooseCardsForEffect"]';
@@ -282,7 +282,7 @@ export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
     ...(s?.hand ? { hand: s.hand } : {}),
     ...(s?.top ? { top: s.top } : {}),
     ...(s?.battlefield ? { battlefield: s.battlefield } : {}),
-    // Spec 0219 -- the random picks and dice, fixed as in the Lab.
+    // The random picks and dice, fixed as in the Lab.
     ...(s?.contraptions ? { contraptions: s.contraptions } : {}),
     ...(s?.attractions ? { attractions: s.attractions } : {}),
     ...(s?.dice ? { dice: s.dice } : {}),
@@ -308,7 +308,7 @@ const sha = (file: string) => createHash("sha256").update(readFileSync(file)).di
 const safe = (code: string) => code.replace(/[^A-Za-z0-9-]+/g, "_");
 
 /**
- * The shot, its card crop and its sidecar. [settle] false (spec 0206): taken as it stands, for
+ * The shot, its card crop and its sidecar. [settle] false: taken as it stands, for
  * a moment that lasts only while its own animation runs (a wrong click's note fades in about
  * three seconds, and waiting for the page to be still waits it out).
  */
@@ -467,7 +467,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   const page = ctx.pages[seat];
   if ((step.seat ?? 1) !== seat) return false;
   const kind = await askedKind(page);
-  // Spec 0199: a combat declaration is no moment to cast or use a card, and opening "List
+  // A combat declaration is no moment to cast or use a card, and opening "List
   // choices" over it hid the routine's "No attacks", so a card used again in the second main
   // phase (Specialize, taken back in the first) waited at combat for ever.
   if ((step.cast || step.activate || step.play) && /^declare(Attackers|Blockers)$/.test(kind))
@@ -554,7 +554,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
  */
 /**
  * An optional cost (buyback, kicker, bargain) no step is about is not paid, as the
- * Lab's DEFAULT does: its window's "No" casts the spell without it (spec 0042). Paying the
+ * Lab's DEFAULT does: its window's "No" casts the spell without it. Paying the
  * first one instead can make the spell unaffordable (Capsize's buyback with three Islands).
  */
 async function declineOptionalCost(page: Page, kinded = false): Promise<boolean> {
@@ -565,7 +565,7 @@ async function declineOptionalCost(page: Page, kinded = false): Promise<boolean>
   if (!kinded && (await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) === 0) return false;
   const no = page.locator(".gs-win").getByRole("button", { name: "No", exact: true });
   if ((await no.count()) > 0) return answer(no.first());
-  // Spec 0042: the window's pass word is "No"; it may be the act button's.
+  // The window's pass word is "No"; it may be the act button's.
   return kinded && answer(passButton(page).first());
 }
 
@@ -844,8 +844,7 @@ export async function playLive(
         seat === (recipe.steps[i + 1]?.seat ?? step.seat ?? 1)
       )
         break;
-      // Nor the question a custom step waiting on this seat names by its kind (spec 0201:
-      // CH-BID's "Top the bid?" was answered Yes -- the window's gold button -- in the moment
+      // Nor the question a custom step waiting on this seat names by its kind (CH-BID's "Top the bid?" was answered Yes -- the window's gold button -- in the moment
       // between the "asked" step looking and Pat's window arriving, so Pat topped the bid).
       // A yes/no without a kind counts when it shows the button the step names -- the same
       // test as the step's own (groups-steps-2.ts asked/confirm), so this only covers the race.

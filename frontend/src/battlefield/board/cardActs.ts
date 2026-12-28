@@ -49,7 +49,7 @@ export function cardActs({
   return (ids: readonly string[], inHand = false) => {
     const id = pickOf(ids);
     const canChoose = ids.some((one) => choosable?.has(one));
-    // §7.54, owner 2026-11-05 ("dimmed, no glow"): a hand card Forge
+    // The owner's choice ("dimmed, no glow"): a hand card Forge
     // says cannot be paid for right now is dimmed and does not breathe,
     // but stays clickable -- Forge has the last word. It used to be
     // dimmed only when NOT choosable, which a hand card never is, so the
@@ -72,9 +72,9 @@ export function cardActs({
     const marks = marked ? ids.filter((one) => marked.includes(one)).length : 0;
     const isPicked = ids.some((one) => picked?.has(one));
     const pay = ids.map((one) => payPicks?.get(one)).find((mark) => mark !== undefined);
-    // Spec 0175 (Decision 36) -- chosen: a gold edge and the gold gem.
+    // The owner's choice: chosen: a gold edge and the gold gem.
     const gem = ids.map((one) => gems?.get(one)).find((n) => n !== undefined);
-    // Spec 0176 -- an attacker or blocker selected keeps combat's own ring:
+    // An attacker or blocker selected keeps combat's own ring:
     // its gem, no gold edge. A wrong click shakes the card.
     const shaking = shake && ids.includes(shake.objectId) ? ` bf-shake-${shake.n % 2}` : "";
     return {
@@ -82,19 +82,19 @@ export function cardActs({
       marks,
       chosen: isChosen,
       gem,
-      // Spec 0190 (Decision 62) -- the pointer goes on it: a target of the
+      // The owner's choice: the pointer goes on it: a target of the
       // stack item in focus, or one you have chosen for your own spell.
       targeted: isTargeted || isChosen,
       // Spec 0100, item 7 / 0190 -- in the other player's red (one
       // you chose is yours: gold).
       theirs: isTargeted && !isChosen && focusTheirs,
-      // Spec 0100, item 4 -- its share of divided damage, beside the pointer.
+      // Its share of divided damage, beside the pointer.
       share:
         isTargeted && !isChosen
           ? ids.map((one) => targetShares.get(one)).find((n) => n !== undefined)
           : undefined,
       pay,
-      // Spec 0090 (2) -- it breathes "you can pick this" (the soft layer,
+      // It breathes "you can pick this" (the soft layer,
       // Breath): choosable and not dimmed (a tab, always then). A card
       // picked to pay holds still, and one picked or marked -- except a
       // flyer, whose hover and breath went on: as the CSS before 0090 had it.
@@ -114,7 +114,7 @@ export function cardActs({
         "data-lifted-tone": liftedTheirsHere ? "theirs" : undefined,
         "data-pair-pointed": isPairPointed ? "true" : undefined,
       },
-      /** Spec 0096 -- the one a click picks (a pile's first choosable member, else its lead). */
+      /** The one a click picks (a pile's first choosable member, else its lead). */
       pickId: id,
       handlers: actHandlers(id, ids, onPick, onInspect),
     };

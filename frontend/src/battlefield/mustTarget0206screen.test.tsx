@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0206 (Gate 9 B4-D4) -- a spell the game took back because its targets
+// (Gate 9 B4-D4) a spell the game took back because its targets
 // broke a "must target ... if able" rule says why, on the real game screen
 // (its socket replaced, handed the messages the server sends; TEST-003). The
 // worker keeps the refusal for the caster's next question, which is their
@@ -143,7 +143,7 @@ function yourMove(refused: string | null) {
   });
 }
 
-describe("F-0206-E · a spell taken back for its targets says why, at the act button", () => {
+describe("a spell taken back for its targets says why, at the act button", () => {
   it("the refusal is the act button's note on the caster's next priority", () => {
     yourMove(WORDS);
     const note = document.querySelector(".gs-act-group .gs-refusal-note");

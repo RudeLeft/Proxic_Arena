@@ -205,9 +205,9 @@ const row = (id: string, seat: number, name: string, extra: Record<string, unkno
   ...extra,
 });
 
-// --- F-0080-A · flicker ---------------------------------------------------------------------
+// --- flicker ---------------------------------------------------------------------
 
-describe("F-0080-A · Ephemerate: Banished to its exile, then risen and shown back to its place", () => {
+describe("Ephemerate: Banished to its exile, then risen and shown back to its place", () => {
   it("the game's one flicker move becomes a flicker, never a departure or an arrival", () => {
     const angel = row("card:30", 2, "Serra Angel", { tapped: true });
     const before = snap(1, 1, { battlefield: [angel] });
@@ -267,9 +267,9 @@ describe("F-0080-A · Ephemerate: Banished to its exile, then risen and shown ba
   });
 });
 
-// --- F-0080-B · phasing --------------------------------------------------------------------------
+// --- phasing --------------------------------------------------------------------------
 
-describe("F-0080-B · Teferi's Protection: ghosts in place with the mark, unclickable, solid again", () => {
+describe("Teferi's Protection: ghosts in place with the mark, unclickable, solid again", () => {
   it("a phased-out permanent stays on the board, never drawn as exiled", () => {
     const bears = row("card:12", 2, "Grizzly Bears");
     const before = snap(1, 1, { battlefield: [bears] });
@@ -310,9 +310,9 @@ describe("F-0080-B · Teferi's Protection: ghosts in place with the mark, unclic
   });
 });
 
-// --- F-0080-C · regeneration ---------------------------------------------------------------
+// --- regeneration ---------------------------------------------------------------
 
-describe("F-0080-C · River Boa against Murder: the shield mark, broken instead of the card", () => {
+describe("River Boa against Murder: the shield mark, broken instead of the card", () => {
   it("a shield waiting shows the green shield square; used, it bursts in green with sparks", () => {
     const boa = card("card:40", 2, "River Boa", { power: 2, toughness: 1 });
     const view = render(draw([{ ...boa, shields: 1 }]));
@@ -335,9 +335,9 @@ describe("F-0080-C · River Boa against Murder: the shield mark, broken instead 
   });
 });
 
-// --- F-0080-D · indestructible ------------------------------------------------------------
+// --- indestructible ------------------------------------------------------------
 
-describe("F-0080-D · Darksteel Myr: the hexagon at rest; a hex dome at the blow, the card stays", () => {
+describe("Darksteel Myr: the hexagon at rest; a hex dome at the blow, the card stays", () => {
   it("wears the gold hexagon at all times", () => {
     const myr = card("card:50", 1, "Darksteel Myr", {
       power: 0,
@@ -363,8 +363,8 @@ describe("F-0080-D · Darksteel Myr: the hexagon at rest; a hex dome at the blow
     expect(dome[0]!.querySelector("pattern")).toBeTruthy();
     const run = markCall(dome[0]!);
     expect(Number(run.options.duration)).toBe(DOME_MS);
-    // The wipe's flash first (three or more leaving), then the blow; spec
-    // 0101: the dome is fully up 0.15 s before it, so it starts with the flash.
+    // The wipe's flash first (three or more leaving), then the blow;
+    // the dome is fully up 0.15 s before it, so it starts with the flash.
     expect(delayOf(run)).toBeGreaterThanOrEqual(0);
     const gold = marks(view.container, "spark").filter((m) => m.dataset["of"] === "card:50");
     expect(gold.length).toBeGreaterThan(0);
@@ -395,7 +395,7 @@ describe("F-0080-D · Darksteel Myr: the hexagon at rest; a hex dome at the blow
     const dome = marks(view.container, "dome");
     expect(dome).toHaveLength(1);
     const number = marks(view.container, "number").find((m) => m.dataset["of"] === "card:50")!;
-    // Spec 0101 (row 2): the damage it lived through, in grey (was a gold "−3").
+    // The damage it lived through, in grey (was a gold "−3").
     expect(number.textContent).toBe("3");
     expect(number.classList.contains("bf-fight-grey")).toBe(true);
     // Knocked, but never flashing red as if hurt: the blow bounces off.
@@ -403,7 +403,7 @@ describe("F-0080-D · Darksteel Myr: the hexagon at rest; a hex dome at the blow
     expect(myrRun).toBeTruthy();
     expect(myrRun.frames.every((f) => /sepia\(0\)/.test(String(f.filter)))).toBe(true);
     // The blow and the dome together.
-    // The blow and the dome together (spec 0101: the dome fully up 0.15 s
+    // The blow and the dome together (the dome fully up 0.15 s
     // before the blow, its 120 ms rise before that, unless that is before now).
     const blow = delayOf(markCall(number));
     expect(
@@ -426,9 +426,9 @@ describe("F-0080-D · Darksteel Myr: the hexagon at rest; a hex dome at the blow
   });
 });
 
-// --- F-0080-E · prevented damage ------------------------------------------------------------
+// --- prevented damage ------------------------------------------------------------
 
-describe("F-0080-E · Holy Day: the hits land on a pale shield and a grey 0 rises", () => {
+describe("Holy Day: the hits land on a pale shield and a grey 0 rises", () => {
   const bearsBox: Box = { x: 600, y: 600, w: 100, h: 140, scale: 1, rotation: 0, z: 1 };
 
   it("the fight still plays, and a prevented strike carries what it would have dealt", () => {
@@ -519,9 +519,9 @@ describe("F-0080-E · Holy Day: the hits land on a pale shield and a grey 0 rise
   });
 });
 
-// --- F-0080-F · hurry, reduce motion, and room on the card -----------------------------------
+// --- hurry, reduce motion, and room on the card -----------------------------------
 
-describe("F-0080-F · a click hurries it; reduce motion keeps the marks; marks never cover the card's words", () => {
+describe("a click hurries it; reduce motion keeps the marks; marks never cover the card's words", () => {
   it("a click hurries the dome with everything else on the board", () => {
     const myr = card("card:50", 1, "Darksteel Myr", { indestructible: true });
     const view = render(draw([myr]));
@@ -579,7 +579,7 @@ describe("F-0080-F · a click hurries it; reduce motion keeps the marks; marks n
     const view = render(draw([myr]));
     const badges = slotOf(view.container, "card:50").querySelector<HTMLElement>(".bf-badges")!;
     expect(badges.dataset["badges"]).toBe("3");
-    // Spec 0178: each sigil says its own words when pointed at.
+    // Each sigil says its own words when pointed at.
     const notes = [...badges.querySelectorAll<HTMLElement>(".bf-badge-at")].map(
       (a) => a.dataset.note,
     );

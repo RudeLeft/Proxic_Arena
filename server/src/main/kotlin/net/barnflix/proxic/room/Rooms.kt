@@ -3,7 +3,7 @@ package net.barnflix.proxic.room
 import net.barnflix.proxic.web.ErrorWords
 import java.util.UUID
 
-// Room vocabulary — PHASE_05 §5.7, §5.24–§5.27, §5.86.
+// Room vocabulary.
 //
 // Types first, so the service below reads as rules rather than as
 // column juggling.
@@ -11,13 +11,13 @@ import java.util.UUID
 /** The one game type offered (docs/game/OPEN_FORMAT.md), as rooms, setups and matches store it. */
 const val OPEN_FORMAT_PRESET = "OPEN_FORMAT_1V1"
 
-/** §5.86 — the room lifecycle, as the database CHECK enforces it. */
+/** The room lifecycle, as the database CHECK enforces it. */
 enum class RoomStatus {
     OPEN,
     READY_FOR_MATCH,
 
     /**
-     * PHASE_06 §6.16 — a match is running from this room.
+     * A match is running from this room.
      *
      * Added in V010. Phase 5's CHECK allowed four values and this
      * was not one, which the Phase 6 lock review caught: the §6.185
@@ -40,10 +40,10 @@ enum class RoomStatus {
 }
 
 /**
- * A seat in a room (§5.24–§5.26).
+ * A seat in a room.
  *
  * `seatNumber` is a position, not an identity: seat 1 today and seat
- * 2 tomorrow is the same person (§5.26). The identity is `userId`.
+ * 2 tomorrow is the same person. The identity is `userId`.
  */
 data class RoomMember(
     val userId: UUID,
@@ -58,7 +58,7 @@ data class RoomMember(
 /**
  * A room as the server sees it.
  *
- * `revision` is the optimistic-concurrency token (§5.x). Every
+ * `revision` is the optimistic-concurrency token. Every
  * mutation bumps it, and a client acting on revision 17 cannot apply
  * its change to revision 18. Two people clicking at the same moment
  * is the ordinary case in a lobby, not the exotic one.
@@ -71,13 +71,13 @@ data class Room(
     val status: RoomStatus,
     val revision: Long,
     val members: List<RoomMember>,
-    /** PHASE_07 Amendment 9 — what the host called it, or null. */
+    /** What the host called it, or null. */
     val name: String? = null,
     /** When somebody last did something here; spec 0054's idle limits count from it. */
     val lastActivityAt: java.time.Instant = java.time.Instant.EPOCH,
 ) {
     /**
-     * The name everybody sees: the host's choice, or "<host>'s room" ("A room" with no host, spec 0114).
+     * The name everybody sees: the host's choice, or "<host>'s room" ("A room" with no host).
      * Worked out here rather than stored, so a host who changes their
      * display name does not leave a stale label behind.
      */
@@ -92,11 +92,11 @@ data class Room(
 
     fun isMember(userId: UUID): Boolean = member(userId) != null
 
-    /** §5.22 — every configured seat is taken. */
+    /** Every configured seat is taken. */
     fun isFull(): Boolean = members.size >= desiredPlayerCount
 
     /**
-     * §5.x — everyone seated, everyone ready, every seat filled.
+     * Everyone seated, everyone ready, every seat filled.
      *
      * Deliberately requires a FULL room: a one-player Open Format
      * match is not a match, and "ready" with an empty seat opposite
@@ -117,7 +117,7 @@ sealed interface RoomError {
     val detail: String
 
     /**
-     * §5.21 — and §4.65's lesson, carried forward: a room you may
+     * And §4.65's lesson, carried forward: a room you may
      * not see and a room that does not exist are the same answer.
      * The route turns this into 404.
      */
@@ -132,7 +132,7 @@ sealed interface RoomError {
     }
 
     /**
-     * A match is being played in this room — PHASE_06 §6.152.
+     * A match is being played in this room
      *
      * Separate from [NotOpen] because it means something different
      * and is temporary: the room comes back when the match ends.
@@ -152,7 +152,7 @@ sealed interface RoomError {
         override val detail = "That room is full."
     }
 
-    /** §5.5 — one room at a time, so leaving is an explicit act. */
+    /** One room at a time, so leaving is an explicit act. */
     data object AlreadyInARoom : RoomError {
         override val code = "ALREADY_IN_A_ROOM"
         override val detail = "Leave your current room first."
@@ -163,26 +163,26 @@ sealed interface RoomError {
         override val detail = "You are already in that room."
     }
 
-    /** §5.17 — the host may configure; a member may not. */
+    /** The host may configure; a member may not. */
     data object HostRequired : RoomError {
         override val code = "ROOM_HOST_REQUIRED"
         override val detail = "Only the host can do that."
     }
 
-    /** §5.42, §5.43 — the deck is not yours to use. */
+    /** The deck is not yours to use. */
     data object DeckNotUsable : RoomError {
         override val code = "DECK_NOT_USABLE"
         override val detail = "You can't use that deck."
     }
 
-    /** §5.56 — ready needs a deck, and the database agrees. */
+    /** Ready needs a deck, and the database agrees. */
     data object DeckRequired : RoomError {
         override val code = "DECK_REQUIRED"
         override val detail = "Choose a deck before readying up."
     }
 
     /**
-     * Spec 0146 — an update is coming: no new room until it is done. The
+     * An update is coming: no new room until it is done. The
      * lobby's own words (the owner's, with the dash made a full stop as
      * docs/game/PLAYER_WORDS.md asks).
      */
@@ -191,7 +191,7 @@ sealed interface RoomError {
         override val detail = UPDATE_COMING_WORDS
     }
 
-    /** §5.35 — cannot shrink below the seats already occupied. */
+    /** Cannot shrink below the seats already occupied. */
     data class InvalidConfiguration(
         override val detail: String,
     ) : RoomError {
@@ -199,7 +199,7 @@ sealed interface RoomError {
     }
 
     /**
-     * §5.x — the room moved while the client was deciding.
+     * The room moved while the client was deciding.
      *
      * Not a failure of the user: the answer is to show them the room
      * as it is now and let them choose again.

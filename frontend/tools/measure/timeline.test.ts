@@ -33,7 +33,7 @@ const msg = (over: Partial<Msg>): Msg => ({
   ...over,
 });
 
-// The host clicks at 1000 and its answer (decision 7) leaves at 1002; it reaches
+// The host clicks at 1000 and its answer (the owner's choice) leaves at 1002; it reaches
 // the server 1 ms later, the receipt comes back in 1 ms. Forge decides for 2 ms,
 // then one board round builds seat 1's board, then seat 2's.
 const server: Mark[] = [

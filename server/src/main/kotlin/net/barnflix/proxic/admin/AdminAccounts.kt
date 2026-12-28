@@ -16,14 +16,14 @@ import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
-// Accounts, as the Admin page manages them — PHASE_07 §7.67, owner
-// decisions 15 and 16. Amendment 9's "the administrator types a new
+// Accounts, as the Admin page manages them (the owner's choice).
+// Amendment 9's "the administrator types a new
 // password" is gone: spec 0026 sends the player a reset link instead.
 //
 // The one rule here that is not Phase 3's: THE LAST ACTIVE
 // ADMINISTRATOR CANNOT BE DISABLED OR DEMOTED, by anyone, themselves
 // included. The page does not offer the control; this refuses it
-// anyway, because a page is not the protection (§7.62). It is checked
+// anyway, because a page is not the protection. It is checked
 // inside the transaction that makes the change, with every active
 // administrator's row locked, so two administrators disabling each
 // other at the same moment cannot leave the server with none.
@@ -40,18 +40,18 @@ data class AdminAccountView(
     /** The only active administrator: no Disable, no Make player. */
     val lastAdmin: Boolean = false,
     /**
-     * Spec 0026 — where a password reset goes; spec 0154 — what the account
+     * Where a password reset goes; what the account
      * signs in with.
      */
     val email: String,
     /**
-     * P11-E2 — the avatar's name, so the list's faces don't wait for the lobby
+     * The avatar's name, so the list's faces don't wait for the lobby
      * connection; an active account's only, as the lobby's Players list has it
      * (a disabled one shows the default there and here).
      */
     val avatar: String? = null,
     /**
-     * Spec 0143 — the last time they were on the site: their latest session
+     * The last time they were on the site: their latest session
      * activity, or their last sign-in if that is later (staying signed in
      * lasts up to 30 days, so the sign-in alone read "450h ago" for someone
      * who played last night). Null when neither is known.
@@ -81,7 +81,7 @@ class AdminAccounts(
     val accounts: Accounts,
     private val sessions: Sessions,
 ) {
-    // §3.94 — the page's changes are recorded as the tool's are; until
+    // The page's changes are recorded as the tool's are; until
     // 2026-11-04 only the admin_action row said what happened.
     private val log = org.slf4j.LoggerFactory.getLogger(AdminAccounts::class.java)
 
@@ -139,7 +139,7 @@ class AdminAccounts(
                     it.setObject(2, userId)
                     it.executeUpdate()
                 }
-                // Spec 0241: with the change, never after it: a disabled account has no session left.
+                // With the change, never after it: a disabled account has no session left.
                 if (status == AccountStatus.DISABLED) {
                     revoked = revokeAllFor(connection, userId)
                     endInvitesFrom(connection, userId)
@@ -156,7 +156,7 @@ class AdminAccounts(
         return change
     }
 
-    /** Make an administrator, or a player. The server re-reads the role on every request (§3.19). */
+    /** Make an administrator, or a player. The server re-reads the role on every request. */
     fun setRole(
         userId: UUID,
         role: Role,

@@ -1,4 +1,4 @@
-// Spec 0155 -- Discord voice, in a real game, against a stand-in Discord
+// Discord voice, in a real game, against a stand-in Discord
 // (e2e/discord-stand-in.ts; the real one is never called): the Voice Chat
 // box above Chat lists who is in the Lobby voice channel, live (empty, three,
 // eleven folded into a faces strip and opened), its big button opens the
@@ -13,7 +13,7 @@
 // CI's compose file names 9080. Every other spec runs with nothing listening
 // there, Discord "down": no box, no buttons.
 //
-// Spec 0156 -- Link Discord and the move: Admin's box takes the Client
+// Link Discord and the move: Admin's box takes the Client
 // Secret and shows the redirect address; the Account page links (Discord's
 // authorize page answered here, straight back with a code) and unlinks; in
 // your own room, linked and in Lobby voice, Join voice moves you with no
@@ -22,7 +22,7 @@
 // Join voice moves the (linked) guest, and leaving their seat after the game
 // puts them back in Lobby.
 //
-// Spec 0157 -- the words: JOIN LOBBY VOICE CHAT ("Opens in Discord", no icon,
+// The words: JOIN LOBBY VOICE CHAT ("Opens in Discord", no icon,
 // the headset badge before the title), "No players connected.", the Chat's
 // bubble badge, and JOIN ROOM VOICE CHAT on Your room, the Open Rooms card
 // and the Games Being Played row, each measured on one line with 20% to
@@ -112,7 +112,7 @@ async function appFallsBack(page: Page, link: ReturnType<Page["locator"]>, url: 
 const person = (n: number) => `3000000000000000${String(n).padStart(2, "0")}`;
 
 /**
- * Spec 0156 -- links [page]'s player to the Discord account [who] from the
+ * Links [page]'s player to the Discord account [who] from the
  * Account page: Discord's authorize page is answered here (the stand-in
  * sends the browser straight back with a code), the real one never asked.
  */
@@ -138,7 +138,7 @@ async function linkDiscord(page: Page, standIn: DiscordStandIn, who: { id: strin
   return panel;
 }
 
-/** Spec 0156 -- the Client Secret saved in Admin's Discord box (the stand-in's test value). */
+/** The Client Secret saved in Admin's Discord box (the stand-in's test value). */
 async function saveClientSecret(admin: Page, standIn: DiscordStandIn) {
   await admin.goto("/admin");
   await admin.locator("button.pa-admin-tab", { hasText: /^Server and Checks/ }).click();
@@ -154,7 +154,7 @@ async function saveClientSecret(admin: Page, standIn: DiscordStandIn) {
   return box;
 }
 
-/** Spec 0156 -- unlinked again (a later run links afresh). */
+/** Unlinked again (a later run links afresh). */
 async function unlinkDiscord(page: Page) {
   const response = await page.request.delete("/api/voice/link", {
     headers: { "X-CSRF-Token": await csrfOf(page) },
@@ -271,7 +271,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
   const standIn = discord!;
   const host = await (await browser.newContext()).newPage();
   const guest = await (await browser.newContext()).newPage();
-  // Spec 0156 -- the guest links their Discord; the host does not.
+  // The guest links their Discord; the host does not.
   const guestMe = { id: "300000000000000091", name: "pat_d" };
   try {
     await noRealDiscord(host.context());
@@ -305,7 +305,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(boxAt!.y + boxAt!.height).toBeLessThanOrEqual(chatAt!.y);
     expect(chatAt!.height).toBeGreaterThan(240);
 
-    // Spec 0157 -- the headset badge before the title, the button's words with no icon, on one line.
+    // The headset badge before the title, the button's words with no icon, on one line.
     await expect(box.locator("h2 > .pa-title-badge-voice svg")).toBeVisible();
     const lobbyJoin = box.getByRole("link", { name: /Join Lobby Voice Chat/ });
     await expect(lobbyJoin.locator("svg")).toHaveCount(0);
@@ -385,7 +385,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await voiceShot(host, "game-menu-join-voice");
     expect(await opens(host, join)).toBe(tableUrl);
 
-    // Spec 0156 -- the guest, linked and in Lobby voice: the menu's Join voice
+    // The guest, linked and in Lobby voice: the menu's Join voice
     // moves them into the table's channel, with no Discord window.
     standIn.join(guestMe.id, guestMe.name, lobby.id);
     const guestMenu = matchPanel(guest);
@@ -405,7 +405,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await gameMenu(guestMenu).click();
     expect(guestTabs).toBe(0);
 
-    // Spec 0157 -- the game in Games Being Played, its JOIN ROOM VOICE CHAT on one line.
+    // The game in Games Being Played, its JOIN ROOM VOICE CHAT on one line.
     // Seen by a third player in the Lobby (your own game is not listed there for you).
     const viewer = extraPlayers[0]!;
     const lobbyTab = await (await browser.newContext()).newPage();
@@ -432,7 +432,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     const roomJoin = mine.getByRole("link", { name: "Join Room Voice Chat", exact: true });
     await expect(roomJoin).toBeVisible({ timeout: 60_000 });
     expect(await roomJoin.getAttribute("href")).toBe(tableUrl);
-    // Spec 0157 -- on one line, beside the room's name and status, not wrapped below them.
+    // On one line, beside the room's name and status, not wrapped below them.
     await expect(roomJoin).toHaveText("Join Room Voice Chat");
     await expectOneLine(roomJoin);
     const [titleAt, joinAt] = [
@@ -445,7 +445,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // The guest leaves; the room is in their Open Rooms, with Join voice too.
     await guest.goto("/play");
     await guest.getByRole("button", { name: "Leave Seat" }).click();
-    // Spec 0156 -- the linked guest left their seat: back in Lobby voice at once.
+    // The linked guest left their seat: back in Lobby voice at once.
     await expect.poll(() => standIn.voice.get(guestMe.id), { timeout: 20_000 }).toBe(lobby.id);
     standIn.join(guestMe.id, guestMe.name, null);
     const card = guest

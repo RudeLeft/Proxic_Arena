@@ -1,4 +1,4 @@
-// Spec 0170 (Phase 12 Standard 1, Decision 18; AGENTS UI-009) -- every layer
+// The owner's choice (AGENTS UI-009): every layer
 // number on the game screen is a name from frontend/src/battlefield/look/layers.ts.
 //
 // Fails the build when, under frontend/src/battlefield (the game screen's
@@ -15,7 +15,7 @@
 //     a box's `z` that layout.ts made from them);
 //   - a `z-index: N` inside a template string counts as a style rule.
 //
-// Spec 0238: the shared pieces the game draws from outside the folder are read
+// The shared pieces the game draws from outside the folder are read
 // too, and the page sheets' rules for the game's own pieces (game-scope.mjs).
 //
 // The check is static: it sees the name, not where the piece is mounted.
@@ -82,7 +82,7 @@ export function checkText(file, text, names) {
     return faults;
 }
 
-/** The numbers the code gives a layer (spec 0238: read by the compiler, so a choice or a constant is seen). */
+/** The numbers the code gives a layer (read by the compiler, so a choice or a constant is seen). */
 function codeNumbers(file, text, lines) {
     const faults = [];
     const kind = /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
@@ -247,7 +247,7 @@ function selfTest() {
         "a bare number inside a template string",
     );
     expectFaults("a.tsx", "// zIndex: 7\n", 0, "a code comment");
-    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    // Each gap it found, planted.
     const css = (text, n, what) => expectFaults("a.css", text, n, what);
     const code = (text, n, what) => expectFaults("a.tsx", text, n, what);
     css(".x {\n  z-index:\n    9999;\n}\n", 1, "a number on the next line");

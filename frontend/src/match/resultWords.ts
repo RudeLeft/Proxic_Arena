@@ -4,7 +4,7 @@
 import type { MatchView } from "../lobby/state";
 
 /**
- * Spec 0056 — a game the server stopped under (an update, a restart): told
+ * A game the server stopped under (an update, a restart): told
  * plainly, never as a result and never as a plain "game over". The
  * owner-approved words, for the banner (title and line) and in full.
  */
@@ -14,7 +14,7 @@ export const SERVER_UPDATE_LINE =
 export const SERVER_UPDATE_WORDS = `${SERVER_UPDATE_TITLE}. ${SERVER_UPDATE_LINE}`;
 
 /**
- * Spec 0056 — this game ended because the server stopped: the server said
+ * This game ended because the server stopped: the server said
  * so on the game's socket ([stopping]), or the match ended SERVER_RESTARTED
  * (at the stop, or found by the next start's recovery).
  */
@@ -25,7 +25,7 @@ export function serverWasUpdated(match: MatchView, stopping = false): boolean {
 }
 
 /**
- * Spec 0172 (Phase 12 Standard 3, Decision 33) -- a game that failed: the
+ * The owner's choice: a game that failed: the
  * Game over banner's sub-line and the result's sentence, word for word as
  * the owner chose them. The admins' record has the details.
  */
@@ -43,14 +43,14 @@ export const FAILED_WORDS =
 export function resultText(
   match: MatchView,
   mySeat: number | null,
-  /** Spec 0067 -- a spectator (no seat of their own): each seat's player by name. */
+  /** A spectator (no seat of their own): each seat's player by name. */
   nameOf: ((seat: number) => string | undefined) | null = null,
 ): string {
   if (serverWasUpdated(match)) return SERVER_UPDATE_WORDS;
   if (match.status === "FAILED_RUNTIME" || match.outcome?.kind === "FAILED") {
-    // §6.154 — not a loss for anybody. A match that stopped is a
+    // Not a loss for anybody. A match that stopped is a
     // fault, and recording a winner for it would be a lie.
-    // Spec 0172 (Decision 33) -- the owner's words, exactly.
+    // The owner's choice: the owner's words, exactly.
     return FAILED_WORDS;
   }
   const outcome = match.outcome;
@@ -61,14 +61,14 @@ export function resultText(
   if (outcome.kind !== "WINNER" || outcome.winningSeat === null) {
     return `The game ended without a result${turn}.`;
   }
-  // P6-AP — Forge's own sentence for why, when it gave one. Every
+  // Forge's own sentence for why, when it gave one. Every
   // PlayerOutcome reads "has won ...", so "The winner" is its
   // subject; nothing about it is reworded.
-  // §7.55 — a concession, said as one: Forge's result, and who gave up.
-  // Spec 0067 -- a spectator is nobody's "you": the players by name.
+  // A concession, said as one: Forge's result, and who gave up.
+  // A spectator is nobody's "you": the players by name.
   const named = mySeat === null && nameOf ? nameOf : null;
   if (named) {
-    // Spec 0113 (W1-132): never "Seat 2".
+    // Never "Seat 2".
     const winner = named(outcome.winningSeat) ?? "A player";
     if (outcome.concededSeat !== null) {
       return `${named(outcome.concededSeat) ?? "A player"} conceded${turn}. ${winner} won.`;
@@ -79,7 +79,7 @@ export function resultText(
     if (outcome.concededSeat === mySeat) return `You conceded${turn}. Your opponent won.`;
     if (outcome.winningSeat === mySeat) return `Your opponent conceded${turn}. You won.`;
   }
-  // Spec 0113 (W1-131): "You won on turn 5 because of Laboratory Maniac.",
+  // "You won on turn 5 because of Laboratory Maniac.",
   // never "The winner has won ...".
   const won = (who: string) =>
     outcome.reason ? `${winWords(who, outcome.reason, turn)}.` : `${who} won${turn}.`;
@@ -94,7 +94,7 @@ export function resultText(
 }
 
 /**
- * Spec 0113 (W1-131) -- who won, and Forge's reason why, as one sentence.
+ * Who won, and Forge's reason why, as one sentence.
  * Every PlayerOutcome reads "has won ..." ("has won due to effect of
  * 'Laboratory Maniac'", "has won because all opponents have lost"), so its
  * subject is the winner: "Bob won on turn 5 because of Laboratory Maniac".

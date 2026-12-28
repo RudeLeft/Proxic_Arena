@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck.check
 import java.io.File
 
 /**
- * Spec 0126 -- a stand-in card checker, started as a real process.
+ * A stand-in card checker, started as a real process.
  *
  * Test sources only: production never sees it. Each start reads how many
  * times it has been started from [args] 0 (a file), and does the action
@@ -12,7 +12,7 @@ import java.io.File
  * - `exit`: write two lines to stderr and exit with code 3 before saying
  *   WORKER_READY (a checker that died).
  * - `crash`: say WORKER_READY, then what Java prints as it crashes, where the
- *   answer belongs, and exit with code 134 (spec 0248).
+ *   answer belongs, and exit with code 134.
  * - `loud`: write ~100 KB to stderr, then exit with code 4 (the tail is kept, not all of it).
  * - `hang`: say WORKER_READY, read the request, then say nothing (a silent checker).
  * - `slow`: say WORKER_READY only after 2 seconds, then as `hang`.
@@ -20,8 +20,8 @@ import java.io.File
  * - `built`: answer DECK_BUILT with nothing unresolved.
  * - `refuse`: answer DECK_BUILT naming the first card as not found (a real refusal).
  * - `words`: answer CARDS_RESOLVED for every card asked, each a creature with
- *   a type line and two lines of rules text (spec 0233).
- * - `notfound`: as `words`, but the first card asked is NOT_FOUND (spec 0272).
+ *   a type line and two lines of rules text.
+ * - `notfound`: as `words`, but the first card asked is NOT_FOUND.
  * - `nogroup`: as `words`, but no card has a category.
  * - `firstred`: as `words`, but every card after the first is blue.
  */
@@ -115,7 +115,7 @@ object FakeChecker {
         readlnOrNull()
     }
 
-    /** Spec 0233 -- every card asked resolves, with Forge's words for it. */
+    /** Every card asked resolves, with Forge's words for it. */
     private fun words(
         firstNotFound: Boolean = false,
         category: String = "CREATURE",

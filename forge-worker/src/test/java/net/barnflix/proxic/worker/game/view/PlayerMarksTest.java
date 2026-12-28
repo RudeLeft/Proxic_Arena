@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec 0086 -- where floating mana came from, extra turns and completed dungeons, as sent. */
+/** Where floating mana came from, extra turns and completed dungeons, as sent. */
 class PlayerMarksTest {
 
     @Test
@@ -45,7 +45,7 @@ class PlayerMarksTest {
         assertEquals("Extra turn: this is Alice's turn again.", ReportWords.extraTurnWords("Alice"));
         assertEquals("Extra turn: this is your turn again.", ReportWords.extraTurnWords(null));
         // reader, actor (whose turn), subject, chooser (who played the card).
-        // Amendment 4 (owner 2026-11-15): Alice's Time Warp -- Bob's window, not hers.
+        // The owner's choice: Alice's Time Warp -- Bob's window, not hers.
         assertFalse(ReportWords.tells(ActionReports.Kind.EXTRA_TURN, "alice", "alice", "alice", "alice"));
         assertTrue(ReportWords.tells(ActionReports.Kind.EXTRA_TURN, "bob", "alice", "alice", "alice"));
         // A turn Alice gave Bob: Bob is told, Alice (who played it) is not.

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * The Phase 8 record cannot drift from the code -- PHASE_08 P8-A, P8-B.
+ * The Phase 8 record cannot drift from the code.
  *
  * The record (forge-questions.tsv) is a row per question Forge's
  * PlayerController can put to a player, and per cost kind its cost
@@ -114,7 +114,7 @@ class ForgeQuestionRecordTest {
         return rows;
     }
 
-    /** P8-A: a row for every entry, and no row for an entry Forge does not have. */
+    /** A row for every entry, and no row for an entry Forge does not have. */
     @Test
     void everyForgeQuestionHasARow() throws Exception {
         Map<String, String> entries = entries();
@@ -130,7 +130,7 @@ class ForgeQuestionRecordTest {
         }
     }
 
-    /** P8-B: the record never claims more, or less, than the code does. */
+    /** The record never claims more, or less, than the code does. */
     @Test
     void everyStatusIsWhatTheCodeDoes() throws Exception {
         Map<String, String> entries = entries();

@@ -1,13 +1,13 @@
-// Spec 0140 -- page fixes after 1.81.0.
+// Page fixes after 1.81.0.
 //
-// F-0140-A: no page outside the game draws a page sub-line (`.pa-page-sub`)
+// No page outside the game draws a page sub-line (`.pa-page-sub`)
 // or a panel note (`.pa-panel-note`), other than the chat's unread count.
 // Every page file (everything but battlefield/, the game screen) is read, so
 // a line cannot come back in a new place unseen. The browser half is in
 // e2e/pages0140.spec.ts.
 //
-// The other acceptance tests are with their pages: F-0140-B hall0134,
-// F-0140-C lobby0133 and account0138, F-0140-D and E depot0137.
+// The other acceptance tests are with their pages: hall0134,
+// lobby0133 and account0138, depot0137.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -25,7 +25,7 @@ const PAGE_FILES = readdirSync(here, { recursive: true, encoding: "utf8" })
 /** The one panel note allowed, and why: a notice, not explanation. */
 const ALLOWED_NOTE = `<span className="pa-panel-note pa-chat-unread">`;
 
-describe("F-0140-A: titles stand alone on every page outside the game", () => {
+describe("titles stand alone on every page outside the game", () => {
   it("reads the pages it should (the Lobby, Hall, Deck Depot, Account, Admin, /status)", () => {
     for (const page of [
       "lobby/LobbyPage.tsx",

@@ -33,7 +33,7 @@ public final class OneChoice {
      * cannot continue until one is chosen, so no pass is offered.
      *
      * Forge's own human path decides when it is a real choice and
-     * this ports it, card numbers aside (Phase 9 Amendment 20, in
+     * this ports it, card numbers aside (in
      * chooseReplacement): one option is not a choice, and
      * neither is a list whose entries all read the same — that is
      * the same effect reached more than once, and asking would be
@@ -43,7 +43,7 @@ public final class OneChoice {
     public forge.game.replacement.ReplacementEffect chooseSingleReplacementEffect(
             List<forge.game.replacement.ReplacementEffect> possible) {
         forge.game.replacement.ReplacementEffect chosen = chooseReplacement(possible);
-        // Spec 0080 -- a prevention chosen: the damage it is about to stop is noted.
+        // A prevention chosen: the damage it is about to stop is noted.
         try {
             seat.host.movesWatch.replacementChosen(chosen);
         } catch (RuntimeException e) {
@@ -61,7 +61,7 @@ public final class OneChoice {
         if (possible.size() == 1) {
             return first;
         }
-        // Phase 9 Amendment 20: "the same" means the same words, without
+        // "the same" means the same words, without
         // Forge's card numbers -- two Leylines of the Void read "Leyline of
         // the Void (37) - ..." and "(10) - ...", and were asked.
         String firstText = withoutCardNumbers(String.valueOf(first));
@@ -71,8 +71,8 @@ public final class OneChoice {
             sameNotAsked(possible);
             return first;
         }
-        // Spec 0258 item 16 (Decision 125, RULES_COVERAGE "answered without
-        // asking") -- a battle entering: its protector and its defense
+        // The owner's choice (RULES_COVERAGE "answered without
+        // asking"): a battle entering: its protector and its defense
         // counters both happen whichever goes first, so the order is not
         // asked. Only this pair; any other "which first" still asks.
         forge.game.replacement.ReplacementEffect protector = battleProtectorOfPair(possible);
@@ -86,7 +86,7 @@ public final class OneChoice {
         for (forge.game.replacement.ReplacementEffect effect : possible) {
             String id = "replacement:" + byId.size();
             byId.put(id, effect);
-            // Spec 0113 (W1-185, W1-255) -- "Leyline of the Void: If a card would ...".
+            // "Leyline of the Void: If a card would ...".
             labels.put(id, withoutCardNumbers(String.valueOf(effect)).replaceFirst(" - ", ": "));
         }
 
@@ -113,7 +113,7 @@ public final class OneChoice {
     }
 
     /**
-     * Spec 0258 item 16 -- the protector of a battle entering (Invasion of
+     * The protector of a battle entering (Invasion of
      * Zendikar), when the only two effects are that battle's own: choosing
      * its protector and entering with its defense counters; else null.
      */
@@ -146,8 +146,8 @@ public final class OneChoice {
     }
 
     /**
-     * Phase 9 Amendment 20 -- identical choices are not asked. Spec 0083
-     * (17, owner): nor told -- the grey "they do the same thing here, so the
+     * Identical choices are not asked.
+     * The owner's choice: nor told -- the grey "they do the same thing here, so the
      * order doesn't matter" notice is gone; the card's own move shows what
      * happened, and the effects' permanents pulse gold (Causes#pulseFor).
      */
@@ -160,7 +160,7 @@ public final class OneChoice {
     }
 
     /**
-     * Which KIND of counter — PHASE_06 §6.50, FORGE-RULE.
+     * Which KIND of counter §6.50, FORGE-RULE.
      *
      * Reached by cards that put, move or remove a counter without
      * naming which one, and it is a real decision with real
@@ -202,12 +202,12 @@ public final class OneChoice {
                 new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (forge.game.card.CounterType type : options) {
-            // §6.46 — typed, like every other object id. A counter
+            // Typed, like every other object id. A counter
             // name is not a number, but the prefix is what tells a
             // client what it is answering about.
             String id = "counter:" + type.getName();
             byId.put(id, type);
-            // Spec 0113 (W1-186, W1-256) -- "+1/+1 counter", "charge counter", never "Blood_token".
+            // "+1/+1 counter", "charge counter", never "Blood_token".
             labels.put(id, PlainWords.counterName(type.getName()) + " counter");
         }
 
@@ -219,7 +219,7 @@ public final class OneChoice {
                             "chooseCounterType",
                             new java.util.ArrayList<>(byId.keySet()),
                             true,
-                            // Phase 9 Amendment 20: without Forge's card numbers.
+                            // Without Forge's card numbers.
                             withoutCardNumbers(prompt),
                             pending -> seat.host.publishDecision(pending, labels));
             forge.game.card.CounterType chosen = byId.get(choice);
@@ -248,7 +248,7 @@ public final class OneChoice {
             return first;
         }
         java.util.List<String> texts = new java.util.ArrayList<>();
-        // Spec 0113 (W1-196, W1-261) -- the card by its name, never Card.toString's "(12)".
+        // The card by its name, never Card.toString's "(12)".
         possible.forEach(st -> texts.add(CardNames.nameFor(st.getHostCard(), player.getView()) + " · "
                 + withoutCardNumbers(String.valueOf(st))));
         int picked = seat.askIndex("chooseSingleStaticAbility", texts, true, "Which applies first?");
@@ -258,11 +258,11 @@ public final class OneChoice {
     /**
      * One ability out of several Forge offers for an effect -- which
      * room of a dungeon to enter next. Forge's human controller does
-     * not ask fewer than two; here one is asked too (spec 0104), none is not.
+     * not ask fewer than two; here one is asked too, none is not.
      */
     public SpellAbility chooseSingleSpellForEffect(
             java.util.List<SpellAbility> spells, SpellAbility sa, String title, java.util.Map<String, Object> params) {
-        // Spec 0104 (owner, Q1 A) -- one is asked too (a dungeon's only next
+        // The owner's choice: one is asked too (a dungeon's only next
         // room, the one spell to copy); none is still no question.
         if (spells.isEmpty()) {
             return null;
@@ -284,7 +284,7 @@ public final class OneChoice {
         java.util.List<SpellAbility> remaining = new java.util.ArrayList<>(spells);
         java.util.List<SpellAbility> chosen = new java.util.ArrayList<>();
         while (chosen.size() < num && !remaining.isEmpty()) {
-            // Spec 0104 (owner, Q1 A) -- asked when one remains, or when all
+            // The owner's choice: asked when one remains, or when all
             // the remaining must be taken: each is seen and clicked.
             int picked = seat.askIndex("chooseSpellAbilitiesForEffect", PlayLines.describe(remaining), true, title);
             chosen.add(remaining.remove(Math.max(picked, 0)));
@@ -293,7 +293,7 @@ public final class OneChoice {
     }
 
     /**
-     * Spec 0104 -- a choice from another player's hand shows the whole hand
+     * A choice from another player's hand shows the whole hand
      * the chooser was shown, not only the cards it allows: [showing] (the
      * candidates) gains the other cards of that hand Forge showed this
      * player -- revealed to them (SeenHands, from MatchController#reveal)
@@ -313,7 +313,7 @@ public final class OneChoice {
         java.util.Set<Integer> inReveal = new java.util.HashSet<>();
         if (delayedReveal != null && delayedReveal.getCards() != null) {
             delayedReveal.getCards().forEach(view -> inReveal.add(view.getId()));
-            // Spec 0245 -- shown to this seat with the question: a look at that hand like any other.
+            // Shown to this seat with the question: a look at that hand like any other.
             if (owner != player && delayedReveal.getZone().contains(forge.game.zone.ZoneType.Hand)) {
                 seat.host.seenCards.seenInHand(seat.actedForSeat, new java.util.ArrayList<>(inReveal));
             }
@@ -336,9 +336,9 @@ public final class OneChoice {
         }
     }
 
-    /** Spec 0104 -- whether this choice is asked in the effect's own words ({@link #choicePrompt}) rather than Forge's title. */
+    /** Whether this choice is asked in the effect's own words ({@link #choicePrompt}) rather than Forge's title. */
     static boolean choiceInCardWords(SpellAbility sa) {
-        // Spec 0104 -- where Forge's own title is generic ("Select a card from
+        // Where Forge's own title is generic ("Select a card from
         // Bob's hand", "Choose a card"): a card moved between zones, a card or
         // a player chosen. Elsewhere Forge's title already names the choice
         // ("Choose your Ring-bearer"; the effect's words, "The Ring tempts
@@ -353,7 +353,7 @@ public final class OneChoice {
     }
 
     /**
-     * Spec 0104 -- what a card or player is chosen FOR, in the effect's own
+     * What a card or player is chosen FOR, in the effect's own
      * words: the ability's description (a sub-ability's own, else its
      * spell's), a trigger's text. Built like {@link #targetPrompt} but
      * whole: Divine Reckoning's "Each player chooses a creature they
@@ -398,7 +398,7 @@ public final class OneChoice {
     }
 
     /**
-     * Phase 9 Amendment 20 -- a dungeon's rooms from its card text ("Cave
+     * A dungeon's rooms from its card text ("Cave
      * Entrance -- Scry 1. (Leads to: Goblin Lair, Mine Tunnels)" a line
      * each): name, words, where it leads. Null when the text isn't a
      * dungeon's.
@@ -437,8 +437,7 @@ public final class OneChoice {
     }
 
     /**
-     * Searching a library, a graveyard or an exile pile — §6.42,
-     * §6.44, §6.50.
+     * Searching a library, a graveyard or an exile pile
      *
      * Rampant Growth finds a basic land; a tutor finds anything.
      * FORGE builds the list: it has already applied the effect's
@@ -474,14 +473,14 @@ public final class OneChoice {
     }
 
     /**
-     * Spec 0214 (Phase 12 Decision 88) -- a card of this player's reached
+     * The owner's choice: a card of this player's reached
      * outside the game (CR 400.11a: the sideboard) and the engine offers
      * nothing to choose, because this deck has no sideboard or none it may take
-     * (spec 0215: a sideboard is optional): Burning Wish and Cunning Wish, Research (a search from
+     * (a sideboard is optional): Burning Wish and Cunning Wish, Research (a search from
      * [zones] Sideboard), Mountain Mover's trigger, Wizened Arbiter's
      * "reveal a white card you own from outside the game" (a choice from
      * ChoiceZone Sideboard). The player is told why, in the standard report
-     * window, about their own card (Decision 59, "say why"; spec 0124's
+     * window, about their own card (the owner's choice: "say why"; spec 0124's
      * ante report is the same kind of report). Nothing in the game changes:
      * the engine resolves the card exactly as before. Only when the offer is
      * empty -- a learn (Lesson or
@@ -489,14 +488,14 @@ public final class OneChoice {
      */
     void foundNothingOutside(
             SpellAbility sa, java.util.Collection<forge.game.zone.ZoneType> zones, java.util.Collection<?> offered) {
-        // Spec 0215 (Phase 12 Decision 90) -- a deck may have a sideboard now:
+        // The owner's choice: a deck may have a sideboard now:
         // an empty offer from one says no card in it fits (GameHost#foundNothing
         // picks the words); a deck with none keeps spec 0214's sentence.
         if (sa == null || offered == null || !offered.isEmpty() || zones == null
                 || !zones.contains(forge.game.zone.ZoneType.Sideboard)) {
             return;
         }
-        // Spec 0236 (FOUND-NOTHING, AGENT-SIDEBOARD) -- only of this player's own
+        // (FOUND-NOTHING, AGENT-SIDEBOARD) only of this player's own
         // look outside the game. Not the second step, where a player chooses
         // among the cards just found (Turtles Forever, Extrapolate the
         // Impossible: "An opponent chooses ..."), and not while another player
@@ -509,7 +508,7 @@ public final class OneChoice {
     }
 
     /**
-     * Spec 0236 (AGENT-SIDEBOARD) -- a card outside the game while somebody
+     * (AGENT-SIDEBOARD) a card outside the game while somebody
      * else answers for this player (Opposition Agent, Mindslaver): only the
      * player themself may see it (CR 724.4), so it is never offered, named or
      * shown to the one who controls them.
@@ -520,7 +519,7 @@ public final class OneChoice {
     }
 
     /**
-     * Choose one thing for an effect — §6.90, §6.93.
+     * Choose one thing for an effect
      *
      * The generic chooser, and the one most effects end up in:
      * "sacrifice a creature", "exile a card", "choose a player".
@@ -531,7 +530,7 @@ public final class OneChoice {
      * An empty list is no choice, as in Forge's own human
      * controller. Forge's other short-circuit -- a single candidate
      * you are REQUIRED to pick, taken without asking -- is not ported
-     * (spec 0104, Q1 A): it is asked like any other choice, except
+     * : it is asked like any other choice, except
      * Forge's "Chooser:" step offering this player alone (see
      * chooseOne) and a token's only defender (onlyDefenderForAToken).
      *
@@ -552,12 +551,12 @@ public final class OneChoice {
         if (onlyDefenderForAToken(optionList, isOptional, params)) {
             return optionList.get(0);
         }
-        // Spec 0104 -- Forge's own question: asked in the card's words.
+        // Forge's own question: asked in the card's words.
         return chooseOne(optionList, delayedReveal, sa, title, isOptional, true);
     }
 
     /**
-     * Spec 0256 item 6 (Phase 12 Decision 123) -- the one exception to spec
+     * The owner's choice: the one exception to spec
      * 0104: a token entering attacking (Hero of Bladehold's Soldiers) with one
      * possible defender attacks it, unasked. Forge names the token entering
      * combat as the question's "Attacker" (SpellAbilityEffect.addToCombat); a
@@ -575,7 +574,7 @@ public final class OneChoice {
 
     /**
      * One card or player for an effect. [cardWords]: the prompt is the
-     * effect's own description (spec 0104, {@link #choicePrompt}), Forge's
+     * effect's own description ({@link #choicePrompt}), Forge's
      * [title] only when it has none; false for a question this file words
      * itself (a vote, assist).
      */
@@ -591,7 +590,7 @@ public final class OneChoice {
         }
         java.util.List<T> candidates = new java.util.ArrayList<>();
         optionList.forEach(candidates::add);
-        // Spec 0206 (Gate 9 G9-B2-D02) -- the engine's source chooser
+        // (Gate 9 G9-B2-D02) the engine's source chooser
         // (ChooseSourceEffect: Harm's Way, the Circles of Protection) puts its
         // list's section headings in as fake cards ("--PERMANENTS:--"), which
         // it never accepts as an answer (it asks again). They are never
@@ -620,7 +619,7 @@ public final class OneChoice {
         String asked = words == null ? title : words;
         String prompt = context.isEmpty() ? asked : asked + " " + context;
 
-        // Spec 0104 (owner, Q1 A) -- a required choice with ONE candidate
+        // The owner's choice: a required choice with ONE candidate
         // is asked like any other: Appetite for Brains with one card of
         // mana value 4 or more in Bob's hand used to be picked for Alice,
         // unseen, while Thoughtseize and the edicts always asked. The rules
@@ -628,12 +627,12 @@ public final class OneChoice {
         // one: Forge's own "Chooser:" step (ChangeZoneEffect, an effect's
         // `Chooser$ You`) offers this player alone, before the real choice.
         // That is the card saying who chooses, not a choice the card gives;
-        // the approved flow is one click, on the card (spec 0104, item 1).
+        // the approved flow is one click, on the card.
         if (!isOptional && candidates.size() == 1 && candidates.get(0) == player
                 && sa != null && sa.hasParam("Chooser")) {
             return candidates.get(0);
         }
-        // Spec 0258 item 18 (Decision 125) -- the same for the player who
+        // The owner's choice: the same for the player who
         // splits or chooses the piles (Fact or Fiction's `Separator$
         // Opponent`, a TwoPiles `Chooser$`): with one player it could be, the
         // card has said who, and Forge's "Chooser:" is not asked. The
@@ -644,7 +643,7 @@ public final class OneChoice {
                 && (sa.hasParam("Separator") || sa.hasParam("Chooser"))) {
             return candidates.get(0);
         }
-        // Spec 0169 (B5) -- the same thing asked twice: Forge's attach effect
+        // The same thing asked twice: Forge's attach effect
         // asks "which one" over the target the player has already clicked
         // (Bonesplitter's equip: "Attach to a creature you control", then a
         // second bubble with nothing to offer). The first click is the answer.
@@ -655,7 +654,7 @@ public final class OneChoice {
         java.util.LinkedHashMap<String, T> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (T candidate : candidates) {
-            // §6.46 — typed, because a card id and a player id
+            // Typed, because a card id and a player id
             // share a number space.
             String id = (candidate instanceof forge.game.card.Card card)
                     ? "card:" + card.getId()
@@ -663,18 +662,18 @@ public final class OneChoice {
             byId.put(id, candidate);
             // The name as this player sees it. Forge's toString adds its
             // internal number ("Island (69)"), which a search showed on
-            // every button (Phase 9 W-09, rule 2).
+            // every button (rule 2).
             labels.put(id, candidate instanceof forge.game.card.Card card
                     ? CardNames.nameFor(card, player.getView())
                     : String.valueOf(candidate));
         }
 
-        // Phase 9 W-09 -- a search, the top few, another player's hand:
+        // A search, the top few, another player's hand:
         // the cards as pictures in the tray.
         String zone = seat.looking.zoneToShow(candidates);
         java.util.List<forge.game.card.Card> showing = Looking.cardsAmong(candidates);
         com.google.gson.JsonObject how = zone == null ? null : MatchController.layout("zone", zone);
-        // Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
+        // The owner's choice: the engine's companion choice
         // before the opening hands (Player#assignCompanion: CompanionChoose):
         // the page asks "Lurrus can be your companion" (Use / Not this game).
         if (how != null && sa != null && sa.getApi() == forge.game.ability.ApiType.CompanionChoose) {
@@ -713,18 +712,18 @@ public final class OneChoice {
         }
     }
 
-    /** Spec 0206 -- one of the engine's list headings, a fake card named "--...". */
+    /** One of the engine's list headings, a fake card named "--...". */
     static boolean isListHeading(Object candidate) {
         return candidate instanceof forge.game.card.Card card && card.getName() != null
                 && card.getName().startsWith("--");
     }
 
     /**
-     * Spec 0169 (B5) -- a required choice whose one candidate is a target this
+     * A required choice whose one candidate is a target this
      * very ability already holds (the player clicked it for "Attach to a
      * creature you control"; Forge's AttachEffect then asks over its own
      * targets): answered by that click. Anything else is asked as before
-     * (spec 0104, Q1 A): a choice from a hand, an edict, an optional one, a
+     * : a choice from a hand, an edict, an optional one, a
      * candidate the ability did not target.
      */
     static boolean answeredByTheTargetClick(SpellAbility sa, java.util.List<?> candidates, boolean isOptional) {

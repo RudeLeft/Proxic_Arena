@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0278 (Phase 13 step 8, Decision 154, Canvas 80) -- decklists in and
+// The owner's choice: decklists in and
 // out: a file's text read as the Windows app's read_deck_text reads it (its
 // _encodings_check, ported), the downloaded file written in one style
-// (Decision 154 Q4 A), and the From a list window against a stand-in server
+// (the owner's choice), and the From a list window against a stand-in server
 // with the canvas's Rakdos Goblins list: the live reading's words, the marks
 // on the box's lines, Upload, a dropped file, and Make the deck. The list
 // itself is read on the server (CardSearchTest holds the reader's ports).
@@ -34,7 +34,7 @@ const utf16 = (text: string, bigEnd: boolean) => {
   return out;
 };
 
-describe("spec 0278: a decklist file's text (Windows read_deck_text)", () => {
+describe("a decklist file's text (Windows read_deck_text)", () => {
   const body = "// Burn (modern)\n\n4 Lim-D\u00fbl's Vault\n";
 
   it("reads UTF-8, a byte-order mark, UTF-16 either way round, and Windows-1252", () => {
@@ -54,7 +54,7 @@ describe("spec 0278: a decklist file's text (Windows read_deck_text)", () => {
   });
 });
 
-describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
+describe("the downloaded file", () => {
   const line = (
     quantity: number,
     cardName: string,
@@ -92,7 +92,7 @@ describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
     ]);
   });
 
-  it("writes no empty heading but Deck, and a line with no printing by its name; the format in brackets (spec 0292)", () => {
+  it("writes no empty heading but Deck, and a line with no printing by its name; the format in brackets", () => {
     const text = deckToText("Lands", "modern", [
       { line: { quantity: 20, cardName: "Mountain" }, section: null },
     ]);
@@ -108,7 +108,7 @@ describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
   });
 });
 
-describe("spec 0287: the .json download, the Windows app's Export JSON", () => {
+describe("the .json download, the Windows app's Export JSON", () => {
   it("has each card's facts by the Windows app's names, the counts, and the main deck's stats", () => {
     const guide = {
       id: "p1",
@@ -251,7 +251,7 @@ function readOf(text: string): ReadList {
   };
 }
 
-describe("spec 0278: what a read list makes", () => {
+describe("what a read list makes", () => {
   it("counts the cards found and asked for, and makes each printing one line", () => {
     const list = readOf(LIST);
     expect(counts(list)).toEqual({ main: 56, mainAsked: 60, side: 3, sideAsked: 3 });
@@ -342,7 +342,7 @@ async function paste(text: string) {
   await wait(300);
 }
 
-describe("spec 0278: the From a list window", () => {
+describe("the From a list window", () => {
   it("reads the list as Pat goes and names every slip, swap and skipped section", async () => {
     render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the Deck" }).disabled).toBe(

@@ -1,5 +1,4 @@
-// Spec 0177 (Phase 12 Standard 4 item 4, Decision 38: "a: orange damage gem")
-// -- damage dealt by clicking. Combat damage among blockers (and, with
+// The owner's choice ("a: orange damage gem"): damage dealt by clicking. Combat damage among blockers (and, with
 // trample, the player) and damage divided as you choose (Arc Lightning):
 // the window points at the attacker or the spell and says "Assign 3 damage"
 // / "Divide 3 damage" with what is left; each click on a blocker, a target
@@ -34,7 +33,7 @@ export interface Dealing {
   targets: DealTarget[];
   /** Combat: what is attacked ("player:N", or "card:N") when it may take any (trample / divides). */
   player: string | null;
-  /** Spec 0239 -- [player] is the planeswalker or battle attacked, by this name. */
+  /** [player] is the planeswalker or battle attacked, by this name. */
   past?: string;
   trample: boolean;
   divides: boolean;
@@ -62,7 +61,7 @@ export function dealingOf(decision: Decision | null | undefined, board: Snapshot
     const givenPlayer = soFar(decision.options.find((o) => o.actionId === DAMAGE_TO_PLAYER)?.label);
     const total = fight.damage - given.reduce((a, b) => a + b, 0) - givenPlayer;
     const defender = board.players.find((p) => p.seat !== board.seat);
-    // Spec 0239 (G18) -- what is past the blockers goes to what it attacks: a
+    // What is past the blockers goes to what it attacks: a
     // planeswalker or battle, not its player (CR 702.19b). One that tramples over
     // planeswalkers has it among its targets, and the player after it.
     const attacked = board.combat?.attackers.find((a) => a.id === fight.attacker)?.target;

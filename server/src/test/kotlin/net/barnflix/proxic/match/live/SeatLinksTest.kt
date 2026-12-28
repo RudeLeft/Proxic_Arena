@@ -24,8 +24,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0120 -- the hard pause on the server: who is connected (F-0120-A),
- * the refusal and its race (F-0120-B), the resume rule (F-0120-C), the away
+ * The hard pause on the server: who is connected,
+ * the refusal and its race, the resume rule, the away
  * clock and the budget, and what the pages and the worker are told.
  */
 class SeatLinksTest {
@@ -44,7 +44,7 @@ class SeatLinksTest {
         return t
     }
 
-    // ---- F-0120-A: connected, dropped, two tabs, the budget, the away clock
+    // ---- connected, dropped, two tabs, the budget, the away clock
 
     @Test
     fun `a clean close drops at once and pauses, a seat that never connected never drops`() {
@@ -114,7 +114,7 @@ class SeatLinksTest {
         assertEquals(listOf(2), conceded)
     }
 
-    // ---- F-0120-C: the resume rule
+    // ---- the resume rule
 
     @Test
     fun `the game goes on 2 s after the returning page caught up, not before`() {
@@ -189,7 +189,7 @@ class SeatLinksTest {
         assertTrue(links.tick().isNotEmpty())
     }
 
-    // ---- F-0120-B: the refusal, first, and the race
+    // ---- the refusal, first, and the race
 
     @Test
     fun `while paused every answer is refused with PAUSED, before anything else`() {
@@ -375,7 +375,7 @@ class SeatLinksTest {
         assertEquals(listOf(true, true, true), tries, "taken: not again")
     }
 
-    /** F-0241-D (C29) -- one game whose look fails keeps no other game paused. */
+    /** One game whose look fails keeps no other game paused. */
     @Test
     fun `a game whose look fails does not hold up the other paused games, and is tried again`() {
         val pauses = MatchPauses({ emptyList() }, { now }, ticker = null, gone = { false })

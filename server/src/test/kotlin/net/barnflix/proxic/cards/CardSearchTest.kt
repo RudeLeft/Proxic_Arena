@@ -50,9 +50,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0273 (P13-04) -- the Deck Builder's search file: what it carries, that
+ * (P13-04) the Deck Builder's search file: what it carries, that
  * it is made once per card list update with the update in its address, the
- * engine's playable names, and its routes (every signed-in player since Gate A, Decision 158).
+ * engine's playable names, and its routes (every signed-in player since Gate A; the owner's choice).
  */
 class CardSearchTest {
     private val pool = CardFixtures.text("deck-rules-pool.json")
@@ -132,7 +132,7 @@ class CardSearchTest {
     }
 
     @Test
-    fun `spec 0287 -- every printing carries Scryfall's status in every format, the well-known formats first`() {
+    fun `every printing carries Scryfall's status in every format, the well-known formats first`() {
         val file = Json.parseToJsonElement(fileOf()).jsonObject
 
         fun JsonObject.texts(key: String) = getValue(key).jsonArray.map { it.jsonPrimitive.content }
@@ -305,7 +305,7 @@ class CardSearchTest {
             assertEquals(listOf("gzip"), served.headers.getAll(HttpHeaders.ContentEncoding))
             assertEquals("private, max-age=31536000, immutable", served.headers[HttpHeaders.CacheControl])
             val text = unzip(served.readRawBytes())
-            // Spec 0274: the address also says the file's size unzipped (the page's "how much has arrived").
+            // The address also says the file's size unzipped (the page's "how much has arrived").
             assertEquals(
                 text.toByteArray().size.toLong(),
                 Json
@@ -404,7 +404,7 @@ class CardSearchTest {
                     "2 main cma 293",
                     // A two-faced card by its front face.
                     "1 main chk 153",
-                    // Spec 0292: a digital-only card needs no set (Azorius Charm is Arena-only here).
+                    // A digital-only card needs no set (Azorius Charm is Arena-only here).
                     "1 main pio 205",
                     "1 main pio 205",
                     // A set the list lacks: the line as a name.
@@ -412,7 +412,7 @@ class CardSearchTest {
                 ),
                 lines,
             )
-            // Spec 0274 -- the printings window: every printing of the exact name, newest first, with its facts.
+            // The printings window: every printing of the exact name, newest first, with its facts.
             assertEquals(HttpStatusCode.OK, printings(pat, "Island").status)
             assertEquals(HttpStatusCode.NotFound, printings(ada, "Not A Card").status)
             val window = Json.parseToJsonElement(printings(ada, "island").bodyAsText()).jsonObject
@@ -437,7 +437,7 @@ class CardSearchTest {
             assertTrue(shown.none { it["backFace"]!!.jsonPrimitive.content == "true" })
 
             // A heading is not a card.
-            // Spec 0278: each named as it was typed, with its place in the list.
+            // Each named as it was typed, with its place in the list.
             assertEquals(
                 listOf("11 1 Not A Card side"),
                 list["notFound"]!!.jsonArray.map {
@@ -492,7 +492,7 @@ class CardSearchTest {
     }
 
     /**
-     * Spec 0278 -- the Windows app's reader tests (tests/test_deck_architecture.py
+     * The Windows app's reader tests (tests/test_deck_architecture.py
      * _encodings_check, _paren_printing_check, the domain check's sections,
      * tolerant and bare lists; tests/test_open_deck_printings_shared.py's
      * token check), ported over the test cards, and what Arena adds: the
@@ -578,7 +578,7 @@ class CardSearchTest {
             )
             assertEquals(listOf("3 Not A Card", "Not A Card Either"), missing(bare))
 
-            // Spec 0292: a format in brackets after the deck's name is read, by Scryfall's word or by its name.
+            // A format in brackets after the deck's name is read, by Scryfall's word or by its name.
             suspend fun formatOf(first: String) =
                 readList(ada, "// $first\n4 Island")["format"]
                     ?.takeUnless { it is JsonNull }

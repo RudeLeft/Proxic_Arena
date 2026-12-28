@@ -1,7 +1,7 @@
-// Spec 0258 item 6 (Decision 125, Canvas 57 S13 C) -- graveyard targets stand
+// The owner's choice: graveyard targets stand
 // beside the spell at table-card size, inside the space the readable spell
 // card takes (so nothing new is covered), the spell stepped down to 1.5 at
-// that space's top. F-0258-S.
+// that space's top. .
 
 import { describe, expect, it } from "vitest";
 import {
@@ -22,7 +22,7 @@ const inside = (a: Box, r: Box) =>
   a.x + a.w <= r.x + r.w + 1e-6 &&
   a.y + a.h <= r.y + r.h + 1e-6;
 
-describe("F-0258-S · item 6: graveyard targets with the spell", () => {
+describe("graveyard targets with the spell", () => {
   for (const [width, height] of [
     [1920, 1080],
     [2560, 1440],

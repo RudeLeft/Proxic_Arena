@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0272 (Phase 13 step 3, Decision 149) -- the Deck Builder's placeholder
+// The owner's choice: the Deck Builder's placeholder
 // page against a stand-in server: the "Saved" line through a change, a failed
 // save and its retry; "changed since"; the greyed button and its waiting
 // lines; a refusal's lines under the button; the Update window and its note.
@@ -12,7 +12,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeckBuilderPage from "./DeckBuilderPage";
 
-// Spec 0274 -- the page's search runs in a worker the test browser does not
+// The page's search runs in a worker the test browser does not
 // have; these checks are about the deck column, so the card list stays loading.
 vi.mock("../search/client", () => ({
   SearchClient: class {
@@ -85,7 +85,7 @@ beforeEach(() => {
         return reply({ revision: body.revision + 1, changed: shown.changed, waits: shown.waits });
       }
       if (url.endsWith("/put")) return putAnswer();
-      // Spec 0275: the deck column's check.
+      // The deck column's check.
       if (url.endsWith("/check")) {
         asked.push(JSON.parse(init?.body as string) as { tokens: unknown[] });
         return reply(checked);
@@ -105,7 +105,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-/** Spec 0294: the deck checks asked for, and the printings a token has. */
+/** The deck checks asked for, and the printings a token has. */
 let asked: { tokens: unknown[] }[] = [];
 let tokenFails = false;
 const tokenPrintings = (url: string) => ({
@@ -131,7 +131,7 @@ const tokenPrintings = (url: string) => ({
 const NOTHING = { checked: true, reasons: [], cards: [], sideboardLeftOut: false, brought: [] };
 let checked: object = NOTHING;
 
-/** Spec 0275: a line's buttons show while it is pointed at. */
+/** A line's buttons show while it is pointed at. */
 const point = (name: string) =>
   fireEvent.mouseEnter(screen.getByText(name).closest(".pa-builder-line")!);
 
@@ -145,7 +145,7 @@ const open = async () => {
 };
 const text = () => document.body.textContent ?? "";
 
-describe("spec 0272: the Saved line", () => {
+describe("the Saved line", () => {
   it("says Saving… after a change, Saved once the server has the list", async () => {
     await open();
     expect(text()).toContain("Saved");
@@ -184,7 +184,7 @@ describe("spec 0272: the Saved line", () => {
   });
 });
 
-describe("spec 0272: changed since, waiting and refusals", () => {
+describe("changed since, waiting and refusals", () => {
   it("counts the cards changed in words, none when nothing differs", () => {
     expect(changedLine(2)).toBe("2 cards changed since it was put in Deck Depot");
     expect(changedLine(1)).toBe("1 card changed since it was put in Deck Depot");
@@ -226,7 +226,7 @@ describe("spec 0272: changed since, waiting and refusals", () => {
   });
 });
 
-describe("spec 0272: the Update window", () => {
+describe("the Update window", () => {
   const fromDepot = { deckId: "d1", displayName: "Red Burn", wins: 12, losses: 4 };
 
   it("shows both choices and the record's note, then says what Update did", async () => {
@@ -269,7 +269,7 @@ describe("spec 0272: the Update window", () => {
   });
 });
 
-describe("spec 0294: a token's picture", () => {
+describe("a token's picture", () => {
   const goblin = { name: "Goblin", why: "Token creature, from Krenko", printingId: "t-m10" };
   const pickM13 = async () => {
     checked = { ...NOTHING, brought: [{ ...goblin, token: true }] };
@@ -311,11 +311,11 @@ describe("spec 0294: a token's picture", () => {
   });
 });
 
-// Spec 0275 (Decision 151, Canvas 78) -- the deck column: Deck Depot's groups
+// The owner's choice: the deck column: Deck Depot's groups
 // in the builder's order, each by mana value then name; the warnings under
 // Put in Deck Depot with their marks, and the same mark on the line; Main
 // count "N of 60"; a line moved to the sideboard joining the same printing there.
-describe("spec 0275: the deck column", () => {
+describe("the deck column", () => {
   const card = (category: string, cmc: number) => ({
     printingId: `p-${cmc}`,
     manaCost: "",
@@ -420,7 +420,7 @@ describe("spec 0275: the deck column", () => {
     expect(document.querySelector(".pa-builder-drawer")).toBeNull();
   });
 
-  it("spec 0287: a deck's format has its own bar, with what to fix and Commander's Game Changers", async () => {
+  it("a deck's format has its own bar, with what to fix and Commander's Game Changers", async () => {
     shown = deck({ format: { key: "commander", name: "Commander" } });
     checked = {
       ...NOTHING,
@@ -443,7 +443,7 @@ describe("spec 0275: the deck column", () => {
     expect(screen.getByText("Put in Deck Depot").closest("button")!.disabled).toBe(false);
   });
 
-  it("spec 0287: a deck for any format has no such bar", async () => {
+  it("a deck for any format has no such bar", async () => {
     await open();
     expect(text()).toContain("For Any Format");
     expect(document.querySelectorAll(".pa-builder-fold")).toHaveLength(1);

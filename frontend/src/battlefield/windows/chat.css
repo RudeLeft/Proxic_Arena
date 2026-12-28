@@ -2,7 +2,7 @@
 
 /* --- what Forge said, the chat, the end -------------------------------------------- */
 
-/* Spec 0013 — the game's own chat: the lobby chat's panel in a drawer
+/* The game's own chat: the lobby chat's panel in a drawer
    that slides in from the left. Its button is with the corner buttons (spec
    0256 item 3). */
 .gs-chat {
@@ -60,7 +60,7 @@
   }
 }
 
-/* Spec 0064 (canvas chat-1107) -- the game chat window: two tabs (Chat and
+/* (canvas chat-1107) the game chat window: two tabs (Chat and
    Play log) with unread counts, the play log, and the window undocked:
    floating on the table or popped out into its own browser window. */
 .gs-chat-floating,
@@ -118,7 +118,7 @@
   text-transform: uppercase;
   color: var(--c-slate-86);
 }
-/* Spec 0262 (Decision 128 S1 A) -- the chat's head buttons: the second button, small, their signs in the text face. */
+/* The owner's choice: the chat's head buttons: the second button, small, their signs in the text face. */
 .gs-win-btn.gs-cw-ib {
   padding: var(--space-2) var(--space-8);
   font-family: var(--pa-text);
@@ -387,7 +387,7 @@
   color: var(--c-white);
   border-bottom-color: var(--c-hover);
 }
-/* Spec 0262 (Decision 128 S1 A) -- a small second button over the log, on the chat's own ground. */
+/* The owner's choice: a small second button over the log, on the chat's own ground. */
 .gs-win-btn.gs-log-jump {
   position: absolute;
   left: 50%;

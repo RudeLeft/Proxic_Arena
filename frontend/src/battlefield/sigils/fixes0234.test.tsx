@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-// Spec 0234 (Phase 12 Decisions 101 S2 A and 102 S2 A) -- one hover note, one
+// (Phase 12 Decisions 101 S2 A and 102 S2 A) one hover note, one
 // button look.
 //
-// F-0234-A  the note: pointing shows the control's note (title and line), leaving or
+// the note: pointing shows the control's note (title and line), leaving or
 //           pressing hides it, a touch shows none, the Tab key's focus shows it and a
 //           click's does not, and it follows its words while shown.
-// F-0234-B  no browser tooltip on the game screen: every catalog drawing has no `title`,
+// no browser tooltip on the game screen: every catalog drawing has no `title`,
 //           and the places Canvas 42 listed carry the game's note with their words.
-// F-0234-C  one button look: the pages' family reads the game's own names (gold,
+// one button look: the pages' family reads the game's own names (gold,
 //           8 px corners, the white ring, the outlined second, its letter spacing),
 //           keeps its two sizes; the game chat uses the game's buttons; the leftover
 //           rules are gone.
@@ -84,7 +84,7 @@ const point = (el: Element, type = "mouse") =>
     fireEvent.pointerOver(el, { pointerType: type });
   });
 
-describe("F-0234-A · the game's note on a control", () => {
+describe("the game's note on a control", () => {
   it("pointing shows the title and the line in the sigils' note window; leaving hides it", () => {
     const s = screen();
     expect(s.note()).toBeNull();
@@ -149,7 +149,7 @@ describe("F-0234-A · the game's note on a control", () => {
     expect(s.note()!.querySelector(".bf-sigil-note-words > span")!.textContent).toBe("4 cards.");
   });
 
-  it("counts as the game writes them (Decision 102): no cards, one card, 12 cards", () => {
+  it("counts as the game writes them: no cards, one card, 12 cards", () => {
     expect(countNote(0, "card")).toBe("No cards");
     expect(countNote(1, "card")).toBe("One card");
     expect(countNote(12, "card")).toBe("12 cards");
@@ -161,7 +161,7 @@ describe("F-0234-A · the game's note on a control", () => {
   });
 });
 
-describe("F-0234-B · no browser tooltip on the game screen", () => {
+describe("no browser tooltip on the game screen", () => {
   it("no catalog drawing has a title; the noted pieces carry the game's note", async () => {
     const c = render(
       <MemoryRouter initialEntries={["/dev/catalog?all=1"]}>
@@ -220,7 +220,7 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
   });
 });
 
-describe("F-0234-C · one button look on the pages and in the game chat", () => {
+describe("one button look on the pages and in the game chat", () => {
   const base = read("shell/base.css");
   const game = gameText("game.css").replace(/\r\n/g, "\n");
   const win = rule(game, ".gs-win-btn");

@@ -38,8 +38,8 @@ import kotlin.test.assertTrue
 /**
  * Spec 0154 on the Admin page, through the real server, started from a
  * database as a live server held it before V045: an account without an
- * email (spec 0246); an administrator's email change (decision 3)
- * and the uniqueness of emails and display names (decision 1).
+ * email; an administrator's email change (the owner's choice)
+ * and the uniqueness of emails and display names (the owner's choice).
  */
 class AdminEmailSignInTest {
     private var container: FreshDatabase? = null

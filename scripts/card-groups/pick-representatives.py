@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9 -- pick each behaviour group's representative card and its spot checks.
+"""Pick each behaviour group's representative card and its spot checks.
 
     python -I -X utf8 scripts/card-groups/pick-representatives.py [--batch N] [--write] [--force]
     python -I -X utf8 scripts/card-groups/pick-representatives.py --self-test

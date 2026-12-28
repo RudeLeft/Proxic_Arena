@@ -1,4 +1,4 @@
-// A List heading's filter -- spec 0286 (Decision 163 Q1 A, Canvas 86): the
+// A List heading's filter (the owner's choice): the
 // small window the heading's arrow opens. The two sort buttons, then a
 // smallest and a biggest for numbers, a box to type in for words, ticks for
 // the rest. It works as it is changed; "Clear this" takes the filter away.

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
-// Each game's numbers -- spec 0136.
+// Each game's numbers.
 //
 // A small tally per game, fed with the boards the server already receives
 // (MATCH_SNAPSHOT, through MatchDecisions) and saved once, at the end, as one
@@ -27,7 +27,7 @@ import kotlinx.serialization.json.intOrNull
 // to tell whose card a change's source is, the seat of a card on the
 // battlefield, the stack or in a graveyard. Never the hand, a library, exile
 // or a face-down card's identity; and no card id is kept: the tally holds
-// only counts (F-0136-D).
+// only counts.
 //
 // Spec 0141 adds four counts, from the same boards and as public: the turns a
 // player attacked in (`combat.attackers`, whose by the attacker's seat on the
@@ -59,13 +59,13 @@ data class PlayerNumbers(
     val mulligans: Int = 0,
     val lifeAtEnd: Int = 0,
     val opponentLifeAtEnd: Int = 0,
-    /** Spec 0141 -- turns in which this player declared an attacker. */
+    /** Turns in which this player declared an attacker. */
     val attackTurns: Int = 0,
-    /** Spec 0141 -- the most creatures that died in one go in the game (both players' rows). */
+    /** The most creatures that died in one go in the game (both players' rows). */
     val mostDiedAtOnce: Int = 0,
-    /** Spec 0141 -- this player's lands on the battlefield as the game ended. */
+    /** This player's lands on the battlefield as the game ended. */
     val landsAtEnd: Int = 0,
-    /** Spec 0141 -- the most basic land types among this player's lands at once (0-5). */
+    /** The most basic land types among this player's lands at once (0-5). */
     val mostBasicTypes: Int = 0,
 )
 
@@ -98,7 +98,7 @@ class GameNumbers(
 
     private val players = LinkedHashMap<Int, Tally>()
 
-    /** Spec 0141 -- the most creatures that died in one board's moves. */
+    /** The most creatures that died in one board's moves. */
     private var mostDied = 0
 
     /** The game and turn the counts "this turn" belong to (Karn's restart is a new game). */
@@ -144,7 +144,7 @@ class GameNumbers(
     }
 
     /**
-     * Spec 0141 -- each player's lands on the battlefield now, and the most
+     * Each player's lands on the battlefield now, and the most
      * basic land types among them at once ([BoardCounts.lands]).
      */
     private fun lands(battlefield: JsonArray?) {
@@ -300,7 +300,7 @@ class GameNumbers(
 }
 
 /**
- * Spec 0141 -- what one board says for the board counts, read only from what
+ * What one board says for the board counts, read only from what
  * every seat sees: a move's zones and `last` (a creature's last size), a
  * permanent's seat and `types` line (a face-down one passed over), a combat's
  * attackers. No state: the tally keeps the counts, never a card's id.
@@ -322,7 +322,7 @@ internal object BoardCounts {
     private fun seatOf(card: JsonObject): Int? = (card["seat"] as? JsonPrimitive)?.intOrNull
 
     /**
-     * Spec 0136 -- a token made: a move from nowhere onto the battlefield, to
+     * A token made: a move from nowhere onto the battlefield, to
      * its controller's side (the card never looked at); the seat, or null.
      */
     fun made(move: JsonObject): Int? {

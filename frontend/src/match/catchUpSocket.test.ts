@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// P11-D6 (spec 0119, F-0119-D's socket half) -- what connectMatch and the
+// ('s socket half) what connectMatch and the
 // reducer do for catch-up: a board well behind the line's usual is late
 // (`sentAt` against its arrival, less the connection's smallest gap, reset on
 // each new connection); MATCH_CATCHUP marks the next updates as missed; a
@@ -8,7 +8,7 @@
 // does (owner answer 5: a refresh starts fresh); CAUGHT_UP at once when a
 // return needs nothing; and the silence check: 5 s marks the connection
 // stalled (the notice, owner answer 4), 10 s closes it to come back, and a
-// check that runs late judges nothing (decision 7, P11-E13).
+// check that runs late judges nothing (the owner's choice).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_MATCH, type MatchState } from "./state";
@@ -106,7 +106,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("F-0119-D · late, missed, resume, CAUGHT_UP", () => {
+describe("late, missed, resume, CAUGHT_UP", () => {
   it("a board later than the line's usual by more than LATE_MS is queued; one on time is not", () => {
     const g = game();
     g.now().opened();
@@ -206,7 +206,7 @@ describe("F-0119-D · late, missed, resume, CAUGHT_UP", () => {
     g.now().opened();
     g.now().says({ type: "MATCH_HELLO", seat: 1 });
     g.now().says({ type: "MATCH_SNAPSHOT", state: board() });
-    // Spec 0120 -- a fresh page is live once its first board is in: CAUGHT_UP at once.
+    // A fresh page is live once its first board is in: CAUGHT_UP at once.
     const types = () => g.now().sent.map((s) => (JSON.parse(s) as { type: string }).type);
     expect(types()).toEqual(["CAUGHT_UP"]);
     g.now().says({ type: "MATCH_BEAT", gameEpoch: 1, stateRevision: 1 });
@@ -217,7 +217,7 @@ describe("F-0119-D · late, missed, resume, CAUGHT_UP", () => {
   });
 });
 
-describe("F-0119-D · the silence check (owner answer 4; decision 7)", () => {
+describe("the silence check (owner answer 4; decision 7)", () => {
   it("5 s of silence marks the connection stalled; a message clears it; 10 s closes it and comes back with resume", () => {
     const g = game();
     g.now().opened();
@@ -280,7 +280,7 @@ describe("F-0119-D · the silence check (owner answer 4; decision 7)", () => {
   });
 });
 
-describe("F-0119-D · the queue in the reducer", () => {
+describe("the queue in the reducer", () => {
   const parse = (s: Record<string, unknown>, state: MatchState, late = false) =>
     arrive(state, { type: "MATCH_SNAPSHOT", state: s }, { late });
 

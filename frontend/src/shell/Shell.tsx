@@ -1,4 +1,4 @@
-// The signed-in shell — PHASE_07 §7.62 and the canvas's header.
+// The signed-in shell and the canvas's header.
 //
 // One header on every signed-in page: the logo (back to the Lobby),
 // Lobby, Hall of Champions, Deck Depot, Account, Admin only for an
@@ -6,7 +6,7 @@
 // out (this session only; "Sign out
 // everywhere" is on the Account page). Showing Admin to administrators
 // alone is the courtesy: the server re-reads the role from the session
-// on every request (Phase 3 §3.19).
+// on every request.
 
 import { ReportButton } from "../report/ReportDialog";
 import { logLine } from "../report/reportLog";
@@ -31,7 +31,7 @@ import "./app.css";
 /** How long after the page's load the header pages' code is fetched ahead. */
 const PRELOAD_AFTER_MS = 1_000;
 /**
- * P11-E6 -- how long after the page's load (and after sitting down) the
+ * How long after the page's load (and after sitting down) the
  * game's code is fetched ahead: later than the header pages', so a page
  * reloaded or left in its first seconds is not sharing a slow link with it
  * (measured: with one second, a slow-4G reload of the room 1-2 s after
@@ -72,7 +72,7 @@ function ConnectionState() {
   );
 }
 
-/** Spec 0050 — the page's notices, top right; the game screen draws its own on the table. */
+/** The page's notices, top right; the game screen draws its own on the table. */
 function PageStack() {
   const notices = usePageNotices();
   const { pathname } = useLocation();
@@ -81,7 +81,7 @@ function PageStack() {
 }
 
 /**
- * P11-E6 -- while the player sits in a room (on any page), the game's code
+ * While the player sits in a room (on any page), the game's code
  * and the common mana pictures are fetched ahead, one file at a time, a few
  * seconds after the page's load, so "Start match" opens the game on what
  * the browser already has. Once per page (filesAhead.ts `preloadGame`).
@@ -103,7 +103,7 @@ export function useGameAhead(inRoom: boolean): void {
 }
 
 /**
- * P11-E6 -- its own component, so the header is not drawn again on every
+ * Its own component, so the header is not drawn again on every
  * lobby change. Not on the game's own pages: they have the code already.
  */
 function GameAhead() {
@@ -114,7 +114,7 @@ function GameAhead() {
 }
 
 /**
- * Spec 0166 -- the page bar stays locked at the top of the five framed pages
+ * The page bar stays locked at the top of the five framed pages
  * (base.css). True while the page under it is scrolled (the window, or the
  * app itself on the Hall of Champions), for the soft shadow under the bar;
  * and the bar's height, kept in --pa-bar-height so a scrolled-to or focused
@@ -164,23 +164,23 @@ function Header() {
     usePictureAlert(outsideGame, true),
   );
   const tab = ({ isActive }: { isActive: boolean }) => `pa-tab${isActive ? " pa-tab-active" : ""}`;
-  // Spec 0006: on a phone the pages and Sign out fold behind a menu
+  // On a phone the pages and Sign out fold behind a menu
   // button; following a link closes it.
   const [menuOpen, setMenuOpen] = useState(false);
-  // Spec 0131 -- closed while the new page is drawn, not by an effect a
+  // Closed while the new page is drawn, not by an effect a
   // render later (the open menu was painted over the new page once).
   const [menuPage, setMenuPage] = useState(pathname);
   if (menuPage !== pathname) {
     setMenuPage(pathname);
     setMenuOpen(false);
   }
-  // P11-E7/E8 — a header link starts its page's data with the click, beside
+  // A header link starts its page's data with the click, beside
   // its code (early.ts `startVisit`); not for the page already open.
   const visit = (to: string) => () => {
     if (state.status === "authenticated" && to !== pageAddress(pathname))
       startVisit(to, "", state.user);
   };
-  // P11-E7/E8 — once this page has loaded, the header pages' code is
+  // Once this page has loaded, the header pages' code is
   // fetched ahead (a second after the browser's load event), so a first
   // click on one waits only for its data, which the click starts.
   useEffect(() => {
@@ -198,7 +198,7 @@ function Header() {
       window.clearTimeout(timer);
     };
   }, [admin]);
-  // Spec 0039 — a page change is a line in the page's log.
+  // A page change is a line in the page's log.
   useEffect(() => logLine("page", `went to ${pathname}`), [pathname]);
   const bar = useRef<HTMLElement | null>(null);
   const scrolled = useBarScrolled(bar, pathname);
@@ -206,11 +206,11 @@ function Header() {
     <header
       ref={bar}
       className={`pa-header${menuOpen ? " pa-header-open" : ""}${scrolled ? " pa-header-scrolled" : ""}`}
-      // Spec 0259 item 3: under a game the header is covered, so Tab never
+      // Under a game the header is covered, so Tab never
       // reaches it (Sign out was one of eight stops under the battlefield).
       inert={isGameRoute(pathname)}
     >
-      {/* Spec 0259 item 4: the logo is never a Tab stop; a click still opens
+      {/* The logo is never a Tab stop; a click still opens
           the Lobby (LOBBY is the first stop). */}
       <NavLink to="/play" className="pa-logo" tabIndex={-1} onClick={visit("/play")}>
         <img src={logo} alt="" width={156} height={52} />
@@ -229,14 +229,14 @@ function Header() {
         <NavLink to="/play" className={tab} onClick={visit("/play")}>
           Lobby
         </NavLink>
-        {/* Spec 0018 — the trophies' own page. */}
+        {/* The trophies' own page. */}
         <NavLink to="/hall" className={tab} onClick={visit("/hall")}>
           Hall of Champions
         </NavLink>
         <NavLink to="/decks" className={tab} onClick={visit("/decks")}>
           Deck Depot
         </NavLink>
-        {/* Spec 0274; every player since Gate A (spec 0282, Decision 158). */}
+        {/* Spec 0274; every player since Gate A (the owner's choice). */}
         <NavLink to="/deck-builder" className={tab} onClick={visit("/deck-builder")}>
           Deck Builder
         </NavLink>
@@ -250,13 +250,13 @@ function Header() {
             onClick={visit("/admin")}
           >
             Admin
-            {/* Spec 0268 (Canvas 73 q4 B) — the card list check failed three days running. */}
+            {/* (Canvas 73 q4 B) the card list check failed three days running. */}
             {cardsAlert && <span className="pa-tab-alert" title={cardsAlert} />}
           </NavLink>
         )}
       </nav>
       <ConnectionState />
-      {/* Spec 0039 — a problem or an idea, from any page. */}
+      {/* A problem or an idea, from any page. */}
       <ReportButton place="header" />
       <button
         type="button"

@@ -10,7 +10,7 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
-// Spec 0268 -- the test files in src/test/resources/cards (their README says
+// The test files in src/test/resources/cards (their README says
 // where each came from).
 
 object CardFixtures {

@@ -1,6 +1,6 @@
-// Plain-English wording, in a real game -- spec 0113 (F-0113-G), AGENTS TEST-012.
+// Plain-English wording, in a real game -- spec 0113, AGENTS TEST-012.
 //
-// Dealt (spec 0098): the host (RudeLeft) holds Islands, Swamps, Nagging
+// Dealt: the host (RudeLeft) holds Islands, Swamps, Nagging
 // Thoughts and Weaponcraft Enthusiast, and the rest of the host's library
 // starts Swamp, Island, Swamp, Island ... so whichever seat goes first (the
 // die roll is not dealt), the two cards Nagging Thoughts looks at are one
@@ -95,7 +95,7 @@ function checkWords(seen: Seen) {
   if (LOG_ONLY) return;
   expect(seen.act!.sub, "the act button in Main 1 with nothing to attack").toBe(WORDS.act);
   expect(seen.act!.note, "its hover note").toBe(WORDS.actNote);
-  // Spec 0172 (Decision 30): the WHO line names the player, so the sentence does not.
+  // The owner's choice: the WHO line names the player, so the sentence does not.
   expect(seen.dig!.said, "the guest's report window for Nagging Thoughts").toBe(
     WORDS.dig.replace(`${testUser} looked`, "Looked"),
   );

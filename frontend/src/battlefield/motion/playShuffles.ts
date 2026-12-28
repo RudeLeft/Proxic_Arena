@@ -21,7 +21,7 @@ export function playShuffles(update: TableUpdate, { hold }: { hold: number }) {
     returning,
   } = update;
 
-  // Spec 0084 (5 A) -- a library shuffled on its own (a fetch land, a
+  // A library shuffled on its own (a fetch land, a
   // tutor, Rampant Growth): the same riffle on that player's library
   // pile, for both seats; once the card that came out of it has landed.
   // On the pile at the top of the screen the backs fan downward, so they
@@ -38,7 +38,7 @@ export function playShuffles(update: TableUpdate, { hold }: { hold: number }) {
       const pile = where[`${side}:library`];
       const w = g.cardW * AT_ZONE_SCALE;
       const h = g.cardH * AT_ZONE_SCALE;
-      // Spec 0089 (Q2 A) -- a mulligan's riffle waits for its seven to be in.
+      // A mulligan's riffle waits for its seven to be in.
       const start =
         hold +
         (fetched ? SHUFFLE_AFTER_MS : 0) +

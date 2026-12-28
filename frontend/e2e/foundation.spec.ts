@@ -1,4 +1,4 @@
-// Browser end-to-end — PHASE_01 §1.78–§1.80, P1-C, P1-L.
+// Browser end-to-end §1.78–§1.80, P1-C, P1-L.
 //
 // These assert against the real deployment. Everything here was
 // previously verified by me looking at a screenshot, which is
@@ -9,7 +9,7 @@ import { test, expect, type ConsoleMessage, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
 
 /**
- * §1.79 — console errors and unhandled rejections must FAIL the
+ * Console errors and unhandled rejections must FAIL the
  * test, not be noticed by someone scrolling past them.
  *
  * Returns a function that asserts nothing went wrong, so each test
@@ -26,7 +26,7 @@ function watchConsole(page: Page) {
 
 /**
  * Admin's "Server and Checks": where the server's own checks are read since
- * the Server check page (/status) went (spec 0244).
+ * the Server check page (/status) went.
  */
 const CHECKS = "/admin?tab=server";
 
@@ -58,7 +58,7 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
   await expect(indicator(page, "Server")).toContainText("Ready");
   await expect(indicator(page, "Database")).toContainText("Ready");
   await expect(indicator(page, "Live connection")).toContainText("Ready");
-  // Spec 0260 item 1: the board-drawing check went with the unused drawing engine.
+  // The board-drawing check went with the unused drawing engine.
   await expect(indicator(page, "Board drawing")).toHaveCount(0);
 
   // §1.78 says the rules engine status (its row was "Forge Runtime"
@@ -137,7 +137,7 @@ test("the running server says which build it is", async ({ page }) => {
   expect(version.forgeRelease).toBeTruthy();
 });
 
-test("P1-E: a client-side route serves the app, and /api stays API", async ({ page }) => {
+test("a client-side route serves the app, and /api stays API", async ({ page }) => {
   await page.goto("/play");
   await expect(page.locator(".pa-signin-logo img")).toBeVisible();
 
@@ -172,20 +172,20 @@ test("an unknown address goes to Sign in for a stranger, and to the Lobby when s
   await signIn(page);
   await page.goto("/accounts");
   await expect(page).toHaveURL(/\/play$/);
-  // Spec 0244: the old Server check page's address is one of these now.
+  // The old Server check page's address is one of these now.
   await page.goto("/status");
   await expect(page).toHaveURL(/\/play$/);
   await expect(page.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
 });
 
 /**
- * §1.80 — WebSocket disconnect.
+ * WebSocket disconnect.
  *
  * The UI must distinguish a dropped connection from a healthy one. The
  * page's own live connection goes through a switch here: cut, it and every
  * try to reconnect fail, as with the network away; put back, the next works.
  */
-test("§1.80: a dropped WebSocket is reported, not left showing Ready, and Ready again once back", async ({
+test("a dropped WebSocket is reported, not left showing Ready, and Ready again once back", async ({
   page,
 }) => {
   let cut = false;

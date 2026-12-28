@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Login throttling — PHASE_03 §3.45–§3.47.
+ * Login throttling.
  *
  * Carry-forward C4: every limit in this project is tested with its
  * NEGATIVE CONTROL. A throttle that refuses everybody passes "too
@@ -54,7 +54,7 @@ class LoginThrottleTest {
 
     @Test
     fun `the throttle forgets, rather than locking the account`() {
-        // §3.47 — a counter that locks an account is a
+        // A counter that locks an account is a
         // denial-of-service tool handed to anyone who knows a
         // username: they cannot get in, but they can keep the owner
         // out indefinitely.
@@ -81,8 +81,7 @@ class LoginThrottleTest {
 
     @Test
     fun `one attacker cannot lock out everyone else`() {
-        // §3.45 — counted per source AND the email tried (spec 0154:
-        // sign-in is by email; these tests pass any string). Without the
+        // Counted per source AND the email tried (sign-in is by email; these tests pass any string). Without the
         // pair, an attacker hammering one account would throttle
         // every other user from that address, or lock one account
         // from every address.
@@ -97,7 +96,7 @@ class LoginThrottleTest {
     @Test
     fun `email case and spaces do not create a separate bucket`() {
         // Otherwise an attacker gets a fresh allowance per casing:
-        // RudeLeft@x, rudeleft@x, RUDELEFT@X and so on (spec 0154: the
+        // RudeLeft@x, rudeleft@x, RUDELEFT@X and so on (the
         // throttle is keyed on the normalized email).
         val throttle = throttle(max = 5)
         repeat(3) { throttle.recordFailure("10.0.0.1", "RudeLeft@Example.com") }

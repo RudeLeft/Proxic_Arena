@@ -1,4 +1,4 @@
-"""What moving to a new Forge release would mean for us. Spec 0025.
+"""What moving to a new Forge release would mean for us.
 
     python3 -I scripts/engine/forge-release-report.py OLD_DIR NEW_DIR OLD_TAG NEW_TAG
     python3 -I scripts/engine/forge-release-report.py --self-test
@@ -21,11 +21,11 @@ release watch opens (.github/workflows/forge-watch.yml):
     has (removed or renamed), which a deck holding them would lose;
   - cards whose printing changes what they do: scripts with Variant: lines
     that change more than the name shown (FlavorName). A text count, close
-    to what the worker asks Forge (spec 0024); the exact count comes with
+    to what the worker asks Forge; the exact count comes with
     the move.
 
 Reads Forge's files and reports; changes nothing (AGENTS VEND-005).
---self-test runs F-0025-A on two hand-made trees. Exit 0 when it passes.
+--self-test runs on two hand-made trees. Exit 0 when it passes.
 """
 import os
 import re
@@ -255,7 +255,7 @@ def report(old, new, old_tag, new_tag, patches_dir):
     return "\n".join(lines) + "\n"
 
 
-# --- F-0025-A ------------------------------------------------------------------------
+# --- ----------------------------------------------------------------------
 
 
 def write(tree, rel, text):

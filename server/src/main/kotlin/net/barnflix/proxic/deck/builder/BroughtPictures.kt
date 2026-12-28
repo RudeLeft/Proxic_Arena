@@ -15,14 +15,14 @@ import java.nio.file.Files
 import java.util.Locale
 import javax.imageio.ImageIO
 
-// Spec 0275 (Phase 13 step 6) -- Put in Deck Depot brings what the deck's
+// Put in Deck Depot brings what the deck's
 // cards need (BroughtCards) with their pictures, as the Windows Deck Builder
 // sends them: each token and each Role as one of the deck's token cards
 // (deck_token, matched by name in a game), a meld result or Specialize face
 // as a picture filed under its own name. The pictures come from the picture
 // copy, fetched there and then when not copied yet. A Role sheet carries two
 // Roles: the first wears the sheet as printed, the second the sheet turned
-// upright (Decision 100), made here once. One with no picture is left out:
+// upright (the owner's choice), made here once. One with no picture is left out:
 // it plays without one, and never stops the deck.
 
 internal class BroughtPictures(
@@ -87,7 +87,7 @@ internal class BroughtPictures(
     }
 }
 
-/** Decision 100 -- a Role sheet's second Role: the sheet's close-up turned upright, kept in the picture store. */
+/** The owner's choice: a Role sheet's second Role: the sheet's close-up turned upright, kept in the picture store. */
 class TurnedPicture(
     private val store: ArtStore,
     private val decoder: WebpDecoder = DwebpDecoder.shared,

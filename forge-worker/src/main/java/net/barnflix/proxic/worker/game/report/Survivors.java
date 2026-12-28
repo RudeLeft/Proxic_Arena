@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0080 -- phasing, and cards that survived: regenerated, indestructible,
+ * Phasing, and cards that survived: regenerated, indestructible,
  * damage prevented. Everything here is public: it happens to permanents on
- * the battlefield and to damage, which both players see (PHASE_07 §7.61 B13).
+ * the battlefield and to damage, which both players see.
  *
  * The snapshot round gains (each only when non-empty):
  *
@@ -40,7 +40,7 @@ import java.util.Map;
  *
  * and a damage wave's hits gain prevented hits, {source, target, amount: 0,
  * prevented: N}: what a prevention effect (Fog, Holy Day, protection from a
- * colour) stopped, with its would-be amount and target. Spec 0101: such a hit
+ * colour) stopped, with its would-be amount and target. Such a hit
  * also says what stopped it, by "shield" (a shield counter) or
  * "prevent-next" ("prevent the next N damage"), Survivors#preventedBy.
  *
@@ -65,7 +65,7 @@ public final class Survivors {
     public record Phase(int card, boolean out) {}
 
     /**
-     * One survivor: how it survived. Spec 0089 (Q4 B) -- [by] the card that
+     * One survivor: how it survived. [by] the card that
      * was destroyed instead (an umbra), or 0 when nothing was.
      */
     public record Survived(int card, String how, int by) {
@@ -78,7 +78,7 @@ public final class Survivors {
      * One damage event a prevention effect was chosen for, as it stood then:
      * its source ("card:N", or null), target ({object} | {player}), the
      * amount it would have dealt, and how many hits had been recorded before
-     * it (where its prevented hit goes in the wave). Spec 0101 -- [by] what
+     * it (where its prevented hit goes in the wave). [by] what
      * stopped it ("shield", "prevent-next"), or null.
      */
     public record Pending(Object event, String source, JsonObject target, int amount, int at, String by) {
@@ -148,7 +148,7 @@ public final class Survivors {
                     entry.add("target", p.target().deepCopy());
                     entry.addProperty("amount", 0);
                     entry.addProperty("prevented", prevented);
-                    // Spec 0101 -- what stopped it, when it is a survive kind
+                    // What stopped it, when it is a survive kind
                     // of its own: a shield counter, "prevent the next N".
                     if (p.by() != null) {
                         entry.addProperty("by", p.by());
@@ -171,7 +171,7 @@ public final class Survivors {
     }
 
     /**
-     * Spec 0089 (Q4 B) -- the replacement Forge chose is umbra armor ("if
+     * The replacement Forge chose is umbra armor ("if
      * enchanted creature would be destroyed, instead remove all damage from
      * it and destroy this Aura"): Forge's own keyword record on the effect
      * (CardTraitBase#isKeyword, set by CardFactoryUtil for the keyword), a
@@ -191,7 +191,7 @@ public final class Survivors {
     }
 
     /**
-     * Spec 0101, row 3 -- the replacement Forge chose is a shield counter's
+     * The replacement Forge chose is a shield counter's
      * destroy replacement (Card#updateReplacementEffects: "Event$ Destroy
      * ... ShieldCounter$ True", Forge's own parameter, never a card's name):
      * the card it saves, or null.

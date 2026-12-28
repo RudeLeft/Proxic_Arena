@@ -41,10 +41,10 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Spec 0180 (Decision 55) -- the worker's half of Cancel at a spell's first
- * "Choose one": who may cancel (F-0180-A), what the question then says
- * (F-0180-B), and the check that no card's other half is a modal spell
- * (F-0180-D). The game itself: the Lab's check-modes "cancel" scenarios.
+ * The owner's choice: the worker's half of Cancel at a spell's first
+ * "Choose one": who may cancel, what the question then says
+ * , and the check that no card's other half is a modal spell
+ * . The game itself: the Lab's check-modes "cancel" scenarios.
  */
 class Choosing0180Test {
 
@@ -106,7 +106,7 @@ class Choosing0180Test {
         return sa;
     }
 
-    /** F-0180-A -- the caster's first pick of a spell cast from priority: Cancel. */
+    /** The caster's first pick of a spell cast from priority: Cancel. */
     @Test
     void theCastersFirstPickCancels() {
         Game game = game();
@@ -119,7 +119,7 @@ class Choosing0180Test {
         assertTrue(Modes.cancelsAtModes(sa, alice, abrade.getId(), 0, 2), "choose two's first pick");
     }
 
-    /** F-0180-A -- every other mode question keeps today's answer: no Cancel. */
+    /** Every other mode question keeps today's answer: no Cancel. */
     @Test
     void nothingElseCancels() {
         Game game = game();
@@ -145,7 +145,7 @@ class Choosing0180Test {
         assertFalse(Modes.cancelsAtModes(copy, alice, id, 0, 1), "a copy of the spell");
     }
 
-    /** F-0180-A -- a modal trigger, even of the card being cast: no Cancel. */
+    /** A modal trigger, even of the card being cast: no Cancel. */
     @Test
     void aModalTriggerNeverCancels() {
         Game game = game();
@@ -162,7 +162,7 @@ class Choosing0180Test {
                 "Charming Prince's enter trigger is not a spell being cast");
     }
 
-    /** F-0180-B -- the question says Cancel cancels the cast, back to where it was, nothing spent. */
+    /** The question says Cancel cancels the cast, back to where it was, nothing spent. */
     @Test
     void theQuestionSaysWhatComesBack() {
         Game game = game();
@@ -191,7 +191,7 @@ class Choosing0180Test {
     }
 
     /**
-     * F-0180-D (the research's open check) -- a modal spell on a card's other
+     * (the research's open check) a modal spell on a card's other
      * half (an adventure, an omen, a split half, a modal double-faced back)
      * would be cast with the card's state switched first, and a Cancel would
      * have to switch it back. Forge has none: every modal spell is a main

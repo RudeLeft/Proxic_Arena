@@ -1,4 +1,4 @@
-"""Spec 0208 (Phase 12 Decision 81): the 17 costs that ended the game, paid. Mechanics Lab, Layer B.
+"""The owner's choice: the 17 costs that ended the game, paid. Mechanics Lab, Layer B.
 
     python -I scripts/lab/check-cost-forms.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -45,30 +45,28 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  graveyard on the bottom of their owner's library): paid from
                  the other player's graveyard -- two cards fewer there, the
                  Grunt stays
-  cant-pay-yet   The safety net (spec 0208, Decision 81 A), forced by the
+  cant-pay-yet   The safety net (Decision 81 A), forced by the
                  test deal's cantPayYet: Royal Herbalist's ability is taken
-                 back -- no match failure, the {2} never paid (spec 0243:
-                 every other part is asked before the mana),
+                 back -- no match failure, the {2} never paid (every other part is asked before the mana),
                  nothing exiled, no life gained, the report "Proxic can't do
                  this yet: ..." to seat 1 alone, nothing to seat 2
-  rd-001         RD-001, fixed by forge_patches/0003 (spec 0217, Phase 12
-                 Decision 82): Propaganda, Mogg Flunkies (can't attack alone)
-                 and Grizzly Bears attack; the Flunkies' tax paid, the Bears'
+                 rd-001         RD-001, fixed by forge_patches/0003 (the owner's choice): Propaganda, Mogg Flunkies (can't attack alone)
+  and Grizzly Bears attack; the Flunkies' tax paid, the Bears'
                  declined, so the attack is illegal and starts over -- the
                  {2} paid for the Flunkies is given back: both Mountains
                  untapped when the declaration is asked again, no mana left
                  floating, and still untapped when nobody attacks. Without
                  the patch the two Mountains stay tapped (WRONG).
-  rd-001-block   The block half (payRequiredBlockCosts): Archangel of Tithes
+                 rd-001-block   The block half (payRequiredBlockCosts): Archangel of Tithes
                  (blocking costs {1} per creature) and Grizzly Bears attack;
-                 Mogg Flunkies (can't block alone) and Grizzly Bears block the
+  Mogg Flunkies (can't block alone) and Grizzly Bears block the
                  Bears; one Mountain: the Flunkies' {1} paid, the Bears' not
                  (no mana left, or declined), so the
                  Flunkies may not block alone and leave the block -- the {1}
                  is given back: the Mountain untapped, no mana floating.
                  Without the patch it stays tapped (WRONG).
 
-Only the paying player is asked; the cross-game checks read these traces
+                 Only the paying player is asked; the cross-game checks read these traces
 in CI. A scenario whose game never reached its moment is played once more, on a
 fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
 1 when one did not or never reached its moment.
@@ -806,7 +804,7 @@ def cumulative():
     problems = []
     cards = [q for q in st["asked"] if q[0] == "chooseCardsForCost"]
     if not cards or not all(q[2] for q in cards):
-        # A pass here crashed the match inside the engine (spec 0208):
+        # A pass here crashed the match inside the engine:
         # the "no" is at "from whose graveyard?", before it.
         problems.append(f"once a graveyard is chosen, the cards are required (no pass): {cards}")
     a = st["after"]
@@ -1081,5 +1079,5 @@ SCENARIOS = {
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=4000)

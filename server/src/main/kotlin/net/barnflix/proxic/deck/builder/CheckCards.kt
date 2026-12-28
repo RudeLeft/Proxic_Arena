@@ -10,7 +10,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0275 (Phase 13 step 6) -- what the deck column reads from the card
+// What the deck column reads from the card
 // list (search and deck building only, AGENTS CARD-001): each line's
 // printing (its cost, type line and picture), and the cards and tokens its
 // cards link to, for "Brought with the deck". No refusal reads it: the
@@ -34,7 +34,7 @@ data class CheckRow(
     val paper: Boolean,
     val released: String?,
     val hasPicture: Boolean,
-    /** Spec 0287 -- for the check of another format. */
+    /** For the check of another format. */
     val oracleId: UUID?,
     val legalities: String,
     val gameChanger: Boolean,
@@ -60,7 +60,7 @@ internal class CheckCards(
     fun byIds(ids: Collection<UUID>): Map<UUID, CheckRow> =
         if (ids.isEmpty()) emptyMap() else select("p.id = ANY (?)", ids.toList()).associateBy { it.id }
 
-    /** Spec 0287 -- everything the card list keeps of each of these printings, for the .json download. */
+    /** Everything the card list keeps of each of these printings, for the .json download. */
     fun details(ids: Collection<UUID>): Map<UUID, JsonObject> =
         dataSource.connection.use { c ->
             c
@@ -90,7 +90,7 @@ internal class CheckCards(
         ).sortedWith(DEFAULT_FIRST).groupBy { it.name.lowercase(Locale.ROOT) }.mapValues { it.value.first() }
     }
 
-    /** Spec 0294 -- the token printing each of [picks] names, with a picture, by its name (lowercase). */
+    /** The token printing each of [picks] names, with a picture, by its name (lowercase). */
     fun tokensAt(picks: List<WorkingLine>): Map<String, CheckRow> {
         if (picks.isEmpty()) return emptyMap()
         val rows =

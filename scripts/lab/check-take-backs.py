@@ -1,4 +1,4 @@
-"""A cancelled cast can be cast again; one attacker or blocker can be taken back. Spec 0042.
+"""A cancelled cast can be cast again; one attacker or blocker can be taken back.
 
     python -I scripts/lab/check-take-backs.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -19,14 +19,14 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                 (unattack), attacks again, then seat 1 passes: the Bears
                 attacks and seat 2 loses 2. Before spec 0042 the first
                 attack ended the question: one attacker could not be taken
-                back. Spec 0177 (Decision 39): while it is chosen and not yet
+                back. The owner's choice: while it is chosen and not yet
                 sent, seat 1's board shows the Bears attacking and seat 2's
                 does not; once sent, seat 2's does.
   block-one     seat 2's ONE Grizzly Bears blocks seat 1's attacker, is
                 taken back (unblock), blocks again, then seat 2 passes: the
-                attack is blocked and seat 2 loses nothing. Spec 0177: the
+                attack is blocked and seat 2 loses nothing. The
                 block is seat 2's alone until sent, as the attack is.
-  untarget      spec 0176 (Decision 36): seat 1 casts Ghostly Flicker
+  untarget      spec 0176 (the owner's choice): seat 1 casts Ghostly Flicker
                 (two target lands it controls), picks a land, takes it back
                 with the question's own take-back ("unpick:card:N", from
                 targets.back), then picks the two others and presses Done:
@@ -76,7 +76,7 @@ def payable(f, o):
 
 
 def shows(g, viewer, cid, key):
-    """Spec 0177 (Decision 39): does [viewer]'s board show [cid] attacking ("attacking") or blocking?"""
+    """The owner's choice: does [viewer]'s board show [cid] attacking ("attacking") or blocking?"""
     board = g.state.get(viewer, {})
     card = next((c for c in board.get("battlefield") or [] if c.get("id") == cid), {})
     combat = board.get("combat") or {}
@@ -88,7 +88,7 @@ def shows(g, viewer, cid, key):
 
 
 def private(st, problems, who, other, what):
-    """Spec 0177 -- while choosing, only the chooser saw it; once sent, the other did too."""
+    """While choosing, only the chooser saw it; once sent, the other did too."""
     if any(theirs for _, theirs in st["seen"]):
         problems.append(f"seat {other} saw the {what} while seat {who} was still choosing: {st['seen']}")
     if not all(own for own, _ in st["seen"]):
@@ -151,7 +151,7 @@ def recast():
 
 
 def retarget():
-    """Spec 0058, item 1: Cancel while choosing targets, then cast it again."""
+    """Cancel while choosing targets, then cast it again."""
     g = game("retarget", [("Mountain", 30), ("Shock", 30)],
              deal={1: {"hand": ["Mountain"] * 4 + ["Shock"] * 3}})
     st = {"card": None, "cancelled": False, "offered_after": None, "cast": False, "life": None,
@@ -230,7 +230,7 @@ def attack_one():
             attack, back = f"attacker:{st['bears']}", f"unattack:{st['bears']}"
             n = len(st["steps"])
             if n in (1, 3):
-                # Spec 0177: chosen, not yet sent -- seat 1's board shows it, seat 2's does not.
+                # Chosen, not yet sent -- seat 1's board shows it, seat 2's does not.
                 st["seen"].append((shows(g, 1, st["bears"], "attacking"), shows(g, 2, st["bears"], "attacking")))
             if n in (0, 2) and attack in ids:
                 st["steps"].append("attack")
@@ -301,7 +301,7 @@ def block_one():
             block, back = f"blocker:{st['blocker']}", f"unblock:{st['blocker']}"
             n = len(st["steps"])
             if n in (1, 3):
-                # Spec 0177: chosen, not yet sent -- seat 2's board shows it, seat 1's does not.
+                # Chosen, not yet sent -- seat 2's board shows it, seat 1's does not.
                 st["seen"].append((shows(g, 2, st["blocker"], "blocking"), shows(g, 1, st["blocker"], "blocking")))
             if n in (0, 2) and block in ids:
                 st["steps"].append("block")
@@ -349,7 +349,7 @@ def block_one():
 
 
 def untarget():
-    """Spec 0176 (Decision 36): a chosen target taken back before Done."""
+    """The owner's choice: a chosen target taken back before Done."""
     g = game("untarget", [("Island", 30), ("Ghostly Flicker", 30)],
              deal={1: {"hand": ["Island"] * 5 + ["Ghostly Flicker"] * 2}})
     st = {"card": None, "first": None, "steps": [], "offered_again": None, "picked": [], "targets": None}
@@ -420,5 +420,5 @@ SCENARIOS = {"recast": recast, "retarget": retarget, "attack-one": attack_one, "
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

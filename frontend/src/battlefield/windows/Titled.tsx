@@ -1,4 +1,4 @@
-// Spec 0290 (Decision 166, docs/development/CAPITALS.md) -- a game window's
+// The owner's choice (docs/development/CAPITALS.md): a game window's
 // title and buttons in main words. The words come from the server and from
 // this page as they are said inside a sentence ("Choose a creature"), so they
 // are capitalized here, where they are drawn, and nowhere else.

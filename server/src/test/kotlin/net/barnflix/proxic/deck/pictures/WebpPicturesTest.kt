@@ -24,12 +24,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0121 -- card pictures as WebP at quality 80: the table's copy
- * (F-0121-A), and what happens with no encoder (F-0121-B).
+ * Card pictures as WebP at quality 80: the table's copy
+ * , and what happens with no encoder.
  *
- * Spec 0165 (step 2 of spec 0161): every original is a WebP and its own
+ * (step 2 of spec 0161) every original is a WebP and its own
  * close-up, so the close-up copy, the JPEG copies kept for a missing encoder,
- * the serving order through older copies and the one-time pass (F-0121-C) are
+ * the serving order through older copies and the one-time pass are
  * gone with the code they tested. The originals are [TestWebp]'s, read by a
  * stand-in decoder.
  *
@@ -124,10 +124,10 @@ class WebpPicturesTest {
         encoder: WebpEncoder,
     ) = ArtStore(File(dir, root), encoder, StandInWebpDecoder())
 
-    // --- F-0121-A: the table's copy -------------------------------------------
+    // --- the table's copy -------------------------------------------
 
     @Test
-    fun `F-0121-A a card picture and an art crop each get a 384-wide table WebP, the original their close-up`() {
+    fun `a card picture and an art crop each get a 384-wide table WebP, the original their close-up`() {
         val encoder = StandIn()
         val store = store("data", encoder)
         for ((source, member) in listOf(
@@ -151,7 +151,7 @@ class WebpPicturesTest {
     }
 
     @Test
-    fun `F-0121-A a narrow picture's table copy keeps its width, and a copy no lighter is not kept`() {
+    fun `a narrow picture's table copy keeps its width, and a copy no lighter is not kept`() {
         val store = store("data", StandIn())
         val small = original("small.webp", 300, 220)
         val sha = assertIs<ArtResult.Ok>(store.store(small, "art_crops/small.webp")).art.sha256
@@ -176,10 +176,10 @@ class WebpPicturesTest {
         assertEquals(1, asked, "stored again: not encoded again")
     }
 
-    // --- F-0121-B: no encoder -------------------------------------------------
+    // --- no encoder -------------------------------------------------
 
     @Test
-    fun `F-0121-B a failing encoder leaves the import accepted, the original served, and says so`() {
+    fun `a failing encoder leaves the import accepted, the original served, and says so`() {
         val store = store("data", broken)
         val sha = assertIs<ArtResult.Ok>(store.store(original("card.webp"), "real_cards/card.webp")).art.sha256
         assertEquals(store.originalPath(sha), store.fileFor(sha, closeUp = false), "the original, at the table too")
@@ -194,7 +194,7 @@ class WebpPicturesTest {
     }
 
     @Test
-    fun `F-0121-B a missing cwebp is found once and logged, and every picture is served as sent`() {
+    fun `a missing cwebp is found once and logged, and every picture is served as sent`() {
         val absent = CwebpEncoder(command = "proxic-no-such-cwebp-${System.nanoTime()}")
         assertFalse(absent.available)
         val store = store("data", absent)
@@ -213,7 +213,7 @@ class WebpPicturesTest {
      * metadata", the close-up a copy, and a PNG or JPEG original.)
      */
     @Test
-    fun `F-0121-A the real cwebp writes the table copy at quality 80, method 4, no metadata`() {
+    fun `the real cwebp writes the table copy at quality 80, method 4, no metadata`() {
         val real = CwebpEncoder.shared
         assumeTrue(
             real.available && DwebpDecoder.shared.available,

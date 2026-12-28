@@ -14,7 +14,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Reading the worker's wire — PHASE_06 §6.37, §6.99, §6.100.
+ * Reading the worker's wire
  *
  * The server and the worker are built together and pinned
  * together, so these are not tests about hostile input. They are
@@ -51,7 +51,7 @@ class WorkerFramesTest {
     }
 
     @Test
-    fun `a yes or no option carries its role through (spec 0172)`() {
+    fun `a yes or no option carries its role through`() {
         val request =
             readDecisionFrame(
                 frame(
@@ -69,7 +69,7 @@ class WorkerFramesTest {
         assertEquals("yes", yes["role"]?.jsonPrimitive?.content)
     }
 
-    /** Spec 0245 (Decision 107 S9) -- what the subject is called on each other board; a strange seat is dropped. */
+    /** The owner's choice: what the subject is called on each other board; a strange seat is dropped. */
     @Test
     fun `a subject's number on each board is read`() {
         val base =
@@ -103,7 +103,7 @@ class WorkerFramesTest {
      *
      * The tempting recovery is to fall back to the seat being
      * acted for, which is right in every ordinary decision and
-     * wrong in exactly the case the field exists for (§6.37).
+     * wrong in exactly the case the field exists for.
      * Dropping the frame leaves Forge blocked and a human
      * looking at a stuck game, which is visible; guessing hands
      * somebody their opponent's decisions, which is not.
@@ -124,7 +124,7 @@ class WorkerFramesTest {
     }
 
     /**
-     * PHASE_07 §7.61 B5, B8 — found by the first live game on the new
+     * Found by the first live game on the new
      * board: the worker sent each option's object and payability, and
      * the server dropped both on the way to the browser, so no card in
      * hand could be clicked to play it.
@@ -152,7 +152,7 @@ class WorkerFramesTest {
         assertTrue(sent.contains("{\"actionId\":\"mode:0\",\"label\":\"Mode\"}"), sent)
     }
 
-    /** Spec 0057, item 5 -- what an option does with a play-or-discard card reaches the browser. */
+    /** What an option does with a play-or-discard card reaches the browser. */
     @Test
     fun `an option's use reaches the browser untouched`() {
         val request =
@@ -173,7 +173,7 @@ class WorkerFramesTest {
         assertTrue(sent.contains("{\"actionId\":\"mode:0\",\"label\":\"Mode\"}"), sent)
     }
 
-    /** Spec 0107 -- a "Change split" option's fight reaches the browser untouched. */
+    /** A "Change split" option's fight reaches the browser untouched. */
     @Test
     fun `a split option's fight reaches the browser untouched`() {
         val request =
@@ -196,7 +196,7 @@ class WorkerFramesTest {
         assertTrue(!sent.contains("objectId"), sent)
     }
 
-    /** PHASE_07 B7 (owner 2026-10-21) -- why a card cannot act now reaches the player. */
+    /** The owner's choice: why a card cannot act now reaches the player. */
     @Test
     fun `reasons a card cannot act reach the browser, and only string pairs`() {
         val request =
@@ -217,7 +217,7 @@ class WorkerFramesTest {
         assertTrue(!plain.contains("unavailable"), plain)
     }
 
-    /** Spec 0005 -- a response window reaches the browser, and only when it is one. */
+    /** A response window reaches the browser, and only when it is one. */
     @Test
     fun `a response window is carried to the asked player`() {
         val window =
@@ -235,7 +235,7 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(plain).toString().contains("window"))
     }
 
-    /** Spec 0097 -- why the last answer was refused reaches the asked player, as sent. */
+    /** Why the last answer was refused reaches the asked player, as sent. */
     @Test
     fun `a refusal is carried to the asked player`() {
         val request =
@@ -271,7 +271,7 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(request.copy(about = emptyMap())).toString().contains("about"))
     }
 
-    /** Spec 0173 (Decision 35) -- the resolving stack entry reaches the asking browser. */
+    /** The owner's choice: the resolving stack entry reaches the asking browser. */
     @Test
     fun `the stack entry a question belongs to reaches the browser`() {
         val request =
@@ -288,7 +288,7 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(request.copy(resolving = null)).toString().contains("resolving"))
     }
 
-    /** Spec 0001 D3 -- the cards a surveil shows reach the asked player, as sent. */
+    /** The cards a surveil shows reach the asked player, as sent. */
     @Test
     fun `the cards a question shows reach the browser`() {
         val request =
@@ -325,7 +325,7 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(request.copy(arrange = null)).toString().contains("arrange"))
     }
 
-    /** Spec 0070 -- the cards picked so far for a cost reach the asking browser, as sent. */
+    /** The cards picked so far for a cost reach the asking browser, as sent. */
     @Test
     fun `the cards picked for a cost reach the browser`() {
         val request =
@@ -349,7 +349,7 @@ class WorkerFramesTest {
 
     @Test
     fun `an each-player sacrifice's next seats stay on the server, its earlier choices go to the asker`() {
-        // Spec 0112 (F-0112-B): the worker's frame, as check-sacrifice's barter game sent it.
+        // The worker's frame, as check-sacrifice's barter game sent it.
         val request =
             readDecisionFrame(
                 frame(
@@ -407,7 +407,7 @@ class WorkerFramesTest {
 
         assertEquals(1, request?.options?.size)
         assertEquals("action:0:card:3", request?.options?.single()?.actionId)
-        // A label is a presentation hint (§6.49) and may be absent;
+        // A label is a presentation hint and may be absent;
         // an action id is the thing the answer names and may not.
         assertNull(request?.options?.single()?.label)
     }
@@ -425,7 +425,7 @@ class WorkerFramesTest {
         assertEquals(DecisionRefusal.NOT_PENDING, readRefusal(frame("{}")))
     }
 
-    /** §6.36 — the seat number travels, because the name cannot. */
+    /** The seat number travels, because the name cannot. */
     @Test
     fun `the start frame carries a seat number for every player`() {
         val built =
@@ -450,7 +450,7 @@ class WorkerFramesTest {
      * TEST ONLY field (protocol/README.md, "Test-only: the Lab's
      * deal"). The worker arranges a library from a START_GAME seat's
      * `labDeal`; the server builds each seat field by field, adding it
-     * only from its own test-deal store (spec 0098, `WorkerSeat.deal`,
+     * only from its own test-deal store (`WorkerSeat.deal`,
      * unset here), so no deck line -- whatever a player typed into it --
      * can add one.
      */
@@ -479,7 +479,7 @@ class WorkerFramesTest {
     }
 
     /**
-     * §6.33, P6-BD — the PRINTING travels, not just the name: two
+     * The PRINTING travels, not just the name: two
      * printings of one card stay two entries, each with its own set
      * and collector number, which the worker builds exactly
      * (scripts/lab/check-printings.py). A name with no printing sends
@@ -522,7 +522,7 @@ class WorkerFramesTest {
     }
 
     /**
-     * §6.100 — a pass is an absent actionId, not an empty one.
+     * A pass is an absent actionId, not an empty one.
      *
      * The worker turns a missing field into Forge's `null`, which
      * is the pass. An empty string would be an action id that
@@ -539,7 +539,7 @@ class WorkerFramesTest {
         assertEquals("42", passing.getValue("stateVersion").toString())
     }
 
-    // --- how a game ends — §6.149, §6.151, §6.154 ---------------------
+    // --- how a game ends ---------------------
 
     @Test
     fun `a winner is read as a seat`() {
@@ -561,7 +561,7 @@ class WorkerFramesTest {
     }
 
     /**
-     * §6.154 — a failure names nobody either.
+     * A failure names nobody either.
      *
      * The temptation is to treat the surviving player as the
      * winner. Nothing in this path can produce one: the frame
@@ -576,7 +576,7 @@ class WorkerFramesTest {
     }
 
     /**
-     * §6.105, §6.106 — the EVIDENCE survives the trip.
+     * The EVIDENCE survives the trip.
      *
      * A real game stopped after one land was played and the only
      * record of why went to the worker's stderr, which the
@@ -613,7 +613,7 @@ class WorkerFramesTest {
     }
 
     /**
-     * P6-AP — an alternate win says which rule won it, in Forge's
+     * An alternate win says which rule won it, in Forge's
      * words. Both players were on 20 life when Laboratory Maniac
      * won; without this the result line could only say "You won".
      */
@@ -643,7 +643,7 @@ class WorkerFramesTest {
         .DeckEntry(quantity, name, null, null, "$quantity $name", 1)
 
     /**
-     * §6.70 — a question says which game of the match it is in,
+     * A question says which game of the match it is in,
      * and the browser is told. An older worker that never restarts
      * sends nothing, which is the first game.
      */
@@ -657,7 +657,7 @@ class WorkerFramesTest {
         assertEquals(1, readDecisionFrame(frame("{$base}"))?.gameEpoch)
     }
 
-    /** PHASE_07 §7.55 — who conceded, by seat, as Forge recorded it; absent is nobody. */
+    /** Who conceded, by seat, as Forge recorded it; absent is nobody. */
     @Test
     fun `a concession names the seat that conceded`() {
         val conceded =
@@ -667,7 +667,7 @@ class WorkerFramesTest {
 
         assertNull(readOutcomeFrame(frame("""{"outcome":"WINNER","winningSeat":2,"turn":6}"""))?.concededSeat)
 
-        // Spec 0045 — why the loser lost, Forge's reason by name.
+        // Why the loser lost, Forge's reason by name.
         val milled = readOutcomeFrame(frame("""{"outcome":"WINNER","winningSeat":2,"turn":7,"lossReason":"Milled"}"""))
         assertEquals("Milled", milled?.lossReason)
         assertNull(readOutcomeFrame(frame("""{"outcome":"WINNER","winningSeat":2,"turn":6}"""))?.lossReason)

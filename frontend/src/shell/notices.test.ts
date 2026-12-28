@@ -1,4 +1,4 @@
-// Spec 0050 — the notice stack's rules and words (F-0050-C, F-0050-D).
+// The notice stack's rules and words.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -51,7 +51,7 @@ describe("the stack", () => {
 });
 
 describe("the words", () => {
-  it("news always ends with a full stop (spec 0244); a two-sentence message splits", () => {
+  it("news always ends with a full stop; a two-sentence message splits", () => {
     expect(asTitle("The host left, so the room closed.")).toBe("The host left, so the room closed");
     expect(asSentence("Pat declined your invitation")).toBe("Pat declined your invitation.");
     expect(asSentence("The host left, so the room closed.")).toBe(
@@ -78,7 +78,7 @@ describe("the words", () => {
     expect(
       newsOf({ kind: "takenBack", text: "The player took back their request to join." }).line,
     ).toBeUndefined();
-    // Spec 0041 Amendment 3 — a rename is its own news, in one sentence.
+    // A rename is its own news, in one sentence.
     expect(
       newsOf({ kind: "renamed", text: "An administrator changed your display name to Patty." }),
     ).toEqual({
@@ -128,7 +128,7 @@ describe("the words", () => {
 });
 
 describe("a new version, and the chime", () => {
-  it("a new version waits while a game is being played, and shows once it is over (F-0050-H)", () => {
+  it("a new version waits while a game is being played, and shows once it is over", () => {
     expect(versionWaits("/game", "RUNNING")).toBe(true);
     expect(versionWaits("/game", "LAUNCHING")).toBe(true);
     expect(versionWaits("/game", "ENDED")).toBe(false);
@@ -137,7 +137,7 @@ describe("a new version, and the chime", () => {
     expect(versionWaits("/game", null)).toBe(false);
   });
 
-  it("chimes when a question arrives, not when one goes or stays (F-0050-I)", () => {
+  it("chimes when a question arrives, not when one goes or stays", () => {
     const none = questionKey(null, null);
     const invited = questionKey("room-1", null);
     expect(questionArrived(none, invited)).toBe(true);

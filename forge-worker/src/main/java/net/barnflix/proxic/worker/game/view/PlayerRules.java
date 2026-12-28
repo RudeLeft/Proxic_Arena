@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spec 0252 (Decision 117) -- the rules on a player the plate did not say,
+ * The owner's choice: the rules on a player the plate did not say,
  * more of {@link PlayerStates}' kinds, read from Forge's own static and
  * replacement effects and only while they apply to this player:
  *

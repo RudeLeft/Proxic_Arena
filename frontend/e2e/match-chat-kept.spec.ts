@@ -1,4 +1,4 @@
-// Spec 0158 (owner, by prompt, 2026-12-06) -- a game's chat is kept as long
+// The owner's choice: a game's chat is kept as long
 // as the game exists: a refresh in the middle of a game brings the whole
 // conversation back, and an edit or a delete in it reaches the other player
 // (TEST-012: the players really do it, in a real game).

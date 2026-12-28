@@ -15,7 +15,7 @@ import java.util.concurrent.Future
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.imageio.ImageIO
 
-// Spec 0279 (Phase 13 step 9; Decision 155 Q5 A) -- the print jobs: the
+// The owner's choice: the print jobs: the
 // Windows app's PrintTemplateService and PrintController (service.py, its
 // PRN-004 to PRN-008), on the server. One job per player at a time. Step one
 // gets each picture once (Scryfall's PNG of each printing and face, through

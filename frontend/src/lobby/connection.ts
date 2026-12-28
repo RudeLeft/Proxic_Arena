@@ -29,7 +29,7 @@ const PING = JSON.stringify({ type: "PING" });
 export const QUIET_MS = 45_000;
 
 /**
- * P11-E13 — hidden tabs. A browser slows a hidden tab's timers (Chromium:
+ * Hidden tabs. A browser slows a hidden tab's timers (Chromium:
  * at most once a minute after 5 minutes hidden) or freezes the tab
  * outright (Edge's sleeping tabs, Chrome's savers, Safari), while the
  * connection itself stays open and the browser keeps answering the
@@ -54,7 +54,7 @@ const LATE_BEAT_MS = 30_000;
 export const WAKE_REPLY_MS = 5_000;
 const ASLEEP_MS = 90_000;
 
-/** The server's close for "not signed in" (§3.80): reconnecting cannot fix it. */
+/** The server's close for "not signed in": reconnecting cannot fix it. */
 const POLICY_CLOSE = 1008;
 
 /** What waits for an answer, and the message the server says each again with on every connection. */
@@ -77,7 +77,7 @@ function onlyStanding(state: LobbyState, said: ReadonlySet<unknown>): LobbyState
  *
  * The same socket the server authenticates and revalidates
  * (carry-forward C3). There is no second connection and no token in
- * the URL: the session cookie authenticates the upgrade (§3.78),
+ * the URL: the session cookie authenticates the upgrade,
  * which is also why this takes no credentials.
  *
  * A dropped connection is retried on its own (owner report
@@ -96,7 +96,7 @@ export function connectLobby(
     onReopen?: () => void;
     delays?: readonly number[];
     /**
-     * P11-E5 -- a connection already opened for [url] (lobbySocket.ts
+     * A connection already opened for [url] (lobbySocket.ts
      * `takeEarlySocket`), used as the first instead of a new one; its
      * earlier events arrive once the listeners are on. Never for a reconnect.
      */
@@ -120,7 +120,7 @@ export function connectLobby(
     let dropped = false;
     let heard = Date.now();
     let beat: ReturnType<typeof setInterval> | null = null;
-    // P11-E13 — the first PING since anything was last heard, and the last beat.
+    // The first PING since anything was last heard, and the last beat.
     let asked: number | null = null;
     let beatAt = Date.now();
     // On a reconnect, until the server has said all it says on connecting: the
@@ -139,7 +139,7 @@ export function connectLobby(
     };
     // Lost: by the browser's "close", or by silence.
     const lost = (code: number) => {
-      // Spec 0260 item 10: nor a connection another has already taken over from.
+      // Nor a connection another has already taken over from.
       if (dropped || closedByUs || socket !== ws) return;
       dropped = true;
       if (beat !== null) clearInterval(beat);
@@ -202,7 +202,7 @@ export function connectLobby(
     });
 
     socket.addEventListener("message", (event: MessageEvent) => {
-      // Spec 0260 item 10: an older connection's late messages are not this page's.
+      // An older connection's late messages are not this page's.
       if (socket !== ws) return;
       heard = Date.now();
       asked = null;
@@ -210,12 +210,12 @@ export function connectLobby(
       try {
         parsed = JSON.parse(String(event.data));
       } catch {
-        // §1.34 — a malformed frame is dropped, never interpreted.
+        // A malformed frame is dropped, never interpreted.
         return;
       }
       if (typeof parsed !== "object" || parsed === null) return;
       const message = parsed as Record<string, unknown>;
-      // Spec 0260 item 9: a newer server's frame is not acted on; the page asks for a reload.
+      // A newer server's frame is not acted on; the page asks for a reload.
       if (otherProtocol(message)) return serverIsNewer();
       if (message["type"] === "SESSION_ENDED") ended = true;
       onState((previous) => reduceLobby(previous, message));
@@ -247,7 +247,7 @@ export function connectLobby(
   // Back from the browser's back/forward cache with the connection gone.
   const stopBack = onPageBack(() => {
     if (closedByUs || ended || (ws !== null && ws.readyState < 2)) return;
-    // Spec 0260 item 10 (as connectMatch): the retry that was waiting is this one.
+    // (as connectMatch) the retry that was waiting is this one.
     if (timer !== null) clearTimeout(timer);
     timer = null;
     open();

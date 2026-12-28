@@ -1,4 +1,4 @@
-// Spec 0283 (Phase 13 step 10, Decision 160, Canvas 83) -- the cards picked
+// The owner's choice: the cards picked
 // for comparing: two to seven exact printings, in the order they were picked.
 // UI-free.
 

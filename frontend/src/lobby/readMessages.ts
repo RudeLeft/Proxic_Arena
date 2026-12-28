@@ -26,7 +26,7 @@ import type {
   MatchView,
 } from "./state";
 
-/** Spec 0156 — a VOICE_YOU message's body; anything unknown reads as "not in voice". */
+/** A VOICE_YOU message's body; anything unknown reads as "not in voice". */
 export function asVoiceYou(raw: unknown): VoiceYou | null {
   if (!raw || typeof raw !== "object") return null;
   const body = raw as Record<string, unknown>;
@@ -38,7 +38,7 @@ export function asVoiceYou(raw: unknown): VoiceYou | null {
   };
 }
 
-/** Spec 0155 — a VOICE message's body; links only to Discord, and only https. */
+/** A VOICE message's body; links only to Discord, and only https. */
 export function asVoice(raw: unknown): VoiceInfo | null {
   if (!raw || typeof raw !== "object") return null;
   const body = raw as Record<string, unknown>;
@@ -178,7 +178,7 @@ export function asChatLine(message: Record<string, unknown>): ChatLine | null {
   const from = asPresenceUser(message["from"]);
   const text = asFilled(message["text"]);
   const id = asFilled(message["messageId"]);
-  // Spec 0158 — a deleted line has no words, only its place.
+  // A deleted line has no words, only its place.
   const deleted = message["deleted"] === true;
   if (!from || !id || (!text && !deleted)) return null;
   const line: ChatLine = {
@@ -196,7 +196,7 @@ export function asChatLine(message: Record<string, unknown>): ChatLine | null {
   return line;
 }
 
-/** Spec 0158 — a kept line's reactions: the six only, to user ids. */
+/** A kept line's reactions: the six only, to user ids. */
 function asReactions(value: unknown): Record<string, string[]> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const reactions: Record<string, string[]> = {};
@@ -289,7 +289,7 @@ function asMember(value: unknown): RoomMemberView | null {
     deckSelected: v["deckSelected"] === true,
     selectedDeckId: asFilled(v["selectedDeckId"]),
     selectedDeckName: asFilled(v["selectedDeckName"]),
-    // P11-E5 -- said by the room data: a name of the set, or the default face.
+    // Said by the room data: a name of the set, or the default face.
     ...("avatar" in v ? { avatar: user.avatar ?? null } : {}),
   };
 }

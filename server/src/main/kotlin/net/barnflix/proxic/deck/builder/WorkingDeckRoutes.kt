@@ -44,7 +44,7 @@ import javax.sql.DataSource
 //   DELETE /api/working-decks/{id}
 //   POST   /api/working-decks/{id}/put        Put in Deck Depot: {update} or a new deck {displayName}
 //   POST   /api/working-decks/check           spec 0275: the deck column's check of {lines}, at once as they change,
-//                                             and of the {format} the deck is built for (spec 0287)
+//                                             and of the {format} the deck is built for
 //   POST   /api/decks/{deckId}/edit           Edit (own deck) or Edit a copy (shared): the working deck's id
 
 fun Route.workingDeckRoutes(
@@ -62,7 +62,7 @@ fun Route.workingDeckRoutes(
         putRoute(desk)
         formatRoutes(desk, check)
         tokenPictureRoute(desk)
-        // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
+        // The deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
         post("/check") {
             val body = runCatching { call.receive<CheckRequest>() }.getOrNull()
             val lines = body?.run { valid(lines) && valid(tokens) } ?: false
@@ -200,7 +200,7 @@ private fun Route.putRoute(desk: WorkingDesk) {
 
 private const val UNCHECKED = "That deck list can't be checked."
 
-/** Decision 149 Q1 -- Edit on your own deck, Edit a copy on a deck shared with you. */
+/** The owner's choice: Edit on your own deck, Edit a copy on a deck shared with you. */
 private fun Route.editRoute(desk: WorkingDesk) {
     val authorization = DeckAuthorization(desk.dataSource)
     post("/decks/{deckId}/edit") {

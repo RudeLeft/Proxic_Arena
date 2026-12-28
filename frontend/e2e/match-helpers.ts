@@ -1,4 +1,4 @@
-// Shared match helpers — PHASE_06 §6.17, §6.38, §6.99–§6.104.
+// Shared match helpers.
 //
 // EXTRACTED, not copied. These lived inside match.spec.ts and a
 // second match spec re-implemented them from memory: it guessed a
@@ -33,7 +33,7 @@ import { castingStackBox } from "../src/battlefield/casting/stepAside";
 import { STACK_READ_SCALE } from "../src/battlefield/motion/stackPlaces";
 import { WholeBoards } from "../src/testing/test-boards";
 
-// --- the real mouse (P11-B7: one copy, for every spec) ---------------------
+// --- the real mouse (one copy, for every spec) ---------------------
 //
 // A spec that clicks an element uses realClick (or pointAt to point without
 // clicking); a raw `page.mouse.click(x, y)` is only for a test that means a
@@ -54,7 +54,7 @@ export type Point = { x: number; y: number };
  * the visible part and confirmed with elementFromPoint; if the clipped part
  * has none (an ancestor that clips in style but not in fact: a positioned
  * child escapes it), the window-clipped box is tried as before. Null when no
- * point hits it. Moved here from match-spell-choices (spec 0104); clipping
+ * point hits it. Moved here from match-spell-choices; clipping
  * to ancestors added in P11-B7.
  */
 export const hitPoint = (l: Locator): Promise<Point | null> =>
@@ -111,7 +111,7 @@ export async function pointAt(page: Page, target: Locator, steps = 6): Promise<P
 
 /**
  * The choices list, if open and [target] is outside it, closed by its cross: the
- * first click outside an open list only closes it (spec 0253).
+ * first click outside an open list only closes it.
  */
 async function listAside(target: Locator): Promise<void> {
   await target
@@ -369,7 +369,7 @@ export async function settle(
   }
 }
 
-// --- reading what the page shows (P11-B7: the lessons of 2026-11-20) -------
+// --- reading what the page shows (the lessons of 2026-11-20) -------
 //
 // A bot asserts on what the page shows, never on its own count of its clicks
 // (CI run 44920299488: two target clicks never took, and the bot waited for
@@ -389,7 +389,7 @@ export async function clearEverything(page: Page) {
   const headers = { "X-CSRF-Token": csrf };
 
   // A match first: while one is running the room cannot be left
-  // (§6.152), which is the whole reason the abandon route exists.
+  // , which is the whole reason the abandon route exists.
   const match = (await (await page.request.get("/api/matches/current")).json()) as {
     match: { matchId: string } | null;
   };
@@ -425,7 +425,7 @@ export async function clearEverything(page: Page) {
 }
 
 /**
- * Spec 0067, item 1 -- a plate's life steps down as each blow of the fights
+ * A plate's life steps down as each blow of the fights
  * lands, and is the board's number again once the fights' clock ends. A
  * test reading a life total waits for that first.
  */
@@ -438,10 +438,10 @@ export async function lifeSettled(page: Page) {
   );
 }
 
-// --- the Lobby (PHASE_07 §7.64) -------------------------------------------
+// --- the Lobby -------------------------------------------
 //
 // The room you are in is the brass-edged card on the room list; each
-// seat says "✓ Ready" or "Not ready" (spec 0006). Read off the running page.
+// seat says "✓ Ready" or "Not ready". Read off the running page.
 
 /** The room card you are in, with your deck, ready and Start game inside it. */
 export const yourRoom = (page: Page) => page.locator("article.pa-room-mine");
@@ -449,20 +449,20 @@ export const yourRoom = (page: Page) => page.locator("article.pa-room-mine");
 export const seatOf = (page: Page, name: string) =>
   yourRoom(page).locator(".pa-seat", { hasText: name });
 
-/** Open a room from the Lobby (Amendment 9), optionally named. */
+/** Open a room from the Lobby, optionally named. */
 export async function openRoom(page: Page, name?: string) {
   if (name) await page.getByPlaceholder("Room name (optional)").fill(name);
   await page.getByRole("button", { name: "Open a Room" }).click();
   await expect(yourRoom(page)).toBeVisible();
 }
 
-/** Spec 0133 — the invitation for you: the gold card at the top of Open rooms in the Lobby. */
+/** The invitation for you: the gold card at the top of Open rooms in the Lobby. */
 export const invitationCard = (page: Page) =>
   page.locator(".pa-other-rooms article.pa-room-invited");
 
 /**
  * The host invites [guestName] from the Players list and the guest accepts
- * on the invitation's card: in the Lobby, the gold room card (spec 0133; the
+ * on the invitation's card: in the Lobby, the gold room card (the
  * pop-up shows only on other pages). Both seats are then filled.
  */
 export async function inviteIn(host: Page, guest: Page, guestName: string) {
@@ -492,7 +492,7 @@ export async function chooseDeck(page: Page, deckName: string, sharedBy?: string
       options
         .map((o) => o as HTMLOptionElement)
         .find(
-          // Spec 0019: "Name (60 cards)", "Name (60 cards) · shared by Pat".
+          // "Name (60 cards)", "Name (60 cards) · shared by Pat".
           (o) =>
             o.text.startsWith(`${name} (`) &&
             (owner ? o.text.includes(`· shared by ${owner}`) : !o.text.includes("shared by")),
@@ -503,7 +503,7 @@ export async function chooseDeck(page: Page, deckName: string, sharedBy?: string
     "",
   );
   if ((await select.inputValue()) !== value) await select.selectOption(value);
-  // Adopted from the server's room, not predicted (§5.73): this is
+  // Adopted from the server's room, not predicted: this is
   // what makes the Ready that follows land.
   await expect(select).toHaveValue(value);
 }
@@ -521,15 +521,15 @@ export async function markReady(page: Page) {
  * until "Prepare match" never enabled, two runs in a dozen.
  */
 export async function expectReady(seat: Locator) {
-  // Spec 0006: the seat says "✓ Ready" or "Not ready".
+  // The seat says "✓ Ready" or "Not ready".
   await expect(seat).toContainText(/ready/i);
   await expect(seat).not.toContainText(/not ready/i);
 }
 
-/** The game screen (PHASE_07 §7.60): the whole window during a match. */
+/** The game screen: the whole window during a match. */
 export const matchPanel = (page: Page) => page.locator("section.gs-screen");
 
-// --- reading the game screen (PHASE_07) ----------------------------------------
+// --- reading the game screen ----------------------------------------
 //
 // The board draws cards as buttons with data attributes and the question
 // above it; these read them, so each scripted game reads the screen one
@@ -577,11 +577,11 @@ export const gameResult = (page: Page) => matchPanel(page).locator(".gs-over-tit
 
 /** Whether this player is being asked something now. */
 export async function isAsked(page: Page): Promise<boolean> {
-  // On your move the question has no bar (AMENDMENT 12), only the act button
+  // On your move the question has no bar, only the act button
   // ([PRIORITY]); combat is the act button too (owner 2026-10-22).
-  // PHASE_09: a yes/no, a trigger's target or an order is a window (.gs-win);
+  // A yes/no, a trigger's target or an order is a window (.gs-win);
   // the start of the game is the opening hand (.gs-opening, W-15).
-  // Spec 0061: discarding to hand size is the act button (.gs-discard), no
+  // Discarding to hand size is the act button (.gs-discard), no
   // window; "List choices" still lists the cards.
   return (
     (await page
@@ -617,10 +617,10 @@ export async function orLookAgain(step: () => Promise<unknown>): Promise<boolean
 /**
  * Every option of the question on screen, as list buttons in Forge's
  * order: the game menu's "List choices" opens them all, whether or not
- * the board could have been clicked instead (§7.29).
+ * the board could have been clicked instead.
  */
 /**
- * What a listed choice does, for a step that picks it by its words. Spec 0266 item 1: a
+ * What a listed choice does, for a step that picks it by its words. A
  * permanent spell's plain cast carries the card's own words after it ("Mardu Scout · {R}{R}
  * · Cast Mardu Scout. Dash {1}{R}"), so "Dash" is looked for without them.
  */
@@ -658,7 +658,7 @@ export async function choices(page: Page): Promise<Locator> {
  * the card it is for, pictured beside it -- "Llanowar Elves · {T}: Add {G}."
  * That card's name is read as [cardNameOf] reads it. A card that is itself
  * the button (an opening-hand card, a tile): its name first, the same way --
- * "Leyline of Sanctity · " and any words it shows (Decision 127). A
+ * "Leyline of Sanctity · " and any words it shows (the owner's choice). A
  * picture-only button (a colour): its hover note.
  */
 export async function wordsOf(elements: Locator): Promise<string[]> {
@@ -733,7 +733,7 @@ async function symbolOf(page: Page, src: string): Promise<void> {
 }
 
 /**
- * Spec 0262 (A-07) -- the hover note a player sees on [target]: the real mouse
+ * The hover note a player sees on [target]: the real mouse
  * onto it, and the note drawn beside it read -- its title, and its line ("" when
  * it has none). Null when no point of [target] can be reached, or no note shows
  * (a note that only repeats the control's own words is not drawn).
@@ -776,7 +776,7 @@ export async function noteOf(
       () => false,
     );
     if (!shown) continue;
-    // Spec 0265 -- a note about a card: its name line and its words (one line per mode).
+    // A note about a card: its name line and its words (one line per mode).
     const said = await note.evaluate((el) => ({
       title: el.querySelector("b, .gs-card-note-name")?.textContent ?? "",
       line:
@@ -796,7 +796,7 @@ const NAME_BY_PICTURE = new Map<string, string>();
 
 /**
  * The name a card shows (the first of [card], "" when none). A card drawn as
- * its picture alone names itself in its hover note (Decision 127): pointed at
+ * its picture alone names itself in its hover note (the owner's choice): pointed at
  * and the note read ([noteOf]) the first time its picture is met. Else the
  * name written on it -- its bar, or the words of a card drawn without its
  * picture.
@@ -859,7 +859,7 @@ export async function answerCardTray(
   // locator below never finds it; its title names it.
   const order = matchPanel(page).locator(`.gs-win.gs-tray${not}`).and(orderTray(page)).first();
   if ((await order.count()) > 0) {
-    // Spec 0177 (Decision 42): a numbered trigger clicked again is taken
+    // The owner's choice: a numbered trigger clicked again is taken
     // back with the ones after it, and Done waits until all are numbered.
     // The suggested order is numbered already: Done. Else the next one not
     // numbered yet. (Clicking the first tile on every pass took it back
@@ -963,7 +963,7 @@ export const PRIORITY =
  */
 export const PAYING = ':is(.gs-question, .gs-win)[data-kind="applyManaToCost"]';
 
-/** Your move's question kind: no window shows it (AMENDMENT 12), the act button ([PRIORITY]) does. */
+/** Your move's question kind: no window shows it, the act button ([PRIORITY]) does. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
 
 /**
@@ -990,7 +990,7 @@ export const orderTray = (page: Page) =>
 /** A target question (a spell's or a trigger's): a step a bot usually aims itself. */
 export const TARGETING = '[data-kind="chooseTargetsFor"]';
 
-/** A spell's "Choose one": it opens once the cast card is at its place (spec 0249). */
+/** A spell's "Choose one": it opens once the cast card is at its place. */
 export const MODES = '[data-kind="chooseModeForAbility"]';
 
 /**
@@ -999,8 +999,8 @@ export const MODES = '[data-kind="chooseModeForAbility"]';
  * question nor this player's move ([PRIORITY]) is on screen at that very
  * moment. The branch runs when the page showed neither, but the next one
  * can arrive between that look and the click:
- * - a click on a creature during "Declare attackers" SELECTS it (Phase 9
- *   W-14), the combat button locks until it is pointed somewhere, and a bot
+ * - a click on a creature during "Declare attackers" SELECTS it
+ *   , the combat button locks until it is pointed somewhere, and a bot
  *   that only passes combat waits forever (match-sacrifice, 2026-11-08:
  *   "Declare attackers" stuck for 120 s with "1 chosen");
  * - a click on a board card on your move ACTIVATES it (CI 45050944578:
@@ -1122,7 +1122,7 @@ export async function passCombat(page: Page): Promise<void> {
 }
 
 /**
- * Phase 9 W-14 -- attack with everything at the other player: "All attack"
+ * Attack with everything at the other player: "All attack"
  * selects every creature, a click on their life total points them all
  * there, and the page answers the game for each. Waits until the attack
  * is made (the combat button is pressable again).
@@ -1164,7 +1164,7 @@ export const passes = (page: Page) =>
     .or(matchPanel(page).getByRole("button", { name: "Pass" }));
 
 /**
- * Spec 0061, item 3 -- discarding down to hand size is pick, then confirm: a
+ * Discarding down to hand size is pick, then confirm: a
  * click on a hand card only picks it; the act button ("Discard Elvish
  * Warrior") discards. Picks the first card not yet picked until the button
  * can be pressed, then presses it. False when no discard is asked.
@@ -1184,7 +1184,7 @@ export async function discardIfAsked(page: Page): Promise<boolean> {
 
 /**
  * Cards on the battlefield, by side, as the board draws them (piles are one button).
- * Spec 0260 item 8: either hand is left out (the other player's backs too), as
+ * Either hand is left out (the other player's backs too), as
  * groups-driver's `tableCards` does.
  */
 export const boardCards = (page: Page, side: "viewer" | "opponent") =>
@@ -1194,7 +1194,7 @@ export const boardCards = (page: Page, side: "viewer" | "opponent") =>
 
 /**
  * The cards on the table, by [name] when given: in neither hand and not on
- * the stack (spec 0262, C-10: one copy for the scripted batches).
+ * the stack (one copy for the scripted batches).
  */
 export const tableCards = (page: Page, name?: string) => {
   const cards = page.locator(
@@ -1204,7 +1204,7 @@ export const tableCards = (page: Page, name?: string) => {
 };
 
 /**
- * Spec 0260 item 5 (C-19) -- every word a player can see on [page], wherever
+ * Every word a player can see on [page], wherever
  * it is (board, log, stack, windows, notes), leaving out what is inside [skip]
  * (a CSS selector, e.g. the player's own cards). For "nothing on the page
  * names it" checks.
@@ -1225,7 +1225,7 @@ export async function seenText(page: Page, skip = ""): Promise<string> {
 
 /**
  * The stack cards that show [name]: on their name bar, or -- a whole card
- * drawn as its picture -- in their hover note (Decision 127), as a player
+ * drawn as its picture -- in their hover note (the owner's choice), as a player
  * reads it by pointing. [stack]: the stack cards to look among.
  */
 export const stackCard = (page: Page, name: string, stack = 'button[data-zone="stack"]') =>
@@ -1266,7 +1266,7 @@ export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waitin
   return { asked, waiting: asked === a ? b : a };
 }
 
-// --- P11-D4: every browser game is P11-R4's browser gate (F-0117-E) ---------
+// --- Every browser game is P11-R4's browser gate ---------
 //
 // The CI and local stacks run with PROXIC_TEST_DELTA_CHECK on: every delta the
 // server sends also carries the whole board, and the page compares the board
@@ -1365,7 +1365,7 @@ export function serverLog(): string | null {
   });
 }
 
-/** P11-D4 -- the server's delta switches, as it logged them at start; null without the container. */
+/** The server's delta switches, as it logged them at start; null without the container. */
 export function deltaSwitches(): { players: boolean; spectators: boolean } | null {
   const log = serverLog();
   if (log === null) return null;
@@ -1405,9 +1405,9 @@ export async function startAMatch(
     // A different deck for the guest (also shared by the host), for the
     // tests that need the two seats to bring different cards.
     guestDeck = deckName,
-    // Spec 0098 -- each seat's opening hand and the draws after it, by
+    // Each seat's opening hand and the draws after it, by
     // card name (TEST ONLY: the stack must run with PROXIC_TEST_DEALS);
-    // spec 0195 -- and its battlefield before turn 1.
+    // and its battlefield before turn 1.
     deal,
   }: {
     settle?: boolean;
@@ -1417,7 +1417,7 @@ export async function startAMatch(
     deal?: { host?: SeatDeal; guest?: SeatDeal };
   } = {},
 ) {
-  // P11-D4 -- both players' pages are P11-R4's browser gate.
+  // Both players' pages are P11-R4's browser gate.
   watchDeltas(host, "host");
   watchDeltas(guest, "guest");
   await host.goto("/play");
@@ -1444,7 +1444,7 @@ export async function startAMatch(
     readied.push(who);
   }
 
-  // §7.64 — one button: the server prepares and launches behind it.
+  // One button: the server prepares and launches behind it.
   const start = host.getByRole("button", { name: "Start Game" });
   await expect(start).toBeEnabled();
   if (deal) await queueDeal(host, { [hostName]: deal.host ?? {}, [guestName]: deal.guest ?? {} });
@@ -1461,7 +1461,7 @@ export async function startAMatch(
   if (!settle) return;
   await settlePregame(host, guest);
 
-  // §6.17 — both learn Forge is up WITHOUT refreshing.
+  // Both learn Forge is up WITHOUT refreshing.
   await expect(gameRunning(host)).toBeVisible({ timeout: 600_000 });
   await expect(gameRunning(guest)).toBeVisible({ timeout: 600_000 });
 }
@@ -1472,10 +1472,10 @@ export async function startAMatch(
  */
 export const gameRunning = (page: Page) => matchPanel(page).locator(".gs-turn");
 
-/** The gear: the button that opens the game menu (spec 0262, C-10: one copy). */
+/** The gear: the button that opens the game menu (one copy). */
 export const gameMenu = (scope: Page | Locator) => scope.locator('[data-hover-note="Game menu"]');
 
-/** The button that opens the chat and play log (spec 0256): Chat & Log, a spectator's Play Log. */
+/** The button that opens the chat and play log: Chat & Log, a spectator's Play Log. */
 export const chatButton = (page: Page) => page.locator("button.gs-chat-button");
 
 /** The game's chat and play log (a spectator's: the play log alone). */
@@ -1495,23 +1495,23 @@ export async function openChatOn(page: Page, tab: RegExp): Promise<Locator> {
 }
 
 /**
- * Spec 0098 -- one seat's deal: its opening hand, then the draws after it, in order;
- * spec 0195 (Phase 12 Decision 67) -- and the cards on its battlefield before turn 1
+ * One seat's deal: its opening hand, then the draws after it, in order;
+ * spec 0195 (the owner's choice) -- and the cards on its battlefield before turn 1
  * (taken from its deck, untapped, no summoning sickness, no enters triggers).
  */
 export type SeatDeal = {
   hand?: string[];
   top?: string[];
   battlefield?: string[];
-  /** Spec 0219 -- the top of the Contraption and Attraction decks, in order, and the next die results ("d6:6"). */
+  /** The top of the Contraption and Attraction decks, in order, and the next die results ("d6:6"). */
   contraptions?: string[];
   attractions?: string[];
   dice?: string[];
 };
 
 /**
- * Spec 0098 -- queue a deal for the next match between these two players
- * (display name -> deal; spec 0154: sent by its email). TEST ONLY: the server mounts the route only with
+ * Queue a deal for the next match between these two players
+ * (display name -> deal; sent by its email). TEST ONLY: the server mounts the route only with
  * PROXIC_TEST_DEALS on (docker-compose.local.yml, docker-compose.ci.yml);
  * anywhere else this fails, loudly, rather than playing an undealt game.
  */
@@ -1524,7 +1524,7 @@ export async function queueDeal(page: Page, seats: Record<string, SeatDeal>) {
         hand: d.hand ?? [],
         top: d.top ?? [],
         battlefield: d.battlefield ?? [],
-        // Spec 0219 -- only when named, so every earlier deal is sent as before.
+        // Only when named, so every earlier deal is sent as before.
         ...(d.contraptions ? { contraptions: d.contraptions } : {}),
         ...(d.attractions ? { attractions: d.attractions } : {}),
         ...(d.dice ? { dice: d.dice } : {}),
@@ -1629,7 +1629,7 @@ export async function sharedDeck(
       }
     ).sharedWithMe.some((deck) => deck.deckId === deckId);
   if (!(await guestCanSee())) {
-    // THIS deck's row under My Decks, the whole of it a button (spec 0137).
+    // THIS deck's row under My Decks, the whole of it a button.
     await host
       .locator(".pa-deck-group")
       .filter({ has: host.locator("h3.pa-group", { hasText: "My Decks" }) })
@@ -1668,7 +1668,7 @@ export function watchGame(
     return text ? `; seen so far: ${text}` : "";
   };
   return {
-    /** Spec 0276 -- each page's table as last read, for a step watch's failure. */
+    /** Each page's table as last read, for a step watch's failure. */
     table: () => last,
     async check() {
       const states: string[] = [];
@@ -1715,7 +1715,7 @@ export function watchGame(
   };
 }
 
-// --- spec 0068: the card being cast, in its place (spec 0110: the stack's next slot); screenshots with the pointer ---
+// --- The card being cast, in its place (the stack's next slot); screenshots with the pointer ---
 
 /** Screenshots go here (spec 0068's evidence); test-results/seen by default. */
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -1794,7 +1794,7 @@ export const castRisen = (page: Page) =>
 /**
  * The big card being cast ([selector]: the one drawn now, by default; the
  * other player's reveal is `.gs-cast-leaving`): how far its centre is from
- * its place (spec 0110: the stack's next slot), and whether it is
+ * its place (the stack's next slot), and whether it is
  * see-through or moving.
  */
 export async function castCentre(page: Page, selector = ".gs-cast:not(.gs-cast-leaving)") {
@@ -1816,7 +1816,7 @@ export async function castCentre(page: Page, selector = ".gs-cast:not(.gs-cast-l
         ...document.querySelectorAll<HTMLElement>('.bf-stack-slot:not([data-waiting="true"])'),
       ].filter((slot) => slot.style.opacity !== "0").length,
       seeThrough: cast.dataset.seeThrough === "true",
-      // Spec 0091 -- stepping aside while a card under it is spent or tapped.
+      // Stepping aside while a card under it is spent or tapped.
       aside: cast.dataset.stepAside ?? null,
       // Moving now (its rise, a step aside, its settle): any of its own
       // running animations that move it.
@@ -1833,10 +1833,10 @@ export async function castCentre(page: Page, selector = ".gs-cast:not(.gs-cast-l
     };
   }, selector);
   if (!seen) return null;
-  // Spec 0110 -- its place is the stack's next slot (castingStackBox), no
-  // longer the middle of the window (spec 0068): dx, dy are how far its
+  // Its place is the stack's next slot (castingStackBox), no
+  // longer the middle of the window: dx, dy are how far its
   // centre is from there.
-  // Spec 0179 -- every casting card is placed for the readable stack (beside it when it holds any).
+  // Every casting card is placed for the readable stack (beside it when it holds any).
   const place = castingStackBox(
     geometry({ width: seen.w, height: seen.bh }),
     seen.stack,
@@ -1856,7 +1856,7 @@ export async function castCentre(page: Page, selector = ".gs-cast:not(.gs-cast-l
 const clickNowOf = (target: Locator) => clickNow(target);
 
 /**
- * Spec 0177 (Decision 38) -- the damage window: damage is dealt by clicking
+ * The owner's choice: the damage window: damage is dealt by clicking
  * the blockers, targets or life total on the table (an orange gem each).
  */
 export const DEAL_WINDOW = ".gs-win:has(.gs-deal-left)";
@@ -1952,7 +1952,7 @@ export async function dealByClicking(page: Page, ids?: string[]): Promise<boolea
 // --- the socket, said again --------------------------------------------------
 
 /**
- * Spec 0267 (Decision 138 Q7, B-18) -- a page's socket, said again, the one copy
+ * The owner's choice: a page's socket, said again, the one copy
  * the specs share: its boards kept whole ([lastSnap], [seat]), the last question
  * asked ([lastAsk]). While [holding], its own boards and questions are held back.
  * While [catching], they are held too, and the page's answers are kept

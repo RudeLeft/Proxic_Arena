@@ -24,7 +24,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * The room service — PHASE_05 §5.14–§5.27, §5.36, §5.40–§5.51.
+ * The room service.
  *
  * Four accounts, because a two-player room plus a host plus somebody
  * who should see none of it needs four. Phase 4 learned that with
@@ -151,7 +151,7 @@ class RoomServiceTest {
 
     // --- creating and joining ------------------------------------------
 
-    /** §5.16 — the host is a player, seated on creation. */
+    /** The host is a player, seated on creation. */
     @Test
     fun `creating a room seats the host`() {
         val room = ok(rooms.create(host))
@@ -162,7 +162,7 @@ class RoomServiceTest {
         assertEquals(RoomStatus.OPEN, room.status)
     }
 
-    /** §5.27 — the next free seat, without anybody choosing. */
+    /** The next free seat, without anybody choosing. */
     @Test
     fun `joining takes the next seat`() {
         val room = roomWithBoth()
@@ -171,7 +171,7 @@ class RoomServiceTest {
     }
 
     /**
-     * §5.5 — two tabs clicking "Open a room" at the same instant. Both
+     * Two tabs clicking "Open a room" at the same instant. Both
      * passed the service's check and both inserted until V036 put a
      * one-room index on the database (docs audit, 2026-11-04).
      */
@@ -205,7 +205,7 @@ class RoomServiceTest {
         assertEquals(1, seats, "seats held by one player")
     }
 
-    /** §5.5 — one room at a time, so leaving is a deliberate act. */
+    /** One room at a time, so leaving is a deliberate act. */
     @Test
     fun `a user cannot be in two rooms`() {
         val first = ok(rooms.create(host))
@@ -217,11 +217,11 @@ class RoomServiceTest {
     }
 
     /**
-     * §5.5, §5.139 — a room whose match is being played is still the
+     * A room whose match is being played is still the
      * players' room. Found on the live site's check (2026-10-20): a
      * page refreshed mid-game was told it had no room ("Host a game"),
      * and a player in a running match could host or join another one,
-     * because IN_MATCH (Phase 6) was missing from "which room am I in".
+     * because IN_MATCH was missing from "which room am I in".
      */
     @Test
     fun `a room in a match is still yours, and you cannot take another`() {
@@ -237,13 +237,13 @@ class RoomServiceTest {
         assertEquals(RoomError.AlreadyInARoom, refusal(rooms.create(host)))
         val other = ok(rooms.create(stranger))
         assertEquals(RoomError.AlreadyInARoom, refusal(rooms.join(other.roomId, guest)))
-        // §6.152 — nor is the ready tick changed mid-game (owner
+        // Nor is the ready tick changed mid-game (owner
         // 2026-11-04: unticking was accepted and changed nothing).
         assertEquals(RoomError.MatchInProgress, refusal(rooms.setReady(room.roomId, guest, false)))
         assertEquals(RoomError.MatchInProgress, refusal(rooms.setReady(room.roomId, guest, true)))
     }
 
-    /** §5.22 — a full room refuses rather than growing. */
+    /** A full room refuses rather than growing. */
     @Test
     fun `a full room is refused, not expanded`() {
         val room = roomWithBoth()
@@ -278,7 +278,7 @@ class RoomServiceTest {
 
     // --- leaving, removing, closing -------------------------------------
 
-    /** §5.18 — the host leaving closes the room; no transfer. */
+    /** The host leaving closes the room; no transfer. */
     @Test
     fun `the host leaving closes the room and empties it`() {
         val room = roomWithBoth()
@@ -306,7 +306,7 @@ class RoomServiceTest {
         assertEquals(2, rooms.find(room.roomId)!!.members.size)
     }
 
-    /** §5.17 — only the host removes people. */
+    /** Only the host removes people. */
     @Test
     fun `only the host may remove a member`() {
         val room = roomWithBoth()
@@ -354,7 +354,7 @@ class RoomServiceTest {
 
     // --- decks and readiness ---------------------------------------------
 
-    /** §5.42, §5.43 — you may only pick a deck you may use. */
+    /** You may only pick a deck you may use. */
     @Test
     fun `a member cannot select somebody else's private deck`() {
         val room = roomWithBoth()
@@ -366,7 +366,7 @@ class RoomServiceTest {
         assertEquals(hostDeck, after.member(guest)!!.selectedDeckId)
     }
 
-    /** §5.56 — ready needs a deck. */
+    /** Ready needs a deck. */
     @Test
     fun `a member cannot ready up without a deck`() {
         val room = roomWithBoth()
@@ -388,7 +388,7 @@ class RoomServiceTest {
         assertFalse(after.member(host)!!.ready)
     }
 
-    /** §5.36 — a configuration change resets everyone's readiness. */
+    /** A configuration change resets everyone's readiness. */
     @Test
     fun `a configuration change clears readiness for everyone`() {
         val room = roomWithBoth()
@@ -403,7 +403,7 @@ class RoomServiceTest {
     }
 
     /**
-     * §5.50, §5.51 — the case that makes `canUseDeck` matter.
+     * The case that makes `canUseDeck` matter.
      *
      * A guest readies up with a shared deck; the owner revokes the
      * share; the guest is no longer ready and no longer holds the
@@ -485,7 +485,7 @@ class RoomServiceTest {
         assertTrue(chosen.revision > joined.revision)
     }
 
-    /** §5.x — everyone ready, every seat filled. */
+    /** Everyone ready, every seat filled. */
     @Test
     fun `a room is only ready when every seat is filled and ready`() {
         val created = ok(rooms.create(host))

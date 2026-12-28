@@ -1,4 +1,4 @@
-"""Was every question Proxic answers really asked in this run's games? PHASE_08.
+"""Was every question Proxic answers really asked in this run's games?
 
     python3 -I scripts/traces/check-questions-asked.py --summarise <trace.jsonl>...  > asked.txt
     python3 -I scripts/traces/check-questions-asked.py <asked.txt or trace.jsonl>...

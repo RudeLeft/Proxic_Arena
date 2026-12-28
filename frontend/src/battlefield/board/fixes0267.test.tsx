@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0267 (Phase 12 Decision 138, Canvas 68) -- deep dive 8's fixes, the game screen's half.
+// The owner's choice: deep dive 8's fixes, the game screen's half.
 //
-// F-0267-A  item 1: a stack strip -- the part of it that shows (its band), its note level with it and
+// item 1: a stack strip -- the part of it that shows (its band), its note level with it and
 //           clear of its badges, Tab down the strips in one run.
-// F-0267-B  item 5: Fireball's window -- what each extra target costs, and whose each chosen one is.
-// F-0267-C  item 18 (Decision 139 Q1 B): a row leaves out a bracketed reminder (List choices, the pop-up).
-// F-0267-D  item 19 (Decision 139 Q2 B): picks all made -- Done alone, no "Choose them one at a time.".
-// F-0267-E  item 20 (Decision 139 Q3 B): a pop-up row with no cost of its own keeps no empty cost space.
+// item 5: Fireball's window -- what each extra target costs, and whose each chosen one is.
+// item 18 (the owner's choice): a row leaves out a bracketed reminder (List choices, the pop-up).
+// item 19 (the owner's choice): picks all made -- Done alone, no "Choose them one at a time.".
+// item 20 (the owner's choice): a pop-up row with no cost of its own keeps no empty cost space.
 // The ring round the band (A-04) and the hovered gold (item 2) are browser checks: e2e/button-hover.spec.ts
 // and the real game (e2e/match-deep-dive-8.spec.ts).
 
@@ -72,7 +72,7 @@ const spells = (n: number): StackView[] =>
     targets: [],
   }));
 
-describe("F-0267-A · item 1: a stack strip goes by the part of it that shows", () => {
+describe("a stack strip goes by the part of it that shows", () => {
   it("each strip's band is its top to the card in front of it; the front card shows whole", () => {
     const g = geometry(size);
     const places = stackPlaces(g, 12, STACK_SCALE);
@@ -231,7 +231,7 @@ describe("F-0267-A · item 1: a stack strip goes by the part of it that shows", 
   });
 });
 
-describe("F-0267-B · item 5: Fireball's target window", () => {
+describe("Fireball's target window", () => {
   const card = (id: string, name: string, seat: number): SnapshotCard =>
     ({
       id,
@@ -412,7 +412,7 @@ const asked = (over: Record<string, unknown>): Decision =>
     ...over,
   }) as unknown as Decision;
 
-describe("F-0267-C · item 18: a row leaves out a bracketed reminder", () => {
+describe("a row leaves out a bracketed reminder", () => {
   it("List choices: Rift Bolt's suspend row is one line; its other row and a reason in brackets stay", () => {
     const bolt = handCard("card:5", "Rift Bolt");
     const d = asked({
@@ -481,7 +481,7 @@ describe("F-0267-C · item 18: a row leaves out a bracketed reminder", () => {
   });
 });
 
-describe("F-0267-D · item 19: every pick made, Done is the only button", () => {
+describe("every pick made, Done is the only button", () => {
   const put = [
     handCard("card:1", "Forest"),
     handCard("card:2", "Plains"),
@@ -535,7 +535,7 @@ describe("F-0267-D · item 19: every pick made, Done is the only button", () => 
   });
 });
 
-describe("F-0267-E · item 20: a pop-up row with no cost of its own starts at the left", () => {
+describe("a pop-up row with no cost of its own starts at the left", () => {
   it("Fire // Ice: neither half keeps an empty cost space; a row with a cost keeps it first", () => {
     const c = render(
       <ActionPopup

@@ -5,7 +5,7 @@ import net.barnflix.proxic.auth.accounts.User
 import java.time.Instant
 import java.util.UUID
 
-// Spec 0158 (owner, by prompt, 2026-12-06) — the chat is kept.
+// The owner's choice: the chat is kept.
 //
 // The lobby keeps its last 100 messages; a game's chat is kept while the
 // game is played and through its 30-minute end screen, then the room sweep

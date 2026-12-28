@@ -1,4 +1,4 @@
-// The List's Columns button -- spec 0286 (Decision 163 Q2 A, Canvas 86): all
+// The List's Columns button (the owner's choice): all
 // twelve columns with ticks, the shown ones first in their order, to drag
 // into another; Reset puts the starting ones back.
 

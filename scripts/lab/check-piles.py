@@ -1,4 +1,4 @@
-"""Spec 0087 -- cards a player may still use from a graveyard or an exile
+"""Cards a player may still use from a graveyard or an exile
 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-piles.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -11,21 +11,21 @@ from the snapshots both seats were sent -- a graveyard or exile entry's
   stage       Light Up the Stage: its two cards in Alice's exile may be
               played by her (`uses` seat 1, "cast"), both seats see it, on
               her next turn too; when that turn ends they are still in
-              exile and no longer usable (F-0087-A)
+              exile and no longer usable
   giant       Bonecrusher Giant's Stomp: the Giant waits in exile on its
               adventure, usable by Alice, both seats; she casts it from
-              there (exile -> stack) and it is on the battlefield (F-0087-B)
+              there (exile -> stack) and it is on the battlefield
   think-twice Think Twice from the hand: in the graveyard, usable (its
               flashback), both seats; cast again from there, then exiled
-              and no longer usable (F-0087-B)
+              and no longer usable
   foretell    Saw It Coming foretold: Alice sees it by name, foretold,
               usable; Bob sees a face-down card, foretold, usable by Alice,
-              and is never sent its name (F-0087-C)
+              and is never sent its name
   suspend     Ancestral Vision suspended: in exile, `uses` "suspended", its
               time counters 4, 3, 2, 1 at Alice's upkeeps and 0 while its
               "cast it" trigger waits, both seats; then it goes from exile
               to the stack and nothing is paid for it after (its draw of
-              three is not checked) (F-0087-D)
+              three is not checked)
   unearth     Amendment 1: Faithless Looting discards Dregscape Zombie: the
               Looting is usable from the graveyard ("cast", flashback), the
               Zombie by its ability ("ability", Unearth), both seats; the
@@ -172,7 +172,7 @@ def both_saw(w, card_id, want, problems, what):
             problems.append(f"seat {seat}: {what} was never sent with uses {want}")
 
 
-# --- F-0087-A: Light Up the Stage -----------------------------------------------------------------
+# --- Light Up the Stage -----------------------------------------------------------------
 
 
 def stage():
@@ -229,7 +229,7 @@ def stage():
     return result(problems, "two exiled cards usable by Alice through her next turn, then no longer, both seats", found)
 
 
-# --- F-0087-B: Bonecrusher Giant and Think Twice ----------------------------------------------------
+# --- Bonecrusher Giant and Think Twice ----------------------------------------------------
 
 
 def giant():
@@ -334,7 +334,7 @@ def think_twice():
     return result(problems, "Think Twice usable from the graveyard (both seats), flashed back, then exiled and unusable", found)
 
 
-# --- F-0087-C: foretell --------------------------------------------------------------------------
+# --- foretell --------------------------------------------------------------------------
 
 
 def foretell():
@@ -344,7 +344,7 @@ def foretell():
         w.see()
         if f["authorisedSeat"] == 2:
             return seat2_plays("Grizzly Bears")(g, f)
-        # Spec 0258 item 19: the foretell's payment says foretell, never "ability".
+        # The foretell's payment says foretell, never "ability".
         if st["card"] and f.get("kind") == "applyManaToCost" and "pay" not in st:
             st["pay"] = f.get("about") or {}
         if f.get("kind") == "chooseSpellAbilityToPlay":
@@ -371,7 +371,7 @@ def foretell():
     problems = [found["stopped"]] if found["stopped"] else []
     card = st["card"]
     mine = [in_pile(b, card)[1] for b in w.boards(1) if in_pile(b, card)[0] == "exile"]
-    # Spec 0245 -- Bob is sent it under a number of its own, never the game's id.
+    # Bob is sent it under a number of its own, never the game's id.
     theirs = [c for b in w.boards(2) for c in b.get("exile", []) if c.get("faceDown")]
     found["alice"], found["bob"] = mine[-1:] , theirs[-1:]
     if not mine or not all(e.get("name") == "Saw It Coming" and e.get("foretold") and uses(e) == [(1, "cast")]
@@ -391,7 +391,7 @@ def foretell():
                   "foretold card, never named", found)
 
 
-# --- F-0087-D: suspend ---------------------------------------------------------------------------
+# --- suspend ---------------------------------------------------------------------------
 
 
 def time_of(entry):
@@ -480,7 +480,7 @@ def suspend():
     return result(problems, "suspended: time 4, 3, 2, 1 at her upkeeps and 0 while it waits, then cast free from exile, both seats", found)
 
 
-# --- Amendment 1: abilities from the graveyard; the other player's piles; plot -------------------
+# --- Abilities from the graveyard; the other player's piles; plot -------------------
 
 
 def unearth():
@@ -599,7 +599,7 @@ def gonti():
     problems = [found["stopped"]] if found["stopped"] else []
     card = st["card"]
     mine = [in_pile(b, card)[1] for b in w.boards(1) if in_pile(b, card)[0] == "exile"]
-    # Spec 0245 -- Bob is sent it under a number of its own, never the game's id.
+    # Bob is sent it under a number of its own, never the game's id.
     theirs = [c for b in w.boards(2) for c in b.get("exile", []) if c.get("faceDown")]
     found["alice"], found["bob"] = mine[-1:], theirs[-1:]
     if not mine or not all(e.get("name") == "Grizzly Bears" and e.get("seat") == 2 and uses(e) == [(1, "cast")]

@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Spec 0056, F-0056-D — a server stopping under a game says so on the
+ * A server stopping under a game says so on the
  * game's own socket, to both players and to anybody watching, and to no
  * other game. The runtime half (the ending recorded as SERVER_RESTARTED)
  * is MatchLauncherTest's, against a real worker process.

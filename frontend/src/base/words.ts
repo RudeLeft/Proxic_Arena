@@ -1,9 +1,9 @@
 /**
- * Spec 0113 -- the game's words as a player reads them: the one
+ * The game's words as a player reads them: the one
  * number-word helper and the one mana-words helper every window, label
  * and note uses (docs/game/PLAYER_WORDS.md).
  *
- * The owner's rules (spec 0232, Phase 12 Decision 102 S1 A): every number
+ * The owner's rules (the owner's choice): every number
  * in our own words is a digit ("Draw 2 cards?", "Bob drew 7 cards", "3
  * triggers at once"); "a"/"an" stays for one thing, "once" and "twice"
  * stay ("3 times" from three), "first" to "tenth" stay words, zero reads
@@ -13,7 +13,7 @@
  */
 
 /**
- * A count in our own words (spec 0232): "one" for one thing, where "a" or
+ * A count in our own words: "one" for one thing, where "a" or
  * "an" can't stand ("Choose up to one more target"; the digit 1 is only the
  * board's own figures), every other count in digits ("0", "2", "7", "12").
  */
@@ -32,7 +32,7 @@ export function lowerFirst(text: string): string {
 }
 
 /**
- * Spec 0267 item 6 (Decision 138 Q6, B-09) -- a change, signed, with the true
+ * The owner's choice: a change, signed, with the true
  * minus: "+3", "−4", "+0". The one copy (states, the close-up and the size floats
  * read it); a card's own words keep the game's hyphen.
  */
@@ -127,13 +127,13 @@ export function countWords(n: number, noun: string, many: string = plural(noun))
 /** "1,234". */
 export const thousands = (n: number): string => n.toLocaleString("en-US");
 
-/** "1 card", "2 cards", "1,234 cards": a count on a page, in digits (spec 0298). */
+/** "1 card", "2 cards", "1,234 cards": a count on a page, in digits. */
 export function counted(n: number, noun: string, many: string = plural(noun)): string {
   return `${thousands(n)} ${n === 1 ? noun : many}`;
 }
 
 /**
- * Spec 0172 (Phase 12 Standard 3, Decision 29) -- every one of [n]: "both"
+ * The owner's choice: every one of [n]: "both"
  * for two, "all 3" for more (a game value, in digits, as the canvas has it).
  */
 export function allWord(n: number): string {
@@ -171,7 +171,7 @@ export function orList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
 }
 
-// --- The five colours: ONE table for every page and the game (spec 0260, D8) --------
+// --- The five colours: ONE table for every page and the game --------
 
 /** The five colours' mana letters, in WUBRG order. */
 export const WUBRG = ["W", "U", "B", "R", "G"] as const;
@@ -227,7 +227,7 @@ export function symbolWords(symbol: string): string {
   return s;
 }
 
-/** Spec 0113 (page2) -- card text in pieces: plain words, and runs of mana symbols to draw. */
+/** (page2) card text in pieces: plain words, and runs of mana symbols to draw. */
 export function manaTextParts(text: string): { shown: string; mana: boolean }[] {
   const pieces: { shown: string; mana: boolean }[] = [];
   let at = 0;
@@ -241,7 +241,7 @@ export function manaTextParts(text: string): { shown: string; mana: boolean }[] 
 }
 
 /**
- * Spec 0113 (page2) -- a symbol as the pictures name it ("WU", "2W", "RP",
+ * (page2) a symbol as the pictures name it ("WU", "2W", "RP",
  * "WUP", "R", "1") back in the game's notation, without braces ("W/U",
  * "2/W", "R/P", "W/U/P"), for {@link symbolWords}.
  */
@@ -252,7 +252,7 @@ export function pictureSymbol(symbol: string): string {
 }
 
 /**
- * Spec 0244 (Decision 107 S4) -- a length of time in a small space, one way
+ * The owner's choice: a length of time in a small space, one way
  * everywhere: "29 min", "1 hour", "17 hours".
  */
 export function shortTime(minutes: number): string {
@@ -261,11 +261,11 @@ export function shortTime(minutes: number): string {
   return hours === 1 ? "1 hour" : `${hours} hours`;
 }
 
-/** Spec 0290 -- the joining words: small in a title unless they come first or last. */
+/** The joining words: small in a title unless they come first or last. */
 const JOINING = new Set("a an the and or of in on at to for with from by".split(" "));
 
 /**
- * Spec 0290 (Decision 166) -- [text] with its main words capitalized, for a
+ * The owner's choice: [text] with its main words capitalized, for a
  * title or a button: "Choose a Creature", "Keep This Hand?". A whole sentence
  * (it ends with a full stop) stays as it is, and so do a card's printed words
  * ("Target creature gets -2/-2 until end of turn"), quoted words, mana

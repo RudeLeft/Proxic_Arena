@@ -1,4 +1,4 @@
-// Spec 0193 (Phase 12 Decision 65; Canvas 20 v2) -- the sigil emblems: the
+// The owner's choice: the sigil emblems: the
 // raised ivory pictures that stand in the sigil tiles (SigilTile.tsx), lifted
 // from the approved canvas (local/notes/phase-12/canvases/
 // canvas-20-v2-sigil-style.html, its `G` table with hexproof = H1 and ward =
@@ -10,7 +10,7 @@
 //   kf  a dark cut shape        kd  a dark cut dot
 //   kx  a dark knockout line under an ivory one
 //
-// No ring: the emblem fills the tile (Decision 65, "without the circle in the
+// No ring: the emblem fills the tile (the owner's choice: "without the circle in the
 // middle so the icon that matters is bigger"). Protection is drawn in
 // sigils.tsx (the ivory shield holding the mana symbol it names).
 
@@ -156,7 +156,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <circle className="d" cx="12" cy="4" r="1.6" />
     </>
   ),
-  // Spec 0213 (Canvas 36 Q4 1 A): a shield with an exclamation mark -- it must block.
+  // (Canvas 36 Q4 1 A) a shield with an exclamation mark -- it must block.
   mustblock: (
     <>
       <path
@@ -511,7 +511,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" d="M7 16v4M17 16v4" />
     </>
   ),
-  // Spec 0197 (Decision 69) -- lifted from Canvas 23 (canvas-23-five-statuses.html,
+  // The owner's choice: lifted from Canvas 23 (canvas-23-five-statuses.html,
   // its `G` additions): Case solved a case file with a tick; used (exhaust or
   // power-up) an empty battery; harnessed the card's own ∞ with an over-under
   // crossing; a battle's protector a knight's helm with a T-shaped slit.
@@ -540,7 +540,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" strokeWidth="3" strokeLinecap="butt" d="M10.1 9.4L13.9 14.6" />
     </>
   ),
-  // Spec 0213 (Canvas 36 Q4 2 A): a card inside a circling arrow -- changed for good.
+  // (Canvas 36 Q4 2 A) a card inside a circling arrow -- changed for good.
   perpetual: (
     <>
       <path className="s" d="M19.6 8.4A8.4 8.4 0 1 0 20.4 13" strokeWidth="1.8" />
@@ -549,7 +549,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="k" d="M10.4 10h3.2M10.4 12.4h3.2M10.4 14.8h2" strokeWidth="1" />
     </>
   ),
-  // Spec 0218 (Canvas 39 Q5 A): a sticker with its corner peeling up.
+  // A sticker with its corner peeling up.
   sticker: (
     <>
       <path className="f" d="M4 4h16v10.5L14.5 20H4z" />
@@ -603,7 +603,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       />
     </>
   ),
-  // Spec 0254 (Decision 120, Canvas 51 D) -- the owner's Tapped.svg, the tap
+  // The owner's choice: the owner's Tapped.svg, the tap
   // symbol printed on cards: an ivory card turned on its corner, the arrow cut
   // in it dark.
   tapped: (
@@ -619,7 +619,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       />
     </>
   ),
-  // Spec 0216 (Decision 91 Q4 A) -- the "seen" eye: an ivory eye with a dark
+  // The owner's choice: the "seen" eye: an ivory eye with a dark
   // pupil cut in it (spec 0070's eye, bigger, no ring).
   seen: (
     <>
@@ -631,7 +631,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <circle className="d" cx="13.2" cy="10.8" r="1" />
     </>
   ),
-  // Spec 0227 (Decision 98 S4 A, Canvas 41) -- the pile fan's marks as ivory
+  // The owner's choice: the pile fan's marks as ivory
   // emblems: foretold the seen eye, plotted a clock, an ability usable from
   // there its bolt (spec 0087's pictures, off the gold square).
   foretold: (
@@ -669,7 +669,7 @@ export const PRO_ANY: ReactNode = (
 );
 
 /**
- * Spec 0220 (Phase 12 Decision 95 S1 A, Canvas 40) -- hexproof's hexagon and
+ * The owner's choice: hexproof's hexagon and
  * its slash, without the round in its middle: "hexproof from black" holds the
  * black mana symbol there instead (sigils.tsx), as protection from red holds
  * red.
@@ -682,7 +682,7 @@ export const HEX_FRAME: ReactNode = (
   </>
 );
 
-/** What a protection or hexproof sigil names, when it is not a colour (spec 0220). */
+/** What a protection or hexproof sigil names, when it is not a colour. */
 export type Holds = "creatures" | "artifacts" | "everything";
 
 /** A regular polygon's path round (cx, cy): [n] points alternating radii [r1], [r2]. */
@@ -714,7 +714,7 @@ function gear(teeth: number, inner: number, outer: number, cx: number, cy: numbe
 }
 
 /**
- * Spec 0220 (Decision 95 S1 A) -- the dark cut pictures a sigil holds in its
+ * The owner's choice: the dark cut pictures a sigil holds in its
  * middle, round (12, [cy]) on the 24 box: a claw for creatures, a gear for
  * artifacts, a star for everything. Cut into the ivory shield or hexagon,
  * as protection's empty shield had its dark ring.

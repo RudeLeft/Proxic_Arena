@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0258 (Phase 12 Decision 125, Canvas 57) -- the board's own items, on a
+// The owner's choice: the board's own items, on a
 // real Board at 1920 x 1080 (jsdom: what is drawn where, by its layer and
 // box). The browser gates are e2e/fixes0258.spec.ts.
 //
-// F-0258-L  item 5: a picked attacker stands over the steal tether.
+// item 5: a picked attacker stands over the steal tether.
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,7 +46,7 @@ const s8 = combatScript(8);
 const slotOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!;
 
-describe("F-0258-L · item 5: the picked attacker over the steal tether", () => {
+describe("the picked attacker over the steal tether", () => {
   it("a card picked to attack draws one step above the raised cards, over the tether's layer", () => {
     const mine = s8.board.battlefield.find(
       (c) => c.seat === s8.board.viewerSeat && c.kind === "creature",

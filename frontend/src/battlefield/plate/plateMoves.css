@@ -1,6 +1,6 @@
 /* Day and night, counts, the dungeon map, a turn beginning, and what flies to a plate. */
 
-/* Spec 0083 (14 C) -- the sun/moon medallion beside the turn's number:
+/* The sun/moon medallion beside the turn's number:
    gold-ringed, the sun warm, the moon cool (the canvas's). It turns over as
    day becomes night (DayMedallion's animation) and stays. */
 .gs-medal {
@@ -37,7 +37,7 @@
   opacity: 1;
 }
 
-/* Spec 0086 -- the +N / -N rising off a count, in its colours with its picture. */
+/* The +N / -N rising off a count, in its colours with its picture. */
 .gs-count-pill {
   position: absolute;
   left: 50%;
@@ -66,7 +66,7 @@
   height: 16px;
   flex: none;
 }
-/* Spec 0086 (8) -- the dungeon's tile: a small map, as a cut-corner card. */
+/* The dungeon's tile: a small map, as a cut-corner card. */
 .gs-map {
   position: relative;
   flex: none;
@@ -203,7 +203,7 @@
 /* Spec 0086 (8) raised the whole rail while a dungeon's map lifted; since
    spec 0170 the stepping map is a pop-out (PopOut.tsx, --layer-popouts). */
 
-/* Spec 0087 -- a Graveyard or Exile tile holding a card someone may still
+/* A Graveyard or Exile tile holding a card someone may still
    play from there glows gold (the canvas's tileGlow at 0.7). */
 .gs-zone.gs-zone-playable {
   border-color: var(--c-gold-81);

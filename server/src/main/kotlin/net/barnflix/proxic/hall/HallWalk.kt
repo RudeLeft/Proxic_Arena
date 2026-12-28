@@ -5,7 +5,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
 
-// The Hall's one walk over the finished games -- spec 0135 (Phase 11 limits,
+// The Hall's one walk over the finished games (Phase 11 limits,
 // "one pass").
 //
 // Everything the Hall works out game by game is worked out here, in one pass
@@ -42,10 +42,10 @@ class HallWalk(
     val counts = PlayerCounts(zone)
     val records = RecordCounts()
 
-    /** Spec 0141 (Clean Sweep) -- whom each player beat in a played-out game, this season as walked. */
+    /** (Clean Sweep) whom each player beat in a played-out game, this season as walked. */
     private var beaten = HashMap<UUID, HashSet<UUID>>()
 
-    /** Spec 0141 -- the same for each finished season. */
+    /** The same for each finished season. */
     private val beatenIn = HashMap<YearMonth, HashMap<UUID, HashSet<UUID>>>()
 
     init {
@@ -94,7 +94,7 @@ class HallWalk(
             loser?.let { beaten.getOrPut(winner) { HashSet() } += it }
         }
         if (game.playedOut) game.seats.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }
-        // Spec 0136 -- the game's numbers, where it has them (games from before have none).
+        // The game's numbers, where it has them (games from before have none).
         if (game.playedOut) {
             counts.ledger.numbers(game)
             records.numbers(game)
@@ -113,7 +113,7 @@ class HallWalk(
         }
     }
 
-    /** Spec 0141 (Dynasty's progress) -- seasons each player has won. */
+    /** (Dynasty's progress) seasons each player has won. */
     val seasonsWon = HashMap<UUID, Int>()
 
     /**
@@ -151,7 +151,7 @@ class HallWalk(
         }
     }
 
-    /** Spec 0141 (Generous) -- when each player first shared a deck with another player. */
+    /** (Generous) when each player first shared a deck with another player. */
     fun shareBadges(shares: Map<UUID, Instant>) {
         for ((who, at) in shares) counts.ledger.earn(who, BadgeKind.GENEROUS, at)
     }
@@ -167,7 +167,7 @@ class HallWalk(
     companion object {
         const val IRON_WALL = 3
 
-        /** Spec 0141 -- seasons won for Dynasty. */
+        /** Seasons won for Dynasty. */
         const val DYNASTY = 2
     }
 }
@@ -209,16 +209,16 @@ class PlayerCounts(
 
     private val nemeses = Nemeses(ledger)
 
-    /** Spec 0141 (Old Rivals) -- played-out games between each pair. */
+    /** (Old Rivals) played-out games between each pair. */
     private val rivals = Rivals(ledger)
 
     /** Each player's most played-out games with one opponent (Old Rivals' progress). */
     val mostWithOne: Map<UUID, Int> get() = rivals.most
 
-    /** Spec 0141 (Hat-trick) -- the day of the last played-out win, and wins that day. */
+    /** (Hat-trick) the day of the last played-out win, and wins that day. */
     private val winDay = HashMap<UUID, Pair<java.time.LocalDate, Int>>()
 
-    /** Spec 0141 (Grand Slam) -- the colours of the one-colour decks each player has won with. */
+    /** (Grand Slam) the colours of the one-colour decks each player has won with. */
     val monoColours = HashMap<UUID, MutableSet<Char>>()
 
     /** This season's Giant Slayer and Speed Demon (today's rules), with their dates. */
@@ -306,7 +306,7 @@ class PlayerCounts(
         decks[winner.deck.key] = withDeck
         if (withDeck == LOYAL) ledger.earn(who, BadgeKind.LOYAL, at)
         if (decks.size == Highlights.DECK_MASTER && withDeck == 1) ledger.earn(who, BadgeKind.DECK_MASTER, at)
-        // Spec 0141 -- Hat-trick: three wins in one day (the seasons' zone).
+        // Hat-trick: three wins in one day (the seasons' zone).
         val date = at.atZone(zone).toLocalDate()
         val wins = winDay[who]?.takeIf { it.first == date }?.second?.plus(1) ?: 1
         winDay[who] = date to wins
@@ -361,7 +361,7 @@ class PlayerCounts(
     }
 }
 
-/** Spec 0141 -- Old Rivals: the 25th played-out game between the same two players, for both. */
+/** Old Rivals: the 25th played-out game between the same two players, for both. */
 class Rivals(
     private val ledger: BadgeLedger,
 ) {

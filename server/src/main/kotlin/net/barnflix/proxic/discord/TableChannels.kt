@@ -6,7 +6,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-// Spec 0155 — the tables' channels made to match the open rooms, one pass at
+// The tables' channels made to match the open rooms, one pass at
 // a time, on DiscordVoice's own thread (and only there: nothing here is
 // shared with another thread except what DiscordVoice reads back).
 //
@@ -18,7 +18,7 @@ import java.util.UUID
 // - A room open with no channel: one is made, named as the room.
 // - A room gone: its channel waits [closeDelay] (one minute), then everyone
 //   still in it is moved to Lobby, then it is deleted. A room its host
-//   closed skips the minute (spec 0156 Amendment 1, [closeAtOnce]).
+//   closed skips the minute ([closeAtOnce]).
 // - Discord down (no answer, a server error, a refused key, a long rate
 //   limit): every call stops until the wait is over; the pages are told the
 //   buttons are off. One table refused a channel: that table goes without.
@@ -55,11 +55,11 @@ internal class TableChannels(
 
     private val closing = LinkedHashMap<String, Instant>()
 
-    /** Spec 0156 — a closed room's channel, during its minute (a player leaving goes to Lobby from it). */
+    /** A closed room's channel, during its minute (a player leaving goes to Lobby from it). */
     private val closedRooms = HashMap<UUID, String>()
 
     /**
-     * Spec 0156 Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once") — rooms their host
+     * (owner, by prompt, 2026-12-06: "Everyone at once") rooms their host
      * closed: their channel skips the minute, so the next pass moves everyone in
      * it to Lobby and deletes it. Only touched on the Discord thread.
      */
@@ -96,10 +96,10 @@ internal class TableChannels(
         closedRooms.values.remove(channelId)
     }
 
-    /** Spec 0156 — [roomId]'s channel: its open room's, or its closed room's during the minute. */
+    /** [roomId]'s channel: its open room's, or its closed room's during the minute. */
     fun channelOf(roomId: UUID): String? = tables[roomId] ?: closedRooms[roomId]
 
-    /** Spec 0156 — a channel in Proxic Tables this knows of: an open room's, or one closing. */
+    /** A channel in Proxic Tables this knows of: an open room's, or one closing. */
     fun isTable(channelId: String): Boolean = channelId in tables.values || channelId in closing
 
     /**
@@ -175,7 +175,7 @@ internal class TableChannels(
 
     /** Each closed table's minute is up: everyone in it to Lobby, then the channel goes. */
     private fun closeDue(now: Instant) {
-        // Amendment 1: a room its host closed after its channel began its minute: due now.
+        // A room its host closed after its channel began its minute: due now.
         for (roomId in closeAtOnce.toList()) {
             closedRooms[roomId]?.let { if (it in closing) closing[it] = now }
             if (roomId !in tables) closeAtOnce.remove(roomId)

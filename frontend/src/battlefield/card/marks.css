@@ -1,13 +1,13 @@
 /* What stands on a card: counters, sigils, its cost. */
 
-/* A face-down card's name, shown to its controller alone (§7.18): set
+/* A face-down card's name, shown to its controller alone: set
  * apart from a face-up name by italics and a darker bar. */
 .bf-bar-secret {
   font-style: italic;
   opacity: var(--o-85);
 }
 
-/* Spec 0046 -- what a land makes: its mana symbols in a dark pill, low on
+/* What a land makes: its mana symbols in a dark pill, low on
    the picture, so a dual reads at a glance (owner 2026-10-31). */
 .bf-makes {
   position: absolute;
@@ -36,7 +36,7 @@
 img.bf-makes-pip {
   background: none;
 }
-/* Spec 0076 (canvas counters-1112, option A) -- counters and the
+/* (canvas counters-1112, option A) counters and the
    Ring-bearer as badges, stacked upward from the lower-left corner just
    above the bottom bar (the strip a crowded row still shows). A round
    badge (picture + number) is counted; a gold-rimmed square is something
@@ -103,7 +103,7 @@ img.bf-makes-pip {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-/* Spec 0178 (Decisions 49-52) -- a sigil: its tile (spec 0193 below), its
+/* The owner's choice: a sigil: its tile (spec 0193 below), its
    picture in one light ink, rimmed by its group -- ice (protection and
    survival), orange (combat and evasion), violet (can't / must), bone (the
    rest); blue only for blocking, grey for tapped. Never gold (gold means
@@ -119,7 +119,7 @@ img.bf-makes-pip {
   place-items: center;
   box-sizing: border-box;
 }
-/* Spec 0193 (Decision 65, Canvas 20 v2) -- the sigil tile (SigilTile.tsx): a
+/* The owner's choice: the sigil tile (SigilTile.tsx): a
    cut-corner silver frame whose rim light is the group's colour (--rim), a
    dark slate face, a raised ivory emblem with no ring. Its gradients are
    written once per document; before them, flat list colours. Gradients and
@@ -264,7 +264,7 @@ img.bf-makes-pip {
   color: var(--c-sigil-ink);
   text-align: center;
 }
-/* Spec 0182 (Decision 50 D3) -- given, not printed: a plain "+" in the
+/* The owner's choice: given, not printed: a plain "+" in the
    sigil's top right corner, in its ink, on its own dark. A keyword counter's
    keyword (Standard 6 item 10): a small round in the rim's colour there
    instead -- the counter, shown once. */
@@ -297,7 +297,7 @@ img.bf-makes-pip {
   height: 0.7em;
   background: var(--rim);
 }
-/* Spec 0182 -- pointing at a given sigil lights the card that gives it (its
+/* Pointing at a given sigil lights the card that gives it (its
    tab when attached, else the card); pointing at a tab lights what it gives.
    A bone ring, never gold (gold means "you can choose"). */
 .bf-card[data-lit],
@@ -314,7 +314,7 @@ img.bf-makes-pip {
   outline-offset: 1px;
   border-radius: var(--radius-2);
 }
-/* What folded: a dark round with a light edge and a "…" (spec 0257, Decision 124: no count). */
+/* What folded: a dark round with a light edge and a "…" (the owner's choice: no count). */
 .bf-badge.bf-badge-more {
   justify-content: center;
   width: calc(var(--card-h) * var(--sigil-h, 0.17));
@@ -328,7 +328,7 @@ img.bf-makes-pip {
   height: 78%;
   fill: var(--c-sigil-more-edge);
 }
-/* Pointing at a sigil (spec 0178): its own note, in the window family,
+/* Pointing at a sigil: its own note, in the window family,
    beside it, over the cards (the pop-out layer); never takes the pointer.
    Spec 0255 (Decision 122): every hover note has the windows' 12 px corners. */
 .bf-sigil-note {
@@ -349,7 +349,7 @@ img.bf-makes-pip {
   pointer-events: none;
   white-space: normal;
 }
-/* Spec 0193 -- drawn large: the full tile at 40 px (the close-up's size). */
+/* Drawn large: the full tile at 40 px (the close-up's size). */
 .bf-sigil-note .bf-sigil-big {
   width: 40px;
   height: 40px;
@@ -360,7 +360,7 @@ img.bf-makes-pip {
   flex-direction: column;
   gap: var(--space-2);
 }
-/* Spec 0265 -- a note's line keeps its own line breaks (the Next label's modes, one a line). */
+/* A note's line keeps its own line breaks (the Next label's modes, one a line). */
 .bf-sigil-note-words > span {
   white-space: pre-line;
 }
@@ -408,7 +408,7 @@ img.bf-makes-pip {
   font-size: 0.6em;
   font-weight: var(--weight-600);
 }
-/* Spec 0058, item 2: a lower cost has no ring -- the lower cost itself is
+/* A lower cost has no ring -- the lower cost itself is
  * the news, and the close-up says why. A higher one keeps its red edge. */
 .bf-cost-up {
   box-shadow: var(--shadow-cost-up);

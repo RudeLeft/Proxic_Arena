@@ -1,4 +1,4 @@
-// P11-D3 -- history sent once: the page rebuilds the whole board from the
+// History sent once: the page rebuilds the whole board from the
 // entries it is sent and the lists it holds, so every board it takes has
 // the worker's lists exactly; a connection's first board (no `kept`) and an
 // older server's boards carry their lists whole.
@@ -49,7 +49,7 @@ const board = (rev: number, payments: unknown[], rolls: unknown[] = []): Raw => 
 
 const snap = (state: Raw) => ({ type: "MATCH_SNAPSHOT", state });
 
-describe("history sent once (P11-D3)", () => {
+describe("history sent once", () => {
   it("a board without kept is taken whole, as an older server's", () => {
     const whole = board(1, [pay(1), pay(2)], [roll(1)]);
     const { state, history } = withHistory(undefined, whole);

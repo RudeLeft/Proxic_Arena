@@ -1,5 +1,4 @@
-// One player controls another, in the browser — PHASE_06 §6.37,
-// §6.38, P6-U.
+// One player controls another, in the browser.
 //
 // Mindslaver: "You control target player during that player's next
 // turn. (You see all cards that player could see and make all
@@ -9,7 +8,7 @@
 //
 //   routed     during the guest's controlled turn, the HOST's page is
 //              asked the guest's questions, under "Playing for <guest>"
-//              (spec 0102, item 2: the player's name, never a seat)
+//              (the player's name, never a seat)
 //   withheld   the guest's page is asked nothing
 //   sight      the host's page shows the guest's hand, labelled as
 //              the guest's -- and did not before
@@ -59,7 +58,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
 
   try {
     const deckName = await sharedDeck(host, guest, slaverPackage);
-    // DEALT (spec 0098; P11 test sweep, habit 2): the host opens with
+    // DEALT (P11 test sweep, habit 2): the host opens with
     // Mindslaver (undealt, 4 of 60, kept only after up to two mulligans).
     // The mulligan rule below stays as a fallback.
     await startAMatch(host, guest, deckName, {
@@ -84,7 +83,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
     const controlling = matchPanel(host)
       .getByText(new RegExp(`^Playing for ${secondUser}$`))
       .first();
-    // Spec 0031: the opponent's hand is fanned along the top of the board;
+    // The opponent's hand is fanned along the top of the board;
     // a card shown to you is face up, and clicking it opens the hand.
     const theirHand = matchPanel(host)
       .locator('[data-zone="opponent:hand"][data-face="up"]')
@@ -109,10 +108,10 @@ test("under Mindslaver the controller answers for the other player and sees thei
     while (watch.running()) {
       if ((await controlling.count()) > 0) break;
       await watch.check();
-      // Spec 0260 item 6 (C-14): sampled until "Playing for", not only until
+      // Sampled until "Playing for", not only until
       // the activation -- a hand shown from the resolution on is "before" too.
       // "Before" is the guest's hand face up while their plate wears no gold
-      // chain (spec 0102: the chain is how the screen says the host is playing
+      // chain (the chain is how the screen says the host is playing
       // for them), read in one look so the two can't be caught half-drawn.
       if (await handWithoutChain()) sawHandBefore = true;
 
@@ -182,7 +181,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
     if ((await list.count()) > 0) await list.click();
     await expect(list).toHaveCount(0);
     await theirHand.click();
-    // Found by its title, its words read (PROTO-006, spec 0113).
+    // Found by its title, its words read (PROTO-006).
     const viewer = host.locator("[data-window]:has(.gs-viewer-title)");
     await expect(viewer).toBeVisible();
     await expect(viewer.locator(".gs-viewer-title")).toHaveText(
@@ -190,7 +189,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
     );
     await viewer.locator(".gs-ztray-close").click();
 
-    // Spec 0102, item 2 -- never a seat number in a heading.
+    // Never a seat number in a heading.
     await expect(matchPanel(host).getByText(/Playing for seat/i)).toHaveCount(0);
     // The controlled player's page: the window, and the chain round its plate.
     const told = matchPanel(guest)

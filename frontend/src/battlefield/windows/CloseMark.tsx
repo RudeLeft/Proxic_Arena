@@ -1,4 +1,4 @@
-// Spec 0171 (Phase 12 Standard 2 item 6, Canvas 6 "common") -- close drawn ONE
+// (Canvas 6 "common") close drawn ONE
 // way on the game screen: this × (two strokes on a 24 grid, the act pill's
 // cancel coin's own drawing), in the colour of the button it sits in. It
 // replaced the "×" and "✕" letters (font-dependent) and the zone tray's

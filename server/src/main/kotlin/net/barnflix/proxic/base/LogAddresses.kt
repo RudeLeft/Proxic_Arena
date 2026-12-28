@@ -4,7 +4,7 @@ import ch.qos.logback.classic.encoder.PatternLayoutEncoder
 import ch.qos.logback.classic.spi.ILoggingEvent
 import org.slf4j.LoggerFactory
 
-// No whole email address in the server's log -- spec 0246 (owner
+// No whole email address in the server's log (owner
 // 2026-12-18, "Hide it everywhere"). An address reads "p***@example.com":
 // the first letter and where it is from, enough to follow one person
 // through the lines, not enough to write to them.

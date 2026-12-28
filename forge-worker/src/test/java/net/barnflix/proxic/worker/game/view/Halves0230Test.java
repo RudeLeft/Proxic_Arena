@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0230 (Phase 12 Decision 100) -- a card half (an adventure's spell, a
+ * The owner's choice: a card half (an adventure's spell, a
  * split card's half, a prepared spell) and a flipped Kamigawa card carry the
  * whole printed card's name as {@code whole}, which their picture is filed
  * under, and a flipped card {@code flipped}; a spell on the stack carries its
@@ -145,7 +145,7 @@ class Halves0230Test {
         return stack.get(0).getAsJsonObject();
     }
 
-    /** F-0230-W1 -- an adventure's spell and a split card's right half name their whole card, to both seats. */
+    /** An adventure's spell and a split card's right half name their whole card, to both seats. */
     @Test
     void aCardHalfNamesItsWholeCard() {
         newGame();
@@ -169,7 +169,7 @@ class Halves0230Test {
         }
     }
 
-    /** F-0230-W2 -- on the stack: Stomp and Ice name their whole card and carry their words. */
+    /** On the stack: Stomp and Ice name their whole card and carry their words. */
     @Test
     void aHalfOnTheStackNamesItsWholeCard() {
         newGame();
@@ -185,7 +185,7 @@ class Halves0230Test {
         assertTrue(ice.get("rulesText").getAsString().contains("Draw a card."), ice + "");
     }
 
-    /** F-0230-W3 -- a flipped card: its own card's name and `flipped`, public to both seats (CR 710.2). */
+    /** A flipped card: its own card's name and `flipped`, public to both seats (CR 710.2). */
     @Test
     void aFlippedCardIsItsOwnCardUpsideDown() {
         newGame();
@@ -203,7 +203,7 @@ class Halves0230Test {
         }
     }
 
-    /** F-0230-W4 -- a transformed back face is a face of its own: never its front's picture. */
+    /** A transformed back face is a face of its own: never its front's picture. */
     @Test
     void aTransformedBackFaceIsNotAHalf() {
         newGame();
@@ -217,7 +217,7 @@ class Halves0230Test {
         }
     }
 
-    /** F-0230-W5 -- HID-003: a face-down card names no whole card to either seat. */
+    /** HID-003: a face-down card names no whole card to either seat. */
     @Test
     void aFaceDownCardNamesNoWholeCard() {
         newGame();

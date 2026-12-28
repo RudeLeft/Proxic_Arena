@@ -4,12 +4,12 @@ import net.barnflix.proxic.auth.accounts.LastSeen
 import java.util.UUID
 import javax.sql.DataSource
 
-// Everybody who could be in the lobby — PHASE_07 Amendment 11.
+// Everybody who could be in the lobby.
 //
 // The Players list shows every active account, offline ones greyed,
 // so a host can see that parsley exists and is not here. Names only:
-// the display name (spec 0154: no username, never an email), as the
-// Deck Depot's share list gives an owner (Amendment 10). A disabled
+// the display name (no username, never an email), as the
+// Deck Depot's share list gives an owner. A disabled
 // account is not listed -- it cannot sign in, so it is nobody you could
 // play.
 //
@@ -22,7 +22,7 @@ class AccountNames(
 ) {
     fun active(): List<PresenceEntry> =
         dataSource.connection.use { connection ->
-            // Spec 0009, 0144 — when they were last here (auth/accounts/LastSeen.kt).
+            // When they were last here (auth/accounts/LastSeen.kt).
             connection
                 .prepareStatement(
                     """
@@ -52,7 +52,7 @@ class AccountNames(
         }
 
     /**
-     * P11-E2 — the avatar of each of [ids] whose account is active, as
+     * The avatar of each of [ids] whose account is active, as
      * [active] lists them ("avatar-07", or null for the default); a disabled
      * or unknown account is left out, so the page shows the default face
      * for it, as the Players list (which does not list it) always has.

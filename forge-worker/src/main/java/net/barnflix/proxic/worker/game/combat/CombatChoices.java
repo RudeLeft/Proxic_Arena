@@ -18,7 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * Attacking and blocking — PHASE_06 §6.94, §6.50, FORGE-RULE.
+ * Attacking and blocking §6.94, §6.50, FORGE-RULE.
  *
  * Combat is the part of Magic with the most choices per turn and
  * the fewest that a client may make on a player's behalf. Who
@@ -31,7 +31,7 @@ import java.util.List;
  *
  * Declared one creature at a time rather than as a set. That is
  * how a player does it and it needs no new protocol shape; any
- * creature declared can be taken back until "Done" (spec 0042).
+ * creature declared can be taken back until "Done".
  * "Done" (a pass) ends the step once Forge accepts the whole
  * declaration, which is why these decisions are NOT mandatory —
  * declining to attack is a real and common answer.
@@ -54,7 +54,7 @@ public final class CombatChoices {
     final GameHost host;
     final int actedForSeat;
     final int authorisedSeat;
-    /** Whose question it is: names follow what THEY may know (P6-I). */
+    /** Whose question it is: names follow what THEY may know. */
     final forge.game.player.PlayerView viewer;
 
     public final Attacks attacks = new Attacks(this);
@@ -68,7 +68,7 @@ public final class CombatChoices {
         this.viewer = viewer;
     }
 
-    /** Spec 0172 -- the block question's line, in the attack's shape. */
+    /** The block question's line, in the attack's shape. */
     static final String BLOCK_PROMPT = "Choose blockers, then what they block.";
 
     static final String UNBLOCK = "unblock:card:";
@@ -85,12 +85,12 @@ public final class CombatChoices {
             java.util.regex.Pattern.compile("^(.+?) cannot be blocked with (\\d+) creatures you've assigned\\.?$");
 
     /**
-     * Spec 0113 (W1-264, W1-336) -- Forge's reason, without its card numbers;
+     * Forge's reason, without its card numbers;
      * a menace attacker blocked by one creature ([menace] the attackers with
      * menace, by name): "Boggart Brute has menace: block it with two or more
      * creatures." Too few blockers otherwise: "... can't be blocked by just
-     * one creature." (or "by only two creatures"); any other reason (spec
-     * 0172): "That block isn't allowed: " and Forge's reason, recorded.
+     * one creature." (or "by only two creatures"); any other reason
+     * : "That block isn't allowed: " and Forge's reason, recorded.
      */
     public static String blockRefused(String problem, java.util.Set<String> menace) {
         String plain = problem.replaceAll("\\s\\(\\d+\\)", "").trim();
@@ -104,7 +104,7 @@ public final class CombatChoices {
             return attacker + " can't be blocked by " + (n == 1 ? "just one creature"
                     : "only " + PlainWords.count(n, "creature")) + ".";
         }
-        // Spec 0172 (proposal 3c row 15, 3d rule 4) -- no pattern for Forge's
+        // (proposal 3c row 15, 3d rule 4) no pattern for Forge's
         // reason: its words, said as ours, and recorded for the discovery list.
         EngineWords.recordFallback("blockRefused", null, plain);
         return "That block isn't allowed: " + plain;
@@ -122,9 +122,9 @@ public final class CombatChoices {
                 menace.add(attacker.getName());
             }
         }
-        // Spec 0097, item 5 -- on the combat button, as the attack's.
+        // On the combat button, as the attack's.
         host.questionFacts.offerRefused(actedForSeat, blockRefused(problem, menace));
-        // Spec 0125, item 1 -- refused for menace: every board, once (the
+        // Refused for menace: every board, once (the
         // attacker's menace square pops on both screens at the refusal).
         Integer attackerId = BlockRefusals.menaceAttacker(problem, id -> combat.getAttackers().stream()
                 .anyMatch(a -> a.getId() == id && a.hasKeyword(forge.game.keyword.Keyword.MENACE)));
@@ -149,7 +149,7 @@ public final class CombatChoices {
      * block is legal.
      */
     /**
-     * Spec 0177 (Decision 39) -- while the blockers are being chosen,
+     * The owner's choice: while the blockers are being chosen,
      * only the seat choosing sees them (GameHost.declaring); everyone sees
      * them once the declaration is done.
      */
@@ -193,7 +193,7 @@ public final class CombatChoices {
             if (blockerById.isEmpty() && takeBack.isEmpty()) {
                 return;
             }
-            // Spec 0042: open until the player says so, as for attacks.
+            // Open until the player says so, as for attacks.
 
             java.util.List<String> offered = new ArrayList<>(blockerById.keySet());
             // Last, so the first option is still a blocker.
@@ -206,7 +206,7 @@ public final class CombatChoices {
                             "declareBlockers",
                             offered,
                             false,
-                            // Spec 0172 (proposal 3c row 13) -- the blockers' line in the same shape.
+                            // (proposal 3c row 13) the blockers' line in the same shape.
                             BLOCK_PROMPT,
                             pending -> host.publishDecision(pending, labels));
 
@@ -234,7 +234,7 @@ public final class CombatChoices {
 
     /**
      * Whether the declare-blockers decision offers [creature] as a blocker: it
-     * can block at least one of the attackers (spec 0253; Forge's CombatUtil#canBlock).
+     * can block at least one of the attackers (Forge's CombatUtil#canBlock).
      */
     static boolean offered(Card creature, Combat combat) {
         return CombatUtil.canBlock(creature, combat)
@@ -242,7 +242,7 @@ public final class CombatChoices {
     }
 
     /**
-     * Spec 0101, item 3 (Decided 1) -- while blockers are to be declared
+     * (Decided 1) while blockers are to be declared
      * ([open]: attackers declared, blocks not yet), the creatures the game
      * offers the defending player as blockers, as the declare-blockers
      * decision offers them ({@link #offered}), and those already blocking:
@@ -292,7 +292,7 @@ public final class CombatChoices {
             return attackers.get(0);
         }
 
-        // Spec 0253 -- asked even with one it can block: the player may have pointed
+        // Asked even with one it can block: the player may have pointed
         // at another, and is told why not. A pass goes back to choosing blockers.
         host.questionFacts.offerUnavailable(why);
         String choice =

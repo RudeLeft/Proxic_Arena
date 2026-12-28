@@ -1,4 +1,4 @@
-"""Spec 0237 -- every Lab scenario script judges its games in the one order.
+"""Every Lab scenario script judges its games in the one order.
 
     python -I scripts/records/check-lab-verdicts.py
 

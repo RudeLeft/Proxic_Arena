@@ -1,4 +1,4 @@
-// Phase 9 W-16 -- an ability's line, split for the menu: its cost first,
+// An ability's line, split for the menu: its cost first,
 // large (a loyalty +1 or -3, or mana), then what it does. The game's own
 // words are only split, never changed; a line with no cost stays whole.
 
@@ -37,7 +37,7 @@ export function abilityParts(
   }
   // " · " since Amendment 13 (item 11); " — " from an older worker.
   const segments = rest.split(/ [·—] /);
-  // Amendment 13 (item 4) -- "no cost — Play land": nothing to pay.
+  // "no cost — Play land": nothing to pay.
   if (segments.length > 1 && /^no cost$/i.test(segments[0]!.trim())) {
     return { cost: null, kind: null, text: plainLand(joined(segments.slice(1))) };
   }
@@ -45,7 +45,7 @@ export function abilityParts(
     const cost = segments[0]!.trim();
     return { cost, kind: costKind(cost), text: withoutReminder(joined(segments.slice(1))) };
   }
-  // Amendment 13 (item 4) -- mana and an action ("{R}, Discard Forgotten Cave
+  // Mana and an action ("{R}, Discard Forgotten Cave
   // — Cycling ({R}, Discard this card: Draw a card.)"): the mana is the cost;
   // the words say the action and what it does, without the bracketed reminder.
   const mixed =
@@ -58,7 +58,7 @@ export function abilityParts(
     if (keyword) {
       const reminder = keyword[2]!;
       const effect = reminder.includes(":") ? reminder.slice(reminder.indexOf(":") + 1).trim() : "";
-      // Spec 0113 (W1-098): "Cycling: discard this card to draw a card."
+      // "Cycling: discard this card to draw a card."
       const does = effect ? ` to ${lowerFirst(effect)}` : "";
       return { cost, kind: "mana", text: `${keyword[1]!.trim()}: ${lowerFirst(action)}${does}` };
     }
@@ -73,7 +73,7 @@ export function abilityParts(
 }
 
 /**
- * Spec 0267 item 18 (Decision 139 Q1 B) -- a row's words without a bracketed
+ * The owner's choice: a row's words without a bracketed
  * reminder: Rift Bolt's suspend row reads "Suspend 1—{R}", its 13-line
  * reminder left to the close-up. A reminder is brackets holding a sentence
  * (it ends in a full stop); a reason or a source in brackets ("(No spell to
@@ -96,7 +96,7 @@ export function withoutReminder(text: string): string {
 }
 
 /**
- * Spec 0113 (W1-097) -- the game's further parts of a line, joined as a
+ * The game's further parts of a line, joined as a
  * sentence would: ". " between them, never a dash.
  */
 function joined(parts: readonly string[]): string {

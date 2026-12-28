@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0265 item 5d (Decision 132 Q3 A, Canvas 63) -- "Not playable yet"
+// Spec 0265 item 5d (the owner's choice) -- "Not playable yet"
 // leaves the card's picture in Deck Depot: the words end the card's name line,
 // in red, and the picture is greyed a little. Read off the real page, with its
 // own style sheets, as a player sees it (TEST-014).

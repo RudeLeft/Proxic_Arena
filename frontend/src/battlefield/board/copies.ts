@@ -1,4 +1,4 @@
-// Spec 0079 -- creature copies, copied spells, and spells that fizzle
+// Creature copies, copied spells, and spells that fizzle
 // (owner 2026-11-12 on the canvas copies-1112: Q1 A, Q2 A, Q3 B, Q4 A).
 //
 // Pure: frames and the held spots, from the boards and what the game says
@@ -53,7 +53,7 @@ export const ORIGINAL_GLOW_MS = paced(T[700]);
 
 const LIFT = 12 / 134;
 const GROW = 1.05;
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeOut = curveOf(EASE.cubicOut);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -282,7 +282,7 @@ export function heldBreakFrames(): Keyframe[] {
 // --- Q3 B · storm: one card xN ------------------------------------------------------
 
 /**
- * Spec 0079 (Q3 B) -- two copies of one spell are drawn as one card "xN"
+ * Two copies of one spell are drawn as one card "xN"
  * when they copy the same entry and aim at the same thing (Grapeshot's
  * storm copies, all at Bob); aimed at different things, each is its own.
  */
@@ -292,7 +292,7 @@ export function sameCopy(a: CopyEntry, b: CopyEntry): boolean {
     b.copy === true &&
     a.copyOf !== undefined &&
     a.copyOf === b.copyOf &&
-    // Spec 0082: and made together (two Forks of one Bolt are two cards).
+    // And made together (two Forks of one Bolt are two cards).
     a.group === b.group &&
     a.name === b.name &&
     a.rebalanced === b.rebalanced &&
@@ -317,10 +317,10 @@ interface CopyEntry {
   targets: readonly unknown[];
 }
 
-// --- spec 0082: copies put onto the stack, and cast copies ---------------------------
+// --- Copies put onto the stack, and cast copies ---------------------------
 
 /**
- * Spec 0082 -- the copy being asked "new target?" (its targets cleared while
+ * The copy being asked "new target?" (its targets cleared while
  * they are chosen) is drawn on the card of its batch made just before it:
  * the "xN" counts up as it peels on. Picked at something else, it then
  * forms its own card.
@@ -340,7 +340,7 @@ export function joinsAimed(a: CopyEntry, b: CopyEntry): boolean {
 }
 
 /**
- * Spec 0082 -- the lasting key of a card of copies made together: its batch
+ * The lasting key of a card of copies made together: its batch
  * and what it aims at, so it is one card on its way, on the stack and while
  * it ticks down (never its first member's id, which changes as each
  * resolves). Null for anything else (its id is its key).
@@ -351,7 +351,7 @@ export function copyKey(e: CopyEntry): string | null {
 }
 
 /**
- * Spec 0082 -- what one copy is, for the jump check, the same on its way and
+ * What one copy is, for the jump check, the same on its way and
  * on the stack: a spell copy's own card; an ability copy, the id it had on
  * its way (its host card is the original's too).
  */
@@ -364,7 +364,7 @@ export function copyThing(e: CopyEntry): string {
 export const BESIDE = { x: -0.8, y: -0.08, scale: 0.88, step: 0.46 };
 
 /**
- * Spec 0082 -- where a card of copies on its way waits: beside the entry it
+ * Where a card of copies on its way waits: beside the entry it
  * copies (`of`, its stack card), a little to the left and smaller (the
  * canvas's 54 px left and 8 up of a 68 px card, drawn at 0.88 of it); a
  * second group (split targets) under the first.
@@ -403,7 +403,7 @@ export const NO_HELD: HeldMemory = { aims: new Map(), cards: new Map(), held: ne
 export const heldId = (card: string) => `held:${card}`;
 
 /**
- * Spec 0079 (owner) -- the next held spots. A card the stack aims at (now,
+ * The owner's choice: the next held spots. A card the stack aims at (now,
  * or while each entry has been there: the game stops naming a target once
  * it is in a hand this viewer cannot see) that was on the table and is no
  * longer there has its place held, while any entry aimed at it is still on
@@ -461,7 +461,7 @@ export function heldCard(spot: HeldSpot, card: string): BoardCard {
 }
 
 /**
- * Spec 0082 -- each card of copies on its way (by its id), where it waits:
+ * Each card of copies on its way (by its id), where it waits:
  * beside the stack card it copies (`spots`, the stack's boxes, top first),
  * a second card for the same original under the first. One whose original
  * is not drawn waits beside the front card.
@@ -490,7 +490,7 @@ export function waitingBoxes(
 }
 
 /**
- * Spec 0082 -- the prepared mark's place on its creature (`box`, as drawn):
+ * The prepared mark's place on its creature (`box`, as drawn):
  * the badge column's first square (0076's placement), as a small card there,
  * for the cast copy to rise out of.
  */

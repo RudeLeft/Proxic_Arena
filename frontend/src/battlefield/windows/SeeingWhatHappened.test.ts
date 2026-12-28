@@ -1,4 +1,4 @@
-// Spec 0045 -- seeing what happened: counters' origins, an empty library,
+// Seeing what happened: counters' origins, an empty library,
 // what a stack object does, where revealed cards went.
 
 import { describe, expect, it } from "vitest";
@@ -42,7 +42,7 @@ describe("an empty library", () => {
     expect(libraryWords(1, null)).toBe(
       "One card left. Drawing from an empty library loses the game.",
     );
-    // Decision 102: a digit from 2 ("3 cards left"), "One card left" for one; never a number word.
+    // The owner's choice: a digit from 2 ("3 cards left"), "One card left" for one; never a number word.
     expect(libraryWords(3, null)).toBe(
       "3 cards left. Drawing from an empty library loses the game.",
     );

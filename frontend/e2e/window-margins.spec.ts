@@ -1,4 +1,4 @@
-// Spec 0251 (Decision 116): every game window has the same space on its left
+// The owner's choice: every game window has the same space on its left
 // and right, each row of its cards or answers stands in the middle, and Peek
 // is as far from the left edge as the last button from the right one.
 //

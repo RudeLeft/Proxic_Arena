@@ -24,7 +24,7 @@ import java.util.function.Function;
  * BEFORE the opening hand is drawn; everything else stays as Forge
  * shuffled it.
  *
- * Spec 0195 (Phase 12 Decisions 66 and 67) adds {@code battlefield}: cards
+ * Spec 0195 (the owner's choice) adds {@code battlefield}: cards
  * put onto the battlefield before turn 1, as if they had always been there
  * (no enters-the-battlefield triggers, no summoning sickness), taken from
  * the library after the shuffle like the rest. A Gate 9 check needs a board
@@ -33,7 +33,7 @@ import java.util.function.Function;
  * through Forge's public game actions (GameAction.moveTo with the trigger
  * handler's suppression, as Forge's own puzzle mode does); no Forge patch.
  *
- * Spec 0219 (Phase 12 Decision 93) adds the game's random picks a Gate 9
+ * Spec 0219 (the owner's choice) adds the game's random picks a Gate 9
  * check needs fixed: {@code contraptions} and {@code attractions}, the top of
  * the seat's Contraption and Attraction decks after Forge shuffled them (which
  * Contraption Wrench-Rigger assembles, which Attraction Step Right Up opens),
@@ -62,7 +62,7 @@ public final class LabDeal {
     /** The cards drawn after the opening hand, in order, by name. */
     public final List<String> top;
 
-    /** Spec 0195 -- cards put onto the battlefield before turn 1, by name. */
+    /** Cards put onto the battlefield before turn 1, by name. */
     public final List<String> battlefield;
 
     public LabDeal(List<String> hand, List<String> top) {
@@ -70,7 +70,7 @@ public final class LabDeal {
     }
 
     /**
-     * Spec 0208 -- cards, by name, whose exile cost the safety net takes
+     * Cards, by name, whose exile cost the safety net takes
      * back as one Proxic can't pay yet, so the net can be seen in a game
      * while no real card reaches it (MatchCostDecision.refuse).
      */
@@ -81,7 +81,7 @@ public final class LabDeal {
     }
 
     /**
-     * Spec 0218 -- the sticker sheets, by name, this seat's deck brings
+     * The sticker sheets, by name, this seat's deck brings
      * instead of ten at random (ForgeRuntime#giveStickerSheets), so a Lab
      * scenario knows its sheets; three named are the three dealt.
      */
@@ -96,23 +96,23 @@ public final class LabDeal {
         this(hand, top, battlefield, cantPayYet, stickerSheets, List.of(), List.of(), List.of());
     }
 
-    /** Spec 0219 -- the top of the seat's Contraption deck, by name, in order, after Forge's shuffle. */
+    /** The top of the seat's Contraption deck, by name, in order, after Forge's shuffle. */
     public final List<String> contraptions;
 
-    /** Spec 0219 -- the top of the seat's Attraction deck, by name, in order, after Forge's shuffle. */
+    /** The top of the seat's Attraction deck, by name, in order, after Forge's shuffle. */
     public final List<String> attractions;
 
     /**
-     * Spec 0219 -- the game's next die results, in order ("d6:6": a six-sided
+     * The game's next die results, in order ("d6:6": a six-sided
      * die showing 6), whoever rolls them; after them the dice are fair again
      * ({@link LabDice}).
      */
     public final List<LabDice.Die> dice;
 
-    /** Spec 0243 -- cards in the seat's graveyard before turn 1, by name: costs that exile from it. */
+    /** Cards in the seat's graveyard before turn 1, by name: costs that exile from it. */
     public final List<String> graveyard;
 
-    /** Spec 0243 -- counters there before turn 1: "Ior Ruin Expedition:QUEST:3"; "me:ENERGY:4" on the seat. */
+    /** Counters there before turn 1: "Ior Ruin Expedition:QUEST:3"; "me:ENERGY:4" on the seat. */
     public final List<String> counters;
 
     public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet,
@@ -174,7 +174,7 @@ public final class LabDeal {
     }
 
     /**
-     * Spec 0271 -- adds a deck entry to {@code counts} by its name and, for a
+     * Adds a deck entry to {@code counts} by its name and, for a
      * two-faced card ("Delver of Secrets // Insectile Aberration"), by its
      * front face's name too: the card in the library answers to its front
      * ("Delver of Secrets"), so a deal names it that way.
@@ -208,7 +208,7 @@ public final class LabDeal {
         for (String name : battlefield) {
             wanted.merge(name, 1, Integer::sum);
         }
-        // Spec 0219: the Contraptions and Attractions are filed under their own
+        // The Contraptions and Attractions are filed under their own
         // decks (ForgeRuntime), but the deck sent names them with the rest.
         for (String name : contraptions) {
             wanted.merge(name, 1, Integer::sum);
@@ -226,7 +226,7 @@ public final class LabDeal {
     }
 
     /**
-     * Spec 0195 -- the cards to put onto the battlefield, taken out of
+     * The cards to put onto the battlefield, taken out of
      * {@code library} (which loses them): the first card of each name, in
      * the order named.
      *
@@ -236,7 +236,7 @@ public final class LabDeal {
         return take(library, battlefield, nameOf);
     }
 
-    /** Spec 0243 -- the cards to put into the graveyard, the same way. */
+    /** The cards to put into the graveyard, the same way. */
     public <T> List<T> takeGraveyard(List<T> library, Function<T, String> nameOf) {
         return take(library, graveyard, nameOf);
     }
@@ -264,7 +264,7 @@ public final class LabDeal {
     }
 
     /**
-     * Spec 0219 -- a Contraption or Attraction deck in its dealt order, top
+     * A Contraption or Attraction deck in its dealt order, top
      * first: the named cards, then the rest as Forge shuffled it.
      *
      * @throws IllegalArgumentException when a named card is not there

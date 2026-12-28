@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0108, items 8/9 -- a flyer floats as one piece, on the real game
+// A flyer floats as one piece, on the real game
 // screen (its socket replaced, handed the boards the worker sends; TEST-003).
 //
-// F-0108-A: Bob's Mist Raven carrying Sharpened Pitchfork (one tab, then
+// Bob's Mist Raven carrying Sharpened Pitchfork (one tab, then
 // three), alone in its row and in a crowded one: the card, its glow, its
 // tabs (and their glows) and its gold corners are inside one bobbing
 // wrapper (`.bf-flight`); the table's shadow is outside it; nothing inside
@@ -219,7 +219,7 @@ function onePiece(c: HTMLElement, tabs: number, crowded: boolean) {
   return { card, slot, flight };
 }
 
-describe("F-0108-A · a flyer, its glow, tabs and marks float as one piece", () => {
+describe("a flyer, its glow, tabs and marks float as one piece", () => {
   it("one tab, alone in its row: the card and the tab in one bobbing wrapper, the shadow outside", () => {
     const c = open();
     send(state([raven, ...ONE_TAB]));
@@ -260,7 +260,7 @@ describe("F-0108-A · a flyer, its glow, tabs and marks float as one piece", () 
     }
     // The card's glow right after the card (it follows the card's own movements).
     expect(card.nextElementSibling?.classList.contains("bf-breath")).toBe(true);
-    // Spec 0190: the target pointer (was the gold corners) rides in it too.
+    // The target pointer (was the gold corners) rides in it too.
     const pointer = slot.querySelector("[data-pointer]");
     expect(pointer).not.toBeNull();
     expect(flight.contains(pointer)).toBe(true);

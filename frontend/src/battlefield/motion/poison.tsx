@@ -8,7 +8,7 @@ import type { FightMark } from "./ghosts";
 /** Half the Poison row's tile, in the rail's 900-pixel units: what a poison hit meets. */
 export const POISON_R = 13;
 
-/** Spec 0077 -- the poison drop, the poison mark's picture. */
+/** The poison drop, the poison mark's picture. */
 export const POISON_DROP = (
   <svg viewBox="-8 -11 16 18" data-drop="poison">
     <path d={POISON_DROP_PATH} />
@@ -16,7 +16,7 @@ export const POISON_DROP = (
 );
 
 /**
- * Spec 0077 -- poison given: a dark pill in the badge's colours, the drop and
+ * Poison given: a dark pill in the badge's colours, the drop and
  * the number, rising a little off the Poison row. Never the gain's bare green
  * "+N" off the shield: a different picture in a different place.
  */
@@ -47,7 +47,7 @@ export function poisonMark(
   };
 }
 /**
- * Spec 0250 -- where a player's poison is on the board: their plate's Poison
+ * Where a player's poison is on the board: their plate's Poison
  * row, there from the board that gives it (its number waits for the hit).
  */
 export function poisonPoint(root: HTMLElement | null, seat: number, life: Point): Point {

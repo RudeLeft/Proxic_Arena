@@ -1,4 +1,4 @@
-// The page's own log — spec 0039.
+// The page's own log.
 //
 // What the server cannot know: what this page did. Every click (what was
 // clicked), every message from a game summarised (a question, an answer, a
@@ -40,7 +40,7 @@ export function recentLog(): string {
   return lines.map((line) => JSON.stringify(line)).join("\n") + (lines.length ? "\n" : "");
 }
 
-/** Nothing kept: the person it was about signed out (spec 0239). */
+/** Nothing kept: the person it was about signed out. */
 export function clearLog(): void {
   lines.length = 0;
 }

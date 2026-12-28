@@ -1,15 +1,15 @@
-"""Write docs/build-and-test/MECHANICS_LAB_COVERAGE.md -- PHASE_06 §6.5.
+"""Write docs/build-and-test/MECHANICS_LAB_COVERAGE.md
 
 Two inputs, kept apart on purpose:
 
   Test Deck/Testing Deck/*_SOURCE.txt and *_Coverage.csv
-      The corpus, READ-ONLY (§6.4). Which cards, which printings,
+      The corpus, READ-ONLY. Which cards, which printings,
       which category, which mechanics. Never copied anywhere.
 
   docs/build-and-test/mechanics-lab-status.json
       What Proxic has done with each card. Hand-maintained. Its
       "outsideCorpus" lists cards a scenario plays that the corpus
-      does not hold (spec 0162), in a section of their own.
+      does not hold, in a section of their own.
 
 The ledger is generated from both, so a status cannot quietly
 outlive its card and a card cannot be missing from the ledger.
@@ -169,8 +169,8 @@ def build() -> str:
             r["owner"], r["required"], r["result"],
         ]) + " |")
     w("")
-    # Spec 0162 -- a scenario's card the corpus does not hold (the corpus is
-    # read-only, §6.4): listed apart, never mixed into the corpus counts.
+    # A scenario's card the corpus does not hold (the corpus is
+    # read-only): listed apart, never mixed into the corpus counts.
     outside = status.get("outsideCorpus", {})
     inside = [name for name in outside if front(name) in by_front]
     if inside:

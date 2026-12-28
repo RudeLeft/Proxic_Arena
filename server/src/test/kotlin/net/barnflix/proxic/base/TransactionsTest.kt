@@ -13,7 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** F-0241-B (C28) -- [inTransaction]: all of it or none of it, whatever goes wrong. */
+/** [inTransaction]: all of it or none of it, whatever goes wrong. */
 class TransactionsTest {
     private var database: FreshDatabase? = null
 

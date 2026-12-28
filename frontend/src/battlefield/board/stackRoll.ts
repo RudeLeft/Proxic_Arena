@@ -1,4 +1,4 @@
-// Spec 0245 (Phase 12 Decision 107 S8) -- a stack longer than fits. The front
+// The owner's choice: a stack longer than fits. The front
 // card, the next to happen, never moves; the name strips behind it roll, by the
 // mouse wheel over the stack, by dragging it, or by a click on an arrow mark
 // that counts the ones out of sight. Where each card goes is effects.ts

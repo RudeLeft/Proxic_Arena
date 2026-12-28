@@ -1,4 +1,4 @@
-// How many cards, or printings, are in a set (spec 0298: Pictures counts
+// How many cards, or printings, are in a set (Pictures counts
 // cards, the List printings).
 
 import { and, forEachBit, popcount, type Bits } from "./bits";

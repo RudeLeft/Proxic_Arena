@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0239 (Phase 12 Decision 103) -- the board's own faults found by reading
+// The owner's choice: the board's own faults found by reading
 // the code: what a first board replays (G11), a chain of attachments (G7), the
 // small movement faults (G18), and what a screen reader and the keyboard get
 // (G22). The real Board, handed one board and then the next.
@@ -140,7 +140,7 @@ const draw = (over: Partial<Props> = {}) => (
 );
 const fights = (c: HTMLElement) => [...c.querySelectorAll("[data-fight]")];
 
-describe("F-0239-K · G11: a first board replays nothing that has already been seen", () => {
+describe("G11: a first board replays nothing that has already been seen", () => {
   const bears = creature("card:9", 2);
   const played: [string, Partial<Props>][] = [
     [
@@ -198,7 +198,7 @@ describe("F-0239-K · G11: a first board replays nothing that has already been s
   }
 });
 
-describe("F-0239-L · G7: a chain of attachments is all on the table", () => {
+describe("G7: a chain of attachments is all on the table", () => {
   const table = (c: BoardCard) => ({ ...c, enteredAt: 0 }) as unknown as LayoutCard;
   const viewport = { width: 1920, height: 1080 };
   const run = (cards: BoardCard[]) =>
@@ -223,7 +223,7 @@ describe("F-0239-L · G7: a chain of attachments is all on the table", () => {
   });
 });
 
-describe("F-0239-M · G18: small movement faults", () => {
+describe("G18: small movement faults", () => {
   const trigger = (id: string): StackView => ({
     id,
     name: "Apex Devastator",
@@ -274,7 +274,7 @@ describe("F-0239-M · G18: small movement faults", () => {
   });
 });
 
-describe("F-0239-O · G18: two leaving pictures of one card", () => {
+describe("G18: two leaving pictures of one card", () => {
   it("each is its own picture: React never mixes them up", () => {
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
     const bears = creature("card:9", 2);
@@ -290,7 +290,7 @@ describe("F-0239-O · G18: two leaving pictures of one card", () => {
   });
 });
 
-describe("F-0239-N · G22: what the keyboard gets", () => {
+describe("G22: what the keyboard gets", () => {
   it("a card picked to attack, block or discard keeps the white keyboard ring", () => {
     const css = gameText("game.css");
     // Stronger than `.bf-card.bf-choosable.bf-marked` (and -picked), their own look.

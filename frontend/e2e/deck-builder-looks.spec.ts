@@ -1,4 +1,4 @@
-// Spec 0298 (Decision 173, Canvas 94) -- the Deck Builder's looks and windows,
+// The owner's choice: the Deck Builder's looks and windows,
 // by real clicks at 1920 x 1080: the List's columns whole, Put in Deck Depot's
 // and Deck Stats' ways to close, a filter's number the same as Search's, one
 // shape of text box on every page, and the + menu's small x.
@@ -118,7 +118,7 @@ const seen = (page: Page, name: string) => shot(page, join(SHOTS, `${name}.png`)
 const window = (page: Page) => page.locator(".pa-db-window");
 const search = (page: Page) => page.getByRole("button", { name: /^Search · / });
 
-test("F-0298-A, F-0298-D: a filter's number is Search's, in Pictures and the List, and the List's columns show whole", async ({
+test("a filter's number is Search's, in Pictures and the List, and the List's columns show whole", async ({
   page,
 }) => {
   await page.goto("/deck-builder");
@@ -164,7 +164,7 @@ test("F-0298-A, F-0298-D: a filter's number is Search's, in Pictures and the Lis
   }
 });
 
-test("F-0298-B: Put in Deck Depot's window, for a deck that has not changed, closes three ways", async ({
+test("Put in Deck Depot's window, for a deck that has not changed, closes three ways", async ({
   page,
 }) => {
   const id = made("Looks Untouched", [[60, "Mountain"]], true);
@@ -186,7 +186,7 @@ test("F-0298-B: Put in Deck Depot's window, for a deck that has not changed, clo
   }
 });
 
-test("F-0298-C: Deck Stats shows By Turn 6 beside a long name, and Escape closes it after a sample hand", async ({
+test("Deck Stats shows By Turn 6 beside a long name, and Escape closes it after a sample hand", async ({
   page,
 }) => {
   const id = made("Looks Long", [
@@ -213,7 +213,7 @@ test("F-0298-C: Deck Stats shows By Turn 6 beside a long name, and Escape closes
   await expect(window(page)).toHaveCount(0);
 });
 
-test("F-0298-E: every text box and pick-list is one shape, on every page", async ({ page }) => {
+test("every text box and pick-list is one shape, on every page", async ({ page }) => {
   const shapes = () =>
     page
       .locator("input.pa-input:visible, select.pa-select:visible, .pa-db-picker-open:visible")
@@ -241,9 +241,7 @@ test("F-0298-E: every text box and pick-list is one shape, on every page", async
   expect(await shapes(), "Sign In").toEqual(["40 high, 8px"]);
 });
 
-test("F-0298-F: the + menu's x asks, then deletes; a long name stays on its line", async ({
-  page,
-}) => {
+test("the + menu's x asks, then deletes; a long name stays on its line", async ({ page }) => {
   const long = `Looks ${"A Very Long Deck Name ".repeat(3).trim()}`;
   made(long, [[1, "Mountain"]]);
   made("Looks Short", [[1, "Mountain"]]);

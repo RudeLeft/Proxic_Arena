@@ -1,5 +1,5 @@
-// Spec 0103, item 4 (owner 2026-11-17, Q4 A; canvas "deep3-reports-comfort-
-// 1117", section Q4, option A) -- the cards you know are on top of your
+// (owner 2026-11-17, Q4 A; canvas "deep3-reports-comfort-
+// 1117", section Q4, option A) the cards you know are on top of your
 // library. After Brainstorm (or a scry kept on top) the worker remembers the
 // cards you put there, in your order, and sends them to you alone
 // (`knownTop`, KnownTops). Point at your Library tile: they slide out beside
@@ -19,7 +19,7 @@ import { pictureUrl } from "../../cards/closeUp";
 import { PopOut } from "../plate/PopOut";
 
 export function KnownTop({ cards }: { cards: readonly SnapshotCard[] }) {
-  // Spec 0170 -- a pop-out (PopOut.tsx) over the table, placed from the
+  // A pop-out (PopOut.tsx) over the table, placed from the
   // zone tiles' box this marker sits in (the rail's CSS: 29 rail units left
   // of it, at the tiles' middle; the strip's own translate keeps the rest).
   const [tiles, setTiles] = useState<HTMLElement | null>(null);

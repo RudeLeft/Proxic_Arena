@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck.builder
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.cards.Formats
 
-// Spec 0292 (Phase 13 step 15, Decision 169 Q7 A, Canvas 92) -- where a card
+// The owner's choice: where a card
 // can be played, for its window in the Deck Builder: its formats under how
 // many copies a deck there may hold.
 

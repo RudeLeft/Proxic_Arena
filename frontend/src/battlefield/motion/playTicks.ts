@@ -13,7 +13,7 @@ export function playTicks(update: TableUpdate, { ticks }: { ticks: Map<string, T
       `[data-zone-tile="${tile}"] .gs-zone-n:not(.gs-zone-was)`,
     );
     if (!n || !changes.some((c) => c.at > 0)) continue;
-    // Spec 0099 Amendment 1 (3) -- the last board's changes to this tile
+    // The last board's changes to this tile
     // not yet reached (a card still flying to it) come first, at their
     // remaining times on the animation clock; only when the numbers agree
     // (the last run's number plus this board's changes is the number now).

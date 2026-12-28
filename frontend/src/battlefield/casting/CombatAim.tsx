@@ -1,8 +1,8 @@
-// Spec 0254, items 1 and 3 (Decision 120, Canvas 51) -- while attackers (or
+// The owner's choice: while attackers (or
 // blockers) are chosen: from the moment one is picked, the fire arrow (blue
 // for blockers) runs from them to the pointer, and snaps onto a player's life
 // shield, a planeswalker or battle (an attacker, blocking) the game offers as
-// the pointer comes over it. As AimPointer's beam (spec 0069, Decision 21):
+// the pointer comes over it. As AimPointer's beam (the owner's choice):
 // one pointer listener sets its attributes outside React, drawn in the
 // board's one arrow drawing; it takes no input. What may be chosen is the
 // game's (`targets`, combatPlan's `combatTargets`).
@@ -45,7 +45,7 @@ export function CombatAim({
       const g = own.current;
       const board = g?.closest<HTMLElement>(".bf-board");
       if (!g || !board) return;
-      // Spec 0212 -- window pixels to the board's own (the screen's zoom).
+      // Window pixels to the board's own (the screen's zoom).
       const z = screenZoom(board);
       const frame = unzoomRect(board.getBoundingClientRect(), z);
       const hit =

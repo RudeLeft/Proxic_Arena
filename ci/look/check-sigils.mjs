@@ -1,7 +1,7 @@
-// Spec 0209 (Phase 12 Decision 80; AGENTS UI-014, Standard 6) -- the sigils
+// The owner's choice (AGENTS UI-014, Standard 6): the sigils
 // keep their one language: Decisions 49-52 (sigils, rims by group, never under
 // 20 px, no words across a card) and 57-65 (the tile, Decision 65; the lose
-// violet, Decision 64).
+// violet; the owner's choice).
 //
 // Fails the build when, under frontend/src/battlefield:
 //
@@ -18,15 +18,15 @@
 //   - a sigil file (sigils.tsx, SigilTile.tsx, SigilParts.tsx,
 //     sigilEmblems.tsx, plateMarks.tsx) or a sigil rule in a style sheet
 //     reads a gold or theirs colour, by that name or by another: the main
-//     button's gold (`--c-main-*`), or a name with the same value (spec 0238).
+//     button's gold (`--c-main-*`), or a name with the same value.
 //   SIZE (they grow with the card, never under 20 px)
 //   - `SIGIL_MIN_PX` (SigilParts.tsx) is under 20, or `sigilH` does not
 //     floor the share with it;
 //   - `.bf-mark` is not sized by `--sigil-h`, or a `--sigil-h` is set in the
 //     code from anything but `sigilH(...)` (or a value it made);
 //   - a sigil rule sizes a sigil under 20 px, or shrinks one after it was
-//     sized (`scale`, `transform: scale(...)` or `zoom` under 1; spec 0238).
-//   THE TILE (Decision 65)
+//     sized (`scale`, `transform: scale(...)` or `zoom` under 1).
+//   THE TILE (the owner's choice)
 //   - SigilTile.tsx's card or full tile lacks its frame, face or rim light,
 //     drawn on the cut-corner `oct()` shapes, or the card emblem is not 80%;
 //   - a sigil in `SIGILS` has no emblem in `EMBLEMS` (protection is drawn
@@ -43,8 +43,8 @@
 //   FROM THE GAME (Standard 6 item 11)
 //   - a sigil file reads a card's rules text (`oracle`, `rulesText`, `.text`);
 //   - any battlefield file looks for words IN a card's rules text (a pattern
-//     tried on `rulesText` / `oracleText`; showing it is fine; spec 0238).
-//   ONE TAP MARK (spec 0211, Decision 85, Canvas 34 A)
+//     tried on `rulesText` / `oracleText`; showing it is fine).
+//   ONE TAP MARK (the owner's choice: Canvas 34 A)
 //   - the card's middle strip may hold tapped again: Board.tsx draws the
 //     strip from anything but `middleSigils(...)`, or marks.tsx's
 //     `middleSigils` no longer leaves "tapped" out;
@@ -53,7 +53,7 @@
 //   - the gold TAP corner sign comes back on the table: Board.tsx draws the
 //     table card's `<PaySign tone={k.act.pay.tone} />` without leaving the
 //     "tap" tone out.
-//   THE SEEN EYE ON THE MARK TILE (spec 0216, Decision 91 Q4 A, Canvas 38)
+//   THE SEEN EYE ON THE MARK TILE (the owner's choice)
 //   - the round, white-ringed seen sign comes back: PaySign.tsx takes a
 //     `seen` prop or draws `bf-seen-sign`, or Board.tsx draws a
 //     `<PaySign ... seen`;
@@ -62,14 +62,14 @@
 //     draws a ring (a border or a round radius).
 //   The "seen" sigil wears the bone rim (it is a state of a hand card, the
 //   only state sigil not in the middle strip or the corner's tap mark).
-//   THE PILE FAN'S MARKS ON THE MARK TILE (spec 0227, Decision 98 S4 A, Canvas 41)
+//   THE PILE FAN'S MARKS ON THE MARK TILE (the owner's choice)
 //   - spec 0087's gold-rimmed square comes back: FanCards.tsx reads a gold
 //     or theirs colour or draws `bf-fan-square`, a style rule for
 //     `.bf-fan-square` is there again, or the fan draws no `<FanMark`;
 //   - `.bf-fan-mark` (a sigil rule, so never gold and never under 20 px)
 //     draws a rim of its own (a border).
 //   The foretold, plotted and usable sigils wear the bone rim, as the seen eye.
-//   WHAT IT NAMES, AND HOW MANY (spec 0220, Decision 95 S1 A and S2 A, Canvas 40)
+//   WHAT IT NAMES, AND HOW MANY (the owner's choice)
 //   - marks.tsx's `keywordMark` stops giving hexproof its colours ("hexproof
 //     from black" holds the black symbol, as protection from red holds red)
 //     or stops reading `holdsOf`; `holdsOf` no longer names creatures,
@@ -91,7 +91,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-// Spec 0223: the sheets name their shadows from look-tokens.css; a sigil rule is read
+// The sheets name their shadows from look-tokens.css; a sigil rule is read
 // with the values put back, so a gold shadow behind a name is still seen.
 import { withLookTokens } from "./check-look-tokens.mjs";
 import { colourEntries, cssName, gameFile, rootOf } from "./game-scope.mjs";
@@ -120,10 +120,10 @@ export const GROUP_RIMS = Object.freeze({
     6: ["bone"],
     null: ["orange", "block", "tapped"],
 });
-/** Spec 0216 -- a state sigil with its own rim outside the middle strip's: the seen eye, bone. */
+/** A state sigil with its own rim outside the middle strip's: the seen eye, bone. */
 export const STATE_RIMS = Object.freeze({
     seen: ["bone"],
-    // Spec 0227 (Decision 98 S4 A) -- the pile fan's three marks, on the mark tile as the seen eye.
+    // The owner's choice: the pile fan's three marks, on the mark tile as the seen eye.
     foretold: ["bone"],
     plotted: ["bone"],
     usable: ["bone"],
@@ -464,7 +464,7 @@ export function checkCode(file, text) {
             line: lineOf(code, m.index),
             why: `"${m[1]}" written as words: no words across a card; a state is a sigil (Decision 51 D8a)`,
         });
-    // Spec 0238 -- in any letters, when it is the whole text of a piece on the battlefield
+    // In any letters, when it is the whole text of a piece on the battlefield
     // (the type line of a face-down card's bar says what it is: `bf-type`).
     for (const m of code.matchAll(
         new RegExp(`className="(?!bf-type")[^"]*\\bbf-[^"]*"[^>]*>\\s*(${STATE_WORDS})\\s*<`, "gi"),
@@ -522,7 +522,7 @@ export function checkCode(file, text) {
 }
 
 /**
- * Spec 0211 (Decision 85) -- one tap mark on the top-left corner: the middle
+ * The owner's choice: one tap mark on the top-left corner: the middle
  * strip never holds tapped, the tap mark is drawn and placed by its own
  * rule, and the table has no gold TAP corner sign.
  */
@@ -578,7 +578,7 @@ export function checkTapMark(board, marks, sheet) {
 }
 
 /**
- * Spec 0216 (Decision 91 Q4 A) -- the "seen" eye is the mark tile: no round,
+ * The owner's choice: the "seen" eye is the mark tile: no round,
  * ringed pay sign for it, `<SeenMark` drawn, `.bf-seen` placed by its
  * variables and ringless.
  */
@@ -620,7 +620,7 @@ export function checkSeenMark(board, paySign, sheet) {
 }
 
 /**
- * Spec 0227 (Decision 98 S4 A, Canvas 41) -- the pile fan's foretold, plotted
+ * The owner's choice: the pile fan's foretold, plotted
  * and usable-from-there marks are the mark tile (`<FanMark`, the bone rim),
  * never spec 0087's gold-rimmed square.
  */
@@ -669,7 +669,7 @@ export function checkFanMarks(fan, sheet) {
 }
 
 /**
- * Spec 0220 (Decision 95 S1 A, S2 A) -- a protection or hexproof sigil holds
+ * The owner's choice: a protection or hexproof sigil holds
  * what it names (a colour's mana symbol, a claw, a gear, a star), and several
  * regeneration shields carry their count.
  */
@@ -870,7 +870,7 @@ function selfTest() {
     expect(checkTile("t", tile), 0, "SigilTile.tsx as it is");
     expect(checkEmblems("e", emblems, sigils), 0, "sigilEmblems.tsx as it is");
     // ... and each planted fault is caught.
-    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    // Each gap it found, planted.
     const rule = (body) => checkSheet("a.css", `.bf-sigil-x {\n  ${body};\n}\n`);
     expect(rule("transform: scale(0.5)"), 1, "a sigil shrunk by its transform");
     expect(rule("scale: 0.5"), 1, "a sigil shrunk by scale");
@@ -884,7 +884,7 @@ function selfTest() {
     expect(piece("const f = (c) => /flying/i.test(c.rulesText);"), 1, "flying read from the rules text");
     expect(piece('const f = (c) => c.rulesText?.includes("flying");'), 1, "flying looked for in the rules text");
     expect(piece("const a = <p>{c.rulesText}</p>;"), 0, "the rules text shown");
-    // Spec 0223: a gold shadow named from look-tokens.css is still seen (read with its value).
+    // A gold shadow named from look-tokens.css is still seen (read with its value).
     expect(
         checkSheet(
             "a.css",
@@ -1127,7 +1127,7 @@ function selfTest() {
         0,
         "--sigil-h from sigilH",
     );
-    // Spec 0211 -- one tap mark.
+    // One tap mark.
     const tapCase = (board, marks, css) =>
         checkTapMark(
             { file: "Board.tsx", text: board },
@@ -1177,7 +1177,7 @@ function selfTest() {
         1,
         "the tap mark back in the middle",
     );
-    // Spec 0216 -- the seen eye on the mark tile.
+    // The seen eye on the mark tile.
     const seenCase = (board, pay, css) =>
         checkSeenMark(
             { file: "Board.tsx", text: board },
@@ -1230,7 +1230,7 @@ function selfTest() {
         1,
         "the seen eye on another rim",
     );
-    // Spec 0227 -- the pile fan's marks on the mark tile, never the gold square.
+    // The pile fan's marks on the mark tile, never the gold square.
     const fanText = read("FanCards.tsx");
     const fanCase = (fan, css) =>
         checkFanMarks({ file: "FanCards.tsx", text: fan }, { file: "battlefield.css", text: css });
@@ -1282,7 +1282,7 @@ function selfTest() {
         1,
         "the foretold mark on another rim",
     );
-    // Spec 0220 -- what a sigil holds, and the shields' count.
+    // What a sigil holds, and the shields' count.
     const holdsCase = (mk, sg, em) =>
         checkHolds({ file: "m", text: mk }, { file: "s", text: sg }, { file: "e", text: em });
     expect(holdsCase(marksText, sigils, emblems), 0, "what the sigils hold as it is");

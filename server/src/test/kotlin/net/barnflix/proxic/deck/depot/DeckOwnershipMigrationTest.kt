@@ -21,7 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * The V004 ownership migration — PHASE_04 §4.13–§4.16, §4.88–§4.91.
+ * The V004 ownership migration.
  *
  * A migration that runs once, on data that already exists, in an
  * environment nobody can re-run. The tests that matter are the ones
@@ -69,7 +69,7 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * Every migration. Spec 0154: the accounts made before V045 had no email,
+     * Every migration. The accounts made before V045 had no email,
      * so this does what the owner did on Admin before V045 -- gives
      * each one (its old name at example.test) -- and then lets V045 run.
      */
@@ -209,7 +209,7 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * §4.14 — assignment is to a NAMED account, not to "an admin".
+     * Assignment is to a NAMED account, not to "an admin".
      *
      * The negative control for the test above: with a different
      * administrator present and no `rudeleft`, the migration must
@@ -252,7 +252,7 @@ class DeckOwnershipMigrationTest {
                         """.trimIndent(),
                     ).use { rows ->
                         rows.next()
-                        // §4.16 — no permanent ownerless decks.
+                        // No permanent ownerless decks.
                         assertEquals("NO", rows.getString(1))
                     }
             }
@@ -260,7 +260,7 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * §4.26 — one share per (deck, recipient), enforced by the
+     * One share per (deck, recipient), enforced by the
      * database because two requests racing would both pass a
      * check-then-insert.
      */
@@ -297,7 +297,7 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * §4.91 — deleting a deck must not leave orphan shares.
+     * Deleting a deck must not leave orphan shares.
      */
     @Test
     fun `deleting a deck removes its shares`() {
@@ -343,7 +343,7 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * §4.90 — a share cannot name a user who does not exist.
+     * A share cannot name a user who does not exist.
      *
      * The deck is real, so the recipient's foreign key is the only one
      * that can refuse; the test also checks it was that key. Until
@@ -382,7 +382,7 @@ class DeckOwnershipMigrationTest {
         )
     }
 
-    // --- PHASE 4 AMENDMENT 4: per-owner package uniqueness ----------
+    // --- Per-owner package uniqueness ----------
 
     /** Insert a deck with an explicit checksum, for the two tests below. */
     private fun insertWithChecksum(

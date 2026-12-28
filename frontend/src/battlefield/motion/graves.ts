@@ -1,4 +1,4 @@
-// Spec 0074 (owner 2026-11-12, on the canvas "grave-1112") -- discards,
+// (owner 2026-11-12, on the canvas "grave-1112") discards,
 // mills, countered spells, and cards leaving a graveyard or exile.
 //
 // Pure, like motion.ts and piles.ts: the approved canvas's numbers and the
@@ -265,7 +265,7 @@ export function millOut(i: number, railX: number, height: number, top: boolean):
 
 /**
  * One milled card: `half` "before" is its back (off the library), "after" its
- * face. Spec 0081: null, a card exiled face down -- one back the whole way,
+ * face. Null, a card exiled face down -- one back the whole way,
  * never turned.
  */
 function millPose(
@@ -338,7 +338,7 @@ export function counterPose(ms: number, from: Pose, to: Pose, cardH: number): Po
   }
   const p = S(ms, COUNTER_GO_MS, COUNTER_MS);
   const g = glideAt({ ...from, s: shrunk }, to, p, cardH);
-  // Spec 0184 (Decision 46 E5 A) -- the ash reaches its owner's graveyard,
+  // The owner's choice: the ash reaches its owner's graveyard,
   // seen all the way in (it no longer fades out just before the tile).
   return { ...g, o: 0.75, filter: ASHEN(1, 1) };
 }
@@ -371,7 +371,7 @@ export function strikeFlare(ms: number): number {
 /**
  * The beam's samples: the canvas's (on its 560 ms run) at the table's pace,
  * plus the flare's end and the fade's start, so they cover the whole paced
- * run (spec 0106). They were the canvas's own numbers until 2026-12-07, so
+ * run. They were the canvas's own numbers until 2026-12-07, so
  * the last 230 ms -- the flare's end and the fade -- were one straight line.
  */
 const STRIKE_BEAM_SAMPLES: readonly number[] = [
@@ -453,7 +453,7 @@ export function strikeRingFrames(r: number, k: number): Keyframe[] {
 /** It rises out of the tile to beside the plate, enlarged ... */
 export const SHOW_RISE_MS = paced(T[300]);
 /** ... stays there to be read ... */
-export const SHOW_HOLD_MS = T[600]; // not paced: a wait (spec 0106)
+export const SHOW_HOLD_MS = T[600]; // not paced: a wait
 /** ... then glides where it goes. */
 export const SHOW_GLIDE_MS = paced(T[520]);
 export const SHOW_MS = SHOW_RISE_MS + SHOW_HOLD_MS + SHOW_GLIDE_MS;
@@ -472,7 +472,7 @@ export function showAt(railX: number, height: number, top: boolean): Point {
 }
 
 /**
- * Spec 0088 (the canvas "deep2-triggers-reports-1113", its showSpot) -- where a
+ * (the canvas "deep2-triggers-reports-1113", its showSpot) where a
  * pile card stops to be shown while its trigger lifts off it, or a library's
  * new top card shows: just left of the column (82 of the canvas's 1080 pixels),
  * level with the tile it rose from (30 above its middle), kept on the board.
@@ -589,7 +589,7 @@ export function showFrames(
 
 /** They lift out together, fanned, glowing; hold; then slide into exile together. */
 export const SWEPT_LIFT_MS = paced(T[520]);
-export const SWEPT_HOLD_MS = T[250]; // not paced: a wait (spec 0106)
+export const SWEPT_HOLD_MS = T[250]; // not paced: a wait
 export const SWEPT_MS = SWEPT_LIFT_MS + SWEPT_HOLD_MS + MOVE_MS;
 const SWEPT_SCALE = 0.66;
 

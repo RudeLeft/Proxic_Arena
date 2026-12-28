@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0097 (owner 2026-11-16) -- the pop-ups clean-up, on the page: no stuck
-// notices (F-0097-A), the auto-passed turn on the act button (F-0097-B), a
-// refused attack or name said where the player acted (F-0097-D), and no
-// "Bob is casting a spell…" caption (F-0097-E). The real game screen, its
+// The owner's choice: the pop-ups clean-up, on the page: no stuck
+// notices, the auto-passed turn on the act button, a
+// refused attack or name said where the player acted, and no
+// "Bob is casting a spell…" caption. The real game screen, its
 // socket replaced, handed the boards and questions the worker sends; the
 // notice stack on its own for the pointer.
 
@@ -133,9 +133,9 @@ function state(over: Record<string, unknown> = {}): Record<string, unknown> {
 const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
 const notes = (c: HTMLElement) => [...c.querySelectorAll(".pa-note")].map((n) => n.textContent);
 
-// --- F-0097-A: no stuck notices ---------------------------------------------------------
+// --- no stuck notices ---------------------------------------------------------
 
-describe("F-0097-A · a notice is never stuck", () => {
+describe("a notice is never stuck", () => {
   const news = (close: () => void): Notice => ({
     key: "news-1",
     tone: "gold",
@@ -145,7 +145,7 @@ describe("F-0097-A · a notice is never stuck", () => {
     close,
     fadeMs: 8000,
   });
-  // Spec 0124: the game's grey notices are gone; a second piece of news
+  // The game's grey notices are gone; a second piece of news
   // proves the same (the fade after a close under the pointer).
   const said = (close: () => void): Notice => ({
     key: "news-2",
@@ -218,8 +218,8 @@ describe("F-0097-A · a notice is never stuck", () => {
     expect(gone).toBe(true);
   });
 
-  it("F-0124-E: the game's own words are never a grey notice on the game screen", () => {
-    // Spec 0124 (owner Q4 "Remove both"): an older worker's line, before the
+  it("the game's own words are never a grey notice on the game screen", () => {
+    // (owner Q4 "Remove both") an older worker's line, before the
     // first turn and after it, is shown nowhere at the top right.
     const c = open();
     send(state({ turn: 0, notices: ["Every copy of Darkpact was taken out"], noticesTotal: 1 }));
@@ -231,9 +231,9 @@ describe("F-0097-A · a notice is never stuck", () => {
   });
 });
 
-// --- F-0097-B: the auto-passed turn on the act button ------------------------------------
+// --- the auto-passed turn on the act button ------------------------------------
 
-describe("F-0097-B · your turn passing for you: the act button says why", () => {
+describe("your turn passing for you: the act button says why", () => {
   const passing = { turn: 5, why: "2 lands, no land in hand" };
 
   it("Passing / Nothing to play: 2 lands, no land in hand; nothing top right", () => {
@@ -242,7 +242,7 @@ describe("F-0097-B · your turn passing for you: the act button says why", () =>
     const act = c.querySelector<HTMLElement>("[data-passing]")!;
     expect(act).not.toBeNull();
     expect(act.textContent).toContain("Passing");
-    // Spec 0255: why is the button's hover note; the button says it short.
+    // Why is the button's hover note; the button says it short.
     expect(act.textContent).toContain("Nothing to play");
     expect(act.dataset["hoverNoteLine"]).toBe("Nothing to play: 2 lands, no land in hand");
     expect(notes(c)).toEqual([]);
@@ -296,9 +296,9 @@ describe("F-0097-B · your turn passing for you: the act button says why", () =>
   });
 });
 
-// --- F-0097-D: a refusal where the player acted -------------------------------------------
+// --- a refusal where the player acted -------------------------------------------
 
-describe("F-0097-D · a refused attack or name is said where you acted", () => {
+describe("a refused attack or name is said where you acted", () => {
   const bears = {
     id: "card:31",
     seat: 1,
@@ -331,7 +331,7 @@ describe("F-0097-D · a refused attack or name is said where you acted", () => {
       refused: ruled,
     });
     const note = c.querySelector(".gs-combat .gs-refusal-note");
-    // Spec 0251 -- the standard note: the rule broken as its title, what to do below.
+    // The standard note: the rule broken as its title, what to do below.
     expect(note?.querySelector("b")?.textContent).toBe("That attack breaks a rule");
     expect(note?.querySelector("b + span")?.textContent).toBe(
       "A creature must attack, or one can't attack alone. Change your attackers.",
@@ -378,9 +378,9 @@ describe("F-0097-D · a refused attack or name is said where you acted", () => {
   });
 });
 
-// --- F-0097-E: no casting caption ---------------------------------------------------------
+// --- no casting caption ---------------------------------------------------------
 
-describe("F-0097-E · Bob's rising back has no caption", () => {
+describe("Bob's rising back has no caption", () => {
   it("a back with no words on or under it", () => {
     const c = open();
     send(state({ otherHands: [] }));

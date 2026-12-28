@@ -42,13 +42,13 @@
   box-shadow: var(--shadow-fan-sign);
   pointer-events: none;
 }
-/* Spec 0106 -- the "+N" in a fan's last place: a card back with the count. */
+/* The "+N" in a fan's last place: a card back with the count. */
 .bf-fan-more {
   border: var(--border-1-5) solid var(--c-gold-69);
   box-sizing: border-box;
   background: var(--c-orange-14);
 }
-/* Spec 0257 (Decision 124) -- "Open pile" across the card back, no count. */
+/* The owner's choice: "Open pile" across the card back, no count. */
 .bf-fan-more-n {
   position: absolute;
   inset: 0;
@@ -70,7 +70,7 @@
 .bf-fan-sign-graveyard {
   background: var(--c-grey-43);
 }
-/* Amendment 1 -- foretold, plotted, an ability usable from there. Spec 0227
+/* Foretold, plotted, an ability usable from there.
    (Phase 12 Decision 98 S4 A, Canvas 41): the mark tile with the bone rim
    (SigilParts FanMark), the seen eye's size, where 0087's gold-rimmed square
    stood (left 0.04, bottom 0.2 of the card); gold is for what you can click. */
@@ -82,7 +82,7 @@
   display: block;
   pointer-events: none;
 }
-/* Spec 0087 (3) -- a suspended card's round time badge (the canvas's teal). */
+/* A suspended card's round time badge (the canvas's teal). */
 .bf-fan-time {
   position: absolute;
   left: calc(var(--card-h) * 0.031);
@@ -113,7 +113,7 @@
   width: 66%;
   height: 66%;
 }
-/* Spec 0157 -- hourglass B fills its circle as on the canvas (16 px in 20). */
+/* Hourglass B fills its circle as on the canvas (16 px in 20). */
 .bf-fan-time-g svg.pa-hourglass,
 .bf-badge-g svg.pa-hourglass {
   width: 80%;

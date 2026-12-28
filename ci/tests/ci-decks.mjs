@@ -1,6 +1,6 @@
-// Every test deck CI builds, built here the same way (spec 0152).
+// Every test deck CI builds, built here the same way.
 //
-// The list is ci/tests/decks.json (spec 0228): CI's browser machines build every
+// The list is ci/tests/decks.json: CI's browser machines build every
 // deck in it with this script (one ci.yml step, where there were 56), its
 // engines job three of them with --only, and the preflight all of them, so
 // there is one list of decks and a deck CI gains is built here at once. (In
@@ -129,7 +129,7 @@ function selfTest() {
   for (const d of real)
     if (d.args.some((a) => a === "--pictures" || a.startsWith("--pictures=")))
       fails.push(`${d.zip}: --pictures is local only, never in ci/tests/decks.json`);
-  // One list (spec 0228): ci.yml builds its decks with this script and names
+  // One list: ci.yml builds its decks with this script and names
   // no deck of its own, and every deck an --only there names is in the list.
   const workflow = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   for (const line of workflow.split("\n"))

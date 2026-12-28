@@ -1,4 +1,4 @@
-// Spec 0266 (Decision 134, Canvas 65) -- the taste notes, in a real game page
+// The owner's choice: the taste notes, in a real game page
 // on the real server (TEST-012), read as a player reads them:
 //
 //  - List choices with seven cards: every row starts at the left (item 1);

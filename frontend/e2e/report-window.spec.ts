@@ -1,9 +1,9 @@
-// The report window -- spec 0191 (Phase 12 Decision 63, Canvas 19 B), in a
+// The report window (the owner's choice: Canvas 19 B), in a
 // real browser at 1920x1080 on /dev/bench's reports scene (not a game; the
 // game's own column is the same RevealTray, read in
 // match-reports-comfort.spec.ts):
 //
-// F-0191-E: the column is 440 px wide; no report has a ×; a folded line has
+// The column is 440 px wide; no report has a ×; a folded line has
 // no small picture; the sentences are 16 px in the text font (Inter),
 // not bold, and the gold WHO · CARD line is the 12 px display font; no
 // sentence, name or place is cut off; the cards are centred in the window
@@ -36,7 +36,7 @@ async function reports(page: Page, cards: number) {
   await page.getByRole("button", { name: "Show board" }).click();
   await page.locator(".bf-card").first().waitFor();
   await page.getByRole("button", { name: "Play" }).click();
-  // Spec 0258 item 23: the column holds ten, so all five stand in it (four
+  // The column holds ten, so all five stand in it (four
   // folded rows) and no "Earlier:" footer is needed.
   await expect(page.locator(".gs-report-column .gs-report-row")).toHaveCount(4, {
     timeout: 10_000,
@@ -99,7 +99,7 @@ function measure(page: Page) {
   });
 }
 
-test.describe("F-0191-E · the report window in a real browser (spec 0191)", () => {
+test.describe("the report window in a real browser", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await signIn(page);

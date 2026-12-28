@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck.builder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Spec 0292 (Decision 169 Q7 A) -- where a card can be played, as its window says it.
+// The owner's choice: where a card can be played, as its window says it.
 class CardFormatsTest {
     private fun said(
         name: String,

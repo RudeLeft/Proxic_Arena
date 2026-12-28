@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0021 — CARD_POOL lists exactly what Forge resolves (F-0021-A, B).
+ * CARD_POOL lists exactly what Forge resolves (B).
  *
  * The pool is only worth sending if a printing it lists is one this very
  * worker accepts and one it leaves out is refused. So the check asks
@@ -73,7 +73,7 @@ class CardPoolTest {
         assertFalse(folder.exists(), "left behind: " + folder);
     }
 
-    /** F-0021-A: a sample of every listed printing, asked back by set and number, resolves. */
+    /** A sample of every listed printing, asked back by set and number, resolves. */
     @Test
     void everyListedPrintingResolves() {
         int asked = 0;
@@ -97,7 +97,7 @@ class CardPoolTest {
     /**
      * And a printing it leaves out is refused. Until forge-2.0.15 this was
      * one of the 2026-10-23 refusals, Island MDD 294; forge-2.0.16 added the
-     * MDD set and lists it now (spec 0129), so the unlisted printing is one
+     * MDD set and lists it now, so the unlisted printing is one
      * no set has: Island M21 999.
      */
     @Test
@@ -110,7 +110,7 @@ class CardPoolTest {
     }
 
     /**
-     * F-0114-B (W2-001): an unknown card reads "Arena doesn't know this card
+     * An unknown card reads "Arena doesn't know this card
      * yet."; no resolver reason names the rules engine.
      */
     @Test
@@ -125,7 +125,7 @@ class CardPoolTest {
         }
     }
 
-    /** F-0021-B: set codes are Forge's own lookup -- a second code finds its edition, a Scryfall code alone does not. */
+    /** Set codes are Forge's own lookup -- a second code finds its edition, a Scryfall code alone does not. */
     @Test
     void setCodesAreForgesLookup() {
         JsonObject codes = pool.getAsJsonObject("setCodes");
@@ -162,7 +162,7 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0022, F-0022-G -- printings come in Forge's own order: the first
+     * Printings come in Forge's own order: the first
      * listed is the edition Forge picks under that preference.
      */
     @Test
@@ -187,10 +187,10 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0023, F-0023-A -- each edition has the type its own file gives
+     * Each edition has the type its own file gives
      * it. Forge was once handed the editions folder a second time as custom
      * editions, and every edition read as a custom set (682 of 682), so
-     * F-0022-G's order had nothing to sort on. Only Forge's own bucket for
+     * 's order had nothing to sort on. Only Forge's own bucket for
      * custom cards, USER, is a custom set.
      */
     @Test
@@ -211,12 +211,12 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0024, F-0024-E (worker half) -- the cards whose printing changes
+     * (worker half) the cards whose printing changes
      * what they do are marked, and only those: 24 at forge-2.0.15. A
      * printing that only shows another name (Adeline's Godzilla-style
      * flavour name) plays the same and is not marked.
      *
-     * Spec 0129: forge-2.0.16 marks 25 -- Costume Shop is new. Spec 0218:
+     * Forge-2.0.16 marks 25 -- Costume Shop is new.
      * Costume Shop uses stickers, which play now, so it is in the pool too.
      */
     @Test
@@ -264,8 +264,7 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0218, F-0218-A (Phase 12 Decision 92; was spec 0129's refusal) --
-     * a card that uses stickers is found from Forge's own card script (its
+     * The owner's choice (was spec 0129's refusal): a card that uses stickers is found from Forge's own card script (its
      * PutSticker abilities, StickerPlaced triggers and "stickered" tests),
      * and is now RESOLVED like any card and in the pool the Deck Builder
      * reads. A card that only has stickers in its name is not one.
@@ -294,8 +293,8 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0218, F-0218-B (Phase 12 Decision 92, Q7 A; was spec 0129's
-     * F-0129-B) -- a sticker card goes in the deck, a sticker sheet is still
+     * The owner's choice (was spec 0129's
+     * ): a sticker card goes in the deck, a sticker sheet is still
      * never a deck line, and a deck with a sticker card is given ten of the
      * game's sheets at random, no copies, in Forge's Stickers section (the
      * only place a player's sheets come from, RegisteredPlayer
@@ -341,7 +340,7 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0023, F-0023-B -- F-0022-G compares the list with Forge, which
+     * compares the list with Forge, which
      * read the same wrong types, so it passed either way. This asks what the
      * first printing IS: a core, expansion or reprint set, not the newest
      * special printing (Lightning Bolt was SLZ 184, a collector edition).

@@ -1,4 +1,4 @@
-// The match reducer — PHASE_06 §6.99–§6.104, §6.110–§6.113.
+// The match reducer.
 //
 // Every test here is about a moment where the page could show
 // something that is not true: a question that has been answered,
@@ -36,7 +36,7 @@ describe("connecting", () => {
     expect(state.connection).toBe("open");
   });
 
-  it("learns from the greeting how long away is (spec 0054)", () => {
+  it("learns from the greeting how long away is", () => {
     expect(apply([{ type: "MATCH_HELLO", matchId: "m-1", seat: 1 }]).awayMinutes).toBe(10);
     const state = apply([{ type: "MATCH_HELLO", matchId: "m-1", seat: 1, awayMinutes: 20 }]);
     expect(state.awayMinutes).toBe(20);
@@ -109,7 +109,7 @@ describe("answering", () => {
   });
 
   /**
-   * §6.112 — a refusal is not the end of the question.
+   * A refusal is not the end of the question.
    *
    * The dangerous version clears the decision on refusal: the
    * player is then looking at an empty game, Forge is still
@@ -151,7 +151,7 @@ describe("what it refuses to invent", () => {
   });
 
   // Nothing in this module ever produces an answer. There is no
-  // auto-pass, no timeout, no "pick the first option" — §6.112
+  // auto-pass, no timeout, no "pick the first option"
   // forbids all three, and the way to be sure is that no code
   // path here can emit one.
   it("never answers on its own", () => {
@@ -162,7 +162,7 @@ describe("what it refuses to invent", () => {
 });
 
 /**
- * Only one player holds priority — PHASE_06 §6.38.
+ * Only one player holds priority
  *
  * Reported from a real game: both browsers showed "Your move" at
  * once, one with Forge's actions and one with a Pass-only prompt
@@ -198,7 +198,7 @@ describe("when priority moves to the other player", () => {
 });
 
 /**
- * Some decisions have no "no" — PHASE_06 §6.105.
+ * Some decisions have no "no"
  *
  * Discarding to hand size is the plain case: the rules say
  * discard, so only WHICH is open, and Forge's own input disables
@@ -245,7 +245,7 @@ describe("a decision that cannot be refused", () => {
   });
 });
 
-// The board — PHASE_06 §6.40, §6.41, §6.42.
+// The board
 //
 // What the page is allowed to believe about game state. §6.42 is
 // the one that matters: hidden information is removed before
@@ -293,7 +293,7 @@ describe("the board", () => {
   });
 
   /**
-   * §6.41 — the revision is monotonic, and an older snapshot
+   * The revision is monotonic, and an older snapshot
    * must not overwrite a newer one. Frames are ordered on one
    * socket, but a reconnect sends the STORED snapshot while a
    * live one may already be in flight.
@@ -372,7 +372,7 @@ describe("the board", () => {
   /**
    * An unidentified card is unidentified. The page does not
    * decide this and cannot undo it — the identity was never on
-   * the wire (§6.42).
+   * the wire.
    */
   it("keeps a card it was not told the identity of unknown", () => {
     const state = apply([SNAPSHOT]);
@@ -401,7 +401,7 @@ describe("the board", () => {
     expect(state.board?.turn).toBe(3);
   });
 
-  // §6.48 — a decision arrives after the state it refers to, and
+  // A decision arrives after the state it refers to, and
   // the ids match, so the page never matches up by name.
   it("shares object ids with decisions", () => {
     const state = apply([
@@ -419,7 +419,7 @@ describe("the board", () => {
   });
 });
 
-// What a board needs to be readable — PHASE_06 §6.40, §6.42.
+// What a board needs to be readable
 describe("board detail", () => {
   const withCreature = (card: Record<string, unknown>) => ({
     type: "MATCH_SNAPSHOT",
@@ -437,7 +437,7 @@ describe("board detail", () => {
     },
   });
 
-  it("reads a card's art crop beside its picture, and drops one that is not a hash (spec 0051)", () => {
+  it("reads a card's art crop beside its picture, and drops one that is not a hash", () => {
     const hash = "c".repeat(64);
     const read = (crop: unknown) =>
       apply([
@@ -478,7 +478,7 @@ describe("board detail", () => {
     expect(card?.sick).toBe(true);
   });
 
-  // Spec 0047 -- the public view is nobody's seat: drawn from `viewFrom`.
+  // The public view is nobody's seat: drawn from `viewFrom`.
   it("reads a spectator's public view, drawn from the first seat's side", () => {
     const state = reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",
@@ -496,7 +496,7 @@ describe("board detail", () => {
     expect(reduceMatch(state, { type: "WATCHING", count: 2 }).watching).toBe(2);
   });
 
-  // Spec 0046 -- what a land makes, symbols only, in the worker's order.
+  // What a land makes, symbols only, in the worker's order.
   it("reads what a land makes, and nothing that is not a mana symbol", () => {
     const dual = apply([
       withCreature({
@@ -572,7 +572,7 @@ describe("board detail", () => {
     expect(none?.sprocket).toBeNull();
   });
 
-  // Phase 10 A-13 -- a combat damage step's wave says which step, who
+  // A combat damage step's wave says which step, who
   // fought whom, and the life gained; a spell's is just its hits.
   it("reads a combat damage wave's step, fights and gains, and keeps only well-formed ones", () => {
     const wave = (damage: unknown) =>
@@ -630,7 +630,7 @@ describe("board detail", () => {
   });
 });
 
-// Forge's own wording — PHASE_06 §6.90.
+// Forge's own wording
 describe("a card's picture", () => {
   it("is a content hash wherever it comes, and nothing else", () => {
     const hash = "a".repeat(64);
@@ -680,7 +680,7 @@ describe("a decision's prompt", () => {
   });
 });
 
-// P6-AG — naming a card is answered by searching, and only a
+// Naming a card is answered by searching, and only a
 // name the server SENT can be chosen. These are the moments the
 // page could show the wrong list.
 describe("a question answered by searching", () => {
@@ -742,7 +742,7 @@ describe("a question answered by searching", () => {
   });
 });
 
-// §6.70 — a restarted game is a different game, and the board says so.
+// A restarted game is a different game, and the board says so.
 describe("the game epoch", () => {
   const BOARD = {
     type: "MATCH_SNAPSHOT",
@@ -764,7 +764,7 @@ describe("the game epoch", () => {
   });
 });
 
-// §6.37 — under Mindslaver the controller sees the controlled
+// Under Mindslaver the controller sees the controlled
 // player's hand, because Forge says so; the page shows what it was
 // sent and nothing else.
 describe("other players' hands", () => {
@@ -794,7 +794,7 @@ describe("other players' hands", () => {
   });
 });
 
-// §6.85 — keywords are Forge's current ones, and a card with none
+// Keywords are Forge's current ones, and a card with none
 // says nothing rather than something printed.
 describe("a card's current keywords", () => {
   const card = (extra: Record<string, unknown>) => ({
@@ -823,7 +823,7 @@ describe("a card's current keywords", () => {
   });
 });
 
-// §6.96 — player and global state, carried as Forge sent it.
+// Player and global state, carried as Forge sent it.
 describe("player and global state", () => {
   const BOARD = {
     type: "MATCH_SNAPSHOT",
@@ -865,7 +865,7 @@ describe("player and global state", () => {
     expect(bob?.designations).toEqual([]);
   });
 
-  it("the coolness the game really sent each seat, still there once Rainbow Dash is gone (spec 0242)", () => {
+  it("the coolness the game really sent each seat, still there once Rainbow Dash is gone", () => {
     const { snapshots } = JSON.parse(
       readFileSync(join(__dirname, "../../../protocol/fixtures/numbers/coolness.json"), "utf8"),
     ) as { snapshots: Record<string, unknown>[] };
@@ -881,7 +881,7 @@ describe("player and global state", () => {
     expect(bob?.ringTempted).toBe(2);
     expect(bob?.dungeonsCompleted).toEqual(["Undercity"]);
     expect(alice?.ringTempted).toBe(0);
-    // Spec 0242: Rainbow Dash's score, absent at 0.
+    // Rainbow Dash's score, absent at 0.
     expect(bob?.coolness).toBe(60);
     expect(alice?.coolness).toBeUndefined();
     expect(alice?.dungeonsCompleted).toEqual([]);
@@ -894,7 +894,7 @@ describe("player and global state", () => {
   });
 });
 
-describe("concede (PHASE_07 §7.55)", () => {
+describe("concede", () => {
   it("records the server's answer and words it for the player", () => {
     const sent = reduceMatch(EMPTY_MATCH, { type: "CONCEDE_ACCEPTED" });
     expect(sent.concession).toBe("SENT");
@@ -909,7 +909,7 @@ describe("concede (PHASE_07 §7.55)", () => {
   });
 });
 
-describe("a step nobody is asked at (PHASE_07 AMENDMENT 13)", () => {
+describe("a step nobody is asked at", () => {
   const BOARD = {
     type: "MATCH_SNAPSHOT",
     state: { stateRevision: 1, seat: 1, turn: 4, phase: "MAIN1", activeSeat: 1, players: [] },
@@ -968,7 +968,7 @@ describe("why a card cannot act (B7)", () => {
   });
 });
 
-describe("the cards a question shows (spec 0001 D3)", () => {
+describe("the cards a question shows", () => {
   it("reads them as cards, dropping anything that is not one", () => {
     const state = reduceMatch(EMPTY_MATCH, {
       type: "DECISION_REQUEST",
@@ -1032,7 +1032,7 @@ describe("what Cancel says", () => {
   });
 });
 
-// Spec 0002 (F-0002-B) -- who is being asked, as the server says it.
+// Who is being asked, as the server says it.
 describe("who is being asked", () => {
   it("is unknown until the server says, then the latest seat or nobody", () => {
     expect(EMPTY_MATCH.asking).toBeNull();
@@ -1048,7 +1048,7 @@ describe("who is being asked", () => {
   });
 });
 
-// Spec 0054 — "End the game" for an away player is never "You conceded".
+// "End the game" for an away player is never "You conceded".
 describe("ending the game for an away player", () => {
   it("is its own answer, said from the waiting player's side", () => {
     const sent = reduceMatch(EMPTY_MATCH, { type: "AWAY_END_ACCEPTED" });

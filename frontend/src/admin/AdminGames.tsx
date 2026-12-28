@@ -10,13 +10,13 @@ import { toneClass } from "./tone";
 /** The newest matches shown before "Show all". */
 const RECORD_LINES = 10;
 
-/** Spec 0232 -- "Dec 17, 7:47 PM", the game's one style. */
+/** "Dec 17, 7:47 PM", the game's one style. */
 const when = (at: string) => gameDateTime(at);
 
 /**
- * PHASE_07 §7.56 — each recent match's game record, to download. It holds
+ * Each recent match's game record, to download. It holds
  * both players' hidden cards, which is why only this page offers it.
- * Spec 0139 (review #14): games that never started are hidden by default (the
+ * (review #14) games that never started are hidden by default (the
  * list already read is filtered; nothing is read again), a Lasted column, and
  * a concession in the result.
  */
@@ -62,7 +62,7 @@ export function GamesPanel({
       )}
       <ul className="pa-admin-records">
         {list.length > 0 && (
-          // Spec 0019 (12) — named columns, as Accounts has.
+          // Named columns, as Accounts has.
           <li className="pa-admin-list-head pa-admin-record">
             <span>Players</span>
             <span>Result</span>
@@ -83,7 +83,7 @@ export function GamesPanel({
               >
                 {outcome.text}
                 {m.failureDetail && (
-                  // Spec 0172 (Decision 33) — what the worker recorded: the
+                  // The owner's choice: what the worker recorded: the
                   // engine question, the card, turn, step and stack.
                   <span className="pa-admin-failure-detail">{m.failureDetail}</span>
                 )}

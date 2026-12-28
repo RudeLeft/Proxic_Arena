@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0254 item 6 (Phase 12 Decision 120, Canvas 51 section 4 A) -- paying for
+// The owner's choice: paying for
 // an ability shows on its own card, at the stack's next spot, also when the
 // stack is not empty (its pips sat on the front stack card, another card); small
 // cost circles under it, no words; a paid circle shows the symbol of the mana
@@ -139,7 +139,7 @@ function boxOf(slot: HTMLElement) {
 const overlaps = (a: ReturnType<typeof boxOf>, b: ReturnType<typeof boxOf>) =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-describe("F-0254-F · an ability paid over a stack that is not empty", () => {
+describe("an ability paid over a stack that is not empty", () => {
   it("its own card at the stack's next spot, beside the stack; the front card has no pips", () => {
     const c = render(
       draw([watchdogs, food], [battlegrowth], {
@@ -152,7 +152,7 @@ describe("F-0254-F · an ability paid over a stack that is not empty", () => {
     expect(paying.querySelector("[data-paying-ability]")!.getAttribute("data-paying-ability")).toBe(
       "card:9",
     );
-    // Spec 0265 (Decision 133): its card is clean -- the pay window explains it.
+    // The owner's choice: its card is clean -- the pay window explains it.
     expect(paying.textContent).not.toContain("You gain 3 life.");
     const own = boxOf(paying);
     expect(own.s).toBeCloseTo(ABILITY_PAY_SCALE);
@@ -203,7 +203,7 @@ describe("F-0254-F · an ability paid over a stack that is not empty", () => {
   });
 });
 
-describe("F-0254-G · a paid circle shows the mana that paid it", () => {
+describe("a paid circle shows the mana that paid it", () => {
   it("a generic circle paid by a Forest shows the tree and keeps it; unpaid, a dim grey circle", () => {
     const c = render(
       draw([watchdogs, food], [battlegrowth], {
@@ -239,7 +239,7 @@ describe("F-0254-G · a paid circle shows the mana that paid it", () => {
   });
 });
 
-describe("F-0254-H · a trigger's and a tax's circles", () => {
+describe("a trigger's and a tax's circles", () => {
   it("a trigger asking for mana: the circles under its own stack card", () => {
     const trigger: StackView = {
       id: "stack:30",
@@ -275,7 +275,7 @@ describe("F-0254-H · a trigger's and a tax's circles", () => {
   });
 });
 
-describe("F-0254-I · the other player sees the ability's own card", () => {
+describe("the other player sees the ability's own card", () => {
   const board = { seat: 2, battlefield: [{ id: "card:9", name: "Food Token" }] };
   it("their payment for a card on the battlefield: that card, by its name", () => {
     expect(watchedAbility(board, { for: "card:9", seat: 1 })).toEqual({

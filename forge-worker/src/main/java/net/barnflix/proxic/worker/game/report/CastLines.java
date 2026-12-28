@@ -75,7 +75,7 @@ final class CastLines {
         int by = log.seat(instance.getActivatingPlayer());
         String kind = instance.isSpell() ? "spell" : instance.isTrigger() ? "trigger" : "ability";
         boolean down = source != null && source.isFaceDown();
-        // Spec 0079 -- a copy of a spell is put on the stack, never cast
+        // A copy of a spell is put on the stack, never cast
         // (Forge fires its cast event for every stack add, MagicStack#add).
         boolean copied = instance.isSpell() && source != null && source.isCopiedSpell();
         PlayLog.Fact fact = log.fact(kind);
@@ -152,7 +152,7 @@ final class CastLines {
     }
 
     /**
-     * Spec 0079 -- the spell resolving did nothing: its targets were gone
+     * The spell resolving did nothing: its targets were gone
      * (Forge's hasFizzled). "Alice's Lightning Bolt did nothing: its target
      * was gone", the same sentence as the report window. Not a bestowed or
      * mutating spell (Forge resolves those as creature spells).
@@ -168,7 +168,7 @@ final class CastLines {
         boolean down = source.isFaceDown();
         PlayLog.Fact fact = log.fact("death");
         log.addCard(fact, source, null);
-        // Spec 0113 (W1-172) -- the report window's reason: one target or
+        // The report window's reason: one target or
         // many, gone or no longer allowed (ReportWords#fizzleWhy).
         int aimed = 0;
         boolean gone = true;
@@ -198,7 +198,7 @@ final class CastLines {
     }
 
     /**
-     * Spec 0113 (0109 note) -- a spell or ability that gained control of a
+     * (0109 note) a spell or ability that gained control of a
      * permanent (Act of Treason): its own line, "Bob gains control of your
      * Grizzly Bears until the end of the turn.", once it has resolved and the
      * permanent is the new controller's.
@@ -235,7 +235,7 @@ final class CastLines {
         }
     }
 
-    /** Spec 0113 -- how long a control change lasts, as Forge's LoseControl param says: " until the end of the turn". */
+    /** How long a control change lasts, as Forge's LoseControl param says: " until the end of the turn". */
     static String controlUntil(String loseControl) {
         if (loseControl != null && java.util.Arrays.asList(loseControl.split(",")).contains("EOT")) {
             return " until the end of the turn";

@@ -68,7 +68,7 @@ const COUNTED_STATES: readonly PlayerStateKind[] = [
 ];
 const STATE_HOWS = ["while", "eot", "nextTurn", "game"] as const;
 
-/** Spec 0185 -- the states, keeping only well-formed ones of the kinds the page knows. */
+/** The states, keeping only well-formed ones of the kinds the page knows. */
 export function asPlayerStates(value: unknown): PlayerState[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out = value.flatMap((entry): PlayerState[] => {
@@ -82,7 +82,7 @@ export function asPlayerStates(value: unknown): PlayerState[] | undefined {
     const n = asNumber(e["n"]) ?? undefined;
     const says = from ? (asText(e["says"]) ?? undefined) : undefined;
     if (COUNTED_STATES.includes(kind) && n === undefined) return [];
-    // Spec 0213: speed starts at 1.
+    // Speed starts at 1.
     if (kind === "speed" && n! < 1) return [];
     return [
       {
@@ -99,7 +99,7 @@ export function asPlayerStates(value: unknown): PlayerState[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
-/** Spec 0105 -- a stack entry's `rest`, when it is a whole one; anything else is no rest. */
+/** A stack entry's `rest`, when it is a whole one; anything else is no rest. */
 function asRest(value: unknown): StackRest | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const row = value as Record<string, unknown>;
@@ -109,7 +109,7 @@ function asRest(value: unknown): StackRest | undefined {
   return { ms, arriveMs };
 }
 
-/** Spec 0213 -- the wire's `skipped`, kept to its shape; undefined for none. */
+/** The wire's `skipped`, kept to its shape; undefined for none. */
 export function asSkipped(value: unknown): SkippedStep[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out = value.flatMap((entry): SkippedStep[] => {
@@ -127,7 +127,7 @@ export function asSnapshot(value: unknown): Snapshot | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
   const revision = asNumber(row["stateRevision"]);
-  // Spec 0047 -- the public view is seat 0, nobody's; drawn from `viewFrom`.
+  // The public view is seat 0, nobody's; drawn from `viewFrom`.
   const spectator = row["spectator"] === true;
   const seat = spectator ? (asNumber(row["viewFrom"]) ?? 1) : asNumber(row["seat"]);
   if (revision === null || seat === null) return null;
@@ -180,7 +180,7 @@ export function asSnapshot(value: unknown): Snapshot | null {
   };
 }
 
-/** Spec 0083 (17) -- the permanents to pulse gold, once per key; null when absent or malformed. */
+/** The permanents to pulse gold, once per key; null when absent or malformed. */
 function asPulse(value: unknown): { key: string; cards: string[] } | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
@@ -189,7 +189,7 @@ function asPulse(value: unknown): { key: string; cards: string[] } | null {
   return key && cards.length > 0 ? { key, cards } : null;
 }
 
-/** Spec 0080 -- the round's phase changes, keeping only well-formed ones. */
+/** The round's phase changes, keeping only well-formed ones. */
 function asPhased(value: unknown): { card: string; out: boolean }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
@@ -199,7 +199,7 @@ function asPhased(value: unknown): { card: string; out: boolean }[] {
   });
 }
 
-/** Spec 0101, item 2 -- the round's entries that left without resolving, well-formed ones only. */
+/** The round's entries that left without resolving, well-formed ones only. */
 function asLeft(value: unknown): { stack: string; why: "countered" | "ended"; by?: string }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
@@ -213,7 +213,7 @@ function asLeft(value: unknown): { stack: string; why: "countered" | "ended"; by
   });
 }
 
-/** Spec 0125, item 1 -- the round's lone blocks refused for menace, keeping only well-formed ones. */
+/** The round's lone blocks refused for menace, keeping only well-formed ones. */
 function asBlockRefused(value: unknown): { attacker: string; blockers: string[]; why: "menace" }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
@@ -226,7 +226,7 @@ function asBlockRefused(value: unknown): { attacker: string; blockers: string[];
   });
 }
 
-/** Spec 0080 -- the round's survivors, keeping only well-formed ones. */
+/** The round's survivors, keeping only well-formed ones. */
 function asSurvived(value: unknown): Survivor[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry): Survivor[] => {
@@ -243,13 +243,13 @@ function asSurvived(value: unknown): Survivor[] {
   });
 }
 
-/** Spec 0084 -- seat numbers, keeping only numbers. */
+/** Seat numbers, keeping only numbers. */
 function asSeats(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((v) => (typeof v === "number" ? [v] : []));
 }
 
-/** Spec 0084 -- each vehicle crewed this round, and what crewed it. */
+/** Each vehicle crewed this round, and what crewed it. */
 function asCrewed(value: unknown): { card: string; by: string[] }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
@@ -271,14 +271,14 @@ function asReveal(value: unknown): SnapshotReveal | null {
   if (!key || cards.length === 0) return null;
   const said = asText(row["said"]);
   const why = asText(row["why"]);
-  // Spec 0207 (Decision 76) -- a card that specialized: the chosen colour's plate.
+  // The owner's choice: a card that specialized: the chosen colour's plate.
   const marks = asMarks(row["marks"]);
   return {
     key,
     title: asText(row["title"]) ?? "Revealed:",
     cards,
     stamp: asNumber(row["stamp"]) ?? 0,
-    // Spec 0057, item 7 -- a reveal paid as a cost: who, the card, why.
+    // A reveal paid as a cost: who, the card, why.
     ...(said
       ? {
           said,
@@ -291,7 +291,7 @@ function asReveal(value: unknown): SnapshotReveal | null {
   };
 }
 
-/** Phase 9 Amendment 12 -- a report: who acted, the sentence, the cards (a look may have none). */
+/** A report: who acted, the sentence, the cards (a look may have none). */
 function asAction(value: unknown, nested = false): SnapshotReveal | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
@@ -299,7 +299,7 @@ function asAction(value: unknown, nested = false): SnapshotReveal | null {
   const said = asText(row["said"]);
   if (!key || !said) return null;
   const marks = asMarks(row["marks"]);
-  // Spec 0088 (Q3 C) -- the older reports gathered with it, one level deep.
+  // The older reports gathered with it, one level deep.
   const gathered =
     !nested && Array.isArray(row["gathered"])
       ? (row["gathered"] as unknown[]).flatMap((one) => {
@@ -324,7 +324,7 @@ function asAction(value: unknown, nested = false): SnapshotReveal | null {
   };
 }
 
-/** Spec 0075 -- a report's pictures that are not cards; anything unknown is left out. */
+/** A report's pictures that are not cards; anything unknown is left out. */
 function asMarks(value: unknown): ReportMark[] {
   if (!Array.isArray(value)) return [];
   const out: ReportMark[] = [];
@@ -397,7 +397,7 @@ function asPlayers(value: unknown): SnapshotPlayer[] {
   return players;
 }
 
-/** Spec 0086 -- the pool's runs, keeping only well-formed ones. */
+/** The pool's runs, keeping only well-formed ones. */
 function asManaFrom(value: unknown): ManaRun[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.flatMap((entry) => {
@@ -410,7 +410,7 @@ function asManaFrom(value: unknown): ManaRun[] | undefined {
   });
 }
 
-/** Spec 0086 -- the emblems, keeping only well-formed ones. */
+/** The emblems, keeping only well-formed ones. */
 function asEmblems(value: unknown): SnapshotEmblem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
@@ -431,7 +431,7 @@ function asEmblems(value: unknown): SnapshotEmblem[] {
   });
 }
 
-/** Spec 0245 -- the hands this viewer has looked at, as they were seen. */
+/** The hands this viewer has looked at, as they were seen. */
 function asSeenHands(value: unknown[]): SeenHand[] {
   return value.flatMap((entry) => {
     if (typeof entry !== "object" || entry === null) return [];
@@ -478,7 +478,7 @@ function asManaPool(value: unknown): Record<string, number> {
   return pool;
 }
 
-/** Spec 0100 -- a stack entry's x, modes, extra, kicks, hits and per-target shares. */
+/** A stack entry's x, modes, extra, kicks, hits and per-target shares. */
 function spellChoices(row: Record<string, unknown>): Partial<StackEntry> {
   const out: Partial<StackEntry> = {};
   const x = asNumber(row["x"]);
@@ -547,7 +547,7 @@ function asCombat(value: unknown): CombatState | null {
 
 const LIFE_KINDS = new Set(["damage", "loss", "gain", "poison"]);
 
-/** Spec 0077 -- the round's life changes; anything malformed is left out. */
+/** The round's life changes; anything malformed is left out. */
 function asLife(value: unknown): LifeChanges | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
@@ -631,7 +631,7 @@ function asDamage(value: unknown): DamageState | null {
   return { key, hits, combat: step, fights, gains };
 }
 
-/** Phase 9 W-21 -- the command zone's words, keeping only well-formed entries. */
+/** The command zone's words, keeping only well-formed entries. */
 function asCommandWords(value: unknown): CommandWords[] {
   if (!Array.isArray(value)) return [];
   const words: CommandWords[] = [];
@@ -681,7 +681,7 @@ function asStack(value: unknown): StackEntry[] {
       art: asHash(row["art"]),
       crop: asHash(row["crop"]),
       manaCost: asText(row["manaCost"]),
-      // Spec 0230 (Decision 100) -- a spell's words (none for a face-down one: the worker sends none).
+      // The owner's choice: a spell's words (none for a face-down one: the worker sends none).
       rulesText: asText(row["rulesText"]) ?? undefined,
       flipped: row["flipped"] === true ? true : undefined,
       why: asText(row["why"]),
@@ -690,25 +690,25 @@ function asStack(value: unknown): StackEntry[] {
       group: asText(row["group"]) ?? undefined,
       copyingId: asText(row["copyingId"]) ?? undefined,
       aiming: row["aiming"] === true ? true : undefined,
-      // Spec 0083 (18 B) -- what the spell is.
+      // What the spell is.
       splitSecond: row["splitSecond"] === true ? true : undefined,
       cantBeCountered: row["cantBeCountered"] === true ? true : undefined,
       ward: row["ward"] === true ? true : undefined,
-      // Spec 0105 -- resting before it resolves.
+      // Resting before it resolves.
       rest: asRest(row["rest"]),
-      // Spec 0086, Amendment 1 -- the monarch's or the initiative's own trigger.
+      // The monarch's or the initiative's own trigger.
       from: row["from"] === "monarch" || row["from"] === "initiative" ? row["from"] : undefined,
       targets: Array.isArray(row["targets"])
         ? (row["targets"] as unknown[]).map(asTarget).filter((t): t is TargetRef => t !== null)
         : [],
-      // Spec 0100 -- what its caster chose; all optional (an older worker sends none).
+      // What its caster chose; all optional (an older worker sends none).
       ...spellChoices(row),
     });
   }
   return items;
 }
 
-/** Spec 0218 -- the player's sheets, kept to their shape. */
+/** The player's sheets, kept to their shape. */
 function asStickerSheets(value: unknown): StickerSheet[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out = value.flatMap((sheet): StickerSheet[] => {
@@ -763,7 +763,7 @@ function asMoves(value: unknown): SnapshotMove[] {
   });
 }
 
-/** Spec 0078 -- a move's last size; anything malformed is none. */
+/** A move's last size; anything malformed is none. */
 function asLast(value: unknown): { power: number; toughness: number } | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
@@ -815,7 +815,7 @@ function asPassing(value: unknown): SnapshotPassing | null {
   return turn === null || why === null ? null : { turn, why };
 }
 
-/** Phase 9 W-17 -- the dice rolled lately, as the worker keeps them. */
+/** The dice rolled lately, as the worker keeps them. */
 function asRolls(value: unknown): SnapshotRoll[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {

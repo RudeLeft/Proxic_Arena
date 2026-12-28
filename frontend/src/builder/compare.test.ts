@@ -1,4 +1,4 @@
-// Spec 0283 (Phase 13 step 10) -- the cards picked for comparing: seven at
+// The cards picked for comparing: seven at
 // most, two printings of a card apart, and the deck's copies of each.
 
 import { describe, expect, it } from "vitest";

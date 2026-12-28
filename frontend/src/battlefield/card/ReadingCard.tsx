@@ -13,7 +13,7 @@ import { Breath } from "../motion/Breath";
 import { CardFace } from "./CardFace";
 import type { Drawn } from "../motion/drawn";
 
-/** Spec 0094 -- what the reading card shows: the card pointed at in a hand, and its marks. */
+/** What the reading card shows: the card pointed at in a hand, and its marks. */
 export interface Reading {
   id: string;
   side: Side;
@@ -23,7 +23,7 @@ export interface Reading {
   name: string;
   /** The whole scan's table copy; SharpCard swaps in the close-up once it is whole. */
   art: string | null;
-  /** Spec 0058 -- the cost now, when Forge says it differs from the printed one. */
+  /** The cost now, when Forge says it differs from the printed one. */
   cost: string | null;
   change: "down" | "up" | null;
   /** The hand card's marks (act()'s classes): playable, unpayable, picked, paying. */
@@ -36,13 +36,13 @@ export interface Reading {
 }
 
 /**
- * Spec 0094 (owner 2026-11-16, A) -- the reading card: the whole printed
+ * (owner 2026-11-16, A) the reading card: the whole printed
  * card at HAND_READ times the card's size, clear of the fan, with the hand
  * card's marks. It can't be clicked or pointed at. Drawn at its real size, not
  * scaled, so the scan is sharp; its marks size off its own height.
  */
 /**
- * Spec 0216 (Decision 91 Q4 A) -- a card wearing the seen eye: its corner's
+ * The owner's choice: a card wearing the seen eye: its corner's
  * bar (the top in your hand, the bottom in theirs) starts after the eye
  * (`seenPlace`'s clear), so the eye covers no name, cost or type.
  */
@@ -68,7 +68,7 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
       className={`bf-read bf-read-${r.side}${r.className}`}
       data-reading={r.id}
       data-read-side={r.side}
-      // Spec 0170 (Standard 1, item 6) -- a click on the reading card goes to
+      // A click on the reading card goes to
       // its own hand card, never to a neighbour it covers (F-LAY-11).
       onClick={(event) => {
         const own = event.currentTarget.parentElement?.querySelector<HTMLElement>(
@@ -114,7 +114,7 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
         <PaySign tone={r.pay} corner="top-left" />
       ) : (
         r.seen && (
-          // Spec 0216 (Decision 91 Q4 A) -- the eye on its mark tile.
+          // The owner's choice: the eye on its mark tile.
           <SeenMark h={sigilH(r.box.h)} corner={r.side === "viewer" ? "top-left" : "bottom-left"} />
         )
       )}

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0239 (Phase 12 Decision 103) -- game screen bugs found by reading the
+// The owner's choice: game screen bugs found by reading the
 // code, on the real game screen over the real connection (connectMatch): only
 // the browser's WebSocket is replaced, so a question comes, an answer leaves
 // and the line drops exactly as they do in a game (TEST-003).
@@ -401,7 +401,7 @@ const cases: Case[] = [
   },
 ];
 
-describe("F-0239-A · G1: a question that comes back is answerable again", () => {
+describe("G1: a question that comes back is answerable again", () => {
   for (const one of cases) {
     /** The player's one action given, the next question answered by the page. */
     const begun = () => {
@@ -474,7 +474,7 @@ describe("F-0239-A · G1: a question that comes back is answerable again", () =>
   });
 });
 
-describe("F-0239-B · G8: one answer to one question", () => {
+describe("G8: one answer to one question", () => {
   const target = {
     kind: "chooseTargetsFor",
     mandatory: true,
@@ -514,7 +514,7 @@ describe("F-0239-B · G8: one answer to one question", () => {
   });
 });
 
-describe("F-0239-C · G10: Concede and End the game say so when they can't be sent", () => {
+describe("G10: Concede and End the game say so when they can't be sent", () => {
   it("Concede with the line down", () => {
     const c = open();
     act(() => line().drop());
@@ -565,7 +565,7 @@ const trigger = (id: string, seat: number, name: string, over: Message = {}) => 
   ...over,
 });
 
-describe("F-0239-G · G4: Enter never ends the game", () => {
+describe("G4: Enter never ends the game", () => {
   it("the other player gone too long, a question with no lit gold button: Enter ends nothing", () => {
     const c = open();
     ask(101, modes(["Counter", "Bounce", "Draw"], []));
@@ -580,7 +580,7 @@ describe("F-0239-G · G4: Enter never ends the game", () => {
   });
 });
 
-describe("F-0239-H · G5: Yes to all is for your copies, and for this batch only", () => {
+describe("G5: Yes to all is for your copies, and for this batch only", () => {
   const may = {
     kind: "confirmTrigger",
     mandatory: true,
@@ -637,7 +637,7 @@ describe("F-0239-H · G5: Yes to all is for your copies, and for this batch only
   });
 });
 
-describe("F-0239-I · G6: choosing nothing, where the game allows it", () => {
+describe("G6: choosing nothing, where the game allows it", () => {
   it("choose any number of modes: Done is lit with none ticked, and passes", () => {
     const c = open();
     ask(
@@ -682,7 +682,7 @@ describe("F-0239-I · G6: choosing nothing, where the game allows it", () => {
   });
 });
 
-describe("F-0239-J · G3: what can be attacked is the game's answer, never a guess", () => {
+describe("G3: what can be attacked is the game's answer, never a guess", () => {
   const siege = (id: string, seat: number) =>
     card(id, seat, "Invasion of Zendikar", { types: "Battle — Siege", kind: "other" });
   // Your Siege (card:80), protected by Bob: attackable. Bob's own (card:81),
@@ -722,7 +722,7 @@ describe("F-0239-J · G3: what can be attacked is the game's answer, never a gue
   });
 });
 
-describe("F-0239-P · G22: Esc presses the one no, and what you know on top opens by keyboard", () => {
+describe("G22: Esc presses the one no, and what you know on top opens by keyboard", () => {
   it('Esc presses "No to both"', () => {
     const c = open({
       stack: [trigger("stack:1", 1, "Elvish Visionary"), trigger("stack:2", 1, "Elvish Visionary")],
@@ -743,7 +743,7 @@ describe("F-0239-P · G22: Esc presses the one no, and what you know on top open
   });
 });
 
-describe("F-0239-Z · G22: the cards you know on top, without a mouse", () => {
+describe("G22: the cards you know on top, without a mouse", () => {
   it("the Library can be reached, and shows them while it has the keyboard", () => {
     const c = open({ knownTop: [card("card:71", 1, "Forest", { types: "Land" })] });
     const library = c.querySelector<HTMLElement>('[data-zone-tile="viewer:library"]')!;
@@ -757,7 +757,7 @@ describe("F-0239-Z · G22: the cards you know on top, without a mouse", () => {
   });
 });
 
-describe("F-0239-Q · G14: a second deal starts empty", () => {
+describe("G14: a second deal starts empty", () => {
   const fight = (total: number, given: [number, number]) => ({
     kind: "assignCombatDamage",
     mandatory: true,
@@ -801,7 +801,7 @@ describe("F-0239-Q · G14: a second deal starts empty", () => {
   });
 });
 
-describe("F-0239-R · G16: the opening hand asks once", () => {
+describe("G16: the opening hand asks once", () => {
   it("two cards ticked to begin on the battlefield: both, then no more, unasked", () => {
     const leylines = ["card:70", "card:71", "card:72"].map((id) =>
       card(id, 1, `Leyline ${id}`, { types: "Enchantment", kind: "other" }),
@@ -838,7 +838,7 @@ describe("F-0239-R · G16: the opening hand asks once", () => {
   });
 });
 
-describe("F-0239-S · G12, G13: the words say what is so", () => {
+describe("G12, G13: the words say what is so", () => {
   const library = (owner: number | null) => ({
     kind: "chooseSingleEntityForEffect",
     mandatory: false,

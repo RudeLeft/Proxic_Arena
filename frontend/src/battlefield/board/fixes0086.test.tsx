@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0086 -- player counts, the crown and the initiative, dungeons,
-// emblems, turns starting and mana coming in (F-0086-A..F and Amendment 1;
+// Player counts, the crown and the initiative, dungeons,
+// emblems, turns starting and mana coming in (and Amendment 1;
 // owner on the canvas gaps-players-1113: 7 B badges in the tray, 8 the
-// recommended set, 10 C + B, 11 A a ball per mana; spec 0250: every mark a
+// recommended set, 10 C + B, 11 A a ball per mana; every mark a
 // row of its plate). The rows, the flights layer and the turn's light as the game screen draws
 // them, handed one board and then the next.
 
@@ -188,7 +188,7 @@ function snap(
 
 // --- 7 B: badges ---------------------------------------------------------------------------------
 
-describe("energy and the other counts step, with a rising number (F-0086-A)", () => {
+describe("energy and the other counts step, with a rising number", () => {
   const energy = (count: number) => (
     <TestPlate player={player({ counters: [{ name: "ENERGY", count }] })} />
   );
@@ -254,7 +254,7 @@ describe("energy and the other counts step, with a rising number (F-0086-A)", ()
     expect(rise.animation.rates.length).toBeGreaterThan(0);
   });
 
-  it("Amendment 1: the Ring's count ticks +1", () => {
+  it("the Ring's count ticks +1", () => {
     const ring = (ringTempted: number) => <TestPlate player={player({ ringTempted })} />;
     const view = render(ring(1));
     view.rerender(ring(2));
@@ -264,7 +264,7 @@ describe("energy and the other counts step, with a rising number (F-0086-A)", ()
 
 // --- 8: the crown and the initiative -----------------------------------------------------------
 
-describe("the crown and the initiative, flying plate to plate (F-0086-B)", () => {
+describe("the crown and the initiative, flying plate to plate", () => {
   it("each glows while its trigger waits, and its trigger rises from it", () => {
     const c = render(
       <TestPlate
@@ -364,7 +364,7 @@ const UNDERCITY = [
 ];
 const at = (here: string) => UNDERCITY.map((r) => ({ ...r, here: r.name === here }));
 
-describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
+describe("the dungeon is a map card whose marker steps", () => {
   it("lays the rooms out by level from the game's own paths", () => {
     const plan = mapLayout(at("Secret Entrance"));
     const x = plan.rooms.map((r) => Math.round(r.x));
@@ -380,7 +380,7 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
     const view = render(map("Secret Entrance"));
     calls.length = 0;
     view.rerender(map("Lost Well"));
-    // Spec 0170: while it steps the map is drawn in the pop-out layer (a new
+    // While it steps the map is drawn in the pop-out layer (a new
     // element in place of the one in the row, which a holder of its size keeps).
     const stepping = view.container.querySelector<HTMLElement>(".gs-map[data-room]")!;
     expect(view.container.querySelectorAll(".gs-map")).toHaveLength(2);
@@ -419,7 +419,7 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
 
 // --- 8: emblems --------------------------------------------------------------------------------
 
-describe("an emblem grows out of its ability and flies to its tile (F-0086-D)", () => {
+describe("an emblem grows out of its ability and flies to its tile", () => {
   it("its tile has its planeswalker's picture", () => {
     const c = render(
       <TestPlate
@@ -516,7 +516,7 @@ function Plate({ board, seat }: { board: Snapshot; seat: number }) {
   );
 }
 
-describe("a turn starts: the plate lights, the sweep only toward you (F-0086-E)", () => {
+describe("a turn starts: the plate lights, the sweep only toward you", () => {
   it("every turn the new active player's plate lights: a light along its top edge, the shield glows", () => {
     const plates = (b: Snapshot) => (
       <>
@@ -585,7 +585,7 @@ describe("a turn starts: the plate lights, the sweep only toward you (F-0086-E)"
 
 // --- 11: mana in -------------------------------------------------------------------------------
 
-describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
+describe("mana flies into the pool, a ball per mana", () => {
   const scene = (b: Snapshot) => (
     <div>
       {b.battlefield.map((c) => (
@@ -802,7 +802,7 @@ describe("energy paid sends sparks; the Ring flies between bearers", () => {
     );
   });
 
-  it("Amendment 1: the gold ring flies from the old Ring-bearer to the new", () => {
+  it("the gold ring flies from the old Ring-bearer to the new", () => {
     const bearer = (id: string) =>
       ({
         id,
@@ -836,9 +836,9 @@ describe("energy paid sends sparks; the Ring flies between bearers", () => {
   });
 });
 
-// --- Amendment 1: triggers rise from their pictures --------------------------------------------
+// --- Triggers rise from their pictures --------------------------------------------
 
-describe("Amendment 1: a trigger rises from its picture in the rail", () => {
+describe("a trigger rises from its picture in the rail", () => {
   it("the worker's `from` and a command card's id say where (fromSnapshot)", () => {
     const state = snap({
       stack: [
@@ -1020,7 +1020,7 @@ describe("a trigger the hit caused rises only once the hit has landed", () => {
     expect(rise.frames[0]!.opacity).toBe(0);
   });
 
-  it("Amendment 3: the Next label waits for its card -- held for the fights, then rising", () => {
+  it("the Next label waits for its card -- held for the fights, then rising", () => {
     vi.useFakeTimers();
     const view = render(draw([], null, true));
     view.rerender(draw([monarch], wave, true));
@@ -1039,7 +1039,7 @@ describe("a trigger the hit caused rises only once the hit has landed", () => {
     expect(caption()).toBe("The Monarch's trigger");
   });
 
-  it("Amendment 3: a card already there keeps its words while a new one arrives on top", () => {
+  it("a card already there keeps its words while a new one arrives on top", () => {
     vi.useFakeTimers();
     const bolt: StackView = {
       id: "stack:3",

@@ -1,4 +1,4 @@
-// Pages keep their data -- PHASE_11 P11-E7 (Admin at once) and P11-E8.
+// Pages keep their data (Admin at once) and P11-E8.
 //
 // A page now keeps the last answer it read for the tab and draws it at once
 // on the next visit, reading again behind. Each test holds the page's reads
@@ -127,7 +127,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
       if (new URL(r.url()).pathname.startsWith("/api/admin/")) adminAsked.push(r.url());
     });
     await page.goto("/admin");
-    await expect(page).toHaveURL(/\/play$/); // spec 0244: a player lands in the Lobby
+    await expect(page).toHaveURL(/\/play$/); // A player lands in the Lobby
     await expect(page.getByRole("heading", { name: "Lobby", level: 1 })).toBeVisible();
     await page.waitForTimeout(500);
     expect(adminAsked).toEqual([]);

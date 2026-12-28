@@ -4,7 +4,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// The finished games the Hall of Champions is counted from — spec 0018.
+// The finished games the Hall of Champions is counted from.
 //
 // Everything the Hall shows is worked out from the record of finished
 // games that is already kept (its one table of its own holds the Belt's
@@ -13,7 +13,7 @@ import javax.sql.DataSource
 // game counts when it ENDED with Forge's result (spec 0011's rule); an abandoned, failed or
 // administrator-closed game counts for nobody.
 
-/** The deck a player used, as the Hall may show it (spec 0018 H8: name and icon, never cards). */
+/** The deck a player used, as the Hall may show it (name and icon, never cards). */
 data class HallDeck(
     /**
      * What counts as one deck: the deck's id, kept with the game; its name
@@ -32,10 +32,10 @@ data class HallSeat(
     val userId: UUID,
     val seat: Int,
     val deck: HallDeck,
-    /** Spec 0136 -- this player's numbers for the game; null for a game from before they were kept. */
+    /** This player's numbers for the game; null for a game from before they were kept. */
     val numbers: HallNumbers? = null,
     /**
-     * Spec 0272 -- the deck was played in the version it has now: no Update
+     * The deck was played in the version it has now: no Update
      * has changed its cards since (true when the deck has gone). A deck's
      * record in Deck Depot counts only these games (DeckRecords).
      */
@@ -50,11 +50,11 @@ data class HallGame(
     val winnerSeat: Int?,
     val turn: Int?,
     val concededSeat: Int?,
-    /** Spec 0135 -- when the game started (Longest game by time); null when it was never written. */
+    /** When the game started (Longest game by time); null when it was never written. */
     val startedAt: Instant? = null,
-    /** Spec 0135 -- the card an alternate win came from (Forge's "has won due to effect of 'X'"). */
+    /** The card an alternate win came from (Forge's "has won due to effect of 'X'"). */
     val altWinCard: String? = null,
-    /** Spec 0136 -- why the loser lost, Forge's name ("Poisoned", "Milled"...); null when not kept. */
+    /** Why the loser lost, Forge's name ("Poisoned", "Milled"...); null when not kept. */
     val lossReason: String? = null,
 ) {
     val winner: HallSeat? get() = seats.firstOrNull { it.seat == winnerSeat }
@@ -62,7 +62,7 @@ data class HallGame(
 
     fun seatOf(userId: UUID): HallSeat? = seats.firstOrNull { it.userId == userId }
 
-    /** Spec 0134: played to its end, not ended by a concession (records and badges count only these). */
+    /** Played to its end, not ended by a concession (records and badges count only these). */
     val playedOut: Boolean get() = concededSeat == null
 
     companion object {
@@ -72,9 +72,9 @@ data class HallGame(
         private val ALTERNATE = Regex("""^winner:seat \d+ on turn \d+ \(has won due to (?:the )?effect of '(.+?)'\)""")
 
         /**
-         * Spec 0135 (Alternate Ending) -- the card named in an alternate win's
+         * (Alternate Ending) the card named in an alternate win's
          * reason, which MatchRecords keeps in the summary as Forge said it
-         * (P6-AP); null for any other result.
+         * ; null for any other result.
          */
         fun alternateWinCard(summary: String?): String? = summary?.let { ALTERNATE.find(it)?.groupValues?.get(1) }
 
@@ -123,7 +123,7 @@ class HallGameSource(
     }
 
     /**
-     * Spec 0141 (Generous) -- when each player first shared one of their decks
+     * (Generous) when each player first shared one of their decks
      * with another player (a share still standing: one taken back is gone).
      */
     fun shares(): Map<UUID, Instant> =
@@ -146,7 +146,7 @@ class HallGameSource(
                 }
         }
 
-    /** Spec 0048 -- the admin's belt resets, oldest first. */
+    /** The admin's belt resets, oldest first. */
     fun resets(): List<java.time.Instant> =
         dataSource.connection.use { connection ->
             connection.prepareStatement("SELECT reset_at FROM belt_reset ORDER BY reset_at").use { statement ->
@@ -230,7 +230,7 @@ class HallGameSource(
 }
 
 /**
- * Spec 0136 -- a player's numbers for one game, as the Hall reads them: only
+ * A player's numbers for one game, as the Hall reads them: only
  * what its badges and records use (match_player_numbers keeps more). Read as
  * one column, packed by the query, because 20,000 rows of eleven columns
  * each -- or of eleven empty ones, for the games from before -- cost the
@@ -248,7 +248,7 @@ data class HallNumbers(
     val mulligans: Int = 0,
     val lifeAtEnd: Int = 20,
     val opponentLifeAtEnd: Int = 20,
-    /** Spec 0141 -- the board counts; null for a game from before they were kept (V041). */
+    /** The board counts; null for a game from before they were kept (V041). */
     val board: HallBoard? = null,
 ) {
     companion object {
@@ -304,7 +304,7 @@ data class HallNumbers(
     }
 }
 
-/** Spec 0141 -- a player's board counts for one game (match_player_numbers, V041). */
+/** A player's board counts for one game (match_player_numbers, V041). */
 data class HallBoard(
     /** Turns in which the player attacked. */
     val attackTurns: Int = 0,
@@ -320,13 +320,13 @@ data class HallBoard(
     }
 }
 
-/** Spec 0136 -- the packed numbers' column in the Hall's query. */
+/** The packed numbers' column in the Hall's query. */
 private const val NUMBERS_AT = 12
 
-/** Spec 0141 -- the packed board counts' column. */
+/** The packed board counts' column. */
 private const val BOARD_AT = 13
 
-/** Spec 0272 -- the column saying the seat played its deck's current version. */
+/** The column saying the seat played its deck's current version. */
 private const val CURRENT_DECK_AT = 14
 
 /** The deck's colors as played. */

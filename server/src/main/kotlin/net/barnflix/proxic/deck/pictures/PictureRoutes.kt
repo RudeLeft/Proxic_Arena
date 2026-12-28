@@ -14,7 +14,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.io.File
 
-// One address per picture — spec 0052 (owner D1, D2, 2026-11-01).
+// One address per picture (owner D1, D2, 2026-11-01).
 //
 // A picture was fetched under the match or the deck it was shown in
 // (/api/matches/{id}/assets/{sha}, /api/decks/{id}/assets/{sha}), so the
@@ -24,7 +24,7 @@ import java.io.File
 //
 // What stays private: a player learns an address only by being shown the
 // card -- a game names a picture only for a card the viewer may see
-// (§6.124, spec 0049), a deck page only for a deck they may open. What the
+// , a deck page only for a deck they may open. What the
 // owner accepted (D1): once known, the address keeps working, for any
 // signed-in player. The sign-in gate in front of every /api route is the
 // check; this route is not exempted from it, so a stranger is refused
@@ -52,9 +52,9 @@ fun Route.pictureRoutes(artStore: ArtStore) {
  * and the old per-match and per-deck ones): its type said explicitly, and
  * kept a year by the viewer's own browser and by nothing in between
  * (`private`). Same address, same picture: a browser that holds an older
- * JPEG of it keeps a valid copy (spec 0121).
+ * JPEG of it keeps a valid copy.
  *
- * Spec 0165: every card picture file is a WebP (spec 0161 converted the
+ * Every card picture file is a WebP (spec 0161 converted the
  * rest), so the type is always `image/webp`; spec 0121's choice by file
  * ending (`pictureType`) is gone.
  */

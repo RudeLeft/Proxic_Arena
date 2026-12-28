@@ -26,7 +26,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0014 — accounts by invitation: once, for 48 hours, and nothing to guess. */
+/** Accounts by invitation: once, for 48 hours, and nothing to guess. */
 class InvitesTest {
     private var container: FreshDatabase? = null
     private var database: Database? = null
@@ -81,7 +81,7 @@ class InvitesTest {
         assertEquals("sam@example.com", peek.email)
         assertEquals("RudeLeft", peek.invitedBy)
 
-        // Spec 0154: no username; the invited address is what they sign in with.
+        // No username; the invited address is what they sign in with.
         val joined = assertIs<JoinResult.Joined>(invites().join(invite.token, "Sam", password))
         assertEquals(Role.PLAYER, joined.user.role)
         assertEquals("sam@example.com", joined.user.email)
@@ -116,7 +116,7 @@ class InvitesTest {
     @Test
     fun `a refusal the person can fix keeps the link alive`() {
         val invite = invites().create("d@example.com", Role.PLAYER, admin())!!
-        // Spec 0154 decision 1: a display name another account has, any capitals.
+        // The owner's choice: a display name another account has, any capitals.
         val taken = assertIs<JoinResult.Refused>(invites().join(invite.token, " rudeLEFT ", password))
         assertEquals("DISPLAY_NAME_TAKEN", taken.code)
         assertEquals("Someone already uses that name. Try another.", taken.detail)

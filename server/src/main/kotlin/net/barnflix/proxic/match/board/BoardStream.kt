@@ -16,39 +16,38 @@ import net.barnflix.proxic.match.socket.ResumePoint
 import net.barnflix.proxic.match.socket.snapshotMessage
 import net.barnflix.proxic.start.ServerConfig
 
-// P11-D3 (2026-11-22) -- history sent once; P11-D4 (spec 0117, 2026-11-23)
-// -- only what changed. One per connection.
+// History sent once; only what changed. One per connection.
 //
-// D3: the stream remembers the history lists the page holds and trims each
+//D3: the stream remembers the history lists the page holds and trims each
 // board's to what the page lacks (BoardHistory.kt).
 //
-// D4: it also remembers the BASE, the last whole board this connection was
+//D4: it also remembers the BASE, the last whole board this connection was
 // sent (after pictures, MatchArt.annotate, and after the whole play log a
 // first board carries; before D3's trimming), and sends the next board as a
 // MATCH_DELTA from it (BoardDelta.kt): {gameEpoch, from, to, set, unset,
 // lists} plus D3's history fields. The page rebuilds the whole board from its
 // own base (frontend delta.ts, state.ts) before anything reads it.
 //
-// A whole MATCH_SNAPSHOT goes instead when:
-//  - the connection has no base: its first board (join, reconnect, reload,
-//    second tab, a spectator arriving);
-//  - the game changed (`gameEpoch`, Karn's restart), or a new turn began
-//    (`turn`): owner decision 1's once-per-turn checkpoint. Both forget the
+//A whole MATCH_SNAPSHOT goes instead when:
+// - the connection has no base: its first board (join, reconnect, reload,
+//  second tab, a spectator arriving);
+//    - the game changed (`gameEpoch`, Karn's restart), or a new turn began
+//  (`turn`): owner decision 1's once-per-turn checkpoint. Both forget the
 //    history held too, so its lists come whole and the page relies on
 //    nothing it held;
-//  - the page asked (MATCH_RESYNC, [resend]);
+//    - the page asked (MATCH_RESYNC, [resend]);
 //  - the delta would be no shorter than the board ("size");
 //  - deltas are off: the server's switch, the page did not ask (`?deltas=1`)
-//    or a spectator while spectator deltas are off ("off": P11-D3's board,
+//  or a spectator while spectator deltas are off ("off": P11-D3's board,
 //    exactly as before).
-// A board older than the newest sent goes whole and changes no memory (D3's
+//    A board older than the newest sent goes whole and changes no memory (D3's
 // rule: the page drops it, keeping its play log lines).
 //
-// Hidden information (P11-R4): the base is THIS connection's own last board,
+//Hidden information: the base is THIS connection's own last board,
 // so a seat's deltas are made from that seat's stripped boards (HiddenIds)
 // and a spectator's from public views only; nothing else is an input.
 // Board and memory move together under one lock, so a joining connection's
-// stored board and a live one cannot cross. P11-D6: every board reaches a
+// stored board and a live one cannot cross. Every board reaches a
 // connection through its own queue (SendQueue.kt) and is stepped here only as
 // it leaves, so a message still queued (or never sent, on a connection closed
 // for falling behind) has moved no memory.
@@ -126,7 +125,7 @@ internal class BoardStream(
         base = null
     }
 
-    /** P11-D6 -- the last board sent on this connection (the page's base), for MATCH_BEAT; null before one. */
+    /** The last board sent on this connection (the page's base), for MATCH_BEAT; null before one. */
     fun lastSent(): ResumePoint? {
         val board = base ?: return null
         val epoch = (board["gameEpoch"] as? JsonPrimitive)?.longOrNull ?: return null
@@ -223,7 +222,7 @@ internal class BoardStream(
                 message["protocolVersion"]?.let { put("protocolVersion", it) }
                 put("type", JsonPrimitive(DELTA_TYPE))
                 message["messageId"]?.let { put("messageId", it) }
-                // P11-D6 -- the board's first-sent time, as the snapshot carries it.
+                // The board's first-sent time, as the snapshot carries it.
                 message["sentAt"]?.let { put("sentAt", it) }
                 step.body.forEach { (key, value) -> put(key, value) }
             }.toString()
@@ -233,14 +232,14 @@ internal class BoardStream(
 
 const val SNAPSHOT_TYPE = "MATCH_SNAPSHOT"
 
-/** P11-D4 -- the message: what changed since the board this connection was last sent. */
+/** The message: what changed since the board this connection was last sent. */
 const val DELTA_TYPE = "MATCH_DELTA"
 
-/** P11-D4 (TEST ONLY, PROXIC_TEST_DELTA_CHECK) -- the full board beside a delta, for the page to compare. */
+/** (TEST ONLY, PROXIC_TEST_DELTA_CHECK) the full board beside a delta, for the page to compare. */
 const val WHOLE_KEY = "whole"
 
 /**
- * P11-D4 -- one diff per distinct base within one send: two tabs of one
+ * One diff per distinct base within one send: two tabs of one
  * player usually hold the same base board (the same object), so the second
  * reuses the first's diff. By identity, never by looks.
  */
@@ -251,7 +250,7 @@ internal class DiffMemo {
     var made = 0
         private set
 
-    // P11-D6 -- each connection's queue empties on its own coroutine, so two
+    // Each connection's queue empties on its own coroutine, so two
     // connections of one send can reach the same memo at once.
     @Synchronized
     fun diff(
@@ -265,9 +264,9 @@ internal class DiffMemo {
 }
 
 /**
- * P11-D3 -- one message to one connection: a MATCH_SNAPSHOT through the
+ * One message to one connection: a MATCH_SNAPSHOT through the
  * connection's [BoardStream] (trimmed to what the page lacks, or, P11-D4, a
- * delta; the messageId unchanged), anything else as [text]. P11-D6: called
+ * delta; the messageId unchanged), anything else as [text]. Called
  * as the message leaves the connection's queue ([Connection.offer] queues it).
  */
 internal suspend fun Connection.deliver(
@@ -283,7 +282,7 @@ internal suspend fun Connection.deliver(
 }
 
 /**
- * P11-D4 -- the switches. [players] (PROXIC_MATCH_DELTAS, default on): a
+ * The switches. [players] (PROXIC_MATCH_DELTAS, default on): a
  * player's page that asks for deltas gets them. [spectators]
  * (PROXIC_SPECTATOR_DELTAS, default on since spec 0246): a spectator's the same.
  * [check] (TEST ONLY, PROXIC_TEST_DELTA_CHECK): every delta carries the
@@ -294,8 +293,8 @@ data class DeltaSettings(
     val spectators: Boolean = true,
     val check: Boolean = false,
     /**
-     * P11-D6 (spec 0119, PROXIC_SPECTATOR_CATCHUP, default OFF until owner
-     * decision 2 turns it on): a spectator's page that comes back is caught
+     * (PROXIC_SPECTATOR_CATCHUP, default OFF until owner
+     * decision 2 turns it on) a spectator's page that comes back is caught
      * up from the public view's kept boards, as a player's is.
      */
     val spectatorCatchup: Boolean = false,
@@ -307,7 +306,7 @@ data class DeltaSettings(
     }
 }
 
-/** P11-D4 -- the match hub, with only-what-changed behind its switches (ServerConfig). */
+/** The match hub, with only-what-changed behind its switches (ServerConfig). */
 fun matchHubFor(
     config: ServerConfig,
     log: org.slf4j.Logger,

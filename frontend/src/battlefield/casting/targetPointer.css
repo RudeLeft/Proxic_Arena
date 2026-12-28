@@ -1,6 +1,6 @@
 /* The pointer over what a spell aims at. */
 
-/* Spec 0190 (Phase 12 Decision 62, Canvas 18 D "pointer above") -- what the
+/* The owner's choice (Canvas 18 D "pointer above"): what the
    stack item in focus targets (and what you have chosen for your own spell)
    wears a small glowing arrow bobbing just above it, pointing down, and a
    thin outline round it, in the item's owner's colour: gold yours, red
@@ -61,7 +61,7 @@
     transform: translateY(calc(var(--tp-h) * -0.039));
   }
 }
-/* Spec 0100, item 4 -- its share of divided damage, beside the arrow,
+/* Its share of divided damage, beside the arrow,
    in the one number bubble (Decision 117). */
 .bf-tpointer-share {
   position: absolute;
@@ -75,7 +75,7 @@
   line-height: var(--lh-1-5);
   text-align: center;
 }
-/* Spec 0212 (Phase 12 Decision 86 F-B, Canvas 35 A) -- on a table card the
+/* (Phase 12 Decision 86 F-B, Canvas 35 A) on a table card the
    arrow stands inside its target, just under its name bar (or the tap mark's
    foot), within its outline: never over the card in the row above. Its top
    (--tp-top, card heights) and these numbers are TargetPointer.tsx's
@@ -95,7 +95,7 @@
   line-height: var(--lh-1-3);
 }
 @media (prefers-reduced-motion: reduce) {
-  /* Spec 0190 (Decision 62) -- with reduced motion the arrow does not bob. */
+  /* The owner's choice: with reduced motion the arrow does not bob. */
   .bf-tpointer-arrow {
     animation: none;
   }

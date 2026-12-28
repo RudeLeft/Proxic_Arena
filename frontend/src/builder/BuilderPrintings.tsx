@@ -1,12 +1,10 @@
-// The printings window -- spec 0274 (Phase 13 step 5, Decision 150 Q5 B,
-// Canvas 77): a click on a result opens a window in the middle of the page.
+// The printings window (the owner's choice): a click on a result opens a window in the middle of the page.
 // Left, the picked printing big (Deck Depot's close-up size and look) with
 // Turn Over and Rotate, its set, year, number and artist, and Add 1 to the Deck.
 // Right, every printing, six a row, newest first, each with its picture,
 // set, year, number and artist; a click picks it. A printing with no picture
-// is greyed and marked "No picture", and a click on it says so (Decision 141
-// Q1). At first the picked printing is the one a quick add would take.
-// Spec 0283 adds Compare. Spec 0292: above the printings, where the card can be played.
+// is greyed and marked "No picture", and a click on it says so (the owner's choice). At first the picked printing is the one a quick add would take.
+// Spec 0283 adds Compare. Above the printings, where the card can be played.
 
 import { useEffect, useState } from "react";
 import { BuilderWindow } from "./BuilderWindow";
@@ -47,12 +45,12 @@ export function BuilderPrintings({
   foldedRules: string;
   /** The printing a List row named; null for the quick add's. */
   wanted: string | null;
-  /** Spec 0275 -- the button under the picked printing: Change printing's "Use this printing". */
+  /** The button under the picked printing: Change printing's "Use this printing". */
   action?: string;
-  /** Spec 0294 -- the printings of the token of this name, not of a card named like it. */
+  /** The printings of the token of this name, not of a card named like it. */
   tokens?: boolean;
   onAdd: (line: WorkingLine) => void;
-  /** Spec 0283 -- the printings picked for comparing, and picking one (false: no room). No button without it. */
+  /** The printings picked for comparing, and picking one (false: no room). No button without it. */
   compared?: ReadonlySet<string>;
   onCompare?: (card: Compared) => boolean;
   onClose: () => void;

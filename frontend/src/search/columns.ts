@@ -1,4 +1,4 @@
-// Spec 0286 (Phase 13 step 13, Decision 163, Canvas 86) -- the List's columns:
+// The owner's choice: the List's columns:
 // the Windows app's twelve (mtgdb/ui/tables.py), and what each heading's
 // filter keeps. A number column keeps a smallest and a biggest, a word column
 // a part of the text, the others ticked values. The filters work on the

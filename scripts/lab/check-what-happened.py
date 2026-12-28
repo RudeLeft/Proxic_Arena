@@ -1,4 +1,4 @@
-"""Seeing what happened: counters' origins, why a trigger triggered, an empty library, reveals. Spec 0045.
+"""Seeing what happened: counters' origins, why a trigger triggered, an empty library, reveals.
 
     python -I scripts/lab/check-what-happened.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -13,7 +13,7 @@
               the four cards face up, titled by Ringleader, and once it has
               resolved each says where it went -- Goblins to the hand, the
               rest to the bottom. The caster chose the bottom order and is
-              sent no reveal for it (PHASE_09 Amendment 13, item 7)
+              sent no reveal for it
 
 Each scenario that never reaches its moment is played once
 more, on a fresh shuffle; a wrong answer is final.
@@ -152,7 +152,7 @@ def ringleader():
         problems.append(f"seat 1 cast it and chose, and was still sent a reveal: {st['reveals'][1].get('title')!r}")
     for seat, reveal in st["reveals"].items():
         cards = reveal.get("cards", [])
-        # Spec 0113 (W1-160): "Revealed by Goblin Ringleader".
+        # "Revealed by Goblin Ringleader".
         if (reveal.get("title") or "") != "Revealed by Goblin Ringleader":
             problems.append(f"seat {seat}: titled {reveal.get('title')!r}")
         if not 1 <= len(cards) <= 4:
@@ -171,5 +171,5 @@ SCENARIOS = {"counters": counters, "decking": decking, "ringleader": ringleader}
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

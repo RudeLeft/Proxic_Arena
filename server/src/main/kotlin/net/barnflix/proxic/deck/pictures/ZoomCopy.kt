@@ -19,7 +19,7 @@ object ZoomCopy {
     private const val BORDER_AT = 0.02
 
     /**
-     * Spec 0121 -- [image] as a WebP at quality 80 at [target], [width]
+     * [image] as a WebP at quality 80 at [target], [width]
      * pixels wide, corners filled, by [encoder].
      */
     fun writeWebp(

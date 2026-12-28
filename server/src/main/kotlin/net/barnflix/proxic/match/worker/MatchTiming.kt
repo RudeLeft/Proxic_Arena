@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID
 
-// TEST ONLY -- Phase 11 P11-D0, "where the time goes, end to end".
+// TEST ONLY P11-D0, "where the time goes, end to end".
 //
 // Timing marks on the server's side of a moment, beside the worker's
 // (forge-worker game/lab/Timing.java): a player's answer read off the match
@@ -183,7 +183,7 @@ object MatchTiming {
 }
 
 /**
- * Frames read from one worker, by type (P11-D0, test only): the n-th
+ * Frames read from one worker, by type (test only): the n-th
  * frame of a type here is the n-th the worker wrote (its `sent` marks),
  * because the pipe keeps the order.
  */

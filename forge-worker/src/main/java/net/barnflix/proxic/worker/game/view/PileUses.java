@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0087 (owner 2026-11-13, canvas gaps-marks-1113 sections 6-9, and
- * Amendment 1) -- the cards each player may still use from a graveyard or
+ * (owner 2026-11-13, canvas gaps-marks-1113 sections 6-9, and
+ * Amendment 1) the cards each player may still use from a graveyard or
  * an exile, so the page can light those piles and stand the cards in a fan
  * beside the plate.
  *

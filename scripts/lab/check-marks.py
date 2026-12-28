@@ -1,4 +1,4 @@
-"""Spec 0085 -- protection and gained-ability marks, and what a card holds
+"""Protection and gained-ability marks, and what a card holds
 (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-marks.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -10,39 +10,36 @@ from the snapshots both seats were sent -- a permanent's `keywords`,
 
   heroic      Alice's Heroic Intervention with three creatures out: each has
               "Hexproof" gained and is indestructible, both seats; after the
-              turn none has (F-0085-A)
+              turn none has
   mom         Bob's Lightning Bolt at Alice's Grizzly Bears; Mother of Runes
               gives them protection from red: "Protection from red" gained,
-              the Bolt fizzles (F-0085-B)
+              the Bolt fizzles
   run-amok    Run Amok on Alice's attacking Bears: "Trample" gained while it
-              attacks; gone after the turn (F-0085-C)
+              attacks; gone after the turn
   strobe      Assault Strobe: "Double Strike" gained; gone after the turn
-              (Amendment 1)
   distortion  Distortion Strike: `unblockable` (can't be blocked), then not
-              (Amendment 1)
   frog        Turn to Frog on Alice's Kor Firewalker: `lostAbilities`, its
               printed protection from red gone from `keywords`; after the
-              turn back, and lostAbilities gone (Amendment 1)
+              turn back, and lostAbilities gone
   humility    Humility with Kor Firewalker out: `lostAbilities`, no
-              protection (Amendment 1)
+              protection
   banishing   Alice's Banishing Light exiles Bob's Bears: it `holds` them,
               both seats; Bob's Disenchant: the Bears come back, the same id
-              (F-0085-E)
   fiend       Alice's Fiend Hunter exiles Bob's Bears and `holds` them; Bob's
-              Bolt kills the Hunter: the Bears come back (F-0085-E)
+              Bolt kills the Hunter: the Bears come back
   mox         Alice's Chrome Mox imprints a card: it `holds` it; Bob's Shatter:
-              the card stays in exile (Amendment 1)
+              the card stays in exile
   hideaway    Alice's Mosswort Bridge hides a card face down: it `holds` it,
               both seats; for Bob that exiled card is not known (no name),
-              for Alice it is (Amendment 1)
-  given       Spec 0182 (Decision 50 D3): Alice's Grizzly Bears enchanted by
+              for Alice it is
+  given       Spec 0182 (the owner's choice): Alice's Grizzly Bears enchanted by
               Rancor and equipped with Bonesplitter, and her Raging Goblin
               beside Goblin King: each card's `givenBy` names what gives it
               what, from Forge's own records -- Rancor (attached, trample,
               +2/+0), Bonesplitter (attached, +2/+0), Goblin King (not
               attached, mountainwalk, +1/+1) -- both seats, the ids the
               board's own; Goblin King names no source on itself
-  closeup     Spec 0187 (Decision 50 D5): Alice's Grizzly Bears equipped with
+  closeup     Spec 0187 (the owner's choice): Alice's Grizzly Bears equipped with
               Bonesplitter, then Giant Growth: `pt.pumps` is +3/+3 "from Giant
               Growth", "until end of turn" (recorded as it resolved), 7/5,
               Bonesplitter stays in `givenBy`; after the turn no `pt` at all.
@@ -460,7 +457,7 @@ def humility():
             return "inconclusive", f"seat {seat} never saw Humility take the Firewalker's abilities", found
         if "Protection from red" in (lost[0].get("keywords") or []):
             problems.append(f"seat {seat}: under Humility no protection")
-        # Spec 0187 -- the close-up's "Set to 1/1 by Humility" line: Forge's layer 7b table.
+        # The close-up's "Set to 1/1 by Humility" line: Forge's layer 7b table.
         pt_set = (lost[-1].get("pt") or {}).get("set") or {}
         found[f"set{seat}"] = pt_set
         if pt_set != {"power": 1, "toughness": 1, "from": "Humility"}:
@@ -660,7 +657,7 @@ def hideaway():
                   found)
 
 
-# --- given: who gives what (spec 0182) ------------------------------------------------------------
+# --- given: who gives what ------------------------------------------------------------
 
 
 def given():
@@ -751,7 +748,7 @@ def given():
                             "+2/+0), the Goblin names Goblin King (mountainwalk, +1/+1), both seats", found)
 
 
-# --- the close-up's power and toughness parts (spec 0187) -------------------------------------------
+# --- the close-up's power and toughness parts -------------------------------------------
 
 
 def closeup():

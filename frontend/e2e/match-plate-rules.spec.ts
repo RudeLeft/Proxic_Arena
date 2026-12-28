@@ -1,11 +1,11 @@
-// Spec 0252 (Phase 12 Decisions 117 and 118) -- what the player plate did not
+// The owner's choice: what the player plate did not
 // say, in a real game on the real server, played by real clicks (TEST-003),
 // read on both players' pages: each rule on a player is a row once its card
 // makes it true, with a note naming the card, and the row goes when the rule
 // does; "Extra combat next" under the turn bar; the fuller "this turn" list;
 // and a Curse's light, once, on the cursed player's plate.
 //
-// Dealt (spec 0098): the host's lands and Spirit of the Labyrinth on the
+// Dealt: the host's lands and Spirit of the Labyrinth on the
 // battlefield, its cards in the order below; the guest holds lands only.
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -254,7 +254,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
       if (!st.turn && st.gone.includes("drawLimit")) {
         const lists = {} as Record<Seat, string[]>;
         for (const [who, page] of pages) {
-          await plateOf(page, "host").locator(".gs-thisturn").click(); // spec 0254: a button
+          await plateOf(page, "host").locator(".gs-thisturn").click(); // A button
           const list = page.locator(".gs-thisturn-list");
           await expect(list).toBeVisible();
           await atRest(list);

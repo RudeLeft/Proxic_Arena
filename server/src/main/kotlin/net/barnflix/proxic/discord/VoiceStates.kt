@@ -13,7 +13,7 @@ import kotlinx.serialization.json.putJsonObject
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
-// Spec 0155 — who is in voice in the owner's server, as the live connection
+// Who is in voice in the owner's server, as the live connection
 // (DiscordGateway) tells it: Guild Create's voice_states and members, then
 // each Voice State Update. Discord's names and pictures only: nobody here is
 // matched to an Arena account (spec 0156's linked players are matched in
@@ -40,7 +40,7 @@ class VoiceStates(
     fun inChannel(channelId: String): List<VoiceState> =
         states.values.filter { it.channelId == channelId }.sortedBy { it.order }
 
-    /** Spec 0156 — the voice channel [userId] is in now; null when not in voice. */
+    /** The voice channel [userId] is in now; null when not in voice. */
     fun channelOf(userId: String): String? = states[userId]?.channelId
 
     /** The face of [userId] if they are in voice now (for the picture route). */

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0128 (owner 2026-11-29, Option B, and the part common to both
-// options) -- "End the game" before the first turn. Alice is waiting at the
+// (owner 2026-11-29, Option B, and the part common to both
+// options) "End the game" before the first turn. Alice is waiting at the
 // opening hands and Bob has been gone the away time. The real game screen,
 // its socket replaced and handed the server's messages as connectMatch hands
 // them (harness as endRefused0127screen's): the away window's words before
@@ -54,7 +54,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen } = await import("../GameScreen");
 
 type Recorded = {
@@ -233,7 +233,7 @@ const zOf = (selector: string) => {
   return LAYER[m![1] as keyof typeof LAYER] + Number(m![2] ?? 0);
 };
 
-describe("spec 0128: End the game before the first turn", () => {
+describe("End the game before the first turn", () => {
   it("before turn 1: End the game (no 'You win'), and nobody wins", () => {
     const c = open(0);
     const away = bobAway(c);

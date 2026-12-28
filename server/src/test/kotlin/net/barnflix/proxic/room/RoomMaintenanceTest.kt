@@ -25,7 +25,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Idle rooms close — PHASE_05 §5.124–§5.126, and spec 0054 (owner
+ * Idle rooms close §5.124–§5.126, and spec 0054 (owner
  * 2026-11-03), which replaced D4's 24 hours: 30 minutes with the host
  * alone, 2 hours with two players, a host offline 10 minutes closes the
  * room, a guest offline 10 minutes leaves it.
@@ -159,7 +159,7 @@ class RoomMaintenanceTest {
     /**
      * A room with a match in it is never closed, however idle it looks
      * and whoever is offline: these are lobby rules, not game rules
-     * (spec 0054). A long game looks exactly like an abandoned room to
+     * . A long game looks exactly like an abandoned room to
      * the clock, because nothing touches the room while it is played.
      */
     @Test
@@ -357,7 +357,7 @@ class RoomMaintenanceTest {
     }
 
     /**
-     * Spec 0054 -- a game ends: the room is back in the lobby with a fresh
+     * A game ends: the room is back in the lobby with a fresh
      * clock. It was counted from the game's start, so a room back from a
      * game of two hours closed at the next sweep.
      */
@@ -417,7 +417,7 @@ class RoomMaintenanceTest {
         assertEquals("OPEN", statusOf(room.roomId))
     }
 
-    /** §5.126 — finished records are kept briefly, then removed. */
+    /** Finished records are kept briefly, then removed. */
     @Test
     fun `closed rooms are purged only after the retention window`() {
         val rooms = rooms()
@@ -447,7 +447,7 @@ class RoomMaintenanceTest {
         assertEquals(1, recorder.closed.size, "and must not be announced twice")
     }
 
-    /** §5.5 — a closed room must not keep its members hostage. */
+    /** A closed room must not keep its members hostage. */
     @Test
     fun `after closing a member can host again`() {
         val rooms = rooms()
@@ -477,7 +477,7 @@ class RoomMaintenanceTest {
         }
     }
 
-    /** F-0241-D (C29) -- one room that can't be looked at keeps nobody else's open, and the hourly work still runs. */
+    /** One room that can't be looked at keeps nobody else's open, and the hourly work still runs. */
     @Test
     fun `a room whose look fails does not stop the rooms after it`() {
         val rooms = rooms()

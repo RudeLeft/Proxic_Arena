@@ -7,7 +7,7 @@ import { AppRoutes } from "./routes";
 import { AuthProvider } from "../account/AuthContext";
 
 /**
- * Client-side routing — PHASE_01 §1.109, and the client half of
+ * Client-side routing §1.109, and the client half of
  * §1.27's SPA fallback.
  *
  * The server serves index.html for every unmatched path, so an
@@ -44,14 +44,14 @@ describe("routes", () => {
     );
   }
 
-  /** PHASE_07 §7.62, the canvas's note f1: the address everyone types
+  /** The canvas's note f1: the address everyone types
    * lands on Sign in when signed out (and the Lobby when signed in). */
   it("sends an anonymous visitor from / to sign in", async () => {
     at("/");
     expect(await screen.findByRole("button", { name: "Sign In" })).toBeDefined();
   });
 
-  // Spec 0244: the Server check page (/status) is gone, so its address is one of these.
+  // The Server check page (/status) is gone, so its address is one of these.
   it.each(["/no/such/page", "/status"])("sends the unknown address %s home", async (path) => {
     // Owner 2026-10-24: no "Not found" placeholder for a stranger to read.
     at(path);
@@ -62,7 +62,7 @@ describe("routes", () => {
   });
 
   /**
-   * PHASE_05 AMENDMENT 4 — /play is the lobby now.
+   * /play is the lobby now.
    *
    * This test used to assert the §1.105 placeholder ("no fake
    * gameplay"). That rule has not gone away: the 404 test above
@@ -98,7 +98,7 @@ describe("routes", () => {
     );
   }
 
-  // Decision 107 S3: Admin isn't an option for a player, whatever tab they type.
+  // The owner's choice: Admin isn't an option for a player, whatever tab they type.
   it.each(["/admin", "/admin?tab=server", "/admin?tab=reports&report=3", "/status"])(
     "a player at %s lands in the Lobby, with no notice and nothing of Admin",
     async (path) => {

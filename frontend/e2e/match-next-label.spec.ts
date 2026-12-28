@@ -1,6 +1,6 @@
 // The Next label, Chat & Log, an option you can't pay for and a graveyard's
-// target window, in a real game -- spec 0256 items 1, 3, 15 and 20
-// (Decision 123, Canvas 55), AGENTS TEST-012. Every click is real.
+// target window, in a real game
+// (the owner's choice), AGENTS TEST-012. Every click is real.
 //
 // Dealt: four Islands, Minamo and a Sol Ring on the host's table, Okina and
 // Shinka on the guest's. In the host's main phase:
@@ -229,7 +229,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       onBoard(host, "opponent", /^Shinka/),
       onBoard(host, "viewer", /^Minamo/),
     ]);
-    // Spec 0261 (Decision 126): the stack card says nothing of its targets; they wear the pointer.
+    // The owner's choice: the stack card says nothing of its targets; they wear the pointer.
     // First of all: the spell resolves by itself 5 s after it lands, and the pictures take a while.
     const stackWords = await host.locator(".bf-stack-slot").allInnerTexts();
     expect.soft(stackWords.join(" "), "no line of words on the stack card").not.toContain("→");
@@ -273,7 +273,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await still(host);
     await snap(host, "one-2560");
     await host.setViewportSize(SMALL);
-    // Spec 0266 item 10 (Decision 134 Q10): the guest's land, named with whose it is.
+    // The owner's choice: the guest's land, named with whose it is.
     expect
       .soft(one.lines)
       .toEqual([
@@ -349,8 +349,8 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     // Its countdown would resolve it, and take the label away, while the plates are looked at.
     await clickNow(host.locator("button.gs-act-pause"));
     await expect(host.locator("button.gs-act-pause")).toHaveCount(0);
-    // A plate grown by rows of marks, up to the act button. Spec 0258 item 4
-    // (Decision 125): the label never gives way and never counts: it shrinks
+    // A plate grown by rows of marks, up to the act button.
+    // The owner's choice: the label never gives way and never counts: it shrinks
     // to its smallest words, still naming the first target, and lies clear of
     // the plate wherever that smallest label has room.
     const grow = (h: number) =>

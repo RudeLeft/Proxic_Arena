@@ -1,6 +1,6 @@
 /* "This turn" under a name, and the known top card. */
 
-/* Spec 0254 (Decision 120, Canvas 51 A) -- "This turn" under the name: one
+/* The owner's choice: "This turn" under the name: one
    button (spec 0103's three small counts are gone); gold while its list is
    open beside the plate. */
 .gs-thisturn {
@@ -78,7 +78,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Spec 0103, item 4 (Q4 A) -- the cards you know on top of your library,
+/* The cards you know on top of your library,
    beside your Library tile while you point at it: face up, numbered from the
    top (1 nearest the tile), sliding in from the right. In the rail's units:
    the canvas's 108-high cards at 1080 are 90 here, the first centred 43 left

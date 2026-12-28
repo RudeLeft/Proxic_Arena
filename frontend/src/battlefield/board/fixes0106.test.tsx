@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0106, item 2 (owner 2026-11-19, Q4 B) -- the pile fan: whole 88 x 63
+// The owner's choice: the pile fan: whole 88 x 63
 // cards, 4 px apart, up to seven places; past that, the newest six and a
-// "+N" in the last place (F-0106-D's "+N" half; the geometry is
+// "+N" in the last place ('s "+N" half; the geometry is
 // fixes0087.test.tsx's, rewritten for 0106).
 
 import { render } from "@testing-library/react";
@@ -47,7 +47,7 @@ function card(id: string, at: number, extra: Partial<FanCard> = {}): FanCard {
   };
 }
 
-describe("F-0106-D · past 7 places: the newest 6 and a +N", () => {
+describe("past 7 places: the newest 6 and a +N", () => {
   it("8 cards: 6 and +2; 12 cards: 6 and +6; 7 cards: all shown", () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => card(`card:${i}`, i));
     expect(fanMore(many(7), g)).toEqual([]);
@@ -128,8 +128,8 @@ describe("F-0106-D · past 7 places: the newest 6 and a +N", () => {
   });
 });
 
-describe("F-0106-D · the card in the last place", () => {
-  it("a card back saying Open pile (spec 0257), a button that opens the pile", () => {
+describe("the card in the last place", () => {
+  it("a card back saying Open pile, a button that opens the pile", () => {
     const cards = Array.from({ length: 9 }, (_, i) => card(`card:${i}`, i));
     const more = fanMore(cards, g)[0]!;
     const onOpen = vi.fn();

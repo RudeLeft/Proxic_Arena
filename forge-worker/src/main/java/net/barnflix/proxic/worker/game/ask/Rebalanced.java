@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Spec 0245 (Phase 12 Decision 107 S10) -- MTG Arena's rebalanced cards. Forge
+ * The owner's choice: MTG Arena's rebalanced cards. Forge
  * tells them from the printed card by "A-" before the name ("A-Cauldron
  * Familiar"), in every sentence that names one; a player reads the real name,
  * and the card says `rebalanced` so its window can tell it differs (and the

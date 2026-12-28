@@ -1,4 +1,4 @@
-// Phase 9 W-15 -- the opening hand's helpers: which option is a card's,
+// The opening hand's helpers: which option is a card's,
 // how many are still to go back, and "once, twice, 3 times".
 
 import { describe, expect, it } from "vitest";

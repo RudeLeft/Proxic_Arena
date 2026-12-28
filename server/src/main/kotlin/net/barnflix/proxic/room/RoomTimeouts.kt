@@ -4,7 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-// Spec 0054 (owner 2026-11-03) -- how long a room in the lobby may sit.
+// The owner's choice: how long a room in the lobby may sit.
 //
 // Replaces owner decision D4's 24 hours. A room in the lobby closes after
 // [alone] with nothing happening while the host is by themselves (an
@@ -53,7 +53,7 @@ sealed interface IdleStep {
 }
 
 /**
- * Spec 0054 -- what happens to [room] at [now]. Pure, so every row of the
+ * What happens to [room] at [now]. Pure, so every row of the
  * owner's table can be tested with a clock. A room with a game in it is
  * never anything.
  */

@@ -1,4 +1,4 @@
-// Spec 0156 (owner, by prompt, 2026-12-06) -- Join voice in YOUR OWN room
+// The owner's choice: Join voice in YOUR OWN room
 // and the game menu's: the click, and only the click, asks the bot to move
 // you into the table's voice when your Discord is linked and you are in
 // Lobby or a table's channel; anything else opens Discord as before.
@@ -8,7 +8,7 @@ import { discordClick } from "../account/discordApp";
 import { moveIntoTable, type OwnVoiceMode } from "./voice";
 
 /**
- * Spec 0156 — Join voice in YOUR OWN room (and the game menu's): linked and
+ * Join voice in YOUR OWN room (and the game menu's): linked and
  * in Lobby or a table's channel, a plain click asks the bot to move you, and
  * no Discord window opens; otherwise it opens Discord exactly as before
  * (discordClick). A move that did not work says so, and the next click opens

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.util.Locale
 
-// Spec 0287 (Phase 13 P13-14; Decision 164) -- the formats Scryfall keeps a
+// The owner's choice (Phase 13 P13-14): the formats Scryfall keeps a
 // list for, as the Deck Builder names and orders them. They help a player
 // build a deck to play elsewhere: every Arena game is Open Format (FMT-001).
 

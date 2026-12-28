@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Spec 0215 (Phase 12 Decision 90) -- the optional sideboard in a game.
+ * The owner's choice: the optional sideboard in a game.
  *
  * R4: a player's sideboard is hidden from the other player (CR 400.11 says
  * nothing makes it public); its cards reach the board only for their owner,
@@ -138,7 +138,7 @@ class Sideboard0215Test {
         return o;
     }
 
-    /** F-0215-D -- a wish with a sideboard it can take nothing from: the words say so (not "no sideboard"). */
+    /** A wish with a sideboard it can take nothing from: the words say so (not "no sideboard"). */
     @Test
     void aWishThatFindsNothingInASideboardSaysSo() {
         newGame();
@@ -154,7 +154,7 @@ class Sideboard0215Test {
                 ReportWords.foundNothingWords("Burning Wish", false), "Decision 88's words stay for no sideboard");
     }
 
-    /** F-0215-E -- the sideboard's ids are hidden from the other seat, shown to the owner (R4). */
+    /** The sideboard's ids are hidden from the other seat, shown to the owner (R4). */
     @Test
     void theSideboardIsTheOwnersAlone() {
         newGame();
@@ -173,7 +173,7 @@ class Sideboard0215Test {
     }
 
     /**
-     * F-0215-F -- a chosen companion: the other player is told, with the card
+     * A chosen companion: the other player is told, with the card
      * face up (it is revealed, CR 702.139a); its owner is not (they chose it),
      * nor told "can't be your companion".
      */
@@ -196,7 +196,7 @@ class Sideboard0215Test {
                 "Alice chose it; she is told nothing: " + forAlice);
     }
 
-    /** F-0215-G -- a deck with a sideboard but no companion chosen is not told "no sideboard". */
+    /** A deck with a sideboard but no companion chosen is not told "no sideboard". */
     @Test
     void aCompanionLeftInTheSideboardIsNotToldNoSideboard() {
         newGame();

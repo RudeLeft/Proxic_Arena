@@ -1,11 +1,11 @@
-// Trample, in a real game -- spec 0107 (F-0107-L), AGENTS TEST-012.
+// Trample, in a real game -- spec 0107, AGENTS TEST-012.
 //
 // The host attacks with a Garruk's Companion (3/2, trample); the guest
 // REALLY declares a block with a 1/1 Elf (a click on the Elf, then on the
 // attacker). The host's page shows "Change split" under the Companion.
 //
 // 1. First combat: the host REALLY clicks "Change split"; the damage window
-//    opens (spec 0177, Decision 38: "Assign 3 damage", 3 left, dealt by
+//    opens (the owner's choice: "Assign 3 damage", 3 left, dealt by
 //    clicking); the host REALLY clicks the Elf three times (an orange gem,
 //    3), then Done, then the act button. The guest's page gets the report window
 //    ("... none trampled over."), and the guest's life is unchanged.
@@ -87,7 +87,7 @@ test("trample: Change split keeps it all on the blocker and the defender is told
   test.skip(!existsSync(pkg), "no trample deck package (CI builds it)");
   mkdirSync(SHOTS, { recursive: true });
   // 1920x1080, or a browser window's 1920x947 (PROXIC_TRAMPLE_H=947): the
-  // carry-on's stop beside the life shield is checked at both (spec 0107).
+  // carry-on's stop beside the life shield is checked at both.
   const viewport = { width: 1920, height: Number(process.env.PROXIC_TRAMPLE_H ?? 1080) };
   const context = (name: string) =>
     browser.newContext({
@@ -246,7 +246,7 @@ test("trample: Change split keeps it all on the blocker and the defender is told
             await dealByClicking(page);
             continue;
           }
-          // Spec 0177 -- it opens with everything left; the Elf clicked for all of it.
+          // It opens with everything left; the Elf clicked for all of it.
           const offer = await dealOffer(page);
           if (!offer) continue;
           current.trayFilled = [String(offer.left)];
@@ -331,10 +331,10 @@ test("trample: Change split keeps it all on the blocker and the defender is told
     console.log(`trample combats: ${JSON.stringify(combats)}`);
     expect(combats.length, "two blocked combats").toBe(2);
     const [kept, made] = combats as [(typeof combats)[number], (typeof combats)[number]];
-    // 1. Change split (spec 0177): opened with all three left, all three clicked onto the Elf.
+    // 1. Change split: opened with all three left, all three clicked onto the Elf.
     expect(kept.trayFilled, "the window opened with all three to deal").toEqual(["3"]);
     expect(kept.lifeAfter, "all on the Elf: the guest's life is unchanged").toBe(kept.lifeBefore);
-    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    // The owner's choice: who and the card on the WHO line, the sentence without the name.
     expect(kept.told).toContain(`${testUser} · Garruk's Companion`);
     expect(kept.told).toContain("Put all 3 on your");
     expect(kept.told).toContain("none trampled over.");

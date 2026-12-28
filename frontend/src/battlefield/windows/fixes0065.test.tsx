@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0065 -- no logo on the table or its loading screen; the mana vortex
+// No logo on the table or its loading screen; the mana vortex
 // loops while waiting and bursts as the table appears, never holding it up
-// (F-0065-A, F-0065-B).
+// .
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -109,7 +109,7 @@ function firstBoard() {
 const logos = (root: ParentNode) =>
   [...root.querySelectorAll("img")].filter((img) => /logo/i.test(img.getAttribute("src") ?? ""));
 
-describe("no logo on the table or the loading screen (F-0065-A)", () => {
+describe("no logo on the table or the loading screen", () => {
   it("the loading screen: the five mana symbols and the words, no logo", () => {
     still = true; // the still version draws its symbols as pictures
     const c = render(<LoadingRing words="Setting up the table…" />).container;
@@ -141,7 +141,7 @@ describe("no logo on the table or the loading screen (F-0065-A)", () => {
   });
 });
 
-describe("the vortex loops, then bursts over the table (F-0065-B)", () => {
+describe("the vortex loops, then bursts over the table", () => {
   it("the real game screen draws the table the moment it arrives, under the burst", () => {
     vi.useFakeTimers();
     const c = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
@@ -190,7 +190,7 @@ function Table({ drawn }: { drawn: boolean }) {
   );
 }
 
-describe("the handover (F-0065-B)", () => {
+describe("the handover", () => {
   it("the burst ends within 1.5 s, and never before the table is drawn", () => {
     expect(BURST_MS).toBeLessThanOrEqual(1500);
     vi.useFakeTimers();

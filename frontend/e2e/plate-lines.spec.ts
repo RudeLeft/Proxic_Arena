@@ -1,4 +1,4 @@
-// Spec 0242 (Phase 12 Decision 105 S1 A): and spec 0250: on a plate,
+// The owner's choice: and spec 0250: on a plate,
 // the name and the line under it never cover another thing, leave the plate or
 // are cut, for a plain and the fullest player, each connection word, and the
 // same with Bigger text on.

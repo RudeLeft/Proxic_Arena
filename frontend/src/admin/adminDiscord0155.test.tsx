@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0155 Amendment 1 -- Admin's Discord box: its badge is the Discord line
+// Admin's Discord box: its badge is the Discord line
 // (Not set up / Connected / Problem with Discord's words), a saved key shows
 // only as "Saved ✓ (hidden)", a blank key on Save sends no key (the server
 // keeps the saved one), Turn Discord off asks first, and a refusal is shown
@@ -79,7 +79,7 @@ async function box(start: DiscordSettingsView) {
 const keyBox = () => screen.getByLabelText<HTMLInputElement>("Bot Key");
 const state = () => screen.getByTestId("discord-state");
 
-describe("spec 0155 Amendment 1: the Discord box", () => {
+describe("the Discord box", () => {
   it("not set up: the badge, the bot key, Server ID and invite boxes, Save, and no Turn off", async () => {
     await box(OFF);
     expect(state().textContent).toBe("Not set up");
@@ -138,7 +138,7 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
     await settle();
     expect(sent.at(-1)).toEqual({
       method: "PUT",
-      // Spec 0156: no Client Secret typed, so none sent (the saved one is kept).
+      // No Client Secret typed, so none sent (the saved one is kept).
       body: {
         key: "test-key-only",
         serverId: "1234567890123456789",

@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Spec 0199 -- Specialize no longer ends the game.
+ * Specialize no longer ends the game.
  *
  * Forge builds Specialize's cost in Java from the keyword ("ChooseColor<1>
  * Discard<1/Card.ChosenColor;...>", CardFactoryUtil), so no card script
@@ -150,7 +150,7 @@ class Specialize0199Test {
     }
 
     /**
-     * F-0199-A -- the real source: every card Forge gives the Specialize keyword
+     * The real source: every card Forge gives the Specialize keyword
      * (19 at the pin), no card script spelling the cost, and Skanos's Specialize
      * ability holding a choose-a-colour cost that Forge built.
      */
@@ -169,7 +169,7 @@ class Specialize0199Test {
     }
 
     /**
-     * F-0199-B -- the cost is asked, not a stopped match: the colour question
+     * The cost is asked, not a stopped match: the colour question
      * (chooseColors, the window effect colour choices use) with the five
      * colours, one required, about Skanos, to seat 1 only -- seat 2's answer is
      * refused (HID-003, both seats) -- and the colour picked is the one paid.
@@ -220,7 +220,7 @@ class Specialize0199Test {
     }
 
     /**
-     * F-0199-C -- the discard that follows: with White chosen the pick offers
+     * The discard that follows: with White chosen the pick offers
      * the Plains and not the Island; with no card of the colour in hand the
      * cost answers "not paid" at once (Forge then cancels the activation and
      * refunds it -- the Lab's FACE-SPECIALIZE plays that), and nothing is asked.

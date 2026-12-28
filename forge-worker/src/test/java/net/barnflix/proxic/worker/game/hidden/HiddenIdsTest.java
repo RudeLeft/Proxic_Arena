@@ -133,7 +133,7 @@ class HiddenIdsTest {
 
     @Test
     void aCopyNamesWhatItCopiedOnlyWhileTheReaderMaySeeIt() {
-        // Spec 0079: Alice's Clone (card:39) copied Bob's Angel, now back in
+        // Alice's Clone (card:39) copied Bob's Angel, now back in
         // Bob's hand (card:20). Alice keeps "a copy" and loses the id; Bob,
         // whose hand it is, keeps both. The Bolt it was aimed by keeps its spot.
         String board = """
@@ -155,7 +155,7 @@ class HiddenIdsTest {
 
     @Test
     void aCopyOnItsWayKeepsItsOwnCardButNoHandleOnAHiddenTarget() {
-        // Spec 0082: a storm copy on its way (`copying`, card:90) aims at a
+        // A storm copy on its way (`copying`, card:90) aims at a
         // card now in Bob's hand (card:20). Its own card is on the board for
         // everyone; the target's id goes for Alice and stays for Bob.
         String board = """
@@ -176,7 +176,7 @@ class HiddenIdsTest {
 
     @Test
     void aPreparedCreatureNamesItsSpellInExileToBoth() {
-        // Spec 0082: Studious First-Year (card:39) is prepared with Rampant
+        // Studious First-Year (card:39) is prepared with Rampant
         // Growth (card:121), face up in exile: public, kept for both seats.
         String board = """
                 {"battlefield": [{"id": "card:39", "prepared": "card:121"}], "hand": [], "otherHands": [],

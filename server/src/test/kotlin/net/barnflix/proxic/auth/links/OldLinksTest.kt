@@ -20,7 +20,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-/** Spec 0246 -- a one-time link's row goes 30 days after the link ended; nothing else does. */
+/** A one-time link's row goes 30 days after the link ended; nothing else does. */
 class OldLinksTest {
     private var container: FreshDatabase? = null
     private lateinit var source: PGSimpleDataSource

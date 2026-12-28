@@ -1,4 +1,4 @@
-// The Deck Builder's one window -- spec 0298 (Canvas 94): From a List, the
+// The Deck Builder's one window: From a List, the
 // printings, Compare, Deck Stats, Print Proxies and Put in Deck Depot. A
 // veil over the page, the title with a line under it, and the x. Escape
 // (wherever the focus is) and a click outside close it too (pageWindow.ts).

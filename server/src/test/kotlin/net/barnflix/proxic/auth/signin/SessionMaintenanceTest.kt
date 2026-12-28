@@ -20,7 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Expired-session cleanup — PHASE_03 §3.90, §3.155.
+ * Expired-session cleanup
  *
  * Written because the gate audit found `purgeExpiredSessions()` and
  * `LoginThrottle.evictExpired()` both implemented, both tested, and
@@ -194,7 +194,7 @@ class SessionMaintenanceTest {
         )
     }
 
-    /** Spec 0246: one part that fails stops neither the others nor the next sweep. */
+    /** One part that fails stops neither the others nor the next sweep. */
     @Test
     fun `every part runs whatever became of the one before it`() {
         val database = database()

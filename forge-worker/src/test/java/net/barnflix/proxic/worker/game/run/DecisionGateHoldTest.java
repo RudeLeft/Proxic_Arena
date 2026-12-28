@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0120 (G2, F-0120-D) -- HOLD and GO: while a player's connection is
+ * HOLD and GO: while a player's connection is
  * down the game is paused, and only Arena's own waits stop (the not-asked
  * pass, the passed step's 400 ms, the stack's 2.5 s rest). After GO a wait
  * starts again from its full length (D10). A concession still runs while
@@ -26,7 +26,7 @@ class DecisionGateHoldTest {
     private static final java.util.function.BooleanSupplier NEVER = () -> false;
 
     /**
-     * Spec 0260 item 7 (C-32) -- a clock of the test's own: a piece of a wait
+     * A clock of the test's own: a piece of a wait
      * moves it on by exactly its length, so no result depends on how busy the
      * machine is. `at` runs once, when the clock first reaches its time.
      */
@@ -196,7 +196,7 @@ class DecisionGateHoldTest {
 
     @Test
     void theHoldTakesEffectBeforeTheNextPiece() {
-        // F-0120-D's measure: from HOLD to the wait stopping. A wait looks
+        // 's measure: from HOLD to the wait stopping. A wait looks
         // between pieces of at most HOLD_LOOK_MS (20 ms), so a hold bites
         // when the piece under way ends.
         Clock clock = new Clock();

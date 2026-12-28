@@ -1,5 +1,4 @@
-// The card-size slider's sums -- spec 0285 (Phase 13 step 12, Decision 162,
-// Canvas 85): how many cards stand in a row of the Deck Builder's Pictures
+// The card-size slider's sums (the owner's choice): how many cards stand in a row of the Deck Builder's Pictures
 // view, eight to two, and where each one is. Kept apart from the page so the
 // places can be checked without one.
 

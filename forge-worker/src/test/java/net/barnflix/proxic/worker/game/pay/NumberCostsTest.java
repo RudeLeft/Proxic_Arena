@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Phase 9 W-11 (Amendment 14) -- the dial's words: what each number costs,
+ * The dial's words: what each number costs,
  * and the card's sentence about it. Words only; Forge prices the real cost.
  */
 class NumberCostsTest {

@@ -1,4 +1,4 @@
-// Spec 0234 (Phase 12 Decision 101 S2 A; AGENTS UI-017) -- one hover note.
+// The owner's choice (AGENTS UI-017): one hover note.
 //
 // On the game screen a control that explains itself when pointed at does it
 // with the game's own note (frontend/src/battlefield/sigils/ControlNote.tsx: the
@@ -20,11 +20,11 @@
 //   - sets one by hand: `setAttribute("title", ...)`, or `el.title = ...`
 //     (the page's own `document.title` is the tab's name, and passes);
 //   - draws an SVG `<title>` (the browser shows it as the same grey box);
-//   - (spec 0238) hands one over out of sight: an object with a `title` key
+//   - hands one over out of sight: an object with a `title` key
 //     kept in a constant and spread onto an element, or
 //     `createElement("span", { title })`;
-//   - (spec 0238) draws a button that says nothing at all: no words in it and
-//     no note (spec 0260: an aria-label no longer counts; there are none).
+//   - draws a button that says nothing at all: no words in it and
+//     no note (an aria-label no longer counts; there are none).
 //
 // Every folder under battlefield/ is read but catalog/, and every shared piece
 // the game draws from outside it (game-scope.mjs), so a new one is read without
@@ -87,9 +87,9 @@ export const ALLOW = [
 ];
 
 /**
- * Spec 0262 (A-05) -- components that draw only a picture: inside a button they
+ * Components that draw only a picture: inside a button they
  * say nothing, so the button needs words or the game's note. Mana symbols are
- * the game's own words (Decision 128 S5 A), so ManaText and ManaCost say.
+ * the game's own words (the owner's choice), so ManaText and ManaCost say.
  */
 export const PICTURES = ["CloseMark", "BigCard", "SharpCard", "Avatar", "DeckIcon", "Glyph"];
 
@@ -161,7 +161,7 @@ export function faultsOf(text) {
 }
 
 /**
- * Spec 0262 (A-10) -- on the pages a title is their way (UI-017), so only a
+ * On the pages a title is their way (UI-017), so only a
  * button that says nothing at all (no words, no title, no note) is a fault.
  */
 export function pageFaultsOf(text) {
@@ -175,7 +175,7 @@ export function pageFaultsOf(text) {
         }));
 }
 
-/** Spec 0238 -- what the text patterns above can't follow, read by the compiler. */
+/** What the text patterns above can't follow, read by the compiler. */
 function hiddenTitles(text) {
     const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const out = [];
@@ -191,7 +191,7 @@ function hiddenTitles(text) {
         ts.forEachChild(n, gather);
     };
     gather(src);
-    // Spec 0262 (A-05) -- what holds the game's note: noteAttrs(...), hint(...) (the chat: a title on
+    // What holds the game's note: noteAttrs(...), hint(...) (the chat: a title on
     // the pages, the note in the game), a *Note(...) helper, or a const set from one.
     const NOTE_CALL = /^(?:noteAttrs|hint|\w+Note)$/;
     const noteCall = (e) => ts.isCallExpression(e) && NOTE_CALL.test(e.expression.getText(src));
@@ -293,7 +293,7 @@ export function checkRepo(root = here) {
             faults.push({ file, line: f.line, why: f.what });
         }
     }
-    // Spec 0262 (A-10) -- every other component under frontend/src: the pages.
+    // Every other component under frontend/src: the pages.
     const game = new Set(files);
     const pages = filesIn(src, root).filter((f) => f.endsWith(".tsx") && !game.has(f));
     for (const file of pages) {
@@ -345,7 +345,7 @@ function selfTest() {
     expect("<p>Choose a title= for it</p>", 0, "words in the text");
     expect("{cards.map((c) => <Card key={c.id} title={c.name} />)}", 0, "a component prop in a map");
     expect("{open && <span>{n}</span>} title={x}", 0, "not inside a tag");
-    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    // Each gap it found, planted.
     expect('const p = { title: "Graveyard" };\nconst a = <span {...p}>G</span>;', 1, "a title kept in a constant");
     expect('const p = { title: "Graveyard" } as const;\nconst a = <Tray {...p} />;', 0, "a window's title, kept");
     expect('const a = createElement("span", { title: "Graveyard" });', 1, "createElement with a title");
@@ -356,7 +356,7 @@ function selfTest() {
     expect('const a = <button type="button" data-hover-note="Close"><svg /></button>;', 0, "a button with a note");
     expect('const a = <button type="button"><span>Close</span></button>;', 0, "a button with words");
     expect('const a = <button type="button">{words}</button>;', 0, "a button with a value");
-    // Spec 0262 (A-05): a picture drawn by a component is not words; a spread is a note only when it is one.
+    // A picture drawn by a component is not words; a spread is a note only when it is one.
     expect('const a = <button type="button"><CloseMark /></button>;', 1, "a button with only a picture component");
     expect('const a = <button type="button"><BigCard card={c} /></button>;', 1, "a button with only a card picture");
     expect('const a = <button type="button" {...handlers}><CloseMark /></button>;', 1, "a spread that is not a note");

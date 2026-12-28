@@ -7,7 +7,7 @@ import java.time.Instant
 /**
  * The invitation itself, in plain text and HTML — spec 0014, redone by the owner 2026-10-28.
  *
- * The welcome and the sign-up link, nothing more (owner, Decision 168: decks
+ * The welcome and the sign-up link, nothing more (the owner's choice: decks
  * are built in Arena itself). The HTML is tables and inline styles, which is what
  * mail programs (Outlook above all) draw reliably; the logo travels inside
  * the email as [LOGO_ID], so it shows without fetching anything. It

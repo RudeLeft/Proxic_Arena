@@ -45,8 +45,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The room routes — PHASE_05 §5.14, §5.58, §5.76–§5.81, §5.138,
- * §5.139.
+ * The room routes.
  *
  * Driven over HTTP rather than against RoomService, because the
  * service already has its own tests and these exist to prove the
@@ -185,7 +184,7 @@ class RoomRoutesTest {
 
     // --- creation and recovery --------------------------------------------
 
-    /** §5.14, §5.16 — creating seats the host in one step. */
+    /** Creating seats the host in one step. */
     @Test
     fun `creating a room seats the host`() =
         testApplication {
@@ -216,7 +215,7 @@ class RoomRoutesTest {
             )
         }
 
-    /** §5.5 — one room at a time, so a second ask is refused. */
+    /** One room at a time, so a second ask is refused. */
     @Test
     fun `a second room is refused while you are in one`() =
         testApplication {
@@ -230,7 +229,7 @@ class RoomRoutesTest {
             assertEquals("ALREADY_IN_A_ROOM", second.errorCode())
         }
 
-    /** §5.139 — what the lobby asks on load. Null is a real answer. */
+    /** What the lobby asks on load. Null is a real answer. */
     @Test
     fun `current room is null before, and the room after`() =
         testApplication {
@@ -305,7 +304,7 @@ class RoomRoutesTest {
         }
 
     /**
-     * §5.46, §5.47, §5.140 — the snapshot is PER VIEWER.
+     * The snapshot is PER VIEWER.
      *
      * The first version of this sent one payload to everybody,
      * carrying every member's deck id and deck name. §5.47 says
@@ -364,10 +363,10 @@ class RoomRoutesTest {
         }
 
     /**
-     * P11-E5 (owner 2026-11-22) — each seat's face comes with the room, so
+     * The owner's choice: each seat's face comes with the room, so
      * a freshly opened room's other seat is drawn with its own avatar
      * before the socket's PLAYERS list lands. An active account's only, as
-     * PLAYERS lists them (P11-E2): a disabled player is the default face,
+     * PLAYERS lists them: a disabled player is the default face,
      * and the default face is a null that is always there.
      */
     @Test
@@ -400,7 +399,7 @@ class RoomRoutesTest {
             database.dataSource().connection.use { it.createStatement().executeUpdate(statement) }
         }
 
-    /** §5.43 — a deck id you do not hold is not a key to anything. */
+    /** A deck id you do not hold is not a key to anything. */
     @Test
     fun `selecting a deck you cannot use is refused`() =
         testApplication {
@@ -418,7 +417,7 @@ class RoomRoutesTest {
             assertEquals("DECK_NOT_USABLE", response.errorCode())
         }
 
-    /** §5.56 — and the database CHECK agrees: ready needs a deck. */
+    /** And the database CHECK agrees: ready needs a deck. */
     @Test
     fun `readying without a deck is refused`() =
         testApplication {
@@ -437,7 +436,7 @@ class RoomRoutesTest {
         }
 
     /**
-     * §5.216, §5.67 — identity is never a client claim.
+     * Identity is never a client claim.
      *
      * The endpoint has no field for whose deck this is, which is
      * how §5.44 is enforced. This proves the stronger thing: adding
@@ -480,7 +479,7 @@ class RoomRoutesTest {
 
     // --- host authority -----------------------------------------------------
 
-    /** §5.17 — a member asking for host powers is told no, not 404. */
+    /** A member asking for host powers is told no, not 404. */
     @Test
     fun `a non-host cannot close the room`() =
         testApplication {
@@ -506,7 +505,7 @@ class RoomRoutesTest {
             assertEquals("OPEN", still["status"]!!.jsonPrimitive.content)
         }
 
-    /** §5.80 — and §5.81: the removed user is out of the room. */
+    /** And: the removed user is out of the room. */
     @Test
     fun `the host removes a member`() =
         testApplication {
@@ -523,7 +522,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(1, response.room()["members"]!!.jsonArray.size)
 
-            // §5.82 — the removed user's view is no longer
+            // The removed user's view is no longer
             // authoritative, and asking again says so.
             val after =
                 client.get("/api/rooms/$roomId") {
@@ -532,7 +531,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.NotFound, after.status)
         }
 
-    /** §5.80 — the host cannot kick themselves into a closed room. */
+    /** The host cannot kick themselves into a closed room. */
     @Test
     fun `the host cannot remove themselves`() =
         testApplication {
@@ -550,7 +549,7 @@ class RoomRoutesTest {
             assertEquals("INVALID_ROOM_CONFIGURATION", response.errorCode())
         }
 
-    /** §5.18 — the host leaving ends the room rather than orphaning it. */
+    /** The host leaving ends the room rather than orphaning it. */
     @Test
     fun `the host leaving closes the room for everyone`() =
         testApplication {
@@ -567,7 +566,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals("CLOSED", response.room()["status"]!!.jsonPrimitive.content)
 
-            // §5.81 — and the other member is free to host their own.
+            // And the other member is free to host their own.
             val theirs =
                 client.post("/api/rooms") { signedBy(guest) }
             assertEquals(HttpStatusCode.Created, theirs.status)
@@ -576,7 +575,7 @@ class RoomRoutesTest {
     // --- optimistic concurrency ---------------------------------------------
 
     /**
-     * §5.135–§5.137 — the host's second click, on a room that moved.
+     * The host's second click, on a room that moved.
      *
      * The scenario is ordinary rather than exotic: a lobby is two
      * people clicking at once by definition.
@@ -619,7 +618,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.OK, response.status)
         }
 
-    /** §5.35 — never shrink below the seats already occupied. */
+    /** Never shrink below the seats already occupied. */
     @Test
     fun `the player count cannot drop below the people in the room`() =
         testApplication {
@@ -639,7 +638,7 @@ class RoomRoutesTest {
 
     // --- match setup --------------------------------------------------------
 
-    /** §5.91 — host-only, like every other configuration action. */
+    /** Host-only, like every other configuration action. */
     @Test
     fun `a member cannot prepare the match`() =
         testApplication {
@@ -656,7 +655,7 @@ class RoomRoutesTest {
         }
 
     /**
-     * §5.101 — the privacy rule that only exists at the route.
+     * The privacy rule that only exists at the route.
      *
      * The host is told WHICH seats need attention and nothing
      * about why. The why goes to the player it is about, over
@@ -679,7 +678,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.Conflict, response.status)
             val body = json.parseToJsonElement(response.bodyAsText()).jsonObject
             assertEquals("SETUP_NOT_READY", body["errorCode"]!!.jsonPrimitive.content)
-            // Spec 0114: not "Not everyone is ready yet." -- the host reads this
+            // Not "Not everyone is ready yet." -- the host reads this
             // with every seat ready when a deck is the problem.
             assertEquals(
                 "A seat needs attention before the game can start.",
@@ -707,7 +706,7 @@ class RoomRoutesTest {
             }
         }
 
-    /** §5.117 — cancelling a room that was never prepared. */
+    /** Cancelling a room that was never prepared. */
     @Test
     fun `cancelling preparation is host-only`() =
         testApplication {
@@ -736,7 +735,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.NotFound, response.status)
         }
 
-    /** §5.32, §5.94 — the server owns the preset list. */
+    /** The server owns the preset list. */
     @Test
     fun `the preset list is Open Format only`() =
         testApplication {
@@ -841,7 +840,7 @@ class RoomRoutesTest {
     /**
      * Seat somebody through the service.
      *
-     * Joining is an invitation over the socket (AMENDMENT 1), which
+     * Joining is an invitation over the socket, which
      * is LobbySocketTest's subject, not this file's. Reaching for
      * the service here keeps these tests about the routes.
      */

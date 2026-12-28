@@ -33,15 +33,15 @@ import {
 export function TableQuestionWindow(props: Common) {
   const { decision, question, board, busy, artUrl, onAnswer } = props;
   const source = sourceOf(board, decision);
-  // Amendment 20: when the question doesn't say, the card resolving on the stack.
+  // When the question doesn't say, the card resolving on the stack.
   const name = decision.about?.name ?? source?.name ?? board.stack[0]?.name ?? null;
   const title = props.heading;
-  // Spec 0055: a target window says what the card will do, and what to choose.
+  // A target window says what the card will do, and what to choose.
   const words = wordsOf(decision, name);
-  // Spec 0109, item 5 (canvas "5", option A) -- beside your own spell's big
+  // (canvas "5", option A) beside your own spell's big
   // card the card says what it does: the window says only what to do.
   const short = words !== null && shortTargetWindow(decision, board);
-  // Spec 0175 (Decision 37) -- one "no": a "may" trigger's decline, named for
+  // The owner's choice: one "no": a "may" trigger's decline, named for
   // the effect, only where the game lets it be declined (`may` and `cancel`).
   const declineId = declineOf(decision);
   const decline = declineId
@@ -56,7 +56,7 @@ export function TableQuestionWindow(props: Common) {
       titleClass="gs-question-title"
       kind={decision.kind}
       picture={
-        // Spec 0203 (Decision 73) -- an "unless" has no corner picture: the
+        // The owner's choice: an "unless" has no corner picture: the
         // window points at the asking spell's stack card.
         source && decision.about?.cancel !== "decline" && !beingCast(board, decision, source) ? (
           <Picture card={source} artUrl={artUrl} onInspect={props.onInspect ?? null} />
@@ -105,7 +105,7 @@ export function TableQuestionWindow(props: Common) {
         </p>
       )}
       <ChosenLine decision={decision} board={board} />
-      {/* Spec 0169 Amendment 1: no paragraph at all when the kind has no hint. */}
+      {/* No paragraph at all when the kind has no hint. */}
       {!headingSays(words, title) &&
         ((short ? words.choose : words?.hint) ?? costHint(decision)) && (
           <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0075 -- the remaining card-action words move into the report window
-// (F-0075-A, B, C, D). The real game screen, its socket replaced (the test
+// The remaining card-action words move into the report window
+// (B, C, D). The real game screen, its socket replaced (the test
 // hands it the server's messages itself), for the report window and its
 // pictures; the real Board, handed one board and then the next, for the word
 // pills that are gone. Who is sent which window is the worker's
@@ -416,7 +416,7 @@ describe("no word pills for these card actions (F-0075-A, B)", () => {
   });
 });
 
-describe("a die roll is told by its die alone (F-0075-C)", () => {
+describe("a die roll is told by its die alone", () => {
   // Bob's Goblin Tutor rolled and resolved in one go: by the board that
   // carries the roll it is in his graveyard, not drawn, and no grey "Bob
   // rolled 3" line says it any more -- the die tumbles at the stack's spot.

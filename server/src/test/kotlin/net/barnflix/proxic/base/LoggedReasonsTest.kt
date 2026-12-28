@@ -27,7 +27,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** F-0241-F (C32) -- failures that were dropped without a word say why, and never a secret. */
+/** Failures that were dropped without a word say why, and never a secret. */
 class LoggedReasonsTest {
     private val appender = ListAppender<ILoggingEvent>()
     private val root get() = (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT")

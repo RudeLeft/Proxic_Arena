@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Priority stops — spec 0035 (was PHASE_07 §7.53, AMENDMENT 13).
+ * Priority stops (was PHASE_07 §7.53).
  *
  * Whether a player is ASKED a priority question, or passed for. Forge
  * offers priority at almost every step of every turn, and an untapped
@@ -67,7 +67,7 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0005 -- this priority question is a response window: the seat
+     * This priority question is a response window: the seat
      * follows the rule (the page knows how to count down), answers for
      * itself, and the top of the stack is its OWN spell, ability or
      * trigger. Never for the opponent's: those are always asked plainly.
@@ -87,7 +87,7 @@ public final class PriorityStops {
      *                   (Mindslaver): always asked, never passed for
      * @param options    what Forge offers right now
      * @param unpayable  which of them Forge's payment check says cannot be
-     *                   paid now (§7.54); a hint for "anything to do"
+     *                   paid now; a hint for "anything to do"
      * @param splitOpen  spec 0107 -- on the seat's own turn at declare
      *                   blockers, one of its blocked tramplers can trample
      *                   over (DamageSplits#trampleSplits, the public board
@@ -106,7 +106,7 @@ public final class PriorityStops {
         boolean somethingToDo = todo > 0;
         // A card that only works in this step (Forge's own "ActivationPhases"
         // restriction: "only during your upkeep", "only during combat"):
-        // this step is its only chance (spec 0035, gap 3).
+        // this step is its only chance (gap 3).
         boolean onlyNow = todo > 1;
         if (!somethingToDo) {
             return false;
@@ -114,7 +114,7 @@ public final class PriorityStops {
 
         // Something on the stack: anything you could do is a reason to ask,
         // whoever put it there -- the opponent's always plainly, your own as
-        // a response window (spec 0005) the page counts down.
+        // a response window the page counts down.
         if (stackFull || onlyNow || phase == null) {
             return true;
         }
@@ -135,14 +135,14 @@ public final class PriorityStops {
         return true;
     }
 
-    /** Spec 0236 -- an ability of another player's permanent that this player may activate (Leonin Arbiter). */
+    /** An ability of another player's permanent that this player may activate (Leonin Arbiter). */
     private static boolean theirs(SpellAbility sa) {
         forge.game.card.Card host = sa.getHostCard();
         return host != null && host.isInPlay() && host.getController() != sa.getActivatingPlayer();
     }
 
     /**
-     * Spec 0236 (IGNORE) -- it is there at every priority, so on its own it is
+     * (IGNORE) it is there at every priority, so on its own it is
      * a reason to stop only where it is used: the player's own main phases (to
      * ignore Damping Engine before playing a card), and a combat its permanent
      * is in (Oona's Prowler attacking). Anywhere else it is offered whenever
@@ -177,7 +177,7 @@ public final class PriorityStops {
                 // Tapping a land with nothing to spend the mana on is never
                 // a reason to stop: mana empties between steps. Sacrificing
                 // for mana is (Ashnod's Altar), while something on the stack
-                // could be answered by it (spec 0035, gap 4).
+                // could be answered by it (gap 4).
                 if (stackFull && sa.getPayCosts() != null
                         && sa.getPayCosts().hasSpecificCostType(CostSacrifice.class)) {
                     todo = Math.max(todo, 1);
@@ -197,7 +197,7 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0061, item 2 -- how long the page sees each step of a turn passed
+     * How long the page sees each step of a turn passed
      * for its player because nothing could be played: the steps move where
      * the player can see them instead of jumping to the end in a tenth of a
      * second. Within the brief's "0.4 s at most" (the canvas played them at
@@ -207,10 +207,10 @@ public final class PriorityStops {
      */
     public static final long STEP_PAUSE_MS = 400;
 
-    /** Spec 0061, item 2 -- seat to the turn number it is being passed for. */
+    /** Seat to the turn number it is being passed for. */
     private final Map<Integer, Integer> passingTurn = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Spec 0097, item 2 -- seat to why its turn is being passed ("Two lands; no land in hand"). */
+    /** Seat to why its turn is being passed ("Two lands; no land in hand"). */
     private final Map<Integer, String> passingWhy = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
@@ -238,7 +238,7 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0124 -- the rule of {@link #passedTurn} as plain state (its unit
+     * The rule of {@link #passedTurn} as plain state (its unit
      * tests drive this): [nothing] is "nothing the seat could play here",
      * [why] the reason, read only when it is.
      *
@@ -269,7 +269,7 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0124 (Q1 "Every step") -- [seat] is being ASKED a priority
+     * (Q1 "Every step") [seat] is being ASKED a priority
      * question: it has something to play (or is answered for), so its turn
      * is no longer being passed for it. The boards sent with the question
      * (GameHost#publishDecision) no longer say "Passing". True when it was.
@@ -289,7 +289,7 @@ public final class PriorityStops {
     private final Map<Integer, Integer> declinedTurn = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Spec 0124, owner 2026-11-28 -- [seat] was ASKED this priority question
+     * The owner's choice: [seat] was ASKED this priority question
      * and passed. Words and pauses only: nothing here changes which
      * questions are asked ({@link #shouldAsk} alone does).
      */
@@ -315,7 +315,7 @@ public final class PriorityStops {
         return passingTurn.remove(seat) != null;
     }
 
-    /** Spec 0061, item 2 -- the reason, from the seat's own lands and hand only (never the other seat's). */
+    /** The reason, from the seat's own lands and hand only (never the other seat's). */
     private static String reasonOf(Player player) {
         int lands = player.getLandsInPlay().size();
         int inHand = 0;
@@ -328,9 +328,9 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0097, item 2 -- for the seat's own board: its turn is being passed
+     * For the seat's own board: its turn is being passed
      * for it now ({turn, why}), or null. Only during that very turn, the seat
-     * the active player: gone at the turn line. Spec 0124: and only while the
+     * the active player: gone at the turn line. And only while the
      * last check said so (passedTurn, asked).
      */
     com.google.gson.JsonObject passingFor(int seat, Player player, Game game) {
@@ -351,7 +351,7 @@ public final class PriorityStops {
         return out;
     }
 
-    /** Spec 0061, item 2 -- the seat's own turn is being passed for it now: pause at this step. */
+    /** The seat's own turn is being passed for it now: pause at this step. */
     public boolean pausing(int seat, Player player, Game game) {
         PhaseType phase = game.getPhaseHandler().getPhase();
         if (phase == PhaseType.UPKEEP || phase == PhaseType.DRAW) {
@@ -371,7 +371,7 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0061, item 2; spec 0097, item 2 -- why the turn is passing, for
+     * Why the turn is passing, for
      * the act button's "Passing · Nothing to play: Two lands; no land in
      * hand" (this returns only "Two lands; no land in hand"): how many
      * lands, and why no land comes from the hand (none there, or the land
@@ -379,7 +379,7 @@ public final class PriorityStops {
      * said: that question is still asked, on the same button.
      */
     public static String nothingToPlay(int lands, int landsInHand, boolean landPlayed) {
-        // Spec 0113 (W1-246) -- "Two lands; no land in hand", one voice throughout.
+        // "Two lands; no land in hand", one voice throughout.
         String have = lands == 0 ? "No lands" : PlainWords.capital(PlainWords.count(lands, "land"));
         String hand = landsInHand == 0
                 ? "no land in hand"

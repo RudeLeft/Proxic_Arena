@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0058 -- the owner's fixes of 7 November: costs, the blue ring, the
-// act button, the pips, mutate (F-0058-B, D, E, F, G, H).
+// The owner's fixes of 7 November: costs, the blue ring, the
+// act button, the pips, mutate (D, E, F, G, H).
 
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ import { PLACING_QUIET_MS, STEADY_MS, placingTriggers, useSteadyAct } from "../p
 import type { Box, Geometry } from "../board/layoutTypes";
 import { OrderTray } from "../windows/TriggerWindows";
 
-/** Spec 0110 -- where the card being cast is drawn (its place is not what these tests check). */
+/** Where the card being cast is drawn (its place is not what these tests check). */
 const castAt = { x: 800, y: 300, w: 240, h: 336, scale: 2.5, rotation: 0, z: 0 };
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },
@@ -91,7 +91,7 @@ HTMLCanvasElement.prototype.getContext = (() => null) as never;
 
 // --- item 2 ------------------------------------------------------------------------------
 
-describe("a cheaper card shows its real cost, and why, with no ring (F-0058-B)", () => {
+describe("a cheaper card shows its real cost, and why, with no ring", () => {
   it("the close-up draws the cost now and says why", () => {
     const piker = card({ costNow: "{R}", costWhy: "Costs {1} less: Goblin Warchief" });
     const c = render(
@@ -132,10 +132,10 @@ describe("a cheaper card shows its real cost, and why, with no ring (F-0058-B)",
 
 // --- item 4 ------------------------------------------------------------------------------
 
-describe("the blue ring explains itself (F-0058-D)", () => {
+describe("the blue ring explains itself", () => {
   it("a note by the card, which goes when it has faded", () => {
     const done = vi.fn();
-    // Spec 0189 (Decision 59): its words are given (choosing.ts nothingWords).
+    // The owner's choice: its words are given (choosing.ts nothingWords).
     const c = render(
       <NothingNote box={box} text="Wait for your turn to act" onDone={done} />,
     ).container;
@@ -151,7 +151,7 @@ describe("the blue ring explains itself (F-0058-D)", () => {
 
 // --- item 5 ------------------------------------------------------------------------------
 
-describe("the act button stays steady while triggers go on the stack (F-0058-E)", () => {
+describe("the act button stays steady while triggers go on the stack", () => {
   const words = (node: unknown) => render(<>{node}</>).container.textContent;
 
   it("a trigger question is a placing one; others are not", () => {
@@ -238,7 +238,7 @@ describe("the act button stays steady while triggers go on the stack (F-0058-E)"
 
 // --- items 6 and 7 -------------------------------------------------------------------------
 
-describe("paying {2}: 2 pips, lit one by one, never flashing back (F-0058-F)", () => {
+describe("paying {2}: 2 pips, lit one by one, never flashing back", () => {
   it("Nekrataal paid Forest first: {2}{B}{B} -> {1}{B}{B} -> {B}{B} -> {B}", () => {
     let paying = keepPaying(null, "card:9", ["2", "B", "B"]);
     const lit = () =>
@@ -261,7 +261,7 @@ describe("paying {2}: 2 pips, lit one by one, never flashing back (F-0058-F)", (
   });
 });
 
-describe("the cost being paid, not the printed one (F-0058-G)", () => {
+describe("the cost being paid, not the printed one", () => {
   it("Boneyard Lurker with mutate draws {2}{B/G}{B/G}, hybrid pictures, lit as paid", () => {
     const lurker = card({ name: "Boneyard Lurker", manaCost: "{2}{B}{G}" });
     const c = render(
@@ -311,7 +311,7 @@ describe("the cost being paid, not the printed one (F-0058-G)", () => {
 
 // --- item 8 ------------------------------------------------------------------------------
 
-describe("a mutated creature makes sense (F-0058-H)", () => {
+describe("a mutated creature makes sense", () => {
   const pile = card({
     id: "card:5",
     name: "Boneyard Lurker",

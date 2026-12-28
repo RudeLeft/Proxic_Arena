@@ -1,4 +1,4 @@
-// The card search's data, built once from the search file (spec 0273): every
+// The card search's data, built once from the search file: every
 // printing's and card's own columns, and each type, subtype and mechanic's cards.
 
 import type { Bits } from "./bits";
@@ -48,7 +48,7 @@ export class CardIndex {
   readonly file: SearchFile;
   /** Printings, and words of 32 printings. */
   readonly n: number;
-  /** Spec 0287 -- [key, name] of every format, the well-known ones first. */
+  /** [key, name] of every format, the well-known ones first. */
   readonly formats: [string, string][];
   readonly words: number;
   readonly universe: Bits;

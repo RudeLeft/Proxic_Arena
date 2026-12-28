@@ -25,9 +25,9 @@ The browser half of each is in frontend/e2e/groups-steps-2.ts, by the same name.
      [, "about": {"<key>": "<value>", ...}][, "contains": "<words>"]}
         wait until the seat is asked that kind of question (then answered the usual way): the
         moment for a shot of a question the harness answers itself, such as a payment. The label
-        is for the page only (a yes/no window found by its button). "about" (Lab, spec 0203):
+        is for the page only (a yes/no window found by its button). "about" (Lab):
         only a question whose subject holds those values ("cancel": "decline"); "contains"
-        (spec 0203): its prompt holds the words (Lab), its window does (page).
+        : its prompt holds the words (Lab), its window does (page).
     {"custom": "bid", "n": N}
         spec 0201 -- Pain's Reward's starting bid (announceRequirements as the spell resolves):
         answered N only when it is asked as the bid it is -- mandatory (no Pass) and counting
@@ -131,7 +131,7 @@ def cast_with(runner, game, frame, step):
 
 
 def name_card(runner, game, frame, step):
-    """Name a card: Forge's names come by search (P6-AG, spec 0196's check-states needle). The
+    """Name a card: Forge's names come by search (spec 0196's check-states needle). The
     search is sent and its answer (DECISION_OPTIONS) read here, the frames between kept in order
     for the game loop: lab_groups.play runs Game.run without an on_options listener."""
     if frame.get("kind") != "chooseCardName" or frame["authorisedSeat"] != step.get("seat", 1):
@@ -187,7 +187,7 @@ def asked(runner, game, frame, step):
 
 
 def says(frame, step):
-    """Spec 0203 -- the question's subject holds the step's "about" values and its prompt the
+    """The question's subject holds the step's "about" values and its prompt the
     step's "contains" words (each when given)."""
     about = frame.get("about") or {}
     if any(about.get(k) != v for k, v in (step.get("about") or {}).items()):
@@ -216,7 +216,7 @@ def confirm(runner, game, frame, step):
     if frame.get("kind") != step["kind"]:
         return _not_mine()
     want = step["label"].lower()
-    # The label's words, or (spec 0221: the buttons say what happens) "yes"/"no" as the option's role.
+    # The label's words, or (the buttons say what happens) "yes"/"no" as the option's role.
     pick = next((o["actionId"] for o in frame.get("options", [])
                  if (o.get("label") or "").lower() == want
                  or (o.get("label") or "").lower().startswith((want + ":", want + ","))
@@ -228,7 +228,7 @@ def confirm(runner, game, frame, step):
 
 
 def bid(runner, game, frame, step):
-    """Spec 0201: the opening bid, asked as a bid with no Pass, answered N."""
+    """The opening bid, asked as a bid with no Pass, answered N."""
     if frame.get("kind") != "announceRequirements" or frame["authorisedSeat"] != step.get("seat", 1):
         return _not_mine()
     number = ((frame.get("arrange") or {}).get("number") or {})
@@ -245,7 +245,7 @@ EXTRA_WORDS = {1: "Pay it once", 2: "Pay it twice"}
 
 
 def extra(runner, game, frame, step):
-    """Spec 0204: the extra cost, asked as one (counting "extra", Pass kept), answered N."""
+    """The extra cost, asked as one (counting "extra", Pass kept), answered N."""
     if frame.get("kind") != "announceRequirements" or frame["authorisedSeat"] != step.get("seat", 1):
         return _not_mine()
     number = ((frame.get("arrange") or {}).get("number") or {})
@@ -261,7 +261,7 @@ def extra(runner, game, frame, step):
 
 
 def clash(runner, game, frame, step):
-    """Spec 0204: a clash's top or bottom (marked `clash`), answered Top."""
+    """A clash's top or bottom (marked `clash`), answered Top."""
     if frame.get("kind") != "willPutCardOnTop" or frame["authorisedSeat"] != step.get("seat", 1):
         return _not_mine()
     if (frame.get("arrange") or {}).get("clash") is not True or not frame.get("options"):
@@ -271,7 +271,7 @@ def clash(runner, game, frame, step):
 
 
 def no_headings(runner, game, frame, step):
-    """Spec 0206: the engine's "--PERMANENTS:--" list headings are never offered as choices."""
+    """The engine's "--PERMANENTS:--" list headings are never offered as choices."""
     if frame.get("kind") != step["kind"] or frame["authorisedSeat"] != step.get("seat", 1):
         return _not_mine()
     options = frame.get("options", [])

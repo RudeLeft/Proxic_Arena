@@ -1,4 +1,4 @@
-// Spec 0122 (P11-E12; F-0122-D, F-0122-E, F-0122-F, TEST-012) -- the game's
+// (TEST-012) the game's
 // connection starts early, beside "who am I", in a real game on the local
 // stack.
 //
@@ -6,7 +6,7 @@
 // played by the redraw measure's bot (speed-kit `drive`), and a third account
 // watching.
 //
-// 1. Into the game by the early connection (F-0122-E, F-0122-D):
+// 1. Into the game by the early connection:
 //    - the host reloads /game: the page's first game connection is
 //      `/ws/matches/current`, the page says it took it (the `pa-game-early`
 //      mark, HID-004: the run shows the path was used), and the table draws;
@@ -16,7 +16,7 @@
 //      tab is no drop (the first tab still holds the seat);
 //    - the spectator reloads /watch/<room>: `/ws/matches/watch/<room>`, the
 //      mark, the public table.
-// 2. No false pause on a slow cold load (F-0122-F): the guest opens the game
+// 2. No false pause on a slow cold load: the guest opens the game
 //    in a NEW profile over the relay's slow-4G, then its poor link, with the
 //    page's code held 8 s and 12 s (`holdCode`: past the server's 5 s pong
 //    wait, so only the browser answers its pings meanwhile); once that early
@@ -25,7 +25,7 @@
 //    and is never sent MATCH_PAUSED. Then the guest leaves a cold page before
 //    its table draws: the host is told MATCH_PAUSED within a second (today's
 //    drop), and the guest comes back.
-// 3. The game ends while the page loads (F-0122-E): the guest's page is held
+// 3. The game ends while the page loads: the guest's page is held
 //    with the game's answer from just before the end while the game is
 //    abandoned; its early connection is closed 4003 "no game", the page opens
 //    its own at once (no reconnect wait), and ends on the game's end or the

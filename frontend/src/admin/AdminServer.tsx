@@ -1,4 +1,4 @@
-// The Admin page's Server and Checks panel (spec 0139, review #7).
+// The Admin page's Server and Checks panel (review #7).
 
 import { useEffect, useState } from "react";
 import { counted } from "../base/words";
@@ -35,7 +35,7 @@ export function ServerPanel({
   live,
 }: {
   server: ServerState | null;
-  /** Spec 0240 — the overview (where [server] comes from) could not be read. */
+  /** The overview (where [server] comes from) could not be read. */
   failed: boolean;
   keepDays: number | null;
   live: string;
@@ -65,7 +65,7 @@ export function ServerPanel({
     : CHECK_WORDS[snap.forgeRuntime][1];
   const engineWord = server ? workerText(server) : CHECK_WORDS[snap.forgeRuntime][0];
 
-  // Spec 0240: "Reading…" only while it is being read; then what is not known is "—".
+  // "Reading…" only while it is being read; then what is not known is "—".
   const unread = failed ? "—" : "Reading…";
   const unchecked = snap.server === "loading" ? "Reading…" : "—";
   const rows: { key: string; value: string; state?: [string, Tone] }[] = [

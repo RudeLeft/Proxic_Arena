@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * TEST ONLY -- spec 0219 (Phase 12 Decision 93): the Lab's dice. Forge's own
+ * TEST ONLY (the owner's choice): the Lab's dice. Forge's own
  * roll (RollDiceEffect, through MyRandom's counting Random) shows the planned
  * results; any other draw is left alone; a roll that is not the planned one
  * stops the game at the next draw.

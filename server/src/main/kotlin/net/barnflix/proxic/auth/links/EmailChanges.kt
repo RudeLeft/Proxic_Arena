@@ -13,7 +13,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// A player changes their own email — spec 0154 decision 3 ("A: As today +
+// A player changes their own email (the owner's choice) ("A: As today +
 // confirm"). The email is what an account signs in with, so a typo must
 // not lock anybody out: the new address gets a link (one use, one hour),
 // and nothing changes until it is clicked. Only the SHA-256 of the link's
@@ -53,7 +53,7 @@ sealed interface EmailConfirm {
     ) : EmailConfirm
 }
 
-/** Spec 0244 -- a change that waits: the new address, and when its link runs out. */
+/** A change that waits: the new address, and when its link runs out. */
 @Serializable
 data class EmailWaiting(
     val email: String,
@@ -80,7 +80,7 @@ class EmailChanges(
         }
 
     /**
-     * Spec 0244 (Decision 107 S5) -- the change still waiting for its link to be opened, for the
+     * The owner's choice: the change still waiting for its link to be opened, for the
      * account's own page; null when there is none. Never logged.
      */
     fun waiting(userId: UUID): EmailWaiting? =
@@ -110,7 +110,7 @@ class EmailChanges(
     ): String {
         val token = SessionTokens.generate()
         val now = clock()
-        // Spec 0241: the old link dies and the new one lives together, or neither.
+        // The old link dies and the new one lives together, or neither.
         dataSource.inTransaction { connection ->
             cancelWaiting(connection, userId, now)
             connection
@@ -186,7 +186,7 @@ class EmailChanges(
             }
 
     companion object {
-        /** How long a link works (decision 3: one hour). */
+        /** How long a link works (the owner's choice: one hour). */
         val LIFETIME: Duration = Duration.ofHours(1)
 
         /** At most one link a minute… */

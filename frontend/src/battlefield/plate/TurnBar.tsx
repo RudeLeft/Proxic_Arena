@@ -17,7 +17,7 @@ import { pictureUrl } from "../../cards/closeUp";
 import { combatPart, STEPS } from "./stops";
 import { T } from "../look/lookValues";
 
-/** P11-C4 -- what the turn's sweep reads from the board (turnBecameYours). */
+/** What the turn's sweep reads from the board (turnBecameYours). */
 export function turnOf(board: Snapshot) {
   return {
     spectator: board.spectator === true,
@@ -30,12 +30,12 @@ export function turnOf(board: Snapshot) {
 
 // --- the turn bar ------------------------------------------------------------------
 
-/** Spec 0034 (M2) — how long the bar takes to fill to a new step, however far. */
+/** How long the bar takes to fill to a new step, however far. */
 const SWEEP_MS = paced(T[450]);
-/** Spec 0034 (M4) — how long the bar dims at a new turn before it starts again. */
+/** How long the bar dims at a new turn before it starts again. */
 const HANDOFF_MS = paced(T[220]);
 
-/** P11-C4 -- what the turn bar reads from the board. */
+/** What the turn bar reads from the board. */
 interface LadderBoard {
   phase: string;
   turn: number;
@@ -45,13 +45,13 @@ interface LadderBoard {
   /** A spectator's names whose turn it is. */
   activeName: string | null;
   dayTime: Snapshot["dayTime"];
-  /** Spec 0213 -- the steps skipped this turn, by their label, with what the note shows. */
+  /** The steps skipped this turn, by their label, with what the note shows. */
   skipped: readonly SkippedRow[];
-  /** Spec 0252 -- combat phases still waiting this turn. */
+  /** Combat phases still waiting this turn. */
   extraCombats: number;
 }
 
-/** Spec 0213 (Decision 87) -- a step skipped this turn, on the turn bar. */
+/** The owner's choice: a step skipped this turn, on the turn bar. */
 interface SkippedRow {
   label: string;
   /** The cards that did it, when the game named them, with their pictures. */
@@ -59,7 +59,7 @@ interface SkippedRow {
 }
 
 /**
- * Spec 0213 -- the board's skipped steps as the bar's pieces: each step's
+ * The board's skipped steps as the bar's pieces: each step's
  * label (Forge's phase names fold into the eight, as STEPS says) and, when the
  * game named them, the cards that did it. Never a step the board did not send.
  */
@@ -91,7 +91,7 @@ export function ladderOf(board: Snapshot): LadderBoard {
 }
 
 /**
- * Spec 0250 (Decision 115; in place of spec 0030's list of steps) -- the turn,
+ * The owner's choice (in place of spec 0030's list of steps): the turn,
  * between the plates: whose it is, day or night and the turn's number; a bar of
  * eight pieces, one a step, filled as far as the game is; the step in large
  * words with combat's part, or the step that comes next; and one line below for
@@ -105,13 +105,13 @@ function TurnBarView({
 }: {
   board: LadderBoard;
   mySeat: number;
-  /** Spec 0047 -- how many people are watching this game. */
+  /** How many people are watching this game. */
   watching?: number;
-  /** Spec 0067 -- who, by name: pointing at the count lists them. */
+  /** Who, by name: pointing at the count lists them. */
   watchers?: readonly string[];
 }) {
   const target = STEPS.findIndex((step) => step.phases.includes(board.phase));
-  // Spec 0170 -- the watching list is a pop-out (PopOut.tsx) placed from the
+  // The watching list is a pop-out (PopOut.tsx) placed from the
   // turn's rectangle, opened by pointing at (or focusing) the pill.
   const [watchingOpen, setWatchingOpen] = useState(false);
   const pill = useRef<HTMLSpanElement | null>(null);
@@ -157,7 +157,7 @@ function TurnBarView({
       );
       return;
     }
-    // Spec 0089 (Q3 A) -- back up the same turn: an extra combat after the
+    // Back up the same turn: an extra combat after the
     // second main phase (Relentless Assault). The bar empties back to Combat.
     if (board.turn === before.turn && board.gameEpoch === before.epoch && target < before.index) {
       setShown((s) => ({ index: target, from: s.index, still: false, dim: false }));
@@ -172,10 +172,10 @@ function TurnBarView({
   const now = board.turn === 0 ? -1 : shown.index;
   const mine = board.activeSeat === mySeat;
   // Owner 2026-10-29: "Your turn" and "Opponent's turn", not a name --
-  // except to a spectator (spec 0047), whose turn it is nobody's.
-  // Spec 0169 (B1): "Your opponent's turn" (spec 0113, W1-351) did not fit
+  // except to a spectator, whose turn it is nobody's.
+  // "Your opponent's turn" (W1-351) did not fit
   // the head's line at 1920x1080 and was cut to "YOUR OPPONENT'S T" with no
-  // sign; the approved words are back (Phase 12 Canvas 3, Decision 17).
+  // sign; the approved words are back (the owner's choice).
   const whose = board.spectator
     ? board.activeName
       ? `${board.activeName}'s turn`
@@ -203,14 +203,14 @@ function TurnBarView({
       <div className="gs-ladder-head">
         {board.turn > 0 && (
           <span ref={whoseRef} className={`gs-whose${mine ? " gs-whose-mine" : ""}`}>
-            {/* Spec 0086 (10 B) -- the words roll over with the number. */}
+            {/* The words roll over with the number. */}
             <Rolling value={whose} />
           </span>
         )}
-        {/* Spec 0083 (14 C) -- the sun or moon: turns over as day becomes night
+        {/* The sun or moon: turns over as day becomes night
             (or back), and stays as the mark of which it is. */}
         {board.dayTime && board.turn > 0 && <DayMedallion night={board.dayTime === "night"} />}
-        {/* Phase 9 W-15: before the first turn there is no turn 0, and it
+        {/* Before the first turn there is no turn 0, and it
             is nobody's turn yet. */}
         {board.turn === 0 ? (
           <span className="gs-whose">Before the game</span>
@@ -232,7 +232,7 @@ function TurnBarView({
               key={step.label}
               className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}${skip ? " gs-step-skipped" : ""}`}
               style={{ transitionDelay: delayOf(i) }}
-              // Spec 0213 (Decision 87) -- a step a card skipped this turn: which card, on pointing.
+              // The owner's choice: a step a card skipped this turn: which card, on pointing.
               {...(skip ? on(step.label) : {})}
             />
           );
@@ -282,7 +282,7 @@ function TurnBarView({
               : `${board.extraCombats} extra combats next`}
           </b>
         )}
-        {/* §6.70 — after a restart, say which game this is, or "turn 1"
+        {/* After a restart, say which game this is, or "turn 1"
             reads as the game having gone backwards. */}
         {board.gameEpoch > 1 && (
           <span
@@ -296,7 +296,7 @@ function TurnBarView({
             Game {board.gameEpoch}
           </span>
         )}
-        {/* Spec 0047 -- players see how many are watching (spec 0067 item 2:
+        {/* Players see how many are watching (spec 0067 item 2:
             a spectator no longer sees "You are watching"; the chip says it);
             pointing at it lists who. */}
         {!board.spectator && watching > 0 && (
@@ -313,7 +313,7 @@ function TurnBarView({
           </span>
         )}
       </p>
-      {/* Spec 0067 -- who, beside the column over the table's edge. */}
+      {/* Who, beside the column over the table's edge. */}
       {!board.spectator && watching > 0 && watchers.length > 0 && watchingOpen && (
         <PopOut
           anchor={(pill.current?.offsetParent as HTMLElement | null) ?? pill.current}
@@ -336,5 +336,5 @@ function TurnBarView({
   );
 }
 
-/** P11-C4 -- the turn bar, drawn again only on a step, a turn or a watcher. */
+/** The turn bar, drawn again only on a step, a turn or a watcher. */
 export const TurnBar = memo(TurnBarView, sameProps);

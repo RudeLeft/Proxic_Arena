@@ -26,7 +26,7 @@ interface LobbySocketHandler {
         connectionId: String,
         user: User,
         outgoing: SendChannel<Frame>,
-        /** Spec 0236 -- this page stopped reading: nothing more is sent on it; close it. */
+        /** This page stopped reading: nothing more is sent on it; close it. */
         behind: (waiting: Int, oldestMillis: Long) -> Unit = { _, _ -> },
     ): LobbySession
 

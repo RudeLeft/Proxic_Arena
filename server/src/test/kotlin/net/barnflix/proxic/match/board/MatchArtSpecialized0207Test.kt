@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0207 (Phase 12 Decision 75, Arena's half) -- a specialized card wears
+ * The owner's choice (Arena's half): a specialized card wears
  * its own picture when the deck brought it. The Deck Builder sends a
  * Specialize card's five faces as pictures no deck line names
  * (`real_cards/Skanos, White Dragon Vassal [HBG].webp`), which the import keeps
@@ -69,7 +69,7 @@ class MatchArtSpecialized0207Test {
     }
 
     @Test
-    fun `F-0207-G a specialized face wears its own picture, never the front's`() {
+    fun `a specialized face wears its own picture, never the front's`() {
         val art = art(withFaces = true)
         assertEquals(front, table(art, "Skanos, Dragon Vassal", alice), "the front, by its printing")
         assertEquals(white, table(art, "Skanos, White Dragon Vassal", alice), "white: its own picture")
@@ -79,14 +79,14 @@ class MatchArtSpecialized0207Test {
     }
 
     @Test
-    fun `F-0207-G a face the deck did not bring has no picture`() {
+    fun `a face the deck did not bring has no picture`() {
         val art = art(withFaces = false)
         assertNull(table(art, "Skanos, White Dragon Vassal", alice), "a deck sent before: the name tile")
         assertNull(table(art, "Skanos, Red Dragon Vassal", alice))
     }
 
     @Test
-    fun `F-0207-G the other player's report window shows the new face's picture`() {
+    fun `the other player's report window shows the new face's picture`() {
         val art = art(withFaces = true)
         val reveal =
             """{"key":"reveal:4","stamp":4,"by":1,"source":"Skanos, Dragon Vassal",""" +

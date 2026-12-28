@@ -1,4 +1,4 @@
-// Beginning the game with a card on the battlefield — PHASE_06 §6.68,
+// Beginning the game with a card on the battlefield §6.68,
 // acceptance P6-AC (the Leyline-style half).
 //
 // "If Leyline of the Void is in your opening hand, you may begin the
@@ -47,7 +47,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
 
   try {
     const deckName = await sharedDeck(host, guest, leylinePackage);
-    // Spec 0271 -- a Leyline in each opening hand, every game.
+    // A Leyline in each opening hand, every game.
     await startAMatch(host, guest, deckName, {
       settle: false,
       deal: { host: { hand: ["Leyline of the Void"] }, guest: { hand: ["Leyline of Sanctity"] } },
@@ -64,7 +64,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
       if ((await gameRunning(host).count()) > 0) return true;
       for (const page of [host, guest]) {
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await panel.locator(".gs-opening-title", { hasText: opening }).count()) > 0) {
           const options = await choices(page);

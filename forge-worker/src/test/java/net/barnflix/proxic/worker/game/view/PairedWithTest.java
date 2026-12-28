@@ -9,7 +9,7 @@ import forge.game.zone.ZoneType;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0111 -- CardFacts#pairedWith: Forge's current soulbond pair, only
+ * CardFacts#pairedWith: Forge's current soulbond pair, only
  * while both cards are on the battlefield. Forge keeps a real token's link
  * after the token leaves (GameAction#changeZone unpairs only the survivor),
  * a state no Lab game reached a snapshot in (check-soulbond.py token-dies),

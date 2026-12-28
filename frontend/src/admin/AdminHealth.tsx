@@ -7,13 +7,13 @@ export function serverHealthy(server: ServerState): boolean {
 }
 
 /**
- * Spec 0139 — the server's health on the title row; the long build id only in
- * the tooltip. Spec 0145 (11): three chips, "Healthy" with a green dot (amber
+ * The server's health on the title row; the long build id only in
+ * the tooltip. Three chips, "Healthy" with a green dot (amber
  * while the rules engine is not checked yet, red for any other problem, in
  * the same words as before), "Version 1.82.1" and "Up 1 hour".
  */
 export function HealthWord({ server, failed }: { server: ServerState | null; failed: boolean }) {
-  // Spec 0240: the line above the numbers says so, with Try again.
+  // The line above the numbers says so, with Try again.
   if (!server && failed) return null;
   if (!server) return <span className="pa-status-word pa-admin-health">Reading the server…</span>;
   const version = versionParts(server.version);

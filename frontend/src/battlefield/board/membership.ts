@@ -12,7 +12,7 @@ export function kindOf(card: LayoutCard): Kind {
 }
 
 /**
- * Spec 0150 (owner 2026-12-04, "Tokens by the lands") -- the order in which a
+ * (owner 2026-12-04, "Tokens by the lands") the order in which a
  * side's other (noncreature) permanents reach the land row's right end, from
  * the lands outward: 0 tokens (Treasure, Food, Clue...), 1 the other
  * noncreature artifacts and enchantments (an uncrewed Vehicle, a face-down
@@ -29,7 +29,7 @@ export function regionRank(card: LayoutCard): 0 | 1 | 2 {
 }
 
 /**
- * Combat, as layout needs it (spec 0003, spec 0037, Phase 10 A-12):
+ * Combat, as layout needs it:
  * unblocked attackers say what they attack, so identical ones pile (one
  * card, one fire line); a blocker says the attacker it stands facing (the
  * first, if it blocks several). The board and its tests both lay out
@@ -62,11 +62,11 @@ export function inCombat<C extends LayoutCard>(
   });
 }
 
-/** Spec 0036 — at most this many cards to a stack; the next starts another. */
+/** At most this many cards to a stack; the next starts another. */
 export const PILE_MAX = 15;
 
 /**
- * Spec 0036 — everything a stack compares: two cards stack only when all
+ * Everything a stack compares: two cards stack only when all
  * of it matches, so a stack never hides a difference that could change a
  * choice. Artwork is not compared (two printings of one card stack).
  */
@@ -75,7 +75,7 @@ function identity(card: LayoutCard): string {
     card.seat,
     card.name,
     card.token === true,
-    // Spec 0256 (item 13) -- a copy piles only with copies of the same card, a
+    // A copy piles only with copies of the same card, a
     // prepared creature only with prepared ones: each keeps its mark.
     card.copy === true,
     card.copyOf ?? null,
@@ -108,15 +108,15 @@ function identity(card: LayoutCard): string {
 /**
  * Which stack a card belongs to, or null for a card that stands alone.
  *
- * Spec 0036 (owner 2026-10-29, replacing §7.58 / §7.52a L5 / L8's "basic
- * lands and tokens only"): any identical cards stack -- `identity` says
+ * (owner 2026-10-29, replacing §7.58 / §7.52a L5 / L8's "basic
+ * lands and tokens only") any identical cards stack -- `identity` says
  * what identical means. Alone: a face-down card, anything with an
  * attachment or attached, and a blocker that faces no attacker.
  *
- * Attacking (spec 0003): unblocked attackers of the same thing stack, as
+ * Attacking: unblocked attackers of the same thing stack, as
  * `attackPile` says. A blocked attacker stacks with the attackers its
- * twins are, blocked by twins of its blockers (spec 0037: identical pairs
- * stack); `riders` are its blockers (Phase 10 A-12: they stand facing it).
+ * twins are, blocked by twins of its blockers (identical pairs
+ * stack); `riders` are its blockers (they stand facing it).
  */
 export function pileKey(
   card: LayoutCard,
@@ -154,7 +154,7 @@ export function matchRiders(
 }
 
 /**
- * Spec 0256 (item 7) -- [now], in the order [before] had them. Each pile of
+ * [now], in the order [before] had them. Each pile of
  * before leaves its place to one pile of now: the one that is still the same
  * (its key), else the one with the most of its cards. The cards that left it
  * stand right after it; a newcomer stands last. Ties go to arrival order.
@@ -164,7 +164,7 @@ export function keepOrder<P extends PilePlace>(
   before: readonly PilePlace[],
 ): P[] {
   const wasIn = new Map(before.flatMap((p, i) => p.ids.map((id) => [id, i] as const)));
-  // Spec 0079: a held spot stands where the card it is held for stood.
+  // A held spot stands where the card it is held for stood.
   const from = new Map(
     now.map((p) => [
       p,
@@ -193,13 +193,13 @@ export function keepOrder<P extends PilePlace>(
 }
 
 /**
- * Phase 10 A-12 (owner 2026-11-06, Amendment 15): place each attacker's
+ * The owner's choice: place each attacker's
  * blockers side by side, centred under (or over) it, in the defender's
  * front line: `groups` are the attackers' centres and, per blocker slot,
  * its width; `step` is the gap between two cards. Left to right, a group
  * that would overlap the one before moves along; past the line's right
  * edge they all move back. Null when they cannot fit side by side at all
- * (the line then squeezes them as any line, §3).
+ * (the line then squeezes them as any line).
  */
 export function faceBlockers(
   groups: readonly { centre: number; widths: readonly number[] }[],

@@ -1,8 +1,8 @@
 /* Deck Depot: the library, the open deck, sharing, deck icons. */
 
-/* --- Deck Depot (§7.65) ------------------------------------------------- */
+/* --- Deck Depot ------------------------------------------------- */
 
-/* Spec 0160: the top and sides are the shared page frame's (base.css). */
+/* The top and sides are the shared page frame's (base.css). */
 .pa-depot {
   padding-bottom: var(--space-28);
 }
@@ -12,7 +12,7 @@
   align-items: flex-start;
 }
 .pa-depot-side {
-  /* Spec 0137 (canvas 3): the library column, about 420 px. */
+  /* (canvas 3) the library column, about 420 px. */
   flex: 1 1 420px;
   max-width: 460px;
   min-width: 0;
@@ -44,7 +44,7 @@
   /* A long name wraps whole rather than losing its end ("menace-prevention-d…"). */
   overflow-wrap: anywhere;
 }
-/* Spec 0012 — deck icons: round, in the list, the deck's header and the room. */
+/* Deck icons: round, in the list, the deck's header and the room. */
 .pa-deck-icon {
   display: block;
   flex: none;
@@ -82,7 +82,7 @@
   flex-wrap: wrap;
   gap: var(--space-6);
 }
-/* Spec 0168 (Q1) -- five L 80 icons a row, no longer stretched to the box. */
+/* Five L 80 icons a row, no longer stretched to the box. */
 .pa-icon-grid {
   display: grid;
   grid-template-columns: repeat(5, var(--pa-picture-l));
@@ -129,7 +129,7 @@
   }
 }
 
-/* Spec 0137 -- the name being renamed, in the open deck's header. */
+/* The name being renamed, in the open deck's header. */
 .pa-rename-input {
   width: 100%;
   max-width: 440px;
@@ -191,7 +191,7 @@
   gap: var(--space-12);
   padding: var(--space-18) var(--space-22) var(--space-4);
 }
-/* Spec 0137 -- a section's title in the card-title face, its count beside it. */
+/* A section's title in the card-title face, its count beside it. */
 .pa-band-title {
   font-family: var(--pa-card);
   font-weight: 600;
@@ -221,7 +221,7 @@
   min-width: 0;
 }
 
-/* Spec 0022 -- a token picture is shown, not zoomed. */
+/* A token picture is shown, not zoomed. */
 .pa-token-art,
 .pa-token-art:hover {
   cursor: default;
@@ -252,7 +252,7 @@
   );
 }
 
-/* Spec 0137 -- the copy count on a gold-ringed coin over the card's corner.
+/* The copy count on a gold-ringed coin over the card's corner.
    Outside the picture's clipped box (a sibling of it), and not in the way of
    the click that zooms the card. */
 .pa-card-qty {
@@ -277,7 +277,7 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-/* Spec 0259 item 9 (Canvas 57 S17 A), moved off the picture by spec 0265
+/* Spec 0259 item 9, moved off the picture by spec 0265
    (Decision 132 Q3 A, Canvas 63) -- a card the Lobby's deck check could not
    build: its picture greyed a little, "Not playable yet" in red at the end of
    its name line, and the deck's name line naming each one. */
@@ -301,7 +301,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Spec 0008 — the card size (Small is the size the grid had before). */
+/* The card size (Small is the size the grid had before). */
 .pa-card-grid[data-size="medium"] {
   grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
 }
@@ -312,7 +312,7 @@
 .pa-card-grid[data-size="large"] figcaption {
   font-size: var(--pa-size-md);
 }
-/* Spec 0137 -- the size switch in the Cards panel's top (.pa-choice, base.css). */
+/* The size switch in the Cards panel's top (.pa-choice, base.css). */
 .pa-size-switch {
   display: flex;
   gap: var(--space-6);
@@ -322,7 +322,7 @@
   color: var(--c-red-85);
 }
 
-/* On a phone the library folds while a deck is open (spec 0008). */
+/* On a phone the library folds while a deck is open. */
 .pa-library-fold {
   display: none;
   width: 36px;
@@ -447,7 +447,7 @@
   line-height: 1;
   color: var(--pa-muted);
 }
-/* Spec 0291 -- "Build a New Deck", first in the library, the panel's width. */
+/* "Build a New Deck", first in the library, the panel's width. */
 .pa-depot-build {
   display: grid;
   gap: var(--space-8);
@@ -476,7 +476,7 @@
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
-/* Spec 0140 (4) -- the owner's deck picture (320 px file, drawn at 160). */
+/* The owner's deck picture (320 px file, drawn at 160). */
 .pa-depot-pick-picture {
   display: block;
   width: 160px;

@@ -13,12 +13,11 @@ import net.barnflix.proxic.admin.asAdmin
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// Spec 0056 — "Update waiting", from the Admin page's Server tab; spec 0146
-// — "Update coming": the same switch also cancels the automatic hold for
+// "Update waiting", from the Admin page's Server tab; "Update coming": the same switch also cancels the automatic hold for
 // the release it is for (UpdateWaiting.set), and GET says what the hold
 // waits for (games AND rooms) and whether it is safe (UpdateDesk.view).
 //
-// GET says whether it is on and which games are still being played (who,
+//GET says whether it is on and which games are still being played (who,
 // and the turn when the board has said); POST {on} switches it. Both are
 // administrators only, and the switch is CSRF-checked like every admin
 // change (asAdmin). A switch that changed something is recorded.

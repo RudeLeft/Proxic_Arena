@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0101 -- outcomes: every survive status's badge and its look when used
+// Outcomes: every survive status's badge and its look when used
 // (combat Q6 v3, missed Q3 A), one grey crumble for anything that didn't
 // happen (combat Q5 A, missed Q5 A), printed combat abilities in combat
 // (combat Q1 A). The real Board, handed one board and then the next, as the
@@ -170,7 +170,7 @@ const hitOn = (target: string, amount: number, more: Record<string, unknown> = {
   hits: [{ source: "card:90", target: { object: target }, amount, ...more }],
 });
 
-describe("F-0101-C · the seven survive rows: shield up 0.15 s before the hit, a grey number, the badge", () => {
+describe("the seven survive rows: shield up 0.15 s before the hit, a grey number, the badge", () => {
   it("1 · regeneration: the green shield up before the blow, the badge bursts, a grey 3, no red −3", () => {
     const boa = card("card:5", 1, "River Boa", { shields: 1 });
     const view = render(draw([boa], { stack: [bolt(boa.id)] }));
@@ -355,7 +355,7 @@ describe("F-0101-C · the seven survive rows: shield up 0.15 s before the hit, a
   });
 });
 
-describe("F-0101-D · a countered ability crumbles: no glow, no spark; a resolved one still sparks", () => {
+describe("a countered ability crumbles: no glow, no spark; a resolved one still sparks", () => {
   const elves = card("card:20", 2, "Llanowar Elves");
   const pyro = card("card:21", 1, "Prodigal Pyromancer");
   const ping: StackView = {
@@ -455,11 +455,11 @@ const row = (id: string, seat: number, name: string, extra: Record<string, unkno
   ...extra,
 });
 
-// Spec 0178 (Decision 49 D1) replaces spec 0101 item 3's "in combat only":
+// Spec 0178 (the owner's choice) replaces spec 0101 item 3's "in combat only":
 // every combat ability wears its sigil all the time, printed or given, so a
 // printed deathtouch is there while attackers are chosen. Flying is a sigil
 // too (the gate's own example: Vampire Nighthawk, three sigils).
-describe("F-0101-E · printed combat abilities, all the time (spec 0178)", () => {
+describe("printed combat abilities, all the time", () => {
   const nighthawk = row("card:60", 2, "Vampire Nighthawk", {
     keywords: ["Flying", "Deathtouch", "Lifelink"],
     attacking: true,

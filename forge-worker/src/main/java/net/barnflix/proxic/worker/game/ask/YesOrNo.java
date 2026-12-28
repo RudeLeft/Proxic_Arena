@@ -32,7 +32,7 @@ final class YesOrNo {
      */
     public Object vote(SpellAbility sa, String prompt, List<Object> options,
             com.google.common.collect.ListMultimap<Object, Player> votes, Player forPlayer, boolean optional) {
-        // Spec 0243 (Decision 106, S7 A) -- whose vote it is: theirs, or with
+        // The owner's choice: whose vote it is: theirs, or with
         // Illusion of Choice another player's that this one chooses.
         seat.host.questionFacts.voteOf(sa, seat.seatOfPlayer(forPlayer), player.getView());
         try {
@@ -67,7 +67,7 @@ final class YesOrNo {
     }
 
     /**
-     * Heads or tails, and its relatives — P6-AM.
+     * Heads or tails, and its relatives.
      *
      * FORGE FLIPS THE COIN. This is only the call, and the
      * difference matters: the outcome is the engine's, so a
@@ -85,7 +85,7 @@ final class YesOrNo {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         labels.put("binary:yes", firstOf(kind));
         labels.put("binary:no", secondOf(kind));
-        // Phase 9 W-17 -- which kind, so only a coin call reads as one.
+        // Which kind, so only a coin call reads as one.
         String answer = seat.looking.arranged(MatchController.layout("binary", kind.name()), () ->
                 seat.askOne(
                         "chooseBinary",
@@ -161,18 +161,18 @@ final class YesOrNo {
      *                 a mandatory payment is not.
      */
     boolean askYesNo(String kind, String question, boolean fallback) {
-        // Spec 0113 (W1-254, W1-343..W1-346) -- Forge's question in our words, tidied.
+        // (W1-254, W1-343..W1-346) Forge's question in our words, tidied.
         String said = seat.host.cardNames.tidy(EngineWords.forgeWords(question));
         if ("chooseNumberForKeywordCost".equals(kind)) {
             // An "up to once" extra cost (Offspring, Casualty): the window
-            // reads its yes as the cost's own line (spec 0204), as before.
+            // reads its yes as the cost's own line, as before.
             return askYesNo(kind, new YesNoWords.Words(null, PlayLines.yesLabel(said), "No"), fallback);
         }
         return askYesNo(kind, YesNoWords.plain(said), fallback);
     }
 
     /**
-     * Spec 0221 (Phase 12 Decision 95 S7) -- a yes-or-no question in our
+     * The owner's choice: a yes-or-no question in our
      * words: [words]' title as the question's prompt (the window's title, so
      * the page never builds one from a label), its buttons' own words; the
      * yes and the no told by their roles (QuestionFacts#roleOf), not their words.
@@ -199,7 +199,7 @@ final class YesOrNo {
     }
 
     /**
-     * Use this optional trigger? — §6.105.
+     * Use this optional trigger?
      *
      * Forge's own short-circuit is ported first and it is not an
      * optimisation: a trigger that COSTS something can always be
@@ -213,16 +213,16 @@ final class YesOrNo {
             return true;
         }
         String card = CardNames.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
-        // Phase 9 W-04: the bubble shows the card asking, by name.
+        // The bubble shows the card asking, by name.
         seat.host.questionFacts.offerSubject(wrapper, player.getView());
-        // Spec 0172 (Decision 31, proposal 3c row 1) -- what the trigger does, in
+        // The owner's choice (proposal 3c row 1): what the trigger does, in
         // the card's words ("Boggart Shenanigans may deal 1 damage to target
         // player or planeswalker."): the window's line, and its title as the
         // action ("Deal 1 damage?"), the card in the WHO line.
         seat.host.questionFacts.offerEffect(Targets.triggerEffect(wrapper.getTrigger().toString(), card));
         return askYesNo(
                 "confirmTrigger",
-                // Spec 0221 (Decision 95 S7, proposal 3c row 1) -- our sentence for
+                // The owner's choice (proposal 3c row 1): our sentence for
                 // the kind, no possessive: the card is in the window's WHO line,
                 // and the page's title is the trigger's own action when it has
                 // one ("Deal 1 damage?").
@@ -255,7 +255,7 @@ final class YesOrNo {
             for (String option : options) {
                 labels.put("choice:" + labels.size(), option);
             }
-            // Spec 0236 (E16) -- the engine's words put plainly, as every yes/no question's are.
+            // The engine's words put plainly, as every yes/no question's are.
             String asked = EngineWords.forgeWords(message);
             try {
                 String choice =
@@ -275,7 +275,7 @@ final class YesOrNo {
                 return false;
             }
         }
-        // Spec 0221 (Decision 95 S7) -- our sentence for the ability's kind when there is one.
+        // The owner's choice: our sentence for the ability's kind when there is one.
         YesNoWords.Words ours = YesNoWords.forAction(sa, mode);
         if (ours != null) {
             return askYesNo("confirmAction", ours, false);
@@ -303,7 +303,7 @@ final class YesOrNo {
     }
 
     /**
-     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 4) -- a yes/no question
+     * (proposal 3d rule 4) a yes/no question
      * in the engine's own words: when none of our patterns rewrites it
      * (EngineWords#forgeWords leaves it as it is), it is recorded in the
      * worker's log with its kind and card. Returns [question] unchanged.
@@ -326,9 +326,9 @@ final class YesOrNo {
     public boolean confirmPayment(
             forge.game.cost.CostPart costPart, String question, SpellAbility sa) {
         if (seat.paying != null && seat.paying.asked(costPart)) {
-            return true; // spec 0243: agreed to with the rest of the cost
+            return true; // Agreed to with the rest of the cost
         }
-        // Spec 0221 -- a payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
+        // A payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
         return askYesNo("confirmPayment", YesNoWords.payment(seat.host.cardNames.tidy(EngineWords.forgeWords(
                 engineWords("confirmPayment", sa == null ? null : sa.getHostCard(), question)))), false);
     }

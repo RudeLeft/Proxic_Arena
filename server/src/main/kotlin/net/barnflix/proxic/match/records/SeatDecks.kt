@@ -32,14 +32,14 @@ internal fun MatchRecords.seatsFor(match: Match): List<WorkerSeat>? =
                 participant.displayName,
                 participant.seatNumber,
                 cards,
-                // Spec 0035 — every player follows the one stops rule.
+                // Every player follows the one stops rule.
                 stops = true,
             )
         }
     }
 
 /**
- * Seat → (card name → content hash) — §6.121, §6.126.
+ * Seat → (card name → content hash)
  *
  * The art each seat's OWN deck carries, which is what an
  * opponent ends up looking at when that seat plays a card.
@@ -76,7 +76,7 @@ private fun artOf(
                 buildMap {
                     while (rows.next()) {
                         put(rows.getString(1), rows.getString(2))
-                        // P6-BD -- and by the printing Forge resolved, which
+                        // And by the printing Forge resolved, which
                         // is what a snapshot names ("M10/242"), so two
                         // printings of one card keep their own pictures.
                         val set = rows.getString(3)
@@ -93,7 +93,7 @@ private fun artOf(
         }
 
 /**
- * Spec 0051 — each picture's art crop, by the picture's name (a front
+ * Each picture's art crop, by the picture's name (a front
  * face, a back face, a token), lowercase, under a prefix of its own: the
  * table shows it in a card's art window when the card wears that picture.
  */
@@ -111,7 +111,7 @@ private fun cropArtOf(
     }
 
 /**
- * Spec 0053 — a printing's own art crop, filed by the printing Forge built,
+ * A printing's own art crop, filed by the printing Forge built,
  * as [artOf] files its picture, so each Mountain's art window matches its
  * picture. The importer keeps it by the line's own printing
  * (`mountain [dd1-59]`); this finds the line and files it under
@@ -147,7 +147,7 @@ private fun printingCropsOf(
         }
 
 /**
- * §7.59 — the other faces' pictures (a back face, by its own name,
+ * The other faces' pictures (a back face, by its own name,
  * lowercase): what a card that has turned over shows. Filed under a
  * prefix of their own, so they never stand in for a front face.
  */
@@ -165,7 +165,7 @@ private fun faceArtOf(
     }
 
 /**
- * Spec 0022 — the token pictures a deck brought, by the token's front face
+ * The token pictures a deck brought, by the token's front face
  * name, lowercase, under a prefix of their own: they dress only tokens.
  */
 private fun tokenArtOf(

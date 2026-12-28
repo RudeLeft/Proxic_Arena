@@ -2,11 +2,11 @@ package net.barnflix.proxic.match.live
 
 // Each seat's play log.
 
-/** Spec 0064 — how many play log lines are kept per seat for a match. */
+/** How many play log lines are kept per seat for a match. */
 const val PLAY_LOG_KEPT = 2_000
 
 /**
- * Spec 0064 — each seat's play log for the match, as the worker wrote it
+ * Each seat's play log for the match, as the worker wrote it
  * for that seat (its `playLog` lines, each round's in that round's
  * snapshot). Kept so a refresh or a reconnect gets the whole log back: the
  * worker sends each line once. Per seat, and only ever sent to that seat's

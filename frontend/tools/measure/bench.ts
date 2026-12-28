@@ -1,4 +1,4 @@
-// The replayed table of the measuring kit (PHASE_11 P11-C1, C2, C5): a real
+// The replayed table of the measuring kit: a real
 // game page whose match socket is taken over once the game runs, so no
 // polling and no clicks fall in a measured stretch and the same boards come
 // in the same rhythm every run (the jumps tool's method). Shared by the
@@ -13,7 +13,7 @@ import { tap } from "./wire";
 
 /** Two players signed in, the deck shared, nothing left over. */
 export async function twoPlayers(browser: Browser, pkg: string, init = true, tapped = false) {
-  // P11-D2: the real game's pages go through a counting relay each, so the
+  // The real game's pages go through a counting relay each, so the
   // wire rows can say what crossed the wire as well as what the page read.
   const target = new URL(process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080");
   const taps = tapped ? [await tap(target), await tap(target)] : [];
@@ -39,8 +39,8 @@ export async function twoPlayers(browser: Browser, pkg: string, init = true, tap
 }
 
 /**
- * How long nothing that ends must stay still before [still] trusts it. Spec
- * 0194: a board just sent may not have started moving at the first look (the
+ * How long nothing that ends must stay still before [still] trusts it.
+ * A board just sent may not have started moving at the first look (the
  * page renders it a few hundred ms later on a big table), so one quiet look
  * is not enough -- the busy board's idle stretch used to begin before the
  * 100-a-side table's 1,700 leaving motes had even started.
@@ -75,7 +75,7 @@ export async function still(page: Page) {
 
 /**
  * The looping animations running on [page] (iterations Infinity), by name.
- * Spec 0194: an idle stretch is only idle if none runs but the ones the
+ * An idle stretch is only idle if none runs but the ones the
  * moment is meant to show (the busy board's flyers).
  */
 export async function loops(page: Page): Promise<string[]> {
@@ -99,7 +99,7 @@ export type State = Record<string, unknown> & {
 
 /**
  * [side] permanents a side (40: 16 Forests, 24 Grizzly Bears; two fifths
- * Forests at any size), made from the deck's own cards. P11-B2: with
+ * Forests at any size), made from the deck's own cards. With
  * [flyers], that many of each side's creatures fly.
  */
 export function bigTable(base: State, side = 40, flyers = 0): State {
@@ -145,7 +145,7 @@ export function bigTable(base: State, side = 40, flyers = 0): State {
       });
     }
   }
-  // Spec 0194: the host's turn and the host to act, whoever the real game
+  // The host's turn and the host to act, whoever the real game
   // let go first (takeOver tells the page the host is the one asked), so
   // every run measures the same screen.
   return {
@@ -215,8 +215,8 @@ export interface Bench {
 /**
  * Start a game on [host] and [guest] and take over the host page's match
  * socket once it runs: from then on only `send`'s boards reach the page,
- * and no question (DECISION_*, MATCH_ASKING) does. P11-C2: the boards go as
- * the server sends them (P11-D4): a whole board first, then only what
+ * and no question (DECISION_*, MATCH_ASKING) does. The boards go as
+ * the server sends them: a whole board first, then only what
  * changed (`DeltaStream`), so the page builds each on the one it holds;
  * [whole] sends every board whole.
  */
@@ -236,8 +236,8 @@ export async function takeOver(
     server.onMessage((m) => {
       if (typeof m === "string" && /"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
         if (takenOver) return;
-        // P11-D3: the whole board (its history rebuilt), so the replayed table is whole.
-        // P11-D4: a delta rebuilt too, and the page handed the whole board, so
+        // The whole board (its history rebuilt), so the replayed table is whole.
+        // A delta rebuilt too, and the page handed the whole board, so
         // the bench's boards (built from this one) meet no later delta.
         const text = wholeBoards.take(m);
         const message = JSON.parse(text) as Record<string, unknown> & { state: State };
@@ -250,7 +250,7 @@ export async function takeOver(
         typeof m === "string" &&
         (m.includes('"DECISION_') ||
           m.includes('"MATCH_ASKING"') ||
-          // P11-D6 (spec 0119): the real game's beat names the real game's boards.
+          // The real game's beat names the real game's boards.
           m.includes('"MATCH_BEAT"'))
       )
         return;
@@ -266,8 +266,8 @@ export async function takeOver(
   let rev = b.state.stateRevision + 1_000;
   let now = b.state;
   const stream = new DeltaStream();
-  // Spec 0194: the bench's own beat, as the server beats a quiet line
-  // (P11-D6, every 2 s), naming the board the bench sent last (so the page
+  // The bench's own beat, as the server beats a quiet line
+  // (every 2 s), naming the board the bench sent last (so the page
   // asks for nothing). Without it the page heard nothing for 5 s in an idle
   // stretch and said "Reconnecting to the game…" in the middle of it.
   const beat = setInterval(() => {
@@ -285,10 +285,10 @@ export async function takeOver(
     }
   }, 2_000);
   host.once("close", () => clearInterval(beat));
-  // Spec 0194: the host is the one asked, whoever the real game let go
+  // The host is the one asked, whoever the real game let go
   // first (bigTable makes it the host's turn too). Asked before the
   // take-over, the guest would stay "deciding" on the host's page, whose
-  // plate glow (Phase 9 W-25) then drew every frame of every stretch: the
+  // plate glow then drew every frame of every stretch: the
   // idle rows measured a coin flip, 0 layers or about 40.
   if (b.state.prioritySeat !== b.state.seat)
     client!.send(
@@ -322,7 +322,7 @@ export async function takeOver(
   };
 }
 
-// --- P11-C5: the repaint measure's moments, as boards ---------------------------------------
+// --- The repaint measure's moments, as boards ---------------------------------------
 
 /** A creature card for the hand, from the table's own bears. */
 export function handBears(s: State, n: number): Card[] {

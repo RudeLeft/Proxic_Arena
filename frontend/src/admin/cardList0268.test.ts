@@ -1,4 +1,4 @@
-// Spec 0268 (Canvas 73, Decision 144) -- the words of the Admin page's card
+// The owner's choice: the words of the Admin page's card
 // list line, in each state the canvas drew. Times are the viewer's own clock.
 
 import { describe, expect, it } from "vitest";

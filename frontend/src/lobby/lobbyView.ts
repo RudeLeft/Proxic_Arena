@@ -1,4 +1,4 @@
-// What the Lobby page decides — PHASE_07 §7.64, Amendments 9 and 11.
+// What the Lobby page decides.
 //
 // UI-free, like state.ts: the rules about who may be invited, how a
 // room's state reads and which room comes first are where a lobby is
@@ -25,7 +25,7 @@ type InviteControl =
   /** Your one invitation is out to this player. */
   | { kind: "invited" }
   /**
-   * Not now, with the reason for anybody who asks. Spec 0133 (review #3): a
+   * Not now, with the reason for anybody who asks. (review #3) a
    * player in a room or a game shows that [word] instead of a faded button;
    * a reason of your own (no free seat...) shows nothing.
    */
@@ -47,7 +47,7 @@ export function roomOf(rooms: DirectoryRoom[], userId: string): DirectoryRoom | 
 }
 
 /**
- * Everybody but you, online first, then by name (Amendment 11: offline
+ * Everybody but you, online first, then by name (offline
  * people are listed, greyed).
  */
 export function playerRows(lobby: LobbyState, me: string, now: number = Date.now()): PlayerRow[] {
@@ -77,7 +77,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
     else if (invited) where = `Invited to ${mine?.name ?? "your room"}`;
     else if (declined) where = "Declined your invitation";
     else if (inMyRoom) where = "In your room";
-    // Spec 0133: "Playing Late game", with the word "In a game" beside it.
+    // "Playing Late game", with the word "In a game" beside it.
     else if (seatedIn?.status === "IN_MATCH") where = `Playing ${seatedIn.name}`;
     else if (seatedIn) where = `In ${seatedIn.name}`;
     else where = "In the lobby";
@@ -98,7 +98,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
       control = { kind: "blocked", why: "You can send one invitation at a time" };
     else control = { kind: "invite", needsRoom: false };
 
-    // Spec 0009 — away, and where: "Away for 7 minutes · in the lobby".
+    // Away, and where: "Away for 7 minutes · in the lobby".
     // Owner 2026-11-21 (spec 0114 W2-023, option C): a row with an Invite
     // button has room for one line only, so it keeps the short form, "Away 7
     // min · in the lobby"; the seat and the chat keep the words.
@@ -121,7 +121,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
   );
 }
 
-/** Spec 0006 — a room's one status, in plain words. */
+/** A room's one status, in plain words. */
 export function roomStatus(room: DirectoryRoom): string {
   switch (room.status) {
     case "IN_MATCH":
@@ -151,7 +151,7 @@ export function goneTitle(reason: string, from: string | null): string {
   }
 }
 
-// --- the room list (spec 0016, owner R1-R4) -------------------------------------
+// --- the room list (owner R1-R4) -------------------------------------
 
 /** How a room's status line reads: its words and its colour. */
 interface RoomLine {
@@ -160,7 +160,7 @@ interface RoomLine {
 }
 
 /**
- * Spec 0016 R1/R2 — where somebody else's room stands, for everyone:
+ * Where somebody else's room stands, for everyone:
  * "One seat open", "Waiting on Pat's answer" (a held seat), "Choosing
  * decks", "Ready to start", "Starting…", "In a game".
  */
@@ -191,7 +191,7 @@ type RoomAction =
   | { kind: "ask" }
   | { kind: "none" };
 
-/** Spec 0016 R3 — Ask to join only into an open seat nobody holds, by somebody in no room and holding nothing. */
+/** Ask to join only into an open seat nobody holds, by somebody in no room and holding nothing. */
 export function roomAction(room: DirectoryRoom, lobby: LobbyState, me: string): RoomAction {
   if (lobby.invitation?.roomId === room.roomId) return { kind: "invited" };
   if (lobby.asking?.roomId === room.roomId) return { kind: "asked" };
@@ -202,7 +202,7 @@ export function roomAction(room: DirectoryRoom, lobby: LobbyState, me: string): 
 }
 
 /**
- * Spec 0016 R4 — most useful first: a room you are invited to or asked
+ * Most useful first: a room you are invited to or asked
  * into, then rooms with an open seat, then full rooms getting ready,
  * then rooms in a game; within each, the one closing soonest first.
  */
@@ -217,20 +217,20 @@ export function sortRooms(rooms: DirectoryRoom[], lobby: LobbyState): DirectoryR
   return [...rooms].sort((a, b) => group(a) - group(b) || clears(a) - clears(b));
 }
 
-/** Spec 0006 D3 — how soon a room closes, but only in its last 3 hours. */
+/** How soon a room closes, but only in its last 3 hours. */
 const CLOSES_SOON_MS = 3 * 3_600_000;
 
-/** Spec 0114: "one minute", "45 minutes". */
+/** "one minute", "45 minutes". */
 function minutesWords(minutes: number): string {
   return countWords(minutes, "minute");
 }
 
-/** Spec 0114: "an hour", "2 hours". */
+/** "an hour", "2 hours". */
 function hoursWords(hours: number): string {
   return hours === 1 ? "an hour" : countWords(hours, "hour");
 }
 
-/** Spec 0240 — an update will close the room before its own idle time does. */
+/** An update will close the room before its own idle time does. */
 export function updateClosesFirst(
   room: Pick<DirectoryRoom, "clearsAt" | "updateClosesAt">,
 ): room is { clearsAt: string | null; updateClosesAt: string } {
@@ -249,7 +249,7 @@ export function closesSoon(clearsAt: string | null, now: number): string | null 
   return `Closes in ${hours >= 1 ? hoursWords(hours) : minutesWords(minutes)}`;
 }
 
-// --- online, away, offline (spec 0009) -----------------------------------------
+// --- online, away, offline -----------------------------------------
 
 export type PresenceKind = "online" | "away" | "offline";
 
@@ -266,7 +266,7 @@ export function agoText(at: string, now: number): string {
 
 /**
  * Online, away or offline, and how to say it: "Away for 7 minutes",
- * "Last seen 2 hours ago" (spec 0144: one wording on every page), or just
+ * "Last seen 2 hours ago" (one wording on every page), or just
  * "Offline" when nothing says when.
  */
 export function statusOf(
@@ -290,7 +290,7 @@ export function statusOf(
 }
 
 /**
- * Spec 0133, 0144 — an offline player's line in the Players list: "Last seen
+ * An offline player's line in the Players list: "Last seen
  * yesterday", from the `lastSeenAt` PLAYERS already carries; "Offline" when
  * nothing says when.
  */
@@ -331,13 +331,13 @@ export function presenceOf(
   };
 }
 
-/** Spec 0158 (look A) -- the chat's pictures, smaller than a list's: XS (spec 0168). */
+/** (look A) the chat's pictures, smaller than a list's: XS. */
 export const CHAT_FACE = PICTURE_XS;
 
-/** Spec 0011 — a place in the Hall of Champions: 1st, 2nd, 3rd or dead last. */
+/** A place in the Hall of Champions: 1st, 2nd, 3rd or dead last. */
 export type Rank = 1 | 2 | 3 | "last";
 
-/** The ring a player's picture wears in the lobby, if any (spec 0011, C4). */
+/** The ring a player's picture wears in the lobby, if any. */
 export function rankOf(lobby: LobbyState, userId: string): Rank | undefined {
   const standings = lobby.standings;
   if (!standings) return undefined;
@@ -346,15 +346,15 @@ export function rankOf(lobby: LobbyState, userId: string): Rank | undefined {
   return standings.last?.userId === userId ? "last" : undefined;
 }
 
-/** Spec 0019 F1 — whether [userId] holds the Champion's Belt. */
+/** Whether [userId] holds the Champion's Belt. */
 export function holdsBelt(lobby: LobbyState, userId: string | null | undefined): boolean {
   return !!userId && lobby.standings?.belt === userId;
 }
 
 /**
- * Spec 0006 — a player's avatar, from the account list; null is the default.
+ * A player's avatar, from the account list; null is the default.
  *
- * P11-E2 — until the lobby connection has said who [userId] is, the name
+ * Until the lobby connection has said who [userId] is, the name
  * the page's own data carried (knownAvatars.ts), so the face is right the
  * moment the row is drawn. Once the socket's lists name them, they win.
  */
@@ -365,14 +365,14 @@ export function avatarOf(lobby: LobbyState, userId: string): string | null {
   // Once the list has come, somebody not on it (a disabled account) is the
   // default face, as before: the list is the truth.
   if (lobby.players.length > 0) return null;
-  // P11-E5 -- before the list, a room seat's own data says it (a freshly
+  // Before the list, a room seat's own data says it (a freshly
   // opened room's other seat no longer starts on the default face).
   const seat = lobby.room?.members.find((m) => m.userId === userId);
   if (seat?.avatar !== undefined) return seat.avatar;
   return knownAvatar(userId) ?? null;
 }
 
-// --- chat (spec 0007) ---------------------------------------------------------
+// --- chat ---------------------------------------------------------
 
 /** One thing in the chat log: the "New" divider, or a run of lines. */
 type ChatItem =
@@ -388,7 +388,7 @@ type ChatItem =
 
 /**
  * The chat as it is drawn: lines from one person in a row share one run
- * (name, time and avatar once; spec 0158: no bubbles); "New" goes before [newBefore].
+ * (name, time and avatar once; no bubbles); "New" goes before [newBefore].
  */
 export function chatItems(chat: ChatLine[], newBefore: string | null): ChatItem[] {
   const items: ChatItem[] = [];
@@ -412,8 +412,8 @@ export function chatItems(chat: ChatLine[], newBefore: string | null): ChatItem[
 }
 
 /**
- * Spec 0007 — the lines from others after [seenId]: unread. All of them when it is gone.
- * Spec 0158 — never the kept history a page was sent when it connected (it was there
+ * The lines from others after [seenId]: unread. All of them when it is gone.
+ * Never the kept history a page was sent when it connected (it was there
  * before you came), nor a line deleted before you read it.
  */
 export function unreadAfter(

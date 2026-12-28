@@ -70,7 +70,7 @@ export const COUNT_LOOK: Record<string, CountLook> = {
       <path d="M-10 -6 H10 V-2.4 A2.4 2.4 0 0 0 10 2.4 V6 H-10 V2.4 A2.4 2.4 0 0 0 -10 -2.4 Z M-3 -6 V6" />
     ),
   },
-  // Amendment 1 -- the Ring's temptations: a gold ring.
+  // The Ring's temptations: a gold ring.
   ring: {
     col: COLOUR.gold83,
     face: COLOUR.gold6,
@@ -81,7 +81,7 @@ export const COUNT_LOOK: Record<string, CountLook> = {
       />
     ),
   },
-  // Amendment 1 -- the city's blessing: a gold city.
+  // The city's blessing: a gold city.
   blessing: {
     col: COLOUR.gold83,
     face: COLOUR.gold6,
@@ -104,10 +104,10 @@ export function countKind(name: string): string {
 }
 
 /** Spec 0077's pace: a point every 90 ms, never more than 0.9 s for the whole change. */
-export const COUNT_POINT_MS = T[90]; // not paced: a wait (spec 0106)
-export const COUNT_CHANGE_MAX_MS = 900; // not paced: a limit (spec 0106)
+export const COUNT_POINT_MS = T[90]; // not paced: a wait
+export const COUNT_CHANGE_MAX_MS = 900; // not paced: a limit
 /** The +N/-N pill's rise (the canvas's 1.1 s). */
-export const COUNT_PILL_MS = T[1100]; // not paced: a wait (spec 0106)
+export const COUNT_PILL_MS = T[1100]; // not paced: a wait
 /** The ms between two points of a change of [amount]. */
 export function countStepMs(amount: number): number {
   const a = Math.abs(amount);
@@ -275,7 +275,7 @@ function MapDrawing({ plan }: { plan: MapLayout }) {
 }
 
 /**
- * Spec 0086 (8) -- the dungeon's tile: a small map card, its rooms as dots by
+ * The dungeon's tile: a small map card, its rooms as dots by
  * level, the venture marker gold. When the marker's room changes, the map lifts
  * toward the table, the marker steps along to the new room and the map settles
  * back. [rooms] empty: the ones completed, every room lit.
@@ -292,7 +292,7 @@ export function DungeonMap({
   const here = rooms.findIndex((r) => r.here);
   const was = useRef(here);
   const [stepping, setStepping] = useState(false);
-  // Spec 0170 (Standard 1, move 2) -- while it steps, the map is drawn in the
+  // (Standard 1, move 2) while it steps, the map is drawn in the
   // pop-out layer (PopOut.tsx) over the cards and the stack, where a span of
   // its size holds its place in the row. The step's animations start once it
   // is there (the move re-mounts it).
@@ -371,7 +371,7 @@ export function DungeonMap({
   );
 }
 
-/** Spec 0086 (8) -- a completed dungeon's picture in the report window: a map, every room lit. */
+/** A completed dungeon's picture in the report window: a map, every room lit. */
 export function DungeonPicture() {
   return (
     <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="gs-map-picture">

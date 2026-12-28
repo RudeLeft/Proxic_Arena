@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0090 -- speed checks for Phase 10's animations: the bench's scenes
-// (F-0090-A, their shapes; the timings are e2e/bench-scenes.spec.ts), the
-// cheaper glow (F-0090-B: a soft layer beside the card whose opacity alone
-// animates, following the card's own movements), calmer flyers (F-0090-C:
-// in step above 12, paused while the tab is hidden). The real Board.
+// Speed checks for Phase 10's animations: the bench's scenes
+// (their shapes; the timings are e2e/bench-scenes.spec.ts), the
+// cheaper glow (a soft layer beside the card whose opacity alone
+// animates, following the card's own movements), calmer flyers (in step above 12, paused while the tab is hidden). The real Board.
 
 import { act, render } from "@testing-library/react";
 import { withLookTokens } from "../look/lookTokens";
@@ -93,9 +92,9 @@ const breathOf = (c: ParentNode, id: string) => {
   return next?.classList.contains("bf-breath") ? next : null;
 };
 
-// --- F-0090-A: the bench's scenes ------------------------------------------------------------------
+// --- the bench's scenes ------------------------------------------------------------------
 
-describe("F-0090-A · the speed test's Phase 10 moments", () => {
+describe("the speed test's Phase 10 moments", () => {
   it("every scene is there, with a budget, and records over its whole moment", () => {
     expect([...SCENES]).toEqual([
       "wipe",
@@ -170,7 +169,7 @@ describe("F-0090-A · the speed test's Phase 10 moments", () => {
     const counts = storm.steps.map((step) => step.board.copying?.[0]?.count ?? 1);
     expect(Math.max(...counts)).toBe(STORM_COPIES);
     expect(storm.steps.some((step) => step.board.stack?.[0]?.count === STORM_COPIES)).toBe(true);
-    // The reports: each new one gathers the older ones (spec 0258 item 23: the last 10 in the column).
+    // The reports: each new one gathers the older ones (the last 10 in the column).
     const reports = benchScene("reports")!;
     expect(reports.steps).toHaveLength(REPORTS);
     expect(reports.steps.map((step) => step.board.reports?.gathered?.length ?? 0)).toEqual([
@@ -179,9 +178,9 @@ describe("F-0090-A · the speed test's Phase 10 moments", () => {
   });
 });
 
-// --- F-0090-B: the glow, a soft layer ---------------------------------------------------------------
+// --- the glow, a soft layer ---------------------------------------------------------------
 
-describe("F-0090-B · the glow is a soft layer whose opacity alone animates", () => {
+describe("the glow is a soft layer whose opacity alone animates", () => {
   const css = withLookTokens(gameText("game.css"));
   const keyframes = (name: string) =>
     new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? null;
@@ -204,7 +203,7 @@ describe("F-0090-B · the glow is a soft layer whose opacity alone animates", ()
       css.split("}").find((block) => block.includes(`animation-name: ${name};`)) ?? "";
     const dim = rule("gs-breathe-dim");
     const bright = rule("gs-breathe-bright");
-    // Spec 0171: the same colours, named from the list (colours.ts).
+    // The same colours, named from the list (colours.ts).
     expect(dim).toContain("0 0 0 1.5px rgb(var(--c-gold-80b-rgb) / 85%)");
     expect(dim).toContain("0 0 6px 1px rgb(var(--c-gold-85b-rgb) / 35%)");
     expect(bright).toContain("0 0 0 1.5px var(--c-gold-88c)");
@@ -388,13 +387,13 @@ describe("F-0090-B · the glow is a soft layer whose opacity alone animates", ()
   });
 });
 
-// --- F-0090-C: calmer flyers ------------------------------------------------------------------------
+// --- calmer flyers ------------------------------------------------------------------------
 
-describe("F-0090-C · flyers in step above 12, still while the tab is hidden", () => {
+describe("flyers in step above 12, still while the tab is hidden", () => {
   const delays = (c: ParentNode) =>
     [...c.querySelectorAll<HTMLElement>(".bf-flight.bf-fly")].map((el) => el.style.animationDelay);
 
-  it("each its own point in the bob; a 13th leaves the others' clocks as they are (spec 0256)", () => {
+  it("each its own point in the bob; a 13th leaves the others' clocks as they are", () => {
     const view = render(draw(flyers(FLY_SYNC_AT)));
     const own = delays(view.container);
     expect(own).toHaveLength(FLY_SYNC_AT);

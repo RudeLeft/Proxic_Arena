@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0176 (Phase 12 Standard 4, the rest; Decisions 36, 37, 40, 41, 53) on the
+// Spec 0176 (the rest; the owner's choice) on the
 // real game screen (its socket replaced, handed the questions the worker
 // sends; harness as fixes0175screen's).
 //
-// F-0176-A  a wrong click: the card shakes, then the game's reason at it; the
+// a wrong click: the card shakes, then the game's reason at it; the
 //           picks so far are kept and nothing is answered.
-// F-0176-B  a chosen target clicked again sends its take-back.
-// F-0176-C  Enter presses the window's gold button, Esc its decline or the
+// a chosen target clicked again sends its take-back.
+// Enter presses the window's gold button, Esc its decline or the
 //           act button's Cancel; no number keys.
-// F-0176-D  a "may" asked once, as it resolves, named for the effect.
-// F-0176-G  attackers selected wear the gem, keeping combat's own ring.
+// a "may" asked once, as it resolves, named for the effect.
+// attackers selected wear the gem, keeping combat's own ring.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -193,7 +193,7 @@ const electrolyze = (chosen: string[], options: Record<string, unknown>[]) => ({
 });
 const hexproof = "Hexproof: your spells and abilities can't target it.";
 
-describe("F-0176-A · a wrong click shakes, then says why (Decision 40)", () => {
+describe("a wrong click shakes, then says why", () => {
   it("a card the target can't be: a shake and the game's reason; the pick so far kept", () => {
     const c = open();
     send(board());
@@ -227,7 +227,7 @@ describe("F-0176-A · a wrong click shakes, then says why (Decision 40)", () => 
     expect(c.querySelector("[data-wrong-note]")).toBeNull();
   });
 
-  it("no reason from the game: your own move's words (spec 0189, Decision 59), still a shake", () => {
+  it("no reason from the game: your own move's words, still a shake", () => {
     const c = open();
     send(board());
     ask(
@@ -251,7 +251,7 @@ describe("F-0176-A · a wrong click shakes, then says why (Decision 40)", () => 
   });
 });
 
-describe("F-0176-B · a chosen target clicked again is taken back (Decision 36)", () => {
+describe("a chosen target clicked again is taken back", () => {
   it("Hill Giant chosen for Electrolyze: a second click sends its take-back", () => {
     const c = open();
     send(board());
@@ -270,7 +270,7 @@ describe("F-0176-B · a chosen target clicked again is taken back (Decision 36)"
   });
 });
 
-describe("F-0176-C · Enter and Esc, no number keys (Decision 41)", () => {
+describe("Enter and Esc, no number keys", () => {
   it("Enter presses the lit gold Done; a number key does nothing", () => {
     open();
     send(board());
@@ -419,7 +419,7 @@ describe('F-0176-D · a "may" is asked once, as it resolves, named for the effec
   });
 });
 
-describe("F-0176-G · attackers selected wear the gem, combat keeps its ring", () => {
+describe("attackers selected wear the gem, combat keeps its ring", () => {
   it("two creatures selected to attack: gems 1 and 2, no gold edge, no check seal", () => {
     const c = open();
     send(state({ phase: "COMBAT_DECLARE_ATTACKERS", battlefield: [giant, goblin, bears] }));

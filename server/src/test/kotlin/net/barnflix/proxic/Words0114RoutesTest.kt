@@ -33,9 +33,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0114 -- the server's sentences a player reads from its routes, as
- * the pages show them word for word (F-0114-A), and `/api/version`'s
- * engine fields for an administrator only (F-0114-C). Codes unchanged
+ * The server's sentences a player reads from its routes, as
+ * the pages show them word for word, and `/api/version`'s
+ * engine fields for an administrator only. Codes unchanged
  * (PROTO-006).
  */
 class Words0114RoutesTest {
@@ -102,7 +102,7 @@ class Words0114RoutesTest {
     private val engineFields = listOf("forgeRelease", "forgeCommit", "javaVersion")
 
     @Test
-    fun `F-0114-C a player's version has no engine fields, an administrator's has them`() =
+    fun `a player's version has no engine fields, an administrator's has them`() =
         testApplication {
             application { module(config()) }
             val player = getAs(session("Pat"), "/api/version").body()

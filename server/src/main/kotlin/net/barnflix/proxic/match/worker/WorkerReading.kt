@@ -3,7 +3,7 @@ package net.barnflix.proxic.match.worker
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** Spec 0236 -- the messages a game can't go on without (MatchWorker.lostFrame). */
+/** The messages a game can't go on without (MatchWorker.lostFrame). */
 internal val NEEDED = setOf("DECISION_REQUEST", "GAME_ENDED", "GAME_STARTED")
 
 /** The messages that become an event each ([readEvent]). */
@@ -31,11 +31,11 @@ internal fun readEvent(
 
         "DECISION_OPTIONS" -> readOptionsFrame(frame)
 
-        // A board for one seat, or (AMENDMENT 13) a step for everyone.
+        // A board for one seat, or a step for everyone.
         else -> readState(frame)
     }
 
-/** §6.40 — one seat's view, carried through unchanged. */
+/** One seat's view, carried through unchanged. */
 private fun readState(frame: JsonObject): WorkerEvent? =
     if (frame["type"]?.jsonPrimitive?.content == "MATCH_STEP") {
         (frame["state"] as? JsonObject)?.let { WorkerEvent.Step(it) }

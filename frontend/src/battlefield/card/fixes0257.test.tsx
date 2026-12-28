@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// Spec 0257 (Phase 12 Decision 124, Canvas 56) -- no "+N more": what is
+// The owner's choice: no "+N more": what is
 // folded away is named. Each test reads what the player sees, and each fails
 // on 1.116.0's code.
 //
-// F-0257-A  the plate's "See all" names the marks behind it (plate0250.test.tsx).
-// F-0257-B  a card's folded marks: a "…" mark, no number; pointing says
+// the plate's "See all" names the marks behind it (plate0250.test.tsx).
+// a card's folded marks: a "…" mark, no number; pointing says
 //           "Also on this card" and names each.
-// F-0257-C  the other-abilities mark's note is titled "Other abilities".
-// F-0257-D  the pile fan's last card says "Open pile"; pointing says "Also
+// the other-abilities mark's note is titled "Other abilities".
+// the pile fan's last card says "Open pile"; pointing says "Also
 //           playable" and names each card behind it, a face-down one as
 //           "A face-down card" (fixes0106screen.test.tsx, both seats' views).
-// F-0257-E  notices past the three shown: one line, "Waiting: ...", naming each.
-// F-0257-F  the Voice Chat box's strip says "See all 11" (voice0155.test.tsx).
+// notices past the three shown: one line, "Waiting: ...", naming each.
+// the Voice Chat box's strip says "See all 11" (voice0155.test.tsx).
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -40,7 +40,7 @@ function withHolder() {
   holder.className = "gs-popouts";
 }
 
-describe("F-0257-B · a card's folded marks", () => {
+describe("a card's folded marks", () => {
   it('a "…" mark with no number; its note is "Also on this card" and names each', () => {
     withHolder();
     const c = render(
@@ -63,7 +63,7 @@ describe("F-0257-B · a card's folded marks", () => {
   });
 });
 
-describe("F-0257-C · the other-abilities mark", () => {
+describe("the other-abilities mark", () => {
   it('its note is titled "Other abilities", the list under it', () => {
     withHolder();
     const c = render(
@@ -73,7 +73,7 @@ describe("F-0257-C · the other-abilities mark", () => {
   });
 });
 
-describe("F-0257-E · notices waiting past the three shown", () => {
+describe("notices waiting past the three shown", () => {
   const notice = (title: string): Notice => ({
     key: title,
     tone: "gold",

@@ -11,7 +11,7 @@ import { Titled } from "../windows/Titled";
 import { Coin } from "./plateIcons";
 
 /**
- * P11-D6 (spec 0119, owner decision 5 Q3 A) -- the act button while the table
+ * The owner's choice: the act button while the table
  * catches up: "Catching up… / Tap to skip", a fast-forward sign with a gold
  * ring turning round it, a thin gold bar filling (canvas catchup-1119.html,
  * "Q3" option A). The button itself skips, as a click on the table does.
@@ -42,7 +42,7 @@ export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () 
   );
 }
 
-/** Spec 0120 (canvas "Q1", 5.2 s) -- a move tried while paused: the card's little shake. */
+/** (canvas "Q1", 5.2 s) a move tried while paused: the card's little shake. */
 export const PAUSE_SHAKE_MS = T[360]; // not paced: a reply to a click
 export const PAUSE_SHAKE_FRAMES: Keyframe[] = [
   { transform: "translateX(0)" },
@@ -52,14 +52,14 @@ export const PAUSE_SHAKE_FRAMES: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-/** Spec 0058, item 5 -- how long the act button holds its last state when nothing is asked. */
-export const STEADY_MS = T[400]; // not paced: a wait (spec 0106)
-/** Spec 0058, item 5 -- while triggers go on the stack, the gaps between their questions. */
-export const PLACING_QUIET_MS = T[1500]; // not paced: a wait (spec 0106)
+/** How long the act button holds its last state when nothing is asked. */
+export const STEADY_MS = T[400]; // not paced: a wait
+/** While triggers go on the stack, the gaps between their questions. */
+export const PLACING_QUIET_MS = T[1500]; // not paced: a wait
 const PLACING_KINDS = new Set(["chooseTargetsFor", "confirmTrigger", "chooseModeForAbility"]);
 
 /**
- * Spec 0058, item 5 -- a question asked while the game puts triggers on the
+ * A question asked while the game puts triggers on the
  * stack: their order, or a trigger's target, "use it?" or mode (each is
  * chosen as it goes on the stack, rule 603.3d).
  */
@@ -70,7 +70,7 @@ export function placingTriggers(decision: Decision | null): boolean {
 }
 
 /**
- * Spec 0058, item 5 -- the act button, steady. Each trigger going on the
+ * The act button, steady. Each trigger going on the
  * stack is its own question; between them nothing is asked for a moment,
  * and the button cycled through several labels in a second and a half.
  * So: while [placing] (a trigger question the page answers itself), and in
@@ -124,8 +124,8 @@ export function useSteadyAct(
 }
 
 /**
- * Spec 0058, item 5 -- the act button held as it was, not clickable (between
- * questions; spec 0255: while List choices is open, greyed).
+ * The act button held as it was, not clickable (between
+ * questions; while List choices is open, greyed).
  */
 export function HeldAct({ children }: { children: ReactNode }) {
   return (
@@ -137,7 +137,7 @@ export function HeldAct({ children }: { children: ReactNode }) {
 }
 
 /**
- * Spec 0255 (Decision 122) -- the quiet act button: whose move it is ("Pat's
+ * The owner's choice: the quiet act button: whose move it is ("Pat's
  * move", "Your move", "One moment"), the short line under it, and its note.
  * Not clickable. Plain letters (W-25); [caps] for "One moment" while
  * triggers go on the stack.
@@ -162,7 +162,7 @@ export function QuietAct({
       <Coin emblem={emblem} />
       <span className="gs-act-text">
         <span className={caps ? "gs-waiting-word" : "gs-waiting-name"}>{words.word}</span>
-        {/* Spec 0264 item 4 -- a window's cost on this line is drawn as mana symbols. */}
+        {/* A window's cost on this line is drawn as mana symbols. */}
         {words.sub && (
           <span className="gs-waiting-sub">
             <ManaText text={words.sub} />
@@ -174,7 +174,7 @@ export function QuietAct({
 }
 
 /**
- * Spec 0061, item 3 (owner's way "a") -- the act button while discarding to
+ * (owner's way "a") the act button while discarding to
  * hand size: grey until the cards are picked ("Discard one · Click a card to
  * pick it"), then red and naming them ("Discard Elvish Warrior"); only it
  * discards.

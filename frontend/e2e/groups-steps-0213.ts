@@ -1,4 +1,4 @@
-// Spec 0213 (Phase 12 Decision 87) -- the shots recipes' own steps in the real game
+// The owner's choice: the shots recipes' own steps in the real game
 // (groups-driver.ts loads this by name for PROXIC_GROUP_BATCH=0213; recipes in
 // scripts/card-groups/recipes/groups-0213.json, deck protocol/fixtures/groups-0213). Local shots
 // only: no Lab half (the marks' machine proof is Lasting0213Test and fixes0213.test.tsx).

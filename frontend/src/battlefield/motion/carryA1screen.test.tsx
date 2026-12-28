@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// P11-A1 (spec 0119, F-0119-E) -- moves lost while a spell is held up to be
+// Moves lost while a spell is held up to be
 // shown. Bob's spell is held on Alice's table (THEIR_SPELL_HOLD_MS); boards
 // that arrive meanwhile are never drawn, and the board drawn after the hold
 // now carries their moves (carry.ts movesCarried): a creature that died
@@ -39,7 +39,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen, THEIR_SPELL_HOLD_MS } = await import("../GameScreen");
 
 type Recorded = {
@@ -237,7 +237,7 @@ function piles() {
 const ghost = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`[data-ghost-of="${id}"]`);
 
-describe("F-0119-E · P11-A1: moves skipped during the spell hold are carried onto the board drawn", () => {
+describe("moves skipped during the spell hold are carried onto the board drawn", () => {
   it("the Agent that died inside the hold leaves with its own death (a ghost to the graveyard), no pop", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const { c } = play(view.container);

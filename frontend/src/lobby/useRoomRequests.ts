@@ -27,7 +27,7 @@ export function useRoomRequests(
   const [needRoomFor, setNeedRoomFor] = useState<PlayerRow | null>(null);
 
   /**
-   * A refusal is said as a notice card, top right (spec 0016, 9; spec
+   * A refusal is said as a notice card, top right (9; spec
    * 0050 made the top bar's notices cards). A new request
    * clears the last refusal, never news about a match.
    */
@@ -44,7 +44,7 @@ export function useRoomRequests(
     [setLobby],
   );
 
-  /** One place where every room call reports its refusal (§5.73: adopt, never predict). */
+  /** One place where every room call reports its refusal (adopt, never predict). */
   const run = useCallback(
     async (call: () => Promise<RoomResult>) => {
       setBusy(true);
@@ -98,7 +98,7 @@ export function useRoomRequests(
   );
 
   /**
-   * §7.64 — Start match is ONE button. The server still freezes and
+   * Start match is ONE button. The server still freezes and
    * validates (prepare) and then claims (launch), as Phases 5 and 6
    * require; the player sees one step and is told what the wait is
    * for. If the launch is refused, the preparation is undone so the
@@ -106,7 +106,7 @@ export function useRoomRequests(
    */
   const startMatch = useCallback(async () => {
     if (!room) return;
-    // P11-E6: nothing more fetched ahead while the server starts the game
+    // Nothing more fetched ahead while the server starts the game
     // (it would share a slow link with the start's own requests).
     gameStarting();
     setStarting(true);

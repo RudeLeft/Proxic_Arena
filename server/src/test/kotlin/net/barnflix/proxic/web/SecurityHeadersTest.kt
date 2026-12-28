@@ -13,7 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Security headers and CSP — PHASE_03 §3.99–§3.100.
+ * Security headers and CSP.
  *
  * The failure these guard against is quiet: a header that stops being
  * sent is invisible until something exploits its absence. So these
@@ -60,7 +60,7 @@ class SecurityHeadersTest {
     }
 
     /**
-     * §3.99 — every response, not just the HTML page.
+     * Every response, not just the HTML page.
      *
      * An API response is the one most likely to be fetched, framed or
      * sniffed, and a static asset is the one most likely to be served
@@ -105,7 +105,7 @@ class SecurityHeadersTest {
         }
 
     /**
-     * §3.100 — the relaxations are deliberate and bounded.
+     * The relaxations are deliberate and bounded.
      *
      * Each assertion here is a decision recorded as a test: widening
      * the policy to 'unsafe-eval', inline script or a remote origin
@@ -124,7 +124,7 @@ class SecurityHeadersTest {
         // make the whole policy decorative.
         assertFalse(policy.contains("script-src 'self' 'unsafe-inline'"), policy)
         assertFalse(policy.contains("unsafe-eval"), policy)
-        // Spec 0260: the drawing engine's blob workers went with it; no worker runs.
+        // The drawing engine's blob workers went with it; no worker runs.
         assertFalse(policy.contains("worker-src"), policy)
         assertTrue(policy.contains("object-src 'none'"), policy)
         assertTrue(policy.contains("frame-ancestors 'none'"), policy)
@@ -138,7 +138,7 @@ class SecurityHeadersTest {
     }
 
     /**
-     * §3.99 — Cloudflare's behaviour is preserved.
+     * Cloudflare's behaviour is preserved.
      *
      * The tunnel terminates TLS and owns HSTS. Sending our own HSTS
      * from behind it would either duplicate Cloudflare's or, worse,

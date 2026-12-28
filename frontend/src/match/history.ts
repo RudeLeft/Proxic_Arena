@@ -1,5 +1,5 @@
 /**
- * P11-D3 (2026-11-22) -- history sent once.
+ * History sent once.
  *
  * A board's history lists (`payments` and `rolls`: "the last N" as the
  * worker keeps them; `notices` too until 2026-12-07, always empty since

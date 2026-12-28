@@ -1,4 +1,4 @@
-// The lobby, as DATA — PHASE_05 §5.66–§5.70, AMENDMENTS 1–4: what the page
+// The lobby, as DATA §5.66–§5.70, AMENDMENTS 1–4: what the page
 // holds of it, and what it holds before the server has said anything.
 //
 // UI-free on purpose, like status.ts and decks.ts. Everything that
@@ -10,18 +10,18 @@
 // One rule runs through them all and is worth stating before
 // any of the types: THE SERVER IS THE ROOM. The page never
 // computes a room, never edits one locally and never predicts what
-// a click will do (§5.73). It sends a request, and it renders the
+// a click will do. It sends a request, and it renders the
 // ROOM message that comes back. Optimistic local updates are how a
 // lobby ends up showing two different truths to two players.
 
 export interface PresenceUser {
   userId: string;
   displayName: string;
-  /** Spec 0006 — "avatar-07", or absent for the default picture. */
+  /** "avatar-07", or absent for the default picture. */
   avatar?: string | null;
-  /** Spec 0009 — since when they have been away; absent while active. */
+  /** Since when they have been away; absent while active. */
   awaySince?: string;
-  /** Spec 0009 — their last activity, for "last seen" while offline. */
+  /** Their last activity, for "last seen" while offline. */
   lastSeenAt?: string;
 }
 
@@ -33,16 +33,16 @@ export interface ChatLine {
   text: string;
   sentAt: string;
   /**
-   * Spec 0007 — reactions: emoji to the user ids who put it there.
-   * Kept with the line (spec 0158); absent until somebody reacts.
+   * Reactions: emoji to the user ids who put it there.
+   * Kept with the line; absent until somebody reacts.
    */
   reactions?: Record<string, string[]>;
-  /** Spec 0158 — when its author last changed the words; absent if never. */
+  /** When its author last changed the words; absent if never. */
   editedAt?: string;
-  /** Spec 0158 — deleted: "Message deleted" under the name; [text] is empty. */
+  /** Deleted: "Message deleted" under the name; [text] is empty. */
   deleted?: boolean;
   /**
-   * Spec 0158 — came with the kept history when the page connected, from
+   * Came with the kept history when the page connected, from
    * before this page was here: never "new", never counted unread.
    */
   old?: boolean;
@@ -55,9 +55,9 @@ export interface RoomMemberView {
   ready: boolean;
   isHost: boolean;
   /**
-   * §5.46 — what the table knows: that this seat has chosen.
+   * What the table knows: that this seat has chosen.
    *
-   * The two below are present only on YOUR OWN seat (§5.47). An
+   * The two below are present only on YOUR OWN seat. An
    * opponent's deck name is not the lobby's to show, and the
    * server does not send it.
    */
@@ -65,7 +65,7 @@ export interface RoomMemberView {
   selectedDeckId: string | null;
   selectedDeckName: string | null;
   /**
-   * P11-E5 -- the seat's avatar, as the room data says it: a name, or null
+   * The seat's avatar, as the room data says it: a name, or null
    * for the default face (also a disabled account's); absent when the
    * server did not say (lobbyView.ts `avatarOf` then asks elsewhere).
    */
@@ -74,7 +74,7 @@ export interface RoomMemberView {
 
 export interface RoomView {
   roomId: string;
-  /** PHASE_07 Amendment 9 — the host's name for it, or "<host>'s room". */
+  /** The host's name for it, or "<host>'s room". */
   name: string;
   hostUserId: string;
   presetId: string;
@@ -87,12 +87,12 @@ export interface RoomView {
 
 export interface Invitation {
   roomId: string;
-  /** PHASE_07 Amendment 9 — which room, by the name the list shows. */
+  /** Which room, by the name the list shows. */
   roomName: string;
   from: PresenceUser;
 }
 
-/** One seat on the room list — PHASE_07 §7.64: who and ready, never a deck. */
+/** One seat on the room list: who and ready, never a deck. */
 export interface DirectorySeat {
   seatNumber: number;
   userId: string;
@@ -101,7 +101,7 @@ export interface DirectorySeat {
   isHost: boolean;
 }
 
-/** One room on the list everybody sees — PHASE_07 §7.64. */
+/** One room on the list everybody sees */
 export interface DirectoryRoom {
   roomId: string;
   name: string;
@@ -110,25 +110,25 @@ export interface DirectoryRoom {
   status: string;
   desiredPlayerCount: number;
   seats: DirectorySeat[];
-  /** When it closes if nothing happens (spec 0054); null during a match. */
+  /** When it closes if nothing happens; null during a match. */
   clearsAt: string | null;
-  /** Spec 0054 — from when its members are warned "This room closes in 5 minutes". */
+  /** From when its members are warned "This room closes in 5 minutes". */
   warnsAt?: string | null;
-  /** Spec 0016 R2 — who the open seat is held for; null when nobody. */
+  /** Who the open seat is held for; null when nobody. */
   held: RoomHold | null;
   /**
-   * Spec 0067 — its game can be spectated now (running, past the opening
+   * Its game can be spectated now (running, past the opening
    * hands). An IN_MATCH room without it is still starting ("Starting...").
    */
   spectatable?: boolean;
   /**
-   * Spec 0146 — an update is coming: when this room (with no game) closes
+   * An update is coming: when this room (with no game) closes
    * for it. Null or absent otherwise.
    */
   updateClosesAt?: string | null;
 }
 
-/** Spec 0016 R2 — an open seat held for somebody: invited, or asking to join. */
+/** An open seat held for somebody: invited, or asking to join. */
 export interface RoomHold {
   userId: string;
   displayName: string;
@@ -136,20 +136,20 @@ export interface RoomHold {
   asked: boolean;
 }
 
-/** Spec 0016 R3 — your request to join somebody's room, waiting on the host. */
+/** Your request to join somebody's room, waiting on the host. */
 interface JoinAsk {
   roomId: string;
   roomName: string;
   host: { userId: string; displayName: string };
 }
 
-/** Spec 0016 R3 — somebody asks to join your room; you answer. */
+/** Somebody asks to join your room; you answer. */
 interface JoinAsked {
   roomId: string;
   from: { userId: string; displayName: string };
 }
 
-/** The invitation this host has out — PHASE_07 Amendment 11. */
+/** The invitation this host has out. */
 interface OutgoingInvitation {
   roomId: string;
   to: PresenceUser;
@@ -166,7 +166,7 @@ interface InvitationGone {
   reason: string;
 }
 
-/** §5.100 — about YOUR deck. Never about anybody else's. */
+/** About YOUR deck. Never about anybody else's. */
 interface SetupProblem {
   roomId: string;
   errorCode: string;
@@ -186,7 +186,7 @@ export interface Notice {
 }
 
 /**
- * The match this socket says you are in — PHASE_06 §6.17.
+ * The match this socket says you are in
  *
  * Carried on the lobby state rather than fetched, because the
  * status changes behind a JVM spawn: LAUNCHING is the answer to the
@@ -203,7 +203,7 @@ export interface MatchSeatView {
 }
 
 /**
- * How a game finished — PHASE_06 §6.149.
+ * How a game finished
  *
  * FORGE's result, by SEAT. The page turns a seat into a name
  * using the participant list it already holds; the server never
@@ -215,13 +215,13 @@ export interface MatchOutcome {
   winningSeat: number | null;
   endedOnTurn: number;
   /**
-   * P6-AP — why the winner won, in Forge's words ("has won due to
+   * Why the winner won, in Forge's words ("has won due to
    * effect of 'Laboratory Maniac'"). Shown, never composed.
    */
   reason: string | null;
-  /** PHASE_07 §7.55 — the seat that conceded, as Forge recorded it; null when nobody did. */
+  /** The seat that conceded, as Forge recorded it; null when nobody did. */
   concededSeat: number | null;
-  /** Spec 0045 — why the loser lost, Forge's reason by name ("Milled"); null when not known. */
+  /** Why the loser lost, Forge's reason by name ("Milled"); null when not known. */
   lossReason?: string | null;
 }
 
@@ -246,7 +246,7 @@ interface LeftRoom {
   revision: number;
 }
 
-/** Spec 0011 — one player's place in the Hall of Champions. */
+/** One player's place in the Hall of Champions. */
 export interface Standing {
   userId: string;
   wins: number;
@@ -254,22 +254,22 @@ export interface Standing {
   games: number;
 }
 
-/** Spec 0011 — the top three by wins (in order) and dead last, if anybody qualifies. */
+/** The top three by wins (in order) and dead last, if anybody qualifies. */
 export interface Standings {
   podium: Standing[];
   last: Standing | null;
-  /** Spec 0019 F1 — who holds the Champion's Belt; null when nobody. */
+  /** Who holds the Champion's Belt; null when nobody. */
   belt: string | null;
-  /** Spec 0048 — when the holder must finish a game by; null when nobody holds it. */
+  /** When the holder must finish a game by; null when nobody holds it. */
   beltDefendBy?: string | null;
-  /** Spec 0133 — how many times the holder has defended the Belt (0 with no holder). */
+  /** How many times the holder has defended the Belt (0 with no holder). */
   beltDefences?: number;
-  /** Spec 0133 — the last finished games, newest first (at most three). */
+  /** The last finished games, newest first (at most three). */
   results?: GameResult[];
 }
 
 /**
- * Spec 0133 — one finished game for "Around the Arena": a win (with the
+ * One finished game for "Around the Arena": a win (with the
  * loser, and whether they conceded) or a draw (the two players). Results are
  * public; names and faces come from PLAYERS.
  */
@@ -281,7 +281,7 @@ export interface GameResult {
   conceded: boolean;
 }
 
-/** Spec 0155 — somebody in the Lobby voice channel: their Discord name and this server's copy of their picture. */
+/** Somebody in the Lobby voice channel: their Discord name and this server's copy of their picture. */
 export interface VoicePerson {
   id: string;
   name: string;
@@ -289,7 +289,7 @@ export interface VoicePerson {
 }
 
 /**
- * Spec 0155 — Discord voice: the Voice Chat box and every Join voice button.
+ * Discord voice: the Voice Chat box and every Join voice button.
  * Null, or [available] false, when Discord is not set up or is down: then
  * neither shows.
  */
@@ -306,7 +306,7 @@ export interface VoiceInfo {
 }
 
 /**
- * Spec 0156 — where YOU are in the owner's Discord voice, told to you alone
+ * Where YOU are in the owner's Discord voice, told to you alone
  * once your Discord is linked: Lobby, a table's channel (the open room's id),
  * another channel, or none. Your own room's Join voice reads it before the
  * click: in Lobby or a table, the bot moves you; otherwise Discord opens.
@@ -328,21 +328,21 @@ export interface LobbyState {
   connection: ConnectionState;
   presence: PresenceUser[];
   chat: ChatLine[];
-  /** Spec 0013 — the game's own chat, apart from the lobby's; emptied on leaving the game. */
+  /** The game's own chat, apart from the lobby's; emptied on leaving the game. */
   gameChat: ChatLine[];
   /** The game whose lines [gameChat] holds; null until one is known. */
   gameChatOf: string | null;
   /**
-   * Spec 0158 — you may delete anybody's line (an administrator). What to
+   * You may delete anybody's line (an administrator). What to
    * draw only: the server checks again on every delete.
    */
   chatModerator: boolean;
   room: RoomView | null;
-  /** At most one: a player holds one invitation at a time (Amendment 11). */
+  /** At most one: a player holds one invitation at a time. */
   invitation: Invitation | null;
-  /** PHASE_07 §7.64 — every open room, for everybody. */
+  /** Every open room, for everybody. */
   rooms: DirectoryRoom[];
-  /** PHASE_07 Amendment 11 — every active account, online or not. */
+  /** Every active account, online or not. */
   players: PresenceUser[];
   /** The one invitation this player has out, as host. */
   outgoing: OutgoingInvitation | null;
@@ -352,17 +352,17 @@ export interface LobbyState {
    */
   declinedBy: string | null;
   /**
-   * Invitations to you that ended without your say, oldest first. Spec
-   * 0050 — queued, never replaced; the page takes them off as it shows them.
+   * Invitations to you that ended without your say, oldest first.
+   * Queued, never replaced; the page takes them off as it shows them.
    */
   invitationGone: InvitationGone[];
-  /** Spec 0016 R3 — your request to join a room, until the host answers. */
+  /** Your request to join a room, until the host answers. */
   asking: JoinAsk | null;
-  /** Spec 0016 R3 — a request to join your room, until you answer. */
+  /** A request to join your room, until you answer. */
   askedBy: JoinAsked | null;
   /**
-   * Spec 0016 — news: "Pat declined your invitation", "RudeLeft declined
-   * your request to join". Spec 0050 — queued oldest first, never replaced;
+   * News: "Pat declined your invitation", "RudeLeft declined
+   * your request to join". Queued oldest first, never replaced;
    * the page takes each off as it shows it as a card.
    */
   news: LobbyNews[];
@@ -376,23 +376,23 @@ export interface LobbyState {
   notice: Notice | null;
   /** Null until a match exists, and null again once one cannot. */
   match: MatchView | null;
-  /** Spec 0011 — null until the server has sent them. */
+  /** Null until the server has sent them. */
   standings: Standings | null;
-  /** Spec 0019 — the room whose decks are being checked for a Start, if any. */
+  /** The room whose decks are being checked for a Start, if any. */
   checking: string | null;
   /**
-   * Spec 0041 Amendment 3 — the name an administrator just gave you, until
+   * The name an administrator just gave you, until
    * the page has put it into your own account; null otherwise.
    */
   renamedTo: string | null;
   /**
-   * Spec 0056 — the owner has switched on "Update waiting": no new game
+   * The owner has switched on "Update waiting": no new game
    * starts (the room says why) and a game being played shows a notice.
    */
   updateWaiting: boolean;
-  /** Spec 0155 — Discord voice; null until the server says (and when Discord is not set up). */
+  /** Discord voice; null until the server says (and when Discord is not set up). */
   voice: VoiceInfo | null;
-  /** Spec 0156 — where you are in Discord voice; null until told (not linked). */
+  /** Where you are in Discord voice; null until told (not linked). */
   voiceYou: VoiceYou | null;
 }
 

@@ -1,4 +1,4 @@
-// Shared end-to-end helpers — PHASE_03.
+// Shared end-to-end helpers.
 //
 // The accounts must exist before these run (ci/run/local-stack.sh makes them):
 //
@@ -12,12 +12,12 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The first account's display name; it signs in with [emailOf] it (spec 0154). */
+/** The first account's display name; it signs in with [emailOf] it. */
 export const testUser = process.env.PROXIC_E2E_USER ?? "RudeLeft";
 export const testPassword = process.env.PROXIC_E2E_PASSWORD ?? "a perfectly fine local passphrase";
 
 /**
- * The second account, for the two-user sharing tests (§4.157).
+ * The second account, for the two-user sharing tests.
  *
  * Created the same way as the first:
  *
@@ -26,7 +26,7 @@ export const testPassword = process.env.PROXIC_E2E_PASSWORD ?? "a perfectly fine
 export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
 
 /**
- * Spec 0154 — the email a test account signs in with: its display name in
+ * The email a test account signs in with: its display name in
  * lower case at proxic.test, as ci/run/local-stack.sh and CI make them (and
  * match-accounts.json lists them). An email is returned as it is. The live
  * check (scripts/upkeep/run-production-check.ps1) names its players' real emails in
@@ -61,7 +61,7 @@ export async function signIn(page: Page): Promise<void> {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
-/** Spec 0284 -- the + beside the Deck Builder's tabs: New deck, From a list, or a deck that is put away. */
+/** The + beside the Deck Builder's tabs: New deck, From a list, or a deck that is put away. */
 export async function fromPlus(page: Page, name: string | RegExp): Promise<void> {
   await page.locator(".pa-db-tab-plus").click();
   await page.locator(".pa-db-menu-plus").getByRole("button", { name, exact: true }).click();
@@ -82,7 +82,7 @@ export async function openNewDeck(page: Page): Promise<void> {
 
 /**
  * Four more players, for tests that need more than one match at
- * once (P6-AX, P6-AY, P6-AZ). Read from match-accounts.json, which
+ * once. Read from match-accounts.json, which
  * CI also reads to create them, so the passwords live in one place.
  */
 export const extraPlayers: { name: string; email: string; password: string }[] = (
@@ -95,8 +95,8 @@ export const extraPlayers: { name: string; email: string; password: string }[] =
 
 /**
  * Share the deck open in the Deck Depot with the player called [name],
- * through the page's list of players (PHASE_07 Amendment 10). Spec 0154:
- * the list shows display names only (unique since then) and sends an id.
+ * through the page's list of players.
+ * The list shows display names only (unique since then) and sends an id.
  */
 export async function shareOpenDeckWith(page: Page, name: string): Promise<void> {
   const select = page.locator(".pa-share-form select");
@@ -107,7 +107,7 @@ export async function shareOpenDeckWith(page: Page, name: string): Promise<void>
 }
 
 /**
- * Spec 0022 — the Deck Depot has no upload box: decks come from the Deck
+ * The Deck Depot has no upload box: decks come from the Deck
  * Builder page. A test sends a package through the import route with
  * the page's own session and CSRF token, so it still goes through the whole
  * import pipeline (the Forge resolution included) and not around it.
@@ -135,7 +135,7 @@ export async function importPackage(page: Page, file: string, name?: string): Pr
 }
 
 /**
- * Spec 0050 — a notice card, top right of the page (or of the table in a
+ * A notice card, top right of the page (or of the table in a
  * game), found by its words.
  */
 export function noticeCard(page: Page, text: string | RegExp): Locator {

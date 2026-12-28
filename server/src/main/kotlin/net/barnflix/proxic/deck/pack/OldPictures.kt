@@ -4,7 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import java.util.zip.ZipFile
 
-// Card pictures as WebP only, step 2 -- spec 0165 (owner 2026-12-07, by
+// Card pictures as WebP only, step 2 (owner 2026-12-07, by
 // prompt: "Message A"; "Refuse, same message" for Deck Builder 1.4.8's JPEG
 // art crops).
 //
@@ -15,7 +15,7 @@ import java.util.zip.ZipFile
 // names alone, before anything is unpacked and before any other check of the
 // package, so the player of an old Deck Builder always gets this sentence and
 // never "a file Arena doesn't expect". A package that only NAMES such
-// pictures in `pictures.json` (spec 0022: pictures it left out because the
+// pictures in `pictures.json` (pictures it left out because the
 // sender's decks hold them) is from the same Deck Builders, and gets the same.
 
 internal object OldPictures {

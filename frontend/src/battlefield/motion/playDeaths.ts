@@ -28,9 +28,9 @@ export function playDeaths(
 
   // A-07: several leaving the table at once is a board wipe -- a pale
   // flash sweeps the table first, then they all go together.
-  // Spec 0084: spent cards never count toward a wipe, and never wait for its flash.
+  // Spent cards never count toward a wipe, and never wait for its flash.
   const killed = (ghost: Ghost) => !!ghost.fate && ghost.fate !== "spent";
-  // Spec 0089: an umbra destroyed instead is destroyed too (it counts).
+  // An umbra destroyed instead is destroyed too (it counts).
   const wiped =
     leaving.filter((ghost) => killed(ghost) && !ghost.fight && !ghost.inFight).length +
       umbrasGoing.length >=
@@ -39,8 +39,8 @@ export function playDeaths(
     setSweep(performance.now());
     for (const ghost of leaving) if (killed(ghost)) ghost.delay = Math.max(ghost.delay, SWEEP_MS);
   }
-  // Spec 0089 (Q4 B, variant b) -- when the blow lands (the survivors'
-  // moment, spec 0080: after any fights, the resolving spell's beam, a
+  // (Q4 B, variant b) when the blow lands (the survivors'
+  // moment, after any fights, the resolving spell's beam, a
   // wipe's flash), the umbra's shield takes it: the tab swings out and
   // unfolds into the shield before it, the shield cracks and shatters, and
   // a small ghost of the umbra goes to its owner's graveyard (the pile's
@@ -110,7 +110,7 @@ export function playDeaths(
     }
     if (added.length > 0) setMarks((list) => [...list, ...added]);
   }
-  // Spec 0084 (1 A) -- a spent Treasure gives a small coin spark as its
+  // A spent Treasure gives a small coin spark as its
   // mana flies: a coin flips up off it, a spark swelling behind it.
   const coins: FightMark[] = [];
   for (const ghost of leaving) {
@@ -143,7 +143,7 @@ export function playHeldFlights(
 ) {
   const { before, viewerSeat, where, artUrl, setMarks } = update;
 
-  // Spec 0085 (4 A) -- a holder leaving: each held card's tab flies from
+  // A holder leaving: each held card's tab flies from
   // its edge to that card's exile pile as the holder's fate starts; a
   // card that stays in exile (an imprint, a Hideaway card) sinks there
   // with its tab, and never rises.

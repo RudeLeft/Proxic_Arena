@@ -10,7 +10,7 @@ import { TargetPointer } from "../casting/TargetPointer";
 import type { PiledCard } from "./boardTypes";
 import { CardFace, lookOf } from "../card/CardFace";
 
-/** Phase 10 A-17 -- a card shrunk into its tab is drawn this small (of a card). */
+/** A card shrunk into its tab is drawn this small (of a card). */
 const TAB_CARD = 0.22;
 
 /** Where an attached card's tab is: a small card's box, centred on the tab. */
@@ -25,7 +25,7 @@ export function tabBox(host: Box, i: number, n: number, g: Geometry): Box {
 }
 
 /**
- * Spec 0100, item 5 -- the peek card: it rises a little out of its tile
+ * The peek card: it rises a little out of its tile
  * (from the tile's middle, small, to its place, 450 ms -- a Web Animation,
  * so a click hurries it), face up, wearing the four still corners while the
  * spell aims at it. With motion turned down it is simply there.
@@ -45,7 +45,7 @@ export function PeekCard({
   theirs: boolean;
   artUrl: (art: string) => string;
   z: number;
-  /** Spec 0258 item 6 -- beside the spell: whose graveyard over it (null: the card before says it); absent in the strip. */
+  /** Beside the spell: whose graveyard over it (null: the card before says it); absent in the strip. */
   label?: string | null | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);

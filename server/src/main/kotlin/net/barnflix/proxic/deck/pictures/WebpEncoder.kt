@@ -9,8 +9,8 @@ import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 
-// Card pictures as WebP at quality 80 -- spec 0121 (Phase 11 P11-E11, owner
-// 2026-11-27: "I honestly cannot tell at 80").
+// Card pictures as WebP at quality 80
+// (the owner's choice: "I honestly cannot tell at 80").
 //
 // Java's ImageIO has no WebP writer, so the pictures are made by libwebp's
 // own `cwebp` tool (Alpine's libwebp-tools in the runtime image, pinned with
@@ -31,7 +31,7 @@ fun interface WebpEncoder {
     )
 }
 
-/** The encoder is not on this machine: pictures are served as sent, with no table copy (spec 0165). */
+/** The encoder is not on this machine: pictures are served as sent, with no table copy. */
 class EncoderMissing(
     message: String,
 ) : Exception(message)
@@ -169,7 +169,7 @@ class DecoderMissing(
 ) : Exception(message)
 
 /**
- * Spec 0147 -- libwebp's `dwebp`, one child process per picture, for the
+ * Libwebp's `dwebp`, one child process per picture, for the
  * WebP card pictures the Deck Builder sends (since spec 0165 the only kind
  * Arena takes, so a server without it takes no picture at all) (Java's ImageIO cannot read
  * WebP). Run as [CwebpEncoder] runs `cwebp` and for the same reasons: a
@@ -194,7 +194,7 @@ class DwebpDecoder(
                 process.waitFor(VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS) && process.exitValue() == 0
             }.getOrDefault(false)
         if (!answered) {
-            // Spec 0165: every card picture is a WebP, so without this no deck
+            // Every card picture is a WebP, so without this no deck
             // with pictures can be added (each picture "could not be opened").
             log.errorCoded(
                 "PICTURE_TOOL_MISSING",

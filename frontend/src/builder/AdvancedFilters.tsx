@@ -19,7 +19,7 @@ import { FILTER_NOTES, MATCH_NOTES, PRODUCES_NOTES } from "./filterNotes";
 import { NumberBox, NumberPair, Range } from "./FilterNumbers";
 import { RulesText } from "./RulesTextFilter";
 
-/** The four groups (Q6 A), in the Windows app's order; Format stands at the top (spec 0287). */
+/** The four groups (Q6 A), in the Windows app's order; Format stands at the top. */
 export function Advanced({
   q,
   context,

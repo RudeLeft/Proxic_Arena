@@ -1,11 +1,11 @@
-// Many copies of one trigger, answered once — PHASE_09 W-04, W-05, W-06
+// Many copies of one trigger, answered once
 // (owner 2026-10-30, "answer once for all the copies").
 //
 // Seven Goblins die with Boggart Shenanigans out: seven copies of one
 // trigger. The worker no longer asks their order (they are copies) and
 // tells each target question which copy it is ("2 of 7"). This is what the
 // page then answers for the player BECAUSE THE PLAYER SAID SO -- a target
-// chosen for every copy, "Yes to all 7" (spec 0172: one window for all the
+// chosen for every copy, "Yes to all 7" (one window for all the
 // copies, no tick box) -- and the plain words a yes/no question is put in. Pure: no React, no socket; the game screen keeps the
 // state and sends the answers.
 
@@ -16,7 +16,7 @@ import type { Decision, DecisionOption } from "../../match/decision";
 export interface Copies {
   /** The card the copies come from, as the question names it. */
   name: string;
-  /** The target chosen for every copy (spec 0172: unless "Choose each one"): its object id ("player:2", "card:N"). */
+  /** The target chosen for every copy (unless "Choose each one"): its object id ("player:2", "card:N"). */
   target: string | null;
   /** "Yes to all": how many more yes questions to answer for the player. */
   yesLeft: number;
@@ -26,13 +26,13 @@ export interface Copies {
    */
   noLeft: number;
   /**
-   * Spec 0236 (D-26) -- the stack objects "Yes to all" / "No to all" was said
+   * The stack objects "Yes to all" / "No to all" was said
    * about. Nothing else is answered by it: not the same card's other trigger
    * (Dire Undercurrents has two), and not the same trigger later, when one of
    * these never asked (countered, or its target gone).
    */
   on?: readonly string[];
-  /** Spec 0172 (Decision 32) -- "Don't ...": every copy's target question declined. */
+  /** The owner's choice: "Don't ...": every copy's target question declined. */
   decline?: boolean;
 }
 
@@ -43,12 +43,12 @@ const CONFIRM_KINDS = new Set([
   "confirmPayment",
   "confirmReplacementEffect",
   "confirmStaticApplication",
-  // Phase 9 Amendment 20: Mages' Contest's "top the bid?" is a yes/no.
+  // Mages' Contest's "top the bid?" is a yes/no.
   "confirmBidAction",
 ]);
 
 /**
- * Phase 9 Amendment 20 -- the "no" of a yes/no question whose only answer
+ * The "no" of a yes/no question whose only answer
  * is "do it" (a "Pay the cost" with no "no" beside it): a pass. The window hands
  * this id back; the screen sends the pass.
  */
@@ -64,8 +64,8 @@ export function isCopyTarget(decision: Decision): boolean {
 }
 
 /**
- * The yes and the no of a yes/no question, when it is one. Spec 0172
- * (proposal 3d rule 2): told by the roles the worker gives them, never by a
+ * The yes and the no of a yes/no question, when it is one.
+ * (proposal 3d rule 2) told by the roles the worker gives them, never by a
  * label's first word.
  */
 export function yesNo(decision: Decision): { yes: DecisionOption; no: DecisionOption } | null {
@@ -73,7 +73,7 @@ export function yesNo(decision: Decision): { yes: DecisionOption; no: DecisionOp
   const yes = decision.options.find((o) => o.role === "yes");
   const no = decision.options.find((o) => o.role === "no");
   if (yes && no) return { yes, no };
-  // Amendment 20: one "do it" answer and a pass ("Exile it?" asked as a cost).
+  // One "do it" answer and a pass ("Exile it?" asked as a cost).
   const only = decision.options.length === 1 ? decision.options[0] : undefined;
   if (only && only.role === "yes" && !decision.mandatory) {
     return { yes: only, no: { actionId: PASS_ANSWER, label: "Don't pay" } as DecisionOption };
@@ -82,7 +82,7 @@ export function yesNo(decision: Decision): { yes: DecisionOption; no: DecisionOp
 }
 
 /**
- * Spec 0207 (Phase 12 Decision 74) -- a trigger's words without the note the
+ * The owner's choice: a trigger's words without the note the
  * engine appends ("[Zone Changer: Goblin Token (155)]", "[Number Attackers:
  * [Raffine, Scheming Seer, Grizzly Bears]]"): the trailing bracket whose
  * brackets balance and which starts with a label. The worker now cuts it
@@ -117,7 +117,7 @@ export function withoutNote(words: string): string {
 const copyWords = (words: string) => withoutNote(words).replace(/\s*\(\d+\)/g, "");
 
 /**
- * Spec 0043 -- two stack objects that read the same: triggers of one
+ * Two stack objects that read the same: triggers of one
  * player, of the same card, with the same words and the same targets.
  */
 export function sameTrigger(a: StackEntry, b: StackEntry): boolean {
@@ -137,14 +137,14 @@ export function sameTrigger(a: StackEntry, b: StackEntry): boolean {
  * first: triggers of the same player and card (or other copies of it) with
  * the same words and the same targets (sameTrigger) -- only what caused each
  * is allowed to differ. Something else may resolve between two of them; it
- * is asked on its own (`Copies.on`, spec 0236).
+ * is asked on its own (`Copies.on`).
  */
 export function copiesOf(stack: readonly StackEntry[], name: string): StackEntry[] {
   const top = stack.find((s) => s.kind === "trigger" && s.name === name);
   return top ? stack.filter((s) => sameTrigger(top, s)) : [];
 }
 
-/** How many there are: what "Yes to all N" counts; one player's only (spec 0239, G5). */
+/** How many there are: what "Yes to all N" counts; one player's only. */
 export function copiesOnStack(stack: readonly StackEntry[], name: string): number {
   return copiesOf(stack, name).length;
 }
@@ -162,7 +162,7 @@ export function autoAnswer(
 ): string | null {
   if (!copies || decision.about?.name !== copies.name) return null;
   if (isCopyTarget(decision) && (decision.about.copy ?? 1) > 1) {
-    // Spec 0172 (Decision 32) -- "Don't ..." declined them all.
+    // The owner's choice: "Don't ..." declined them all.
     if (copies.decline) return decision.arrange?.targets?.cancel ?? null;
     // The target chosen for every copy; a copy that can't take it is asked on its own.
     if (copies.target !== null) {
@@ -170,7 +170,7 @@ export function autoAnswer(
     }
     return null;
   }
-  // Spec 0236 (D-26) -- a yes or no asked by something else is the player's to answer.
+  // A yes or no asked by something else is the player's to answer.
   if (copies.on) {
     const asking = stack.find((s) => s.kind === "trigger" && s.name === copies.name);
     if (!asking || !copies.on.includes(asking.id)) return null;
@@ -178,7 +178,7 @@ export function autoAnswer(
   if (decision.kind === "confirmTrigger" && copies.yesLeft > 0) {
     return yesNo(decision)?.yes.actionId ?? null;
   }
-  // Spec 0172 -- "No to both" / "No to all 3".
+  // "No to both" / "No to all 3".
   if (decision.kind === "confirmTrigger" && copies.noLeft > 0) {
     return yesNo(decision)?.no.actionId ?? null;
   }
@@ -226,7 +226,7 @@ export function abilityWords(label: string, name: string): string {
 }
 
 /**
- * Spec 0045 -- what a stack object does, as a player reads it: Forge's
+ * What a stack object does, as a player reads it: Forge's
  * description without the card's name in front, its card numbers or the
  * cause in brackets ("Ajani's Pridemate (65) - Whenever you gain life,
  * put a +1/+1 counter on Ajani's Pridemate." reads "Whenever you gain
@@ -267,7 +267,7 @@ export function orderGroups(options: readonly DecisionOption[]): OrderGroup[] {
 }
 
 /**
- * Spec 0043 -- the order the tray opens with, so Done is one click: damage
+ * The order the tray opens with, so Done is one click: damage
  * first, then the rest, "you may pay" last (Forge's order within each).
  */
 export function sensibleOrder(groups: readonly OrderGroup[]): OrderGroup[] {

@@ -5,7 +5,7 @@ import java.io.File
 import java.util.Locale
 import java.util.zip.ZipFile
 
-// Deck package safety — PHASE_02 §2.26–§2.38.
+// Deck package safety.
 //
 // This class ONLY INSPECTS. It opens the archive, reads the central
 // directory, and decides whether the package is acceptable; it
@@ -21,11 +21,11 @@ import java.util.zip.ZipFile
 data class InspectedPackage(
     val deckTextEntry: String,
     val imageEntries: List<String>,
-    /** Spec 0022 -- `pictures.json`, the pictures sent before, or null. */
+    /** `pictures.json`, the pictures sent before, or null. */
     val picturesEntry: String? = null,
     val compressedBytes: Long,
     val uncompressedBytes: Long,
-    /** Spec 0051 -- `art_crops/<Name> [SET].jpg`: Scryfall's crop of a card's art, for the table. */
+    /** `art_crops/<Name> [SET].jpg`: Scryfall's crop of a card's art, for the table. */
     val cropEntries: List<String> = emptyList(),
 )
 
@@ -44,10 +44,10 @@ object PackageInspector {
     /** Where the exporter files artwork. */
     const val ART_DIRECTORY = "real_cards/"
 
-    /** Spec 0051 -- where it files each picture's art crop. */
+    /** Where it files each picture's art crop. */
     const val CROP_DIRECTORY = "art_crops/"
 
-    /** Spec 0022 -- names the pictures a package leaves out because Arena holds them. */
+    /** Names the pictures a package leaves out because Arena holds them. */
     const val PICTURES_ENTRY = "pictures.json"
 
     /**
@@ -55,7 +55,7 @@ object PackageInspector {
      *
      * Never throws: a malformed upload is a [PackageResult.Rejected],
      * because a stack trace escaping into the import endpoint would
-     * be both a 500 and an information leak (§2.76).
+     * be both a 500 and an information leak.
      */
     fun inspect(archive: File): PackageResult {
         if (!archive.isFile) {
@@ -69,9 +69,9 @@ object PackageInspector {
             )
         }
 
-        // §2.27 — a .zip extension is not evidence. ZipFile fails on
+        // A .zip extension is not evidence. ZipFile fails on
         // anything that is not actually a ZIP, which is the check.
-        // Spec 0165: a deck with PNG or JPEG pictures is refused whole first
+        // A deck with PNG or JPEG pictures is refused whole first
         // ([OldPictures]), by the names alone.
         return runCatching { ZipFile(archive).use { zip -> OldPictures.refusal(zip) ?: examine(zip) } }
             .getOrElse {
@@ -125,7 +125,7 @@ object PackageInspector {
                 )
             }
 
-            // §2.34, §2.35 — two entries that normalise to the same
+            // Two entries that normalise to the same
             // effective path are ambiguous. Case-insensitively,
             // because the exporter runs on Windows and the server on
             // Linux: an archive that is fine on one is ambiguous on
@@ -148,7 +148,7 @@ object PackageInspector {
 
                 MemberKind.IMAGE -> images += name
 
-                // §2.32 — nested archives are not extracted, and are
+                // Nested archives are not extracted, and are
                 // not silently ignored either: an unexpected member
                 // means this is not the package we think it is.
                 null -> return PackageResult.Rejected(
@@ -209,7 +209,7 @@ object PackageInspector {
      * Returns null when the entry is acceptable.
      */
     private fun entryRejection(entry: java.util.zip.ZipEntry): PackageResult.Rejected? {
-        // §2.28 — no entry may escape the staging directory. Checked
+        // No entry may escape the staging directory. Checked
         // on the RAW name before any normalisation, so a clever
         // encoding cannot slip past a tidied version.
         if (isUnsafePath(entry.name)) {
@@ -218,7 +218,7 @@ object PackageInspector {
                 CANNOT_OPEN_SAFELY,
             )
         }
-        // §2.33 — anything other than stored or deflated, which
+        // Anything other than stored or deflated, which
         // includes encrypted entries. The exporter uses deflate.
         if (entry.method != java.util.zip.ZipEntry.STORED &&
             entry.method != java.util.zip.ZipEntry.DEFLATED
@@ -238,15 +238,15 @@ object PackageInspector {
     }
 
     /**
-     * §2.28, §2.29 — reject anything that could write outside the
+     * Reject anything that could write outside the
      * staging directory, or that is filesystem indirection.
      *
      * Java's ZipFile does not expose symlink entries as links, but a
      * ZIP can carry a Unix mode saying so. Rather than trust mode
      * bits, the importer only ever accepts the member shapes it
      * expects ([memberKind]) — a root `.txt`, a root `pictures.json`
-     * (spec 0022), and since spec 0165 a `.webp` directly inside
-     * `real_cards` or `art_crops` (spec 0051) — so a symlink entry is refused by
+     * , and since spec 0165 a `.webp` directly inside
+     * `real_cards` or `art_crops` — so a symlink entry is refused by
      * [examine] as an unexpected file regardless of what its
      * attributes claim.
      */
@@ -263,7 +263,7 @@ object PackageInspector {
     }
 
     /**
-     * §2.31 — ratio, the signal absolute size misses. A 1 MB archive
+     * Ratio, the signal absolute size misses. A 1 MB archive
      * expanding to 4 GB passes every size check in [examine].
      */
     private fun ratioRejection(
@@ -279,10 +279,10 @@ object PackageInspector {
         )
     }
 
-    /** Spec 0114 (W2-134): no file arrived, or it could not be read. */
+    /** No file arrived, or it could not be read. */
     const val NO_DECK_FILE = "No deck file arrived. Try sending it again."
 
-    /** Spec 0114 (W2-132): an unsafe path or an unknown compression, said without the security words. */
+    /** An unsafe path or an unknown compression, said without the security words. */
     private const val CANNOT_OPEN_SAFELY =
         "This deck file can't be opened safely. Export the deck again from the Deck Builder."
 
@@ -307,7 +307,7 @@ object PackageInspector {
 
     /**
      * Artwork: `real_cards/<something>.webp`, one level deep, or an art crop,
-     * `art_crops/<something>.webp` (spec 0051). Spec 0165: WebP only (PNG and
+     * `art_crops/<something>.webp`. WebP only (PNG and
      * JPEG are [OldPictures]).
      */
     private fun isImage(name: String): Boolean =
@@ -327,14 +327,14 @@ object PackageInspector {
     }
 
     /**
-     * A card picture: the Deck Builder's WebP (spec 0147). Spec 0165: the
+     * A card picture: the Deck Builder's WebP. The
      * only kind (it was PNG, JPEG or WebP).
      */
     internal val IMAGE_EXTENSIONS = listOf(".webp")
 
     /**
      * An art crop: a WebP the Deck Builder made from Scryfall's JPEG crop
-     * (spec 0161). Spec 0165: the only kind (it was JPEG or WebP).
+     * . The only kind (it was JPEG or WebP).
      */
     internal val CROP_EXTENSIONS = listOf(".webp")
 }

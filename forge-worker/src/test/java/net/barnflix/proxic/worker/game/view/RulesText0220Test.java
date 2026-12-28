@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0220 (Phase 12 Decision 95 S4 A) -- a card's rules text travels as
+ * The owner's choice: a card's rules text travels as
  * {@code rulesText}, Forge's own current text, so a card or token with no
  * picture can show its words in the picture's place. Only for a card the
  * viewer may identify, never for a face-down one (HID-003: both seats).
@@ -107,7 +107,7 @@ class RulesText0220Test {
         return put(owner, paper, ZoneType.Battlefield);
     }
 
-    /** F-0220-W1 -- a card's abilities travel, mana symbols in Forge's notation, CARDNAME as its name. */
+    /** A card's abilities travel, mana symbols in Forge's notation, CARDNAME as its name. */
     @Test
     void aCardsRulesTextIsSent() {
         newGame();
@@ -115,7 +115,7 @@ class RulesText0220Test {
         JsonObject seen = CardFacts.describeFor(elves, bob.getView(), seats);
         assertTrue(seen.has("rulesText"), "Bob may read a card on the table: " + seen);
         assertTrue(seen.get("rulesText").getAsString().contains("{T}: Add {G}."), seen + "");
-        // Forge's placeholder never reaches a player (spec 0205).
+        // Forge's placeholder never reaches a player.
         Card fire = onBattlefield(alice, "Fire Imp");
         String imp = CardFacts.describeFor(fire, alice.getView(), seats).get("rulesText").getAsString();
         assertFalse(imp.contains("CARDNAME"), imp);
@@ -125,7 +125,7 @@ class RulesText0220Test {
         assertFalse(CardFacts.describeFor(bears, alice.getView(), seats).has("rulesText"));
     }
 
-    /** F-0220-W2 -- a token's words: Food's ability (the case no picture covered). */
+    /** A token's words: Food's ability (the case no picture covered). */
     @Test
     void aTokensRulesTextIsSent() {
         newGame();
@@ -138,7 +138,7 @@ class RulesText0220Test {
         assertTrue(text.contains("You gain 3 life."), text);
     }
 
-    /** F-0220-W3 -- the text is the card's NOW: a keyword an effect gave it is in it. */
+    /** The text is the card's NOW: a keyword an effect gave it is in it. */
     @Test
     void theTextIsTheCardsNow() {
         newGame();
@@ -151,7 +151,7 @@ class RulesText0220Test {
     }
 
     /**
-     * F-0220-W5 (S1 A) -- the keyword titles the page reads what a sigil holds
+     * The keyword titles the page reads what a sigil holds
      * from, as Forge names them: a colour after "Hexproof from", and
      * "creature", "artifact" (singular, as Forge says it) and everything
      * after "Protection from".
@@ -173,7 +173,7 @@ class RulesText0220Test {
         }
     }
 
-    /** F-0220-W4 -- HID-003: a face-down card's words go to nobody, from both seats. */
+    /** HID-003: a face-down card's words go to nobody, from both seats. */
     @Test
     void aFaceDownCardsWordsStayHidden() {
         newGame();

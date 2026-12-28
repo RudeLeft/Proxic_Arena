@@ -1,14 +1,13 @@
-// Spec 0132 -- one style for every page.
+// One style for every page.
 //
-// F-0132-G: no button outside the game screen is left in the old styles.
+// No button outside the game screen is left in the old styles.
 // Every <button> in a page file (everything but battlefield/, the game
 // screen, which keeps its own look) is one of the button family (`pa-btn`),
 // or is one of the named controls below that is not a button kind at all (a
 // tab, a choice, a fold, a whole-row opener...). The old button classes are
 // gone from the page files and from the page stylesheets.
 //
-// F-0132-H is typeScale.test.ts. The card-title font's trim check (F-0132-B,
-// scripts/lab/check-card-title-font.py) went with Amendment 1: the full font is
+// is typeScale.test.ts. The card-title font's trim check (scripts/lab/check-card-title-font.py) went with Amendment 1: the full font is
 // kept, so there is no trim to check.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -28,7 +27,7 @@ const PAGE_FILES = readdirSync(here, { recursive: true, encoding: "utf8" })
 /** The controls that are not a button kind, and why. */
 const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-chip-button": "a filter chip",
-  "pa-choice": "one of a few to choose from (spec 0244)",
+  "pa-choice": "one of a few to choose from",
   "pa-report-card": "a chosen card, pressed to remove it",
   "pa-report-link": "a link inside a sentence",
   "pa-report-coin": "the game screen's report coin",
@@ -37,50 +36,50 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-emoji": "an emoji to add",
   "pa-react-pick": "a reaction to pick",
   "pa-reaction": "a reaction count, pressed to join it",
-  "pa-chat-tool": "a chat line's toolbar: react, edit, delete (spec 0158)",
+  "pa-chat-tool": "a chat line's toolbar: react, edit, delete",
   "pa-note-button": "a notice's button (shared with the table; page look in shell.css)",
   "pa-note-close": "a notice's close cross",
   "pa-menu-toggle": "the phone menu (best effort, UI-006)",
   "pa-library-fold": "a fold",
-  "pa-voice-strip": "a fold: the Voice Chat box's faces strip (spec 0155)",
-  "pa-voice-fewer": "a fold: the Voice Chat box's Show fewer (spec 0155)",
+  "pa-voice-strip": "a fold: the Voice Chat box's faces strip",
+  "pa-voice-fewer": "a fold: the Voice Chat box's Show fewer",
   "pa-reports-row": "a whole row that opens a report",
-  "pa-deck-row": "a whole row that opens a deck (spec 0137)",
+  "pa-deck-row": "a whole row that opens a deck",
   "pa-admin-signin-line": "a whole row that opens a sign-in",
   "pa-admin-menu-item": "an item of the Admin Manage menu",
   "pa-admin-tab": "a section down the Admin page's side",
   "pa-zoom-step": "the card close-up's arrows",
   "pa-zoom-close": "the card close-up's close",
-  "pa-window-close": "a window's boxed x (spec 0298)",
+  "pa-window-close": "a window's boxed x",
   "pa-card-art": "a card picture",
-  "pa-db-mode-btn": "one of a filter's Any / All / None (spec 0274)",
-  "pa-db-chip": "a filter's choice with its live count (spec 0274)",
-  "pa-db-pip": "a mana colour to choose, with its live count (spec 0274)",
-  "pa-db-tag-x": "a filter tag's x (spec 0274)",
-  "pa-db-advanced": "a fold: Advanced filters (spec 0274)",
-  "pa-db-picker-open": "opens a filter's long list (spec 0274)",
-  "pa-db-suggestion": "a Card Name suggestion (spec 0274)",
-  "pa-db-view": "Pictures or List (spec 0274)",
-  "pa-db-round": "a result card's round + and magnifier (spec 0274)",
-  "pa-db-heading": "a List heading that sorts (spec 0274)",
-  "pa-db-row": "a whole List row that opens the card's printings (spec 0274)",
-  "pa-db-printing": "a printing to pick (spec 0274)",
-  "pa-builder-fold": "a folded bar: Sideboard, a side deck, Brought with the deck (spec 0275)",
-  "pa-db-tab-name": "a deck tab (spec 0284)",
-  "pa-db-tab-btn": "a deck tab's menu arrow and x (spec 0284)",
-  "pa-db-tab-plus": "the deck tabs' gold + (spec 0284)",
-  "pa-db-tab-all": "lists every open deck when the tabs do not fit (spec 0284)",
-  "pa-builder-format-open": "opens the list of formats a deck can be built for (spec 0287)",
-  "pa-db-menu-item": "a line of the deck tabs' menus (spec 0284)",
-  "pa-db-heading-more": "a List heading's arrow: its filter (spec 0286)",
-  "pa-builder-deck-name": "a whole row that opens a deck (spec 0298)",
-  "pa-builder-deck-x": "a deck row's x: deletes it, asking first (spec 0298)",
-  "pa-builder-line-btn": "a deck line's 28-pixel button, shown on pointing (spec 0275)",
-  "pa-db-compare-out": "a picked card's x in the comparison bar (spec 0283)",
-  "pa-db-step": "− or + beside a compared card's copies (spec 0283)",
-  "pa-db-stats-mode": "the mana curve's Total / By type / By color (spec 0277)",
-  "pa-print-tick": "a print window's tick: Main deck, Sideboard, Brought with the deck (spec 0279)",
-  "pa-print-tile": "a pictured printing to pick for a card with no picture (spec 0279)",
+  "pa-db-mode-btn": "one of a filter's Any / All / None",
+  "pa-db-chip": "a filter's choice with its live count",
+  "pa-db-pip": "a mana colour to choose, with its live count",
+  "pa-db-tag-x": "a filter tag's x",
+  "pa-db-advanced": "a fold: Advanced filters",
+  "pa-db-picker-open": "opens a filter's long list",
+  "pa-db-suggestion": "a Card Name suggestion",
+  "pa-db-view": "Pictures or List",
+  "pa-db-round": "a result card's round + and magnifier",
+  "pa-db-heading": "a List heading that sorts",
+  "pa-db-row": "a whole List row that opens the card's printings",
+  "pa-db-printing": "a printing to pick",
+  "pa-builder-fold": "a folded bar: Sideboard, a side deck, Brought with the deck",
+  "pa-db-tab-name": "a deck tab",
+  "pa-db-tab-btn": "a deck tab's menu arrow and x",
+  "pa-db-tab-plus": "the deck tabs' gold +",
+  "pa-db-tab-all": "lists every open deck when the tabs do not fit",
+  "pa-builder-format-open": "opens the list of formats a deck can be built for",
+  "pa-db-menu-item": "a line of the deck tabs' menus",
+  "pa-db-heading-more": "a List heading's arrow: its filter",
+  "pa-builder-deck-name": "a whole row that opens a deck",
+  "pa-builder-deck-x": "a deck row's x: deletes it, asking first",
+  "pa-builder-line-btn": "a deck line's 28-pixel button, shown on pointing",
+  "pa-db-compare-out": "a picked card's x in the comparison bar",
+  "pa-db-step": "− or + beside a compared card's copies",
+  "pa-db-stats-mode": "the mana curve's Total / By type / By color",
+  "pa-print-tick": "a print window's tick: Main deck, Sideboard, Brought with the deck",
+  "pa-print-tile": "a pictured printing to pick for a card with no picture",
 };
 
 /** Each <button ...> opening tag in [source], whole (braces and strings respected). */
@@ -108,7 +107,7 @@ function buttonTags(source: string): string[] {
   return tags;
 }
 
-describe("spec 0132: one button family outside the game screen (F-0132-G)", () => {
+describe("one button family outside the game screen", () => {
   it("finds the page files and their buttons", () => {
     expect(PAGE_FILES).toContain("account/LoginPage.tsx");
     expect(PAGE_FILES).toContain("shell/Shell.tsx");
@@ -180,9 +179,9 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
     }
     expect(base).toMatch(/\.pa-btn \{[^}]*min-height: 40px;/);
     expect(base).toMatch(/\.pa-btn-sm \{[^}]*min-height: 32px;/);
-    // Spec 0234 (Decision 102 S2 A): the game's 8 px corners, by the look list's name.
+    // The owner's choice: the game's 8 px corners, by the look list's name.
     expect(base).toMatch(/\.pa-btn \{[^}]*border-radius: var\(--radius-8\);/);
-    // Spec 0288: the gold button and the menu name things (Beleren); the other
+    // The gold button and the menu name things (Beleren); the other
     // buttons are Inter Semibold, in normal letters.
     expect(base).toMatch(/\.pa-btn \{[^}]*font-family: var\(--pa-text\);[^}]*font-weight: 600;/);
     expect(base).not.toMatch(/\.pa-btn \{[^}]*text-transform/);
@@ -191,7 +190,7 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
   });
 });
 
-describe("spec 0132: the shared pieces", () => {
+describe("the shared pieces", () => {
   const base = read("shell/base.css");
   it("notices start with a symbol drawn in CSS: x, ! and a tick (review #17)", () => {
     expect(base).toMatch(/\.pa-notice-bad \.pa-notice-mark::before \{\s*content: "\\00d7";/);
@@ -210,7 +209,7 @@ describe("spec 0132: the shared pieces", () => {
     expect(read("battlefield/look/look-tokens.css")).toMatch(/--lh-1-1: 1\.1;/);
   });
 
-  it("the card-title font is swapped in, never preloaded (P11-E14)", () => {
+  it("the card-title font is swapped in, never preloaded", () => {
     const styles = read("styles.css");
     const face = /@font-face \{[^}]*"Proxic Card Title"[^}]*\}/.exec(styles)?.[0] ?? "";
     expect(face).toMatch(/font-display: swap;/);

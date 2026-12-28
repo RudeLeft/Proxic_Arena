@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// Spec 0175 (Phase 12 Standard 4 step 2; Decisions 36, 37, 39) -- the choosing
+// The owner's choice: the choosing
 // look and the click / Done rules on the real game screen (its socket
 // replaced, handed the boards and questions the worker sends; TEST-003;
 // harness as fixes0109screen's).
 //
-// F-0175-A  chosen targets and picks wear the gold gem, numbered in the order
+// chosen targets and picks wear the gold gem, numbered in the order
 //           chosen, on battlefield cards and life totals; no TARGET word tag.
-// F-0175-B  "N of M" in the window.
-// F-0175-C  one pick: the click answers; several: the gold Done with the
+// "N of M" in the window.
+// one pick: the click answers; several: the gold Done with the
 //           count sends the game's Done; a click on a picked card takes it back.
-// F-0175-D  one "no": a may trigger's decline only; a spell's Cancel on the
+// one "no": a may trigger's decline only; a spell's Cancel on the
 //           act button; a trigger that must happen has neither.
-// F-0175-E  no question (the waiting player's screen): no gem anywhere.
+// no question (the waiting player's screen): no gem anywhere.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -236,7 +236,7 @@ describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count
   });
 });
 
-describe("F-0175-A/B/C · a cost picked card by card: gems, the count, take-back and Done", () => {
+describe("a cost picked card by card: gems, the count, take-back and Done", () => {
   const sac = (picked: string[], options: Record<string, unknown>[]) => ({
     kind: "CostSacrifice",
     prompt: "Goblin Bombardment: sacrifice 2 creatures to pay its cost. (2 of 2)",
@@ -335,7 +335,7 @@ describe('F-0175-D · one "no", and Cancel only where the rules allow it', () =>
       arrange: { targets: { chosen: [], enough: false, more: 1, cancel: "target:cancel" } },
       options: options(true),
     });
-    // Spec 0255: the card is named in the act button's note.
+    // The card is named in the act button's note.
     expect(c.querySelector<HTMLElement>(".gs-act-cancel")?.dataset["hoverNote"]).toBe(
       "Cancel Shock",
     );
@@ -343,7 +343,7 @@ describe('F-0175-D · one "no", and Cancel only where the rules allow it', () =>
   });
 });
 
-describe("F-0175-E · the waiting player: no unfinished picks (Decision 39)", () => {
+describe("the waiting player: no unfinished picks", () => {
   it("the question taken away before Done: its gems go with it", () => {
     const c = open();
     send(board());

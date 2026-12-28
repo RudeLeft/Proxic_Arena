@@ -1,4 +1,4 @@
-// The response window, in the browser — spec 0005 (owner 2026-10-23),
+// The response window, in the browser (owner 2026-10-23),
 // Phase 8 Amendment 4, spec 0035 (owner 2026-10-29: 5 s, a click resolves).
 //
 // Your own spell on top of the stack, with something left to respond with:
@@ -42,7 +42,7 @@ const setHidden = (page: Page, hidden: boolean) =>
   }, hidden);
 
 const opponentLife = async (page: Page) => {
-  await lifeSettled(page); // spec 0067: the plate steps with the fights
+  await lifeSettled(page); // The plate steps with the fights
   return Number((await page.locator(".gs-seat-opponent .gs-life").first().textContent()) ?? "0");
 };
 
@@ -61,7 +61,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, each of the four
+    // DEALT (P11 test sweep, habit 2). Undealt, each of the four
     // windows needed two burn spells in hand and three untapped Mountains by
     // luck, and once the opponent died on turn 37 before the next step (the
     // note below). The host opens with four Mountains and three Shocks and
@@ -86,12 +86,12 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
       },
     });
 
-    // Spec 0004's Hold button is gone (F-0005-D).
+    // Spec 0004's Hold button is gone.
     await expect(matchPanel(host).locator("button.gs-hold")).toHaveCount(0);
 
     let ranOut = false;
     let clicked = false;
-    // Amendment 13 (item 1): the circle pauses; nothing resolves until asked.
+    // The circle pauses; nothing resolves until asked.
     let paused = false;
     // Owner 2026-11-04: only the tab in front counts down.
     let hiddenTab = false;
@@ -112,7 +112,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         const windowButton = panel.locator("button.gs-act-window");
 
@@ -123,11 +123,11 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             // and the picture before it took part of a fixed 2.5 s wait on a
             // slow runner, and the window could run out under the test.
             const seenAt = Date.now();
-            // F-0005-B: let it run out -- no click at all.
+            // Let it run out -- no click at all.
             ranOutFrom = await opponentLife(page);
-            // F-0035-H: it starts from 5, and is still counting past 2 s.
+            // It starts from 5, and is still counting past 2 s.
             await expect(windowButton).toContainText(/Resolves in [45]/);
-            // Spec 0255: the short line on the button, the sentence in its note.
+            // The short line on the button, the sentence in its note.
             await expect(windowButton).toContainText("Click to resolve now");
             await expect(windowButton).toHaveAttribute(
               "data-hover-note-line",
@@ -140,7 +140,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
               timeout: 6_000,
             });
           } else if (ranOut && !clicked && clickedFrom === null) {
-            // F-0035-H: a click on the countdown resolves it now -- an ordinary Pass.
+            // A click on the countdown resolves it now -- an ordinary Pass.
             clickedFrom = await opponentLife(page);
             // The time it had left, read off the window itself (habit 1): "in
             // N" is more than N - 1 seconds, so going within N - 1 s of the
@@ -160,7 +160,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
               (left - 1) * 1_000,
             );
           } else if (ranOut && clicked && !paused) {
-            // Amendment 13 (item 1): the pause in the circle stops the
+            // The pause in the circle stops the
             // countdown; it waits past when it would have run out, then a
             // click resolves it.
             await click(panel.locator("button.gs-act-pause"));
@@ -209,7 +209,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             ".gs-question li button, .gs-win li button, .gs-combat li button",
           );
           const board = panel.locator('.bf-cards button[data-choosable="true"]');
-          // Spec 0266 item 7: while the spell flies the act button waits to offer the window,
+          // While the spell flies the act button waits to offer the window,
           // and cards stay choosable because they can be played: nothing is asked, so nothing
           // is clicked.
           const asked = (await panel.locator(".gs-win, .gs-question, .gs-combat").count()) > 0;
@@ -220,10 +220,10 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
           else await click(passOrAct(page));
           continue;
         }
-        // Spec 0174 (E0 0.2, Decision 47): the countdown, and with it the
+        // The owner's choice: the countdown, and with it the
         // window button, starts when the spell's card has landed on the
         // stack, a second or two after the cast. Nothing is pressed while it
-        // flies: a card clicked then pauses the window (spec 0005), and CI
+        // flies: a card clicked then pauses the window, and CI
         // run 48804820899 cast the next Shock there and found it "Paused".
         if (page === host && (await page.locator('[data-zone="stack"]').count()) > 0) {
           const landed = await windowButton.waitFor({ timeout: 5_000 }).then(

@@ -38,7 +38,7 @@ import {
 } from "../motion/hitFrames";
 
 /**
- * P11-C4 -- everything a plate reads from the board, worked out once per
+ * Everything a plate reads from the board, worked out once per
  * board by the rail: the plate is drawn again only when one of these (or
  * one of its other props) changes, not on every board (a land tapping
  * elsewhere leaves both plates as they were).
@@ -50,36 +50,36 @@ interface PlateFacts {
   /** The stack entry in focus targets this player. */
   targeted: boolean;
   /**
-   * Spec 0190 (Decision 62) -- whose that entry is, for its pointer's colour
+   * The owner's choice: whose that entry is, for its pointer's colour
    * above the life shield: "theirs" red, else gold (spec 0181's edges).
    */
   targetedBy: "mine" | "theirs";
-  /** Spec 0100, item 4 -- this player's share of its divided damage. */
+  /** This player's share of its divided damage. */
   targetShare: number | undefined;
   exiled: number;
   glows: ReturnType<typeof pileGlows>;
   libTop: SnapshotCard | null;
   known: readonly SnapshotCard[];
-  /** Spec 0250 -- the rest of what the plate's marks are read from (plateMarks.tsx). */
+  /** The rest of what the plate's marks are read from (plateMarks.tsx). */
   marks: Pick<MarkFacts, "who" | "emblems" | "curses" | "triggers">;
   /** Which cards made the mana floating now. */
   manaFrom: readonly string[];
-  /** Spec 0102 -- another player plays this turn: who, and the card that did it. */
+  /** Another player plays this turn: who, and the card that did it. */
   control: { by: number; from: SnapshotCard | null } | null;
-  /** Spec 0086 (10 B) -- what says a turn began for this player. */
+  /** What says a turn began for this player. */
   turn: { gameEpoch: number; turn: number; activeSeat: number };
   /**
-   * Spec 0125, item 2 -- a hit on this player stopped by "prevent the next N"
+   * A hit on this player stopped by "prevent the next N"
    * on this board: the damage wave's key and how much it stopped; else null.
    */
   preventSoaked: { key: string; prevented: number } | null;
   /**
-   * Spec 0215 (Decision 90, S3 A) -- this viewer's own sideboard, for the
+   * The owner's choice: this viewer's own sideboard, for the
    * Sideboard tile on its own plate; null on every other plate (the other
    * player's is never sent).
    */
   sideboard: readonly SnapshotCard[] | null;
-  /** Spec 0215 (S2 B) -- this player's companion waiting beside the plate, seen by both. */
+  /** This player's companion waiting beside the plate, seen by both. */
   companion: SnapshotCard | null;
 }
 
@@ -92,9 +92,9 @@ export function plateFacts(
 ): PlateFacts {
   const seat = player.seat;
   // The stack entry in focus targets this player: their life total glows
-  // (owner 2026-10-21), as a targeted card does on the board. Spec 0100,
-  // item 9: the entry pointed at (the Board's focus), else the front one.
-  // Spec 0190 -- never ahead of the table: not while its card is hidden on its way.
+  // (owner 2026-10-21), as a targeted card does on the board.
+  // The entry pointed at (the Board's focus), else the front one.
+  // Never ahead of the table: not while its card is hidden on its way.
   const found = board.stack.find((e) => e.id === stackFocus) ?? board.stack[0];
   const focused = found && found.id !== stackHidden ? found : undefined;
   return {
@@ -109,15 +109,15 @@ export function plateFacts(
         ? "theirs"
         : "mine",
     targetShare: focused?.shares?.[`player:${seat}`],
-    // Spec 0082 -- a spell prepared on a creature is drawn on it, not in the pile.
+    // A spell prepared on a creature is drawn on it, not in the pile.
     exiled: exilePile(board).filter((card) => card.seat === seat).length,
-    // Spec 0087 -- a tile glows gold while it holds a card someone may still
+    // A tile glows gold while it holds a card someone may still
     // use from there (a suspended card, not playable yet, does not light it).
     glows: pileGlows(fanCards(board), mine ? "viewer" : "opponent"),
-    // Spec 0088 (Q4 C) -- this library's top card, when the game lets this
+    // This library's top card, when the game lets this
     // viewer see it (public, or theirs to look at): small on the tile.
     libTop: (board.libraryTop ?? []).find((c) => c.seat === seat) ?? null,
-    // Spec 0103, item 4 (Q4 A) -- the cards this viewer put on top of its own
+    // The cards this viewer put on top of its own
     // library (sent to it alone), shown while it points at its Library tile.
     known:
       mine && !board.spectator
@@ -151,7 +151,7 @@ export function plateFacts(
   };
 }
 
-/** Spec 0125 -- the hits on [seat] stopped by "prevent the next N" on this board, as one. */
+/** The hits on [seat] stopped by "prevent the next N" on this board, as one. */
 function soakedOn(board: Snapshot, seat: number): { key: string; prevented: number } | null {
   const hits = (board.damage?.hits ?? []).filter(
     (h) => h.by === "prevent-next" && "player" in h.target && h.target.player === seat,
@@ -161,7 +161,7 @@ function soakedOn(board: Snapshot, seat: number): { key: string; prevented: numb
     : null;
 }
 
-/** P11-C4 -- what the question (and W-14's selection) makes of a plate, as plain answers. */
+/** What the question (and W-14's selection) makes of a plate, as plain answers. */
 export function plateChoice(
   board: Snapshot,
   seat: number,
@@ -183,19 +183,19 @@ export function plateChoice(
   return {
     choosable: Boolean(question?.onBoard.has(id) || aim?.has(id) || dealable?.has(id)),
     chosenTarget: at >= 0,
-    // Spec 0175 (Decision 36) -- its gold gem number (targets are numbered
-    // first, choosing.ts); spec 0177 -- while dealing, the damage it takes.
+    // The owner's choice: its gold gem number (targets are numbered
+    // first, choosing.ts); while dealing, the damage it takes.
     chosenGem: dealGems ? (dealGems.get(id) ?? null) : at >= 0 ? at + 1 : null,
     libTopChoosable: !!libTop && Boolean(question?.onBoard.has(libTop.id)),
-    // Spec 0215 (S2 B) -- the companion's {3} is an option on its card.
+    // The companion's {3} is an option on its card.
     companionChoosable: !!companion && Boolean(question?.onBoard.has(companion.id)),
   };
 }
 
 /**
- * Spec 0120 (W-26) -- the pill under a player's name while their connection is
- * down or just back. Spec 0242: it shrinks to its room, as the name does
- * (spec 0041).
+ * The pill under a player's name while their connection is
+ * down or just back. It shrinks to its room, as the name does
+ * .
  */
 function AwayPill({ link }: { link: PlateLink }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -229,26 +229,26 @@ function SeatBlockView({
   player: SnapshotPlayer;
   facts: PlateFacts;
   mine: boolean;
-  /** Spec 0089 (Q1 A) -- this plate's part in the end of the game. */
+  /** This plate's part in the end of the game. */
   end?: PlateEnd | null;
-  /** Spec 0120 (W-26's pill) -- this player's connection is down, or just back. */
+  /** (W-26's pill) this player's connection is down, or just back. */
   link?: PlateLink | null;
   /** W-25 — it is this player's move and you are waiting: the plate glows. */
   deciding?: boolean;
   /** The question (or W-14's selection) can point at this player. */
   choosable: boolean;
-  /** Amendment 17: already chosen as a target of the spell being cast. */
+  /** Already chosen as a target of the spell being cast. */
   chosenTarget: boolean;
-  /** Spec 0175 (Decision 36) -- that target's gold gem number. */
+  /** The owner's choice: that target's gold gem number. */
   chosenGem?: number | null;
   /** The library's top card on view can be chosen. */
   libTopChoosable: boolean;
-  /** Spec 0215 -- the companion beside the plate can be paid for now. */
+  /** The companion beside the plate can be paid for now. */
   companionChoosable?: boolean;
   busy: boolean;
-  /** Spec 0215 (S3 A) -- your Sideboard, the fourth pile in the row. */
+  /** Your Sideboard, the fourth pile in the row. */
   sideboardPile?: boolean;
-  /** Spec 0250 -- what is open beside this plate (one thing on the whole screen). */
+  /** What is open beside this plate (one thing on the whole screen). */
   open?: PlateOpen | null;
   onOpen: (open: { seat: number; what: PlateOpen } | null) => void;
   onPick: (id: string) => void;
@@ -256,27 +256,27 @@ function SeatBlockView({
 }) {
   const id = `player:${player.seat}`;
   const { active, priority, targeted, exiled, glows, libTop, known, spectator } = facts;
-  // Spec 0013 (G1) — the player's own picture, beside their life total.
+  // The player's own picture, beside their life total.
   const { lobby } = useLobbyConnection();
   const seats = useContext(SeatsContext) ?? lobby.match?.participants;
   const seatedAs = seats?.find((p) => p.seatNumber === player.seat)?.userId;
   const [pointingLibrary, setPointingLibrary] = useState(false);
-  // Spec 0215 -- before the game (turn 0) a library may not be dealt yet: the
+  // Before the game (turn 0) a library may not be dealt yet: the
   // companion question comes before the opening hands, so "Empty: Pat loses if
   // they have to draw" would be untrue. No warning until the first turn.
   const libWarn = facts.turn.turn === 0 ? null : libraryWarning(player.libraryCount);
-  // Spec 0234 -- the tiles' notes: "Your graveyard" / "Bob's graveyard".
+  // The tiles' notes: "Your graveyard" / "Bob's graveyard".
   const whosePile = mine && !spectator ? "Your " : `${player.name}'s `;
   const firstBoard = useRef(true);
   useEffect(() => {
     firstBoard.current = false;
   });
-  // Spec 0067, item 1 -- the life steps down at each blow of the fights
+  // The life steps down at each blow of the fights
   // playing (lifeTicks), and settles on the board's when they end.
-  // Spec 0077 -- every other life change steps too, and poison on its badge.
+  // Every other life change steps too, and poison on its badge.
   const shown = useShownPlate(player.seat, player.life, poisonOf(player));
   const life = shown.life;
-  // Spec 0250 -- every mark this player has, one list for the rows and the list window.
+  // Every mark this player has, one list for the rows and the list window.
   const prevent = useShownPrevent(player.seat, player.preventNext ?? 0, facts.preventSoaked);
   const marks = plateMarks({ player, poison: shown.poison, prevent, ...facts.marks });
   const side = mine ? "viewer" : "opponent";
@@ -287,11 +287,11 @@ function SeatBlockView({
   );
   const closeHere = useCallback(() => onOpen(null), [onOpen]);
   const lifeRef = useRef<HTMLButtonElement>(null);
-  // Spec 0086 (10 B) -- a turn begins for this player: the light runs along
+  // A turn begins for this player: the light runs along
   // the plate's top edge and the shield glows.
   const runRef = useRef<HTMLSpanElement>(null);
   usePlateLight(facts.turn, player.seat, runRef, lifeRef);
-  // Spec 0089 (Q1 A) -- the end of the game, on this plate.
+  // The end of the game, on this plate.
   const plateRef = useRef<HTMLDivElement>(null);
   const flareRef = useRef<HTMLSpanElement>(null);
   usePlateEnd(end, plateRef, lifeRef, flareRef);
@@ -305,7 +305,7 @@ function SeatBlockView({
     // The canvas's A: a short red shake as the number drops.
     shield.animate(LIFE_HIT_FRAMES, { duration: LIFE_HIT_MS, easing: "ease-out" });
   }, [shown.hits]);
-  // Spec 0077 -- and a poison hit pulses its row's picture.
+  // And a poison hit pulses its row's picture.
   const poisonSeen = useRef(shown.poisonHits);
   useEffect(() => {
     if (shown.poisonHits === poisonSeen.current) return;
@@ -325,8 +325,8 @@ function SeatBlockView({
     />
   );
   return (
-    // Spec 0029 — a raised plate: picture, name and life in a banner, the
-    // piles in a row, and (spec 0250) the player's marks on the plate's inner
+    // A raised plate: picture, name and life in a banner, the
+    // piles in a row, and the player's marks on the plate's inner
     // side, so the rest never moves. Whose turn: the plate's top edge.
     <div
       ref={plateRef}
@@ -338,9 +338,9 @@ function SeatBlockView({
       data-priority={priority ? "true" : undefined}
     >
       <span ref={runRef} className="gs-seat-run" />
-      {/* Spec 0102, item 2 (owner, missed Q7 A) -- another player plays this turn. */}
+      {/* The owner's choice: another player plays this turn. */}
       {facts.control && <ControlChain control={facts.control} />}
-      {/* Spec 0215 (Decision 90, S2 B) -- the companion waiting beside the plate. */}
+      {/* The owner's choice: the companion waiting beside the plate. */}
       {facts.companion && (
         <CompanionCard
           card={facts.companion}
@@ -362,13 +362,13 @@ function SeatBlockView({
           dropped={link?.grey === true}
         />
         <span className="gs-seat-who">
-          {/* Spec 0041: 12 characters in full, smaller if need be. */}
+          {/* 12 characters in full, smaller if need be. */}
           <FitName
             className="gs-seat-name"
             name={player.name}
             note={noteAttrs(player.name, mine && !spectator ? "That's you." : null)}
           />
-          {/* This turn's counts (spec 0103: spells, life gained, a permanent left) or, while the
+          {/* This turn's counts (spells, life gained, a permanent left) or, while the
               game is paused and nothing changes, the connection's pill (spec 0120, answer 4:
               "Dropped", then "Away N min"; green "Catching up", "Back"). */}
           {link ? (
@@ -393,7 +393,7 @@ function SeatBlockView({
           disabled={busy && choosable}
           onClick={() => onPick(id)}
         >
-          {/* Spec 0089 (Q1 A) -- the shield itself (its picture), and, broken,
+          {/* The shield itself (its picture), and, broken,
               its three pieces and the crack across them. */}
           <span className="gs-life-shield">
             {broken &&
@@ -420,7 +420,7 @@ function SeatBlockView({
             )}
           </span>
           <span className="gs-life-n">{life}</span>
-          {/* Spec 0190 (Decision 62, Canvas 18 D) -- a target of the stack item
+          {/* The owner's choice: a target of the stack item
               in focus, or one you have chosen: the pointer above the shield, in
               the item's owner's colour (one you chose is yours: gold). */}
           {(targeted || chosenTarget) && (
@@ -430,8 +430,8 @@ function SeatBlockView({
               share={targeted && !chosenTarget ? facts.targetShare : undefined}
             />
           )}
-          {/* Spec 0175 (Decision 36) -- chosen: the gold gem, never a word tag. */}
-          {/* Spec 0177 -- or, while damage is dealt, the damage it takes (orange). */}
+          {/* The owner's choice: chosen: the gold gem, never a word tag. */}
+          {/* Or, while damage is dealt, the damage it takes (orange). */}
           {chosenGem !== null ? (
             <PickGem n={chosenGem} />
           ) : (
@@ -440,11 +440,11 @@ function SeatBlockView({
         </button>
       </div>
       <div className="gs-zones">
-        {/* Spec 0045 -- gold when nearly empty, red when empty: a draw
+        {/* Gold when nearly empty, red when empty: a draw
             from an empty library loses the game (CR 704.5b). */}
         <div
           className={`gs-zone${libWarn ? ` gs-zone-${libWarn}` : ""}`}
-          // Spec 0239 (G2) -- no note over the cards known on top: they open in
+          // No note over the cards known on top: they open in
           // its place, and the count is on the tile. A warning still shows.
           {...(known.length > 0 && !libWarn
             ? {}
@@ -502,7 +502,7 @@ function SeatBlockView({
           <span className="gs-zone-n">{exiled}</span>
           <span className="gs-zone-key">Exile</span>
         </button>
-        {/* Spec 0215 (Decision 90, S3 A) -- your own sideboard's count, on your
+        {/* The owner's choice: your own sideboard's count, on your
             plate only; a click looks at it (nothing to choose). */}
         {sideboardPile && (
           <button
@@ -545,12 +545,11 @@ function SeatBlockView({
   );
 }
 
-/** P11-C4 -- a plate, drawn again only when what it shows changed. */
+/** A plate, drawn again only when what it shows changed. */
 export const SeatBlock = memo(SeatBlockView, sameProps);
 
 /**
- * Spec 0102, item 2 (owner, missed Q7 A, canvas deep3-missed-1117 "Q7" A) --
- * while another player controls this one (Mindslaver: `controlledBy`), a thin
+ * (owner, missed Q7 A, canvas deep3-missed-1117 "Q7" A) while another player controls this one (Mindslaver: `controlledBy`), a thin
  * gold chain runs round the plate, the card that did it in a gold-rimmed
  * square at its top-left corner (`controlledFrom`, when this viewer sees it).
  * It comes in as the turn begins and goes when control ends (CSS, so reduce

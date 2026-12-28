@@ -8,7 +8,7 @@
   --bar-text: var(--c-slate-86);
   --bar: var(--c-blue-12);
 }
-/* Phase 10 A-04 -- defeated (Shatter): a red flash, then cracks drawn
+/* Defeated (Shatter): a red flash, then cracks drawn
    across the card while it darkens and tilts (the ghost's animation). */
 .bf-fate-flash {
   position: absolute;
@@ -72,7 +72,7 @@
     stroke-dashoffset: 0;
   }
 }
-/* Phase 10 A-05 -- exiled (Banished): pale light rising off the card. */
+/* Exiled (Banished): pale light rising off the card. */
 .bf-motes {
   position: absolute;
   inset: 0;
@@ -104,7 +104,7 @@
     scale: 0.4;
   }
 }
-/* Phase 10 A-08 -- Pulled across: a gold line from the spell to the
+/* Pulled across: a gold line from the spell to the
    creature, which is pulled along it gold-edged and lands with a pulse. */
 .bf-tethers {
   position: absolute;
@@ -144,7 +144,7 @@
 }
 .bf-pulled .bf-card {
   animation: bf-pulled calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
-  /* Spec 0256 (item 10): over its own shadow and its attack or block ring. */
+  /* Over its own shadow and its attack or block ring. */
   animation-composition: add;
 }
 @keyframes bf-pulled {
@@ -171,7 +171,7 @@
   }
 }
 
-/* Phase 10 A-07 -- a board wipe: a pale flash sweeps the table first. */
+/* A board wipe: a pale flash sweeps the table first. */
 .bf-sweep {
   position: absolute;
   inset: 0;
@@ -202,7 +202,7 @@
   }
 }
 
-/* Phase 10 A-10 -- two cards becoming one (B · Fusion burst, Amendment 13):
+/* Two cards becoming one (B · Fusion burst):
    the table dims (under the merging cards, which are raised above it);
    at the slam a white flash with rays, sparks and a ring in the merge's
    colour. The cards' own movement is motion.ts mergeFrames. Sizes are the

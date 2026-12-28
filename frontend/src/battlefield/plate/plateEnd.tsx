@@ -21,7 +21,7 @@ import {
 import { COLOUR, tint } from "../look/colours";
 import { DROP, EASE, SHADOW, T } from "../look/lookValues";
 
-/** Spec 0089 (Q1 A) -- what one plate plays at the end of the game, or null. */
+/** What one plate plays at the end of the game, or null. */
 export interface PlateEnd {
   role: "lost" | "won";
   how: EndHow;
@@ -39,7 +39,7 @@ export function plateEnd(
 }
 
 /**
- * Spec 0089 (Q1 A) -- the result banner fades in once the plates have
+ * The result banner fades in once the plates have
  * played the end (BANNER_AT after it began); not clickable until it is in.
  * A click hurries it with everything else (A-00). `start` -1: at once.
  */
@@ -79,7 +79,7 @@ export function EndEnter({ start, children }: { start: number; children: ReactNo
 }
 
 /**
- * Spec 0089 (Q1 A) -- the plate's part in the end of the game, each a Web
+ * The plate's part in the end of the game, each a Web
  * Animation from the end's start (a click hurries it): the loser's shield
  * cracks apart and dims (poison: the Poison row glows, the shield only
  * dims; a concession: it dims, nothing breaks), the loser's plate dims; the

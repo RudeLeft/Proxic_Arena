@@ -1,17 +1,17 @@
-// Phase 9 W-18 and W-19 -- the graveyard and exile tray, and the close-up's
+// The graveyard and exile tray, and the close-up's
 // "what has changed": the words and the grouping, apart from the drawing.
 
 import type { SeenHand, SeenSince, SnapshotCard } from "../../match/board";
 import { counterName } from "../card/counterWords";
 import { capital, someWords } from "../../base/words";
 
-/** Spec 0215 -- "sideboard": your own, from the Sideboard tile (nothing to choose). */
+/** "sideboard": your own, from the Sideboard tile (nothing to choose). */
 export type ZoneName = "graveyard" | "exile" | "hand" | "sideboard";
 
-/** Phase 9 W-18 -- identical cards (same name and picture, nothing on them) as one. */
+/** Identical cards (same name and picture, nothing on them) as one. */
 export function groupCopies(
   cards: SnapshotCard[],
-  /** Spec 0106 Amendment 1 -- cards kept apart (each one castable from the viewer). */
+  /** Cards kept apart (each one castable from the viewer). */
   apart: ReadonlySet<string> = new Set(),
 ): { card: SnapshotCard; copies: number }[] {
   const out: { card: SnapshotCard; copies: number }[] = [];
@@ -36,14 +36,14 @@ export function groupCopies(
   return out;
 }
 
-/** Phase 9 W-18 -- why a card is where it is, in a few words. */
+/** Why a card is where it is, in a few words. */
 export function zoneNotes(card: SnapshotCard, zone: ZoneName): string[] {
   const notes: string[] = [];
   if (zone === "exile" && card.playable) notes.push("You may play it");
   if (zone === "exile" && card.exiledBy) notes.push(`Exiled by ${card.exiledBy}`);
   // A suspended card's time counters say when it comes back.
   for (const c of card.counters) {
-    // Spec 0113 (W1-112): the players' name ("+1/+1", "time"), in words.
+    // The players' name ("+1/+1", "time"), in words.
     notes.push(capital(someWords(c.count, `${counterName(c.name)} counter`)));
   }
   return notes;
@@ -86,7 +86,7 @@ const THEN: Record<string, string> = {
 };
 
 /**
- * Spec 0245 (Decision 107 S9 B) -- what everybody saw happen to a hand since
+ * The owner's choice: what everybody saw happen to a hand since
  * this viewer looked: "1 Opt cast. 1 card played face down, then turned up:
  * Willbender. 1 card drawn." Only the worker's facts, which are the table's;
  * while one is still unseen it says it could be any of them.
@@ -118,7 +118,7 @@ const UNSEEN: ReadonlySet<string> = new Set([
   "left",
 ]);
 
-/** Spec 0245 -- "You looked on turn 4", or how much of the hand was shown then. */
+/** "You looked on turn 4", or how much of the hand was shown then. */
 export function lookedOn(hand: SeenHand): string {
   const when = hand.turn > 0 ? `on turn ${hand.turn}` : "before the first turn";
   return hand.of > hand.cards.length

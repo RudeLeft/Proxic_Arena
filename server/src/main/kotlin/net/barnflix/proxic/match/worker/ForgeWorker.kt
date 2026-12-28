@@ -17,7 +17,7 @@ import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
 /**
- * Forge worker lifecycle and handshake — PHASE_01 §1.65, §1.66.
+ * Forge worker lifecycle and handshake
  *
  * The server spawns the worker as a CHILD PROCESS and talks
  * line-delimited JSON to it. Phase 0A chose one JVM per match with no
@@ -25,7 +25,7 @@ import kotlin.concurrent.thread
  * mid-run left the others untouched.
  *
  * Phase 1 does one handshake, at startup, and caches the result
- * (§1.64 — diagnostics only, no gameplay). It deliberately does NOT
+ * (diagnostics only, no gameplay). It deliberately does NOT
  * probe per readiness request: a worker costs ~611 MB and ~2.8 s to
  * start, so a health check that spawned one would be a self-inflicted
  * load generator. Phase 6 owns per-match spawning.
@@ -102,7 +102,7 @@ class ForgeWorker(
                 .getOrElse { Result.Unreachable(it.toString()) }
         cached = result
         log.info("forge worker probe: {}", state())
-        // Spec 0241 -- why, not only that: the state alone left the owner
+        // Why, not only that: the state alone left the owner
         // guessing between a wrong jar, missing files and no memory.
         why(result)?.let { why ->
             val tail = said?.text().orEmpty().ifEmpty { "(none)" }
@@ -176,7 +176,7 @@ class ForgeWorker(
 
             val commit = frame["forgeCommit"]?.jsonPrimitive?.content
             if (commit != BuildInfo.FORGE_COMMIT) {
-                // §1.61: an unknown or mismatched Forge revision must
+                // An unknown or mismatched Forge revision must
                 // not silently become the production build. A jar
                 // built months ago against another checkout is
                 // otherwise indistinguishable from a current one.

@@ -74,7 +74,7 @@ export function playDiscards(
 ) {
   const { before, g } = update;
 
-  // A · Lift and drop: discarded, one after another. Spec 0081 -- a card
+  // A · Lift and drop: discarded, one after another. A card
   // exiled straight from a hand (Force of Will's cost, Karn) lifts and
   // drops the same way, into its owner's exile pile.
   const discards = tm.filter(
@@ -84,7 +84,7 @@ export function playDiscards(
   const discardOrder = new Map<string, number>();
   discards.forEach((m, i) => discardOrder.set(m.card, i));
   // Their hidden cards: which back is which is never known -- they leave
-  // the middle of the fan (spec 0072), the fan closing on the gap.
+  // the middle of the fan, the fan closing on the gap.
   const hiddenDiscards = discards.filter(
     (m) => m.from.side === "opponent" && !before.drawn.has(m.card),
   );
@@ -107,7 +107,7 @@ export function playDiscards(
       const to = tileAt(m.to.side, pile);
       const frames = (half?: "before" | "after") =>
         discardFrames(from, to, g.cardW, g.cardH, at.origin, true, half);
-      // Spec 0081 -- exiled face down: a back the whole way, never turned.
+      // Exiled face down: a back the whole way, never turned.
       if (m.face.faceDown && !m.face.known) {
         graveGhosts.push(
           ghostAt(backLook, m.card, at, frames(), DISCARD_MS, delay, {
@@ -173,7 +173,7 @@ export function playIntoPiles(
   const { g } = update;
 
   // C · Stream: milled, one after another; past ten, the rest as one bundle.
-  // Spec 0081 -- cards exiled straight from a library (cascade, Karn)
+  // Cards exiled straight from a library (cascade, Karn)
   // stream the same way, to the exile pile.
   for (const side of ["viewer", "opponent"] as const) {
     for (const pileZone of ["graveyard", "exile"] as const) {
@@ -192,7 +192,7 @@ export function playIntoPiles(
         const delay = closeTime + i * MILL_BEAT_MS;
         const frames = (half: "before" | "after" | null) =>
           millFrames(library, out, graveyard, g.cardW, g.cardH, centred, half);
-        // Spec 0081 -- exiled face down: a back the whole way, never turned.
+        // Exiled face down: a back the whole way, never turned.
         const down = m.face.faceDown && !m.face.known;
         if (top && !down)
           graveGhosts.push(
@@ -274,7 +274,7 @@ export function playOutOfPiles(
 ) {
   const { before, now, battlefield, freed, ref, g, fanWas, where, markReturn } = update;
 
-  // Spec 0085 (4 A) -- the cards held by a permanent that has left the
+  // The cards held by a permanent that has left the
   // table: its tab flies to their exile pile (below), and a card that
   // comes out of exile now rises FREED_WAIT_MS later, once the tab has
   // got there, the pile glowing, the card glowing gold. One that comes
@@ -330,7 +330,7 @@ export function playOutOfPiles(
     tick(`${side}:exile`, closeTime + SWEPT_MS, list.length);
   }
   /** A card risen out of a tile onto the table or into a hand: when it starts, from where. */
-  // Spec 0087 -- a card that stood in a fan leaves from there (Unearth's
+  // A card that stood in a fan leaves from there (Unearth's
   // creature, a land Light Up the Stage let her play), not from its tile.
   const fanStood = (m: TileMove) => (m.card ? fanWas.current.boxes.get(m.card) : undefined);
   const outPose = (m: TileMove): Pose => {

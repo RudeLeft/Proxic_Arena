@@ -1,4 +1,4 @@
-// The start-up chain, started together -- PHASE_11 P11-E5.
+// The start-up chain, started together.
 //
 // With a session hint, a signed-in page's code, its data and the lobby
 // connection start beside "who am I" (`/api/auth/me`) instead of after it,
@@ -34,7 +34,7 @@
 // - The lobby connection's messages are kept until the shell takes it
 //   (lobbySocket.ts `takeEarlySocket`), then replayed to it in order, so nothing said
 //   before the shell's code arrived is lost.
-// - Spec 0122 (P11-E12): on /game and /watch/<room> the game's own
+// - Spec 0122: on /game and /watch/<room> the game's own
 //   connection starts here too, at an address where the server says which
 //   game (`/ws/matches/current`, `/ws/matches/watch/<room>`). Its events are
 //   kept with the times they arrived, handed to the game screen once
@@ -65,7 +65,7 @@ export function startEarly(
   const page = earlyPageFor(path);
   if (!page) return;
   for (const address of page.data(path)) prime(address);
-  // Spec 0122 -- the game's connection FIRST, then the lobby's. A browser
+  // The game's connection FIRST, then the lobby's. A browser
   // opens one WebSocket to a host at a time (RFC 6455 4.1: a second waits
   // until the first is open; RUN 2026-11-27, Chromium, not Playwright's
   // WebKit): with the lobby's first, the game's waited for it and a reload
@@ -93,7 +93,7 @@ export function whoAnswered(user: AuthUser | null, path: string, search = ""): v
 }
 
 /**
- * P11-E7/E8 -- a move inside the app (a header link): the page's data is
+ * A move inside the app (a header link): the page's data is
  * asked now, beside its code, not after the code has arrived. The click
  * that made the move came before this, so the answers follow it (the rule
  * above: never one read before the player's last act), and the page takes

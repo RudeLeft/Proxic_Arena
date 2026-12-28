@@ -1,4 +1,4 @@
-// Spec 0245 (Phase 12 Decision 107 S8) -- how far a long stack is rolled, and where each card is then.
+// The owner's choice: how far a long stack is rolled, and where each card is then.
 // The board itself, with the wheel, a drag and a click: fixes0245.test.tsx.
 
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { rolledNow, wheelStrips } from "./stackRoll";
 
 const g = geometry({ width: 1920, height: 1080 });
 
-describe("F-0245-A · where every card of a long stack is", () => {
+describe("where every card of a long stack is", () => {
   it("while everything fits, each has its own place and nothing is covered", () => {
     const at = stackPlaces(g, 4, STACK_READ_SCALE, 0);
     expect(at.boxes).toEqual(stackSpotBoxes(g, 4, STACK_READ_SCALE));
@@ -50,7 +50,7 @@ describe("F-0245-A · where every card of a long stack is", () => {
   });
 });
 
-describe("F-0245-B · how far it is rolled", () => {
+describe("how far it is rolled", () => {
   const ids = ["a", "b", "c", "d", "e", "f"];
   const held = { list: ids.join(" "), roll: 2 };
 

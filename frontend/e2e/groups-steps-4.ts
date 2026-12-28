@@ -1,4 +1,4 @@
-// Phase 12 Gate 9, Batch 4 (SA, RP, ST, CNT, DUR, GRANT) -- this batch's own recipe steps
+// (SA, RP, ST, CNT, DUR, GRANT) this batch's own recipe steps
 // for the browser half (groups-driver.ts loads STEPS by name). The Lab half has the same
 // names in scripts/card-groups/steps_batch4.py; there they also hold the machine check (a field
 // the witness mapper does not read). Here a step only brings the page to its moment, by
@@ -50,7 +50,7 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
       async () => (await stackCard(page, s.on!, '[data-zone="stack"]').count()) > 0,
       8_000,
     );
-    // Spec 0276 -- "without acting" includes not passing: until the card is seen on the
+    // "without acting" includes not passing: until the card is seen on the
     // stack, the driver's routine may pay but never pass for either seat (its settle
     // marks). CI 51325885694, SPELL-SERRA: the last mana paid put Serra Angel on the
     // stack, the host's page passed by itself (nothing left to play), the routine passed
@@ -150,7 +150,7 @@ const say: StepHandler = async (ctx: Ctx, step: Step) => {
 const asked: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[s.seat ?? 1];
-  // Spec 0203 -- with "contains", only a window that says those words.
+  // With "contains", only a window that says those words.
   const says = async () =>
     !s.contains ||
     (await page
@@ -228,7 +228,7 @@ const castOnTurn: StepHandler = async (ctx: Ctx, step: Step) => {
 const neverPhase: StepHandler = () => Promise.resolve(true);
 
 /**
- * Spec 0206 -- Shock's target question with an opponent's Standard Bearer: that card alone is
+ * Shock's target question with an opponent's Standard Bearer: that card alone is
  * lit (data-choosable), and no life total is. Not done otherwise (the recipe stalls and fails).
  */
 const mustTarget: StepHandler = async (ctx: Ctx, step: Step) => {
@@ -243,7 +243,7 @@ const mustTarget: StepHandler = async (ctx: Ctx, step: Step) => {
 };
 
 /**
- * Spec 0206 -- a real click on a card the rule leaves out (Grizzly Bears) shows the wrong-click
+ * A real click on a card the rule leaves out (Grizzly Bears) shows the wrong-click
  * note at it with the rule's words (Decision 40's note), shot here as it shows ("wrong"): the
  * note fades in about three seconds, before a "shoot" step's wait for a still page ends.
  */
@@ -298,7 +298,7 @@ const giveDamage: StepHandler = async (ctx: Ctx, step: Step) => {
 };
 
 /**
- * Spec 0236 -- {"custom": "click", "name": <card>}: that card on the table clicked, whoever controls
+ * {"custom": "click", "name": <card>}: that card on the table clicked, whoever controls
  * it, once this seat may act: what a player does to use an ability another player's card offers them.
  */
 export const click: StepHandler = async (ctx, step) => {

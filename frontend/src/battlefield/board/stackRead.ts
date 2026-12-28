@@ -1,7 +1,7 @@
 /**
- * Spec 0256 item 1 -- the Next label under the act button says what resolves
- * next and names every target. Pure: NextLabel draws it. (Spec 0261, Decision
- * 126: the stack card's own line of words, "Pat's → Hill Giant", is gone.)
+ * The Next label under the act button says what resolves
+ * next and names every target. Pure: NextLabel draws it.
+ * (the owner's choice: the stack card's own line of words, "Pat's → Hill Giant", is gone.)
  */
 import type { TargetRef } from "../motion/arcs";
 import { capital } from "../../base/words";
@@ -19,7 +19,7 @@ export interface Said {
 export interface Named {
   name: string;
   seat?: number | undefined;
-  /** Spec 0266 item 10 -- a copy on the stack (storm's, Fork's): "a copy of your Grapeshot". */
+  /** A copy on the stack (storm's, Fork's): "a copy of your Grapeshot". */
   copy?: boolean | undefined;
 }
 
@@ -38,7 +38,7 @@ interface StackSaid {
   by?: string | null | undefined;
   seat?: number | undefined;
   targets: readonly TargetRef[];
-  /** A modal spell's modes, the chosen ones marked (spec 0100). */
+  /** A modal spell's modes, the chosen ones marked. */
   modes?: readonly { text: string; chosen: boolean }[] | undefined;
 }
 
@@ -77,8 +77,8 @@ export interface TargetSaid extends Said {
 
 /**
  * One target, in words: "you", "Pat", "your Grizzly Bears", "Pat's Serra
- * Angel", "your Shock", "a copy of your Grapeshot". Spec 0266 item 10
- * (Decision 134 Q10): a card is named with whose it is, on the table too,
+ * Angel", "your Shock", "a copy of your Grapeshot".
+ * The owner's choice: a card is named with whose it is, on the table too,
  * and a copy as a copy (CR 707.10: a separate object, not the card).
  */
 export function targetSaid(
@@ -110,11 +110,11 @@ const targetsOf = (e: StackSaid): TargetRef[] => [
   ...new Map(e.targets.map((t) => [JSON.stringify(t), t])).values(),
 ];
 
-/** Spec 0256 item 1 -- the Next label's words. */
+/** The Next label's words. */
 export interface NextSaid {
   /** What resolves next, in its owner's colour: "Your Hero of Bladehold's trigger". */
   name: Said;
-  /** Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, in the card's words. */
+  /** The owner's choice: a modal spell's chosen modes, in the card's words. */
   modes: string[];
   /**
    * Every target by name with whose it is, in its owner's colour, the same

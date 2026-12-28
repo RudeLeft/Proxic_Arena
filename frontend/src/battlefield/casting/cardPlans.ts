@@ -45,7 +45,7 @@ export function stepAnswer(step: PlanStep, decision: Decision): string | null | 
     const at = values.indexOf(step.value);
     return at >= 0 ? (decision.options[at]?.actionId ?? undefined) : undefined;
   }
-  // Spec 0172 (proposal 3d rule 2) -- the yes and the no by the roles the worker gives them.
+  // (proposal 3d rule 2) the yes and the no by the roles the worker gives them.
   const role = step.yes ? "yes" : "no";
   return decision.options.find((o) => o.role === role)?.actionId ?? undefined;
 }
@@ -140,7 +140,7 @@ export function plainPrompt(prompt: string | null, asking: string | null): strin
     .replace(/\s*-?\s*(Looking at cards in|You are looking at:?)[\s\S]*$/, "")
     .trim();
   if (asking && words.endsWith(` ${asking}`)) words = words.slice(0, -asking.length).trim();
-  // Spec 0104 -- "Appetite for Brains: You choose a card ...": the tray's
+  // "Appetite for Brains: You choose a card ...": the tray's
   // own line already names the card.
   if (asking && words.startsWith(`${asking}: `)) {
     words = words.slice(asking.length + 2).trim();
@@ -162,7 +162,7 @@ interface CardGroup {
 const isLand = (card: SnapshotCard) => card.kind === "land" || /\bLand\b/.test(card.types);
 
 /**
- * W-09 -- why a card the player can see is not offered. Spec 0104: the
+ * W-09 -- why a card the player can see is not offered. The
  * game's own words for it ("mana value 1", "a land"), sent with the
  * question in `arrange.why`; the page no longer works it out from the
  * cards' types (UI-001). "can't be chosen" when the game gave none.
@@ -199,7 +199,7 @@ export function cardGroups(
 
 /**
  * "Top card", "Second from the top", … -- where a numbered card ends up.
- * Spec 0113 (W1-064): the place in words ("Second", "11th"), "Nearest the
+ * The place in words ("Second", "11th"), "Nearest the
  * top" for the highest of cards put on the bottom.
  */
 export function placeWords(index: number, to: string | null, first: string | null): string {

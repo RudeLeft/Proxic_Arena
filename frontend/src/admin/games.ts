@@ -5,7 +5,7 @@ import { primedFetch } from "../early/firstReads";
 import { adminRead } from "./adminCall";
 import type { Tone } from "./tone";
 
-/** PHASE_07 §7.56 — a recent match, and its game record if one is kept. */
+/** A recent match, and its game record if one is kept. */
 export interface AdminMatch {
   matchId: string;
   status: string;
@@ -15,10 +15,10 @@ export interface AdminMatch {
   recordBytes: number | null;
   /** How it ended: Forge's result, or why it stopped (owner 2026-10-22). */
   ending: string | null;
-  /** Spec 0139 (review #14) — the turns a finished game lasted; absent or null when unknown. */
+  /** (review #14) the turns a finished game lasted; absent or null when unknown. */
   turns?: number | null;
   /**
-   * Spec 0172 (Decision 33) — for a game that stopped while it was played,
+   * The owner's choice: for a game that stopped while it was played,
    * the worker's record of why: the engine question, the card, the turn, the
    * step and the stack. Admin only.
    */
@@ -52,7 +52,7 @@ export function sizeText(bytes: number): string {
 
 /**
  * Why a game stopped or never started, in words; the code itself stays in
- * the tooltip. Spec 0115 (W3-022): every code the server can store in a
+ * the tooltip. Every code the server can store in a
  * match's `failure_code` -- its own (`MatchWorker`, `MatchRuntime`,
  * `MatchRecords`, `MatchRecovery`) and the worker's start errors
  * (`WorkerMain`'s `error(...)` codes), so no code reaches the page raw.
@@ -85,7 +85,7 @@ export const REASON_WORDS: Record<string, string> = {
  * start · couldn't reach the rules engine", "Stopped · the server
  * restarted", "Abandoned". [code] is the tooltip: the raw reason, when
  * there was one, and "Problem (CODE)" for a code with no words yet
- * (spec 0115, W3-004: the text then says "reason not known").
+ * (W3-004: the text then says "reason not known").
  */
 export function outcomeText(match: AdminMatch): {
   text: string;
@@ -133,13 +133,13 @@ export function outcomeText(match: AdminMatch): {
     case "LAUNCHING":
       return { text: "Starting", tone: "plain", code: null };
     default:
-      // Spec 0115 (W3-003): never the raw status; it stays in the tooltip.
+      // Never the raw status; it stays in the tooltip.
       return { text: "Unknown state", tone: "plain", code: match.status };
   }
 }
 
 /**
- * Spec 0139 (review #14) — a game's result for the Games list: who won, and a
+ * (review #14) a game's result for the Games list: who won, and a
  * concession ("Ash won · Cole conceded", "Draw"); the turn moves to the
  * Lasted column, so "on turn N" leaves the words. Every other state reads as
  * `outcomeText` says it.
@@ -151,7 +151,7 @@ export function gameResult(match: AdminMatch): ReturnType<typeof outcomeText> {
   return { ...said, text, tone: text.startsWith("Draw") ? "plain" : "ok" };
 }
 
-/** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · less than 1 minute", "1 hour 5 min"; "" when not known. */
+/** (review #14) "12 turns · 18 min", "1 turn · less than 1 minute", "1 hour 5 min"; "" when not known. */
 export function lastedText(match: AdminMatch): string {
   const turns =
     typeof match.turns === "number" && match.turns > 0 ? counted(match.turns, "turn") : null;
@@ -159,7 +159,7 @@ export function lastedText(match: AdminMatch): string {
   let time: string | null = null;
   if (!Number.isNaN(ms) && ms >= 0) {
     const minutes = Math.floor(ms / 60_000);
-    // Spec 0262 (B-09) -- the game's time words (words.ts shortTime): "2 hours 5 min", "1 hour".
+    // The game's time words (words.ts shortTime): "2 hours 5 min", "1 hour".
     const hours = shortTime(minutes - (minutes % 60));
     time =
       minutes < 1

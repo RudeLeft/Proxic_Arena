@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0080 -- flicker as one move, phasing and survivors told, prevented
+ * Flicker as one move, phasing and survivors told, prevented
  * damage put into the wave where it would have landed.
  */
 class SurvivorsTest {
@@ -40,7 +40,7 @@ class SurvivorsTest {
 
     @Test
     void ephemerateIsOneMoveByWayOfExile() {
-        // F-0080-A: battlefield -> exile -> battlefield, the same id, one round.
+        // Battlefield -> exile -> battlefield, the same id, one round.
         List<Moves.Move> moves = List.of(
                 new Moves.Move(30, "battlefield", 2, "exile", 2, false, null),
                 new Moves.Move(30, "exile", 2, "battlefield", 2, false, null));
@@ -76,7 +76,7 @@ class SurvivorsTest {
 
     @Test
     void holyDayPutsEachPreventedHitWhereItWouldHaveLanded() {
-        // F-0080-E: two attackers, all of it prevented: no real hit at all.
+        // Two attackers, all of it prevented: no real hit at all.
         List<Survivors.Pending> pending = List.of(
                 new Survivors.Pending(new Object(), "card:5", player(2), 2, 0),
                 new Survivors.Pending(new Object(), "card:6", player(2), 3, 0));
@@ -124,10 +124,10 @@ class SurvivorsTest {
 
     @Test
     void phasedOutBobsBoardIsToldToBothButNotToBobAlone() {
-        // F-0080-B: Bob's Teferi's Protection -- Alice's window; Bob did it to himself.
+        // Bob's Teferi's Protection -- Alice's window; Bob did it to himself.
         assertTrue(ReportWords.tells(ActionReports.Kind.PHASE, "Alice", "Bob", "Bob", "Bob"));
         assertFalse(ReportWords.tells(ActionReports.Kind.PHASE, "Bob", "Bob", "Bob", "Bob"));
-        // Alice phases Bob's creature out: Bob only (spec 0097, item 7).
+        // Alice phases Bob's creature out: Bob only.
         assertTrue(ReportWords.tells(ActionReports.Kind.PHASE, "Bob", "Alice", "Bob", "Alice"));
         assertFalse(ReportWords.tells(ActionReports.Kind.PHASE, "Alice", "Alice", "Bob", "Alice"));
     }
@@ -157,7 +157,7 @@ class SurvivorsTest {
 
     @Test
     void aShieldCounterOrPreventNextSaysWhatStoppedTheHit() {
-        // F-0101-A: a hit a shield counter stopped says by "shield"; "prevent
+        // A hit a shield counter stopped says by "shield"; "prevent
         // the next 3" by "prevent-next"; a plain prevention (Fog) no by.
         List<JsonObject> hits = new ArrayList<>();
         List<Survivors.Pending> pending = List.of(
@@ -174,7 +174,7 @@ class SurvivorsTest {
 
     @Test
     void entriesThatLeftAreToldOnceAndOnlyWhenShown() {
-        // F-0101-B: Stifle's countered ping, Time Stop's ended entries.
+        // Stifle's countered ping, Time Stop's ended entries.
         assertEquals(java.util.List.of(new StackLeft.Left(4, "ended", 30), new StackLeft.Left(6, "ended", 30)),
                 StackLeft.ended(java.util.List.of(4, 5, 6), 5, 30));
         JsonArray told = StackLeft.json(java.util.List.of(new StackLeft.Left(4, "countered", 12),

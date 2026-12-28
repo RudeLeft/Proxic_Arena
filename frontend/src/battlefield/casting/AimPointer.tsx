@@ -1,4 +1,4 @@
-// Spec 0069, items 5 and 7 -- while you choose targets:
+// While you choose targets:
 //  - the beam follows your pointer from the card being cast (or the card
 //    whose ability it is), and the ripple shows on what you point at;
 //  - for an Aura or Equipment there is no line: the creature you point at
@@ -6,7 +6,7 @@
 // The pointer is followed outside React (one listener, a few attributes),
 // so moving the mouse never re-draws the board.
 //
-// Spec 0170 (Standard 1, move 1; Decision 21) -- ONE arrow drawing: the beam
+// The owner's choice: ONE arrow drawing: the beam
 // is drawn inside the board's own arrow SVG (`svg.bf-lines`, its
 // `.bf-lines-aim` group, handed down by AimLayerContext), so it is at the
 // arrows' level while you aim and stays there once chosen. Until spec 0170
@@ -68,7 +68,7 @@ export function AimPointer({
       const here: Element | null = own.current ?? tab.current;
       const board = here?.closest<HTMLElement>(".bf-board") ?? here?.parentElement;
       if (!board) return;
-      // Spec 0212 -- window pixels to the board's own (the screen's zoom).
+      // Window pixels to the board's own (the screen's zoom).
       const z = screenZoom(board);
       const frame = unzoomRect(board.getBoundingClientRect(), z);
       const at = { x: e.clientX / z - frame.left, y: e.clientY / z - frame.top };

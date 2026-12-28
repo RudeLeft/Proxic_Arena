@@ -46,12 +46,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0221 (Phase 12 Decision 95 S7; Canvas 40 section 7) -- the later words
+ * The owner's choice: the later words
  * work, the worker's half, in a real Forge game with Forge 2.0.16's own cards:
  * Mogg Flunkies' refusal names the card and the rule broken (F-WIN-16), the
  * play log in the active voice with the player who did it (F-WIN-25, "Shock
  * went to Bob's graveyard."), and a yes-or-no in our sentence for its kind
- * (F-WIN-03, F-WIN-04). F-0221-F .. F-0221-H.
+ * (F-WIN-03, F-WIN-04). .. .
  */
 class Words0221Test {
 
@@ -173,7 +173,7 @@ class Words0221Test {
         return out;
     }
 
-    // --- F-0221-F: the attack refusal names the card and the rule ---------------------------------
+    // --- the attack refusal names the card and the rule ---------------------------------
 
     /** Mogg Flunkies alone: Forge refuses, and the words say why, naming it; with another attacker, no refusal. */
     @Test
@@ -236,7 +236,7 @@ class Words0221Test {
                 Attacks.tooMany(0, "Bob"));
     }
 
-    // --- F-0221-G: the play log in the active voice ----------------------------------------------
+    // --- the play log in the active voice ----------------------------------------------
 
     /** Swords to Plowshares resolving: Alice exiled the Bears; the same exile with nothing resolving stays passive. */
     @Test
@@ -271,7 +271,7 @@ class Words0221Test {
         assertTrue(lines.contains("Alice countered Shock"), "active, with Alice: " + lines);
     }
 
-    /** Canvas 40 section 7: "Shock went to Bob's graveyard." -- a card put into a graveyard, not a death. */
+    /** "Shock went to Bob's graveyard." -- a card put into a graveyard, not a death. */
     @Test
     void aCardWentToTheGraveyard() {
         newGame();
@@ -294,7 +294,7 @@ class Words0221Test {
         assertTrue(theirs.toString().contains("{\"player\":2}"), theirs.toString());
     }
 
-    // --- F-0221-H: a yes-or-no in our words ----------------------------------------------------
+    // --- a yes-or-no in our words ----------------------------------------------------
 
     /** Our sentence for each kind; the buttons say what happens; a kind with no pattern keeps the engine's. */
     @Test

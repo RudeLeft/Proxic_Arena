@@ -1,5 +1,5 @@
-// Spec 0157 (owner, by prompt, 2026-12-06; canvas
-// lobby-voice-chat-words-hourglass, section 5, "B: glass only") -- the
+// (owner, by prompt, 2026-12-06; canvas
+// lobby-voice-chat-words-hourglass, section 5, "B: glass only") the
 // hourglass: gold caps, a bright glass outline with a shine, sand running
 // down. The lobby Start step's waiting box and the battlefield's time badge
 // (a suspended card's, and a time counter's) draw it.

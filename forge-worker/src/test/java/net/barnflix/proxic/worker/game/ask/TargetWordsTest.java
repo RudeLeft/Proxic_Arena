@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-/** Spec 0055: a target question says what it is for, in plain words. */
+/** A target question says what it is for, in plain words. */
 class TargetWordsTest {
 
     @Test
@@ -44,7 +44,7 @@ class TargetWordsTest {
     }
 
     /**
-     * Spec 0058, item 2 (VEND-004): the reflective call that names the cards
+     * (VEND-004) the reflective call that names the cards
      * changing a cost -- CostAdjustment.checkRequirement(SpellAbility,
      * StaticAbility) -- still exists in this Forge. If a Forge update removes
      * it, costs still show, unnamed; this fails so somebody notices.

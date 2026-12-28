@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0203 (Phase 12 Decisions 72 and 73) -- what a payment that no spell
+ * The owner's choice: what a payment that no spell
  * or ability of the payer's own asks for is FOR, in the game's own facts.
  *
  * <ul>

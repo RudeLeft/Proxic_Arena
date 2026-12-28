@@ -14,7 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0279 (Phase 13 step 9; Decision 155) -- the proxy sheet measured from
+ * The owner's choice: the proxy sheet measured from
  * the PDF file itself, as the Windows Deck Builder's renderer tests do
  * (its tests/test_printing_architecture.py, ported): the fixed Rakdos Goblins
  * deck of Canvas 81 gives 8 US Letter pages and 72 card places, each 180 x 252

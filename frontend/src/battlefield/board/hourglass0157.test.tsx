@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0157 (owner, by prompt, 2026-12-06; canvas
-// lobby-voice-chat-words-hourglass, section 5 "B: glass only") -- the time
+// (owner, by prompt, 2026-12-06; canvas
+// lobby-voice-chat-words-hourglass, section 5 "B: glass only") the time
 // counter's badge draws hourglass B, and with several on the board each
 // badge's fills point at its own gradients (a shared id would leave one
 // badge's fill empty once the copy it pointed at left the page).
@@ -60,7 +60,7 @@ function draw(battlefield: BoardCard[]) {
 const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!;
 
-describe("spec 0157 -- the time badge's hourglass", () => {
+describe("the time badge's hourglass", () => {
   it("three cards with time counters: three hourglasses, nine gradient ids, none shared", () => {
     const cards = [1, 2, 3].map((n) => permanent({ counters: [{ name: "TIME", count: n }] }));
     const c = draw(cards);

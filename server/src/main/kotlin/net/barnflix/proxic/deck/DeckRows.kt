@@ -8,11 +8,11 @@ import net.barnflix.proxic.deck.pictures.pictureFor
 import java.util.UUID
 
 // A deck's rows in Deck Depot, on the caller's transaction: the import's
-// (DeckImporter, PHASE_02 §2.18: all of them or none) and, since spec 0272,
+// (DeckImporter, all of them or none) and, since spec 0272,
 // the Deck Builder's Put in Deck Depot (WorkingDeckPut), which writes the same
 // rows from the card list and the picture copy, and an Update's again in place.
 
-/** §2.14 — the manifest shape, so a change can be detected later. */
+/** The manifest shape, so a change can be detected later. */
 private const val MANIFEST_SCHEMA_VERSION = 1
 
 /** Every row of one deck, on the caller's transaction: all of them or none. */
@@ -45,8 +45,8 @@ internal fun saveDeck(
             statement.setInt(6, deck.entries.size)
             statement.setInt(7, MANIFEST_SCHEMA_VERSION)
             statement.setObject(8, prepared.ownerUserId)
-            // Spec 0012 — for the icon the Deck Depot suggests.
-            // Spec 0215 -- the deck's own cards: a sideboard's do not colour it.
+            // For the icon the Deck Depot suggests.
+            // The deck's own cards: a sideboard's do not colour it.
             statement.setString(
                 9,
                 DeckIcons.deckColors(deck.entries.mapNotNull { resolutions[it.resolutionKey] }),
@@ -58,7 +58,7 @@ internal fun saveDeck(
 
 /**
  * A deck's lines, their pictures, face pictures, tokens and art crops, on the
- * caller's transaction. Spec 0272: also what an Update writes again, in place.
+ * caller's transaction. Also what an Update writes again, in place.
  */
 internal fun saveDeckLines(
     connection: java.sql.Connection,
@@ -96,9 +96,9 @@ internal fun saveDeckLines(
                 statement.setString(11, pictureFor(art, entry)?.sha256)
                 statement.setString(12, resolution?.category)
                 statement.setString(13, resolution?.backFace)
-                // Spec 0215 -- the deck's own line, or its sideboard's.
+                // The deck's own line, or its sideboard's.
                 statement.setString(14, if (entry.sideboard) "SIDEBOARD" else "MAIN")
-                // Spec 0233 -- Forge's words for the card, for the Deck Depot's
+                // Forge's words for the card, for the Deck Depot's
                 // words when its picture fails to load.
                 statement.setString(15, resolution?.typeLine)
                 statement.setString(16, resolution?.rulesText)
@@ -132,7 +132,7 @@ internal fun saveArtRows(
     }
 }
 
-/** Spec 0022 -- the token section's rows, each with the picture filed under its name. */
+/** The token section's rows, each with the picture filed under its name. */
 private fun insertTokens(
     connection: java.sql.Connection,
     deckId: UUID,
@@ -163,9 +163,9 @@ private fun insertTokens(
 }
 
 /**
- * §7.59 — a picture that is no entry's front face: the back of a card that
- * turns over, kept by that face's name. Not a printing's own picture (spec
- * 0053): its line has it.
+ * A picture that is no entry's front face: the back of a card that
+ * turns over, kept by that face's name. Not a printing's own picture
+ * : its line has it.
  */
 private fun insertFaceArt(
     connection: java.sql.Connection,
@@ -190,7 +190,7 @@ private fun insertFaceArt(
     }
 }
 
-/** Spec 0051 -- each picture's art crop, for the table, by the picture's name. */
+/** Each picture's art crop, for the table, by the picture's name. */
 private fun insertCrops(
     connection: java.sql.Connection,
     deckId: UUID,

@@ -63,18 +63,18 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Spec 0122 (P11-E12) -- the two early addresses, on real sockets: a real
+ * The two early addresses, on real sockets: a real
  * server (Netty, a real port) mounting the real `matchSocket`, a real
  * database, the real runtime with a real worker process (an impostor that
  * starts a game and sends a board for each seat, the public board and a
  * question for seat 1), and connections opened by hand so every frame,
  * pings and close codes included, can be read.
  *
- * - F-0122-A: `/ws/matches/current` gives a seated player hello (naming the
+ * - `/ws/matches/current` gives a seated player hello (naming the
  *   game), board, question and the 2 s pings, and counts as the seat's link
  *   (SeatLinks); no game closes 4003; no session closes as today; `resume`
  *   is not read.
- * - F-0122-B: `/ws/matches/watch/{roomId}` gives a spectator the public view
+ * - `/ws/matches/watch/{roomId}` gives a spectator the public view
  *   only; either seated player is closed 4003 and sent nothing (HID-003:
  *   both seats); an unknown room closes 4003; a just-ended game is told its end.
  */
@@ -263,10 +263,10 @@ class EarlyMatchSocketsTest {
         return rooms.find(room.roomId)!! to UUID.fromString(prepared.setup.setupId)
     }
 
-    // --- F-0122-A ------------------------------------------------------------
+    // --- ----------------------------------------------------------
 
     @Test
-    fun `F-0122-A a seated player on the current address is a player connection for their game`() =
+    fun `a seated player on the current address is a player connection for their game`() =
         withGame { game ->
             // `resume` on this address is not read: a fresh page asks for nothing.
             val seen = openSocket(game.port, "/ws/matches/current?deltas=1&resume=1.5", token("RudeLeft"))
@@ -286,9 +286,9 @@ class EarlyMatchSocketsTest {
                 assertTrue(it.raw().contains(SEAT_1_SECRET), "seat 1's own board")
                 assertFalse(it.raw().contains(SEAT_2_SECRET), "seat 2's board sent to seat 1")
                 assertFalse(it.raw().contains(PUBLIC_NOTE), "the public board sent to a player")
-                // Spec 0120: a player's 2 s pings, from the open.
+                // A player's 2 s pings, from the open.
                 assertTrue(it.pings >= 1, "no ping within 2.6 s (MATCH_PING_MS)")
-                // Spec 0120: this connection is the seat's link.
+                // This connection is the seat's link.
                 assertFalse(
                     game.runtime
                         .liveMatch(game.match.matchId)!!
@@ -308,7 +308,7 @@ class EarlyMatchSocketsTest {
         }
 
     @Test
-    fun `F-0122-A the other seat gets its own view and no question, from the same address`() =
+    fun `the other seat gets its own view and no question, from the same address`() =
         withGame { game ->
             openSocket(game.port, "/ws/matches/current?deltas=1", token("Pat")).use {
                 it.readFor(1_500)
@@ -322,7 +322,7 @@ class EarlyMatchSocketsTest {
         }
 
     @Test
-    fun `F-0122-A no game closes 4003, and no session closes as every socket does`() =
+    fun `no game closes 4003, and no session closes as every socket does`() =
         withGame { game ->
             openSocket(game.port, "/ws/matches/current?deltas=1", token("Sam")).use {
                 it.readFor(3_000)
@@ -369,10 +369,10 @@ class EarlyMatchSocketsTest {
             }
         }
 
-    // --- F-0122-B ------------------------------------------------------------
+    // --- ----------------------------------------------------------
 
     @Test
-    fun `F-0122-B a spectator on the watch address gets the public view only`() =
+    fun `a spectator on the watch address gets the public view only`() =
         withGame { game ->
             openSocket(game.port, "/ws/matches/watch/${game.room.roomId}?deltas=1", token("Sam")).use {
                 it.readFor(1_500)
@@ -389,7 +389,7 @@ class EarlyMatchSocketsTest {
 
     /** HID-003: asserted from both seats. Neither is sent anything at all, its own view least of all. */
     @Test
-    fun `F-0122-B either player of the game is closed 4003 on its watch address and sent nothing`() =
+    fun `either player of the game is closed 4003 on its watch address and sent nothing`() =
         withGame { game ->
             for ((name, secret) in listOf("RudeLeft" to SEAT_1_SECRET, "Pat" to SEAT_2_SECRET)) {
                 openSocket(game.port, "/ws/matches/watch/${game.room.roomId}?deltas=1", token(name)).use {
@@ -402,7 +402,7 @@ class EarlyMatchSocketsTest {
         }
 
     @Test
-    fun `F-0122-B an unknown room closes 4003, and a game that just ended is told its end`() =
+    fun `an unknown room closes 4003, and a game that just ended is told its end`() =
         withGame { game ->
             for (room in listOf(UUID.randomUUID().toString(), "not-a-room")) {
                 openSocket(game.port, "/ws/matches/watch/$room?deltas=1", token("Sam")).use {

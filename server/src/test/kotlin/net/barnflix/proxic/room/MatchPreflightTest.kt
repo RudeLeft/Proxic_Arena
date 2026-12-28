@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Pre-match deck validation — PHASE_05 §5.92, §5.95–§5.99.
+ * Pre-match deck validation.
  *
  * Proxic's half of the preflight, which is the half that can be
  * tested without a Forge worker: the amended §2.45 makes Open
@@ -75,7 +75,7 @@ class MatchPreflightTest {
 
     private fun preflight() = MatchPreflight(database!!.dataSource(), CardResolver(config()))
 
-    /** §5.50 — the deck is gone, or was never theirs to begin with. */
+    /** The deck is gone, or was never theirs to begin with. */
     @Test
     fun `a deck that does not exist is reported as unavailable`() {
         val check = preflight().validate(UUID.randomUUID())
@@ -83,7 +83,7 @@ class MatchPreflightTest {
     }
 
     /**
-     * §2.45, §5.94 — Open Format's deck size, re-checked HERE.
+     * Open Format's deck size, re-checked HERE.
      *
      * "At import and again at match setup" is the amended §2.45's
      * wording, and this is the second place. A deck stored before a
@@ -91,7 +91,7 @@ class MatchPreflightTest {
      */
     @Test
     fun `an oversized deck is invalid for the preset`() {
-        // Spec 0051: more than 100 (it was 70 when the limit was 65).
+        // More than 100 (it was 70 when the limit was 65).
         val deckId = deckOf(101)
         val check = preflight().validate(deckId)
 
@@ -99,7 +99,7 @@ class MatchPreflightTest {
         assertTrue(check.detail.isNotBlank(), "the owner needs to know which rule")
     }
 
-    /** §2.45 — at most four copies, basics excepted. */
+    /** At most four copies, basics excepted. */
     @Test
     fun `a fifth copy is invalid for the preset`() {
         val deckId = deckOf(60, fiveOfOne = true)
@@ -122,9 +122,9 @@ class MatchPreflightTest {
         val check = preflight().validate(deckId)
 
         assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
-        // §5.99 — a safe application-level message, not a trace.
+        // A safe application-level message, not a trace.
         assertTrue(check.detail.isNotBlank())
-        // Spec 0114 (W2-100): said once, never "Not supported yet: the card checker ...".
+        // Said once, never "Not supported yet: the card checker ...".
         assertEquals("The deck could not be checked right now. Try again in a moment.", check.detail)
         assertTrue(
             !check.detail.contains("Exception") && !check.detail.contains(".jar"),
@@ -133,7 +133,7 @@ class MatchPreflightTest {
     }
 
     /**
-     * Spec 0024, F-0024-D (the room's half) — a card kept in the player's
+     * (the room's half) a card kept in the player's
      * own printing (one Forge lacks) passes the check before a game, because
      * the check asks Forge about the printing it recorded at import, as the
      * match does. Asking with the player's printing refused it ("Not
@@ -170,7 +170,7 @@ class MatchPreflightTest {
     }
 
     /**
-     * Spec 0126 (item 3) -- the deck check, asked through a stand-in
+     * The deck check, asked through a stand-in
      * checker process that follows [script] (see [FakeChecker]). Returns
      * the check, how many checkers were started, and the preflight's log.
      */
@@ -215,7 +215,7 @@ class MatchPreflightTest {
     @Test
     fun `0126 a real refusal is not asked again`() {
         val (check, starts, log) = checkWith("refuse,built")
-        // Spec 0259 item 9: the card is marked in Deck Depot, not named here.
+        // The card is marked in Deck Depot, not named here.
         assertEquals(DeckVerdict.NOT_PLAYABLE_YET, check.verdict, check.detail)
         assertEquals(MatchPreflight.NOT_PLAYABLE_YET, check.detail)
         assertEquals(1, starts)
@@ -229,7 +229,7 @@ class MatchPreflightTest {
         assertEquals(1, starts)
     }
 
-    /** Spec 0114: [lines] (quantity to name) as the deck's stored entries. */
+    /** [lines] (quantity to name) as the deck's stored entries. */
     private fun deckWith(vararg lines: Pair<Int, String>): UUID {
         val deckId = deckOf(lines.sumOf { it.first }, withEntries = false)
         database!!.dataSource().connection.use { connection ->
@@ -255,7 +255,7 @@ class MatchPreflightTest {
         return deckId
     }
 
-    /** Spec 0114 (W2-105, W2-106): one sentence per problem, joined with a space, counts in words. */
+    /** One sentence per problem, joined with a space, counts in words. */
     @Test
     fun `W2-105 and W2-106 each problem is its own sentence`() {
         val check = preflight().validate(deckWith(47 to "Mountain", 5 to "Lightning Bolt"))
@@ -267,7 +267,7 @@ class MatchPreflightTest {
         )
     }
 
-    /** The deck's lines the last answered check marked not playable (spec 0259 item 9). */
+    /** The deck's lines the last answered check marked not playable. */
     private fun marked(deckId: UUID): List<String> =
         database!!.dataSource().connection.use { connection ->
             connection
@@ -280,7 +280,7 @@ class MatchPreflightTest {
         }
 
     /**
-     * Spec 0259 item 9 (Canvas 57 S17 A; W2-107 since Decision 125): a deck with
+     * (W2-107 since Decision 125) a deck with
      * two cards the rules engine does not know gets the one sentence, naming no
      * card, and exactly those two lines are marked for Deck Depot; once the deck
      * builds, the next check clears the marks. A playable deck is never marked.
@@ -323,7 +323,7 @@ class MatchPreflightTest {
     }
 
     /**
-     * Spec 0218, F-0218-A (the room's half; Phase 12 Decision 92): a deck with
+     * The owner's choice (the room's half): a deck with
      * a card that uses stickers plays (spec 0129's refusal undone); a refused
      * card beside it refuses the deck (spec 0259's sentence).
      */

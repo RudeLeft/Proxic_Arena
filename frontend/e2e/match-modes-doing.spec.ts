@@ -1,4 +1,4 @@
-// Phase 9 Amendment 21 (owner 2026-11-06) -- the last two "not built" parts,
+// The owner's choice: the last two "not built" parts,
 // in a real game page on the real server:
 //
 //  - several modes: one window, ticked, "Choose two · 1 of 2", then Done;
@@ -57,8 +57,8 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
     server.onMessage((m) => {
       if (typeof m === "string" && m.includes('"DECISION_REQUEST"')) lastAsk = m;
       if (typeof m === "string" && /"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-        // P11-D3: kept whole, so the board made from it below is a whole board.
-        // P11-D4: a delta too; the page is handed the whole board (it takes one
+        // Kept whole, so the board made from it below is a whole board.
+        // A delta too; the page is handed the whole board (it takes one
         // at any time), so the board said again below meets no later delta.
         lastSnap = whole.take(m);
         seat = (JSON.parse(lastSnap) as { state: { seat: number } }).state.seat;
@@ -140,7 +140,7 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
     await expect(panel.locator(".gs-waiting")).not.toContainText("May respond");
     await guest.screenshot({ path: "test-results/seen/a21-splitting.png" });
 
-    // Spec 0265 item 1 (Decision 132 Q1 B): the other player's Cryptic Command
+    // The owner's choice: the other player's Cryptic Command
     // lands on the stack with two modes chosen -- the card holds no mode words;
     // the Next label names the chosen ones in the card's words.
     const snap = JSON.parse(lastSnap) as { state: Record<string, unknown> };

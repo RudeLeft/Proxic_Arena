@@ -15,15 +15,15 @@ import java.sql.SQLException
 import javax.sql.DataSource
 
 /**
- * PostgreSQL connectivity and migrations — PHASE_01 §1.36–§1.38.
+ * PostgreSQL connectivity and migrations.
  *
  * Two rules shape this class.
  *
- * §1.38: no credentials in code. Everything comes from
+ * No credentials in code. Everything comes from
  * [ServerConfig], which reads the environment and refuses to default
  * a secret to a working value.
  *
- * §1.69: an unconfigured database is NOT an error and NOT "ok". The
+ * An unconfigured database is NOT an error and NOT "ok". The
  * server starts without one and reports "unconfigured", because
  * during Phase 1 that is the honest state. A database that IS
  * configured and does not answer is a different thing entirely, and
@@ -44,7 +44,7 @@ class Database private constructor(
     fun migrate(): Int = migrate(dataSource)
 
     /**
-     * Observed state, for readiness (§1.24, §1.69).
+     * Observed state, for readiness.
      *
      * A real round trip, not a flag set at startup: a pool that was
      * healthy once and whose database has since gone away must not
@@ -64,12 +64,12 @@ class Database private constructor(
             // credentials, so no message text is logged: only the
             // exception's class, the database's SQL state and the class
             // of the error underneath ([describeFailure]); nothing
-            // reaches a client (§1.26).
+            // reaches a client.
             log.warnCoded("DATABASE_UNHEALTHY", "database health check failed: {}", describeFailure(e))
             "unreachable"
         }
 
-    /** PHASE_07 §7.67 — "PostgreSQL 16.4" for the Admin page, or null. */
+    /** "PostgreSQL 16.4" for the Admin page, or null. */
     fun serverVersion(): String? =
         runCatching {
             dataSource.connection.use { connection ->
@@ -97,7 +97,7 @@ class Database private constructor(
          * create, alter or drop a table: a schema that two mechanisms
          * can change is a schema nobody can reason about.
          *
-         * Spec 0246: an account with no email (only in a database older
+         * An account with no email (only in a database older
          * than V045, which refuses one) is given a stand-in address first,
          * so V045 and everything after it run and the server starts
          * ([NoEmailYet]).
@@ -119,7 +119,7 @@ class Database private constructor(
             val everything = flyway()
             var applied = 0
             // Compared as versions, not as text: Flyway names this one
-            // "045", from its file name (spec 0154, RUN 2026-12-05).
+            // "045", from its file name (RUN 2026-12-05).
             val everyoneHasAnEmail = MigrationVersion.fromVersion("45")
             if (everything.info().pending().any { it.version == everyoneHasAnEmail }) {
                 applied += flyway("44").migrate().migrationsExecuted
@@ -141,7 +141,7 @@ class Database private constructor(
         }
 
         /**
-         * A failure in words that are safe to log (§1.26, owner 2026-11-29).
+         * A failure in words that are safe to log (the owner's choice).
          *
          * "PSQLException (SQL state 08006; caused by ConnectException)":
          * the exception's class, the standard SQL state of the first
@@ -180,7 +180,7 @@ class Database private constructor(
          * PSQLException)). The Arena will not start until this is
          * fixed." Plain words first, then [describeFailure]'s one cause
          * line; never an exception's message, which can carry the
-         * database's address and user (§1.26). The update's file name is
+         * database's address and user. The update's file name is
          * ours, from `db/migration`, so it is safe to name.
          */
         fun updateFailedLine(e: Throwable): String {
@@ -254,7 +254,7 @@ class Database private constructor(
                     // one the network dropped is replaced before a player's
                     // request meets it. HikariCP 6.2.1 made this the
                     // default (5.1.0's was 0, never); stated here so the
-                    // choice is ours, not the library's (spec 0130 step 6).
+                    // choice is ours, not the library's.
                     keepaliveTime = 120_000
                     // Negative = never fail fast; see (1) above.
                     initializationFailTimeout = -1
@@ -263,7 +263,7 @@ class Database private constructor(
                 .onFailure {
                     // The URL can embed a password, so no message text
                     // is logged: only the exception's class, its SQL
-                    // state and the class underneath (§1.26).
+                    // state and the class underneath.
                     log.errorCoded(
                         "DATABASE_POOL_FAILED",
                         "could not create the connection pool: {}",

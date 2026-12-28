@@ -16,7 +16,7 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
- * Spec 0245 (Decision 107 S10) -- every card that splits piles, as the player
+ * The owner's choice: every card that splits piles, as the player
  * who did not cast it reads what becomes of them. Read from the cards' own
  * files, so a new one that splits piles fails here until somebody has read it.
  */

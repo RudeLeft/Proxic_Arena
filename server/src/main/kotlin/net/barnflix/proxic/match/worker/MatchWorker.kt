@@ -18,7 +18,7 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-// One worker process, one match — PHASE_06 §6.15, §6.17, §6.24-§6.29.
+// One worker process, one match.
 //
 // Phase 0A chose ONE JVM PER MATCH with no pre-warming, and measured
 // what that costs: ~611 MB flat and ~2.8 s to start. This is that
@@ -36,7 +36,7 @@ private const val START_TIMEOUT_SECONDS = 180L
  *
  * Card NAMES and printings, not a deck id: the worker has no
  * database, and its decks are built from the stored resolution
- * (§6.32). The server resolves the
+ * . The server resolves the
  * id to a list, which is also where Phase 2's stored resolution
  * gets reused rather than re-derived.
  */
@@ -51,9 +51,9 @@ data class WorkerSeat(
      */
     val seatNumber: Int,
     val cards: List<DeckEntry>,
-    /** Spec 0035 — this player follows the one stops rule; false asks at every step. */
+    /** This player follows the one stops rule; false asks at every step. */
     val stops: Boolean = false,
-    /** TEST ONLY -- spec 0098: the seat's deal, attached only when PROXIC_TEST_DEALS is on. */
+    /** TEST ONLY: the seat's deal, attached only when PROXIC_TEST_DEALS is on. */
     val deal: SeatDeal? = null,
 )
 
@@ -62,7 +62,7 @@ sealed interface WorkerStart {
         val turn: Int,
     ) : WorkerStart
 
-    /** §6.15 — it did not start, and this is why. */
+    /** It did not start, and this is why. */
     data class Failed(
         val code: String,
         val detail: String,
@@ -73,7 +73,7 @@ class MatchWorker(
     private val config: ServerConfig,
     private val matchId: UUID,
     /**
-     * §6.29 — how long a start may go with the worker saying NOTHING
+     * How long a start may go with the worker saying NOTHING
      * while no player is being asked anything. Not a cap on the start:
      * the worker owns the real budget, counted in Forge's time only.
      */
@@ -93,7 +93,7 @@ class MatchWorker(
     private var process: Process? = null
     private var toWorker: java.io.BufferedWriter? = null
 
-    /** PHASE_07 §7.56 — everything said each way, for an administrator. */
+    /** Everything said each way, for an administrator. */
     val record = GameRecord.open(config.gameRecords(), matchId, log)
 
     /**
@@ -137,7 +137,7 @@ class MatchWorker(
         return try {
             val jarPath = config.forgeWorkerJar
             if (jarPath.isNullOrBlank()) {
-                // §6.15 — a server with no worker cannot run matches,
+                // A server with no worker cannot run matches,
                 // and must say so rather than appear to start one.
                 return WorkerStart.Failed("WORKER_UNCONFIGURED", "No Forge worker is configured.")
             }
@@ -173,7 +173,7 @@ class MatchWorker(
         val writer = started.outputStream.bufferedWriter()
         toWorker = writer
 
-        // §6.26 — verify what we are talking to BEFORE trusting it
+        // Verify what we are talking to BEFORE trusting it
         // with a match. A worker built against a different Forge
         // would run a different game.
         val ready =
@@ -184,7 +184,7 @@ class MatchWorker(
         if (ready["type"]?.jsonPrimitive?.content != "WORKER_READY") {
             return WorkerStart.Failed("WORKER_UNREACHABLE", "The worker did not greet us.")
         }
-        // P6-AU — the worker's protocol, checked before anything
+        // The worker's protocol, checked before anything
         // else it says is believed. A worker speaking another
         // version would read START_GAME, and every answer after it,
         // by different rules; "probably compatible" is how a
@@ -213,7 +213,7 @@ class MatchWorker(
 
         send(startGameFrame(matchId, seats))
 
-        // §6.29: "Human gameplay decisions do not use this startup
+        // "Human gameplay decisions do not use this startup
         // timeout." A fixed 180 seconds counted a player's mulligan
         // against Forge and failed a real match mid-decision; now a
         // start fails here only on SILENCE with nobody being asked.
@@ -273,7 +273,7 @@ class MatchWorker(
         // this stream, so a line that is not a frame is skipped
         // rather than treated as a malformed one.
         if (!line.trimStart().startsWith("{")) return
-        // P11-D0 (test only): 0 while timing is off.
+        // (test only) 0 while timing is off.
         val read = MatchTiming.now()
         val frame = runCatching { json.parseToJsonElement(line) as JsonObject }.getOrNull()
         if (frame == null) {
@@ -313,7 +313,7 @@ class MatchWorker(
         MatchTiming.workerFrameDone(matchId)
     }
 
-    /** P11-D0 (test only) -- the worker's frames read so far, by type. */
+    /** (test only) the worker's frames read so far, by type. */
     private val framesRead = FrameCounts()
 
     private fun onError(frame: JsonObject) {
@@ -362,7 +362,7 @@ class MatchWorker(
     }
 
     /**
-     * Spec 0236 (STUB-002: loud, never silent) -- a message from the game that
+     * (STUB-002: loud, never silent) a message from the game that
      * can't be read (its type, and why). A question or a result lost would
      * leave the game waiting for ever with nobody asked: the match fails,
      * saying so. The next board or search replaces a lost one, so those are
@@ -412,13 +412,13 @@ class MatchWorker(
     /** Is the process still there? §6.17's RUNNING depends on it. */
     fun isAlive(): Boolean = process?.isAlive == true
 
-    /** Spec 0120 -- a process was started for this match (it may have ended since). */
+    /** A process was started for this match (it may have ended since). */
     @Volatile
     var spawned: Boolean = false
         private set
 
     /**
-     * §6.162 — stop this match without touching any other.
+     * Stop this match without touching any other.
      *
      * destroyForcibly rather than destroy: a JVM inside a Forge
      * game is not reliably interruptible, and a terminate that

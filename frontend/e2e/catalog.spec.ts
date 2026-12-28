@@ -1,4 +1,4 @@
-// Spec 0198 (Phase 12 Decisions 66 and 68): the component catalog, /dev/catalog.
+// The owner's choice: the component catalog, /dev/catalog.
 //
 // The unit test (catalog0198.test.tsx) proves the page mounts every family and
 // that every entry has its matrix row. This proves it through the real path: the
@@ -40,7 +40,7 @@ async function openCatalog(page: Page, query: string): Promise<void> {
   await expect(page.locator(".ct-label")).toContainText("Not a game");
 }
 
-test.describe("spec 0198: the component catalog", () => {
+test.describe("the component catalog", () => {
   test.setTimeout(180_000);
 
   test("signed out, the page asks for sign-in", async ({ page }) => {

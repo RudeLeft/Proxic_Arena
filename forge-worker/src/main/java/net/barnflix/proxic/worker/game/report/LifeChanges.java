@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spec 0077 (owner 2026-11-12, canvas life-1112) -- every change to a
+ * (owner 2026-11-12, canvas life-1112) every change to a
  * player's life or poison since the last snapshot round, in the order Forge
  * made them, each with its kind, amount and source:
  *
@@ -29,7 +29,7 @@ import java.util.Set;
  *            hits (as CombatDamage.gainedFrom); otherwise the card whose
  *            spell or ability was resolving. Absent when Forge does not say.
  *   combat   true when it happened in a combat damage step's damage (the
- *            page plays those with the fights, spec 0067)
+ *            page plays those with the fights)
  *
  * The bug this fixes: Forge sends an infect hit as GameEventPlayerDamaged
  * with infect=true and gives poison, not life (Player.addDamageAfterPrevention);

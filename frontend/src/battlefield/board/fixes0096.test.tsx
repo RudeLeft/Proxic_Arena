@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0096 -- the board keeps its cards between game updates (owner
+// The board keeps its cards between game updates (owner
 // 2026-11-16, item 3: "the game needs to be very snappy"). The real game
 // screen, its socket replaced, handed the boards the worker sends (TEST-003:
 // nothing is handed the board as props). A card nothing happened to keeps its
 // drawing: React does not walk into it, so its button keeps the very props it
 // had. layout() keeps the places, boxes and lines that did not change.
-// F-0096-A's numbers are the browser speed test's (e2e/match-speed.spec.ts).
+// 's numbers are the browser speed test's (e2e/match-speed.spec.ts).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -163,7 +163,7 @@ const propsOf = (el: Element): unknown => {
   return (el as unknown as Record<string, unknown>)[key];
 };
 
-describe("F-0096-A · a card nothing happened to keeps its drawing", () => {
+describe("a card nothing happened to keeps its drawing", () => {
   it("one land taps: every other card's button, and the hand's, keep the props they had; the tapped land's are new", () => {
     const c = open();
     board(TABLE());
@@ -192,7 +192,7 @@ describe("F-0096-A · a card nothing happened to keeps its drawing", () => {
   });
 });
 
-describe("F-0096-A · layout keeps the places, boxes and lines that did not change", () => {
+describe("layout keeps the places, boxes and lines that did not change", () => {
   const card = (over: Partial<LayoutCard> & { id: string; kind: string }): LayoutCard => ({
     seat: 1,
     name: over.id,
@@ -256,7 +256,7 @@ describe("F-0096-A · layout keeps the places, boxes and lines that did not chan
   });
 });
 
-describe("F-0096-A · the game screen's board keeps the cards nothing happened to", () => {
+describe("the game screen's board keeps the cards nothing happened to", () => {
   const data = (tapped: boolean, attackers: string[]): BoardData =>
     ({
       battlefield: [

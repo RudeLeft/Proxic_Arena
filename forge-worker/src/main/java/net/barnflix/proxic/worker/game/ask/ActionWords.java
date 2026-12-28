@@ -14,7 +14,7 @@ public final class ActionWords {
     private ActionWords() {
     }
 
-    // --- Spec 0113: the question words, as plain functions -------------------------------
+    // --- The question words, as plain functions -------------------------------
 
     private static final java.util.regex.Pattern PLAY_LAND_BY =
             java.util.regex.Pattern.compile("^Play land by (.+?)$");
@@ -26,7 +26,7 @@ public final class ActionWords {
                     + " (\\d+|\\*) / (\\d+|\\*)$");
 
     /**
-     * Spec 0113 (W1-219, W1-262, W1-331, W1-332, W1-350) -- what an action
+     * What an action
      * does, in its menu line, from Forge's SpellAbility text with the name
      * taken off: "Creature 3 / 1" is "3/1 creature"; "Play land by Courser of
      * Kruphix" is "Play this land from the top of your library (Courser of
@@ -150,7 +150,7 @@ public final class ActionWords {
         return card == null || card.isBlank() ? PlainWords.capital(question) : card + ": " + question;
     }
 
-    /** Spec 0113 (W1-218) -- "Ante isn't played, so every copy of A and B was taken out of your deck." */
+    /** "Ante isn't played, so every copy of A and B was taken out of your deck." */
     public static String anteWords(java.util.List<String> names) {
         return "Ante isn't played, so every copy of " + PlainWords.and(names) + " was taken out of your deck.";
     }

@@ -1,5 +1,5 @@
 // The card search's filters: each one as the set of printings it leaves, and
-// all of them together (Windows _fragments; spec 0273).
+// all of them together (Windows _fragments).
 
 import { andInto, orInto, type Bits } from "./bits";
 import type { CardIndex, Codes, ValueKind } from "./cardIndex";

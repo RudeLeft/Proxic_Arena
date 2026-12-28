@@ -14,7 +14,7 @@ import net.barnflix.proxic.base.Database
 
 // What sends email: invitations, resets, email changes and reports.
 
-/** Spec 0014 — invitations, emailed with the Email tab's account (else the settings file's). */
+/** Invitations, emailed with the Email tab's account (else the settings file's). */
 internal fun inviteDesk(
     config: ServerConfig,
     parts: AdminParts,
@@ -56,7 +56,7 @@ internal fun accountReach(
 }
 
 /**
- * Spec 0148 — each saved report emailed to the administrators, in the
+ * Each saved report emailed to the administrators, in the
  * background, with the Email tab's account (else the settings file's).
  */
 internal fun reportMail(
@@ -85,7 +85,7 @@ internal fun reportMail(
     )
 }
 
-/** Spec 0014 amendment 1 — the Email tab's settings, sealed with the server's secret. */
+/** The Email tab's settings, sealed with the server's secret. */
 internal fun mailSettings(
     config: ServerConfig,
     database: Database,

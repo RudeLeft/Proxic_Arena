@@ -7,24 +7,24 @@ import { fitted } from "../battlefield/plate/actFit";
 /**
  * What Cancel says (owner 2026-10-22: "cancel all, by name"): backing out
  * undoes the whole thing -- Forge returns the card where it came from and
- * refunds any mana paid. Spec 0113 (W1-046..W1-048): whole sentences, no
- * " · ". Spec 0176 (Standard 4 item 3, Decision 37: "saying what comes
+ * refunds any mana paid. (W1-046..W1-048) whole sentences, no
+ * " · ". The owner's choice ("saying what comes
  * back", Gate 6 I-6): what the mana paid so far does, from the game's own
  * facts -- what was tapped for mana untaps, and mana that can't be undone (a
  * Treasure sacrificed, a pain land) stays in the pool -- and, while new
  * targets are chosen for a spell on the stack, backing out only stops the
  * choosing ("Stop choosing").
  *
- * Spec 0255 (Decision 122, Canvas 53 section 5) -- the act button says only
+ * The owner's choice: the act button says only
  * `act`: its heading and the cancel's own short result, no card name
  * ("Cancel / Back to your hand (Esc)"); the rest is its hover note.
  */
 export function cancelWords(about: DecisionAbout | null): {
   word: string;
-  /** Spec 0253 -- the card it is about (the note and the list say it). */
+  /** The card it is about (the note and the list say it). */
   of?: string;
   sub: string;
-  /** Spec 0255 -- the act button's two lines. */
+  /** The act button's two lines. */
   act: { word: string; sub: string };
 } {
   const act = (word: string, sub: string) => ({ word, sub: `${sub} (Esc)` });
@@ -46,7 +46,7 @@ export function cancelWords(about: DecisionAbout | null): {
   // What was paid comes first: the act button shows one line (the whole
   // sentence is its hover note).
   const paid = about.untap || (about.kept ?? []).length > 0;
-  // Spec 0203 (Decision 73) -- paying for an "unless": not paying is a
+  // The owner's choice: paying for an "unless": not paying is a
   // choice, and the line says what then happens ("Giant Growth is countered.").
   if (about.cancel === "decline") {
     const happens = about.decline ?? null;
@@ -57,7 +57,7 @@ export function cancelWords(about: DecisionAbout | null): {
     };
   }
   switch (about.kind) {
-    // Spec 0203 (Decision 72) -- an attack or block tax: passing keeps the
+    // The owner's choice: an attack or block tax: passing keeps the
     // creature out ("Don't attack with Grizzly Bears / Nothing is spent.").
     case "tax":
       return {
@@ -86,7 +86,7 @@ export function cancelWords(about: DecisionAbout | null): {
         },
       };
     case "ability":
-      // Spec 0258 item 19 -- foretelling is no ability: it is not foretold.
+      // Foretelling is no ability: it is not foretold.
       if (about.keyword === "Foretell")
         return {
           word: "Cancel",
@@ -122,7 +122,7 @@ export function cancelLine(words: { word: string; of?: string }): string {
 }
 
 /**
- * Spec 0176 -- what happens to the mana paid so far when backing out, short
+ * What happens to the mana paid so far when backing out, short
  * (canvas 10: "your lands untap"): what you tapped untaps; mana from a
  * source that can't be undone (a Treasure, a pain land's damage) stays.
  */

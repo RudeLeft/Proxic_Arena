@@ -1,7 +1,7 @@
 import { T } from "../look/lookValues";
-// Spec 0090 (items 2 and 3) -- cheaper "you can pick this" glow, calmer flyers.
+// Cheaper "you can pick this" glow, calmer flyers.
 //
-// The glow (Phase 9 Amendment 13, item 5) used to animate the card's own box-shadow,
+// The glow used to animate the card's own box-shadow,
 // so every marked card was repainted on every frame. Now the card keeps the
 // still drop shadow, and a soft layer (`.bf-breath`, game.css) drawn right
 // after it, over that shadow as the glow was, carries the glow; only the
@@ -15,23 +15,23 @@ import { T } from "../look/lookValues";
 // the table they bob in step on one clock (the page's timeline), and while
 // the tab is hidden they do not bob at all.
 
-/** Spec 0090 (3) -- more flyers than this on the table bob in step. */
+/** More flyers than this on the table bob in step. */
 export const FLY_SYNC_AT = 12;
 
 /** The CSS animations that make a flyer hover: its wrapper's (`.bf-flight`) and its shadow's. */
 const FLY_ANIMATIONS: ReadonlySet<string> = new Set(["bf-fly", "bf-fly-shadow"]);
 /** One bob (battlefield.css `bf-fly`). */
-const FLY_LOOP_MS = T[5000]; // not paced: a loop (spec 0106)
+const FLY_LOOP_MS = T[5000]; // not paced: a loop
 
-/** Spec 0092 -- more sick creatures than this on the table drift their z's in step. */
+/** More sick creatures than this on the table drift their z's in step. */
 export const ZZ_SYNC_AT = 12;
 
-/** Spec 0092 -- a summoning-sick creature's drifting z's. */
+/** A summoning-sick creature's drifting z's. */
 const ZZ_ANIMATIONS: ReadonlySet<string> = new Set(["bf-zz"]);
 
-/** Spec 0092 -- one loop of the z's (battlefield.css `bf-zz`), and a third of it. */
-export const ZZ_LOOP_MS = T[2800]; // not paced: a loop (spec 0106)
-export const ZZ_GAP_MS = T[933]; // not paced: a loop (spec 0106)
+/** One loop of the z's (battlefield.css `bf-zz`), and a third of it. */
+export const ZZ_LOOP_MS = T[2800]; // not paced: a loop
+export const ZZ_GAP_MS = T[933]; // not paced: a loop
 
 /** What a card's movement may change that its glow must follow. */
 const FOLLOWED = ["transform", "translate", "rotate", "scale", "opacity", "filter"];
@@ -47,7 +47,7 @@ const mirrors = new WeakMap<Animation, Animation>();
  * a lunge, a shake) on the layer too, from the same moment, so the glow
  * moves with its card. A click hurries both alike (motion.ts `hurry`). CSS
  * animations are left to CSS (a flyer's glow rides in its bobbing wrapper,
- * `.bf-flight`, spec 0108).
+ * `.bf-flight`).
  */
 export function followCards(root: ParentNode | null) {
   if (!root) return;
@@ -80,7 +80,7 @@ export function followCards(root: ParentNode | null) {
   }
 }
 
-// --- spec 0095: only the cards that started moving -----------------------------------------------
+// --- Only the cards that started moving -----------------------------------------------
 
 /** Cards with a glow layer that have started a Web Animation since the last look. */
 const started = new Set<Element>();
@@ -112,7 +112,7 @@ function watchAnimate(): boolean {
 watchAnimate();
 
 /**
- * Spec 0095 -- followCards for what changed only: the cards that started a
+ * followCards for what changed only: the cards that started a
  * Web Animation since the last call, and the cards whose glow layer is new.
  * No card is asked for its animations (which makes the browser work out
  * every style) when nothing started.
@@ -155,7 +155,7 @@ function flyAnimations(
 }
 
 /**
- * Spec 0092 -- in step: every z's drift runs on the page's own timeline from
+ * In step: every z's drift runs on the page's own timeline from
  * its zero; each letter keeps its own third of the loop (its delay), so they
  * stay apart.
  */
@@ -165,9 +165,9 @@ export function driftInStep(root: Element | null) {
 
 const inStep = new WeakSet<Animation>();
 /**
- * Spec 0090 (3) -- in step: every flyer's hover at the same point of its bob, on
- * the page's own timeline (its own offset, the delay, made up for). Spec 0256
- * (item 18): one already hovering falls into step over one bob, a little faster
+ * In step: every flyer's hover at the same point of its bob, on
+ * the page's own timeline (its own offset, the delay, made up for).
+ * One already hovering falls into step over one bob, a little faster
  * or slower, and never hops; a new one, or `now` (the tab was hidden), at once.
  */
 export function bobInStep(root: Element | null, now = false) {
@@ -199,7 +199,7 @@ export function bobInStep(root: Element | null, now = false) {
   }
 }
 
-/** Spec 0260 (D6) -- a board's waiting "back to its own speed" timers, cleared when the board goes. */
+/** A board's waiting "back to its own speed" timers, cleared when the board goes. */
 const bobTimers = new WeakMap<Element, Set<number>>();
 export function stopBobTimers(root: Element | null) {
   if (!root) return;
@@ -210,8 +210,8 @@ export function stopBobTimers(root: Element | null) {
 const STILL_WHEN_HIDDEN: ReadonlySet<string> = new Set([...FLY_ANIMATIONS, ...ZZ_ANIMATIONS]);
 
 /**
- * Spec 0090 (3) -- the tab hidden: no flyer bobs; shown again: they go on.
- * Spec 0092 -- nor do the z's drift.
+ * The tab hidden: no flyer bobs; shown again: they go on.
+ * Nor do the z's drift.
  */
 export function pauseFlyers(root: Element | null, hidden: boolean) {
   for (const a of flyAnimations(root, STILL_WHEN_HIDDEN)) {

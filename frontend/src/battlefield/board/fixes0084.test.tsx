@@ -180,9 +180,9 @@ function snap(seat: number, revision: number, body: Record<string, unknown>): Sn
   return state.board!;
 }
 
-// --- F-0084-A, B · spent, not killed -------------------------------------------------------
+// --- spent, not killed -------------------------------------------------------
 
-describe("F-0084-A · three Treasures pay for a spell: fold and go, coin sparks, no wipe", () => {
+describe("three Treasures pay for a spell: fold and go, coin sparks, no wipe", () => {
   const three = () => [treasure("card:61"), treasure("card:62"), treasure("card:63")];
 
   it("each spent Treasure folds flat and goes, one after another; never the defeated look", () => {
@@ -266,7 +266,7 @@ describe("F-0084-A · three Treasures pay for a spell: fold and go, coin sparks,
   });
 });
 
-describe("F-0084-C · the ability lifts off the card sacrificed to pay for it", () => {
+describe("the ability lifts off the card sacrificed to pay for it", () => {
   it("its card gone from the table, the ability rises from where the card was", () => {
     const clue = card("card:70", 1, "Clue", {
       kind: "artifact",
@@ -307,9 +307,9 @@ describe("F-0084-C · the ability lifts off the card sacrificed to pay for it", 
   });
 });
 
-// --- F-0084-D · library shuffles -------------------------------------------------------------
+// --- library shuffles -------------------------------------------------------------
 
-describe("F-0084-B, D · a library shuffled: the riffle on that player's library, both seats", () => {
+describe("a library shuffled: the riffle on that player's library, both seats", () => {
   it("your library: six backs riffle out of it and back, fanning up", () => {
     const bears = card("card:30", 2, "Grizzly Bears");
     const view = render(draw([bears]));
@@ -373,9 +373,9 @@ describe("F-0084-B, D · a library shuffled: the riffle on that player's library
   });
 });
 
-// --- F-0084-E · coming alive ------------------------------------------------------------------
+// --- coming alive ------------------------------------------------------------------
 
-describe("F-0084-E · a vehicle crewed: motes from the crew, a gold ring, rising P/T; grey back", () => {
+describe("a vehicle crewed: motes from the crew, a gold ring, rising P/T; grey back", () => {
   const elves = card("card:20", 1, "Llanowar Elves", { power: 1, toughness: 1 });
   const copter = card("card:21", 1, "Smuggler's Copter", {
     kind: "artifact",
@@ -481,9 +481,9 @@ describe("F-0084-E · a vehicle crewed: motes from the crew, a gold ring, rising
   });
 });
 
-// --- F-0084-F · fights ---------------------------------------------------------------------
+// --- fights ---------------------------------------------------------------------
 
-describe("F-0084-F · fight and bite spells: the combat fight", () => {
+describe("fight and bite spells: the combat fight", () => {
   const baloth = card("card:31", 1, "Ravenous Baloth");
   const bears = card("card:32", 2, "Grizzly Bears", { power: 2, toughness: 2 });
 
@@ -616,7 +616,7 @@ describe("F-0084-F · fight and bite spells: the combat fight", () => {
 
 // --- the page's parsers --------------------------------------------------------------------
 
-describe("Spec 0084 · what the worker sends, read by the page", () => {
+describe("what the worker sends, read by the page", () => {
   it("moves `spent`, `shuffles`, `crewed` and a `fight` wave", () => {
     const board = snap(1, 9, {
       battlefield: [],

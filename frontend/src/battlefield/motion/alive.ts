@@ -1,5 +1,5 @@
-// Spec 0084, item 3 (owner 2026-11-13, canvas "gaps-moves-1113", 6 B ·
-// "Power flows in") -- a permanent becoming a creature, and back.
+// (owner 2026-11-13, canvas "gaps-moves-1113", 6 B ·
+// "Power flows in") a permanent becoming a creature, and back.
 //
 // Pure, like motion.ts: the canvas's numbers and the marks they make. The
 // Board decides what came alive (a permanent whose kind the game now says is
@@ -30,7 +30,7 @@ export const ALIVE_RING_MS = paced(T[450]);
 export const ALIVE_CLOSE_MS = paced(T[400]);
 export const ALIVE_BACK_MS = paced(T[300]);
 /** The rising number's life (0078's). */
-export const ALIVE_FLOAT_MS = T[1100]; // not paced: a wait (spec 0106)
+export const ALIVE_FLOAT_MS = T[1100]; // not paced: a wait
 /** The number's pop on the card (0078's). */
 export const ALIVE_POP_MS = paced(T[240]);
 
@@ -59,7 +59,7 @@ export function aliveTimes(
 }
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeIO = curveOf(EASE.cubicInOut);
 const easeOut = curveOf(EASE.cubicOut);
 

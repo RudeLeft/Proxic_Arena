@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-// Spec 0205 (Gate 9 G9-B2-D04) -- a lifted tray never runs off the screen,
+// (Gate 9 G9-B2-D04) a lifted tray never runs off the screen,
 // and "Choose a type" lists its types A to Z.
 //
-// F-0205-F  every tray (each is GameWindow's Tray), lifted above the corner
+// every tray (each is GameWindow's Tray), lifted above the corner
 //           buttons at 1920x1080, keeps its top TRAY_EDGE inside the table
 //           however tall its contents: its tallest is cut by the lift.
-// F-0205-G  the real Tray, rendered under the corner buttons, takes that
+// the real Tray, rendered under the corner buttons, takes that
 //           place (the measure it runs, not a value handed to it).
-// F-0205-H  "Choose a type" sorts its types A to Z, every option kept;
+// "Choose a type" sorts its types A to Z, every option kept;
 //           every other question keeps the game's order.
 
 import { render } from "@testing-library/react";
@@ -31,7 +31,7 @@ function topOf(style: { bottom?: number; maxHeight?: string }, content: number):
   return HEIGHT - bottom - Math.min(content, max);
 }
 
-describe("a lifted tray stays on the screen at 1920x1080 (F-0205-F)", () => {
+describe("a lifted tray stays on the screen at 1920x1080", () => {
   it("its top stays inside the table for every lift and every height", () => {
     // The corner buttons' top anywhere from the table's middle to its foot.
     for (let dockTop = 540; dockTop <= HEIGHT - 20; dockTop += 10) {
@@ -63,7 +63,7 @@ describe("a lifted tray stays on the screen at 1920x1080 (F-0205-F)", () => {
   });
 });
 
-describe("the real Tray under the corner buttons (F-0205-G)", () => {
+describe("the real Tray under the corner buttons", () => {
   const added: HTMLElement[] = [];
   afterEach(() => {
     added.forEach((el) => el.remove());

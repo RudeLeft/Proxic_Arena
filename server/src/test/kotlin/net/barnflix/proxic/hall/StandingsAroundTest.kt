@@ -18,9 +18,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 /**
- * Spec 0133 -- "Around the Arena" on the Lobby: STANDINGS carries the Belt
+ * "Around the Arena" on the Lobby: STANDINGS carries the Belt
  * holder's defences and the last three finished results, worked out inside
- * the kept answer (F-0133-F: once per Hall generation, P11-E10), so the
+ * the kept answer (once per Hall generation), so the
  * Lobby needs no read of its own.
  */
 class StandingsAroundTest {
@@ -67,7 +67,7 @@ class StandingsAroundTest {
         )
 
     @Test
-    fun `STANDINGS is built once per Hall generation, defences and results included (F-0133-F)`() {
+    fun `STANDINGS is built once per Hall generation, defences and results included`() {
         var reads = 0
         val cache = HallCache { Hall(games, ZoneOffset.UTC) { true }.also { reads++ } }
         val now = at(5)

@@ -1,9 +1,9 @@
-"""Lab traces rewritten as a page receives them -- P11-R4, P11-B4 (2026-11-22).
+"""Lab traces rewritten as a page receives them (2026-11-22).
 
     python -I scripts/traces/as-sent-traces.py <traces folder> <out folder> [--rebuilt]
     python -I scripts/traces/as-sent-traces.py --self-test
 
-A Lab trace is the WORKER's output: every board whole. Since P11-D3 the
+A Lab trace is the WORKER's output: every board whole. The
 server sends each seat's history lists once (`payments`, `rolls`,
 `notices`, with `kept`; BoardHistory.kt), so the page receives less, and
 rebuilds the whole board before anything reads it (frontend history.ts).
@@ -16,7 +16,7 @@ seat's stream, the way the server's rule makes it (`scripts/traces/measure-wire.
   --rebuilt   each board as the PAGE REBUILDS it from what was sent
               (`rebuild`, history.ts withHistory); every rebuilt board must
               equal the worker's, or this exits 1 naming the first that
-              does not (P11-R4: "the rebuilt view must equal the full view")
+              does not ("the rebuilt view must equal the full view")
 
 Every hidden check then reads a --rebuilt folder exactly as it reads the Lab's:
 
@@ -46,7 +46,7 @@ _spec.loader.exec_module(mw)
 
 
 def sent_board(state, stream):
-    """What the server sends a page for `state` on `stream` (P11-D4: a MATCH_DELTA from the
+    """What the server sends a page for `state` on `stream` (a MATCH_DELTA from the
     board this connection was last sent, or the board, P11-D3's history trimmed): (type, body)."""
     kind, body, _ = stream.step(state)
     return kind, body

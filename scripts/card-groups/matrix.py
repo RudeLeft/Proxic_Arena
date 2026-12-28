@@ -1,4 +1,4 @@
-"""The battlefield's compliance matrix -- spec 0198 (Phase 12 Decisions 66 and 68).
+"""The battlefield's compliance matrix (the owner's choice).
 
 One input, hand-maintained:
 
@@ -28,7 +28,7 @@ the page's real entries).
 page does not draw; a family has no row; a row names a test file that does not
 exist; a "yes" names no test; a family says "yes" with an entry "not yet"; a
 value is not "yes" / "not yet"; a family's note types its own "N of N" count
-(spec 0263: the script counts each family's rows); or either output differs from what the source
+(the script counts each family's rows); or either output differs from what the source
 makes. CI's checks job runs --self-test and --check.
 """
 
@@ -69,7 +69,7 @@ def page_ids(text: str) -> list[str]:
 
 
 def family_note(matrix: dict, fid: str) -> str:
-    """Spec 0263 -- a family's "N of N" line, worked out from its rows (never typed by hand)."""
+    """A family's "N of N" line, worked out from its rows (never typed by hand)."""
     mine = [r for r in matrix["entries"] if r.get("family") == fid]
     return f"{sum(r['meets'] == 'yes' for r in mine)} of {len(mine)} entries meet their standard."
 

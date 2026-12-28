@@ -1,9 +1,9 @@
-// Spec 0064 -- where the floating game chat window sits, and how it keeps
+// Where the floating game chat window sits, and how it keeps
 // clear of your hand and the column with the action button.
 //
 // Pure geometry, in the page's pixels: the window is a rectangle, the
 // places it must not cover are rectangles, and the screen bounds them all.
-// The board does not move or resize for the window (Phase 10: nothing on
+// The board does not move or resize for the window (nothing on
 // the battlefield jumps); the window moves instead.
 
 export interface Rect {

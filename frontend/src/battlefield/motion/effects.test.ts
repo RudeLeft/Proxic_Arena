@@ -44,7 +44,7 @@ import { SCENARIO_NAMES, scenarioBoard } from "../dev/scenarios";
  * browser draws it.
  */
 
-describe("spec 0069: the blade and the beam at a player", () => {
+describe("the blade and the beam at a player", () => {
   const screens = [
     { width: 1920, height: 1080 },
     { width: 1920, height: 947 },
@@ -53,7 +53,7 @@ describe("spec 0069: the blade and the beam at a player", () => {
     { width: 3840, height: 2160 },
   ];
 
-  it("F-0069-C: a stack card's beam lands on the life shield's rim in one arc that never turns back past its card, and never covers the number", () => {
+  it("a stack card's beam lands on the life shield's rim in one arc that never turns back past its card, and never covers the number", () => {
     let checked = 0;
     for (const size of screens) {
       const g = geometry(size);
@@ -115,7 +115,7 @@ describe("the stack, as cards (owner 2026-10-21)", () => {
     expect(top!.w).toBeGreaterThan(g.cardW);
   });
 
-  it("fans every object so each name bar shows, the next to resolve in front and lowest (F-0028-A)", () => {
+  it("fans every object so each name bar shows, the next to resolve in front and lowest", () => {
     const boxes = stackSpotBoxes(g, 3);
     expect(boxes).toHaveLength(3);
     const [front, second, third] = boxes;
@@ -127,7 +127,7 @@ describe("the stack, as cards (owner 2026-10-21)", () => {
     expect(stackSpotBoxes(g, 0)).toHaveLength(0);
   });
 
-  it("tightens a tall stack to fit between the turn track and the hand (F-0028-F)", () => {
+  it("tightens a tall stack to fit between the turn track and the hand", () => {
     for (const n of [6, 10, 30]) {
       const boxes = stackSpotBoxes(g, n);
       const top = Math.min(...boxes.map((b) => b.y));
@@ -146,7 +146,7 @@ describe("the stack, as cards (owner 2026-10-21)", () => {
     expect(stackSpotBoxes(g, 30).length).toBeLessThan(30);
   });
 
-  it("readable (Phase 9 W-20): twice as big, still on the play area and between the turn track and the hand", () => {
+  it("readable: twice as big, still on the play area and between the turn track and the hand", () => {
     const [small] = stackSpotBoxes(g, 1);
     const [big] = stackSpotBoxes(g, 1, STACK_READ_SCALE);
     expect(big!.w).toBeCloseTo(small!.w * 2, 5);
@@ -173,15 +173,15 @@ describe("the stack, as cards (owner 2026-10-21)", () => {
 });
 
 /**
- * Spec 0066 (owner 2026-11-08, A · Soft arc; replaces spec 0063's ride
- * along the middle): an arrow is one smooth curve that rises off the table
+ * (owner 2026-11-08, A · Soft arc; replaces spec 0063's ride
+ * along the middle) an arrow is one smooth curve that rises off the table
  * and comes down onto its target -- every one bending the same way (up the
  * screen), with no corner, higher the further it travels, a fixed-size
  * head along its own direction. Measured on the standard boards (the
  * owner's ten and the dev boards), every creature of a side attacking,
  * from both seats, at the supported screens.
  */
-describe("soft arcs (F-0066-C)", () => {
+describe("soft arcs", () => {
   const screens = [
     { width: 1920, height: 1080 },
     { width: 1920, height: 947 },
@@ -405,7 +405,7 @@ describe("soft arcs (F-0066-C)", () => {
     }
   });
 
-  it("from a stack card's stud (F-0066-B): out to the left and rising, down onto the top of any permanent or a life circle; one bend; never over its target or a life total", () => {
+  it("from a stack card's stud: out to the left and rising, down onto the top of any permanent or a life circle; one bend; never over its target or a life total", () => {
     let checked = 0;
     for (const size of screens) {
       for (const name of boards) {
@@ -470,7 +470,7 @@ describe("soft arcs (F-0066-C)", () => {
   // Owner, 2026-11-08 (folded into 0066 items 2-3): an arrow at a player
   // never passes behind a stack card -- its own or another:
   // it leaves the stud away from the stack and goes round it.
-  it("a stack card's arrow at a player goes round the stack, never behind a stack card (F-0066-B)", () => {
+  it("a stack card's arrow at a player goes round the stack, never behind a stack card", () => {
     let checked = 0;
     for (const size of screens) {
       for (const name of boards) {

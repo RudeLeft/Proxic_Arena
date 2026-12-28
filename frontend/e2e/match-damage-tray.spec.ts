@@ -8,7 +8,7 @@
 //
 // A real game: the host attacks with everything, the guest blocks one big
 // attacker with two creatures; the host is never asked a point at a time.
-// Spec 0177 (Decision 38): the tray is now a window at the attacker
+// The owner's choice: the tray is now a window at the attacker
 // ("Assign N damage", all of it left); the host REALLY clicks each blocker
 // on the table (an orange gem each), then Done.
 //
@@ -54,7 +54,7 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, the double block
+    // DEALT (P11 test sweep, habit 2). Undealt, the double block
     // needed the host's big attacker and the guest's two creatures out
     // together by luck. The host opens with Forests, an Elf, Centaur Courser
     // and Craw Wurm; the guest with Forests and three Grizzly Bears, so two
@@ -99,7 +99,7 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
 

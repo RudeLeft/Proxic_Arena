@@ -5,7 +5,7 @@ import net.barnflix.proxic.base.hiddenAccount
 import org.slf4j.Logger
 import java.util.UUID
 
-// Security-relevant authentication events — PHASE_03 §3.94–§3.97.
+// Security-relevant authentication events.
 //
 // Deferred at the Phase 3 gate and carried through Phases 4 and 5.
 // What was there instead: two lines about WebSockets opening and
@@ -52,14 +52,14 @@ enum class AuthEvent {
     ROLE_CHANGED,
     ADMIN_PASSWORD_RESET,
 
-    // Spec 0154 — the address an account signs in with changed.
+    // The address an account signs in with changed.
     EMAIL_CHANGED,
 }
 
 /**
  * Write one event.
  *
- * [account] is the email that was used or tried (§3.95, §3.96), and
+ * [account] is the email that was used or tried, and
  * spec 0246 writes it hidden ([hiddenAccount], "p***@example.com"):
  * enough to see one account being tried again and again. The whole
  * address is on Admin → Sign-ins, with where it came from.

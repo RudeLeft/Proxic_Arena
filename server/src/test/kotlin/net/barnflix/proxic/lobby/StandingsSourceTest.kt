@@ -36,7 +36,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Spec 0011, F-0011-A — wins are Forge's results, and only finished
+ * Wins are Forge's results, and only finished
  * games count.
  *
  * Real games through the real launch path, in one room: Pat wins twice,
@@ -129,7 +129,7 @@ class StandingsSourceTest {
                 .use { buildList { while (it.next()) add(it.getTimestamp(1).toInstant()) } }
         }
 
-    /** A fixed clock: 1 s after the last recorded game ended (P11-B3), not the wall clock. */
+    /** A fixed clock: 1 s after the last recorded game ended, not the wall clock. */
     private fun afterTheGames(): () -> Instant {
         val at = (endedAt().lastOrNull() ?: Instant.now()).plusSeconds(1)
         return { at }
@@ -185,14 +185,14 @@ class StandingsSourceTest {
         val counted = finishedRecords(source())
         assertEquals(2 to 4, counted.getValue(table.guest).let { it.wins to it.games }, "Pat's wins and games")
         assertEquals(1 to 4, counted.getValue(table.host).let { it.wins to it.games }, "the host's wins and games")
-        // Spec 0018 — the places are the season's, and need five games.
+        // The places are the season's, and need five games.
         assertEquals(
             emptyList(),
             StandingsSource(source(), clock = afterTheGames()).standings().podium,
             "four games: nobody ranked",
         )
         table.play { pat, _ -> GameOutcome(GameOutcome.WINNER, pat, 6) }
-        // P11-B3: this check failed once under load (expected [guest, host], was []; the line
+        // This check failed once under load (expected [guest, host], was []; the line
         // was lost), never reproduced. The places are read at a fixed moment just after the
         // last game ended, by the recorded ended_at, rather than the wall clock, and each
         // check names itself.
@@ -203,7 +203,7 @@ class StandingsSourceTest {
             "five games: the podium, Pat first (at $now; games ${endedAt()})",
         )
 
-        // Spec 0018, F-0018-B — the Hall page from the same recorded games: the
+        // The Hall page from the same recorded games: the
         // board, the deck by name (H8), the concession, the draw, no failed game.
         val hall = HallGameSource(source()).hall().view(now, table.host)
         assertEquals(
@@ -225,7 +225,7 @@ class StandingsSourceTest {
         )
     }
 
-    /** Spec 0013, F-0013-A — the game chat reaches the game's players, on the end screen too. */
+    /** The game chat reaches the game's players, on the end screen too. */
     @Test
     fun `a game's chat goes to its players while it runs and just after, and to nobody else`() {
         Accounts(source()).createUser("Casey", "a perfectly fine passphrase", Role.PLAYER)

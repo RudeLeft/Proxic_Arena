@@ -1,4 +1,4 @@
-"""Spec 0236: the game bugs found at Gate 9, each made to happen in a real game and fixed.
+"""The game bugs found at Gate 9, each made to happen in a real game and fixed.
 
     python -I scripts/lab/check-deep-dive-3.py <worker.jar> <res-root> <trace.jsonl | trace-dir> [scenario...]
 
@@ -366,7 +366,7 @@ def e7_crew_cancel():
 
 @scenario
 def e7_crew_last_candidate():
-    """Decision 37: picking the last creature there is must still wait for Done."""
+    """The owner's choice: picking the last creature there is must still wait for Done."""
     s = Sc("e7_last", {"battlefield": ["Smuggler's Copter", "Grizzly Bears", "Grizzly Bears"]})
     s.cast(1, "Smuggler's Copter", zone="battlefield", contains="rew")
     picks_one_then(s, "CostTapType", None)
@@ -401,7 +401,7 @@ def e7_evidence_cancel():
     return ("WRONG", f"Cancel paid: exiled {names(g, 1, 'exile')}") if g.mine(1, "exile") else ("OK", "backed out")
 
 
-# --- Spec 0236, the card defects found at Gate 9 (H-cards.md) -------------------------------
+# --- The card defects found at Gate 9 (H-cards.md) -------------------------------
 
 def offers_of(g, f, seat):
     """The names of the other player's cards a priority question offers [seat] something on."""
@@ -713,7 +713,7 @@ def e16_borrowed_twice():
 
 @scenario
 def e8_fetch_cancel():
-    """Spec 0243 (Decision 106, S3 C): one window for the whole cost, and Cancel there has paid nothing."""
+    """The owner's choice: one window for the whole cost, and Cancel there has paid nothing."""
     s = Sc("e8", {"battlefield": ["Polluted Delta"]})
     s.cast(1, "Polluted Delta", zone="battlefield")
 
@@ -1010,7 +1010,7 @@ def e11_revealed_then_face_down():
 def e11_seen_hand_then_face_down():
     """NOT in E-worker.md: the hand cards Alice has SEEN (spec 0070's eye) after Bob casts one of two seen
     morphs face down. The other must not be left as the only one still shown: that names the face-down card. The owner's answer
-    (spec 0245, Decision 107 S9): the hand is closed, the list stays as it was seen, with what happened since."""
+    (the owner's choice): the hand is closed, the list stays as it was seen, with what happened since."""
     a, b = "Battering Craghorn", "Krosan Cloudscraper"
     s = Sc("e11_seen", {"battlefield": [I], "hand": ["Peek"]},
            {"battlefield": lands(M, 3), "hand": [a, b]}, fill1=I, fill2=M)
@@ -1170,7 +1170,7 @@ def e2_concede_without_seat():
 
 
 def judged(name, fn):
-    """A scenario as lab.play_scenarios takes it (spec 0237: one verdict order for every check)."""
+    """A scenario as lab.play_scenarios takes it (one verdict order for every check)."""
     def play():
         status, text = fn()
         return status.lower(), text, EVID.get(name, {})

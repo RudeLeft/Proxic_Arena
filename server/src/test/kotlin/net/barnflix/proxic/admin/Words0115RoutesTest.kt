@@ -50,7 +50,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0115 (F-0115-A, F-0115-B) -- the Admin API's sentences, exact, on a
+ * The Admin API's sentences, exact, on a
  * real server and database (docs/features/wording/0115-wording-table.md).
  * Codes are unchanged except W3-029's, where the code and the words
  * disagreed.
@@ -197,15 +197,15 @@ class Words0115RoutesTest {
         }
 
     /**
-     * F-0115-B (W3-022) -- a match the worker stopped, with the worker's
+     * A match the worker stopped, with the worker's
      * detail (a class name), reaches the Admin API's `ending` as its code
      * only; the detail is in the server log, from the moment it stopped.
-     * Spec 0172 (Phase 12 Decision 33): the detail also goes to the Admin
+     * The owner's choice: the detail also goes to the Admin
      * page as `failureDetail`, beside the ending, so the admins see what
      * failed without the server log (Admin only).
      */
     @Test
-    fun `F-0115-B a stopped game's worker detail is its own field for the Admin page, and is in the log`() =
+    fun `a stopped game's worker detail is its own field for the Admin page, and is in the log`() =
         testApplication {
             application { module(config()) }
             val detail = "UnsupportedOperationException: choosePermanentsToSacrifice"

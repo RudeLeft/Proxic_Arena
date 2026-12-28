@@ -17,7 +17,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0243 (Phase 12 Decision 106) -- the words of a cost asked as one move and
+ * The owner's choice: the words of a cost asked as one move and
  * of extra votes, and the wording slips found on the way. The games that show
  * them: scripts/lab/check-one-move.py, scripts/lab/check-votes-and-kill.py.
  */

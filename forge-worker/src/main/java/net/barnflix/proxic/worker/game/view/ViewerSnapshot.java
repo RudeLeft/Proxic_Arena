@@ -20,9 +20,9 @@ import net.barnflix.proxic.worker.game.run.GameHost;
 import java.util.Map;
 
 /**
- * What ONE player can see — PHASE_06 §6.40–§6.48.
+ * What ONE player can see.
  *
- * §6.40: every snapshot is built for a specific authorised
+ * Every snapshot is built for a specific authorised
  * viewer, and two players in the same game receive different
  * ones. This class is called once per seat, and the seat it is
  * called for is the only thing that decides what it contains.
@@ -80,7 +80,7 @@ public final class ViewerSnapshot {
         return of(game, viewer, seatOf, revision, notices, gameEpoch, causes, null);
     }
 
-    /** The same, with who has seen which hand card (spec 0070, Amendment 1); null: nobody. */
+    /** The same, with who has seen which hand card; null: nobody. */
     public static JsonObject of(
             Game game,
             Player viewer,
@@ -90,22 +90,22 @@ public final class ViewerSnapshot {
             int gameEpoch,
             Causes causes,
             SeenHands seen) {
-        // Spec 0047 -- a null viewer is the PUBLIC view, for spectators:
+        // A null viewer is the PUBLIC view, for spectators:
         // nobody's hand, no library, nothing face down, no notices.
         PlayerView viewing = viewer == null ? null : viewer.getView();
-        // Spec 0187 -- changes made from here on are new to the record.
+        // Changes made from here on are new to the record.
         if (causes != null) {
             causes.boardRead();
         }
 
         JsonObject snapshot = new JsonObject();
         snapshot.addProperty("stateRevision", revision);
-        // §6.70 — which game of the match this board belongs to.
+        // Which game of the match this board belongs to.
         snapshot.addProperty("gameEpoch", gameEpoch);
 
-        // P6-AM — what Forge told THIS viewer, most recent last.
+        // What Forge told THIS viewer, most recent last.
         // Only this seat's own, because a notice can be private.
-        // Since spec 0124 GameHost always passes none: the list stays
+        // GameHost always passes none: the list stays
         // on the wire, empty (protocol/README.md).
         JsonArray told = new JsonArray();
         notices.forEach(told::add);
@@ -117,21 +117,21 @@ public final class ViewerSnapshot {
         // the board now renders during the mulligans.
         forge.game.phase.PhaseType phase = game.getPhaseHandler().getPhase();
         snapshot.addProperty("phase", phase == null ? "" : phase.toString());
-        // Spec 0213 (Decision 87) -- the steps a replacement skipped this
+        // The owner's choice: the steps a replacement skipped this
         // turn (Eon Hub), with the card when it can be said; public, absent
         // when none, so a delta sends it only when it changes.
         JsonArray skipped = Lasting.skipped(game);
         if (skipped != null) {
             snapshot.add("skipped", skipped);
         }
-        // Spec 0252 -- combat phases still waiting this turn, absent when none.
+        // Combat phases still waiting this turn, absent when none.
         int extraCombats = Lasting.extraCombats(game);
         if (extraCombats > 0) {
             snapshot.addProperty("extraCombats", extraCombats);
         }
         Player active = game.getPhaseHandler().getPlayerTurn();
         snapshot.addProperty("activeSeat", active == null ? 0 : seatOf.getOrDefault(active, 0));
-        // §7.61 B1 -- who may act now: the priority holder, Forge's own.
+        // Who may act now: the priority holder, Forge's own.
         // On your own turn the active player and the priority holder are
         // often different seats, and the board shows both (the canvas's
         // ring and dot).
@@ -152,29 +152,29 @@ public final class ViewerSnapshot {
             entry.addProperty("seat", seatOf.getOrDefault(player, 0));
             entry.addProperty("name", player.getName());
             entry.addProperty("life", player.getLife());
-            // Spec 0103, item 5 -- "this turn" counts, Forge's own: spells this
+            // "this turn" counts, Forge's own: spells this
             // player cast, life it gained, and whether a permanent it controlled
             // left the battlefield (revolt). Public. No mana spent (Decided 3:
-            // Forge keeps none per player). Spec 0252 -- and the rest of the list.
+            // Forge keeps none per player). And the rest of the list.
             entry.add("thisTurn", CardFacts.thisTurn(player));
-            // Spec 0101, row 7 -- "prevent the next N damage" to this player (public).
+            // "prevent the next N damage" to this player (public).
             int preventNext = player.getView().getPreventNextDamage();
             if (preventNext > 0) {
                 entry.addProperty("preventNext", preventNext);
             }
-            // Spec 0102, item 2 -- another player controls this one now
+            // Another player controls this one now
             // (Mindslaver; Forge's Player#getControllingPlayer): that seat.
             // Public, as whose turn it is and who acts in it are.
             Player controller = player.getControllingPlayer();
             if (controller != null && controller != player) {
                 entry.addProperty("controlledBy", seatOf.getOrDefault(controller, 0));
             }
-        // §7.61 B6 -- mana floating in the pool, by colour; absent when
+        // Mana floating in the pool, by colour; absent when
         // the pool is empty. Public: mana in a pool is on the table.
         JsonObject pool = CardFacts.manaPool(player);
         if (pool != null) {
             entry.add("manaPool", pool);
-            // Spec 0086, Amendment 1 -- which card made each floating mana
+            // Which card made each floating mana
             // (Forge's own record), so its ball flies from there.
             JsonArray from = PlayerMarks.manaFrom(player);
             if (from != null) {
@@ -188,11 +188,11 @@ public final class ViewerSnapshot {
             entry.addProperty("handCount", player.getCardsIn(ZoneType.Hand).size());
             entry.addProperty("libraryCount", player.getCardsIn(ZoneType.Library).size());
             entry.addProperty("graveyardCount", player.getCardsIn(ZoneType.Graveyard).size());
-            // Phase 9 W-15 -- how many times this player has mulliganed:
+            // How many times this player has mulliganed:
             // public, as in paper Magic (owner 2026-11-03).
             entry.addProperty("mulligans", player.getStats().getMulliganCount());
 
-            // §6.96, P6-AO — Forge's PLAYER state beyond the zones,
+            // Forge's PLAYER state beyond the zones,
             // carried generically rather than one field per rule:
             // every counter Forge keeps on the player (poison, energy,
             // experience, rad, tickets...), the designations Forge
@@ -222,7 +222,7 @@ public final class ViewerSnapshot {
             if (designations.size() > 0) {
                 entry.add("designations", designations);
             }
-            // Spec 0185 (Decision 50 D6) -- can't be targeted, can't lose,
+            // The owner's choice: can't be targeted, can't lose,
             // life can't change: with the card the game links and how long.
             JsonArray states = PlayerStates.of(game, player, seatOf);
             if (states != null) {
@@ -230,9 +230,9 @@ public final class ViewerSnapshot {
             }
             JsonArray command = new JsonArray();
             JsonArray commandWords = new JsonArray();
-            // Spec 0086 -- each command-zone piece's id, one per `command`
+            // Each command-zone piece's id, one per `command`
             // entry, in order: a dungeon's room trigger and an emblem's
-            // trigger rise from its map card or tile (Amendment 1).
+            // trigger rise from its map card or tile.
             JsonArray commandIds = new JsonArray();
             for (Card card : player.getCardsIn(ZoneType.Command)) {
                 // Emblems, dungeons and real cards -- not Forge's own
@@ -246,7 +246,7 @@ public final class ViewerSnapshot {
                 if (CardNames.effectPiece(card)) {
                     continue;
                 }
-                // Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion
+                // The owner's choice: a chosen companion
                 // waits as a small face-up card beside the plate (`companions`
                 // below), never as a chip too.
                 if (CardFacts.isCompanion(card)) {
@@ -263,7 +263,7 @@ public final class ViewerSnapshot {
             }
             if (command.size() > 0) {
                 entry.add("command", command);
-                // Phase 9 W-21 (Amendment 18): what each one does, in the
+                // What each one does, in the
                 // game's own words, one entry per `command` entry, in order.
                 entry.add("commandWords", commandWords);
                 entry.add("commandIds", commandIds);
@@ -274,7 +274,7 @@ public final class ViewerSnapshot {
             if (player.getNumRingTemptedYou() > 0) {
                 entry.addProperty("ringTempted", player.getNumRingTemptedYou());
             }
-            // Spec 0242 (Decision 105 S6 A) -- Rainbow Dash's score, public.
+            // The owner's choice: Rainbow Dash's score, public.
             int coolness = PlayerMarks.coolness(player);
             if (coolness > 0) {
                 entry.addProperty("coolness", coolness);
@@ -286,7 +286,7 @@ public final class ViewerSnapshot {
             if (completed.size() > 0) {
                 entry.add("dungeonsCompleted", completed);
             }
-            // Spec 0218 (Phase 12 Decision 92) -- the three sticker sheets the
+            // The owner's choice: the three sticker sheets the
             // game dealt this player, each sticker with whether it is used.
             // Public to every viewer (CR 123.2c; CardView#canBeShownTo shows
             // the StickerSheets zone to all). Absent for a deck with none.
@@ -297,14 +297,14 @@ public final class ViewerSnapshot {
             players.add(entry);
         }
         snapshot.add("players", players);
-        // Spec 0086 (8) -- each emblem with the card that made it, so its
+        // Each emblem with the card that made it, so its
         // tile wears that planeswalker's picture (MatchArt names it). Public.
         JsonArray emblems = PlayerMarks.emblems(game, seatOf);
         if (emblems.size() > 0) {
             snapshot.add("emblems", emblems);
         }
 
-        // §6.96 — global state: day or night, once a daybound card has
+        // Global state: day or night, once a daybound card has
         // made it one (Forge's null means neither yet).
         //
         // Forge's own isDay()/isNight(), NOT getDayTime(): its field is
@@ -316,25 +316,25 @@ public final class ViewerSnapshot {
         }
 
         JsonArray battlefield = new JsonArray();
-        // Spec 0085 (4 A) -- the exiled cards each permanent holds, as the
+        // The exiled cards each permanent holds, as the
         // game links them (Marks.held): Banishing Light's, Fiend Hunter's,
         // an imprint, a Hideaway card. Ids only: each is in `exile`, named
         // there as this viewer may know it (a face-down one is a back).
         java.util.Map<Integer, JsonArray> holds = Marks.held(game);
         for (Player player : game.getRegisteredPlayers()) {
-            // Spec 0080 -- phased-out permanents too (Forge's plain
+            // Phased-out permanents too (Forge's plain
             // getCardsIn leaves them out, and the page drew them exiled),
             // each flagged `phasedOut` by describe(). Public: they stay on
             // the battlefield, treated as though they don't exist.
             for (Card card : player.getCardsIn(ZoneType.Battlefield, false)) {
                 JsonObject described = CardFacts.describe(card, viewing, seatOf);
-                // Spec 0045 -- where its counters came from (public).
+                // Where its counters came from (public).
                 JsonArray origins = causes == null || !described.has("counters")
                         ? null : causes.counterOrigins(card);
                 if (origins != null) {
                     described.add("counterFrom", origins);
                 }
-                // Spec 0187 (Decision 50 D5) -- the parts of its power and
+                // The owner's choice: the parts of its power and
                 // toughness, for the close-up's lines (Marks.pt): Forge's own
                 // numbers; who made a resolved change only as Causes recorded
                 // it. A card field: the per-card update sends it on change.
@@ -344,7 +344,7 @@ public final class ViewerSnapshot {
                         described.add("pt", parts);
                     }
                 }
-                // Spec 0046 -- what a land makes, from its mana abilities
+                // What a land makes, from its mana abilities
                 // as they are now (public: the card is on the table).
                 if ("land".equals(described.has("kind") ? described.get("kind").getAsString() : null)) {
                     JsonArray makes = CardFacts.manaMade(card);
@@ -352,7 +352,7 @@ public final class ViewerSnapshot {
                         described.add("makes", makes);
                     }
                 }
-                // Spec 0082 -- a creature that is prepared names its prepared
+                // A creature that is prepared names its prepared
                 // spell (Forge's own link; public: the spell waits in exile,
                 // face up), and the link is kept for when the spell is cast.
                 Card preparedSpell = card.getPreparedSpell();
@@ -375,7 +375,7 @@ public final class ViewerSnapshot {
         for (Card card : viewer == null ? java.util.List.<Card>of() : viewer.getCardsIn(ZoneType.Hand)) {
             hand.add(CardFacts.describe(card, viewing, seatOf));
         }
-        // Spec 0070, Amendment 1 -- the eye on each of the viewer's own hand
+        // The eye on each of the viewer's own hand
         // cards another seat has seen, until it leaves the hand.
         int viewerSeat = viewer == null ? 0 : seatOf.getOrDefault(viewer, 0);
         if (seen != null && viewer != null) {
@@ -383,7 +383,7 @@ public final class ViewerSnapshot {
         }
         snapshot.add("hand", hand);
 
-        // Spec 0215 (Phase 12 Decision 90, R4 and S3 A) -- the viewer's OWN
+        // The owner's choice: the viewer's OWN
         // sideboard, for the Sideboard tile on their plate and its look
         // window. Forge decides who may see it (CardView#canBeShownTo: the
         // Sideboard zone is hidden from opponents, HID-002); another player's
@@ -400,7 +400,7 @@ public final class ViewerSnapshot {
             snapshot.add("sideboard", sideboard);
         }
 
-        // Spec 0215 (Phase 12 Decision 90, S2 B) -- each chosen companion,
+        // The owner's choice: each chosen companion,
         // waiting in its owner's command zone (the engine put it there,
         // Player#assignCompanion): public, as the rules have it (CR 702.139a,
         // it is revealed), so every viewer gets it, named as describe() names
@@ -418,7 +418,7 @@ public final class ViewerSnapshot {
             snapshot.add("companions", companions);
         }
 
-        // §6.37, §6.38 — OTHER players' hand cards, only those Forge
+        // OTHER players' hand cards, only those Forge
         // says this viewer may see. Under Mindslaver the controller
         // "sees all cards that player could see and makes all
         // decisions for the player"; with only the viewer's own hand
@@ -434,7 +434,7 @@ public final class ViewerSnapshot {
             if (player == viewer) {
                 continue;
             }
-            // Spec 0070, Amendment 1; spec 0245 (Decision 107 S9) -- the cards
+            // The owner's choice: the cards
             // of that hand Forge revealed to THIS viewer and they can still be
             // sure of: shown to them alone, face up, with the eye, as they
             // were seen. Read from what was seen and what everybody saw since
@@ -457,7 +457,7 @@ public final class ViewerSnapshot {
             sure.values().forEach(otherHands::add);
         }
         snapshot.add("otherHands", otherHands);
-        // Spec 0245 (Decision 107 S9 B) -- a hand this viewer looked at and
+        // The owner's choice: a hand this viewer looked at and
         // can't be sure of any more: the list as it was seen, and what
         // everybody saw happen since. Not while Forge shows them the hand.
         JsonArray seenHands = new JsonArray();
@@ -479,7 +479,7 @@ public final class ViewerSnapshot {
             snapshot.add("seenHands", seenHands);
         }
 
-        // Spec 0087 -- which pile cards each player may still use (cast,
+        // Which pile cards each player may still use (cast,
         // an ability, or suspended), from the game's own list; told to each
         // viewer as they may know it (PileUses: a card hidden from them is
         // in a fan only for a public reason, whatever it is).
@@ -497,14 +497,14 @@ public final class ViewerSnapshot {
         // Exile is public, and it is where cards GO and WAIT: delve's
         // and Force of Will's payments, an Adventure creature to cast
         // later, a Karn-exiled card. It was missing from the snapshot,
-        // so a player was never told (P6-AN, P6-AJ). Same rule as every
+        // so a player was never told. Same rule as every
         // zone: describe() names only what this viewer may identify, so
         // a face-down exiled card (foretell) stays "Face-down".
         JsonArray exile = new JsonArray();
         for (Player player : game.getRegisteredPlayers()) {
             for (Card card : player.getCardsIn(ZoneType.Exile)) {
                 JsonObject entry = CardFacts.describe(card, viewing, seatOf);
-                // Phase 9 W-18 -- why it is here: the card that exiled it
+                // Why it is here: the card that exiled it
                 // (public, as that card was), and whether THIS viewer may
                 // play it from exile (Light Up the Stage, an Adventure),
                 // told only in this viewer's own snapshot.
@@ -522,7 +522,7 @@ public final class ViewerSnapshot {
         }
         snapshot.add("exile", exile);
 
-        // Spec 0088 (Q4 C) -- the top card of each library this viewer may
+        // The top card of each library this viewer may
         // see: public (Courser of Kruphix, Future Sight: every player), or
         // looked at by its owner alone (Bolas's Citadel, Vizier of the
         // Menagerie). LibraryTops asks Forge's own CardView#canBeShownTo,
@@ -545,7 +545,7 @@ public final class ViewerSnapshot {
         JsonArray stack = new JsonArray();
         game.getStack().forEach(instance -> {
             JsonObject entry = new JsonObject();
-            // §6.46 — TYPED, and typed for a measured reason: a
+            // TYPED, and typed for a measured reason: a
             // stack instance's id counts from 1 independently of
             // Card.getId(), entirely inside the card range. One
             // Phase 0A run caught a stack instance whose id
@@ -556,24 +556,24 @@ public final class ViewerSnapshot {
                     && !(source.getView().canBeShownTo(viewing) && source.getView().canFaceDownBeShownTo(viewing));
             // Forge's own wording -- unless it is about a face-down card
             // this viewer may not identify: it starts with the card's name.
-            // Spec 0057, item 1: no script shorthand ("Card.Green") reaches a player.
-            // Spec 0108, item 12: nor Forge's "(Targeting: [[...]])" note (PlainWords#stackText).
-            // Spec 0113 (W1-249) -- never Forge's "Name (115)->" or "Name - Creature 2 / 1" (PlainWords#stackDescription).
+            // No script shorthand ("Card.Green") reaches a player.
+            // Nor Forge's "(Targeting: [[...]])" note (PlainWords#stackText).
+            // Never Forge's "Name (115)->" or "Name - Creature 2 / 1" (PlainWords#stackDescription).
             entry.addProperty("description", hidden ? "Face-down spell" : PlainWords.humanise(PlainWords.stackDescription(
                     PlainWords.stackText(String.valueOf(instance)), source == null ? null : source.getName())));
-            // §7.61 B2 -- the stack as cards: what it is, whose it is, and
+            // The stack as cards: what it is, whose it is, and
             // where it came from, the name as this viewer may know it.
             if (source != null) {
                 entry.addProperty("source", "card:" + source.getId());
                 entry.addProperty("name", CardNames.nameFor(source, viewing));
-                // Spec 0230 (Phase 12 Decision 100) -- a card half (Stomp, Ice,
+                // The owner's choice: a card half (Stomp, Ice,
                 // a prepared spell) by the whole card's name, for its picture;
                 // a flipped card's ability marked flipped. Only for a card this
                 // viewer may identify (a face-down one is neither).
                 if (!hidden) {
                     CardNames.halfOf(entry, source);
                 }
-                // Spec 0086, Amendment 1 -- the monarch's end-step draw and the
+                // The monarch's end-step draw and the
                 // initiative's venture rise from the crown and the token.
                 String designation = PlayerMarks.designation(source);
                 if (designation != null) {
@@ -583,7 +583,7 @@ public final class ViewerSnapshot {
                 // cast from an opponent's library is the caster's spell
                 // (`controller`) and still the opponent's card.
                 entry.addProperty("owner", seatOf.getOrDefault(source.getOwner(), 0));
-                // Spec 0079, item 1 -- a copied spell (Fork's copy, a storm
+                // A copied spell (Fork's copy, a storm
                 // copy) is marked a copy, with the stack entry it copies
                 // while that is still on the stack. Public: a copy is put on
                 // the stack in front of everyone. Its picture is the copied
@@ -600,7 +600,7 @@ public final class ViewerSnapshot {
                     }
                 } else if (!instance.isSpell() && instance.getSpellAbility() != null
                         && instance.getSpellAbility().isCopied()) {
-                    // Spec 0082 -- a copy of an ability (Strionic Resonator
+                    // A copy of an ability (Strionic Resonator
                     // copying a trigger) is marked too, naming the entry it
                     // copies (Forge's CR 707.10b link).
                     entry.addProperty("copy", true);
@@ -610,11 +610,11 @@ public final class ViewerSnapshot {
                         entry.addProperty("copyOf", "stack:" + of.getId());
                     }
                 } else if (instance.isSpell() && Copies.of(game).isCastCopy(source)) {
-                    // Spec 0082 -- a copy that was CAST (a prepared spell,
+                    // A copy that was CAST (a prepared spell,
                     // "cast a copy"): a copy all the same, ending in motes.
                     entry.addProperty("copy", true);
                 }
-                // Spec 0082 -- the batch a copy was made in, so its "xN"
+                // The batch a copy was made in, so its "xN"
                 // card keeps one identity while it ticks down.
                 String group = Copies.of(game).groupOf(instance.getSpellAbility());
                 if (group != null) {
@@ -629,13 +629,13 @@ public final class ViewerSnapshot {
                     if (printed != null && !printed.isNoCost()) {
                         entry.addProperty("manaCost", printed.toString());
                     }
-                    // Spec 0230 (Decision 100) -- its words, as any card's
-                    // (spec 0220), shown only where its picture does not load.
+                    // The owner's choice: its words, as any card's
+                    // , shown only where its picture does not load.
                     String words = CardFacts.rulesText(source.getView(), source.getView().getCurrentState(), source.getName());
                     if (words != null) {
                         entry.addProperty("rulesText", words);
                     }
-                    // Spec 0083 (18 B) -- what the spell is, as Forge's rules
+                    // What the spell is, as Forge's rules
                     // apply it: split second (the keyword Forge's own
                     // MagicStack#isSplitSecondOnStack reads) and "can't be
                     // countered" (Forge's Spell#isCounterableBy, the
@@ -648,7 +648,7 @@ public final class ViewerSnapshot {
                         entry.addProperty("cantBeCountered", true);
                     }
                 }
-                // Spec 0100 -- what its caster chose as they cast it (X, the
+                // What its caster chose as they cast it (X, the
                 // modes, the extra costs, an overload's reach). Public once
                 // cast; never for a face-down spell this viewer may not know.
                 if (instance.isSpell()) {
@@ -658,15 +658,15 @@ public final class ViewerSnapshot {
             Player by = instance.getActivatingPlayer();
             entry.addProperty("controller", by == null ? 0 : seatOf.getOrDefault(by, 0));
             entry.addProperty("kind", instance.isSpell() ? "spell" : instance.isTrigger() ? "trigger" : "ability");
-            // Spec 0101, row 6 -- a ward trigger: Forge's keyword origin on
+            // A ward trigger: Forge's keyword origin on
             // the trigger (Keyword.WARD, CardFactoryUtil), never its words.
             if (instance.isTrigger() && Polish.isWard(instance.getSpellAbility())) {
                 entry.addProperty("ward", true);
             }
-            // §7.61 B3 -- what it targets, every part of it (Electrolyze's
+            // What it targets, every part of it (Electrolyze's
             // second half has targets of its own).
             entry.add("targets", StackEntries.targetsOf(game, instance.getSpellAbility(), seatOf));
-            // Spec 0045 -- why a trigger triggered, from what Forge
+            // Why a trigger triggered, from what Forge
             // stored on it. Public: the trigger's cause is on the table.
             String why = causes == null || hidden ? null : causes.why(instance.getSpellAbility());
             if (why != null) {
@@ -676,7 +676,7 @@ public final class ViewerSnapshot {
         });
         snapshot.add("stack", stack);
 
-        // Spec 0042 -- the spell being CAST: Forge puts the card on the
+        // The spell being CAST: Forge puts the card on the
         // stack zone first (CR 601.2a) and the spell on the stack only
         // once its targets and costs are chosen. In between it was in
         // no list at all, so the player paying could not see what they
@@ -691,7 +691,7 @@ public final class ViewerSnapshot {
         });
         JsonArray casting = new JsonArray();
         for (Card card : game.getCardsIn(ZoneType.Stack)) {
-            // Spec 0082 -- a copy put straight onto the stack (storm's, Fork's)
+            // A copy put straight onto the stack (storm's, Fork's)
             // is never cast: Forge holds it in the stack zone while its
             // maker resolves, and it read as a spell being cast (a loose
             // Grapeshot in the middle; a card seeming to leave her hand).
@@ -702,7 +702,7 @@ public final class ViewerSnapshot {
         }
         snapshot.add("casting", casting);
 
-        // Spec 0082 -- the copies on their way onto the stack: each while
+        // The copies on their way onto the stack: each while
         // it is asked "new target?" (`aiming`) and while Forge holds it
         // until its maker has resolved, in the order they will be on the
         // stack, top first. Shaped as stack entries. Public: a copy is put
@@ -716,7 +716,7 @@ public final class ViewerSnapshot {
             snapshot.add("copying", copying);
         }
 
-        // Spec 0045 -- the cards Forge last showed THIS viewer (Goblin
+        // The cards Forge last showed THIS viewer (Goblin
         // Ringleader's four), face up because Forge revealed them to
         // this seat, each with where it went once that is settled.
         if (causes != null && viewer != null) {
@@ -725,7 +725,7 @@ public final class ViewerSnapshot {
             if (reveal != null) {
                 snapshot.add("reveal", reveal);
             }
-            // Phase 9 Amendment 12 -- who did it and what they did, in this
+            // Who did it and what they did, in this
             // reader's words, with only the cards this reader may know.
             int readerSeat = seatOf.getOrDefault(viewer, 0);
             JsonObject action = causes.actions().reportReader.reportFor(viewer,
@@ -736,7 +736,7 @@ public final class ViewerSnapshot {
                 snapshot.add("action", action);
             }
         }
-        // Spec 0083 (17) -- permanents whose identical replacement effects
+        // Permanents whose identical replacement effects
         // just applied (two Leylines of the Void): pulsed gold. Public: face
         // up on the battlefield, so every viewer, spectators too.
         JsonObject pulse = causes == null ? null : causes.pulseFor();
@@ -744,7 +744,7 @@ public final class ViewerSnapshot {
             snapshot.add("pulse", pulse);
         }
 
-        // §7.61 B4 -- combat: who attacks what, who blocks whom. Public,
+        // Combat: who attacks what, who blocks whom. Public,
         // and Forge's own record of it, not inferred from the cards'
         // attacking/blocking flags.
         JsonObject fight = CombatFacts.combatOf(game, seatOf);
@@ -756,7 +756,7 @@ public final class ViewerSnapshot {
     }
 
     /**
-     * Spec 0047 -- may ANYBODY see this card: Forge says EVERY player may
+     * May ANYBODY see this card: Forge says EVERY player may
      * (both questions, HID-002), so it is on the table for all. Forge
      * answers "no" for a viewer of nobody, so the public view asks it per
      * player: a hand card (its owner only) and a face-down creature (its

@@ -16,7 +16,7 @@ import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// The gates — PHASE_03 §3.38, §3.43, §3.19, §3.50–§3.53.
+// The gates.
 //
 // Who is this, may they do it, and did this request really come from
 // our own page. Every protected route in the application goes through
@@ -44,18 +44,18 @@ suspend fun DefaultWebSocketServerSession.socketPrincipal(
         close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unexpected origin"))
         return null
     }
-    // §3.78 — the cookie that authenticates every other request
+    // The cookie that authenticates every other request
     // authenticates the upgrade too.
     val principal = call.request.cookies[SESSION_COOKIE]?.let { sessions.authenticateOffLoop(it) }
     if (principal == null) {
-        // §3.80 — refused, and told why in a way that does not
+        // Refused, and told why in a way that does not
         // distinguish "no cookie" from "bad cookie".
         close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "authentication required"))
     }
     return principal
 }
 
-/** The principal for this call, or null (§3.38). */
+/** The principal for this call, or null. */
 suspend fun ApplicationCall.principal(sessions: Sessions): Principal? {
     val token = request.cookies[SESSION_COOKIE] ?: return null
     return sessions.authenticateOffLoop(token)
@@ -81,7 +81,7 @@ internal suspend fun Sessions.authenticateOffLoop(token: String): Principal? =
 /**
  * Require a session, or answer 401 and return null.
  *
- * §3.43: unauthenticated is 401. Not 403, which means "I know who
+ * Unauthenticated is 401. Not 403, which means "I know who
  * you are and you still may not", and not a redirect, which an API
  * client cannot follow usefully.
  */
@@ -96,7 +96,7 @@ suspend fun ApplicationCall.requireAuth(sessions: Sessions): Principal? {
 /**
  * Require an ADMIN session, or answer and return null.
  *
- * §3.19, §3.155 -- the role is read from the SESSION, re-resolved
+ * The role is read from the SESSION, re-resolved
  * from the database on this request. Never from a request body, a
  * header or a WebSocket frame: a client that can state its own role
  * has no role at all.
@@ -118,7 +118,7 @@ suspend fun ApplicationCall.requireAdmin(sessions: Sessions): Principal? {
 }
 
 /**
- * §3.50–§3.53 — CSRF, plus an origin check.
+ * CSRF, plus an origin check.
  *
  * Double-submit: the token is in a readable cookie AND must be
  * echoed in a header. A cross-site attacker can cause the cookie to
@@ -134,7 +134,7 @@ suspend fun ApplicationCall.requireAdmin(sessions: Sessions): Principal? {
 suspend fun ApplicationCall.csrfOk(config: ServerConfig): Boolean {
     if (request.local.method !in MUTATING_METHODS) return true
 
-    // §3.53 — the configured origin, or this request's own.
+    // The configured origin, or this request's own.
     if (!originAcceptable(config)) {
         respondError(HttpStatusCode.Forbidden, "BAD_ORIGIN", ErrorWords.NOT_VERIFIED)
         return false
@@ -142,7 +142,7 @@ suspend fun ApplicationCall.csrfOk(config: ServerConfig): Boolean {
 
     val cookie = request.cookies[CSRF_COOKIE]
     val header = request.header(CSRF_HEADER)
-    // §3.51 — header only. A token accepted from a query string
+    // Header only. A token accepted from a query string
     // ends up in logs, referrers and browser history.
     if (cookie.isNullOrBlank() || header.isNullOrBlank() || cookie != header) {
         respondError(HttpStatusCode.Forbidden, "CSRF_FAILED", ErrorWords.NOT_VERIFIED)
@@ -160,7 +160,7 @@ private val MUTATING_METHODS =
     )
 
 /**
- * Is this request's `Origin` acceptable? (§3.53)
+ * Is this request's `Origin` acceptable?
  *
  * Accepted when there is no Origin at all (a non-browser client,
  * which CSRF does not apply to), when it matches the configured

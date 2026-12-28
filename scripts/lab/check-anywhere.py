@@ -1,4 +1,4 @@
-"""Spec 0088 -- triggers from anywhere, reports that stay and gather, the top
+"""Triggers from anywhere, reports that stay and gather, the top
 of the library (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-anywhere.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -9,23 +9,23 @@ from the snapshots BOTH seats were sent -- the stack's entries and their
 report (`action`, its `gathered` rows), and a library's top card
 (`libraryTop`, its `public` and `uses`) -- never inferred:
 
-  solemn    F-0088-A: Bob's Murder kills Alice's Solemn Simulacrum: on the
+  solemn    Bob's Murder kills Alice's Solemn Simulacrum: on the
             board its "draw a card" trigger arrives, the trigger's source is
             Solemn, lying in Alice's graveyard, both seats -- where the page
             raises it from
-  cascade   F-0088-A: Alice casts Bloodbraid Elf: its cascade trigger's
+  cascade   Alice casts Bloodbraid Elf: its cascade trigger's
             source is the Elf, the spell on the stack under it, both seats
-  cycling   F-0088-A: Alice cycles Gempalm Incinerator: Bob's board names the
+  cycling   Alice cycles Gempalm Incinerator: Bob's board names the
             card going from Alice's hand to her graveyard (cycled), and the
             cycling ability and the "when you cycle" trigger both have it as
             their source, lying in her graveyard, both seats
-  unearth   F-0088-A: Dregscape Zombie's Unearth: the ability's source is the
+  unearth   Dregscape Zombie's Unearth: the ability's source is the
             Zombie, in Alice's graveyard and usable (0087's fan), both seats
-  opt       F-0088-B: Bob's Opt in Alice's end step: Alice is sent its report;
+  opt       Bob's Opt in Alice's end step: Alice is sent its report;
             when Bob's turn begins she is still sent it (Q2 A: no turn line
             clears it), and once she closes it (REPORTS_CLOSED, as the server
             sends it) it is gone for her; Bob is never sent his own
-  fetch     F-0088-C: Bob cracks Polluted Delta and Flooded Strand, then casts
+  fetch     Bob cracks Polluted Delta and Flooded Strand, then casts
             Consider: Alice is sent ONE report, the surveil in full, with the
             two searches gathered under it, oldest first, each with its own
             key, words and cards; a card hidden from her carries no name and
@@ -33,11 +33,11 @@ report (`action`, its `gathered` rows), and a library's top card
             Two more Considers: spec 0258 item 23 (the last 10) -- never
             more than nine older reports, and with five none has dropped
             off nor is named as earlier
-  courser   F-0088-D: Courser of Kruphix: both seats are sent Alice's top
+  courser   Courser of Kruphix: both seats are sent Alice's top
             card, the same card, `public`; a land on top is usable by Alice
             (`uses`) in both views; she plays it from there (library ->
             battlefield, both seats); nothing for Bob's own library
-  citadel   F-0088-D: Bolas's Citadel: Alice is sent her top card, usable by
+  citadel   Bolas's Citadel: Alice is sent her top card, usable by
             her, not `public`; Bob is never sent it, nor its id anywhere;
             Alice casts it from the top (library -> stack, both seats)
 
@@ -171,7 +171,7 @@ def risen(w, card_id, kinds, zone_ok, problems, what):
     return at
 
 
-# --- F-0088-A: triggers from anywhere --------------------------------------------------------------
+# --- triggers from anywhere --------------------------------------------------------------
 
 
 def solemn():
@@ -369,7 +369,7 @@ def unearth():
     return result(problems, "Unearth sourced from the Zombie, usable in Alice's graveyard, both seats", found)
 
 
-# --- F-0088-B: a report from the end of a turn stays --------------------------------------------------
+# --- a report from the end of a turn stays --------------------------------------------------
 
 
 def action_of(board):
@@ -457,7 +457,7 @@ def opt():
     return result(problems, "Opt's report stayed through the turn line until Alice closed it; Bob never sent it", found)
 
 
-# --- F-0088-C: several reports gather in one window ---------------------------------------------------
+# --- several reports gather in one window ---------------------------------------------------
 
 
 def fetch():
@@ -517,7 +517,7 @@ def fetch():
     if st["consider"] < 3:
         return "inconclusive", "Bob never cracked both fetch lands and cast Consider three times", found
     problems = [found["stopped"]] if found["stopped"] else []
-    # F-0088-C: the first surveil's window, the two searches under it.
+    # The first surveil's window, the two searches under it.
     last = next((b for b in w.boards(1) if any("surveil" in (r.get("said") or "")
                                                for r in all_reports(b))), None)
     if last is None:
@@ -541,7 +541,7 @@ def fetch():
                 problems.append(f"a report card carries a card's own id: {c.get('id')}")
             if c.get("known") is False and c.get("name") not in (None, "", "Face-down"):
                 problems.append(f"a hidden report card is named: {c}")
-        # Spec 0103 (owner option A, 2026-11-18): a known card's `table` link is
+        # The owner's choice: a known card's `table` link is
         # allowed to a card this board shows; any other card id is a leak.
         shown = {c.get("id") for z in ("battlefield", "hand", "otherHands", "casting", "graveyard",
                                       "exile", "command", "libraryTop") for c in (last.get(z) or [])}
@@ -554,8 +554,7 @@ def fetch():
     if any("searched" in (r.get("said") or "") or "surveil" in (r.get("said") or "")
            for b in w.boards(2) for r in all_reports(b)):
         problems.append("Bob was sent a report of his own search or surveil")
-    # Spec 0258 item 23 (owner's version, Canvas 57 12.14; ReportBook ROWS = 9):
-    # the window keeps the last 10 -- never more than nine older reports, the
+    # (owner's version, Canvas 57 12.14; ReportBook ROWS = 9) the window keeps the last 10 -- never more than nine older reports, the
     # ones past that named in `earlierCards`. Five reports all fit: nothing
     # drops off and nothing is named as earlier.
     most = max(len((action_of(b) or {}).get("gathered") or []) for b in w.boards(1))
@@ -574,7 +573,7 @@ def fetch():
                             "all five kept (the last 10), none named as earlier", found)
 
 
-# --- F-0088-D: the top of the library ---------------------------------------------------------------
+# --- the top of the library ---------------------------------------------------------------
 
 
 def tops(board, seat):

@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0018, F-0018-A — the Hall's rules, from a fixed list of games. */
+/** The Hall's rules, from a fixed list of games. */
 class HallTest {
     private val ids = HashMap<String, UUID>()
     private val names = HashMap<UUID, String>()
@@ -48,7 +48,7 @@ class HallTest {
 
     private fun HallView.boardNames() = board.map { name(it.userId) }
 
-    /** P11-E2 — the Hall's avatars are looked up for every player it names, wherever. */
+    /** The Hall's avatars are looked up for every player it names, wherever. */
     @Test
     fun `every player the Hall names is named once, in any part of it`() {
         val games =
@@ -141,7 +141,7 @@ class HallTest {
 
     @Test
     fun `an idle holder hands the Belt to the season leader after seven days`() {
-        // F-0048-A: 7 days (spec 0048; it was 14). Spec 0142 Amendment 1: still 7 before 4 December 2026.
+        // 7 days (it was 14). Still 7 before 4 December 2026.
         val start = Instant.parse("2026-10-20T10:00:00Z")
         val games =
             listOf(game("Pat", "Ash", "Pat", at = start)) +
@@ -158,7 +158,7 @@ class HallTest {
 
     @Test
     fun `a reset leaves the Belt with nobody, and the next game's winner takes it`() {
-        // F-0048-B: earlier games still count for the ratings.
+        // Earlier games still count for the ratings.
         val before = listOf(game("Pat", "Ash", "Pat", at = Instant.parse("2026-10-20T10:00:00Z")))
         val after = listOf(game("Pat", "Ash", "Pat", at = Instant.parse("2026-10-28T10:00:00Z")))
         val reset = Instant.parse("2026-10-29T10:00:00Z")
@@ -194,7 +194,7 @@ class HallTest {
         assertTrue("speed-demon" in badges("Pat"), "won on turn 5")
         assertTrue("deck-master" in badges("Pat"), "five decks")
         assertTrue("on-fire" in badges("Bree"), "six wins in a row")
-        // Spec 0114 (W2-151): the run in words, never "On Fire · 6".
+        // The run in words, never "On Fire · 6".
         assertEquals(
             "On Fire: 6 wins in a row",
             view.board

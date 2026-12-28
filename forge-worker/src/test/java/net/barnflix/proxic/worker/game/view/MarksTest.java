@@ -14,12 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec 0085 -- gained keywords and the cards a permanent holds, as sent. */
+/** Gained keywords and the cards a permanent holds, as sent. */
 class MarksTest {
 
     @Test
     void hasteMattersOnlyOnTheTurnItCameUnderControlOnTheBattlefield() {
-        // Spec 0178: a hasty creature cast this turn.
+        // A hasty creature cast this turn.
         assertTrue(Marks.hasteMatters(true, true, false));
         // Without haste it is sick: the zZz, not haste.
         assertFalse(Marks.hasteMatters(true, true, true));
@@ -103,7 +103,7 @@ class MarksTest {
 
     @Test
     void aResolvedChangeSaysHowLongOnlyForTheKindsItCanSayPlainly() {
-        // Spec 0187 -- Forge's addUntilCommand: no Duration is end of turn.
+        // Forge's addUntilCommand: no Duration is end of turn.
         assertEquals("until end of turn", Marks.untilWords(null, "Pat", "Giant Growth"));
         assertEquals("until end of combat", Marks.untilWords("UntilEndOfCombat", "Pat", null));
         assertEquals("until Pat's next turn", Marks.untilWords("UntilYourNextTurn", "Pat", null));

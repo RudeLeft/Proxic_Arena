@@ -3,7 +3,7 @@ package net.barnflix.proxic.auth.accounts
 import java.sql.Connection
 
 /**
- * Spec 0144 — the last time a player was on the site, for the Lobby and Admin.
+ * The last time a player was on the site, for the Lobby and Admin.
  *
  * The latest of their session activity, their last sign-in, and the time kept
  * with the account ([keepSessions], [keepSignIns]) from records the server

@@ -5,7 +5,7 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
 import java.util.Locale
 
-// Spec 0154 — every account signs in with an email and has a display name
+// Every account signs in with an email and has a display name
 // nobody else has. The tests name their players ("RudeLeft", "Pat"), so a
 // test account is that display name with an address made from it:
 // "Pat" signs in as pat@example.test. One rule, here, so every test that

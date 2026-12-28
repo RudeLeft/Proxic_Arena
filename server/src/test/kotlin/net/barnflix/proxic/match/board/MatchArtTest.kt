@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Match-time artwork, and who may fetch it — PHASE_06 §6.121–§6.131.
+ * Match-time artwork, and who may fetch it §6.121–§6.131.
  *
  * Acceptance tests P6-X, P6-Y and P6-Z in one place, because they
  * are three questions about one rule: a viewer may fetch exactly
@@ -41,7 +41,7 @@ class MatchArtTest {
             ),
         )
 
-    /** P6-X — a visible card maps to its owner's imported artwork. */
+    /** A visible card maps to its owner's imported artwork. */
     @Test
     fun `a card the viewer can see carries its owner's art`() {
         val art = art()
@@ -69,7 +69,7 @@ class MatchArtTest {
         assertTrue(art.mayFetch(alice, plains))
     }
 
-    /** Spec 0058, item 8 -- each card of a mutated creature wears its own picture. */
+    /** Each card of a mutated creature wears its own picture. */
     @Test
     fun `the cards of a mutated creature each carry their art`() {
         val art = art()
@@ -87,7 +87,7 @@ class MatchArtTest {
     }
 
     /**
-     * PHASE_07 (owner 2026-10-21) — a spell on the stack is drawn as its
+     * The owner's choice: a spell on the stack is drawn as its
      * card: it wears the caster's art, and that is what authorises it. A
      * face-down spell, named "Face-down" to the opponent, carries none.
      */
@@ -111,7 +111,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0045 — the cards Forge revealed to this seat carry their pictures
+     * The cards Forge revealed to this seat carry their pictures
      * (Goblin Ringleader's four), and so does the card being cast (missed in
      * spec 0042); only for the seat the snapshot is for.
      */
@@ -150,7 +150,7 @@ class MatchArtTest {
         assertFalse(art.mayFetch(bob, secret), "only the seat it was shown to")
     }
 
-    /** Spec 0103, item 4 — the cards the viewer put on top of its own library wear their pictures. */
+    /** The cards the viewer put on top of its own library wear their pictures. */
     @Test
     fun `a known library top carries its art`() {
         val art = art()
@@ -173,7 +173,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0088 — a report's older reports gathered with it (Q3 C) carry
+     * A report's older reports gathered with it (Q3 C) carry
      * their cards' pictures, as the newest does; so does a library's top
      * card the viewer was sent (Q4 C). Only for the seat the snapshot is for.
      */
@@ -214,7 +214,7 @@ class MatchArtTest {
     }
 
     /**
-     * P6-Y, §6.124, §6.125 — a card the viewer may not identify
+     * A card the viewer may not identify
      * carries no reference, so there is nothing to ask for.
      *
      * This is the face-down case too: the worker sends `known:
@@ -234,7 +234,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0001 D3 — the cards a question shows (a surveil's top cards)
+     * The cards a question shows (a surveil's top cards)
      * wear their pictures, and being shown them authorises exactly those
      * -- for the seat asked, not the other.
      */
@@ -254,7 +254,7 @@ class MatchArtTest {
     }
 
     /**
-     * P6-Z, §6.129 — seeing one card does not open the package.
+     * Seeing one card does not open the package.
      *
      * Alice has been shown a Plains from Bob's deck. The Black
      * Lotus is in the same deck, in the same art map, and she has
@@ -289,7 +289,7 @@ class MatchArtTest {
     }
 
     /**
-     * §6.128 — a token is in nobody's deck package.
+     * A token is in nobody's deck package.
      *
      * It must not crash, must not invent a lookup, and must not
      * reach the Internet. It simply has no reference and the page
@@ -360,7 +360,7 @@ class MatchArtTest {
     }
 
     /**
-     * P6-BD, owner decision 2026-10-20 — two printings of one card,
+     * The owner's choice: two printings of one card,
      * two pictures. Each copy carries the printing Forge built it from,
      * and the deck filed each printing's art under it.
      */
@@ -422,7 +422,7 @@ class MatchArtTest {
     }
 
     /**
-     * PHASE_07 §7.59, P7-W — the Deck Builder bundles a back face's own
+     * The Deck Builder bundles a back face's own
      * picture, filed by that face's name. Turned over, the card wears it;
      * the front's picture is never used for it, by printing or by name.
      */
@@ -451,7 +451,7 @@ class MatchArtTest {
         assertEquals(false, art.mayFetch(bob, back))
     }
 
-    /** Spec 0022 — a token wears only a TOKEN picture, never a card's or a face's of its name. */
+    /** A token wears only a TOKEN picture, never a card's or a face's of its name. */
     @Test
     fun `a token gets no picture even when one is filed under its name`() {
         val art = MatchArt(mapOf(alice to mapOf("${MatchArt.FACE}goblin" to bolt, "Goblin" to bolt)))
@@ -477,7 +477,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0022, F-0022-B, owner S4 — Pongify gives Bob an Ape. Bob's deck
+     * The owner's choice: Pongify gives Bob an Ape. Bob's deck
      * brought no Ape picture, so his "Ape Token" wears the Ape Alice's deck
      * brought, on both players' screens, and each may fetch it once shown.
      */
@@ -492,7 +492,7 @@ class MatchArtTest {
         assertNull(artOf(art.annotate(snapshot(token("card:6", bob, "Goblin Token")), bob)), "nobody brought a Goblin")
     }
 
-    /** F-0022-C — when both decks brought one, each token wears its controller's. */
+    /** When both decks brought one, each token wears its controller's. */
     @Test
     fun `the controller's token picture comes first`() {
         val alicesApe = "d".repeat(64)
@@ -521,7 +521,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0049 — a creature Alice took from Bob (Control Magic) sits on
+     * A creature Alice took from Bob (Control Magic) sits on
      * Alice's side, `seat` 1, and is still Bob's card: its picture is in
      * Bob's deck. It was looked for in Alice's and came out bare.
      */
@@ -536,7 +536,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0049 — the same card name in both decks: the stolen copy wears
+     * The same card name in both decks: the stolen copy wears
      * the OWNER's printing, not the thief's.
      */
     @Test
@@ -557,7 +557,7 @@ class MatchArtTest {
         assertFalse(art.mayFetch(alice, alicesGuide), "the thief's own copy was never shown")
     }
 
-    /** Spec 0049 — a spell Alice cast from Bob's library is Bob's card on the stack. */
+    /** A spell Alice cast from Bob's library is Bob's card on the stack. */
     @Test
     fun `a spell cast from an opponent's library wears its owner's picture`() {
         val art = art()
@@ -573,7 +573,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0049 — an opponent's hand Forge lets this viewer see
+     * An opponent's hand Forge lets this viewer see
      * (Telepathy, Mindslaver), the graveyards and exile carry pictures,
      * and being shown them is what authorises them. A face-down exiled
      * card (foretell) still carries none.
@@ -610,7 +610,7 @@ class MatchArtTest {
         assertFalse(art.mayFetch(bob, secret), "only the seat it was shown to")
     }
 
-    /** Spec 0086 -- an emblem's tile wears its maker's picture, from that card's owner's deck. */
+    /** An emblem's tile wears its maker's picture, from that card's owner's deck. */
     @Test
     fun `an emblem carries the picture of the card that made it`() {
         val art = art()
@@ -651,7 +651,7 @@ class MatchArtTest {
             ),
         )
 
-    /** Spec 0051, F-0051-E — a card wears its art crop beside its picture, and may fetch both. */
+    /** A card wears its art crop beside its picture, and may fetch both. */
     @Test
     fun `a card wears its art crop beside its picture`() {
         val art = cropped()
@@ -665,7 +665,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0051 — a crop goes only where its picture goes: Bob's deck
+     * A crop goes only where its picture goes: Bob's deck
      * brought a Black Lotus crop and no picture, so a Lotus wears neither,
      * and a hidden card never names one.
      */
@@ -685,7 +685,7 @@ class MatchArtTest {
         assertFalse(art.mayFetch(alice, boltCrop))
     }
 
-    /** Spec 0051 — a card turned over does not borrow its front's crop. */
+    /** A card turned over does not borrow its front's crop. */
     @Test
     fun `a card turned over does not wear its front's crop`() {
         val art = cropped()
@@ -696,7 +696,7 @@ class MatchArtTest {
         assertNull(cropOf(back))
     }
 
-    /** Spec 0051 — a token wears the crop its deck brought for that token picture; a spell on the stack its own. */
+    /** A token wears the crop its deck brought for that token picture; a spell on the stack its own. */
     @Test
     fun `a token and a spell on the stack wear their crops`() {
         val art = cropped()
@@ -716,7 +716,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0053, F-0053-B (unit half) -- each printing wears its own picture
+     * (unit half) each printing wears its own picture
      * and its own art crop; a printing the deck brought no crop for wears the
      * name's crop, and a card on the stack (no printing) the name's.
      */
@@ -757,7 +757,7 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0079 -- a copy wears the picture of what it copied. Found by
+     * A copy wears the picture of what it copied. Found by
      * reading the lookup (no Lab game runs through the server): Alice's
      * Clone of Bob's Serra Angel is "Serra Angel" with Clone's printing and
      * Alice as its owner, and her deck brought no Angel, so it showed no
@@ -778,7 +778,7 @@ class MatchArtTest {
         assertTrue(art.mayFetch(alice, angel), "shown, so fetchable")
     }
 
-    /** Spec 0079 -- Fork's copy of Bob's Bolt, Alice's spell, wears Bob's Bolt. */
+    /** Fork's copy of Bob's Bolt, Alice's spell, wears Bob's Bolt. */
     @Test
     fun `a copied spell wears the picture of the spell it copies`() {
         val bobsBolt = "9".repeat(64)
@@ -796,7 +796,7 @@ class MatchArtTest {
         assertEquals(bobsBolt, stack[1].jsonObject["art"]?.jsonPrimitive?.content)
     }
 
-    /** Spec 0082 -- a copy on its way onto the stack (`copying`) wears its picture as it will there. */
+    /** A copy on its way onto the stack (`copying`) wears its picture as it will there. */
     @Test
     fun `a copy on its way onto the stack wears the picture of the spell it copies`() {
         val bobsBolt = "9".repeat(64)
@@ -814,9 +814,9 @@ class MatchArtTest {
     }
 
     /**
-     * Spec 0079 -- a token copy (Cackling Counterpart's Serra Angel) wears
+     * A token copy (Cackling Counterpart's Serra Angel) wears
      * the copied card's picture; a token that is no copy still never borrows
-     * a card's (spec 0022), and a copy with no card picture keeps its token one.
+     * a card's, and a copy with no card picture keeps its token one.
      */
     @Test
     fun `a token copy wears the card it copies, other tokens only token pictures`() {

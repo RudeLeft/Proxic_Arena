@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0069 -- arrows with effects. Here: the beam and its ripple on a card
-// (F-0069-B), something on the stack as the target (F-0069-D), the pointer's
-// beam while choosing targets (F-0069-E), the tab preview for an Aura or
-// Equipment (F-0069-G) and the still pictures of "reduce motion" (F-0069-H).
-// The attack arrow (spec 0254's, fixes0254arrow.test.tsx) and the block marks are Board.test.tsx (F-0069-A, -F, -G);
-// the beam at a player is effects.test.ts (F-0069-C). Since spec 0190 no
+// Arrows with effects. Here: the beam and its ripple on a card
+// , something on the stack as the target, the pointer's
+// beam while choosing targets, the tab preview for an Aura or
+// Equipment and the still pictures of "reduce motion".
+// The attack arrow (spec 0254's, fixes0254arrow.test.tsx) and the block marks are Board.test.tsx (-F, -G);
+// the beam at a player is effects.test.ts. No
 // stack card draws a beam: the target wears the pointer (fixes0190.test.tsx).
 
 import { fireEvent, render } from "@testing-library/react";
@@ -77,9 +77,9 @@ const out = layout(
 );
 const g = out.geometry;
 
-// Spec 0190 (Phase 12 Decision 62): no beam from a stack card to what it
+// The owner's choice: no beam from a stack card to what it
 // targets; the target wears the pointer (fixes0190.test.tsx). The beam's
-// look (F-0069-B) is still a copy's on its way (spec 0082), drawn here alone.
+// look is still a copy's on its way, drawn here alone.
 describe("the beam and its ripple (F-0069-B; since 0190 a waiting copy's only)", () => {
   it("no beam from a stack card at a card: the target wears the pointer instead", () => {
     const c = render(board([shock, bolt])).container;
@@ -131,7 +131,7 @@ describe("something on the stack as the target (F-0069-D; 0190)", () => {
   });
 });
 
-describe("choosing targets (F-0069-E, F-0069-G)", () => {
+describe("choosing targets", () => {
   const geo = geometry(size);
   const from = { x: 838, y: 365, w: 244, h: 350, scale: 2.5, rotation: 0, z: 0 };
   /** A board with a choosable card and a choosable life shield, where the test says they are. */
@@ -250,7 +250,7 @@ describe("choosing targets (F-0069-E, F-0069-G)", () => {
   });
 });
 
-describe("reduce motion: still pictures (F-0069-H)", () => {
+describe("reduce motion: still pictures", () => {
   it("the attack arrow has no running light, the ripple no growing rings or sparks; the looks are still drawn", () => {
     reduced = true;
     const s = combatScript(2);
@@ -264,11 +264,11 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
         stack={[shock]}
       />,
     ).container;
-    // The attack arrow at the planeswalker (spec 0254): its shape, no running light.
+    // The attack arrow at the planeswalker: its shape, no running light.
     const fire = c.querySelector('[data-line="attack"]')!;
     expect(fire.querySelector(".bf-fire-body")).not.toBeNull();
     expect(fire.querySelectorAll(".bf-fire-run")).toHaveLength(0);
-    // Spec 0190: no beam from the stack; the target's pointer is drawn.
+    // No beam from the stack; the target's pointer is drawn.
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
     expect(c.querySelectorAll("[data-pointer]").length).toBeGreaterThan(0);
     // A beam drawn still (a waiting copy's): the ripple's ring, no moving parts.
@@ -294,7 +294,7 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
     expect(beam.querySelectorAll(".bf-ripple-ring, .bf-ripple-spark, animateMotion")).toHaveLength(
       0,
     );
-    // The block tethers (spec 0188): drawn, still shapes, there at once.
+    // The block tethers: drawn, still shapes, there at once.
     expect(c.querySelectorAll("[data-block-tether] .bf-block-tether-line").length).toBe(3);
     expect(c.querySelectorAll("[data-block-tether] .bf-block-tether-shield").length).toBe(2);
     // The pointer while choosing: a still ring.

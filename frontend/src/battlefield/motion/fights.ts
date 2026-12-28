@@ -1,4 +1,4 @@
-// Combat damage, one fight at a time -- Phase 10 A-13 (owner 2026-11-06,
+// Combat damage, one fight at a time (owner 2026-11-06,
 // PHASE_10_ANIMATION_LOCKED.md Amendment 15, "B2 · Claw slash").
 //
 // Pure, like layout() and motion.ts: from what the game says a combat
@@ -10,12 +10,12 @@
 //
 // One fight at a time: each attacker with its blockers, then each unblocked
 // attacker against the player (or planeswalker, or battle) it attacks. The
-// rest of the table is dimmed, with no words (specs 0107, 0247). The fighters
+// rest of the table is dimmed, with no words. The fighters
 // rear back and lunge so they meet edge to edge -- never overlapping; each
 // hit rips three glowing slash marks across the card it strikes, with a red
 // flash on it, sparks, a small shake, and knocks it back; the numbers slash
 // in. An unblocked attacker lunges at the player's plate; a trampler, past
-// its blockers, drives on to the plate (spec 0107). They step back;
+// its blockers, drives on to the plate. They step back;
 // after a beat the dead shatter (A-04) and the next fight begins.
 
 import type { Box } from "../board/layoutTypes";
@@ -26,7 +26,7 @@ import { EASE, T } from "../look/lookValues";
 /** What a hit or a fight points at: a permanent, or a player. */
 type FightRef = { object: string } | { player: number };
 
-/** A combat damage step's wave, as the game sends it (protocol/README.md, B13 + Phase 10 A-13). */
+/** A combat damage step's wave, as the game sends it (protocol/README.md). */
 export interface CombatWave {
   key: string;
   hits: readonly {
@@ -34,15 +34,15 @@ export interface CombatWave {
     target: FightRef;
     amount: number;
     deathtouch?: boolean;
-    /** Spec 0077 -- poison counters, not life. */
+    /** Poison counters, not life. */
     infect?: boolean;
-    /** Spec 0080 -- damage a prevention stopped (Holy Day, protection): its would-be amount (`amount` 0). */
+    /** Damage a prevention stopped (Holy Day, protection): its would-be amount (`amount` 0). */
     prevented?: number;
-    /** Spec 0101 -- what stopped it: a shield counter, "prevent the next N" (else a plain prevention). */
+    /** What stopped it: a shield counter, "prevent the next N" (else a plain prevention). */
     by?: "shield" | "prevent-next";
   }[];
   combat?: "first-strike" | "regular";
-  /** Spec 0084 -- a fight or bite spell's damage: `fights` in a combat step's shape. */
+  /** A fight or bite spell's damage: `fights` in a combat step's shape. */
   fight?: boolean;
   fights?: readonly { attacker: string; defender: FightRef; blockers: readonly string[] }[];
   gains?: readonly { player: number; amount: number; source?: string }[];
@@ -57,17 +57,17 @@ export const FIGHT_LUNGE_MS = paced(T[170]); // and lunge, meeting edge to edge
 export const FIGHT_SECOND_MS = paced(T[120]); // the attacker's own slashes, after the blockers'
 export const FIGHT_KNOCK_MS = paced(T[420]); // knocked back
 export const FIGHT_BACK_MS = paced(T[260]); // step back to their places
-export const FIGHT_BEAT_MS = T[450]; // a beat, then the dead shatter; not paced: a wait (spec 0106)
+export const FIGHT_BEAT_MS = T[450]; // a beat, then the dead shatter; not paced: a wait
 /** The next fight starts as the dead have cracked (A-04's shake and crack). */
 export const FIGHT_CRACKED_MS = paced(T[520]);
 /** An unblocked attacker at a player, planeswalker or battle. */
 export const STRIKE_REAR_MS = paced(T[260]);
 export const STRIKE_LUNGE_MS = paced(T[240]);
-export const STRIKE_HOLD_MS = T[120]; // not paced: a wait (spec 0106)
+export const STRIKE_HOLD_MS = T[120]; // not paced: a wait
 export const STRIKE_BACK_MS = paced(T[480]);
-export const STRIKE_AFTER_MS = T[150]; // not paced: a wait (spec 0106)
+export const STRIKE_AFTER_MS = T[150]; // not paced: a wait
 /**
- * Spec 0107 (Q5 A) -- trample's carry-on: after its blocker hit, the attacker
+ * Trample's carry-on: after its blocker hit, the attacker
  * drives on through the blocker's spot to the defending player's life shield
  * (or the planeswalker or battle it attacks) in this long, holds there
  * (STRIKE_HOLD_MS), and glides home (STRIKE_BACK_MS).
@@ -78,14 +78,14 @@ export const FIGHTS_FADE_MS = paced(T[250]);
 /** The slash marks (three, 60 ms apart), the number, the screen's red edge. */
 export const SLASH_MS = paced(T[650]);
 export const SLASH_GAP_MS = paced(T[60]);
-export const SLASH_NUMBER_MS = T[1400]; // not paced: a wait (spec 0106)
+export const SLASH_NUMBER_MS = T[1400]; // not paced: a wait
 export const HURT_EDGE_MS = paced(T[700]);
 /**
  * Many fights speed up together so a big combat stays readable without
  * holding the table for long: past FIGHTS_MAX_MS in all, every time is
  * scaled down, to at most FIGHTS_FASTEST of it.
  */
-export const FIGHTS_MAX_MS = 8000; // not paced: a limit (spec 0106)
+export const FIGHTS_MAX_MS = 8000; // not paced: a limit
 export const FIGHTS_FASTEST = 0.3;
 
 // --- distances (of the card's height) and looks --------------------------------
@@ -125,9 +125,9 @@ export interface Strike {
   point?: Point;
   amount: number;
   deathtouch: boolean;
-  /** Spec 0077 -- an infect hit on a player: poison counters, not life. */
+  /** An infect hit on a player: poison counters, not life. */
   poison?: boolean;
-  /** Spec 0080 -- the damage a prevention stopped here (the shield absorbs it; `amount` is what got through). */
+  /** The damage a prevention stopped here (the shield absorbs it; `amount` is what got through). */
   prevented?: number;
   /** When it lands, from the sequence's start. */
   at: number;
@@ -147,7 +147,7 @@ interface PlannedFight {
   /** Where the fighters meet: the sparks. */
   contact: Point;
   /**
-   * Spec 0107 -- trample's carry-on: when the attacker, past its blockers,
+   * Trample's carry-on: when the attacker, past its blockers,
    * reaches the player's shield (or what it attacks), and the sparks there.
    * Absent when nothing trampled over.
    */
@@ -188,7 +188,7 @@ export interface FightInput {
   /** The plate's ring radius: a lunge stops at it. */
   lifeR: number;
   /**
-   * Spec 0077 -- a player's poison badge, and its radius: an infect hit
+   * A player's poison badge, and its radius: an infect hit
    * lands there, never on the life shield (poison is not life).
    */
   poison?: (seat: number) => Point;
@@ -219,7 +219,7 @@ const jolt = (at: number, from: { dx: number; dy: number }, h: number, side: num
  * sequence's start: each attacker with its blockers first, then each
  * unblocked attacker. One fight per drawn card (a pile of attacking tokens
  * fights as one). A fight in which nothing was dealt is left out. Null when
- * the wave is neither a combat step's nor a fight spell's (spec 0084) or
+ * the wave is neither a combat step's nor a fight spell's or
  * nothing in it can be drawn.
  */
 export function planFights(input: FightInput): FightPlan | null {
@@ -261,7 +261,7 @@ export function planFights(input: FightInput): FightPlan | null {
   if (ordered.length === 0) return null;
 
   // First at full speed, to see how long it all is; then scaled if too long.
-  // Spec 0107 -- a blocked attacker whose own hits reach past its blockers
+  // A blocked attacker whose own hits reach past its blockers
   // (trample's excess: the player, or the planeswalker or battle it attacks).
   const carries = (g: Group) =>
     g.blockers.length > 0 &&
@@ -350,7 +350,7 @@ export function planFights(input: FightInput): FightPlan | null {
       contact = { x: meetX, y: edgeA + v * (gap / 2) };
       const h = A.h;
       const aStruck = struck.get(group.attacker);
-      // Spec 0107 (Q5 A) -- trample: the attacker drives on from the blocker
+      // Trample: the attacker drives on from the blocker
       // hit, through the blockers' spot, to the shield (edge to edge with its
       // ring, never over the life total) or the card it attacks, holds, and
       // glides home. The blow there lands as an unblocked attacker's does.
@@ -617,7 +617,7 @@ export function planFights(input: FightInput): FightPlan | null {
         }
       } else {
         const seat = "player" in group.defender ? group.defender.player : input.viewerSeat;
-        // Spec 0077: an infect attacker strikes the poison badge.
+        // An infect attacker strikes the poison badge.
         const infects = struck.get(`player:${seat}`)?.infect === true && !!input.poison;
         const p = infects ? input.poison!(seat) : input.life(seat);
         const ringR = infects ? (input.poisonR ?? input.lifeR * 0.7) : input.lifeR;
@@ -667,7 +667,7 @@ export function planFights(input: FightInput): FightPlan | null {
         deathtouch: false,
         ...(s.infect ? { poison: true } : {}),
         ...(s.prevented > 0 ? { prevented: s.prevented } : {}),
-        // Spec 0107 -- trample's excess lands as the attacker reaches the shield.
+        // Trample's excess lands as the attacker reaches the shield.
         at: carry ? carry.at : impact,
       });
     }

@@ -25,7 +25,7 @@ export function emberColour(manaCost: string | null): string {
 /**
  * The cost as it is being paid, one pip per mana, each lit once paid.
  *
- * Spec 0058, item 6: generic mana is one grey pip per point ({2} is two),
+ * Generic mana is one grey pip per point ({2} is two),
  * lit from the left as Forge's "still owing" counts it down -- it was one
  * number that turned from 2 into 1. Item 7: `cost` is the cost actually
  * being paid (the first payment question's "still owing": mutate's
@@ -68,7 +68,7 @@ export function costPips(
   });
 }
 
-/** Spec 0058, items 6-7 -- a cast being paid: the cost being paid, and what is still owed. */
+/** A cast being paid: the cost being paid, and what is still owed. */
 export interface Paying {
   id: string;
   cost: string[];
@@ -76,7 +76,7 @@ export interface Paying {
 }
 
 /**
- * Spec 0058, items 6-7 -- the next [Paying] for the card being cast
+ * The next [Paying] for the card being cast
  * ([castingId]): the first payment question's "still owing" is the cost
  * being paid; each later one replaces what is owed; between questions
  * ([owingNow] null) the last is kept, so nothing flashes back to unpaid.
@@ -94,7 +94,7 @@ export function keepPaying(
 }
 
 /**
- * Phase 9 Amendment 13 -- what is still due on a payment question, as
+ * What is still due on a payment question, as
  * symbols: the game's own field, else (an older server) "still owing" in the
  * buttons' words.
  */

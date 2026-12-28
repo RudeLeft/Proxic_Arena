@@ -1,24 +1,23 @@
 // @vitest-environment jsdom
 
-// Spec 0179 -- Phase 12 Gate 7a, Standard 5 step 2: one card, one journey; no
-// fades; the other player's back turns in place (Decisions 46 E2 B and E6 C,
-// 47 E1 A+). The real game screen, its socket replaced, handed the boards and
+// Phase 12 Gate 7a, Standard 5 step 2: one card, one journey; no
+// fades; the other player's back turns in place (the owner's choice: 47 E1 A+). The real game screen, its socket replaced, handed the boards and
 // questions the worker sends.
 //
-// F-0179-A (E1 A+): the casting card is ONE element from its place to the
-//   stack: never removed and drawn again; it calms (sway, sparks, cost) and
+//(E1 A+) the casting card is ONE element from its place to the
+// stack: never removed and drawn again; it calms (sway, sparks, cost) and
 //   glides at once, solid the whole way, onto its stack card's box.
-// F-0179-B (E1 A+, answer case): a spell cast while another is on the stack
-//   waits beside the readable stack, never over the spell it answers, and
+//   (E1 A+, answer case) a spell cast while another is on the stack
+// waits beside the readable stack, never over the spell it answers, and
 //   glides onto the top of the stack once paid.
-// F-0179-C (E2 B): no fades, no jumps, one size: a question does not shrink
-//   the stack (only a choosable card under its column does); pointing at a
+//   No fades, no jumps, one size: a question does not shrink
+// the stack (only a choosable card under its column does); pointing at a
 //   stack card fades nothing and brings nothing forward.
-// F-0179-D (E6 C): the other player's back turns face up on the same element,
-//   where it waits, and that same card glides in; its face is not drawn
+//   The other player's back turns face up on the same element,
+// where it waits, and that same card glides in; its face is not drawn
 //   before (HID).
-// F-0190-G (spec 0190, HID-005, Decision 39; added at Gate 9): no target
-//   pointer on a card or a life shield while the other player's cast is
+//   (HID-005, Decision 39; added at Gate 9) no target
+// pointer on a card or a life shield while the other player's cast is
 //   still a back on its way; there once it lands.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -297,9 +296,9 @@ function endBox(from: { x: number; y: number; w: number; h: number }, frames: Ke
   return { x: cx - (from.w * k) / 2, y: cy - (from.h * k) / 2, w: from.w * k, h: from.h * k };
 }
 
-// --- F-0179-A -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0179-A (E1 A+) · one card, one journey: the casting card itself glides onto the stack", () => {
+describe("(E1 A+) · one card, one journey: the casting card itself glides onto the stack", () => {
   it("the same element from its place to the stack: never removed and redrawn, calming as it sets off, solid all the way", () => {
     const c = open("u-1");
     const shock = spell("card:5", 1, "Shock");
@@ -348,9 +347,9 @@ describe("F-0179-A (E1 A+) · one card, one journey: the casting card itself gli
   });
 });
 
-// --- F-0179-B -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0179-B (E1 A+, the answer case) · a spell answering one on the stack waits beside it", () => {
+describe("(E1 A+, the answer case) · a spell answering one on the stack waits beside it", () => {
   it("Alice's Counterspell waits beside Bob's readable Shock while she aims and pays, then glides onto the top", () => {
     const c = open("u-1");
     const shock = entry("stack:3", "card:40", 2, "Shock");
@@ -390,9 +389,9 @@ describe("F-0179-B (E1 A+, the answer case) · a spell answering one on the stac
   });
 });
 
-// --- F-0179-C -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0179-C (E2 B) · no fades, no jumps, one size", () => {
+describe("(E2 B) · no fades, no jumps, one size", () => {
   it("a question keeps the stack readable; pointing at a stack card fades nothing and brings nothing forward", () => {
     const c = open("u-1");
     const first = entry("stack:3", "card:40", 2, "Shock");
@@ -451,9 +450,9 @@ describe("F-0179-C (E2 B) · no fades, no jumps, one size", () => {
   });
 });
 
-// --- F-0179-D -----------------------------------------------------------------------------------
+// --- ---------------------------------------------------------------------------------
 
-describe("F-0179-D (E6 C) · the other player's back turns face up in place, and that same card goes in", () => {
+describe("(E6 C) · the other player's back turns face up in place, and that same card goes in", () => {
   it("Bob sees Alice's Counterspell back turn over on the same element, held, then glide onto his stack", () => {
     const c = open("u-2");
     const bolt = entry("stack:3", "card:40", 2, "Lightning Bolt");
@@ -518,14 +517,14 @@ describe("F-0179-D (E6 C) · the other player's back turns face up in place, and
   });
 });
 
-// --- F-0190-G (spec 0190, HID-005, Decision 39) -------------------------------------------------
+// --- (HID-005; the owner's choice) -------------------------------------------------
 
 // Gate 9 (2026-12-12): the target pointer never runs ahead of the table. While
 // Bob's Shock is still a back turning over and flying in, Alice sees no pointer
 // on the Bears it aims at, nor above her life shield; once his card has landed
 // she does. Before he sends his target there is nothing to draw: the casting
 // card carries no targets, and only Alice's own question marks chosen ones.
-describe("F-0190-G · no target pointer while the other player's cast is hidden on its way", () => {
+describe("no target pointer while the other player's cast is hidden on its way", () => {
   it("Alice: Bob's Shock at her Bears and at her, no pointer until his card lands", () => {
     const c = open("u-1");
     const bears = spell("card:61", 1, "Grizzly Bears", {

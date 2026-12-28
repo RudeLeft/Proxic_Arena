@@ -14,7 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * §6.29: "Human gameplay decisions do not use this startup timeout."
+ * "Human gameplay decisions do not use this startup timeout."
  *
  * Found in CI, 2026-10-20: a host mulliganing for a Delver of Secrets
  * took longer than the fixed start window, and the match was failed

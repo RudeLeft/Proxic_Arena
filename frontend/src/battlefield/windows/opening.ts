@@ -1,10 +1,10 @@
-// Spec 0089 (Q2 A -- owner 2026-11-13, canvas deep2-gameflow-1113) -- the
+// (Q2 A -- owner 2026-11-13, canvas deep2-gameflow-1113) the
 // opening hand and mulligans: dealt from the library.
 //
 //   - The 7 are dealt one by one from the Library tile into the opening-hand
 //     window, turning face up as they land; the tile counts down, "−7".
 //   - A mulligan turns them face down and sweeps them back into the library
-//     ("+7"); the game's own riffle plays on the tile (spec 0084), and 7 are
+//     ("+7"); the game's own riffle plays on the tile, and 7 are
 //     dealt again.
 //   - The cards put back go to the bottom of the library ("+N").
 //   - Keep glides the hand down into place.
@@ -22,7 +22,7 @@ import { EASE, T } from "../look/lookValues";
 export const DEAL_BEAT_MS = paced(T[100]);
 export const DEAL_MS = paced(T[500]);
 /**
- * Spec 0123 (P11-A2, owner 2026-11-27: "As it leaves") -- a draw in the game:
+ * The owner's choice ("As it leaves"): a draw in the game:
  * each card lifts off its Library tile this long after the one before (the
  * canvas's Village Rites: 0.40 s, then 0.55 s).
  */
@@ -61,7 +61,7 @@ export function sweptAt(i: number): number {
   return sweepAt(i) + SWEEP_MS;
 }
 
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeIO = curveOf(EASE.cubicInOut);
 
 /** A point on the A-00 Glide (a bow of 14% of the distance, lifting 8%) from a to b at p. */

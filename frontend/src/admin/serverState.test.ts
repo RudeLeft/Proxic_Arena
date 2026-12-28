@@ -1,4 +1,4 @@
-// PHASE_07 §7.67 — the Admin page: the server's state, in words, without a browser.
+// The Admin page: the server's state, in words, without a browser.
 
 import { describe, expect, it } from "vitest";
 import { versionParts, workerText } from "./serverState";
@@ -14,7 +14,7 @@ describe("the words the page shows", () => {
   });
 });
 
-describe("the overview (spec 0010)", () => {
+describe("the overview", () => {
   it("shows the version, and the build id short", () => {
     expect(versionParts("1.2.0 (512116e5405fb9c0b49ada0854cfc9d1bdce399c)")).toEqual({
       number: "1.2.0",

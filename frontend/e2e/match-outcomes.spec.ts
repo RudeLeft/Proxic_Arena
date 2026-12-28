@@ -1,23 +1,22 @@
-// Outcomes in a real game -- spec 0101 (F-0101-F), AGENTS TEST-012. A second
-// game below is spec 0125's (F-0125-E): menace and prevent-the-next-N.
+// Outcomes in a real game -- spec 0101, AGENTS TEST-012. A second
+// game below is spec 0125's: menace and prevent-the-next-N.
 //
 // 1. Combat (item 3): the host REALLY attacks with Typhoid Rats (printed
 //    deathtouch) and the guest REALLY clicks Youthful Knight (printed first
 //    strike) to block it. On both pages the gold squares are on as the
 //    attack is declared -- deathtouch on the Rats, first strike on the
-//    Knight, a creature the game offers as a blocker. Spec 0178 (Decision
-//    49 D1): they are sigils now and stay after combat (the Knight's first
+//    Knight, a creature the game offers as a blocker. The owner's choice: they are sigils now and stay after combat (the Knight's first
 //    strike is still there once the Rats are gone).
-// 2. Didn't happen (item 2), after step 3: the host activates Prodigal Pyromancer at the
-//    guest's Knight; the guest REALLY casts Stifle on the ability. The
+//    2. Didn't happen (item 2), after step 3: the host activates Prodigal Pyromancer at the
+// guest's Knight; the guest REALLY casts Stifle on the ability. The
 //    host's page plays the grey crumble on the ability (no spark at the
 //    Knight) and the host gets the window "... countered Prodigal
 //    Pyromancer's ability with Stifle."; the guest gets no window for it.
-// 3. A shield counter (row 3): the guest REALLY casts Murder at the host's
-//    Wingshield Agent: the silver shield on both pages, the Agent stays
+//    3. A shield counter (row 3): the guest REALLY casts Murder at the host's
+// Wingshield Agent: the silver shield on both pages, the Agent stays
 //    (the destroy path: no number, as row 3 says).
 //
-// Dealt (spec 0098), so every moment comes on the first game. The deck is
+//Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/outcomes-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/outcomes-deck.zip" protocol/fixtures/outcomes-deck
@@ -524,10 +523,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
     expect(afterCombat!.host, "host: the Knight's first strike stays (spec 0178)").toBeGreaterThan(
       0,
     );
-    expect(
-      afterCombat!.guest,
-      "guest: the Knight's first strike stays (spec 0178)",
-    ).toBeGreaterThan(0);
+    expect(afterCombat!.guest, "guest: the Knight's first strike stays").toBeGreaterThan(0);
 
     expect(stifleTold, "the host was told its ability was countered").not.toBeNull();
     expect(
@@ -564,7 +560,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 });
 
 // ---------------------------------------------------------------------------
-// Spec 0125 (Phase 11 P11-A6) in a real game: F-0125-E, AGENTS TEST-011.
+// Spec 0125 in a real game: , AGENTS TEST-011.
 //
 // 1. Menace (item 1): the host REALLY attacks with Boggart Brute (menace);
 //    the guest REALLY clicks Grizzly Bears, then the Brute (a lone block),
@@ -581,7 +577,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 //    ticks, the red -2, and no pale shield over the guest's life shield.
 //
 // Stills of both pages at each moment go to PROXIC_SHOTS (default
-// test-results/seen). Dealt (spec 0098). The deck is
+// test-results/seen). Dealt. The deck is
 // protocol/fixtures/menace-prevention-deck; CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
@@ -749,7 +745,7 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
     let blocked = false;
     let refused: { host: SeenA6; guest: SeenA6; bearsFront: boolean } | null = null;
     let tookBack = false;
-    /** Where the guest sees her Bears before it blocks (spec 0260 item 6, C-13). */
+    /** Where the guest sees her Bears before it blocks. */
     let bearsResting: { y: number } | null = null;
     let afterCombat = false;
     let bolted = false;

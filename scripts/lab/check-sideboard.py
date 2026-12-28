@@ -1,4 +1,4 @@
-"""Spec 0215 -- the optional sideboard in real games (Phase 12 Decision 90).
+"""The optional sideboard in real games (the owner's choice).
 
     python -I scripts/lab/check-sideboard.py <worker.jar> <res> [trace.jsonl]
     python -I scripts/lab/check-sideboard.py --self-test
@@ -12,7 +12,7 @@ sideboard.jsonl -> sideboard-wish.jsonl ...), seat 1 bringing a sideboard:
              while its sideboard keeps the other three. Seat 2 is never asked, its boards carry
              no sideboard, and no frame of its names Flame Slash, Lightning Bolt or Swords to
              Plowshares or carries the id of any other card of seat 1's sideboard (R4); it is
-             shown Lava Axe as the revealed card, then as a seen card in seat 1's hand (spec 0070).
+             shown Lava Axe as the revealed card, then as a seen card in seat 1's hand.
   companion  Lurrus of the Dream-Den in the sideboard. Before the opening hands seat 1 alone is
              asked, the question marked `companion`; it uses Lurrus. Seat 2 reads "Alice's
              companion is Lurrus of the Dream-Den." with the card face up; both seats' boards
@@ -137,7 +137,7 @@ def check_wish(trace):
             out.append(f"seat 2 was told {name!r}, a card of seat 1's sideboard")
     if any(s == 2 and "sideboard" in b for s, b in boards(trace)):
         out.append("seat 2's board carries a sideboard")
-    # The revealed Lava Axe, once in seat 1's hand, is a seen hand card (spec 0070): its id may
+    # The revealed Lava Axe, once in seat 1's hand, is a seen hand card: its id may
     # reach seat 2 there. No other sideboard card's id ever may.
     taken = {c.get("id") for s, b in boards(trace) if s == 1 for c in b.get("hand") or []
              if c.get("name") == "Lava Axe"}

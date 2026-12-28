@@ -1,4 +1,4 @@
-"""What each land makes, as its pill shows it. Spec 0046.
+"""What each land makes, as its pill shows it.
 
     python -I scripts/lab/check-land-mana.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -111,5 +111,5 @@ SCENARIOS = {"lands": lambda: run("lands"), "blood-moon": lambda: run("blood-moo
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

@@ -1,4 +1,4 @@
-// Spec 0240 -- one piece says "could not be loaded" on every page: LoadState.tsx.
+// One piece says "could not be loaded" on every page: LoadState.tsx.
 // A list that writes its own, or never looks whether its read failed, is how
 // Admin came to say "No rooms are open." when the server had not answered.
 

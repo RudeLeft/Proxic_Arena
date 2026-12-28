@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0127 (owner 2026-11-29, Option A) -- "End the game" refused by the
+// The owner's choice: "End the game" refused by the
 // game. Alice pressed it while Bob was away; the server said AWAY_END_ACCEPTED,
 // then the game refused Bob's concession (the game was over, or the seat or
 // game was gone; before spec 0128 also while the opening hands were chosen:
@@ -55,7 +55,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen } = await import("../GameScreen");
 
 type Recorded = {
@@ -204,7 +204,7 @@ const endButton = (away: HTMLElement) =>
   )!;
 const reportWindow = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-reveal");
 
-describe("spec 0127: End the game refused by the game", () => {
+describe("End the game refused by the game", () => {
   it("GAME_OVER: the game is already over", () => {
     const c = open();
     const away = bobAway(c);

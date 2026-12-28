@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0218 (Phase 12 Decision 92) -- Unfinity's stickers as the worker sends
+ * The owner's choice: Unfinity's stickers as the worker sends
  * them, read from the engine's own records with forge-2.0.16's sheets: a
  * player's sheets with each sticker's used state (public, both seats); the
  * sticker window's answers, used stickers and the engine's reasons for the
@@ -137,7 +137,7 @@ class Stickers0218Test {
         return target;
     }
 
-    /** F-0218-C -- the sheets: three, ten stickers each, used once on a card its owner owns; public. */
+    /** The sheets: three, ten stickers each, used once on a card its owner owns; public. */
     @Test
     void sheetsAreSentWithEachStickersUsedState() {
         newGame();
@@ -175,7 +175,7 @@ class Stickers0218Test {
     }
 
     /**
-     * F-0218-D -- the window: the engine's options are answers in its order,
+     * The window: the engine's options are answers in its order,
      * a used sticker says so, and the rest carry the engine's reason (too
      * dear, the wrong kind, over the card's ticket limit). Never the page's
      * own sum: each reason is read from the PutSticker ability's parameters.
@@ -224,7 +224,7 @@ class Stickers0218Test {
     }
 
     /**
-     * F-0218-E -- a stickered card: its stickers (oldest first, with their
+     * A stickered card: its stickers (oldest first, with their
      * sheet), its printed name under the new one, the size sticker as the
      * "set" power and toughness and the ability sticker's keyword, each
      * naming the sticker as its source.
@@ -270,7 +270,7 @@ class Stickers0218Test {
         assertEquals(on, theirs.getAsJsonObject("states").getAsJsonArray("stickers"));
     }
 
-    /** F-0218-F (HID-003) -- a face-down stickered card: its owner sees its stickers, the other player nothing. */
+    /** (HID-003) a face-down stickered card: its owner sees its stickers, the other player nothing. */
     @Test
     void aFaceDownStickeredCardSaysNothingToTheOtherPlayer() {
         newGame();
@@ -289,7 +289,7 @@ class Stickers0218Test {
     }
 
     /**
-     * F-0218-G2 -- the report goes to the other player alone (no window for
+     * The report goes to the other player alone (no window for
      * the one who put it on), with the card's picture, never its own id; a
      * face-down permanent is never named in it (HID-001).
      */
@@ -318,7 +318,7 @@ class Stickers0218Test {
         reports.stickerPut(alice, hidden, "Alice put an art sticker on a face-down permanent.");
         JsonObject again = reports.reportReader.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertFalse(again.toString().contains("Grizzly"), "never named: " + again);
-        // A mutated permanent's cards are other cards' ids: never in a report card (spec 0045).
+        // A mutated permanent's cards are other cards' ids: never in a report card.
         JsonObject merged = com.google.gson.JsonParser.parseString(
                 "{\"name\":\"Minotaur Gemrazer\",\"merged\":[{\"id\":\"card:3\"}],\"attachedTo\":\"card:9\","
                         + "\"states\":{\"stickers\":[{\"kind\":\"name\",\"word\":\"Minotaur\"}]}}").getAsJsonObject();
@@ -326,7 +326,7 @@ class Stickers0218Test {
         assertEquals(java.util.Set.of("name", "states"), merged.keySet());
     }
 
-    /** F-0218-G -- the other player's report words (Canvas 39 Q6 A), one per kind, art included. */
+    /** The other player's report words, one per kind, art included. */
     @Test
     void theReportWords() {
         assertEquals("Pat put a size sticker on Aerialephant. It's now 5/4.",

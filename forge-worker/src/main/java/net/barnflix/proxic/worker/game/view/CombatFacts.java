@@ -51,7 +51,7 @@ final class CombatFacts {
     }
 
     /**
-     * Spec 0243 (Phase 12 Decision 106, S8 D) -- a creature whose lethal damage
+     * The owner's choice: a creature whose lethal damage
      * the game counts from its power (Zilortha, Strength Incarnate) and whose
      * power and toughness differ: the damage it dies at and, unless it can't be
      * destroyed, what is left to deal. Public, as her ability is. Deathtouch and

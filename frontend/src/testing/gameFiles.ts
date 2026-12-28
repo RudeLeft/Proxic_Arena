@@ -1,5 +1,5 @@
-// Tests only. The game screen's own files, whatever folder they are in (spec
-// 0306): a test that reads them all still reads them all after one moves. Not
+// Tests only. The game screen's own files, whatever folder they are in
+// : a test that reads them all still reads them all after one moves. Not
 // the tests, and not catalog/ (the dev page).
 
 import { readFileSync, readdirSync } from "node:fs";

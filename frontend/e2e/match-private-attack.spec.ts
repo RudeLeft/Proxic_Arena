@@ -1,4 +1,4 @@
-// Spec 0177 (Decision 39) -- attackers stay private until sent, in a REAL
+// The owner's choice: attackers stay private until sent, in a REAL
 // game on the real server and worker (TEST-003, TEST-012): nothing faked.
 //
 // The host casts a Llanowar Elves, and on its next turn REALLY clicks it
@@ -12,7 +12,7 @@
 // its Elves attacking. Then the host presses Attack (the act button): the
 // guest's board shows the Elves attacking.
 //
-// Uses the trample deck (protocol/fixtures/trample-deck), dealt (spec 0098).
+// Uses the trample deck (protocol/fixtures/trample-deck), dealt.
 
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
@@ -140,7 +140,7 @@ test("0177: the attacker chosen and not yet sent is not on the other player's bo
           if (isHost && !proven && (await elf.count()) > 0) {
             const id = (await elf.first().getAttribute("data-object-id")) ?? "";
             const theirs = guest.locator(`.bf-cards button[data-object-id="${id}"]`);
-            // Spec 0260 item 5 (C-19): where the guest sees it standing before the host chooses.
+            // Where the guest sees it standing before the host chooses.
             const resting = await theirs.boundingBox();
             // REAL clicks: the Elves, then the guest's life -- the attack is sent to the game.
             await realClick(page, elf.first());

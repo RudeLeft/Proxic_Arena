@@ -1,18 +1,18 @@
-// Spec 0044 -- the card being cast: face down to the opponent until it is
+// The card being cast: face down to the opponent until it is
 // committed, and shown for an optional cost asked while it is still in the
 // hand. Spec 0068 (owner 2026-11-09) supersedes its docking beside the
-// stack: the card stays in one place for a target too. Spec 0110 (owner
-// 2026-11-20): that place is the stack's next slot, not the middle of the
+// stack: the card stays in one place for a target too.
+// The owner's choice: that place is the stack's next slot, not the middle of the
 // screen (castCentre measures from there).
 //
-// F-0044-A / F-0068-A, B: a target question keeps the card at its place,
+// / a target question keeps the card at its place,
 //   pointing at the creature under it (if any) makes the card see-through,
 //   and a REAL mouse click on the creature reaches it.
-// F-0044-B / F-0068-C: the opponent sees the card's back ("… is casting a
+// / the opponent sees the card's back ("… is casting a
 //   spell") and never its name while it is paid for; once it is cast the
-//   back turns over to the face, held at the same place (spec 0110).
-// F-0044-C: Archon's Glory's Bargain question shows the card being cast.
-// F-0068-D: the game screen's pointer is the obsidian arrow.
+//   back turns over to the face, held at the same place.
+// Archon's Glory's Bargain question shows the card being cast.
+// The game screen's pointer is the obsidian arrow.
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
@@ -82,7 +82,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
   let optional = false;
   const landTurn = new Map<Page, string>();
   try {
-    // Dealt (spec 0271): each seat starts with three Plains and a Sliver on the
+    // Dealt: each seat starts with three Plains and a Sliver on the
     // battlefield and both spells in hand, so whoever plays first casts them on turn 1.
     const seat = {
       battlefield: ["Plains", "Plains", "Plains", "Sinew Sliver"],
@@ -99,7 +99,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
       await watch.check();
       for (const page of [host, guest]) {
         const other = page === host ? guest : host;
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         const k = await kind(page);
         if (!k) continue;
@@ -123,7 +123,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
           ) {
             await clickNow(playable(page, "Swords to Plowshares").first());
             await expect.poll(() => kind(page), { timeout: 15_000 }).toBe("chooseTargetsFor");
-            // F-0068-A: still at its place (spec 0110: the stack's next slot), full size. Read
+            // Still at its place (the stack's next slot), full size. Read
             // once its rise out of the hand (FLY_MS, 700 ms paced) is over:
             // a fixed 700 ms wait read the rise's last frames on a slow CI
             // runner (44741449950: 2.5 px short). The card's own
@@ -135,7 +135,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
             const centre = (await castCentre(page))!;
             expect(Math.abs(centre.dx), "at its stack spot across, for a target").toBeLessThan(2);
             expect(Math.abs(centre.dy), "at its stack spot down, for a target").toBeLessThan(2);
-            // F-0044-B: the opponent sees its back and who, never its name.
+            // The opponent sees its back and who, never its name.
             // Polled (P11 test sweep, habit 3): the other page draws the spell
             // later than the caster's own settled (settle()'s note).
             await expect
@@ -147,7 +147,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
             const seen = await castCard(other);
             expect(seen?.back).toBe(true);
             expect(seen?.text).not.toContain("Swords");
-            // F-0044-A: a real mouse click on a creature reaches it.
+            // A real mouse click on a creature reaches it.
             const target = page
               .locator('.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])', {
                 hasText: "Sliver",
@@ -166,7 +166,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
               [x, y],
             );
             expect(under).toBe(id);
-            // F-0068-B: pointed at, under the card, the card is see-through.
+            // Pointed at, under the card, the card is see-through.
             await page.mouse.move(x, y);
             const covered = await page.evaluate(
               ([px, py]) => {
@@ -191,12 +191,12 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
               },
             );
             // At the point measured above (under the card, see-through), only
-            // if the creature is still what the mouse hits there (P11-B7).
+            // if the creature is still what the mouse hits there.
             expect(await clickAt(page, { x, y }, target), "the creature takes the click").toBe(
               true,
             );
-            // F-0068-C: the other player's card turns over at its place (spec
-            // 0110: the stack's next slot) and is held there (read while it
+            // The other player's card turns over at its place
+            // (the stack's next slot) and is held there (read while it
             // is held, as this player pays, as soon as it has turned).
             const held = (async () => {
               await other
@@ -228,7 +228,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
               2,
             );
             expect(reveal!.moving, "held, not yet flying").toBe(false);
-            // F-0068-D: one pointer over the table, a card and a button.
+            // One pointer over the table, a card and a button.
             // Whatever button and card are there now (never wait for one).
             const boxOf = async (locator: Locator) =>
               (await locator.count()) > 0 ? await locator.first().boundingBox() : null;
@@ -252,7 +252,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
           if (!optional && (await playable(page, "Archon's Glory").count()) > 0) {
             await clickNow(playable(page, "Archon's Glory").first());
             await expect.poll(() => kind(page), { timeout: 15_000 }).toBe("chooseOptionalCosts");
-            // F-0044-C: the card is drawn for its optional cost (at its stack spot, spec 0110).
+            // The card is drawn for its optional cost (at its stack spot).
             await expect.poll(async () => (await castCard(page))?.back).toBe(false);
             await page.keyboard.press("Escape");
             await expect

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0266 (Decision 134, Canvas 65) -- the board's half of the taste notes:
+// The owner's choice: the board's half of the taste notes:
 // the real Board, handed the boards the page makes from the worker's
 // snapshots (readBoard.ts, then fromSnapshot).
 //

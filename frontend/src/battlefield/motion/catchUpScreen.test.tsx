@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
-// P11-D6 (spec 0119, F-0119-D's screen half; F-0119-H's click, unit level)
-// -- catch-up after a stall on the real game screen, its socket replaced and
+// ('s screen half; 's click, unit level) catch-up after a stall on the real game screen, its socket replaced and
 // handed the boards as connectMatch hands them (`arrive`): late boards replay
 // in order at 3x from where the table stopped, with "Catching up… / Tap to
 // skip" in the act button; past the limit the table goes straight to now and
-// the play log opens at its own lines, marked "While you were away" (spec
-// 0221, Decision 95 S7: no window any more); a click skips; the
+// the play log opens at its own lines, marked "While you were away"
+// (the owner's choice: no window any more); a click skips; the
 // question waits until the table is live; reports open once it is live;
 // motion turned down always jumps; CAUGHT_UP once live. (Harness as
 // fixes0102screen's.)
@@ -45,7 +44,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen } = await import("../GameScreen");
 
 type Recorded = {
@@ -180,7 +179,7 @@ const drawnRev = (c: HTMLElement) =>
 const forestAt = new Map<string, number>();
 const onTable = (c: HTMLElement, id: string) => drawnRev(c) >= (forestAt.get(id) ?? Infinity);
 const sign = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-catchup");
-/** Spec 0221 -- the play log's "While you were away" mark. */
+/** The play log's "While you were away" mark. */
 const missed = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-log-away");
 /** The play log's lines below the mark, in order. */
 const missedRows = (c: HTMLElement): string[] => {
@@ -243,7 +242,7 @@ const choose = () =>
 const asked = (c: HTMLElement) =>
   c.querySelector(".gs-screen")?.textContent?.includes("Choose a card") === true;
 
-describe("F-0119-D · catch-up after a stall, on the game screen", () => {
+describe("catch-up after a stall, on the game screen", () => {
   beforeEach(() => {
     revision = 0;
     lineN = 0;
@@ -322,7 +321,7 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     expect(onTable(c, "card:102")).toBe(true);
   });
 
-  it("past the limit (21 updates): no replay, straight to now, and the play log opens at the missed lines, marked (spec 0221)", () => {
+  it("past the limit (21 updates): no replay, straight to now, and the play log opens at the missed lines, marked", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     const first = state({});

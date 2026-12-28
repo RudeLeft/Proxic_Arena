@@ -20,7 +20,7 @@ import java.util.UUID
 import kotlin.test.Test
 
 /**
- * Spec 0136 (F-0136-E) -- the server's time per board, on the pump thread,
+ * The server's time per board, on the pump thread,
  * over Mechanics Lab traces: each trace's boards (both seats, and the
  * public view when the trace has one) replayed through
  * [MatchDecisions.handle], as the worker's frames reach it in a game
@@ -33,7 +33,7 @@ import kotlin.test.Test
  *
  * Every number is the median of [REPEAT] replays of the whole game after
  * [WARM] warm-up replays, in microseconds per board; printed as
- * `BOARD-MEASURE` lines. Phase 11's own per-board figure (P11-D1, "Arena
+ * `BOARD-MEASURE` lines. Phase 11's own per-board figure ("Arena
  * Server CPU per board", about 1.9-2.2 ms) is the whole server's CPU in a
  * real game divided by boards; this isolates the part spec 0136 changes.
  */
@@ -79,7 +79,7 @@ class BoardMeasure {
         )
     }
 
-    /** The tally alone ([GameNumbers]), per board of the stream it reads (spec 0136). */
+    /** The tally alone ([GameNumbers]), per board of the stream it reads. */
     private fun tally(boards: List<WorkerEvent.Snapshot>): String {
         val read = boards.filter { it.seat == 1 }
         val perBoard =

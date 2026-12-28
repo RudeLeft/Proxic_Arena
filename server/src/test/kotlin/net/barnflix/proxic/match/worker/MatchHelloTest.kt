@@ -10,7 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Spec 0054 — the greeting tells the page how long "away" is, so "End
+ * The greeting tells the page how long "away" is, so "End
  * the game" is offered exactly when the server will accept it. It was
  * a fixed 10 minutes on the page while the server read its setting.
  */

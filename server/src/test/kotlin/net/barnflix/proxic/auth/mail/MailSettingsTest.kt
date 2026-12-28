@@ -19,7 +19,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0014 amendment 1 — the Email tab's settings: sealed, one way, and the settings file as a fallback. */
+/** The Email tab's settings: sealed, one way, and the settings file as a fallback. */
 class MailSettingsTest {
     private var container: FreshDatabase? = null
     private var database: Database? = null
@@ -104,7 +104,7 @@ class MailSettingsTest {
         assertNull(settings().current().password(), "removed")
     }
 
-    /** Spec 0305: a saved password goes only to the server and username it was typed for. */
+    /** A saved password goes only to the server and username it was typed for. */
     @Test
     fun `a new server or username asks for the password again`() {
         settings().save(gmail, admin())
@@ -125,7 +125,7 @@ class MailSettingsTest {
         settings().save(gmail, admin())
         assertNull(settings(key = "a-different-secret-entirely-0123456789").current().password())
         val refused = assertIs<MailSave.Refused>(settings(key = null).save(gmail, admin()))
-        // Spec 0115 (W3-028): a sentence first, the variable's name only as the fix.
+        // A sentence first, the variable's name only as the fix.
         assertEquals(
             "This server isn't set up to keep passwords safely yet, so the email password can't be saved. " +
                 "(Set PROXIC_SESSION_SECRET.)",
@@ -135,7 +135,7 @@ class MailSettingsTest {
 
     @Test
     fun `nonsense is refused, and removing falls back to the settings file`() {
-        // Spec 0115 (W3-027): "for example", never "e.g.".
+        // "for example", never "e.g.".
         assertEquals(
             "Enter the email server's address, for example smtp.gmail.com.",
             assertIs<MailSave.Refused>(settings().save(gmail.copy(host = " "), admin())).detail,

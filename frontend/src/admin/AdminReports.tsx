@@ -1,4 +1,4 @@
-// Admin › Reports — spec 0039.
+// Admin › Reports.
 //
 // Players' reports of problems and their ideas: the list, one report with
 // its answers, picture and logs, its status and a private note, the zip
@@ -22,7 +22,7 @@ interface ReportListItem {
   kind: "PROBLEM" | "IDEA";
   status: string;
   summary: string;
-  /** Spec 0154 — who sent it, and their email where the username was. */
+  /** Who sent it, and their email where the username was. */
   displayName: string;
   email?: string | null;
   createdAt: string;
@@ -32,11 +32,11 @@ interface ReportListItem {
 
 export interface ReportsList {
   reports: ReportListItem[];
-  /** Spec 0148 — "Email new reports", as the server keeps it. */
+  /** "Email new reports", as the server keeps it. */
   emailNew?: boolean;
 }
 
-/** Spec 0148 — switch "Email new reports"; the server's answer, or null when it failed. */
+/** Switch "Email new reports"; the server's answer, or null when it failed. */
 async function setReportEmails(on: boolean): Promise<boolean | null> {
   try {
     const response = await apiFetch("/api/admin/report-emails", {
@@ -109,7 +109,7 @@ const FILTERS = [
   { id: "open", label: "Not Fixed Yet" },
 ] as const;
 
-/** Spec 0148 — what "Email new reports" does. */
+/** What "Email new reports" does. */
 const EMAIL_HELP =
   "Each new report is emailed in full to every administrator with an email address, through the Email account in Server. At most 10 an hour, then one email saying how many more came in.";
 
@@ -128,7 +128,7 @@ export function ReportsPanel({
   refresh: () => Promise<void>;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
-  // Spec 0148 — the switch shows what was clicked until the server's list says so too.
+  // The switch shows what was clicked until the server's list says so too.
   const [emailClicked, setEmailClicked] = useState<boolean | null>(null);
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailProblem, setEmailProblem] = useState<string | null>(null);
@@ -165,7 +165,7 @@ export function ReportsPanel({
     <section className="pa-admin-panel">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title">Reports</h2>
-        {/* Spec 0140: the panel's title stands alone, so what the switch does is its tip.
+        {/* The panel's title stands alone, so what the switch does is its tip.
             Shown once the list says how it is set, so it never flips on load. */}
         {list !== null && (
           <div className="pa-panel-actions">
@@ -248,7 +248,7 @@ const LOG_SHOWN = 300;
 
 /**
  * A log file as lines to read: the page's log made readable, the record
- * unzipped. Null when it could not be read (spec 0240: never as "Empty.").
+ * unzipped. Null when it could not be read (never as "Empty.").
  */
 async function logLines(number: number, name: string): Promise<string[] | null> {
   let text: string;
@@ -289,7 +289,7 @@ function ReportView({
   const [missing, setMissing] = useState(false);
   const [note, setNote] = useState("");
   const [logTab, setLogTab] = useState<string>("browser-log.jsonl");
-  /** Spec 0240 — the report was not read: the server did not answer, or could not say. */
+  /** The report was not read: the server did not answer, or could not say. */
   const [failed, setFailed] = useState(false);
   /** The log read last and its tab, so one tab's lines are never shown under another. */
   const [log, setLog] = useState<{ tab: string; lines: string[] | null } | null>(null);
@@ -502,7 +502,7 @@ function ReportView({
             </dd>
           </div>
         </dl>
-        {/* Spec 0086, Amendment 2 -- the screen now comes as a JPEG (screen.jpg). */}
+        {/* The screen now comes as a JPEG (screen.jpg). */}
         {shot ? (
           <a href={`/api/admin/reports/${number}/files/${shot}`} target="_blank" rel="noreferrer">
             <img

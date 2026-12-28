@@ -13,7 +13,7 @@ import net.barnflix.proxic.worker.game.combat.CombatDamage;
 import java.util.List;
 
 /**
- * Spec 0084 -- what the page needs to tell "spent" from "killed", a library
+ * What the page needs to tell "spent" from "killed", a library
  * shuffled, a vehicle crewed, and a fight or bite spell, each read from
  * Forge's own record at the moment Forge reports it. Nothing here decides a
  * rule (ARCH-002): every answer is a question asked of Forge's state.

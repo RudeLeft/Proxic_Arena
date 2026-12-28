@@ -8,12 +8,12 @@ import kotlinx.serialization.json.contentOrNull
 import net.barnflix.proxic.base.PlayerWords
 
 /**
- * Spec 0039 — a report's README.md: the report in plain words, written
+ * A report's README.md: the report in plain words, written
  * to be handed to Claude with the rest of the zip, saying which file holds
  * what and where the moment of the report is.
  */
 internal object ReportReadme {
-    /** Spec 0115 (W3-034) -- "Status: new.", never the stored NEW or WONT_FIX. */
+    /** "Status: new.", never the stored NEW or WONT_FIX. */
     fun statusWords(status: String): String =
         when (status) {
             "WONT_FIX" -> "won't fix"

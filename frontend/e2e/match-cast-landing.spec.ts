@@ -19,7 +19,7 @@
 //
 // Both players use the landing test deck (protocol/fixtures/landing-deck),
 // each dealt two Forests on the battlefield and a Forest, Llanowar Elves and
-// Grizzly Bears in hand: two creatures on its first turn (spec 0271).
+// Grizzly Bears in hand: two creatures on its first turn.
 // CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/landing-deck.zip" protocol/fixtures/landing-deck
@@ -145,7 +145,7 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
         if (await answerCardTray(page)) continue;
@@ -215,7 +215,7 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
           if ((await owing.count()) === 0) return false;
-          // Spec 0105: the card flies to the stack and rests there (5.9 s
+          // The card flies to the stack and rests there (5.9 s
           // from the board that says so) before the creature comes out.
           const watching = watch(page, 15_000, 2_600);
           // Only while "Pay the mana" is asked: the payment can end between
@@ -250,7 +250,7 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
           frames.filter((f) => f.flight && f.shown).length,
           `the creature was drawn while its card was still flying: ${timeline()}`,
         ).toBe(0);
-        // ...the card lands on the stack and rests there (spec 0105)...
+        // ...the card lands on the stack and rests there...
         const lastFlight = frames.map((f) => !!f.flight).lastIndexOf(true);
         const onStack = frames.slice(lastFlight + 1).filter((f) => f.stack.length > 0);
         expect(onStack.length, `the card rested on the stack: ${timeline()}`).toBeGreaterThan(0);

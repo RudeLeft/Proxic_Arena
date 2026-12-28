@@ -43,7 +43,7 @@ export function lineChanges(change: (edit: Edit) => void) {
         : [...now, { ...line, quantity: 1, sideboard: Boolean(line.sideboard) }],
     );
 
-  // Spec 0275 -- move a line to the other part of the deck, change its printing, take it out.
+  // Move a line to the other part of the deck, change its printing, take it out.
   const move = (line: WorkingLine) =>
     change((now) =>
       merged(now.map((l) => (sameLine(l, line) ? { ...l, sideboard: !l.sideboard } : l))),

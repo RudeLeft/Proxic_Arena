@@ -1,12 +1,12 @@
 /* Watching a game. */
 
-/* Spec 0047 -- watching: how many are, to the players. Spec 0067 -- and
+/* Watching: how many are, to the players. And
    who: pointing at it (or focusing it) lists the names under it. */
 .gs-watching {
   margin-left: auto;
   cursor: default;
 }
-/* Spec 0067 -- who is watching: a popover in the game's look (the status
+/* Who is watching: a popover in the game's look (the status
    list's dark panel and pointer, a gold line), left of the column over the
    table's edge, level with the pill; the ladder is not covered. */
 .gs-watching-list {
@@ -43,7 +43,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Spec 0067 (item 10, B) -- a spectator's chip, top left: "Spectating
+/* A spectator's chip, top left: "Spectating
    Alice vs Bob · Stop"; and (checklist 7) the same chip, bottom left:
    "From Bob's side · Switch sides". */
 .gs-spectating {
@@ -69,7 +69,7 @@
   width: 20px;
   height: 20px;
 }
-/* Spec 0067 (item 9, B) -- the spectator's game over: one slim card over
+/* The spectator's game over: one slim card over
    the final board, in the table's middle. */
 .gs-spectator-over {
   position: absolute;
@@ -108,7 +108,7 @@
   width: 20px;
   height: 20px;
 }
-/* Spec 0067 (checklist 7) -- Switch sides: the table fades to its own
+/* (checklist 7) Switch sides: the table fades to its own
    felt, turns round under it, and fades back (the plates glide). */
 .gs-turning {
   position: absolute;
@@ -132,7 +132,7 @@
     animation: none;
   }
 }
-/* Spec 0067 -- the play log alone (a spectator's): no tabs. */
+/* The play log alone (a spectator's): no tabs. */
 .gs-cw-tabs[hidden] {
   display: none;
 }

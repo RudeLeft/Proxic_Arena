@@ -50,13 +50,13 @@ internal suspend fun ImportContext.handleImport(
         return
     }
 
-    // §2.37 — the upload lands in /data, never /tmp: the
+    // The upload lands in /data, never /tmp: the
     // container's root is read-only and /tmp is a tmpfs, so
     // a 150 MB upload there would be 150 MB of RAM.
     val staging = File(config.dataRoot, "temp/uploads").apply { mkdirs() }
     val upload = File(staging, "upload-${UUID.randomUUID()}.zip")
     var originalName = "upload.zip"
-    // PHASE_07 §7.65 -- an optional name the player typed, sent when
+    // An optional name the player typed, sent when
     // the package's own name is one they already use.
     var typedName: String? = null
 
@@ -64,7 +64,7 @@ internal suspend fun ImportContext.handleImport(
         var bytes = 0L
         var tooLarge = false
         // Ktor 3 caps one part at 50 MiB unless told otherwise, and a deck
-        // package is up to 150 MB (spec 0130 step 4). The cap is set to the
+        // package is up to 150 MB. The cap is set to the
         // route's own body limit, which the whole body is counted against
         // (BodySizeLimit): no part can reach it, so the limits that refuse an
         // upload stay ours -- that count, and MAX_ARCHIVE_BYTES below.
@@ -75,7 +75,7 @@ internal suspend fun ImportContext.handleImport(
             if (part is PartData.FileItem) {
                 // The uploaded filename is a LABEL, never a
                 // path: it is used for display and nothing
-                // else (§2.61).
+                // else.
                 originalName = part.originalFileName
                     ?.substringAfterLast('/')
                     ?.substringAfterLast('\\') ?: originalName
@@ -138,13 +138,13 @@ private class ImportRequest(
     val upload: File,
     val originalName: String,
     val owner: UUID,
-    /** PHASE_07 §7.65 — what the player typed in the name field, if anything. */
+    /** What the player typed in the name field, if anything. */
     val typedName: String?,
 )
 
 /**
  * Run the import and answer it. Split from [handleImport] when the
- * name field (PHASE_07 §7.65) took that function past detekt's
+ * name field took that function past detekt's
  * complexity limit: receiving an upload and answering for it are two
  * jobs.
  */
@@ -166,7 +166,7 @@ private suspend fun ImportContext.importAndRespond(
         return
     }
 
-    // Spec 0051 -- off the request threads: an import unzips, decodes and
+    // Off the request threads: an import unzips, decodes and
     // re-encodes pictures, asks Forge and writes the database, seconds of
     // blocking work that held a call thread.
     val outcome =

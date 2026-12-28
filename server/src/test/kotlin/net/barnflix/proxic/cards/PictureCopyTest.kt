@@ -37,7 +37,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0270 (P13-02; AGENTS CARD-002, CARD-003) -- the picture copy, against
+ * (P13-02; AGENTS CARD-002, CARD-003) the picture copy, against
  * a stand-in picture server and a real PostgreSQL: each printing fetched once,
  * the downloads gone, a 429 waits, Stop and Resume, the disk floor, a
  * changed picture and new printings (a top-up), "No picture", and a first
@@ -174,7 +174,7 @@ class PictureCopyTest {
     private fun downloadsLeft() = File(root, "temp/picture-copy").walkTopDown().count { it.isFile }
 
     @Test
-    fun `F-0270-A every printing is copied once, its downloads deleted, its pictures in the store`() {
+    fun `every printing is copied once, its downloads deleted, its pictures in the store`() {
         val end = copy().runOnce()!!
         assertEquals(PRINTINGS, end.copiedNew)
         assertEquals(PRINTINGS, int("SELECT count(*) FROM card_picture"))
@@ -202,7 +202,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-B a 429 waits 30 seconds and tries again, and ten failures in a row pause the run`() {
+    fun `a 429 waits 30 seconds and tries again, and ten failures in a row pause the run`() {
         val first = ids().first()
         pictures.answer("/png/$first.png", 429)
         val end = copy(downloads = 1).runOnce()!!
@@ -219,7 +219,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-B a printing that fails is skipped, said, and tried again an hour later`() {
+    fun `a printing that fails is skipped, said, and tried again an hour later`() {
         val broken = ids()[3]
         pictures.answer("/png/$broken.png", 404)
         val end = copy().runOnce()!!
@@ -235,7 +235,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-C Stop holds across a restart and Resume carries on at the next printing`() {
+    fun `Stop holds across a restart and Resume carries on at the next printing`() {
         val job = copy(downloads = 1)
         val stopAt = ids()[5].toString()
         whileMaking = { if (it == stopAt) job.stop() }
@@ -262,7 +262,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-D free space under the floor stops the copy and the view says so`() {
+    fun `free space under the floor stops the copy and the view says so`() {
         free = 49_600_000_000L
         val end = copy().runOnce()!!
         assertTrue(end.stopped)
@@ -287,7 +287,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-E a new list's printings and replaced pictures are a top-up with its counts`() {
+    fun `a new list's printings and replaced pictures are a top-up with its counts`() {
         copy().runOnce()
         val (changed, fresh) = ids().let { it.take(3) to it.drop(3).take(5) }
         sql(
@@ -332,7 +332,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-F a missing or placeholder picture is never fetched, and copied once it is real`() {
+    fun `a missing or placeholder picture is never fetched, and copied once it is real`() {
         val (missing, placeholder) = ids().let { it[0] to it[1] }
         sql(
             """
@@ -353,7 +353,7 @@ class PictureCopyTest {
     }
 
     @Test
-    fun `F-0270-G a first look copies a printing at once, once, and a copied one at once`() {
+    fun `a first look copies a printing at once, once, and a copied one at once`() {
         val id = ids().first()
         val job = copy()
         val ready = CountDownLatch(1)

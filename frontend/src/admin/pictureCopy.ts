@@ -1,4 +1,4 @@
-// Spec 0270 (P13-02; Canvas 73 q3 A, Canvas 75 q4 A, Decision 147) -- the
+// The owner's choice: the
 // Admin page's Card pictures panel: how far Arena's copy of Scryfall's
 // pictures has got, Stop / Resume, the 50 GB floor, and three extra lines in
 // full words (owner: "it needs to actually spell out what is talking about").
@@ -55,7 +55,7 @@ interface PictureLines {
   bar: { percent: number; tone: "gold" | "grey" | "green" } | null;
   /** A red notice above the big line (the floor). */
   notice: string | null;
-  /** Under the bar: the printings Scryfall has no image for (Decision 157). */
+  /** Under the bar: the printings Scryfall has no image for (the owner's choice). */
   gap: string | null;
   /** The quieter line under that. */
   quiet: string | null;
@@ -163,7 +163,7 @@ export function extraLines(state: PictureCopyState, now: Date): string[] {
   return lines;
 }
 
-/** Decision 157: why the copy's whole is lower than the card list's printings. */
+/** The owner's choice: why the copy's whole is lower than the card list's printings. */
 export function gapLine(state: PictureCopyState): string {
   if (state.noPicture === 0) return "Scryfall has an image for every printing.";
   const printings = counted(state.noPicture, "additional printing");

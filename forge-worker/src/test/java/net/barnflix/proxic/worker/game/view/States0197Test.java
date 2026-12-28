@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0197 (Phase 12 Decision 69, Canvas 23) -- a solved Case, a harnessed
+ * The owner's choice: a solved Case, a harnessed
  * card, a battle's protector and the used exhaust / power-up abilities, read
  * from Forge's own state with 2.0.16's cards, only for a viewer who may
  * identify the card (HID-003).
@@ -127,7 +127,7 @@ class States0197Test {
                 .orElseThrow();
     }
 
-    /** F-0197-A -- Case solved, harnessed; nothing before. */
+    /** Case solved, harnessed; nothing before. */
     @Test
     void solvedAndHarnessed() {
         newGame();
@@ -143,7 +143,7 @@ class States0197Test {
         assertFalse(has(States.of(hothouse, seats, false), "solved"), "known cards only");
     }
 
-    /** F-0197-B -- a battle's protector, as a seat; none on a card that is not a battle. */
+    /** A battle's protector, as a seat; none on a card that is not a battle. */
     @Test
     void protector() {
         newGame();
@@ -155,7 +155,7 @@ class States0197Test {
         assertFalse(has(States.of(battle, seats, false), "protector"));
     }
 
-    /** F-0197-C -- exhaust and power-up: sent once used, with the ability's words; per game, not per turn. */
+    /** Exhaust and power-up: sent once used, with the ability's words; per game, not per turn. */
     @Test
     void onceOnlyUsed() {
         newGame();
@@ -183,7 +183,7 @@ class States0197Test {
         assertTrue(up.get("text").getAsString().startsWith("{5}{U}: Put three +1/+1 counters"), up + "");
     }
 
-    /** F-0197-C -- a static that lets it be used again (Elvish Refueler, on Alice's turn) means not used. */
+    /** A static that lets it be used again (Elvish Refueler, on Alice's turn) means not used. */
     @Test
     void usableAgainIsNotUsed() {
         newGame();

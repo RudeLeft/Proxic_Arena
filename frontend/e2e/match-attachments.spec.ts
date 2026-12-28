@@ -1,4 +1,4 @@
-// Attachments on the board — PHASE_06 P6-AK.
+// Attachments on the board.
 //
 // The worker-level check (scripts/lab/check-attachments.py) proves the
 // protocol: equipment moves, Auras sit across the table, a stolen
@@ -47,7 +47,7 @@ test("attachments are drawn with what they modify, on either side of the table",
 
   try {
     const deckName = await sharedDeck(host, guest, attachmentPackage);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, the host needed
+    // DEALT (P11 test sweep, habit 2). Undealt, the host needed
     // Raging Goblin, Bonesplitter, Rabbit Battery and Pacifism and both
     // colours of land, and the guest Grizzly Bears and Forests, all by luck.
     // Each now opens with them.
@@ -80,8 +80,8 @@ test("attachments are drawn with what they modify, on either side of the table",
       },
     });
 
-    // PHASE_07: the board draws an Aura or Equipment as a name tag on its
-    // host, in the host's slot (AMENDMENT 4); a tag wears its controller's
+    // The board draws an Aura or Equipment as a name tag on its
+    // host, in the host's slot; a tag wears its controller's
     // side, as a card does.
     type Side = "viewer" | "opponent";
     const cardsOf = (page: Page, who: Side) =>
@@ -133,7 +133,7 @@ test("attachments are drawn with what they modify, on either side of the table",
       }
       const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
-      // Spec 0169 (B5, F-0169-E): equipping asks once. Before it, the
+      // Equipping asks once. Before it, the
       // engine's attach effect asked "which one" a second time, over the
       // creature already clicked, as a general bubble with nothing to offer.
       expect(

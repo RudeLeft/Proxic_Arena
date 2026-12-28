@@ -1,4 +1,4 @@
-// Spec 0245 (Phase 12 Decision 107 S8 to S10) -- the game choices of Canvas 45, as the two
+// (Phase 12 Decision 107 S8 to S10) the game choices of Canvas 45, as the two
 // players see them. Real clicks and a real mouse wheel, 1920x1080, AGENTS TEST-011 and TEST-012.
 //
 //   S8   18 spells and abilities on the stack: the wheel, a drag and the arrow marks roll the
@@ -278,7 +278,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       }
       await still(guest);
       await snap(guest, "s8-5-rolled-to-the-one-it-can-counter");
-      // Decision 110: the card being cast stands clear of the mark.
+      // The owner's choice: the card being cast stands clear of the mark.
       const cast = (await guest.locator(".gs-cast").first().boundingBox())!;
       expect(cast.x + cast.width).toBeLessThan((await mark(guest, "below").boundingBox())!.x);
       const bottom = stackCard(guest, "Teferi's Protection");
@@ -350,7 +350,7 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       await still(host);
       // Every card of the hand is a back again, and nothing on the page says which one left.
       await expect(theirs.filter({ hasText: /Willbender|Craghorn|Opt|Fog/ })).toHaveCount(0);
-      // Spec 0260 item 5 (C-19): nor anywhere else the host can read, but the
+      // Nor anywhere else the host can read, but the
       // host's own cards (the deck is shared).
       const own = '[data-controller="viewer"], [data-zone="viewer:hand"]';
       expect(await seenText(host, own)).not.toMatch(
@@ -392,8 +392,8 @@ test("S10: who goes first, the piles, and a rebalanced card", async ({ browser }
       },
       guest: { battlefield: ["Forest"] },
       look: async (pages) => {
-        // Whoever is not asked reads what is being chosen: the act button's note (spec
-        // 0255: "Making a choice" on the button, the server's words in full in its note).
+        // Whoever is not asked reads what is being chosen: the act button's note
+        // ("Making a choice" on the button, the server's words in full in its note).
         const said = async (q: Page) =>
           (await q
             .locator(".gs-rail .gs-waiting")

@@ -1,4 +1,4 @@
-// The bounded game loop (spec 0228, Phase 12 Decision 99).
+// The bounded game loop (the owner's choice).
 //
 // About forty game specs play a real game until the moment they test comes,
 // inside a whole-game budget of 10-22 minutes. When the moment never came
@@ -25,7 +25,7 @@
 //
 // Each spec's stepMs is about three times the longest step measured in a real
 // game on a local stack (spec 0228's runs), and at least 90 s (match-loyalty's
-// bound); in a game that is not dealt (spec 0098), where the next moment may
+// bound); in a game that is not dealt, where the next moment may
 // wait on a random draw, at least half the budget and five minutes (a first
 // run with 3 min failed match-sacrifice, waiting on a second creature; another
 // had a 199 s step where its first run had 90 s). PROXIC_E2E_CPU
@@ -116,7 +116,7 @@ export function driveGame(pages: Page[], options: DriveOptions): GameDriver {
         throw new Error(
           `the test's next moment did not come within ${Math.round(stepMs / 1000)} s ` +
             `(it last moved ${Math.round((since - started) / 1000)} s into the game)${await sofar()}` +
-            // Spec 0276: what each page showed then (CI 50581552713's stall said only "0 s in").
+            // What each page showed then (CI 50581552713's stall said only "0 s in").
             `; the table: ${watch.table()}`,
         );
       }

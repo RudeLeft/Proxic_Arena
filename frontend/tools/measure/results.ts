@@ -1,4 +1,4 @@
-// The measuring kit's result files (PHASE_11 P11-C1, D1, E1): one JSON file
+// The measuring kit's result files: one JSON file
 // per measure and run, in PROXIC_MEASURE_OUT (default test-results/measure),
 // that ci/speed/measure.mjs reads back to compare runs and before/after.
 //

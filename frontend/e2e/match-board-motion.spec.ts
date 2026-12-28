@@ -44,7 +44,7 @@ async function creatures(page: Page) {
       els
         .filter((el) => /creature/.test(el.getAttribute("data-zone") ?? ""))
         .map((el) => {
-          // Spec 0108: a flyer bobs as one piece, its wrapper (.bf-flight).
+          // A flyer bobs as one piece, its wrapper (.bf-flight).
           const flight = el.closest(".bf-flight");
           return {
             id: el.getAttribute("data-object-id") ?? "",
@@ -73,7 +73,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Dealt (spec 0271): each seat starts with Birds of Paradise and a Forest on
+    // Dealt: each seat starts with Birds of Paradise and a Forest on
     // the battlefield, and a Forest and Grizzly Bears in hand, so whoever plays
     // first casts the Bears on turn 1, paying with the Birds.
     const seat = {
@@ -91,7 +91,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
         const turn = (

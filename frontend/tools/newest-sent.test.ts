@@ -1,6 +1,6 @@
 // CI run 46102439643 (match-catchup "after the replay"): a page that came
 // back holding the newest board is sent no board on its new connection
-// (spec 0119, Resume.Newest), so the newest connection alone can have none
+// (Resume.Newest), so the newest connection alone can have none
 // while the page draws, correctly, the board the connection before it sent.
 // The browser specs compare with the newest board over all the page's
 // connections (e2e/slow-link.ts `newestSent`).

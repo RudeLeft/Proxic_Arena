@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// Spec 0105 -- the stack always shows. The real game screen, its socket
+// The stack always shows. The real game screen, its socket
 // replaced, handed the boards the worker sends (check-stack-rests.py's
 // shapes: a stack entry's `rest` {ms, arriveMs}).
 //
-// F-0105-E: the ring appears once the stack card has landed on this screen,
+// The ring appears once the stack card has landed on this screen,
 // its animation lasting `ms` minus this seat's arrival; the stack card stays
 // until the next board, whatever the clock does.
-// F-0105-G: Alice's own Grizzly Bears, resting, flies to the stack (never
+// Alice's own Grizzly Bears, resting, flies to the stack (never
 // straight onto the battlefield) and then glides out of the stack card.
 
 import { act, render } from "@testing-library/react";
@@ -174,9 +174,9 @@ const record = () =>
     }
   ).__proxicStackRests;
 
-// --- F-0105-E ---------------------------------------------------------------------------------
+// --- -------------------------------------------------------------------------------
 
-describe("F-0105-E · the ring runs from landing; the stack card leaves with the next board", () => {
+describe("the ring runs from landing; the stack card leaves with the next board", () => {
   const victim = {
     id: "stack:6",
     kind: "spell",
@@ -253,9 +253,9 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
   });
 });
 
-// --- F-0105-G ---------------------------------------------------------------------------------
+// --- -------------------------------------------------------------------------------
 
-describe("F-0105-G · a permanent spell with a rest flies to the stack, then glides out of it", () => {
+describe("a permanent spell with a rest flies to the stack, then glides out of it", () => {
   const bears = card("card:5", 1, "Grizzly Bears");
   const onStack = {
     id: "stack:4",
@@ -288,7 +288,7 @@ describe("F-0105-G · a permanent spell with a rest flies to the stack, then gli
     advance(200); // DECIDE_MS: it sets off
     const flight = animations.filter((a) => a.element === leaving).at(-1);
     expect(flight).toBeTruthy();
-    // Spec 0174 (E0 0.1): it lands solid on its stack card too (it faded to 0.35 before).
+    // (E0 0.1) it lands solid on its stack card too (it faded to 0.35 before).
     expect(flight!.frames.at(-1)!["opacity"]).toBe(1);
     expect(ring(c)).toBeNull();
     act(() => {

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0238 (Phase 12 Decision 103) -- the game-screen defects deep dive 3 found.
+// The owner's choice: the game-screen defects deep dive 3 found.
 //
-// F-0238-A  reduced motion: the casting card goes to its place, and to the stack, at once;
+// reduced motion: the casting card goes to its place, and to the stack, at once;
 //           the other player's is face up for as long as it is held; motion on, unchanged.
-// F-0238-C  an opening window takes the keyboard and a closing one gives it back; typing is
+// an opening window takes the keyboard and a closing one gives it back; typing is
 //           never interrupted; a window the pointer closed leaves the keyboard on nothing.
-// F-0238-E  the waiting words while the other player answers "play first or draw first?".
+// the waiting words while the other player answers "play first or draw first?".
 // (The sheets and every other movement: ci/look/check-motion.mjs and e2e/reduced-motion.spec.ts.)
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -45,11 +45,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// --- F-0238-A -------------------------------------------------------------------------------
+// --- -----------------------------------------------------------------------------
 
 const g = geometry({ width: 1920, height: 1080 });
 
-describe("F-0238-A · the casting card obeys reduced motion", () => {
+describe("the casting card obeys reduced motion", () => {
   const bolt = {
     id: "card:1",
     name: "Lightning Bolt",
@@ -119,7 +119,7 @@ describe("F-0238-A · the casting card obeys reduced motion", () => {
   });
 });
 
-// --- F-0238-C -------------------------------------------------------------------------------
+// --- -----------------------------------------------------------------------------
 
 function Win({ name, modal = false }: { name: string; modal?: boolean }) {
   const self = useRef<HTMLDivElement | null>(null);
@@ -149,7 +149,7 @@ const Scene = ({ open = [] }: { open?: readonly { name: string; modal?: boolean 
 const at = () => document.activeElement?.id;
 const put = (id: string) => act(() => document.getElementById(id)!.focus());
 
-describe("F-0238-C · a window takes the keyboard and gives it back", () => {
+describe("a window takes the keyboard and gives it back", () => {
   it("opens with the keyboard in the window itself, closes with it back on the card", () => {
     const r = render(<Scene />);
     put("card");
@@ -203,15 +203,15 @@ describe("F-0238-C · a window takes the keyboard and gives it back", () => {
   });
 });
 
-// --- F-0238-E -------------------------------------------------------------------------------
+// --- -----------------------------------------------------------------------------
 
-describe("F-0238-E · the other player chooses to play or draw first", () => {
+describe("the other player chooses to play or draw first", () => {
   const line = (doing: string | null) => {
     const board = { ...snapshot(), turn: 0, stack: [] };
     return waitingLine(board, 1, { seat: 2, doing }, 2, false).note;
   };
   it("is not told as choosing an opening hand", () => {
-    // Spec 0245 (Decision 107 S10) -- and says what is being chosen (the server's words, AskingWords.kt).
+    // The owner's choice: and says what is being chosen (the server's words, AskingWords.kt).
     expect(line("Choosing who goes first")).toBe("Choosing who goes first");
     expect(line("Making a choice")).toBe("Making a choice");
     expect(line("Choosing")).toBe("Choosing their opening hand");

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0077 -- each life change is told with its kind (damage, loss, gain,
+ * Each life change is told with its kind (damage, loss, gain,
  * poison), amount and source, in the order Forge's events make them; an
  * infect hit is poison, never life (the bug: GameHost dropped Forge's flag).
  */

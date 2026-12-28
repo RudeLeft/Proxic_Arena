@@ -6,7 +6,7 @@ import type { MatchView } from "../../lobby/state";
 import { cardOf } from "../windows/windowParts";
 
 /**
- * Spec 0047 -- who sits where, for the plates' pictures: the match on the
+ * Who sits where, for the plates' pictures: the match on the
  * screen, which a spectator has although the lobby holds no match of theirs.
  */
 export const SeatsContext = createContext<MatchView["participants"] | null>(null);

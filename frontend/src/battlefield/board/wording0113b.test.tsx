@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0113 (F-0113-D, the game screen's half): the board, the plates, the
+// (the game screen's half) the board, the plates, the
 // close-ups and the trays, in plain words. One
 // exact-string assertion per row id (docs/features/wording/0113-wording-table.md);
 
@@ -188,7 +188,7 @@ describe("mana said in words", () => {
     const c = render(
       <Board battlefield={[land]} hand={[]} viewerSeat={1} artUrl={(a) => a} />,
     ).container;
-    // Spec 0234 -- in the game's note, not the browser's title.
+    // In the game's note, not the browser's title.
     expect(c.querySelector(".bf-makes")!.getAttribute("title")).toBeNull();
     expect(c.querySelector(".bf-makes")!.getAttribute("data-hover-note-line")).toBe(
       "Green or blue mana.",
@@ -208,7 +208,7 @@ describe("mana said in words", () => {
 // --- The board ---------------------------------------------------------------------------
 
 describe("the board's words", () => {
-  // Spec 0178 (Decision 51 D8a): the tags are state sigils now; their words are the notes.
+  // (Decision 51 D8a) the tags are state sigils now; their words are the notes.
   it("W1-099: the state tags are sigils whose notes are words, not code-like capitals", () => {
     const c = render(
       <Board
@@ -221,7 +221,7 @@ describe("the board's words", () => {
         artUrl={(a) => a}
       />,
     ).container;
-    // Spec 0211 (Decision 85): tapped is the corner's tap mark, attacking the strip's.
+    // The owner's choice: tapped is the corner's tap mark, attacking the strip's.
     const tags = [...c.querySelectorAll<HTMLElement>(".bf-strip .bf-mark, .bf-tap .bf-mark")].map(
       (t) => t.dataset.note,
     );
@@ -245,7 +245,7 @@ describe("the board's words", () => {
         artUrl={(a) => a}
       />,
     ).container;
-    // Spec 0178: the sigil's note says it (its title; the line says what it does).
+    // The sigil's note says it (its title; the line says what it does).
     expect(c.querySelector<HTMLElement>(".bf-badges .bf-badge-at")!.dataset.note).toBe(
       "2 regeneration shields",
     );
@@ -256,7 +256,7 @@ describe("the board's words", () => {
     expect(extraWords(["kicked"], 2)).toEqual(["Kicked twice"]);
   });
 
-  it("W1-105: the fan's last card says Open pile, no count (spec 0257)", () => {
+  it("W1-105: the fan's last card says Open pile, no count", () => {
     const c = render(
       <FanMoreView
         more={{ side: "viewer", count: 3, names: ["A", "B", "C"], zone: "graveyard", box }}
@@ -294,7 +294,7 @@ describe("close-ups and trays", () => {
         onClose={vi.fn()}
       />,
     ).container;
-    // Spec 0187 (Decision 50 D5) -- the total, then damage on its own line, then what is left.
+    // The owner's choice: the total, then damage on its own line, then what is left.
     const rows = [...c.querySelectorAll(".gs-cu-pt tr")].map((tr) => tr.textContent);
     expect(rows.slice(-3)).toEqual([
       "Total3/3",
@@ -557,7 +557,7 @@ describe("the game screen's own words", () => {
     expect(alice.querySelector('[data-zone-tile="viewer:graveyard"] .gs-zone-n')!.textContent).toBe(
       "0",
     );
-    // Spec 0169 (B1): the approved words (specs 0030 and 0034), which fit the line.
+    // The approved words, which fit the line.
     expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
     expect(document.querySelector(".gs-game")!.textContent).toBe("Game 2");
   });

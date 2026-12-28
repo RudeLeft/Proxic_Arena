@@ -13,12 +13,12 @@ import java.util.UUID
 import javax.sql.DataSource
 
 /**
- * Spec 0272 -- the pictures of a deck Put in Deck Depot: each line's picture,
+ * The pictures of a deck Put in Deck Depot: each line's picture,
  * art crop and back face, filed as an import files a package's (by the line's
  * printing: PrintingPictures.kt). From the picture copy, fetched there and
- * then when not copied yet (Decision 140 Q4); else the picture the Depot deck
+ * then when not copied yet (the owner's choice); else the picture the Depot deck
  * it came from already wears for that line. [fill] returns the refusals: a
- * printing with no picture, by name (Decision 141).
+ * printing with no picture, by name (the owner's choice).
  */
 internal class BuiltPictures(
     private val dataSource: DataSource,

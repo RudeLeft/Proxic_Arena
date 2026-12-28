@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Spec 0114, F-0114-A -- the exact words of the deck import's sentences a
+ * The exact words of the deck import's sentences a
  * player reads (the Deck Depot and the Deck Builder show the server's
  * `detail` and problems word for word), with their codes unchanged
  * (PROTO-006). The rows that need a database or the worker are in
@@ -157,7 +157,7 @@ class Words0114DeckTest {
             CardResolution.wordsFor(CardResolution.Status.UNAVAILABLE),
         )
         assertEquals(null, CardResolution.wordsFor(CardResolution.Status.RESOLVED))
-        // Spec 0218 (Phase 12 Decision 92): spec 0129's sticker status is gone.
+        // The owner's choice: spec 0129's sticker status is gone.
         assertEquals(
             listOf("RESOLVED", "NOT_FOUND", "PRINTING_MISMATCH", "UNAVAILABLE"),
             CardResolution.Status.entries.map { it.name },
@@ -166,7 +166,7 @@ class Words0114DeckTest {
 
     // --- pictures (W2-086, W2-087) ------------------------------------
 
-    // Spec 0165: WebP only; a stand-in reads them where `dwebp` is missing,
+    // WebP only; a stand-in reads them where `dwebp` is missing,
     // and here it is also the decoder that fails, for "could not be opened".
     private val store =
         ArtStore(
@@ -220,7 +220,7 @@ class Words0114DeckTest {
     fun `W2-087 not a picture, named by its card`() {
         val result = refused(tmp("script.webp").apply { writeText("<script>") }, "real_cards/Lightning Bolt [M10].webp")
         assertEquals("NOT_A_PICTURE", result.code)
-        // Spec 0165: WebP only ("... is not a PNG, JPEG or WebP file." before).
+        // WebP only ("... is not a PNG, JPEG or WebP file." before).
         assertEquals("The picture for Lightning Bolt is not a WebP file.", result.detail)
     }
 

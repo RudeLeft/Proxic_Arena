@@ -10,8 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.match.board.DiffMemo
 
-// P11-D6 (spec 0119, the per-connection queue; owner 2026-11-26, "Build it
-// now") -- the server never waits on a slow page.
+// (the per-connection queue; owner 2026-11-26, "Build it
+// now") the server never waits on a slow page.
 //
 // Before: everything the worker says is handled on the match's pump thread
 // (MatchWorker.startPump), which sent each message to each connection in
@@ -25,7 +25,7 @@ import net.barnflix.proxic.match.board.DiffMemo
 // Now each connection has its own queue and one coroutine that empties it in
 // order: the hub only ever puts a message in the queue ([offer], which never
 // suspends and never blocks), so the pump and every other connection go on
-// whatever one socket does. The connection's BoardStream (P11-D3/D4: what this
+// whatever one socket does. The connection's BoardStream (what this
 // page holds, the base of its next delta) runs on the emptying side, as each
 // board actually leaves, so a message that never leaves never moves it.
 //
@@ -35,13 +35,13 @@ import net.barnflix.proxic.match.board.DiffMemo
 // the connection). "Far behind" is [QueueLimits]: why those numbers is there.
 
 /**
- * When a connection is far enough behind to be closed (spec 0119, P11-D6).
+ * When a connection is far enough behind to be closed.
  *
  * [waitMillis], 10 s: the oldest message not yet on the wire has waited this
  * long. Measured (RUN, 2026-11-26): a page on D6's poor link (1 Mbit/s, 300
  * ms each way, short stalls) never had a message wait more than a few
  * hundred milliseconds in this queue (spec 0119's As built has the numbers),
- * because a seat's whole game is about 90-96 KB on the wire (P11-D4) against
+ * because a seat's whole game is about 90-96 KB on the wire against
  * the link's 125 KB a second; a message waits here only once the socket's
  * own buffers (Ktor's 8 frames, the kernel's) are full, so a short stall is
  * absorbed before the clock even starts. A page silent for 10 s also gives up
@@ -83,7 +83,7 @@ internal sealed interface Outgoing {
     ) : Outgoing
 
     /**
-     * P11-D6 (spec 0119) -- MATCH_BEAT: nothing else went out for a while.
+     * MATCH_BEAT: nothing else went out for a while.
      * Made as it leaves, from the board this connection was sent last.
      */
     data object Beat : Outgoing
@@ -129,7 +129,7 @@ internal class SendQueue<T : Any>(
     @Volatile
     private var behind: (Int, Long) -> Unit = { _, _ -> }
 
-    /** P11-D6 -- when the last item was written (or the queue made): MATCH_BEAT's quiet is measured from it. */
+    /** When the last item was written (or the queue made): MATCH_BEAT's quiet is measured from it. */
     @Volatile
     var lastWritten: Long = clock()
         private set

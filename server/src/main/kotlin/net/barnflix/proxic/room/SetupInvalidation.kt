@@ -3,17 +3,16 @@ package net.barnflix.proxic.room
 import java.sql.Connection
 import java.util.UUID
 
-// Invalidating a match setup — PHASE_05 §5.79, §5.114, §5.125.
+// Invalidating a match setup.
 //
 // One function, because there are several ways a setup stops being
-// launchable — the host cancels (§5.117), the room closes (§5.79:
-// by the host, by spec 0054's idle sweep, or by an administrator),
+// launchable — the host cancels, the room closes (by the host, by spec 0054's idle sweep, or by an administrator),
 // a player leaves it (reopenAfterLeaving), the server restarts
-// (§5.213, RoomRecovery) — and all of them must do the SAME thing.
+// (RoomRecovery) — and all of them must do the SAME thing.
 // A copy of this statement per way is a place for the next rule to
 // be missed.
 //
-// WHY THE SEATS GO TOO. `match_setup_player.deck_id` is ON DELETE
+//WHY THE SEATS GO TOO. `match_setup_player.deck_id` is ON DELETE
 // RESTRICT, so a seat row holds its deck in place. That is right
 // for a setup that could still launch and wrong for one that never
 // will: leaving the rows behind meant a player who prepared a match
@@ -21,11 +20,11 @@ import java.util.UUID
 // Deck Depot delete just failed, permanently, for a reason nothing
 // on screen could explain.
 //
-// Found by the end-to-end match-setup test on its second run: the
+//Found by the end-to-end match-setup test on its second run: the
 // first run had left an invalidated setup behind, the deck could
 // not be cleared, and the re-import was refused as a duplicate.
 //
-// A setup that was launched is not touched here. Its seats were
+//A setup that was launched is not touched here. Its seats were
 // deleted at launch, because the match's own participants hold
 // everything worth keeping.
 

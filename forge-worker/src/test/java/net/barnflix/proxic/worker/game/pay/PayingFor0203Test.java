@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 /**
- * Spec 0203 (Phase 12 Decisions 72 and 73) -- a payment says what it is for.
+ * The owner's choice: a payment says what it is for.
  *
  * An attack or block tax is paid through Forge's real CombatUtil (an empty
  * ability hosted by the creature): the question's subject names the tax's
@@ -157,7 +157,7 @@ class PayingFor0203Test {
     }
 
     /**
-     * F-0203-A -- Propaganda's tax: the window comes from Propaganda (its
+     * Propaganda's tax: the window comes from Propaganda (its
      * picture and light), points at the attacking Grizzly Bears, says "Pay
      * {2} for Grizzly Bears to attack" and the line; no "'s ability"
      * anywhere. A Forest tapped for it is a "tax" payment, about the Bears.
@@ -222,7 +222,7 @@ class PayingFor0203Test {
         assertFalse(paid.get(), "passed: the Bears don't attack");
     }
 
-    /** F-0203-B -- two taxes at once: both named, the first's picture, both lit, {4} owed. */
+    /** Two taxes at once: both named, the first's picture, both lit, {4} owed. */
     @Test
     void twoTaxesAreBothNamed() throws Exception {
         newGame();
@@ -258,7 +258,7 @@ class PayingFor0203Test {
     }
 
     /**
-     * F-0203-C -- a block tax (Archangel of Tithes attacking: "creatures
+     * A block tax (Archangel of Tithes attacking: "creatures
      * can't block unless their controller pays {1}"): "to block", the
      * blocker pointed at, Archangel named.
      */
@@ -292,7 +292,7 @@ class PayingFor0203Test {
     }
 
     /**
-     * F-0203-D -- Make Disappear's "unless": Alice pays for her Giant Growth.
+     * Make Disappear's "unless": Alice pays for her Giant Growth.
      * The line is the asking spell's sentence with the target named; Giant
      * Growth is what is paid for; passing counters it; Esc is "decline". The
      * subject stays Make Disappear (the from-line; the window points at its
@@ -351,7 +351,7 @@ class PayingFor0203Test {
     }
 
     /**
-     * F-0203-E -- an "unless" that is not a counter says its own effect:
+     * An "unless" that is not a counter says its own effect:
      * Rhystic Study's draw ("you may draw a card"), no title target.
      */
     @Test

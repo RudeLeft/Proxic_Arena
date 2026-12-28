@@ -35,7 +35,7 @@ export function useLinkCheck<T>(path: string): {
     const check = async (): Promise<LinkStage<T>> => {
       const response = await postJson(path, { token });
       if (!response?.ok) {
-        // Spec 0240: no answer is not a dead link.
+        // No answer is not a dead link.
         const why = await notChecked(response);
         return why ? { kind: "unchecked", why } : { kind: "dead" };
       }

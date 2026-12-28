@@ -1,4 +1,4 @@
-// Spec 0250 (Phase 12 Decision 115) -- a player plate's fixed places, in the
+// The owner's choice: a player plate's fixed places, in the
 // rail's 900-pixel units (the rail is drawn on a 900-high board and scaled).
 // The other player's plate hangs from the top of the column and yours stands
 // on its bottom, so the life total and the piles never move: the rows of marks

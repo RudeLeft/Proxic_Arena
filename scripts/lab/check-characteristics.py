@@ -1,4 +1,4 @@
-"""Current characteristics, not printed ones. P6-AL.
+"""Current characteristics, not printed ones.
 
 PHASE_06 §6.83-§6.85, acceptance P6-AL. Required evidence: a run.
 

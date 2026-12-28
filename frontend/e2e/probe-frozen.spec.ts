@@ -1,4 +1,4 @@
-// PROBE (spec 0120, by hand: PROXIC_FROZEN_PROBE=1, Windows Edge, headed):
+// PROBE (by hand: PROXIC_FROZEN_PROBE=1, Windows Edge, headed):
 // can a hidden or frozen game tab be cut off by the server (the queue's 10 s
 // rule, the pings)? Owner decision 7 says it must not be. RUN 2026-11-27 on
 // main 736fac6c: a tab hidden 10.5 min in a live game kept its connection;

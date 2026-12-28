@@ -1,4 +1,4 @@
-// Spec 0226 (Phase 12 Decisions 98 S2 A and 99; AGENTS UI-015) -- the spacing, corner
+// (Phase 12 Decisions 98 S2 A and 99; AGENTS UI-015) the spacing, corner
 // radius, opacity, font weight, line height and border width names, and the sweep's one
 // card lookup. The gate is `node ci/look/check-look-tokens.mjs` (CI's checks job); the proof
 // that nothing changed on screen is the spec's before/after pictures.
@@ -12,7 +12,7 @@ import { gameFiles, gameText } from "../../testing/gameFiles";
 const sheet = (name: string) => gameText(name);
 const FAMILIES = /var\((--(?:space|radius|o|weight|lh|border)-[\w-]+)\)/g;
 
-describe("F-0226-A · the six families read the one list", () => {
+describe("the six families read the one list", () => {
   it("both sheets use the names, and every name used is in the list", () => {
     const tokens = lookTokens();
     for (const name of ["battlefield.css", "game.css"]) {
@@ -49,7 +49,7 @@ describe("F-0226-A · the six families read the one list", () => {
   it("read with the values put back, a sheet says what it said", () => {
     const css = withLookTokens(sheet("game.css"));
     expect(css).not.toMatch(FAMILIES);
-    // The coin is round; the report column's sentence is not bold (spec 0191).
+    // The coin is round; the report column's sentence is not bold.
     expect(css).toMatch(/\.gs-coin \{[^}]*border-radius: 50%;/);
     expect(css).toMatch(/\.gs-report-column \.gs-reveal-said \{[^}]*font-weight: 400;/);
   });
@@ -65,7 +65,7 @@ describe("F-0226-A · the six families read the one list", () => {
   });
 });
 
-describe("F-0226-B · one card lookup", () => {
+describe("one card lookup", () => {
   const card = (id: string, name: string): SnapshotCard =>
     ({ id, name }) as unknown as SnapshotCard;
   const board = {

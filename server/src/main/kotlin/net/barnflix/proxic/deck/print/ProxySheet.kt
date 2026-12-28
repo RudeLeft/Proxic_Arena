@@ -12,13 +12,13 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0279 (Phase 13 step 9; Decisions 140 Q10, 141 Q4/Q6, 155) -- what a
+// The owner's choice: what a
 // deck's proxy sheet holds: every main-deck copy, then the sideboard, each
 // face with its own picture its own proxy (PRN-005, the Windows app's
 // service.py expand_faces), then what the deck brings (its tokens, apart by
 // look, and Role sheets): one of each, then the last page's empty places
 // filled with more of them in turn, never a page more (Q3 B). A printing with
-// no picture is never printed (Decision 141): its card waits for a pick, or,
+// no picture is never printed (the owner's choice): its card waits for a pick, or,
 // with no pictured printing at all, is left out and named.
 
 /** A picture to print: one face of a printing, its PNG address (with Scryfall's date), and its face's name. */
@@ -62,7 +62,7 @@ data class PrintBroughtView(
     val faces: Int,
 )
 
-/** A deck line whose printing has no picture (Decision 141 Q6). */
+/** A deck line whose printing has no picture (the owner's choice). */
 @Serializable
 data class NoPictureView(
     val cardName: String,

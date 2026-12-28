@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Something to click for the question being asked (Board marks it, a stack
- * card the question lets you choose included). Spec 0174 (Gate 7a E0 0.5,
- * Decision 48) -- only that: spec 0110 added every stack card, choosable or
+ * card the question lets you choose included).
+ * The owner's choice: only that: spec 0110 added every stack card, choosable or
  * not, so crossing the stack column under the card faded it for nothing.
  */
 const CHOOSABLE = '[data-choosable="true"]';
 
 /**
- * Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- pointing over the stack
+ * The owner's choice: pointing over the stack
  * fades nothing: a stack card, choosable or not, never makes the big card
  * see-through (the card waits beside the stack instead of over it).
  */
@@ -32,7 +32,7 @@ function overlap(a: DOMRect, b: DOMRect): boolean {
 }
 
 /**
- * Spec 0068, item 2 -- whether the card is see-through now: the pointer is
+ * Whether the card is see-through now: the pointer is
  * inside it and on something to click for the question (the card itself
  * takes no pointer, so what is under the pointer is what it covers), or
  * the keyboard's focus is on such a thing under it. Read again for each

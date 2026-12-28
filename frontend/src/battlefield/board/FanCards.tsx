@@ -1,9 +1,9 @@
-// Spec 0087 (owner 2026-11-13, A · glow and a fan beside the plate; canvas
-// gaps-marks-1113 sections 6-9, Amendment 1) -- one card standing in a fan
+// (owner 2026-11-13, A · glow and a fan beside the plate; canvas
+// gaps-marks-1113 sections 6-9) one card standing in a fan
 // beside a plate: the card, its pile's corner sign (graveyard or exile, the
 // canvas's), the mark it wears (foretold: an eye; plotted: a clock;
 // Amendment 1's ability from a graveyard: a bolt) -- since spec 0227
-// (Decision 98 S4 A, Canvas 41) on the mark tile with the bone rim, no longer
+// (the owner's choice) on the mark tile with the bone rim, no longer
 // spec 0087's gold-rimmed square -- and a suspended card's round time badge. It is drawn where pileFan.ts
 // puts it; Board.tsx moves it (rising out of its tile, back into it, closing
 // the gap) on the board's clock, so a click hurries it (A-00).
@@ -41,7 +41,7 @@ export function FanCardView({
   data,
   handlers,
 }: {
-  /** Spec 0100, item 5 -- a spell or ability on the stack aims at it: the corners (whose). */
+  /** A spell or ability on the stack aims at it: the corners (whose). */
   sight?: "mine" | "theirs" | null;
   card: FanCard;
   box: Box;
@@ -49,7 +49,7 @@ export function FanCardView({
   face: ReactNode;
   /** What the board's act() says of it (choosable, selected, unpayable...). */
   className: string;
-  /** Spec 0090 (2) -- it breathes "you can pick this": its soft glow layer (Breath). */
+  /** It breathes "you can pick this": its soft glow layer (Breath). */
   breathes?: boolean;
   data: Record<string, string | undefined>;
   handlers: {
@@ -97,7 +97,7 @@ export function FanCardView({
       {card.how === "suspended" && card.time !== null && (
         <span className="bf-fan-time" data-time={card.time}>
           <span className="bf-fan-time-g">
-            {/* Spec 0157 -- hourglass B, "glass only". */}
+            {/* Hourglass B, "glass only". */}
             <Hourglass />
           </span>
           <span className="bf-fan-time-n">{card.time}</span>
@@ -108,11 +108,11 @@ export function FanCardView({
 }
 
 /**
- * Spec 0106 (Q4 B) -- the card in a fan's last place, past seven cards. A
+ * The card in a fan's last place, past seven cards. A
  * click (or Enter: it is a button) opens the pile viewer on the pile of the
  * newest card it stands for -- the player's own for their fan, the other
- * player's for his, showing what the pile tile shows (ZoneViewer). Spec 0257
- * (Decision 124): a card back saying "Open pile", no count; its note, "Also
+ * player's for his, showing what the pile tile shows (ZoneViewer).
+ * The owner's choice: a card back saying "Open pile", no count; its note, "Also
  * playable", names each card behind it as the viewer may know it.
  */
 export function FanMoreView({
@@ -163,14 +163,14 @@ export const FAN_CLOSE_MS = paced(T[400]);
 export const FAN_GLOW_MS = paced(T[500]);
 /** The time badge's pop and its rising −1 (the canvas: 0.3 s pop; the number rises 34 px). */
 export const FAN_TICK_MS = paced(T[300]);
-export const FAN_FLOAT_MS = T[1000]; // not paced: a wait (spec 0106)
-/** Spec 0106 -- a new "+N" popping in after the fan (the canvas: 0.35 s, a slight overshoot). */
+export const FAN_FLOAT_MS = T[1000]; // not paced: a wait
+/** A new "+N" popping in after the fan (the canvas: 0.35 s, a slight overshoot). */
 export const FAN_MORE_MS = paced(T[350]);
 /** A tile's pulse as a card rises out of it. */
 export const TILE_PULSE_MS = paced(T[500]);
 
 /**
- * Spec 0099 (Q2b) -- a new fan card waiting to rise is not drawn at all: never
+ * A new fan card waiting to rise is not drawn at all: never
  * a faint copy on its tile while the card it is flies there. Played for the
  * wait, over the rise's held first frame.
  */
@@ -211,7 +211,7 @@ export function sinkFrames(box: Box, to: { x: number; y: number }, tileScale: nu
   ];
 }
 
-/** Spec 0106 -- the "+N" growing in at its place (hidden until then: `fill: "backwards"`). */
+/** The "+N" growing in at its place (hidden until then: `fill: "backwards"`). */
 export function morePopFrames(box: Box): Keyframe[] {
   return [
     { transform: `translate3d(${box.x}px, ${box.y}px, 0) scale(0)`, opacity: 0 },

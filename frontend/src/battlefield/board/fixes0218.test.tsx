@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// Spec 0218 (Phase 12 Decision 92, Canvas 39) -- Unfinity's stickers:
+// The owner's choice: Unfinity's stickers:
 //
-// F-0218-P  the wire: a card's `stickers`, its `printedName` (known cards
+// the wire: a card's `stickers`, its `printedName` (known cards
 //           only), a player's `stickerSheets`, the sticker window's
 //           `arrange.stickers` and the name question's `arrange.stickerName`
 //           -- kept to their shapes, anything else dropped.
-// F-0218-Q  Q1 A: the three sheets as on paper; a sticker the game offers is
+// Q1 A: the three sheets as on paper; a sticker the game offers is
 //           one click with its own option id; a used one says "used"; the
 //           rest dimmed, saying the game's reason on pointing; "Don't put a
 //           sticker" only when the question is not mandatory.
-// F-0218-R  Q2 A: where a name sticker's word goes -- each finished name a
+// Q2 A: where a name sticker's word goes -- each finished name a
 //           button, its own option; no pass.
-// F-0218-S  Q5 A: one bone sticker sigil with the count, naming each
+// Q5 A: one bone sticker sigil with the count, naming each
 //           sticker; the name word drawn as a little sticker on the name
 //           bar; the close-up's Stickers section and printed name.
 
@@ -111,7 +111,7 @@ const window: StickerLayout = {
   ],
 };
 
-describe("F-0218-P the wire", () => {
+describe("the wire", () => {
   it("keeps a card's stickers and printed name, a player's sheets, the window's facts", () => {
     const states = asStates({
       stickers: [
@@ -189,7 +189,7 @@ describe("F-0218-P the wire", () => {
   });
 });
 
-describe("F-0218-Q the sticker window (Q1 A)", () => {
+describe("the sticker window (Q1 A)", () => {
   const sticker = (c: HTMLElement, words: string) =>
     [...c.querySelectorAll<HTMLButtonElement>("button[data-sticker]")].find((b) =>
       b.textContent.startsWith(words),
@@ -253,7 +253,7 @@ describe("F-0218-Q the sticker window (Q1 A)", () => {
   });
 });
 
-describe("F-0218-R where the word goes (Q2 A)", () => {
+describe("where the word goes (Q2 A)", () => {
   it("each finished name is a button with its own option; no pass", () => {
     const onAnswer = vi.fn();
     const d = decision({
@@ -278,7 +278,7 @@ describe("F-0218-R where the word goes (Q2 A)", () => {
   });
 });
 
-describe("F-0218-S a stickered card (Q5 A)", () => {
+describe("a stickered card (Q5 A)", () => {
   const stickers = [
     { kind: "name" as const, word: "Minotaur", sheet: "Ancestral Hot Dog Minotaur" },
     { kind: "pt" as const, power: 5, toughness: 4, tickets: 3, sheet: "Spooky Clown Mox" },

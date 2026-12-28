@@ -1,4 +1,4 @@
-"""P11-R4's Lab gate for P11-D4 (spec 0117): each page is sent only what changed.
+"""P11-R4's Lab gate for P11-D4: each page is sent only what changed.
 
     python -I scripts/traces/check-deltas.py <traces folder> <out folder>
     python -I scripts/traces/check-deltas.py --self-test
@@ -19,7 +19,7 @@ history trimming) and the page's (`PageModel`), and for every board:
 
   (a) the board the page rebuilds must equal the worker's board: 0 mismatches;
   (b) every card id a delta names (`card:`, `stack:`, `known:`, `copying:`)
-      must be named by that stream's base or its new board (P11-R4: "a delta
+      must be named by that stream's base or its new board ("a delta
       may name a card id only if the seat's previous view or its new view
       names it");
   (c) a board sent whole for a new connection, a new game or a new turn (the
@@ -28,7 +28,7 @@ history trimming) and the page's (`PageModel`), and for every board:
   (d) HID-004: a game with boards and no delta fails (a gate that compared
       nothing would pass). The deltas per stream are printed.
 
-P11-D6 (spec 0119) adds a RESUME pass: on every stream, at every
+P11-D6 adds a RESUME pass: on every stream, at every
 RESUME_EVERY-th board, the page's line dies and it misses the next MISSED
 boards (the server still sent them: they are in that seat's kept boards,
 the last REPLAY_KEPT, SeatReplay.kt); then it comes back naming the board it
@@ -70,7 +70,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "protocol" / "fixtures" / "delta"
 TYPED = re.compile(r"^(card|stack|known|copying):")
 WHOLE_REASONS = ("first", "epoch", "turn")
-RESUME_EVERY = 7   # spec 0119: the line dies at every 7th board of a stream
+RESUME_EVERY = 7   # The line dies at every 7th board of a stream
 MISSED = 3         # and the page misses this many boards before it comes back
 REPLAY_KEPT = 40   # SeatReplay.kt: the boards each seat keeps
 
@@ -96,10 +96,10 @@ class Plants:
     public_from_seat1 = False   # the public view's delta made from seat 1's board
     drop_moved = False          # `drop` keeps the id of an item that only moved
     no_checkpoint_reset = False  # the checkpoint keeps the history the page held
-    resume_other_seat = False    # spec 0119: a resume reads the other seat's kept boards
-    resume_public_seat1 = False  # spec 0119: a spectator resumed from seat 1's list
-    resume_any_seat = False      # spec 0119: a resume point found in any seat's list
-    catchup_first_delta = False  # spec 0119: the catch-up's first board sent as a delta
+    resume_other_seat = False    # A resume reads the other seat's kept boards
+    resume_public_seat1 = False  # A spectator resumed from seat 1's list
+    resume_any_seat = False      # A resume point found in any seat's list
+    catchup_first_delta = False  # The catch-up's first board sent as a delta
     seat1_short = False          # (not a fault) seat 1 keeps one board: its resume finds nothing
 
 
@@ -180,7 +180,7 @@ def resume(seat, page, rings, pending, streams, problems, counts):
 def rewrite(lines, resume_every=None):
     """Trace lines -> (lines with each board as the page rebuilt it, problems, deltas per stream, boards).
 
-    [resume_every] (spec 0119): every so many boards a stream's page misses MISSED
+    [resume_every]: every so many boards a stream's page misses MISSED
     and comes back (`resume`); the counts are in rewrite.counts after a run.
     """
     streams, pages, last_any = {}, {}, {}
@@ -286,7 +286,7 @@ def main(argv):
         print(f"{f.stem}: {boards} boards, deltas {streams or 'none'}; resumes {resumed or 'none'}")
         if boards and not deltas:
             problems.append("boards but no delta: the gate compared nothing (HID-004)")
-        # HID-004 (spec 0119): a stream long enough to be cut that never was resumed.
+        # HID-004: a stream long enough to be cut that never was resumed.
         per = {}
         for line in lines:
             try:
@@ -398,7 +398,7 @@ def self_test():
 
     _, clean, deltas, _ = rewrite(trace())
     results["clean: no problem, deltas on every stream"] = not clean and set(deltas) == {0, 1, 2}
-    # Spec 0119: the resume pass, clean, cuts every stream and rebuilds every board exactly.
+    # The resume pass, clean, cuts every stream and rebuilds every board exactly.
     _, clean, _, _ = rewrite(trace(), 3)
     caught = rewrite.counts["caught"]
     results["resume, clean: no problem, catch-up boards on every stream"] = (

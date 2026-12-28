@@ -1,4 +1,4 @@
-// The live site, played end to end — PHASE_06 P6-BK.
+// The live site, played end to end.
 //
 // One real game on the deployed server, two independent signed-in
 // browsers, nothing faked. It checks P6-BK's list as it plays:
@@ -69,7 +69,7 @@ type State = {
   [zone: string]: unknown;
 };
 
-/** Every snapshot a page receives, across reloads (P11-D4: deltas rebuilt, per socket). */
+/** Every snapshot a page receives, across reloads (deltas rebuilt, per socket). */
 function snapshots(page: Page) {
   const seen: State[] = [];
   page.on("websocket", (socket) => {
@@ -153,7 +153,7 @@ async function startWithDecks(host: Page, guest: Page, hostDeck: string, guestDe
     readied.push(who);
   }
 
-  // PHASE_07 §7.64 — one button: prepared and launched behind it.
+  // One button: prepared and launched behind it.
   const start = host.getByRole("button", { name: "Start Game" });
   await expect(start).toBeEnabled();
   await start.click();
@@ -328,7 +328,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
       const panel = matchPanel(live);
       const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
-      // Spec 0055: a target window's title is its action ("Deal 3 damage"),
+      // A target window's title is its action ("Deal 3 damage"),
       // so a target question is known by its kind.
       const kinds = (
         await panel

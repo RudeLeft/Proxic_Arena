@@ -6,40 +6,39 @@ import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.frontFaceOf
 
 /**
- * Open Format legality — PHASE_02 §2.44, §2.45.
+ * Open Format legality.
  *
- * The only play mode (owner decision 2026-10-15,
- * `docs/game/OPEN_FORMAT.md`):
+ * The only play mode (the owner's choice: `docs/game/OPEN_FORMAT.md`):
  *
- * ```text
+ *```text
  * 60–100 cards (60–65 until spec 0051, owner 2026-11-01)
  * at most 4 copies of any one card
  * basic lands unlimited
- * an optional sideboard of up to 15 (spec 0215)
+ * an optional sideboard of up to 15
  * 2 players
  * ```
  *
- * Spec 0215 (Phase 12 Decision 90, "the official set"; supersedes the owner's
+ *The owner's choice ("the official set"; supersedes the owner's
  * 2026-10-15 "no sideboard"): R1 a sideboard holds at most 15 cards; R2 at
  * most four copies of a card in the deck and sideboard together (basic lands
  * unlimited); R3 a companion is a sideboard card, so it counts in the 15. A
  * sideboard nothing in the deck can use is left out at import (DeckImporter),
  * never refused.
  *
- * Phase 8 Amendment 3 (owner, 2026-10-23): Contraptions and Attractions
+ *The owner's choice: Contraptions and Attractions
  * (the Un-sets) go to their own small decks, sorted by card type -- as
  * Forge reads the card -- and are not in the 60–100 or the copy count.
  * Each such deck follows its own Constructed rule, as Forge has it: at
  * least 15 Contraptions or 10 Attractions, one copy of each.
  *
- * §2.45: legality is **Proxic's own determination**. Forge's
+ *Legality is **Proxic's own determination**. Forge's
  * `DeckFormat` is not consulted, and the decklist's own header is
  * not trusted — a real export of a 65-card mono-red deck declared
  * itself "(commander)".
  *
- * Every violation is REPORTED. A deck is never silently trimmed to
+ *Every violation is REPORTED. A deck is never silently trimmed to
  * fit: a player receiving a quietly-corrected deck is exactly the
- * divergence this project keeps finding (§2.94).
+ * divergence this project keeps finding.
  */
 
 data class DeckViolation(
@@ -47,7 +46,7 @@ data class DeckViolation(
     val detail: String,
     /** 1-based line in the decklist, or 0 for a whole-deck rule. */
     val line: Int = 0,
-    /** Spec 0298 -- the deck size it missed; null for any other rule. */
+    /** The deck size it missed; null for any other rule. */
     val limit: Int? = null,
 )
 
@@ -56,13 +55,13 @@ object OpenFormat {
     const val MAX_CARDS = 100
     const val MAX_COPIES = 4
 
-    /** Spec 0215 (Decision 90 R1) -- the most cards a sideboard may hold. */
+    /** The owner's choice: the most cards a sideboard may hold. */
     const val MAX_SIDEBOARD = 15
 
-    /** Phase 8 Amendment 3 — the side decks, and the least each may hold. */
+    /** The side decks, and the least each may hold. */
     val SIDE_DECKS = mapOf("CONTRAPTIONS" to 15, "ATTRACTIONS" to 10)
 
-    /** Phase 8 Amendment 3 — a side deck holds one copy of each card. */
+    /** A side deck holds one copy of each card. */
     const val SIDE_DECK_MAX_COPIES = 1
 
     /**
@@ -104,12 +103,12 @@ object OpenFormat {
      * main deck smaller, so "too few" stands; more than 4 copies breaks
      * the main deck's limit and the side decks' one-of alike. Only "too
      * many" waits for Forge: those extra cards may be Contraptions. So does
-     * every sideboard rule (spec 0215): whether the sideboard is kept at all
+     * every sideboard rule: whether the sideboard is kept at all
      * is Forge's reading of the deck's cards.
      */
     fun certainViolations(deck: ParsedDeck): List<DeckViolation> {
         val forgeDecides = "DECK_TOO_LARGE"
-        // Spec 0215 -- the sideboard's rules wait for Forge too: a sideboard
+        // The sideboard's rules wait for Forge too: a sideboard
         // nothing in the deck can use is left out, never refused (DeckImporter).
         return validate(deck.copy(sideboard = emptyList())).filterNot { it.code == forgeDecides }
     }
@@ -193,7 +192,7 @@ object OpenFormat {
     /**
      * Copies are counted across LINES, not per line: the same card can
      * legitimately appear twice with different printings, and three plus two
-     * is still five copies. Spec 0215 (Decision 90 R2): the deck and its
+     * is still five copies. The owner's choice: the deck and its
      * sideboard together.
      */
     private fun copyViolations(

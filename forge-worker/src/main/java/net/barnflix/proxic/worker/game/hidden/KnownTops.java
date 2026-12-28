@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.function.IntFunction;
 
 /**
- * Spec 0103, item 4 (Decided 2, owner 2026-11-17) -- the cards a player knows
+ * (Decided 2, owner 2026-11-17) the cards a player knows
  * are on top of their own library, because they put them there in an order
  * they chose: Brainstorm's put back, a scry or a surveil kept on top, a
  * look-and-reorder (MatchController's arrangeForScry, arrangeForSurveil,

@@ -1,8 +1,8 @@
-// Leaving the stack, and an ability paid like a spell, in a real game --
-// spec 0184 (Phase 12 Standard 5 items 7 and 9; Decisions 46 E5 A and 47
+// Leaving the stack, and an ability paid like a spell, in a real game
+// (Decisions 46 E5 A and 47
 // E7 b), AGENTS TEST-012.
 //
-// Dealt (spec 0098): the host holds Mountains, Shock, two Raging Goblins and
+// Dealt: the host holds Mountains, Shock, two Raging Goblins and
 // Bonesplitter; the guest a Mountain, Islands, Raging Goblin and Counterspell.
 // Every click below is a real mouse click (cards, targets, lands).
 //
@@ -54,7 +54,7 @@ import { driveGame } from "./game-driver";
 import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, untapped } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
-// Spec 0179 -- Playwright's trace snapshots stall both pages; the game writes
+// Playwright's trace snapshots stall both pages; the game writes
 // its own frames (0184-frames-*.json) and screenshots instead.
 test.use({ trace: "off" });
 
@@ -71,15 +71,15 @@ type Frame = {
   paying: Drawn | null;
   table: Drawn[];
   graves: Record<string, Box>;
-  /** Spec 0181b: the rail's act line, the resting ring and its stack card. */
+  /** The rail's act line, the resting ring and its stack card. */
   act: string;
   rest: Box | null;
   restCard: Box | null;
-  /** Spec 0189 (Decision 61): a dotted source thread drawn (there is none since). */
+  /** The owner's choice: a dotted source thread drawn (there is none since). */
   thread: boolean;
 };
 
-/** From now on, every painted frame of [page] (spec 0184). */
+/** From now on, every painted frame of [page]. */
 const record = (page: Page) =>
   page.evaluate(() => {
     const w = window as unknown as { s0184: Frame[]; s0184run?: number };
@@ -128,7 +128,7 @@ const record = (page: Page) =>
           ),
         ].map((b) => drawn(b, b.dataset["objectId"] ?? "")),
         graves,
-        // Spec 0189 (Decision 61) -- no thread back to a source, ever.
+        // The owner's choice: no thread back to a source, ever.
         thread: !!document.querySelector('[data-line="source"]'),
         act: [...document.querySelectorAll(".gs-waiting-sub")].map((e) => e.textContent).join(" "),
         rest: box(document.querySelector("[data-rest-ring]")),
@@ -286,16 +286,16 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     stripped: false,
     onStackSeen: false,
     payingSeen: null as null | { paying: Box; table: Box; stackScale: string },
-    // Spec 0181b: frames where the ring leaves its card.
+    // Frames where the ring leaves its card.
     restFrames: 0,
     ringOut: [] as string[],
-    // Spec 0189 (Decision 61): frames with a source thread drawn (none).
+    // The owner's choice: frames with a source thread drawn (none).
     threadFrames: [] as string[],
     journeys: {} as Record<string, Journey | null>,
   };
   const seat = (page: Page) => (page === host ? "host" : "guest");
   /**
-   * Spec 0184b -- every stack card drawn solid on both pages, and no casting
+   * Every stack card drawn solid on both pages, and no casting
    * card in flight: the journey starts from a landed stack card. (A pass
    * while the card still flew made "lands" start at the table, 3 frames.)
    */
@@ -634,7 +634,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             await clickUnlessCombat(listed, isHost ? undefined : TARGETING);
           else if ((await main.count()) > 0)
             await clickUnlessCombat(main, isHost ? undefined : TARGETING);
-          // Spec 0184b -- a question's Pass by name, never passButton's
+          // A question's Pass by name, never passButton's
           // first: priority can arrive between the look above and this click,
           // and its act button ("Resolve Pat's Raging Goblin") would then be
           // first, passing before the journey's card had landed.
@@ -828,9 +828,9 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     expect(st.payingSeen, "the paying card was seen").toBeTruthy();
     expect(st.payingSeen!.stackScale).toContain("scale(2.25)");
     expect(j["guest:ability"], "the guest sees the Equip on the stack").toBeTruthy();
-    // Spec 0181b -- the ring stays on its card.
+    // The ring stays on its card.
     expect(st.ringOut, "frames where the resting ring runs past its stack card").toEqual([]);
-    // Spec 0189 (Decision 61; was spec 0181c's thread) -- the
+    // The owner's choice (was spec 0181c's thread): the
     // Equip has no dotted thread back to Bonesplitter in any frame.
     expect(st.threadFrames, "frames with a source thread drawn").toEqual([]);
   } finally {

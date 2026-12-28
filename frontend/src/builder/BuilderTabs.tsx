@@ -1,5 +1,4 @@
-// The Deck Builder's deck tabs -- spec 0284 (Phase 13 step 11, Decisions 142
-// and 161, Canvas 84). They sit beside the page's title: one tab for each
+// The Deck Builder's deck tabs (the owner's choice). They sit beside the page's title: one tab for each
 // open deck, a gold dot on a deck Deck Depot does not have as it is (pointing
 // at the tab says why), an x or a middle click to put the deck away, and the
 // menu (Make a Copy, Close Deck, Close Other Decks) under the open tab's

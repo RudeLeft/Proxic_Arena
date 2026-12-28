@@ -2,7 +2,7 @@
 
 import { COLOUR } from "../look/colours";
 
-/** Spec 0080 (Q4b F1) -- the dome's hex grid (the canvas's), one pattern per dome. */
+/** (Q4b F1) the dome's hex grid (the canvas's), one pattern per dome. */
 export function HexDome({ id }: { id: string }) {
   const grid = `bf-hex-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
   return (
@@ -29,7 +29,7 @@ export function HexDome({ id }: { id: string }) {
 }
 
 /**
- * Spec 0089 (Q4 B, variant b) -- the umbra's gold heater shield, the
+ * (Q4 B, variant b) the umbra's gold heater shield, the
  * canvas's shape (100 x 122), with the umbra's own picture inside (a gold
  * gradient when it has none), an inner rim, and the crack drawn across it at
  * the blow (CSS, delayed to --crack-at on the board's clock).
@@ -41,7 +41,7 @@ export function UmbraShield({
 }: {
   id: string;
   src: string | null;
-  /** Spec 0101, row 3 -- "silver": a shield counter's steel-blue heater shield (the canvas's #b4c2d2). */
+  /** "silver": a shield counter's steel-blue heater shield (the canvas's #b4c2d2). */
   tone?: "gold" | "silver";
 }) {
   const clip = `bf-umbra-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`;

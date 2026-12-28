@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0181b -- every stack number is drawn over the sight corners a targeted
+// Every stack number is drawn over the sight corners a targeted
 // stack card wears (F-0181b-B). The real-click game is
 // `e2e/match-stack-read.spec.ts` (F-0181b-C).
 

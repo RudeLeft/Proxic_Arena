@@ -1,5 +1,5 @@
 // What a page says while something it reads is on its way, and when it could
-// not be read -- spec 0240 (the third deep dive: Admin said "No rooms are
+// not be read (the third deep dive: Admin said "No rooms are
 // open." and "0" when the server had not answered).
 //
 // One piece for every list and box: what is loading says so, what failed says

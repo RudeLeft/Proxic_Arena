@@ -1,7 +1,7 @@
 """Phase 12 discovery (read-only): card counts for Finding 4's nine keywords and the status backlog.
 
 Kept as evidence: Phase 12 Gate 2's counts came from this run, and a rerun shows
-them again (spec 0267, Decision 138 Q8). Nothing calls it.
+them again (the owner's choice). Nothing calls it.
 
 Counts card scripts (not token scripts) in the pinned Forge source whose text
 matches each pattern below. A count says how many cards USE the thing in their

@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Spec 0245 (Phase 12 Decision 107) -- the pictures of a hand you have seen, and of MTG Arena's rebalanced cards. */
+/** The owner's choice: the pictures of a hand you have seen, and of MTG Arena's rebalanced cards. */
 class MatchArt0245Test {
     private val alice = 1
     private val bob = 2
@@ -16,7 +16,7 @@ class MatchArt0245Test {
     private val plains = "c".repeat(64)
     private val secret = "d".repeat(64)
 
-    /** Spec 0245 (Decision 107 S9) -- a hand kept as this viewer saw it wears its pictures, and stays what it was. */
+    /** The owner's choice: a hand kept as this viewer saw it wears its pictures, and stays what it was. */
     @Test
     fun `a hand as you saw it carries its pictures`() {
         val art = MatchArt(mapOf(alice to emptyMap(), bob to mapOf("Black Lotus" to secret)))
@@ -50,7 +50,7 @@ class MatchArt0245Test {
         assertTrue(art.mayFetch(alice, secret))
     }
 
-    /** Spec 0245 (Decision 107 S10) -- sent by its real name, filed in the deck as "A-...": its own picture. */
+    /** The owner's choice: sent by its real name, filed in the deck as "A-...": its own picture. */
     @Test
     fun `a rebalanced card wears its own picture, not the printed card's`() {
         val art = MatchArt(mapOf(alice to mapOf("A-Cauldron Familiar" to bolt, "Cauldron Familiar" to plains)))

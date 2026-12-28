@@ -8,10 +8,10 @@ import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Spec 0165 -- the tests' card pictures: a real lossless WebP (VP8L) of one
+ * The tests' card pictures: a real lossless WebP (VP8L) of one
  * colour, written by hand, as `scripts/decks/make-ci-deck.mjs` writes the CI decks'.
  *
- * Since spec 0165 Arena takes WebP card pictures only, and Java has no WebP
+ * Arena takes WebP card pictures only, and Java has no WebP
  * writer; this is the smallest honest one. Every one of the five prefix codes
  * (green, red, blue, alpha, distance) is a "simple" code of one symbol, so
  * each pixel costs no bits at all: the file is a header and a few bytes,
@@ -115,14 +115,14 @@ object TestWebp {
 }
 
 /**
- * Spec 0165 -- reads a WebP as opaque pixels of the size its header says, in
+ * Reads a WebP as opaque pixels of the size its header says, in
  * one colour: what the tests need where `dwebp` is not installed (this PC).
  * The real `dwebp` reads [TestWebp]'s files in CI.
  */
 class StandInWebpDecoder(
     private val rgb: Int = 0xa01414,
 ) : WebpDecoder {
-    // Spec 0276: ArtStoreTest decodes from eight threads at once, and a plain list
+    // ArtStoreTest decodes from eight threads at once, and a plain list
     // added to at once can throw -- which the store reports as a picture that
     // could not be opened.
     val read: MutableList<File> = CopyOnWriteArrayList()
@@ -136,5 +136,5 @@ class StandInWebpDecoder(
     }
 }
 
-/** Spec 0165 -- whether libwebp's `dwebp` is on this machine (CI: yes; the owner's PC: no). */
+/** Whether libwebp's `dwebp` is on this machine (CI: yes; the owner's PC: no). */
 val dwebpHere: Boolean get() = DwebpDecoder.shared.available

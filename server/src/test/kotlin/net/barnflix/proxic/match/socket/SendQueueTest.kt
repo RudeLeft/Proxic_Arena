@@ -38,7 +38,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * P11-D6 (spec 0119, F-0119-B's server half) -- each connection its own
+ * ('s server half) each connection its own
  * queue: order kept, nobody waits on one socket, a connection far behind is
  * cut off, and what a cut-off connection never sent moved none of its memory.
  */
@@ -161,7 +161,7 @@ class SendQueueTest {
     }
 
     /**
-     * F-0119-B: THE OTHER PLAYER NEVER WAITS. Alice's socket takes nothing
+     * THE OTHER PLAYER NEVER WAITS. Alice's socket takes nothing
      * (a channel nobody reads: Ktor's `outgoing` behind a page that stopped
      * reading), Bob's takes everything, and a spectator's takes nothing. The
      * pump (MatchDecisions.handle, as MatchWorker's pump thread calls it) says
@@ -203,7 +203,7 @@ class SendQueueTest {
     }
 
     /**
-     * Exact memory (P11-D3/D4): a board is stepped through the connection's
+     * Exact memory: a board is stepped through the connection's
      * BoardStream only as it leaves. Alice's socket takes one frame and then
      * nothing; boards 2..5 are queued; she is cut off. Her stream moved for
      * the board sent and the one being written, never for the boards still

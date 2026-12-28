@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Forge questions that cannot arise in a Proxic game -- PHASE_08 P8-D.
+ * Forge questions that cannot arise in a Proxic game.
  *
  * The record calls these UNREACHABLE. Saying so is not evidence: each is
  * proven here by the condition that keeps it away, read from the code
@@ -67,7 +67,7 @@ class UnreachableQuestionsTest {
 
     private static Path cardsFolder;
 
-    // Spec 0199 -- noCardPaysTheChooseAColourCost was here and proved the
+    // noCardPaysTheChooseAColourCost was here and proved the
     // wrong thing: it searched the card scripts for "ChooseColor<", found
     // none, and called the cost unreachable, while Forge builds that cost in
     // Java from the Specialize keyword (CardFactoryUtil) for 19 cards. The
@@ -123,7 +123,7 @@ class UnreachableQuestionsTest {
     }
 
     /**
-     * Spec 0129 -- forge-2.0.16's two sideboarding entries, sideboardsByItself
+     * Forge-2.0.16's two sideboarding entries, sideboardsByItself
      * and getSideboardingReport: Forge reads them only in Match's
      * between-games sideboarding, beside sideboard itself (above: one game
      * per match), and the worker keeps Forge's own defaults (no; nothing to

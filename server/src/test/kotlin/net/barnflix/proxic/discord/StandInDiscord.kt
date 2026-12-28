@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicLong
 import io.ktor.server.websocket.WebSockets as ServerWebSockets
 
 /**
- * Spec 0155 — a stand-in Discord on a real port: the REST calls the tables
+ * A stand-in Discord on a real port: the REST calls the tables
  * make, the live connection (Hello, Identify, Ready, Guild Create, voice
  * updates, heartbeats) and the picture server. The real Discord is never
  * called by a test. It keeps the server's channels and who is in voice, and
@@ -107,27 +107,27 @@ class StandInDiscord : AutoCloseable {
     /** The live connection opens, and then nothing is said on it, while set. */
     @Volatile var gatewaySilent = false
 
-    /** Spec 0156 — somebody who authorized the app on Discord's page. */
+    /** Somebody who authorized the app on Discord's page. */
     data class OAuthUser(
         val id: String,
         val name: String,
         val avatar: String? = null,
     )
 
-    /** Spec 0156 — the bot's application; its ID is the OAuth2 client ID. */
+    /** The bot's application; its ID is the OAuth2 client ID. */
     val applicationId = "400000000000000001"
 
-    /** Spec 0156 — the Client Secret the token exchange takes (a test value). */
+    /** The Client Secret the token exchange takes (a test value). */
     @Volatile var clientSecret = "test-only-client-secret"
 
-    /** Spec 0156 — each code Discord's authorize page gave out, and who it was for. */
+    /** Each code Discord's authorize page gave out, and who it was for. */
     val codes = ConcurrentHashMap<String, OAuthUser>()
     private val tokens = ConcurrentHashMap<String, OAuthUser>()
 
-    /** Spec 0156 — access tokens given out and not yet revoked. */
+    /** Access tokens given out and not yet revoked. */
     val liveTokens: Int get() = tokens.size
 
-    /** Spec 0156 — the form fields of every token exchange (to check what was sent). */
+    /** The form fields of every token exchange (to check what was sent). */
     val exchanges: MutableList<Map<String, String>> = CopyOnWriteArrayList()
 
     private val server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration> =
@@ -153,7 +153,7 @@ class StandInDiscord : AutoCloseable {
             authorizeUrl = "$base/oauth2/authorize",
         )
 
-    /** Spec 0155 Amendment 1 — no Discord settings in the settings file; the box, once saved, reaches here. */
+    /** No Discord settings in the settings file; the box, once saved, reaches here. */
     fun unset() =
         DiscordConfig(
             tokenValue = null,
@@ -279,7 +279,7 @@ class StandInDiscord : AutoCloseable {
     }
 
     /**
-     * Spec 0156 — OAuth2: the token exchange and revoke (form-urlencoded, the
+     * OAuth2: the token exchange and revoke (form-urlencoded, the
      * client's ID and secret in the form) and /users/@me with the access
      * token. Answered: true.
      */
@@ -329,7 +329,7 @@ class StandInDiscord : AutoCloseable {
         return true
     }
 
-    /** Spec 0156 — a code for an access token, when the client's ID and secret are right. */
+    /** A code for an access token, when the client's ID and secret are right. */
     private suspend fun io.ktor.server.routing.RoutingContext.exchange(
         form: Map<String, String>,
         clientOk: Boolean,

@@ -1,5 +1,4 @@
-// Spec 0171 -- the game screen's colours: ONE named list (Phase 12 Standard 2,
-// Decisions 24-27, owner 2026-12-10). Every colour on the game screen is a
+// The game screen's colours: ONE named list (the owner's choice). Every colour on the game screen is a
 // name from here: the style sheets read them as CSS custom properties
 // (`--c-<name>`, and `--c-<name>-rgb` for a see-through use:
 // `rgb(var(--c-gold-82-rgb) / 40%)`) from colours.css, which
@@ -9,21 +8,21 @@
 // dialog, the hourglass or the page sheets fails the build (ci/look/check-colours.mjs,
 // AGENTS UI-010).
 //
-// Two kinds of name, one list:
-//   - MEANINGS (first): one colour, one meaning (Decision 26). Gold: you can
-//     click or choose it. Orange: attack and damage. Blue: block. Dark red:
-//     the other player's (Decision 25, red since Decision 64). Dark violet:
-//     something you lose (Decision 64). Green: gains and growth. Ice:
-//     protection. White ring + dark halo: keyboard focus only. Plus the one window family (Decision 24), the one button
+//Two kinds of name, one list:
+// - MEANINGS (first): one colour, one meaning (the owner's choice). Gold: you can
+//   click or choose it. Orange: attack and damage. Blue: block. Dark red:
+//     the other player's (the owner's choice: red since Decision 64). Dark violet:
+//     something you lose (the owner's choice). Green: gains and growth. Ice:
+//     protection. White ring + dark halo: keyboard focus only. Plus the one window family (the owner's choice), the one button
 //     set and the one number bubble.
-//   - THE PALETTE (after): every other colour the screen draws -- shadows,
-//     felt, card frames, mana, medallions, glows -- named by family and
+//     - THE PALETTE (after): every other colour the screen draws -- shadows,
+//   felt, card frames, mana, medallions, glows -- named by family and
 //     lightness (CIE L*, 0 black to 100 white): `slate7` is a very dark
 //     slate, `gold82` a light gold. Colours a player cannot tell apart
 //     (a CIE76 difference under 3) share one name; the other members are
 //     listed beside it.
 //
-// Families: black, white, grey (no hue), slate (grey-blue), moss (grey-green),
+//Families: black, white, grey (no hue), slate (grey-blue), moss (grey-green),
 // sand (grey-gold), rose (grey-red), mauve (grey-violet), and the full hues
 // red, orange, gold, yellow, green, teal, blue, violet, pink. A new colour
 // needs a name here first; reuse a meaning when the job is one.
@@ -36,7 +35,7 @@ export const COLOUR = Object.freeze({
   /** The gold of words and lines that say "yours to answer": the WHO line, a second button, a window's inner line. */
   goldLine: "#d9b26a",
   /** The small words that stay in the background: steps that have passed, a plate's zero counts, the
-   *  waiting button's second line, the play log's steps (Phase 12 Decision 105 S4 A, spec 0242). The
+   *  waiting button's second line, the play log's steps (the owner's choice). The
    *  smallest lift that reads: at least 4.5:1 on the lightest ground behind them (look.test.ts). */
   quiet: "#7d8aa0",
   /** The act button's edge and your TARGET tag. */
@@ -54,8 +53,8 @@ export const COLOUR = Object.freeze({
   block: "#3aa8ff",
   blockTag: "#2f6fae",
   blockInk: "#eaf4ff",
-  /** Dark red: the other player's (Decision 25; dark red since Decision 64, spec 0192, Canvas 21 v2;
-   *  was magenta #ff4fb3) -- their beams and aim, the target pointer on what they aim at (spec 0190), their stack
+  /** Dark red: the other player's (the owner's choice: dark red since Decision 64, spec 0192, Canvas 21 v2;
+   *  was magenta #ff4fb3) -- their beams and aim, the target pointer on what they aim at, their stack
    *  card's edge, the ring while they choose, their source lit on the table. Edges and marks only:
    *  every WORD in their colour is `theirsText`, a lighter red: 6.5:1 on `window`, and 4.6:1 on
    *  the stack strip's see-through aim band even over a white card (at least 4.5:1, look.test.ts;
@@ -65,7 +64,7 @@ export const COLOUR = Object.freeze({
   theirsText: "#f47870",
   theirsCore: "#ffd9d4",
   theirsRing: "#e8605a",
-  /** Dark violet: something you lose (Decision 64, spec 0192; was crimson #b8283c) -- picked to
+  /** Dark violet: something you lose (the owner's choice: was crimson #b8283c) -- picked to
    *  discard or sacrifice, the Discard act button, an empty library, the lose-group sigil rims.
    *  Canvas 21 v2's A (#8a3fd1), darkened. As words on a dark window, `loseText` (6.5:1 on
    *  `window`; at least 4.8:1, look.test.ts). */
@@ -75,15 +74,15 @@ export const COLOUR = Object.freeze({
   gain: "#7be08a",
   /** Ice: protection -- shield, ward, prevented damage, phased out. */
   ice: "#bfe3ff",
-  /** Sigils (Standard 6, Decision 50; spec 0178): rims by group -- ice, orange (attack), violet
-   *  (lose, Decision 64), and bone for everything else, never gold -- on one dark square, in one light ink. */
+  /** Sigils (the owner's choice): rims by group -- ice, orange (attack), violet
+   *  (lose; the owner's choice), and bone for everything else, never gold -- on one dark square, in one light ink. */
   bone: "#d8ccb0",
   sigil: "#161b20",
   sigilInk: "#f3efe4",
   /** The "+N" of folded sigils: a dark round with a light edge (the approved sheet). */
   sigilMore: "#232a32",
   sigilMoreEdge: "#cfd6de",
-  /** Spec 0193 (Decision 65, Canvas 20 v2) -- the sigil tile: a silver metal frame (its rim light
+  /** The owner's choice: the sigil tile: a silver metal frame (its rim light
    *  is the group's colour, above), a dark slate face, a raised ivory emblem (white to `sigilInk`
    *  to `sigilIvoryLow`) with dark cuts. Never gold, never theirs. */
   sigilIvoryLow: "#c8bea6",
@@ -106,7 +105,7 @@ export const COLOUR = Object.freeze({
   bubbleRing: "#0e1512",
   /** Hover: a light edge, not gold (gold is "you can choose it"). */
   hover: "#c6cfca",
-  /** The one window family (Decision 24): today's green question window. */
+  /** The one window family (the owner's choice): today's green question window. */
   window: "#121a17",
   windowEdge: "#3a4a42",
   windowInk: "#e3e8e4",
@@ -403,8 +402,8 @@ export const COLOUR = Object.freeze({
   manaLightG: "#5ad26e",
   manaLightFlash: "#fff8e6",
   mutateLight: "#6edc96",
-  // Spec 0277: the Deck Builder's stats -- the curve split by type (the Windows app's colors, tokens.py)
-  // and by color (Arena's mana symbol colors, Canvas 79).
+  // The Deck Builder's stats -- the curve split by type (the Windows app's colors, tokens.py)
+  // and by color (Arena's mana symbol colors).
   statCreatures: "#4e79a7",
   statInstants: "#59a14f",
   statSorceries: "#f28e2b",
@@ -420,8 +419,8 @@ export const COLOUR = Object.freeze({
   statG: "#9bd3ae",
   statMulti: "#c9a94e",
   statColorless: "#cbc2bf",
-  // The pages' own colours (spec 0260): the colours the page sheets drew that no name above holds.
-  // Their near twins were merged into one name each (spec 0262, Decision 128), and the pages' main
+  // The pages' own colours: the colours the page sheets drew that no name above holds.
+  // Their near twins were merged into one name each (the owner's choice), and the pages' main
   // button is the game's (mainTop, mainBottom, mainEdge).
   blue20b: "#253040", // also #22303d #2a3240 #2b3442
   blue25: "#2b3c4c",

@@ -1,4 +1,4 @@
-"""The weekly check for new Scryfall words. Spec 0268, Decision 145.
+"""The weekly check for new Scryfall words. The owner's choice.
 
     python3 -I scripts/upkeep/scryfall-weekly.py --report REPORT.md [--issue]
     python3 -I scripts/upkeep/scryfall-weekly.py --dry-run

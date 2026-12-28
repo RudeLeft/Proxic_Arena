@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0102 -- the parts that are the game screen's: Karn's restart (F-0102-A:
-// the window first, holding game 1's table until it is closed or 4 s pass;
+// The parts that are the game screen's: Karn's restart (the window first, holding game 1's table until it is closed or 4 s pass;
 // then every card sweeps into its OWNER's library, the libraries riffle, and
 // game 2's deal plays; the restarter's page sweeps at once), Mindslaver
-// (F-0102-C: "Playing for Alice", never a seat number; the gold chain round
+// ("Playing for Alice", never a seat number; the gold chain round
 // the controlled player's plate), and, fixed while building it, a board
 // skipped during a hold giving its one-time moments to the board drawn. The
 // real game screen, its socket replaced, handed the boards the worker sends.
@@ -43,7 +42,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen, THEIR_SPELL_HOLD_MS } = await import("../GameScreen");
 
 type Recorded = {
@@ -178,7 +177,7 @@ const endY = (el: Element) => {
   return m ? Number(m[2]) : NaN;
 };
 
-// --- F-0102-A: Karn's restart ---------------------------------------------------------------------
+// --- Karn's restart ---------------------------------------------------------------------
 
 // Game 1: Alice's Grizzly Bears and Bob's Serra Angel she has taken (owner
 // Bob, on her side), Bob's Karn; her Opt in hand; Bob's two hidden cards;
@@ -255,7 +254,7 @@ const ghostOf = (c: HTMLElement, id: string) =>
 const onTable = (c: HTMLElement, id: string) =>
   c.querySelector(`.bf-board [data-object-id="${id}"]:not(.bf-ghost)`);
 
-describe("F-0102-A · Karn's restart: the window holds the table; the sweep to the owners' libraries; riffle; deal", () => {
+describe("Karn's restart: the window holds the table; the sweep to the owners' libraries; riffle; deal", () => {
   it("Alice's page: nothing moves while the window is open; Close sweeps every card to its OWNER's tile", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
@@ -435,9 +434,9 @@ describe("F-0102-A · Karn's restart: the window holds the table; the sweep to t
   });
 });
 
-// --- F-0102-C: Mindslaver ---------------------------------------------------------------------------
+// --- Mindslaver ---------------------------------------------------------------------------
 
-describe("F-0102-C · Mindslaver: 'Playing for Alice'; the chain round the controlled plate", () => {
+describe("Mindslaver: 'Playing for Alice'; the chain round the controlled plate", () => {
   it("Bob's window heading names Alice, never a seat; the chain round Alice's plate with Mindslaver's square", () => {
     const view = render(<GameScreen match={match} me="u-2" onLeave={() => {}} />);
     const c = view.container;

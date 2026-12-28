@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0204 (Phase 12 Decision 73, Canvases 28 A and 29 A) -- the extra-cost
+// The owner's choice (Canvases 28 A and 29 A): the extra-cost
 // dial and the clash on the real game screen (its socket replaced, handed the
 // questions the worker sends; harness as bid0201screen's).
 //
-// F-0204-E  Taste of Paradise's extra cost: "Pay the extra cost how many
+// Taste of Paradise's extra cost: "Pay the extra cost how many
 //           times?", the card's own line, the dial at 0 with "Cast Taste of
 //           Paradise", then "Pay it once", "Pay it twice", "Pay it three
 //           times"; the Pass kept; the count chosen is the answer sent.
-// F-0204-F  a real X (Fireball) keeps "Choose X" and "Cast Fireball with X = n":
+// a real X (Fireball) keeps "Choose X" and "Cast Fireball with X = n":
 //           bid0201screen.test.tsx.
-// F-0204-G  a clash's top or bottom: "Clash: top or bottom?", "<card>: both
+// a clash's top or bottom: "Clash: top or bottom?", "<card>: both
 //           players saw these cards", the game's own line; never "Scry" or
 //           "only you can see". A scry of one card keeps its scry words.
 
@@ -159,7 +159,7 @@ const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} 
 const SAYS = "As an additional cost to cast this spell, you may pay {1}{G} any number of times.";
 const values = Array.from({ length: 10 }, (_, i) => i);
 
-/** Taste of Paradise's extra cost as the worker sends it (MatchController.announceRequirements, spec 0204). */
+/** Taste of Paradise's extra cost as the worker sends it (MatchController.announceRequirements). */
 const extraCost = {
   prompt: "Pay the extra cost for Taste of Paradise how many times?",
   mandatory: false,
@@ -183,7 +183,7 @@ const go = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".gs-dial-go")
 const buttons = (el: Element) =>
   [...el.querySelectorAll("button")].map((b) => b.textContent.trim());
 
-describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
+describe("the extra-cost dial (Decision 73, Canvas 28 A)", () => {
   it("says what it counts, opens at 0, words each count, and keeps the Pass", () => {
     const c = open();
     send(state());
@@ -257,7 +257,7 @@ function topOrBottom(clash: boolean) {
 }
 const tray = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-tray")!;
 
-describe("F-0204-G · a clash says it is a clash (Decision 73, Canvas 29 A)", () => {
+describe("a clash says it is a clash (Decision 73, Canvas 29 A)", () => {
   it("Clash: top or bottom?, both players saw these cards, the game's own line", () => {
     const c = open();
     send(state({ stack: [lashOut] }));

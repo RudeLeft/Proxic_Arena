@@ -1,4 +1,4 @@
-"""Spec 0088 -- a library's top card and the gathered reports, over whole
+"""A library's top card and the gathered reports, over whole
 games: nothing hidden on the wire (AGENTS HID-001, HID-003, HID-005).
 
     python -I scripts/traces/check-hidden-tops.py <trace.jsonl>...
@@ -108,7 +108,7 @@ def ids_in(node, skip=("libraryTop",)):
     return found
 
 
-# Spec 0215: the viewer's own sideboard and the companions beside the plates are board lists too
+# The viewer's own sideboard and the companions beside the plates are board lists too
 # (HiddenIds.BOARD): a companion's report card may link it while it waits there.
 BOARD = ("battlefield", "hand", "otherHands", "casting", "graveyard", "exile", "command", "libraryTop",
          "sideboard", "companions")
@@ -129,7 +129,7 @@ def report_problems(state, r):
         if c.get("known") is False and (set(c) - HIDDEN_KEYS or c.get("name", "Face-down") != "Face-down"
                                         or c.get("kind", "unknown") != "unknown"):
             problems.append(f"a hidden report card carries {sorted(set(c) - HIDDEN_KEYS)} name {c.get('name')!r}")
-        # Spec 0103 (owner option A): `table` only to a card this board shows.
+        # The owner's choice: `table` only to a card this board shows.
         link = c.get("table")
         if link is not None and (link not in shown or c.get("known") is not True):
             problems.append(f"a report card links {link!r}, which this board does not show")
@@ -140,7 +140,7 @@ def report_problems(state, r):
 
 
 def why_problems(question, before):
-    """Spec 0104 -- a question's `arrange.why` (why each shown card cannot be
+    """A question's `arrange.why` (why each shown card cannot be
     chosen) names only cards in the question's own `looking`, each another
     seat's card the asked seat was shown: in its last board's otherHands
     (Forge revealed it), or named in the question's prompt (Forge's delayed
@@ -167,7 +167,7 @@ def why_problems(question, before):
 
 
 def rest_problems(seats):
-    """Spec 0105 -- what is wrong with the rests in one round's boards, {seat: state}."""
+    """What is wrong with the rests in one round's boards, {seat: state}."""
     problems = []
     said = {}
     for seat, s in seats.items():
@@ -198,18 +198,18 @@ def self_test():
         {"id": "action:1:0", "known": False, "faceDown": True, "seat": 2, "table": "card:5"}]})
     stack = report_problems({"stack": [{"id": "stack:1", "source": "card:9"}]},
                             {"key": "action:1", "cards": [dict(card, table="card:9")]})
-    # Spec 0104: a reason for a card Bob's hand showed Alice passes; for one it never showed, fails.
+    # A reason for a card Bob's hand showed Alice passes; for one it never showed, fails.
     bolt = {"id": "card:7", "owner": 2, "seat": 2, "name": "Lightning Bolt", "known": True}
     asked = {"authorisedSeat": 1, "prompt": "Exile ...", "looking": [bolt],
              "arrange": {"zone": "hand", "why": {"card:7": "mana value 1"}}}
     shown_ok = why_problems(asked, {"otherHands": [dict(bolt, seen=True)]})
     unshown = why_problems(asked, {"otherHands": [bolt]})
-    # Spec 0105: a rest of {ms, arriveMs} on the top, the same for both, passes; a card in it fails.
+    # A rest of {ms, arriveMs} on the top, the same for both, passes; a card in it fails.
     top = {"id": "stack:3", "source": "card:9", "rest": {"ms": 4500, "arriveMs": 2000}}
     rest_ok, _ = rest_problems({1: {"stack": [top]}, 2: {"stack": [dict(top)]}})
     rest_card, _ = rest_problems({1: {"stack": [dict(top, rest={"ms": 4500, "arriveMs": 2000, "card": "card:9"})]}})
     rest_one, _ = rest_problems({1: {"stack": [top]}, 2: {"stack": [dict(top, rest=None)]}})
-    # Spec 0107: a kept split's report to the defender passes; to the seat that chose it fails.
+    # A kept split's report to the defender passes; to the seat that chose it fails.
     said = {"key": "action:9", "by": 1, "said": "Alice put all six on your Grizzly Bears; none trampled over."}
     kept_ok, _ = trample_problems(2, {"action": said})
     kept_bad, _ = trample_problems(1, {"action": said})
@@ -244,11 +244,11 @@ def rounds(paths):
             f = r.get("frame") or {}
             if f.get("type") == "DECISION_REQUEST":
                 seat = f.get("authorisedSeat")
-                # Spec 0104: the reasons sent with this question, against the board before it.
+                # The reasons sent with this question, against the board before it.
                 if (f.get("arrange") or {}).get("why"):
                     WHY.append((path, f.get("stateVersion"), len(f["arrange"]["why"]),
                                 why_problems(f, board.get(seat))))
-                # Spec 0107: "Change split", against the board before it.
+                # "Change split", against the board before it.
                 if any(str(o.get("actionId", "")).startswith("split:") for o in f.get("options") or []):
                     SPLITS.append((path, f.get("stateVersion"), split_problems(f, board.get(seat))))
                 if seat in last:
@@ -265,14 +265,14 @@ def rounds(paths):
     return out, asked
 
 
-# Spec 0104: (trace, version, reasons, problems) for every question that sent reasons.
+# (trace, version, reasons, problems) for every question that sent reasons.
 WHY = []
-# Spec 0107: (trace, version, problems) for every question that offered "Change split".
+# (trace, version, problems) for every question that offered "Change split".
 SPLITS = []
 
 
 def split_problems(question, before):
-    """Spec 0107 -- "Change split" goes to the seat whose turn it is, at
+    """"Change split" goes to the seat whose turn it is, at
     declare blockers, as an option about no object."""
     out = []
     seat = question.get("authorisedSeat")
@@ -288,7 +288,7 @@ def split_problems(question, before):
 
 
 def trample_problems(seat, state):
-    """Spec 0107 -- [state] is [seat]'s board: a kept split's report only for
+    """[state] is [seat]'s board: a kept split's report only for
     the defender; no plan and no split option on any board. (problems, reports)."""
     out = []
     a = state.get("action")

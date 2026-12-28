@@ -1,10 +1,10 @@
-"""Spec 0061 -- nothing thrown away by one click; say why a card left (Mechanics Lab).
+"""Nothing thrown away by one click; say why a card left (Mechanics Lab).
 
     python -I scripts/lab/check-thrown-away.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game against Forge.
 
-  cave       F-0061-A, E, D: Alice plays a Mountain, then holds Forgotten
+  cave       Alice plays a Mountain, then holds Forgotten
              Cave with the land drop used. The only option offered for the
              Cave is its cycling (`use` "cycling"), and the question carries
              the play it can't make, greyed with why: notNow ["Play it as your
@@ -12,28 +12,28 @@ Each scenario is its own small game against Forge.
              Cycled, the payment question says what it is for (about.pay "to
              cycle Forgotten Cave", about.then "Then Forgotten Cave goes to
              your graveyard and you draw a card."); the Cave goes to her
-             graveyard, why "cycled", to both seats; spec 0075: no one is
+             graveyard, why "cycled", to both seats; no one is
              told a line for it (Bob's report window says "Alice cycled
              Forgotten Cave and drew a card.", check-card-actions.py).
-  handsize   F-0061-C, D: Alice never plays a land; at her cleanup with eight
+  handsize   Alice never plays a land; at her cleanup with eight
              cards the discard question says how many (arrange.discard 1);
-             the card goes why "discarded" (spec 0097: no word tag);
-             spec 0074 Amendment 1: no one is told a line for it (no
+             the card goes why "discarded" (no word tag);
+             no one is told a line for it (no
              top-of-table notice; the report window explains what the other
              player does).
-  countered  F-0061-D: Bob casts Grizzly Bears, Alice counters it: the Bears
-             goes from the stack to his graveyard, why "countered" (spec
-             0097: no word tag), to both seats; spec 0074
-             Amendment 1: no line for it (the report window explains it).
-  passed     F-0061-B: both seats follow the stops rule (spec 0035); Alice
+  countered  Bob casts Grizzly Bears, Alice counters it: the Bears
+             goes from the stack to his graveyard, why "countered"
+             (no word tag), to both seats;
+             no line for it (the report window explains it).
+  passed     both seats follow the stops rule; Alice
              holds only Craw Wurms ({4}{G}{G}) and Forests. At her own Main 1
-             with nothing to play her board says so (spec 0097, item 2: the
+             with nothing to play her board says so (the
              act button's "Passing · Nothing to play · N lands, ..."; the
              board's `passing`, her seat only, that turn only -- no grey
              notice any more), and the rest of the turn takes visible time: its END
              step (or the next turn) comes at least 0.8 s later (a 0.4 s
              pause at each step passed for: Main 1, Main 2, ...).
-  drew       F-0124-B (spec 0124, owner Q1 "Every step"): Alice's turn
+  drew       (owner Q1 "Every step"): Alice's turn
              passes from Main 1 (three Islands, only Air Elementals in
              hand: "3 lands; no land in hand"); her Scroll Thief hits
              Bob and draws an Island. At Main 2 she is asked to play it,
@@ -299,8 +299,8 @@ def countered():
 
 # --- passed -------------------------------------------------------------------
 
-# Spec 0097, item 2 -- the board's why, for the act button's "Nothing to play · ...".
-# Spec 0113 (W1-246): "Two lands; no land in hand".
+# The board's why, for the act button's "Nothing to play · ...".
+# "Two lands; no land in hand".
 WHY = re.compile(r"^(No lands|One land|\w+ lands); "
                  r"(no land in hand|a land already played this turn|no land you can play)$")
 
@@ -396,7 +396,7 @@ def passed():
 
 
 def drew():
-    """F-0124-B: "Nothing to play" re-checked at every step of the turn."""
+    """"Nothing to play" re-checked at every step of the turn."""
     # Alice: three Islands, Scroll Thief and Air Elementals (five mana) in
     # her opening hand; her draws are Air Elementals until the fifth, an
     # Island. The Thief attacks only when its hit will be that fifth draw

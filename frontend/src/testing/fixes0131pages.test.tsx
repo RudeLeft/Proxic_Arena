@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0131 -- the pages' minor React risks the hooks study found (group c):
+// The pages' minor React risks the hooks study found (group c):
 // labels worked out from the clock while drawing ("away for three
 // minutes", "Trophies are handed out in three hours") froze until
 // something else redrew them, and two resets made by an effect drew the
@@ -99,7 +99,7 @@ const minutes = (n: number) =>
     vi.advanceTimersByTime(n * 60_000);
   });
 
-describe("F-0131-H · the chat's 'away for N minutes' moves with the clock", () => {
+describe("the chat's 'away for N minutes' moves with the clock", () => {
   it("Pat away for 3 minutes; 2 minutes on, the chat says 5", () => {
     held.lobby = {
       ...EMPTY_LOBBY,
@@ -127,7 +127,7 @@ describe("F-0131-H · the chat's 'away for N minutes' moves with the clock", () 
   });
 });
 
-describe("F-0131-I · the Hall's countdown moves with the clock", () => {
+describe("the Hall's countdown moves with the clock", () => {
   it("'Trophies are handed out in 3 hours'; 2 minutes later, 2 hours", async () => {
     held.lobby = { ...EMPTY_LOBBY, players: [me, pat] };
     const now = Date.now();
@@ -189,7 +189,7 @@ function recorder(look: () => unknown) {
   return { frames, onRender, Probe, take: () => frames.splice(0) };
 }
 
-describe("F-0131-J · following a link closes the phone menu before the new page is drawn", () => {
+describe("following a link closes the phone menu before the new page is drawn", () => {
   it("menu open on the lobby; Deck Depot: never drawn open on the Deck Depot", () => {
     const toggle = () => document.querySelector<HTMLElement>(".pa-menu-toggle")!;
     const open = () => document.querySelector(".pa-header")!.classList.contains("pa-header-open");
@@ -218,7 +218,7 @@ describe("F-0131-J · following a link closes the phone menu before the new page
   });
 });
 
-describe("F-0131-K · spectating another game never draws the last room's game under it", () => {
+describe("spectating another game never draws the last room's game under it", () => {
   it("watching room A's game; Spectate room B: A's game is not drawn once B is", async () => {
     held.rooms = { "r-a": "m-a", "r-b": "m-b" };
     let go: (to: string) => void = () => {};

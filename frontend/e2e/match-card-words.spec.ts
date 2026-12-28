@@ -1,4 +1,4 @@
-// Spec 0220 (Phase 12 Decision 95 S1-S4, Canvas 40), in a real game on the
+// Spec 0220 (Phase 12 Decision 95 S1-S4), in a real game on the
 // real server (TEST-003, TEST-012):
 //
 // 1. Nothing changed in transit. Spec 0195's test deal puts Knight of Grace
@@ -8,10 +8,10 @@
 //    Skeletons on the host's battlefield (protocol/fixtures/card-words-deck).
 //    On both pages: hexproof holds the black mana symbol, the three shields a
 //    claw, a gear and a star (S1 A); the Elves show their name on their face in
-//    their picture's place, no words (spec 0266 item 9, Decision 134 Q9, which
+//    their picture's place, no words (the owner's choice: which
 //    replaced S4 A on the table), the pictured cards no words; the
 //    boards as the server sent them carry `rulesText` on every card, pictured
-//    or not (spec 0230, Decision 100: words for a picture that fails). A real right-click opens each close-up: the Elves' words where
+//    or not (the owner's choice: words for a picture that fails). A real right-click opens each close-up: the Elves' words where
 //    the picture would be, the Knight's hexproof drawn large holding black.
 // 2. Said as the worker says it (routeWebSocket, as match-sigil-tiles.spec):
 //    two regeneration shields on Drudge Skeletons (S2 A: one sigil, a "2")
@@ -20,11 +20,11 @@
 //    a Swamp and two activations, and three ventures, for these; the Lab's
 //    check-player-sigils and check-states hold the worker's fields.
 //
-// 3. Spec 0266 item 9 (Decision 134 Q9, replacing Decision 98 S5 A on the
+// 3. The owner's choice (replacing Decision 98 S5 A on the
 //    table): Mountain Mover and Llanowar Elves, dealt with no picture, show
 //    their names on their faces and no words; the close-up shows Mountain
 //    Mover's words whole.
-// 4. Spec 0227 (S4 A): on the host's turn the host foretells Doomskar by real
+// 4. On the host's turn the host foretells Doomskar by real
 //    clicks (the hand card, Foretell, the two Plains that pay). It stands in
 //    the host's fan face up and in the guest's as a back, each wearing the eye
 //    on the mark tile with the bone rim (no gold square).
@@ -67,7 +67,7 @@ const DEALT = [
   "Progenitus",
   "Llanowar Elves",
   "Drudge Skeletons",
-  // Spec 0227 (S5 A) -- long words and no picture.
+  // Long words and no picture.
   "Mountain Mover",
 ];
 
@@ -103,7 +103,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     const plains = (n: number) => Array.from({ length: n }, () => "Plains");
     await startAMatch(host, guest, deck, {
       deal: {
-        // Spec 0227 (S4 A) -- Doomskar to foretell, two Plains to pay for it.
+        // Doomskar to foretell, two Plains to pay for it.
         host: {
           hand: ["Doomskar", ...plains(6)],
           top: plains(12),
@@ -119,7 +119,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     const id = Object.fromEntries(DEALT.map((n) => [n, idOf(h, n)]));
 
     // --- 1. Nothing changed in transit ---------------------------------------
-    // The boards as sent: spec 0230 (Decision 100) -- every card carries its
+    // The boards as sent: spec 0230 (the owner's choice) -- every card carries its
     // words, a pictured one too (shown only if its picture fails to load).
     for (const r of [h, g]) {
       const knight = tableOf(r).find((c) => c["name"] === "Knight of Grace")!;
@@ -151,7 +151,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
           '[data-sigil="protection"] .bf-emblem [data-holds="everything"]',
         ),
       ).not.toHaveCount(0);
-      // Spec 0266 item 9: the Elves' name in the picture's place, no words.
+      // The Elves' name in the picture's place, no words.
       const elvesWindow = card(page, id["Llanowar Elves"]!).locator(".bf-window");
       await expect(elvesWindow).toHaveText("Llanowar Elves");
       await expect(elvesWindow.locator(".bf-window-words")).toHaveCount(0);
@@ -216,7 +216,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await snap(host, "4-note-chaplain-host");
     await host.mouse.move(960, 540);
 
-    // --- 3. Spec 0266 item 9: their names on their faces, no words ------------
+    // --- 3. Their names on their faces, no words ------------
     for (const page of [host, guest]) {
       for (const name of ["Mountain Mover", "Llanowar Elves"]) {
         const window = card(page, id[name]!).locator(".bf-window");
@@ -251,7 +251,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
 
-    // --- 4. Spec 0227 (S4 A): Doomskar foretold, its eye on the mark tile ----
+    // --- 4. Doomskar foretold, its eye on the mark tile ----
     const fanMark = (page: Page) =>
       page.locator('[data-fan-card] .bf-fan-mark[data-square="foretold"]');
     const doomskar = host.locator(

@@ -9,7 +9,7 @@ to main" ("Promote to latest" before spec 0146) succeeded, which only happens wh
 image was tested (a documentation-only run skips it). Then it tags that
 commit, whatever has been pushed since, with the notes from CHANGELOG.md.
 
-Spec 0146 ("Releases only"): publishing the release is what moves the
+("Releases only") publishing the release is what moves the
 image Unraid pulls. .github/workflows/release.yml, on the release, retags
 that commit's tested image (:<sha>) as :latest and :<version>; every green
 push to main moves only :main and :<sha>, never :latest. The job was named "Promote to latest" before.

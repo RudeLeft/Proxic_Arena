@@ -1,4 +1,4 @@
-// Spec 0284 (Phase 13 step 11, Decision 161, Canvas 84) -- the Deck Builder's
+// The owner's choice: the Deck Builder's
 // deck tabs, as Pat uses them: four decks open beside the page's title, the
 // gold dot on the ones Deck Depot does not have as they are, the + with every
 // deck that is put away, a change never lost by switching or closing, the

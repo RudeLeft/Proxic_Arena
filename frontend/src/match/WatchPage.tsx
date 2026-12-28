@@ -1,9 +1,9 @@
-// Spec 0047 (owner 2026-10-31) -- watching a game, from the lobby's Watch
+// The owner's choice: watching a game, from the lobby's Watch
 // button: /watch/<room>. The public table only -- both players'
 // battlefields, graveyards, exile, the stack, life and counts -- never a
 // hand's contents or a library; never asked anything.
 //
-// Spec 0067 (owner 2026-11-09) -- "Spectate", made whole: one loading
+// The owner's choice: "Spectate", made whole: one loading
 // screen (this page's swirl carries straight on into the table's); the end
 // of the game comes on the game's own socket, with who won (GameScreen's
 // slim card), never from a poll; a network hiccup is ridden out, not taken
@@ -38,10 +38,10 @@ export default function WatchPage() {
   const [match, setMatch] = useState<MatchView | null>(null);
   // The room has no game to spectate, and we had none on screen.
   const [none, setNone] = useState(false);
-  // Spec 0259 item 6: the address names no room at all.
+  // The address names no room at all.
   const [notFound, setNotFound] = useState(false);
   // Another room (Spectate another game): start afresh, while the new room
-  // is drawn (spec 0131: an effect did it a render later, so the last
+  // is drawn (an effect did it a render later, so the last
   // room's game was drawn once more under the new address).
   const [shownRoom, setShownRoom] = useState(roomId);
   if (shownRoom !== roomId) {
@@ -67,7 +67,7 @@ export default function WatchPage() {
         // "unknown": no answer (a hiccup) -- ask again next time.
       });
     look();
-    // P11-E15: not while the tab is hidden; at once when it is shown.
+    // Not while the tab is hidden; at once when it is shown.
     const stop = everyWhileShown(look, ROOM_LOOK_MS);
     return () => {
       cancelled = true;
@@ -75,7 +75,7 @@ export default function WatchPage() {
     };
   }, [roomId]);
 
-  // Spec 0122 -- the early game connection goes with the page: no game to
+  // The early game connection goes with the page: no game to
   // watch, or the page left before its table took it.
   useEffect(() => {
     if (none || notFound) endEarlyGame();

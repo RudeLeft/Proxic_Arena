@@ -1,5 +1,5 @@
 // The live counts: for every choice, how many picking it would leave (Windows
-// FacetIndex.context_counts; spec 0273).
+// FacetIndex.context_counts).
 
 import { and, andInto, forEachBit, popcount, type Bits } from "./bits";
 import type { CardIndex, Codes, ValueKind } from "./cardIndex";
@@ -36,7 +36,7 @@ export class Counts {
     private readonly lists: WordLists,
   ) {}
 
-  /** Spec 0292 -- how many cards, or printings, [q] finds. */
+  /** How many cards, or printings, [q] finds. */
   count(q: Criteria, cards: boolean): number {
     return this.counting.size(this.filters.filter(q), cards);
   }

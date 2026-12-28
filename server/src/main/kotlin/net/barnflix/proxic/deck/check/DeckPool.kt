@@ -6,8 +6,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.cards.cardKey
 import java.util.Locale
 
-// Spec 0275 (Phase 13 step 6) -- the engine's deck rules (spec 0021,
-// DeckRules) read once per version for the deck column's check: which
+// The engine's deck rules (DeckRules) read once per version for the deck column's check: which
 // cards the engine plays, the side deck each goes to, whether its printing
 // matters (and which printings it has), and how it uses a sideboard. The
 // same rules the search file's "playable" comes from, so the page and Put in
@@ -19,7 +18,7 @@ data class PoolCard(
     /** CONTRAPTIONS or ATTRACTIONS, as the engine reads it; null for the main deck. */
     val section: String?,
     val printingMatters: Boolean,
-    /** USES or COMPANION (spec 0215); null for neither. */
+    /** USES or COMPANION; null for neither. */
     val sideboard: String?,
     /** "EDITION NUMBER", the engine's own edition codes. */
     val printings: Set<String>,
@@ -34,7 +33,7 @@ class DeckPool(
     /** The card [name] names, by its front face's key; null when the engine does not play it. */
     fun card(name: String): PoolCard? = cards[cardKey(name)]
 
-    /** Spec 0024 -- a printing the engine has for [card]: any, unless its printing matters. */
+    /** A printing the engine has for [card]: any, unless its printing matters. */
     fun hasPrinting(
         card: PoolCard,
         set: String?,

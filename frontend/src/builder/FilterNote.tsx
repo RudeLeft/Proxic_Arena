@@ -1,4 +1,4 @@
-// Spec 0292 (Decision 169 Q6 A, Canvas 92) -- the note beside the Deck
+// The owner's choice: the note beside the Deck
 // Builder's filters: pointing at a filter, or reaching it with the Tab key,
 // shows what it does, at the column's right-hand edge. A press puts it away.
 // What wears `noted(...)` has a note; the innermost one speaks.

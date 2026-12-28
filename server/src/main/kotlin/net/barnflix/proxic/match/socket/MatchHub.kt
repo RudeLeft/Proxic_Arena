@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Who is watching which match — PHASE_06 §6.107-§6.109.
+// Who is watching which match.
 //
 // §6.109 is the rule that shapes this: one participant may have
 // several connections, and they remain ONE logical participant.
@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
 // than this.
 
 class MatchHub(
-    /** P11-D4 -- who may be sent deltas (ServerConfig: PROXIC_MATCH_DELTAS, PROXIC_SPECTATOR_DELTAS). */
+    /** Who may be sent deltas (ServerConfig: PROXIC_MATCH_DELTAS, PROXIC_SPECTATOR_DELTAS). */
     val deltas: DeltaSettings = DeltaSettings(),
 ) : DecisionAnnouncer {
     private val log = LoggerFactory.getLogger(MatchHub::class.java)
@@ -32,20 +32,20 @@ class MatchHub(
     val watchers = MatchWatchers()
 
     /**
-     * Spec 0047 — the people WATCHING a match, apart from its players.
+     * The people WATCHING a match, apart from its players.
      * Kept apart so nothing addressed to a player can reach one: they
      * are sent the public view and the steps, and nothing else.
      */
     val spectators = MatchWatchers()
 
-    /** Spec 0067 — each spectator's display name, for the players' "2 watching" list. */
+    /** Each spectator's display name, for the players' "2 watching" list. */
     val spectatorNames = ConcurrentHashMap<UUID, String>()
 
-    /** Spec 0067 — the endings told to spectators, kept for one who comes back late. */
+    /** The endings told to spectators, kept for one who comes back late. */
     val endings = SpectatorEndings(spectators)
 
     /**
-     * Spec 0120 -- the hard pause: players' connections opening and closing,
+     * The hard pause: players' connections opening and closing,
      * told to every page of the match and to the worker (MatchPauses.kt).
      */
     val pauses = MatchPauses({ matchId -> watchers.all(matchId) + spectators.all(matchId) })
@@ -59,9 +59,9 @@ class MatchHub(
         val connections = spectators.all(matchId)
         val memo = DiffMemo()
         connections.forEach { connection ->
-            // P11-D3 -- a board through the connection's history (BoardStream).
-            // P11-D4 -- or as a delta from the board this connection was last sent.
-            // P11-D6 -- into the connection's own queue: never waits on its socket.
+            // A board through the connection's history (BoardStream).
+            // Or as a delta from the board this connection was last sent.
+            // Into the connection's own queue: never waits on its socket.
             if (!connection.offer(Outgoing.Message(message, text, memo))) {
                 log.debug("match $matchId: a spectator connection is closing: not queued")
             }
@@ -75,11 +75,11 @@ class MatchHub(
         userId: UUID,
         message: JsonObject,
     ) {
-        // P11-D0 (test only): 0 while timing is off.
+        // (test only) 0 while timing is off.
         val start = MatchTiming.now()
         val text = lazy { message.toString() }
         val connections = watchers.of(matchId, userId)
-        // P11-D4 -- one diff per distinct base: two tabs usually share theirs.
+        // One diff per distinct base: two tabs usually share theirs.
         val memo = DiffMemo()
         connections.forEach { connection ->
             // A NEW Frame per connection. A Frame carries a
@@ -88,10 +88,10 @@ class MatchHub(
             // empty at every connection after the first. That is
             // not hypothetical: it shipped in the lobby hub and
             // presented as "the second player sees nothing".
-            // P11-D3 -- and a board goes through the connection's
+            // And a board goes through the connection's
             // history: each page is sent only the entries it lacks.
-            // P11-D4 -- and only what changed since its own last board.
-            // P11-D6 -- and into the connection's own queue, so neither the
+            // And only what changed since its own last board.
+            // And into the connection's own queue, so neither the
             // worker's pump nor the next connection waits on this one's socket.
             if (!connection.offer(Outgoing.Message(message, text, memo))) {
                 log.debug("match $matchId: a connection is closing: not queued")
@@ -132,7 +132,7 @@ class MatchHub(
         sendTo(matchId, userId, refusalMessage(decisionId, reason))
     }
 
-    // P11-D6 -- the message as made (and kept for a resume): its id and time kept.
+    // The message as made (and kept for a resume): its id and time kept.
     override suspend fun deliver(
         matchId: UUID,
         userId: UUID,

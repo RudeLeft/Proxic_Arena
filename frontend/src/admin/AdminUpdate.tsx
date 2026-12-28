@@ -1,4 +1,4 @@
-// The Admin page's "Update waiting" — spec 0056 (owner 2026-11-06); since
+// The Admin page's "Update waiting" (owner 2026-11-06); since
 // spec 0139 (review #13) the switch reads "Hold new games"; since spec 0146
 // ("Update coming", owner 2026-12-04) it also turns on by itself.
 //
@@ -61,8 +61,8 @@ export function UpdateWaitingPanel() {
   const games = state?.games ?? [];
   const rooms = state?.rooms ?? [];
   const headline = state ? updateHeadline(state) : null;
-  // Spec 0139 (review #13): "Hold new games", a switch with its explanation.
-  // Spec 0146: the hold also comes on by itself for a new release, and waits
+  // (review #13) "Hold new games", a switch with its explanation.
+  // The hold also comes on by itself for a new release, and waits
   // for rooms as well as games.
   return (
     <section className="pa-admin-panel">

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0112 -- Barter in Blood: the waiting line says what is being chosen
+// Barter in Blood: the waiting line says what is being chosen
 // and that you choose next; your window opens with what the first player
 // sacrificed. The real game screen, its socket replaced, handed the frames
 // the worker sent each seat in Lab games (check-sacrifice.py barter and
@@ -14,7 +14,7 @@
 //   noneFirst   Alice has no creature: only Bob is asked (120, 121), and his
 //               questions carry no `earlier`.
 //
-// F-0112-D: the waiting line from a real board and the server's `doing`;
+// The waiting line from a real board and the server's `doing`;
 // the sacrifice window with `earlier` shows the medallion, "WHO · CARD", the
 // sentence and the pictures above the question, and the board still answers
 // it (a real click on Bob's creature); without `earlier`, the window as today.
@@ -140,13 +140,13 @@ const open = (me: string) =>
 const waiting = (c: ParentNode) => ({
   word: c.querySelector(".gs-waiting .gs-waiting-name")?.textContent ?? null,
   sub: c.querySelector(".gs-waiting .gs-waiting-sub")?.textContent ?? null,
-  // Spec 0255: the whole line is the act button's hover note.
+  // The whole line is the act button's hover note.
   note: c.querySelector(".gs-waiting")?.getAttribute("data-hover-note-line") ?? null,
 });
 const sacrificeWindow = (c: ParentNode) =>
   c.querySelector<HTMLElement>('.gs-win[data-kind="choosePermanentsToSacrifice"]');
 
-describe("F-0112-D · the waiting line, from a real board and the server's word", () => {
+describe("the waiting line, from a real board and the server's word", () => {
   it("Bob waiting while Alice chooses: what she is choosing, and that he is next", () => {
     const B = ROUND.barter.seat2;
     const c = open("u-2");
@@ -161,7 +161,7 @@ describe("F-0112-D · the waiting line, from a real board and the server's word"
       note: "Choosing what to sacrifice",
     });
     // The catch-all word keeps its "for their {card}" -- the subject the
-    // server names (spec 0173: Barter in Blood resolving), never the stack's top.
+    // server names (Barter in Blood resolving), never the stack's top.
     const stack = (snap(B, 139)["state"] as { stack: { id: string; name: string }[] }).stack;
     const entry = stack.find((e) => e.name === "Barter in Blood")!;
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: entry.id });
@@ -172,7 +172,7 @@ describe("F-0112-D · the waiting line, from a real board and the server's word"
   });
 });
 
-describe("F-0112-D · Bob's window opens with what Alice sacrificed", () => {
+describe("Bob's window opens with what Alice sacrificed", () => {
   it("medallion, WHO · CARD, the sentence and both pictures, above his question; the board answers it", () => {
     const B = ROUND.barter.seat2;
     const c = open("u-2");

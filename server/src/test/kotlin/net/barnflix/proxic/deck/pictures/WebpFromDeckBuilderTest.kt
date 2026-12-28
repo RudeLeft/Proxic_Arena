@@ -20,10 +20,10 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Spec 0147 -- the Deck Builder's WebP card pictures: listed in the deck rules
- * (F-0147-A), accepted in a package and refused when broken (F-0147-B), kept
+ * The Deck Builder's WebP card pictures: listed in the deck rules
+ * , accepted in a package and refused when broken, kept
  * as their own close-up and never squeezed again, with a 384-wide table copy
- * (F-0147-C). (F-0147-D, the one-time pass, went with the pass in spec 0165.)
+ * . (the one-time pass, went with the pass in spec 0165.)
  *
  * Most of it runs with stand-ins (this PC has no `cwebp` or `dwebp`): a
  * decoder that hands back pixels of the size the file's header says, and an
@@ -113,10 +113,10 @@ class WebpFromDeckBuilderTest {
         height: Int = 1040,
     ) = File(dir, name).also { it.writeBytes(webpBytes(width, height)) }
 
-    // --- F-0147-B --------------------------------------------------------
+    // --- ------------------------------------------------------
 
     @Test
-    fun `F-0147-B a package with WebP card pictures passes the structural check`() {
+    fun `a package with WebP card pictures passes the structural check`() {
         val zip = File(dir, "Deck.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
             out.putNextEntry(ZipEntry("Deck.txt"))
@@ -137,14 +137,14 @@ class WebpFromDeckBuilderTest {
         val cards = PackageInspector.IMAGE_EXTENSIONS
         assertTrue(PackageInspector.isPictureIn("real_cards/", "real_cards/Mountain [DD1].webp", cards))
         val crops = PackageInspector.CROP_EXTENSIONS
-        // Spec 0161 (2026-12-07): a WebP art crop is accepted too (it was refused here).
+        // A WebP art crop is accepted too (it was refused here).
         assertTrue(PackageInspector.isPictureIn("art_crops/", "art_crops/Mountain [DD1].webp", crops))
         val printing = printingKeyOf("real_cards/Mountain [DD1-60].webp")
         assertEquals("mountain [dd1-60]", printing, "a printing's WebP is its printing")
     }
 
     @Test
-    fun `F-0147-B a WebP that does not decode, or claims an unreasonable size, is refused with today's words`() {
+    fun `a WebP that does not decode, or claims an unreasonable size, is refused with today's words`() {
         val broken = WebpDecoder { error("not a picture") }
         val store = ArtStore(File(dir, "data"), StandInEncoder(), broken)
         val undecodable = store.store(webpFile("bad.webp"), "real_cards/Lightning Bolt [LEA].webp")
@@ -163,10 +163,10 @@ class WebpFromDeckBuilderTest {
         )
     }
 
-    // --- F-0147-C --------------------------------------------------------
+    // --- ------------------------------------------------------
 
     @Test
-    fun `F-0147-C a WebP original is its own close-up, never squeezed again, and gets a 384-wide table copy`() {
+    fun `a WebP original is its own close-up, never squeezed again, and gets a 384-wide table copy`() {
         val encoder = StandInEncoder()
         val decoder = StandInDecoder()
         val store = ArtStore(File(dir, "data"), encoder, decoder)
@@ -192,15 +192,15 @@ class WebpFromDeckBuilderTest {
         assertTrue(decoder.read.isEmpty())
     }
 
-    // Spec 0165 (2026-12-07): "a PNG original is kept as a WebP" (spec 0161's
-    // amendment of F-0147-C) and F-0147-D (spec 0121's one-time pass reading a
+    // "a PNG original is kept as a WebP" (spec 0161's
+    // amendment of ) and (spec 0121's one-time pass reading a
     // WebP original) are gone with what they tested: a PNG is refused
-    // (WebpOnlyTest's F-0165-A), and the pass is removed.
+    // (WebpOnlyTest's ), and the pass is removed.
 
     // --- the real cwebp and dwebp (CI and the Docker stacks) -------------------
 
     @Test
-    fun `F-0147-B the real dwebp reads a real WebP, and the picture is served as sent`() {
+    fun `the real dwebp reads a real WebP, and the picture is served as sent`() {
         assumeTrue(
             CwebpEncoder.shared.available && DwebpDecoder.shared.available,
             "SKIPPED: cwebp and dwebp are not installed here (CI's server-tests job installs them)",

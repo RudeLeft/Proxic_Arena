@@ -71,7 +71,7 @@ export function withLeavers(
  * it, or null on the first one (nothing animates in from anywhere).
  */
 /**
- * Spec 0043 (owner 2026-10-31) -- the stack as it is drawn: the same trigger
+ * The owner's choice: the stack as it is drawn: the same trigger
  * many times over (nine Skirk Drill Sergeants' "may pay {2}{R}") is one card,
  * "×9" -- the object that resolves next leads, and the order stays Forge's.
  */
@@ -81,8 +81,8 @@ export function stackGroups(
   const groups: { entry: StackEntry; ids: string[]; things: string[] }[] = [];
   for (const entry of list) {
     const last = groups[groups.length - 1];
-    // Spec 0079 (Q3 B): a storm's copies aimed at the same thing, the same.
-    // Spec 0082: and the one of its batch being aimed now joins them.
+    // A storm's copies aimed at the same thing, the same.
+    // And the one of its batch being aimed now joins them.
     if (
       last &&
       (sameTrigger(last.entry, entry) ||

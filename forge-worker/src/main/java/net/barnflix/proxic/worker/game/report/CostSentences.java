@@ -14,7 +14,7 @@ public final class CostSentences {
     }
 
     /**
-     * Spec 0057, item 3 -- the button for a cost the player chooses to pay,
+     * The button for a cost the player chooses to pay,
      * from the question the worker itself wrote ("Sacrifice Elvish
      * Eulogist?" -> "Sacrifice"; "Pay 2 life? You have 20." -> "Pay 2 life").
      * The worker owns these questions, so reading them is not the page
@@ -26,7 +26,7 @@ public final class CostSentences {
         if (pay.find()) {
             return "Pay " + pay.group(1) + " " + pay.group(2);
         }
-        // Spec 0208 (Canvas 32 v2) -- "Exile the top ten cards of your library?": "Exile ten".
+        // "Exile the top ten cards of your library?": "Exile ten".
         Matcher top = Pattern.compile("^Exile the top (\\w+) cards of your library\\?").matcher(q);
         if (top.find()) {
             return "Exile " + top.group(1);
@@ -45,7 +45,7 @@ public final class CostSentences {
             "Roll", "Unattach", "Reveal", "Forage");
 
     /**
-     * Spec 0243 -- the engine's list of a cost's parts inside a sentence:
+     * The engine's list of a cost's parts inside a sentence:
      * "Pay 1 life, Sacrifice another creature" is "pay 1 life, sacrifice
      * another creature". Only the word that begins a part is lowered.
      */
@@ -62,7 +62,7 @@ public final class CostSentences {
             + "|Pay|Blight|Behold|Collect|Choose|Reveal|Gain|Draw|You|Have|Add|Promise|Any|Cast)\\b");
 
     /**
-     * Spec 0057, item 5 -- what discarding a card for its cycling, landcycling
+     * What discarding a card for its cycling, landcycling
      * or channel ability means, and what is lost: "Discard Forgotten Cave and
      * draw a card. You won't have it as a land."
      */
@@ -77,7 +77,7 @@ public final class CostSentences {
         }
         String lowered = PlainWords.lower(does);
         String line = lowered.equals(does)
-                // Spec 0113 (W1-244) -- "Then {effect}", no colon.
+                // "Then {effect}", no colon.
                 ? "Discard " + cardName + ". Then " + does
                 : "Discard " + cardName + " and " + lowered;
         return line + " " + lost;
@@ -87,7 +87,7 @@ public final class CostSentences {
     private static final Pattern BARE_X = Pattern.compile("(?<![{\\w])X(?![}\\w])");
 
     /**
-     * Spec 0058, item 3 -- an X the game has counted, filled in: "deal X
+     * An X the game has counted, filled in: "deal X
      * damage to target creature, where X is the number of Goblins on the
      * battlefield." with 3 becomes "deal 3 damage to target creature (3
      * Goblins on the battlefield)." -- or, {@code brief}, "(3 Goblins)".
@@ -115,7 +115,7 @@ public final class CostSentences {
     }
 
     /**
-     * Spec 0058, item 3 -- an effect after "then", as the discard line says
+     * An effect after "then", as the discard line says
      * it: "Gempalm Incinerator may deal 3 damage to target creature (3
      * Goblins)." becomes "deal 3 damage to a creature (3 Goblins)".
      */
@@ -138,7 +138,7 @@ public final class CostSentences {
     }
 
     /**
-     * Spec 0057, item 5 -- the title of the option that discards the card:
+     * The title of the option that discards the card:
      * "Cycle it instead", "Swampcycle it instead", "Channel instead".
      */
     public static String discardTitle(String way, String keyword) {
@@ -157,7 +157,7 @@ public final class CostSentences {
     }
 
     /**
-     * Spec 0061, item 5 -- what the mana paid for an ability is for, after
+     * What the mana paid for an ability is for, after
      * "Pay {R}": {"to cycle Forgotten Cave", "Then Forgotten Cave goes to
      * your graveyard and you draw a card."}. `way`: "cycling" (cycling and
      * landcycling), "equip", "foretell", or anything else; `effect` the ability's words
@@ -172,7 +172,7 @@ public final class CostSentences {
             String then = "Then " + card + " goes to your graveyard";
             if (!does.isEmpty()) {
                 String lowered = PlainWords.lower(does);
-                // Spec 0113 (W1-222) -- never "Then ... Then:".
+                // Never "Then ... Then:".
                 then = lowered.equals(does) ? card + " goes to your graveyard, then: " + does
                         : then + " and you " + lowered;
                 if (!then.endsWith(".")) {
@@ -186,7 +186,7 @@ public final class CostSentences {
         if ("equip".equals(way)) {
             return new String[] {"to equip a creature with " + card, null};
         }
-        // Spec 0258 item 19 -- "Pay {2} to foretell Saw It Coming".
+        // "Pay {2} to foretell Saw It Coming".
         if ("foretell".equals(way)) {
             return new String[] {"to foretell " + card, null};
         }
@@ -194,19 +194,19 @@ public final class CostSentences {
         String first = stop < 0 ? does : does.substring(0, stop + 1);
         String bare = first.endsWith(".") ? first.substring(0, first.length() - 1) : first;
         String lowered = PlainWords.lower(bare);
-        // Spec 0113 (W1-334) -- "You control target player ..." is no verb to follow "to": "to use Mindslaver".
+        // "You control target player ..." is no verb to follow "to": "to use Mindslaver".
         if (lowered.startsWith("you ")) {
             return new String[] {"to use " + card, does.isEmpty() ? null : does};
         }
         if (stop < 0 && !bare.isEmpty() && !lowered.equals(bare) && bare.length() <= 60) {
-            // Spec 0113 (W1-335) -- "to regenerate River Boa", never "... River Boa with River Boa".
+            // "to regenerate River Boa", never "... River Boa with River Boa".
             return new String[] {"to " + lowered + (lowered.contains(card) ? "" : " with " + card), null};
         }
         return new String[] {"for " + card + "'s ability", does.isEmpty() ? null : does};
     }
 
     /**
-     * Spec 0208 -- the engine's selection rules left inside a cost's words
+     * The engine's selection rules left inside a cost's words
      * ("Exile 1+ black cardwithTotalManaSymbols_Black_GE15 cards", "three
      * black FromTopGrave cards"): taken out, "1+" said as "one or more",
      * and the "card cards" they leave made one word. The question that pays

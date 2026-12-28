@@ -1,5 +1,5 @@
-// Specs 0185 and 0250 (Phase 12 Standard 6 items 7, 10 and 11; Decisions 50
-// D6 and 115) -- what cards do to a player, as rows on their plate, in a real game on the real server, played by
+// (Decisions 50
+// D6 and 115) what cards do to a player, as rows on their plate, in a real game on the real server, played by
 // real clicks (TEST-003):
 //
 //  - the host begins with Leyline of Sanctity: a "Can't be targeted" row on
@@ -11,7 +11,7 @@
 //    the host's page and "until RudeLeft's next turn" on the guest's;
 //  - a click on a row opens the player's list, with each card and how long.
 //
-// Dealt (spec 0098): the host holds the Leyline, Angel's Grace, Teferi's
+// Dealt: the host holds the Leyline, Angel's Grace, Teferi's
 // Protection and Plains; the guest Plains only. The deck is
 // protocol/fixtures/player-sigils-deck; locally:
 //
@@ -135,7 +135,7 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
       // heart is first seen on the guest's turn -- and the guest, its land
       // played, passes on its own ("Nothing to play") well inside the ~3 s
       // the two notes take. Waiting for a later round missed the whole turn
-      // (CI, specs 0189/0190: "heartOnGuestsTurn":false, the game to turn 108).
+      // (CI, "heartOnGuestsTurn":false, the game to turn 108).
       // No extra screenshot before the notes (the turn is short): the guest's
       // note shot, taken this same round, is saved as shot 5 too.
       let heartShotDue = false;
@@ -250,7 +250,7 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         const empty = (await stackCount(page)) === 0;
         if (main && empty) {
           const land = lit(page, /^Plains/);
-          // Spec 0276: Angel's Grace's lock lasts until end of turn, so it is cast with
+          // Angel's Grace's lock lasts until end of turn, so it is cast with
           // the turn's land still in hand, and the host then holds its move (no land, no
           // pass) until both pages have shown the lock. Cast with nothing left to play
           // (CI 51548192570: Main 2 of turn 2, its land already played), the page passed

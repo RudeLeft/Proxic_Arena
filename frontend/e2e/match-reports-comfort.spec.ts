@@ -1,4 +1,4 @@
-// Reports and comfort, in a real game -- spec 0103 (F-0103-G), AGENTS TEST-012.
+// Reports and comfort, in a real game -- spec 0103, AGENTS TEST-012.
 //
 // 1. The guest cracks Flooded Strand (an Island comes out). On the host's
 //    page the report window offers its replay: the host REALLY presses R
@@ -10,10 +10,10 @@
 //    which order: Consider to be drawn first, then Swamp. The host REALLY
 //    points at its Library tile: the two slide out, numbered (1 Consider, 2
 //    Swamp). The guest's page has no such cards anywhere in its DOM, before
-//    or while pointing at the host's Library tile (item 4, F-0103-D2 (5)).
+//    or while pointing at the host's Library tile (item 4, (5)).
 //    The host's plate counts its spell (item 5).
 // 3. The host REALLY clicks the gear and the "Bigger text" switch: kept in
-//    the browser, the life total as large as before (item 6; spec 0288).
+//    the browser, the life total as large as before.
 //
 // 4. Items 1 and 2 as spec 0109 item 13 left them (owner 2026-11-20, canvas
 //    "13" A; the read-through removed): the guest's second fetch gathers the
@@ -23,7 +23,7 @@
 //    opens row 1 and REALLY clicks its picture: all but the guest's Island
 //    dims; a click on the picture again brings the table back.
 //
-// Dealt (spec 0098), so every moment comes on the first game. The deck is
+// Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/reports-comfort-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/reports-comfort-deck.zip" protocol/fixtures/reports-comfort-deck
@@ -55,12 +55,12 @@ import { motionOver, until } from "./waits";
 
 /** Brainstorm's put back (cards from the hand to the top) and its order: the host's steps. */
 const BRAINSTORM = '[data-kind="chooseEntitiesForEffect"], [data-kind="orderMoveToZoneList"]';
-/** Brainstorm's put-back window (spec 0264 item 3). */
+/** Brainstorm's put-back window. */
 const PUT_BACK = '.gs-win[data-kind="chooseEntitiesForEffect"]';
 const pkg = join(process.cwd(), "..", "Test Deck", "reports-comfort-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-// hitPoint, realClick and pointAt: match-helpers.ts (P11-B7: one copy).
+// hitPoint, realClick and pointAt: match-helpers.ts (one copy).
 
 /** The live table (not the replay's layer): every object drawn, and where. */
 const liveTable = (page: Page) =>
@@ -199,8 +199,8 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
       },
     });
 
-    // Every change of what is dimmed on the host's table, each frame (spec
-    // 0109: only a click on a picture may dim it).
+    // Every change of what is dimmed on the host's table, each frame
+    // (only a click on a picture may dim it).
     await host.evaluate(() => {
       const w = window as unknown as { __lit: string[][] };
       w.__lit = [];
@@ -274,7 +274,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         if (isHost && cracked && !replayed && (await offered.count()) > 0) {
           const foot = (await page.locator(".gs-reveal-foot").first().textContent()) ?? "";
           const said = (await page.locator(".gs-reveal").first().textContent()) ?? "";
-          // Spec 0254: the guest's "This turn" list, opened by its button as a player does.
+          // The guest's "This turn" list, opened by its button as a player does.
           await page.locator(".gs-seat-opponent .gs-thisturn").first().click();
           guestPlate = { rows: await page.locator(".gs-thisturn-row").allTextContents() };
           await page.keyboard.press("Escape");
@@ -320,7 +320,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           }
         }
 
-        // --- items 1 and 2 (spec 0109, item 13): pointing across the gathered
+        // --- items 1 and 2: pointing across the gathered
         // window dims nothing; a click on row 1's picture (the Strand's Island)
         // dims all but that Island; a click on it again brings the table back.
         const rows = page.locator(".gs-report-row");
@@ -338,7 +338,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             () => (window as unknown as { __lit: string[][] }).__lit.length,
           );
           const numbers = await page.locator(".gs-report-n").allTextContents();
-          // Spec 0191 (Decision 63, Canvas 19 B) -- the column as the game
+          // The owner's choice: the column as the game
           // draws it: its box, the GAME CHAT tab's, every card on the table
           // it covers now and what it covered at spec 0172's 340, no ×, no
           // corner picture; a shot of the page.
@@ -532,7 +532,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         const win = panel.locator(".gs-win").first();
         const kind = (await win.count()) > 0 ? await win.getAttribute("data-kind") : null;
         if (isHost && brainstormCast && kind === "orderMoveToZoneList") {
-          // Spec 0264 item 3 -- the order window: Consider first (1, the top
+          // The order window: Consider first (1, the top
           // card), then the other, then Done. (A numbered card clicked again
           // is taken back, so each is clicked once.)
           const tiles = win.locator("button.gs-win-tile:not(:disabled)");
@@ -564,7 +564,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             continue;
           }
         }
-        // Spec 0264 item 3 -- both picks held: the window's "Done with 2 cards" ends the put-back.
+        // Both picks held: the window's "Done with 2 cards" ends the put-back.
         const putWin = panel.locator(PUT_BACK);
         if (isHost && brainstormCast && putBack.length === 2 && !ordered) {
           const done = putWin
@@ -578,7 +578,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         }
         if (isHost && brainstormCast && putBack.length < 2 && !ordered) {
           const want = putBack.includes("Consider") ? /^Swamp/ : /^Consider/;
-          // Spec 0264 item 3 -- a hand card only while the put-back window asks: on the host's
+          // A hand card only while the put-back window asks: on the host's
           // own move (Brainstorm still on the stack) a choosable Consider is a CAST (CI 12872d7,
           // and CI be1837d6: Consider cast, then Swamp the only pick, "1 of 2" for good). Read
           // with allTextContents, which does not wait while no window is open.
@@ -652,7 +652,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          // Spec 0266 item 7: while a spell is still arriving on the stack the act button waits
+          // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (Pat's Opt was cast over Brainstorm there).
           if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
@@ -768,24 +768,24 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     );
     expect(known!["plateList"]).toContain("Spells cast");
 
-    // Item 6: kept in the browser. The life total is 48 on the screen either way (spec 0288); the
+    // Item 6: kept in the browser. The life total is 48 on the screen either way; the
     // sizes that grow are measured in match-given.spec.ts.
     expect(bigger, "the host turned Bigger text on").not.toBeNull();
     expect(bigger!["stored"]).toBe("on");
     expect(bigger!["on"]).toBe(bigger!["off"]);
 
-    // Items 1 and 2 (spec 0109, item 13 changed the claim: a click, not
+    // Items 1 and 2 (item 13 changed the claim: a click, not
     // pointing; no read-through): numbered oldest first; pointing across the
     // window never dimmed the table; a click on row 1's picture keeps only the
     // guest's Island bright, everything else at the split-second dim; a
     // second click brings the table back.
     expect(pointed, "the host's window gathered the two fetches").not.toBeNull();
-    // Spec 0191 (Decision 63): 440 wide at 1920x1080, no ×, no corner picture.
+    // The owner's choice: 440 wide at 1920x1080, no ×, no corner picture.
     expect(column0191).not.toBeNull();
     expect(column0191!.col.right - column0191!.col.left).toBeCloseTo(440, 0);
     expect(column0191!.x).toBe(0);
     expect(column0191!.rowPics).toBe(0);
-    // Spec 0172 (Decision 30): the newest open at the top, the older folded under it.
+    // The owner's choice: the newest open at the top, the older folded under it.
     expect(pointed!["numbers"]).toEqual(["2", "1"]);
     const pointedOnly = pointed!["pointedOnly"] as string[][];
     expect(

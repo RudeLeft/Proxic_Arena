@@ -1,4 +1,4 @@
-// Spec 0168 F-0168-A, the gate of AGENTS.md UI-008 -- every player picture
+// The gate of AGENTS.md UI-008 -- every player picture
 // and deck icon, anywhere in the frontend, is one of the five standard sizes
 // (pictureSizes.ts): XS 28, S 40, M 56, L 80, XL 120, the picture itself.
 //
@@ -13,7 +13,7 @@
 //   in sizes it from --pa-picture-* (or fills its box: 100%, auto);
 // - every edge, border or ring is OUTSIDE the picture's standard size
 //   (owner 2026-12-07, "the edge should always be on the outside").
-// Since spec 0020 the sizes had been pinned for five pages only (F-0020-A).
+// The sizes had been pinned for five pages only.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -97,7 +97,7 @@ function attribute(tag: string, attr: string): string | null {
 }
 
 /**
- * Spec 0262 (B-12) -- every class that draws a face or a deck icon: what
+ * Every class that draws a face or a deck icon: what
  * <Avatar> and <DeckIcon> draw (avatars.tsx, deckIcons.tsx), the element each
  * sits in alone (`<span className="gs-life-face"><Avatar .../></span>`), and
  * the face <img>s drawn by hand.
@@ -253,7 +253,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
 
   // The rules that size a picture, the ring round it or its own box. A
   // container of many (the avatar picker's scrolling grid) is not a picture.
-  // Spec 0262 (deep dive 6 B-12): also found by what draws them -- the classes
+  // Also found by what draws them -- the classes
   // <Avatar> and <DeckIcon> draw, the box each sits in alone, and the face
   // <img>s drawn without them (above) -- so a face under any other name is held.
   const PICTURE_SELECTOR = /(avatar|deck-icon|stack-by|-face\b|portrait|seat-empty)/;
@@ -307,7 +307,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     },
   );
 
-  // The owner, 2026-12-07 (spec 0168): "the edge should always be on the
+  // The owner, 2026-12-07: "the edge should always be on the
   // outside". Every element box is border-box here (styles.css `*`), so a
   // picture's own box with a border or padding inside its width or height
   // shrinks the picture: such a rule must be content-box, add the edge to
@@ -384,22 +384,22 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
   });
 });
 
-// Spec 0262 (Phase 12 Decision 128 S2 A; deep dive 6 B-12) -- every small icon
+// The owner's choice: every small icon
 // outside UI-008 is on one scale, 16, 20, 24, 28 or 40 px: an <svg> sized in
 // code, an icon component's size, and a stylesheet rule sizing an icon (an svg
 // or img, or a class that names one: -mark, -eye, -icon, -sign, -tick, -medal,
 // -pic, -pause, -badge, -tile). Faces and deck icons are UI-008's above; mana
-// symbols are words (Decision 128 S5 A) and follow the text; the act coin's
-// picture is sized by its ring (Decision 122).
-describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
+// symbols are words (the owner's choice) and follow the text; the act coin's
+// picture is sized by its ring (the owner's choice).
+describe("small icons on one scale", () => {
   const ICON_SIZES = [16, 20, 24, 28, 40];
   const SMALL = 40;
   const ICON =
-    // Spec 0267 item 12 (B-06): a picture's own class -ticket and -cup too.
+    // A picture's own class -ticket and -cup too.
     /(?:^|[\s>+~])(?:svg|img)$|\.[\w-]+-(?:mark|eye|icon|sign|tick|medal|pic|pause|badge|tile|ticket|cup)$/;
   const MANA = /^\.(?:gs-mana-n|gs-win-colour) img$/;
   // The act coin's picture is its ring's inside less its clearance (46 - 2 x 3 - 2 x 3,
-  // Decision 122: "each inside its circle"), not an icon size.
+  // the owner's choice: "each inside its circle"), not an icon size.
   const COIN = /^\.gs-coin-pic$/;
   const off = (n: number) => n <= SMALL && !ICON_SIZES.includes(n);
 
@@ -436,7 +436,7 @@ describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
       for (const m of file.text.matchAll(/<(\w*Icon|Hourglass)\b[^>]*\ssize=\{(\d+)\}/g)) {
         if (off(Number(m[2]))) found.push(`${file.name}: <${m[1]} size={${m[2]}}>`);
       }
-      // Spec 0267 item 12 (B-06) -- an <img> sized in code (the Hall's trophy cups).
+      // An <img> sized in code (the Hall's trophy cups).
       for (const tag of tags(file.text, "img")) {
         const w = /\swidth=\{(\d+)\}/.exec(tag)?.[1];
         const h = /\sheight=\{(\d+)\}/.exec(tag)?.[1];

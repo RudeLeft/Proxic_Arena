@@ -1,5 +1,4 @@
-// Spec 0238 (Phase 12 Decision 103, deep dive 3 B2, B11 and B14; AGENTS UI-018)
-// -- every movement on the game screen obeys the player's reduced-motion
+// The owner's choice (AGENTS UI-018): every movement on the game screen obeys the player's reduced-motion
 // setting, and one helper reads it (frontend/src/battlefield/motion/reducedMotion.ts).
 //
 // Fails the build when:
@@ -88,7 +87,7 @@ export const ALLOW_CODE = [
     ["playerMarks.tsx", "DungeonMap", 2, "`step` is set only past its reducedMotion() guard"],
     ["turnStart.tsx", "Rolling", 2, "`old` is set only when reducedMotion() is false"],
     ["turnStart.tsx", "TurnSweep", 1, "`sweeping` is set only when reducedMotion() is false"],
-    // Spec 0306 -- the Board's own movements, each called by it only past its `!still` guard.
+    // The Board's own movements, each called by it only past its `!still` guard.
     ["drawn.ts", "glide", 1, "Board.tsx plays a board's changes only past its `!still` guard"],
     ["drawn.ts", "tickBadge", 2, "Board.tsx ticks only past its `!still` guard"],
     ["drawn.ts", "tickMany", 2, "playStack.ts ticks only past its `!still` guard"],

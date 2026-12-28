@@ -46,7 +46,7 @@ export interface SkippedSection {
 export interface ReadList {
   /** From a "// Name" first line. */
   name: string | null;
-  /** Spec 0292 -- from "// Name (modern)". */
+  /** From "// Name (modern)". */
   format: DeckFormat | null;
   lines: ListLine[];
   notFound: MissingLine[];
@@ -159,8 +159,8 @@ export interface PlacedLine {
 }
 
 /**
- * The downloaded file (Decision 154 Q4 A): a "// Name" line, with the deck's
- * format in brackets as the Windows app wrote it (spec 0292), then Deck and
+ * The downloaded file (the owner's choice): a "// Name" line, with the deck's
+ * format in brackets as the Windows app wrote it, then Deck and
  * each line's printing, then Sideboard, Attractions and Contraptions when the
  * deck has them. Cards brought with the deck are not lines, so not written.
  */
@@ -182,7 +182,7 @@ const textOf = (value: unknown) => (typeof value === "string" ? value : "");
 const listOf = (joined: unknown) => textOf(joined).split(",").filter(Boolean);
 
 /**
- * Spec 0287 (Decision 164 Q5 A) -- the .json download, for other programs:
+ * The owner's choice: the .json download, for other programs:
  * the Windows app's Export JSON (mtgdb/ui/deck_files.py), name for name. Each
  * card is its printing's facts, then everything the card list keeps of it.
  */

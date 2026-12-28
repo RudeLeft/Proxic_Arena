@@ -1,4 +1,4 @@
-// Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- every shadow, time and
+// The owner's choice (AGENTS UI-015): every shadow, time and
 // easing curve in the battlefield's style sheets is a name from ONE list,
 // frontend/src/battlefield/look/look-tokens.css.
 //
@@ -16,7 +16,7 @@
 // card's height `--card-h`, a pointer or merge colour) stays in its rule -- a token
 // on :root is worked out at the root, where that variable does not exist.
 //
-// Spec 0226 (Phase 12 Decisions 98 S2 A and 99) -- and every spacing, corner radius,
+// (Phase 12 Decisions 98 S2 A and 99) and every spacing, corner radius,
 // opacity, font weight, line height and border width, each named by its value:
 //
 //   - a px length other than zero in a padding, margin or gap: `var(--space-8)`
@@ -43,20 +43,20 @@
 // `--o-60: 0.6`); and every name is used by a sheet or a .tsx (a list of unused names
 // drifts).
 //
-// Spec 0235 (Phase 12 Decision 99) -- and every time, easing curve, shadow, opacity and
+// The owner's choice: and every time, easing curve, shadow, opacity and
 // distance the battlefield's CODE hands the browser (`.animate()` keyframes and options,
 // inline styles, the motion tables) is a name from the same list, read through its
 // TypeScript mirror `lookValues.ts`, which this gate WRITES (`--write-mirror`) and reads
 // back on every run. The rules, the exceptions and the bite check (`--dir <old tree>`)
 // are with the code pass below.
 //
-// Spec 0238 -- the page sheets' rules for the game's chat and the Belt mark are read
+// The page sheets' rules for the game's chat and the Belt mark are read
 // too (game-scope.mjs): what they write today is counted in page-looks.json, a new value
 // fails. An opacity may be a percentage (`opacity: 60%`). Not a family, so not read: a
 // place (top, left, translate), a letter spacing, an outline's offset; an unpaced
 // movement in a sheet (motion.test.ts holds the code's).
 //
-// Spec 0259 item 2 and its leftover, built in spec 0260 part 2 (Decision 125) -- the page sheets (shell/*.css,
+// Spec 0259 item 2 and its leftover, built in spec 0260 part 2 (the owner's choice) -- the page sheets (shell/*.css,
 // the sheets app.css brings in, report.css, styles.css) are read whole for two families, gated, no longer counted: every
 // corner radius (`pageCornerFaults`) and every spacing (`pageSpacingFaults`) is a name from
 // the list, and a name only a page sheet uses is used.
@@ -99,7 +99,7 @@ const DROP = /drop-shadow\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g;
 const TIME = /(?<![\w.-])(\d*\.?\d+)(ms|s)(?![\w-])/g;
 const CURVE = /\b(?:cubic-bezier|steps)\(/g;
 
-// Spec 0226: the families named by their value.
+// The families named by their value.
 const SPACE_PROP =
     /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?$|^(?:gap|row-gap|column-gap)$/;
 const RADIUS_PROP = /^border(?:-(?:top|bottom)-(?:left|right)|-(?:start|end)-(?:start|end))?-radius$/;
@@ -231,7 +231,7 @@ export function sheetFaults(text, tokens) {
     return faults;
 }
 
-// Spec 0226: an inline style object in a game .tsx file -- the same families, in their
+// An inline style object in a game .tsx file -- the same families, in their
 // React spelling. A number or a string with a length; zero, "auto", a var() and a
 // calc() on the card's size pass.
 const TSX_PROP = new RegExp(
@@ -268,7 +268,7 @@ export function listFaults(tokens, sheets, codeTexts = []) {
     for (const [name, value] of tokens) {
         if (!new RegExp(`^--(?:${FAMILY})-[\\w-]+$|^--gs-window-shadow$`).test(name))
             faults.push(`${name}: not a look token name`);
-        // One value, one name -- within a family (spec 0226): an 8px gap and an 8px
+        // One value, one name -- within a family: an 8px gap and an 8px
         // corner are two meanings. Spec 0223's five families are one family here.
         const family = /^--(space|radius|o|weight|lh|border)-/.exec(name)?.[1] ?? "0223";
         const key = family + " " + value.replace(/\s*([(),/])\s*/g, "$1");
@@ -285,7 +285,7 @@ export function listFaults(tokens, sheets, codeTexts = []) {
             faults.push(`${name}: zero is written as 0ms, not named`);
     }
     const all = sheets.join("\n");
-    // Spec 0235: a name the game's code reads through the mirror (`T[450]`, `EASE.glide`) is used.
+    // A name the game's code reads through the mirror (`T[450]`, `EASE.glide`) is used.
     const code = codeTexts.join("\n");
     for (const name of tokens.keys())
         if (
@@ -322,7 +322,7 @@ function tsxIn(dir) {
     return codeIn(dir).filter((f) => f.name.endsWith(".tsx"));
 }
 
-/** Spec 0235: the game's .ts and .tsx files under the battlefield -- not the tests, the dev
+/** The game's .ts and .tsx files under the battlefield -- not the tests, the dev
  * pages (Dev*Page.tsx, catalog/), the type declarations, the mirror itself (lookValues.ts) or
  * the tests' sheet reader (lookTokens.ts). */
 function codeIn(dir) {
@@ -340,7 +340,7 @@ function codeIn(dir) {
     return out;
 }
 
-// ---- Spec 0235 (Phase 12 Decision 99): the looks written in the code -------------------
+// ---- Spec 0235 (the owner's choice): the looks written in the code -------------------
 //
 // The list's TypeScript mirror, frontend/src/battlefield/look/lookValues.ts, is WRITTEN from
 // look-tokens.css by this script (`--write-mirror`) and checked against it on every run, so
@@ -754,7 +754,7 @@ export function tsFaults(text) {
     }
     for (const m of code.matchAll(new RegExp(String.raw`\bcubicBezier\(\s*-?${TS_NUM}`, "g")))
         add(m.index, `cubicBezier(<numbers>) -- read the curve: curveOf(EASE....) ${FROM}`);
-    // Spec 0267 item 11 (B-05) -- a speed curve written by hand ("const easeIO = (p) => ...",
+    // A speed curve written by hand ("const easeIO = (p) => ...",
     // "function ease(t) {...}"): read it from the list, curveOf(EASE....).
     for (const m of code.matchAll(/\b(?:function\s+(ease\w*)\s*\(|(?:const|let)\s+(ease\w*)\s*(?::[^=;]+)?=(?!\s*curveOf\())/g))
         add(m.index, `${m[1] ?? m[2]} -- a curve written by hand: read it, curveOf(EASE....) ${FROM}`);
@@ -809,7 +809,7 @@ export function check(dir = BATTLEFIELD) {
     for (const s of tsx)
         for (const f of tsxFaults(s.text))
             out.push(`frontend/src/battlefield/${s.name}:${f.line}: ${f.what}`);
-    // Spec 0235: every .ts/.tsx -- the code-written looks -- and the mirror.
+    // Every .ts/.tsx -- the code-written looks -- and the mirror.
     const code = codeIn(dir);
     for (const s of code)
         for (const f of tsFaults(s.text))
@@ -837,7 +837,7 @@ export function check(dir = BATTLEFIELD) {
     return out;
 }
 
-/** Spec 0238: the faults in the page sheets' rules for the game's pieces, past those counted. */
+/** The faults in the page sheets' rules for the game's pieces, past those counted. */
 export function pageFaults() {
     const tokens = tokensOf(readFileSync(gameFile(BATTLEFIELD, LIST_NAME), "utf8"));
     const page = gameSheets(root).flatMap((s) =>
@@ -849,7 +849,7 @@ export function pageFaults() {
 }
 
 /**
- * Spec 0259 item 2 (Canvas 57 S9 A) and its leftover in spec 0260 part 2: every corner radius and
+ * Spec 0259 item 2 and its leftover in spec 0260 part 2: every corner radius and
  * every spacing in the page sheets is named from the list -- gated, no longer
  * counted. The other families on the pages are still those counted for the game's
  * pieces ([pageFaults]).
@@ -865,7 +865,7 @@ function pageFamilyFaults(sheets, family) {
 export const pageCornerFaults = (sheets = pageSheets(root)) => pageFamilyFaults(sheets, /radius/);
 export const pageSpacingFaults = (sheets = pageSheets(root)) => pageFamilyFaults(sheets, /--space-/);
 
-/** Spec 0235: write lookValues.ts from the list. */
+/** Write lookValues.ts from the list. */
 function writeMirror(dir = BATTLEFIELD) {
     const tokens = tokensOf(readFileSync(gameFile(dir, LIST_NAME), "utf8"));
     const colours = colourKeys(readFileSync(gameFile(dir, "colours.ts"), "utf8"));
@@ -992,7 +992,7 @@ function selfTest() {
             "\n.z { line-height: var(--lh-1-2); border-width: var(--border-1-5b); }";
         expect(label, listFaults(t, [uses]).length > 0, true);
     }
-    // Spec 0226: inline style objects in a .tsx.
+    // Inline style objects in a .tsx.
     const cleanTsx = [
         "// a comment may say padding: 8 and fontWeight: 700",
         'const a = <text style={{ fontFamily: "var(--pa-card)", fontWeight: "var(--weight-700)" }} />;',
@@ -1011,7 +1011,7 @@ function selfTest() {
         ["<p style={{ lineHeight: 1.2 }} />", "a raw line height"],
     ];
     for (const [text, label] of plantedTsx) expect(label, tsxFaults(text).length > 0, true);
-    // Spec 0235: the looks written in the code.
+    // The looks written in the code.
     const cleanTs = [
         "// a comment may say paced(450), duration: 300 and cubic-bezier(0, 0, 1, 1)",
         "/* opacity: 0.5 and drop-shadow(0 0 8px red) in a comment */",
@@ -1076,7 +1076,7 @@ function selfTest() {
         ['const f = [{ transform: "translateX(-50%) translateY(-40px) scale(0.5)" }];', "a distance beside a share"],
     ];
     for (const [text, label] of plantedTs) expect(label, tsFaults(text).length > 0, true);
-    // Spec 0235: the mirror is the list, and the code reads only names the list has.
+    // The mirror is the list, and the code reads only names the list has.
     const colours = new Map([
         ["gold", "gold"],
         ["black", "black"],
@@ -1116,12 +1116,12 @@ function selfTest() {
         listFaults(withT300, [clean], ["const x = paced(T[3000])"]).some((f) => f.startsWith("--t-300 ")),
         true,
     );
-    // Spec 0238: a percentage is an opacity too; the game's rules in the page sheets are read.
+    // A percentage is an opacity too; the game's rules in the page sheets are read.
     expect("opacity: 60%", familyFaults("opacity", "60%").length, 1);
     expect("opacity: 100%", familyFaults("opacity", "100%").length, 0);
     scopeSelfTest();
     expect("the page sheets' game rules", pageFaults().join("\n"), "");
-    // Spec 0259 item 2: a raw corner on a page is caught; a named one passes.
+    // A raw corner on a page is caught; a named one passes.
     const page = (text) => pageCornerFaults([{ file: "page.css", text }]).length;
     expect("a page's raw corner", page(".pa-x { border-radius: 10px; }"), 1);
     expect("a page's raw round corner", page(".pa-x { border-radius: 50%; }"), 1);
@@ -1158,7 +1158,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     else runRepo();
 }
 
-/** Spec 0235: a code fault's family, for the count (the bite check reads it). */
+/** A code fault's family, for the count (the bite check reads it). */
 function familyOf(fault) {
     const what = fault.slice(fault.indexOf(": ", fault.indexOf(".ts")) + 2);
     if (!/from lookValues\.ts/.test(what)) return null;

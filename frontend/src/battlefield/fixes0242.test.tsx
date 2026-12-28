@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 
-// Spec 0242 (Phase 12 Decision 105) -- Canvas 44's picks on the game screen.
+// The owner's choice: Canvas 44's picks on the game screen.
 //
-// F-0242-A  the plate's name and the line under it: the connection's pill
+// the plate's name and the line under it: the connection's pill
 //           stands where this turn's counts stood (the measured half, nothing
 //           overlapping, is e2e/plate-lines.spec.ts).
-// F-0242-B  "Concede this game?" and Abandon in the shared window: Escape,
+// "Concede this game?" and Abandon in the shared window: Escape,
 //           Enter and the gold button keep playing; it says who wins.
-// F-0242-C  the last old buttons wear the game's button look; the open pile
+// the last old buttons wear the game's button look; the open pile
 //           tab is softly tinted.
-// F-0242-D  Rainbow Dash's coolness: "60%" in its row, what it
+// Rainbow Dash's coolness: "60%" in its row, what it
 //           means in the list, on either player's plate; gone at 0.
-// F-0242-E  Opposition Agent's two sentences as the window says them.
+// Opposition Agent's two sentences as the window says them.
 // (S4's quiet words: look.test.ts. The worker's half: ActionReportsTest,
 // scripts/lab/check-worked-cards.py opposition-agent*, rainbow-dash*.)
 
@@ -61,7 +61,7 @@ function draw(id: string, state?: string): HTMLElement {
 }
 const plate = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-seat-opponent .gs-seat-who")!;
 
-describe("F-0242-A · the name and the line under it", () => {
+describe("the name and the line under it", () => {
   it("this turn's counts, and while the game is paused the pill in their place", () => {
     const lines = (state?: string) =>
       [...plate(draw("plate-name", state)).children].map((e) => e.classList[0]);
@@ -82,7 +82,7 @@ function Under({ log }: { log: string[] }) {
   return null;
 }
 
-describe("F-0242-B · conceding and abandoning ask in the shared window", () => {
+describe("conceding and abandoning ask in the shared window", () => {
   const open = (what: "concede" | "abandon", busy = false, opponent: string | null = "Pat") => {
     const log: string[] = [];
     const c = render(
@@ -138,7 +138,7 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
   });
 });
 
-describe("F-0242-C · the last old buttons", () => {
+describe("the last old buttons", () => {
   it("the pile tabs: the game's button, the open one tinted and never solid gold", () => {
     const tabs = [...draw("win-zone-viewer").querySelectorAll<HTMLElement>(".gs-ztray-tab")];
     expect(tabs.length).toBeGreaterThan(1);
@@ -156,7 +156,7 @@ describe("F-0242-C · the last old buttons", () => {
   });
 });
 
-describe("F-0242-D · Rainbow Dash's coolness", () => {
+describe("Rainbow Dash's coolness", () => {
   const plateOf = (coolness: number | undefined, side: "viewer" | "opponent") =>
     render(
       <TestPlate player={player(side === "viewer" ? 1 : 2, { coolness })} side={side} />,
@@ -181,7 +181,7 @@ describe("F-0242-D · Rainbow Dash's coolness", () => {
   });
 });
 
-describe("F-0242-E · a search another player controls", () => {
+describe("a search another player controls", () => {
   it("the window's title names the player, so the sentence starts after it", () => {
     expect(
       saidWithoutWho(
@@ -200,10 +200,10 @@ describe("F-0242-E · a search another player controls", () => {
   });
 });
 
-// Spec 0262 (Decision 128 S1 A; deep dive 6 B-02) -- the six buttons that were
+// The owner's choice: the six buttons that were
 // left out join the one button set: the second button (outlined), the main
 // button, and one soft tint for "this one is on".
-describe("F-0262-B · six buttons join the one button set", () => {
+describe("six buttons join the one button set", () => {
   const set = (b: Element) => b.classList.contains("gs-win-btn");
   const main = (b: Element) => b.classList.contains("gs-win-btn-main");
 

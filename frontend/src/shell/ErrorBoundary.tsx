@@ -1,4 +1,4 @@
-// Error boundary — PHASE_01 §1.109 ("Add error boundary").
+// Error boundary ("Add error boundary").
 //
 // Without one, a render error in any component unmounts the entire
 // React tree and the user gets a WHITE PAGE. There is no message, no

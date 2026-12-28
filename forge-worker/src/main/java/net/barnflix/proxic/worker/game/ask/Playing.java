@@ -37,12 +37,12 @@ final class Playing {
      */
     private static final int MAX_PRIORITY_WINDOWS = 50_000;
 
-    /** §6.189 — what was tried at the current state and achieved nothing. */
+    /** What was tried at the current state and achieved nothing. */
     private final java.util.Set<String> declined = new java.util.HashSet<>();
 
     private String lastSignature = "";
     private String lastOffered;
-    /** Spec 0243 -- the ability the player last began. */
+    /** The ability the player last began. */
     private SpellAbility lastBegun;
     /** The gate's count of player "no"s when lastOffered was chosen. */
     private long passesWhenOffered;
@@ -58,7 +58,7 @@ final class Playing {
         if (seat.priorityWindows.incrementAndGet() == 1) {
             seat.host.markRunning();
         }
-        // §6.189 — THE WORKER'S OWN LOOP GUARD.
+        // THE WORKER'S OWN LOOP GUARD.
         //
         // Phase 0A added that section because Forge's safety valve
         // is AI-only: PhaseHandler's priority loop ends with
@@ -76,7 +76,7 @@ final class Playing {
             throw new IllegalStateException("priority loop guard tripped");
         }
 
-        // §6.189 — AND NOT THE ONES THAT JUST FAILED.
+        // AND NOT THE ONES THAT JUST FAILED.
         //
         // "The adapter must never offer an action it cannot
         // perform, and never fail to perform one it offered."
@@ -107,7 +107,7 @@ final class Playing {
             lastSignature = signature;
             declined.clear();
         } else if (lastOffered != null && seat.host.gate().playerPasses() == passesWhenOffered) {
-            // Spec 0042: only an action that went nowhere WITHOUT the
+            // Only an action that went nowhere WITHOUT the
             // player backing out. Cancel on its target or its payment
             // also leaves the game unchanged, and that card stays on
             // offer: they may cast it again at once.
@@ -115,7 +115,7 @@ final class Playing {
             seat.host.noteDeclinedAction();
         }
         lastOffered = null;
-        // Spec 0243 -- what was begun and backed out of still holds the targets
+        // What was begun and backed out of still holds the targets
         // it was given, and Forge counts a target already chosen as no
         // candidate (TargetRestrictions#hasCandidates): with a single creature
         // to target, the ability was "nothing it can target" after one Cancel.
@@ -124,15 +124,15 @@ final class Playing {
         }
         lastBegun = null;
 
-        // §6.50 — THE OPTIONS COME FROM FORGE. Not from card type,
+        // THE OPTIONS COME FROM FORGE. Not from card type,
         // not from zone, not from mana cost, not from card text.
         // Whatever Forge says is playable right now is what the
         // player may do; nothing here reorders it, and the only
         // filter is Forge's own (below).
         java.util.LinkedHashMap<String, SpellAbility> byId = new java.util.LinkedHashMap<>();
-        // Spec 0108, item 11 -- left out for want of a target, by ability id.
+        // Left out for want of a target, by ability id.
         java.util.Map<Integer, SpellAbility> noTarget = new java.util.HashMap<>();
-        // Spec 0087, Amendment 1 (FMT-003) -- and the other players' cards
+        // (FMT-003) and the other players' cards
         // this player may use where they lie (Gonti's, Hostage Taker's card
         // in the other player's exile): Forge's own list of cards activatable
         // outside the player's zones. getAllCards() is the player's own
@@ -143,7 +143,7 @@ final class Playing {
                 cards.add(alien);
             }
         }
-        // Spec 0236 (IGNORE) -- and the other players' permanents, and their
+        // (IGNORE) and the other players' permanents, and their
         // spells on the stack (Lightning Storm), with an ability this player may activate (CR 602.2: "any player may
         // activate", "that player may sacrifice a permanent to ignore this
         // effect"). Forge's script says who may; its canPlay decides.
@@ -155,7 +155,7 @@ final class Playing {
         }
         for (forge.game.card.Card card : cards) {
             for (SpellAbility sa : card.getAllPossibleAbilities(player, true)) {
-                // Owner decision 2026-10-20: do not offer what the RULES
+                // The owner's choice: do not offer what the RULES
                 // forbid right now. These are the two checks Forge itself
                 // makes the moment an action is chosen
                 // (PlaySpellAbility.playAbility), and refuses it on: "can't be
@@ -167,7 +167,7 @@ final class Playing {
                 if (!CanPay.allowedNow(sa, player)) {
                     continue;
                 }
-                // Spec 0108, item 11 -- nor what has nothing it could target:
+                // Nor what has nothing it could target:
                 // Forge's own answer (TargetRestrictions.hasCandidates), asked
                 // before the click, where its casting would roll it back
                 // without a word (Rebuke with nothing attacking). Charms and
@@ -176,7 +176,7 @@ final class Playing {
                     noTarget.put(sa.getId(), sa);
                     continue;
                 }
-                // §6.46 — TYPED ids, because card ids and
+                // TYPED ids, because card ids and
                 // stack-instance ids share a number space and a bare
                 // integer cannot say which it means. The index keeps
                 // two abilities of ONE card distinct, which is
@@ -198,7 +198,7 @@ final class Playing {
 
         // Whatever did not work at this exact state is dropped.
         byId.keySet().removeAll(declined);
-        // Spec 0107 -- "Change split", one per blocked trampler that can
+        // "Change split", one per blocked trampler that can
         // trample over, on the attacker's own turn at declare blockers: the
         // split is otherwise made for them at damage. Not a game action
         // (nothing goes to Forge), so it is offered beside Forge's.
@@ -209,18 +209,18 @@ final class Playing {
         if (byId.isEmpty() && splits.isEmpty()) {
             // Everything Forge offered has already failed here.
             // Passing is the honest answer and ends the window.
-            // Spec 0105: the pass that lets an unanswered top resolve rests first.
+            // The pass that lets an unanswered top resolve rests first.
             if (!seat.host.restBeforePass(seat.actedForSeat)) {
                 seat.costsPaid.showTheirStack();
             }
-            // Spec 0120 (G2) -- the game is paused (a player's connection
+            // The game is paused (a player's connection
             // dropped): the pass Arena makes for this seat waits for GO.
             seat.host.holdThePass();
             return null;
         }
 
-        // §7.61 B8 -- which of these Forge says cannot be paid right now,
-        // so the board can dim them (§7.54: dimmed, still clickable). Not a
+        // Which of these Forge says cannot be paid right now,
+        // so the board can dim them (dimmed, still clickable). Not a
         // filter: COST stays unscreened (see describe()), and choosing an
         // unpayable option still goes to Forge, which refuses it.
         java.util.Set<String> unpayable = new java.util.HashSet<>();
@@ -255,12 +255,12 @@ final class Playing {
             }
         }
         seat.host.questionFacts.offerCosts(costs);
-        // Spec 0057, item 5 -- a card in hand that can be played OR thrown
+        // A card in hand that can be played OR thrown
         // away for something (cycling, landcycling, channel): which option is
         // which, so the menu can make the play the main choice and mark the
         // one that discards the card.
         java.util.Map<String, com.google.gson.JsonObject> uses = seat.lines.usesFor(byId);
-        // Spec 0258 item 20 (Decision 125) -- casting it face down (morph,
+        // The owner's choice: casting it face down (morph,
         // disguise): said as a choice, never the reminder in brackets.
         byId.forEach((id, sa) -> {
             com.google.gson.JsonObject down = PlayLines.faceDownUse(sa);
@@ -286,7 +286,7 @@ final class Playing {
         }
         seat.host.questionFacts.offerUnavailable(why);
 
-        // Phase 9 W-16 -- the abilities of the player's permanents that are
+        // The abilities of the player's permanents that are
         // NOT offered now, each with why ("Needs 7 loyalty"), so the menu
         // can show them greyed. Words only: nothing here offers anything.
         java.util.Set<Integer> offeredAbilities = new java.util.HashSet<>();
@@ -306,14 +306,14 @@ final class Playing {
                 if (offeredLabels.contains(label)) {
                     continue;
                 }
-                // Spec 0108, item 11: one left out for want of a target says so.
+                // One left out for want of a target says so.
                 String reason = noTarget.containsKey(sa.getId())
                         ? WhyNot.noTarget(WhyNot.targetless(sa)) : WhyNot.ability(sa, card, player);
                 notNow.computeIfAbsent("card:" + card.getId(), k -> new java.util.ArrayList<>())
                         .add(new String[] {label, reason});
             }
         }
-        // Spec 0264 item 1 -- a spell left out for want of a target (Saw It
+        // A spell left out for want of a target (Saw It
         // Coming with nothing on the stack, in hand or foretold in exile) keeps
         // its place, greyed, with why in the card's own words ("No spell to
         // counter"), as Cryptic Command's mode does. A hand card with nothing
@@ -328,7 +328,7 @@ final class Playing {
             notNow.computeIfAbsent("card:" + card.getId(), k -> new java.util.ArrayList<>())
                     .add(new String[] {seat.lines.describe(sa), Modes.cantChooseWhy(step.getDescription(), true)});
         }
-        // Spec 0061, item 1 -- a card in hand whose ONLY options throw it away
+        // A card in hand whose ONLY options throw it away
         // (Forgotten Cave after the land drop: cycling alone): its play, greyed,
         // with why ("You've already played a land this turn"), so its menu says
         // what it can't do now. Words only, read off Forge's facts (WhyNot).
@@ -336,7 +336,7 @@ final class Playing {
                 notNow.computeIfAbsent(objectId, k -> new java.util.ArrayList<>()).add(0, row));
         seat.host.questionFacts.offerNotNow(notNow);
 
-        // PHASE_07 §7.53, AMENDMENT 13 -- a step this player does not stop
+        // A step this player does not stop
         // at, with nothing on the stack they could answer: passed for, as
         // MTG Arena does. Only ever a priority pass, and only with the
         // player's own settings; a seat without any is asked as before.
@@ -345,11 +345,11 @@ final class Playing {
             // Not asked: nothing set for this question may ride on the next.
             seat.host.questionFacts.offerUnavailable(java.util.Map.of());
             seat.host.questionFacts.offerNotNow(java.util.Map.of());
-            // Spec 0061, item 2 -- your own turn passed because nothing could
+            // Your own turn passed because nothing could
             // be played: its steps then move where the player can see them
-            // (a short pause at each). Spec 0097, item 2: said on the act
+            // (a short pause at each). Said on the act
             // button (the boards carry it, PriorityStops#passingFor), never
-            // as a grey notice. Spec 0124 (Q1 "Every step"): re-checked at
+            // as a grey notice. (Q1 "Every step") re-checked at
             // each such point; the boards are sent whenever it changed (on,
             // a fresh reason, or gone: something to play that is not a stop).
             if (seat.host.stops().passedTurn(seat.actedForSeat, player, player.getGame(),
@@ -358,32 +358,32 @@ final class Playing {
             }
             if (seat.host.stops().pausing(seat.actedForSeat, player, player.getGame())) {
                 long paused = Timing.now();
-                // Spec 0120 (G2, D10) -- held while the game is paused, then whole again.
+                // Held while the game is paused, then whole again.
                 seat.host.stepPause(PriorityStops.STEP_PAUSE_MS);
-                // P11-D0 (test only): a deliberate wait (spec 0061), not Forge deciding.
+                // (test only) a deliberate wait, not Forge deciding.
                 Timing.markAt("paced", paused, "why", "step", "dur", Timing.now() - paused);
             }
-            // Spec 0105 -- the stack always shows: when this pass lets the
+            // The stack always shows: when this pass lets the
             // top resolve and nobody was asked about it, it rests there first
             // (StackRests), every board marking it; otherwise the other
             // player's top is shown before the pass, as before.
             if (!seat.host.restBeforePass(seat.actedForSeat)) {
                 seat.costsPaid.showTheirStack();
             }
-            // Spec 0120 (G2) -- the game is paused (a player's connection
+            // The game is paused (a player's connection
             // dropped): the pass Arena makes for this seat waits for GO.
             seat.host.holdThePass();
             return null;
         }
-        // Spec 0124 (Q1 "Every step") -- asked: something to play, so this
+        // (Q1 "Every step") asked: something to play, so this
         // seat's turn is no longer passed for it. The boards the question
         // brings (publishDecision) say so; nothing else about it changes.
         seat.host.stops().asked(seat.actedForSeat);
-        // Spec 0005 -- your own spell or trigger on top: the page counts down.
+        // Your own spell or trigger on top: the page counts down.
         seat.host.questionFacts.offerResponseWindow(seat.host.stops().responseWindow(seat.actedForSeat, player, player.getGame(),
                 seat.actedForSeat != seat.authorisedSeat));
 
-        // Spec 0107 -- each "Change split" carries its fight (the page's button and window).
+        // Each "Change split" carries its fight (the page's button and window).
         java.util.LinkedHashMap<String, String> labels = seat.lines.labelsFor(byId);
         java.util.Map<String, com.google.gson.JsonObject> splitFights = new java.util.HashMap<>();
         java.util.List<String> offered = new java.util.ArrayList<>(byId.keySet());
@@ -404,7 +404,7 @@ final class Playing {
                             pending -> seat.host.publishDecision(pending, labels));
 
             if (splits.containsKey(choice)) {
-                // Spec 0107 -- today's damage window, now; its answer kept for
+                // Today's damage window, now; its answer kept for
                 // damage (DamagePlans). Then the same priority question again.
                 new CombatChoices(seat.host, seat.actedForSeat, seat.authorisedSeat, player.getView()).splits
                         .changeSplit(splits.get(choice), player.getGame().getCombat());
@@ -418,9 +418,9 @@ final class Playing {
                 // window again -- forever, per the guard above.
                 // `null` is the pass. One character between a game
                 // and a hang, and the hang is silent.
-                // Spec 0105: a pass counts (as Forge counts it); asked, it never rests.
+                // A pass counts (as Forge counts it); asked, it never rests.
                 seat.host.passedWhenAsked(seat.actedForSeat);
-                // Spec 0124, owner 2026-11-28 ("Ordinary button"): passing up
+                // The owner's choice ("Ordinary button"): passing up
                 // something playable on your own turn keeps "Passing" away
                 // for the rest of it. Words and pauses only.
                 seat.host.stops().passedWhenAsked(seat.actedForSeat, player, player.getGame(),
@@ -429,7 +429,7 @@ final class Playing {
             }
             lastOffered = choice;
             passesWhenOffered = seat.host.gate().playerPasses();
-            // Spec 0105 -- a seat played something: Forge counts passes afresh (CR 117.3c).
+            // A seat played something: Forge counts passes afresh (CR 117.3c).
             seat.host.rests().acted(StackRests.topOf(player.getGame()));
             SpellAbility chosen = byId.get(choice);
             lastBegun = chosen;
@@ -444,7 +444,7 @@ final class Playing {
     }
 
     /**
-     * Actually play what the player chose — §6.50, §6.91.
+     * Actually play what the player chose
      *
      * `chooseSpellAbilityToPlay` only NAMES an ability; Forge then
      * calls this to play it, and until now the adapter refused
@@ -471,13 +471,13 @@ final class Playing {
      * Forge's desktop interface.
      */
     public boolean playChosenSpellAbility(SpellAbility sa) {
-        // Spec 0061, item 4 -- a cycling ability: its card's discard (the
+        // A cycling ability: its card's discard (the
         // cost) is told as "Cycled", not "Discarded".
         boolean cycling = sa != null && sa.isCycling() && sa.getHostCard() != null;
         if (cycling) {
             seat.host.movesWatch.cycling(sa.getHostCard().getId());
         }
-        // Spec 0180 (Decision 55) -- the card cast from priority, so its first
+        // The owner's choice: the card cast from priority, so its first
         // "Choose one" may be backed out of. Not a face-down card: Forge turns
         // it face up before the modes and only its own exit turns it back.
         int was = seat.castingAtPriority;
@@ -486,7 +486,7 @@ final class Playing {
         try {
             return forge.game.player.PlaySpellAbility.playSpellAbility(seat, player, sa);
         } catch (MatchController.ModeCancelled backedOut) {
-            // Spec 0180 -- Cancel at the first "Choose one": Forge asked the
+            // Cancel at the first "Choose one": Forge asked the
             // mode (CharmEffect.makeChoices, from PlaySpellAbility.playAbility)
             // before the card moved, anything was paid or the stack was
             // frozen. What Forge's own exit there does is done here: the top
@@ -502,7 +502,7 @@ final class Playing {
     }
 
     /**
-     * WHICH ability of this card — §6.50, §6.51.
+     * WHICH ability of this card
      *
      * Forge asks this while playing something, when the object
      * the player pointed at can do more than one thing. §6.51's
@@ -523,7 +523,7 @@ final class Playing {
         if (abilities == null || abilities.isEmpty()) {
             return null;
         }
-        // Spec 0104 (owner 2026-11-19, "Ask her too") -- one exception: a free
+        // (owner 2026-11-19, "Ask her too") one exception: a free
         // cast (Forge's Play effect: cascade, "you may cast it without paying")
         // of an adventure card asks for the half even when only one can be
         // cast. Everywhere else one ability is the card the player clicked.
@@ -554,7 +554,7 @@ final class Playing {
     }
 
     /**
-     * Spec 0104 -- [hostCard] is an adventure card offered by a Play effect
+     * [hostCard] is an adventure card offered by a Play effect
      * resolving now (PlayEffect asks getAbilityToPlay for the half to cast).
      */
     private boolean freeCastOfAdventure(forge.game.card.Card hostCard) {
@@ -572,7 +572,7 @@ final class Playing {
         return asksForTheHalf(true, chain);
     }
 
-    /** Spec 0104 -- the pure rule: an adventure card, and a Play effect in what resolves. */
+    /** The pure rule: an adventure card, and a Play effect in what resolves. */
     static boolean asksForTheHalf(boolean adventure, java.util.List<forge.game.ability.ApiType> resolving) {
         return adventure && resolving.contains(forge.game.ability.ApiType.Play);
     }

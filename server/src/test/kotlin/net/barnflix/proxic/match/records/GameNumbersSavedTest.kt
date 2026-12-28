@@ -38,8 +38,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Spec 0136 -- each game's numbers are saved with its result, and only then
- * (F-0136-B's unit half; TEST-010: the real ending path, MatchEndings.finish,
+ * Each game's numbers are saved with its result, and only then
+ * ('s unit half; TEST-010: the real ending path, MatchEndings.finish,
  * after the real routing counted a recorded Lab game's boards). Split from
  * MatchLauncherTest, whose set-up it shares.
  */
@@ -154,7 +154,7 @@ class GameNumbersSavedTest {
             RoomService(source(), DeckAuthorization(source())),
         )
 
-    // --- each game's numbers -- spec 0136 ------------------------------------
+    // --- each game's numbers ------------------------------------
 
     /** Every match_player_numbers row of [matchId]: seat -> (poison given, damage dealt, life lost). */
     private fun numbersRows(matchId: UUID): Map<Int, List<Int>> =
@@ -198,12 +198,12 @@ class GameNumbersSavedTest {
     }
 
     /**
-     * F-0136-B's unit half (and TEST-010: the real ending path saves them) --
+     * 's unit half (and TEST-010: the real ending path saves them) --
      * a game ended by poison writes one row per player with its numbers, and
      * the end reason on the game; a second ending writes nothing more.
      */
     @Test
-    fun `F-0136-B a finished game saves one row of numbers per player, and how it ended`() {
+    fun `a finished game saves one row of numbers per player, and how it ended`() {
         val live = playedMatch("life-infect")
         val outcome = NumbersFixtures.ended("life-infect")!!
         endings().finish(live, outcome, alreadyGone = false)
@@ -221,7 +221,7 @@ class GameNumbersSavedTest {
         assertEquals("Poisoned", game.lossReason)
         // The Hall reads them back in its one query: Alice's game, as the tally counted it.
         // Spec 0141's board counts are saved too: zero here (this cut of the
-        // game keeps no card's types and no combat; F-0141-B uses fuller cuts).
+        // game keeps no card's types and no combat; uses fuller cuts).
         assertEquals(
             net.barnflix.proxic.hall
                 .HallNumbers(
@@ -240,7 +240,7 @@ class GameNumbersSavedTest {
         )
     }
 
-    /** Spec 0136 -- a game with no result saves no numbers: a failure (one player each test: one room each). */
+    /** A game with no result saves no numbers: a failure (one player each test: one room each). */
     @Test
     fun `a failed game saves no numbers`() {
         val failed = playedMatch("life-bolt")

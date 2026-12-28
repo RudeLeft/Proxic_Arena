@@ -11,7 +11,7 @@
 // (playwright.config.ts lists this spec among the engines' specs).
 //
 // Each size plays three real games with real clicks (groups-driver.ts, as the Gate 9 group
-// recipes are played), on the stack's test deals (spec 0195):
+// recipes are played), on the stack's test deals:
 //
 //   stack   Shock, then your Giant Growth, then Pat's Giant Growth in answer: three stack
 //           strips, the target pointer on the front item's target, Pat's "is choosing"
@@ -19,8 +19,8 @@
 //           can't lose from Platinum Angel); once resolved, Thought Scour at Pat (a pointer
 //           at a player) and the 440 px report windows of its mill; then
 //           the close-up of Serra Angel (seat 1) and Craw Wurm (seat 2).
-//   tax     Propaganda's attack tax (spec 0203): the tax window, and the Next label for Pat.
-//   unless  Make Disappear's "unless its controller pays" (spec 0203), and the Next label.
+//   tax     Propaganda's attack tax: the tax window, and the Next label for Pat.
+//   unless  Make Disappear's "unless its controller pays", and the Next label.
 //
 // Every shot is the whole page (with a card crop and a sidecar, as groups-driver's shoot
 // writes them), named <engine>-<W>x<H>-<scene>--<moment>--seat<N>.png. This spec takes the
@@ -155,13 +155,13 @@ const SCENES: Scene[] = [
   },
 ];
 
-/** The close-up (spec 0187) of a table card, opened by a real right-click, shot, and shut. */
+/** The close-up of a table card, opened by a real right-click, shot, and shut. */
 const closeup: StepHandler = async (ctx: Ctx, step: Step) => {
   const seat = step.seat ?? 1;
   const page = ctx.pages[seat];
   const card = tableCard(page, step.target!);
   if ((await card.count()) === 0) return false;
-  // A flyer bobs (spec 0090), so it is never "stable" for Playwright's click: forced.
+  // A flyer bobs, so it is never "stable" for Playwright's click: forced.
   await card.click({ button: "right", force: true, timeout: 5_000 });
   const closeUp = page.locator(".gs-inspect");
   await expect(closeUp).toBeVisible({ timeout: 5_000 });
@@ -176,7 +176,7 @@ const closeup: StepHandler = async (ctx: Ctx, step: Step) => {
  * Waits, without acting (no seat passes meanwhile), until this seat's page says [contains]
  * (the Next label naming the front item), at most 10 s, and a beat for it to land;
  * then shoots both seats as they stand ("stack"). Not settled: the front item's countdown
- * (spec 0105) resolves it in a few seconds on its own, which a settled shot waited out.
+ * resolves it in a few seconds on its own, which a settled shot waited out.
  */
 const stacked: StepHandler = async (ctx: Ctx, step: Step) => {
   const page = ctx.pages[step.seat ?? 1];

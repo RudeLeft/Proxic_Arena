@@ -20,9 +20,9 @@ public final class CanPay {
     // ---- the priority loop ---------------------------------------------
 
     /**
-     * §7.61 B8 -- can [payer] pay for [sa] right now? FORGE's check: its
+     * Can [payer] pay for [sa] right now? FORGE's check: its
      * mana solver (ComputerUtilMana, in forge-ai, the module added for
-     * this alone -- owner decision 2026-10-21) in test mode, which taps
+     * this alone; the owner's choice) in test mode, which taps
      * nothing, and forge-game's own check of every other cost part
      * (sacrifice, discard, life, tapping). A land play or a mana ability
      * costs nothing to offer. A check that throws on some unusual card
@@ -47,7 +47,7 @@ public final class CanPay {
     }
 
     /**
-     * Spec 0236 (E9) -- payable once K'rrik pays some of its {B} with 2 life
+     * Payable once K'rrik pays some of its {B} with 2 life
      * each, which Forge's test payment leaves out. (Phyrexian symbols it
      * counts itself.)
      */
@@ -78,7 +78,7 @@ public final class CanPay {
     static final ThreadLocal<Boolean> CHECKING = ThreadLocal.withInitial(() -> false);
 
     /**
-     * Spec 0058, item 2 -- what a card in [player]'s hand would cost to
+     * What a card in [player]'s hand would cost to
      * cast right now, when that is not its printed cost: Forge's own
      * reckoning, the same test-mode call the "what will you play" costs
      * use (ComputerUtilMana.calculateManaCost, in
@@ -132,7 +132,7 @@ public final class CanPay {
                             ? (onlyGeneric ? "Costs {" + -less + "} more" : "Costs more")
                             : "Costs something different";
             java.util.List<String> by = costChangers(sa, player, less > 0);
-            // Spec 0113 (W1-220) -- "Costs {1} less (Goblin Electromancer and Baral)".
+            // "Costs {1} less (Goblin Electromancer and Baral)".
             out.addProperty("why", ActionWords.costWhyWords(change, by));
             return out;
         } catch (RuntimeException e) {
@@ -147,8 +147,8 @@ public final class CanPay {
      * VEND-004 -- reflective: forge.game.cost.CostAdjustment's private
      * static {@code checkRequirement(SpellAbility, StaticAbility)}, the
      * test Forge applies before a ReduceCost or RaiseCost ability changes
-     * a spell's cost. Why: to NAME the cards changing a cost (spec 0058,
-     * item 2) by Forge's own test rather than a rival one. If Forge
+     * a spell's cost. Why: to NAME the cards changing a cost
+     * by Forge's own test rather than a rival one. If Forge
      * renames or changes it, this is null and the words say the change
      * without names ("Costs {1} less") -- nothing else depends on it.
      * Covered by scripts/lab/check-costs.py's "warchief" scenario (the names)
@@ -168,7 +168,7 @@ public final class CanPay {
         }
     }
 
-    /** Spec 0058, item 2 -- the cards whose cost changes Forge applies to [sa], in table order. */
+    /** The cards whose cost changes Forge applies to [sa], in table order. */
     private static java.util.List<String> costChangers(SpellAbility sa, Player player, boolean reducing) {
         java.util.List<String> names = new java.util.ArrayList<>();
         if (COST_APPLIES == null) {
@@ -207,7 +207,7 @@ public final class CanPay {
         return names;
     }
 
-    /** Spec 0236 -- an activated ability of this permanent names somebody besides its controller ("Activator$ Player"). */
+    /** An activated ability of this permanent names somebody besides its controller ("Activator$ Player"). */
     static boolean forOthers(forge.game.card.Card card) {
         for (SpellAbility sa : card.getSpellAbilities()) {
             // "Ignore this effect" is Forge's own ability, whose canPlay holds the
@@ -226,7 +226,7 @@ public final class CanPay {
      * (PlaySpellAbility.playAbility): "can't be cast / activated" effects and
      * casting timing, asked of the card as it will be cast.
      *
-     * Spec 0264 item 1 -- asked of the face-down card in exile, a foretold Saw
+     * Asked of the face-down card in exile, a foretold Saw
      * It Coming was no instant (a face-down card has no types), so it was
      * kept to sorcery timing: offered with an empty stack in your main phase,
      * never in answer to a spell. Forge casts it face up (playAbility moves it

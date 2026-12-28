@@ -1,4 +1,4 @@
-// An alternate win, in the browser — PHASE_06 §6.149, P6-AP.
+// An alternate win, in the browser.
 //
 // The worker-level check (scripts/lab/check-alternate-win.py) proves the
 // protocol: Forge declares the win and says why. This proves what a
@@ -45,7 +45,7 @@ const MILLS: [RegExp, number][] = [
 ];
 
 /**
- * P6-BC — imported deck storage, fingerprinted: every row of the four
+ * Imported deck storage, fingerprinted: every row of the four
  * tables an import writes, and every artwork file. Only with the
  * container (PROXIC_E2E_CONTAINER, as match-concurrency uses), and
  * null without it; the server test `a finished match stops its worker
@@ -83,7 +83,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
   try {
     const deckName = await sharedDeck(host, guest, maniacPackage);
     const decksBefore = deckStorage();
-    // Dealt (spec 0271): the host starts with ten Islands on the battlefield and,
+    // Dealt: the host starts with ten Islands on the battlefield and,
     // in hand, the Maniac and enough mills to empty its library in a few turns.
     await startAMatch(host, guest, deckName, {
       settle: false,
@@ -130,7 +130,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
           '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
         );
         const maniacOut = (await mine.filter({ hasText: MANIAC }).count()) > 0;
-        // Basic lands pile (§7.58): count the cards, not the piles.
+        // Basic lands pile: count the cards, not the piles.
         const untapped = await cardCount(
           mine.filter({ hasText: "Island" }).filter({ hasNotText: "tapped" }),
         );
@@ -161,14 +161,14 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     }
 
     // The result, as each player sees it: Forge's winner, and Forge's
-    // reason (spec 0113, W1-131: "won because of Laboratory Maniac").
+    // reason (W1-131: "won because of Laboratory Maniac").
     const why = "won because of Laboratory Maniac.";
     // What the page said, so a failure names how the game DID end.
     const said = async () =>
       (await matchPanel(host).locator(".gs-seat, .gs-over").allTextContents())
         .filter((text) => /won|draw|stopped|life/i.test(text))
         .join(" | ");
-    // Phase 9 W-24: the banner says it once -- who won, Forge's reason
+    // The banner says it once -- who won, Forge's reason
     // (reworded by spec 0113, W1-131), and the turn.
     const banner = host.locator(".gs-over");
     await expect(
@@ -176,7 +176,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       `after ${answered} decisions; the page said: ${await said()}`,
     ).toBeVisible({ timeout: 120_000 });
     await expect(banner.locator(".gs-over-why")).toHaveText(
-      /^You won because of Laboratory Maniac\. Turn \d+\.$/, // spec 0172: whole sentences
+      /^You won because of Laboratory Maniac\. Turn \d+\.$/, // Whole sentences
     );
     await expect(gameResult(guest)).toHaveText(`${testUser} Won`, { timeout: 30_000 });
     await expect(guest.locator(".gs-over .gs-over-why")).toContainText(why.slice(0, -1));
@@ -187,10 +187,10 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     }
     await expect(
       matchPanel(host)
-        // The plate's library count, not its words (PROTO-006, spec 0113).
+        // The plate's library count, not its words (PROTO-006).
         .locator('.gs-seat-viewer[data-library="0"]'),
     ).toHaveCount(1);
-    // P6-BC — a whole real game later, the deck storage it was played
+    // A whole real game later, the deck storage it was played
     // from is unchanged, rows and artwork alike.
     expect(deckStorage(), "a match changed imported deck storage").toBe(decksBefore);
     if (decksBefore) console.log(`deck storage unchanged across the match: ${decksBefore}`);

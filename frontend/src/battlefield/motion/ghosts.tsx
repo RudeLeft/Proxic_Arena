@@ -30,102 +30,102 @@ export interface Ghost extends Drawn {
    * its impact before it leaves. */
   delay: number;
   /**
-   * Amendment 13 (item 13) -- a resolved stack object leaves in the look it
-   * had on the stack (W-20's whole card; spec 0265: no words on it), never
+   * A resolved stack object leaves in the look it
+   * had on the stack (W-20's whole card; no words on it), never
    * swapped for a different picture; drawn above the stack still there.
    */
   stack?: { low: string; high: string; whose: string } | undefined;
   zIndex?: number;
   /**
-   * Spec 0091 Amendment 1 -- not drawn at all for this long: a stack card
+   * Not drawn at all for this long: a stack card
    * leaving while the casting card is still flying onto its spot.
    */
   unseen?: number;
-  /** Phase 10 A-04/A-05: defeated (to a graveyard) or exiled, shown first. */
+  /** Defeated (to a graveyard) or exiled, shown first. */
   fate?: Fate | undefined;
-  /** Phase 10 A-17: pulled on a gold chain into (or out of) a tab. */
+  /** Pulled on a gold chain into (or out of) a tab. */
   chained?: boolean;
-  /** Phase 10 A-09: the old face of a card that changed form, flipping away in place. */
+  /** The old face of a card that changed form, flipping away in place. */
   flip?: boolean;
   /**
-   * Phase 10 A-10: part of a merge -- the card merging in ("partner") or
+   * Part of a merge -- the card merging in ("partner") or
    * the merged card's old face ("old") -- pulled to the merge's spot (`to`)
    * and gone at the slam; `colour` is the merge's, `start` where the card
    * was drawn when it set off.
    */
   merge?: { part: "partner" | "old"; colour: string; start: Placed | null };
-  /** Phase 10 A-13: a card that died in a fight -- its moves in the fight, on its card. */
+  /** A card that died in a fight -- its moves in the fight, on its card. */
   fight?: { frames: Keyframe[]; duration: number; delay: number };
   /**
-   * Phase 10 A-14: going back to a hand or a library (Lift and glide):
+   * Going back to a hand or a library (Lift and glide):
    * `seen` as returnFrames takes it; `back` -- a card back turns down over
    * its face on the way (into a library, or a hidden hand with no new card
    * to hand over to).
    */
   returning?: { zone: "hand" | "library"; seen: "sink" | "out"; back: boolean };
   /**
-   * Spec 0073 (D · Peel off): it lifts off the top of its pile by this much
+   * (D · Peel off) it lifts off the top of its pile by this much
    * (pixels) before its fate plays.
    */
   peel?: { dx: number; dy: number };
-  /** Spec 0073: unseen until it starts -- its pile draws it until then. */
+  /** Unseen until it starts -- its pile draws it until then. */
   waits?: boolean;
-  /** Spec 0073: killed in a fight its pile fought (it is not a wipe). */
+  /** Killed in a fight its pile fought (it is not a wipe). */
   inFight?: boolean;
-  /** Spec 0073: a token made -- it grows out of its source (`box`), then Glides to its pile. */
+  /** A token made -- it grows out of its source (`box`), then Glides to its pile. */
   token?: boolean;
-  /** Spec 0089 (Q5 B) -- a wave's token: how far it bows out mid-flight (piles.ts waveSpread). */
+  /** A wave's token: how far it bows out mid-flight (piles.ts waveSpread). */
   spread?: { x: number; y: number };
-  /** Spec 0073: joining from a zone tile (graveyard, exile...): it starts faint. */
+  /** Joining from a zone tile (graveyard, exile...): it starts faint. */
   faint?: boolean;
   /**
-   * Spec 0073: out of the other player's hidden hand, turning face up on the
+   * Out of the other player's hidden hand, turning face up on the
    * way -- "back", the card back narrowing away; "face", the card widening in.
    */
   turn?: "back" | "face";
   /**
-   * Spec 0074 -- its whole movement, worked out already (graves.ts): a
+   * Its whole movement, worked out already (graves.ts): a
    * discard's lift and drop, a milled card's stream, a countered spell's
    * ash, a card rising out of a graveyard or exile, a graveyard swept.
    */
   own?: { frames: Keyframe[]; duration: number };
-  /** Spec 0074 -- the top of a milled bundle: its number ("×9"). */
+  /** The top of a milled bundle: its number ("×9"). */
   badge?: number;
-  /** Spec 0074 -- under the top of a milled bundle (one shadow for the bundle). */
+  /** Under the top of a milled bundle (one shadow for the bundle). */
   bundled?: boolean;
-  /** Spec 0074 -- a countered spell: no resolve glow; grey ash rises off it. */
+  /** A countered spell: no resolve glow; grey ash rises off it. */
   ash?: boolean;
   /**
-   * Spec 0184 (Decision 46 E5 A) -- a resolved spell's own card: it lifts a
+   * The owner's choice: a resolved spell's own card: it lifts a
    * little for this long before it sets off (its card inside, while it waits
    * `delay`), then glides solid into its pile.
    */
   lift?: number;
-  /** Spec 0074 -- going into exile out of a graveyard: the pale light rises off it. */
+  /** Going into exile out of a graveyard: the pale light rises off it. */
   motes?: boolean;
   /**
-   * Spec 0079 -- the card inside turns while it goes (`own`): Clone's old
+   * The card inside turns while it goes (`own`): Clone's old
    * face flipping away (A-09's "out") once the ghost of what it copied has
    * landed on it.
    */
   inner?: { frames: Keyframe[]; duration: number; delay: number };
-  /** Spec 0079 -- a copy of a spell, done: gold motes rise off it (from `fxAt`) where it is. */
+  /** A copy of a spell, done: gold motes rise off it (from `fxAt`) where it is. */
   gold?: boolean;
-  /** Spec 0079 -- a spell that fizzled: smoke rises off it (from `fxAt`). */
+  /** A spell that fizzled: smoke rises off it (from `fxAt`). */
   smoke?: boolean;
-  /** Spec 0079 -- when its gold motes or smoke start, from when it appeared. */
+  /** When its gold motes or smoke start, from when it appeared. */
   fxAt?: number;
-  /** Spec 0079 -- it is a copy: the gold copy mark is on it. */
+  /** It is a copy: the gold copy mark is on it. */
   mark?: boolean;
   /**
-   * Spec 0099 Amendment 1 -- a stack object's ghost (its id the stack's):
+   * A stack object's ghost (its id the stack's):
    * the card it is, so its pile's number waits for it as for any card.
    */
   card?: string | undefined;
 }
 
 /**
- * Spec 0239 (G18) -- each leaving picture's own key: two of one card (it left,
+ * Each leaving picture's own key: two of one card (it left,
  * came back and left again at once) are two pictures, and both go.
  */
 const ghostKeys = new WeakMap<Ghost, string>();
@@ -137,7 +137,7 @@ export function ghostKey(ghost: Ghost): string {
 }
 
 /**
- * Spec 0074 (F · Struck by the beam) -- the countering spell's beam flaring,
+ * (F · Struck by the beam) the countering spell's beam flaring,
  * the pulse running down it, and the ripple on the countered spell bursting.
  */
 export interface Strike {
@@ -149,12 +149,12 @@ export interface Strike {
   ring: { at: Point; r: number };
   w: number;
   delay: number;
-  /** Spec 0100 item 7 (owner 2026-11-18): the flare takes the striking beam's colour. */
+  /** The owner's choice: the flare takes the striking beam's colour. */
   tone: "mine" | "theirs";
 }
 
 /**
- * Spec 0079 (Q4 A) -- a fizzled spell's beam reaching the place of what it
+ * A fizzled spell's beam reaching the place of what it
  * aimed at, and the dashed ring there that finds nothing and breaks up.
  */
 export interface Fizzle {
@@ -168,13 +168,13 @@ export interface Fizzle {
 }
 
 /**
- * Phase 10 A-14 -- one back of a riffling library: gone when its animation
+ * One back of a riffling library: gone when its animation
  * ends. (Its word tag at a destination was drawn by nothing since spec 0075
  * and was removed with spec 0124, owner Q4 "Remove both".)
  */
 export interface ReturnMark {
   key: string;
-  /** Spec 0073 -- "spark": the flare a token grows out of. */
+  /** "spark": the flare a token grows out of. */
   kind: "riffle" | "spark";
   style: CSSProperties;
   frames: Keyframe[];
@@ -184,11 +184,11 @@ export interface ReturnMark {
   of: string;
 }
 
-// Phase 10 A-14 -- riffles (and spec 0073's token sparks) are LEVEL.returnMark
-// (layers.ts, spec 0170): in the flights-and-effects family, over the arrows.
+// Riffles (and spec 0073's token sparks) are LEVEL.returnMark
+// (layers.ts): in the flights-and-effects family, over the arrows.
 
 /**
- * Phase 10 A-11, A-12 (owner 2026-11-06, Amendment 15): an attacker steps
+ * The owner's choice: an attacker steps
  * forward to its side's front line, the next one a beat later; a blocker
  * glides up to stand facing its attacker.
  */
@@ -197,12 +197,12 @@ export const ATTACK_BEAT_MS = paced(T[120]);
 export const BLOCK_MS = paced(T[650]);
 export const BLOCK_BEAT_MS = paced(T[160]);
 
-/** Spec 0077 -- how long a life change's number floats, its crack shows, its glow lasts. */
-export const LIFE_MARK_MS = T[1000]; // not paced: a wait (spec 0106)
+/** How long a life change's number floats, its crack shows, its glow lasts. */
+export const LIFE_MARK_MS = T[1000]; // not paced: a wait
 export const LIFE_CRACK_MS = paced(T[360]);
 export const LIFE_GLOW_MS = paced(T[600]);
 
-/** Spec 0077 -- the crack across a struck shield (the canvas's), on the shield's 46 x 54. */
+/** The crack across a struck shield (the canvas's), on the shield's 46 x 54. */
 export const CRACK = (
   <svg viewBox="0 0 46 54">
     <path
@@ -223,7 +223,7 @@ export const CRACK = (
   </svg>
 );
 
-/** Spec 0083 (13 B) -- the same crack, drawn across a card (stretched to its box). */
+/** The same crack, drawn across a card (stretched to its box). */
 export const CRACK_CARD = (
   <svg viewBox="0 0 46 54" preserveAspectRatio="none">
     <path
@@ -246,11 +246,11 @@ export const CRACK_CARD = (
   </svg>
 );
 
-/** Spec 0083 (13 B) -- the red flash under a crack: the canvas's, 1.6 of what was hit, over its first 60%. */
+/** The red flash under a crack: the canvas's, 1.6 of what was hit, over its first 60%. */
 const HIT_FLASH_SPAN = 1.6;
 
 /**
- * Spec 0083 (13 B, owner) -- a spell's or an ability's hit: 0077's crack
+ * The owner's choice: a spell's or an ability's hit: 0077's crack
  * across what it hit (a card's box, or a shield's 46 x 54), with its red
  * flash, on 0077's clock (LIFE_CRACK_MS). The shake is the card's own.
  */
@@ -296,9 +296,9 @@ export function hitMarks(
   ];
 }
 
-// Phase 10 A-13: the fights' dimming is LEVEL.dim, above the table; the
-// fighters LEVEL.fight above it (layers.ts, spec 0170).
-/** Spec 0107 -- the "Change split" button's mark (the canvas's): one line forking in two. */
+// The fights' dimming is LEVEL.dim, above the table; the
+// fighters LEVEL.fight above it (layers.ts).
+/** The "Change split" button's mark (the canvas's): one line forking in two. */
 export const SPLIT_ICON = (
   <svg viewBox="0 0 20 20" width="1em" height="1em">
     <path
@@ -311,7 +311,7 @@ export const SPLIT_ICON = (
     />
   </svg>
 );
-/** Phase 10 A-13 -- one mark of a fight (fights.ts): drawn, then gone when its animation ends. */
+/** One mark of a fight (fights.ts): drawn, then gone when its animation ends. */
 export interface FightMark {
   key: string;
   kind:
@@ -322,38 +322,38 @@ export interface FightMark {
     | "gain"
     | "edge"
     | "plate"
-    // Spec 0077: a life shield's crack, a gain's green glow, poison's "+N".
+    // A life shield's crack, a gain's green glow, poison's "+N".
     | "crack"
     | "glow"
     | "poison"
-    // Spec 0080: the hex dome and its sparks, the prevention shield, a shield mark breaking.
+    // The hex dome and its sparks, the prevention shield, a shield mark breaking.
     | "dome"
     | "spark"
     | "ward"
     | "shieldbreak"
-    // Spec 0083: a spell's hit's red flash; a split-second spell's ring lifting.
+    // A spell's hit's red flash; a split-second spell's ring lifting.
     | "hitflash"
     | "splitring"
-    // Spec 0084: a Treasure's coin spark; coming alive's ring, motes and rising P/T.
+    // A Treasure's coin spark; coming alive's ring, motes and rising P/T.
     | "coin"
     | "alivering"
     | "mote"
     | "ptfloat"
-    // Spec 0085: a held card's tab flying to its pile.
+    // A held card's tab flying to its pile.
     | "heldtab"
-    // Spec 0089 (Q4 B): an umbra's tab swinging out, its shield, the shield's pieces.
+    // An umbra's tab swinging out, its shield, the shield's pieces.
     | "umbratab"
     | "umbrashield"
     | "shard"
-    // Spec 0101: regeneration's green shield, a shield counter's silver one, ward's ring.
+    // Regeneration's green shield, a shield counter's silver one, ward's ring.
     | "regenshield"
     | "silvershield"
     | "wardring";
-  /** Spec 0083 (13 B) -- a crack drawn across a card's box (stretched), not a shield's. */
+  /** A crack drawn across a card's box (stretched), not a shield's. */
   card?: boolean;
-  /** Spec 0083 -- what a spell's hit landed on, for the browser checks (as the burst's was). */
+  /** What a spell's hit landed on, for the browser checks (as the burst's was). */
   impact?: string;
-  /** Spec 0083 -- a spell's rising "−N": what it landed on (as the old number's attribute). */
+  /** A spell's rising "−N": what it landed on (as the old number's attribute). */
   damageNumber?: string;
   style: CSSProperties;
   frames: Keyframe[];
@@ -363,24 +363,24 @@ export interface FightMark {
   /** What it marks: an object id or "player:N" (for tests and the jump check). */
   of?: string;
   deathtouch?: boolean;
-  /** Spec 0077 -- a mark of poison, drawn in the badge's colours. */
+  /** A mark of poison, drawn in the badge's colours. */
   poison?: boolean;
   /**
-   * Spec 0080 -- the colour: a number's grey (nothing dealt; every survivor's
+   * The colour: a number's grey (nothing dealt; every survivor's
    * since spec 0101, which dropped the gold number) or green; a spark's gold or
-   * green; a shield counter's shards silver (spec 0101).
+   * green; a shield counter's shards silver.
    */
   tone?: "grey" | "gold" | "green" | "silver";
-  /** Spec 0085 -- a flying held tab: its card as the viewer may know it, and its picture's address. */
+  /** A flying held tab: its card as the viewer may know it, and its picture's address. */
   heldTab?: { name: string; known: boolean; src: string | null };
-  /** Spec 0089 -- an umbra's shield: the umbra's picture inside it. */
+  /** An umbra's shield: the umbra's picture inside it. */
   src?: string | null;
-  /** Spec 0089 -- the card this mark draws on its way (the jump check follows it). */
+  /** The card this mark draws on its way (the jump check follows it). */
   ghostOf?: string;
 }
 
 /**
- * Spec 0084 -- the coin of a spent Treasure (the canvas's coinSet): it fades
+ * The coin of a spent Treasure (the canvas's coinSet): it fades
  * in over the first 15%, rises a fifth of the card's height, flipping three
  * times, and fades out by the end.
  */
@@ -398,12 +398,12 @@ export function coinFrames(h: number): Keyframe[] {
   });
 }
 
-/** Spec 0080 -- survive.ts's marks, as the board draws its fights' marks. */
+/** survive.ts's marks, as the board draws its fights' marks. */
 export function asMarks(marks: readonly SurviveMark[]): FightMark[] {
   return marks.map((m) => ({ ...m }));
 }
 
-/** Phase 10 A-10 -- a merge's dimming, flash, sparks and ring, at the merged card. */
+/** A merge's dimming, flash, sparks and ring, at the merged card. */
 export interface Fusion {
   key: string;
   kind: MergeKind;
@@ -412,7 +412,7 @@ export interface Fusion {
   size: number;
 }
 
-// A merge: LEVEL.dim, LEVEL.merge and LEVEL.mergeBurst (layers.ts, spec 0170):
+// A merge: LEVEL.dim, LEVEL.merge and LEVEL.mergeBurst (layers.ts):
 // above every table card (a leaving card's ghost is its z + LEAVING_LIFT) and
 // a board wipe's flash; below the arrows and the hand.
 
@@ -445,10 +445,10 @@ export interface Effect {
   at: Point;
   amount: number;
   delay: number;
-  /** A spark's end: where it travels to (spec 0028). */
+  /** A spark's end: where it travels to. */
   to?: Point;
 }
-/** Spec 0254, item 2 -- how long an attack just declared shows before it fades (about a second, with the fade). */
+/** How long an attack just declared shows before it fades (about a second, with the fade). */
 export const ATTACK_SHOWN_MS = T[850]; // not paced: a wait (held for reading)
 
 /** A line, ready to draw. */
@@ -457,12 +457,12 @@ export interface Line {
   kind: LineKind;
   from: string;
   to: string;
-  /** Spec 0063 -- its pieces; it starts at the first's start, its tip is the last's end. */
+  /** Its pieces; it starts at the first's start, its tip is the last's end. */
   route: Route;
   /** How many relationships it stands for: a pile's members are one line. */
   count: number;
-  /** Spec 0069 -- a target pointer's crosshair: where it locks on, and how big. */
+  /** A target pointer's crosshair: where it locks on, and how big. */
   aim?: { at: Point; r: number };
-  /** Spec 0254 -- an attack's fire arrow (its trunk is `route`). */
+  /** An attack's fire arrow (its trunk is `route`). */
   fire?: FireShape;
 }

@@ -1,28 +1,28 @@
-// The land row (spec 0093): untapped lands left, tapped ones right, one line or two.
+// The land row: untapped lands left, tapped ones right, one line or two.
 
 import { SHOW_MIN, SLIVER } from "./sizes";
 import type { Geometry, LandRow, LayoutCard } from "./layoutTypes";
 import { handFan } from "./geometry";
 import { type LinePlan, tiltOverhang } from "./lines";
 
-// --- the land row (spec 0093) --------------------------------------------------
+// --- the land row --------------------------------------------------
 
 /**
- * Spec 0093 (owner 2026-11-16, L-1): each side's land row grows LEFTWARD from
+ * The owner's choice: each side's land row grows LEFTWARD from
  * a fixed spot -- the left edge of a hand of this many cards at this size --
  * so it never follows the live hand: drawing or playing a card moves no land.
  */
 const LAND_ANCHOR_HAND = 7;
-/** Spec 0093 (C) -- the gap before the tapped group, in reference pitches (the canvas's). */
+/** (C) the gap before the tapped group, in reference pitches (the canvas's). */
 const END_GAP = 0.25;
 
-/** Spec 0256 (item 2) -- the other permanents always leave room for this many tapped piles... */
+/** The other permanents always leave room for this many tapped piles... */
 const TAPPED_ROOM = 3;
 /** ...and past it the tapped group closes up to this before anything else moves. */
 export const TAPPED_SLIVER = 0.2;
 /**
- * Spec 0258 item 24 (Decision 123, "the tapped lands overlap each other
- * instead") -- where the tapped group would otherwise carry on right of the
+ * The owner's choice ("the tapped lands overlap each other
+ * instead"): where the tapped group would otherwise carry on right of the
  * spot, or move an untapped land, it overlaps itself down to this edge of a
  * card at the row's far left (closeUp's `overlap`).
  */
@@ -36,10 +36,10 @@ const partAt = (places: readonly LandPlace[], i: number): keyof Steps =>
   !places[i]!.end ? "rest" : i > 0 && places[i - 1]!.end ? "ends" : "into";
 
 /**
- * Spec 0093 -- how much of each step is left when a land stretch must fit
+ * How much of each step is left when a land stretch must fit
  * `avail`: the tapped group closes up first, to `SLIVER` of a card, then the
- * untapped places; past that, all alike. Spec 0256 (`tight`, a row beside other
- * permanents) -- the tapped group closes up onto itself, to `tight` of a card,
+ * untapped places; past that, all alike. (`tight`, a row beside other
+ * permanents) the tapped group closes up onto itself, to `tight` of a card,
  * before its first card comes over the last untapped land.
  */
 function closeUp(
@@ -55,7 +55,7 @@ function closeUp(
   let over = total - avail;
   // Each stage: the parts that close up, and the least share of a card a step of theirs then shows.
   const stages: [(keyof Steps)[], number][] = overlap
-    ? // Spec 0258 item 24: the last untapped land keeps half of it showing
+    ? // The last untapped land keeps half of it showing
       // (SHOW_MIN: the side keeps its size) while the tapped group overlaps itself.
       [
         [["ends"], tight ?? SLIVER],
@@ -87,18 +87,18 @@ function closeUp(
   return { ends: avail / total, into: avail / total, rest: avail / total };
 }
 
-/** Spec 0093 -- where the land rows grow from (x, px): the left edge of a 7-card hand. */
+/** Where the land rows grow from (x, px): the left edge of a 7-card hand. */
 export function landAnchor(g: Geometry): number {
   const least = g.play.x + g.inset + g.cardW * 1.2;
   return Math.max(least, handFan(LAND_ANCHOR_HAND, g).left);
 }
 
-/** Spec 0093 -- one place in a land row: a slot (by index), or a held place (null). */
+/** One place in a land row: a slot (by index), or a held place (null). */
 export interface LandPlace {
   slot: number | null;
   /** In the tapped group at the row's end. */
   end: boolean;
-  /** Its tab room at full size, px (Phase 10 A-17). */
+  /** Its tab room at full size, px. */
   extra: number;
 }
 
@@ -108,7 +108,7 @@ export interface LandLinePlan {
   /**
    * Each slot's drawing order in its line, by place (held places counted):
    * left of the spot 49 down to 0 going left, right of it 50 up going right
-   * (Amendment 1) -- so a card further right is on top, and a land leaving
+   * -- so a card further right is on top, and a land leaving
    * its place changes no other land's order.
    */
   places?: number[];
@@ -116,7 +116,7 @@ export interface LandLinePlan {
 }
 
 /**
- * Spec 0093 -- one land line's places, nearest the anchor first, laid right to
+ * One land line's places, nearest the anchor first, laid right to
  * left from `anchor`, every slot with room for a lean (C: a lean never shifts
  * its neighbours) and END_GAP before the tapped group. Past the room to `x0`
  * the tapped group closes up first (closeUp), then everything squeezes.
@@ -149,7 +149,7 @@ function planLeft(
   const sums = { ends: 0, into: 0, rest: 0 };
   steps.forEach((d, i) => (sums[partAt(places, i)] += d));
   const q = closeUp(avail, sums, w, step, tight, overlap);
-  // A tapped group overlapping itself (spec 0258 item 24) is as it should be.
+  // A tapped group overlapping itself is as it should be.
   const least = (part: keyof Steps) => (part === "ends" && overlap ? TAPPED_EDGE : SLIVER);
   const at: number[] = [];
   let x = first;
@@ -183,7 +183,7 @@ function planLeft(
 }
 
 /**
- * Spec 0093 Amendment 1 (owner 2026-11-16, "let it continue right"): a land
+ * (owner 2026-11-16, "let it continue right") a land
  * line no other permanents share keeps going RIGHT past the spot, over the
  * hand's side of the table, before the row wraps. Its places fill the
  * stretch left of the spot first, side by side (planLeft, nothing closed
@@ -206,7 +206,7 @@ function planLandLine(
 ): LandLinePlan {
   const whole = planLeft(places, x0, anchor, s, g, tight);
   if ((whole.plan.fit ?? 1) >= 1 - 1e-9) return whole;
-  // Spec 0258 item 24 (Decision 123) -- a land row drawn beside other
+  // The owner's choice: a land row drawn beside other
   // permanents keeps its tapped group at the far left, overlapping itself,
   // while that keeps every untapped land where it is and half of the last
   // one showing (so the side keeps its size).
@@ -270,7 +270,7 @@ function planLandLine(
 }
 
 /**
- * Spec 0093 -- a side's land row over n lines: each line from the anchor
+ * A side's land row over n lines: each line from the anchor
  * leftward, the first ones filled as far as they hold side by side, the last
  * taking the rest (closing up, then squeezed, when it must). So a newcomer
  * at the row's end never moves a land before it.
@@ -282,11 +282,11 @@ export function planLandLines(
   anchor: number,
   s: number,
   g: Geometry,
-  /** Amendment 1 -- each line's right end (null: shared, no land right of the spot). */
+  /** Each line's right end (null: shared, no land right of the spot). */
   x1Of: (line: number) => number | null = () => null,
-  /** Spec 0256 -- beside other permanents: how little a tapped card may show (closeUp). */
+  /** Beside other permanents: how little a tapped card may show (closeUp). */
   tight?: number,
-  /** Spec 0258 item 24 -- the row as drawn: its tapped group may overlap itself (planLandLine). */
+  /** The row as drawn: its tapped group may overlap itself (planLandLine). */
   overlap = false,
 ): LandLinePlan[] {
   const out: LandLinePlan[] = [];
@@ -316,7 +316,7 @@ export function planLandLines(
 }
 
 /**
- * Spec 0093 -- the land row this time: the places remembered (held when a
+ * The land row this time: the places remembered (held when a
  * pile has emptied), then any new untapped pile's, in arrival order; the
  * tapped group remembered, a newcomer filling a held place in it first, else
  * joining at the far end, with held places at its very end let go.

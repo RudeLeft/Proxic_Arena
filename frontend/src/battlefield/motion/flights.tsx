@@ -1,4 +1,4 @@
-// Spec 0086 (owner 2026-11-13, canvas gaps-players-1113) -- what flies
+// (owner 2026-11-13, canvas gaps-players-1113) what flies
 // between the players' marks, once per board, over everything (a fixed layer
 // on the page, as the mana balls are):
 //
@@ -7,7 +7,7 @@
 //         land with a pulse; the first time either is held it grows in on
 //         its row (playerMarks.tsx). An emblem grows out of the ability that
 //         made it on the stack and flies to its row on its owner's plate,
-//         whose tile pulses. Amendment 1: the Ring's gold ring (0076's mark) flies
+//         whose tile pulses. The Ring's gold ring (0076's mark) flies
 //         from the old Ring-bearer to the new one instead of popping.
 //   7 B   paying energy sends sparks from the energy row to what it paid
 //         for: the spell being cast, or the one on the stack.
@@ -15,7 +15,7 @@
 //         land, Dark Ritual on the stack, a creature) into the pool's chip,
 //         whose count steps up as each lands (poolHeld.ts), with a rising +N;
 //         past 6 from one source, one larger ball with "xN". Spending keeps
-//         0062's balls, with a rising -N. Amendment 1: mana lost at the end
+//         0062's balls, with a rising -N. Mana lost at the end
 //         of a step fades out of the chip with a grey -N.
 //
 // Each is a Web Animation in the layer or on its destination, so a click or
@@ -56,13 +56,13 @@ export const RING_FLY_MS = paced(T[650]);
 /** Energy's sparks (the canvas: 0.55 s, 70 ms apart, at most 6). */
 export const SPARK_MS = paced(T[550]);
 const SPARKS_MAX = 6;
-/** Past this many mana from one source, one larger ball flies with "xN" (Amendment 1). */
+/** Past this many mana from one source, one larger ball flies with "xN". */
 export const BALLS_ONE_BY_ONE = 6;
 /** Mana lost at the end of a step: its balls fade out of the chip. */
 export const LOST_MS = paced(T[600]);
 
 const ENERGY_BALL = { core: COLOUR.gold96c, body: COLOUR.gold80c, glow: COLOUR.gold91d };
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const easeIO = curveOf(EASE.cubicInOut);
 const bump = (t: number) => (t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t));
 
@@ -165,7 +165,7 @@ function ringBearers(board: Snapshot | null): Map<number, string> {
 
 function rectOf(el: Element | null | undefined): Rect | null {
   if (!el) return null;
-  // Spec 0212 -- in the game screen's own units (its zoom undone); the
+  // In the game screen's own units (its zoom undone); the
   // flights' layer is drawn at the same zoom (PlayerFlights).
   const r = unzoomRect(el.getBoundingClientRect(), screenZoom(el));
   if (r.width === 0 && r.height === 0) {
@@ -209,7 +209,7 @@ const empty = (): Remembered => ({
 });
 
 /**
- * Spec 0086 -- the flights between players' marks, for each new board. Put
+ * The flights between players' marks, for each new board. Put
  * in the board's overlay; draws nothing in it (its layer is on the page).
  */
 export function PlayerFlights({ board }: { board: Snapshot }) {
@@ -244,7 +244,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
     };
   }, []);
 
-  // Spec 0095 -- where things fly from is read off the board on screen just
+  // Where things fly from is read off the board on screen just
   // before the next one is drawn (React's last look before it changes the
   // page), and only when something will fly, and then only the cards that
   // will: no card is measured on an update where nothing flies, and nothing
@@ -263,7 +263,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
     seen.current = empty();
     if (before !== board) {
       was.current = board;
-      // Spec 0212 -- the layer at the game screen's zoom (rectOf's units).
+      // The layer at the game screen's zoom (rectOf's units).
       if (layer.current) {
         const z = screenZoom(null);
         layer.current.style.setProperty("zoom", z === 1 ? "" : String(z));
@@ -492,7 +492,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
       );
       holdThenLand(dest, HOLDER_FLY_MS, glow);
     }
-    // Amendment 1 -- the Ring's ring, from the old bearer to the new.
+    // The Ring's ring, from the old bearer to the new.
     const ringsWere = ringBearers(before);
     for (const [seat, card] of ringBearers(now)) {
       const was = ringsWere.get(seat);
@@ -654,7 +654,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
 }
 
 /**
- * Spec 0095 -- tells [onBefore] of a new board in the moment before React
+ * Tells [onBefore] of a new board in the moment before React
  * changes the page for it (getSnapshotBeforeUpdate): the old board is still
  * on screen, and nothing has been written since it was last laid out.
  */
@@ -670,7 +670,7 @@ class BeforeDrawn extends Component<{ board: Snapshot; onBefore: (next: Snapshot
 }
 
 /**
- * Spec 0095 -- whether anything will fly from [before] to [next], and which
+ * Whether anything will fly from [before] to [next], and which
  * cards it may fly from (an emblem's maker, mana's source): null when nothing
  * flies. Mirrors what `play` reads from the remembered board.
  */

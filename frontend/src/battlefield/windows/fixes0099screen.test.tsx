@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0099 (Q1, F-0099-B) -- your own spell cast out of your library when it
+// Your own spell cast out of your library when it
 // was not the shown top card (Panglacial Wurm, found by a search) rises from
 // your Library tile, never from nowhere; a shown top card still rises from
-// the small card on the tile (spec 0088). The real game screen, its socket
+// the small card on the tile. The real game screen, its socket
 // replaced, handed the boards the worker sends.
 
 import { act, render } from "@testing-library/react";
@@ -169,7 +169,7 @@ function riseStart(c: HTMLElement): { x: number; y: number } | null {
   );
   if (!rise) return null;
   const [dx, dy] = (String(rise.frames[0]!.transform).match(/-?[\d.]+/g) ?? []).map(Number);
-  // From its place (spec 0110: the stack's next slot), moved by (dx, dy).
+  // From its place (the stack's next slot), moved by (dx, dy).
   return {
     x: parseFloat(cast!.style.left) + parseFloat(cast!.style.width) / 2 + dx!,
     y: parseFloat(cast!.style.top) + parseFloat(cast!.style.height) / 2 + dy!,
@@ -178,7 +178,7 @@ function riseStart(c: HTMLElement): { x: number; y: number } | null {
 const near = (at: { x: number; y: number }, box: { x: number; y: number; w: number; h: number }) =>
   Math.abs(at.x - (box.x + box.w / 2)) < box.w && Math.abs(at.y - (box.y + box.h / 2)) < box.h;
 
-describe("F-0099-B · your card cast out of your library rises from your Library tile", () => {
+describe("your card cast out of your library rises from your Library tile", () => {
   it("found by a search (Panglacial Wurm): from the Library tile, not the middle of the table", () => {
     const c = open();
     send(state({ phase: "MAIN1" }));

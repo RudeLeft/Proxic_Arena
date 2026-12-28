@@ -1,5 +1,5 @@
 /**
- * Spec 0232 (Phase 12 Decision 101 S3c and S3d) -- the game's one date and
+ * (Phase 12 Decision 101 S3c and S3d) the game's one date and
  * time style, written by the game itself so every viewer reads the same
  * words whatever language their computer is set to:
  *
@@ -87,7 +87,7 @@ export function gameDateTime(at: string | number | Date, style: DateStyle = {}):
 }
 
 /**
- * Spec 0240 -- whole minutes left until [at], to the nearest: the one rounding
+ * Whole minutes left until [at], to the nearest: the one rounding
  * for "closes in N minutes". The page's clock moves every 15 seconds and may
  * be a few behind the server's; rounded up, a room that had just been given
  * 30 minutes said 31. Under a minute is 0, "now".

@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Spec 0014 — the email account's settings, and the invitation's words. */
+/** The email account's settings, and the invitation's words. */
 class MailConfigTest {
     private fun env(vararg pairs: Pair<String, String>): (String) -> String? = mapOf(*pairs)::get
 
@@ -48,7 +48,7 @@ class MailConfigTest {
     }
 
     @Test
-    fun `the email is the welcome and its link, nothing about the Windows app (Decision 168)`() {
+    fun `the email is the welcome and its link, nothing about the Windows app`() {
         val at = Instant.parse("2026-10-27T20:15:00Z")
         val link = "https://arena.example.org/join#abc"
         for (body in listOf(InviteEmail.text(link, at), InviteEmail.html(link, at, ORIGIN))) {

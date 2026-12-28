@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// Spec 0171 -- Phase 12 Standard 2, the look of the game screen (Decisions
-// 24-27, Canvas 6 A + Canvas 7): one named colour list, one colour one
+// Spec 0171 Standard 2, the look of the game screen
+// (the owner's choice: Canvas 6 A + Canvas 7): one named colour list, one colour one
 // meaning, one window family, one button set, one keyboard ring, one number
-// bubble, close drawn one way, corners from a short list. F-0171-A..G.
+// bubble, close drawn one way, corners from a short list. .
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +16,7 @@ import { withLookTokens } from "./lookTokens";
 import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const page = (path: string) => readFileSync(join(process.cwd(), "src", path), "utf8");
-// Spec 0223: the sheets name their shadows and times from look-tokens.css; read with the values in place.
+// The sheets name their shadows and times from look-tokens.css; read with the values in place.
 const GAME = withLookTokens(gameText("game.css"));
 const BOARD = withLookTokens(gameText("battlefield.css"));
 const TOKENS = gameText("look-tokens.css");
@@ -36,7 +36,7 @@ function rule(css: string, selector: string): string {
   return text.slice(at + 1, text.indexOf("\n}\n", at + 1));
 }
 
-describe("F-0171-A the colour list", () => {
+describe("the colour list", () => {
   it("names every colour once, as a six-digit colour, and writes each as --c-<name> and -rgb", () => {
     const names = Object.keys(COLOUR);
     expect(new Set(names).size).toBe(names.length);
@@ -58,7 +58,7 @@ describe("F-0171-A the colour list", () => {
     expect(rgbOf("110 220 150")).toEqual([110, 220, 150]);
   });
 
-  // Spec 0262 (Decision 128, C-02): colours.ts's header rule -- palette colours a player cannot tell
+  // The owner's choice: colours.ts's header rule -- palette colours a player cannot tell
   // apart (CIE76 under 3) share one name. The family-and-lightness names (`slate7`, `gold82b`); a name
   // for a job (`artifactFrame`, `manaLightU`) and the meanings stand on their own.
   it("no two palette names are within a CIE76 difference of 3", () => {
@@ -97,9 +97,9 @@ describe("F-0171-A the colour list", () => {
   });
 });
 
-describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
+describe("one colour, one meaning", () => {
   it("the meanings are the standard's colours", () => {
-    // Spec 0192 (Decision 64): theirs dark red, lose dark violet.
+    // The owner's choice: theirs dark red, lose dark violet.
     expect(COLOUR.theirs).toBe("#a81c1c");
     expect(COLOUR.theirsText).toBe("#f47870");
     expect(COLOUR.theirsCore).toBe("#ffd9d4");
@@ -111,7 +111,7 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
     expect(COLOUR.windowEdge).toBe("#3a4a42");
   });
 
-  // Spec 0178 (Decisions 50-51): the word tags became state sigils -- the
+  // The owner's choice: the word tags became state sigils -- the
   // attacking sigil's rim is orange, the blocking one's blue, tapped grey;
   // "Target" is the gold gem with a tick. No sigil rim is gold.
   it("the attacking sigil is orange, blocking blue, tapped grey; no sigil rim is gold", () => {
@@ -156,7 +156,7 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
   });
 });
 
-describe("F-0171-C one window family (Decision 24)", () => {
+describe("one window family", () => {
   const members = [
     ".gs-win",
     ".gs-reveal",
@@ -207,7 +207,7 @@ describe("F-0171-C one window family (Decision 24)", () => {
   });
 });
 
-describe("F-0171-D one button set", () => {
+describe("one button set", () => {
   it("main, second (CLOSE is one) and one unavailable look; no page buttons in the game", () => {
     expect(rule(GAME, ".gs-win-btn-main")).toContain(
       "background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));",
@@ -220,15 +220,15 @@ describe("F-0171-D one button set", () => {
     for (const { name, text } of gameFiles(/\.tsx$/).filter((f) => !/Dev/.test(f.name))) {
       expect(text, name).not.toMatch(/className="pa-button/);
     }
-    // Spec 0231 -- CLOSE is the shell's plain window button (WindowButton: gs-win-btn).
+    // CLOSE is the shell's plain window button (WindowButton: gs-win-btn).
     expect(gameText("RevealTray.tsx")).toMatch(/<WindowButton className="gs-reveal-close"/);
     expect(gameText("GameWindow.tsx")).toMatch(/className=\{`gs-win-btn\$\{LOOKS\[look\]\}/);
   });
 });
 
-describe("F-0171-E one keyboard focus look", () => {
+describe("one keyboard focus look", () => {
   it("a white ring with a dark halo on :focus-visible, and no other focus look", () => {
-    // Spec 0267 item 1: a stack strip draws the same ring round the part of it that shows.
+    // A stack strip draws the same ring round the part of it that shows.
     const ring = rule(
       GAME,
       ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls], .bf-stack-card))",
@@ -240,13 +240,13 @@ describe("F-0171-E one keyboard focus look", () => {
       for (const m of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
         const sel = m[1]!.trim();
         // The exemptions: a typing box's ring waits for the Tab key; an open window
-        // holds the keyboard itself with no ring round it (spec 0238), or its
-        // scrolling cards do (spec 0251).
+        // holds the keyboard itself with no ring round it, or its
+        // scrolling cards do.
         if (sel === ".gs-screen :is([data-window], [data-scrolls]):focus") continue;
         if (/^\.gs-screen :|^html\[data-focus-by/.test(sel)) continue;
         expect(m[2], `${sheet}: ${sel}`).not.toContain("outline: none");
         if (!/:focus/.test(sel)) continue;
-        // Spec 0267 item 1 (A-04): a stack strip's ring is the same white ring, drawn round the
+        // A stack strip's ring is the same white ring, drawn round the
         // part of the strip that shows (its band), so it cuts no other strip.
         if (sel === ".bf-stack-slot:has(> .bf-stack-card:focus-visible)::after") {
           expect(m[2], sel).toMatch(
@@ -261,7 +261,7 @@ describe("F-0171-E one keyboard focus look", () => {
   });
 });
 
-describe("F-0171-F common fixes", () => {
+describe("common fixes", () => {
   it("one number bubble for every count", () => {
     const bubble = rule(
       BOARD,
@@ -297,14 +297,14 @@ describe("F-0171-F common fixes", () => {
     }
   });
 
-  it("no file of the game screen names a face of its own (spec 0288)", () => {
+  it("no file of the game screen names a face of its own", () => {
     for (const { name, text } of gameFiles(/\.(css|tsx?)$/)) {
       expect(text, name).not.toMatch(/["'](Inter|Segoe UI|Arial|Barlow[^"']*)["']/);
     }
   });
 });
 
-// Spec 0192 (Decision 64, Canvas 21 v2) -- the two changed meanings stay
+// The owner's choice: the two changed meanings stay
 // readable: words in their colour and in the lose colour on the window, and
 // the Discard act button's words and coin figure on their fills. WCAG 2
 // contrast ratio, (L1 + 0.05) / (L2 + 0.05).
@@ -327,7 +327,7 @@ const over = (top: string, alpha: number, under: string): string =>
     .map((v) => v.toString(16).padStart(2, "0"))
     .join("");
 
-describe("F-0242 the quiet words are readable (Decision 105 S4 A)", () => {
+describe("F-0242 the quiet words are readable", () => {
   it("quiet is at least 4.5:1 on the lightest ground behind each of its words, and dimmer than a step to come", () => {
     // The plate and the waiting button end in slate12, the steps' rail and the chat are darker.
     for (const ground of [COLOUR.slate12, COLOUR.slate7, COLOUR.slate4, COLOUR.window])

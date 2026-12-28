@@ -1,4 +1,4 @@
-// Phase 9 W-21 (Amendment 18, owner 2026-11-05) -- a player's list,
+// The owner's choice: a player's list,
 // and Peek, in a real game on the real server.
 //
 // What the game sends was proven by the Mechanics Lab (check-tracked-state:
@@ -72,7 +72,7 @@ async function peeks(page: Page, window: Locator) {
   await expect.poll(() => faded(window)).toBe(false);
   const peek = window.locator('[data-hover-note="Peek"]');
   await expect(peek).toBeVisible();
-  // Spec 0262 (A-07): pointed at, its note says what holding it does.
+  // Pointed at, its note says what holding it does.
   expect(await noteOf(page, peek)).toEqual({
     title: "Peek",
     line: "Hold to see the battlefield (or hold Space).",
@@ -120,7 +120,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     client = ws;
     const server = ws.connectToServer();
     server.onMessage((message) => {
-      // P11-D4: a delta rebuilt to the whole board first (WholeBoards), so what
+      // A delta rebuilt to the whole board first (WholeBoards), so what
       // is filled is a whole board and no later delta builds on a board the
       // server never sent.
       if (typeof message === "string" && /"MATCH_(SNAPSHOT|DELTA)"/.test(message)) {
@@ -236,7 +236,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     );
     // Six things and two kinds of mana: four rows, "See all" and the mana.
     await expect(mine.locator("button.gs-mark")).toHaveCount(4);
-    // Spec 0257: "See all" names the three behind it, no count.
+    // "See all" names the three behind it, no count.
     await expect(mine.locator(".gs-mark-more b")).toHaveText("See All");
     await expect(mine.locator(".gs-mark-more span")).toHaveText(
       "The Ring, Dungeon, Liliana emblem",
@@ -246,7 +246,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     // Opened, beside the plate: left of the column, clear of the steps,
     // the action button and both plates.
     await mine.locator(".gs-mark-more").click();
-    // Found by whose it is, its title read (PROTO-006, spec 0113).
+    // Found by whose it is, its title read (PROTO-006).
     const list = panel.locator(".gs-status-list-viewer[data-window]");
     await expect(list).toBeVisible();
     await expect(list.locator(".gs-status-title")).toHaveText(/: In Effect for You/);
@@ -264,7 +264,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     }
     // What each thing does.
     await expect(list).toContainText("You draw a card at the end of your turn");
-    // Spec 0185: the initiative says what it means for the player, as the
+    // The initiative says what it means for the player, as the
     // crown does: "You venture into the Undercity each upkeep."
     await expect(list).toContainText("You venture into the Undercity each upkeep");
     await expect(list.locator('[data-list-mark="ring"] .gs-status-lit')).toHaveCount(2);
@@ -286,7 +286,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await mine.locator(".gs-mark-more").click();
     await expect(list).toBeVisible();
     const table = await box(panel.locator(".bf-rail"));
-    // A raw click on purpose (P11-B7): an empty spot of the table, left of
+    // A raw click on purpose: an empty spot of the table, left of
     // the rail, which no element stands for.
     await guest.mouse.click(table.x / 2, table.y + table.height / 2);
     await expect(list).toHaveCount(0);

@@ -1,4 +1,4 @@
-// Spec 0069 -- the looks of the board's arrows and marks: the attack arrow
+// The looks of the board's arrows and marks: the attack arrow
 // (spec 0254's fire arrow, which replaced the molten blade, A2), the gold beam of a spell or ability with its ripple and sparks
 // on what it targets (T4 + L3). (The shield-and-steel block mark, B4, gave
 // way to the blue tether, spec 0188.) All motion is CSS or SVG animation (nothing per frame in
@@ -19,8 +19,8 @@ const GOLD = {
 } as const;
 
 /**
- * Spec 0100, item 7 (combat Q2 A, reworked) -- the other player's beams:
- * dark red since spec 0192 (Decision 64; magenta from spec 0171, Decision 25; blue-violet
+ * (combat Q2 A, reworked) the other player's beams:
+ * dark red since spec 0192 (the owner's choice: magenta from spec 0171, Decision 25; blue-violet
  * #8f9cff before that, which could pass for the block blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
  */
 export const THEIRS_BEAM = {
@@ -30,7 +30,7 @@ export const THEIRS_BEAM = {
   ring: COLOUR.theirsRing,
 } as const;
 
-/** Spec 0100, item 3 -- an evoked spell's grey beam to its caster's graveyard (canvas #8d9a92 / #d5dcd8). */
+/** An evoked spell's grey beam to its caster's graveyard (canvas #8d9a92 / #d5dcd8). */
 const GREY = {
   aura: COLOUR.grey62,
   body: COLOUR.grey72,
@@ -43,9 +43,9 @@ type BeamTone = "mine" | "theirs" | "grey";
 const TONES = { mine: GOLD, theirs: THEIRS_BEAM, grey: GREY } as const;
 
 /**
- * Spec 0254, items 1-3 (Decision 120, Canvas 51 look A "Fire arrow") -- the
+ * The owner's choice (Canvas 51 look A "Fire arrow"): the
  * attack arrow, and the block arrow in blue while blockers are chosen: a
- * glow, a dark edge, the molten body (the blade's colours, spec 0069), a
+ * glow, a dark edge, the molten body (the blade's colours), a
  * light running toward the head (none with "reduce motion"), a real
  * arrowhead, and a round stud where it leaves each card.
  */
@@ -137,7 +137,7 @@ export function FireArrow({
 }
 
 /**
- * The fire arrow drawn again at a new shape without React (spec 0254: the
+ * The fire arrow drawn again at a new shape without React (the
  * arrow that follows the pointer, as AimPointer's beam does): the same
  * attributes FireArrow writes. The stud count stays the one it was drawn with.
  */
@@ -161,7 +161,7 @@ export function paintFire(g: Element, shape: FireShape) {
 }
 
 /**
- * Spec 0069 (L3 · Ripple and sparks): a ring round what is targeted, rings
+ * (L3 · Ripple and sparks) a ring round what is targeted, rings
  * growing outward from it and fading, small sparks flying off. Drawn round
  * `at`; nothing is drawn inside the ring, so a life total is never covered.
  */
@@ -218,7 +218,7 @@ export function Ripple({
   );
 }
 
-/** Spec 0069 (T4 · Beam): a shining gold beam, light flowing along it toward its end. */
+/** (T4 · Beam) a shining gold beam, light flowing along it toward its end. */
 export function Beam({ d, w, tone = "mine" }: { d: string; w: number; tone?: BeamTone }) {
   const c = TONES[tone];
   return (
@@ -237,7 +237,7 @@ export function Beam({ d, w, tone = "mine" }: { d: string; w: number; tone?: Bea
 }
 
 /**
- * Spec 0100, item 7 (combat Q2 A, reworked) -- whose beam it is, by itself:
+ * (combat Q2 A, reworked) whose beam it is, by itself:
  * yours, a slow glint running down it every 2.2 s; theirs, a few soft motes
  * drifting along it. Drawn only while the beam is up, never with motion
  * turned down; the grey (evoked) beam has neither.
@@ -284,7 +284,7 @@ function BeamLife({ d, w, tone }: { d: string; w: number; tone: BeamTone }) {
   );
 }
 
-/** Spec 0100, item 4 -- a share of divided damage: a gold number standing at the beam's ripple end. */
+/** A share of divided damage: a gold number standing at the beam's ripple end. */
 function Share({ at, w, n }: { at: Point; w: number; n: number }) {
   const r = w * 3.4;
   return (
@@ -321,7 +321,7 @@ function beside(route: Route, by: number): Route {
 }
 
 /**
- * Spec 0069, items 2-4: a spell or ability's pointer -- the beam, and the
+ * A spell or ability's pointer -- the beam, and the
  * ripple on what it targets (a card's picture, a player's life shield, a
  * card on the stack).
  */
@@ -338,11 +338,11 @@ export function TargetBeam({
   aim: { at: Point; r: number } | undefined;
   w: number;
   reduced: boolean;
-  /** Spec 0100, item 7 -- yours gold, the other player's blue-violet; item 3 -- an evoked spell's grey. */
+  /** Yours gold, the other player's blue-violet; item 3 -- an evoked spell's grey. */
   tone?: BeamTone;
-  /** Spec 0100, item 3 -- kicked: two strands side by side. */
+  /** Kicked: two strands side by side. */
   doubled?: boolean;
-  /** Spec 0100, item 4 -- its share of divided damage, standing at its ripple end. */
+  /** Its share of divided damage, standing at its ripple end. */
   share?: number | undefined;
 }) {
   const d = pathOf(route);

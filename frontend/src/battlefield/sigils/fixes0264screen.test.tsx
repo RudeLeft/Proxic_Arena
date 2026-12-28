@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// Spec 0264 (Decision 131, deep dive 7) -- what the player sees, on the real
+// The owner's choice: what the player sees, on the real
 // game screen (its socket replaced, handed the worker's questions).
 //
-// F-0264-C  item 1: List choices shows a spell that can't be cast now greyed,
+// item 1: List choices shows a spell that can't be cast now greyed,
 //           with why ("No spell to counter"), and it is not a button.
-// F-0264-D  item 3: Brainstorm's put-back is not numbered in the hand and not
+// item 3: Brainstorm's put-back is not numbered in the hand and not
 //           answered for you: the order window asks.
-// F-0264-E  item 4: a cost on the act button's line is drawn as mana symbols.
-// F-0264-F  item 5a: Escape closes List choices.
-// F-0264-G  item 5b: the act button says what the window asks.
-// F-0264-H  item 5c: Tab reaches an opening-hand card that can't be chosen, and
+// item 4: a cost on the act button's line is drawn as mana symbols.
+// item 5a: Escape closes List choices.
+// item 5b: the act button says what the window asks.
+// item 5c: Tab reaches an opening-hand card that can't be chosen, and
 //           its name note shows; a click on it does nothing.
-// F-0264-I  item 5d: Tab to a List choices choice shows the card's name, beside
+// item 5d: Tab to a List choices choice shows the card's name, beside
 //           the whole row (never over the choice's words).
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -177,7 +177,7 @@ const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} 
 const ART = "f0".repeat(32);
 const sub = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-rail .gs-waiting-sub");
 
-describe("F-0264-C · List choices: a spell that can't be cast now, greyed with why", () => {
+describe("List choices: a spell that can't be cast now, greyed with why", () => {
   it("the foretold counterspell with nothing to counter", () => {
     const c = open();
     send({
@@ -205,7 +205,7 @@ describe("F-0264-C · List choices: a spell that can't be cast now, greyed with 
   });
 });
 
-describe("F-0264-D · Brainstorm: picks, then the order window", () => {
+describe("Brainstorm: picks, then the order window", () => {
   it("not numbered in the hand, and the order question is asked, not answered", () => {
     const c = open();
     const hand = [
@@ -247,7 +247,7 @@ describe("F-0264-D · Brainstorm: picks, then the order window", () => {
   });
 });
 
-describe("F-0264-E · mana symbols on the act button's line", () => {
+describe("mana symbols on the act button's line", () => {
   it("Reroll the 4 for {1}?", () => {
     const c = open();
     send({ battlefield: [card("card:904", 1, "Monitor Monitor")] });
@@ -274,7 +274,7 @@ describe("F-0264-E · mana symbols on the act button's line", () => {
   });
 });
 
-describe("F-0264-F · Escape closes List choices", () => {
+describe("Escape closes List choices", () => {
   it("a real key press: the window is gone, the act button back", () => {
     const c = open();
     send({ battlefield: [card("card:20", 1, "Llanowar Elves", { power: 1, toughness: 1 })] });
@@ -290,7 +290,7 @@ describe("F-0264-F · Escape closes List choices", () => {
   });
 });
 
-describe("F-0264-G · the act button says what the window asks", () => {
+describe("the act button says what the window asks", () => {
   it("Thoughtseize's hand choice: Choose one to discard", () => {
     const c = open();
     const theirs = [
@@ -322,7 +322,7 @@ describe("F-0264-G · the act button says what the window asks", () => {
   });
 });
 
-describe("F-0264-H · Tab reaches the opening hand", () => {
+describe("Tab reaches the opening hand", () => {
   it("a card to keep: focusable, its name note shown, a click does nothing", () => {
     const c = open();
     const hand = ["Forest", "Grizzly Bears"].map((n, i) =>
@@ -348,7 +348,7 @@ describe("F-0264-H · Tab reaches the opening hand", () => {
   });
 });
 
-describe("F-0264-I · List choices: Tab names the card, beside the row", () => {
+describe("List choices: Tab names the card, beside the row", () => {
   it("the choice carries the name; the note stands outside the row", () => {
     const c = open();
     send({

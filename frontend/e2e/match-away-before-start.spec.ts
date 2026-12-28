@@ -1,5 +1,5 @@
-// Spec 0128 (owner 2026-11-29, Option B, and the part common to both
-// options; TEST-012) -- "End the game" before the first turn. Pat's page
+// (owner 2026-11-29, Option B, and the part common to both
+// options; TEST-012) "End the game" before the first turn. Pat's page
 // closes while the opening questions are still being answered, with
 // RudeLeft's own opening question on his screen. Once Pat has been gone the
 // away time, RudeLeft's away window is in front of that question: he presses
@@ -20,7 +20,7 @@ import { choices, clearEverything, matchPanel, sharedDeck, startAMatch } from ".
 import { still } from "./game-kit";
 import { until } from "./waits";
 
-test("spec 0128: End the game before the first turn ends it with no winner, in front of your own question", async ({
+test("End the game before the first turn ends it with no winner, in front of your own question", async ({
   browser,
 }) => {
   const hostContext = await browser.newContext();

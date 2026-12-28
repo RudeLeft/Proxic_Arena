@@ -3,7 +3,7 @@
 import deckDefault from "../assets/deck-default.webp";
 import { BuildNewDeck } from "./DepotLibrary";
 
-/** Spec 0137 — no decks at all. */
+/** No decks at all. */
 export function EmptyLibrary() {
   return (
     <section className="pa-section pa-panel pa-depot-empty">
@@ -15,7 +15,7 @@ export function EmptyLibrary() {
 }
 
 /**
- * Spec 0137 — before any deck is clicked. Spec 0140 (4, 5): the owner's deck
+ * Before any deck is clicked. The owner's deck
  * picture (a 320 px WebP drawn at 160 px, requested only here, never
  * preloaded), not the first deck's icon; no line under the title. A failed
  * open still says why.

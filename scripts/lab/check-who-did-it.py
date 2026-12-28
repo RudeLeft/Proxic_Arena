@@ -1,4 +1,4 @@
-"""Who did it, and what they did -- PHASE_09 Amendment 12 (owner 2026-11-03).
+"""Who did it, and what they did (owner 2026-11-03).
 
     python -I scripts/lab/check-who-did-it.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -7,7 +7,7 @@ cards in a library or a hand; Bob (seat 2) plays lands and small
 creatures. Each scenario checks the report the other player is sent once
 it resolves: one sentence naming who did it, in that reader's words, and
 the cards -- face up only where that reader may know them, otherwise a
-back with no name. Amendment 13 (item 7): the player who made the
+back with no name. The player who made the
 choices is sent no report, and no reveal tray, for it.
 
   tutor       Demonic Tutor: Bob reads "Alice searched their library,
@@ -23,7 +23,7 @@ choices is sent no report, and no reveal tray, for it.
               chose <card> for you to discard"
   probe       Gitaxian Probe on Bob: Bob reads "Alice looked at your hand."
   scour       Thought Scour on Bob: Bob reads "You milled 2 cards."; Alice,
-              who did it, is told nothing (spec 0097, item 7)
+              who did it, is told nothing
   mindrot     Mind Rot on Bob, who chooses: Alice reads "Bob discarded
               <names>"; Bob is told nothing
 

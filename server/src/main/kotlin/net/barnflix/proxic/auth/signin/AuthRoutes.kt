@@ -26,11 +26,11 @@ import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// Authentication HTTP surface — PHASE_03 §3.19–§3.24, §3.41–§3.55.
+// Authentication HTTP surface.
 //
 // The browser holds exactly one credential: an HttpOnly cookie it
-// cannot read (§3.24). Nothing here puts a token, a role or an
-// authorisation claim anywhere JavaScript can reach — §3.19 is
+// cannot read. Nothing here puts a token, a role or an
+// authorisation claim anywhere JavaScript can reach is
 // explicit that the browser is told WHO it is for display, never
 // WHAT it may do.
 
@@ -40,7 +40,7 @@ const val CSRF_HEADER = "X-CSRF-Token"
 
 @Serializable
 data class LoginRequest(
-    /** Spec 0154 — the account's email: what it signs in with. */
+    /** The account's email: what it signs in with. */
     val email: String = "",
     val password: String = "",
 )
@@ -49,7 +49,7 @@ data class LoginRequest(
 data class UserView(
     val userId: String,
     /**
-     * Spec 0154 — the account's own email. Only ever sent to the account itself: "who am I",
+     * The account's own email. Only ever sent to the account itself: "who am I",
      * signing in, joining, a reset link and its own display-name change.
      * Never to another player.
      */
@@ -57,7 +57,7 @@ data class UserView(
     val displayName: String,
     val role: String,
     /**
-     * P11-E2 — your avatar's name ("avatar-07"), or null for the default, on
+     * Your avatar's name ("avatar-07"), or null for the default, on
      * "who am I" and signing in, so your own face is right before the lobby
      * connection's list arrives. Null elsewhere (nothing else reads it).
      */
@@ -80,7 +80,7 @@ data class DisplayNameRequest(
     val displayName: String = "",
 )
 
-/** Spec 0006 — "avatar-01".."avatar-132", or null for the default picture. */
+/** "avatar-01".."avatar-132", or null for the default picture. */
 @Serializable
 data class AvatarRequest(
     val avatar: String? = null,
@@ -97,17 +97,17 @@ fun Route.authRoutes(
     accounts: Accounts,
     sessions: Sessions,
     throttle: LoginThrottle,
-    // PHASE_07 §7.67 — the copy of each attempt the Admin page reads.
+    // The copy of each attempt the Admin page reads.
     signIns: SignInLog? = null,
-    // Spec 0006 — told when a name or an avatar others see changes.
+    // Told when a name or an avatar others see changes.
     changes: AccountChanges = AccountChanges(),
-    // Spec 0026 — password resets and account emails; absent where no
+    // Password resets and account emails; absent where no
     // database backs them.
     resets: ResetDesk? = null,
 ) {
-    // Spec 0014 — the sign-up page behind an invitation link.
+    // The sign-up page behind an invitation link.
     joinRoutes(config, accounts.invites(), throttle, signIns)
-    // Spec 0026 — the page behind a password reset link.
+    // The page behind a password reset link.
     resets?.let { resetRoutes(config, it, throttle, signIns) }
     route("/auth") {
         post("/login") {
@@ -133,7 +133,7 @@ fun Route.authRoutes(
             val email = SignInNames.normalize(body.email).take(Emails.MAX)
             val source = call.clientSource()
             throttle.begin(source, email)?.let { seconds ->
-                // §3.94 — a throttled attempt is its own event. It
+                // A throttled attempt is its own event. It
                 // is the one that says somebody is TRYING.
                 call.application.log.authEvent(
                     AuthEvent.LOGIN_THROTTLED,
@@ -164,7 +164,7 @@ fun Route.authRoutes(
                 }
 
                 else -> {
-                    // §3.96 — the ATTEMPTED email is recorded (spec 0154), which
+                    // The ATTEMPTED email is recorded, which
                     // is what makes a brute-force attempt legible.
                     // The password is not, not even its length.
                     call.application.log.authEvent(
@@ -173,7 +173,7 @@ fun Route.authRoutes(
                         account = email,
                     )
                     signIns?.record(SignInKind.FAILED, email, source)
-                    // §3.42, §3.43 — one message, one status, every
+                    // One message, one status, every
                     // time. 401 and nothing that distinguishes an
                     // unknown user from a wrong password.
                     call.respondError(
@@ -187,7 +187,7 @@ fun Route.authRoutes(
         }
 
         post("/logout") {
-            // §3.33. Deliberately idempotent and always 204: telling
+            // Deliberately idempotent and always 204: telling
             // an unauthenticated caller "you were not signed in"
             // says more than it needs to, and the client's job is
             // the same either way.
@@ -212,7 +212,7 @@ fun Route.authRoutes(
         }
 
         post("/logout-all") {
-            // §3.34 -- end every session this user holds, on every
+            // End every session this user holds, on every
             // device, including this one.
             //
             // Distinct from /logout, which ends only the session
@@ -241,7 +241,7 @@ fun Route.authRoutes(
         }
 
         get("/me") {
-            // §3.49 — an unauthenticated caller gets a documented
+            // An unauthenticated caller gets a documented
             // answer, not a 401: the page uses this to decide whether
             // to show a login form, and an error would make "logged
             // out" look like "broken" (and redden the browser's
@@ -256,7 +256,7 @@ fun Route.authRoutes(
             }
         }
 
-        // §3.35-§3.38 -- the routes that change an account live
+        // The routes that change an account live
         // in AccountRoutes.kt. Split out when detekt found this
         // function past its complexity threshold: the answer to a
         // route table that has outgrown one function is a second
@@ -270,14 +270,14 @@ internal fun User.view() =
         userId = userId.toString(),
         email = email,
         displayName = displayName,
-        // §3.19 — the role is sent for DISPLAY, and the server never
+        // The role is sent for DISPLAY, and the server never
         // trusts it coming back. Authorisation is decided from the
         // session, every time.
         role = role.name,
     )
 
 /**
- * §3.46 — the one answer to a throttled password guess, wherever it is
+ * The one answer to a throttled password guess, wherever it is
  * made: signing in, and the Account page's current password (2026-11-18).
  */
 internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
@@ -288,7 +288,7 @@ internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
 /**
  * The client's address, for throttling.
  *
- * §3.97: behind Cloudflare every request arrives from the tunnel,
+ * Behind Cloudflare every request arrives from the tunnel,
  * so the socket address is the same for everybody. `CF-Connecting-IP`
  * is the real client — but it is a HEADER, and a header is only
  * trustworthy when nothing but the proxy can set it.
@@ -296,7 +296,7 @@ internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
  * The server is reachable only through the tunnel, which sets the
  * header itself, and the LAN port. No other header is believed.
  *
- * PHASE_11 P11-E9 -- the peer's address as written, never its name.
+ * The peer's address as written, never its name.
  * `remoteHost` looks the address up in reverse DNS on the request's
  * thread; in Docker that lookup of the bridge's address took about
  * 1.1 s, and it was most of a local sign-in's 1.2 s.
@@ -342,7 +342,7 @@ private fun ApplicationCall.setSessionCookie(
         value = value,
         maxAge = SessionPolicy.ABSOLUTE.seconds,
         path = "/",
-        // §3.23 — Secure stays on even though the tunnel origin is
+        // Secure stays on even though the tunnel origin is
         // HTTP. Dropping it because the ORIGIN is plain would send
         // the cookie in clear text on any future deployment that
         // is not behind a tunnel.

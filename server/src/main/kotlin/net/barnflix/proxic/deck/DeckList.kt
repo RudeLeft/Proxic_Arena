@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck
 import net.barnflix.proxic.base.PlayerWords
 
 //
-// The Deck Builder decklist, parsed — PHASE_02 §2.39–§2.43.
+// The Deck Builder decklist, parsed.
 //
 // Grammar, observed from a real export rather than assumed
 // (`docs/history/phases/phase-02/research/DECK_BUILDER_EXPORT_INSPECTION.md`):
@@ -18,7 +18,7 @@ import net.barnflix.proxic.base.PlayerWords
 //
 // UTF-8, no BOM, LF line endings.
 //
-// Spec 0022 -- a `// Tokens` line starts the token section. Every line
+// A `// Tokens` line starts the token section. Every line
 // after it is a token card, sent for its picture only:
 //
 // ```text
@@ -26,7 +26,7 @@ import net.barnflix.proxic.base.PlayerWords
 // 1 Ape [TMH1:2]
 // ```
 //
-// Spec 0215 (Phase 12 Decision 90) -- a `// Sideboard` line starts the
+// The owner's choice: a `// Sideboard` line starts the
 // optional sideboard: every card line after it (until `// Tokens`) is a
 // sideboard card, up to 15, kept only when something in the deck can use it.
 // Until this spec it was an ordinary comment and its cards counted as the
@@ -39,7 +39,7 @@ import net.barnflix.proxic.base.PlayerWords
 // ```
 //
 
-/** One parsed line. [sourceText] is kept verbatim (§2.42). */
+/** One parsed line. [sourceText] is kept verbatim. */
 data class DeckEntry(
     val quantity: Int,
     val name: String,
@@ -47,7 +47,7 @@ data class DeckEntry(
     val collectorNumber: String?,
     val sourceText: String,
     val lineNumber: Int,
-    /** Spec 0215 -- a card of the deck's sideboard (Phase 12 Decision 90), not the deck itself. */
+    /** A card of the deck's sideboard (the owner's choice), not the deck itself. */
     val sideboard: Boolean = false,
 ) {
     /**
@@ -67,12 +67,12 @@ data class ParsedDeck(
     val declaredName: String?,
     val entries: List<DeckEntry>,
     /**
-     * Spec 0022 -- the token section: pictures only. Never resolved, never
+     * The token section: pictures only. Never resolved, never
      * counted, never in legality, so nothing that reads [entries] sees them.
      */
     val tokens: List<DeckEntry> = emptyList(),
     /**
-     * Spec 0215 (Phase 12 Decision 90) -- the optional sideboard: cards outside
+     * The owner's choice: the optional sideboard: cards outside
      * the game a wish or a companion can use. Never in [entries], so the deck's
      * size and everything that reads the deck alone never sees them; each
      * entry has [DeckEntry.sideboard] set.
@@ -81,14 +81,14 @@ data class ParsedDeck(
 ) {
     val totalCards: Int get() = entries.sumOf { it.quantity }
 
-    /** Spec 0215 -- how many cards the sideboard holds. */
+    /** How many cards the sideboard holds. */
     val sideboardCards: Int get() = sideboard.sumOf { it.quantity }
 
-    /** Spec 0215 -- the deck's lines and its sideboard's, as stored together. */
+    /** The deck's lines and its sideboard's, as stored together. */
     val allEntries: List<DeckEntry> get() = entries + sideboard
 
     companion object {
-        /** Spec 0215 -- a deck read back from storage: its lines split into the deck and its sideboard. */
+        /** A deck read back from storage: its lines split into the deck and its sideboard. */
         fun of(stored: List<DeckEntry>): ParsedDeck {
             val (side, main) = stored.partition { it.sideboard }
             return ParsedDeck(null, main, sideboard = side)
@@ -122,10 +122,10 @@ object DeckListParser {
 
     private const val MAX_QUANTITY = 1000
 
-    /** Spec 0022 -- the comment that starts the token section. */
+    /** The comment that starts the token section. */
     const val TOKENS_MARKER = "// Tokens"
 
-    /** Spec 0215 -- the comment that starts the sideboard section. */
+    /** The comment that starts the sideboard section. */
     const val SIDEBOARD_MARKER = "// Sideboard"
 
     /**
@@ -135,7 +135,7 @@ object DeckListParser {
      * export of a 65-card mono-red deck declared "(commander)"
      * (inspection finding 1) — the label reflects a Deck Builder
      * setting, not legality, and Commander is out of scope. Legality
-     * is Proxic's own determination (§2.45).
+     * is Proxic's own determination.
      */
     fun parse(text: String): DeckParseResult {
         // Tolerate CRLF even though the exporter writes LF: a package
@@ -165,7 +165,7 @@ object DeckListParser {
                     inSideboard = false
                 }
 
-                // Spec 0215 -- likewise checked before the name.
+                // Likewise checked before the name.
                 line.equals(SIDEBOARD_MARKER, ignoreCase = true) -> {
                     inSideboard = true
                     inTokens = false
@@ -199,7 +199,7 @@ object DeckListParser {
                                 "The number of copies is missing or is not a number.",
                                 lineNumber,
                             )
-                    // §2.43: a quantity of zero is not a card, and an
+                    // A quantity of zero is not a card, and an
                     // absurd one is a resource question, not a deck.
                     if (quantity <= 0) {
                         return DeckParseResult.Invalid("A card needs at least one copy.", lineNumber)

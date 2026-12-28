@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0221 (Phase 12 Decision 95 S5, S6 and S7; Canvas 40 sections 5-7) --
-// the last word leftovers, the label titles as questions or commands, and
+// The owner's choice (Canvas 40 sections 5-7): the last word leftovers, the label titles as questions or commands, and
 // the later words work: the game's own question as the title of the vague
 // windows, a yes-or-no in our words with buttons that say what happens, the
-// missed moves in the play log. F-0221-A .. F-0221-E (the page half; the
+// missed moves in the play log. .. (the page half; the
 // worker half is Words0221Test).
 
 import { fireEvent, render } from "@testing-library/react";
@@ -67,7 +66,7 @@ function decision(over: Record<string, unknown>): Decision {
   } as unknown as Decision;
 }
 
-describe("F-0221-A · the word leftovers (S5)", () => {
+describe("the word leftovers (S5)", () => {
   it("no hint talks about the line above (N-1)", () => {
     for (const kind of [
       "chooseSingleEntityForEffect",
@@ -101,7 +100,7 @@ describe("F-0221-A · the word leftovers (S5)", () => {
   });
 });
 
-describe("F-0221-B · label titles are questions or commands (S6)", () => {
+describe("label titles are questions or commands (S6)", () => {
   it("as Canvas 40 section 6 writes them", () => {
     expect(headingFor("chooseBinary")).toBe("Heads or tails?");
     expect(headingFor("chooseStartingPlayer")).toBe("Play first or draw first?");
@@ -116,7 +115,7 @@ describe("F-0221-B · label titles are questions or commands (S6)", () => {
   });
 });
 
-describe("F-0221-C · the vague titles get the game's own question (S7, F-WIN-06)", () => {
+describe("the vague titles get the game's own question (S7, F-WIN-06)", () => {
   it("'Choose one' and 'Choose from these' become the prompt, said once", () => {
     const one = decision({
       kind: "chooseSingleEntityForEffect",
@@ -146,7 +145,7 @@ describe("F-0221-C · the vague titles get the game's own question (S7, F-WIN-06
   });
 });
 
-describe("F-0221-C · the few-cards tray asks the game's question (S7, F-WIN-06)", () => {
+describe("the few-cards tray asks the game's question (S7, F-WIN-06)", () => {
   const cards = ["Grizzly Bears", "Shock", "Island"].map(
     (name, i) =>
       ({
@@ -202,7 +201,7 @@ describe("F-0221-C · the few-cards tray asks the game's question (S7, F-WIN-06)
   });
 });
 
-describe("F-0221-D · a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
+describe("a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
   const ask = (over: Record<string, unknown>) => {
     const onAnswer = vi.fn();
     const c = render(
@@ -266,7 +265,7 @@ describe("F-0221-D · a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => 
   });
 });
 
-describe("F-0221-E · missed moves in the play log (S7)", () => {
+describe("missed moves in the play log (S7)", () => {
   let n = 0;
   const line = (words: string, kind = "play"): PlayLogLine => ({
     n: ++n,
@@ -324,7 +323,7 @@ describe("F-0221-E · missed moves in the play log (S7)", () => {
   });
 });
 
-describe("F-0221-A · the sigil notes' words (S5, left by spec 0220)", () => {
+describe("the sigil notes' words (S5, left by spec 0220)", () => {
   const note = (keyword: string) => cardMarks({ keywords: [keyword] })[0]!;
 
   it("a protection from a card type reads in the plural", () => {

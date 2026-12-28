@@ -46,13 +46,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0130 step 4 -- a deck package between 50 and 150 MB reaches the
+ * A deck package between 50 and 150 MB reaches the
  * import route whole.
  *
  * Ktor 3 caps one multipart part at 50 MiB unless the call says otherwise
  * (`formFieldLimit`); Ktor 2 had no cap. Our own limits are the route's
- * body limit (150 MiB, `Limits.bodyLimitFor`, every byte counted, spec
- * 0118) and `PackageLimits.MAX_ARCHIVE_BYTES`. Without `formFieldLimit`
+ * body limit (150 MiB, `Limits.bodyLimitFor`, every byte counted)
+ * and `PackageLimits.MAX_ARCHIVE_BYTES`. Without `formFieldLimit`
  * in `handleImport`, a 105 MiB package is a 500 here (RUN 2026-12-01).
  *
  * No Forge here: the package's deck list is 40 cards, which Arena refuses

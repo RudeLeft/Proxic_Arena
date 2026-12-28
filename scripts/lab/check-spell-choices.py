@@ -1,4 +1,4 @@
-"""Spec 0100 -- what a spell's caster chose, sent on its stack entry.
+"""What a spell's caster chose, sent on its stack entry.
 
     python -I scripts/lab/check-spell-choices.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -24,11 +24,11 @@ are choices announced as it is cast, CR 601.2b-c):
              herself: "Bob changed your Lightning Bolt's target to you."
   own-swat   Alice redirects her OWN Bolt with her own Deflecting Swat: no
              change-of-target report for anyone
-  counter    (spec 0116) Bob's Counterspell at the Bolt: the Bolt is
+  counter    Bob's Counterspell at the Bolt: the Bolt is
              countered, the Bears live
-  remand     (spec 0116) Bob's Remand: the Bolt goes back to Alice's hand,
+  remand     Bob's Remand: the Bolt goes back to Alice's hand,
              the Bears live
-  unsubstantiate (spec 0116) Bob's Unsubstantiate ("target spell or
+  unsubstantiate Bob's Unsubstantiate ("target spell or
              creature"): offered Bob's Bears and the Bolt on the stack, no
              Bolt card; the Bolt goes back to Alice's hand
 
@@ -299,7 +299,7 @@ def curse():
     if len(st["card"]) < 3:
         return "inconclusive", "Bob's Curse never reached the battlefield in all three views", found
     problems = []
-    # Seat 0 is the public view a spectator is sent (spec 0047): the same seat.
+    # Seat 0 is the public view a spectator is sent: the same seat.
     for seat in (0, 1, 2):
         c = st["card"][seat]
         if c["attachedToPlayer"] != 1:
@@ -327,13 +327,13 @@ ANSWERS = ("Counterspell", "Remand", "Unsubstantiate")
 
 
 def offers(g, f, seat):
-    """Spec 0116 -- one target question: its options, and the cards on the stack then."""
+    """One target question: its options, and the cards on the stack then."""
     return {"seat": seat, "options": [(o["actionId"], o.get("label")) for o in f["options"]],
             "stackCards": [e.get("source") for e in stack(g, seat) if e.get("source")]}
 
 
 def once(found, problems):
-    """Spec 0116 (F-0116-A) -- the Bolt offered once, as the spell; no card on the stack offered."""
+    """The Bolt offered once, as the spell; no card on the stack offered."""
     asked = found.get("offers") or []
     if not asked:
         problems.append("no target question was recorded after the Bolt was answered")
@@ -419,7 +419,7 @@ def redirect(name, by, aim_self=False):
                 want = "Bob" if own else "Alice"
                 return next((o["actionId"] for o in f["options"] if o.get("label") == want), DEFAULT)
             if answer:
-                # Spec 0116 -- as a player would: the first option that
+                # As a player would: the first option that
                 # names the Bolt (before the fix, its card came first, and
                 # did nothing).
                 return next((o["actionId"] for o in f["options"] if "Lightning Bolt" in (o.get("label") or "")),
@@ -519,7 +519,7 @@ def own_swat():
 
 
 def answered(name, by, returned):
-    """Spec 0116 (F-0116-B) -- Bob answers the Bolt with `by`, picking 'Lightning Bolt on the stack'."""
+    """Bob answers the Bolt with `by`, picking 'Lightning Bolt on the stack'."""
     found = redirect(name, by)
     if isinstance(found, tuple):
         return found
@@ -576,5 +576,5 @@ SCENARIOS = {"kicked": kicked, "overload": overload, "evoke": evoke, "curse": cu
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=2500)

@@ -1,4 +1,4 @@
-// Nothing goes missing when tests are untangled (spec 0280 stage 3).
+// Nothing goes missing when tests are untangled.
 //
 //   node ci/tests/check-moves.mjs [--base origin/main]   what the browser tests check, now against the base
 //   node ci/tests/check-moves.mjs --self-test

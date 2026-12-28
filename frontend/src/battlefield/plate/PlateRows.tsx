@@ -1,4 +1,4 @@
-// Spec 0250 (Phase 12 Decision 115, Canvas 47; owner 2026-12-19) -- a player's
+// The owner's choice: a player's
 // marks on their plate, and the two windows they open:
 //
 //   - each mark is a row, its own box: the cut-corner tile, its name in large
@@ -325,7 +325,7 @@ function useRowsGlide(ref: RefObject<HTMLElement | null>, side: PlateSide, keys:
 const CURSE_LIGHT_MS = paced(T[1200]);
 
 /**
- * Decision 118 -- as a Curse lands on this player, a thin light runs once from
+ * The owner's choice: as a Curse lands on this player, a thin light runs once from
  * its card to the picture of its new row. Not for a Curse already there when
  * the page opens, nor for one whose row stands behind "See all".
  */
@@ -444,7 +444,7 @@ export function PlateRows({
         );
       })}
       {folded.length > 0 && (
-        // Spec 0257 (Decision 124) -- "See all" names the marks behind it, no count.
+        // The owner's choice: "See all" names the marks behind it, no count.
         <button type="button" className="gs-mark-more" data-row="more" onClick={toggle("list")}>
           <b>See All</b>
           <span>{folded.map((m) => m.name).join(", ")}</span>

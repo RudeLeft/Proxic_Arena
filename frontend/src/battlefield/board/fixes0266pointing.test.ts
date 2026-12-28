@@ -1,4 +1,4 @@
-// Spec 0266 item 11 (Decision 134 Q11; B-05) -- a window's 8 px gap is
+// The owner's choice: a window's 8 px gap is
 // measured from a leaning card's outline as drawn. F-0266-11.
 
 import { describe, expect, it } from "vitest";

@@ -1,6 +1,6 @@
 /* The companion beside a plate, and sticker sheets. */
 
-/* Spec 0215 (S2 B) -- a chosen companion waits face up beside its owner's
+/* A chosen companion waits face up beside its owner's
    plate, a small card seen by both players; gold while it can be paid for. */
 .gs-companion {
   position: absolute;
@@ -57,7 +57,7 @@
   white-space: nowrap;
 }
 
-/* Spec 0218 (Phase 12 Decision 92, Canvas 39 Q1 A) -- the sticker window:
+/* The owner's choice: the sticker window:
    the three sheets side by side as on paper (names, art, abilities, sizes).
    A sticker the game offers glows gold (you can choose it); a used one says
    "used"; the rest are dimmed, their reason under the sheets on pointing. */
@@ -154,7 +154,7 @@
   gap: var(--space-1);
 }
 .gs-sticker-ticket {
-  /* Spec 0267 item 12 (B-06): on the icon sizes (UI-008), 14 -> 16. */
+  /* On the icon sizes (UI-008), 14 -> 16. */
   width: 16px;
   height: 16px;
   vertical-align: -2px;

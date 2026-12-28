@@ -23,11 +23,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The deck authorization service — PHASE_04 §4.41–§4.47, §4.67,
+ * The deck authorization service §4.41–§4.47, §4.67,
  * and PHASE 4 AMENDMENT 2.
  *
  * Three users, because two cannot express the case that matters:
- * a deck shared with B must still be invisible to C (§4.143).
+ * a deck shared with B must still be invisible to C.
  */
 class DeckAuthorizationTest {
     private var container: FreshDatabase? = null
@@ -186,7 +186,7 @@ class DeckAuthorizationTest {
         assertTrue(access.mayView() && access.mayUse() && access.mayManage())
     }
 
-    /** §4.141 — a private deck is invisible to everybody else. */
+    /** A private deck is invisible to everybody else. */
     @Test
     fun `a private deck is invisible to another user`() {
         val mine = deck("Private", owner)
@@ -194,7 +194,7 @@ class DeckAuthorizationTest {
         assertFalse(auth.accessFor(recipient, mine).mayView())
     }
 
-    /** §4.22, §4.23 — a recipient may look and play, not manage. */
+    /** A recipient may look and play, not manage. */
     @Test
     fun `a share grants viewing and use, but never management`() {
         val mine = deck("Shared", owner)
@@ -208,7 +208,7 @@ class DeckAuthorizationTest {
     }
 
     /**
-     * §4.104 — two share requests for the same player at the same
+     * Two share requests for the same player at the same
      * instant make one share, and only one of them is told it created
      * it; the other hears "already shared", as a repeat does. Both said
      * Created until 2026-11-04 (owner, from the documentation review).
@@ -244,7 +244,7 @@ class DeckAuthorizationTest {
         assertEquals(1, rows, "share rows")
     }
 
-    /** §4.143 — the third user is the one two-user tests miss. */
+    /** The third user is the one two-user tests miss. */
     @Test
     fun `a deck shared with one user stays invisible to a third`() {
         val mine = deck("Shared_With_Pat", owner)
@@ -254,7 +254,7 @@ class DeckAuthorizationTest {
         assertEquals(DeckAccess.NO_ACCESS, auth.accessFor(stranger, mine))
     }
 
-    /** §4.35, §4.144 — revocation is immediate and server-side. */
+    /** Revocation is immediate and server-side. */
     @Test
     fun `revoking a share removes access at once`() {
         val mine = deck("Revoked", owner)
@@ -263,12 +263,12 @@ class DeckAuthorizationTest {
 
         revoke(mine, recipient)
         assertEquals(DeckAccess.NO_ACCESS, auth.accessFor(recipient, mine))
-        // §4.145 — and the owner is unaffected.
+        // And the owner is unaffected.
         assertEquals(DeckAccess.OWNER, auth.accessFor(owner, mine))
     }
 
     /**
-     * §4.65 — a deck that does not exist and a deck you may not see
+     * A deck that does not exist and a deck you may not see
      * must be indistinguishable.
      */
     @Test
@@ -278,7 +278,7 @@ class DeckAuthorizationTest {
         assertEquals(DeckAccess.NO_ACCESS, auth.accessFor(stranger, UUID.randomUUID()))
     }
 
-    // --- PHASE 4 AMENDMENT 2: artwork -------------------------------
+    // --- Artwork -------------------------------
 
     private val sha = "a".repeat(64)
 
@@ -315,7 +315,7 @@ class DeckAuthorizationTest {
     }
 
     /**
-     * Spec 0051 — a deck's art crop is one of its pictures, under the
+     * A deck's art crop is one of its pictures, under the
      * same rule as its art (2026-11-04: the check left crops out).
      */
     @Test
@@ -343,7 +343,7 @@ class DeckAuthorizationTest {
         assertFalse(auth.mayViewAsset(stranger, mine, crop), "a stranger saw a private deck's crop")
     }
 
-    /** §4.153 — another user's artwork, by direct reference. */
+    /** Another user's artwork, by direct reference. */
     @Test
     fun `a stranger cannot fetch artwork from a deck they cannot see`() {
         val mine = deck("Private_Art", owner)
@@ -351,7 +351,7 @@ class DeckAuthorizationTest {
         assertFalse(auth.mayViewAsset(stranger, mine, sha))
     }
 
-    /** §4.154 — revocation reaches artwork, not just deck detail. */
+    /** Revocation reaches artwork, not just deck detail. */
     @Test
     fun `revoking a share also removes artwork access`() {
         val mine = deck("Art_Revoked", owner)

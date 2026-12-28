@@ -81,7 +81,7 @@ describe("isNewBuild", () => {
   });
 });
 
-describe("buildTagOf (P11-E16)", () => {
+describe("buildTagOf", () => {
   it("is the server's tag: SHA-256 of the build id, the first 16 hex (HttpEfficiencyTest)", async () => {
     expect(await buildTagOf("dev")).toBe("ef260e9aa3c673af");
     expect(await buildTagOf("4a5acfe")).toBe("7e0996dfcf0124fe");

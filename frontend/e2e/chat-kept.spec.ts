@@ -1,4 +1,4 @@
-// Spec 0158 (owner, by prompt, 2026-12-06) -- the lobby chat is kept, and
+// The owner's choice: the lobby chat is kept, and
 // you can edit or delete your own messages, between real players.
 //
 // RudeLeft (an administrator on the test stacks) and Pat: a line survives

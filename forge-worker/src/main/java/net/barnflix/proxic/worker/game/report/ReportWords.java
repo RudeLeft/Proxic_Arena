@@ -20,23 +20,23 @@ public final class ReportWords {
     private ReportWords() {
     }
 
-    /** Spec 0101, item 2 -- "Bob countered Prodigal Pyromancer's ability with Stifle." */
+    /** "Bob countered Prodigal Pyromancer's ability with Stifle." */
     static String abilityCounteredWords(String actor, String card, String spell) {
         return actor + " countered " + card + "'s ability with " + spell + ".";
     }
 
-    /** Spec 0100, item 8 -- the sentence, to the spell's controller ("Bob changed your Lightning Bolt's target to Spellskite."). */
+    /** The sentence, to the spell's controller ("Bob changed your Lightning Bolt's target to Spellskite."). */
     static String retargetWords(String actor, String spell, String target) {
         return actor + " changed your " + spell + "'s target to " + target + ".";
     }
 
-    /** Spec 0242 (S9 B) -- "Bob controls you while you search your library." */
+    /** "Bob controls you while you search your library." */
     static String searchControlWords(String controller) {
         return controller + " controls you while you search your library.";
     }
 
     /**
-     * Spec 0242 (S9 B) -- "Bob searched your library for you and exiled
+     * "Bob searched your library for you and exiled
      * Grizzly Bears.", "... and found nothing.", or, where a found card went
      * elsewhere ([putting]), "Bob searched your library for you, putting
      * Grizzly Bears into your hand."
@@ -47,19 +47,19 @@ public final class ReportWords {
                 : " and found nothing") + ".";
     }
 
-    /** Spec 0102, item 2 -- "Bob is playing your turn." ([player] null: the reader, who never reads it). */
+    /** "Bob is playing your turn." ([player] null: the reader, who never reads it). */
     static String controlWords(String player) {
         return (player == null ? "You are" : player + " is") + " playing your turn.";
     }
 
     /**
-     * Spec 0102, item 3 -- "Bob's Fatespinner: you skip your next combat." To
+     * "Bob's Fatespinner: you skip your next combat." To
      * another reader: "Bob's Fatespinner: Alice skips their next combat."
      * ([card] the card that did it; [player] null: the reader; [step] null: a
      * whole turn, [turns] of them).
      */
     static String skipWords(String actor, String card, String player, String step, int turns) {
-        // Spec 0113 (W1-156) -- the card by its name (Fatespinner is no spell), "next 2 turns".
+        // The card by its name (Fatespinner is no spell), "next 2 turns".
         String what = step != null ? "next " + step
                 : turns > 1 ? "next " + PlainWords.count(turns, "turn") : "next turn";
         String whose = card == null || card.isBlank() || card.startsWith("a face-down")
@@ -68,24 +68,24 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0102, item 3 -- "Bob ended the turn: the spells on the stack were
+     * "Bob ended the turn: the spells on the stack were
      * exiled." ([spells] false: nothing else was on the stack).
      */
     static String endTurnWords(String actor, boolean spells) {
         return actor + " ended the turn" + (spells ? ": the spells on the stack were exiled." : ".");
     }
 
-    /** Spec 0215 (Canvas 37 S2) -- "Pat's companion is Lurrus of the Dream-Den." */
+    /** "Pat's companion is Lurrus of the Dream-Den." */
     static String companionWords(String owner, String card) {
         return owner + "'s companion is " + card + ".";
     }
 
-    /** Spec 0214 -- "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard." */
+    /** "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard." */
     static String noCompanionWords(List<String> names) {
         return PlainWords.and(names) + " can't be your companion: this deck has no sideboard.";
     }
 
-    /** Spec 0214 (Decision 88's words) -- "Burning Wish found nothing: this deck has no sideboard." */
+    /** The owner's choice: "Burning Wish found nothing: this deck has no sideboard." */
     public static String foundNothingWords(String card) {
         return foundNothingWords(card, false);
     }
@@ -107,7 +107,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0208, Canvas 32 v2 -- "Proxic can't do this yet: [cost]. Nothing
+     * "Proxic can't do this yet: [cost]. Nothing
      * happened, and your [mana] is back." ([mana] empty: no mana was paid,
      * "Nothing happened.").
      */
@@ -121,7 +121,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0205 -- "Alice put a card from their hand on the bottom of their
+     * "Alice put a card from their hand on the bottom of their
      * library.", "Alice shuffled two cards from their hand into their
      * library.", and on top as before.
      */
@@ -158,13 +158,13 @@ public final class ReportWords {
         }
     }
 
-    /** The approved sentences (canvas table, Amendment 12). */
+    /** The approved sentences (canvas table). */
     static String sentence(ActionReports.Report r, Words w, List<String> named, int hidden, java.util.Set<Integer> visible) {
         String who = w.who(r.actor);
         String its = w.whose(r.subject);
         String cards = cardWords(named, hidden);
         String then = r.shuffled ? ", then shuffled" : "";
-        // Spec 0113 (W1-140..W1-157) -- counts as words, "an Island", "the other card", "putting".
+        // (W1-140..W1-157) counts as words, "an Island", "the other card", "putting".
         return switch (r.kind) {
             case SEARCH -> r.moves.isEmpty()
                     ? who + " searched " + its + " library and found nothing" + then + "."
@@ -186,7 +186,7 @@ public final class ReportWords {
                     : who + " looked at " + its + " hand and chose " + cards + " for "
                     + (r.subject == w.reader ? "you" : r.subject.getName()) + " to discard.";
             case DISCARD -> w.who(r.subject) + " discarded " + cards + ".";
-            // Spec 0074, Amendment 1: one plain sentence; the cards are the pictures.
+            // One plain sentence; the cards are the pictures.
             case MILL -> w.who(r.subject) + " milled " + PlainWords.some(r.count, "card") + ".";
             case COUNTER -> counteredWords(who, its, named.stream().anyMatch(n -> n != null && !n.isBlank())
                     ? cards : null);
@@ -203,27 +203,27 @@ public final class ReportWords {
             case EMPTY_LOOK -> who + " looked at " + its + " " + r.zone + ". It has no cards.";
             // Spec 0208, Canvas 32 v2 (A, the backstop of C), its own reader only.
             case CANT_PAY_YET -> r.cantPay;
-            // Spec 0214 (Decision 88's words), its own reader only.
+            // Spec 0214 (the owner's choice), its own reader only.
             case FOUND_NOTHING -> r.cantPay;
-            // Spec 0215 (Canvas 37 S2), the other players only.
+            // The other players only.
             case COMPANION -> r.cantPay;
-            // Spec 0218 (Canvas 39 Q6 A), the other players only.
+            // The other players only.
             case STICKER -> r.cantPay;
-            // Spec 0214 -- rendered on its own (render), never through here.
+            // Rendered on its own (render), never through here.
             case NO_COMPANION -> noCompanionWords(names(r.ante));
-            // Spec 0086 (10 B), the canvas's words.
+            // The canvas's words.
             case EXTRA_TURN -> extraTurnWords(r.actor == w.reader ? null : r.actor.getName());
             case DUNGEON -> who + " completed " + r.source + ".";
-            // Spec 0089 (Q3 A), the canvas's words.
+            // The canvas's words.
             case EXTRA_COMBAT -> extraCombatWords(r.actor == w.reader ? null : r.actor.getName());
-            // Spec 0097, item 4, the canvas's words.
+            // The canvas's words.
             case RESTART -> restartWords(r.actor == w.reader ? null : r.actor.getName(), r.count);
-            // Spec 0100, item 8, the spec's words.
+            // The spec's words.
             case RETARGET -> retargetWords(who, r.retargeted, targetWords(r.newTarget, w));
             case COUNTER_ABILITY -> abilityCounteredWords(who, r.retargeted, r.source);
-            // Spec 0102, items 2 and 3, the spec's words.
+            // The spec's words.
             case CONTROL -> controlWords(r.actor == w.reader ? null : r.actor.getName());
-            // Spec 0242 (S9 B), the canvas's words.
+            // The canvas's words.
             case SEARCH_CONTROL -> searchControlWords(r.actor.getName());
             case SEARCHED_FOR -> searchedForWords(r.actor.getName(), r.moves.isEmpty() ? null : cards,
                     hidden == 0 && r.moves.stream().allMatch(m -> "exile".equals(r.where.get(m.cardId())))
@@ -232,17 +232,17 @@ public final class ReportWords {
                     r.moves.stream().anyMatch(m -> m.from() == ZoneType.Stack && m.cardId() != r.hostId));
             case SKIP -> skipWords(r.actor.getName(), r.source, r.subject == w.reader ? null : r.subject.getName(),
                     r.skipped, r.count);
-            // Spec 0104, the spec's words.
+            // The spec's words.
             case HAND_EXILE -> handExileWords(who, its, cards, r.moves.isEmpty() ? null : r.moves.get(0).to());
-            // Spec 0107 (Q5c A), the spec's words.
+            // (Q5c A) the spec's words.
             case TRAMPLE_KEPT -> trampleKeptWords(who, its, r);
-            // Spec 0124 -- rendered on its own (render), never through here.
+            // Rendered on its own (render), never through here.
             case ANTE -> ActionWords.anteWords(names(r.ante));
         };
     }
 
     /**
-     * Spec 0079 (owner, Q4 A) -- "Alice's Lightning Bolt did nothing: its
+     * The owner's choice: "Alice's Lightning Bolt did nothing: its
      * target was gone." ("Your ..." to its caster; "Your copy of ..." for a
      * copy). A target still there but no longer allowed (it gained
      * protection) is said as that.
@@ -253,7 +253,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0080 -- "Bob's permanents phased out until Bob's next turn." (to
+     * "Bob's permanents phased out until Bob's next turn." (to
      * Bob: "Your permanents ... your next turn."); someone else's doing:
      * "Alice phased out your Grizzly Bears until your next turn."
      */
@@ -268,7 +268,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0097, item 3 -- "Bob's Lightning Rift did nothing: they couldn't
+     * "Bob's Lightning Rift did nothing: they couldn't
      * pay {1}." ([controller] null: "Your ... you couldn't pay {1}.").
      */
     static String unpaidSentence(String controller, String card, String cost) {
@@ -276,22 +276,22 @@ public final class ReportWords {
                 + (controller == null ? "you" : "they") + " couldn't pay " + cost + ".";
     }
 
-    /** Spec 0097, item 4 -- "Bob restarted the game. This is game 2." ([player] null: the reader). */
+    /** "Bob restarted the game. This is game 2." ([player] null: the reader). */
     static String restartWords(String player, int number) {
         return (player == null ? "You" : player) + " restarted the game. This is game " + number + ".";
     }
 
-    /** Spec 0086 (10 B) -- "Extra turn: this is Alice's turn again." ([player] null: the reader's own). */
+    /** "Extra turn: this is Alice's turn again." ([player] null: the reader's own). */
     public static String extraTurnWords(String player) {
         return "Extra turn: this is " + (player == null ? "your" : player + "'s") + " turn again.";
     }
 
-    /** Spec 0089 (Q3 A) -- "Extra combat: Alice attacks again." ([player] null: the reader's own). */
+    /** "Extra combat: Alice attacks again." ([player] null: the reader's own). */
     static String extraCombatWords(String player) {
         return "Extra combat: " + (player == null ? "you attack" : player + " attacks") + " again.";
     }
 
-    /** Spec 0100, item 8 -- a new target in the reader's words: "you", "Bob", "Spellskite". */
+    /** A new target in the reader's words: "you", "Bob", "Spellskite". */
     private static String targetWords(Object target, Words w) {
         if (target instanceof Player p) {
             return p == w.reader ? "you" : p.getName();
@@ -306,7 +306,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0104 -- "Alice exiled your Hill Giant." ([who] the chooser as the
+     * "Alice exiled your Hill Giant." ([who] the chooser as the
      * reader names them, [whose] the hand's owner: "your"); a card put
      * anywhere else than exile: "Alice put your Hill Giant into your graveyard."
      */
@@ -321,7 +321,7 @@ public final class ReportWords {
         };
     }
 
-    /** Spec 0107 -- the kept split's sentence, each blocker by the name the reader knows it by. */
+    /** The kept split's sentence, each blocker by the name the reader knows it by. */
     private static String trampleKeptWords(String who, String whose, ActionReports.Report r) {
         List<String> names = new ArrayList<>();
         List<Integer> amounts = new ArrayList<>();
@@ -333,7 +333,7 @@ public final class ReportWords {
         return PlainWords.trampleKept(who, whose, names, amounts, r.over, r.damage);
     }
 
-    /** Spec 0080 -- "Bob's life can't change." ("Your ..." to that player). */
+    /** "Bob's life can't change." ("Your ..." to that player). */
     static String lifeWords(String player) {
         return (player == null ? "Your" : player + "'s") + " life can't change.";
     }
@@ -348,7 +348,7 @@ public final class ReportWords {
         return whose + " " + (copy ? "copy of " : "") + spell + " did nothing: " + fizzleWhy(gone, many) + ".";
     }
 
-    /** Spec 0113 (W1-172) -- the reason half of a fizzle, shared with the play log's line. */
+    /** The reason half of a fizzle, shared with the play log's line. */
     static String fizzleWhy(boolean gone, boolean many) {
         return gone
                 ? (many ? "its targets were gone" : "its target was gone")
@@ -356,51 +356,51 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0074, Amendment 1 -- whether [reader] is shown the report. Spec
-     * 0097, item 7 (owner, the 0086 A4 / 0089 A1 rule): a mill, a counter, a
+     * Whether [reader] is shown the report.
+     * (owner, the 0086 A4 / 0089 A1 rule) a mill, a counter, a
      * return or a phasing is told to everyone but the player who did it (it
      * was told to both when the subject was the other player); the others as
-     * before (Amendment 13, item 7: not to the one who chose).
+     * before (not to the one who chose).
      */
     public static <P> boolean tells(ActionReports.Kind kind, P reader, P actor, P subject, P chooser) {
         return switch (kind) {
-            // Spec 0075: a bounce is told to the player whose card it was, when the other player did it.
+            // A bounce is told to the player whose card it was, when the other player did it.
             case BOUNCE -> reader == subject && reader != actor;
-            // Spec 0075: choices are told by their values (each reader the other player's); the
+            // Choices are told by their values (each reader the other player's); the
             // empty look only to the one who looked (ActionReports#emptyLook).
             case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING, COMPANION, STICKER -> false;
-            // Spec 0079 (owner, Q4 A): a fizzle is told to both players, its caster too.
+            // The owner's choice: a fizzle is told to both players, its caster too.
             case FIZZLE -> true;
             // Spec 0086 (10 B), Amendment 4 (owner 2026-11-15): all but whoever played the card.
             case EXTRA_TURN -> reader != chooser;
-            // Spec 0086 (8): a completed dungeon is told to the other player.
+            // A completed dungeon is told to the other player.
             case DUNGEON -> reader != actor;
             // Spec 0089 (Q3 A), Amendment 1 (owner 2026-11-15): all but whoever played the card.
             case EXTRA_COMBAT -> reader != chooser;
-            // Spec 0097, item 4 (owner): a restart is told to the other player only.
+            // The owner's choice: a restart is told to the other player only.
             case RESTART -> reader != actor;
-            // Spec 0100, item 8 (owner): the changed spell's controller, never the one who changed it.
+            // The owner's choice: the changed spell's controller, never the one who changed it.
             case RETARGET -> reader == subject && reader != actor;
-            // Spec 0101, item 2 (owner, missed Q5 A): the countered ability's controller only.
+            // The owner's choice: the countered ability's controller only.
             case COUNTER_ABILITY -> reader == subject && reader != actor;
-            // Spec 0102, item 2 (owner, missed Q7 A): the controlled player only.
+            // The owner's choice: the controlled player only.
             case CONTROL, SEARCH_CONTROL, SEARCHED_FOR -> reader == subject && reader != actor;
-            // Spec 0102, item 3 (owner, missed Q8 A): every player but the one who did it.
+            // The owner's choice: every player but the one who did it.
             case END_TURN, SKIP -> reader != actor;
-            // Spec 0104 (owner 2026-11-19): the hand's owner only, never the one who chose.
+            // The owner's choice: the hand's owner only, never the one who chose.
             case HAND_EXILE -> reader == subject && reader != actor;
-            // Spec 0107 (owner Q5c A): the defending player only, never the one who chose.
+            // (owner Q5c A) the defending player only, never the one who chose.
             case TRAMPLE_KEPT -> reader == subject && reader != actor;
-            // Spec 0124 (owner Q3): the deck's owner only (made for them alone: releaseAnte).
+            // The owner's choice: the deck's owner only (made for them alone: releaseAnte).
             case ANTE, NO_COMPANION -> reader == subject;
-            // Spec 0097, item 7 (owner): never a window for the one who did it.
+            // The owner's choice: never a window for the one who did it.
             case MILL, COUNTER, RETURN, PHASE -> reader != actor;
             default -> reader != chooser;
         };
     }
 
     /**
-     * Spec 0075 -- the values a reader is shown: those another player chose
+     * The values a reader is shown: those another player chose
      * or flipped, and your own coin flips (your own choice: nothing).
      */
     static <P> boolean showsValue(P reader, P who, String mark) {
@@ -409,7 +409,7 @@ public final class ReportWords {
         return reader != who || "coin".equals(mark);
     }
 
-    /** Spec 0074, Amendment 1 -- "Bob returned Grizzly Bears to their hand", "You exiled 10 cards from Bob's graveyard". */
+    /** "Bob returned Grizzly Bears to their hand", "You exiled 10 cards from Bob's graveyard". */
     private static String returned(ActionReports.Report r, Words w, java.util.Set<Integer> visible) {
         String who = w.who(r.actor);
         boolean allExiled = r.moves.stream().allMatch(m -> "exile".equals(r.where.get(m.cardId())));
@@ -424,10 +424,10 @@ public final class ReportWords {
                     hidden++;
                 }
             }
-            // Spec 0113 (W1-150) -- out of exile it is only "exiled" again, never "from exile".
+            // Out of exile it is only "exiled" again, never "from exile".
             return exiledWords(who, cardWords(named, hidden),
                     r.moves.get(0).from() == ZoneType.Exile ? null
-                            // Spec 0236 (E16) -- every graveyard emptied (Relic of Progenitus): never only one player's.
+                            // Every graveyard emptied (Relic of Progenitus): never only one player's.
                             : r.moves.stream().map(ActionReports.Move::owner).distinct().count() > 1 ? "both graveyards"
                             : w.whose(r.subject) + " graveyard");
         }
@@ -449,7 +449,7 @@ public final class ReportWords {
         return returnedWords(who, went);
     }
 
-    /** Spec 0113 (W1-150) -- "You exiled 10 cards from Bob's graveyard." ([from] null: out of exile). */
+    /** "You exiled 10 cards from Bob's graveyard." ([from] null: out of exile). */
     static String exiledWords(String who, String cards, String from) {
         return who + " exiled " + cards + (from == null ? "" : " from " + from) + ".";
     }
@@ -458,7 +458,7 @@ public final class ReportWords {
     static final String EXILED = "\u0000exiled";
 
     /**
-     * Spec 0113 (W1-151) -- "Bob returned Grizzly Bears to their hand and
+     * "Bob returned Grizzly Bears to their hand and
      * exiled Lightning Bolt." A place unknown is no place ("returned
      * Grizzly Bears."), never "somewhere"; into exile is "exiled".
      */
@@ -499,7 +499,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0075 -- "Bob returned your Grizzly Bears to your hand.", "Bob put
+     * "Bob returned your Grizzly Bears to your hand.", "Bob put
      * your Serra Angel on top of your library.", "Bob shuffled your Serra
      * Angel into your library." Spec 0113 (W1-152): a place unknown is "Bob
      * moved your Grizzly Bears.", never "somewhere"; counts as words.
@@ -539,7 +539,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-152) -- the bounce sentence from its parts, each {verb,
+     * The bounce sentence from its parts, each {verb,
      * whose, place, names joined by NUL, hidden count}: "Bob returned your
      * Grizzly Bears to your hand.", "Bob put 2 cards on top of your library."
      */
@@ -583,7 +583,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-140, W1-141, W1-142, W1-337) -- "putting an Island into
+     * "putting an Island into
      * their graveyard and the other card into their hand", "putting Goblin
      * Matron into their hand and the other three on the bottom", "exiling one
      * face down and putting the other three cards on the bottom of their
@@ -621,7 +621,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-141, W1-142) -- "RudeLeft looked at the top two cards of
+     * "RudeLeft looked at the top two cards of
      * their library, putting ..." / "Bob revealed the top card of their
      * library." ([putting] "" when nothing moved).
      */
@@ -636,7 +636,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-143) -- "Bob looked at the top three cards of their
+     * "Bob looked at the top three cards of their
      * library and put them back in the order they chose." / "... the top
      * card of their library and put it back."
      */
@@ -652,7 +652,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-144, W1-145) -- "Bob scried 2 and kept both on top.",
+     * "Bob scried 2 and kept both on top.",
      * "Bob scried 3, keeping one on top and putting 2 on the bottom."
      * ("Scry 2" keeps its digit: a printed game term.)
      */
@@ -668,7 +668,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-146) -- "Bob surveilled 2, putting an Island into their
+     * "Bob surveilled 2, putting an Island into their
      * graveyard and keeping the other card on top." ([cards] null: none went
      * to the graveyard; [kept] the cards left on top.)
      */
@@ -684,7 +684,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-149) -- "Alice countered your Grizzly Bears."; a spell the
+     * "Alice countered your Grizzly Bears."; a spell the
      * reader never saw ([cards] null): "Alice countered a spell of yours."
      */
     static String counteredWords(String who, String its, String cards) {
@@ -699,7 +699,7 @@ public final class ReportWords {
         return who + " countered " + its + " " + cards + ".";
     }
 
-    /** Spec 0113 (W1-155) -- a zone in our own words ("hand", "command zone"), never Forge's translated name. */
+    /** A zone in our own words ("hand", "command zone"), never Forge's translated name. */
     public static String zoneWords(ZoneType zone) {
         return switch (zone) {
             case Hand -> "hand";
@@ -714,7 +714,7 @@ public final class ReportWords {
         };
     }
 
-    /** Spec 0079 -- "Bob's hand", "your graveyard", "exile": where a card the spell aimed at is now. */
+    /** "Bob's hand", "your graveyard", "exile": where a card the spell aimed at is now. */
     static String inWords(String place, String whose) {
         return switch (place) {
             case "hand" -> whose + " hand";
@@ -742,7 +742,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-157) -- "Goblin Matron", "an Island", "three Goblin
+     * "Goblin Matron", "an Island", "three Goblin
      * Pikers", "2 copies of Light Up the Stage", in the order first met
      * (never the times sign inside a sentence).
      */
@@ -754,7 +754,7 @@ public final class ReportWords {
         return out;
     }
 
-    /** Spec 0236 (E16) -- words after "your" or "Bob's": "an Island" is "your Island", "a card" "your card". */
+    /** Words after "your" or "Bob's": "an Island" is "your Island", "a card" "your card". */
     static String owned(String words) {
         return words.replaceFirst("^an? ", "");
     }
@@ -769,7 +769,7 @@ public final class ReportWords {
         return BASICS.contains(name);
     }
 
-    /** Spec 0113 (W1-141, W1-157) -- [n] cards of one name: "an Island", "Goblin Matron", "three Goblin Pikers". */
+    /** [n] cards of one name: "an Island", "Goblin Matron", "three Goblin Pikers". */
     static String named(String name, int n) {
         if (n == 1) {
             return BASICS.contains(name) ? PlainWords.withArticle(name) : name;
@@ -793,7 +793,7 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0113 (W1-141, W1-157, W1-164) -- cards the reader may not see: "a
+     * Cards the reader may not see: "a
      * card", "2 cards"; beside named ones ([other]) "the other card", "the
      * other 2 cards" ([the]), else "another card", "2 other cards".
      */

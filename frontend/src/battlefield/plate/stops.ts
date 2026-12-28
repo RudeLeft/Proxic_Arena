@@ -1,7 +1,7 @@
-// The Pass button's words — PHASE_07 §7.53, spec 0034, spec 0035.
+// The Pass button's words.
 //
 // The game server passes priority for a player wherever one rule says
-// nothing can matter (spec 0035: no settings; only priority is ever
+// nothing can matter (no settings; only priority is ever
 // passed -- targets, payments and blocks are always asked). This module
 // says what the Pass button will do.
 
@@ -17,7 +17,7 @@ const hasKeyword = (card: BoardCard, word: string) =>
   (card.keywords ?? []).some((k) => k.toLowerCase() === word);
 
 /**
- * Spec 0034 — a creature of yours that could attack now, as far as the
+ * A creature of yours that could attack now, as far as the
  * board shows: untapped, not summoning sick (or hasty), not a defender.
  * Only words hang on it; the game asks for attackers exactly as before.
  */
@@ -32,12 +32,12 @@ function couldAttack(board: Snapshot, mySeat: number): boolean {
   );
 }
 
-/** Spec 0034 — power, never damage: lifelink or prevention may change what is dealt. */
+/** Power, never damage: lifelink or prevention may change what is dealt. */
 export function totalPower(cards: readonly BoardCard[]): number {
   return cards.reduce((sum, c) => sum + Math.max(0, c.power ?? 0), 0);
 }
 
-/** Spec 0034 — the power of the attackers nobody blocks, from Forge's record of combat. */
+/** The power of the attackers nobody blocks, from Forge's record of combat. */
 export function unblockedPower(board: Snapshot): number | null {
   if (!board.combat) return null;
   const blocked = new Set(board.combat.blocks.map((b) => b.attacker));
@@ -59,8 +59,8 @@ export function owned(whose: string, name: string): string {
 }
 
 /**
- * Spec 0034 — "Pat's Lightning Bolt at you": whose it is, and its first
- * target; spec 0256 (Decision 123) names every target, never "and N more".
+ * "Pat's Lightning Bolt at you": whose it is, and its first
+ * target; spec 0256 (the owner's choice) names every target, never "and N more".
  */
 function stackLine(board: Snapshot, mySeat: number): string {
   const top = board.stack[0]!;
@@ -84,7 +84,7 @@ function stackLine(board: Snapshot, mySeat: number): string {
   return `${owned(whose, top.name)} at ${andList(at)}`;
 }
 
-/** Spec 0034 — where the active player goes after this step, for "Pat goes on to …". */
+/** Where the active player goes after this step, for "Pat goes on to …". */
 const NEXT_STEP: Record<string, string> = {
   UNTAP: "their upkeep",
   UPKEEP: "their draw",
@@ -100,7 +100,7 @@ const NEXT_STEP: Record<string, string> = {
 };
 
 /**
- * Spec 0255 (Decision 122) -- what an act button says: its heading, one
+ * The owner's choice: what an act button says: its heading, one
  * short line under it (no card names, no sentences), and its hover note's
  * line, which keeps the whole of what the short line leaves out.
  */
@@ -110,13 +110,13 @@ export interface ActWords {
   note: string;
 }
 
-/** "Your spell", "Their ability": whose the top of the stack is, and what (spec 0255). */
+/** "Your spell", "Their ability": whose the top of the stack is, and what. */
 function stackWhose(board: Snapshot, mySeat: number): string {
   const top = board.stack[0];
   if (!top) return "";
   const what = top.kind === "spell" ? "spell" : "ability";
   if (top.controller === mySeat) return `Your ${what}`;
-  // Spec 0067 -- a spectator (mySeat -1) reads whose by name.
+  // A spectator (mySeat -1) reads whose by name.
   const name = mySeat < 0 ? board.players.find((p) => p.seat === top.controller)?.name : undefined;
   return fitted("line", name ? `${name}'s ${what}` : `Their ${what}`, `Their ${what}`);
 }
@@ -124,9 +124,9 @@ function stackWhose(board: Snapshot, mySeat: number): string {
 /**
  * What passing does, in the player's words (§7.53 extra) — the way MTG
  * Arena's button says "Next", "Resolve" or "End turn". Words only: the
- * pass itself is the same answer whatever the button says. Spec 0034:
- * where it really lands, whose spell it is, and the power in combat.
- * Spec 0255 (Canvas 53 section 5): the line is short; the note says it whole.
+ * pass itself is the same answer whatever the button says.
+ * Where it really lands, whose spell it is, and the power in combat.
+ * The line is short; the note says it whole.
  */
 export function passWords(board: Snapshot, mySeat: number): ActWords {
   if (board.stack[0]) {
@@ -176,7 +176,7 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
       return next("To your main phase");
     case "MAIN1": {
       if (couldAttack(board, mySeat)) return next("To attacks");
-      // Spec 0035: Main 2 is always a stop when you have something to do.
+      // Main 2 is always a stop when you have something to do.
       return next("To Main 2", "Nothing can attack, so this goes on to Main 2.");
     }
     case "COMBAT_BEGIN":
@@ -197,7 +197,7 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
   }
 }
 
-/** Spec 0105 -- the act line while the top of the stack rests (canvas feedback-1119 "Q2"); spec 0255: its note. */
+/** The act line while the top of the stack rests (canvas feedback-1119 "Q2"); its note. */
 export const RESTING_WORDS = "Resolving. Nobody can respond.";
 
 /** The canvas's eight steps; Forge's phase names fold into them. */
@@ -223,7 +223,7 @@ export const STEPS: { label: string; phases: string[] }[] = [
 ];
 
 /**
- * Spec 0002, Phase 9 W-25 — the rail's line when nothing is asked of you:
+ * The rail's line when nothing is asked of you:
  * whose move it is ("Pat's move", never in capitals), what the screen
  * shows them doing under it, and the seat, so their corner can glow.
  *
@@ -234,9 +234,9 @@ export const STEPS: { label: string; phases: string[] }[] = [
  * Goblins, each player's screen said it was waiting for the other.
  * A spectator passes a seat nobody has (-1): every seat is "theirs".
  *
- * Spec 0105 -- `resting`: the top of the stack rests before it resolves,
+ * `resting`: the top of the stack rests before it resolves,
  * nobody able to answer it, its card landed on this screen: "One moment /
- * Nobody can respond" (spec 0113, W1-037; spec 0255: its note "Resolving.
+ * Nobody can respond" (W1-037; its note "Resolving.
  * Nobody can respond."), whoever's it is.
  */
 export function waitingLine(
@@ -278,7 +278,7 @@ export function waitingLine(
   );
 }
 
-/** Spec 0255 -- a line said short on the button and whole in its note. */
+/** A line said short on the button and whole in its note. */
 interface Said {
   sub: string;
   note: string;
@@ -294,10 +294,10 @@ function movesLine(
 ): ActWords & { seat: number | null } {
   const player = board.players.find((p) => p.seat === seat);
   const name = player?.name;
-  // Phase 9 W-15: before the first turn, they are choosing their hand;
+  // Before the first turn, they are choosing their hand;
   // how many times they mulliganed is public (owner 2026-11-03).
   const mulligans = player?.mulligans ?? 0;
-  // Spec 0238 -- not while they answer something else the server names (who
+  // Not while they answer something else the server names (who
   // plays first): only a plain "Choosing" may be the hand.
   const pregame =
     board.turn === 0 && (doing === null || doing === "Choosing" || mulligans > 0)
@@ -315,24 +315,24 @@ function movesLine(
         doingLine(board, mySeat, doing, subject) ??
         whatTheyDo(board, mySeat, seat) ??
         stepLine(board, mySeat));
-  // Spec 0255: "Their move" when no name is known (one line).
+  // "Their move" when no name is known (one line).
   return { word: name ? `${name}'s move` : "Their move", ...line, seat };
 }
 
 /**
- * Phase 9 Amendment 21 -- the server's word for what they are doing: its
+ * The server's word for what they are doing: its
  * own words for a choice everyone can see ("Splitting the cards"); for any
  * other choice, what it is for -- never "May respond", which is for when
  * they are being given the chance to.
  *
- * Spec 0173 (Decision 39) -- what it is for is the decision's SUBJECT, as
+ * The owner's choice: what it is for is the decision's SUBJECT, as
  * the server names it (`subject`: "card:N", "stack:N" or "casting"), read
  * from this reader's own board: "Choosing a target for their Boggart
  * Shenanigans". Never the stack's top (a trigger is chosen for before it is
  * on the stack). A subject this reader can't see, or can't name (face
  * down), is not named: "Choosing a target", "Making a choice".
  *
- * Spec 0255 -- the button says what (a server word too long for its line
+ * The button says what (a server word too long for its line
  * says "Making a choice"); the card is named in its note.
  */
 function doingLine(
@@ -342,7 +342,7 @@ function doingLine(
   subject: string | null = null,
 ): Said | null {
   if (!doing) return null;
-  // Spec 0172 (Decision 29) -- a target question: "Choosing a target for Shock".
+  // The owner's choice: a target question: "Choosing a target for Shock".
   const what = doing === "Choosing a target" ? "Choosing a target" : "Making a choice";
   if (doing !== "Choosing" && doing !== "Choosing a target") {
     return said(fitted("line", doing, "Making a choice"), doing);
@@ -350,7 +350,7 @@ function doingLine(
   const named = subjectNamed(board, subject);
   if (!named) return said(what);
   if (named.seat === mySeat) return said(what, `${what} for ${owned("your ", named.name)}`);
-  // Spec 0067 -- a spectator (mySeat -1) reads whose by name.
+  // A spectator (mySeat -1) reads whose by name.
   const owner = board.players.find((p) => p.seat === named.seat)?.name;
   return said(
     what,
@@ -359,7 +359,7 @@ function doingLine(
 }
 
 /**
- * Spec 0173 (Decision 39) -- the subject's name and whose it is, from this
+ * The owner's choice: the subject's name and whose it is, from this
  * reader's board; null when the reader can't see or can't name it.
  */
 function subjectNamed(
@@ -381,19 +381,19 @@ function subjectNamed(
     : null;
 }
 
-/** W-25 — the step, and whose turn it is: "Main 1, their turn" (spec 0113, W1-039). */
+/** W-25 — the step, and whose turn it is: "Main 1, their turn" (W1-039). */
 function stepLine(board: Snapshot, mySeat: number): Said {
   const step = STEPS.find((s) => s.phases.includes(board.phase))?.label;
   if (!step) return said("");
   if (board.activeSeat === mySeat) return said(`${step}, your turn`);
-  // Spec 0067 -- a spectator (mySeat -1) reads whose turn by name.
+  // A spectator (mySeat -1) reads whose turn by name.
   const active = board.players.find((p) => p.seat === board.activeSeat)?.name;
   const whole = `${step}, ${mySeat < 0 && active ? `${active}'s` : "their"} turn`;
   return said(fitted("line", whole, step), whole);
 }
 
 /**
- * Spec 0034 — what the other player is doing, from what is on screen
+ * What the other player is doing, from what is on screen
  * only (the step and the stack), never from their question; null when
  * the screen cannot tell.
  */
@@ -429,7 +429,7 @@ interface Loser {
 }
 
 /**
- * Spec 0045 -- Forge's reasons for a loss, in a player's words; spec 0113
+ * Forge's reasons for a loss, in a player's words; spec 0113
  * (W1-125..W1-130) as whole sentences: "Bob's life reached zero".
  */
 const LOSS_WORDS: Record<string, (who: Loser) => string> = {
@@ -442,16 +442,16 @@ const LOSS_WORDS: Record<string, (who: Loser) => string> = {
     `${w.you ? "You" : w.name} lost because a card made ${w.you ? "your" : "their"} opponent win`,
 };
 
-/** "Pat's " for a name, "Their " without one (spec 0113, W1-290: never "Their's"). */
+/** "Pat's " for a name, "Their " without one (W1-290: never "Their's"). */
 function nameWhose(name: string | undefined): string {
   return name ? `${name}'s ` : "Their ";
 }
 
 /**
- * Spec 0034, Phase 9 W-24 — game over, said once: who won (`word`), why
+ * Game over, said once: who won (`word`), why
  * (`sub`: Forge's reason for the loss, a concession, where a life at 0 or
- * below fell to on the board (spec 0067), or Forge's own sentence for an alternate win, word for
- * word, P6-AP), and the turn it ended on. `stopped`: the game failed
+ * below fell to on the board, or Forge's own sentence for an alternate win, word for
+ * word), and the turn it ended on. `stopped`: the game failed
  * before it finished. A spectator passes a seat nobody has (-1).
  */
 export function gameOverWords(
@@ -474,9 +474,9 @@ export function gameOverWords(
   const won = outcome.winningSeat === mySeat;
   const winner = board.players.find((p) => p.seat === outcome.winningSeat)?.name ?? "Your opponent";
   const loser = board.players.find((p) => p.seat !== outcome.winningSeat);
-  // Spec 0045 -- why the loser lost, from Forge's own reason.
+  // Why the loser lost, from Forge's own reason.
   const why = outcome.lossReason ? LOSS_WORDS[outcome.lossReason] : undefined;
-  // Spec 0067, item 8 -- a life at 0 or below says where it fell to, from
+  // A life at 0 or below says where it fell to, from
   // the final board: "Bob's life fell to -3".
   const fell = loser && loser.life <= 0 ? `${nameOf(loser.seat)}life fell to ${loser.life}` : null;
   const conceded =
@@ -497,7 +497,7 @@ export function gameOverWords(
   return { word: won ? "You won" : `${winner} won`, sub, turn };
 }
 
-/** Spec 0030 — which part of combat a phase is, for the turn ladder; null outside those parts. */
+/** Which part of combat a phase is, for the turn ladder; null outside those parts. */
 export function combatPart(phase: string): string | null {
   switch (phase) {
     case "COMBAT_DECLARE_ATTACKERS":

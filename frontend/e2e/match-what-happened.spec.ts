@@ -1,15 +1,15 @@
-// Spec 0045 -- seeing what happened, in a real game.
+// Seeing what happened, in a real game.
 //
-// F-0045-A: Soul Warden out, then Ajani's Pridemate: pointing at
+// Soul Warden out, then Ajani's Pridemate: pointing at
 //   Pridemate's +1/+1 counter names the lifegain that caused it.
-// F-0045-C: Goblin Ringleader's revealed cards show face up to the OTHER
+// Goblin Ringleader's revealed cards show face up to the OTHER
 //   player, each marked where it went (hand or bottom), with who did it
-//   (PHASE_09 Amendment 12: "<name> revealed the top 4 cards of their
+//   ("<name> revealed the top 4 cards of their
 //   library"). The player who cast it chose the bottom order and is shown
-//   no tray for it (Amendment 13, item 7).
-// F-0045-D: right-clicking Pridemate's trigger on the stack opens it close
+//   no tray for it.
+// Right-clicking Pridemate's trigger on the stack opens it close
 //   up: what it does, why it triggered, whose it is.
-// (F-0045-B, the empty library, is unit-tested and played in the Lab:
+// (the empty library, is unit-tested and played in the Lab:
 // a 60-card deck does not run out inside a test.)
 
 import { expect, test, type Page } from "@playwright/test";
@@ -64,7 +64,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
   let revealed = false;
   const landTurn = new Map<Page, string>();
   try {
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Soul Warden,
+    // DEALT (P11 test sweep, habit 2). Undealt, Soul Warden,
     // Pridemate and Ringleader (4 of 60 each) had to come by luck inside 12
     // minutes. Each seat opens with the lands for both colours, Soul Warden
     // and two Pridemates, and draws Goblin Ringleader at its fourth land.
@@ -94,7 +94,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
       await watch.check();
       for (const page of [host, guest]) {
         const other = page === host ? guest : host;
-        // F-0045-D: Pridemate's trigger, held while the other player may
+        // Pridemate's trigger, held while the other player may
         // respond, close up -- on the side of whoever it belongs to.
         // The trigger, not the creature spell: spec 0265 left no words on its
         // picture, so it is told apart as a player tells it, by its note
@@ -103,9 +103,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           `[data-zone="stack"][data-hover-note$=${JSON.stringify("Ajani's Pridemate's trigger")}]`,
         );
         if ((await trigger.count()) === 0) tries = 0;
-        // Spec 0265 (Decision 133): resting the mouse on the trigger opens its
+        // The owner's choice: resting the mouse on the trigger opens its
         // popup with its own words (no words on its card). Read before the
-        // close-up (spec 0066): a right-click waits for the card to finish
+        // close-up: a right-click waits for the card to finish
         // rising onto the stack, and a trigger nobody answers may resolve
         // in that time.
         if (
@@ -166,17 +166,17 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             await page.keyboard.press("Escape");
           }
         }
-        // F-0045-A: the counter, and where it came from.
+        // The counter, and where it came from.
         const mate = boardCards(page, "viewer").filter({ hasText: "Ajani's Pridemate" });
         if (!counter && (await mate.locator(".bf-badges").count()) > 0) {
-          // Spec 0076: a green up-arrow badge with its number; the words
-          // (spec 0045) are what pointing says.
+          // A green up-arrow badge with its number; the words
+          // are what pointing says.
           const chip = mate.locator(".bf-badges").first();
           await expect(chip.locator('.bf-badge[data-counter="P1P1"] .bf-badge-n')).toHaveText(
             /^\d+$/,
           );
           await expect(chip).not.toContainText("+1/+1");
-          // Spec 0178: the badge's own note (what pointing at it says), in
+          // The badge's own note (what pointing at it says), in
           // spec 0187's counter sentence (item 10, P-04): "A +1/+1 counter,
           // the last from Ajani's Pridemate's trigger, when Pat gained 1 life
           // (Soul Warden)".
@@ -190,7 +190,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           await page.screenshot({ path: "test-results/seen/0045-counter.png" });
           counter = true;
         }
-        // F-0045-C: the other player sees Ringleader's cards, each marked
+        // The other player sees Ringleader's cards, each marked
         // where it went once the effect is done (the bottom order is asked
         // first, so the game goes on in between).
         // ONE read of the report, its words and its marks together: it can
@@ -239,9 +239,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         } else if (seenTray) {
           const to = seenTray.to;
           if (to.length > 0 && to.every((t) => t === "hand" || t === "bottom")) {
-            // Amendment 12 -- who did it, in this reader's words; Amendment
-            // 13 -- the caster, who chose, has no tray for it.
-            // Spec 0172 (Decision 30): who on the WHO line, the sentence without the name.
+            // Who did it, in this reader's words;
+            // the caster, who chose, has no tray for it.
+            // The owner's choice: who on the WHO line, the sentence without the name.
             expect(seenTray.text).toMatch(/\S+ · Goblin Ringleader/);
             expect(seenTray.text).toContain("Revealed the top 4 cards of their library");
             await expect(
@@ -279,7 +279,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           }
         }
 
-        // Spec 0061: discarding down to seven is pick, then Discard.
+        // Discarding down to seven is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         const k = await kind(page);
         // A window without a kind (the order tray: Ringleader's "the rest on

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-// Spec 0137 — the Deck Depot redesign, in a browser-like page without a
+// The Deck Depot redesign, in a browser-like page without a
 // server: fetch answers as the server would.
 //
-// F-0137-A: a click (or Enter) anywhere on a row opens that deck; arriving
+// A click (or Enter) anywhere on a row opens that deck; arriving
 //           opens none, and no card picture or deck is asked for.
-// F-0137-B: Delete is only in the open deck's header, apart from the other
+// Delete is only in the open deck's header, apart from the other
 //           buttons, and still asks first.
-// F-0137-C (page half): the record the deck list brings is the one drawn.
-// F-0137-D: the empty library leads to the Deck Builder (spec 0291).
+// (page half) the record the deck list brings is the one drawn.
+// The empty library leads to the Deck Builder.
 // And: "Find a deck" past eight decks; the colors as words and symbols.
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -139,8 +139,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0137: arriving", () => {
-  it("F-0137-A opens no deck by itself: one read of the list, no deck, no card picture", async () => {
+describe("arriving", () => {
+  it("opens no deck by itself: one read of the list, no deck, no card picture", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
     expect(await deckRow("green-deck")).toBeTruthy();
@@ -162,7 +162,7 @@ describe("spec 0137: arriving", () => {
     expect(screen.queryByText("2 decks of yours · one shared with you")).toBeNull();
     const mine = panel(/^My Decks/);
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
-    // Spec 0145 (4, 5): the count only on yours (the deck is shared, but the row
+    // The count only on yours (the deck is shared, but the row
     // no longer says so); the count first, then whose, on one shared with you.
     expect(within(mine).getAllByText("60 cards")).toHaveLength(2);
     expect(within(mine).queryByText(/shared with/)).toBeNull();
@@ -178,8 +178,8 @@ describe("spec 0137: arriving", () => {
   });
 });
 
-describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
-  it("F-0140-D: the owner's picture, no deck's icon, before a click; the lead line is gone", async () => {
+describe("the Choose a deck view and Build a New Deck", () => {
+  it("the owner's picture, no deck's icon, before a click; the lead line is gone", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
     expect(await deckRow("green-deck")).toBeTruthy();
@@ -197,7 +197,7 @@ describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
     expect(document.querySelector('link[rel="preload"][href*="deck-default"]')).toBeNull();
   });
 
-  it("F-0140-D: a failed open still says why, without the picture", async () => {
+  it("a failed open still says why, without the picture", async () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/green": () => Promise.resolve(new Response(null, { status: 500 })),
@@ -209,7 +209,7 @@ describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
     expect(screen.queryByTestId("deck-default-picture")).toBeNull();
   });
 
-  it("F-0291-A: Build a New Deck is first in the library, and opens the Deck Builder with a new deck", async () => {
+  it("Build a New Deck is first in the library, and opens the Deck Builder with a new deck", async () => {
     serve({
       "/api/decks": () => json(library),
       "/api/working-decks": () => json({ workingDeckId: "w1" }),
@@ -227,7 +227,7 @@ describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
     expect(asked).toContain("POST /api/working-decks");
   });
 
-  it("F-0291-A: a new deck the server did not make says so, and can be asked for again", async () => {
+  it("a new deck the server did not make says so, and can be asked for again", async () => {
     serve({
       "/api/decks": () => json(library),
       "/api/working-decks": () => Promise.resolve(new Response(null, { status: 500 })),
@@ -241,8 +241,8 @@ describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
   });
 });
 
-describe("spec 0137: opening a deck", () => {
-  it("F-0137-A a click on the row opens it, with the gold edge; Enter works as a click", async () => {
+describe("opening a deck", () => {
+  it("a click on the row opens it, with the gold edge; Enter works as a click", async () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/green": () => json(greenDetail),
@@ -270,16 +270,16 @@ describe("spec 0137: opening a deck", () => {
     fireEvent.click(await deckRow("green-deck"));
     await screen.findByRole("heading", { name: "green-deck", level: 2 });
     const hero = panel("green-deck");
-    // Spec 0145 (3): the mana symbols only.
+    // The mana symbols only.
     expect(within(hero).queryByText(/Open Format/)).toBeNull();
     expect(within(hero).queryByText("Mono-green")).toBeNull();
     expect(pips(hero.querySelector(".pa-deck-head-colors")!)).toEqual([symbolUrl("G")]);
-    // Spec 0140 (1): "Your deck" is gone; the date stays.
+    // "Your deck" is gone; the date stays.
     expect(within(hero).getByText("Added Nov 28")).toBeTruthy();
     expect(within(hero).queryByText(/Your deck/)).toBeNull();
     expect(within(hero).getByText("Lands 24 · Creatures 24 · Spells 12")).toBeTruthy();
     expect(within(hero).getByText("Different")).toBeTruthy();
-    // F-0137-C, the page's half: the record the list brought.
+    // The page's half: the record the list brought.
     expect(hero.querySelector(".pa-deck-record")!.textContent).toBe("72");
     // Sharing on one line, under the header.
     expect(await within(hero).findByRole("heading", { name: "Shared with" })).toBeTruthy();
@@ -311,8 +311,8 @@ describe("spec 0137: opening a deck", () => {
   });
 });
 
-describe("spec 0137: Delete moves into the open deck's header", () => {
-  it("F-0137-B is in the header only, set apart, asks first, and Keep keeps", async () => {
+describe("Delete moves into the open deck's header", () => {
+  it("is in the header only, set apart, asks first, and Keep keeps", async () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/green": () => json(greenDetail),
@@ -332,7 +332,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     // Last of the header's buttons, apart from Rename and Change icon.
     const actions = remove.parentElement!;
     const labels = [...actions.querySelectorAll("button")].map((b) => b.textContent);
-    // Edit and Print proxies first: every player's since Gate A (spec 0282).
+    // Edit and Print proxies first: every player's since Gate A.
     expect(labels).toEqual(["Edit", "Print Proxies", "Rename", "Change Icon", "Delete Deck"]);
     expect(remove.className).toContain("pa-btn-danger");
     expect(remove.className).toContain("pa-deck-delete");
@@ -370,7 +370,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     page();
     fireEvent.click(await deckRow("Boros Rush"));
     await screen.findByRole("heading", { name: "Boros Rush", level: 2 });
-    // Spec 0140 (1): no "From Ash" beside the title (the row still says it).
+    // No "From Ash" beside the title (the row still says it).
     expect(screen.getByText("Added Nov 28")).toBeTruthy();
     expect(screen.queryByText(/^From Ash/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete|Rename|Change icon/ })).toBeNull();
@@ -379,8 +379,8 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
   });
 });
 
-describe("spec 0137: an empty library, and many decks", () => {
-  it("F-0291-B no decks at all: Build a New Deck, and nothing about the Windows app", async () => {
+describe("an empty library, and many decks", () => {
+  it("no decks at all: Build a New Deck, and nothing about the Windows app", async () => {
     serve({ "/api/decks": () => json({ mine: [], sharedWithMe: [] }) });
     page();
     expect(await screen.findByRole("heading", { name: "Your Library Is Empty" })).toBeTruthy();
@@ -416,7 +416,7 @@ describe("spec 0137: an empty library, and many decks", () => {
   });
 });
 
-describe("spec 0137: words", () => {
+describe("words", () => {
   it("orders the sections creatures, spells, lands, then anything not sorted", () => {
     const mystery: DeckEntryView = { ...entry(2, "Mystery", 1, "LAND") };
     delete mystery.category;

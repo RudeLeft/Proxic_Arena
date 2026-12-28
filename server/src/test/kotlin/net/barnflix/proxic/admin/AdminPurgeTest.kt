@@ -24,9 +24,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0048 — the Admin purge, on a real database: what each kind counts
+ * The Admin purge, on a real database: what each kind counts
  * is exactly what it deletes, games being played are never touched, and a
- * fresh start keeps the accounts (F-0048-D, E, F).
+ * fresh start keeps the accounts (E, F).
  */
 class AdminPurgeTest {
     private var container: FreshDatabase? = null
@@ -264,7 +264,7 @@ class AdminPurgeTest {
         assertTrue(File(root, "match-records").listFiles().orEmpty().isEmpty(), "the recordings are gone")
     }
 
-    /** F-0241-B (C28) -- a purge that breaks part way, whatever broke it, deletes nothing. */
+    /** A purge that breaks part way, whatever broke it, deletes nothing. */
     @Test
     fun `a fresh start that fails part way leaves everything`() {
         seedPeople()
@@ -277,7 +277,7 @@ class AdminPurgeTest {
         assertTrue(records.fileFor(match).exists(), "and its record")
     }
 
-    /** F-0241-G (C33) -- asked again with the tables held: a game begun after the first look stops it. */
+    /** Asked again with the tables held: a game begun after the first look stops it. */
     @Test
     fun `a game that starts while a fresh start is counting is not deleted`() {
         seedPeople()

@@ -1,4 +1,4 @@
-"""A stolen card says whose card it is. Spec 0049.
+"""A stolen card says whose card it is.
 
     python -I scripts/lab/check-card-owner.py <worker.jar> <res-root> [trace.jsonl]
     python -I scripts/lab/check-card-owner.py --self-test

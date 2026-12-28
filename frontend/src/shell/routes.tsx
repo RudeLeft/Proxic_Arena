@@ -1,4 +1,4 @@
-// Client-side routes — PHASE_01 §1.109 ("Add React routing").
+// Client-side routes ("Add React routing").
 //
 // Every page is behind Sign in except Sign in itself and the pages its
 // emailed links open (Join, Reset, Confirm email). An address that
@@ -9,10 +9,10 @@
 import { useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { LoginPage } from "../account/LoginPage";
-// Spec 0014 — loaded with Sign in: a stranger with an invitation link must
+// Loaded with Sign in: a stranger with an invitation link must
 // be able to open it, and the build serves strangers only Sign in's files.
 import { JoinPage } from "../account/JoinPage";
-// Spec 0026 — the same, for a password reset link.
+// The same, for a password reset link.
 import { ResetPage } from "../account/ResetPage";
 import { ConfirmEmailPage } from "../account/ConfirmEmailPage";
 import { RequireAuth, useAuth } from "../account/AuthContext";
@@ -39,9 +39,9 @@ const Shell = lazyPage(() => import("./Shell").then((m) => ({ default: m.Shell }
 // on demand so the board's code and fonts are not in every page's bundle.
 const DevBoardPage = lazyPage(() => import("../battlefield/dev/DevBoardPage"));
 const DevBenchPage = lazyPage(() => import("../battlefield/dev/DevBenchPage"));
-// Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
+// The component catalog: every battlefield piece, drawn by the game's own code.
 const DevCatalogPage = lazyPage(() => import("../battlefield/catalog/DevCatalogPage"));
-// Spec 0273 -- the card search, measured (a developer page: administrators only).
+// The card search, measured (a developer page: administrators only).
 const DevSearchPage = lazyPage(() => import("../search/DevSearchPage"));
 
 /**
@@ -58,7 +58,7 @@ function Home() {
 }
 
 export function AppRoutes() {
-  // Spec 0244: the browser tab names the open page first, then the app.
+  // The browser tab names the open page first, then the app.
   const { pathname } = useLocation();
   useLayoutEffect(() => setTitlePage(pageTitleOf(pathname)), [pathname]);
   return (
@@ -67,7 +67,7 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/join" element={<JoinPage />} />
       <Route path="/reset" element={<ResetPage />} />
-      {/* Spec 0154 — the link that confirms a player's new email. */}
+      {/* The link that confirms a player's new email. */}
       <Route path="/confirm-email" element={<ConfirmEmailPage />} />
       {/* Every signed-in page, inside the shared header and the one
           live connection (PHASE_07 §7.62). Protected because every API
@@ -82,15 +82,15 @@ export function AppRoutes() {
         }
       >
         <Route path="/play" element={<LobbyPage />} />
-        {/* Spec 0018 — the Hall of Champions. */}
+        {/* The Hall of Champions. */}
         <Route path="/hall" element={<HallPage />} />
-        {/* Spec 0013 — the game on its own page: a refresh draws the game,
+        {/* The game on its own page: a refresh draws the game,
             never the lobby first. */}
         <Route path="/game" element={<GamePage />} />
         <Route path="/watch/:roomId" element={<WatchPage />} />
         <Route path="/decks" element={<DecksPage />} />
         <Route path="/account" element={<AccountPage />} />
-        {/* Administrators only (spec 0244, Decision 107 S3): anybody else
+        {/* Administrators only (the owner's choice): anybody else
             lands in the Lobby, with nothing of Admin fetched or shown; the
             API refuses them whatever they do (PHASE_07 §7.67). */}
         <Route
@@ -101,7 +101,7 @@ export function AppRoutes() {
             </RequireAdmin>
           }
         />
-        {/* Spec 0272 (Phase 13) -- the Deck Builder, every signed-in
+        {/* The Deck Builder, every signed-in
             player since Gate A (spec 0282, Decision 158). */}
         <Route path="/deck-builder" element={<DeckBuilderPage />} />
       </Route>
@@ -124,7 +124,7 @@ export function AppRoutes() {
           </RequireAuth>
         }
       />
-      {/* Spec 0198 (Phase 12 Decision 68) -- the component catalog, beside
+      {/* The owner's choice: the component catalog, beside
           the two above: unlinked, signed-in only, labelled "not a game". */}
       <Route
         path="/dev/catalog"
@@ -134,7 +134,7 @@ export function AppRoutes() {
           </RequireAuth>
         }
       />
-      {/* Spec 0273 -- the card search's measuring page: unlinked, administrators only, labelled "not a game". */}
+      {/* The card search's measuring page: unlinked, administrators only, labelled "not a game". */}
       <Route
         path="/dev/search"
         element={

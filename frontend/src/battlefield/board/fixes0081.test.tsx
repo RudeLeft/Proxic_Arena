@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0081 -- free spells rise from the hand; cards exiled from a hand or
-// library are shown (F-0081-A, B, C, D). Two halves:
+// Free spells rise from the hand; cards exiled from a hand or
+// library are shown (B, C, D). Two halves:
 //
 // - A free spell (Memnite, a cascade) is never in `casting` (only a payment
 //   question puts it there): the real game screen, its socket replaced, is
@@ -271,7 +271,7 @@ const stackSlot = (c: ParentNode, id: string) =>
   c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)?.closest<HTMLElement>(".bf-slot") ??
   null;
 
-describe("F-0081-A · a free spell rises from where it was cast", () => {
+describe("a free spell rises from where it was cast", () => {
   it("Bob's Memnite (no payment step): a back rises from the middle of his fan, then turns and flies to the stack", () => {
     const c = open();
     board(6);
@@ -285,7 +285,7 @@ describe("F-0081-A · a free spell rises from where it was cast", () => {
     expect(card.dataset["objectId"]).toBe("card:75");
     // A back (which of his cards it was is never known), with who is casting.
     expect(card.querySelector(".gs-cast-back")).not.toBeNull();
-    // Spec 0097, item 8: no caption under the back.
+    // No caption under the back.
     expect(card.textContent).not.toContain("is casting a spell");
     expect(card.textContent).not.toContain("Memnite");
     // Spec 0072's Glide: 450 ms, from exactly where the middle back was.
@@ -583,7 +583,7 @@ describe("the game's moves: a hand or library to exile is a tile move (fromSnaps
   });
 });
 
-describe("F-0081-B · exiled from a hand: lifted out, dropped into the exile pile", () => {
+describe("exiled from a hand: lifted out, dropped into the exile pile", () => {
   it("Bob pitches a card to Force of Will: a back leaves the middle of his fan, turns face up, drops into his exile", () => {
     const tiles = { "opponent:exile": 0 };
     const view = render(draw({ opponentHand: backs(6), stack: [forceOfWill], tiles }));
@@ -673,7 +673,7 @@ describe("F-0081-B · exiled from a hand: lifted out, dropped into the exile pil
   });
 });
 
-describe("F-0081-C · exiled from a library: a stream off the library into exile", () => {
+describe("exiled from a library: a stream off the library into exile", () => {
   it("cascade (two cards) and Karn: each slides off the library, turns face up, into the exile pile", () => {
     const tiles = { "viewer:library": 50, "viewer:exile": 0 };
     const view = render(draw({ tiles }));
@@ -730,7 +730,7 @@ describe("F-0081-C · exiled from a library: a stream off the library into exile
   });
 });
 
-describe("F-0081-D · hurry and reduce motion", () => {
+describe("hurry and reduce motion", () => {
   it("reduce motion: nothing moves to exile, only the numbers change", () => {
     reduce = true;
     const view = render(draw({ opponentHand: backs(4) }));

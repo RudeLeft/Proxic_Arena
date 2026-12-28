@@ -38,7 +38,7 @@ public final class Looking {
      * case: most choices have no reveal attached.
      */
     /**
-     * Spec 0205 -- a revealed card's name: a face-down card stays "Face-down
+     * A revealed card's name: a face-down card stays "Face-down
      * card"; a face-up one is named, a locked Room by its own name (its
      * current name is empty, which once read as "face down").
      */
@@ -56,7 +56,7 @@ public final class Looking {
         }
         java.util.List<String> names = new java.util.ArrayList<>();
         // Shown to this player, so the name -- without Forge's internal number.
-        // Spec 0205: an empty name is not "face down" (a locked Room's is
+        // An empty name is not "face down" (a locked Room's is
         // empty); a face-down card is named only as this player may know it.
         reveal.getCards().forEach(card -> names.add(revealName(card)));
 
@@ -64,7 +64,7 @@ public final class Looking {
         // them all is the point. A library search hands over the
         // whole library -- fifty-six names measured, which buries
         // the question underneath its own context and repeats most
-        // of the options. Spec 0267 (Decision 138 Q3 A, B-03): past
+        // of the options. The owner's choice: past
         // REVEAL_LIMIT nothing is said at all (it ended "... and 44
         // more", and the search tray threw it away); the cards a
         // player may actually TAKE are the options, never capped, and
@@ -76,9 +76,9 @@ public final class Looking {
     }
 
     /**
-     * Spec 0113 (W1-189, W1-253, W1-310) -- "You are looking at Island,
+     * "You are looking at Island,
      * Impulse and Forest." ([prefix] Forge's own, its colon dropped; blank:
-     * ours). Every card is named (spec 0267: no "and 44 more").
+     * ours). Every card is named (no "and 44 more").
      */
     public static String revealedWords(String prefix, java.util.List<String> names) {
         String p = prefix == null || prefix.isBlank() ? "You are looking at" : prefix.trim().replaceAll(":$", "");
@@ -100,7 +100,7 @@ public final class Looking {
      */
     <R> R shown(java.util.List<forge.game.card.Card> cards,
             com.google.gson.JsonObject how, Asking<R> asking) throws InterruptedException {
-        // Spec 0245 -- a search shows the library's top card in its window, not on the library.
+        // A search shows the library's top card in its window, not on the library.
         Runnable over = LibraryTops.searching(cards, player);
         cards.forEach(card -> card.addMayLookTemp(player));
         com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
@@ -140,7 +140,7 @@ public final class Looking {
     }
 
     /**
-     * Phase 9 W-09 -- the zone this player cannot otherwise see that every
+     * The zone this player cannot otherwise see that every
      * one of [candidates] is in: "library" (a search, Impulse's top four)
      * or "hand" (another player's, Thoughtseize). Null when any of them
      * is a player, on the table, in this player's own hand, or when they
@@ -155,7 +155,7 @@ public final class Looking {
             String here = switch (card.getZone().getZoneType()) {
                 case Library -> "library";
                 case Hand -> player.equals(card.getOwner()) ? null : "hand";
-                // Spec 0215 (Phase 12 Decision 90, S1 A) -- a wish, Learn's
+                // The owner's choice: a wish, Learn's
                 // Lesson or the companion choice: the player's own sideboard,
                 // shown as pictures to them alone (the same window as a search).
                 case Sideboard -> player.equals(card.getOwner()) ? "sideboard" : null;
@@ -198,7 +198,7 @@ public final class Looking {
         };
     }
 
-    /** Spec 0239 (G13) -- whose library is searched (Bribery: not your own), by seat. */
+    /** Whose library is searched (Bribery: not your own), by seat. */
     void whoseLibrary(String zone, java.util.List<?> candidates, com.google.gson.JsonObject how) {
         if ("library".equals(zone) && candidates.get(0) instanceof forge.game.card.Card card
                 && card.getOwner() != null) {

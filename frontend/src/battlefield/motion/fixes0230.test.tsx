@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
-// Spec 0230 (Phase 12 Decision 100) -- pictures for card halves, flipped
+// The owner's choice: pictures for card halves, flipped
 // cards and failed pictures, on the real game screen (TEST-003):
 //
-// F-0230-A  A card half the server pictured with its whole card (Stomp on
+// A card half the server pictured with its whole card (Stomp on
 //           the stack, Ice being cast) draws that picture; the server's
 //           `whole` never matters to the page.
-// F-0230-B  A flipped card (`flipped`) wears its picture upside down: on the
+// A flipped card (`flipped`) wears its picture upside down: on the
 //           table (the scan and the crop in the art window), in the close-up
 //           and in a report's big card; an unflipped card never.
-// F-0230-C  Words when a picture fails: every card carries `rulesText`; a
+// Words when a picture fails: every card carries `rulesText`; a
 //           pictured card shows no words while its picture loads or once it
 //           has loaded; when its <img> fires `error` the picture is dropped
 //           from every card wearing it and its words show -- on the table, on
@@ -207,7 +207,7 @@ const tableCard = (c: HTMLElement, id: string) =>
 /** An <img>'s load failing, as the browser fires it (error does not bubble). */
 const fail = (img: Element) => act(() => void fireEvent.error(img));
 
-describe("F-0230-A · a card half wears its whole card's picture", () => {
+describe("a card half wears its whole card's picture", () => {
   it("Stomp on the stack draws the picture the server put on it", () => {
     const c = open(2).container;
     send(state(2, { stack: [STOMP] }));
@@ -221,7 +221,7 @@ describe("F-0230-A · a card half wears its whole card's picture", () => {
   });
 });
 
-describe("F-0230-B · a flipped card is its own card upside down", () => {
+describe("a flipped card is its own card upside down", () => {
   it("on the table: the art window turned, an unflipped card not", () => {
     const c = open(2).container;
     send(state(2, { battlefield: [TOKTOK, ELVES] }));
@@ -274,8 +274,8 @@ describe("F-0230-B · a flipped card is its own card upside down", () => {
   });
 });
 
-describe("F-0230-C · words when a picture fails", () => {
-  // Spec 0266 item 9 (Decision 134 Q9): on the table a failed picture leaves the card's name on
+describe("words when a picture fails", () => {
+  // The owner's choice: on the table a failed picture leaves the card's name on
   // its face, never its small words (the stack keeps its words, below).
   it("no name while the picture loads; its name once it fails, on every card wearing it", () => {
     const c = open(2).container;

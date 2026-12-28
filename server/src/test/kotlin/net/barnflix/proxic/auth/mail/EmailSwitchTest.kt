@@ -33,9 +33,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0154 — V045, after which everyone signs in with an email: its refusal
- * (decision 2) and its rewrite of the old records (decision 4). Spec 0246:
- * the server starts all the same when an account has no email.
+ * V045, after which everyone signs in with an email: its refusal
+ * (the owner's choice) and its rewrite of the old records (the owner's choice).
+ * The server starts all the same when an account has no email.
  *
  * Every test starts from a database migrated to V044 with accounts as a
  * live server holds them before the switch: usernames, and emails that
@@ -129,7 +129,7 @@ class EmailSwitchTest {
                 "FROM app_user ORDER BY username",
         )
 
-    // --- decision 2: the refusal ------------------------------------------------
+    // --- The owner's choice: the refusal ------------------------------------------------
 
     private fun assertRefusedUnchanged(expectedInMessage: String) {
         val before = snapshot()
@@ -179,7 +179,7 @@ class EmailSwitchTest {
         assertRefusedUnchanged("Gone (no email)")
     }
 
-    // --- spec 0246: an account without an email, and nobody else affected ----------
+    // --- An account without an email, and nobody else affected ----------
 
     @Test
     fun `an account without an email is given a stand-in, everyone else is untouched, and the tool gives it one`() {
@@ -260,7 +260,7 @@ class EmailSwitchTest {
             }
         }
 
-        // V045 and every migration after it (V046, spec 0155 Amendment 1, and any later one).
+        // V045 and every migration after it (and any later one).
         val pending = flyway().info().pending().size
         assertTrue(pending >= 1, "V045 is still to run")
         assertEquals(pending, Database.migrate(source))

@@ -16,7 +16,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import javax.sql.DataSource
 
-// Bug reports and ideas — spec 0039.
+// Bug reports and ideas.
 //
 // A player's report is a row (what they answered, what their page knew)
 // and a folder of files beside it: the picture, the page's log, and
@@ -24,7 +24,7 @@ import javax.sql.DataSource
 // as they were when it was sent, so the report outlives the 30-day
 // record sweep. The game record holds both players' hidden cards, so
 // none of this ever goes back to a player: administrators only, as game
-// records are (§7.56).
+// records are.
 
 class Reports(
     internal val dataSource: DataSource,
@@ -49,7 +49,7 @@ class Reports(
         val valid = validated(submission)
         val sender = userId.toString()
         limit.begin(SENDER, sender)?.let { throw ReportRefused(tooMany(it)) }
-        // Spec 0039 (F-0039-C): an idea carries its words, picture, page
+        // An idea carries its words, picture, page
         // and version, and nothing else -- whatever the page sent with it.
         val idea = valid.kind == "IDEA"
         val context =
@@ -67,7 +67,7 @@ class Reports(
             dir.mkdirs()
             val attached = mutableListOf<String>()
             valid.picture?.let {
-                // Spec 0086, Amendment 2 -- the screen is sent as a JPEG: kept
+                // The screen is sent as a JPEG: kept
                 // under its own name, so a PNG-reader never gets a JPEG.
                 File(dir, pictureName(it)).writeBytes(it)
                 attached += "picture"
@@ -234,7 +234,7 @@ class Reports(
         name: String,
     ): File? = name.takeIf { it in FILES }?.let { File(folderOf(number), it) }?.takeIf { it.isFile }
 
-    /** Spec 0148 -- the report's stored screen (JPEG or PNG), or none. */
+    /** The report's stored screen (JPEG or PNG), or none. */
     fun picture(number: Int): File? = file(number, PICTURE_JPEG) ?: file(number, PICTURE)
 
     /** The zip: README.md first, the report as data, then every file it has. */
@@ -273,7 +273,7 @@ class Reports(
         val STATUSES = setOf("NEW", "SEEN", "FIXED", "WONT_FIX", "PLANNED")
         const val PICTURE = "screen.png"
 
-        /** Spec 0086, Amendment 2 -- the screen as the page now sends it. */
+        /** The screen as the page now sends it. */
         const val PICTURE_JPEG = "screen.jpg"
 
         /** The file a picture is kept as: a JPEG is screen.jpg, a PNG screen.png. */
@@ -286,7 +286,7 @@ class Reports(
         const val ENGINE_ERRORS = "engine-errors.txt"
         val FILES = listOf(PICTURE, PICTURE_JPEG, BROWSER_LOG, GAME_RECORD, SERVER_LOG, ENGINE_ERRORS)
 
-        /** What an idea keeps of the page's context (spec 0039, F-0039-C). */
+        /** What an idea keeps of the page's context. */
         private val IDEA_CONTEXT = setOf("page", "version")
 
         internal const val MAX_ANSWER = 4_000

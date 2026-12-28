@@ -1,4 +1,4 @@
-// Sign in — PHASE_03 §3.65–§3.71; PHASE_07 §7.63 and the canvas's Login
+// Sign in §3.65–§3.71; PHASE_07 §7.63 and the canvas's Login
 // artboard. The only page a stranger is sent (owner 2026-10-24): it
 // carries the basics' styles and nothing of the signed-in pages.
 
@@ -10,8 +10,7 @@ import logo from "../assets/logo-840.webp";
 import "../shell/base.css";
 
 /**
- * The notice, in its own slot inside the form, above Sign in (spec 0132,
- * review #18): the slot keeps its space when empty, so a wrong password
+ * The notice, in its own slot inside the form, above Sign in (review #18): the slot keeps its space when empty, so a wrong password
  * moves nothing.
  */
 function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFailure | null }) {
@@ -40,7 +39,7 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
     );
   }
   if (expired) {
-    // §3.74 — not an error treatment: nothing broke.
+    // Not an error treatment: nothing broke.
     return (
       <div className="pa-notice">
         <span className="pa-notice-mark" />
@@ -52,7 +51,7 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
 }
 
 /**
- * Spec 0259 item 5: where a player signed out on a page goes after signing in
+ * Where a player signed out on a page goes after signing in
  * again (RequireAuth keeps it); the Lobby otherwise. A path of this site only.
  */
 function backTo(state: unknown): string {
@@ -71,9 +70,9 @@ export function LoginPage() {
   const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // §3.66 — an already-authenticated visitor goes to the app, not a
+  // An already-authenticated visitor goes to the app, not a
   // login form they do not need: the lobby (owner 2026-10-24), or the page
-  // a player was signed out on (spec 0259 item 5), never an address a link
+  // a player was signed out on, never an address a link
   // carries. A sign-in lands here too, before submit's own navigate.
   if (state.status === "authenticated") return <Navigate to={backTo(location.state)} replace />;
 
@@ -103,7 +102,7 @@ export function LoginPage() {
 
         <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
           <h2 className="pa-page-title pa-signin-title">Sign In</h2>
-          {/* Spec 0154: the email is what you sign in with, labelled just
+          {/* The email is what you sign in with, labelled just
               "Email" (owner's wording). Text with the email keyboard and
               autofill; the server answers a typo, in one sentence for
               every reason. */}

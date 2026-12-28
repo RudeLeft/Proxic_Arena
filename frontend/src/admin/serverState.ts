@@ -9,11 +9,11 @@ export interface ServerState {
   forgeWorker: string;
   gamesRunning: number;
   uptimeSeconds: number;
-  /** Spec 0155 — the Discord line; absent from an older server. */
+  /** The Discord line; absent from an older server. */
   discord?: DiscordStatus;
 }
 
-/** Spec 0139 — "up 3 days", "up 5 hours", "up 12 min": the title row's health line. */
+/** "up 3 days", "up 5 hours", "up 12 min": the title row's health line. */
 export function upText(seconds: number): string {
   const days = Math.floor(seconds / 86_400);
   const hours = Math.floor(seconds / 3_600);
@@ -36,7 +36,7 @@ export function workerText(state: ServerState): string {
       return "Missing";
     case "unprobed":
       return `Not checked${games}`;
-    // Spec 0115 (W3-002): words, never the raw state.
+    // Words, never the raw state.
     case "unreachable":
       return `Unreachable${games}`;
     case "incompatible":

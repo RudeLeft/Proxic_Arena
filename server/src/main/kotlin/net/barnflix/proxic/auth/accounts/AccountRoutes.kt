@@ -32,7 +32,7 @@ import net.barnflix.proxic.auth.signin.view
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.respondError
 
-// The routes that change an account — PHASE_03 §3.35–§3.38.
+// The routes that change an account.
 //
 // Split from AuthRoutes.kt when detekt found `authRoutes` past its
 // complexity threshold. The answer to a route table that has outgrown
@@ -45,10 +45,10 @@ fun Route.accountRoutes(
     config: ServerConfig,
     accounts: Accounts,
     sessions: Sessions,
-    // §3.45 — the current password is a password guess, counted with sign-in's.
+    // The current password is a password guess, counted with sign-in's.
     throttle: LoginThrottle,
     changes: AccountChanges,
-    // Spec 0026 — the "password was changed" and "email was changed" notices.
+    // The "password was changed" and "email was changed" notices.
     resets: ResetDesk? = null,
 ) {
     resets?.let { accountEmailRoutes(config, accounts, sessions, it, throttle) }
@@ -70,13 +70,13 @@ fun Route.accountRoutes(
             return@post call.respondError(HttpStatusCode.UnprocessableEntity, "WEAK_PASSWORD", reason)
         }
 
-        // §3.94 — Accounts records the event (never the password), and
-        // that every session died with it (§3.36).
+        // Accounts records the event (never the password), and
+        // that every session died with it.
         PasswordHasher.inTurn {
             accounts.changePassword(principal.user.userId, body.newPassword, principal.user.email)
         }
         resets?.let { desk -> call.application.launch(Dispatchers.IO) { desk.passwordChanged(principal.user) } }
-        // Every session died, including this one (§3.36), so the
+        // Every session died, including this one, so the
         // cookie is cleared rather than left pointing at a revoked
         // session.
         call.clearSession(config)
@@ -94,7 +94,7 @@ fun Route.accountRoutes(
         if (refused != null) {
             return@post call.respondError(HttpStatusCode.UnprocessableEntity, "INVALID_DISPLAY_NAME", refused)
         }
-        // Spec 0154 decision 1 — no two accounts share a name.
+        // The owner's choice: no two accounts share a name.
         if (!accounts.updateDisplayName(principal.user.userId, name)) {
             return@post call.respondError(HttpStatusCode.Conflict, "DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
         }
@@ -103,14 +103,14 @@ fun Route.accountRoutes(
             AuthResult.SUCCESS,
             account = principal.user.email,
             userId = principal.user.userId,
-            // Spec 0041 Amendment 3: an administrator's rename says `by=<admin>`.
+            // An administrator's rename says `by=<admin>`.
             detail = "by=self",
         )
         changes.changed()
         call.respond(MeResponse(true, principal.user.copy(displayName = name).view()))
     }
 
-    // Spec 0006 — your avatar, from the owner's set; everybody's Players
+    // Your avatar, from the owner's set; everybody's Players
     // list is told, so it shows at once.
     post("/avatar") {
         if (!call.csrfOk(config)) return@post
@@ -134,7 +134,7 @@ fun Route.accountRoutes(
 /**
  * The current password is re-verified even though the caller is
  * authenticated: a borrowed session must not be enough to take the account,
- * by a new password or a new email (spec 0305). It is checked without
+ * by a new password or a new email. It is checked without
  * opening a session, and every wrong guess counts against the same (address,
  * email) limit as signing in (2026-11-18: through login() it was neither, so
  * a session could guess without limit). False when the refusal is answered.

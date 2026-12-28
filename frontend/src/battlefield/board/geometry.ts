@@ -20,15 +20,15 @@ import type { Geometry, Viewport } from "./layoutTypes";
 
 /**
  * The fixed geometry for a viewport. Card size follows the HEIGHT; the
- * rail's width follows the height too (§7.52a L2); the lines stretch
- * across whatever width is left (§7.52a L1).
+ * rail's width follows the height too; the lines stretch
+ * across whatever width is left.
  */
 export function geometry(viewport: Viewport): Geometry {
   const { width, height } = viewport;
   const railW = (1 - RAIL_X) * (16 / 9) * height;
   const playW = Math.max(0, width - railW);
   const zoneH = ZONE_H * height;
-  // Spec 0059: from the middle out to the land line's edge near the hand.
+  // From the middle out to the land line's edge near the hand.
   const half = (HALF_BOTTOM - BAND_EDGE) * height;
   const cardH = CARD_H_OF_ZONE * zoneH;
   return {
@@ -52,7 +52,7 @@ export function geometry(viewport: Viewport): Geometry {
 
 // --- layout -------------------------------------------------------------------
 
-// Spec 0170 -- the layer numbers are layers.ts's: LAYER.cards (10, plus the
+// The layer numbers are layers.ts's: LAYER.cards (10, plus the
 // line and place) and LAYER.hand (10000 + i, above every battlefield z, which
 // is a few thousand at most).
 
@@ -62,14 +62,14 @@ export function handFan(
   n: number,
   g: Geometry,
   keep = 0,
-  /** Spec 0258 item 15 -- the stretch between your corner buttons and the right side's keep. */
+  /** The stretch between your corner buttons and the right side's keep. */
   between?: { left: number; right: number },
 ): { left: number; pitch: number; mid: number } {
-  // Spec 0087 -- centred as ever; a fan beside the plate narrows it on both
+  // Centred as ever; a fan beside the plate narrows it on both
   // sides alike, so the hand never moves over, it only closes up.
   const room = g.play.w - 2 * Math.max(g.inset, keep) - g.cardW;
   if (room < 0 && between) {
-    // Spec 0258 item 15 -- a table too narrow to keep it centred clear of the
+    // A table too narrow to keep it centred clear of the
     // corner buttons (1280x720 at 150%): centred in the stretch right of them.
     const span = Math.max(0, between.right - between.left - g.cardW);
     const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, span / (n - 1)) : 0;

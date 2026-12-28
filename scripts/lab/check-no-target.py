@@ -1,4 +1,4 @@
-"""Spec 0108 -- a spell with nothing to target is not offered, and says why;
+"""A spell with nothing to target is not offered, and says why;
 no Forge "(Targeting: [[...]])" note on the stack (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-no-target.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
@@ -10,7 +10,7 @@ from the questions and the snapshots both seats were sent, never inferred:
                     hand, nothing attacking: no Rebuke among her options
                     (never, on either turn, while nothing attacks), and the
                     question's `unavailable` gives each Rebuke "There's no
-                    attacking creature to target." (F-0108-C)
+                    attacking creature to target."
   rebuke-attacker   Bob's Grizzly Bears attack: Rebuke is offered to Alice;
                     she casts it at the Bears, pays, and the Bears go to
                     Bob's graveyard (and before the attack it was not offered)
@@ -22,11 +22,11 @@ from the questions and the snapshots both seats were sent, never inferred:
   up-to-one         Plunge into Winter ("tap up to one target creature") with
                     no creature: still offered, and cast (it reaches the
                     graveyard)
-  rebuke-stops      F-0108-D: both seats on the stops rule; Alice holds only
+  rebuke-stops      both seats on the stops rule; Alice holds only
                     Rebuke and Plains, nothing ever attacks: she is never
                     asked on Bob's turn (as with lands only, check-stops
                     end-step), and Rebuke is never among her options
-  slayer            F-0108-E: Alice's Slayer of the Wicked, its trigger aimed
+  slayer            Alice's Slayer of the Wicked, its trigger aimed
                     at Bob's Butcher Ghoul (a Zombie), copied by her Strionic
                     Resonator; Bob answers with Stifle. Both seats' stack
                     plates read the trigger's sentence whole, ending
@@ -35,7 +35,7 @@ from the questions and the snapshots both seats were sent, never inferred:
 
 Over every scenario's frames, both seats: no stack `description`, no
 `copying` description and no option label carries "Targeting:", "[[" or a
-"([" list (F-0108-E).
+"([" list.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -88,7 +88,7 @@ class Watch:
 
 
 def notes(w):
-    """F-0108-E: every stack, copy and option text carrying a Forge note, from both seats."""
+    """Every stack, copy and option text carrying a Forge note, from both seats."""
     bad = []
     for seat in (1, 2):
         for b in w.boards(seat):
@@ -459,7 +459,7 @@ def slayer():
             st["labels"] = [o.get("label") for o in f["options"]]
             st["stackLabels"] = [o.get("label") for o in f["options"] if o["actionId"].startswith("target:stack:")]
             return next((o["actionId"] for o in f["options"]
-                         # Spec 0113 (W1-003): the ability's button by its id, its card's name in the label.
+                         # The ability's button by its id, its card's name in the label.
                          if o["actionId"].startswith("target:stack:")
                          and "Slayer of the Wicked" in (o.get("label") or "")), DEFAULT)
         return DEFAULT
@@ -499,7 +499,7 @@ def slayer():
     if not any((b.get("copying") or []) or any(e.get("copy") for e in b.get("stack") or [])
                for b in w.boards(1)):
         problems.append("the trigger was never copied (no copy entry)")
-    # Spec 0113 (W1-003): "Slayer of the Wicked's ability (first)", "(second)" -- no Forge note.
+    # "Slayer of the Wicked's ability (first)", "(second)" -- no Forge note.
     stacked = [x for x in st.get("stackLabels") or [] if (x or "").startswith("Slayer of the Wicked's ability")]
     if len(stacked) < 2:
         problems.append(f"Stifle's target buttons: the trigger and its copy: {st['labels']}")

@@ -10,7 +10,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Claiming a setup and creating a match — PHASE_06 §6.9–§6.19.
+// Claiming a setup and creating a match.
 //
 // THE WHOLE FILE IS ONE TRANSACTION AND ONE UPDATE.
 //
@@ -31,23 +31,23 @@ import javax.sql.DataSource
 //
 // What is NOT here: starting Forge. A match record exists in
 // LAUNCHING before any JVM is asked for, so a worker that fails to
-// start has somewhere to record that it failed (§6.15, §6.17).
+// start has somewhere to record that it failed.
 
 class MatchLauncher(
     private val dataSource: DataSource,
     private val deckAuthorization: DeckAuthorization,
     private val clock: () -> Instant = Instant::now,
     /**
-     * Spec 0056, 0146 — "Update coming" is on: no new game starts. The
+     * "Update coming" is on: no new game starts. The
      * whole launch runs inside [NewGames.admitting], so the hold cannot
      * switch on between the check and the claim.
      */
     private val newGames: net.barnflix.proxic.room.NewGames = net.barnflix.proxic.room.NewGames.OPEN,
 ) {
     /**
-     * §6.10, §6.11 — the host claims a prepared setup.
+     * The host claims a prepared setup.
      *
-     * The browser supplies ONLY the setup id (§6.10). Participants,
+     * The browser supplies ONLY the setup id. Participants,
      * seats, decks, the player count and the preset all come from
      * the immutable setup, because a client that can name its own
      * seat can name somebody else's.
@@ -66,13 +66,13 @@ class MatchLauncher(
                 lockedSetup(connection, setupId)
                     ?: return@inTransaction refuse(LaunchError.SetupNotFound)
 
-            // §6.11 — and before anything else, because a non-host
+            // And before anything else, because a non-host
             // must not learn whether a setup is launchable.
             if (setup.hostUserId != requesterId) {
                 return@inTransaction refuse(LaunchError.HostRequired)
             }
 
-            // Spec 0056 — before the claim, so the setup stays as it was
+            // Before the claim, so the setup stays as it was
             // and the room can start once the update is done.
             if (newGames.held) return@inTransaction refuse(LaunchError.UpdateWaiting)
 
@@ -88,7 +88,7 @@ class MatchLauncher(
 
             revalidate(connection, setup)?.let { return@inTransaction refuse(it) }
 
-            // §6.9 — the claim. Everything above is a precondition;
+            // The claim. Everything above is a precondition;
             // THIS is the thing that makes a second launch lose.
             if (!claimSetup(connection, setupId)) {
                 return@inTransaction refuse(LaunchError.AlreadyLaunched)
@@ -113,7 +113,7 @@ class MatchLauncher(
         connection: Connection,
         setup: StoredSetup,
     ): LaunchError? {
-        // §6.12, §5.94 — the preset must still be one this server
+        // The preset must still be one this server
         // supports. Not trusted from the setup either: it was
         // recorded when the room was prepared, and a server upgrade
         // between then and now could have withdrawn it.
@@ -136,7 +136,7 @@ class MatchLauncher(
                     "${seat.displayName}'s deck is gone. Press Start game again.",
                 )
             }
-            // §6.12, §5.51 — asked again HERE, because a share
+            // Asked again HERE, because a share
             // revoked between preparation and launch is revoked.
             // §5.101 still applies: the host is told which seat,
             // never why.
@@ -194,7 +194,7 @@ class MatchLauncher(
                 it.setObject(2, setup.setupId)
                 it.setObject(3, setup.roomId)
                 it.setString(4, setup.presetId)
-                // §6.18 — what RAN, from the server's own build facts.
+                // What RAN, from the server's own build facts.
                 it.setString(5, BuildInfo.FORGE_COMMIT)
                 it.setString(6, BuildInfo.FORGE_RELEASE)
                 it.setInt(7, BuildInfo.PROTOCOL_VERSION)

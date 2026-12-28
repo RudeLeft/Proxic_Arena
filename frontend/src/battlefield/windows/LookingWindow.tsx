@@ -10,7 +10,7 @@ import { costHint } from "./questionWords";
 import { type Common, OptionButton, PassButton } from "./questionParts";
 
 /**
- * Spec 0222 (Phase 12 Decision 95 S9, F-WIN-05) -- cards you are looking at
+ * The owner's choice (F-WIN-05): cards you are looking at
  * that no tray is made for (they were the old question bar's): the standard
  * tray, each card as a card -- a card the question is about clicked to
  * choose it, one already chosen with its gem, one only shown at full
@@ -61,7 +61,7 @@ export function LookingWindow(props: Common) {
                 {...cardNote(card)}
               >
                 <BigCard card={card} artUrl={artUrl} small={small} named />
-                {/* Spec 0178 (Standard 6 item 8): the gem with a tick, no word. */}
+                {/* The gem with a tick, no word. */}
                 {chosen && <PickGem />}
               </button>
             </li>

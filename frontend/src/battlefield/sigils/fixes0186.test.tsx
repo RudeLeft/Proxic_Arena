@@ -1,23 +1,23 @@
 // @vitest-environment jsdom
 
-// Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the states the
+// The owner's choice: the states the
 // game now sends, as state sigils, and the blue block clasp.
 //
-// F-0186-A  can't attack / can't block (both: one "can't attack or block"),
+// can't attack / can't block (both: one "can't attack or block"),
 //           must attack, must be blocked: violet, group 3, from `states`.
-// F-0186-B  goaded names who goaded it ("you" for the viewer); detained,
+// goaded names who goaded it ("you" for the viewer); detained,
 //           doesn't untap (next / always), exerted.
-// F-0186-C  borrowed (D8c, sigil only): violet, its note naming the owner and
+// borrowed (D8c, sigil only): violet, its note naming the owner and
 //           how long, from the game's words only; "Yours" for the controller,
 //           the controller's name for the owner; nothing invented when the
 //           game named no duration.
-// F-0186-D  monstrous, renowned, suspected, saddled, Class level (its number
+// monstrous, renowned, suspected, saddled, Class level (its number
 //           on the sigil), chosen colour / type, leaves at end of turn: bone,
 //           group 5, in the column's fixed order.
-// F-0186-E  from the wire to the board: the snapshot's `states` (only known
+// from the wire to the board: the snapshot's `states` (only known
 //           shapes kept) reach the card's left column with the owner's name,
 //           through the real snapshot path; a face-down card's public ward.
-// F-0186-G  the clasp: replaced by spec 0188's blue tether (F-0188-A/B in
+// the clasp: replaced by spec 0188's blue tether (in
 //           Board.test.tsx, fixes0066 / fixes0069).
 
 import { fireEvent, render } from "@testing-library/react";
@@ -60,7 +60,7 @@ const ids = (states: Parameters<typeof stateMarks>[0], p?: StatePeople) =>
   stateMarks(states, p).map((m) => m.sigil);
 const room = { pile: false, mana: false, state: false, zzz: false };
 
-describe("F-0186-A · can't / must, violet", () => {
+describe("can't / must, violet", () => {
   it("can't attack, can't block, both as one; must attack; lure's kinds", () => {
     expect(ids({ cantAttack: true })).toEqual(["noattack"]);
     expect(ids({ cantBlock: true })).toEqual(["noblock"]);
@@ -80,7 +80,7 @@ describe("F-0186-A · can't / must, violet", () => {
   });
 });
 
-describe("F-0186-B · goaded, detained, doesn't untap, exerted", () => {
+describe("goaded, detained, doesn't untap, exerted", () => {
   it("goaded names who did it, 'you' for the viewer", () => {
     const them = stateMarks({ goadedBy: [2] }, people(1, 1, 1))[0]!;
     expect(them.sigil).toBe("goaded");
@@ -99,7 +99,7 @@ describe("F-0186-B · goaded, detained, doesn't untap, exerted", () => {
   });
 });
 
-describe("F-0186-C · borrowed: the owner and how long, never invented", () => {
+describe("borrowed: the owner and how long, never invented", () => {
   it("the controller reads 'Owned by Pat. Yours until end of turn (Act of Treason).'", () => {
     const m = stateMarks(
       { borrowed: { until: ["EOT"], from: "Act of Treason" } },
@@ -139,7 +139,7 @@ describe("F-0186-C · borrowed: the owner and how long, never invented", () => {
   });
 });
 
-describe("F-0186-D · what it is: bone, group 5, in order", () => {
+describe("what it is: bone, group 5, in order", () => {
   it("monstrous, renowned, suspected, saddled, Class level with its number, chosen, leaves", () => {
     const marks = columnSigils({
       keywords: ["Flying"],
@@ -214,7 +214,7 @@ describe("F-0186-D · what it is: bone, group 5, in order", () => {
   });
 });
 
-describe("F-0186-E · from the wire to the card", () => {
+describe("from the wire to the card", () => {
   function snapshot(battlefield: Record<string, unknown>[]): Snapshot {
     return reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",

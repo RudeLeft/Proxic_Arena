@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Phase 10 A-00: each seat told only the moves it may see. */
+/** Each seat told only the moves it may see. */
 class MovesTest {
 
     private static JsonObject only(JsonArray moves) {
@@ -100,7 +100,7 @@ class MovesTest {
 
     @Test
     void aCreatureKilledByShrinkingCarriesItsLastSize() {
-        // Spec 0078, item 4: Grasp of Darkness on a 4/4 -- it last stood at
+        // Grasp of Darkness on a 4/4 -- it last stood at
         // 0/0 on the table; every seat sees that, since the board showed it.
         List<Moves.Move> moves = List.of(
                 new Moves.Move(21, "battlefield", 2, "graveyard", 2, false, "died").withLast(0, 0));
@@ -141,7 +141,7 @@ class MovesTest {
 
     @Test
     void aLibrarysTopAndBottomAsForgeListsThem() {
-        // Phase 10 A-14: Forge's library list is top first.
+        // Forge's library list is top first.
         assertEquals("top", Moves.libraryPlace(0, 40));
         assertEquals("top", Moves.libraryPlace(0, 1));
         assertEquals("bottom", Moves.libraryPlace(39, 40));
@@ -179,16 +179,16 @@ class MovesTest {
     void zoneNames() {
         assertEquals("nowhere", Moves.zoneName(null));
         assertEquals("graveyard", Moves.zoneName(forge.game.zone.ZoneType.Graveyard));
-        // Spec 0215: the sideboard is named (a wish's card out of it, Wizened Arbiter's into it).
+        // The sideboard is named (a wish's card out of it, Wizened Arbiter's into it).
         assertEquals("sideboard", Moves.zoneName(forge.game.zone.ZoneType.Sideboard));
         assertEquals("other", Moves.zoneName(forge.game.zone.ZoneType.Ante));
     }
 
-    // --- spec 0079: copies and fizzles ----------------------------------------------------
+    // --- Copies and fizzles ----------------------------------------------------
 
     @Test
     void aFizzledSpellSaysSoToBothSeatsWithNoTag() {
-        // F-0079-D: Alice's Bolt fizzled: off the stack to her graveyard, "fizzled".
+        // Alice's Bolt fizzled: off the stack to her graveyard, "fizzled".
         List<Moves.Move> moves = List.of(new Moves.Move(30, "stack", 1, "graveyard", 1, false, null)
                 .withWhy("fizzled", "Lightning Bolt"));
         for (Integer viewer : new Integer[] {1, 2, null}) {
@@ -201,7 +201,7 @@ class MovesTest {
 
     @Test
     void aCastCopyLeavingTheStackForAGraveyardGoesNowhere() {
-        // F-0082-B: the prepared Rampant Growth (a token spell) resolves: Forge
+        // The prepared Rampant Growth (a token spell) resolves: Forge
         // puts it into the graveyard, where it ceases to exist -- nowhere.
         assertTrue(Moves.ceasesOffStack("stack", "graveyard", true));
         // A real card still goes to its graveyard; a token permanent spell
@@ -213,7 +213,7 @@ class MovesTest {
 
     @Test
     void aCopyEndingOnTheStackGoesNowhere() {
-        // F-0079-B: Fork's copy resolved -- it ceases to exist (no graveyard).
+        // Fork's copy resolved -- it ceases to exist (no graveyard).
         List<Moves.Move> moves = List.of(new Moves.Move(81, "stack", 1, "nowhere", null, false, null),
                 new Moves.Move(82, "stack", 1, "nowhere", null, false, "fizzled"));
         for (Integer viewer : new Integer[] {1, 2, null}) {

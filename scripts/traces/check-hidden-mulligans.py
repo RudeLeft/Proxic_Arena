@@ -1,4 +1,4 @@
-"""Spec 0089 (F-0089-B) -- the opening hand and mulligans show the other
+"""The opening hand and mulligans show the other
 player card backs only, over whole games.
 
     python -I scripts/traces/check-hidden-mulligans.py <trace.jsonl>...
@@ -6,8 +6,8 @@ player card backs only, over whole games.
 
 Before the first turn each player is dealt seven, may sweep them back into
 the library and be dealt seven again, and puts cards on the bottom. The page
-deals, sweeps and puts back the other player's cards as backs (spec 0089
-item 2), from the round's moves. Reads worker protocol traces (every
+deals, sweeps and puts back the other player's cards as backs
+, from the round's moves. Reads worker protocol traces (every
 Mechanics Lab scenario script writes one when given a trace path, as
 CI gives it) and holds, for every board sent before the
 first turn, from BOTH seats (HID-003):

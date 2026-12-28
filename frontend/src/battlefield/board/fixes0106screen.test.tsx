@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0106 -- the pace and the pile fan, on the real game screen (its socket
+// The pace and the pile fan, on the real game screen (its socket
 // replaced, handed the boards the worker sends; TEST-003).
 //
-// F-0106-B: the style sheets' pace. The game screen's root carries
+// The style sheets' pace. The game screen's root carries
 // `--pa-pace`, set from motion.ts's PACE (so the two cannot drift); a
 // movement in the sheets is its canvas time times that, and a looping glow
 // is not. jsdom does not apply the style sheets (vitest leaves CSS out), so
@@ -214,7 +214,7 @@ function firstMs(value: string, pace: number): number {
   return paced ? ms * pace : ms;
 }
 
-describe("F-0106-B · the style sheets read the table's pace from the game screen", () => {
+describe("the style sheets read the table's pace from the game screen", () => {
   it("the game screen's root carries --pa-pace, from PACE", () => {
     const c = open("u-1");
     send(state(1, { battlefield: [] }));
@@ -224,7 +224,7 @@ describe("F-0106-B · the style sheets read the table's pace from the game scree
     expect(Number(root.style.getPropertyValue("--pa-pace"))).toBe(1.25);
   });
 
-  it("catching up, the cards' movements and the effects the page times are both three times as fast (spec 0256)", () => {
+  it("catching up, the cards' movements and the effects the page times are both three times as fast", () => {
     replay.on = true;
     const c = open("u-1");
     replay.on = false;
@@ -241,7 +241,7 @@ describe("F-0106-B · the style sheets read the table's pace from the game scree
       c.querySelector<HTMLElement>(".gs-screen")!.style.getPropertyValue("--pa-pace"),
     );
     const bf = sheet("battlefield.css");
-    // A stack card with no card to rise from slides in (spec 0066): 260 ms on the canvas.
+    // A stack card with no card to rise from slides in: 260 ms on the canvas.
     const slide = declared(bf, ".bf-stack-slot", "animation");
     expect(slide).toContain("calc(260ms * var(--pa-pace, 1))");
     expect(firstMs(slide, pace)).toBe(325);
@@ -304,7 +304,7 @@ describe("F-0106-B · the style sheets read the table's pace from the game scree
   });
 });
 
-// --- F-0106-F: the fan's "+N" opens the pile viewer -------------------------------------------
+// --- the fan's "+N" opens the pile viewer -------------------------------------------
 
 /** A card in Alice's pile that the game says she may cast from there. */
 const pileCard = (id: string, name: string, at: number, extra: Record<string, unknown> = {}) => ({
@@ -348,7 +348,7 @@ const cast = (id: string) => ({
   payable: true,
 });
 
-describe("F-0106-F · the fan's +N opens the pile viewer, on the real game screen", () => {
+describe("the fan's +N opens the pile viewer, on the real game screen", () => {
   // Nine cards Alice may cast: seven in her graveyard (the oldest three
   // behind the "+N"), two in her exile.
   const graveyard = Array.from({ length: 7 }, (_, i) =>
@@ -369,7 +369,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(more).toBeTruthy();
     expect(more.dataset["fanCount"]).toBe("3");
     const button = more.querySelector<HTMLButtonElement>("button")!;
-    // Spec 0257 (F-0257-D): "Open pile", no count; pointing names each card behind it.
+    // "Open pile", no count; pointing names each card behind it.
     expect(button.textContent).toBe("Open Pile");
     fireEvent.pointerOver(button, { pointerType: "mouse" });
     const note = c.querySelector<HTMLElement>(".gs-control-note")!;
@@ -430,7 +430,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(c.querySelector(".gs-viewer")).toBeTruthy();
   });
 
-  it("Amendment 1: a card behind the +N opens no window; it breathes in the viewer, and a click there plays it", () => {
+  it("a card behind the +N opens no window; it breathes in the viewer, and a click there plays it", () => {
     const c = open("u-1");
     send(state(1, { graveyard, exile }));
     advance(4000);
@@ -453,7 +453,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(c.querySelector(".gs-viewer")).toBeNull();
   });
 
-  it("Amendment 1: the other player's pile has nothing castable for you, unless a card lets you", () => {
+  it("the other player's pile has nothing castable for you, unless a card lets you", () => {
     // Alice's Lava Dart in her exile, that Bob may cast (a Gonti-like effect).
     const theirs = pileCard("card:95", "Lava Dart", 20, { uses: [{ seat: 2, how: "cast" }] });
     const plain = pileCard("card:96", "Think Twice", 21);
@@ -482,7 +482,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(c.querySelectorAll(".gs-viewer .gs-castable")).toHaveLength(0);
   });
 
-  it("Amendment 1: a fan card shows its whole name and no mana cost", () => {
+  it("a fan card shows its whole name and no mana cost", () => {
     const c = open("u-1");
     send(state(1, { graveyard: graveyard.slice(0, 3) }));
     advance(4000);
@@ -494,7 +494,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(name.dataset["fit"]).toBe("true");
   });
 
-  it("Amendment 1: a step passed through re-sends the board drawn; its mill is not played again", () => {
+  it("a step passed through re-sends the board drawn; its mill is not played again", () => {
     open("u-1");
     send(state(1, {}));
     advance(4000);
@@ -533,7 +533,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(ghosts).toHaveLength(0);
   });
 
-  it("Amendment 1: the fan waits for what an earlier board is still bringing to the graveyard", () => {
+  it("the fan waits for what an earlier board is still bringing to the graveyard", () => {
     open("u-1");
     send(state(1, {}));
     advance(4000);
@@ -580,7 +580,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(more.dataset["fanCount"]).toBe("3");
     expect(more.dataset["fanZone"]).toBe("exile");
     const button = more.querySelector<HTMLButtonElement>("button")!;
-    // Spec 0257 (F-0257-D): her face-down cards are named as Bob may know them, never by name.
+    // Her face-down cards are named as Bob may know them, never by name.
     fireEvent.pointerOver(button, { pointerType: "mouse" });
     const note = c.querySelector<HTMLElement>(".gs-control-note")!;
     expect(note.querySelector("b")!.textContent).toBe("Also playable");

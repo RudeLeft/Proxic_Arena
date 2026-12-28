@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0111 -- soulbond pairs: the same gold chain-link square on both cards
+// Soulbond pairs: the same gold chain-link square on both cards
 // of a pair, pointing at one lights its partner, and the close-up says
 // "Paired with Elder Cathar". The real game screen, its socket replaced,
 // handed the frames the worker sent each seat in Lab games (check-soulbond.py
@@ -12,12 +12,12 @@
 //   partner-dies  Bob's Lightning Bolt kills Elder Cathar (rev 135 -> 136).
 //   face-down     Tandem Lookout pairs with Alice's face-down Willbender.
 //
-// F-0111-C: both cards of a pair show the link mark, with its words; pointing
+// Both cards of a pair show the link mark, with its words; pointing
 //   at one lights the other (the related-card light, bf-lifted; nothing
 //   dims); two pairs light their own partners only; the close-up line; Bob's
 //   page the same for Alice's pairs; a face-down partner is named only as the
 //   reader may know it (HID-005).
-// F-0111-D: the mark leaves both cards when `pairedWith` goes: it shrinks
+// The mark leaves both cards when `pairedWith` goes: it shrinks
 //   away (spec 0085's ending mark), the card stays the same card.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -145,7 +145,7 @@ const cardButton = (c: ParentNode, id: string) =>
 /** The link mark on a card, not one shrinking away. */
 const link = (c: ParentNode, id: string) =>
   cardButton(c, id).querySelector<HTMLElement>('[data-mark="paired"]:not([data-leaving="true"])');
-/** Spec 0178: what pointing at each piece of its column says (each sigil's own note). */
+/** What pointing at each piece of its column says (each sigil's own note). */
 const linkWords = (c: ParentNode, id: string) =>
   [...cardButton(c, id).querySelectorAll<HTMLElement>(".bf-badges .bf-badge-at")]
     .filter((a) => !a.querySelector('[data-leaving="true"]'))
@@ -154,7 +154,7 @@ const linkWords = (c: ParentNode, id: string) =>
 const lit = (c: ParentNode, id: string) => cardButton(c, id).getAttribute("data-lifted") === "true";
 function closeUpOf(c: ParentNode, id: string): string[] {
   act(() => void fireEvent.contextMenu(cardButton(c, id)));
-  // Spec 0187 -- the pair is the close-up's own line now (its "Paired" section).
+  // The pair is the close-up's own line now (its "Paired" section).
   const rows = [...document.querySelectorAll(".gs-inspect .gs-cu-link b")].map(
     (b) => b.textContent ?? "",
   );
@@ -162,7 +162,7 @@ function closeUpOf(c: ParentNode, id: string): string[] {
   return rows;
 }
 
-describe("F-0111-C · the link mark on both cards, the partner lit, the close-up line", () => {
+describe("the link mark on both cards, the partner lit, the close-up line", () => {
   it.each([
     ["Alice", "u-1", "seat1"],
     ["Bob", "u-2", "seat2"],
@@ -257,7 +257,7 @@ describe("F-0111-C · the link mark on both cards, the partner lit, the close-up
   });
 });
 
-describe("F-0111-D · the pair ends: the mark leaves both cards, shrinking away", () => {
+describe("the pair ends: the mark leaves both cards, shrinking away", () => {
   it.each([
     ["Alice", "u-1", "seat1"],
     ["Bob", "u-2", "seat2"],

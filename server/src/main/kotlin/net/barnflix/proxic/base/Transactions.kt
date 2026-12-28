@@ -4,7 +4,7 @@ import java.sql.Connection
 import javax.sql.DataSource
 
 /**
- * Spec 0241 -- a job of several saves, done as one or not at all.
+ * A job of several saves, done as one or not at all.
  *
  * Every save [body] makes on the connection it is given is kept together
  * when it returns, and none of them is when anything at all goes wrong: a

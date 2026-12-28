@@ -1,4 +1,4 @@
-// The game connection (spec 0122, P11-E12).
+// The game connection.
 //
 // Opened beside "who am I" on a load of /game or /watch/<room>, before the
 // page knows its game: the server resolves the address (the game this user
@@ -8,7 +8,7 @@
 // waited in here while the page's code came is not taken for late (match/connection.ts
 // `connectMatch` reads `arrivedAt`).
 //
-// Never a new kind of drop (spec 0120): an untaken one is closed only when
+// Never a new kind of drop: an untaken one is closed only when
 // the page leaves the game (`endEarlyGame`) or after TAKE_WITHIN_MS; one
 // whose hello names another game is closed only once the page's own
 // connection has opened (`EarlyGameSocket`), so the seat is never left with none.
@@ -83,7 +83,7 @@ export function endEarlyGame(): void {
   }
 }
 
-/** Spec 0122 -- each replayed event's kept arrival time (Date.now() then). */
+/** Each replayed event's kept arrival time (Date.now() then). */
 const arrivals = new WeakMap<Event, number>();
 
 /**
@@ -94,7 +94,7 @@ export function arrivedAt(event: Event): number | undefined {
   return arrivals.get(event);
 }
 
-/** Spec 0122 -- the close of an early address with no game behind it (server `NO_GAME_CODE`). */
+/** The close of an early address with no game behind it (server `NO_GAME_CODE`). */
 const NO_GAME_CODE = 4003;
 
 /** The performance mark a page makes when its game came by the early connection (HID-004: a run can show it). */
@@ -231,7 +231,7 @@ class EarlyGameSocket extends EventTarget {
 }
 
 /**
- * Spec 0122 -- the early game connection, for the game screen's first
+ * The early game connection, for the game screen's first
  * connection to [matchId] (connectMatch's `first`): null when there is none,
  * when it was opened for the other kind of page ([watching]: a player's or a
  * spectator's). [own] opens the page's own

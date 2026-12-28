@@ -1,14 +1,14 @@
-// The wire measure's byte counter (PHASE_11 P11-D1): every message each
+// The wire measure's byte counter: every message each
 // page's sockets bring or send, as the browser sees it (Playwright's
 // `websocket` events: the message after any permessage-deflate is undone,
 // so these are the bytes the page reads, not the bytes on the wire). What
-// crosses the wire is `tap`'s count (P11-D2), beside it in the real game.
+// crosses the wire is `tap`'s count, beside it in the real game.
 
 import type { Page } from "@playwright/test";
 import { createServer, connect, type Socket } from "node:net";
 import { percentile } from "./probes";
 
-/** Bytes a socket's TCP connection brought the page, after its handshake (P11-D2). */
+/** Bytes a socket's TCP connection brought the page, after its handshake. */
 export interface WireChunk {
   t: number;
   socket: "match" | "user" | "other";
@@ -24,7 +24,7 @@ export interface Tap {
 
 /**
  * A pass-through relay in front of the server that counts what really
- * crosses the wire on each socket's connection (P11-D2): the frames as
+ * crosses the wire on each socket's connection: the frames as
  * sent, compressed or not, with their headers. Playwright's events give
  * the message after permessage-deflate is undone; this gives the bytes
  * before. Nothing is delayed (link.ts makes slow links; this only counts).
@@ -172,7 +172,7 @@ export function boardMakeup(board: string): Record<string, number> {
 /** The numbers D1 asks for, over [frames] (one seat's page). */
 export function wireNumbers(frames: Frame[], seconds: number): Record<string, number> {
   const inMatch = frames.filter((f) => f.dir === "in" && f.socket === "match");
-  // P11-D4: a MATCH_DELTA is an update too (the board the page rebuilds).
+  // A MATCH_DELTA is an update too (the board the page rebuilds).
   const boards = inMatch
     .filter((f) => f.type === "MATCH_SNAPSHOT" || f.type === "MATCH_DELTA")
     .map((f) => f.bytes);

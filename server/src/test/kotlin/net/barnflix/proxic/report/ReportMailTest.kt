@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0148 — the report emails, without a database: who gets one, what it
+ * The report emails, without a database: who gets one, what it
  * says (every answer with the form's question, the screenshot inside the
  * email, the link to the report in Admin), player words escaped, nothing
  * without an email account or with the switch off, a failing mailer never

@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Infrastructure limits — PHASE_01 §1.99, §1.100.
+ * Infrastructure limits
  *
  * Each limit is tested with its negative control: a request just
  * under the bound must still succeed. A limit that rejects everything
@@ -55,7 +55,7 @@ class LimitsTest {
             assertEquals(HttpStatusCode.PayloadTooLarge, response.status)
             val body = response.bodyAsText()
             assertTrue(body.contains("BODY_TOO_LARGE"), body)
-            // Spec 0114 (W2-138): a player's words, the limit kept for the log.
+            // A player's words, the limit kept for the log.
             assertTrue(body.contains("\"That was too much to send at once.\""), body)
             assertTrue(!body.contains(Limits.MAX_HTTP_BODY_BYTES.toString()), body)
         }
@@ -71,7 +71,7 @@ class LimitsTest {
         }
 
     /**
-     * Spec 0118 -- two probe routes on top of the real module, read the way
+     * Two probe routes on top of the real module, read the way
      * the real routes read: `runCatching { receive }` (most of them), and an
      * uncaught receive (the admin purge routes).
      */
@@ -96,7 +96,7 @@ class LimitsTest {
         size: Long,
     ) = client.post(path) { setBody(ChunkedBody(ChunkedBody.padded("{}", size))) }
 
-    /** Spec 0118 (F-0118-A): no declared length, one byte over -- refused like a declared one. */
+    /** No declared length, one byte over -- refused like a declared one. */
     @Test
     fun `a chunked body one byte over the limit is refused`() =
         testApplication {
@@ -111,7 +111,7 @@ class LimitsTest {
             }
         }
 
-    /** Spec 0118 (F-0118-B): exactly at the limit, the route reads it all and answers as usual. */
+    /** Exactly at the limit, the route reads it all and answers as usual. */
     @Test
     fun `a chunked body exactly at the limit is read whole`() =
         testApplication {
@@ -123,7 +123,7 @@ class LimitsTest {
             }
         }
 
-    /** Spec 0118: a declared length over the limit is still refused before the route runs. */
+    /** A declared length over the limit is still refused before the route runs. */
     @Test
     fun `a declared length over the limit is still refused first`() =
         testApplication {
@@ -134,7 +134,7 @@ class LimitsTest {
             assertTrue(response.bodyAsText().contains("BODY_TOO_LARGE"))
         }
 
-    /** Spec 0118: small bodies, chunked or not, are read as before. */
+    /** Small bodies, chunked or not, are read as before. */
     @Test
     fun `small bodies are read as before`() =
         testApplication {
@@ -168,7 +168,7 @@ class LimitsTest {
     }
 
     /**
-     * Spec 0086, Amendment 2 -- a problem report has its own, bigger limit
+     * A problem report has its own, bigger limit
      * (5 MB, then 32 MiB from 2026-12-06); its neighbours keep 1 MB.
      */
     @Test

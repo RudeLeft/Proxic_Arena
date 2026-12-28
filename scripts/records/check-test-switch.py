@@ -1,4 +1,4 @@
-"""Spec 0098 (F-0098-B), Phase 11 P11-D0 -- the test-only switches are never set for production.
+"""The test-only switches are never set for production.
 
     python -I scripts/records/check-test-switch.py [repo-root]
 
@@ -8,18 +8,18 @@ PROXIC_TEST_TIMING=true writes timing marks to the server's log and each
 match's worker log (P11-D0's timeline measure). PROXIC_TEST_DELTA_CHECK=true
 adds the whole board to every MATCH_DELTA for the page to compare (P11-D4's
 browser gate). PROXIC_TEST_MAIL_DIR=<folder> writes every email to that
-folder instead of sending it (spec 0154, the real-click run).
+folder instead of sending it (the real-click run).
 PROXIC_TEST_DISCORD_URL=<a stand-in> points the Discord bot at a stand-in
-Discord (spec 0155). PROXIC_TEST_SCRYFALL_URL=<a stand-in> points the card
+Discord. PROXIC_TEST_SCRYFALL_URL=<a stand-in> points the card
 list's check, and since spec 0279 the proxy sheet's pictures, at a stand-in
-Scryfall (spec 0268). Each belongs only in the
+Scryfall. Each belongs only in the
 test overrides. This fails if the production compose files or the
 Dockerfile (the image's defaults) mention any of them at all -- not just
 "=true": a line passing it through from .env would let a host's settings
 file switch it on -- and if an override stops naming its switch (the name
 changed, and the check would be guarding nothing).
 
-Spec 0219 (Phase 12 Decision 93): the Lab's dice (forge-worker LabDice) ride the
+The owner's choice: the Lab's dice (forge-worker LabDice) ride the
 same switch -- the worker takes them only in a seat's labDeal, which it accepts only
 with --lab-deal, which the server adds only with PROXIC_TEST_DEALS. This also holds
 the worker's source to it: Forge's MyRandom.setRandom is called only in LabDice.java;
@@ -41,7 +41,7 @@ HOST = "net/barnflix/proxic/worker/game/run/GameHost.java"
 
 
 def dice_problems(sources):
-    """Spec 0219 -- {path under WORKER, "/"-separated: text}: who may set Forge's randomness."""
+    """{path under WORKER, "/"-separated: text}: who may set Forge's randomness."""
     out = []
     for path, text in sorted(sources.items()):
         for number, line in enumerate(text.splitlines(), 1):
@@ -92,8 +92,8 @@ if SELF_TEST:
     print(f"check-test-switch self-test passed: {len(bites)} planted faults caught")
     sys.exit(0)
 PRODUCTION = ("docker-compose.yml", "docker-compose.unraid.yml", "Dockerfile")
-# Each switch: the test overrides that must name it, and how. Since spec 0280
-# (Decision 156) docker-compose.ci.yml is every test stack's file, GitHub's and
+# Each switch: the test overrides that must name it, and how.
+# (the owner's choice) docker-compose.ci.yml is every test stack's file, GitHub's and
 # this PC's lettered stacks (ci/run/test-stack.sh); docker-compose.local.yml is the
 # owner's stack A.
 SWITCHES = {
@@ -107,24 +107,24 @@ SWITCHES = {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_TIMING:-false\}"',
         "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_TIMING:-false\}"',
     },
-    # P11-D4: on unless the shell says otherwise (the measuring kit turns it off).
+    # On unless the shell says otherwise (the measuring kit turns it off).
     "PROXIC_TEST_DELTA_CHECK": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DELTA_CHECK:-true\}"',
         "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_DELTA_CHECK:-true\}"',
     },
-    # Spec 0154: off (empty) unless the shell names a folder; every email is
+    # Off (empty) unless the shell names a folder; every email is
     # then written there instead of sent.
     "PROXIC_TEST_MAIL_DIR": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_MAIL_DIR:-\}"',
         "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_MAIL_DIR:-\}"',
     },
-    # Spec 0155: Discord at a stand-in, 1000 above the stack's port: GitHub's
+    # Discord at a stand-in, 1000 above the stack's port: GitHub's
     # 9080 unless ci/run/test-stack.sh names a local stack's.
     "PROXIC_TEST_DISCORD_URL": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-\}"',
         "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-http://host\.docker\.internal:9080\}"',
     },
-    # Spec 0268/0279: Scryfall at a stand-in, 2000 above the stack's port:
+    # Scryfall at a stand-in, 2000 above the stack's port:
     # GitHub's 10080 unless ci/run/test-stack.sh names a local stack's (empty
     # while a local stack checks Scryfall itself).
     "PROXIC_TEST_SCRYFALL_URL": {

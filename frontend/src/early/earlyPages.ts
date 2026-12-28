@@ -1,4 +1,4 @@
-// What each signed-in page needs before it can be used -- PHASE_11 P11-E5
+// What each signed-in page needs before it can be used
 // (the start-up chain).
 //
 // A signed-in page used to wait for five or six steps one after another:
@@ -22,7 +22,7 @@ interface EarlyPage {
   /** Inside the shell, so it holds the lobby connection (shell/LobbyConnection.tsx). */
   shell: boolean;
   /**
-   * Spec 0122 (P11-E12) -- the game connection it opens on loading, for the
+   * The game connection it opens on loading, for the
    * address's [path]: the server says which game (`/ws/matches/current`,
    * `/ws/matches/watch/<room>`), and whether as a player or a spectator.
    */
@@ -37,9 +37,9 @@ interface EarlyPage {
 }
 
 /**
- * P11-E7 -- the Admin page's lists, and which each section reads on opening
+ * The Admin page's lists, and which each section reads on opening
  * (the page reads the open section's and the overview, not all seven:
- * AdminPage.tsx). Spec 0139: the sections are down the side, in four groups;
+ * AdminPage.tsx). The sections are down the side, in four groups;
  * their addresses (`?tab=`) are unchanged.
  */
 const ADMIN_LISTS = {
@@ -65,7 +65,7 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
 };
 
 /**
- * Spec 0139 -- "Server and Checks" also reads what `fetchStatus` reads
+ * "Server and Checks" also reads what `fetchStatus` reads
  * (status.ts): the version and build, and the server's own checks. Once per
  * opening of that section, never on a timer.
  */
@@ -113,7 +113,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
     modules: [SHELL, "lobby/LobbyPage.tsx"],
     shell: true,
     // LobbyPage's first effect: the room and the match a refresh lands back
-    // in (§5.119, §6.114), and the deck list.
+    // in, and the deck list.
     data: () => ["/api/rooms/current", "/api/matches/current", "/api/decks"],
   },
   { path: "/hall", modules: [SHELL, "hall/HallPage.tsx"], shell: true, data: () => ["/api/hall"] },
@@ -130,10 +130,10 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
     shell: true,
     data: none,
     // AdminPage's opening reads: refused to a player, so asked only for an
-    // administrator; the open tab's lists and the overview (P11-E7).
+    // administrator; the open tab's lists and the overview.
     adminData: adminOpening,
   },
-  // Spec 0272 -- the Deck Builder; it reads its list itself.
+  // The Deck Builder; it reads its list itself.
   {
     path: "/deck-builder",
     modules: [SHELL, "builder/DeckBuilderPage.tsx"],
@@ -233,7 +233,7 @@ export function earlyFilesOf(chunks: readonly BuiltChunk[]): EarlyFiles {
 }
 
 /**
- * P11-E6 -- a mana symbol's picture (src/assets/mana): always its own built
+ * A mana symbol's picture (src/assets/mana): always its own built
  * file (vite.config.ts `assetsInlineLimit`), never inlined into the board's
  * code. [file] is the source path as the build names it, either slash.
  */

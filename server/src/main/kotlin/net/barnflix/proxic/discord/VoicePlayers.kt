@@ -8,7 +8,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
 
-// Spec 0156 (owner, by prompt, 2026-12-06) — the bot moving LINKED players,
+// The owner's choice: the bot moving LINKED players,
 // and only after their own click.
 //
 // Discord never lets a link put anybody into voice. What it allows is a bot
@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit
 // Everything runs on DiscordVoice's own thread, as the tables' passes do.
 
 /**
- * Spec 0156 — where a linked player is in voice, told to that player only
+ * Where a linked player is in voice, told to that player only
  * (never to anybody else): LOBBY, TABLE (a table's channel; [roomId] while its room is open),
  * OTHER (any other channel: never moved from there) or NONE. Their page
  * decides from it, before the click, whether Join voice moves them or opens
@@ -48,7 +48,7 @@ data class VoiceYou(
     }
 }
 
-/** Spec 0156 — what a Join voice click came to. */
+/** What a Join voice click came to. */
 enum class MoveResult {
     /** Moved into their table's channel. */
     MOVED,
@@ -78,7 +78,7 @@ class VoicePlayers internal constructor(
     private val log: Logger,
     /** DiscordVoice's own thread: everything here runs on it. */
     private val thread: ExecutorService,
-    /** A pass soon (Amendment 1: a closed room's voice emptied at once). */
+    /** A pass soon (a closed room's voice emptied at once). */
     private val passSoon: () -> Unit = {},
 ) {
     private fun post(task: () -> Unit) {
@@ -115,7 +115,7 @@ class VoicePlayers internal constructor(
 
     /**
      * Q3 "A" — a linked player left their room: in its channel, to Lobby at once; anywhere else, untouched.
-     * Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once"): [closed] — the host closed it
+     * (owner, by prompt, 2026-12-06: "Everyone at once") [closed] — the host closed it
      * (Close room, or leaving) — and everybody else in its voice goes to Lobby at once too (the next
      * pass), not after the minute.
      */

@@ -6,7 +6,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * A copy of a game record that can be read to its end — spec 0039.
+ * A copy of a game record that can be read to its end.
  *
  * A game still being played has a record still being written: flushed, but
  * with no gzip ending, so it unpacks with "unexpected end of file". The

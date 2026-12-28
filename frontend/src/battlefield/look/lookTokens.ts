@@ -1,4 +1,4 @@
-// Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- the look tokens for code
+// The owner's choice (AGENTS UI-015): the look tokens for code
 // that reads a style sheet's text (spec 0226 added spacing, corner radii, opacity, font
 // weights, line heights and border widths).
 //

@@ -236,7 +236,7 @@ function agentDies() {
   return { c, ghost, fan };
 }
 
-describe("F-0099-C · D · the fan card waits for the creature to land, unseen", () => {
+describe("D · the fan card waits for the creature to land, unseen", () => {
   it("the fan card rises only after the leaving creature has reached the tile", () => {
     const { ghost, fan } = agentDies();
     expect(ghost).toBeTruthy();
@@ -258,7 +258,7 @@ describe("F-0099-C · D · the fan card waits for the creature to land, unseen",
   });
 });
 
-describe("F-0099-E · the Graveyard number waits for the card", () => {
+describe("the Graveyard number waits for the card", () => {
   it("reads 0 until the Agent lands, then 1", () => {
     const { c, ghost } = agentDies();
     const lands = Math.max(...runsOf(ghost).map(endOf));
@@ -309,7 +309,7 @@ describe("F-0099-E · the Graveyard number waits for the card", () => {
   });
 });
 
-// --- Amendment 1 (Q3): a spell's own number waits for the spell card --------
+// --- A spell's own number waits for the spell card --------
 
 const g = geometry(size);
 const where = anchors(g);
@@ -376,7 +376,7 @@ function resolves(to?: AnchorId, extra: { countered?: boolean; fizzled?: boolean
   return view.container;
 }
 
-describe("F-0099-H · a spell resolving alone: its graveyard number waits for it", () => {
+describe("a spell resolving alone: its graveyard number waits for it", () => {
   it("reads 0 until the spell's ghost has landed on the tile, then 1", () => {
     const c = resolves();
     const lands = landsOf(ghostOf(c, "stack:22"));
@@ -386,7 +386,7 @@ describe("F-0099-H · a spell resolving alone: its graveyard number waits for it
   });
 });
 
-describe("F-0099-I · two boards: the creature's change carries into the spell's board", () => {
+describe("two boards: the creature's change carries into the spell's board", () => {
   it("reads 0, then 1 as the creature lands, then 2 as the spell lands -- never early", () => {
     const forest = card("card:1", 1, "Forest");
     const agent = card(AGENT, 1, "Grave Agent");
@@ -455,7 +455,7 @@ describe("F-0099-I · two boards: the creature's change carries into the spell's
   });
 });
 
-describe("F-0099-J · a spell exiled on resolution flies to the Exile tile", () => {
+describe("a spell exiled on resolution flies to the Exile tile", () => {
   it("its ghost ends on the Exile tile; the Exile number waits for it; the Graveyard's never moves", () => {
     const c = resolves("viewer:exile");
     const ghost = ghostOf(c, "stack:22");
@@ -520,7 +520,7 @@ describe("F-0099-J · a spell exiled on resolution flies to the Exile tile", () 
   });
 });
 
-describe("F-0099-K · countered and did-nothing spells: counted once, as they land, where they go", () => {
+describe("countered and did-nothing spells: counted once, as they land, where they go", () => {
   for (const kind of ["countered", "fizzled"] as const)
     it(`${kind}: the number reads 0 until it lands, then exactly 1 (never 2, never -1)`, () => {
       const c = resolves(undefined, { [kind]: true });

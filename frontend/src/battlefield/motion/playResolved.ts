@@ -139,7 +139,7 @@ export function playResolved(
       : null;
     const retOrigin = handBack ? handBack.origin : { x: 0, y: 0 };
     if (ret && retTo) markReturn(s.card!, ret, hold);
-    // Spec 0099 Amendment 1 -- the pile the game sent the spell card to
+    // The pile the game sent the spell card to
     // (exile for flashback, an Adventure, rebound), its graveyard if not said.
     const sentTo = s.card ? departures?.get(s.card) : undefined;
     const pile: AnchorId =
@@ -147,10 +147,10 @@ export function playResolved(
         ? sentTo
         : `${side}:graveyard`;
     const [pileSide, pileZone] = pile.split(":") as [Side, TileZone];
-    // Spec 0074 (F · Struck by the beam): a countered spell never shows a
+    // (F · Struck by the beam) a countered spell never shows a
     // resolve glow or spark; the countering spell's beam strikes it, and
     // it crumbles to grey ash where it is, then goes to its graveyard.
-    // Spec 0101, item 2 -- and so does any entry the game says left
+    // And so does any entry the game says left
     // without resolving (`left`, by its stack id): a countered ability
     // (Stifle), a spell Time Stop exiled, one ward countered.
     const struckDown = !ret && ((!!s.card && !!countered?.has(s.card)) || !!countered?.has(s.id));
@@ -253,7 +253,7 @@ export function playResolved(
       side,
     };
     const spotOf = before.stack.findIndex((e) => e.s.id === s.id);
-    // Spec 0079 (Q4 A) -- a spell that did nothing: its beam reaches the
+    // A spell that did nothing: its beam reaches the
     // place of what it aimed at (held, an outline) and finds nothing; the
     // ring and the outline break up; it goes grey and see-through as
     // smoke rises, then drifts to its graveyard (a copy just fades away).
@@ -272,10 +272,10 @@ export function playResolved(
         Math.max(0, spotOf),
         g.cardH,
       );
-      // Spec 0080 (Q5 A) -- its target is still on the table, no longer
+      // Its target is still on the table, no longer
       // allowed (protection from red): the pale shield flares in front of
       // it as the beam reaches it (no number: nothing was dealt).
-      // Spec 0085 -- and its protection marks pulse once: that is why.
+      // And its protection marks pulse once: that is why.
       if (spots.length === 0)
         for (const t of s.targets) {
           if (!("object" in t)) continue;
@@ -370,7 +370,7 @@ export function playResolved(
       if (!copy) tick(pile, hold + FIZZLE_MS, 1);
       continue;
     }
-    // Spec 0079 (Q2 A) -- a copy of a spell resolved: it glows, its spark
+    // A copy of a spell resolved: it glows, its spark
     // runs to what it aimed at, and it breaks into gold motes where it is
     // -- off the "xN" card it was part of, a little up and left -- never
     // to a graveyard.
@@ -398,7 +398,7 @@ export function playResolved(
       const apart = (s.count ?? 1) > 1 ? { x: -8 * k, y: -6 * k } : { x: 0, y: 0 };
       const end = copyEndFrames(box, g.cardW, g.cardH, RESOLVE_MS, apart);
       gone.push(
-        // Spec 0082 -- an ability copy's ghost is the copy it was on its
+        // An ability copy's ghost is the copy it was on its
         // card (its host is the original's too), for the jump check.
         ghostAt(
           lookOfSpell,
@@ -461,7 +461,7 @@ export function playResolved(
       toOrigin: ret ? retOrigin : into ? into.origin : { x: 0, y: 0 },
       fade: !ret,
       delay: ret ? hold : RESOLVE_MS + hold,
-      // Spec 0184 (Decision 46 E5 A) -- the same card leaves: it lifts a
+      // The owner's choice: the same card leaves: it lifts a
       // little while its spark runs (RESOLVE_MS), then glides solid all
       // the way into its pile (no fading out on the way).
       ...(ret ? {} : { lift: RESOLVE_MS }),

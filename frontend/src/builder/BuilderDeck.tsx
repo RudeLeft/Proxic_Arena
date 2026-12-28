@@ -1,9 +1,8 @@
-// The Deck Builder's deck column -- spec 0272 (Phase 13 step 3, Decision 149,
-// Canvas 76), moved by spec 0274 into the page's right-hand column: the
+// The Deck Builder's deck column (the owner's choice), moved by spec 0274 into the page's right-hand column: the
 // player's working decks at its top, then the open deck with its "Saved"
 // line, its "changed since" line, its lines with + and -, and Put in Deck
 // Depot. Spec 0274 removed the "Add a card by its exact name" box: search
-// adds cards now. Spec 0275 (step 6, Decision 151, Canvas 78) made it the
+// adds cards now. Spec 0275 (the owner's choice) made it the
 // real deck column: its top (name, Saved, changed since, Put in Deck Depot
 // and the warnings under it) never moves, the list scrolls under it
 // (BuilderDeckLines), and the warnings come from the server's own check, the
@@ -84,17 +83,17 @@ export function DeckColumn({
   formats,
 }: {
   id: string;
-  /** Spec 0284 -- its tab is the open one. Behind another tab it stays as it was, saving on. */
+  /** Its tab is the open one. Behind another tab it stays as it was, saving on. */
   active?: boolean;
   onChanged: () => Promise<void>;
-  /** Spec 0274 -- the results' + and Add 1 to the Deck add through it. */
+  /** The results' + and Add 1 to the Deck add through it. */
   adder: Adder;
-  /** Spec 0277 -- the deck's name and main-deck lines in the column's order, for the deck stats. */
+  /** The deck's name and main-deck lines in the column's order, for the deck stats. */
   onMain?: (deck: OpenMain | null) => void;
-  /** Spec 0283 -- the printings picked for comparing, and picking a line's. */
+  /** The printings picked for comparing, and picking a line's. */
   compared: ReadonlySet<string>;
   onCompare: (card: Compared) => void;
-  /** Spec 0287 -- [key, name] of every format; none until the card list is here. */
+  /** [key, name] of every format; none until the card list is here. */
   formats: [string, string][];
 }) {
   const [put, setPut] = useState<PutShown>({ kind: "idle" });
@@ -136,7 +135,7 @@ export function DeckColumn({
     compared,
   };
 
-  // Spec 0275 -- the server's check of the lines as they are now, the newest answer winning.
+  // The server's check of the lines as they are now, the newest answer winning.
   const [check, setCheck] = useState<{ sent: WorkingLine[]; result: DeckCheck } | null>(null);
   const asked = useRef(0);
   const shownLines = deck?.lines;
@@ -166,10 +165,10 @@ export function DeckColumn({
   }, [id, deck, check, onMain, active]);
   const [pointed, setPointed] = useState<Pointed | null>(null);
   const [changing, setChanging] = useState<Shown | null>(null);
-  // Spec 0279 -- the print window, over the page.
+  // The print window, over the page.
   const [printing, setPrinting] = useState(false);
   const column = useRef<HTMLElement | null>(null);
-  // Spec 0287 -- the deck's format, kept at once; and the .json download.
+  // The deck's format, kept at once; and the .json download.
   const [problem, setProblem] = useState<string | null>(null);
   const pickFormat = async (next: DeckFormat | null) => {
     setProblem(null);
@@ -178,7 +177,7 @@ export function DeckColumn({
     setDeck((d) => d && { ...d, format });
     setProblem("The format could not be saved. Try again.");
   };
-  // Spec 0294 -- the picture of a token the deck brings, kept at once; a pick for each name.
+  // The picture of a token the deck brings, kept at once; a pick for each name.
   const [picturing, setPicturing] = useState<BroughtCard | null>(null);
   const pickToken = async (picked: WorkingLine) => {
     setPicturing(null);
@@ -460,14 +459,14 @@ export function DeckColumn({
   );
 }
 
-/** Spec 0277 -- the open deck as the deck stats read it. */
+/** The open deck as the deck stats read it. */
 export interface OpenMain {
   id: string;
-  /** Spec 0287 -- the key of the format it is built for. */
+  /** The key of the format it is built for. */
   format: string | null;
   name: string;
   main: Shown[];
-  /** Spec 0283 -- every line, the sideboard too: the copies the comparison shows. */
+  /** Every line, the sideboard too: the copies the comparison shows. */
   all: Shown[];
 }
 

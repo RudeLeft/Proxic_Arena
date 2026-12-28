@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-/** Spec 0268 (AGENTS CARD-002) -- how the server talks to Scryfall, against a stand-in. */
+/** (AGENTS CARD-002) how the server talks to Scryfall, against a stand-in. */
 class ScryfallTest {
     private val standIn = ScryfallStandIn()
     private var now = Instant.parse("2026-12-23T12:00:00Z")

@@ -1,4 +1,4 @@
-// Card pictures come as WebP and draw -- spec 0121, F-0121-G (TEST-012).
+// Card pictures come as WebP and draw -- spec 0121, (TEST-012).
 //
 // Arena makes every card picture's table copy and close-up a WebP at
 // quality 80 (owner 2026-11-27); since spec 0165 every picture also arrives
@@ -16,7 +16,7 @@
 //   - an old per-match address (/api/matches/{id}/assets/{sha}) still draws.
 //
 // Each is answered `image/webp` with spec 0052's cache rule and drawn
-// (`naturalWidth` above 0). The opening hands are dealt (spec 0098), so the
+// (`naturalWidth` above 0). The opening hands are dealt, so the
 // first player has a Forest and the Elves at once; the player who goes first
 // plays the Forest and casts the Elves by clicking them.
 //

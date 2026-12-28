@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec 0084 -- spent moves and the fights of fight and bite spells, as sent. */
+/** Spent moves and the fights of fight and bite spells, as sent. */
 class SpentTest {
 
     @Test

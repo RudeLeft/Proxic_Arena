@@ -1,13 +1,13 @@
-// Spec 0078 (owner 2026-11-12, canvas pt-1112) -- a permanent's number in its
+// (owner 2026-11-12, canvas pt-1112) a permanent's number in its
 // bottom bar: power / the toughness it has left, or a planeswalker's loyalty.
 //
-// At rest (spec 0182, Decision 50 D4, replacing 0078's green and red against
+// At rest (the owner's choice: replacing 0078's green and red against
 // printed): only the size it has now, in the bar's own colour; damage on a
 // creature that lives shows as the toughness taken down, in orange ("7/5" on
 // a 7/7 with 2 damage), until cleanup resets it. Printed numbers and the
 // breakdown are the close-up's. Pointing at it says the size and the damage;
 // pointing at a tab that adds to it lights it (`givenBy`). While a change plays
-// (sizeTicks.ts) the number switches at once, in the change's colour (Amendment 1),
+// (sizeTicks.ts) the number switches at once, in the change's colour,
 // and its looks run on the card: the pop, the soft edge, the small shake,
 // the rising number -- each a Web Animation, so a click hurries it (A-00).
 
@@ -37,16 +37,16 @@ export interface Figure {
   basePower?: number | undefined;
   baseToughness?: number | undefined;
   damage?: number | undefined;
-  /** Spec 0243 -- the damage it dies at by its power (Zilortha), and what is left to deal. */
+  /** The damage it dies at by its power (Zilortha), and what is left to deal. */
   dies?: { at: number; left?: number } | undefined;
-  /** Spec 0182 -- the cards the game named as adding to its power or toughness, space-separated. */
+  /** The cards the game named as adding to its power or toughness, space-separated. */
   givenBy?: string | undefined;
 }
 
 /** Each change's looks run once, whichever drawing of the card (a ghost too) shows it first. */
 const started = new Set<string>();
 
-// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+// The shared curves (lookValues.ts), as graves.ts reads them.
 const ease = curveOf(EASE.cubicOut);
 
 /** The rising number: fading in, rising 0.42 of the card, fading out (the canvas's). */
@@ -111,7 +111,7 @@ export function runSizeLooks(span: HTMLElement, playing: Playing): void {
   const colour = SIZE_COLOUR[look];
   const at = wait + (change.fromBadge ? BADGE_LEAD_MS : 0);
   // The pop.
-  // Amendment 1: every change pops as the number switches.
+  // Every change pops as the number switches.
   span.animate(POP, { duration: POP_MS, delay: at, easing: "ease-in-out" });
   // The soft edge: bigger, smaller, loyalty (not damage: the fight showed it).
   const glows = look === "up" || look === "down" || look === "loyalUp" || look === "loyalDown";
@@ -182,7 +182,7 @@ function SizeFigureView({ figure }: { figure: Figure }) {
   });
   const loyal = size.power === null || size.toughness === null;
   const dies = loyal ? undefined : figure.dies;
-  // Spec 0243 -- one that dies by its power shows its true size: nothing is taken off.
+  // One that dies by its power shows its true size: nothing is taken off.
   const taken = Math.max(0, figure.damage ?? 0);
   const damage = dies ? 0 : taken;
   const whole =
@@ -190,7 +190,7 @@ function SizeFigureView({ figure }: { figure: Figure }) {
       ? `${figure.size.power}/${figure.size.toughness + damage}`
       : "";
   const title = loyal ? undefined : taken > 0 ? `${whole} with ${taken} damage` : whole;
-  // Spec 0182 -- the toughness taken down by damage, in orange (not while the
+  // The toughness taken down by damage, in orange (not while the
   // number is still held for the fight to land); nothing else is coloured.
   const left = loyal ? 0 : size.toughness!;
   const full = loyal ? 0 : figure.size.toughness! + damage;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0009 — online, away, offline: the 5-minute rule, the words, and
+// Online, away, offline: the 5-minute rule, the words, and
 // what the page believes from the server's messages.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -57,7 +57,7 @@ describe("away after 5 minutes (A2)", () => {
   });
 });
 
-describe("a hidden tab (P11-E15)", () => {
+describe("a hidden tab", () => {
   let state: DocumentVisibilityState = "visible";
   const show = (to: DocumentVisibilityState) => {
     state = to;

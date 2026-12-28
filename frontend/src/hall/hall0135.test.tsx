@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-// Spec 0135 -- the badge wall (canvas 2, pin 6) and the leaderboard's
-// medallions, read off the real page from a served /api/hall. F-0135-C's
+// The badge wall (canvas 2, pin 6) and the leaderboard's
+// medallions, read off the real page from a served /api/hall. 's
 // unit half: the order (earned newest first, then closest, then the rest),
 // the three filters, the progress counts and the earn dates on a face's
-// hover. F-0135-E's unit half: the medallions are drawn in the page (no
+// hover. 's unit half: the medallions are drawn in the page (no
 // <img>), and a face only for a player the Hall's avatars already name.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -122,13 +122,13 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("spec 0135 · the badge wall", () => {
-  it("F-0135-C: earned first (newest first), then closest, then the rest", async () => {
+describe("the badge wall", () => {
+  it("earned first (newest first), then closest, then the rest", async () => {
     await open(hall());
-    // Spec 0140 (1): no count beside the wall's title; three of 48 earned.
+    // No count beside the wall's title; three of 48 earned.
     expect(screen.queryByTestId("badge-count")).toBeNull();
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(45);
-    // Spec 0141: the order holds inside each tier's section.
+    // The order holds inside each tier's section.
     const order = (tier: string) =>
       [
         ...document.querySelectorAll<HTMLElement>(`[data-tier="${tier}"] .pa-hp-wall-grid > li`),
@@ -144,7 +144,7 @@ describe("spec 0135 · the badge wall", () => {
     expect(cards()).toHaveLength(48); // 21, spec 0136's 10 and spec 0141's 17
   });
 
-  it("F-0135-C: Everyone's, Mine and Still to earn", async () => {
+  it("Everyone's, Mine and Still to earn", async () => {
     await open(hall());
     fireEvent.click(screen.getByRole("button", { name: "Mine" }));
     expect(cards()).toEqual(["night-owl", "games", "first-blood"]);
@@ -156,12 +156,12 @@ describe("spec 0135 · the badge wall", () => {
     expect(cards()).toHaveLength(48);
   });
 
-  it("F-0135-C: progress counts, greyed when not earned, tier in words", async () => {
+  it("progress counts, greyed when not earned, tier in words", async () => {
     await open(hall());
     expect(card("iron-man").classList.contains("pa-hp-locked")).toBe(true);
     expect(card("iron-man").querySelector(".pa-hp-medal-prog")!.textContent).toBe("4 of 5");
     expect(card("iron-man").querySelector(".pa-hp-tier")!.textContent).toBe("Common");
-    // Pat is a Veteran: the card says so, in bronze (spec 0141: Common at every
+    // Pat is a Veteran: the card says so, in bronze (Common at every
     // level), with the way to Centurion.
     const games = card("games");
     expect(games.classList.contains("pa-hp-locked")).toBe(false);
@@ -176,11 +176,11 @@ describe("spec 0135 · the badge wall", () => {
     expect(card("season-champion").querySelector(".pa-hp-tier")!.textContent).toBe("Legendary");
   });
 
-  it("F-0135-C: a face's hover says when that player earned it; only faces the Hall already names", async () => {
+  it("a face's hover says when that player earned it; only faces the Hall already names", async () => {
     held.lobby = { ...EMPTY_LOBBY, players: [pat, ash, { ...old, avatar: "avatar-09" }] };
     await open(hall());
     const faces = [...card("first-blood").querySelectorAll(".pa-hp-face")];
-    // Spec 0141: every holder, no "+N".
+    // Every holder, no "+N".
     expect(faces.map((f) => f.querySelector(".pa-hp-face-tip")!.textContent)).toEqual([
       "Ash earned it on Dec 10",
       "Pat earned it on Nov 3",
@@ -196,7 +196,7 @@ describe("spec 0135 · the badge wall", () => {
     );
   });
 
-  it("F-0135-E: the medallions are drawn in the page, from one set of symbols", async () => {
+  it("the medallions are drawn in the page, from one set of symbols", async () => {
     await open(hall());
     const wall = document.querySelector(".pa-hp-wall")!;
     for (const medal of wall.querySelectorAll(".pa-hp-medal")) {
@@ -258,7 +258,7 @@ describe("spec 0135 · the badge wall", () => {
   });
 });
 
-describe("spec 0135 · the leaderboard's medallions", () => {
+describe("the leaderboard's medallions", () => {
   // Spec 0141 (3A) supersedes "the best three, then +N": every badge, by tier.
   it("lists every badge, Legendary first, no +N", () => {
     const shown = rowBadges([
@@ -315,7 +315,7 @@ describe("spec 0135 · the leaderboard's medallions", () => {
   });
 });
 
-describe("spec 0135 · the 7 new records as cards", () => {
+describe("the 7 new records as cards", () => {
   const people = peopleOf([ash]);
   const rec = (key: string, value: number, over: Record<string, string> = {}) => ({
     key,

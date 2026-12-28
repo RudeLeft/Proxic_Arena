@@ -1,4 +1,4 @@
-// P11-D6 (spec 0119, F-0119-B; owner 2026-11-26 "Build it now") -- a slow
+// (owner 2026-11-26 "Build it now") a slow
 // page never holds up the game, and a page that stops reading is closed and
 // comes back.
 //
@@ -60,7 +60,7 @@ function sockets(page: Page, answers?: Answers) {
     });
     ws.on("framereceived", (event) => {
       const text = String(event.payload);
-      // P11-D6 (spec 0119) -- a quiet line's beat is not the game moving.
+      // A quiet line's beat is not the game moving.
       if (text.slice(0, 80).includes('"MATCH_BEAT"')) return;
       s.at.push(Date.now());
       if (GAME_SAYS.test(text.slice(0, 80))) answers?.game.push(Date.now());

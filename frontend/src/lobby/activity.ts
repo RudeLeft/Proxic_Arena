@@ -1,4 +1,4 @@
-// Is anybody at the keyboard? — spec 0009 (owner 2026-10-24).
+// Is anybody at the keyboard? (owner 2026-10-24).
 //
 // Away is 5 minutes with no mouse, keyboard, wheel or touch anywhere in
 // Proxic Arena; a hidden tab gets none of those, so it goes away in the
@@ -66,7 +66,7 @@ export function watchActivity(
     at = here;
     moved();
   };
-  // P11-E15: a hidden tab gets no moves, so instead of looking every 15 s
+  // A hidden tab gets no moves, so instead of looking every 15 s
   // it sets one timer for the moment it would go away (and none once it
   // is away). Shown again, it is a move, and the 15 s look starts again.
   let timer: number | null = null;

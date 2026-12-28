@@ -1,20 +1,19 @@
 // @vitest-environment jsdom
-// Spec 0187 (Phase 12 Standard 6 item 6 and item 10, Decision 50 D5,
-// Decision 49 D7/D8) -- the close-up, reworked: one page of fixed sections,
+// Spec 0187 (the owner's choice) -- the close-up, reworked: one page of fixed sections,
 // one item per line, every word read from what the game sent.
 //
-// F-0187-A  Power and toughness: printed, one line per source, a total;
-//           damage on its own orange line and the toughness left.
-// F-0187-B  An unnamed part is "Other effects" (the table adds up); a value
-//           set by an effect replaces Printed; switched says so.
-// F-0187-C  Given abilities: source and how long, as recorded; else "an effect".
-// F-0187-D  Counters: the source sentence rewritten (P-04).
-// F-0187-E  Each attached card and the pair on its own line, with what it gives.
-// F-0187-F  The sigils on the card (the mark key) and the owner.
-// F-0187-G  Protection from a card type in the plural (P-05).
-// F-0187-H  The rendered close-up: its sections in order, Turn over only with
-//           the other face's picture, nothing for a hidden card.
-// F-0187-I  `pt` parsed as sent, anything misshapen left out.
+//Power and toughness: printed, one line per source, a total;
+// damage on its own orange line and the toughness left.
+//           An unnamed part is "Other effects" (the table adds up); a value
+// set by an effect replaces Printed; switched says so.
+//           Given abilities: source and how long, as recorded; else "an effect".
+// Counters: the source sentence rewritten (P-04).
+// Each attached card and the pair on its own line, with what it gives.
+// The sigils on the card (the mark key) and the owner.
+// Protection from a card type in the plural (P-05).
+// The rendered close-up: its sections in order, Turn over only with
+// the other face's picture, nothing for a hidden card.
+// `pt` parsed as sent, anything misshapen left out.
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -85,7 +84,7 @@ function board(battlefield: SnapshotCard[], exile: SnapshotCard[] = []): Snapsho
 const rows = (c: SnapshotCard, b: Snapshot) =>
   (ptRows(c, b) ?? []).map((r) => `${r.label} ${r.value}`.trim());
 
-// Canvas 12 v2, D5: Grizzly Bears with Bonesplitter and Rancor, paired with Wolfir Silverheart.
+// Grizzly Bears with Bonesplitter and Rancor, paired with Wolfir Silverheart.
 const rancor = card({
   id: "card:7",
   name: "Rancor",
@@ -126,7 +125,7 @@ const bears = card({
 });
 const table = board([bears, rancor, splitter, wolfir]);
 
-describe("F-0187-A · power and toughness, one line per source", () => {
+describe("power and toughness, one line per source", () => {
   it("the canvas's Bears: printed, each giver, the pair, the total", () => {
     expect(rows(bears, table)).toEqual([
       "Printed 2/2",
@@ -171,13 +170,13 @@ describe("F-0187-A · power and toughness, one line per source", () => {
   });
 
   it("signs with a true minus", () => {
-    // Spec 0267 item 6: one signed() for the game's words (words.ts).
+    // One signed() for the game's words (words.ts).
     expect(`${signed(2)}/${signed(0)}`).toBe("+2/+0");
     expect(`${signed(-1)}/${signed(-1)}`).toBe("−1/−1");
   });
 });
 
-describe("F-0187-B · what the table cannot name still adds up; set and switched", () => {
+describe("what the table cannot name still adds up; set and switched", () => {
   it("a part the game named no source for is 'Other effects', never guessed", () => {
     // A lord in a hand is not named (givenBy leaves it out): +1/+1 unaccounted for.
     const c = card({ power: 3, toughness: 3 });
@@ -229,7 +228,7 @@ describe("F-0187-B · what the table cannot name still adds up; set and switched
   });
 });
 
-describe("F-0187-C · given abilities, with source and how long", () => {
+describe("given abilities, with source and how long", () => {
   it("from Rancor, while attached; from the pair, while paired", () => {
     expect(givenAbilities(bears, table)).toEqual([
       { words: "Trample", from: "from Rancor, while attached" },
@@ -279,7 +278,7 @@ describe("F-0187-C · given abilities, with source and how long", () => {
   });
 });
 
-describe("F-0187-D · counter-source sentences (P-04)", () => {
+describe("counter-source sentences (P-04)", () => {
   it("a trigger's why reads as a sentence", () => {
     expect(counterSource("Agitator Ant's trigger: It is Pat's end step")).toBe(
       "Agitator Ant's trigger, at Pat's end step",
@@ -298,7 +297,7 @@ describe("F-0187-D · counter-source sentences (P-04)", () => {
   });
 });
 
-describe("F-0187-E · each attached card and the pair, on its own line", () => {
+describe("each attached card and the pair, on its own line", () => {
   it("Rancor and Bonesplitter each with what they give; the pair with its bonus", () => {
     const links = linkLines(bears, table);
     expect(links.attached.map((l) => `${l.name}: ${l.gives}`)).toEqual([
@@ -328,7 +327,7 @@ describe("F-0187-E · each attached card and the pair, on its own line", () => {
   });
 });
 
-describe("F-0187-F · the sigils on the card, and the owner", () => {
+describe("the sigils on the card, and the owner", () => {
   it("the mark key: every sigil the board draws on it, in the column's order, the strip last", () => {
     const c = card({ keywords: ["Flying"], tapped: true, attacking: true, indestructible: true });
     expect(cardSigils(c, board([c])).map((m) => m.words)).toEqual([
@@ -349,7 +348,7 @@ describe("F-0187-F · the sigils on the card, and the owner", () => {
   });
 });
 
-describe("F-0187-G · protection in the plural", () => {
+describe("protection in the plural", () => {
   it("a card type is plural; a colour and everything stay", () => {
     expect(abilityWords("Protection from creature")).toBe("Protection from creatures");
     expect(abilityWords("Protection from sorcery")).toBe("Protection from sorceries");
@@ -358,7 +357,7 @@ describe("F-0187-G · protection in the plural", () => {
   });
 });
 
-describe("F-0187-H · the close-up, drawn", () => {
+describe("the close-up, drawn", () => {
   const open = (c: SnapshotCard, b: Snapshot, mySeat = 1) =>
     render(
       <Inspect
@@ -438,7 +437,7 @@ describe("F-0187-H · the close-up, drawn", () => {
   });
 });
 
-describe("F-0187-I · pt as sent", () => {
+describe("pt as sent", () => {
   it("keeps the shapes it knows and drops the rest", () => {
     expect(
       asPtParts({

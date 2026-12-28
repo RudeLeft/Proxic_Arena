@@ -1,4 +1,4 @@
-// Spec 0155 — the Voice Chat box (owner, by prompt, 2026-12-05; canvases
+// The Voice Chat box (owner, by prompt, 2026-12-05; canvases
 // discord-lobby-voice-box, discord-voice-button look 1, discord-voice-show-more
 // A "Faces strip"), and the Join voice button each room and game carries.
 //
@@ -12,8 +12,8 @@
 // button at all; with only the live list down, "Voice list unavailable" and
 // the button still works.
 //
-// Spec 0157 (owner, by prompt, 2026-12-06; canvas
-// lobby-voice-chat-words-hourglass): the blue headset badge sits in front of
+// (owner, by prompt, 2026-12-06; canvas
+// lobby-voice-chat-words-hourglass) the blue headset badge sits in front of
 // the title (it left the button), the button says JOIN LOBBY VOICE CHAT and
 // "Opens in Discord", an empty channel "No players connected.", and a room's
 // button JOIN ROOM VOICE CHAT (the game menu keeps "Join voice"). Every
@@ -119,7 +119,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
 }
 
 /**
- * Spec 0155 — a room's (or a game's) own voice channel, opened in Discord.
+ * A room's (or a game's) own voice channel, opened in Discord.
  * Nothing at all when Discord is not set up, is down, or has no channel for
  * the room yet.
  */
@@ -139,13 +139,13 @@ export function JoinVoice({ url, className = "" }: { url: string | null; classNa
   );
 }
 
-/** Spec 0156 — your own room's Join voice, with the line saying where you are. */
+/** Your own room's Join voice, with the line saying where you are. */
 export function useOwnVoice(lobby: LobbyState, roomId: string | null | undefined, roomName = "") {
   const voice = useVoiceClick(ownVoice(lobby, roomId), roomId);
   return { ...voice, line: ownVoiceLine(lobby, roomId, roomName, voice.moved) };
 }
 
-/** Spec 0156 — your own room's Join voice: "In voice" once you are in its channel. */
+/** Your own room's Join voice: "In voice" once you are in its channel. */
 export function OwnRoomVoice({
   voice,
   className = "",
@@ -169,7 +169,7 @@ export function OwnRoomVoice({
   );
 }
 
-/** The canvas's headset (spec 0157), white, in the round Discord-blue badge. */
+/** The canvas's headset, white, in the round Discord-blue badge. */
 function HeadsetIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20">
@@ -181,7 +181,7 @@ function HeadsetIcon() {
   );
 }
 
-/** The canvas's chat bubble with text lines (spec 0157), gold, for the lobby Chat's title. */
+/** The canvas's chat bubble with text lines, gold, for the lobby Chat's title. */
 export function ChatBubbleIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20">

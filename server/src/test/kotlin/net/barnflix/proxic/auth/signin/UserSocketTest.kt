@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * The authenticated WebSocket — PHASE_03 §3.77–§3.82.
+ * The authenticated WebSocket.
  *
  * A WebSocket is long-lived by nature, so "authorised at connect"
  * is not the same as "authorised now". The case these exist for is
@@ -91,9 +91,9 @@ class UserSocketTest {
             }) {
                 val hello = withTimeoutOrNull(5_000) { (incoming.receive() as Frame.Text).readText() }
                 assertTrue(hello != null && hello.contains("HELLO"), "got: $hello")
-                // §3.79 — safe identity only. Who, never what they may do.
+                // Safe identity only. Who, never what they may do.
                 assertTrue(hello.contains("RudeLeft"), hello)
-                // §3.82 — and never the token itself.
+                // And never the token itself.
                 assertTrue(!hello.contains(token), "the session token was sent to the client")
             }
         }
@@ -105,7 +105,7 @@ class UserSocketTest {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
 
-            // §3.80. The connection closes rather than hanging open
+            // The connection closes rather than hanging open
             // unauthenticated.
             var sawHello = false
             runCatching {
@@ -172,7 +172,7 @@ class UserSocketTest {
         }
 
     /**
-     * §3.81 — the case this endpoint exists to prove.
+     * The case this endpoint exists to prove.
      *
      * Revoking a session must end connections already open, not
      * only refuse new ones. Otherwise "sign out everywhere" leaves
@@ -250,7 +250,7 @@ class UserSocketTest {
     /**
      * The next frame that answers something we asked.
      *
-     * Since PHASE_05 the authenticated socket also carries the lobby,
+     * The authenticated socket also carries the lobby,
      * which speaks unprompted: presence on connect, and a room or a
      * chat line whenever one arrives. Those frames are correct and
      * may interleave with anything, so a test asking "what did my
@@ -276,7 +276,7 @@ class UserSocketTest {
         /**
          * Lobby traffic nobody asked for. Not an answer to anything.
          * PHASE_07 added the room list, the players, and invitations
-         * re-sent on connect (§7.64, Amendment 11).
+         * re-sent on connect.
          */
         val UNPROMPTED =
             listOf(
@@ -286,15 +286,15 @@ class UserSocketTest {
                 "ROOM",
                 "ROOMS",
                 "PLAYERS",
-                // Spec 0011 — the Hall of Champions, on connect.
+                // The Hall of Champions, on connect.
                 "STANDINGS",
-                // Spec 0056 — whether an update waits, on connect.
+                // Whether an update waits, on connect.
                 "UPDATE_WAITING",
                 "INVITED",
                 "INVITATION_SENT",
                 "INVITATION_ENDED",
                 "CHAT",
-                // Spec 0158 — the kept chat, on connect.
+                // The kept chat, on connect.
                 "CHAT_HISTORY",
             )
     }

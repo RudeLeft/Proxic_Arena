@@ -1,5 +1,5 @@
-// The boxed x of every window outside the game -- spec 0298 (Canvas 94
-// section 6): the Deck Builder's windows, Report a Problem and Admin's
+// The boxed x of every window outside the game
+// : the Deck Builder's windows, Report a Problem and Admin's
 // invitation all close with this one.
 
 import { CloseMark } from "../battlefield/windows/CloseMark";

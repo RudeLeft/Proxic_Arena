@@ -1,4 +1,4 @@
-"""Sacrifice and destroy, chosen by the right player. Phase 8 Part 1 (spec 0001).
+"""Sacrifice and destroy, chosen by the right player. Phase 8 Part 1.
 
     python -I scripts/lab/check-sacrifice.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -8,16 +8,16 @@ spec 0001's points on the board, never the mere fact a question was asked:
   monument        Eldrazi Monument, upkeep, with creatures: its controller
                   is asked; exactly their creatures are offered; the one
                   picked (the LAST offered, so no default could pass) is in
-                  the graveyard; the game goes on  (F-0001-A)
+                  the graveyard; the game goes on
   monument-alone  the same with no creature: the Monument itself goes, no
-                  question, no stop  (F-0001-B)
+                  question, no stop
   edict           Diabolic Edict on the opponent: the OPPONENT is asked,
-                  about their creatures only; the caster never  (F-0001-C)
-  innocent-blood  each player is asked about their own creatures  (F-0001-D)
+                  about their creatures only; the caster never
+  innocent-blood  each player is asked about their own creatures
   imperial-edict  "target opponent chooses a creature … destroy it": the
                   destroy question, the opponent's choice  (0001 D1)
 
-Spec 0112 (F-0112-A, F-0112-C) -- "each player" sacrifices, the worker's
+"each player" sacrifices, the worker's
 `nextSeats` (who is asked after this player) and `earlier` (what the
 players before them sacrificed):
 
@@ -95,9 +95,9 @@ class Asked:
         seat = frame["authorisedSeat"]
         offered = {card_of(o["actionId"]) for o in frame.get("options", [])}
         pick = frame["options"][-1]["actionId"]
-        # Spec 0112 -- who chooses next (the server's), what the players before
+        # Who chooses next (the server's), what the players before
         # sacrificed (the asker's), and every graveyard card this seat's own
-        # snapshot of this moment shows (the question comes after it, P6-L).
+        # snapshot of this moment shows (the question comes after it).
         graves = {c["id"]: c.get("name") for c in g.zone(seat, "graveyard")}
         self.log.append({"seat": seat, "kind": frame["kind"], "prompt": frame.get("prompt") or "", "offered": offered,
                          "own creatures": creatures(g, seat), "picked": card_of(pick),
@@ -364,7 +364,7 @@ def each_sacrifices(name, card, seat1_creatures, seat2_creatures):
 
 
 def earlier_problems(asked):
-    """F-0112-C -- `earlier` names only cards the asker's own snapshot shows in a
+    """`earlier` names only cards the asker's own snapshot shows in a
     graveyard, by their names there, and never a card the earlier player was
     offered and kept."""
     problems = []

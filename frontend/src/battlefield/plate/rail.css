@@ -12,7 +12,7 @@
   transform-origin: top left;
   font-family: var(--pa-text);
 }
-/* Spec 0250 (Decision 115) -- each player on a raised plate, in the rail's
+/* The owner's choice: each player on a raised plate, in the rail's
    900-pixel units. Its places are plate.ts's (PLATE_*, HEAD, PILES), which
    motion.ts reads to put the points cards fly to and from on the piles: 216
    wide, a 2 px top border and 1 px elsewhere, 8 px padding, a 55 px head, a
@@ -42,7 +42,7 @@
 .gs-seat-active {
   border-top-color: var(--c-gold-edge);
 }
-/* Phase 9 W-25 -- you are waiting for this player: their plate glows,
+/* You are waiting for this player: their plate glows,
    softly, so it shows from anywhere on the screen. Spec 0095 -- as 0090's
    breath: the glow's two looks are two still shadows on layers the plate's
    size (a shadow is drawn only outside its box, so they never cover the
@@ -125,7 +125,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  /* Spec 0242 (Decision 105 S1 A): no line widens the column, so nothing in it
+  /* The owner's choice: no line widens the column, so nothing in it
      reaches under the life shield and a long name shrinks to its real room. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
@@ -158,7 +158,7 @@
   color: var(--c-white);
   font-family: var(--pa-text);
   font-weight: var(--weight-700);
-  /* Spec 0288: larger than "Bigger text" made it before, so that switch leaves it. */
+  /* Larger than "Bigger text" made it before, so that switch leaves it. */
   font-size: var(--pa-size-life);
   font-variant-numeric: tabular-nums;
   text-shadow: var(--text-shadow-life);
@@ -253,12 +253,12 @@
 .gs-life-n {
   position: relative;
 }
-/* Spec 0067, item 8 (A) -- three characters ("-12", "100") fit the same
+/* (A) three characters ("-12", "100") fit the same
    shield: the number a little smaller, the plate unchanged. */
 .gs-life-long {
   font-size: var(--pa-size-2xl);
 }
-/* The piles in one row (spec 0250): each zone's picture at the right of its
+/* The piles in one row: each zone's picture at the right of its
    tile, the count large on the left over it, the word under the count. */
 .gs-zones {
   position: relative;
@@ -272,7 +272,7 @@
 .gs-zones:has([data-zone-tile$="sideboard"]) {
   grid-template-columns: 44fr 54fr 35fr 53fr;
 }
-/* Spec 0088 (owner Q4 C) -- a library's top card the viewer may see
+/* The owner's choice: a library's top card the viewer may see
    (Courser of Kruphix's, Bolas's Citadel's): small at the right of the
    Library tile, over its picture and clear of the count, standing a little
    above the tile. Its place is LibraryTop.tsx's TOP_CARD, set inline. It
@@ -396,7 +396,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-zones:has([data-zone-tile$="sideboard"]) :is(.gs-zone-n, .gs-zone-key) {
   left: 3px;
 }
-/* Spec 0045 -- a library nearly empty is marked; empty, violet (spec 0171, 0192: something you
+/* A library nearly empty is marked; empty, violet (something you
    lose), and says so. Spec 0216 (Phase 12 Decision 91 Q2 A, Canvas 38) -- nearly empty (3 or
    fewer) is the first step of the same violet: a light violet edge and number, no gold (gold is
    "you can click this", Decision 26; the tile can't be clicked). The graveyard and exile tiles'
@@ -430,10 +430,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: none;
 }
 
-/* Spec 0034 (B2, Seal) — a dark rounded button with a gold edge, a coin
+/* (B2, Seal) a dark rounded button with a gold edge, a coin
  * at its left saying what pressing does, the words beside it. Combat is
  * red, Cancel silver; waiting and game over the same shape, dimmed.
- * Spec 0255 (Decision 122, AGENTS UI-020) -- EVERY act button is this one
+ * The owner's choice (AGENTS UI-020): EVERY act button is this one
  * box: here, 216 x 58, 12 px corners, never growing; its two lines one line
  * each (149 px for the words: actFit.ts ACT_ROOM). No other rule moves,
  * sizes or rounds it (fixes0255act.test.tsx). */
@@ -456,7 +456,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
   box-shadow: var(--shadow-act);
 }
-/* Spec 0256 item 1 (Canvas 55 A) -- what resolves next, as wide as the act
+/* (Canvas 55 A) what resolves next, as wide as the act
    button and 10 under its foot (NextLabel.tsx keeps it off your plate). */
 .gs-next {
   position: absolute;
@@ -501,7 +501,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-next-small > .gs-next-name {
   font-size: var(--pa-size-md);
 }
-/* Spec 0265 (Decision 133, Standard 2 item 12) -- the note about a card: the
+/* The owner's choice: the note about a card: the
    Next box's look (dark face, thin edge, 12 px corners, a small grey capital
    heading, the name in its owner's colour, the game's words), drawn at the
    side column's scale (ControlNote.tsx `cardNotePlace`), its pointer on the
@@ -561,7 +561,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: -9px;
   transform: rotate(-135deg);
 }
-/* Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, in the
+/* The owner's choice: a modal spell's chosen modes, in the
    card's words, each after the mode gem; a long one ends after two lines with
    "…" (NextLabel.tsx then names it whole on pointing). */
 .gs-next-mode {
@@ -581,7 +581,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-clamp: 2;
   overflow: hidden;
 }
-/* Spec 0258 item 4 -- showing only the first names: pointing at it names every target. */
+/* Showing only the first names: pointing at it names every target. */
 .gs-next[data-hover-note] {
   pointer-events: auto;
 }
@@ -616,7 +616,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  /* Spec 0254 (Decision 121, Canvas 52 D) -- a dark face for the owner's silver
+  /* The owner's choice: a dark face for the owner's silver
      and gold pictures, its ring in the button's own colour (gold; attack
      orange, block blue, discard violet, cancel and waiting grey). */
   --coin-ring: var(--c-gold);
@@ -629,7 +629,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 34px;
   height: 34px;
 }
-/* Spec 0216 (Phase 12 Decision 91 Q3 A, Canvas 38) -- combat on the act
+/* The owner's choice: combat on the act
    button wears combat's own colours (Standard 2, Decision 26): attack orange
    with the dark sword while choosing attackers, block blue with the light
    shield while choosing blockers. No red: dark red is the other player's
@@ -651,7 +651,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-grey-48);
   color: var(--c-slate-96);
 }
-/* Spec 0061, item 3 (way a) -- "Discard Elvish Warrior": violet (something you lose; spec
+/* (way a) "Discard Elvish Warrior": violet (something you lose; spec
    0192, Decision 64; was red) once a card is picked; grey and unclickable until then ("Click a
    card to pick it"). Its words `loseText` on the dark violet; its coin's ring violet (spec 0254). */
 .gs-act.gs-act-discard {
@@ -670,7 +670,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-act-discard-idle .gs-coin {
   --coin-ring: var(--c-grey-37);
 }
-/* Spec 0061, item 3 -- a hand card picked to discard: lifted, outlined violet (spec 0192). */
+/* A hand card picked to discard: lifted, outlined violet. */
 .bf-card.bf-picked,
 .bf-card.bf-choosable.bf-picked {
   animation: none;
@@ -707,7 +707,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     stroke-dashoffset: 100;
   }
 }
-/* Amendment 13 (item 1) -- the pause sign in the countdown's circle, and the
+/* The pause sign in the countdown's circle, and the
    button over the circle that pauses (the act button's coin sits at 15px,
    490px: its left padding and its height centred). */
 .gs-coin .gs-coin-pause {
@@ -773,7 +773,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: var(--o-60);
   cursor: default;
 }
-/* Spec 0251 (Decision 116) -- a message in the standard note (ControlNote.tsx
+/* The owner's choice: a message in the standard note (ControlNote.tsx
    MessageNote), its words in the reading size. */
 .gs-message-note {
   box-sizing: border-box;
@@ -781,7 +781,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   max-width: 300px;
   font-size: var(--pa-size-base);
 }
-/* Spec 0030 — just left of the column, on the board's edge, so it never
+/* Just left of the column, on the board's edge, so it never
    covers the turn ladder; its bottom lines up with "All attack". At the
    note's own size, not the rail's. */
 .gs-refusal-note {
@@ -790,7 +790,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   transform: scale(calc(1 / var(--rail-scale, 1)));
   transform-origin: right bottom;
 }
-/* Spec 0255 -- every line of the act button is one line. The game's own
+/* Every line of the act button is one line. The game's own
    words are chosen to fit (actFit.ts); only a player's long name ends in "…". */
 .gs-act-word,
 .gs-act-sub,
@@ -825,7 +825,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-base);
   color: var(--c-grey-59);
 }
-/* Spec 0104 (owner 2026-11-19): what they are doing is never cut off --
+/* The owner's choice: what they are doing is never cut off --
    spec 0255: said short enough for one line in the widest letters (actFit.ts),
    the whole of it in the hover note. */
 .gs-waiting-sub {
@@ -833,7 +833,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: var(--lh-1-3);
   color: var(--c-quiet);
 }
-/* Phase 9 W-25 -- whose move, in plain letters (never capitals), one line
+/* Whose move, in plain letters (never capitals), one line
    (a long name ends in "…"); what they are doing under it. */
 .gs-waiting-name {
   font-weight: var(--weight-600);
@@ -841,7 +841,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: var(--lh-1-2);
   color: var(--c-slate-81);
 }
-/* Spec 0097, item 2 -- your turn passing for you: "Passing / Nothing to
+/* Your turn passing for you: "Passing / Nothing to
    play", why in its hover note (spec 0255: the same box, no longer a pill).
    The gold edge: the canvas's option A. */
 .gs-passing {

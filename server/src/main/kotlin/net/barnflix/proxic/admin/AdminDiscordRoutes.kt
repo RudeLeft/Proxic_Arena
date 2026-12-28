@@ -14,7 +14,7 @@ import net.barnflix.proxic.discord.DiscordSave
 import net.barnflix.proxic.discord.DiscordSettingsInput
 import net.barnflix.proxic.web.respondError
 
-// Spec 0155 Amendment 1 (owner, by prompt, 2026-12-06) — Admin → Server and
+// The owner's choice: Admin → Server and
 // Checks, the Discord box. Administrators only. The bot's key goes one way:
 // saved or replaced here, never sent back (the view says only whether one is
 // saved), never in the action record or the log, never in an error.
@@ -45,7 +45,7 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
                 // Whether the key changed, never the key.
                 val detail =
                     (if (result.keyReplaced) "key replaced" else "key kept") +
-                        // Spec 0156 — and whether the Client Secret changed, never the secret.
+                        // And whether the Client Secret changed, never the secret.
                         if (result.secretReplaced) ", client secret replaced" else ""
                 admin.records.actions.record(
                     by.user.userId,

@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * TEST ONLY -- spec 0219 (Phase 12 Decision 93): the Lab's dice. A Gate 9
+ * TEST ONLY (the owner's choice): the Lab's dice. A Gate 9
  * check of a card that waits on a die (Pick-a-Beeble's prize needs six luck
  * counters from its visit rolls) reaches its moment by chance, or not at all,
  * unless the Lab may say what the dice show. This lets a {@link LabDeal}

@@ -1,9 +1,8 @@
-// Comparing printings side by side -- spec 0283 (Phase 13 step 10, Decision
-// 160, Canvas 83). The bar along the bottom of Results holds the picked cards
+// Comparing printings side by side (the owner's choice). The bar along the bottom of Results holds the picked cards
 // (Q2 A); Compare opens the window: two to four cards in one row, five to
 // seven in two, each as big as fits, never scrolled (Q3 A). Under each card,
-// the copies in the main deck and the sideboard with − and + (Q4 A). Spec
-// 0292: the bar can add the picked cards too, 1 of each.
+// the copies in the main deck and the sideboard with − and + (Q4 A).
+// The bar can add the picked cards too, 1 of each.
 
 import { useEffect, useState } from "react";
 import { CloseMark } from "../battlefield/windows/CloseMark";

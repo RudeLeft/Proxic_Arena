@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0251 (Decision 116) -- no search box over card pictures, one ready to
+// The owner's choice: no search box over card pictures, one ready to
 // type in over a long list of words, and the three messages in the standard
 // note. (Even margins are measured on the page: e2e/window-margins.spec.ts.)
 

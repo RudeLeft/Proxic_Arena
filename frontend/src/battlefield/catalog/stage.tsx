@@ -1,4 +1,4 @@
-// Spec 0198 (Decision 68, Canvas 22) -- the catalog's stages: where each
+// The owner's choice: the catalog's stages: where each
 // entry's live piece is drawn, at the real size of the screen the top bar
 // picks (never shrunk; a stage scrolls when the piece is bigger than it).
 //
@@ -109,7 +109,7 @@ export function ScreenStage({
     >
       {children}
       <div className="gs-popouts" />
-      {/* Spec 0234 -- the hover note, live on the stage as on the game screen. */}
+      {/* The hover note, live on the stage as on the game screen. */}
       <ControlNotes />
     </div>
   );

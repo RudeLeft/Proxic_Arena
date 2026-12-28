@@ -38,11 +38,11 @@ export function RoomsColumn({
   lobby: LobbyState;
   me: string;
   library: DeckLibrary;
-  /** Spec 0240 — how the deck list's own read went: none is said only of a list that came. */
+  /** How the deck list's own read went: none is said only of a list that came. */
   decksRead: DecksRead;
   busy: boolean;
   starting: boolean;
-  /** Spec 0159 -- the room-name box and OPEN A ROOM, for the Open Rooms title row; null in a room. */
+  /** The room-name box and OPEN A ROOM, for the Open Rooms title row; null in a room. */
   openRoomForm: ReactNode;
   onAccept: (roomId: string) => void;
   onDecline: () => void;
@@ -56,7 +56,7 @@ export function RoomsColumn({
   onRemove: (userId: string) => void;
   onClose: () => void;
   onLeave: () => void;
-  /** Spec 0054 — Keep it open, from the warning. */
+  /** Keep it open, from the warning. */
   onKeepOpen: () => void;
 }) {
   // Re-read the clock each minute so "Closes in" stays honest.
@@ -67,7 +67,7 @@ export function RoomsColumn({
     lobby.rooms.filter((room) => room.roomId !== mine?.roomId),
     lobby,
   );
-  // Spec 0133 (4) -- games being played have their own panel.
+  // Games being played have their own panel.
   const open = others.filter((room) => room.status !== "IN_MATCH");
   const games = others.filter((room) => room.status === "IN_MATCH");
   // UI-004 -- the invitation is always answerable on the Lobby, where the

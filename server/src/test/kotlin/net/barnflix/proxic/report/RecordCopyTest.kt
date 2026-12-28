@@ -6,7 +6,7 @@ import java.util.zip.GZIPOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Spec 0039 — a report's copy of a game still being played reads to its end. */
+/** A report's copy of a game still being played reads to its end. */
 class RecordCopyTest {
     @Test
     fun `a record still being written is copied whole and closed`() {

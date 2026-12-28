@@ -1,4 +1,4 @@
-// Spec 0222 (Phase 12 Decision 95 S9, finding F-LAY-14) -- a mark that plays
+// The owner's choice: a mark that plays
 // once (a board wipe's flash, the dusk or dawn wash, a Curse's thread, the
 // "nothing to do" note) goes when its time is up, whether or not its
 // animation ran: in a hidden or hurried tab an animation may never end, and
@@ -8,7 +8,7 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 
 /** A little past the animation's own length, so a running one always finishes first. */
-export const GONE_MARGIN_MS = 250; // not paced: a limit (spec 0106)
+export const GONE_MARGIN_MS = 250; // not paced: a limit
 
 /**
  * While `mark` is set, clear it `ms` after it was set (plus the margin) --

@@ -9,7 +9,7 @@ import java.io.File
  * A stored picture's table copy in [display], for [ArtStore]: which file it
  * is, and making it.
  *
- * Spec 0121 (owner 2026-11-27): a WebP at quality 80, [tableWidth] wide (or
+ * The owner's choice: a WebP at quality 80, [tableWidth] wide (or
  * the picture's own width when narrower), made by [encoder] from the decoded
  * original. A copy no smaller than the original is not kept: the original is
  * served instead, and a `<sha>.nowebp` mark says it was tried, so it is not
@@ -17,7 +17,7 @@ import java.io.File
  * and the original is served at the table too, and it is logged: a missing
  * copy is a performance problem, not a failed send.
  *
- * Spec 0165 (step 2 of spec 0161): every original is a WebP and its own
+ * (step 2 of spec 0161) every original is a WebP and its own
  * close-up, so this makes the table's copy only. The close-up copies (spec
  * 0015's JPEG, spec 0121's WebP) and the JPEG and PNG table copies of
  * earlier specs are no longer made or looked for: spec 0161's one-time job
@@ -81,7 +81,7 @@ internal class PictureCopies(
     ): File = File(File(display, sha.substring(0, 2)), "$sha.$extension")
 
     companion object {
-        /** Spec 0121 -- the mark that a WebP copy was made and was no lighter than the original. */
+        /** The mark that a WebP copy was made and was no lighter than the original. */
         const val NO_WEBP = "nowebp"
 
         private const val WEBP = "webp"

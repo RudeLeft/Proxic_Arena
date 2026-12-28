@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * P11-D6 (spec 0119, F-0119-B) -- THE FREEZE, on a real socket. A real
+ * THE FREEZE, on a real socket. A real
  * server (Netty, a real port), two match connections opened by hand: Bob's
  * client reads everything, Alice's never reads a byte (its receive buffer
  * made small, so the server's socket fills in a few hundred KB). The "pump"

@@ -210,7 +210,7 @@ def compare(found, text):
 
 # The files versions are read from. One that gives none is one this check no
 # longer reads (moved, emptied, or written another way), and its rows in the
-# index would go unchecked without a word (spec 0237).
+# index would go unchecked without a word.
 SOURCES = ("gradle.properties", "build.gradle.kts", "server/build.gradle.kts", "gradle-wrapper.properties",
            "frontend/package.json", ".nvmrc", "Dockerfile", "docker-compose", "forge-worker/pom.xml",
            "forge-pin.properties", ".github/workflows/")

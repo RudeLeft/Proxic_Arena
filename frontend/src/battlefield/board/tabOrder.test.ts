@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0258 item 1 -- the board's Tab order is the screen's: row by row, top
+// The board's Tab order is the screen's: row by row, top
 // to bottom, left to right, whatever order the cards came in. (The browser
 // gate, on a real board at 1920 x 1080, is e2e/fixes0258.spec.ts.)
 
@@ -11,7 +11,7 @@ import { screenOrder, useScreenTabOrder } from "./tabOrder";
 
 const box = (left: number, top: number, h = 140) => ({ left, top, bottom: top + h });
 
-describe("F-0258-K · item 1: screen order", () => {
+describe("screen order", () => {
   it("their row, then yours; each row left to right; a tapped card's lower top stays in its row", () => {
     // Came in: your Forest, their Bears, your Lions, their Giant, your tapped Mountain.
     const boxes = [box(300, 600), box(500, 200), box(100, 600), box(200, 200), box(500, 640, 100)];
@@ -19,10 +19,10 @@ describe("F-0258-K · item 1: screen order", () => {
   });
 });
 
-// Spec 0262 (A-01, A-09, C-01) -- the hook itself, on a hand-built board: an
+// The hook itself, on a hand-built board: an
 // Aura's tab and "Change split" are stops after their card, and only a Tab
 // (the page's own focus record, reset by any pointer) steers.
-describe("F-0262-K · the board's Tab stops", () => {
+describe("the board's Tab stops", () => {
   const place = (el: HTMLElement, left: number, top: number) => {
     el.getBoundingClientRect = () =>
       ({ left, top, bottom: top + 140, right: left + 100 }) as DOMRect;

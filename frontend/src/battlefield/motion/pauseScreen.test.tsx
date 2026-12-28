@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0120 (F-0120-H) -- the hard pause on the real game screen, its socket
+// The hard pause on the real game screen, its socket
 // replaced and handed the server's messages as connectMatch hands them
 // (`arrive`): the look 1.5 s after MATCH_PAUSED, at once on a move tried (and
 // nothing sent); the response window's countdown stopped and started again at
@@ -44,7 +44,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-// Spec 0105: the other player's hold is derived from the flight it covers.
+// The other player's hold is derived from the flight it covers.
 const { GameScreen } = await import("../GameScreen");
 
 type Recorded = {
@@ -182,7 +182,7 @@ const backAt = (seat: number, droppedMsAgo: number) =>
   });
 const resumed = (seat: number) => message({ type: "MATCH_RESUMED", seat });
 /**
- * Time passes as on a real page, [step] ms at a time. Spec 0130 step 7: a
+ * Time passes as on a real page, [step] ms at a time. A
  * long stretch goes a second at a time; React 19's act() costs more per call
  * than 18's, and ten minutes in 50 ms steps (12,000 calls) outran the test's
  * 5 s on a busy full run.
@@ -225,7 +225,7 @@ function open(watching = false) {
   return view.container;
 }
 
-describe("F-0120-H · the pause on the game screen", () => {
+describe("the pause on the game screen", () => {
   beforeEach(() => {
     revision = 0;
   });
@@ -237,7 +237,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     expect(act0(c)).toBeNull();
     expect(dim(c)).toBeNull();
     tick(100);
-    // Spec 0255: one line each; the window's sentence is the button's note.
+    // One line each; the window's sentence is the button's note.
     expect(actText(c)).toContain("Game paused");
     expect(actText(c)).toContain("Bob dropped · 0:01");
     expect(dim(c)).not.toBeNull();

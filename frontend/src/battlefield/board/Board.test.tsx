@@ -16,7 +16,7 @@ import { LAYER, LEVEL } from "../look/layers";
 import { COLOUR } from "../look/colours";
 
 /**
- * The drawn board — PHASE_07 §7.42 and §7.45, BATTLEFIELD_RENDERING.md §7
+ * The drawn board and §7.45, BATTLEFIELD_RENDERING.md §7
  * step 2: every object is a real button carrying its id and state, and
  * the board draws exactly what layout() decides. Geometry in a real
  * browser is the Playwright bridge's job (step 3); this is the structure.
@@ -69,7 +69,7 @@ describe("Board", () => {
     expect(draw().querySelector("button button")).toBeNull();
   });
 
-  it("Auras and Equipment are tags on their host (AMENDMENT 4)", () => {
+  it("Auras and Equipment are tags on their host", () => {
     const container = draw();
     const attached = board.battlefield.filter((c) => c.attachedTo !== null);
     expect(attached.length).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe("Board", () => {
     }
   });
 
-  it("power/toughness comes first in the bottom bar (AMENDMENT 4)", () => {
+  it("power/toughness comes first in the bottom bar", () => {
     const container = draw();
     const creature = container.querySelector('.bf-card[data-pt]:not([data-face="down"])')!;
     const bar = creature.querySelector(".bf-bar-bottom")!;
@@ -91,13 +91,13 @@ describe("Board", () => {
     expect(bar.firstElementChild!.textContent).toBe(creature.getAttribute("data-pt"));
   });
 
-  it("an attacker wears the attacking sigil, a tapped card the tapped one -- no words (spec 0178)", () => {
+  it("an attacker wears the attacking sigil, a tapped card the tapped one -- no words", () => {
     const container = draw();
     const attacker = container.querySelector('[data-attacking="true"]')!;
     expect(attacker.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^attacking/);
     expect(attacker.querySelector(".bf-strip")!.textContent).toBe("");
     const tapped = container.querySelector('.bf-card[data-tapped="true"]:not([data-attacking])')!;
-    // Spec 0211 (Decision 85): tapped is the tap mark on the top-left corner, not the strip.
+    // The owner's choice: tapped is the tap mark on the top-left corner, not the strip.
     expect(tapped.querySelector(".bf-strip")).toBeNull();
     expect(tapped.parentElement!.querySelector(".bf-tap [data-sigil='tapped']")).toBeTruthy();
   });
@@ -112,14 +112,14 @@ describe("Board", () => {
     const down = [...container.querySelectorAll('[data-face="down"][data-controller="opponent"]')];
     expect(down.length).toBeGreaterThan(0);
     for (const card of down) {
-      // §7.18: the back says what is public -- "Face down" and its
+      // The back says what is public -- "Face down" and its
       // power/toughness -- and nothing that could be a name.
       expect(card.querySelector(".bf-name")).toBeNull();
       expect((card.textContent ?? "").replace("Face down", "")).not.toMatch(/[A-Za-z]{3,}/);
     }
   });
 
-  it("a hand card that can't be paid for is dimmed, does not glow, and stays clickable (§7.54)", () => {
+  it("a hand card that can't be paid for is dimmed, does not glow, and stays clickable", () => {
     const [cheap, dear] = board.hand;
     const picked: string[] = [];
     const container = render(
@@ -165,7 +165,7 @@ describe("Board", () => {
 });
 
 /**
- * Movement — §7 step 4, PHASE 7 AMENDMENT 6. jsdom runs no animations,
+ * Movement. jsdom runs no animations,
  * so the Web Animations API is stubbed and the test checks what the board
  * ASKED for: a new card travels in from its zone, a card that left is
  * drawn as a ghost travelling to its zone, and a card that only moved is
@@ -225,7 +225,7 @@ describe("Board movement", () => {
     throw new Error(`no change matches ${pattern}`);
   };
 
-  it("a missed update costs only the movement: the board ends the same (P7-K, §7.35)", () => {
+  it("a missed update costs only the movement: the board ends the same", () => {
     // Every slot as drawn once the movement is over: which object, where.
     const settled = (container: HTMLElement) => {
       act(() => {
@@ -270,7 +270,7 @@ describe("Board movement", () => {
     expect(String(call!.frames[0]!.transform)).toContain("scale(0.3)");
   });
 
-  // Phase 10 A-04, A-05, A-07 (owner 2026-11-06, Amendment 5).
+  // Phase 10 A-04, A-05, A-07 (the owner's choice).
   function without(n: number, ids: string[], departures: Map<string, AnchorId>) {
     const step = applyChanges(start, n, 1);
     return (
@@ -365,7 +365,7 @@ describe("Board movement", () => {
     expect(middle).not.toContain("rotate(0deg)");
   });
 
-  // Phase 10 A-17 (owner 2026-11-06, Amendment 9): Chained on, side tabs.
+  // The owner's choice: Chained on, side tabs.
   function board(cards: BoardCard[], n: number) {
     const step = applyChanges(start, n, 1);
     return (
@@ -469,7 +469,7 @@ describe("Board movement", () => {
     expect(String(turnAway.frames.at(-1)!.transform)).toContain("rotateY(90deg)");
   });
 
-  // Phase 10 A-10 (owner 2026-11-06, Amendment 13): B · Fusion burst.
+  // The owner's choice: B · Fusion burst.
   function merging(
     cards: BoardCard[],
     n: number,
@@ -652,8 +652,8 @@ describe("Board movement", () => {
     view.rerender(at(n));
     const own = view.container.querySelector(`[data-object-id="${id}"]`);
     if (own) {
-      // Its own spot: the same element, which Glides there (Phase 10
-      // A-00), landing exactly where the layout puts it.
+      // Its own spot: the same element, which Glides there
+      // , landing exactly where the layout puts it.
       expect(own.closest(".bf-slot")).toBe(before);
       const glides = calls.filter((c) => c.element === before);
       expect(glides).toHaveLength(1);
@@ -688,7 +688,7 @@ describe("Board movement", () => {
 });
 
 /**
- * Lines and combat effects — §7 step 5, PHASE 7 AMENDMENTS 4 and 7, on the
+ * Lines and combat effects AMENDMENTS 4 and 7, on the
  * dev page's fixed combat script. What is drawn, and what was asked of the
  * (stubbed) Web Animations API; geometry in a real browser is the bridge's.
  */
@@ -771,7 +771,7 @@ describe("Board lines and effects", () => {
     const c = render(scene(2)).container;
     // Serra Angel and White Knight are blocked: they hit their blockers,
     // not the player. The Goblin token attacks a planeswalker: its blade
-    // is always drawn (spec 0069, item 1), pointed at or not.
+    // is always drawn, pointed at or not.
     expect(lines(c, "attack")).toEqual(["card:203>card:215"]);
     const token = c.querySelector('[data-object-id="card:203"]')!;
     fireEvent.pointerEnter(token);
@@ -793,7 +793,7 @@ describe("Board lines and effects", () => {
     expect(guide.classList.contains("bf-blocking")).toBe(true);
   });
 
-  it("F-0063-A: no badge, no name pill; at rest (R2) attackers wear ATTACKING and what they attack glows", () => {
+  it("no badge, no name pill; at rest (R2) attackers wear ATTACKING and what they attack glows", () => {
     const s = combatScript(1);
     const c = render(
       <Board
@@ -810,7 +810,7 @@ describe("Board lines and effects", () => {
     expect(
       c.querySelectorAll("[data-attack-badge], .bf-aim-at, .bf-aim, .bf-aim-name"),
     ).toHaveLength(0);
-    // Each attacker: the attacking sigil (spec 0178) and the warm edge.
+    // Each attacker: the attacking sigil and the warm edge.
     for (const id of ["card:201", "card:202", "card:203"]) {
       const card = c.querySelector(`[data-object-id="${id}"]`)!;
       expect(card.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^attacking/);
@@ -827,11 +827,11 @@ describe("Board lines and effects", () => {
     const emperor = c.querySelector('[data-object-id="card:215"]')!;
     expect(emperor.getAttribute("data-attacked")).toBe("true");
     // Nothing else glows; at rest no blade at a player, and the one at the
-    // planeswalker always (spec 0069, item 1).
+    // planeswalker always.
     expect(c.querySelectorAll("[data-attacked]")).toHaveLength(1);
     expect(lines(c, "attack")).toEqual(["card:203>card:215"]);
     // Pointing at the token: the Emperor glows brighter -- and nothing on
-    // the table moves for it (P10-R1).
+    // the table moves for it.
     calls.length = 0;
     fireEvent.pointerEnter(token);
     expect(lines(c, "attack")).toEqual(["card:203>card:215"]);
@@ -841,7 +841,7 @@ describe("Board lines and effects", () => {
     fireEvent.pointerLeave(token);
     expect(emperor.getAttribute("data-attacked")).toBe("true");
     // Pointing at the Angel: your life circle brightens, and the one arrow
-    // of both attackers at you shows (spec 0254: joined).
+    // of both attackers at you shows (joined).
     const angel = c.querySelector('[data-object-id="card:201"]')!;
     fireEvent.pointerEnter(angel);
     expect(lines(c, "attack").sort()).toEqual([
@@ -853,7 +853,7 @@ describe("Board lines and effects", () => {
     );
   });
 
-  it("F-0063-B: the line on pointing, keyboard focus or a tap -- and a click's focus does not stick", () => {
+  it("the line on pointing, keyboard focus or a tap -- and a click's focus does not stick", () => {
     const s = combatScript(1);
     const c = render(
       <Board
@@ -913,7 +913,7 @@ describe("Board lines and effects", () => {
     expect(atPlayer()).toEqual([]);
   });
 
-  it("F-0066-C, F-0254-A: the fire arrow from each attacker's edge facing where it goes to a hair off its target; never across a planeswalker's card", () => {
+  it("the fire arrow from each attacker's edge facing where it goes to a hair off its target; never across a planeswalker's card", () => {
     const s = combatScript(1);
     const c = render(
       <Board
@@ -946,7 +946,7 @@ describe("Board lines and effects", () => {
       LIFE_R * g.height + TIP_GAP * g.cardH,
       0,
     );
-    // Spec 0254: a stud on each attacker, one body, one arrowhead.
+    // A stud on each attacker, one body, one arrowhead.
     expect(line.querySelectorAll(".bf-fire-stud")).toHaveLength(2);
     expect(line.querySelectorAll(".bf-fire-head")).toHaveLength(1);
     expect(line.querySelectorAll(".bf-fire-body")).toHaveLength(1);
@@ -998,7 +998,7 @@ describe("Board lines and effects", () => {
   });
 
   /**
-   * Spec 0188 -- the blue tethers: each line's points along its curve, its
+   * The blue tethers: each line's points along its curve, its
    * shield, and where a card's name is (its top bar, 13.2% of its height, in
    * the card's own frame: a tapped card leans).
    */
@@ -1085,7 +1085,7 @@ describe("Board lines and effects", () => {
       expect(t.shields, `${at}: one shield`).toBe(1);
       expect(t.rim, `${at}: block-blue rim`).toBe(COLOUR.block);
       expect(t.glyph, `${at}: light shield glyph`).toBe(COLOUR.blockInk);
-      // Canvas 14: a 9 px shield, 3 px lines, at 1920x1080.
+      // A 9 px shield, 3 px lines, at 1920x1080.
       expect(t.r, at).toBeGreaterThan(7);
       expect(t.r, at).toBeLessThan(12);
       expect(t.lines.map((l) => l.blocker).sort(), `${at}: a line per blocker`).toEqual(t.blockers);
@@ -1149,7 +1149,7 @@ describe("Board lines and effects", () => {
     };
   }
 
-  it("F-0188-A: one blue tether per fight, its lines meeting at one shield clear of every name; 1-5 blockers, both seats", () => {
+  it("one blue tether per fight, its lines meeting at one shield clear of every name; 1-5 blockers, both seats", () => {
     for (const seat of [1, 2]) {
       const view = render(blockScene(0, seat).view);
       for (const n of [0, 1, 2, 3]) {
@@ -1165,7 +1165,7 @@ describe("Board lines and effects", () => {
         expect(knight, what).toHaveLength(1);
         expect(knight[0]!.lines, what).toHaveLength(1);
         checkTethers(view.container, many.boxes, what);
-        // Spec 0188 (owner 2026-12-11): while blocks are set the fight's
+        // The owner's choice: while blocks are set the fight's
         // gap is at least 26 px; the shield sits in it touching neither card
         // (no name, no bottom line), and each line visibly curves down to it.
         for (const t of blockTethers(view.container)) {
@@ -1204,7 +1204,7 @@ describe("Board lines and effects", () => {
     );
   });
 
-  it("F-0188-B (F-0066-D): no arrow to blockers; pointing at a fight brightens its tether and dims the rest", () => {
+  it("no arrow to blockers; pointing at a fight brightens its tether and dims the rest", () => {
     const c = render(scene(2)).container;
     // Serra Angel is blocked by Goblin Guide and Llanowar Elves, White
     // Knight by Grizzly Bears: one tether each, all combat long.
@@ -1335,7 +1335,7 @@ describe("Board lines and effects", () => {
     expect(c.querySelectorAll("[data-line]")).toHaveLength(0);
   });
 
-  // Spec 0190 (Decision 62): no beam from a stack card; the target wears the pointer.
+  // The owner's choice: no beam from a stack card; the target wears the pointer.
   const pointedAt = (c: Element) =>
     [...c.querySelectorAll<HTMLElement>("[data-pointer]")]
       .map(
@@ -1344,7 +1344,7 @@ describe("Board lines and effects", () => {
       )
       .sort();
 
-  it("the front stack object's target wears the pointer; a pointed-at one's instead (spec 0028, 0190)", () => {
+  it("the front stack object's target wears the pointer; a pointed-at one's instead", () => {
     const view = render(scene(8));
     expect(lines(view.container, "target")).toEqual([]);
     expect(pointedAt(view.container)).toEqual(["card:202"]);
@@ -1353,11 +1353,11 @@ describe("Board lines and effects", () => {
     expect(pointedAt(view.container)).toEqual(["card:215"]);
   });
 
-  it("F-0066-B / 0190: no arc and no stud from a stack card; the arrows' drawing is over every card", () => {
+  it("/ 0190: no arc and no stud from a stack card; the arrows' drawing is over every card", () => {
     const view = render(scene(8));
     const c = view.container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
-    // Spec 0170 (Decision 21, place 2): the arrows are over the stack's
+    // The owner's choice (place 2): the arrows are over the stack's
     // cards, and over every card on the table and in a hand
     // (until 0170 the stack was over the lines; its routing round the stack stays).
     const z = (e: Element | null) => Number((e as HTMLElement).style.zIndex);
@@ -1371,7 +1371,7 @@ describe("Board lines and effects", () => {
     expect(pointedAt(c)).toEqual(["card:215"]);
   });
 
-  it("draws every stack object, numbered in the order they resolve (F-0028-A)", () => {
+  it("draws every stack object, numbered in the order they resolve", () => {
     const view = render(scene(8));
     const cards = [...view.container.querySelectorAll<HTMLElement>('[data-zone="stack"]')];
     expect(cards.map((c) => `${c.dataset.objectId} ${c.dataset.order}`)).toEqual([
@@ -1380,7 +1380,7 @@ describe("Board lines and effects", () => {
     ]);
   });
 
-  it("F-0069-G: no line for an Aura or Equipment, before or after it is attached; a tab once attached", () => {
+  it("no line for an Aura or Equipment, before or after it is attached; a tab once attached", () => {
     const view = render(scene(12));
     expect(lines(view.container, "attach")).toEqual([]);
     view.rerender(scene(13));
@@ -1573,7 +1573,7 @@ describe("Board lines and effects", () => {
     expect(glide.frames[0]!.transform).toBe(combatSpot("card:214"));
   });
 
-  // Spec 0003 -- owner report 2026-10-23: 300 attacking Goblin tokens drew
+  // Owner report 2026-10-23: 300 attacking Goblin tokens drew
   // 300 cards and 300 fire lines fanned across the screen, and the page
   // stalled. Unblocked identical attackers of one thing are one pile, one
   // line, one swoop; a blocked one steps out with its own shield line.
@@ -1620,17 +1620,17 @@ describe("Board lines and effects", () => {
     );
   }
 
-  it("300 identical attackers are 20 piles of 15, one joined fire arrow on pointing, and a fight each (specs 0003, 0036, 0059, 0063, 0254)", () => {
+  it("300 identical attackers are 20 piles of 15, one joined fire arrow on pointing, and a fight each", () => {
     const view = render(horde(4, false));
-    // Spec 0063 (R2): your life circle says how many; no lines at rest.
+    // Your life circle says how many; no lines at rest.
     expect(view.container.querySelector("[data-attacked-player]")!.textContent).toBe(
       "300 attacking",
     );
     expect(view.container.querySelectorAll('[data-line="attack"]')).toHaveLength(0);
     const piles = view.container.querySelectorAll('[data-pile="15"]');
     expect(piles).toHaveLength(20);
-    // Pointing at one pile: the one arrow of every attacker at you (spec
-    // 0254: joined), a stud on each pile, standing for all 300; no "×" chip
+    // Pointing at one pile: the one arrow of every attacker at you
+    // (joined), a stud on each pile, standing for all 300; no "×" chip
     // (that is one pile's alone), your life circle says it.
     fireEvent.pointerEnter(piles[3]!);
     const fire = view.container.querySelectorAll('[data-line="attack"]');
@@ -1666,7 +1666,7 @@ describe("Board lines and effects", () => {
     expect(lunges[0]!.frames.some((f) => f.transform !== rest)).toBe(true);
   });
 
-  it("a blocked attacker steps out of the pile and its blocker faces it (specs 0003, 0037, A-12)", () => {
+  it("a blocked attacker steps out of the pile and its blocker faces it", () => {
     const c = render(horde(4, true)).container;
     expect(c.querySelectorAll('[data-pile="15"]')).toHaveLength(19);
     expect(c.querySelectorAll('[data-pile="14"]')).toHaveLength(1);
@@ -1674,12 +1674,12 @@ describe("Board lines and effects", () => {
     expect(c.querySelector('[data-object-id="card:211"]')!.getAttribute("data-blocks")).toBe(
       "card:5000",
     );
-    // The 299 unblocked attack you; no shield line, and (spec 0059) no
+    // The 299 unblocked attack you; no shield line, and no
     // attack line until one is pointed at.
     expect(c.querySelector("[data-attacked-player]")!.textContent).toBe("299 attacking");
     expect(lines(c, "attack")).toEqual([]);
-    // Spec 0066: the blocked one answers too -- no arrow, its fight's
-    // tether brightens (spec 0188).
+    // The blocked one answers too -- no arrow, its fight's
+    // tether brightens.
     const blocked = c.querySelector('[data-object-id="card:5000"]')!;
     expect(blocked.getAttribute("data-aims")).toBe("player:1");
     expect(c.querySelectorAll("[data-block-tether]")).toHaveLength(1);
@@ -1712,7 +1712,7 @@ describe("Board lines and effects", () => {
 });
 
 /**
- * Phase 10 A-14 (owner 2026-11-06, Amendment 17): D · Lift and glide -- back
+ * The owner's choice: D · Lift and glide -- back
  * to a hand, onto or into a library, shuffled in; the tag at the destination.
  */
 describe("Board: back to a hand or a library (A-14)", () => {
@@ -1837,7 +1837,7 @@ describe("Board: back to a hand or a library (A-14)", () => {
     expect(asTransform(lift[0]!.frames[0]!.transform)).toBe(asTransform(from));
     expect(asTransform(lift[0]!.frames.at(-1)!.transform)).toBe(slot.style.transform);
     expect(lift[0]!.frames.every((f) => f.opacity === 1)).toBe(true);
-    // Spec 0075: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
   });
 
   it("back to the other player's hand: it turns face down on the way, becoming their new card back", () => {
@@ -1870,7 +1870,7 @@ describe("Board: back to a hand or a library (A-14)", () => {
     expect(into[0]!.frames[0]!.opacity).toBe(0);
     expect(into[0]!.frames.at(-1)!.opacity).toBe(1);
     expect(into[0]!.options.duration).toBe(RETURN_MS);
-    // Spec 0075: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
   });
 
   it("on top of a library: face down on the way, sinking into the pile, no tag", () => {
@@ -1893,7 +1893,7 @@ describe("Board: back to a hand or a library (A-14)", () => {
     const turn = calls.find((c) => c.element === back)!;
     expect(turn.frames[0]!.opacity).toBe(0);
     expect(turn.frames.at(-1)!.opacity).toBe(1);
-    // Spec 0075: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
     expect(view.container.querySelector("[data-riffle]")).toBeNull();
   });
 
@@ -1920,11 +1920,11 @@ describe("Board: back to a hand or a library (A-14)", () => {
       expect(calls.find((c) => c.element === r)!.options.fill).toBe("forwards");
       expect((r as HTMLElement).style.opacity).toBe("0");
     }
-    // Spec 0075: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
   });
 
   it("out of a pile: each card going back leaves as its own ghost from the pile", () => {
-    // Two identical creatures, one pile (spec 0003); both go to the bottom.
+    // Two identical creatures, one pile; both go to the bottom.
     const plain: BoardCard = {
       ...theirs,
       id: "card:9399",
@@ -1964,7 +1964,7 @@ describe("Board: back to a hand or a library (A-14)", () => {
       expect(ghost, `no ghost for ${id}`).toBeTruthy();
       expect(ghost.getAttribute("data-return")).toBe("library");
     }
-    // Spec 0075: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
   });
 
   it("the bottom of a library, and a spell sent back from the stack (no spark, no graveyard)", () => {
@@ -1993,7 +1993,7 @@ describe("Board: back to a hand or a library (A-14)", () => {
     const run = calls.find((c) => c.element === ghost)!;
     expect(run.options.delay).toBe(0); // it did not resolve: no glow first
     expect(run.options.duration).toBe(RETURN_MS);
-    // Spec 0075: no word pill -- the report window explains it.
+    // No word pill -- the report window explains it.
   });
 
   it("with reduced motion asked for: no lift, no tag, no riffle", () => {

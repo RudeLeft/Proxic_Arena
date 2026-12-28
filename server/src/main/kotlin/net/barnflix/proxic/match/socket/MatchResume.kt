@@ -11,12 +11,12 @@ import net.barnflix.proxic.match.live.PUBLIC_SEAT
 import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
-// P11-D6 (spec 0119, catch-up after a stall) -- what a connection that comes
+// (catch-up after a stall) what a connection that comes
 // back is sent first (MatchSocket), the quiet line's beat, and the page's
 // "my table is live" (CAUGHT_UP). The kept boards themselves: SeatReplay.kt.
 
 /**
- * P11-D6 (spec 0119) -- a resume's catch-up follows: [count] board and step
+ * A resume's catch-up follows: [count] board and step
  * messages, oldest first, after the board the page holds ([from]).
  */
 fun catchupMessage(
@@ -32,7 +32,7 @@ fun catchupMessage(
     }
 
 /**
- * P11-D6 (spec 0119) -- nothing else was sent on this connection for
+ * Nothing else was sent on this connection for
  * [BEAT_QUIET_MS]: the board it was last sent, by game and revision (the
  * page's own; a page behind it asks for the whole board). No card, no seat.
  */
@@ -45,7 +45,7 @@ fun beatMessage(sent: ResumePoint?): JsonObject =
     }
 
 /**
- * P11-D6 (spec 0119) -- a connection's first boards: the stored board whole
+ * A connection's first boards: the stored board whole
  * (today's path, [stored]), or, for a page that came back with a board this
  * seat kept, MATCH_CATCHUP and the messages after it (the first board whole
  * through the new connection's BoardStream, then deltas), or nothing at all
@@ -75,8 +75,8 @@ internal fun firstBoards(
     }
 
 /**
- * P11-D6 (P11-R4) -- a player's resume reads its OWN seat's kept boards only:
- * the seat is the session's (§6.108), never anything the page said.
+ * A player's resume reads its OWN seat's kept boards only:
+ * the seat is the session's, never anything the page said.
  */
 internal fun playerResume(
     live: LiveMatch?,
@@ -84,18 +84,18 @@ internal fun playerResume(
     point: ResumePoint?,
 ): Resume = live?.replay?.resume(seat, point) ?: Resume.Whole
 
-/** P11-D6 (P11-R4) -- a spectator's resume reads the public view's kept boards only, never a seat's. */
+/** A spectator's resume reads the public view's kept boards only, never a seat's. */
 internal fun spectatorResume(
     live: LiveMatch?,
     point: ResumePoint?,
 ): Resume = live?.replay?.resume(PUBLIC_SEAT, point) ?: Resume.Whole
 
-/** P11-D6 (spec 0119) -- how long a player's connection is quiet before MATCH_BEAT, and how often that is looked at. */
+/** How long a player's connection is quiet before MATCH_BEAT, and how often that is looked at. */
 const val BEAT_QUIET_MS = 2_000L
 private const val BEAT_LOOK_MS = 250L
 
 /**
- * P11-D6 -- MATCH_BEAT whenever nothing has been written on [connection] for
+ * MATCH_BEAT whenever nothing has been written on [connection] for
  * [BEAT_QUIET_MS] and nothing waits: the page hears a quiet line is alive
  * (its silence check). Queued like anything else, so never ahead of a board.
  */
@@ -113,7 +113,7 @@ internal suspend fun beats(
     }
 }
 
-/** P11-D6 (spec 0119) -- [text] is the page's CAUGHT_UP (only its type is read). */
+/** [text] is the page's CAUGHT_UP (only its type is read). */
 internal fun caughtUp(text: String): Boolean {
     if (!text.contains("\"CAUGHT_UP\"")) return false
     val message = runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: return false

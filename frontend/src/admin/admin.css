@@ -1,13 +1,13 @@
 /* The Admin page (its Reports are in adminReports.css). */
 
-/* --- Admin (§7.67; spec 0010, owner 2026-10-24; spec 0139) ------------------
+/* --- Admin (the owner's choice) ------------------
    Spec 0139: the full width (up to 1,800 px), the title row with the server's
    health on the right, five tiles, and the sections down the left in four
    titled groups beside the open section. Rows are tables with set columns.
    No CSS filter anywhere here (Linux WebKit draws filters in software): a
    disabled account is greyed with colours and opacity. */
 
-/* Spec 0160: the top and sides are the shared page frame's (base.css), and
+/* The top and sides are the shared page frame's (base.css), and
    (Amendment 1) the 1,800 px is centred in it, equal space left and right. */
 .pa-admin {
   padding-bottom: var(--space-40);
@@ -21,7 +21,7 @@
 .pa-admin-wrap > .pa-page-head {
   margin-bottom: var(--space-4);
 }
-/* Spec 0145 (11) -- the server's health as three chips: the state with its
+/* The server's health as three chips: the state with its
    dot, the version, and how long it has been up. */
 .pa-admin-health {
   display: inline-flex;
@@ -228,7 +228,7 @@
   }
 }
 
-/* A section's panel: the shared panel top (spec 0132) on the canvas's panel. */
+/* A section's panel: the shared panel top on the canvas's panel. */
 .pa-admin-panel {
   min-width: 0;
   border: 1px solid var(--pa-line);
@@ -264,7 +264,7 @@
   opacity: 0.5;
 }
 
-/* Server and checks (spec 0139, review #7): Status's rows, then the check. */
+/* Server and checks (review #7): Status's rows, then the check. */
 .pa-admin-checks {
   margin: 0;
 }
@@ -295,7 +295,7 @@
   white-space: nowrap;
 }
 
-/* Hold new games (spec 0139, review #13). */
+/* Hold new games (review #13). */
 .pa-admin-update-body {
   padding: var(--space-16) var(--space-20) var(--space-18);
 }
@@ -344,7 +344,7 @@
 .pa-admin-table-head,
 .pa-admin-account-line {
   display: grid;
-  /* Spec 0139: the Status column holds "Disabled" with a fifth to spare. Spec 0145 (9):
+  /* The Status column holds "Disabled" with a fifth to spare. Spec 0145 (9):
      Sessions its own column, wide enough for its title with a fifth to spare. */
   grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 100px 140px;
   align-items: center;
@@ -398,7 +398,7 @@
   font-weight: 400;
   color: var(--pa-muted);
 }
-/* Spec 0026 — where a password reset goes, under the name. */
+/* Where a password reset goes, under the name. */
 .pa-admin-account-email {
   display: block;
   overflow: hidden;
@@ -438,7 +438,7 @@
   display: flex;
   flex-direction: column;
 }
-/* Spec 0145 (10) -- the menu's groups: a small title, a line between. */
+/* The menu's groups: a small title, a line between. */
 .pa-admin-menu-group {
   padding: var(--space-10) var(--space-12) var(--space-4);
   font-family: var(--pa-text);
@@ -510,7 +510,7 @@
 .pa-admin-password {
   padding: 0 var(--space-18) var(--space-14) var(--space-64);
 }
-/* Spec 0267 item 7 (B-10) -- Invite someone, asked in place under the
+/* Invite someone, asked in place under the
    Invitations title (it was a floating box). */
 .pa-admin-new {
   max-width: 440px;
@@ -590,7 +590,7 @@
 .pa-admin-outcome {
   font-size: var(--pa-size-base);
 }
-/* Spec 0172 (Decision 33) — a stopped game's record, under its result. */
+/* The owner's choice: a stopped game's record, under its result. */
 .pa-admin-failure-detail {
   display: block;
   margin-top: var(--space-4);
@@ -614,7 +614,7 @@
 .pa-admin-signin {
   border-bottom: 1px solid var(--pa-line-soft);
 }
-/* Spec 0244: asked under the row, in line with it. */
+/* Asked under the row, in line with it. */
 .pa-admin-account > .pa-ask {
   margin: 0 var(--space-18) var(--space-12);
 }
@@ -727,7 +727,7 @@
   }
 }
 
-/* Spec 0014 — invitations on the Admin page. */
+/* Invitations on the Admin page. */
 .pa-admin-invite-list {
   margin: 0;
   padding: 0;
@@ -773,7 +773,7 @@
   margin: 0;
 }
 
-/* Spec 0048 — the Belt and records tab. */
+/* The Belt and records tab. */
 .pa-admin-records-body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
@@ -826,7 +826,7 @@
   align-self: flex-start;
   color-scheme: dark;
 }
-/* Spec 0014 amendment 1 — the Email account tab. */
+/* The Email account tab. */
 .pa-admin-email-body {
   display: flex;
   flex-direction: column;
@@ -882,7 +882,7 @@
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
-/* Spec 0140 (1): where the settings come from, the body's first line. */
+/* Where the settings come from, the body's first line. */
 .pa-admin-email-source {
   margin: 0;
 }
@@ -896,7 +896,7 @@
 .pa-admin-email-bad {
   color: var(--pa-bad);
 }
-/* Spec 0155 Amendment 1 — the Discord box, under Server and Checks. */
+/* The Discord box, under Server and Checks. */
 .pa-admin-server-grid > .pa-admin-stack {
   min-width: 0;
 }
@@ -910,7 +910,7 @@
   }
 }
 
-/* Spec 0019 (12) — every Admin list has named columns, in Accounts' style
+/* Every Admin list has named columns, in Accounts' style
    (spec 0139: small labels in capitals). */
 .pa-admin-list-head {
   min-height: 0;
@@ -966,7 +966,7 @@
   }
 }
 
-/* Spec 0156 -- Admin's Discord box: the redirect address to copy into the Developer Portal. */
+/* Admin's Discord box: the redirect address to copy into the Developer Portal. */
 .pa-admin-discord-redirect {
   display: flex;
   align-items: center;
@@ -983,7 +983,7 @@
   font-size: var(--pa-size-md);
 }
 
-/* Spec 0268 (Canvas 73, Decision 144) — Admin's "Cards and Pictures": the
+/* The owner's choice: Admin's "Cards and Pictures": the
    card list line (q2 C), each line on one line at 1920 x 1080; and the red
    dot on the Admin menu word (q4 B), administrators only, never in a game. */
 .pa-admin-cards .pa-panel-head,
@@ -1018,7 +1018,7 @@
   color: var(--pa-muted);
   white-space: nowrap;
 }
-/* Spec 0270 (Canvas 73 q3 A) -- the picture copy's bar: gold while it
+/* (Canvas 73 q3 A) the picture copy's bar: gold while it
    copies, grey when stopped, green when every printing is in. */
 .pa-picture-progress {
   display: grid;

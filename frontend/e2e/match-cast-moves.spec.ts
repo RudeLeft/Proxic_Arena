@@ -1,4 +1,4 @@
-// Spec 0249 -- four moves of a cast, watched frame by frame in a real game
+// Four moves of a cast, watched frame by frame in a real game
 // with real clicks (owner 2026-12-19):
 //
 //   1  a card cast from the hand is drawn once: no copy of it goes to the graveyard
@@ -89,7 +89,7 @@ const watch = (page: Page, name: string) =>
           `.gs-cast, .bf-cards [data-object-id="${id}"], [data-ghost-of="${id}"] > .bf-card`,
         ),
         ...[...document.querySelectorAll('button[data-zone="stack"]')].filter((b) =>
-          // Its name on its bar, or its hover note (a whole card, Decision 127).
+          // Its name on its bar, or its hover note (a whole card; the owner's choice).
           (
             b.querySelector(".bf-name")?.textContent ??
             b.getAttribute("data-hover-note") ??

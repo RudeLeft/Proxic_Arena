@@ -4,18 +4,18 @@ import net.barnflix.proxic.base.PlayerWords
 import java.time.Instant
 import java.util.UUID
 
-// Badges, records and rivalries — spec 0018 H4, spec 0135.
+// Badges, records and rivalries.
 //
 // All from the finished games, all time unless a badge says "this
 // season". Only what the games record: badges that need more (life
-// totals, say) read each game's kept numbers (spec 0136), and a game
+// totals, say) read each game's kept numbers, and a game
 // from before they were kept earns none of them.
 //
-// Spec 0135: the badges and records are counted in the Hall's one walk over
+// The badges and records are counted in the Hall's one walk over
 // the games (HallWalk: per-player running counts, never a filter over all
 // games per player); this class puts each player's badges together from it.
 //
-// Spec 0134 (owner decision 2, "only played-out games"): a game ended by
+// The owner's choice ("only played-out games"): a game ended by
 // a concession ("(seat S conceded)", parsed into HallGame.concededSeat)
 // counts for no record and no badge. It still counts for the rating,
 // wins, form, the leaderboard, the Belt and Latest (Hall.kt), and for
@@ -24,7 +24,7 @@ import java.util.UUID
 // a conceded loss is still a loss and ends it. Never Conceded is about
 // the player's own concessions, so it reads every game, as before.
 
-/** A record: what, who, the figure, a line of detail, and when (spec 0134: the card's date). */
+/** A record: what, who, the figure, a line of detail, and when (the card's date). */
 data class HallRecord(
     val key: String,
     val label: String,
@@ -44,7 +44,7 @@ data class Rivalry(
     val aWins: Int,
     val bWins: Int,
     val draws: Int,
-    /** Spec 0141 -- their last game: its winner (null: a draw), turn and end. */
+    /** Their last game: its winner (null: a draw), turn and end. */
     val last: HallGame? = null,
 ) {
     val games get() = aWins + bWins + draws

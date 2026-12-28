@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0071 -- a report sits above your hand, not on it (F-0071-A); a card
+// A report sits above your hand, not on it; a card
 // you saw in the other player's hand slides fully into view when pointed at
-// (F-0071-B); a card picked in a window that picks several one at a time
+// ; a card picked in a window that picks several one at a time
 // (Escape, Delve, a search's "up to two") stays there, dimmed, with its
-// corner sign, and a click takes it back (F-0071-C); the other player's page
-// shows none of it (F-0071-D). The real game screen, its socket replaced:
+// corner sign, and a click takes it back; the other player's page
+// shows none of it. The real game screen, its socket replaced:
 // the test hands it the server's messages itself. The worker side is
 // CostPicksTest and scripts/lab/check-pay-picks.py (escape, delve).
 
@@ -185,7 +185,7 @@ function open(me = "u-1") {
   return render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 }
 
-// Spec 0172 (Decision 30) replaced F-0071-A's place above the hand: the
+// Spec 0172 (the owner's choice) replaced 's place above the hand: the
 // report is a column docked at the top left of the battlefield, beside the
 // GAME CHAT tab, at every size and whether or not a question is open; the
 // hand is never under it.
@@ -219,14 +219,14 @@ describe("a report is the column at the top left (F-0071-A, as spec 0172 moved i
   });
 });
 
-describe("a card you saw in their hand slides into view when pointed at (F-0071-B)", () => {
+describe("a card you saw in their hand slides into view when pointed at", () => {
   const theirs = card(50, "Lightning Bolt", 2, {
     kind: "instant",
     types: "Instant",
     owner: 2,
     seen: true,
   });
-  // Spec 0094 (item 5): the whole card shows in the reading card under
+  // The whole card shows in the reading card under
   // their hand; the card itself only comes down a little.
   it("whole card in view while pointed at, back after; the eye stays with it", () => {
     const c = open();
@@ -280,7 +280,7 @@ describe("a card you saw in their hand slides into view when pointed at (F-0071-
   });
 });
 
-describe("picks stay in the window, signed, and can be taken back (F-0071-C)", () => {
+describe("picks stay in the window, signed, and can be taken back", () => {
   const tile = (c: ParentNode, id: string) =>
     c.querySelector<HTMLElement>(`.gs-win-tile[data-tile-of="${id}"]`);
 
@@ -339,9 +339,9 @@ describe("picks stay in the window, signed, and can be taken back (F-0071-C)", (
     expect(picked.querySelector<HTMLElement>(".bf-pay-sign")!.dataset["sign"]).toBe("hand");
     expect(picked.textContent).toContain("Forest");
     expect(c.querySelectorAll(".gs-win-tile")).toHaveLength(3);
-    // Spec 0176 (Standard 4 item 2): the pick's gold gem on its tile.
+    // The pick's gold gem on its tile.
     expect(picked.querySelector(".bf-gem")?.textContent).toBe("1");
-    // Spec 0176 (Standard 4 item 3): the gold Done with the count.
+    // The gold Done with the count.
     expect(
       [...c.querySelectorAll("button")].some((b) => b.textContent === "Done with One Card"),
     ).toBe(true);
@@ -371,7 +371,7 @@ describe("picks stay in the window, signed, and can be taken back (F-0071-C)", (
   });
 });
 
-describe("the other player sees nothing of the picking (F-0071-D)", () => {
+describe("the other player sees nothing of the picking", () => {
   it("Bob's page while Alice picks: no window, no sign, her graveyard as it is", () => {
     const c = open("u-2");
     board({ hand: [], graveyard: GRAVE.map((g) => ({ ...g })) }, 2);

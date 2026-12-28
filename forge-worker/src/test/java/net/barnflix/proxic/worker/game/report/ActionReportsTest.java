@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spec 0074, Amendment 1 (owner 2026-11-12) -- who is shown the report
- * window for a mill, a counter, or cards out of a graveyard or exile. Spec
- * 0097, item 7 (owner 2026-11-16): never the player who did it, whoever it
- * happened to (F-0097-E). The other kinds keep Amendment 13 item 7: not the
+ * The owner's choice: who is shown the report
+ * window for a mill, a counter, or cards out of a graveyard or exile.
+ * The owner's choice: never the player who did it, whoever it
+ * happened to. The other kinds keep Amendment 13 item 7: not the
  * player who made the choices.
  */
 class ActionReportsTest {
@@ -20,7 +20,7 @@ class ActionReportsTest {
 
     @Test
     void anteCardsTakenOutAreToldToTheDecksOwnerOnly() {
-        // Spec 0124 (owner Q3 "Report window"): Alice's Contract from Below.
+        // (owner Q3 "Report window") Alice's Contract from Below.
         assertTrue(ReportWords.tells(ActionReports.Kind.ANTE, ALICE, ALICE, ALICE, ALICE));
         assertFalse(ReportWords.tells(ActionReports.Kind.ANTE, BOB, ALICE, ALICE, ALICE));
         assertFalse(WhoChooses.toBoth(ActionReports.Kind.ANTE));
@@ -28,7 +28,7 @@ class ActionReportsTest {
 
     @Test
     void yourMillOnBobIsShownToBobOnly() {
-        // Glimpse the Unthinkable: Alice acts, Bob's library. Spec 0097: no
+        // Glimpse the Unthinkable: Alice acts, Bob's library. No
         // window for Alice, who did it.
         assertFalse(ReportWords.tells(ActionReports.Kind.MILL, ALICE, ALICE, BOB, ALICE));
         assertTrue(ReportWords.tells(ActionReports.Kind.MILL, BOB, ALICE, BOB, ALICE));
@@ -43,7 +43,7 @@ class ActionReportsTest {
     @Test
     void bobsCounterspellOnYourSpellIsShownToYouOnly() {
         assertTrue(ReportWords.tells(ActionReports.Kind.COUNTER, ALICE, BOB, ALICE, BOB));
-        // Spec 0097: Bob countered it -- no window for Bob.
+        // Bob countered it -- no window for Bob.
         assertFalse(ReportWords.tells(ActionReports.Kind.COUNTER, BOB, BOB, ALICE, BOB));
         // Countering your own spell: the other player only.
         assertFalse(ReportWords.tells(ActionReports.Kind.COUNTER, BOB, BOB, BOB, BOB));
@@ -51,7 +51,7 @@ class ActionReportsTest {
 
     @Test
     void aCounteredAbilityIsToldToItsControllerOnly() {
-        // F-0101-B: Bob Stifles Alice's Pyromancer ping -- Alice only.
+        // Bob Stifles Alice's Pyromancer ping -- Alice only.
         assertTrue(ReportWords.tells(ActionReports.Kind.COUNTER_ABILITY, ALICE, BOB, ALICE, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.COUNTER_ABILITY, BOB, BOB, ALICE, BOB));
         // Stifling your own ability: nobody (it was yours, and you did it).
@@ -63,7 +63,7 @@ class ActionReportsTest {
 
     @Test
     void aCounterspellsOwnMoveAfterItResolvedStartsNoNewReport() {
-        // Spec 0101: Stifle resolves; Forge then moves its card to the
+        // Stifle resolves; Forge then moves its card to the
         // graveyard with Stifle still the stack's top. That move must not start
         // a new effect under Stifle, or the next permanent spell (Wingshield
         // Agent) to resolve is gathered under it and told as countered.
@@ -80,14 +80,14 @@ class ActionReportsTest {
     void bobsRaiseDeadIsShownToYouNotToBob() {
         assertTrue(ReportWords.tells(ActionReports.Kind.RETURN, ALICE, BOB, BOB, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.RETURN, BOB, BOB, BOB, BOB));
-        // Bojuka Bog: Alice exiles Bob's graveyard -- Bob only (spec 0097).
+        // Bojuka Bog: Alice exiles Bob's graveyard -- Bob only.
         assertFalse(ReportWords.tells(ActionReports.Kind.RETURN, ALICE, ALICE, BOB, ALICE));
         assertTrue(ReportWords.tells(ActionReports.Kind.RETURN, BOB, ALICE, BOB, ALICE));
     }
 
     @Test
     void aRestartIsToldToTheOtherPlayerOnly() {
-        // Spec 0097, item 4: Bob's Karn Liberated.
+        // Bob's Karn Liberated.
         assertTrue(ReportWords.tells(ActionReports.Kind.RESTART, ALICE, BOB, BOB, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.RESTART, BOB, BOB, BOB, BOB));
         assertEquals("Bob restarted the game. This is game 2.", ReportWords.restartWords(BOB, 2));
@@ -95,7 +95,7 @@ class ActionReportsTest {
 
     @Test
     void anUnpaidTriggerSaysWhoCouldNotPay() {
-        // Spec 0097, item 3: the fizzle window, both players (a FIZZLE).
+        // The fizzle window, both players (a FIZZLE).
         assertEquals("Bob's Lightning Rift did nothing: they couldn't pay {1}.",
                 ReportWords.unpaidSentence(BOB, "Lightning Rift", "{1}"));
         assertEquals("Your Lightning Rift did nothing: you couldn't pay {1}.",
@@ -110,11 +110,11 @@ class ActionReportsTest {
         assertFalse(ReportWords.tells(ActionReports.Kind.SEARCH, ALICE, ALICE, ALICE, ALICE));
     }
 
-    // --- spec 0075: the remaining card actions -------------------------------------
+    // --- The remaining card actions -------------------------------------
 
     @Test
     void bobsUnsummonOnYourCreatureIsShownToYouAlone() {
-        // F-0075-A: Bob acts, the Bears were yours (the subject).
+        // Bob acts, the Bears were yours (the subject).
         assertTrue(ReportWords.tells(ActionReports.Kind.BOUNCE, ALICE, BOB, ALICE, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.BOUNCE, BOB, BOB, ALICE, BOB));
         // Your Unsummon on his: his window only.
@@ -127,14 +127,14 @@ class ActionReportsTest {
 
     @Test
     void cyclingIsShownOnlyToTheOtherPlayer() {
-        // F-0075-B: Bob cycles -- your window; you cycle -- none.
+        // Bob cycles -- your window; you cycle -- none.
         assertTrue(ReportWords.tells(ActionReports.Kind.CYCLE, ALICE, BOB, BOB, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.CYCLE, BOB, BOB, BOB, BOB));
     }
 
     @Test
     void choicesAndFlipsAreTheOtherPlayers() {
-        // F-0075-C: a choice report is told by its values: Bob's colour to you,
+        // A choice report is told by its values: Bob's colour to you,
         // your own colour or flip to nobody.
         assertFalse(ReportWords.tells(ActionReports.Kind.CHOICE, ALICE, BOB, BOB, BOB));
         assertTrue(ReportWords.showsValue(ALICE, BOB, "color"));
@@ -147,11 +147,11 @@ class ActionReportsTest {
         assertFalse(ReportWords.tells(ActionReports.Kind.EMPTY_LOOK, ALICE, ALICE, BOB, ALICE));
     }
 
-    // --- spec 0079: a spell that fizzled ------------------------------------------------
+    // --- A spell that fizzled ------------------------------------------------
 
     @Test
     void aFizzleIsShownToBothPlayersTheCasterToo() {
-        // F-0079-D (owner Q4 A): Alice's Bolt fizzled -- Alice's window and Bob's.
+        // The owner's choice: Alice's Bolt fizzled -- Alice's window and Bob's.
         assertTrue(ReportWords.tells(ActionReports.Kind.FIZZLE, ALICE, ALICE, ALICE, ALICE));
         assertTrue(ReportWords.tells(ActionReports.Kind.FIZZLE, BOB, ALICE, ALICE, ALICE));
         assertTrue(WhoChooses.toBoth(ActionReports.Kind.FIZZLE));
@@ -173,11 +173,11 @@ class ActionReportsTest {
                 ReportWords.fizzleSentence("Bob", "Lightning Bolt", false, false, false));
     }
 
-    // --- spec 0100, item 8: a beam that changes target -------------------------------
+    // --- A beam that changes target -------------------------------
 
     @Test
     void bobsSpellskiteOnYourBoltIsToldToYouOnly() {
-        // F-0100-B: Bob (actor) changed Alice's (subject) Bolt: Alice, the caster, is told.
+        // Bob (actor) changed Alice's (subject) Bolt: Alice, the caster, is told.
         assertTrue(ReportWords.tells(ActionReports.Kind.RETARGET, ALICE, BOB, ALICE, BOB));
         // Bob, who did it, gets no window.
         assertFalse(ReportWords.tells(ActionReports.Kind.RETARGET, BOB, BOB, ALICE, BOB));
@@ -185,7 +185,7 @@ class ActionReportsTest {
 
     @Test
     void redirectingYourOwnSpellTellsNobody() {
-        // F-0100-B: Alice's own Deflecting Swat on her own Bolt.
+        // Alice's own Deflecting Swat on her own Bolt.
         assertFalse(ReportWords.tells(ActionReports.Kind.RETARGET, ALICE, ALICE, ALICE, ALICE));
         assertFalse(ReportWords.tells(ActionReports.Kind.RETARGET, BOB, ALICE, ALICE, ALICE));
     }
@@ -200,7 +200,7 @@ class ActionReportsTest {
 
     @Test
     void aControlledTurnIsToldToTheControlledPlayerOnly() {
-        // F-0102-B: Bob sacrificed Mindslaver; Alice's turn -- Alice only.
+        // Bob sacrificed Mindslaver; Alice's turn -- Alice only.
         assertTrue(ReportWords.tells(ActionReports.Kind.CONTROL, ALICE, BOB, ALICE, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.CONTROL, BOB, BOB, ALICE, BOB));
         assertEquals("Bob is playing your turn.", ReportWords.controlWords("Bob"));
@@ -208,7 +208,7 @@ class ActionReportsTest {
 
     @Test
     void aControlledSearchIsToldToTheSearcherOnly() {
-        // F-0242-D: Alice casts Demonic Tutor, Bob has Opposition Agent -- Alice only.
+        // Alice casts Demonic Tutor, Bob has Opposition Agent -- Alice only.
         for (ActionReports.Kind kind : java.util.List.of(ActionReports.Kind.SEARCH_CONTROL, ActionReports.Kind.SEARCHED_FOR)) {
             assertTrue(ReportWords.tells(kind, ALICE, BOB, ALICE, BOB));
             assertFalse(ReportWords.tells(kind, BOB, BOB, ALICE, BOB));
@@ -224,7 +224,7 @@ class ActionReportsTest {
 
     @Test
     void anEndedTurnIsToldToEveryoneButWhoEndedIt() {
-        // F-0102-D: Bob's Time Stop on Alice's Bolt -- Alice only.
+        // Bob's Time Stop on Alice's Bolt -- Alice only.
         assertTrue(ReportWords.tells(ActionReports.Kind.END_TURN, ALICE, BOB, BOB, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.END_TURN, BOB, BOB, BOB, BOB));
         assertEquals("Bob ended the turn: the spells on the stack were exiled.",
@@ -234,12 +234,12 @@ class ActionReportsTest {
 
     @Test
     void aSkipIsToldAsItsEffectResolvesInTheSpecsWords() {
-        // F-0102-D (Decided 2): told to everyone but the one who did it.
+        // (Decided 2) told to everyone but the one who did it.
         assertTrue(ReportWords.tells(ActionReports.Kind.SKIP, ALICE, BOB, ALICE, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.SKIP, BOB, BOB, ALICE, BOB));
         // Meditate: Bob skips his own turn, told to Alice.
         assertTrue(ReportWords.tells(ActionReports.Kind.SKIP, ALICE, BOB, BOB, BOB));
-        // Spec 0113 (W1-156): the card by its name, "next two turns".
+        // The card by its name, "next two turns".
         assertEquals("Bob's Meditate: you skip your next turn.",
                 ReportWords.skipWords("Bob", "Meditate", null, null, 1));
         assertEquals("Bob's Fatespinner: you skip your next combat.",
@@ -257,7 +257,7 @@ class ActionReportsTest {
     }
 
     /**
-     * Spec 0109, item 7 -- the kinds whose window may go when the animation
+     * The kinds whose window may go when the animation
      * showed it all, and the places a card lands in sight (test 2): a
      * library or a face-down card keeps the window. The five tests as a
      * whole are scripts/lab/check-quiet-reports.py's, on real games.

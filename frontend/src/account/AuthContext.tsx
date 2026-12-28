@@ -1,4 +1,4 @@
-// Authentication state for the app — PHASE_03 §3.67, §3.72–§3.75.
+// Authentication state for the app.
 
 import {
   createContext,
@@ -39,12 +39,12 @@ interface AuthContextValue {
   /**
    * False when it did not work: still signed in, and it can be tried again.
    * With a reason the session has ended already, so it always finishes:
-   * "expired" (spec 0240) and Sign in says so, "ended" and it says nothing.
+   * "expired" and Sign in says so, "ended" and it says nothing.
    */
   signOut: (reason?: "expired" | "ended") => Promise<boolean>;
-  /** §3.34 — sign out everywhere. Returns the count, or null if it failed. */
+  /** Sign out everywhere. Returns the count, or null if it failed. */
   signOutEverywhere: () => Promise<number | null>;
-  /** Called when any API answers 401 while the page is open (§3.74). */
+  /** Called when any API answers 401 while the page is open. */
   sessionExpired: () => void;
   /** The signed-in player's own details changed (a new display name or email). */
   setUser: (user: AuthUser) => void;
@@ -53,10 +53,10 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // §3.73 — "loading" is a real state. Starting as anonymous would
+  // "loading" is a real state. Starting as anonymous would
   // flash the login page at someone who is already signed in.
   const [state, setState] = useState<AuthState>({ status: "loading" });
-  // Spec 0239 (G21) -- whose clicks the bug-report log holds: somebody else
+  // Whose clicks the bug-report log holds: somebody else
   // signing in here never sends them.
   const logOf = useRef<string | null>(null);
   useEffect(() => {
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     void fetchAuthState(primedFetch).then((next) => {
-      // P11-E5 — an administrator's lists now; a stranger drops what the hint started.
+      // An administrator's lists now; a stranger drops what the hint started.
       whoAnswered(
         next.status === "authenticated" ? next.user : null,
         location.pathname,
@@ -80,10 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signedIn = useCallback((user: AuthUser) => {
-    // P11-E8 — whoever signs in starts with nothing kept.
+    // Whoever signs in starts with nothing kept.
     forgetKept();
     if (logOf.current !== null && logOf.current !== user.userId) clearLog();
-    // P11-E5 — signed in, everybody lands in the lobby: its code, data
+    // Signed in, everybody lands in the lobby: its code, data
     // and connection start now, beside the shell's.
     startEarly("/play", { certain: true });
     setState({ status: "authenticated", user });
@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const worked = await logoutRequest();
     if (!worked && !reason) return false;
     forgetAvatars();
-    // P11-E7/E8 — the pages' kept data goes with the person.
+    // The pages' kept data goes with the person.
     forgetKept();
     clearLog(); // spec 0239 (G21)
     endEarly();
@@ -124,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const sessionExpired = useCallback(() => {
     forgetAvatars();
-    // P11-E7/E8 — the pages' kept data goes with the person.
+    // The pages' kept data goes with the person.
     forgetKept();
     endEarly();
     setState({ status: "anonymous", reason: "expired" });
@@ -134,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // anybody is sent away -- "who am I" is the one answer that settles it (a
   // wrong current password is a 401 too, and the session lives).
   //
-  // Spec 0244 -- a 403 may mean an administrator's role was taken away while a
+  // A 403 may mean an administrator's role was taken away while a
   // page was open: the role is read again, and Admin goes from the header and
   // the page at once (AdminOnly.tsx). Nobody else's 403 asks anything.
   const role = state.status === "authenticated" ? state.user.role : null;
@@ -179,7 +179,7 @@ export function useAuth(): AuthContextValue {
 }
 
 /**
- * §3.67 — a protected route.
+ * A protected route.
  *
  * While loading it renders nothing rather than redirecting: sending
  * someone to /login before the session check has answered would
@@ -193,8 +193,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   // appears as it is, not after a line of text (owner 2026-10-24).
   if (state.status === "loading") return null;
   // Straight to Sign in: after signing in everybody lands in the lobby
-  // (owner 2026-10-24) -- except someone signed out while on a page (spec
-  // 0259 item 5), who goes back to it. Kept in the history entry, never in
+  // (owner 2026-10-24) -- except someone signed out while on a page
+  // , who goes back to it. Kept in the history entry, never in
   // the address, so no link can bounce a fresh sign-in anywhere.
   if (state.status === "anonymous") {
     const back = state.reason === "expired" ? { back: pathname + search } : undefined;

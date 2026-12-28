@@ -11,7 +11,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 
 /**
- * P11-E10 -- the kept Hall, on its own: kept until invalidated, never kept
+ * The kept Hall, on its own: kept until invalidated, never kept
  * from a read a change overtook, and the lobby's places kept only while the
  * moment they hold to (Hall.steadyUntil) is still to come. The three
  * triggers, through the real server, are HallTriggersTest.

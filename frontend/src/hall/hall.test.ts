@@ -1,4 +1,4 @@
-// Spec 0018 — the Hall of Champions page's words.
+// The Hall of Champions page's words.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,7 +26,7 @@ describe("the Hall's words", () => {
     expect(heldFor("2026-11-18T09:00:00Z", now)).toBe("Held for less than a day");
   });
 
-  it("names a 2-month season by both its months (spec 0142)", () => {
+  it("names a 2-month season by both its months", () => {
     expect(seasonName(["2026-11"])).toBe("November 2026");
     expect(seasonName(["2026-12", "2027-01"])).toBe("December 2026 and January 2027");
   });
@@ -44,15 +44,15 @@ describe("the Hall's words", () => {
     expect(seasons).toContain(`const val RANKED = ${RANKED_GAMES}\n`);
   });
 
-  it("says when the holder must defend the Belt, and reminds them one day before (specs 0048, 0142)", () => {
+  it("says when the holder must defend the Belt, and reminds them one day before", () => {
     const now = Date.parse("2026-11-04T12:00:00Z");
     expect(defendText("2026-11-08T13:00:00Z", now)).toBe("Defend by Sun, Nov 8 · 4 days left");
     expect(defendText("2026-11-04T10:00:00Z", now)).toBe("Defend by Wed, Nov 4 · due now");
-    // Spec 0142: three days to defend it, so two left is two thirds of the bar.
+    // Three days to defend it, so two left is two thirds of the bar.
     expect(defendShare("2026-11-06T12:00:00Z", now, 3)).toBeCloseTo(2 / 3);
     expect(defendShare("2026-11-01T12:00:00Z", now, 3)).toBe(0);
     expect(remindHolder("2026-11-08T12:00:00Z", now)).toBe(false);
-    // Spec 0142: one day before, no longer two.
+    // One day before, no longer two.
     expect(remindHolder("2026-11-06T12:00:00Z", now)).toBe(false);
     expect(remindHolder("2026-11-05T13:00:00Z", now)).toBe(false);
     expect(remindHolder("2026-11-05T12:00:00Z", now)).toBe(true);

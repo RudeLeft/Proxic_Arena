@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0157 (owner, by prompt, 2026-12-06; canvas
-// lobby-voice-chat-words-hourglass) -- the Voice Chat box's headset badge in
+// (owner, by prompt, 2026-12-06; canvas
+// lobby-voice-chat-words-hourglass) the Voice Chat box's headset badge in
 // front of its title and a button with no icon, JOIN LOBBY VOICE CHAT /
 // "Opens in Discord", "No players connected."; the lobby Chat's gold bubble
 // badge (the game's chat without it) and "No messages posted."; a room's
@@ -28,7 +28,7 @@ const voice: VoiceInfo = {
   tables: {},
 };
 
-describe("spec 0157 -- the Voice Chat box", () => {
+describe("the Voice Chat box", () => {
   it("has the blue headset badge before its title, and the button no icon", () => {
     render(<LobbyVoice voice={voice} />);
     const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
@@ -52,7 +52,7 @@ describe("spec 0157 -- the Voice Chat box", () => {
   });
 });
 
-describe("spec 0157 -- the lobby Chat", () => {
+describe("the lobby Chat", () => {
   const panel = (look: "page" | "game") =>
     render(
       <ChatPanel
@@ -82,7 +82,7 @@ describe("spec 0157 -- the lobby Chat", () => {
   });
 });
 
-describe("spec 0157 -- hourglass B", () => {
+describe("hourglass B", () => {
   it("every copy's fills point at its own gradients, never another copy's", () => {
     const { container } = render(
       <>

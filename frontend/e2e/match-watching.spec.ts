@@ -1,20 +1,20 @@
-// Spec 0047 -- watching a game; spec 0067 -- "Spectate", made whole.
+// Watching a game; "Spectate", made whole.
 //
-// F-0047-A: a third account spectates a playing room: a live, read-only
+// A third account spectates a playing room: a live, read-only
 //   game, the table, no hand, never a question.
-// F-0067-G (was F-0047-C): every game can be spectated -- no "Let people
+// (was ) every game can be spectated -- no "Let people
 //   watch" -- but only once the board is up: a greyed "Starting…" while the
 //   players load and choose their hands, then a LIVE badge and Spectate.
-// F-0067-H (was F-0047-D): the players see how many are watching, and
+// (was ) the players see how many are watching, and
 //   pointing at it lists who.
-// F-0067-E/F: the spectator reads the public play log, read-only, and can
+// the spectator reads the public play log, read-only, and can
 //   switch sides; never a hand card.
-// F-0067-C/D: a network hiccup is ridden out; at the end the spectator is
+// a network hiccup is ridden out; at the end the spectator is
 //   told who won (the slim card), the connection closes cleanly (no red
 //   "no longer connected"), and a rematch is followed.
-// F-0067-A/B: the life on a plate steps down at each hit (slow-motion
+// the life on a plate steps down at each hit (slow-motion
 //   frames), and a life below zero shows on the shield and in the words.
-// (F-0047-B / F-0067-E, no spectator frame or line names a hand card, is
+// (/ , no spectator frame or line names a hand card, is
 // the Lab's: check-spectator.py and the cross-game check-hidden-hands.py.)
 
 import { expect, test, type Page } from "@playwright/test";
@@ -86,7 +86,7 @@ async function playOn(
       const list = matchPanel(page).locator(
         ".gs-question li button, .gs-win li button, button.gs-win-tile:not(:disabled), .gs-win button.gs-win-btn-main",
       );
-      // Discarding down to seven at cleanup: pick a card, then Discard (spec 0061).
+      // Discarding down to seven at cleanup: pick a card, then Discard.
       if (await discardIfAsked(page)) continue;
       if ((await passButton(page).count()) > 0) await clickNow(passButton(page));
       else if ((await list.count()) > 0) await clickNow(list.first());
@@ -128,7 +128,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
   await clearEverything(guest);
   const viewerContext = await browser.newContext({ viewport });
   const viewer = await viewerContext.newPage();
-  // P11-D4 (F-0117-H): the spectator's page is the browser gate too.
+  // The spectator's page is the browser gate too.
   const viewed = watchDeltas(viewer, "spectator");
   const watcher = extraPlayers[0]!;
   await signInAs(viewer, watcher.name, watcher.password);
@@ -136,13 +136,13 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
   try {
     const deck = await sharedDeck(host, guest, pkg);
     await viewer.goto("/play");
-    // F-0067-G: no "Let people watch" when opening a room.
+    // No "Let people watch" when opening a room.
     await expect(host.getByRole("checkbox", { name: /watch/i })).toHaveCount(0);
     // luck: a spectator watches whatever playOn() plays, any hand, either seat first
     await startAMatch(host, guest, deck, { settle: false });
 
-    // F-0067-G: while they load and choose their hands, "Starting…", greyed.
-    // Spec 0133 (4): a game being played is a row under "Games Being Played".
+    // While they load and choose their hands, "Starting…", greyed.
+    // A game being played is a row under "Games Being Played".
     const room = viewer.locator("article.pa-game-row", { hasText: testUser });
     const starting = room.getByRole("button", { name: "Starting…" });
     await expect(starting).toBeVisible({ timeout: 120_000 });
@@ -165,7 +165,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(viewer.locator(".gs-watching")).toHaveCount(0);
     await expect(viewer.locator(".gs-seat")).toHaveCount(2);
 
-    // F-0067-H: the players see one person watching, and pointing lists who.
+    // The players see one person watching, and pointing lists who.
     for (const page of [host, guest]) {
       await expect(page.locator(".gs-watching")).toContainText("One watching", { timeout: 30_000 });
     }
@@ -203,7 +203,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     const onlyBacks = async () => {
       asked += await viewer.locator(".gs-win, .gs-question, button.gs-act").count();
       expect(await viewer.locator('[data-zone="viewer:hand"]').count()).toBe(0);
-      // Spec 0260 item 5 (C-19): either seat's hand is backs only -- the card
+      // Either seat's hand is backs only -- the card
       // back's picture, no card's face, no name, no words on any of its cards.
       const hands = viewer.locator('.bf-cards [data-zone$=":hand"]');
       const pictures = await hands
@@ -227,7 +227,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
       before + 2,
     );
     expect(asked, "a spectator is never asked anything").toBe(0);
-    // F-0117-H: with spectator deltas on, the public view came as deltas (and
+    // With spectator deltas on, the public view came as deltas (and
     // each rebuilt one equalled the server's whole board: watchDeltas); off,
     // whole boards only, as before P11-D4.
     const switches = deltaSwitches();
@@ -236,7 +236,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     else if (switches) expect(viewed.deltas, "spectator deltas are off: whole boards").toBe(0);
     await viewer.screenshot({ path: picturePath("04-spectator-chip.png") });
 
-    // F-0067-E: the public play log, read-only: no chat, no box to type in.
+    // The public play log, read-only: no chat, no box to type in.
     await expect(chatButton(viewer)).toHaveText("Play Log");
     await chatButton(viewer).click();
     const log = gameChat(viewer);
@@ -248,7 +248,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await viewer.screenshot({ path: picturePath("05-spectator-play-log.png") });
     await log.locator('[data-hover-note="Close the play log"]').click();
 
-    // F-0067-F: Switch sides turns the table round, plates and all.
+    // Switch sides turns the table round, plates and all.
     const bottom = async () =>
       viewer.locator(".gs-seat-viewer").getAttribute("data-seat", { timeout: 5_000 });
     const was = await bottom();
@@ -261,7 +261,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await viewer.screenshot({ path: picturePath("08-switch-sides-after.png") });
     expect(await viewer.locator('[data-zone="viewer:hand"]').count(), "still no hand").toBe(0);
 
-    // F-0067-D: a hiccup is ridden out -- never "game over".
+    // A hiccup is ridden out -- never "game over".
     // The game goes on a turn without them; back on the line, their table catches up with it.
     await viewerContext.setOffline(true);
     const cutAt = await turnOf(host);
@@ -274,7 +274,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(viewer.getByTestId("spectating-chip")).toBeVisible({ timeout: 60_000 });
     expect(viewer.url()).toMatch(/\/watch\//);
 
-    // F-0067-C: the host concedes; the spectator is told who won and why.
+    // The host concedes; the spectator is told who won and why.
     const menu = matchPanel(host);
     await gameMenu(menu).click();
     await menu.getByRole("button", { name: "Concede" }).click();
@@ -289,13 +289,13 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(over).toContainText("conceded");
     await expect(over.getByRole("button", { name: "Back to the Lobby" })).toBeVisible();
     await viewer.screenshot({ path: picturePath("09-spectator-game-over.png") });
-    // F-0067-D: closed cleanly -- no red "no longer connected", still.
+    // Closed cleanly -- no red "no longer connected", still.
     // still: the page must not say the line is lost, at once or when it would try to come back
     await viewer.waitForTimeout(6_000);
     await expect(viewer.getByText("You're no longer connected to the game")).toHaveCount(0);
     await expect(viewer.getByText("Reconnecting to the game")).toHaveCount(0);
 
-    // F-0067-D: the players' next game in the room: the spectator follows.
+    // The players' next game in the room: the spectator follows.
     await rematch(host, guest);
     await expect(viewer.getByTestId("spectator-over")).toHaveCount(0, { timeout: 60_000 });
     await expect(viewer.getByTestId("spectating-chip")).toBeVisible({ timeout: 60_000 });
@@ -358,7 +358,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
   }, SLOW);
   try {
     const deck = await sharedDeck(host, guest, goblins);
-    // Spec 0271 -- the host begins with four goblins in play, so its first
+    // The host begins with four goblins in play, so its first
     // attack is a fight of several blows; it lands and casts one more each turn.
     await startAMatch(host, guest, deck, {
       deal: {
@@ -510,7 +510,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
         }
       }
     }
-    // F-0067-A: a fight was filmed in which the plate stepped at least twice.
+    // A fight was filmed in which the plate stepped at least twice.
     expect(
       filmed,
       `slow-motion frames: ${JSON.stringify(frames.map((f) => f.life))}`,
@@ -524,7 +524,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
       }
     }
 
-    // F-0067-B, F-0067-C: the game ended on the guest's life; the spectator's
+    // The game ended on the guest's life; the spectator's
     // card says where it fell to, and so does the shield.
     const over = viewer.getByTestId("spectator-over");
     await expect(over).toBeVisible({ timeout: 120_000 });
@@ -533,8 +533,8 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     });
     await expect(over).toContainText(/life fell to -?[0-9]+/);
     // The last blows may still be landing (slowly) under the card. A key
-    // hurries whatever moves (Phase 10 A-00), and the plate settles on the
-    // board's number at once (F-0067-A: a hurry settles).
+    // hurries whatever moves, and the plate settles on the
+    // board's number at once (a hurry settles).
     await viewer.keyboard.press("Shift");
     await lifeSettled(viewer);
     // Polled, not read once after 2 s (P11 test sweep, habit 3): the plate can
@@ -553,7 +553,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     await viewer
       .locator(".gs-seat-opponent .gs-life")
       .screenshot({ path: picturePath("13-shield-final-life.png") });
-    // F-0067-B, item 8 A: three characters shrink to fit. A game rarely ends
+    // , item 8 A: three characters shrink to fit. A game rarely ends
     // that low, so the real shield is copied and given "-12" and the class
     // the plate gives a three-character life (lifeIsLong), to look at.
     await viewer.evaluate(() => {

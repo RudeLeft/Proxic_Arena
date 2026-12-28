@@ -1,4 +1,4 @@
-"""Spec 0101, item 2 -- stack entries that left without resolving (Mechanics
+"""Stack entries that left without resolving (Mechanics
 Lab, Layer B).
 
     python -I scripts/lab/check-didnt-happen.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]

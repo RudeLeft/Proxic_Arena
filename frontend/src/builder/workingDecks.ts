@@ -19,7 +19,7 @@ export interface WorkingSummary {
   displayName: string;
   cards: number;
   updatedAt: string;
-  /** Spec 0284 -- its place among the open tabs; absent while it is put away. */
+  /** Its place among the open tabs; absent while it is put away. */
   tab?: number | null;
   /** It came from a Deck Depot deck, or was put there. */
   inDepot?: boolean;
@@ -42,9 +42,9 @@ export interface WorkingDeck {
   origin: WorkingOrigin | null;
   changed: number;
   waits: string[];
-  /** Spec 0287 -- the format it is built for, to play elsewhere; null for any. */
+  /** The format it is built for, to play elsewhere; null for any. */
   format?: DeckFormat | null;
-  /** Spec 0294 -- the pictures picked for the tokens it brings, a line for each. */
+  /** The pictures picked for the tokens it brings, a line for each. */
   tokens?: WorkingLine[];
 }
 
@@ -250,7 +250,7 @@ export function changedLine(changed: number): string | null {
   return `${counted(changed, "card")} changed since it was put in Deck Depot`;
 }
 
-// Spec 0275 (Phase 13 step 6) -- the deck column's check: its warnings (each
+// The deck column's check: its warnings (each
 // stopping the deck or only warning, and the lines it is about), each line's
 // card (cost, group, picture), and what the deck brings. The server runs the
 // same check again on Put in Deck Depot, so its words are the refusal's.
@@ -260,7 +260,7 @@ interface CheckReason {
   stops: boolean;
   /** Indexes into the deck's lines. */
   lines: number[];
-  /** Spec 0298 -- the size the deck missed (60 or 100), when that is the reason. */
+  /** The size the deck missed (60 or 100), when that is the reason. */
   limit?: number | null;
 }
 
@@ -280,7 +280,7 @@ export interface BroughtCard {
   name: string;
   why: string;
   printingId: string | null;
-  /** Spec 0294 -- a token, whose picture a player can pick. */
+  /** A token, whose picture a player can pick. */
   token?: boolean;
 }
 
@@ -291,7 +291,7 @@ export interface DeckCheck {
   cards: (LineCard | null)[];
   sideboardLeftOut: boolean;
   brought: BroughtCard[];
-  /** Spec 0287 -- the check of the deck's own format, when it was asked for. It stops nothing. */
+  /** The check of the deck's own format, when it was asked for. It stops nothing. */
   format?: FormatCheck | null;
 }
 

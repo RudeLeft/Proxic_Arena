@@ -1,4 +1,4 @@
-// Two users, one deck — PHASE_04 §4.157.
+// Two users, one deck
 //
 // The one test in this phase that cannot be faked. Two independent
 // browser contexts are two independent cookie jars, which is the
@@ -90,7 +90,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await clearOwnDecks(guest);
   await guest.goto("/decks");
 
-  // §4.141 — not merely absent from a list: invisible.
+  // Not merely absent from a list: invisible.
   await expect(guest.getByText("Nobody has shared a deck with you.")).toBeVisible();
 
   // The deck id, so the guest can be caught trying the URL directly.
@@ -99,7 +99,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   };
   const deckId = library.mine[0]!.deckId;
 
-  // §4.152 — a direct object reference is not authorization.
+  // A direct object reference is not authorization.
   expect((await guest.request.get(`/api/decks/${deckId}`)).status()).toBe(404);
 
   // --- User A shares ----------------------------------------------
@@ -118,10 +118,10 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await guest.reload();
   const sharedPanel = section(guest, "Shared with Me");
   await expect(sharedPanel.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
-  // §4.59, §4.73 — and it says whose it is (spec 0145 (5): "60 cards · shared by RudeLeft").
+  // And it says whose it is (spec 0145 (5): "60 cards · shared by RudeLeft").
   await expect(sharedPanel.getByText(new RegExp(` cards · shared by ${testUser}$`))).toBeVisible();
 
-  // §4.22 — the recipient may open it, artwork and all.
+  // The recipient may open it, artwork and all.
   await guest.locator(".pa-deck-row").first().click();
   const art = section(guest, "Cards", true).locator(".pa-card-art img").first();
   await expect(art).toBeVisible();
@@ -130,7 +130,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   // locator that will never resolve. (It did, for four minutes.)
   const artUrl = (await art.getAttribute("src"))!;
 
-  // §4.71 — and gets no owner controls.
+  // And gets no owner controls.
   await expect(guest.getByRole("heading", { name: "Shared with", exact: true })).toHaveCount(0);
   await expect(guest.getByRole("button", { name: "Rename" })).toHaveCount(0);
   await expect(guest.getByRole("button", { name: "delete" })).toHaveCount(0);
@@ -143,18 +143,18 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await guest.reload();
   await expect(guest.getByText("Nobody has shared a deck with you.")).toBeVisible();
 
-  // §4.35 — the deck stops, not just the listing: its detail, and its
+  // The deck stops, not just the listing: its detail, and its
   // pictures through the deck.
   expect((await guest.request.get(`/api/decks/${deckId}`)).status()).toBe(404);
   const sha = artUrl.split("/").pop()!;
   expect((await guest.request.get(`/api/decks/${deckId}/assets/${sha}`)).status()).toBe(404);
-  // Spec 0052, owner D6 (2026-11-02): a picture's own address, already
+  // The owner's choice: a picture's own address, already
   // shown to Pat, keeps loading for any signed-in player -- Scryfall's
   // public card image, not the deck.
   expect(artUrl).toBe(`/api/pictures/${sha}`);
   expect((await guest.request.get(artUrl)).status()).toBe(200);
 
-  // §4.145 — the owner is untouched throughout.
+  // The owner is untouched throughout.
   await owner.goto("/decks");
   await expect(owner.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
 
@@ -163,7 +163,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
 });
 
 test("a recipient cannot delete or re-share, even by calling the API", async ({ browser }) => {
-  // §4.80, §4.24 — the UI hides those controls, but hiding is a
+  // The UI hides those controls, but hiding is a
   // courtesy. This drives the API directly, which is what an
   // attacker would do.
   const zip = realPackage();
@@ -187,7 +187,7 @@ test("a recipient cannot delete or re-share, even by calling the API", async ({ 
   const ownerCsrf = (await ownerContext.cookies()).find(
     (c) => c.name === "proxicarena_csrf",
   )!.value;
-  // Spec 0154: a player is picked from the list by display name and sent by id.
+  // A player is picked from the list by display name and sent by id.
   const { candidates } = (await (
     await owner.request.get(`/api/decks/${deckId}/shares`)
   ).json()) as {
@@ -223,7 +223,7 @@ test("a recipient cannot delete or re-share, even by calling the API", async ({ 
       })
     ).status(),
   ).toBe(403);
-  // §4.99 — nor the sharing graph.
+  // Nor the sharing graph.
   expect((await guest.request.get(`/api/decks/${deckId}/shares`)).status()).toBe(403);
 
   // The deck survived all of it.

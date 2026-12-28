@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0129 -- forge-2.0.16 no longer marks a destroyed card; the worker
+ * Forge-2.0.16 no longer marks a destroyed card; the worker
  * reads GameEventCardDestroyed and the move right after it (DestroyWatch).
  * The Lab's moves, wipes and game-flow scenarios check the same in games.
  */

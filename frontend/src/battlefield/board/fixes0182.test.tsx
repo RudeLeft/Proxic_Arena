@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 
-// Spec 0182 (Phase 12 Standard 6 step (b); Decision 50 D3 and D4) -- given
+// Spec 0182 (Phase 12 Standard 6 step (b); the owner's choice) -- given
 // abilities, the size on the card, counters as words, a battle's defense.
 //
-// F-0182-A  where a given keyword came from, in its note: "From Rancor, while
+// where a given keyword came from, in its note: "From Rancor, while
 //           attached." "From Goblin King." -- or "Given by an effect." when
 //           the game named no card (never a guess).
-// F-0182-B  a given sigil wears the plain "+" corner; a printed one does not;
+// a given sigil wears the plain "+" corner; a printed one does not;
 //           a keyword counter's keyword wears the counter dot instead.
-// F-0182-C  pointing at a given sigil lights the card that gives it: the
+// pointing at a given sigil lights the card that gives it: the
 //           attachment's tab (Rancor), else the card itself (Goblin King);
 //           leaving puts it out. Nothing is lit for "given by an effect".
-// F-0182-D  pointing at a tab lights everything it gives: the host's sigils
+// pointing at a tab lights everything it gives: the host's sigils
 //           and number that name it.
-// F-0182-E  the size: only the size it has now, uncoloured; damage shows as
+// the size: only the size it has now, uncoloured; damage shows as
 //           the toughness taken down, in orange ("7/5" on a 7/7 with 2
 //           damage), gone when the damage is.
-// F-0182-F  a rare counter kind: a plain counter picture (spec 0265, once its word).
-// F-0182-G  a keyword counter shows once: on its keyword's sigil, not as a
+// a rare counter kind: a plain counter picture (once its word).
+// a keyword counter shows once: on its keyword's sigil, not as a
 //           badge too.
-// F-0182-H  a battle's defense is its bottom bar's number, not a badge.
-// F-0182-I  `givenBy` as the page reads it: ids only of cards, nothing else.
+// a battle's defense is its bottom bar's number, not a badge.
+// `givenBy` as the page reads it: ids only of cards, nothing else.
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -127,7 +127,7 @@ function table() {
   return { bears, rancor, splitter, king, goblin };
 }
 
-describe("F-0182-A · a given keyword says where it came from", () => {
+describe("a given keyword says where it came from", () => {
   it("names the card the game named; attached says so; none: given by an effect", () => {
     expect(givenLine([{ id: "card:1", name: "Rancor", attached: true }])).toBe(
       "From Rancor, while attached.",
@@ -160,7 +160,7 @@ describe("F-0182-A · a given keyword says where it came from", () => {
   });
 });
 
-describe("F-0182-B · the plain + corner on a given sigil only", () => {
+describe("the plain + corner on a given sigil only", () => {
   it("given: + ; printed: none; a keyword counter: the counter dot", () => {
     const given = render(
       <CardBadges card={{ keywords: ["Trample"], gained: ["Trample"] }} pile={false} room={room} />,
@@ -186,7 +186,7 @@ describe("F-0182-B · the plain + corner on a given sigil only", () => {
   });
 });
 
-describe("F-0182-C · pointing lights the card that gives it", () => {
+describe("pointing lights the card that gives it", () => {
   it("Rancor's trample lights Rancor's tab, not a card; leaving puts it out", () => {
     const { bears, rancor, splitter, king, goblin } = table();
     const c = draw([bears, rancor, splitter, king, goblin]);
@@ -218,7 +218,7 @@ describe("F-0182-C · pointing lights the card that gives it", () => {
   });
 });
 
-describe("F-0182-D · pointing at a tab lights what it gives", () => {
+describe("pointing at a tab lights what it gives", () => {
   it("Rancor's tab lights the Bears' trample and their number; Bonesplitter's only the number", () => {
     const { bears, rancor, splitter } = table();
     const c = draw([bears, rancor, splitter]);
@@ -234,7 +234,7 @@ describe("F-0182-D · pointing at a tab lights what it gives", () => {
   });
 });
 
-describe("F-0182-E · the size it has now; damage takes the toughness down, orange", () => {
+describe("the size it has now; damage takes the toughness down, orange", () => {
   it("a 7/7 with 2 damage reads 7/5, the 5 orange; pointing says the damage", () => {
     const pridemate = permanent({
       name: "Ajani's Pridemate",
@@ -263,8 +263,8 @@ describe("F-0182-E · the size it has now; damage takes the toughness down, oran
   });
 });
 
-// Spec 0265 (Decision 132 Q3 A): no word on the badge -- a plain counter picture.
-describe("F-0182-F · a rare counter kind: a plain counter picture, no word", () => {
+// The owner's choice: no word on the badge -- a plain counter picture.
+describe("a rare counter kind: a plain counter picture, no word", () => {
   it("quest: its number and the plain counter; the drawn kinds keep their pictures", () => {
     const view = render(
       <CardBadges
@@ -290,7 +290,7 @@ describe("F-0182-F · a rare counter kind: a plain counter picture, no word", ()
   });
 });
 
-describe("F-0182-G · a keyword counter shows once", () => {
+describe("a keyword counter shows once", () => {
   it("a flying counter: the flying sigil says so; no badge as well", () => {
     expect(keywordCounter("Flying")).toBe("flying");
     expect(keywordCounter("FIRST_STRIKE")).toBe("first strike");
@@ -322,7 +322,7 @@ describe("F-0182-G · a keyword counter shows once", () => {
   });
 });
 
-describe("F-0182-H · a battle's defense in its bottom bar", () => {
+describe("a battle's defense in its bottom bar", () => {
   it("DEFENSE 5: the bar reads 5; no badge", () => {
     expect(
       sizeOf({
@@ -348,7 +348,7 @@ describe("F-0182-H · a battle's defense in its bottom bar", () => {
   });
 });
 
-describe("F-0182-I · givenBy as the page reads it", () => {
+describe("givenBy as the page reads it", () => {
   it("keeps card ids and their parts; drops anything else", () => {
     expect(
       asGivenBy([

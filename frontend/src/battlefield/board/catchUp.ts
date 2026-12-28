@@ -1,4 +1,4 @@
-// P11-D6 (spec 0119, owner 2026-11-26 "Approve both") -- catch-up after a stall.
+// (owner 2026-11-26 "Approve both") catch-up after a stall.
 //
 // The page's connection stalls (or drops and comes back) while the game goes
 // on: Bob plays a Mountain, casts Lightning Bolt at your Grizzly Bears, the
@@ -9,7 +9,7 @@
 // everything that answers the server reads it; this file only decides what is
 // DRAWN meanwhile (ARCH-003: the replay delays what is drawn, nothing else).
 //
-//  - Under the limit (owner decision 5, Q1 B, Q2 B): each missed board is
+//  - Under the limit (the owner's choice): each missed board is
 //    drawn in turn, from where the table stopped, each held max(its moment,
 //    MOMENT_FLOOR_MS) / CATCH_UP_RATE, every animation meanwhile at
 //    CATCH_UP_RATE (the screen quickens them). The act button shows
@@ -20,8 +20,8 @@
 //    or for a page sent today's whole board on its return: no replay -- the
 //    table goes straight to now in one glide (carry.ts carries the skipped
 //    boards' moments, A1's moves included), then the play log opens at the
-//    first line since the table stopped, marked "While you were away" (spec
-//    0221, Phase 12 Decision 95 S7: the missed moves into the play log, no
+//    first line since the table stopped, marked "While you were away"
+//    (the owner's choice: the missed moves into the play log, no
 //    window; it was spec 0119's window, Q4 A).
 //  - The question for this player is set aside until the table is live
 //    (GameScreen), and any countdown starts when it is shown.
@@ -39,25 +39,25 @@ import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "../casting/castingTi
 import { MOVE_MS, SETTLE_MS } from "../motion/motion";
 import { T } from "../look/lookValues";
 
-/** Owner decision 5, Q1 B -- the missed moments play at three times their speed. */
+/** The owner's choice: the missed moments play at three times their speed. */
 export const CATCH_UP_RATE = 3;
-/** Owner decision 5, Q2 B -- more updates than this are not replayed: straight to now. */
+/** The owner's choice: more updates than this are not replayed: straight to now. */
 const CATCH_UP_LIMIT_BOARDS = 20;
-/** Owner decision 5, Q2 B -- nor a replay longer than this (estimated, or as it really runs). */
-export const CATCH_UP_LIMIT_MS = 6_000; // not paced: a limit (spec 0119)
-/** Spec 0119 -- the least a replayed board is held (at 1x; divided by the rate). */
-export const MOMENT_FLOOR_MS = T[120]; // not paced: a wait (spec 0119)
+/** The owner's choice: nor a replay longer than this (estimated, or as it really runs). */
+export const CATCH_UP_LIMIT_MS = 6_000; // not paced: a limit
+/** The least a replayed board is held (at 1x; divided by the rate). */
+export const MOMENT_FLOOR_MS = T[120]; // not paced: a wait
 
 /** GameScreen's LANDING_BEAT_MS: a spell's landing, before the next board. */
-const LANDING_MS = T[250]; // not paced: a wait (spec 0106)
+const LANDING_MS = T[250]; // not paced: a wait
 /** The other player's spell as the page shows it (GameScreen's THEIR_SPELL_HOLD_MS; its landing beat). */
 const SPELL_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_MS;
 /** A board whose cards move: a glide and its settle, a little more for each further card. */
 const MOVES_MS = MOVE_MS + SETTLE_MS;
-const MORE_MOVE_MS = 60; // not paced: an estimate (spec 0119)
-const DAMAGE_MS = 1_200; // not paced: an estimate (spec 0119)
-const LIFE_MS = 900; // not paced: an estimate (spec 0119)
-const TURN_MS = 600; // not paced: an estimate (spec 0119)
+const MORE_MOVE_MS = 60; // not paced: an estimate
+const DAMAGE_MS = 1_200; // not paced: an estimate
+const LIFE_MS = 900; // not paced: an estimate
+const TURN_MS = 600; // not paced: an estimate
 
 /**
  * About how long [board]'s moments take on the table at 1x, drawn after
@@ -96,7 +96,7 @@ function replayEstimate(from: Snapshot | null, boards: readonly Snapshot[]): num
   return total;
 }
 
-/** Past the limit (owner decision 5, Q2 B): more than 20 updates, or more than 6 s of replay. */
+/** Past the limit (the owner's choice): more than 20 updates, or more than 6 s of replay. */
 function pastLimit(catchUp: CatchUp): boolean {
   return (
     catchUp.updates + catchUp.missed > CATCH_UP_LIMIT_BOARDS ||
@@ -125,7 +125,7 @@ interface CatchUpView {
 }
 
 /**
- * Spec 0119 -- what the table draws while the page catches up. [catchUp] is
+ * What the table draws while the page catches up. [catchUp] is
  * `game.catchUp`; [log] the seat's play log; [board] the newest board.
  * [settled] is told how many queued boards were drawn or passed (the
  * reducer drops them); [live] when the table is live again (CAUGHT_UP).
@@ -139,7 +139,7 @@ export function useCatchUp(
     settled: (count: number, jumped: boolean) => void;
     live: () => void;
     /**
-     * Spec 0221 (Decision 95 S7) -- after a jump past the limit: the play
+     * The owner's choice: after a jump past the limit: the play
      * log's lines missed (oldest first, never empty), for the play log to
      * open at.
      */
@@ -220,7 +220,7 @@ export function useCatchUp(
 }
 
 /**
- * P11-D6 (spec 0119) -- every script-made animation running in [root] that
+ * Every script-made animation running in [root] that
  * [seen] has not met plays CATCH_UP_RATE times faster (the tool `hurry` uses: its rate,
  * once). Endless ones (a breathing glow) are left alone.
  */

@@ -1,7 +1,7 @@
 // The mana symbols' pictures -- the Proxic Deck Builder's (assets/mana),
 // copied, not drawn here.
 //
-// PHASE_11 P11-E6: each is its own built file (vite.config.ts
+// Each is its own built file (vite.config.ts
 // `assetsInlineLimit`), named by its hash and kept by the browser for a year
 // like every built file, never written into the game's code. Thirty of them
 // were small enough for the build to inline as text inside the board's chunk

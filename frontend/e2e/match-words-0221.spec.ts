@@ -1,4 +1,4 @@
-// Spec 0221 (Phase 12 Decision 95 S7) -- what a player sees of the two
+// The owner's choice: what a player sees of the two
 // biggest word changes, in a REAL game on the real server and worker
 // (TEST-003, TEST-012), with real clicks:
 //
@@ -12,7 +12,7 @@
 //     "Draw two cards" and "Don't draw" (it was the engine's "Do you want to
 //     draw 2 cards?" with "Yes, ..." / "No").
 //
-// Uses protocol/fixtures/words-0221-deck, dealt (spec 0098). Locally:
+// Uses protocol/fixtures/words-0221-deck, dealt. Locally:
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/words-0221-deck.zip" protocol/fixtures/words-0221-deck
 
 import { expect, test, type Page } from "@playwright/test";

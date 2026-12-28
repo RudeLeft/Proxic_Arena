@@ -1,5 +1,5 @@
-// Spec 0274 -- the Deck Builder page's logic: the default printing a card gets
-// added without choosing (Decision 141 Q2), the printings window's first pick,
+// The Deck Builder page's logic: the default printing a card gets
+// added without choosing (the owner's choice), the printings window's first pick,
 // and List sorted by a heading as the Windows app's table sorts
 // (mtgdb/search/results.py table_sort_key), on the test card file.
 
@@ -40,7 +40,7 @@ const mogg = [
   printing({ id: "undated", set: "zzz", number: "1", released: null }),
 ];
 
-describe("spec 0274: the default printing (Decision 141 Q2)", () => {
+describe("the default printing", () => {
   it("is the newest English paper printing that has a picture", () => {
     // Not the online-only one, not the one with no picture, not the Japanese one.
     expect(defaultPrinting(mogg)?.id).toBe("the-list");
@@ -74,7 +74,7 @@ describe("spec 0274: the default printing (Decision 141 Q2)", () => {
   });
 });
 
-describe("spec 0274: the printings window's first pick (Decision 150 Q5 B)", () => {
+describe("the printings window's first pick", () => {
   it("is the printing a List row named, else the quick add's, else the newest", () => {
     expect(firstPick(mogg, "ema")?.id).toBe("ema");
     expect(firstPick(mogg, null)?.id).toBe("the-list");
@@ -97,7 +97,7 @@ describe("spec 0274: the printings window's first pick (Decision 150 Q5 B)", () 
   });
 });
 
-describe("spec 0274: List sorted by a heading (Windows table_sort_key)", () => {
+describe("List sorted by a heading (Windows table_sort_key)", () => {
   const index = testIndex();
   const all = index.results(DEFAULT_CRITERIA);
   const names = (rows: Int32Array) => [...rows].map((p) => index.printing(p).name);
@@ -138,7 +138,7 @@ describe("spec 0274: List sorted by a heading (Windows table_sort_key)", () => {
     const key = sameKey(up[0]!);
     const order = (list: number[]) => list.filter((p) => sameKey(p) === key);
     expect(order(down)).toEqual(order(up));
-    // Spec 0286: from common to mythic, not by the alphabet.
+    // From common to mythic, not by the alphabet.
     const ranks = up.map((p) => rarityRank(index.printing(p).rarity));
     expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
   });

@@ -1,6 +1,6 @@
 """Generate the loud-failure base for Forge's cost visitor.
 
-PHASE_06 §6.105. Forge decides what a spell COSTS through
+Forge decides what a spell COSTS through
 ICostVisitor, which has one visit method per cost type -- forty of
 them at forge-2.0.16. Proxic implements the few that ordinary
 play needs and must refuse the rest LOUDLY: §6.105 forbids

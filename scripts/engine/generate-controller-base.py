@@ -1,22 +1,22 @@
-"""Regenerate GeneratedControllerBase's loud stops from Forge's PlayerController. Spec 0129.
+"""Regenerate GeneratedControllerBase's loud stops from Forge's PlayerController.
 
     javap -cp <forge-game-X.jar> forge.game.player.PlayerController > spikes/forge-phase0a/gen/pc.txt
     python -I scripts/engine/generate-controller-base.py spikes/forge-phase0a/gen/pc.txt \\
         forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/GeneratedControllerBase.java \\
         [spikes/forge-phase0a/gen/pc.json]
 
-Phase 0A generated GeneratedControllerBase from `javap` output (PHASE_0A
-§0A.6): one LOUD override (AGENTS STUB-002) for every abstract method of
+Phase 0A generated GeneratedControllerBase from `javap` output
+: one LOUD override (AGENTS STUB-002) for every abstract method of
 Forge's PlayerController. The file says "Regenerate if the Forge pin
 moves", but the script that did it was never kept; this is it, written for
 the move to forge-2.0.16 and checked by regenerating the 2.0.15 file from
-the 2.0.15 `javap` output byte for byte (spec 0129, As built).
+the 2.0.15 `javap` output byte for byte (As built).
 
 The file's hand-kept top -- `loud`, `about`, the watcher, the survey mode
 -- is everything before the first generated `@Override`, and is kept as
 it is. Everything after it is rewritten: one override per abstract
-method, in javap's order, passing every argument to `loud` (PHASE_08
-P8-G) and returning Java's default for the type. The diff after a pin
+method, in javap's order, passing every argument to `loud`
+and returning Java's default for the type. The diff after a pin
 move IS the change in Forge's decision surface. The count in the class
 comment ("Every one of Forge's N abstract") is rewritten too.
 

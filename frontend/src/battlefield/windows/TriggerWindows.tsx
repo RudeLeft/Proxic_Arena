@@ -1,5 +1,5 @@
 // The yes/no question, a trigger's target for many copies, and putting
-// different triggers in order — PHASE_09 group 1 (W-04, W-05, W-06; owner
+// different triggers in order group 1 (W-04, W-05, W-06; owner
 // 2026-10-30), in the W-00 frame (GameWindow.tsx).
 
 import { useState } from "react";
@@ -40,7 +40,7 @@ function sourceOf(
 }
 
 /**
- * Spec 0172 (Decision 31, proposal 3c row 1) -- an optional trigger's title
+ * The owner's choice (proposal 3c row 1): an optional trigger's title
  * as its action ("Deal 1 damage?"), from what the game says it does; null
  * when its words don't say one.
  */
@@ -51,7 +51,7 @@ function triggerTitle(effect: string | null | undefined, name: string): string |
 
 /**
  * W-04 — a yes/no question, beside the stack: the card asking, its
- * question as a title, what it would hit. Spec 0172 (Decision 32): one of
+ * question as a title, what it would hit. The owner's choice: one of
  * several copies of one trigger asks once for them all -- "Yes to both" /
  * "Yes to all 3", "No to both", or "Choose each one" to be asked per copy.
  */
@@ -69,7 +69,7 @@ export function ConfirmWindow({
 }: {
   decision: Decision;
   board: Snapshot;
-  /** Spec 0173 -- what the window points at and keeps clear (GameWindow `Anchor`). */
+  /** What the window points at and keeps clear (GameWindow `Anchor`). */
   anchor: Anchor;
   geometry: Geometry;
   busy: boolean;
@@ -78,16 +78,16 @@ export function ConfirmWindow({
   onYesToAll: (count: number, actionId: string) => void;
   /** Spec 0043 "Skip all N", spec 0172 "No to both": no to this one and the rest of the batch. */
   onSkipAll: (count: number, actionId: string) => void;
-  /** Spec 0172 (Decision 31) -- the small picture opens the close-up. */
+  /** The owner's choice: the small picture opens the close-up. */
   onInspect?: ((id: string) => void) | null;
 }) {
   const pair = yesNo(decision)!;
   const name = decision.about?.name ?? "";
-  // Spec 0172 -- "Choose each one": this window asks for this copy alone.
+  // "Choose each one": this window asks for this copy alone.
   const [each, setEach] = useState(false);
-  // Spec 0043: a trigger's own cost ("you may pay {2}{R}") asked first.
+  // A trigger's own cost ("you may pay {2}{R}") asked first.
   const paying = decision.kind === "confirmPayment";
-  // Spec 0057, item 3 -- a cost the player chose to pay (Elvish Eulogist's
+  // A cost the player chose to pay (Elvish Eulogist's
   // "Sacrifice Elvish Eulogist?"): the line is what the ability does, the
   // buttons "Cancel" and the cost's own action. The game says both.
   const act = paying ? (decision.about?.act ?? null) : null;
@@ -98,8 +98,8 @@ export function ConfirmWindow({
   const many = copies > 1 && !each;
   const top = name ? board.stack.find((s) => s.kind === "trigger" && s.name === name) : undefined;
   const source = name ? sourceOf(board, name, decision.about?.card) : null;
-  // Spec 0172 -- a trigger's title is its action ("Deal 1 damage?"). Spec
-  // 0221 (Decision 95 S7): otherwise the worker's question for its kind,
+  // A trigger's title is its action ("Deal 1 damage?").
+  // The owner's choice: otherwise the worker's question for its kind,
   // sent as the prompt ("Draw two cards?", "Use this triggered ability?"),
   // never built here from a button's words.
   const effect = decision.kind === "confirmTrigger" ? (decision.about?.effect ?? null) : null;
@@ -107,17 +107,17 @@ export function ConfirmWindow({
   const title = triggerTitle(effect, name) ?? asked?.title ?? decision.prompt ?? "Yes or no?";
   // The rest of the question, under it ("Bob's bid is 5 life."); never the title again.
   const rest = asked && title === asked.title ? asked.rest : null;
-  // Spec 0176 (Decision 53, rule 603.5) -- a "may" trigger's one "no", asked
+  // The owner's choice (rule 603.5): a "may" trigger's one "no", asked
   // as it resolves, named for the effect: "Deal 1 damage" / "Don't deal 1
   // damage" (its words from the game, as its title is).
   const may = effect ? targetWords(effect, name) : null;
   const named = may?.title && may.decline ? may.title : null;
-  // Spec 0221 -- otherwise the worker's own words for what each does ("Draw two cards" / "Don't draw").
+  // Otherwise the worker's own words for what each does ("Draw two cards" / "Don't draw").
   const yesWord = named ?? (pair.yes.label || "Yes");
   const noWord = named
     ? `Don't ${named.charAt(0).toLowerCase()}${named.slice(1)}`
     : pair.no.label || "No";
-  // Spec 0176 (Decision 41) -- the decline is Esc's (data-key="esc").
+  // The owner's choice: the decline is Esc's (data-key="esc").
   const quiet = (word: string, id: string) => (
     <WindowButton look="second" data-key="esc" disabled={busy} onClick={() => onAnswer(id)}>
       {word}
@@ -127,7 +127,7 @@ export function ConfirmWindow({
     <Bubble
       anchor={anchor}
       geometry={geometry}
-      // Spec 0172 (Decision 32) -- WHO · CARD: "BOGGART SHENANIGANS · 2 TRIGGERS".
+      // The owner's choice: WHO · CARD: "BOGGART SHENANIGANS · 2 TRIGGERS".
       from={
         many ? `${name} · ${copies} ${paying ? "payments" : "triggers"}` : name || "Your answer"
       }
@@ -210,7 +210,7 @@ export function ConfirmWindow({
               <ManaText text={decision.about.effect} />
             </p>
           )
-        : // Spec 0172 -- a trigger keeps its sentence (it has no big card). Spec
+        : // A trigger keeps its sentence (it has no big card). Spec
           // 0221: the prompt is the title now, never said twice.
           (effect ?? rest) && (
             <p className="gs-win-prompt">
@@ -223,7 +223,7 @@ export function ConfirmWindow({
 
 /**
  * W-06 — the target of several copies of one trigger, beside the stack.
- * Spec 0172 (Decision 32, canvas option c; no tick box): one window for
+ * The owner's choice (canvas option c; no tick box): one window for
  * all the copies -- "BOGGART SHENANIGANS · 2 TRIGGERS", "Deal 1 damage,
  * twice" -- where the target chosen aims every copy (a copy that can't
  * take it is asked on its own), "Choose each one" asks per copy, and
@@ -245,7 +245,7 @@ export function CopyTargetWindow({
 }: {
   decision: Decision;
   board: Snapshot;
-  /** Spec 0173 -- what the window points at and keeps clear (GameWindow `Anchor`). */
+  /** What the window points at and keeps clear (GameWindow `Anchor`). */
   anchor: Anchor;
   geometry: Geometry;
   busy: boolean;
@@ -264,7 +264,7 @@ export function CopyTargetWindow({
   const source = sourceOf(board, about.name, about.card);
   const count = about.copies ?? 1;
   const all = (about.copy ?? 1) === 1 && !each;
-  // Spec 0055: what the card will do, and what to choose.
+  // What the card will do, and what to choose.
   const words = targetWords(decision.prompt, about.name, decision.arrange?.targets ?? null);
   const cancel = decision.arrange?.targets?.cancel ?? null;
   const done = doneOf(decision);
@@ -307,7 +307,7 @@ export function CopyTargetWindow({
               {words.decline}
             </WindowButton>
           )}
-          {/* Spec 0239 (G6) -- "up to": enough with none, the same Done as any target question. */}
+          {/* "up to": enough with none, the same Done as any target question. */}
           {done && (
             <WindowButton
               look="main"
@@ -321,7 +321,7 @@ export function CopyTargetWindow({
         </>
       }
     >
-      {/* Spec 0172 -- a trigger keeps its sentence (it has no big card). */}
+      {/* A trigger keeps its sentence (it has no big card). */}
       {(words?.said ?? decision.prompt) && (
         <p className="gs-win-prompt">
           <ManaText text={words?.said ?? decision.prompt ?? ""} />
@@ -331,7 +331,7 @@ export function CopyTargetWindow({
         <ManaText text={all ? `${choose.replace(/\.$/, "")} for ${allWord(count)}.` : choose} />
       </p>
       <div className="gs-win-chips">
-        {/* Amendment 17: the question's own cancel is not a target. */}
+        {/* The question's own cancel is not a target. */}
         {decision.options
           .filter((o) => o.actionId !== decision.arrange?.targets?.cancel)
           .map((o) => (
@@ -344,7 +344,7 @@ export function CopyTargetWindow({
             >
               <ManaText
                 text={
-                  // Spec 0113 (W1-358, W1-301): "You", never "You (you)"; never an id.
+                  // "You", never "You (you)"; never an id.
                   o.objectId === `player:${board.seat}`
                     ? o.label
                       ? `${o.label} (you)`
@@ -380,14 +380,14 @@ export function OrderTray({
   artUrl: (art: string) => string;
   onDone: (order: DecisionOption[]) => void;
 }) {
-  // Spec 0043: null is the suggested order, numbered from the start, so
+  // Null is the suggested order, numbered from the start, so
   // Done is one click; the first tile clicked starts the player's own.
   const [picked, setPicked] = useState<string[] | null>(null);
   const options = decision.options;
   const groups = orderGroups(options);
   const suggested = sensibleOrder(groups).map((g) => g.key);
   const order = picked ?? suggested;
-  // Spec 0177 (Decision 42) -- Done once every one is numbered (the
+  // The owner's choice: Done once every one is numbered (the
   // suggested order is: one click), the last one clicked too.
   const done = picked === null || picked.length === groups.length;
   const nameOf = (group: (typeof groups)[number]) => {
@@ -435,7 +435,7 @@ export function OrderTray({
         {groups.map((group) => {
           const o = group.options[0]!;
           const permanent = o.objectId ? cardOf(board, o.objectId) : null;
-          // Spec 0058, item 8 -- a mutated creature's trigger: named and
+          // A mutated creature's trigger: named and
           // pictured as the card that printed it, on top or underneath.
           const source = decision.arrange?.sources?.[o.actionId] ?? null;
           const part = source ? permanent?.merged?.find((p) => p.id === source.card) : undefined;
@@ -455,7 +455,7 @@ export function OrderTray({
               type="button"
               className="gs-win-tile"
               disabled={busy}
-              // Spec 0177 (Decision 42) -- a numbered one clicked again takes
+              // The owner's choice: a numbered one clicked again takes
               // it back with the ones after it (the suggested order: starts
               // the player's own from it).
               onClick={() =>
@@ -470,7 +470,7 @@ export function OrderTray({
               {at >= 0 && <PickGem n={at + 1} />}
               {many && <span className="gs-win-tile-many">{many.trim()}</span>}
               <BigCard card={card} name={name} words={words} artUrl={artUrl} named />
-              {/* Spec 0258 item 21 -- every tile's card named under it. Item 8:
+              {/* Every tile's card named under it. Item 8:
                   its ability too, in words, for a mutated creature's; spec 0245:
                   also where another tile is the same card (two pictures alike). */}
               <span className="gs-win-tile-says">

@@ -13,7 +13,7 @@ import java.util.zip.DataFormatException
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 
-// PHASE_11 P11-D2 -- permessage-deflate (RFC 7692) on the sockets.
+// Permessage-deflate (RFC 7692) on the sockets.
 //
 // A board is 12-15 KB of JSON and nearly all of it is the board before
 // it, so each connection keeps its compressor's memory between messages
@@ -93,7 +93,7 @@ class SocketCompression private constructor(
             var resetOutgoing = false
             for ((name, value) in offer.parseParameters()) {
                 val key = name.trim().lowercase()
-                if (!seen.add(key)) return null // §7: a parameter twice declines the offer
+                if (!seen.add(key)) return null // A parameter twice declines the offer
                 val ok =
                     when (key) {
                         SERVER_NO_CONTEXT -> value.isEmpty().also { resetOutgoing = true }

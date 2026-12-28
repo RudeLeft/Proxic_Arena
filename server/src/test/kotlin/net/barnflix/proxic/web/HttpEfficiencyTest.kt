@@ -44,7 +44,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Phase 11 E3, E4 and E17 (HttpEfficiency.kt): what is compressed, and who
+ * (HttpEfficiency.kt) what is compressed, and who
  * may keep what. The cache rules are proven with two people signed in: no
  * answer that is one person's may be kept by a shared cache, and the files
  * a shared cache may keep are byte-for-byte the same for both and for a
@@ -276,7 +276,7 @@ class HttpEfficiencyTest {
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/admin/accounts"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/authority"))
         val never = listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/ws/user")
-        // Spec 0147: a route that gzips its own answer, gzipped again, is unreadable.
+        // A route that gzips its own answer, gzipped again, is unreadable.
         for (path in never + "/api/cards/search/abc") {
             assertFalse(compressible(io.ktor.http.HttpMethod.Get, path), path)
         }
@@ -285,7 +285,7 @@ class HttpEfficiencyTest {
     }
 
     /**
-     * Spec 0130 step 4: Ktor 3's Compression also unpacks a gzipped REQUEST
+     * Ktor 3's Compression also unpacks a gzipped REQUEST
      * by default (Mode.All); ours answers only, as Ktor 2's did, so the body
      * limit (BodySizeLimit.kt) counts the bytes a route reads. A route reading the
      * raw body gets the gzip bytes as sent. Without `mode = CompressResponse`

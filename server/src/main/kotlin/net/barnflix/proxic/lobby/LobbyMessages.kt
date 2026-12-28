@@ -11,7 +11,7 @@ import net.barnflix.proxic.room.RoomError
 import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
-// What the lobby socket says — PHASE_05 §5.66–§5.70.
+// What the lobby socket says.
 //
 // Built as JSON objects rather than serialized classes because the
 // socket already speaks in envelopes (protocolVersion, type,
@@ -21,7 +21,7 @@ import java.util.UUID
 // small and handled in the socket itself: PING, INVITE,
 // INVITE_ACCEPT, INVITE_DECLINE, INVITE_WITHDRAW, JOIN_ASK,
 // JOIN_CANCEL, JOIN_ACCEPT, JOIN_DECLINE, CHAT, REACT, ACTIVITY,
-// CHAT_EDIT, CHAT_DELETE (spec 0158).
+// CHAT_EDIT, CHAT_DELETE.
 //
 // Nothing in a message tells the client what it may DO. §5.67 is
 // explicit that identity is never a client claim, and the inverse
@@ -31,7 +31,7 @@ import java.util.UUID
 
 internal fun envelope(
     type: String,
-    /** Spec 0158 -- a chat line's is the id it is kept under. */
+    /** A chat line's is the id it is kept under. */
     messageId: UUID = UUID.randomUUID(),
     body: JsonObjectBuilder.() -> Unit = {},
 ): JsonObject =
@@ -42,7 +42,7 @@ internal fun envelope(
         body()
     }
 
-/** The full list, sent on connect (§5.x). */
+/** The full list, sent on connect. */
 fun presenceMessage(entries: List<PresenceEntry>): JsonObject =
     envelope("PRESENCE") {
         putJsonArray("users") {
@@ -51,7 +51,7 @@ fun presenceMessage(entries: List<PresenceEntry>): JsonObject =
                     buildJsonObject {
                         put("userId", entry.userId.toString())
                         put("displayName", entry.displayName)
-                        // Spec 0009 — absent while they are active.
+                        // Absent while they are active.
                         entry.awaySince?.let { put("awaySince", it) }
                     },
                 )
@@ -60,7 +60,7 @@ fun presenceMessage(entries: List<PresenceEntry>): JsonObject =
     }
 
 /**
- * Spec 0009 — a player went idle, or came back. Only on a change of the
+ * A player went idle, or came back. Only on a change of the
  * player's state (every tab idle, or one back), never per tab.
  */
 fun awayMessage(
@@ -76,7 +76,7 @@ fun awayMessage(
  * One person arrived or left.
  *
  * Sent only when a user's FIRST connection opens or LAST one closes
- * (§5.6): opening a second tab is not an arrival.
+ * : opening a second tab is not an arrival.
  */
 fun presenceChange(
     entry: PresenceEntry,
@@ -85,7 +85,7 @@ fun presenceChange(
     envelope(if (online) "PRESENCE_JOINED" else "PRESENCE_LEFT") {
         put("userId", entry.userId.toString())
         put("displayName", entry.displayName)
-        // Spec 0009 — "last seen just now" from the moment they left.
+        // "last seen just now" from the moment they left.
         if (!online) {
             put(
                 "lastSeenAt",
@@ -96,7 +96,7 @@ fun presenceChange(
         }
     }
 
-/** You have been invited (AMENDMENT 1). One of the two ways into a room; Ask to join (spec 0016 R3) is the other. */
+/** You have been invited. One of the two ways into a room; Ask to join is the other. */
 fun inviteMessage(
     roomId: UUID,
     from: PresenceEntry,
@@ -112,7 +112,7 @@ fun inviteMessage(
     }
 
 /**
- * A chat line (AMENDMENT 3). Spec 0158: kept (ChatStore) under its
+ * A chat line. Kept (ChatStore) under its
  * [messageId], the id reactions, edits and deletes name it by.
  */
 fun chatMessage(
@@ -131,8 +131,8 @@ fun chatMessage(
     }
 
 /**
- * Spec 0007 — somebody put a reaction on a chat line, or took theirs
- * back. Spec 0158: kept with its line; a page that never saw the line
+ * Somebody put a reaction on a chat line, or took theirs
+ * back. Kept with its line; a page that never saw the line
  * simply has nothing to put it on.
  */
 fun reactionMessage(
@@ -154,7 +154,7 @@ fun reactionMessage(
 /**
  * Something was refused.
  *
- * Same shape as the HTTP error model (§4.101), so the client has one
+ * Same shape as the HTTP error model, so the client has one
  * way of showing a refusal regardless of which door it came through.
  */
 fun errorMessage(

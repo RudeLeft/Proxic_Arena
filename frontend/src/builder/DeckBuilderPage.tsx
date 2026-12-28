@@ -1,20 +1,19 @@
-// The Deck Builder page -- spec 0274 (Phase 13 step 5, Decision 150, Canvas
-// 77), on spec 0272's working decks and spec 0273's search. Every signed-in
-// player since Gate A (spec 0282, Decision 158). Three columns at 1920 x 1080 (540 / the rest / 440,
-// spec 0297): the filters, the results, and the deck (spec 0272's deck column, with
+// The Deck Builder page (the owner's choice), on spec 0272's working decks and spec 0273's search. Every signed-in
+// player since Gate A (the owner's choice). Three columns at 1920 x 1080 (540 / the rest / 440)
+// : the filters, the results, and the deck (spec 0272's deck column, with
 // the player's working decks at its top). The page itself does not scroll;
 // each column scrolls inside itself. The search runs in a background worker
 // that downloads the card file the first time (kept by the browser until the
 // next card list update); while it loads, the filter column says how much has
 // arrived. The live counts follow every change; the results change only on
 // Search. A click on a result opens its printings window; its magnifier opens
-// Deck Depot's own close-up. Spec 0277: with a deck open, Deck stats beside
-// Pictures and List opens the deck stats window (BuilderStats). Spec 0283: two
+// Deck Depot's own close-up. With a deck open, Deck stats beside
+// Pictures and List opens the deck stats window (BuilderStats). Two
 // to seven printings picked anywhere on the page compare side by side
-// (BuilderCompare). Spec 0284: several decks open at once, each a tab beside
-// the page's title (BuilderTabs); a deck behind its tab stays as it was. Spec
-// 0287: a deck can have a format to be played in elsewhere; Search follows it.
-// Spec 0292: what is added is the printing on show, to the deck or its
+// (BuilderCompare). Several decks open at once, each a tab beside
+// the page's title (BuilderTabs); a deck behind its tab stays as it was.
+// A deck can have a format to be played in elsewhere; Search follows it.
+// What is added is the printing on show, to the deck or its
 // sideboard, and the search is there again when the player comes back.
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -72,7 +71,7 @@ export default function DeckBuilderPage() {
     setFailed(list === null);
     if (!list) return;
     setDecks(list);
-    // Spec 0284 -- the tabs as they were left, on the first answer.
+    // The tabs as they were left, on the first answer.
     setTabIds(
       (now) =>
         now ??
@@ -92,7 +91,7 @@ export default function DeckBuilderPage() {
     [setParams],
   );
 
-  // -- the deck tabs (spec 0284) ---------------------------------------------------
+  // -- the deck tabs ---------------------------------------------------
   const saving = useRef(Promise.resolve());
   const showTabs = useCallback((ids: string[]) => {
     setTabIds(ids);
@@ -176,7 +175,7 @@ export default function DeckBuilderPage() {
   const [view, setView] = useState<View>(kept.view);
   const [sort, setSort] = useState<Sort | null>(kept.sort);
   const [held, setHeld] = useState<Held | null>(null);
-  // Spec 0286 -- the List's headings: their filters (until the next Search), and the player's columns.
+  // The List's headings: their filters (until the next Search), and the player's columns.
   const [filters, setFilters] = useState<HeadingFilters>(kept.filters);
   useEffect(
     () => keepSearch({ criteria, searched, view, sort, filters }),
@@ -201,7 +200,7 @@ export default function DeckBuilderPage() {
   const [printings, setPrintings] = useState<PagePrinting | null>(null);
   const [fromList, setFromList] = useState(false);
   const [zoom, setZoom] = useState<{ rows: PagePrinting[]; index: number } | null>(null);
-  // Spec 0277 -- the open deck's main deck, and the deck stats window (the numbers as it opened).
+  // The open deck's main deck, and the deck stats window (the numbers as it opened).
   const [openMain, setOpenMain] = useState<OpenMain | null>(null);
   const [stats, setStats] = useState<{ name: string; lines: StatLine[] } | null>(null);
 
@@ -280,7 +279,7 @@ export default function DeckBuilderPage() {
     );
   };
 
-  /** The result's + and Side +: one copy of the printing on show (Decision 169 Q1 A, Q2 A). */
+  /** The result's + and Side +: one copy of the printing on show (the owner's choice). */
   const quickAdd = async (row: PagePrinting, sideboard: boolean) => {
     const found = await printingsOf(row.name);
     const line = found && printingToAdd(found, row.id);
@@ -288,7 +287,7 @@ export default function DeckBuilderPage() {
     else setPrintings(row);
   };
 
-  // -- comparing (spec 0283): the picks last through new searches, until Clear -----
+  // -- comparing: the picks last through new searches, until Clear -----
   const [picked, setPicked] = useState<Compared[]>([]);
   const [refused, setRefused] = useState(0);
   const [comparing, setComparing] = useState(false);
@@ -309,7 +308,7 @@ export default function DeckBuilderPage() {
     else if (by === 1) void add({ ...card.line, sideboard });
   };
 
-  // -- the open deck's format (spec 0287, Decision 164 Q2 A): Search follows it ---
+  // -- the open deck's format (the owner's choice): Search follows it ---
   const deckFormat = openMain?.id === openId ? (openMain?.format ?? null) : null;
   const opening = openId !== null && openMain?.id !== openId;
   const followed = useRef<string | null>(null);

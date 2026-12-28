@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 
-// Spec 0183 (Decision 54, and two fixes) on the real game screen (its socket
+// Spec 0183 (the owner's choice: and two fixes) on the real game screen (its socket
 // replaced, handed the questions the worker sends; harness as fixes0180screen's).
 //
-// F-0183-C  a land tapped for the payment wears its TAP sign; clicking it
+// a land tapped for the payment wears its TAP sign; clicking it
 //           sends its take-back ("unpick:card:N"), never a payment.
-// F-0183-D  a "Choose one" with ONE legal mode lists it as a button.
-// F-0183-E  the Cancel's whole sentence is on the act button (fix b).
-// F-0183-C2 (spec 0210) no land paying mana is numbered after the receipt
+// a "Choose one" with ONE legal mode lists it as a button.
+// the Cancel's whole sentence is on the act button (fix b).
+// no land paying mana is numbered after the receipt
 //           either: not at once, not 1000 ms later (the 1.5 s hold).
-// F-0210b-A (spec 0210b, Decision 84) no creature tapped for Convoke is
+// F-0210b-A (the owner's choice) no creature tapped for Convoke is
 //           numbered either, asked or held; a sacrifice pick still is.
-// F-0211-T (spec 0211, Decision 85) the land in the payment wears no gold TAP
+// (the owner's choice) the land in the payment wears no gold TAP
 //           corner sign, only its gold edge and the one tap mark on its
 //           top-left corner; a click on the card or on the tap mark still
 //           sends its take-back.
@@ -202,7 +202,7 @@ const paying = {
   },
 };
 
-describe("F-0183-C · a land tapped for the payment is taken back by a click", () => {
+describe("a land tapped for the payment is taken back by a click", () => {
   it("it wears TAP and a click on it sends its take-back", () => {
     const c = open();
     send(board());
@@ -230,7 +230,7 @@ describe("F-0183-C · a land tapped for the payment is taken back by a click", (
   });
 });
 
-describe("F-0183-C2 · spec 0210: no numbered gem on lands while the answer travels", () => {
+describe("no numbered gem on lands while the answer travels", () => {
   const gemmed = (c: HTMLElement) =>
     ["card:4", "card:5", "card:6"].filter((id) => cardOf(c, id).getAttribute("data-gem") !== null);
 
@@ -247,7 +247,7 @@ describe("F-0183-C2 · spec 0210: no numbered gem on lands while the answer trav
         reduceMatch(previous, { type: "DECISION_ACCEPTED", decisionId }),
       ),
     );
-    // The TAP signs are still held (spec 0070), so the check is not empty for lack of marks.
+    // The TAP signs are still held, so the check is not empty for lack of marks.
     expect(cardOf(c, "card:4").className).toContain("bf-pay-tap");
     expect(cardOf(c, "card:5").className).toContain("bf-pay-tap");
     expect(gemmed(c)).toEqual([]);
@@ -258,7 +258,7 @@ describe("F-0183-C2 · spec 0210: no numbered gem on lands while the answer trav
   });
 });
 
-describe("F-0211-T · spec 0211: one tap mark, no TAP badge, the take-back kept", () => {
+describe("one tap mark, no TAP badge, the take-back kept", () => {
   const placeOf = (c: HTMLElement, id: string) => cardOf(c, id).parentElement!;
 
   it("the paying land: gold edge, the tap mark top-left, no corner sign, nothing in the middle", () => {
@@ -294,7 +294,7 @@ describe("F-0211-T · spec 0211: one tap mark, no TAP badge, the take-back kept"
   });
 });
 
-// Spec 0210b (Decision 84) -- creatures tapped to help pay (Convoke) look as
+// The owner's choice: creatures tapped to help pay (Convoke) look as
 // lands paying mana do: TAP, no number, while asked and while the answer
 // travels. A cost pick (sacrifice) is still numbered.
 const bear = (id: string) => ({
@@ -347,7 +347,7 @@ describe("F-0210b-A · spec 0210b: no numbered gem on creatures tapped for Convo
     ask(convoking);
     expect(cardOf(c, "card:7").className).toContain("bf-pay-tap");
     expect(gemmed(c)).toEqual([]);
-    // The Done stays (Decision 84).
+    // The Done stays (the owner's choice).
     const done = [...c.querySelectorAll("button")].map((b) => b.textContent);
     expect(done).toContain("Done with One Card");
   });
@@ -364,7 +364,7 @@ describe("F-0210b-A · spec 0210b: no numbered gem on creatures tapped for Convo
         reduceMatch(previous, { type: "DECISION_ACCEPTED", decisionId }),
       ),
     );
-    // Both TAP signs held (spec 0070): the check is not empty for lack of marks.
+    // Both TAP signs held: the check is not empty for lack of marks.
     expect(cardOf(c, "card:7").className).toContain("bf-pay-tap");
     expect(cardOf(c, "card:8").className).toContain("bf-pay-tap");
     expect(gemmed(c)).toEqual([]);
@@ -387,7 +387,7 @@ describe("F-0210b-A · spec 0210b: no numbered gem on creatures tapped for Convo
   });
 });
 
-describe("F-0183-D · one legal mode is still a button", () => {
+describe("one legal mode is still a button", () => {
   it("Abrade with no artifact anywhere: its one mode is listed", () => {
     const c = open();
     send(board({ casting: [{ ...strike, name: "Abrade", manaCost: "{1}{R}" }] }));
@@ -414,8 +414,8 @@ describe("F-0183-D · one legal mode is still a button", () => {
   });
 });
 
-describe("F-0183-E · the Cancel says its whole sentence", () => {
-  it("the act button says it short, its note carries every word (spec 0255)", () => {
+describe("the Cancel says its whole sentence", () => {
+  it("the act button says it short, its note carries every word", () => {
     const c = open();
     send(board({ casting: [{ ...strike, name: "Abrade" }] }));
     ask({

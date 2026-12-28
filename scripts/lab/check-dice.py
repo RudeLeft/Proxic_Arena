@@ -1,11 +1,11 @@
-"""Dice the player changes: the die shows what they chose. PHASE_08 P8-F, Amendment 1.
+"""Dice the player changes: the die shows what they chose.
 
     python -I scripts/lab/check-dice.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Every scenario rolls the same die: Ebony Fly's "{4}: roll a d6; it becomes
 an X/X flier", so the roll's final value is the Fly's power on the board.
-Each brings one Un-set card that changes rolls (Phase 8 Amendment 1, owner
-2026-10-23: the dice questions only those cards reach):
+Each brings one Un-set card that changes rolls
+(the owner's choice: the dice questions only those cards reach):
 
   reroll      Monitor Monitor, "once each turn, you may pay {1} to reroll":
               the die chosen (chooseDiceToReroll), Monitor's {1} paid -- one
@@ -21,12 +21,12 @@ Each brings one Un-set card that changes rolls (Phase 8 Amendment 1, owner
               the die is not rolled -- choosePDRollToIgnore cannot arise
   ignore      Bamboozling Beeble on seat 1 itself: two dice, one ignored
               (chooseRollToIgnore) -- the LAST offered; the Fly is the other.
-              The Lab's deal sets the two dice to 2 then 5 (spec 0219):
+              The Lab's deal sets the two dice to 2 then 5:
               two equal dice show nothing about which was ignored, and
               on a fair roll that came up 1 in 6, so the check failed CI
               about 1 run in 36 (ROADMAP's flake list)
 
-Phase 9 W-17 (Amendment 19): each roll question also carries what its
+Each roll question also carries what its
 window draws (`arrange.dice`: how, the die's sides, the rolls offered, the
 cards letting the player change the roll and the price), the nudge's
 "Increase or decrease" says it is that kind of choice and not a coin
@@ -98,7 +98,7 @@ DICE_KINDS = ("chooseDiceToReroll", "chooseRollToModify", "chooseRollToSwap", "c
 
 
 def dice_facts(g, st, how, kind, by=None, price=None):
-    """Phase 9 W-17: the first `kind` question's arrange.dice, and the roll on
+    """The first `kind` question's arrange.dice, and the roll on
     both players' boards (its final result is the Fly's power)."""
     problems = []
     dice = ((st.get("arrange") or {}).get(kind) or {}).get("dice") or {}
@@ -304,7 +304,7 @@ def swap():
                    found)
 
 
-# The two dice of "ignore" (Lab deal, spec 0219): different, so which one was
+# The two dice of "ignore" (Lab deal): different, so which one was
 # ignored shows on the Fly.
 IGNORE_ROLLS = [2, 5]
 IGNORE_DICE = [f"d6:{r}" for r in IGNORE_ROLLS]
@@ -416,5 +416,5 @@ SCENARIOS = {"reroll": reroll, "nudge": nudge, "swap": swap, "ignore": ignore, "
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

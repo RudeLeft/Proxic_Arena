@@ -1,5 +1,5 @@
-// Priority stops, in the browser — spec 0035 (was PHASE_07 §7.53,
-// AMENDMENT 13).
+// Priority stops, in the browser (was PHASE_07 §7.53)
+// .
 //
 // One rule for every player, nothing to set: the game passes for a player
 // wherever nothing can matter -- nobody is asked in an upkeep, a draw step
@@ -44,7 +44,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
   try {
-    // F-0035-J: there are no stops to read or save.
+    // There are no stops to read or save.
     expect((await host.request.get("/api/matches/stops")).ok()).toBe(false);
     const deckName = await sharedDeck(host, guest, pkg!);
     // luck: a Mountain if in hand, else a pass: any hand reaches turn 6, either seat first
@@ -69,7 +69,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
       }
       let acted = false;
       for (const page of [host, guest]) {
-        // Spec 0061: discarding down to seven is pick, then Discard.
+        // Discarding down to seven is pick, then Discard.
         if (await discardIfAsked(page)) {
           acted = true;
           continue;
@@ -126,7 +126,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
         // Not your own spell's countdown ("Resolves in 3").
         if (!label.startsWith("Resolves in")) askedAt.push(step);
         skipSeen += await matchPanel(page).getByText("Skip to end of turn").count();
-        // Your own land drop, by clicking it (AMENDMENT 12).
+        // Your own land drop, by clicking it.
         const land = page
           .locator('[data-zone="viewer:hand"][data-choosable="true"]')
           .filter({ hasText: "Mountain" });
@@ -154,7 +154,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
     expect(quiet, `asked at empty steps: ${askedAt.join(", ")}`).toEqual([]);
     expect(skipSeen, "Skip to end of turn is gone (spec 0035)").toBe(0);
 
-    // F-0035-J: the game menu offers Concede and Abandon, no stop options
+    // The game menu offers Concede and Abandon, no stop options
     // (spec 0103 added the Bigger text switch above them).
     const menu = matchPanel(host);
     await gameMenu(menu).click();

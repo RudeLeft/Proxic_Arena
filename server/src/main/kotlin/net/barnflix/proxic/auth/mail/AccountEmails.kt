@@ -5,7 +5,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// The emails Arena sends about an account — specs 0014 and 0026.
+// The emails Arena sends about an account.
 //
 // One frame for all of them: the logo on a dark band, a white card, the
 // server's address underneath. Tables and inline styles, which is what
@@ -16,13 +16,13 @@ import java.util.Locale
 /** The parts every account email shares. */
 object EmailFrame {
     /**
-     * Spec 0232 (Phase 12 Decision 101 S3c, S3d) -- the game's one date and time style, as the
+     * (Phase 12 Decision 101 S3c, S3d) the game's one date and time style, as the
      * pages write it (`frontend/src/base/dates.ts`): month first, the weekday for a deadline, the
      * 12-hour clock with no leading zero, "Thu, Dec 17 at 8:19 PM UTC".
      */
     private val WHEN = DateTimeFormatter.ofPattern("EEE, MMM d 'at' h:mm a z", Locale.US)
 
-    /** Spec 0244 (Decision 107 S2) -- the button's gold, and the dark words on it, as on the pages. */
+    /** The owner's choice: the button's gold, and the dark words on it, as on the pages. */
     const val GOLD = "#d9a544"
     const val INK = "#14171b"
 
@@ -109,8 +109,8 @@ data class AccountEmail(
 )
 
 /**
- * Spec 0026 — the emails about a password and an address; never a
- * password. Spec 0154 (owner-approved wording): they no longer name a
+ * The emails about a password and an address; never a
+ * password. (owner-approved wording) they no longer name a
  * username, and a player's new address is confirmed by its own email.
  */
 object AccountEmails {
@@ -212,7 +212,7 @@ object AccountEmails {
 
     /**
      * To the OLD address, so a change made with a borrowed session doesn't
-     * go unnoticed. Spec 0154: it says what the address became.
+     * go unnoticed. It says what the address became.
      */
     fun emailChanged(
         newEmail: String,
@@ -250,7 +250,7 @@ object AccountEmails {
     }
 
     /**
-     * Spec 0154 decision 3 — to the NEW address a player typed: nothing
+     * The owner's choice: to the NEW address a player typed: nothing
      * changes until they click it, so a typo cannot lock them out.
      */
     fun confirmEmail(
@@ -295,7 +295,7 @@ object AccountEmails {
         )
     }
 
-    /** Spec 0146 -- the hold for a release has made it safe (spec 0244: in the one look). */
+    /** The hold for a release has made it safe (in the one look). */
     fun updateReady(
         version: String,
         origin: String,
@@ -322,7 +322,7 @@ object AccountEmails {
         )
     }
 
-    /** The Email Account box's "Send a test email" (spec 0244: in the one look). */
+    /** The Email Account box's "Send a test email" (in the one look). */
     fun test(origin: String): AccountEmail {
         val words = "This is a test from Proxic Arena's Admin page. The email account works."
         val rows =

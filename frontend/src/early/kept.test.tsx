@@ -24,7 +24,7 @@ const settle = () =>
 
 beforeEach(() => forgetKept());
 
-describe("kept data (P11-E8)", () => {
+describe("kept data", () => {
   it("a revisit draws what was kept at once, reads again, and the fresh answer replaces it", async () => {
     const r = reads<string>();
     const first = renderHook(() => useKept("u-pat", "hall", r.read));

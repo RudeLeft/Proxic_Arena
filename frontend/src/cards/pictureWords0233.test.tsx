@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0233 (owner 2026-12-18) -- words when a picture fails, outside the game.
+// The owner's choice: words when a picture fails, outside the game.
 //
-// F-0233-A: the shared piece (cardPicture.tsx): the picture while it loads,
+// The shared piece (cardPicture.tsx): the picture while it loads,
 //           never the words; after its `error`, the card's name, rules text
 //           (mana as symbols) and type line on every card wearing that
 //           picture; another picture, a non-card picture and a sharp copy
 //           (?size=full) failing change nothing; the game's record is used.
-// F-0233-B: the Deck Depot: a failed card in the grid shows its words, the
+// The Deck Depot: a failed card in the grid shows its words, the
 //           others keep their pictures; a token says its name; a deck line
 //           with no words yet says its name only.
-// F-0233-C: the Deck Depot's close-up: a failed picture is every word, a
+// The Deck Depot's close-up: a failed picture is every word, a
 //           turned card with a failed back says its name.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -62,7 +62,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("F-0233-A the shared piece", () => {
+describe("the shared piece", () => {
   it("draws the picture while it loads, never the words", () => {
     render(<CardPicture src={picture(1)} {...GIANT} />);
     expect(pictureOf(picture(1))).toBeTruthy();
@@ -220,7 +220,7 @@ const cardButton = (name: string) =>
     .closest("figure")!
     .querySelector<HTMLElement>(".pa-card-art")!;
 
-describe("F-0233-B the Deck Depot's cards and tokens", () => {
+describe("the Deck Depot's cards and tokens", () => {
   it("pictures while they load; a failed one shows its words, the others keep theirs", async () => {
     await openGiants();
     expect(words()).toHaveLength(0);
@@ -267,7 +267,7 @@ function tenWordsTall() {
   });
 }
 
-describe("F-0233-D spec 0227's cut", () => {
+describe("spec 0227's cut", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("a card in the grid keeps the words that fit and ends in …; the close-up keeps every word", () => {
@@ -292,7 +292,7 @@ describe("F-0233-D spec 0227's cut", () => {
   });
 });
 
-describe("F-0233-C the Deck Depot's close-up", () => {
+describe("the Deck Depot's close-up", () => {
   const cards = [
     entry(1, "Bonecrusher Giant", { typeLine: GIANT.typeLine, rulesText: GIANT.rulesText }),
     entry(6, "Delver of Secrets", {

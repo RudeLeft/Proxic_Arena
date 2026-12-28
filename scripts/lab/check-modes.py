@@ -1,4 +1,4 @@
-"""Modal spells and their extra costs, chosen by the player. P6-AN, §6.92.
+"""Modal spells and their extra costs, chosen by the player.
 
     python -I scripts/lab/check-modes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -10,12 +10,12 @@ board.
              extra cost; the creature dies and 2 life is drained
   cryptic    Cryptic Command: choose two -- bounce and draw; with nothing on
              the stack its counter mode is sent left out, first, with "No
-             spell to counter" (spec 0258 item 2)
+             spell to counter"
   entwine    Tooth and Nail: entwine paid, both halves happen
   spree      Three Steps Ahead: two modes, each with its own extra cost
   pawprint   Season of Weaving: modes within a five-pawprint budget
 
-Spec 0180 (Decision 55) -- Cancel at a spell's first "Choose one". The
+The owner's choice: Cancel at a spell's first "Choose one". The
 first pick of a spell cast from priority is not mandatory and carries
 about.cancel "cast"; Cancel leaves the card in hand, the lands untapped,
 nothing on the stack, no cast counted (a prowess watcher unchanged), and
@@ -34,12 +34,12 @@ the mode before the card moves or anything is paid.
   chooser-lat-nam  Library of Lat-Nam: the opponent's pick, no Cancel
   upto             Season of Weaving: Pass at the first pick = no mode
 
-Phase 9 Amendment 21: every mode question also says how many modes in
+Every mode question also says how many modes in
 all, how many at least, which are chosen so far, each mode's paw prints
 and the budget spent, and escalate's cost -- so the window can count
 ("Choose two · 1 of 2") and the player can tick them all at once.
 
-Spec 0100 (F-0100-A): escalate, cryptic and entwine also read the
+Escalate, cryptic and entwine also read the
 spell's stack entry off both seats -- every mode as printed, the chosen
 ones marked, and the extra cost paid (escalated, entwined).
 
@@ -102,7 +102,7 @@ def resolved(g, seat, name, before):
 
 
 def watch(g, st, name):
-    """Spec 0100 -- each seat's first sight of `name`'s spell entry on the stack."""
+    """Each seat's first sight of `name`'s spell entry on the stack."""
     for seat in (1, 2):
         for e in g.state.get(seat, {}).get("stack") or []:
             if e.get("name") == name and e.get("kind") == "spell":
@@ -111,7 +111,7 @@ def watch(g, st, name):
 
 
 def choices(st, count, chosen, extra):
-    """Spec 0100, F-0100-A: every mode in printed order, the chosen ones
+    """Every mode in printed order, the chosen ones
     marked, the extra costs paid -- identical for both seats."""
     seen = st.get("seen") or {}
     if set(seen) != {1, 2}:
@@ -138,7 +138,7 @@ def result(problems, ok, found):
 
 
 def counted(st, num, least, first_pick, escalate=None, budget=None):
-    """Phase 9 Amendment 21: the mode questions carry their count."""
+    """The mode questions carry their count."""
     arr = [a for a in st.get("arr") or [] if a]
     problems = []
     if len(arr) < 2:
@@ -269,7 +269,7 @@ def cryptic():
         problems.append(f"two modes should have been chosen: {st['modes']}")
     problems += counted(st, 2, 2, "Return target permanent")
     problems += choices(st, 4, ["Return target permanent", "Draw a card"], [])
-    # Spec 0258 item 2: nothing on the stack, so the counter mode stands first, left out, with why.
+    # Nothing on the stack, so the counter mode stands first, left out, with why.
     first = (st.get("arr") or [None])[0] or {}
     if first.get("cant") != [{"at": 0, "text": "Counter target spell.", "why": "No spell to counter"}]:
         problems.append(f"the counter mode is left out in its place with why: {first.get('cant')}")
@@ -433,7 +433,7 @@ def pawprint():
     return result(problems, "five one-pawprint modes chosen, nothing offered past the budget, five drawn", found)
 
 
-# --- spec 0180: Cancel at a spell's first "Choose one" (Decision 55) -----------
+# --- Cancel at a spell's first "Choose one" (the owner's choice) -----------
 
 
 def facts(g, card_id, watcher=None):

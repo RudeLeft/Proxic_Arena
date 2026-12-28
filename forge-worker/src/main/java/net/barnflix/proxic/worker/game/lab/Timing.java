@@ -4,7 +4,7 @@ import java.io.PrintStream;
 import java.time.Instant;
 
 /**
- * TEST ONLY -- Phase 11 P11-D0, "where the time goes, end to end".
+ * TEST ONLY P11-D0, "where the time goes, end to end".
  *
  * Timing marks on the worker's side of one moment: an answer read
  * ({@code rx}), taken by the gate ({@code gate}), Forge's thread waking

@@ -9,7 +9,7 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 
 /**
- * Spec 0246 -- one folder under the data folder that a clean-up may delete
+ * One folder under the data folder that a clean-up may delete
  * from, and nothing outside it.
  *
  * Deleting by age on the owner's server is done here only, so what keeps it

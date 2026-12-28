@@ -17,7 +17,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
-// Spec 0268 (P13-01) -- talking to Scryfall as its rules allow (AGENTS CARD-002).
+// (P13-01) talking to Scryfall as its rules allow (AGENTS CARD-002).
 //
 // Every request carries an accurate User-Agent (Arena's name and version) and
 // an Accept header. Card data comes from the bulk file, never card by card.
@@ -30,7 +30,7 @@ import java.util.concurrent.TimeoutException
 // records "could not check", never "nothing new".
 //
 // The unit tests give [api] a stand-in's address so they answer the same every
-// run (a test-design choice, Decision 145); a local stack may name one too
+// run (a test-design choice; the owner's choice); a local stack may name one too
 // (PROXIC_TEST_SCRYFALL_URL) or talk to Scryfall itself.
 
 const val SCRYFALL_API = "https://api.scryfall.com"

@@ -1,4 +1,4 @@
-// Spec 0042 — the spell being cast: its cost as it is paid, its colour.
+// The spell being cast: its cost as it is paid, its colour.
 
 import { describe, expect, it } from "vitest";
 import type { Decision } from "../../match/decision";
@@ -12,7 +12,7 @@ describe("the cost under the card being cast", () => {
     expect(stillOwing(["Choose a target"])).toBeNull();
   });
 
-  it("lights each symbol once paid; generic mana one pip per point (spec 0058, item 6)", () => {
+  it("lights each symbol once paid; generic mana one pip per point", () => {
     const g = (paid: boolean) => ({ symbol: "1", paid, generic: true });
     expect(costPips("{2}{W}", null)).toEqual([g(false), g(false), { symbol: "W", paid: false }]);
     expect(costPips("{2}{W}", ["1", "W"])).toEqual([
@@ -68,6 +68,6 @@ describe("a click on an attacker or blocker", () => {
   });
 });
 
-// Spec 0068's F-0068-A (always the middle of the screen) is superseded by
+// Spec 0068's (always the middle of the screen) is superseded by
 // spec 0110: the card waits at the stack's next slot, big. Its geometry is
-// proven in stepAside.test.ts (F-0110-A).
+// proven in stepAside.test.ts.

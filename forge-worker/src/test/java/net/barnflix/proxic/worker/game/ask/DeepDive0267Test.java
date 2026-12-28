@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Spec 0267 (Phase 12 Decision 138) -- the worker's half of deep dive 8's
+ * The owner's choice: the worker's half of deep dive 8's
  * fixes: one count on a cost of several cards (item 3, A-06), the per-target
  * cost a spell's own card adds (item 5, A-07), the search's sentence not sent
  * past what is shown (item 14, B-03) and the play log's overflow line (item 8,
@@ -138,7 +138,7 @@ class DeepDive0267Test {
     }
 
     /**
-     * F-0267-W1 (item 3, A-06) -- Anurid Brushhopper's "Discard two cards": the
+     * Anurid Brushhopper's "Discard two cards": the
      * question says whose cost it is and what, and no "(1 of 2)": the window has
      * its own count ("0 of 2", from the picking sent with it).
      */
@@ -191,7 +191,7 @@ class DeepDive0267Test {
     }
 
     /**
-     * F-0267-W2 (item 5, A-07) -- the cost of each target after the first, from
+     * The cost of each target after the first, from
      * the spell's own cost rule: Fireball {1}, Officious Interrogation {W}{U},
      * a strive spell its strive cost; Lightning Bolt none.
      */
@@ -220,7 +220,7 @@ class DeepDive0267Test {
     }
 
     /**
-     * F-0267-W3 (item 14, B-03) -- a reveal past what is shown (a library
+     * A reveal past what is shown (a library
      * search) says nothing: never "and 44 more"; a short one names every card.
      */
     @Test
@@ -237,7 +237,7 @@ class DeepDive0267Test {
     }
 
     /**
-     * F-0267-W4 (item 8, B-04) -- a round past the log's limit ends on one line
+     * A round past the log's limit ends on one line
      * with no count: "Lots more happened this round, too much to list here."
      */
     @Test

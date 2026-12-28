@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
-// Spec 0196 (Phase 12 Standard 6; the approved sigil sheet's "Chosen colour,
-// type or name") -- a card that named a card keeps showing the name, on the
-// same bone "chosen" sigil as a chosen colour and type (spec 0186).
+// (the approved sigil sheet's "Chosen colour,
+// type or name") a card that named a card keeps showing the name, on the
+// same bone "chosen" sigil as a chosen colour and type.
 //
-// F-0196-A  the wire's `chosenNames`: only non-empty strings kept.
-// F-0196-B  the chosen sigil's words carry the name(s) after any colour and
+// the wire's `chosenNames`: only non-empty strings kept.
+// the chosen sigil's words carry the name(s) after any colour and
 //           type ("Chosen: Grim Lavamancer"); bone, group 5; one sigil.
-// F-0196-C  through the real snapshot path to the card's left column, with
+// through the real snapshot path to the card's left column, with
 //           its pointing note.
-// F-0196-D  the close-up's "Sigils on this card" (the mark key) lists the
+// the close-up's "Sigils on this card" (the mark key) lists the
 //           game's states with their words: the chosen name, and goaded
 //           named for the viewer ("you").
 
@@ -82,7 +82,7 @@ function snapshot(battlefield: Record<string, unknown>[]): Snapshot {
   }).board!;
 }
 
-describe("F-0196-A · the wire's chosen names", () => {
+describe("the wire's chosen names", () => {
   it("keeps the names, drops anything else", () => {
     expect(asStates({ chosenNames: ["Grim Lavamancer", 3, "", "Lightning Bolt"] })).toEqual({
       chosenNames: ["Grim Lavamancer", "Lightning Bolt"],
@@ -92,7 +92,7 @@ describe("F-0196-A · the wire's chosen names", () => {
   });
 });
 
-describe("F-0196-B · the chosen sigil says the name", () => {
+describe("the chosen sigil says the name", () => {
   it("one bone sigil, group 5, the name after colour and type", () => {
     const one = stateMarks({ chosenNames: ["Grim Lavamancer"] });
     expect(one.map((m) => [m.sigil, m.words, m.meaning])).toEqual([
@@ -120,7 +120,7 @@ describe("F-0196-B · the chosen sigil says the name", () => {
   });
 });
 
-describe("F-0196-C · from the wire to the card", () => {
+describe("from the wire to the card", () => {
   it("the snapshot's chosen name reaches the left column and its note", () => {
     const cards = tableCards(snapshot([needle]), null);
     const c = render(
@@ -133,7 +133,7 @@ describe("F-0196-C · from the wire to the card", () => {
   });
 });
 
-describe("F-0196-D · the close-up's mark key lists the game's states", () => {
+describe("the close-up's mark key lists the game's states", () => {
   const snap = snapshot([
     needle,
     {

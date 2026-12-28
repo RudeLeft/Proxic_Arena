@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0123 (P11-A2, owner 2026-11-27: "As it leaves"; P11-A3: "Close it").
+// Spec 0123 (the owner's choice: "As it leaves"; "Close it").
 //
 // A2 -- a card drawn from a library lifts off its owner's Library tile and
 // glides to the hand; the tile's number drops by one as each card leaves;
@@ -261,7 +261,7 @@ function ritesDraws() {
   return view.container;
 }
 
-describe("F-0123-A · the Library number drops as each card leaves the tile", () => {
+describe("the Library number drops as each card leaves the tile", () => {
   it("a spell's draw two: 49 while it resolves, 48 as the first lifts, 47 a beat later", () => {
     const c = ritesDraws();
     for (const t of [0, 100, RESOLVE_MS - 10]) expect(tileAt(c, LIB, t)).toEqual(["49"]);
@@ -354,7 +354,7 @@ describe("F-0123-A · the Library number drops as each card leaves the tile", ()
   });
 });
 
-describe("F-0123-B · your drawn card comes off your Library tile, face up on the way", () => {
+describe("your drawn card comes off your Library tile, face up on the way", () => {
   it("its first frame is on the Library tile, not the stack; it lands in the hand", () => {
     const c = ritesDraws();
     const el = slotOf(c, "card:30");
@@ -416,7 +416,7 @@ const bobDraws = (n: number) =>
     to: { zone: "hand", seat: 2 },
   }));
 
-describe("F-0123-C · the other player's draw: a back off their Library tile, never a face", () => {
+describe("the other player's draw: a back off their Library tile, never a face", () => {
   it("the game's unnamed draws go to their hand's new backs, the last ones", () => {
     const before = snap(1, { players: players(3, 50) });
     const after = snap(2, { players: players(5, 48), moves: bobDraws(2) });
@@ -526,7 +526,7 @@ function darkFor(container: HTMLElement, tile: string): number {
   return dark ? Number(dark.options.duration) : 0;
 }
 
-describe("F-0123-D (A3) · a pile's glow waits for the card's landing tick", () => {
+describe("(A3) · a pile's glow waits for the card's landing tick", () => {
   it("a creature that dies with a use from the graveyard: dark until its number has ticked", () => {
     const forest = card("card:1", 1, "Forest");
     const agent = card("card:107", 1, "Grave Agent");

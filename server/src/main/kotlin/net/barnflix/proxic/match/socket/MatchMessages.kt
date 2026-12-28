@@ -28,14 +28,14 @@ internal fun envelope(
     }
 
 /**
- * §6.99 — the question, as the browser sees it.
+ * The question, as the browser sees it.
  *
  * `actedForSeat` is included and `authorisedSeat` is not, which is
  * deliberate rather than an omission. The client is told WHOSE
  * decision this is, because under Mindslaver you need to know you
  * are playing somebody else's turn. It is not told who is
  * authorised, because that is the server's conclusion and the
- * client never gets to act on it (§6.38, §6.100) — this frame
+ * client never gets to act on it — this frame
  * only ever reaches the authorised user in the first place.
  */
 fun decisionMessage(request: DecisionRequest): JsonObject =
@@ -56,15 +56,15 @@ fun decisionMessage(request: DecisionRequest): JsonObject =
         }
         request.notNow?.let { put("notNow", it) }
         request.owing?.let { put("owing", it) }
-        // Spec 0097 -- why the last answer was refused, where the player acted.
+        // Why the last answer was refused, where the player acted.
         request.refused?.let { put("refused", it) }
         if (request.about.isNotEmpty()) {
             putJsonObject("about") { request.about.forEach { (key, value) -> put(key, value) } }
         }
-        // Spec 0173 (Decision 35) -- the stack entry it belongs to while that resolves.
+        // The owner's choice: the stack entry it belongs to while that resolves.
         request.resolving?.let { put("resolving", it) }
-        // Spec 0005 — a response window: the asked player's own spell or
-        // trigger is on top; their page counts down (Phase 8 Amendment 4).
+        // A response window: the asked player's own spell or
+        // trigger is on top; their page counts down.
         if (request.window) put("window", true)
         if (request.looking.isNotEmpty()) {
             putJsonArray("looking") { request.looking.forEach { add(it) } }
@@ -78,7 +78,7 @@ fun decisionMessage(request: DecisionRequest): JsonObject =
     }
 
 /**
- * P6-AG — what a search matched.
+ * What a search matched.
  *
  * `total` is how many names matched, of which `options` are the
  * best few: "and 212 more" tells the player to type more.
@@ -115,10 +115,10 @@ fun refusalMessage(
     }
 
 /**
- * §6.40 — the viewer's own state, forwarded as the worker built it.
+ * The viewer's own state, forwarded as the worker built it.
  *
  * Not rebuilt and not re-filtered. The worker removed what this
- * viewer may not see before serialising it (§6.42); re-deriving
+ * viewer may not see before serialising it; re-deriving
  * anything here would be a second opinion about visibility.
  */
 fun snapshotMessage(
@@ -126,7 +126,7 @@ fun snapshotMessage(
     sentAt: Long? = null,
 ): JsonObject =
     envelope("MATCH_SNAPSHOT") {
-        // P11-D6 (spec 0119) -- when this board was first sent to the seat
+        // When this board was first sent to the seat
         // (ms, the server's clock): kept with it, so a board resent on a
         // resume carries the time it really happened. A time, nothing else.
         sentAt?.let { put("sentAt", it) }
@@ -137,8 +137,8 @@ fun snapshotMessage(
 fun clearedMessage(): JsonObject = envelope("DECISION_CLEARED") { }
 
 /**
- * Spec 0002 — the seat being asked, or `null`: nobody, the rules engine
- * is working. A seat number, and (Phase 9 Amendment 21) a fixed word for
+ * The seat being asked, or `null`: nobody, the rules engine
+ * is working. A seat number, and a fixed word for
  * what they are doing ([doingWord]); the question itself goes only to the
  * player it is for.
  */
@@ -150,11 +150,11 @@ fun askingMessage(
     envelope("MATCH_ASKING") {
         if (seat == null) put("seat", kotlinx.serialization.json.JsonNull) else put("seat", seat)
         if (seat != null && doing != null) put("doing", doing)
-        // Spec 0173 (Decision 39) -- what everyone can see it is about ([subjectWord]).
+        // The owner's choice: what everyone can see it is about ([subjectWord]).
         if (seat != null && doing != null && subject != null) put("subject", subject)
     }
 
-/** §6.110 — the greeting, before any decision. */
+/** The greeting, before any decision. */
 fun matchHelloMessage(
     matchId: UUID,
     seat: Int,
@@ -163,9 +163,9 @@ fun matchHelloMessage(
     envelope("MATCH_HELLO") {
         put("matchId", matchId.toString())
         put("seat", seat)
-        // Spec 0047 — seat 0 is nobody's: a spectator.
+        // Seat 0 is nobody's: a spectator.
         if (seat == 0) put("spectator", true)
-        // Spec 0054 — when the page may offer "End the game": the
+        // When the page may offer "End the game": the
         // server's own setting, so the offer and the check agree.
         put("awayMinutes", away.toMinutes())
     }

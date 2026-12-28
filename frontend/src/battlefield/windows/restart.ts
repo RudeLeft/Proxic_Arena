@@ -1,5 +1,5 @@
-// Spec 0102, item 1 (owner 2026-11-17: missed Q6 + round 2 Q6 B; canvases
-// deep3-missed-1117 "Q6" A and deep3-round2-1117 "Q6" B) -- Karn Liberated
+// (owner 2026-11-17: missed Q6 + round 2 Q6 B; canvases
+// deep3-missed-1117 "Q6" A and deep3-round2-1117 "Q6" B) Karn Liberated
 // restarts the game.
 //
 //   - The other player's report window opens first ("Bob restarted the
@@ -30,13 +30,13 @@ import { paced, RETURN_MS, RIFFLE_BEAT_MS, RIFFLE_CARDS, RIFFLE_MS } from "../mo
 import { T } from "../look/lookValues";
 
 /** The window holds the sweep this long at most (round 2 Q6 B). */
-export const RESTART_HOLD_MS = 4000; // not paced: a limit (spec 0106)
+export const RESTART_HOLD_MS = 4000; // not paced: a limit
 /** Each card sets off this long after the one before (the canvas's 0.05 s)... */
 export const SWEEP_BEAT_MS = paced(T[50]);
 /** ...unless there are many: the whole sweep lands within this (spec "Speed"). */
-export const SWEEP_SPAN_MS = 1500; // not paced: a limit (spec 0106)
+export const SWEEP_SPAN_MS = 1500; // not paced: a limit
 /** Waiting for game 2's board after the moment between the games: at most this. */
-export const RESTART_WAIT_MS = 30_000; // not paced: a limit (spec 0106)
+export const RESTART_WAIT_MS = 30_000; // not paced: a limit
 
 /** The beat between cards for a sweep of [n] cards. */
 export function sweepBeat(n: number): number {

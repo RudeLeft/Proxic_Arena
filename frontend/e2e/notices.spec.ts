@@ -1,10 +1,10 @@
-// Spec 0050 — one look for every notice (F-0050-C, D, F, G, J).
+// One look for every notice (D, F, G, J).
 //
 // Invitations, requests and their endings through two real players are in
 // lobby.spec. These prove the stack itself: news fades after 8 s and waits
 // while it is pointed at; past three, the waiting ones are named on one line
-// ("Waiting: ...", spec 0257); and in a game
-// the game's own grey messages are gone (spec 0124), and a dropped
+// ("Waiting: ..."); and in a game
+// the game's own grey messages are gone, and a dropped
 // connection is the blue card. The news here
 // is the server's own message, said again by the test (routeWebSocket),
 // so no other player is needed to decline anything.
@@ -78,7 +78,7 @@ test("news fades after 8 s, waits while pointed at, and past three the waiting o
   await expect(stack.locator("[data-notice]")).toHaveCount(0, { timeout: 10_000 });
 });
 
-test("in a game, the game says nothing at the top right (spec 0124); a dropped connection is the blue card", async ({
+test("in a game, the game says nothing at the top right; a dropped connection is the blue card", async ({
   browser,
 }) => {
   test.setTimeout(300_000);
@@ -104,8 +104,8 @@ test("in a game, the game says nothing at the top right (spec 0124); a dropped c
     client = ws;
     const server = ws.connectToServer();
     server.onMessage((message) => {
-      // P11-D3: kept whole, so the board made from it below is a whole board.
-      // P11-D4: a delta too; the page is handed the whole board (it takes one
+      // Kept whole, so the board made from it below is a whole board.
+      // A delta too; the page is handed the whole board (it takes one
       // at any time), so the board this test sends meets no later delta.
       if (typeof message === "string" && /"MATCH_(SNAPSHOT|DELTA)"/.test(message)) {
         last = whole.take(message);
@@ -127,7 +127,7 @@ test("in a game, the game says nothing at the top right (spec 0124); a dropped c
     await startAMatch(host, guest, deck);
     await expect.poll(() => last !== "").toBe(true);
 
-    // Spec 0124 (owner Q4 "Remove both"): the game's own grey "GAME" notice
+    // (owner Q4 "Remove both") the game's own grey "GAME" notice
     // is gone. A board carrying a notice (as an older worker sent them) shows
     // nothing at the top right.
     const said = JSON.parse(last) as { state: { notices?: string[]; noticesTotal?: number } };

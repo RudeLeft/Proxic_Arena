@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * One Forge game, inside one worker — PHASE_06 §6.17, §6.20.
+ * One Forge game, inside one worker
  *
  * `Match.startGame` BLOCKS for the whole game. It does not return
  * until somebody has won, and every decision in between is a call
@@ -77,28 +77,28 @@ public final class GameHost {
 
     volatile Game game;
     /**
-     * Spec 0047 -- somebody is watching: the public view is built with
+     * Somebody is watching: the public view is built with
      * every round. Off until the server says so, so an unwatched game
      * builds nothing extra.
      */
     volatile boolean watched;
 
-    /** Spec 0047 -- the seat number the public view is sent as. */
+    /** The seat number the public view is sent as. */
     public static final int PUBLIC_SEAT = 0;
 
     public void setWatched(boolean on) {
         watched = on;
         if (on) {
-            // Spec 0236 (E1) -- on Forge's thread, at the question it waits on:
+            // On Forge's thread, at the question it waits on:
             // this is the reader's, and the board must not be read while it changes.
             gate().interject(boardSender::publishSnapshots);
         }
     }
 
-    /** Spec 0045 -- what caused what, for this game. */
+    /** What caused what, for this game. */
     volatile Causes causes;
     volatile Thread gameThread;
-    /** Spec 0177 (Decision 39) -- the seat still choosing attackers or blockers, or null. */
+    /** The owner's choice: the seat still choosing attackers or blockers, or null. */
     private volatile PrivateCombat.Declaring declaring;
 
     /**
@@ -118,7 +118,7 @@ public final class GameHost {
     }
 
     /**
-     * What Forge said, as seats — §6.149.
+     * What Forge said, as seats
      *
      * A SEAT, not a name. Forge identifies the winner by its
      * player's name, which in Arena is a display name and is not
@@ -127,14 +127,14 @@ public final class GameHost {
      * nothing here is inferred from life totals or a dropped
      * connection.
      *
-     * `reason` — P6-AP: FORGE's own account of an ALTERNATE win, the
+     * `reason`: FORGE's own account of an ALTERNATE win, the
      * winner's PlayerOutcome ("has won due to effect of 'Laboratory
      * Maniac'"). Carried, never composed here: a result is Forge's,
      * and so is its explanation. Null for an ordinary win, where
      * Forge's sentence ("has won because all opponents have lost")
      * tells the players nothing the result does not.
      *
-     * `lossReason` — spec 0045: why the loser lost, Forge's own
+     * `lossReason`: why the loser lost, Forge's own
      * GameLossReason by its name (Milled, LifeReachedZero, Poisoned,
      * SpellEffect...). Null for an alternate win or a concession, which
      * say so already.
@@ -209,27 +209,27 @@ public final class GameHost {
         Match match = new Match(matchRules(), registered, matchName);
         Game created = match.createGame();
         this.game = created;
-        // §6.70 — the game epoch, counted by FORGE's own event,
+        // The game epoch, counted by FORGE's own event,
         // GameEventGameRestarted, which PhaseHandler fires when Karn
         // Liberated's ultimate resolves. Nothing here decides a
         // restart happened.
         created.subscribeToEvents(new EpochCounter());
-        // Spec 0045 -- counters' origins, triggers' causes, reveals.
-        // Spec 0070, Amendment 1 -- who has seen which hand card: a new game, nobody.
+        // Counters' origins, triggers' causes, reveals.
+        // Who has seen which hand card: a new game, nobody.
         seenCards.forgetSeen();
-        // Spec 0103, item 4 -- what each player knows of its library's top: a new game, nothing.
+        // What each player knows of its library's top: a new game, nothing.
         seenCards.knownTops = new KnownTops();
         watchCauses(created);
-        // §7.61 B13 -- damage as Forge dealt it, for the board's impact
-        // and numbers (PHASE 7 AMENDMENT 4).
+        // Damage as Forge dealt it, for the board's impact
+        // and numbers.
         created.subscribeToEvents(damageWatch.new DamageLog());
-        // Phase 10 A-00 -- every card's move, where from, where to, why.
+        // Every card's move, where from, where to, why.
         created.subscribeToEvents(movesWatch.new MoveLog());
-        // Spec 0079 -- what each token copy copied, recorded as it enters.
+        // What each token copy copied, recorded as it enters.
         created.subscribeToEvents(new Copies.Listener(created));
-        // Spec 0186 -- each control change seen resolving: how long, from what.
+        // Each control change seen resolving: how long, from what.
         created.subscribeToEvents(new States.Listener(created));
-        // Spec 0064 -- the play log, written per seat from what each may see.
+        // The play log, written per seat from what each may see.
         PlayLog log = new PlayLog(created, player -> seatOf.get(player.getOriginalLobbyPlayer()));
         this.playLog = log;
         created.subscribeToEvents(log.new Listener());
@@ -244,7 +244,7 @@ public final class GameHost {
         if (!deals.isEmpty()) {
             created.subscribeToEvents(labHands.new LabDealer(deals));
         }
-        // TEST ONLY (spec 0219, Phase 12 Decision 93) -- the dice a deal
+        // TEST ONLY (the owner's choice) -- the dice a deal
         // fixed, seat 1's then seat 2's, in order; installed only when a
         // deal names one, so a real game's dice are Forge's own.
         List<LabDice.Die> labDice = new ArrayList<>();
@@ -256,7 +256,7 @@ public final class GameHost {
         if (!labDice.isEmpty()) {
             created.subscribeToEvents(labHands.new LabDiceCheck(LabDice.install(labDice)));
         }
-        // TEST ONLY (spec 0208) -- the cards whose cost the safety net takes
+        // TEST ONLY -- the cards whose cost the safety net takes
         // back, named by a deal; empty in every real game.
         java.util.Set<String> cantPay = new java.util.HashSet<>();
         deals.values().forEach(deal -> cantPay.addAll(deal.cantPayYet));
@@ -303,15 +303,15 @@ public final class GameHost {
     private final java.util.Set<String> unsupported =
             java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
 
-    // Spec 0124 (A5, owner 2026-11-27, Q4 "Remove both") -- the grey "GAME"
+    // (A5, owner 2026-11-27, Q4 "Remove both") the grey "GAME"
     // notices (P6-AM's per-seat list, GameHost#note) are gone: their last
     // line, the ante cards taken out, is a report window now
     // (TurnReports#releaseAnte). The board's `notices` stays on the wire,
-    // always empty, so the board's history lists (P11-D3) and older traces
+    // always empty, so the board's history lists and older traces
     // read the same (protocol/README.md).
 
     /**
-     * Phase 9 W-17 (Amendment 19) -- the dice rolled lately, public: who
+     * The dice rolled lately, public: who
      * rolled, with which card, how many sides, the final results. Each
      * has a number that only grows, so a page tumbles a die once per roll
      * and both players see the same one. Bounded: the last ROLLS_KEPT.
@@ -344,10 +344,10 @@ public final class GameHost {
         }
     }
 
-    /** Spec 0064 -- the play log (null before the game is made). */
+    /** The play log (null before the game is made). */
     volatile PlayLog playLog;
 
-    /** Spec 0062 -- what each payment step paid, for every seat (Payments). */
+    /** What each payment step paid, for every seat (Payments). */
     final Payments payments = new Payments();
 
     synchronized int rollsLatest() {
@@ -359,7 +359,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0062 -- [seat] paid one step of [payment] for [paidFor]: [mana],
+     * [seat] paid one step of [payment] for [paidFor]: [mana],
      * with [owing] still due. A spell still being cast (on the stack zone,
      * not yet on the stack: the page draws it face down to the others) and
      * an ability of a face-down permanent keep their cost to the payer.
@@ -369,7 +369,7 @@ public final class GameHost {
         return record(seat, payment, paidFor, owing, mana, 0);
     }
 
-    /** Spec 0183 -- step [step] of [payment] taken back; [owing] is what is due again. */
+    /** Step [step] of [payment] taken back; [owing] is what is due again. */
     public void takenBack(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
             int step) {
         record(seat, payment, paidFor, owing, java.util.List.of(), step);
@@ -392,7 +392,7 @@ public final class GameHost {
         }
         String kind = beingCast ? "cast"
                 : paidFor == null ? "ability"
-                // Spec 0203 -- an attack or block tax: its coins go with the creature.
+                // An attack or block tax: its coins go with the creature.
                 : questionFacts.payingTax(paidFor) ? "tax"
                 : paidFor.isTrigger() ? "trigger"
                 : paidFor.isSpell() ? "spell"
@@ -412,19 +412,19 @@ public final class GameHost {
         return out;
     }
 
-    /** Spec 0045 -- Forge showed this seat these cards (MatchController#reveal). */
+    /** Forge showed this seat these cards (MatchController#reveal). */
     public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
         revealed(seat, cardIds, forgeWords, null);
     }
 
     /**
-     * Spec 0057, item 7 -- the same, with who revealed them and why (a cost).
-     * Spec 0075: true when the cards are in that seat's report window (so no
+     * The same, with who revealed them and why (a cost).
+     * True when the cards are in that seat's report window (so no
      * "Looking at ..." line need repeat them).
      */
     /**
-     * Spec 0045 -- counters' origins, triggers' causes, reveals; Phase 9
-     * Amendment 12 -- who did it, and what they did: both listening to
+     * Counters' origins, triggers' causes, reveals;
+     * who did it, and what they did: both listening to
      * [created]. Start's own step; spec 0207's tests call it on a game of
      * their own.
      */
@@ -440,13 +440,13 @@ public final class GameHost {
         return revealed(seat, cardIds, forgeWords, told, false);
     }
 
-    /** Spec 0097, item 7 -- [own]: the cards are this seat's own (it revealed them). */
+    /** [own]: the cards are this seat's own (it revealed them). */
     public boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told, boolean own) {
         Causes now = causes;
         if (now != null) {
             now.revealed(seat, cardIds, forgeWords, told, own);
         }
-        // Spec 0064 -- and in that seat's play log, for that seat alone.
+        // And in that seat's play log, for that seat alone.
         PlayLog log = playLog;
         if (log != null) {
             log.shown(seat, cardIds, forgeWords);
@@ -455,7 +455,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0083 (17) -- identical replacement effects applied without a
+     * Identical replacement effects applied without a
      * question: their permanents pulse gold on the page (Causes#pulseFor).
      */
     public void sameReplaced(java.util.List<forge.game.card.Card> hosts) {
@@ -465,11 +465,11 @@ public final class GameHost {
         }
     }
 
-    /** TEST ONLY (spec 0208) -- see {@link #labCantPayYet(forge.game.card.Card)}. */
+    /** TEST ONLY -- see {@link #labCantPayYet(forge.game.card.Card)}. */
     private volatile java.util.Set<String> labCantPayYet = java.util.Set.of();
 
     /**
-     * TEST ONLY (spec 0208) -- whether a Lab or browser-test deal named
+     * TEST ONLY -- whether a Lab or browser-test deal named
      * [card] as one whose cost the safety net takes back (LabDeal
      * cantPayYet, accepted only behind spec 0098's switch). Always false in
      * a real game.
@@ -478,18 +478,18 @@ public final class GameHost {
         return card != null && !labCantPayYet.isEmpty() && labCantPayYet.contains(card.getName());
     }
 
-    /** TEST ONLY (spec 0208) -- the deal's cantPayYet names (start sets them; the unit test too). */
+    /** TEST ONLY -- the deal's cantPayYet names (start sets them; the unit test too). */
     public void labCantPayYet(java.util.Set<String> names) {
         this.labCantPayYet = java.util.Set.copyOf(names);
     }
 
-    /** Spec 0208 -- who was last told "can't do this yet", and the words; for the admin log and tests. */
+    /** Who was last told "can't do this yet", and the words; for the admin log and tests. */
     public record TakenBack(Player player, forge.game.card.Card source, String said) {
     }
 
     private volatile TakenBack lastTakenBack;
 
-    /** Spec 0208 -- the last take-back of this match, or null. */
+    /** The last take-back of this match, or null. */
     public TakenBack lastTakenBack() {
         return lastTakenBack;
     }
@@ -506,7 +506,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0208 (Phase 12 Decision 81, safety net A) -- [player]'s own
+     * The owner's choice (safety net A): [player]'s own
      * [ability] was taken back because its cost can't be paid yet: the
      * report window for that player alone, "Proxic can't do this yet:
      * [cost]. Nothing happened, and your {R} is back."
@@ -524,19 +524,19 @@ public final class GameHost {
         }
     }
 
-    /** Spec 0214 -- who was last told their card found nothing outside the game, and the words; for tests. */
+    /** Who was last told their card found nothing outside the game, and the words; for tests. */
     public record FoundNothing(Player player, forge.game.card.Card source, String said) {
     }
 
     private volatile FoundNothing lastFoundNothing;
 
-    /** Spec 0214 -- the last "found nothing" report of this match, or null. */
+    /** The last "found nothing" report of this match, or null. */
     public FoundNothing lastFoundNothing() {
         return lastFoundNothing;
     }
 
     /**
-     * Spec 0214 (Phase 12 Decision 88) -- [player]'s own [source] reached
+     * The owner's choice: [player]'s own [source] reached
      * outside the game and found nothing: the report window for that player
      * alone, "Burning Wish found nothing: this deck has no sideboard."
      */
@@ -544,7 +544,7 @@ public final class GameHost {
         if (player == null) {
             return;
         }
-        // Spec 0215 -- with a sideboard, the words say none of it fits.
+        // With a sideboard, the words say none of it fits.
         String said = ReportWords.foundNothingWords(
                 source == null ? null : source.isFaceDown() ? "Your face-down card" : source.getName(),
                 !player.getCardsIn(forge.game.zone.ZoneType.Sideboard).isEmpty());
@@ -556,7 +556,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0218 (Phase 12 Decision 92, Q6 A) -- [owner] put a sticker on
+     * The owner's choice: [owner] put a sticker on
      * [target]: the standard report window for every other player, with the
      * card, in [said] ("Pat put a size sticker on Aerialephant. It's now
      * 5/4."); the player who did it gets none (no window for the caster).
@@ -568,14 +568,14 @@ public final class GameHost {
         }
     }
 
-    /** Spec 0075 -- who did what (ActionReports), once a game has begun; null before. */
+    /** Who did what (ActionReports), once a game has begun; null before. */
     public ActionReports actions() {
         Causes now = causes;
         return now == null ? null : now.actions();
     }
 
     /**
-     * Spec 0088 (Q3 C) -- the player at [seat] closed their report window,
+     * The player at [seat] closed their report window,
      * which showed reports up to [upTo]: those are gone from their next
      * snapshots (the page hides them at once). `seat` is the server's,
      * resolved from the authenticated user. Nothing in the game changes, so
@@ -591,7 +591,7 @@ public final class GameHost {
             Integer at = seatOf.get(each.getOriginalLobbyPlayer());
             if (at != null && at == seat) {
                 reports.closed(each, upTo);
-                // Spec 0104 -- a plain reveal closes with the same message.
+                // A plain reveal closes with the same message.
                 Causes now = causes;
                 if (now != null) {
                     now.closed(seat, upTo);
@@ -602,7 +602,7 @@ public final class GameHost {
         return false;
     }
 
-    /** §6.96 — a card Forge itself says it cannot play. */
+    /** A card Forge itself says it cannot play. */
     public void noteUnsupported(String cardName) {
         unsupported.add(cardName);
     }
@@ -623,33 +623,33 @@ public final class GameHost {
         return gate;
     }
 
-    /** §7.53 — each player's stops: when they are asked, and when passed for. */
+    /** Each player's stops: when they are asked, and when passed for. */
     final PriorityStops stops = new PriorityStops();
 
     public PriorityStops stops() {
         return stops;
     }
 
-    /** Spec 0107 -- the trample splits changed with "Change split", per seat, until damage. */
+    /** The trample splits changed with "Change split", per seat, until damage. */
     private final DamagePlans plans = new DamagePlans();
 
     public DamagePlans plans() {
         return plans;
     }
 
-    /** Spec 0107 -- each "Change split" option's fight, for the question it is offered in. */
+    /** Each "Change split" option's fight, for the question it is offered in. */
     private volatile java.util.Map<String, com.google.gson.JsonObject> fights = java.util.Map.of();
 
     public void offerFights(java.util.Map<String, com.google.gson.JsonObject> byId) {
         fights = byId;
     }
 
-    /** Spec 0107 -- the fight a "Change split" option carries, or null. */
+    /** The fight a "Change split" option carries, or null. */
     public com.google.gson.JsonObject fightOf(String actionId) {
         return fights.get(actionId);
     }
 
-    /** Spec 0105 -- a spell or ability nobody can answer rests on the stack before it resolves. */
+    /** A spell or ability nobody can answer rests on the stack before it resolves. */
     final StackRests rests = new StackRests(stops::active);
 
     public StackRests rests() {
@@ -657,7 +657,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0105 -- `seat` was asked the priority question and passed: counted
+     * `seat` was asked the priority question and passed: counted
      * as Forge counts it (every player passing in succession resolves the
      * top), never rested on -- somebody was asked while it was on top.
      */
@@ -670,7 +670,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0105 -- `seat` is passed for (not asked) with something on the
+     * `seat` is passed for (not asked) with something on the
      * stack. When this pass is the one that lets the top resolve with nobody
      * asked about it, the boards say it is resting and the game thread waits
      * the rest out here, before the pass goes back to Forge. True when it
@@ -690,13 +690,13 @@ public final class GameHost {
         try {
             boardSender.publishSnapshots();
             long rested = Timing.now();
-            // Spec 0120 (G2, D10) -- held while the game is paused, then the
+            // Held while the game is paused, then the
             // whole rest again (StackRests#again), as each screen's ring.
             java.util.function.BooleanSupplier over = () -> gate.closed() || current.isGameOver();
             rests.unwake();
             gate.waitOut(rest.ms(), StackRests.again(rest.ms()), over,
                     piece -> rests.piece(piece, gate::interjectionsNow, over));
-            // P11-D0 (test only): a deliberate wait (spec 0105), not Forge deciding.
+            // (test only) a deliberate wait, not Forge deciding.
             Timing.markAt("paced", rested, "why", "rest", "dur", Timing.now() - rested);
         } finally {
             rests.show(null);
@@ -711,7 +711,7 @@ public final class GameHost {
     }
 
     /**
-     * §6.189 — how many of each KIND have been asked.
+     * How many of each KIND have been asked.
      *
      * The section is explicit that this instrumentation is what
      * localised a measured infinite loop: "Only the ratio between
@@ -723,7 +723,7 @@ public final class GameHost {
             java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
 
     /**
-     * §6.189 — "count what is declined rather than dropping it
+     * "count what is declined rather than dropping it
      * silently."
      *
      * An action that was offered, chosen, and achieved nothing.
@@ -756,7 +756,7 @@ public final class GameHost {
         this.snapshotSink = sink;
     }
 
-    /** PHASE_07 §7.56 — Forge's own game log, for the server's game record and
+    /** Forge's own game log, for the server's game record and
      *  nothing else (it can name hidden cards; no player is sent it). */
     private volatile java.util.function.Consumer<com.google.gson.JsonArray> logSink = entries -> { };
 
@@ -798,7 +798,7 @@ public final class GameHost {
     }
 
     /**
-     * PHASE_07 AMENDMENT 13 — the game moved to another step, and nobody is
+     * The game moved to another step, and nobody is
      * asked anything there (stops). Only what the step bar shows: turn,
      * step, whose turn, who holds priority -- all public, the same for
      * every seat. A whole board per step cost a full snapshot per viewer
@@ -824,7 +824,7 @@ public final class GameHost {
     }
 
     /**
-     * §6.70, §6.71 — which Forge game this is, within one match.
+     * Which Forge game this is, within one match.
      *
      * Forge restarts IN PLACE (RestartGameEffect): the same Game
      * object, and card id numbers carried over -- its own
@@ -870,16 +870,16 @@ public final class GameHost {
             if (event instanceof forge.game.event.GameEventGameRestarted restarted) {
                 int now = epoch.incrementAndGet();
                 damageWatch.lifeChanges.clear();
-                // Spec 0103, item 4 -- a restarted game's libraries are new.
+                // A restarted game's libraries are new.
                 seenCards.knownTops = new KnownTops();
                 seenCards.forgetSeen();
-                // Spec 0097, item 4 (owner) -- the other player is told, in a
+                // The owner's choice: the other player is told, in a
                 // report window with the card that did it: the board they
                 // were looking at is gone, not rearranged. Whoever restarted
                 // it knows (0086 A4's rule). No grey line.
                 ActionReports reports = actions();
                 if (reports != null) {
-                    // Spec 0102, item 1 (owner, Decided 1) -- game 1's reports
+                    // (owner, Decided 1) game 1's reports
                     // are cleared for every reader, so the RESTART window
                     // shows alone (they never gather into it).
                     reports.forgetAll();
@@ -902,7 +902,7 @@ public final class GameHost {
     volatile QuestionFacts.CostReveal costReveal;
 
     /**
-     * Spec 0177 (Decision 39) -- [seat] is choosing attackers ([blocks]
+     * The owner's choice: [seat] is choosing attackers ([blocks]
      * false) or blockers: until [declared], every other board is drawn as
      * if none were chosen yet (PrivateCombat).
      */
@@ -910,13 +910,13 @@ public final class GameHost {
         declaring = new PrivateCombat.Declaring(seat, blocks);
     }
 
-    /** Spec 0177 -- the declaration is done (accepted, or the question ended): everyone sees it. */
+    /** The declaration is done (accepted, or the question ended): everyone sees it. */
     public void declared() {
         declaring = null;
     }
 
     /**
-     * Spec 0177 -- [snapshot], for [seat], without the attackers or blockers
+     * [snapshot], for [seat], without the attackers or blockers
      * another seat is still choosing. [refused]: the declaration was sent and
      * the game refused it (menace's lone blocker): it was sent, so every seat
      * sees what was refused (spec 0125's refusal names it).
@@ -937,7 +937,7 @@ public final class GameHost {
     }
 
     /**
-     * §6.48 — the client is told about a decision it can act on.
+     * The client is told about a decision it can act on.
      *
      * Called from Forge's thread, INSIDE the blocked call. Whatever
      * the publisher does must not block for long, or the game
@@ -967,10 +967,10 @@ public final class GameHost {
             boardSender.searchable = new BoardSender.Searchable(pending.decisionId(), pending.authorisedSeat(), ids, names, folded);
         }
         decisionCounts.merge(pending.kind(), 1, Integer::sum);
-        // Spec 0105 -- somebody is asked: the top of the stack never rests now.
+        // Somebody is asked: the top of the stack never rests now.
         rests.asked(StackRests.topOf(game));
         flushGameLog();
-        // §6.48 — the state the question refers to, before it.
+        // The state the question refers to, before it.
         boardSender.publishSnapshots();
         if (questionFacts.subject == null && questionFacts.costWords != null) {
             questionFacts.offerSubject(questionFacts.costWordsFor); // a choice of a cost asked by one of the shared pickers
@@ -1030,7 +1030,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0120 (G2) -- HOLD from the server: a player's connection dropped,
+     * HOLD from the server: a player's connection dropped,
      * the game is paused. Our own waits stop (DecisionGate#waitOut); nothing
      * of the game changes. GO lets them run again.
      */
@@ -1038,13 +1038,13 @@ public final class GameHost {
         gate.hold();
     }
 
-    /** Spec 0120 -- GO from the server: the game goes on. */
+    /** GO from the server: the game goes on. */
     public void go() {
         gate.go();
     }
 
     /**
-     * Spec 0120 -- on Forge's thread, a pass Arena makes for a seat that was
+     * On Forge's thread, a pass Arena makes for a seat that was
      * not asked (MatchController): waits while the game is held first.
      */
     public void holdThePass() {
@@ -1053,7 +1053,7 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0120 (D10) -- the passed step's pause (PriorityStops#STEP_PAUSE_MS),
+     * The passed step's pause (PriorityStops#STEP_PAUSE_MS),
      * held while the game is paused and then run again in full.
      */
     public void stepPause(long ms) {

@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory
 import java.util.UUID
 import javax.sql.DataSource
 
-// Every admin action, recorded — PHASE_07 §7.67, owner decision 16:
+// Every admin action, recorded (the owner's choice):
 // who, what, to which account or room, when; in the server log and in
 // the database. The record is written AFTER the action succeeded, so
 // it never claims something that did not happen, and a failure to
@@ -24,41 +24,41 @@ enum class AdminAction {
     SIGN_OUT_EVERYWHERE,
     FORCE_CLOSE_ROOM,
 
-    // Spec 0014 — invitations.
+    // Invitations.
     INVITE_SENT,
     INVITE_RESENT,
     INVITE_CANCELLED,
     EMAIL_SETTINGS_SAVED,
     EMAIL_SETTINGS_REMOVED,
 
-    // Spec 0026 — RESET_PASSWORD above stays for the records already
+    // RESET_PASSWORD above stays for the records already
     // written; no route sets a password now.
     PASSWORD_RESET_SENT,
     EMAIL_CHANGED,
 
-    // Spec 0027 — kept for the records already written (spec 0291).
+    // Kept for the records already written.
     COMPUTER_REMOVED,
 
-    // Spec 0048 — the Belt and records tab.
+    // The Belt and records tab.
     BELT_RESET,
     PURGE,
 
-    // Spec 0041 Amendment 3 — a player renamed from the Admin page.
+    // A player renamed from the Admin page.
     DISPLAY_NAME_CHANGED,
 
-    // Spec 0056 — "Update waiting" switched on or off.
+    // "Update waiting" switched on or off.
     UPDATE_WAITING_ON,
     UPDATE_WAITING_OFF,
 
-    // Spec 0148 — Admin → Reports, "Email new reports" switched on or off.
+    // Admin → Reports, "Email new reports" switched on or off.
     REPORT_EMAILS_ON,
     REPORT_EMAILS_OFF,
 
-    // Spec 0155 Amendment 1 — Admin's Discord box. Never the bot's key.
+    // Admin's Discord box. Never the bot's key.
     DISCORD_SETTINGS_SAVED,
     DISCORD_TURNED_OFF,
 
-    // Spec 0158 — an administrator deleted somebody else's chat line. Never its words.
+    // An administrator deleted somebody else's chat line. Never its words.
     CHAT_MESSAGE_DELETED,
 }
 

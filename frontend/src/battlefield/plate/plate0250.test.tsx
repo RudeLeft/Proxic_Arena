@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0250 (Phase 12 Decision 115) -- one system for the player plate: every
+// The owner's choice: one system for the player plate: every
 // mark a row, in one order, the same in the list; at most six rows, five while
 // mana floats; a note when pointed at; the sticker sheets; floating mana on its
 // own line; nothing jumps. The real game screen, its socket replaced, handed
@@ -289,7 +289,7 @@ const EVERYTHING = plainPlayer({
 } as never);
 const CURSE = { id: "card:90", name: "Curse of Thirst", rulesText: "Deals damage." } as never;
 
-describe("F-0250-A · every mark is a row, in one order", () => {
+describe("every mark is a row, in one order", () => {
   it("counts, then titles, then rules, whatever order the game sends them in", () => {
     const all = plateMarks(facts({ player: EVERYTHING, poison: 4, prevent: 3, curses: [CURSE] }));
     expect(all.map((m) => [m.name, m.n])).toEqual([
@@ -386,7 +386,7 @@ describe("F-0250-A · every mark is a row, in one order", () => {
   });
 });
 
-describe("F-0250-B · at most six rows, five while mana floats", () => {
+describe("at most six rows, five while mana floats", () => {
   const all = plateMarks(facts({ player: EVERYTHING, poison: 4, prevent: 3, curses: [CURSE] }));
 
   it("more than fit: the ones that matter most, still in the one order, and the rest behind See all", () => {
@@ -408,12 +408,12 @@ describe("F-0250-B · at most six rows, five while mana floats", () => {
     ]);
   });
 
-  it("the plate: five rows and See all naming the rest (F-0257-A), one fewer with mana; See all opens everything", () => {
+  it("the plate: five rows and See all naming the rest, one fewer with mana; See all opens everything", () => {
     const view = render(<TestPlate player={EVERYTHING} />);
     const c = view.container;
     expect(rows(c, 1)).toHaveLength(5);
     const more = c.querySelector<HTMLElement>(".gs-mark-more")!;
-    // Spec 0257 (Decision 124): the button names every mark behind it, no count.
+    // The owner's choice: the button names every mark behind it, no count.
     expect(more.querySelector("b")!.textContent).toBe("See All");
     expect(more.querySelector("span")!.textContent).toBe(
       "Rad, Energy, Experience, Tickets, Oil counters, The Ring, Speed, Coolness, City's blessing, Dungeon, Liliana emblem, Stickers, Life can't change, More lands, No hand limit",
@@ -442,7 +442,7 @@ describe("F-0250-B · at most six rows, five while mana floats", () => {
   });
 });
 
-describe("F-0250-D · pointing at a row says what it means", () => {
+describe("pointing at a row says what it means", () => {
   it("its name, what it means and its card and how long, in the pop-out layer", () => {
     const c = open(2).container;
     send(withStates(2, [LEYLINE]));
@@ -526,7 +526,7 @@ describe("F-0250-D · pointing at a row says what it means", () => {
   });
 });
 
-describe("F-0250-J · the picture's note (Decision 117)", () => {
+describe("the picture's note", () => {
   const face = (userId: string, you = false) => {
     document.body.appendChild(document.createElement("div")).className = "gs-popouts";
     const lobby = {
@@ -561,7 +561,7 @@ describe("F-0250-J · the picture's note (Decision 117)", () => {
   });
 });
 
-describe("F-0250-E · the list: every mark explained, in the plate's order", () => {
+describe("the list: every mark explained, in the plate's order", () => {
   it("a click on a row opens it; the same marks in the same order, and Close", () => {
     const c = open(1).container;
     send(
@@ -608,7 +608,7 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
     fireEvent.keyDown(document.body, { key: "Escape" });
   });
 
-  it("pointing at the Ring shows its four lines too (spec 0253)", () => {
+  it("pointing at the Ring shows its four lines too", () => {
     document.body.appendChild(document.createElement("div")).className = "gs-popouts";
     const c = render(
       <TestPlate player={plainPlayer({ ringTempted: 1 })} side="opponent" />,
@@ -663,7 +663,7 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
   });
 });
 
-describe("F-0250-F · the Stickers row opens the sheets, to look at", () => {
+describe("the Stickers row opens the sheets, to look at", () => {
   it("for either player: the sheets, the used one marked, nothing to choose", () => {
     const c = render(
       <TestPlate
@@ -694,7 +694,7 @@ describe("F-0250-F · the Stickers row opens the sheets, to look at", () => {
   });
 });
 
-describe("F-0250-G · floating mana, on its own line", () => {
+describe("floating mana, on its own line", () => {
   it("real symbols with their counts, in WUBRG order, at the plate's inner edge", () => {
     const player = plainPlayer({ manaPool: { R: 5, U: 1 }, designations: ["monarch"] });
     const parts = (side: "viewer" | "opponent") => {
@@ -712,7 +712,7 @@ describe("F-0250-G · floating mana, on its own line", () => {
   });
 });
 
-describe("F-0250-H · nothing jumps", () => {
+describe("nothing jumps", () => {
   /** Rows as tall as they are drawn: 28 and the 4 between. */
   function heights() {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
@@ -767,7 +767,7 @@ describe("F-0250-H · nothing jumps", () => {
   });
 });
 
-describe("F-0250-I · the plate's places: plate.ts and game.css say the same", () => {
+describe("the plate's places: plate.ts and game.css say the same", () => {
   const css = withLookTokens(gameText("game.css"));
   const px = (selector: string, prop: string) => {
     const body = css.split(`\n${selector} {`)[1]!.split("}")[0]!;
@@ -789,7 +789,7 @@ describe("F-0250-I · the plate's places: plate.ts and game.css say the same", (
   });
 });
 
-describe("F-0250-C · a plate note stays on the screen, beside the plate", () => {
+describe("a plate note stays on the screen, beside the plate", () => {
   const layer = new DOMRect(0, 0, 1920, 1080);
   // The 0185 shot: the far plate's sigil sits at the very top of the screen.
   const plate = new DOMRect(1648, 32, 258, 238);
@@ -814,7 +814,7 @@ describe("F-0250-C · a plate note stays on the screen, beside the plate", () =>
   });
 });
 
-describe("F-0250-K · the turn area", () => {
+describe("the turn area", () => {
   it("a game restarted mid-turn (Karn): before turn 1 no step is on and none comes next", () => {
     const { container } = open(1);
     const line = () => container.querySelector(".gs-step-line")!.textContent;
@@ -826,7 +826,7 @@ describe("F-0250-K · the turn area", () => {
   });
 });
 
-// --- spec 0252 (Decisions 117 and 118): what the plate did not say ---------------------------
+// --- The owner's choice: what the plate did not say ---------------------------
 
 // As the worker sends them (PlayerRules0252Test.java has each with its card).
 const RULES = [
@@ -845,7 +845,7 @@ const RULES = [
 const marksOf = (states: unknown[], you = false) =>
   plateMarks(facts({ player: plainPlayer({ states: asPlayerStates(states) }), who: who({ you }) }));
 
-describe("F-0252-A · the rules on a player, a row each", () => {
+describe("the rules on a player, a row each", () => {
   it("their names, numbers, colours and notes", () => {
     expect(marksOf(RULES).map((m) => [m.name, m.n, rimOf(m.kind), ...m.lines])).toEqual([
       [
@@ -1005,7 +1005,7 @@ describe("F-0252-A · the rules on a player, a row each", () => {
   });
 });
 
-describe("F-0252-B · the combats still waiting, under the turn bar", () => {
+describe("the combats still waiting, under the turn bar", () => {
   it("said while one waits, with how many past one, then gone", () => {
     const c = open(2).container;
     const foot = () => c.querySelector(".gs-ladder-foot")!.textContent;
@@ -1019,7 +1019,7 @@ describe("F-0252-B · the combats still waiting, under the turn bar", () => {
   });
 });
 
-describe("F-0252-C · a Curse's light (Decision 118)", () => {
+describe("a Curse's light", () => {
   const curse = (id: string) => ({
     id,
     seat: 2,

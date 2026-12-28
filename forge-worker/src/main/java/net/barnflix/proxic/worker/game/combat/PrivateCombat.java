@@ -7,8 +7,8 @@ import com.google.gson.JsonObject;
 import java.util.Set;
 
 /**
- * Spec 0177 (Phase 12 Standard 4 item 5, Decision 39: "unfinished picks
- * private until sent") -- while a player is still declaring attackers (or
+ * The owner's choice ("unfinished picks
+ * private until sent"): while a player is still declaring attackers (or
  * blockers), Forge already holds each one in its combat as the player adds
  * it, and takes it out again when the player takes it back. Every other
  * board (the other player's and the public view) is drawn as if none were

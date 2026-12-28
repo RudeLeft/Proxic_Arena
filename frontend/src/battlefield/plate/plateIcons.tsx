@@ -11,11 +11,11 @@ import { ManaText } from "../card/ManaCost";
 import { T } from "../look/lookValues";
 import { type ActPicture, CoinPicture } from "./actPictures";
 
-/** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
-export const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait (spec 0106)
+/** The response window on your own spell or trigger (the owner's choice: 5 s). */
+export const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait
 
 /**
- * Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion waits face up
+ * The owner's choice: a chosen companion waits face up
  * in its owner's command zone (CR 702.139a), drawn as a small card beside the
  * plate, seen by both players. While its owner may pay {3} to put it into
  * their hand (sorcery speed, the game's own option on its id), it glows gold
@@ -74,7 +74,7 @@ export function CompanionCard({
 }
 
 /**
- * Spec 0215 (Decision 90, S2 B) -- the sides with a companion waiting beside
+ * The owner's choice: the sides with a companion waiting beside
  * their plate: the board keeps that side's column clear (companion.ts).
  */
 export function companionSides(board: Pick<Snapshot, "seat" | "companions">): CompanionSides {
@@ -84,14 +84,14 @@ export function companionSides(board: Pick<Snapshot, "seat" | "companions">): Co
   return out;
 }
 
-/** Spec 0215 -- how a companion beside a plate draws its picture and opens its close-up. */
+/** How a companion beside a plate draws its picture and opens its close-up. */
 export const CompanionContext = createContext<{
   artUrl: (art: string) => string;
   onInspect: (id: string) => void;
 }>({ artUrl: (art) => art, onInspect: () => undefined });
 
-/** Spec 0029 — the zone tiles' icons; the word is beside them. */
-/** Spec 0031 — the owner's pictures, drawn faded behind each tile's count. */
+/** The zone tiles' icons; the word is beside them. */
+/** The owner's pictures, drawn faded behind each tile's count. */
 const ZONE_ART = { library: libraryArt, graveyard: graveyardArt, exile: exileArt };
 
 function ZoneIconView({ zone }: { zone: keyof typeof ZONE_ART }) {
@@ -100,10 +100,10 @@ function ZoneIconView({ zone }: { zone: keyof typeof ZONE_ART }) {
 
 export const ZoneIcon = memo(ZoneIconView);
 
-// Spec 0034 (B2, Seal) — the act button's coin: what pressing it does, as a
-// picture. Spec 0254 (Decision 121, Canvas 52 D): the owner's pictures (actPictures.tsx).
+// (B2, Seal) the act button's coin: what pressing it does, as a
+// picture. The owner's choice: the owner's pictures (actPictures.tsx).
 
-/** Spec 0253 -- the shield is always on a blue button, the sword on an orange one. */
+/** The shield is always on a blue button, the sword on an orange one. */
 export const EMBLEM_TONE: Partial<Record<ActPicture, string>> = {
   shield: " gs-act-block",
   sword: " gs-act-attack",
@@ -136,7 +136,7 @@ function CoinView({ emblem, seconds }: { emblem: ActPicture; seconds?: number })
             style={{ animationDuration: `${RESPONSE_WINDOW_MS}ms` }}
           />
         </svg>
-        {/* Amendment 13 (item 1) -- a pause sign in the circle; the seconds
+        {/* A pause sign in the circle; the seconds
             are in the words beside it. */}
         <CoinPicture name="pause" className="gs-coin-pic gs-coin-pause" />
       </span>
@@ -149,5 +149,5 @@ function CoinView({ emblem, seconds }: { emblem: ActPicture; seconds?: number })
   );
 }
 
-/** P11-C4 -- the act button's coin, drawn again only when it changes. */
+/** The act button's coin, drawn again only when it changes. */
 export const Coin = memo(CoinView);

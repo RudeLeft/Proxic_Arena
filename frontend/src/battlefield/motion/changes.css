@@ -89,7 +89,7 @@
   }
 }
 
-/* Spec 0084 (1 A) -- a spent Treasure's coin spark (the canvas's coin): a
+/* A spent Treasure's coin spark (the canvas's coin): a
    gold coin with a spark swelling behind it, flipping as it rises. */
 .bf-fight-coin {
   position: absolute;
@@ -104,7 +104,7 @@
   );
   box-shadow: var(--shadow-fight-coin);
 }
-/* Spec 0084 (6 B) -- coming alive: the gold ring breathing out, the grey
+/* Coming alive: the gold ring breathing out, the grey
    ring closing in at the turn's end. */
 .bf-fight-alivering {
   position: absolute;
@@ -141,7 +141,7 @@
   color: var(--c-grey-78);
 }
 
-/* --- Spec 0085: protection and gained-ability marks; what a card holds ------ */
+/* --- Protection and gained-ability marks; what a card holds ------ */
 
 /* 4 A -- a held card: a picture tab on the holder's edge, in A-17's tab look
    (the canvas's), its picture in a small gold-rimmed square, then its name. */
@@ -323,7 +323,7 @@
 }
 /* Row 7 -- "prevent the next N": a pale round shield square with N; used,
    the number ticks down (each digit in its turn) and the square goes. */
-/* Spec 0193 -- the count stands dark on the tile's ivory shield. */
+/* The count stands dark on the tile's ivory shield. */
 .bf-mark-prevent .bf-prevent-n {
   font-family: var(--pa-text);
   font-variant-numeric: tabular-nums;

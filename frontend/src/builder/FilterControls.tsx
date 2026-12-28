@@ -21,7 +21,7 @@ export function Block({
   children,
 }: {
   label: string;
-  /** Spec 0292 -- what it does, for its note. */
+  /** What it does, for its note. */
   note: string;
   mode?: ReactNode;
   children: ReactNode;
@@ -145,7 +145,7 @@ export function Pips({
   picked: readonly string[];
   counts: Record<string, number> | undefined;
   widest: Record<string, number> | undefined;
-  /** A color is picked, so Colorless can't be (spec 0292). */
+  /** A color is picked, so Colorless can't be. */
   noColorless?: boolean;
   onToggle: (colour: string) => void;
 }) {

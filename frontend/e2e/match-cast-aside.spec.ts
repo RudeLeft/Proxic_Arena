@@ -1,5 +1,5 @@
-// The card being cast stays in its place; what it covers is reachable --
-// spec 0068 (owner 2026-11-09, A · Stay centred, see-through). Supersedes
+// The card being cast stays in its place; what it covers is reachable
+// (owner 2026-11-09, A · Stay centred, see-through). Supersedes
 // owner 2026-11-01 item 4 (it moved up and toward the stack whenever
 // something to click was under it). Spec 0110 (owner 2026-11-20) moved its
 // place from the middle of the window to the stack's next slot
@@ -11,7 +11,7 @@
 // covers that point, pointing there makes the big card see-through. The
 // Elf is then tapped with a REAL mouse click, through the card when it is
 // under it. Once, the window is made 2560x1440: the card is at the new
-// place (F-0068-A, B; the place as spec 0110).
+// place (B; the place as spec 0110).
 //
 // Uses the landing test deck (protocol/fixtures/landing-deck): Forests and
 // creatures, with Llanowar Elves and Elvish Mystic to pay with.
@@ -101,7 +101,7 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // Dealt (spec 0271): each seat starts with both Elves and two Forests on the
+    // Dealt: each seat starts with both Elves and two Forests on the
     // battlefield, and a Forest and Centaur Courser in hand, so whoever plays
     // first pays for the Courser with Elves on turn 1.
     const seat = {
@@ -124,7 +124,7 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        // Spec 0061: discarding to hand size is pick, then Discard.
+        // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
         if (await answerCardTray(page)) continue;
@@ -136,7 +136,7 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
         if ((await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) > 0) {
           // Settled: its rise (700 ms paced) over, polled, never waited out --
           // or the card gone already (paid at once, it flies on to the stack).
-          // Spec 0091: and any step aside (an Elf under it just tapped) over.
+          // And any step aside (an Elf under it just tapped) over.
           const gone = async () =>
             (await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) === 0;
           await expect
@@ -209,7 +209,7 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
               }
               // A real click on the Elf, through the card when it is under it:
               // at that covered point (the subject of the test), made only if
-              // the Elf is still what the mouse hits there (P11-B7).
+              // the Elf is still what the mouse hits there.
               const elfButton = page.locator(`.bf-cards button[data-object-id="${elf.id ?? ""}"]`);
               if (elf.under?.hit) await clickAt(page, { x: point[0], y: point[1] }, elfButton);
               else await realClick(page, elfButton);

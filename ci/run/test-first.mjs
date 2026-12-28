@@ -1,4 +1,4 @@
-// One path to main (spec 0280, Decision 156; docs/build-and-test/TESTING.md): every change runs
+// One path to main (the owner's choice: docs/build-and-test/TESTING.md): every change runs
 // the whole of ci.yml on GitHub, on a test branch, and main is moved to that same commit
 // only when the run is green. Main never goes red from a new change, and this PC never
 // replays GitHub's tests (the local preflight is the quick check, ci/run/preflight.mjs).
@@ -29,7 +29,7 @@
 //      moved meanwhile (a push around the line), it stops: a different commit is a different
 //      test. The test branch is deleted either way.
 //
-// The line (spec 0280 amendment 1, owner 2026-12-25, Canvas 74 section 12 option A) is kept as
+// The line (the owner's choice) is kept as
 // refs on origin outside refs/heads, which start no workflow:
 //   refs/proxic/turn                          the commit testing now. Git creates it for one
 //                                             chat only, however many ask at once.

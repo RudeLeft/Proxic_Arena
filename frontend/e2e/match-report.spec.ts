@@ -1,4 +1,4 @@
-// Bug reports and ideas — spec 0039.
+// Bug reports and ideas.
 //
 // A real game: the guest (a player, not an administrator) presses Report
 // beside the gear, writes what happened and sends it, with the game going on
@@ -97,7 +97,7 @@ test("a report from a real game reaches the administrator, with everything in it
       host.locator(".pa-report-sent").filter({ hasText: "Thanks. Your report was sent." }),
     ).toBeVisible();
     await host.getByRole("button", { name: "Close" }).click();
-    // F-0039-C (owner 2026-11-04): an idea keeps its words, picture, page
+    // The owner's choice: an idea keeps its words, picture, page
     // and version; no browser, screen or server log rides along.
     const listed = (await (await host.request.get("/api/admin/reports")).json()) as {
       reports: { number: number; summary: string }[];
@@ -108,7 +108,7 @@ test("a report from a real game reaches the administrator, with everything in it
       files: { name: string }[];
     };
     expect(Object.keys(idea.context).sort()).toEqual(["page", "version"]);
-    // Spec 0086, Amendment 2: the screen comes as a JPEG.
+    // The screen comes as a JPEG.
     expect(idea.files.map((f) => f.name)).toEqual(["screen.jpg"]);
 
     // The administrator's Reports tab: counted, listed, opened.

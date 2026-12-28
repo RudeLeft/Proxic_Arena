@@ -35,7 +35,7 @@ data class ReportListItem(
     val kind: String,
     val status: String,
     val summary: String,
-    /** Spec 0154 — who sent it: their display name, and their email where the username was. */
+    /** Who sent it: their display name, and their email where the username was. */
     val displayName: String,
     val email: String? = null,
     val createdAt: String,
@@ -48,7 +48,7 @@ data class ReportListItem(
 data class ReportsResponse(
     val reports: List<ReportListItem>,
     val newCount: Int,
-    /** Spec 0148 -- Admin's "Email new reports" switch, as the server keeps it. */
+    /** Admin's "Email new reports" switch, as the server keeps it. */
     val emailNew: Boolean = true,
 )
 
@@ -64,7 +64,7 @@ data class ReportDetail(
     val kind: String,
     val status: String,
     val summary: String,
-    /** Spec 0154 — see [ReportListItem.displayName]. */
+    /** See [ReportListItem.displayName]. */
     val displayName: String,
     val email: String? = null,
     val createdAt: String,

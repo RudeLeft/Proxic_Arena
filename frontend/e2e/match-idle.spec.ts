@@ -1,16 +1,16 @@
-// Spec 0194 -- an idle game screen draws nothing. In a real game on the real
+// An idle game screen draws nothing. In a real game on the real
 // server, once the first player is asked and nothing is moving any more:
 //
 //  - the player being asked (nothing on the stack, no attackers picked, no
 //    target to choose) runs no looping animation but the breath on the
 //    cards they can play now (the one choice they have);
 //  - the waiting player runs exactly one: the asked player's plate glow
-//    (Phase 9 W-25, spec 0095), its two layers fading into each other;
+//    , its two layers fading into each other;
 //  - on either page, no looping animation runs on anything hidden.
 //
 // A looping animation draws every frame for as long as it runs, so one left
 // on a screen nobody is acting on costs paint and GPU memory for nothing
-// (Phase 11's repaint measure, P11-C5: an idle table draws 0 layers). The
+// (Phase 11's repaint measure, an idle table draws 0 layers). The
 // approved loops that belong to a moment -- the life shield's glow while
 // you choose a player, the target pointer while a stack item has targets,
 // the flyers' flight -- are not on this screen, so none may run here.

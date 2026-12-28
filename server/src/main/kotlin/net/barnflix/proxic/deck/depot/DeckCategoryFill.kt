@@ -11,7 +11,7 @@ import java.util.UUID
 import javax.sql.DataSource
 import kotlin.concurrent.thread
 
-// The one-time fill of card categories — PHASE_07 Amendment 10.
+// The one-time fill of card categories.
 //
 // Decks imported before V011 have no LAND / CREATURE / SPELL on their
 // entries. The engine decides what is playable; the card list is for search
@@ -34,7 +34,7 @@ class DeckCategoryFill(
     private val dataSource: DataSource,
     private val resolver: CardResolver,
     private val log: Logger,
-    /** P11-E10 — decks were given their colours, which the Hall shows. */
+    /** Decks were given their colours, which the Hall shows. */
     private val filledSome: () -> Unit = {},
 ) {
     @Volatile private var stopping = false
@@ -146,7 +146,7 @@ class DeckCategoryFill(
                         val answer = answers[entry.name.lowercase()] ?: continue
                         statement.setString(1, answer.category)
                         statement.setString(2, answer.backFace)
-                        // Spec 0233 -- the card's words, for the Deck Depot.
+                        // The card's words, for the Deck Depot.
                         statement.setString(3, answer.typeLine)
                         statement.setString(4, answer.rulesText)
                         statement.setObject(5, deckId)

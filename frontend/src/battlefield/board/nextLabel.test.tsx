@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0256 item 1 (Decision 123, Canvas 55 A) -- the Next label: whose spell
+// The owner's choice: the Next label: whose spell
 // or ability resolves next and every target by name, in the room down to your
 // plate. On a real page: e2e/match-next-label.spec.ts.
 
@@ -101,7 +101,7 @@ function label(stack: StackView[]) {
 }
 const said = (el: Element | null) => [...el!.children].map((line) => line.textContent.trim());
 
-describe("spec 0256 item 1 · the Next label's words", () => {
+describe("the Next label's words", () => {
   it("names a trigger by its card and its owner, in the owner's colour", () => {
     const mine = label([item({ name: "Hero of Bladehold", kind: "trigger", seat: 1, by: "Ash" })]);
     expect(said(mine)).toEqual(["Next", "Your Hero of Bladehold's trigger"]);
@@ -111,7 +111,7 @@ describe("spec 0256 item 1 · the Next label's words", () => {
     expect(theirs!.querySelector(".gs-next-name")!.className).toContain("bf-said-theirs");
   });
 
-  it("names every target with whose it is (spec 0266 item 10), the same name once", () => {
+  it("names every target with whose it is, the same name once", () => {
     const l = label([
       item({ targets: [...at("card:1", "card:3", "card:2", "stack:2"), { player: 2 }] }),
       item({ id: "stack:2", name: "Shock", seat: 1, by: "Ash" }),
@@ -132,7 +132,7 @@ describe("spec 0256 item 1 · the Next label's words", () => {
   });
 });
 
-describe("spec 0256 item 1, spec 0258 item 4 · the Next label keeps off your plate, never gone", () => {
+describe("the Next label keeps off your plate, never gone", () => {
   const bolt = [
     item({ targets: at("card:1", "card:3", "stack:2") }),
     item({ id: "stack:2", name: "Shock", seat: 1, by: "Ash" }),

@@ -12,14 +12,14 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Presence — PHASE_05 AMENDMENTS 1 and 2.
+// Presence AMENDMENTS 1 and 2.
 //
 // Join codes are gone, so this is how somebody gets into a room: the
 // host sees who is online and clicks a name (or, spec 0016 R3, a player
 // asks the host). That makes presence a feature rather than a diagnostic.
 //
 // Everything here is in MEMORY on purpose. Presence is connection
-// state (§5.120), and owner decision D2 limits invitations to users
+// state, and owner decision D2 limits invitations to users
 // who are online, so an invitation is a message to a live connection
 // rather than a row with five states and an expiry policy.
 //
@@ -29,24 +29,24 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Someone connected, as everyone else may see them (§4.31's rule): an id
- * and a display name. Spec 0154 (HID-001): never their email, and no
+ * and a display name. (HID-001) never their email, and no
  * username (there is none); other players see display names only.
  */
 data class PresenceEntry(
     val userId: UUID,
     val displayName: String,
-    /** Spec 0006 — the avatar's name ("avatar-07"), or null for the default. */
+    /** The avatar's name ("avatar-07"), or null for the default. */
     val avatar: String? = null,
-    /** Spec 0009 — since when every connection of theirs has been idle; null while active. */
+    /** Since when every connection of theirs has been idle; null while active. */
     val awaySince: String? = null,
-    /** Spec 0009 — their latest session activity, for "last seen" while offline. */
+    /** Their latest session activity, for "last seen" while offline. */
     val lastSeenAt: String? = null,
 )
 
 /**
  * A live connection. The hub writes to it through [offer] and nothing else.
  *
- * Spec 0236 -- as a game's connection does (spec 0119, SendQueue): each has its
+ * As a game's connection does (SendQueue): each has its
  * own queue, emptied in order into [outgoing], so a page that stops reading
  * holds up nobody else's lobby. One that falls far behind is told to [behind]
  * (the socket closes it, and its page comes back to a fresh lobby).
@@ -77,7 +77,7 @@ class LobbyConnection(
     /** The connection is gone: what is still queued is never sent. */
     fun stop() = queue.stop()
 
-    /** Spec 0009 — when this tab went idle, as its page reported; null while active. */
+    /** When this tab went idle, as its page reported; null while active. */
     @Volatile var awaySince: Instant? = null
 }
 
@@ -92,7 +92,7 @@ class LobbyHub(
 ) : Presence {
     private val connections = ConcurrentHashMap<UUID, MutableSet<LobbyConnection>>()
 
-    /** Spec 0054 -- since when each player has been offline: idle rooms, "End the game". */
+    /** Since when each player has been offline: idle rooms, "End the game". */
     val offline = OfflineClock(clock, ::isOnline)
 
     // --- connections --------------------------------------------------
@@ -102,7 +102,7 @@ class LobbyHub(
      * visible.
      *
      * The distinction matters: a second browser tab is the same
-     * person (§5.6), so it must not announce a new arrival to
+     * person, so it must not announce a new arrival to
      * everybody.
      */
     fun register(connection: LobbyConnection): Boolean {
@@ -141,7 +141,7 @@ class LobbyHub(
     }
 
     /**
-     * §5.92 — is this player actually here?
+     * Is this player actually here?
      *
      * The same map presence is drawn from, deliberately: a room
      * that refuses to prepare because somebody is offline, and a
@@ -157,7 +157,7 @@ class LobbyHub(
 
     /**
      * The presence entry for a connected user, or null if they are not;
-     * it says whether they are away (spec 0009).
+     * it says whether they are away.
      */
     fun entryFor(userId: UUID): PresenceEntry? {
         val set = connections[userId]?.toList().orEmpty()
@@ -238,7 +238,7 @@ class PresenceTurns {
 }
 
 /**
- * Spec 0009 — away only when EVERY connection is: a second tab in use
+ * Away only when EVERY connection is: a second tab in use
  * means the player is here. Away since the last of them went idle.
  */
 private fun List<LobbyConnection>.awaySince(): Instant? {
@@ -247,7 +247,7 @@ private fun List<LobbyConnection>.awaySince(): Instant? {
 }
 
 /**
- * Spec 0054 -- since when each player has had no lobby connection at all.
+ * Since when each player has had no lobby connection at all.
  * Somebody not seen since the server started counts from the start, so a
  * room whose host never came back after a restart still closes.
  */

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0125, item 1 (F-0125-B) -- a lone block refused because the attacker
+// A lone block refused because the attacker
 // has menace (owner 2026-11-27, "At the refusal"): the attacker's menace
 // square pops with the combat squares' pulse, on both screens, once per
 // board; the block stays where the defender put it; reduce motion, no pop.
 // Then item 2's creature half: the prevent-the-next-N square ticks as its
-// blow lands in combat (F-0125-F), one look for part of a spell hit stopped
-// (F-0125-G), and the tick from a count whose board was never drawn.
+// blow lands in combat, one look for part of a spell hit stopped
+// , and the tick from a count whose board was never drawn.
 // The real Board, handed one board and then the next, as the game screen
 // hands them; and fromSnapshot, from the snapshots the worker sends.
 
@@ -163,7 +163,7 @@ const pulses = (el: Element | null) =>
       JSON.stringify(c.frames) === JSON.stringify(whyPulseFrames()),
   );
 
-describe("F-0125-B · the menace square pops at the refusal", () => {
+describe("the menace square pops at the refusal", () => {
   for (const viewerSeat of [1, 2]) {
     it(`pops once on the attacker, the lone block standing (seat ${viewerSeat}'s screen)`, () => {
       const view = render(draw([brute(), bears()], { viewerSeat }));
@@ -264,7 +264,7 @@ const row = (id: string, seat: number, name: string, extra: Record<string, unkno
   ...extra,
 });
 
-describe("F-0125-F · a creature's prevent-the-next-N square ticks as its blow lands, in combat", () => {
+describe("a creature's prevent-the-next-N square ticks as its blow lands, in combat", () => {
   it("Bob's 3/3 blocked by Alice's shielded Bears: 3 holds until the blow on the fight clock", () => {
     // The page's clock held still, as the fight clock is here (its stub never
     // advances): the square is timed from when it was drawn, so a slow test
@@ -312,7 +312,7 @@ describe("F-0125-F · a creature's prevent-the-next-N square ticks as its blow l
   });
 });
 
-describe("F-0125-G · one look: part of a spell hit stopped, on a creature as on a player", () => {
+describe("one look: part of a spell hit stopped, on a creature as on a player", () => {
   const fightMarks = (c: HTMLElement, kind: string, of: string) =>
     [...c.querySelectorAll<HTMLElement>(`[data-fight="${kind}"]`)].filter(
       (m) => m.dataset["of"] === of,
@@ -380,7 +380,7 @@ describe("F-0125-G · one look: part of a spell hit stopped, on a creature as on
   });
 });
 
-describe("F-0125-H · a creature's square ticks from what was left, even when that board was never drawn", () => {
+describe("a creature's square ticks from what was left, even when that board was never drawn", () => {
   it("fromSnapshot: a hit it stopped with no earlier board showing the count: 3 -> 0", () => {
     const after = snap(1, 30, {
       battlefield: [row("card:12", 1, "Grizzly Bears")],

@@ -54,7 +54,7 @@ class GuessingTest {
             dataRoot = "build/test-guessing",
             // The test engine is not HTTPS, so a Secure cookie would be
             // dropped and every test here would fail for the wrong
-            // reason. Production keeps it on (§3.23).
+            // reason. Production keeps it on.
             secureCookies = false,
             databasePasswordValue = container!!.password,
             databaseUserValue = container!!.username,

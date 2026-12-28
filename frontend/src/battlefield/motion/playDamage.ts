@@ -99,7 +99,7 @@ export function playDamage({
   } | null>;
 }) {
   wave.current = { key: damage.key };
-  // Spec 0239 (G11) -- the first board drawn (a refresh, a spectator joining)
+  // The first board drawn (a refresh, a spectator joining)
   // carries moments already seen: noted as played, never played again. So the
   // life changes, sizes, survivors and refused block below.
   if (!previous.current) return;
@@ -126,16 +126,16 @@ export function playDamage({
           at: standOf,
           life: lifeOf,
           lifeR: LIFE_R * g.height,
-          // Spec 0077: an infect hit lands on the Poison row.
+          // An infect hit lands on the Poison row.
           poison: (seat) => poisonPoint(ref.current, seat, lifeOf(seat)),
           poisonR: (POISON_R * g.height) / 900,
           viewerSeat,
         });
-  // Spec 0084: a fight or bite spell's fight starts once the spell's
+  // A fight or bite spell's fight starts once the spell's
   // spark has reached the fighters (it resolved on this board).
   const hold = damage.fight ? Math.max(holdLeft(), RESOLVE_MS) : holdLeft();
   if (plan && ref.current && typeof ref.current.animate === "function") {
-    // Spec 0080 (Q4b F1): the blow bounces off an indestructible card's
+    // (Q4b F1) the blow bounces off an indestructible card's
     // dome -- it is knocked, but never flashes red as if it were hurt.
     for (const [id, how] of survive?.survived ?? [])
       if (how === "indestructible")
@@ -156,7 +156,7 @@ export function playDamage({
     const p = positions.get(ref.object) ?? before?.at.get(ref.object);
     return p ? centreOf(p.box, p.origin) : null;
   };
-  // Spec 0077: a player's damage is shown on their shield by the life
+  // A player's damage is shown on their shield by the life
   // changes (the Impact look, on its own clock), not as a burst.
   const told = new Set(
     (life?.changes ?? [])
@@ -172,7 +172,7 @@ export function playDamage({
   }
   const added: Effect[] = [];
   const cracks: FightMark[] = [];
-  // Spec 0083 (13 B) -- 0077's timing: a hit lands when the resolving
+  // 0077's timing: a hit lands when the resolving
   // spell's spark reaches it (RESOLVE_MS after it starts), as the life
   // shield's crack does; at once with no spark, and after any fights.
   const stackNow = new Set((stack ?? []).map((s) => s.id));
@@ -182,9 +182,9 @@ export function playDamage({
     for (const t of s.targets) sparked.add(refKey(t));
   }
   const landsAt = (k: string) => Math.max(hold, sparked.has(k) ? RESOLVE_MS : 0);
-  // Spec 0080 (Q5 A) -- damage a prevention stopped (Pyroclasm on a
+  // Damage a prevention stopped (Pyroclasm on a
   // creature with protection from red): the pale shield, a grey "0".
-  // Spec 0101 -- fully up 0.15 s before the blow, which is when the
+  // Fully up 0.15 s before the blow, which is when the
   // spell's spark lands; a shield counter's hit is the silver shield
   // (row 3); protection's squares pulse (row 5); "prevent the next N"
   // ticks its square down (row 7, CardBadges).
@@ -192,7 +192,7 @@ export function playDamage({
   for (const hit of damage.hits) {
     if (!hit.prevented || hit.amount > 0) continue;
     const k = refKey(hit.target);
-    // Spec 0125, item 2 (one look, owner) -- part of a hit stopped (Lava
+    // (one look, owner) part of a hit stopped (Lava
     // Axe's 5 into "prevent the next 3", on a player or a creature): the
     // rest's red −N and the badge's tick say it; no pale shield. All of it
     // stopped keeps the pale shield and the grey 0.
@@ -255,7 +255,7 @@ export function playDamage({
     lastLanding = Math.max(lastLanding, lands);
     landed.set(k, lands);
     if (lived(k)) continue;
-    // Spec 0083 (13 B, owner) -- one hit look: a spell or ability hitting
+    // The owner's choice: one hit look: a spell or ability hitting
     // anything cracks it -- on a creature exactly as on a life shield
     // (0077's crack, its red flash and shake, its timing). Combat still
     // slashes (A-13, above). The old orange starburst is gone.

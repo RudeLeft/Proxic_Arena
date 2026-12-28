@@ -1,12 +1,12 @@
-// Spec 0220 (Phase 12 Decision 95 S4 A, Canvas 40; closes Canvas 12
-// sub-question 5b) -- a card or token with no picture shows its words in the
+// The owner's choice (closes Canvas 12
+// sub-question 5b): a card or token with no picture shows its words in the
 // picture's place: its rules text as the game sent it (`rulesText`, Forge's
 // own current text, sent only for a card the server put no picture on), line
 // by line, with every mana symbol drawn as its picture (ManaText). The words
 // are the card's own, never changed (UI-011); a card with a picture never
 // gets them (the server keeps them off it).
 //
-// Spec 0227 (Phase 12 Decision 98 S5 A, Canvas 41) -- on the table (`fit`)
+// The owner's choice: on the table (`fit`)
 // the words keep their size and, when the window can't hold them all, end
 // in "…" after the last whole word that fits: no line is cut part way down
 // and nothing goes missing without a sign. The close-up shows them all.
@@ -14,7 +14,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ManaText } from "./ManaCost";
 
-/** Spec 0227 -- what the cut words end with (UI-011: "…", never three dots). */
+/** What the cut words end with (UI-011: "…", never three dots). */
 export const CUT_MARK = " …";
 
 /** The words of [lines] kept to [keep] of them, the last kept line ending in the cut mark. */
@@ -43,7 +43,7 @@ export function cutLines(lines: readonly string[], keep: number | null): string[
 export function RulesWords(props: {
   text: string;
   className?: string;
-  /** Spec 0227 -- on the table: cut to the window with "…" (else every word). */
+  /** On the table: cut to the window with "…" (else every word). */
   fit?: boolean;
 }) {
   // A new text is measured afresh.

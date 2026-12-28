@@ -1,4 +1,4 @@
-"""Card actions told in the report window -- spec 0075 (owner 2026-11-12).
+"""Card actions told in the report window (owner 2026-11-12).
 
     python -I scripts/lab/check-card-actions.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -8,32 +8,32 @@ sentence naming who did it, in that reader's words), who is sent none, and
 that no grey notice repeats it (no "Cycled: ...", no "Bob chose white", no
 "... the flip", no "You rolled 4", no "There are no cards in ...").
 
-  unsummon  F-0075-A, as spec 0109 item 7 changed it: Bob's Unsummon on
+  unsummon  , as spec 0109 item 7 changed it: Bob's Unsummon on
             Alice's Grizzly Bears: its arrow and the Bears flying home told
             it, so neither seat is sent a window (it was Alice's "Bob
             returned your Grizzly Bears to your hand."; what keeps a bounce
             window is scripts/lab/check-quiet-reports.py)
-  bounce    F-0075-A, as spec 0109 changed it: the other way round --
+  bounce    , as spec 0109 changed it: the other way round --
             Alice's Unsummon on Bob's Bears: no window for either seat
-  cycle     F-0075-B: Bob cycles Forgotten Cave: Alice reads "Bob cycled
+  cycle     Bob cycles Forgotten Cave: Alice reads "Bob cycled
             Forgotten Cave and drew a card.", the Cave a picture
             "-> graveyard", the card he drew never named; Bob is sent
             nothing; no "Cycled" notice for anyone
-  color     F-0075-C: Bob's Voice of All: Alice reads "Bob chose <colour>."
+  color     Bob's Voice of All: Alice reads "Bob chose <colour>."
             with the colour as a picture (marks: color); Bob nothing
-  coin      F-0075-C: Bob's Stitch in Time: Alice reads "Bob flipped a coin
+  coin      Bob's Stitch in Time: Alice reads "Bob flipped a coin
             and won." or "... and lost." with a coin picture (marks: coin) and Stitch in Time face up;
             Bob reads "You flipped a coin and ..." (owner 2026-11-12: a flip is
             luck, not a choice, so the flipper is told too)
-  die       F-0075-C: Bob's Goblin Tutor rolls a die: both boards carry the
+  die       Bob's Goblin Tutor rolls a die: both boards carry the
             roll (the tumbling die); no grey line repeats it, and no report
             window is made of the roll
-  duress    F-0075-D: Alice has played out her hand (Ornithopters); Bob's
+  duress    Alice has played out her hand (Ornithopters); Bob's
             Duress on her empty hand: no "There are no cards in ..." line
             for anyone; the look is a report window for both -- Alice "Bob
             looked at your hand. It has no cards.", Bob (there was nothing
             to choose) "You looked at Alice's hand. It has no cards."
-  mana      F-0092-B (spec 0092): Bob casts Birds of Paradise with Jungle
+  mana      Bob casts Birds of Paradise with Jungle
             Hollow ({B} or {G}), then Putrid Leech ({B}{G}) with two of
             Jungle Hollow, Dismal Backwater ({U} or {B}) and the Birds (any
             colour). Forge announces each colour to Alice; none is a window
@@ -41,21 +41,21 @@ that no grey notice repeats it (no "Cycled: ...", no "Bob chose white", no
             resolve, or the scenario proves nothing. (Voice of All's colour,
             still a window, is "color" above.)
 
-Spec 0097 (owner 2026-11-16) -- fewer windows for the player who acted,
+The owner's choice: fewer windows for the player who acted,
 grey notices made windows:
 
-  counter   F-0097-E, as spec 0109 item 7 changed it: Alice's Counterspell
+  counter   , as spec 0109 item 7 changed it: Alice's Counterspell
             on Bob's Grizzly Bears: the arrow and the spell to his
             graveyard told it, so neither seat is sent a window (it was
             Bob's "Alice countered your Grizzly Bears.")
-  mill      F-0097-E: Alice's Thought Scour on Bob: Bob reads "You milled
+  mill      Alice's Thought Scour on Bob: Bob reads "You milled
             two cards."; Alice is sent nothing
-  unpaid    F-0097-C: Bob's Lightning Rift triggers when he cycles with his
+  unpaid    Bob's Lightning Rift triggers when he cycles with his
             last land: he can't pay {1}. Both read the fizzle window --
             Alice "Bob's Lightning Rift did nothing: they couldn't pay {1}.",
             Bob "Your Lightning Rift did nothing: you couldn't pay {1}." --
             and no grey "... so it was skipped." line
-  reveal    F-0097-E: Bob's Armored Kincaller enters and he reveals a
+  reveal    Bob's Armored Kincaller enters and he reveals a
             Dinosaur from his hand (a plain reveal, shown to every player):
             the reveal tray is Alice's; Bob is shown no tray of his own
             reveal (Goblin Ringleader's was already the other player's
@@ -81,7 +81,7 @@ ONLY = [a for a in sys.argv[3:] if a != TRACES]
 
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3, "top": ["Forest"] * 3}
-# Grey lines the report window replaces (spec 0075): none may reach a page.
+# Grey lines the report window replaces: none may reach a page.
 GREY = re.compile(r"^(Cycled|.*\bchose\b|.*\bpicked\b|.*\bthe flip\b|.*\brolled\b|There are no cards in |Looking at "
                   r"|.*so it was skipped|.*cannot be named)",
                   re.IGNORECASE)
@@ -98,13 +98,13 @@ SCENARIOS = {
                   decks={1: BEARS, 2: [("Island", 30), ("Unsummon", 30)]},
                   deal={1: BEARS_DEAL, 2: {"hand": ["Island"] * 4 + ["Unsummon"] * 3, "top": ["Island"] * 3}},
                   ready=lambda g: bool(g.mine(1, name="Grizzly Bears")), target="Grizzly Bears",
-                  # Spec 0109, item 7: no window (was seat 1's "Bob returned your ...").
+                  # No window (was seat 1's "Bob returned your ...").
                   said={}, silent=[1, 2]),
     "bounce": S(actor=1, card="Unsummon", lands=1,
                 decks={2: BEARS, 1: [("Island", 30), ("Unsummon", 30)]},
                 deal={2: BEARS_DEAL, 1: {"hand": ["Island"] * 4 + ["Unsummon"] * 3, "top": ["Island"] * 3}},
                 ready=lambda g: bool(g.mine(2, name="Grizzly Bears")), target="Grizzly Bears",
-                # Spec 0109, item 7: no window (was seat 2's "Alice returned your ...").
+                # No window (was seat 2's "Alice returned your ...").
                 said={}, silent=[1, 2]),
     "cycle": S(actor=2, card="Forgotten Cave", lands=1, cycle=True,
                decks={1: BEARS, 2: [("Mountain", 30), ("Forgotten Cave", 30)]},
@@ -154,7 +154,7 @@ SCENARIOS = {
                  ready=lambda g: any(e.get("name") == "Grizzly Bears"
                                      for e in (g.state.get(1) or {}).get("stack") or []),
                  target="Grizzly Bears",
-                 # Spec 0109, item 7: no window (was seat 2's "Alice countered your Grizzly Bears.").
+                 # No window (was seat 2's "Alice countered your Grizzly Bears.").
                  said={}, silent=[1, 2]),
     "mill": S(actor=1, card="Thought Scour", lands=1,
               decks={2: BEARS, 1: [("Island", 30), ("Thought Scour", 30)]},
@@ -200,7 +200,7 @@ def run(name):
                 return game.play_land(f) or game.option(f, name="Grizzly Bears", zone="hand", land=False) \
                     or game.option(f, name="Ornithopter", zone="hand", land=False)
             if sc.get("rift"):
-                # Spec 0097 -- Lightning Rift on the table, then cycle Caves
+                # Lightning Rift on the table, then cycle Caves
                 # (declining to pay while he could): the cycle with the last
                 # untapped land leaves the {1} unpayable.
                 lands = game.untapped_lands(actor)
@@ -267,7 +267,7 @@ def run(name):
             for r in s.get("rolls") or []:
                 if r not in st["rolls"][seat]:
                     st["rolls"][seat].append(r)
-            # Spec 0097 -- the reveal tray each seat was shown.
+            # The reveal tray each seat was shown.
             t = s.get("reveal")
             if t and t.get("key") not in st["trays"][seat]:
                 st["trays"][seat].append(t.get("key"))
@@ -322,7 +322,7 @@ def main():
                         problems.append(f"{name}: the card Bob drew was named to seat {seat}: {c.get('name')}")
         if sc.get("resolved") and not g.mine(sc["actor"], name=sc["resolved"]):
             problems.append(f"{name}: {sc['resolved']} never reached the battlefield: nothing was paid for")
-        # Spec 0097, item 7 -- a plain reveal: the other player's tray only.
+        # A plain reveal: the other player's tray only.
         for seat, want in (sc.get("tray") or {}).items():
             got = bool(st["trays"][seat]) or (want and any(a.get("said") for a in seen[seat]))
             if got != want:

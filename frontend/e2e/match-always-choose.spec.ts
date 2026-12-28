@@ -1,5 +1,5 @@
 // You always choose: Appetite for Brains with ONE card that fits, in a real
-// game -- spec 0104 (F-0104-I), AGENTS TEST-012.
+// game -- spec 0104, AGENTS TEST-012.
 //
 // 1. The host casts Appetite for Brains at the guest, whose hand holds one
 //    card of mana value 4 or more (Hill Giant). The host's tray shows the
@@ -18,7 +18,7 @@
 //    asked which half all the same (owner 2026-11-19) and really clicks it.
 //
 // Waits on states (the tray there, the window there, the turn number
-// changed), never on an animation frame. Dealt (spec 0098). The deck is
+// changed), never on an animation frame. Dealt. The deck is
 // protocol/fixtures/always-choose-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/always-choose-deck-2.zip" protocol/fixtures/always-choose-deck
@@ -176,7 +176,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
           );
           // The guest's side, while the host chooses (HID-005): no tray, its own line.
           const guestTrays = await guest.locator(".gs-win.gs-tray, .gs-win-tile").count();
-          // Spec 0255: the server's words in full are the act button's note; its line is
+          // The server's words in full are the act button's note; its line is
           // "Making a choice" where they are too long for it.
           const waitingNote = async () =>
             (await matchPanel(guest)
@@ -450,7 +450,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
     expect(tray!["rows"], "the seven-card hand sits in one row").toBe(1);
     expect(clicked, "the host really clicked Hill Giant").toBe(true);
     expect(hostSaid, "the caster gets no window for it").toEqual([]);
-    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    // The owner's choice: who and the card on the WHO line, the sentence without the name.
     expect(told?.said, "the guest's window").toMatch(/\S+ · Appetite for Brains/);
     expect(told?.said, "the guest's window").toMatch(/Exiled your Hill Giant\./);
     expect(toldLater, "the guest's window is still there after the next turn begins").toBe(true);

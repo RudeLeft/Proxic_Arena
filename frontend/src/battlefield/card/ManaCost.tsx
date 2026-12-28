@@ -6,7 +6,7 @@
 // actually take right now when Forge has said so (a reduction or a tax), the
 // printed cost otherwise. The symbol pictures are the Proxic Deck Builder's
 // (assets/mana), copied, not drawn here; each is a file of its own
-// (manaPictures.ts, P11-E6).
+// (manaPictures.ts).
 
 import { sameProps } from "../board/sameProps";
 import { memo } from "react";
@@ -54,7 +54,7 @@ function ManaCostView({
   style,
 }: {
   cost: string;
-  /** Lower or higher than printed, right now: a higher cost carries a red edge (spec 0058). */
+  /** Lower or higher than printed, right now: a higher cost carries a red edge. */
   change?: "down" | "up" | null;
   style?: CSSProperties;
 }) {
@@ -62,7 +62,7 @@ function ManaCostView({
   if (symbols.length === 0) return null;
   return (
     <span
-      // Spec 0058, item 2: no ring for a lower cost; a higher one (Thalia's tax) keeps its red edge.
+      // No ring for a lower cost; a higher one (Thalia's tax) keeps its red edge.
       className={`bf-cost${change === "up" ? " bf-cost-up" : ""}`}
       style={style}
     >

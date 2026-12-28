@@ -14,7 +14,7 @@ import net.barnflix.proxic.match.records.GameRecords
 // that file.
 
 /**
- * §5.124-§5.126, spec 0054 — idle rooms close. Not housekeeping: nothing
+ * §5.124-§5.126, idle rooms close. Not housekeeping: nothing
  * else closes a room, so without it they stay forever. Split out of
  * Application.kt's databaseRoutes at detekt's limits.
  */
@@ -23,9 +23,9 @@ internal fun Route.startRoomMaintenance(
     database: Database,
     lobby: net.barnflix.proxic.lobby.LobbyService,
     presence: net.barnflix.proxic.room.Presence,
-    /** Spec 0146 — rooms with no game close 10 minutes into an update hold. */
+    /** Rooms with no game close 10 minutes into an update hold. */
     hold: UpdateWaiting? = null,
-    /** Whether a game is being played on this server now: its files stay (spec 0246). */
+    /** Whether a game is being played on this server now: its files stay. */
     played: (java.util.UUID) -> Boolean,
 ) {
     net.barnflix.proxic.room.RoomTimeouts.active = config.roomTimeouts
@@ -41,8 +41,8 @@ internal fun Route.startRoomMaintenance(
             // owning a second scheduled executor.
             alsoSweep = {
                 lobby.sweep()
-                // §7.56 — game records are kept for a bounded time; spec
-                // 0246: and each game's engine log as long, after them.
+                // Game records are kept for a bounded time;
+                // and each game's engine log as long, after them.
                 sweepGameFiles(config.gameRecords(), application.log, played)
             },
             updateCloses = { roomId, now -> hold?.roomClosesAt(roomId, now) },
@@ -54,7 +54,7 @@ internal fun Route.startRoomMaintenance(
 }
 
 /**
- * §7.56, spec 0246 -- the hourly clean-up's games: records past their keep
+ * The hourly clean-up's games: records past their keep
  * date, then the engine logs of the same age. Each on its own: one that
  * fails is logged and tried again in an hour, and stops nothing else.
  */
@@ -73,8 +73,8 @@ internal fun sweepGameFiles(
 }
 
 /**
- * PHASE_05 §5.50, §5.51 — a deck deleted or a share revoked reaches whoever
- * is sitting in a lobby with it selected; P11-E10 — and a deck the Hall
+ * A deck deleted or a share revoked reaches whoever
+ * is sitting in a lobby with it selected; and a deck the Hall
  * shows (its icon, its deletion) drops the kept Hall.
  */
 internal fun deckAccessFor(

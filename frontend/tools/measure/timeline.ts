@@ -164,7 +164,7 @@ const ms = (us: number) => us / 1000;
 /** Result messages: what a page shows as the outcome of a step (not receipts). */
 const RESULT = new Set([
   "MATCH_SNAPSHOT",
-  // P11-D4: a board sent as what changed (the server's `out` still says MATCH_SNAPSHOT;
+  // A board sent as what changed (the server's `out` still says MATCH_SNAPSHOT;
   // the messageId joins them).
   "MATCH_DELTA",
   "DECISION_REQUEST",

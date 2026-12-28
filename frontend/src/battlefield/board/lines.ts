@@ -1,9 +1,9 @@
-// One line of cards: how it closes up when it is full (the overflow ladder, spec 0040).
+// One line of cards: how it closes up when it is full (the overflow ladder).
 
 import { TAPPED_ORIGIN, TAPPED_TILT } from "./sizes";
 import type { Geometry } from "./layoutTypes";
 
-// --- the overflow ladder (spec 0040) -----------------------------------------
+// --- the overflow ladder -----------------------------------------
 
 /**
  * How far a tilted card reaches past its upright box, left and right,
@@ -32,12 +32,12 @@ export interface LinePlan {
   /** How wide the line's cards are drawn, tilt included, from the first's left. */
   used: number;
   /**
-   * Spec 0093 -- the share that sizes the side, when not `showing`: a land
+   * The share that sizes the side, when not `showing`: a land
    * row's untapped places (its tapped group may close up further).
    */
   fit?: number;
   /**
-   * Spec 0256 (item 2) -- the least share its untapped places show, the first
+   * The least share its untapped places show, the first
    * tapped one's step among them: how far the tapped group closes up is left out.
    */
   open?: number;
@@ -45,13 +45,13 @@ export interface LinePlan {
 
 /**
  * Lay one line's slots from x0 to x1 at scale s: one reference pitch apart
- * plus the tilt room a tapped card needs (PHASE 7 AMENDMENT 3: while a line
+ * plus the tilt room a tapped card needs (while a line
  * has room, a tapped card overlaps nothing); past the line's width every
  * gap squeezes by one factor, so cards overlap evenly -- except the step
  * after a card with tabs, which keeps that card and its tabs whole (spec
  * 0085 4 A), the others squeezing further. Creature and front lines are
- * centred on the table (`centred`); the rest stand right-aligned (spec
- * 0150); lands are laid by planLandLine (spec 0093).
+ * centred on the table (`centred`); the rest stand right-aligned
+ * ; lands are laid by planLandLine.
  */
 export function planLine(
   tapped: readonly boolean[],
@@ -60,9 +60,9 @@ export function planLine(
   s: number,
   g: Geometry,
   centred: boolean,
-  /** Phase 10 A-17: each slot's tab room at full size, in pixels. */
+  /** Each slot's tab room at full size, in pixels. */
   extra: readonly number[] = [],
-  /** Phase 10 A-12: room before each slot (half its blockers' row), at full size. */
+  /** Room before each slot (half its blockers' row), at full size. */
   pre: readonly number[] = [],
 ): LinePlan {
   const n = tapped.length;
@@ -133,14 +133,14 @@ export function planLine(
 }
 
 /**
- * Spec 0059 item 10 -- the gap between the two kinds sharing a line, in
+ * The gap between the two kinds sharing a line, in
  * reference pitches at the line's size (the canvas's half a card's step).
  */
 export const SHARE_GAP = 0.5;
 /**
- * Spec 0059 item 10 -- two kinds sharing one line: the line's own kind from
+ * Two kinds sharing one line: the line's own kind from
  * its left end, the other permanents from its right end, with SHARE_GAP
- * between (spec 0150: the creatures' last row and the noncreatures' overflow,
+ * between (the creatures' last row and the noncreatures' overflow,
  * planRegionSide). Each kind keeps to its
  * own stretch of the line; when the two would meet, both squeeze, each by
  * about the same share, so no card of one ever lies on a card of the other.
@@ -187,7 +187,7 @@ interface LinePart {
 }
 
 /**
- * Specs 0163 and 0164 (owner 2026-12-07) -- a front line shared with what
+ * The owner's choice: a front line shared with what
  * stands at its right end in combat, so no land moves for it: `right`'s parts
  * from left to right (spec 0164's creatures that stay home, then spec 0163's
  * noncreatures), the last ending at the line's right end, SHARE_GAP between

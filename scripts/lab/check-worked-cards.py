@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9 (Decision 8) -- the 24 cards the mapper could not place, worked through by hand.
+"""The owner's choice: the 24 cards the mapper could not place, worked through by hand.
 
     python -I -X utf8 scripts/lab/check-worked-cards.py <worker.jar> <res> [trace.jsonl]     (CI's Lab list: worked-cards)
     python -I -X utf8 scripts/lab/check-worked-cards.py --defects <worker.jar> <res> [trace.jsonl]
@@ -252,7 +252,7 @@ def vote(seat, pick, *choices):
 
 
 def extra(seat, n):
-    """One extra vote is a yes or no (spec 0243)."""
+    """One extra vote is a yes or no."""
     return ("ask", seat, "confirmAction", "Vote again" if n else "No", offered("No", "Vote again"))
 
 
@@ -341,7 +341,7 @@ def open_now(game, seat):
 
 
 def held(game, frame):
-    """Spec 0242: while Alice searches for Bob, Bob is told so, and Alice is not."""
+    """While Alice searches for Bob, Bob is told so, and Alice is not."""
     p = agent_sees(game, frame)
     if p:
         return p
@@ -351,7 +351,7 @@ def held(game, frame):
 
 
 def searched_for(ending, cards=()):
-    """Spec 0242: the search is over. Bob is told once what came of it, with the cards; "controls you" is gone."""
+    """The search is over. Bob is told once what came of it, with the cards; "controls you" is gone."""
     def check(game):
         mine = [x for x in open_now(game, 2) if x.startswith((FOR_YOU, HELD))]
         if mine != [FOR_YOU + ending]:
@@ -584,7 +584,7 @@ DASH = dict(battlefield=["Rainbow Dash", CROW, CROW, CROW, CROW], fill="Plains")
 
 
 def cool(percent):
-    """Spec 0242: Alice's coolness as both players are sent it, absent at 0; Bob has none."""
+    """Alice's coolness as both players are sent it, absent at 0; Bob has none."""
     def check(game):
         for viewer in (1, 2):
             got = {p["seat"]: p.get("coolness") for p in game.state[viewer]["players"]}

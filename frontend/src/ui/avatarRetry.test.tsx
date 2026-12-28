@@ -11,9 +11,9 @@ import {
   avatarUrl,
 } from "./avatars";
 
-// Spec 0060 F-0060-A: a picture that fails once shows by itself when the
+// A picture that fails once shows by itself when the
 // server answers again, without a reload; the grey outline shows meanwhile
-// (spec 0151: the outline, never the no-avatar picture), never a broken icon.
+// (the outline, never the no-avatar picture), never a broken icon.
 
 /** Stands in for the browser's background loader, which jsdom never runs. */
 class FakeImage {
@@ -26,9 +26,9 @@ class FakeImage {
   }
 }
 
-/** Spec 0151 -- the stand-in while a picture waits: the grey outline. */
+/** The stand-in while a picture waits: the grey outline. */
 const DEFAULT = LOADING_AVATAR;
-/** Spec 0151 -- the picture of a player with no avatar: the owner's face. */
+/** The picture of a player with no avatar: the owner's face. */
 const NO_AVATAR = avatarUrl(null);
 // A picture fetched over the network (not inlined into the page).
 const NAME = AVATARS.find((name) => !avatarUrl(name).startsWith("data:")) ?? "avatar-01";
@@ -131,7 +131,7 @@ describe("Avatar that fails to load", () => {
     }
   });
 
-  it("spec 0151: the no-avatar picture, a file, waits behind the outline and comes back like any other", () => {
+  it("the no-avatar picture, a file, waits behind the outline and comes back like any other", () => {
     const { container } = render(<Avatar avatar={null} size={40} />);
     expect(picture(container).getAttribute("src")).toBe(NO_AVATAR);
     fireEvent.error(picture(container));
@@ -145,7 +145,7 @@ describe("Avatar that fails to load", () => {
   });
 });
 
-describe("spec 0151: no avatar against a picture still loading", () => {
+describe("no avatar against a picture still loading", () => {
   it("a player with no avatar, or a name this build does not know, shows the no-avatar picture", () => {
     expect(NO_AVATAR).toMatch(/no-avatar.*\.webp|^data:image\/webp/);
     expect(avatarUrl(undefined)).toBe(NO_AVATAR);

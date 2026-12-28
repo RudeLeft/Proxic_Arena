@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0200 -- cards exiled face down and given back to their owner's hand
+ * Cards exiled face down and given back to their owner's hand
  * (Bottled Cloister, Necropotence, Memory Jar ...) stay hidden from the other
  * player as they come back: in the play log and in the report window. Played
  * on Forge's own game and zone moves, in Forge's own order: the card is moved
@@ -179,7 +179,7 @@ class FaceDownReturn0200Test {
         // So the card was not public as it left: Bob's report shows a back.
         assertFalse(ReportReader.returnedInSight(ZoneType.Exile, movedFaceDown.get(0)),
                 "a face-down exiled card was public as it came back");
-        // Unchanged: face-up exile and the graveyard were public (spec 0074, Amendment 1).
+        // Unchanged: face-up exile and the graveyard were public.
         assertTrue(ReportReader.returnedInSight(ZoneType.Exile, false));
         assertTrue(ReportReader.returnedInSight(ZoneType.Graveyard, false));
     }

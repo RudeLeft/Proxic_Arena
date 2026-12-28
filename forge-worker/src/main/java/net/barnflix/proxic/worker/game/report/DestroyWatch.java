@@ -1,7 +1,7 @@
 package net.barnflix.proxic.worker.game.report;
 
 /**
- * Spec 0129 -- which card leaving the battlefield Forge DESTROYED, read from
+ * Which card leaving the battlefield Forge DESTROYED, read from
  * Forge's own events.
  *
  * Up to forge-2.0.15 Forge marked the card itself ({@code

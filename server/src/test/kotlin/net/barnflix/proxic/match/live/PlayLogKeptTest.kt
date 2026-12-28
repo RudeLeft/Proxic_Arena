@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0064 — the play log, kept per seat for the match and sent back to
+ * The play log, kept per seat for the match and sent back to
  * that seat's own user on (re)connect, never to anybody else (HID-001,
  * HID-003: both seats asserted); and its cards wear pictures only for the
  * seat whose line names them.
@@ -124,7 +124,7 @@ class PlayLogKeptTest {
     }
 
     /**
-     * Spec 0067 (F-0067-E) — the public view keeps its own log, the
+     * The public view keeps its own log, the
      * spectators': sent whole to a spectator who arrives, never mixed with
      * a seat's (Bob's own draw by name stays Bob's).
      */

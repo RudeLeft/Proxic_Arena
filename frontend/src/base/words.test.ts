@@ -13,8 +13,8 @@ import {
   withArticle,
 } from "./words";
 
-// Spec 0113 -- the page's one number-word helper and one mana-words helper.
-describe("numbers in sentences (spec 0113)", () => {
+// The page's one number-word helper and one mana-words helper.
+describe("numbers in sentences", () => {
   it('spec 0232: says every count in digits, "one" for one thing', () => {
     expect(numberWord(0)).toBe("0");
     expect(numberWord(1)).toBe("one");

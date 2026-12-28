@@ -14,9 +14,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Spec 0232 (Phase 12 Decision 101 S3c, S3d) -- one date and time style, the
+// (Phase 12 Decision 101 S3c, S3d) one date and time style, the
 // same on every computer: "Dec 17", "Sun, Dec 20", "4:07 PM".
-describe("the game's one date style (spec 0232)", () => {
+describe("the game's one date style", () => {
   const now = new Date(2026, 11, 18, 9, 0);
 
   it("writes month first, short, the year only when it is not this year", () => {
@@ -47,7 +47,7 @@ describe("the game's one date style (spec 0232)", () => {
     expect(gameTime("not a date")).toBe("");
   });
 
-  it("is what every page calls, with no page keeping its own name for it (spec 0267 B-17)", () => {
+  it("is what every page calls, with no page keeping its own name for it", () => {
     const here = join(dirname(fileURLToPath(import.meta.url)), "..");
     const own = readdirSync(here, { recursive: true, encoding: "utf8" })
       .map((n) => n.replace(/\\/g, "/"))
@@ -80,7 +80,7 @@ describe("the game's one date style (spec 0232)", () => {
       if (/toLocale(?:Date|Time)String\(|\.toLocaleString\(\s*(?:\[\]|undefined)/.test(text))
         offenders.push(file);
     }
-    // Spec 0244: the report's log too ("4:07:32 PM").
+    // The report's log too ("4:07:32 PM").
     expect(offenders).toEqual([]);
   });
 });

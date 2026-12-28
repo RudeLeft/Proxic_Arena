@@ -54,12 +54,12 @@ import kotlin.test.assertTrue
 /**
  * A deck package with card pictures, sent to the Deck Depot over HTTP, with
  * a real PostgreSQL and a real Forge worker. Until spec 0291 the Windows
- * Deck Builder sent these through its own routes (spec 0022).
+ * Deck Builder sent these through its own routes.
  *
  * The package is built here (basics and Lightning Bolt, with generated
  * pictures) rather than taken from the real export, which is gitignored:
  * this test proves the import, so it must run on CI (ci/tests/expected-skips.txt).
- * Since spec 0165 the pictures are [TestWebp]'s, which the real `dwebp`
+ * The pictures are [TestWebp]'s, which the real `dwebp`
  * reads (CI installs it; this PC skips the class anyway, with no worker).
  */
 class DeckPackageApiTest {
@@ -111,10 +111,10 @@ class DeckPackageApiTest {
 
     // --- a legal package, taken apart so a test can change one piece ---
 
-    /** A solid-colour card-shaped WebP, distinct per colour (spec 0165: the only kind taken). */
+    /** A solid-colour card-shaped WebP, distinct per colour (the only kind taken). */
     private fun picture(rgb: Int): ByteArray = TestWebp.solid(60, 84, rgb)
 
-    /** A solid-colour card-shaped PNG, as Deck Builders before 1.4.8 sent (spec 0165: refused). */
+    /** A solid-colour card-shaped PNG, as Deck Builders before 1.4.8 sent (refused). */
     private fun pngPicture(rgb: Int): ByteArray {
         val image = BufferedImage(60, 84, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until 60) for (y in 0 until 84) image.setRGB(x, y, rgb)
@@ -212,7 +212,7 @@ class DeckPackageApiTest {
     private suspend fun ApplicationTestBuilder.names(who: Signed): String =
         client.get("/api/decks") { header(HttpHeaders.Cookie, who.cookies) }.bodyAsText()
 
-    /** S1, S2, F-0022-F: a send lands in the sender's Deck Depot; a taken name or the same package is refused. */
+    /** A send lands in the sender's Deck Depot; a taken name or the same package is refused. */
     @Test
     fun `a sent deck lands in the Deck Depot, and a taken name asks for another`() =
         testApplication {
@@ -240,7 +240,7 @@ class DeckPackageApiTest {
             assertTrue(names(pat).contains("$deckName 2"))
         }
 
-    /** F-0022-E: pictures already held need not be sent; pictures somebody else holds must be. */
+    /** Pictures already held need not be sent; pictures somebody else holds must be. */
     @Test
     fun `a picture already in your decks is not sent again, and another player's is not yours`() =
         testApplication {
@@ -269,7 +269,7 @@ class DeckPackageApiTest {
             assertEquals(0, accepted.entriesWithoutArt, "every card has its picture without sending one")
         }
 
-    /** F-0022-A: a token line is a picture, never a card: not resolved, not counted. */
+    /** A token line is a picture, never a card: not resolved, not counted. */
     @Test
     fun `a token card travels as a picture and shows on the deck's page`() =
         testApplication {
@@ -301,7 +301,7 @@ class DeckPackageApiTest {
             assertEquals(HttpStatusCode.OK, picture.status, "a deck's token picture is its picture too")
         }
 
-    /** A solid-colour JPEG, as Deck Builders 1.4.0 to 1.4.8 sent (art crops to 1.4.8; spec 0165: refused). */
+    /** A solid-colour JPEG, as Deck Builders 1.4.0 to 1.4.8 sent (art crops to 1.4.8; refused). */
     private fun jpegPicture(rgb: Int): ByteArray {
         val image = BufferedImage(60, 84, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until 60) for (y in 0 until 84) image.setRGB(x, y, rgb)
@@ -309,7 +309,7 @@ class DeckPackageApiTest {
     }
 
     /**
-     * Spec 0051, F-0051-A and F-0051-C: a 100-card deck of pictures and art
+     * A 100-card deck of pictures and art
      * crops (WebP since spec 0165; JPEG when written) is accepted; its crops count as pictures the sender holds, so
      * a re-send may name them instead; 101 cards are refused.
      */
@@ -358,7 +358,7 @@ class DeckPackageApiTest {
         }
 
     /**
-     * Spec 0052, F-0052-A: a deck page hands out each picture's one address,
+     * A deck page hands out each picture's one address,
      * which any signed-in player may load and a stranger may not; the
      * browser may keep it a year, and nothing in between may keep it.
      */
@@ -391,7 +391,7 @@ class DeckPackageApiTest {
         }
 
     /**
-     * Spec 0053, F-0053-A and F-0053-C: a package may bring a picture of one
+     * A package may bring a picture of one
      * printing (`Mountain [DD1-60]`); each deck line wears its own printing's
      * picture, or the name's when it brought none, and no printing picture is
      * mistaken for a back face. Its art crop is kept by the printing too.
@@ -419,7 +419,7 @@ class DeckPackageApiTest {
             val sent = send(pat, zip(entries))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
-            // P11-B3: this test failed once under load (1 of 692, a bare AssertionFailedError
+            // This test failed once under load (1 of 692, a bare AssertionFailedError
             // in this test, no message kept). Every assertion now says which it
             // is, and Forge's check is asserted first: each printing resolved, so a failure
             // below is about the pictures, not about a card checker that did not answer.
@@ -482,7 +482,7 @@ class DeckPackageApiTest {
         }
 
     /**
-     * Spec 0161, F-0161-C, end to end: a deck with a WebP art crop (as Deck
+     * Spec 0161, , end to end: a deck with a WebP art crop (as Deck
      * Builder 1.4.9 sends) is accepted; the crop is kept as it came and
      * answers at its address as `image/webp`, as does each card picture.
      * Needs the real WebP tools (CI installs them; the Docker image has them).
@@ -526,7 +526,7 @@ class DeckPackageApiTest {
         }
 
     /**
-     * Spec 0165, F-0165-A end to end, through the Deck Builder's own route: a
+     * Spec 0165, end to end, through the Deck Builder's own route: a
      * deck from Deck Builder 1.4.8 (WebP card pictures, a JPEG art crop) or
      * older (PNG pictures), or one naming such pictures in `pictures.json`,
      * is refused whole, 422, with the one sentence and no list of problems --

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spec 0243 (Phase 12 Decision 106, S3 C; CR 601.2b, 601.2h, 602.2b) -- a cost
+ * The owner's choice (CR 601.2b, 601.2h, 602.2b): a cost
  * is one move: the player answers every question first, then every part is
  * paid, so backing out at any question has paid nothing.
  *

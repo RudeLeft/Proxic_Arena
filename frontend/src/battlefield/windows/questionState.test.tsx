@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0131 -- useQuestionState: state kept with the question it was set
+// useQuestionState: state kept with the question it was set
 // for. Under another question it reads empty from that question's first
 // render; a question gone (answered, or set aside while the table catches
 // up) drops it, so the same question shown again starts afresh; and a set

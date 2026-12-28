@@ -18,7 +18,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * The Mechanics Lab artwork — P6-AS "assets map".
+ * The Mechanics Lab artwork "assets map".
  *
  * Every one of the corpus's 275 images read as a card-sized picture,
  * every deck entry matched to one by the importer's own rule
@@ -31,7 +31,7 @@ import kotlin.test.assertTrue
  * Local only: the images are Wizards artwork and never committed
  * (AGENTS GIT-001). Declared in ci/tests/expected-skips.txt.
  *
- * Spec 0165: the corpus stays PNG (it is read-only test input), and Arena
+ * The corpus stays PNG (it is read-only test input), and Arena
  * takes WebP pictures only, so this no longer stores them through
  * [ArtStore] (that would claim the importer accepts them; it refuses them).
  * It checks each PNG opens at a card's size and is addressed by its own

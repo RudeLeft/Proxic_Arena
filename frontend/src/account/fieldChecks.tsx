@@ -1,4 +1,4 @@
-// Every box says whether it's right — spec 0041 (owner 2026-10-30).
+// Every box says whether it's right (owner 2026-10-30).
 //
 // A new player could not make an account: Create account stayed grey and
 // nothing said why. Now each box on the account, reset and Account pages
@@ -44,7 +44,7 @@ export function passwordMissing(password: string, again: string): string[] {
       ),
     );
   else if (!passwordOk(password)) missing.push("a password that isn't only spaces");
-  // Spec 0154: the second box is "Confirm password", and so is its reminder.
+  // The second box is "Confirm password", and so is its reminder.
   if (again.length === 0) missing.push("confirm password");
   else if (!againOk(password, again)) missing.push("the second password to match the first");
   return missing;

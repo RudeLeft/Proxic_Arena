@@ -1,6 +1,6 @@
-// Soulbond pair marks, in a real game -- spec 0111 (F-0111-E), AGENTS TEST-012.
+// Soulbond pair marks, in a real game -- spec 0111, AGENTS TEST-012.
 //
-// Dealt (spec 0098): the host (Alice) holds Plains, Islands, Elder Cathar and
+// Dealt: the host (Alice) holds Plains, Islands, Elder Cathar and
 // Tandem Lookout; the guest (Bob) only lands.
 //
 // 1. The host REALLY clicks Elder Cathar in hand and pays with real clicks
@@ -73,7 +73,7 @@ const seenOn = (page: Page) =>
       out.ids[name] = b.dataset.objectId ?? "";
       out.marks[name] = !!b.querySelector('[data-mark="paired"]:not([data-leaving="true"])');
       out.lifted[name] = b.dataset.lifted === "true";
-      // Spec 0178: each sigil's own note (what pointing at it says).
+      // Each sigil's own note (what pointing at it says).
       out.words[name] = [...b.querySelectorAll<HTMLElement>(".bf-badges .bf-badge-at")]
         .filter((a) => !a.querySelector('[data-leaving="true"]'))
         .map((a) => a.dataset.note ?? "")
@@ -327,7 +327,7 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
       }),
       "Tandem Lookout takes a real right-click",
     ).toBe(true);
-    // Spec 0187: the pair is the close-up's own "Paired" section, one line
+    // The pair is the close-up's own "Paired" section, one line
     // (the partner's picture, "Paired with Elder Cathar" and what it gives
     // while paired); the old "Paired with" facts row is gone.
     const paired = host

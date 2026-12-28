@@ -1,4 +1,4 @@
-// /dev/catalog -- spec 0198 (Phase 12 Decisions 66 and 68, Canvas 22): the
+// /dev/catalog (the owner's choice): the
 // component catalog. Every on-screen piece of the battlefield, drawn by the
 // game's own components fed made-up cards, one long page with the ten
 // families' index pinned on the left. Each family and entry has its own

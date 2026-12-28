@@ -156,8 +156,8 @@ export function tableItems({
       crowded.add(row);
   }
 
-  // Spec 0059 item 9, spec 0063 -- what each unblocked attacker attacks (a
-  // blocked one hits its blockers, spec 0037): its words, and its line on
+  // What each unblocked attacker attacks (a
+  // blocked one hits its blockers): its words, and its line on
   // pointing. Every attacker answers pointing, blocked ones too.
   const blockedIds = new Set((combat?.blocks ?? []).map((b) => b.attacker));
   const aims = new Map<string, TargetRef>();
@@ -166,7 +166,7 @@ export function tableItems({
     attacks.set(a.id, a.target);
     if (!blockedIds.has(a.id)) aims.set(a.id, a.target);
   }
-  // Spec 0063 (R2) -- what is attacked glows; brighter while an attacker
+  // What is attacked glows; brighter while an attacker
   // aimed at it is pointed at, and the pointed blocked attacker's
   // blockers light up blue.
   const leadOf = new Map<string, string>();
@@ -184,7 +184,7 @@ export function tableItems({
   }
   for (const slot of result.slots) {
     const lead = byId.get(slot.ids[0]!)!;
-    // Spec 0079 (owner) -- a held spot: the place of a permanent gone while
+    // The owner's choice: a held spot: the place of a permanent gone while
     // a spell still aims at it. A dashed outline with its name faint inside;
     // nothing to click, nothing slides into it.
     if (lead.held) {
@@ -219,14 +219,14 @@ export function tableItems({
     const attacker = slot.ids.map((id) => attacks.get(id)).find((t) => t !== undefined);
     const glows = slot.ids.some((id) => attacked.has(id));
     const leadAct = act(slot.ids);
-    // Spec 0096 -- everything this card's drawing is made from; the same as
+    // Everything this card's drawing is made from; the same as
     // last update, it is the same drawing (and React skips it).
     const key: TableCardKey = {
       lead,
       attached,
       row: slot.row,
       blocks: slot.faces ?? lead.blocks,
-      // Spec 0073 -- a card cast onto its twins counts once its flight has
+      // A card cast onto its twins counts once its flight has
       // landed on the pile, never before.
       count,
       shownCount:
@@ -270,9 +270,9 @@ export function tableItems({
   for (const card of hand) {
     const rest = result.boxes.get(card.id);
     if (!rest) continue;
-    // Spec 0094 -- pointed at, it only rises a little; the reading card
+    // Pointed at, it only rises a little; the reading card
     // above the fan shows the whole card (ReadingCard, below).
-    // Spec 0174 (E0 0.4) -- the hand card being shown as the big casting
+    // (E0 0.4) the hand card being shown as the big casting
     // card neither rises nor has a reading card: it is drawn once, there.
     const zoomed = card.id !== castFromHand && (pointed === card.id || liftHand === card.id);
     const key: HandCardKey = {
@@ -301,7 +301,7 @@ export function tableItems({
     );
   }
 
-  // Spec 0031 — the opponent's hand: backs, and any card shown to you.
+  // The opponent's hand: backs, and any card shown to you.
   // Clicking it opens the shown cards, as the plate's Hand tile did.
   opponentHand.forEach((card, i) => {
     const rest = result.boxes.get(card.id);

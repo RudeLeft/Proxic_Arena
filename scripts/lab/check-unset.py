@@ -1,8 +1,8 @@
-"""Un-set questions: the answer is what happens. PHASE_08 P8-I, Amendment 1.
+"""Un-set questions: the answer is what happens.
 
     python -I scripts/lab/check-unset.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
-Phase 8 Amendment 1 (owner, 2026-10-23): every Un-set question is built.
+The owner's choice: every Un-set question is built.
 Each scenario is its own small game (Mechanics Lab, Layer B):
 
   sector      Space Beleren ("space sculptor"): each creature is assigned a
@@ -148,8 +148,8 @@ def sector():
 
 def contraption(crank):
     """Wrench-Rigger assembles a Contraption from seat 1's contraption deck
-    -- fifteen Goblin Slingshots, put there by card type (Phase 8
-    Amendment 3) -- onto a sprocket (chooseSprocket): 3, the LAST. The
+    -- fifteen Goblin Slingshots, put there by card type
+    -- onto a sprocket (chooseSprocket): 3, the LAST. The
     crank question then comes on a turn whose sprocket is 3
     (chooseContraptionsToCrank). Cranked: creatures get +2/+0. Not: no
     bonus."""
@@ -204,7 +204,7 @@ def contraption(crank):
         return "inconclusive", "a Contraption was never assembled and then offered for cranking", found
     problems = []
     seat, labels, prompt, crank_next = st["sprocket"][0]
-    # Phase 9 W-17: the window is told which sprocket cranks next turn, and
+    # The window is told which sprocket cranks next turn, and
     # the choices say so in plain words (no "--").
     said_next = [m.group(1) for l in labels for m in [re.match(r"Sprocket (\d)\b.*cranks next turn", l)] if m]
     if crank_next is None or said_next != [str(crank_next)] or any("--" in l for l in labels):
@@ -228,5 +228,5 @@ SCENARIOS = {"sector": sector, "crank-yes": lambda: contraption(True), "crank-no
 
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)
