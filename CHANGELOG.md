@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.147.0 — 2026-12-28
+
+- **Saving a deck:** if the server can't accept a deck list, the Deck Builder now says so and keeps your last saved version, instead of quietly trying again and again.
+- **A defeated player's life shield** no longer flickers brighter for a moment when they were still the target of a card on the stack.
+- **For whoever runs the server:** every log line now carries the full date and time zone, and can't be tricked into showing a made-up line; a refused administrator action is now written to the log; and some behind-the-scenes security settings were tightened. Nothing to do, and no setting changes.
+
 ## 1.146.0 — 2026-12-28
 
 - **Choosing targets:** a second token in the same pile can be chosen. Before, the second click took the first one back.
