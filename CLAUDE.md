@@ -30,6 +30,8 @@ COMPLETE** — accepted by the owner 2026-12-26, version 1.138.0, in
 is LOCKED and ACTIVE** since 2026-12-26 (Decision 175):
 `PHASE_15_FULL_AUDIT_LOCKED.md`. See AGENTS.md "Current work". Who applies each Magic rule, and the proof, is
 `docs/game/RULES_COVERAGE.md`.
+Before calling any change finished, read down "Before a change is
+finished" in `docs/development/CODE_MAP.md` (AGENTS PHASE-005).
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any
 production code — it carries the architectural facts Phase 0A
 established.

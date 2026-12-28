@@ -239,4 +239,15 @@ class HiddenIdsTest {
         assertTrue(alice.getAsJsonArray("stack").get(0).getAsJsonObject().get("description").getAsString()
                 .contains("(30)"));
     }
+
+    @Test
+    void aPlayersNameIsNeverTakenForACard() {
+        // Bob is called "card:8", the number of a card in Alice's hand.
+        JsonObject bob = JsonParser.parseString("""
+                {"players": [{"name": "card:8", "seat": 2}], "stack": [{"source": "card:8"}]}
+                """).getAsJsonObject();
+        HiddenIds.strip(bob, HiddenIds.hiddenZones(ZONES, 2));
+        assertEquals("card:8", bob.getAsJsonArray("players").get(0).getAsJsonObject().get("name").getAsString());
+        assertFalse(bob.getAsJsonArray("stack").get(0).getAsJsonObject().has("source"), "the card itself is hidden");
+    }
 }

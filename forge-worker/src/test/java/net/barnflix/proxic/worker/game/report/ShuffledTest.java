@@ -127,4 +127,26 @@ class ShuffledTest {
         assertEquals("Bob shuffled Lightning Bolt into their library.", ReportWords.returnedWords("Bob",
                 List.of(new ReportWords.Went("Lightning Bolt", ReportWords.SHUFFLED + "into their library", false))));
     }
+
+    /** Field of Ruin with its target gone: nobody searched, so nobody is told of a search. */
+    @Test
+    void anAbilityThatDidNothingHasNoReport() {
+        newGame();
+        java.util.concurrent.atomic.AtomicLong keys = new java.util.concurrent.atomic.AtomicLong();
+        ActionReports reports = new ActionReports(game, keys);
+        game.subscribeToEvents(reports.new Listener());
+        Card field = put("Field of Ruin", alice, ZoneType.Battlefield);
+        Card target = put("Mutavault", bob, ZoneType.Battlefield);
+        forge.game.spellability.SpellAbility ruin = field.getSpellAbilities().stream()
+                .filter(sa -> !sa.isManaAbility() && sa.usesTargeting()).findFirst().orElseThrow();
+        ruin.setActivatingPlayer(alice);
+        ruin.getTargets().add(target);
+        game.getStack().add(ruin);
+        game.getAction().moveToGraveyard(target, null, null);
+        game.getStack().resolveStack();
+        for (Player reader : List.of(alice, bob)) {
+            assertEquals(null, reports.reportReader.reportFor(reader, id -> true,
+                    c -> new com.google.gson.JsonObject(), p -> p == alice ? 1 : 2));
+        }
+    }
 }

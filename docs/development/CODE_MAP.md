@@ -35,3 +35,21 @@ canvas first. In order:
 4. **Hidden cards:** check who may see what the question names (`docs/game/MATCH_STATE_VISIBILITY.md`).
 5. **Proof:** a Mechanics Lab game in `scripts/lab`, a browser test, a row in `docs/register/RULES_FIDELITY.md`, and
    `docs/game/RULES_COVERAGE.md` if Arena ever answers by itself.
+
+## Before a change is finished
+
+Read down this list for every change. A small one passes it in a minute.
+
+1. **Its place.** It stands in the folder of the page, part or tool it belongs to, by the rules at the top of this page.
+2. **One job.** A new file or class does one thing, and the change holds nothing it did not need. If a large file grew,
+   the commit says why.
+3. **Nothing twice.** You searched for a helper or rule that already does it. What the change replaces is gone: the old
+   path, its tests, its styles and any stopgap.
+4. **Nothing else moved.** The tests of what you touched pass, and a fault has a test that fails without the fix. Anything
+   a player will notice was the owner's choice.
+5. **The guide.** The guide that describes it says how it is now, in the same commit (AGENTS "Document map" names it).
+   Finished work leaves `ROADMAP.md`.
+6. **Safety.** If it touches who may do or see something, a library, a setting or the release, check that part again:
+   `docs/architecture/AUTHORIZATION.md` for people, `docs/game/MATCH_STATE_VISIBILITY.md` for cards,
+   `docs/operations/SOFTWARE_INDEX.md` for libraries. Write a weakness in the owner's private notes, never in the
+   repository.

@@ -114,7 +114,7 @@ you were asked to do, stop and say so.
 | `docs/development/SCREEN_STANDARDS.md` | The approved standards (1 to 7): binding on the game screen and the pages. |
 | `docs/build-and-test/TESTING.md` | The testing standard: rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
 | `docs/development/CAPITALS.md` | The capitals standard: what has its main words capitalized, what only its first (UI-022). |
-| `docs/development/CODE_MAP.md` | Where new code goes, and the few traps in moving it. |
+| `docs/development/CODE_MAP.md` | Where new code goes, the few traps in moving it, and the list to read before a change is finished (PHASE-005). |
 | `docs/development/FONTS.md` | The font standard: two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
@@ -271,6 +271,10 @@ keeps its number and its substance.)*
   before any mode with more than two players is offered. A deferred
   question with a trigger is engineering; without one it is a bug with a
   long fuse. _REVIEW._
+- **PHASE-005 — MUST:** Before calling a change finished, read down
+  "Before a change is finished" in `docs/development/CODE_MAP.md`: its
+  place, one job, nothing twice, nothing else moved, the guide, safety.
+  _REVIEW._
 ---
 
 ## EVID — Evidence discipline
