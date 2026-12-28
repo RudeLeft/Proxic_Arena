@@ -324,7 +324,8 @@ def check_discrepancies(text):
 
 def specs_on_disk(root):
     out = []
-    for name in sorted(os.listdir(os.path.join(root, FEATURES))):
+    folder = os.path.join(root, FEATURES)
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         m = SPEC_FILE.match(name)
         if m and int(m.group(1)[:4]) >= FIRST_SPEC:
             out.append(m.group(1))
