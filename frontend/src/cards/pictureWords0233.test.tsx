@@ -16,14 +16,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { failedPictures, forgetFailures } from "../battlefield/artFailures";
+import { failedPictures, forgetFailures } from "../battlefield/card/artFailures";
 import { CardPicture, CardWords } from "./cardPicture";
 import { CardZoom } from "./CardZoom";
 import DecksPage from "../depot/DecksPage";
 import type { DeckDetail, DeckEntryView } from "../depot/decks";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept } from "../early/kept";
-import { symbolUrl } from "../battlefield/manaPictures";
+import { symbolUrl } from "../battlefield/card/manaPictures";
 
 vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
 vi.mock("../account/AuthContext", () => ({

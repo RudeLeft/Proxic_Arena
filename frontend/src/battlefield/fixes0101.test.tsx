@@ -15,7 +15,7 @@ import { boardFromSnapshot, type Survive } from "./fromSnapshot";
 import { cardMarks } from "./sigils/marks";
 import { SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import { SHIELD_LEAD_MS, UNFOLD_MS, umbraTimes } from "./umbra";
-import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
+import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./card/CardBadges";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
 

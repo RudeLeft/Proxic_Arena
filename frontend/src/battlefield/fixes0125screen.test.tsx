@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps, lifeStillPlaying, startLifeSteps } from "./lifeTicks";
-import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
+import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./card/CardBadges";
 import { useShownPrevent } from "./PlateRows";
 
 const socket = vi.hoisted(() => ({

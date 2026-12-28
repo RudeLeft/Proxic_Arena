@@ -34,7 +34,7 @@ import {
 } from "react";
 import { useShownPlate } from "./lifeTicks";
 import { useQuestionState } from "./questionState";
-import { DayMedallion } from "./DayMedallion";
+import { DayMedallion } from "./card/DayMedallion";
 import libraryArt from "../assets/zones/library.webp";
 import graveyardArt from "../assets/zones/graveyard.webp";
 import exileArt from "../assets/zones/exile.webp";
@@ -46,7 +46,7 @@ import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../lobby/voice";
 import { FitName, useFit } from "../ui/FitName";
 import { TargetPointer } from "./TargetPointer";
-import { extraWords } from "./SpellMarks";
+import { extraWords } from "./card/SpellMarks";
 import {
   ControlNotes,
   MessageNote,
@@ -300,10 +300,10 @@ import { NoticeStack } from "../shell/NoticeStack";
 import { inArrival, type Notice } from "../shell/notices";
 import { usePageNotices } from "../shell/PageNotices";
 import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../cards/closeUp";
-import { CloseUpSections } from "./CloseUpSections";
-import { ManaCost, ManaText, costChange, manaSymbols } from "./ManaCost";
-import { RulesWords } from "./RulesWords";
-import { usePictureFailures, withoutFailed } from "./artFailures";
+import { CloseUpSections } from "./card/CloseUpSections";
+import { ManaCost, ManaText, costChange, manaSymbols } from "./card/ManaCost";
+import { RulesWords } from "./card/RulesWords";
+import { usePictureFailures, withoutFailed } from "./card/artFailures";
 import {
   combatPart,
   gameOverWords,
@@ -319,7 +319,7 @@ import { fitted } from "./actFit";
 import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
-import { abilityParts } from "./abilities";
+import { abilityParts } from "./card/abilities";
 import { useBiggerText } from "./biggerText";
 import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
 import { ThisTurnButton } from "./thisTurn";

@@ -24,7 +24,7 @@ import { withLookTokens } from "../look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
-import { CardBadges } from "../CardBadges";
+import { CardBadges } from "../card/CardBadges";
 import { COLOUR } from "../look/colours";
 import { Inspect } from "../GameScreen";
 import { Sigil } from "./SigilParts";

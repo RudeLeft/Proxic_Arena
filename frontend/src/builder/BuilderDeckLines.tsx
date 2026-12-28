@@ -11,7 +11,7 @@
 
 import { Sign } from "../ui/Sign";
 import { useState, type ReactNode } from "react";
-import { ManaCost } from "../battlefield/ManaCost";
+import { ManaCost } from "../battlefield/card/ManaCost";
 import { CloseMark } from "../battlefield/CloseMark";
 import { CompareMark } from "./CompareMark";
 import { CardPicture } from "../cards/cardPicture";

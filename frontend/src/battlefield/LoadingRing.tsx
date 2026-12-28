@@ -10,7 +10,7 @@
 // over it -- clicks pass straight through -- for BURST_MS, then goes.
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { symbolUrl } from "./ManaCost";
+import { symbolUrl } from "./card/ManaCost";
 import { COLOUR, tint } from "./look/colours";
 import { EASE, T } from "./look/lookValues";
 import { curveOf } from "./motion";

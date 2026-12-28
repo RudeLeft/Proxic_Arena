@@ -78,7 +78,7 @@ export default defineConfig({
     sourcemap: false,
     manifest: true,
     // P11-E6: the mana symbols' pictures are files, never text inside the
-    // board's code (src/battlefield/manaPictures.ts). Everything else keeps
+    // board's code (src/battlefield/card/manaPictures.ts). Everything else keeps
     // Vite's own rule (inlined under 4 KB).
     assetsInlineLimit: (file) => (isManaPicture(file) ? false : undefined),
     // Vite 8 bundles with Rolldown: `rolldownOptions` (was `rollupOptions`).

@@ -19,7 +19,7 @@ import { shownBands } from "./DeckCards";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept } from "../early/kept";
-import { symbolUrl } from "../battlefield/manaPictures";
+import { symbolUrl } from "../battlefield/card/manaPictures";
 
 vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
 vi.mock("../account/AuthContext", () => ({

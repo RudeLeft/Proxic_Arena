@@ -9,10 +9,10 @@
 // (A-00); with reduce motion the door is simply gone.
 
 import { useEffect, useState } from "react";
-import { paced } from "./motion";
-import { COLOUR } from "./look/colours";
-import { T } from "./look/lookValues";
-import { reducedMotion } from "./reducedMotion";
+import { paced } from "../motion";
+import { COLOUR } from "../look/colours";
+import { T } from "../look/lookValues";
+import { reducedMotion } from "../reducedMotion";
 
 export type Half = "top" | "bottom";
 

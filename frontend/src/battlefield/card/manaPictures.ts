@@ -13,7 +13,7 @@
 // player sits in a room) can ask for the common ones ahead (filesAhead.ts
 // `preloadGame`) without the board's code.
 
-const PICTURES = import.meta.glob<string>("../assets/mana/*.png", {
+const PICTURES = import.meta.glob<string>("../../assets/mana/*.png", {
   eager: true,
   query: "?url",
   import: "default",
@@ -21,7 +21,7 @@ const PICTURES = import.meta.glob<string>("../assets/mana/*.png", {
 
 /** One mana symbol's picture ("W", "2G"); undefined when there is none. */
 export function symbolUrl(symbol: string): string | undefined {
-  return PICTURES[`../assets/mana/sym_${symbol}.png`];
+  return PICTURES[`../../assets/mana/sym_${symbol}.png`];
 }
 
 /**

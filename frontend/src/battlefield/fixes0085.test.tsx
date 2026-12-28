@@ -20,7 +20,7 @@ import {
   BADGE_FLOOR,
   MARK_H,
   placeBadges,
-} from "./CardBadges";
+} from "./card/CardBadges";
 import { cardMarks, protectionColours, wardNumber } from "./sigils/marks";
 import {
   COMBAT_POP_MS,

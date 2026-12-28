@@ -41,14 +41,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SnapshotCard } from "../match/board";
 import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { figure } from "./Board";
-import { TWIN } from "./CardBadges";
+import { TWIN } from "./card/CardBadges";
 import type { Box, Geometry } from "./layout";
-import { manaSymbols, symbolUrl } from "./ManaCost";
+import { manaSymbols, symbolUrl } from "./card/ManaCost";
 import { assignBalls, litShadow, type PaidStep, type PayPip } from "./manaBalls";
 import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "./motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
 import { COLOUR } from "./look/colours";
-import { RulesWords } from "./RulesWords";
+import { RulesWords } from "./card/RulesWords";
 import { EASE, O, SPACE, T } from "./look/lookValues";
 import { reducedMotion } from "./reducedMotion";
 

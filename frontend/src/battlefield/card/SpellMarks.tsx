@@ -8,9 +8,9 @@
 // lines on the card: no words over its picture; the Next label and its note
 // name the chosen modes, and the close-up lists every mode.
 
-import { NOTCH_GAP } from "./pointing";
-import { UI_BASE_HEIGHT } from "./uiScale";
-import { timesWord } from "../base/words";
+import { NOTCH_GAP } from "../pointing";
+import { UI_BASE_HEIGHT } from "../uiScale";
+import { timesWord } from "../../base/words";
 
 /** Round 2 Q1 B -- the X medallion on the stack card (0.8 the size it had on the casting card). */
 export function XMedallion({ x, right }: { x: number; right: number }) {

@@ -10,7 +10,7 @@
 // when the window opened, main deck only.
 
 import { useMemo, useState } from "react";
-import { ManaCost } from "../battlefield/ManaCost";
+import { ManaCost } from "../battlefield/card/ManaCost";
 import { COLOUR } from "../battlefield/look/colours";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";

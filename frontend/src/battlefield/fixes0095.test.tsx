@@ -14,9 +14,9 @@ import { followStarted } from "./breathMotion";
 import { LibraryTop } from "./LibraryTop";
 import { sameProps } from "./sameProps";
 import { CardFace } from "./Board";
-import { CardBadges } from "./CardBadges";
-import { SizeFigure } from "./SizeFigure";
-import { ManaCost } from "./ManaCost";
+import { CardBadges } from "./card/CardBadges";
+import { SizeFigure } from "./card/SizeFigure";
+import { ManaCost } from "./card/ManaCost";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../match/board";
 import { gameText } from "../testing/gameFiles";
 

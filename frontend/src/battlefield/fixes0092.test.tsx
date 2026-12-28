@@ -15,7 +15,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { Board, type BoardCard } from "./Board";
 import { ZZ_GAP_MS, ZZ_LOOP_MS, ZZ_SYNC_AT } from "./breathMotion";
-import { STATE_BAND, ZZZ_BAND } from "./CardBadges";
+import { STATE_BAND, ZZZ_BAND } from "./card/CardBadges";
 import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({

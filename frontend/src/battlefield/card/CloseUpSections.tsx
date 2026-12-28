@@ -3,8 +3,8 @@
 // Printed abilities, Given abilities, Changed (spec 0213), Counters,
 // Attached, Paired, Sigils on this card, and Owner. The words are closeUpLines'; this only draws them.
 
-import type { StickerFacts } from "../cards/cardStates";
-import type { Snapshot, SnapshotCard } from "../match/board";
+import type { StickerFacts } from "../../cards/cardStates";
+import type { Snapshot, SnapshotCard } from "../../match/board";
 import {
   cardSigils,
   changedLines,
@@ -16,10 +16,10 @@ import {
   ptRows,
   type LinkLine,
 } from "./closeUpLines";
-import { SIGILS } from "./sigils/sigils";
-import { SaidWords } from "./sigils/SigilParts";
-import { SigilTile } from "./sigils/SigilTile";
-import { Titled } from "./Titled";
+import { SIGILS } from "../sigils/sigils";
+import { SaidWords } from "../sigils/SigilParts";
+import { SigilTile } from "../sigils/SigilTile";
+import { Titled } from "../Titled";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -33,7 +33,7 @@ import {
   fitColumn,
   FOLD_RANK,
   MARK_H,
-} from "../CardBadges";
+} from "../card/CardBadges";
 import { cardMarks, columnSigils, keywordSigil, middleSigils, stripSigils } from "./marks";
 import { PickGem } from "../PickGem";
 import {

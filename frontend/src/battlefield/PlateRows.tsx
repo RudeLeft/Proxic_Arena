@@ -26,13 +26,13 @@ import { createPortal } from "react-dom";
 import { useFit } from "../ui/FitName";
 import type { SnapshotPlayer } from "../match/board";
 import { WUBRG } from "../base/words";
-import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
+import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./card/CardBadges";
 import { focusByKey, plateNotePlace } from "./sigils/ControlNote";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { ESCAPE_ORDER } from "./look/layers";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { EASE, T } from "./look/lookValues";
-import { ManaText, symbolUrl } from "./ManaCost";
+import { ManaText, symbolUrl } from "./card/ManaCost";
 import {
   MARK_PICTURES,
   RING_WORDS,

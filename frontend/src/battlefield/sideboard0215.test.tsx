@@ -14,7 +14,7 @@ import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../depot/decks";
 import { HiddenZoneTray } from "./CardTrays";
 import type { Geometry } from "./layout";
-import { symbolUrl } from "./ManaCost";
+import { symbolUrl } from "./card/ManaCost";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },

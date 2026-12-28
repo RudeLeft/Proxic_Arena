@@ -29,7 +29,7 @@ import {
   ownerLine,
   printedAbilities,
   ptRows,
-} from "./closeUpLines";
+} from "./card/closeUpLines";
 import { signed } from "../base/words";
 import { Inspect } from "./GameScreen";
 

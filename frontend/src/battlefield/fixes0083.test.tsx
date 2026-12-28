@@ -10,7 +10,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, WASH_MS, type BoardCard, type StackView } from "./Board";
-import { DayMedallion, MEDALLION_MS } from "./DayMedallion";
+import { DayMedallion, MEDALLION_MS } from "./card/DayMedallion";
 import { TestPlate, plainPlayer } from "./testPlate";
 import { SHAKE_MS } from "./sizeTicks";
 import { MERGE_MS, MERGE_PULL_MS, mergeFrames, paced } from "./motion";

@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CloseMark } from "../battlefield/CloseMark";
-import { usePictureFailed } from "../battlefield/artFailures";
+import { usePictureFailed } from "../battlefield/card/artFailures";
 import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";

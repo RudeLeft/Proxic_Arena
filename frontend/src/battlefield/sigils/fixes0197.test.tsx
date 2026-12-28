@@ -19,7 +19,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "../Board";
-import { cardSigils } from "../closeUpLines";
+import { cardSigils } from "../card/closeUpLines";
 import { columnSigils } from "./marks";
 import { EMBLEMS } from "./sigilEmblems";
 import { RIM_COLOUR, SIGIL_ORDER, SIGILS } from "./sigils";

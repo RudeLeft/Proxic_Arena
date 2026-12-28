@@ -4,7 +4,7 @@
 // the rest. It works as it is changed; "Clear this" takes the filter away.
 
 import { useEffect, useState } from "react";
-import { ManaCost } from "../battlefield/ManaCost";
+import { ManaCost } from "../battlefield/card/ManaCost";
 import { HEADINGS, valueWords } from "./listColumns";
 import {
   FILTER_KIND,

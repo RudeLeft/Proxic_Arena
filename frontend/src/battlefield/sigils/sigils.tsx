@@ -27,7 +27,7 @@
 
 import type { ReactNode } from "react";
 import { COLOUR } from "../look/colours";
-import { symbolUrl } from "../manaPictures";
+import { symbolUrl } from "../card/manaPictures";
 import { EMBLEMS, HEX_FRAME, holdsPicture, PRO_ANY, type Holds } from "./sigilEmblems";
 
 export type { Holds };

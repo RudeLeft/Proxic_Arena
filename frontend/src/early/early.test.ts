@@ -20,7 +20,7 @@ import {
   earlyPageFor,
   type BuiltChunk,
 } from "./earlyPages";
-import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "../battlefield/manaPictures";
+import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "../battlefield/card/manaPictures";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
 import { connectLobby } from "../lobby/connection";
 import { reduceLobby } from "../lobby/reduce";

@@ -83,8 +83,8 @@ import {
 } from "./pileFan";
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { NextLabel } from "./NextLabel";
-import { ManaCost, costChange, manaSymbols, symbolUrl } from "./ManaCost";
-import { RulesWords } from "./RulesWords";
+import { ManaCost, costChange, manaSymbols, symbolUrl } from "./card/ManaCost";
+import { RulesWords } from "./card/RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
 import { orList, pictureSymbol, signed, someWords, symbolWords } from "../base/words";
 import {
@@ -342,7 +342,7 @@ import {
   STOPWATCH,
   TWIN,
   type GoneMark,
-} from "./CardBadges";
+} from "./card/CardBadges";
 import { cardMarks, HEX_MARK, middleSigils, type CardMark } from "./sigils/marks";
 import {
   FREED_WAIT_MS,
@@ -360,7 +360,7 @@ import {
   combatPopFrames,
   COMBAT_POP_MS,
 } from "./markMotion";
-import { RoomFace } from "./RoomDoors";
+import { RoomFace } from "./card/RoomDoors";
 import { Breath } from "./Breath";
 import {
   FLY_SYNC_AT,
@@ -373,7 +373,7 @@ import {
   pauseFlyers,
 } from "./breathMotion";
 import { TargetPointer } from "./TargetPointer";
-import { XMedallion, modeLines, xmedRight } from "./SpellMarks";
+import { XMedallion, modeLines, xmedRight } from "./card/SpellMarks";
 import { useGoneAfter } from "./goneAfter";
 import {
   ALIVE_BACK_MS,
@@ -416,7 +416,7 @@ import {
   type HeldMemory,
 } from "./copies";
 import { POISON_DROP_PATH } from "./look/iconPaths";
-import { SizeFigure, shakeFrames, type Figure } from "./SizeFigure";
+import { SizeFigure, shakeFrames, type Figure } from "./card/SizeFigure";
 import {
   countFrom,
   countSpan,

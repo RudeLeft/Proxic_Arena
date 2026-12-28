@@ -8,10 +8,10 @@
 // (assets/mana), copied, not drawn here; each is a file of its own
 // (manaPictures.ts, P11-E6).
 
-import { sameProps } from "./sameProps";
+import { sameProps } from "../sameProps";
 import { memo } from "react";
 import type { CSSProperties } from "react";
-import { manaTextParts } from "../base/words";
+import { manaTextParts } from "../../base/words";
 import { symbolUrl } from "./manaPictures";
 
 export { symbolUrl };

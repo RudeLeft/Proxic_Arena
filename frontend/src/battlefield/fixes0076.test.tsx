@@ -24,7 +24,7 @@ import {
   STATE_BAND,
   ZZZ_BAND,
   placeBadges,
-} from "./CardBadges";
+} from "./card/CardBadges";
 import { Inspect } from "./GameScreen";
 import { stripPlace } from "./sigils/SigilParts";
 import { gameText } from "../testing/gameFiles";

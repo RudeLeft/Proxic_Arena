@@ -23,7 +23,7 @@ import type { Snapshot, SnapshotCard } from "../match/board";
 import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps } from "./lifeTicks";
 import { BigCard } from "./windowParts";
-import { failedPictures, failedSha, forgetFailures, withoutFailed } from "./artFailures";
+import { failedPictures, failedSha, forgetFailures, withoutFailed } from "./card/artFailures";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

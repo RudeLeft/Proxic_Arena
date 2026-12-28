@@ -39,7 +39,7 @@ import {
 } from "./plateMarks";
 import { PlateFace } from "./PlateFace";
 import { ROW_MS } from "./PlateRows";
-import { symbolUrl } from "./ManaCost";
+import { symbolUrl } from "./card/ManaCost";
 import { TestPlate, plainPlayer } from "./testPlate";
 import { RIM_COLOUR } from "./sigils/sigils";
 import { COLOUR } from "./look/colours";

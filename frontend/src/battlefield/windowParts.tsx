@@ -7,8 +7,8 @@
 import type { Snapshot, SnapshotCard, TargetRef } from "../match/board";
 import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { CardFace, figure, lookOf } from "./Board";
-import { ManaText } from "./ManaCost";
-import { RulesWords } from "./RulesWords";
+import { ManaText } from "./card/ManaCost";
+import { RulesWords } from "./card/RulesWords";
 import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "./sigils/ControlNote";
 
 /**

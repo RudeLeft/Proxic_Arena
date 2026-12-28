@@ -23,7 +23,7 @@ import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, StickerLayout } from "../match/decision";
 import { reduceMatch, EMPTY_MATCH } from "../match/state";
 import { NameWords } from "./Board";
-import { CloseUpSections } from "./CloseUpSections";
+import { CloseUpSections } from "./card/CloseUpSections";
 import { EMBLEMS } from "./sigils/sigilEmblems";
 import { SIGILS } from "./sigils/sigils";
 import { stateMarks, stickerList } from "./sigils/states";

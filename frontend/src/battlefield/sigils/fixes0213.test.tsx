@@ -31,7 +31,7 @@ import { asPlayerStates, asSkipped } from "../../match/readBoard";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { Board } from "../Board";
 import { NoLobby } from "../catalog/stage";
-import { changedLines } from "../closeUpLines";
+import { changedLines } from "../card/closeUpLines";
 import { tableCards } from "../fromSnapshot";
 import { Inspect, Rail, skippedRows } from "../GameScreen";
 import { columnSigils } from "./marks";

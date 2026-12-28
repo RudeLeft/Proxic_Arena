@@ -9,14 +9,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import { reduceMatch, type MatchState } from "../match/state";
-import { abilityParts } from "./abilities";
+import { abilityParts } from "./card/abilities";
 import { Board, counterName, counterWords, makesWords, type BoardCard } from "./Board";
 import { FanMoreView } from "./FanCards";
-import { extraWords } from "./SpellMarks";
+import { extraWords } from "./card/SpellMarks";
 import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
 import { ThisTurnButton } from "./thisTurn";
 import { zoneNotes } from "./zoneTray";
-import { symbolUrl } from "./ManaCost";
+import { symbolUrl } from "./card/ManaCost";
 import { manaTextParts, pictureSymbol } from "../base/words";
 
 const socket = vi.hoisted(() => ({

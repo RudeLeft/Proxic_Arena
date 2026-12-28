@@ -21,7 +21,7 @@ import { andList, capital, capitalNumber, countWords, numberWord, plural } from 
 import { modesHeading } from "../match/questionWords";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
-import { ManaText } from "./ManaCost";
+import { ManaText } from "./card/ManaCost";
 import { labelOf } from "./noLabel";
 import {
   BigCard,

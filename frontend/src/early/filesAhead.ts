@@ -107,7 +107,7 @@ function fetchGame(): Promise<void> {
   return inTurn(aheadOf("/game"), stop)
     .then(async () => {
       if (pressed) return;
-      const mana = await import("../battlefield/manaPictures");
+      const mana = await import("../battlefield/card/manaPictures");
       await inTurn(
         mana.commonPictures().map((href): Ahead => ({ href, rel: "preload", as: "image" })),
         stop,

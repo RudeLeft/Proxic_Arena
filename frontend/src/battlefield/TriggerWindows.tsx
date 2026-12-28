@@ -7,7 +7,7 @@ import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
-import { ManaText } from "./ManaCost";
+import { ManaText } from "./card/ManaCost";
 import { PickGem } from "./PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";

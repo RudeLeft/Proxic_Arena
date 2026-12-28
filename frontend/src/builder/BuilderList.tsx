@@ -12,7 +12,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { ManaCost } from "../battlefield/ManaCost";
+import { ManaCost } from "../battlefield/card/ManaCost";
 import { CompareMark } from "./CompareMark";
 import { DropArrow } from "../ui/DropArrow";
 import { HeadingFilter } from "./HeadingFilter";

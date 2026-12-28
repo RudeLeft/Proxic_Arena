@@ -15,7 +15,7 @@ import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "./report
 import { lightOff, lightOn } from "./reportLight";
 import type { Geometry } from "./layout";
 import { BigCard } from "./QuestionWindows";
-import { ManaText, symbolUrl } from "./ManaCost";
+import { ManaText, symbolUrl } from "./card/ManaCost";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
 import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";

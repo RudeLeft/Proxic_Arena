@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, PHASE_IN_MS, type BoardCard, type StackView } from "./Board";
 import { BANISH_MS, MOVE_MS, hurry } from "./motion";
 import { SHOW_MS } from "./graves";
-import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "./CardBadges";
+import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "./card/CardBadges";
 import { boardFromSnapshot, type Survive } from "./fromSnapshot";
 import { planFights, type CombatWave } from "./fights";
 import { DOME_MS, SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";

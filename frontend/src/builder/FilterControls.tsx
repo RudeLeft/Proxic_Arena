@@ -3,7 +3,7 @@
 // that opens a long list.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ManaCost } from "../battlefield/ManaCost";
+import { ManaCost } from "../battlefield/card/ManaCost";
 import { toggled } from "../search/picks";
 import { Sign } from "../ui/Sign";
 import { COLOUR_NAMES, thousands, WUBRG } from "../base/words";

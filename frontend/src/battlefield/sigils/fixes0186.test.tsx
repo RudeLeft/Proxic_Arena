@@ -23,7 +23,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "../Board";
-import { CardBadges } from "../CardBadges";
+import { CardBadges } from "../card/CardBadges";
 import { columnSigils } from "./marks";
 import { RIM_COLOUR, SIGILS } from "./sigils";
 import { borrowedFor, stateMarks, type StatePeople } from "./states";

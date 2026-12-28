@@ -47,7 +47,7 @@ import {
 import { useKeyOwner } from "./keys";
 import { useHoldsFocus } from "./focusHold";
 import { ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
-import { ManaText } from "./ManaCost";
+import { ManaText } from "./card/ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
 import { EYE_PATH } from "./look/iconPaths";
 import { CloseMark } from "./CloseMark";

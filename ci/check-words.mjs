@@ -204,7 +204,7 @@ export const ALLOW = [
         'Decision 124\'s waiting line, "Waiting: Update coming · Pat has the slow connection", as Canvas 56 section 5 has it (owner-approved, spec 0257)',
     ],
     [
-        "frontend/src/battlefield/abilities.ts",
+        "frontend/src/battlefield/card/abilities.ts",
         "middle dot",
         /^·$/,
         'reads the worker\'s "Name · words" label apart; never shown',

@@ -5,9 +5,9 @@
 // card and the pair; the sigils on the card; the owner. Pure: the close-up
 // (CloseUpSections) draws these, and fixes0187 tests them.
 
-import type { GivenBy, Snapshot, SnapshotCard } from "../match/board";
-import { counterWords } from "./Board";
-import { partnerName } from "./fromSnapshot";
+import type { GivenBy, Snapshot, SnapshotCard } from "../../match/board";
+import { counterWords } from "../Board";
+import { partnerName } from "../fromSnapshot";
 import {
   abilityWords,
   type CardMark,
@@ -15,10 +15,10 @@ import {
   columnSigils,
   keywordCounter,
   stripSigils,
-} from "./sigils/marks";
-import { HASTE_MARK } from "./sigils/SigilParts";
-import { stateCards } from "./sigils/stateCards";
-import { andList, capital, colourLetter, signed, someWords, withArticle } from "../base/words";
+} from "../sigils/marks";
+import { HASTE_MARK } from "../sigils/SigilParts";
+import { stateCards } from "../sigils/stateCards";
+import { andList, capital, colourLetter, signed, someWords, withArticle } from "../../base/words";
 
 /** One line of the "Power and toughness" table. */
 interface PtRow {

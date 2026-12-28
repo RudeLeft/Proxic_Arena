@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { boardFromSnapshot, type Moments, type Survive } from "./fromSnapshot";
 import { WHY_PULSE_MS, whyPulseFrames } from "./markMotion";
-import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
+import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./card/CardBadges";
 import { endLifeSteps, lifeStillPlaying } from "./lifeTicks";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";

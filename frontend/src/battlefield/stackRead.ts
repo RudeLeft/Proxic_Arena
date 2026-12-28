@@ -5,7 +5,7 @@
  */
 import type { TargetRef } from "./effects";
 import { capital } from "../base/words";
-import { chosenModes } from "./SpellMarks";
+import { chosenModes } from "./card/SpellMarks";
 
 /** Whose a part of the words is: it takes its owner's colour (yours gold, theirs red). */
 export type Tone = "mine" | "theirs" | null;

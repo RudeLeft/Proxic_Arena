@@ -4,15 +4,15 @@
 // picture-less card does in the game (spec 0220, spec 0230): its name, its
 // rules text line by line with mana drawn as symbols, cut with "…" where the
 // space is short (spec 0227), and its type line. The failure is the game's
-// own record (battlefield/artFailures.ts): a picture that fails once is
+// own record (battlefield/card/artFailures.ts): a picture that fails once is
 // words on every card that wears it, for the page's life, and the game and
 // the pages agree. While a picture is still loading it is the picture, never
 // the words. The words are the card's own, as Forge answered them at import
 // (`typeLine`, `rulesText` on the deck's lines), never rewritten (UI-011).
 
 import { useReducer, useState } from "react";
-import { notePictureError, usePictureFailed } from "../battlefield/artFailures";
-import { RulesWords } from "../battlefield/RulesWords";
+import { notePictureError, usePictureFailed } from "../battlefield/card/artFailures";
+import { RulesWords } from "../battlefield/card/RulesWords";
 
 interface CardWordsProps {
   name: string;

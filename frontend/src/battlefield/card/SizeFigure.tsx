@@ -11,9 +11,9 @@
 // and its looks run on the card: the pop, the soft edge, the small shake,
 // the rising number -- each a Web Animation, so a click hurries it (A-00).
 
-import { sameProps } from "./sameProps";
+import { sameProps } from "../sameProps";
 import { memo, useLayoutEffect, useRef } from "react";
-import { noteAttrs } from "./sigils/ControlNote";
+import { noteAttrs } from "../sigils/ControlNote";
 import {
   BADGE_LEAD_MS,
   FLOAT_MS,
@@ -25,9 +25,9 @@ import {
   useShownSize,
   type Playing,
   type Size,
-} from "./sizeTicks";
-import { curveOf } from "./motion";
-import { EASE } from "./look/lookValues";
+} from "../sizeTicks";
+import { curveOf } from "../motion";
+import { EASE } from "../look/lookValues";
 
 /** What the number is drawn from: the board's size, and what is printed. */
 export interface Figure {

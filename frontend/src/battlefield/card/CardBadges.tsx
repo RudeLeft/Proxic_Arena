@@ -8,11 +8,11 @@
 // says spec 0045's words; the close-up keeps them too. The pictures and
 // colours are the canvas's, exactly; colour always comes with a picture.
 
-import { sameProps } from "./sameProps";
+import { sameProps } from "../sameProps";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { counterWords } from "./Board";
-import { columnSigils, sortMarks, type CardMark, type ColumnFacts } from "./sigils/marks";
-import { SHIELD, SIGILS } from "./sigils/sigils";
+import { counterWords } from "../Board";
+import { columnSigils, sortMarks, type CardMark, type ColumnFacts } from "../sigils/marks";
+import { SHIELD, SIGILS } from "../sigils/sigils";
 import {
   noteOf,
   Sigil,
@@ -23,22 +23,22 @@ import {
   tapPlace,
   useSigilPointing,
   type NoteText,
-} from "./sigils/SigilParts";
-import { SigilTile } from "./sigils/SigilTile";
-import { pointerFoot } from "./TargetPointer";
+} from "../sigils/SigilParts";
+import { SigilTile } from "../sigils/SigilTile";
+import { pointerFoot } from "../TargetPointer";
 import {
   BADGE_GROW_MS,
   BADGE_OUT_MS,
   BADGE_POP_MS,
   useBadgeChanges,
   type Playing,
-} from "./sizeTicks";
-import { paced } from "./motion";
-import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
-import { capital } from "../base/words";
-import { Hourglass } from "../ui/Hourglass";
-import { COLOUR } from "./look/colours";
-import { SHADOW, T } from "./look/lookValues";
+} from "../sizeTicks";
+import { paced } from "../motion";
+import { onLifeClocks, preventedBlowIn } from "../lifeTicks";
+import { capital } from "../../base/words";
+import { Hourglass } from "../../ui/Hourglass";
+import { COLOUR } from "../look/colours";
+import { SHADOW, T } from "../look/lookValues";
 
 const W = COLOUR.white;
 

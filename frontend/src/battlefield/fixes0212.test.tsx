@@ -20,10 +20,10 @@ import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
-import { CardBadges, badgeRoof, pointerRoof } from "./CardBadges";
+import { CardBadges, badgeRoof, pointerRoof } from "./card/CardBadges";
 import { combatScript } from "./fixture";
 import { geometry, SIZE_STEPS } from "./layout";
-import { BADGE_ROOF_PILE, tapRoof } from "./CardBadges";
+import { BADGE_ROOF_PILE, tapRoof } from "./card/CardBadges";
 import {
   CARD_W,
   COLUMN_LEFT,

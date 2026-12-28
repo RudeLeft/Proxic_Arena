@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
-import { givenAbilities } from "../closeUpLines";
+import { givenAbilities } from "../card/closeUpLines";
 import { dealingOf } from "../dealing";
 import { cardMarks, counterLine } from "./marks";
 import { SIGILS } from "./sigils";

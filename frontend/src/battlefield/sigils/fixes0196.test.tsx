@@ -16,7 +16,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "../Board";
-import { cardSigils } from "../closeUpLines";
+import { cardSigils } from "../card/closeUpLines";
 import { columnSigils } from "./marks";
 import { RIM_COLOUR, SIGILS } from "./sigils";
 import { stateMarks } from "./states";
