@@ -1,6 +1,1 @@
-[
-  {
-    "was": "expect(page.getByRole(\"heading\", { name: \"Players\" }).first()).toBeVisible()",
-    "now": "belt-records.spec.ts, stricter: the Belt's own date is on the page (\".pa-around-belt\" says \"defend by\") before the reminder is said to be missing"
-  }
-]
+[]

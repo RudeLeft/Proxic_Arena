@@ -60,6 +60,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Spec 0122 (P11-E12) -- the two early addresses, on real sockets: a real
@@ -183,7 +184,7 @@ class EarlyMatchSocketsTest {
         val server =
             embeddedServer(Netty, port = 0, host = "127.0.0.1") {
                 install(WebSockets)
-                routing { matchSocket(sessions, MatchStore(source()), runtime, hub, config, rooms) }
+                routing { matchSocket(sessions, MatchStore(source()), runtime, hub, config, rooms, 1.seconds) }
             }.start(wait = false)
         try {
             val port =
@@ -339,6 +340,32 @@ class EarlyMatchSocketsTest {
                 it.readFor(1_500)
                 assertEquals("MATCH_HELLO", it.texts().first().type())
                 assertTrue(it.raw().contains(SEAT_1_SECRET))
+            }
+        }
+
+    /** Signed out everywhere, or disabled: the game open in another browser goes too, on every address. */
+    @Test
+    fun `a sign-in that ends takes its open game connections with it, and nobody else's`() =
+        withGame { game ->
+            val id = game.match.matchId
+            for ((name, address) in listOf(
+                "RudeLeft" to "/ws/matches/current?deltas=1",
+                "RudeLeft" to "/ws/matches/$id?deltas=1",
+                "Sam" to "/ws/matches/watch/${game.room.roomId}?deltas=1",
+                "Sam" to "/ws/matches/$id?deltas=1",
+            )) {
+                openSocket(game.port, address, token(name)).use {
+                    it.readFor(1_500)
+                    assertEquals(null, it.closeCode, "$name is signed in: $address")
+                    Sessions(source()).revokeAllForUser(userId(name))
+                    it.readFor(4_000)
+                    assertEquals(1008, it.closeCode, "$name's $address stayed open")
+                    assertEquals("session ended", it.closeReason)
+                }
+            }
+            openSocket(game.port, "/ws/matches/$id?deltas=1", token("Pat")).use {
+                it.readFor(3_000)
+                assertEquals(null, it.closeCode, "Pat's own sign-in lives")
             }
         }
 

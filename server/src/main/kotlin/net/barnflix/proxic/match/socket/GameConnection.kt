@@ -3,12 +3,16 @@ package net.barnflix.proxic.match.socket
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.authenticateOffLoop
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.live.MatchRuntime
 import net.barnflix.proxic.match.live.awayEndMessage
@@ -20,6 +24,8 @@ import net.barnflix.proxic.match.live.reportsClosed
 import net.barnflix.proxic.match.live.search
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 // One open game connection: what the page sends on it, and its end when it falls behind or closes.
 
@@ -61,6 +67,41 @@ internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
         session.cancel()
     }
 }
+
+/**
+ * §3.35 -- [work] on a game connection for as long as its sign-in lasts: one
+ * ended meanwhile (signed out everywhere, a new password, the account
+ * disabled) ends the connection within [every], as the lobby's does. A
+ * database that does not answer ends nothing.
+ */
+internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.whileSignedIn(
+    sessions: Sessions,
+    every: Duration,
+    work: suspend () -> Unit,
+) {
+    val session = this
+    val token = call.request.cookies[SESSION_COOKIE].orEmpty()
+    val asking =
+        launch {
+            do {
+                delay(every)
+                val ended = runCatching { sessions.authenticateOffLoop(token) == null }.getOrDefault(false)
+            } while (!ended)
+            withTimeoutOrNull(BEHIND_CLOSE_MS) {
+                session.close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "session ended"))
+                session.closeReason.await()
+            }
+            session.cancel()
+        }
+    try {
+        work()
+    } finally {
+        asking.cancel()
+    }
+}
+
+/** How often an open game connection's sign-in is asked for again, as the lobby's is. */
+internal val STILL_SIGNED_IN = 30.seconds
 
 /** P11-D6 -- the close code of a connection that fell behind (protocol/README.md). */
 const val BEHIND_CODE: Short = 4002

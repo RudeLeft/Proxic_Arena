@@ -15,6 +15,7 @@ import net.barnflix.proxic.match.live.MatchRuntime
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
+import kotlin.time.Duration
 
 // Spec 0122 (PHASE_11 P11-E12) -- the game's connection, started early.
 //
@@ -46,6 +47,7 @@ internal fun Route.earlyMatchSockets(
     hub: MatchHub,
     config: ServerConfig,
     rooms: net.barnflix.proxic.room.RoomService? = null,
+    recheck: Duration = STILL_SIGNED_IN,
 ) {
     // A player: the game the signed-in user is seated in (LAUNCHING or
     // RUNNING, `MatchStore.activeMatchOf`), named in MATCH_HELLO as on the id route.
@@ -60,7 +62,9 @@ internal fun Route.earlyMatchSockets(
             return@webSocket
         }
         val asks = hub.deltas.asked(call.request.queryParameters["deltas"])
-        player(PlayerOpen(match.matchId, userId, seat, asks.players, resumeFrom = null), runtime, hub)
+        whileSignedIn(sessions, recheck) {
+            player(PlayerOpen(match.matchId, userId, seat, asks.players, resumeFrom = null), runtime, hub)
+        }
     }
 
     // A spectator: the game a room is playing, found as `/api/matches/watch/{roomId}`
@@ -69,7 +73,7 @@ internal fun Route.earlyMatchSockets(
         val principal = socketPrincipal(sessions, config) ?: return@webSocket
         val roomId = call.parameters[ROOM_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
         val match = roomId?.let { roomsGame(it, rooms, matches) }
-        watchEarly(roomId, match, principal.user, runtime, hub)
+        whileSignedIn(sessions, recheck) { watchEarly(roomId, match, principal.user, runtime, hub) }
     }
 }
 

@@ -163,8 +163,9 @@ resolves a session, so it takes effect everywhere at once:
 
 - New logins fail, with the same message as a wrong password.
 - Existing sessions stop authenticating on their next request.
-- An **open** `/ws/user` connection is closed within 30 seconds by
-  the revalidation loop.
+- An **open** connection, the lobby's (`/ws/user`) or a game's, is
+  closed within 30 seconds: each asks again (`UserSocket`,
+  `whileSignedIn`).
 
 A disabled user is never told they are disabled (§3.44) — the login
 answer is identical to a wrong password, because "that account exists

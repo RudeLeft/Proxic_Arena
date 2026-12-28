@@ -12,6 +12,7 @@ import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.slowWork
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration
 
 // The match socket — PHASE_06 §6.107-§6.113.
 //
@@ -41,11 +42,13 @@ fun Route.matchSocket(
     config: ServerConfig,
     /** Spec 0122 -- the rooms, for the watch address (a room's game); null where there are none. */
     rooms: net.barnflix.proxic.room.RoomService? = null,
+    /** How often an open connection's sign-in is asked for again. */
+    recheck: Duration = STILL_SIGNED_IN,
 ) {
     // Spec 0122 (P11-E12) -- the two addresses a page opens early, before it
     // knows its game (EarlyMatchSockets.kt). Constant segments: Ktor matches
     // them ahead of `{matchId}` below.
-    earlyMatchSockets(sessions, matches, runtime, hub, config, rooms)
+    earlyMatchSockets(sessions, matches, runtime, hub, config, rooms, recheck)
     // Spec 0120 (D8) -- "End the game" for an away player now counts from the
     // game connection (LiveMatch.links), no longer from the lobby's presence.
     webSocket("/ws/matches/{$MATCH_ID}") {
@@ -70,7 +73,9 @@ fun Route.matchSocket(
                 ResumePoint
                     .parse(call.request.queryParameters["resume"])
                     .takeIf { hub.deltas.spectatorCatchup }
-            spectate(matchId!!, principal.user, runtime, hub, asks.spectators, back)
+            whileSignedIn(sessions, recheck) {
+                spectate(matchId!!, principal.user, runtime, hub, asks.spectators, back)
+            }
             return@webSocket
         }
         // Spec 0067 — a spectator back after the game ended here.
@@ -84,7 +89,9 @@ fun Route.matchSocket(
         // (`?resume=<gameEpoch>.<stateRevision>`): only ever used to choose
         // among this seat's OWN kept boards (§6.100).
         val resumeFrom = ResumePoint.parse(call.request.queryParameters["resume"])
-        player(PlayerOpen(match.matchId, userId, seat, asks.players, resumeFrom), runtime, hub)
+        whileSignedIn(sessions, recheck) {
+            player(PlayerOpen(match.matchId, userId, seat, asks.players, resumeFrom), runtime, hub)
+        }
     }
 }
 
