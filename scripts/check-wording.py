@@ -396,7 +396,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADMIN_NAMES = (r"Admin(?!Only)[A-Za-z]*\.tsx|admin/(accounts|adminAction|adminPanel|beltRecords|discordSettings|games|invites"
                r"|mailSettings|overview|rooms|serverState|signIns|tone|updateWaiting)\.ts")
 PAGE_EXEMPT = re.compile(r"(^|/)(" + ADMIN_NAMES + r"|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
-                         r"|battlefield/fixture\.ts|battlefield/scenarios\.ts"
+                         r"|battlefield/dev/(?:fixture|scenarios)\.ts"
                          # Spec 0198: the component catalog, /dev/catalog, a development page.
                          r"|battlefield/catalog/[^/]+"
                          r"|test-setup\.ts|[^/]*\.test\.tsx?|[^/]*\.d\.ts)$")
