@@ -1,8 +1,7 @@
 // The browser half of the message envelope's version.
 //
-// This file and the Kotlin `Protocol.kt` agree on the
-// version, and `protocol.test.ts` reads the SAME fixtures the Kotlin suite
-// parses. The connections check the version of every frame here.
+// The server and its workers take theirs from `forge-pin.properties`
+// (`protocol.test.ts` holds this one to it). The connections check the version of every frame here.
 
 /** A mismatch fails loudly; it is never interpreted. */
 export const PROTOCOL_VERSION = 1;
