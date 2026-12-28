@@ -65,7 +65,6 @@ export const PART_OF = [
     [".bf-merge-ring", ".bf-merge"],
     [".bf-merge-spark", ".bf-merge"],
     [".bf-beam-glint-dot", ".bf-beam-glint"], // Arrows.tsx BeamLife
-    [".bf-beam-mote", ".bf-beam-motes"],
     [".gs-curse-light-core", ".gs-curse-light"], // PlateRows.tsx useCurseLight
 ];
 
@@ -89,8 +88,7 @@ export const ALLOW_CODE = [
     ["turnStart.tsx", "TurnSweep", 1, "`sweeping` is set only when reducedMotion() is false"],
     // The Board's own movements, each called by it only past its `!still` guard.
     ["drawn.ts", "glide", 1, "Board.tsx plays a board's changes only past its `!still` guard"],
-    ["drawn.ts", "tickBadge", 2, "Board.tsx ticks only past its `!still` guard"],
-    ["drawn.ts", "tickMany", 2, "playStack.ts ticks only past its `!still` guard"],
+    ["drawn.ts", "tickNumber", 2, "tickBadge and tickMany: Board.tsx and playStack.ts tick only past their `!still` guards"],
     ["drawn.ts", "tickTile", 2, "Board.tsx plays a board's changes only past its `!still` guard"],
     ["Board.tsx", "Board", 1, "pulseSquare: every caller asks reducedMotion() first (playDamage, playFights, playSurvive, the refused ward and menace)"],
     ["playAlive.ts", "playAlive", 2, "Board.tsx plays a board's changes only past its `!still` guard"],
