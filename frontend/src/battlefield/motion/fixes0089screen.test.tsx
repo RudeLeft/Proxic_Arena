@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { BANNER_AT, BREAK_AT, FLARE_AT, endReady, endingOf } from "./gameEnd";
-import { KEEP_MS, REDEAL_AT, dealAt } from "../opening";
+import { KEEP_MS, REDEAL_AT, dealAt } from "../windows/opening";
 import { endLifeSteps } from "./lifeTicks";
 
 const socket = vi.hoisted(() => ({

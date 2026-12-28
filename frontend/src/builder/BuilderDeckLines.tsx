@@ -12,7 +12,7 @@
 import { Sign } from "../ui/Sign";
 import { useState, type ReactNode } from "react";
 import { ManaCost } from "../battlefield/card/ManaCost";
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 import { CompareMark } from "./CompareMark";
 import { CardPicture } from "../cards/cardPicture";
 import { bandsOf, type DeckEntryView } from "../depot/decks";

@@ -1,7 +1,7 @@
 // Spec 0231 (Phase 12 Decision 99; AGENTS UI-016) -- one window shell.
 //
 // Every game window is drawn by ONE shell, `WindowShell` in
-// frontend/src/battlefield/GameWindow.tsx: it owns the frame (its classes are
+// frontend/src/battlefield/windows/GameWindow.tsx: it owns the frame (its classes are
 // the `FRAMES` list there), the kicker and title (`WindowHead`,
 // `WindowKicker`), the footer with Peek and the window's buttons
 // (`WindowActions`, `PeekFoot`, `WindowButton`), the Tab hold (spec 0222),
@@ -169,7 +169,7 @@ export function handWindows(text, file = "<text>") {
 /** The shell's own file: does it still do its job? */
 export function checkShell(shellText, frames, used) {
     const faults = [];
-    const file = "frontend/src/battlefield/GameWindow.tsx";
+    const file = "frontend/src/battlefield/windows/GameWindow.tsx";
     if (!frames || frames.size === 0)
         return [{ file, line: 1, why: "no `export const FRAMES = { ... } as const;` list" }];
     const shell = bodyOf(shellText, "WindowShell");
@@ -302,7 +302,7 @@ function selfTest() {
     expect('const a = <span className="gs-my-win">2</span>;', 0, "a name with no button is not a window");
     cases += scopeSelfTest();
     // The shell's own checks.
-    const good = readFileSync(join(here, "frontend", "src", "battlefield", "GameWindow.tsx"), "utf8");
+    const good = readFileSync(gameFile(join(here, "frontend", "src", "battlefield"), "GameWindow.tsx"), "utf8");
     const frames = framesOf(good);
     cases += 1;
     if (!frames || !frames.has("bubble") || !frames.get("away").includes("gs-away-win")) {

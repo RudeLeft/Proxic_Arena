@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { GameScreen } from "../battlefield/GameScreen";
-import { LoadingRing } from "../battlefield/LoadingRing";
+import { LoadingRing } from "../battlefield/windows/LoadingRing";
 import { currentMatchAnswer } from "../lobby/gameRequests";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { everyWhileShown } from "../base/shownTimer";

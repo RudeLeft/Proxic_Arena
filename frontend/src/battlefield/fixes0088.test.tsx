@@ -20,7 +20,7 @@ import { geometry, type Box } from "./layout";
 import { anchors, fateMs, MOVE_MS, paced } from "./motion/motion";
 import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "./motion/graves";
 import { ROWS, layoutOf, openReports } from "./reports";
-import { RevealTray } from "./RevealTray";
+import { RevealTray } from "./windows/RevealTray";
 import { pileW } from "./plate/plate";
 import { POINTER_GAP, POINTER_H, POINTER_W } from "./casting/TargetPointer";
 import {
@@ -30,7 +30,7 @@ import {
   libraryTopBox,
   topBackFrames,
   topShowFrames,
-} from "./LibraryTop";
+} from "./windows/LibraryTop";
 import type { Snapshot, SnapshotReveal } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { gameText } from "../testing/gameFiles";

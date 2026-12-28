@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Ask } from "../ui/Ask";
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 import { LoadFailed } from "../ui/LoadState";
 import { Problem } from "./BuilderDeckLines";
 import type { WorkingSummary } from "./workingDecks";

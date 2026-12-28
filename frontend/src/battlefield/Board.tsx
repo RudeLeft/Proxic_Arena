@@ -294,7 +294,7 @@ import type {
   TileMove,
   TileZone,
 } from "./fromSnapshot";
-import { sweepBeat, sweepDone, sweepLanded } from "./restart";
+import { sweepBeat, sweepDone, sweepLanded } from "./windows/restart";
 import {
   DEAL_MS,
   DEAL_NUMBER_AT,
@@ -304,7 +304,7 @@ import {
   dealAt,
   sweepAt,
   sweptAt as sweptInAt,
-} from "./opening";
+} from "./windows/opening";
 import {
   domeMarks,
   greyNumber,

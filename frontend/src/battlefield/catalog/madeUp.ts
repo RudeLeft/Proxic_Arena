@@ -7,9 +7,9 @@ import type { Snapshot, SnapshotCard, SnapshotPlayer, StackEntry } from "../../m
 import type { Decision, DecisionOption } from "../../match/decision";
 import type { BoardCard, StackView } from "../Board";
 import type { Question } from "../interaction";
-import type { Anchor } from "../GameWindow";
+import type { Anchor } from "../windows/GameWindow";
 import type { Geometry } from "../layout";
-import type { Common } from "../QuestionWindows";
+import type { Common } from "../windows/QuestionWindows";
 import { syntheticScan } from "../dev/fixture";
 import { avatarUrl } from "../../ui/avatars";
 

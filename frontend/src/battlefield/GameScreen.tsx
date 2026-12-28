@@ -11,7 +11,7 @@
 // click becomes an answer only through interaction.ts's rules over the
 // options Forge sent; what a viewer may not see was never sent (§7.45).
 
-import { useFocusBy, useKeyOwner } from "./keys";
+import { useFocusBy, useKeyOwner } from "./windows/keys";
 import { useGoneAfter } from "./motion/goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
 import { PopOut } from "./plate/PopOut";
@@ -33,14 +33,14 @@ import {
   type ReactNode,
 } from "react";
 import { useShownPlate } from "./motion/lifeTicks";
-import { useQuestionState } from "./questionState";
+import { useQuestionState } from "./windows/questionState";
 import { DayMedallion } from "./card/DayMedallion";
 import libraryArt from "../assets/zones/library.webp";
 import graveyardArt from "../assets/zones/graveyard.webp";
 import exileArt from "../assets/zones/exile.webp";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../ui/avatars";
-import { GameChat, type AwayMark } from "./GameChat";
+import { GameChat, type AwayMark } from "./windows/GameChat";
 import { avatarOf, rankOf, roomOf } from "../lobby/lobbyView";
 import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../lobby/voice";
@@ -113,7 +113,7 @@ import {
   type PayMark,
 } from "./casting/payPicks";
 import { GemTone, PickGem } from "./casting/PickGem";
-import { DealWindow } from "./DealWindow";
+import { DealWindow } from "./windows/DealWindow";
 import {
   dealClick,
   dealIds,
@@ -139,7 +139,7 @@ import {
   nothingWords,
   wrongWords,
 } from "./casting/choosing";
-import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
+import { BURST_MS, LoadingRing, useVortexHandover } from "./windows/LoadingRing";
 import { STACK_READ_SCALE, stackSpotBoxes } from "./motion/effects";
 import { payingAbility, watchedAbility } from "./casting/leaving";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
@@ -154,7 +154,7 @@ import {
 } from "./casting/theirCast";
 import { theirRing } from "./casting/theirRing";
 import type { TheirGlide } from "./casting/CastingCard";
-import { cardOf } from "./windowParts";
+import { cardOf } from "./windows/windowParts";
 import {
   actingMs,
   asideOffset,
@@ -198,8 +198,8 @@ import {
   payTitle,
   sourceOf,
   targetsTitle,
-} from "./QuestionWindows";
-import { REPLAY_RING_C, RevealTray } from "./RevealTray";
+} from "./windows/QuestionWindows";
+import { REPLAY_RING_C, RevealTray } from "./windows/RevealTray";
 import { openReports } from "./reports";
 import { carryMoments } from "./carry";
 import {
@@ -211,8 +211,8 @@ import {
   isRestart,
   restartedBy,
   sweepDone,
-} from "./restart";
-import { LibraryTop, libraryTopBox } from "./LibraryTop";
+} from "./windows/restart";
+import { LibraryTop, libraryTopBox } from "./windows/LibraryTop";
 import { listedName, REBALANCED_LINE } from "../cards/cardNames";
 import { PlateFace } from "./plate/PlateFace";
 import {
@@ -252,8 +252,8 @@ import {
   type Ending,
 } from "./motion/gameEnd";
 import { lifeLanded, useLifeLanded } from "./motion/lifeTicks";
-import { AwayWindow } from "./AwayWindow";
-import { PauseAct, PauseWindow, droppedWord, usePauseLook, type PlateLink } from "./pause";
+import { AwayWindow } from "./windows/AwayWindow";
+import { PauseAct, PauseWindow, droppedWord, usePauseLook, type PlateLink } from "./windows/pause";
 import { CATCH_UP_RATE, quicken, useCatchUp } from "./catchUp";
 import {
   CrankWindow,
@@ -266,8 +266,8 @@ import {
   SectorWindow,
   SprocketWindow,
   binaryTitle,
-} from "./DiceWindows";
-import { StickerNameWindow, StickerWindow } from "./StickerWindows";
+} from "./windows/DiceWindows";
+import { StickerNameWindow, StickerWindow } from "./windows/StickerWindows";
 import {
   AskedTitle,
   PeekFoot,
@@ -277,10 +277,16 @@ import {
   WindowHead,
   WindowShell,
   type Anchor,
-} from "./GameWindow";
+} from "./windows/GameWindow";
 import { handSubjectId, stackKeep, subjectOf, windowAsk, type PointAsk } from "./casting/pointing";
-import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
-import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
+import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./windows/TriggerWindows";
+import {
+  HiddenZoneTray,
+  OrderCardsTray,
+  PilesTray,
+  RowsTray,
+  SplitTray,
+} from "./windows/CardTrays";
 import { stepAnswer, trayOf, type PlanStep } from "./casting/cardPlans";
 import {
   afterAuto,
@@ -293,7 +299,7 @@ import {
   stackWords,
   yesNo,
   type Copies,
-} from "./triggers";
+} from "./windows/triggers";
 import { holdActive } from "../lobby/activity";
 import { useSettled } from "../ui/useSettled";
 import { NoticeStack } from "../shell/NoticeStack";
@@ -317,8 +323,8 @@ import {
 } from "./plate/stops";
 import { fitted } from "./plate/actFit";
 import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
-import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
-import { KEEP_MS } from "./opening";
+import { OpeningHand, OPENING_KINDS, optionFor } from "./windows/OpeningHand";
+import { KEEP_MS } from "./windows/opening";
 import { abilityParts } from "./card/abilities";
 import { useBiggerText } from "./biggerText";
 import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
@@ -338,11 +344,11 @@ import {
 import { useVoiceClick } from "../lobby/voiceClick";
 import "./game.css";
 import { COLOUR, tint } from "./look/colours";
-import { CloseMark } from "./CloseMark";
+import { CloseMark } from "./windows/CloseMark";
 import { EYE_PATH } from "./look/iconPaths";
 import { DROP, EASE, SHADOW, SPACE, T } from "./look/lookValues";
 import { CoinPicture, type ActPicture } from "./plate/actPictures";
-import { OwnNames, Titled } from "./Titled";
+import { OwnNames, Titled } from "./windows/Titled";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait (spec 0106)

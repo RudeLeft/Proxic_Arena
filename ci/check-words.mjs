@@ -210,7 +210,7 @@ export const ALLOW = [
         'reads the worker\'s "Name · words" label apart; never shown',
     ],
     [
-        "frontend/src/battlefield/QuestionWindows.tsx",
+        "frontend/src/battlefield/windows/QuestionWindows.tsx",
         "middle dot",
         /^·$/,
         'reads the worker\'s "Name · words" label apart; never shown',

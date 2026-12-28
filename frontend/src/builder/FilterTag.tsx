@@ -1,6 +1,6 @@
 // A pick of the Deck Builder's filters as a tag, and a row of them.
 
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 import type { Criteria } from "../search/types";
 import type { TagItem } from "./filterTags";
 

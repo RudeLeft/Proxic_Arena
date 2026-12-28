@@ -22,7 +22,7 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { endLifeSteps } from "../motion/lifeTicks";
 import { cardMarks, columnSigils, holdsOf, protectionColours } from "./marks";
-import { BigCard } from "../windowParts";
+import { BigCard } from "../windows/windowParts";
 import { Sigil } from "./SigilParts";
 import { SigilTile } from "./SigilTile";
 

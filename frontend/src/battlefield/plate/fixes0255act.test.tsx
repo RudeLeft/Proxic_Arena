@@ -29,7 +29,7 @@ import { ACT_ROOM, actWidth, fitsAct, type ActFace } from "./actFit";
 import { discardWords } from "../casting/discard";
 import { endLifeSteps } from "../motion/lifeTicks";
 import { withLookTokens } from "../look/lookTokens";
-import { LONGEST_CLOCK, PauseAct, type PauseLook } from "../pause";
+import { LONGEST_CLOCK, PauseAct, type PauseLook } from "../windows/pause";
 import { passWords, waitingLine } from "./stops";
 import { gameText } from "../../testing/gameFiles";
 

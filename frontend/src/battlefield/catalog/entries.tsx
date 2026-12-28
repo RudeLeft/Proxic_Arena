@@ -46,7 +46,7 @@ import {
   NumberWindow,
   PassButton,
   TableQuestionWindow,
-} from "../QuestionWindows";
+} from "../windows/QuestionWindows";
 import {
   CrankWindow,
   DiceWindow,
@@ -54,20 +54,26 @@ import {
   ModesWindow,
   SectorWindow,
   SprocketWindow,
-} from "../DiceWindows";
-import { DealWindow } from "../DealWindow";
-import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "../CardTrays";
+} from "../windows/DiceWindows";
+import { DealWindow } from "../windows/DealWindow";
+import {
+  HiddenZoneTray,
+  OrderCardsTray,
+  PilesTray,
+  RowsTray,
+  SplitTray,
+} from "../windows/CardTrays";
 import type { FanCard } from "../pileFan";
-import { StickerNameWindow, StickerWindow } from "../StickerWindows";
-import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
-import { Bubble, PeekButton } from "../GameWindow";
-import { RevealTray } from "../RevealTray";
+import { StickerNameWindow, StickerWindow } from "../windows/StickerWindows";
+import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../windows/TriggerWindows";
+import { Bubble, PeekButton } from "../windows/GameWindow";
+import { RevealTray } from "../windows/RevealTray";
 import { PlateList, PlateNote, PlateSheets, MarkTile } from "../plate/PlateRows";
 import { plateMarks, plateWho } from "../plate/plateMarks";
 import { ABILITY_PAY_SCALE } from "../casting/leaving";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { CastingCard, castingStackBox } from "../casting/CastingCard";
-import { CloseMark } from "../CloseMark";
+import { CloseMark } from "../windows/CloseMark";
 import {
   ActionPopup,
   ATTACK_ALL_WORDS,
@@ -87,18 +93,18 @@ import {
   ZoneViewer,
   pileNote,
 } from "../GameScreen";
-import { AwayWindow } from "../AwayWindow";
+import { AwayWindow } from "../windows/AwayWindow";
 import { ControlNote, noteAttrs } from "../sigils/ControlNote";
 import { popOutHolder } from "../plate/PopOut";
 import { ChatPanel } from "../../lobby/LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby/state";
-import { PauseWindow } from "../pause";
-import { OpeningHand } from "../OpeningHand";
+import { PauseWindow } from "../windows/pause";
+import { OpeningHand } from "../windows/OpeningHand";
 import { Avatar } from "../../ui/avatars";
 import { PICTURE_M } from "../../ui/pictureSizes";
 import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
-import { NO_LABEL } from "../QuestionWindows";
+import { NO_LABEL } from "../windows/QuestionWindows";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
 import {
@@ -1529,7 +1535,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-library",
     name: "Search your library",
     what: "Spec 0251: the cards a search shows, centered, with even space left and right; more than a few scroll.",
-    file: "battlefield/CardTrays.tsx",
+    file: "battlefield/windows/CardTrays.tsx",
     component: "<HiddenZoneTray>",
     example: "one card found",
     same: true,
@@ -1546,7 +1552,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-scry",
     name: "Scry: top or bottom",
     what: "The cards you look at, in a row for each place they can go.",
-    file: "battlefield/CardTrays.tsx",
+    file: "battlefield/windows/CardTrays.tsx",
     component: "<RowsTray>",
     example: "scry 1",
     same: true,
@@ -1560,7 +1566,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-split",
     name: "Split cards into two piles",
     what: "A click moves a card to the other pile.",
-    file: "battlefield/CardTrays.tsx",
+    file: "battlefield/windows/CardTrays.tsx",
     component: "<SplitTray>",
     example: "three cards",
     same: true,
@@ -1571,7 +1577,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-piles",
     name: "Choose a pile",
     what: "Two piles side by side, each with its own button.",
-    file: "battlefield/CardTrays.tsx",
+    file: "battlefield/windows/CardTrays.tsx",
     component: "<PilesTray>",
     example: "piles of one and two",
     same: true,
@@ -1581,7 +1587,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-order-cards",
     name: "Put cards back in order",
     what: "Click the cards in the order you will draw them.",
-    file: "battlefield/CardTrays.tsx",
+    file: "battlefield/windows/CardTrays.tsx",
     component: "<OrderCardsTray>",
     example: "three cards",
     same: true,
@@ -1591,7 +1597,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-crank",
     name: "Crank your Contraptions",
     what: "The Contraptions on the sprocket that cranks this turn.",
-    file: "battlefield/DiceWindows.tsx",
+    file: "battlefield/windows/DiceWindows.tsx",
     component: "<CrankWindow>",
     example: "one Contraption",
     same: true,
@@ -1602,7 +1608,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-types",
     name: "Choose a type",
     what: "A long list of words: the search box is ready to type in, and the list scrolls under it.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<ChoiceWindow>",
     example: "60 creature types",
     same: true,
@@ -1613,7 +1619,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-choice",
     name: "Choose a target",
     what: "The question window that asks for targets, pointing at its card; Done with the count.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<ChoiceWindow>",
     example: "Lightning Bolt: choose a target",
     same: true,
@@ -1646,7 +1652,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-table-question",
     name: "A question answered on the battlefield",
     what: "A short window that says what to click on the battlefield.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<TableQuestionWindow>",
     example: "Pacifism: choose a creature",
     same: true,
@@ -1675,7 +1681,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-list",
     name: "The choices list",
     what: "Choices no card on the battlefield can show, listed so every one stays reachable.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<ListTray>",
     example: "Forgotten Cave: cycle or play",
     same: true,
@@ -1711,7 +1717,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-number",
     name: "Choose a number",
     what: "The number dial, with what each number costs.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<NumberWindow>",
     example: "Fireball: X",
     same: true,
@@ -1741,7 +1747,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-name",
     name: "Name a card",
     what: "The name window: type, see the cards that match.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<NameWindow>",
     example: "Pithing Needle",
     same: true,
@@ -1773,7 +1779,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-confirm",
     name: "Use it? (a trigger's yes or no)",
     what: 'A trigger\'s yes / no, with "Yes to all" for copies.',
-    file: "battlefield/TriggerWindows.tsx",
+    file: "battlefield/windows/TriggerWindows.tsx",
     component: "<ConfirmWindow>",
     example: "Goblin Arsonist",
     same: true,
@@ -1811,7 +1817,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-copy-target",
     name: "New targets for a copy",
     what: "A copy may choose new targets: change them or keep them.",
-    file: "battlefield/TriggerWindows.tsx",
+    file: "battlefield/windows/TriggerWindows.tsx",
     component: "<CopyTargetWindow>",
     example: "a copied Lightning Bolt",
     same: true,
@@ -1846,7 +1852,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-order",
     name: "Order your triggers",
     what: 'Triggers at once: numbered in a sensible order, Done "3 of 3".',
-    file: "battlefield/TriggerWindows.tsx",
+    file: "battlefield/windows/TriggerWindows.tsx",
     component: "<OrderTray>",
     example: "three triggers",
     same: true,
@@ -1856,7 +1862,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-modes",
     name: "Choose modes",
     what: "A spell's modes: choose as many as it allows.",
-    file: "battlefield/DiceWindows.tsx",
+    file: "battlefield/windows/DiceWindows.tsx",
     component: "<ModesWindow>",
     example: "Cryptic Command",
     same: true,
@@ -1905,7 +1911,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-dice",
     name: "Dice",
     what: "The dice window: each die in its own shape, the choice beside it.",
-    file: "battlefield/DiceWindows.tsx",
+    file: "battlefield/windows/DiceWindows.tsx",
     component: "<DiceWindow>",
     example: "ignore one of two rolls",
     same: true,
@@ -1949,7 +1955,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-deal",
     name: "Deal damage by clicking",
     what: 'Damage dealt by clicking: "Divide 3 damage" and what is left; the points are the orange gems on the table. Start over, and Done once all are given.',
-    file: "battlefield/DealWindow.tsx",
+    file: "battlefield/windows/DealWindow.tsx",
     component: "<DealWindow>",
     example: "Arc Lightning: 1 on the Hill Giant, 2 left",
     same: true,
@@ -1988,7 +1994,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-sector",
     name: "Choose a sector",
     what: "Space Beleren's sectors: each says who is in it, repeats grouped; pointing at one lights its cards.",
-    file: "battlefield/DiceWindows.tsx",
+    file: "battlefield/windows/DiceWindows.tsx",
     component: "<SectorWindow>",
     example: "Space Beleren: Alpha, Beta, Gamma",
     same: true,
@@ -2033,7 +2039,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-sprocket",
     name: "Put a Contraption on a sprocket",
     what: "Assembling a Contraption: each sprocket says when it cranks and what is on it.",
-    file: "battlefield/DiceWindows.tsx",
+    file: "battlefield/windows/DiceWindows.tsx",
     component: "<SprocketWindow>",
     example: "Goblin Slingshot, Boomflinger on sprocket 3",
     same: true,
@@ -2075,7 +2081,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-dungeon",
     name: "Venture into which dungeon?",
     what: "Venturing: each dungeon in a few words, its rooms, how deep, the first and last room.",
-    file: "battlefield/DiceWindows.tsx",
+    file: "battlefield/windows/DiceWindows.tsx",
     component: "<DungeonWindow>",
     example: "Nadaar, Selfless Paladin: two dungeons",
     same: true,
@@ -2110,7 +2116,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-sticker",
     name: "Stickers",
     what: 'The sticker window: the three sheets as on paper; a sticker the game offers glows, a used one says "used", the rest are dimmed with the reason on pointing.',
-    file: "battlefield/StickerWindows.tsx",
+    file: "battlefield/windows/StickerWindows.tsx",
     component: "<StickerWindow>",
     example: "Aerialephant: any kind, 3 tickets",
     same: true,
@@ -2224,7 +2230,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-pop-up",
     name: "The action pop-up (a pointing window)",
     what: "A window beside its card with the pointing notch (Decision 43, UI-012).",
-    file: "battlefield/GameWindow.tsx",
+    file: "battlefield/windows/GameWindow.tsx",
     component: "<Bubble>",
     example: "Sacrifice Elvish Eulogist?",
     same: true,
@@ -2247,7 +2253,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-report-column",
     name: "The report column",
     what: "Reports wait for CLOSE in a column at the top left, 440 px wide, cards centred (Decisions 30, 63).",
-    file: "battlefield/RevealTray.tsx",
+    file: "battlefield/windows/RevealTray.tsx",
     component: "<RevealTray>",
     example: "RudeLeft searched their library",
     same: true,
@@ -2541,7 +2547,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-looking",
     name: "Cards you are looking at",
     what: "Spec 0222 (F-WIN-05): cards a question shows with no tray of their own, in the standard tray -- a card you can choose glows and a click chooses it, one only shown stays at full strength -- the question's other answers as buttons below.",
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<LookingWindow>",
     example:
       "look at four cards, choose two: three can be chosen, the Forest already chosen (its gem)",
@@ -2582,7 +2588,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-companion",
     name: "Your companion, before the opening hands",
     what: 'Spec 0215 (Decision 90, S2 B): a deck that meets a companion\'s condition is offered it before the opening hands, in the choosing tray -- "Use Lurrus of the Dream-Den" or "Not this game" -- with the rule in plain words.',
-    file: "battlefield/CardTrays.tsx",
+    file: "battlefield/windows/CardTrays.tsx",
     component: "<HiddenZoneTray> (companion)",
     example: "Lurrus of the Dream-Den",
     same: true,
@@ -2622,7 +2628,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-away",
     name: "The other player is away",
     what: "Phase 9 W-26: the other player gone the away time -- beside their plate, Keep waiting and End the game, with Peek.",
-    file: "battlefield/AwayWindow.tsx",
+    file: "battlefield/windows/AwayWindow.tsx",
     component: "<AwayWindow>",
     example: "Pat has been gone five minutes",
     same: true,
@@ -2647,7 +2653,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-pause",
     name: "The connection dropped",
     what: "Spec 0120: the other player's connection dropped -- the away window's look and place, OK to close it.",
-    file: "battlefield/pause.tsx",
+    file: "battlefield/windows/pause.tsx",
     component: "<PauseWindow>",
     example: "Pat's connection dropped",
     same: true,
@@ -2825,7 +2831,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-opening-hand",
     name: "Your opening hand",
     what: "The opening hand over the table: Keep these seven or Mulligan, how many lands, the other player's mulligans.",
-    file: "battlefield/OpeningHand.tsx",
+    file: "battlefield/windows/OpeningHand.tsx",
     component: "<OpeningHand>",
     example: "Keep this hand?",
     same: true,
@@ -3759,7 +3765,7 @@ const BUTTONS: EntryDef[] = [
     id: "btn-window-quiet",
     name: "A window's second button",
     what: 'The second (outlined) button beside the gold one ("Pass", "Don\'t …").',
-    file: "battlefield/QuestionWindows.tsx",
+    file: "battlefield/windows/QuestionWindows.tsx",
     component: "<PassButton>",
     example: "Pass",
     same: true,
@@ -3776,7 +3782,7 @@ const BUTTONS: EntryDef[] = [
     id: "btn-done-count",
     name: "The gold button with its count",
     what: 'The window\'s main gold button: Done "3 of 3"; unavailable until enough are chosen.',
-    file: "battlefield/TriggerWindows.tsx",
+    file: "battlefield/windows/TriggerWindows.tsx",
     component: "<OrderTray> (gs-win-btn-main)",
     example: "three triggers",
     same: true,
@@ -3786,7 +3792,7 @@ const BUTTONS: EntryDef[] = [
     id: "btn-peek",
     name: "Peek",
     what: "Hold to fade every window and see the battlefield (or hold Space).",
-    file: "battlefield/GameWindow.tsx",
+    file: "battlefield/windows/GameWindow.tsx",
     component: "<PeekButton>",
     example: "Peek",
     same: true,
@@ -3802,7 +3808,7 @@ const BUTTONS: EntryDef[] = [
     id: "btn-close",
     name: "CLOSE and the one close mark",
     what: "The one close mark; a report window closes only with CLOSE.",
-    file: "battlefield/CloseMark.tsx",
+    file: "battlefield/windows/CloseMark.tsx",
     component: "<CloseMark>",
     example: "the mark in a window button",
     same: true,

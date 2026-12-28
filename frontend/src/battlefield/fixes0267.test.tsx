@@ -17,10 +17,15 @@ import { Board, type StackView } from "./Board";
 import { CardNote } from "./sigils/ControlNote";
 import { stackPlaces, STACK_SCALE } from "./motion/effects";
 import { combatScript } from "./dev/fixture";
-import { useFocusBy } from "./keys";
+import { useFocusBy } from "./windows/keys";
 import { geometry, type Geometry } from "./layout";
 import type { Question } from "./interaction";
-import { ChoiceWindow, ListTray, perTargetLine, TableQuestionWindow } from "./QuestionWindows";
+import {
+  ChoiceWindow,
+  ListTray,
+  perTargetLine,
+  TableQuestionWindow,
+} from "./windows/QuestionWindows";
 import { ActionPopup } from "./GameScreen";
 import { NO_TRAY } from "./casting/choosing";
 import type { Snapshot, SnapshotCard } from "../match/board";

@@ -20,7 +20,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
 import DevCatalogPage from "../catalog/DevCatalogPage";
-import { PeekButton } from "../GameWindow";
+import { PeekButton } from "../windows/GameWindow";
 import { pileNote } from "../GameScreen";
 import { ChatPanel } from "../../lobby/LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby/state";

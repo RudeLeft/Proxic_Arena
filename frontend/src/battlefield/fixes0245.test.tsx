@@ -16,11 +16,11 @@ import type { Decision } from "../match/decision";
 import { readNoun, targetWords } from "../match/targetWords";
 import { Board, type StackView } from "./Board";
 import { snapCard, snapshot } from "./catalog/madeUp";
-import { sameTrigger } from "./triggers";
+import { sameTrigger } from "./windows/triggers";
 import { combatScript } from "./dev/fixture";
 import { Inspect, ZoneViewer } from "./GameScreen";
 import { geometry } from "./layout";
-import { OrderTray } from "./TriggerWindows";
+import { OrderTray } from "./windows/TriggerWindows";
 import { groupCopies, lookedOn, sinceThen } from "./zoneTray";
 
 const size = { width: 1920, height: 1080 };

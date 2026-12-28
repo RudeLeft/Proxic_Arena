@@ -22,7 +22,7 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { endLifeSteps } from "./lifeTicks";
-import { BigCard } from "../windowParts";
+import { BigCard } from "../windows/windowParts";
 import { failedPictures, failedSha, forgetFailures, withoutFailed } from "../card/artFailures";
 
 const socket = vi.hoisted(() => ({

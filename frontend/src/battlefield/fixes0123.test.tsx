@@ -28,7 +28,7 @@ import {
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./layout";
 import { anchors, paced, type AnchorId } from "./motion/motion";
-import { DRAW_BEAT_MS } from "./opening";
+import { DRAW_BEAT_MS } from "./windows/opening";
 import type { FanCard } from "./pileFan";
 
 const RESOLVE_MS = paced(380);

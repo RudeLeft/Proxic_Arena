@@ -8,7 +8,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
-import { OrderCardsTray } from "../CardTrays";
+import { OrderCardsTray } from "../windows/CardTrays";
 import { damageSteps, divideSteps } from "./cardPlans";
 import { notePlace } from "./choosing";
 import {
@@ -22,7 +22,7 @@ import {
   dealingOf,
 } from "./dealing";
 import type { Geometry } from "../layout";
-import { OrderTray } from "../TriggerWindows";
+import { OrderTray } from "../windows/TriggerWindows";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },

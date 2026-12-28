@@ -9,7 +9,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, DiceLayout } from "../match/decision";
-import { DiceWindow, DungeonWindow } from "./DiceWindows";
+import { DiceWindow, DungeonWindow } from "./windows/DiceWindows";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { gameText } from "../testing/gameFiles";

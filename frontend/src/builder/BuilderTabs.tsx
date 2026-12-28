@@ -9,7 +9,7 @@
 
 import { Sign } from "../ui/Sign";
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 import { DeckRows } from "./BuilderDeckRows";
 import { DropArrow } from "../ui/DropArrow";
 import { LoadFailed } from "../ui/LoadState";

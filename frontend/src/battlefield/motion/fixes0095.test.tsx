@@ -11,7 +11,7 @@ import { withLookTokens } from "../look/lookTokens";
 import { endLifeSteps, startLifeSteps, useLifeLanded, useShownPlate } from "./lifeTicks";
 import { PlayerFlights, flyingFrom } from "./flights";
 import { followStarted } from "./breathMotion";
-import { LibraryTop } from "../LibraryTop";
+import { LibraryTop } from "../windows/LibraryTop";
 import { sameProps } from "../sameProps";
 import { CardFace } from "../Board";
 import { CardBadges } from "../card/CardBadges";

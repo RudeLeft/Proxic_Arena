@@ -14,10 +14,10 @@ import type { SnapshotCard } from "../match/board";
 import { reduceMatch, type MatchState } from "../match/state";
 import { Board, type BoardCard } from "./Board";
 import { syntheticBoard } from "./dev/fixture";
-import { RollsOverlay, ROLL_LINGER_MS } from "./DiceWindows";
+import { RollsOverlay, ROLL_LINGER_MS } from "./windows/DiceWindows";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";
-import { wentWords } from "./RevealTray";
+import { wentWords } from "./windows/RevealTray";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

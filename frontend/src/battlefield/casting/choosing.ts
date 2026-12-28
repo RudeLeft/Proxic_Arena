@@ -23,7 +23,7 @@
 // the game's (the question's `arrange.targets`, `picking`, options); the page
 // only draws them (UI-001).
 
-import { overlaps, type Rect } from "../chatPlace";
+import { overlaps, type Rect } from "../windows/chatPlace";
 import type { Snapshot } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
 import { countWords } from "../../base/words";

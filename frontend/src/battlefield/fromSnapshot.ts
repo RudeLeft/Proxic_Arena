@@ -28,10 +28,10 @@ import type {
   StackView,
 } from "./Board";
 import type { AnchorId, Fate } from "./motion/motion";
-import { sameTrigger, stackWords } from "./triggers";
+import { sameTrigger, stackWords } from "./windows/triggers";
 import { copyKey, copyThing, joinsAimed, sameCopy } from "./copies";
 import { fanCards, onTheirWay, type FanCard } from "./pileFan";
-import { isBetweenGames, isRestart } from "./restart";
+import { isBetweenGames, isRestart } from "./windows/restart";
 
 export interface BoardData {
   battlefield: BoardCard[];

@@ -19,7 +19,7 @@ import {
 import { SIGILS } from "../sigils/sigils";
 import { SaidWords } from "../sigils/SigilParts";
 import { SigilTile } from "../sigils/SigilTile";
-import { Titled } from "../Titled";
+import { Titled } from "../windows/Titled";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

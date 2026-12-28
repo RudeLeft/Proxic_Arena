@@ -31,7 +31,7 @@ sentence.** All capitals are only for the 12 px labels.
 
 - **The pages** write their words with their capitals.
 - **A game window's title and buttons** are capitalized where they are drawn, by `Titled`
-  (`frontend/src/battlefield/Titled.tsx`, `mainWords` in `words.ts`), because the same words are also said inside a
+  (`frontend/src/battlefield/windows/Titled.tsx`, `mainWords` in `words.ts`), because the same words are also said inside a
   sentence. It leaves sentences, quoted words, a card's printed words and the game's players and cards alone.
 - `node ci/check-capitals.mjs` in CI's checks job reads every button, title, heading, column, menu choice and
   label of the pages. Notes, statuses and sentences are checked by eye.

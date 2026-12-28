@@ -17,7 +17,7 @@ import {
   useSteadyAct,
 } from "../GameScreen";
 import type { Box, Geometry } from "../layout";
-import { OrderTray } from "../TriggerWindows";
+import { OrderTray } from "../windows/TriggerWindows";
 
 /** Spec 0110 -- where the card being cast is drawn (its place is not what these tests check). */
 const castAt = { x: 800, y: 300, w: 240, h: 336, scale: 2.5, rotation: 0, z: 0 };

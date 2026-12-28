@@ -2,7 +2,7 @@
 // section 6): the Deck Builder's windows, Report a Problem and Admin's
 // invitation all close with this one.
 
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 
 export function WindowClose({
   onClose,

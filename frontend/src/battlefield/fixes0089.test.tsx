@@ -42,7 +42,7 @@ import {
   sweepAt,
   sweptAt,
   turnDownFrames,
-} from "./opening";
+} from "./windows/opening";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import type { CombatWave } from "./motion/fights";

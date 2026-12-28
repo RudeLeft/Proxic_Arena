@@ -6,7 +6,7 @@
 // 0292: the bar can add the picked cards too, 1 of each.
 
 import { useEffect, useState } from "react";
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 import type { Shown } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
 import { CardPicture } from "../cards/cardPicture";

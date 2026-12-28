@@ -28,7 +28,7 @@ import type { SnapshotPlayer } from "../../match/board";
 import { WUBRG } from "../../base/words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "../card/CardBadges";
 import { focusByKey, plateNotePlace } from "../sigils/ControlNote";
-import { PeekFoot, WindowButton, WindowShell } from "../GameWindow";
+import { PeekFoot, WindowButton, WindowShell } from "../windows/GameWindow";
 import { ESCAPE_ORDER } from "../look/layers";
 import { onLifeClocks, preventedBlowIn } from "../motion/lifeTicks";
 import { EASE, T } from "../look/lookValues";
@@ -62,9 +62,9 @@ import { paced } from "../motion/motion";
 import { useGoneAfter } from "../motion/goneAfter";
 import { reducedMotion } from "../motion/reducedMotion";
 import { SigilTile } from "../sigils/SigilTile";
-import { StickerSheets } from "../StickerWindows";
+import { StickerSheets } from "../windows/StickerWindows";
 import { screenZoom, unzoomRect } from "../uiScale";
-import { Titled } from "../Titled";
+import { Titled } from "../windows/Titled";
 
 export type PlateSide = "viewer" | "opponent";
 /** What a plate has open beside it: the player's list, or their sticker sheets. */

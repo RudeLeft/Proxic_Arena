@@ -10,7 +10,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { geometry } from "./layout";
 import { openReports, saidWithoutWho } from "./reports";
-import { RevealTray } from "./RevealTray";
+import { RevealTray } from "./windows/RevealTray";
 import { FAILED_WORDS, resultText } from "../match/resultWords";
 import type { SnapshotReveal } from "../match/board";
 import { gameText } from "../testing/gameFiles";

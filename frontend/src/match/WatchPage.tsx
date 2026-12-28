@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { GameScreen, SPECTATE_LOADING_WORDS } from "../battlefield/GameScreen";
-import { LoadingRing } from "../battlefield/LoadingRing";
+import { LoadingRing } from "../battlefield/windows/LoadingRing";
 import { watchRoomAnswer } from "../lobby/gameRequests";
 import type { MatchView } from "../lobby/state";
 import { useLobbyConnection } from "../shell/LobbyConnection";

@@ -6,7 +6,7 @@
 
 import { fireEvent, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { useFocusBy } from "./keys";
+import { useFocusBy } from "./windows/keys";
 import { screenOrder, useScreenTabOrder } from "./tabOrder";
 
 const box = (left: number, top: number, h = 140) => ({ left, top, bottom: top + h });

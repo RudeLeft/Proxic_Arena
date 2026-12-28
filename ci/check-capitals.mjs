@@ -7,7 +7,7 @@
 //   node ci/check-capitals.mjs --self-test  planted faults are caught, clean text passes
 //
 // A game window's title and buttons are capitalized where they are drawn
-// (battlefield/Titled.tsx), so the words handed to them are not read here.
+// (battlefield/windows/Titled.tsx), so the words handed to them are not read here.
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -32,7 +32,7 @@ const DEV =
 /** What a player reads as it is written, not as a name: file, words. */
 const AS_WRITTEN = [
     ["battlefield/Board.tsx", "more"], // "3 more": a count beside the stack
-    ["battlefield/RevealTray.tsx", ", in the play log"], // a line that is read
+    ["battlefield/windows/RevealTray.tsx", ", in the play log"], // a line that is read
     ["lobby/YourRoom.tsx", "cards)"], // a deck's name, and a note after it
     ["lobby/YourRoom.tsx", " · shared by {}"],
 ];

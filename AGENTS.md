@@ -985,7 +985,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   name only a page sheet uses counts as used. _AUTO._
 - **UI-016 — MUST:** Draw every game window with ONE shell (owner
   2026-12-17, Phase 12 Decision 99, spec 0231): `WindowShell` in
-  `frontend/src/battlefield/GameWindow.tsx`. The shell owns the frame (its
+  `frontend/src/battlefield/windows/GameWindow.tsx`. The shell owns the frame (its
   classes are the `FRAMES` list there: question bubble and tray, away, pause,
   action pop-up, close-up, zone viewer, game over, spectator's game over,
   opening hand, status list, reports column), the kicker and title

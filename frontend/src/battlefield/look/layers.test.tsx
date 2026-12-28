@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimLayerContext, AimPointer } from "../casting/AimPointer";
 import { Board } from "../Board";
 import { combatScript } from "../dev/fixture";
-import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "../keys";
+import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "../windows/keys";
 import { KnownTop } from "../knownTop";
 import {
   ESCAPE_ORDER,

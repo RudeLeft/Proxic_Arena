@@ -40,7 +40,7 @@ import {
   turnBeganFor,
   usePlateLight,
 } from "./motion/turnStart";
-import { ReportMarkPicture } from "./RevealTray";
+import { ReportMarkPicture } from "./windows/RevealTray";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";
 import { pictureUrl } from "../cards/closeUp";

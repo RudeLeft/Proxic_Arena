@@ -7,7 +7,7 @@
 // which shows the face Forge names as its back.
 
 import { useEffect, useRef, useState } from "react";
-import { CloseMark } from "../battlefield/CloseMark";
+import { CloseMark } from "../battlefield/windows/CloseMark";
 import { usePictureFailed } from "../battlefield/card/artFailures";
 import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";

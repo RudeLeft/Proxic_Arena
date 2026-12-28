@@ -11,7 +11,7 @@ import { COLOUR, rgbOf, tint } from "./colours";
 import { THEIRS_BEAM } from "../casting/Arrows";
 import { SIGN_COLOUR } from "../casting/PaySign";
 import { SIZE_COLOUR } from "../motion/sizeTicks";
-import { CLOSE_PATH } from "../CloseMark";
+import { CLOSE_PATH } from "../windows/CloseMark";
 import { withLookTokens } from "./lookTokens";
 import { gameFiles, gameText } from "../../testing/gameFiles";
 

@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision } from "../match/decision";
 import { askedTitle, headingOf, promptOf, shortQuestion } from "../match/questionWords";
-import { HiddenZoneTray } from "./CardTrays";
+import { HiddenZoneTray } from "./windows/CardTrays";
 import { FanCardView } from "./FanCards";
 import { symbolUrl } from "./card/ManaCost";
 import type { Box, Geometry } from "./layout";
