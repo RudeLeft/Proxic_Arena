@@ -291,8 +291,8 @@ class Words0113Test {
 
     @Test
     void controlChangeDuration() {
-        assertEquals(" until the end of the turn", PlayLog.controlUntil("EOT"));
-        assertEquals("", PlayLog.controlUntil(null));
+        assertEquals(" until the end of the turn", CastLines.controlUntil("EOT"));
+        assertEquals("", CastLines.controlUntil(null));
     }
 
     @Test
