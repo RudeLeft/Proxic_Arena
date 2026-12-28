@@ -1,4 +1,6 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.lab;
+
+import net.barnflix.proxic.worker.game.GameHost;
 
 import java.security.SecureRandom;
 import java.util.ArrayDeque;
@@ -99,7 +101,7 @@ public final class LabDice extends Random {
      * only by {@link GameHost}, only when a seat's deal names dice
      * (scripts/check-test-switch.py holds both).
      */
-    static LabDice install(List<Die> dice) {
+    public static LabDice install(List<Die> dice) {
         LabDice labDice = new LabDice(dice);
         forge.util.MyRandom.setRandom(labDice);
         return labDice;
@@ -158,7 +160,7 @@ public final class LabDice extends Random {
      * must show what was planned. Returns why not, or null; once not, every
      * later draw throws (the game stops on its own thread, loudly).
      */
-    synchronized String check(int sides, int result) {
+    public synchronized String check(int sides, int result) {
         Die want = served.pollFirst();
         if (want == null) {
             return null;

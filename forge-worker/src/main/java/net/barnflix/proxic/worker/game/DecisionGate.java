@@ -1,5 +1,7 @@
 package net.barnflix.proxic.worker.game;
 
+import net.barnflix.proxic.worker.game.lab.Timing;
+
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;

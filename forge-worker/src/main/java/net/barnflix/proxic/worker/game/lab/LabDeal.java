@@ -1,8 +1,10 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.lab;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
+import net.barnflix.proxic.worker.game.GameHost;
 
 import java.util.ArrayList;
 import java.util.Collections;

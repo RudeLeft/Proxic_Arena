@@ -58,7 +58,7 @@ public final class WorkerMain {
     private static boolean LAB_DEAL;
 
     public static void main(String[] args) throws Exception {
-        LAB_DEAL = net.barnflix.proxic.worker.game.LabDeal.allowed(args);
+        LAB_DEAL = net.barnflix.proxic.worker.game.lab.LabDeal.allowed(args);
         protocol = new PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out),
                 false, StandardCharsets.UTF_8);
         // See (1) above.
@@ -108,7 +108,7 @@ public final class WorkerMain {
      */
     private static boolean handle(String line, File resRoot) {
         // P11-D0 (test only): when the line was read; 0 while timing is off.
-        long read = net.barnflix.proxic.worker.game.Timing.now();
+        long read = net.barnflix.proxic.worker.game.lab.Timing.now();
         JsonObject request;
         try {
             request = JsonParser.parseString(line).getAsJsonObject();
@@ -290,17 +290,17 @@ public final class WorkerMain {
                         // from a worker started with --lab-deal (the Lab's
                         // command line, or the server's when
                         // PROXIC_TEST_DEALS=true -- spec 0098's test switch).
-                        net.barnflix.proxic.worker.game.LabDeal deal =
-                                net.barnflix.proxic.worker.game.LabDeal.read(seat);
+                        net.barnflix.proxic.worker.game.lab.LabDeal deal =
+                                net.barnflix.proxic.worker.game.lab.LabDeal.read(seat);
                         if (deal != null) {
                             if (!LAB_DEAL) {
                                 dealRefused = "labDeal is test-only: this worker was not started with "
-                                        + net.barnflix.proxic.worker.game.LabDeal.FLAG;
+                                        + net.barnflix.proxic.worker.game.lab.LabDeal.FLAG;
                             } else {
                                 java.util.Map<String, Integer> counts = new java.util.HashMap<>();
                                 // Spec 0215: dealt from the deck, never the sideboard.
                                 entries.stream().filter(e -> !e.sideboard())
-                                        .forEach(e -> net.barnflix.proxic.worker.game.LabDeal.count(counts, e.name, e.quantity));
+                                        .forEach(e -> net.barnflix.proxic.worker.game.lab.LabDeal.count(counts, e.name, e.quantity));
                                 String problem = deal.problem(counts, 7);
                                 if (problem != null) {
                                     dealRefused = problem;
@@ -677,12 +677,12 @@ public final class WorkerMain {
                                         request.has("actionId") && !request.get("actionId").isJsonNull()
                                                 ? request.get("actionId").getAsString() : null));
 
-                net.barnflix.proxic.worker.game.Timing.markAt("rx", read,
+                net.barnflix.proxic.worker.game.lab.Timing.markAt("rx", read,
                         "decisionId", answer.decisionId(), "seat", answer.seat(),
-                        "parse", net.barnflix.proxic.worker.game.Timing.now() - read);
+                        "parse", net.barnflix.proxic.worker.game.lab.Timing.now() - read);
                 net.barnflix.proxic.worker.game.DecisionGate.Reject refused =
                         GAME.gate().submit(answer);
-                net.barnflix.proxic.worker.game.Timing.mark("gate",
+                net.barnflix.proxic.worker.game.lab.Timing.mark("gate",
                         "decisionId", answer.decisionId(), "accepted", refused == null);
                 if (refused == null) {
                     JsonObject ok = frame("DECISION_ACCEPTED", messageId);
@@ -905,7 +905,7 @@ public final class WorkerMain {
      * it would look like a protocol bug on the server.
      */
     private static synchronized void send(JsonObject frame) {
-        long start = net.barnflix.proxic.worker.game.Timing.now();
+        long start = net.barnflix.proxic.worker.game.lab.Timing.now();
         String text = GSON.toJson(frame);
         // Spec 0245 (Decision 107 S10) -- a rebalanced card by its real name.
         if (frame.has("type") && net.barnflix.proxic.worker.game.Rebalanced.touches(
@@ -917,7 +917,7 @@ public final class WorkerMain {
         // See (2) above. Without this the parent can wait forever for
         // a line that was written and never left the buffer.
         protocol.flush();
-        if (net.barnflix.proxic.worker.game.Timing.on()) {
+        if (net.barnflix.proxic.worker.game.lab.Timing.on()) {
             try {
                 sentMark(frame, text.length(), start);
             } catch (RuntimeException e) {
@@ -944,9 +944,9 @@ public final class WorkerMain {
         Object revision = frame.has("state") && frame.get("state").isJsonObject()
                 ? number(frame.getAsJsonObject("state"), "stateRevision") : null;
         Object decision = number(frame, "decisionId");
-        net.barnflix.proxic.worker.game.Timing.markAt("sent", start, "type", type, "n", n,
+        net.barnflix.proxic.worker.game.lab.Timing.markAt("sent", start, "type", type, "n", n,
                 "seat", seat, "rev", revision, "decisionId", decision, "chars", chars,
-                "dur", net.barnflix.proxic.worker.game.Timing.now() - start);
+                "dur", net.barnflix.proxic.worker.game.lab.Timing.now() - start);
     }
 
     /** A number field of [object], or null when it is absent or not a number. */
@@ -998,7 +998,7 @@ public final class WorkerMain {
      */
     private static File resolveResRoot(String[] args) {
         if (args.length > 0 && !args[0].isBlank()
-                && !net.barnflix.proxic.worker.game.LabDeal.FLAG.equals(args[0])) {
+                && !net.barnflix.proxic.worker.game.lab.LabDeal.FLAG.equals(args[0])) {
             return new File(args[0]);
         }
         String env = System.getenv("PROXIC_FORGE_RES");

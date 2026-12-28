@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.lab;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -16,10 +16,13 @@ import forge.game.player.Player;
 import forge.game.player.PlayerController;
 import forge.game.player.RegisteredPlayer;
 import forge.util.MyRandom;
-import net.barnflix.proxic.worker.ForgeRuntime;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.ForgeRuntime;
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.MatchController;
 
 import java.io.File;
 import java.nio.file.Files;

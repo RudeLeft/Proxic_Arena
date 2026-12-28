@@ -11,7 +11,7 @@ import java.util.UUID
 // TEST ONLY -- Phase 11 P11-D0, "where the time goes, end to end".
 //
 // Timing marks on the server's side of a moment, beside the worker's
-// (forge-worker game/Timing.java): a player's answer read off the match
+// (forge-worker game/lab/Timing.java): a player's answer read off the match
 // socket (`in`) and handed to the worker (`fwd`); each worker frame read
 // off the pipe (`wk`, with its ordinal among frames of its type, which the
 // worker counts the same way) and done with (`wkDone`); the pictures added

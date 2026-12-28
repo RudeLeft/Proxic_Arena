@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.lab;
 
 import com.google.gson.JsonParser;
 import com.google.gson.JsonObject;

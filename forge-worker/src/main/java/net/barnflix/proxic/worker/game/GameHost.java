@@ -10,6 +10,10 @@ import forge.game.Match;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 
+import net.barnflix.proxic.worker.game.lab.LabDeal;
+import net.barnflix.proxic.worker.game.lab.LabDice;
+import net.barnflix.proxic.worker.game.lab.Timing;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -138,7 +142,7 @@ public final class GameHost {
      * and one game per match, so Forge never offers sideboarding between
      * games.
      */
-    static GameRules matchRules() {
+    public static GameRules matchRules() {
         GameRules rules = new GameRules(GameType.Constructed);
         rules.setGamesPerMatch(1);
         return rules;

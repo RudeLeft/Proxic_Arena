@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.lab;
 
 import java.io.PrintStream;
 import java.time.Instant;
