@@ -378,13 +378,13 @@ public final class WorkerMain {
                         // asked again, for the seat it was refused for.
                         String refusedWords = GAME.takeRefused(pending.actedForSeat());
                         if (refusedWords != null) {
-                            ask.addProperty("refused", GAME.tidy(refusedWords));
+                            ask.addProperty("refused", GAME.cardNames.tidy(refusedWords));
                         }
                         // Forge's own wording, when it has any.
                         if (pending.prompt() != null && !pending.prompt().isBlank()) {
                             // Spec 0057, item 1 -- never Forge's script shorthand.
                             // Spec 0113 -- then the cleanup, safety net 2.
-                            ask.addProperty("prompt", GAME.tidy(net.barnflix.proxic.worker.game.report.PlainWords.forgeWords(
+                            ask.addProperty("prompt", GAME.cardNames.tidy(net.barnflix.proxic.worker.game.report.PlainWords.forgeWords(
                                     net.barnflix.proxic.worker.game.report.PlainWords.humanise(pending.prompt()))));
                         }
                         JsonArray options = new JsonArray();
@@ -398,7 +398,7 @@ public final class WorkerMain {
                             // Phase 9 W-12 -- the card asking, and the window's
                             // title, words and the cards it may name.
                             if (GAME.subject() != null) {
-                                ask.add("about", GAME.tidyAbout(GAME.subject()));
+                                ask.add("about", GAME.cardNames.tidyAbout(GAME.subject()));
                             }
                             // Spec 0173 -- the resolving stack entry it belongs to.
                             String resolvingNow = GAME.resolving();
@@ -420,7 +420,7 @@ public final class WorkerMain {
                             JsonObject option = new JsonObject();
                             option.addProperty("actionId", id);
                             option.addProperty("label",
-                                    GAME.tidy(net.barnflix.proxic.worker.game.report.PlainWords.forgeWords(
+                                    GAME.cardNames.tidy(net.barnflix.proxic.worker.game.report.PlainWords.forgeWords(
                                             net.barnflix.proxic.worker.game.report.PlainWords.humanise(labels.get(id)))));
                             // Spec 0172 (proposal 3d rule 2) -- a yes/no question's
                             // yes and no told as roles, so the page never reads
@@ -465,7 +465,7 @@ public final class WorkerMain {
                         java.util.Map<String, String> why = GAME.unavailable();
                         if (!why.isEmpty()) {
                             JsonObject reasons = new JsonObject();
-                            why.forEach((k, v) -> reasons.addProperty(k, GAME.tidy(v)));
+                            why.forEach((k, v) -> reasons.addProperty(k, GAME.cardNames.tidy(v)));
                             ask.add("unavailable", reasons);
                         }
                         // Phase 9 W-16 -- abilities not offered now, and why.
@@ -476,9 +476,9 @@ public final class WorkerMain {
                                 JsonArray rows = new JsonArray();
                                 for (String[] row : list) {
                                     JsonObject one = new JsonObject();
-                                    one.addProperty("label", GAME.tidy(net.barnflix.proxic.worker.game.report.PlainWords
+                                    one.addProperty("label", GAME.cardNames.tidy(net.barnflix.proxic.worker.game.report.PlainWords
                                             .forgeWords(net.barnflix.proxic.worker.game.report.PlainWords.humanise(row[0]))));
-                                    one.addProperty("why", GAME.tidy(row[1]));
+                                    one.addProperty("why", GAME.cardNames.tidy(row[1]));
                                     // Spec 0061, item 1 -- the play a card
                                     // can't make now ("land" or "spell").
                                     if (row.length > 2 && row[2] != null) {
@@ -497,7 +497,7 @@ public final class WorkerMain {
                         }
                         // What backing out of this question undoes (owner 2026-10-22).
                         if (GAME.subject() != null) {
-                            ask.add("about", GAME.tidyAbout(GAME.subject()));
+                            ask.add("about", GAME.cardNames.tidyAbout(GAME.subject()));
                         }
                         // Spec 0173 (Decision 35) -- the stack entry this question
                         // belongs to while it resolves: its window points at that card.

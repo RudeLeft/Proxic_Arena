@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.CardNamesKept;
 import net.barnflix.proxic.worker.game.ask.Looking;
 import net.barnflix.proxic.worker.game.ask.DiceAndUnsets;
 import net.barnflix.proxic.worker.game.ask.Targets;
@@ -525,7 +525,7 @@ class Words0113Test {
         line.add("parts", parts);
         log.add(line);
         snapshot.add("playLog", log);
-        GameHost.tidyTexts(snapshot, Map.<String, String>of().keySet());
+        CardNamesKept.tidyTexts(snapshot, Map.<String, String>of().keySet());
         assertEquals("Bob vote Grizzly Bears now.", action.get("said").getAsString());
         assertEquals("Draw one card.", entry.get("description").getAsString());
         assertEquals("Hazmat Suit (Used)", entry.get("name").getAsString());

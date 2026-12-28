@@ -161,7 +161,7 @@ final class YesOrNo {
      */
     boolean askYesNo(String kind, String question, boolean fallback) {
         // Spec 0113 (W1-254, W1-343..W1-346) -- Forge's question in our words, tidied.
-        String said = seat.host.tidy(PlainWords.forgeWords(question));
+        String said = seat.host.cardNames.tidy(PlainWords.forgeWords(question));
         if ("chooseNumberForKeywordCost".equals(kind)) {
             // An "up to once" extra cost (Offspring, Casualty): the window
             // reads its yes as the cost's own line (spec 0204), as before.
@@ -328,7 +328,7 @@ final class YesOrNo {
             return true; // spec 0243: agreed to with the rest of the cost
         }
         // Spec 0221 -- a payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
-        return askYesNo("confirmPayment", YesNoWords.payment(seat.host.tidy(PlainWords.forgeWords(
+        return askYesNo("confirmPayment", YesNoWords.payment(seat.host.cardNames.tidy(PlainWords.forgeWords(
                 engineWords("confirmPayment", sa == null ? null : sa.getHostCard(), question)))), false);
     }
 }
