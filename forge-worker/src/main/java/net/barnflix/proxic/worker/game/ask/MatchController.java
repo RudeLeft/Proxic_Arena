@@ -11,7 +11,6 @@ import net.barnflix.proxic.worker.game.run.PriorityStops;
 import net.barnflix.proxic.worker.game.run.StackRests;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.lab.Timing;
-import net.barnflix.proxic.worker.game.pay.NumberCosts;
 import net.barnflix.proxic.worker.game.pay.OneMove;
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlainWords;
@@ -93,6 +92,8 @@ public final class MatchController extends GeneratedControllerBase {
     final Ordering ordering = new Ordering(this);
 
     final OneChoice oneChoice = new OneChoice(this);
+
+    final NamesAndColors namesAndColors = new NamesAndColors(this);
 
     public MatchController(Game game, Player player, LobbyPlayer lobbyPlayer, GameHost host,
                            int actedForSeat, int authorisedSeat) {
@@ -810,42 +811,6 @@ public final class MatchController extends GeneratedControllerBase {
         return numberChoices.announceRequirements(ability, min, max, announce);
     }
 
-    /**
-     * Phase 9 W-12 (Amendment 16) -- what the name-a-card window needs: its
-     * title from the effect's own restriction ("Name a nonland card"), the
-     * card's sentence about the name, and the cards this player can see
-     * (on the battlefield, in a graveyard, face up in exile) whose names
-     * the effect allows, by object id.
-     */
-    private com.google.gson.JsonObject nameLayout(SpellAbility sa, java.util.Set<String> allowed) {
-        com.google.gson.JsonObject name = new com.google.gson.JsonObject();
-        String desc = sa == null ? null : sa.getParam("ValidDescription");
-        // Spec 0113 (W1-188, W1-268) -- Forge's ValidDescription through humanise; "a" / "an" by its sound.
-        name.addProperty("title", desc == null || desc.isBlank() ? "Name a card"
-                : "Name " + PlainWords.withArticle(PlainWords.lower(PlainWords.humanise(desc.trim()))) + " card");
-        String says = sa == null || sa.getHostCard() == null ? null
-                : NumberCosts.sentence(sa.getHostCard().getOracleText(),
-                        "chosen name|that name|the named|with the name");
-        if (says != null) {
-            name.addProperty("says", says);
-        }
-        com.google.gson.JsonArray objects = new com.google.gson.JsonArray();
-        for (Player owner : player.getGame().getPlayers()) {
-            for (forge.game.zone.ZoneType zone : java.util.List.of(forge.game.zone.ZoneType.Battlefield,
-                    forge.game.zone.ZoneType.Graveyard, forge.game.zone.ZoneType.Exile)) {
-                for (forge.game.card.Card card : owner.getCardsIn(zone)) {
-                    if (!card.isFaceDown() && allowed.contains(card.getName())) {
-                        objects.add("card:" + card.getId());
-                    }
-                }
-            }
-        }
-        name.add("objects", objects);
-        com.google.gson.JsonObject how = new com.google.gson.JsonObject();
-        how.add("name", name);
-        return how;
-    }
-
     /** One question, asked with [how] laid out for the page. */
     String askArranged(com.google.gson.JsonObject how, String kind, java.util.List<String> ids,
             boolean mandatory, String prompt, java.util.Map<String, String> labels) throws InterruptedException {
@@ -1061,39 +1026,10 @@ public final class MatchController extends GeneratedControllerBase {
         return numberChoices.chooseNumber(sa, title, choices, relatedPlayer);
     }
 
-    /**
-     * One card face out of a list Forge supplies -- which dungeon to
-     * venture into (White Plume Adventurer takes the initiative, so
-     * Forge offers the Undercity alone). A port of Forge's human
-     * controller; one face is not a question. Was a loud stub: taking
-     * the initiative stopped the match (found 2026-10-20).
-     */
     @Override
     public forge.card.ICardFace chooseSingleCardFace(
             SpellAbility sa, java.util.List<forge.card.ICardFace> faces, String message) {
-        if (faces == null || faces.isEmpty()) {
-            return null;
-        }
-        if (faces.size() == 1) {
-            return faces.get(0);
-        }
-        java.util.List<String> names = new java.util.ArrayList<>();
-        faces.forEach(face -> names.add(face.getName()));
-        // Phase 9 Amendment 20: a dungeon's rooms, in the game's own words,
-        // so the choice says what each dungeon is.
-        com.google.gson.JsonArray dungeons = new com.google.gson.JsonArray();
-        for (forge.card.ICardFace face : faces) {
-            com.google.gson.JsonObject one = OneChoice.dungeonRooms(face.getName(), face.getOracleText());
-            if (one != null) {
-                dungeons.add(one);
-            }
-        }
-        com.google.gson.JsonObject how = new com.google.gson.JsonObject();
-        if (dungeons.size() == faces.size()) {
-            how.add("dungeons", dungeons);
-        }
-        int picked = arranged(how, () -> askIndex("chooseSingleCardFace", names, true, message));
-        return faces.get(Math.max(picked, 0));
+        return namesAndColors.chooseSingleCardFace(sa, faces, message);
     }
 
     @Override
@@ -1143,21 +1079,10 @@ public final class MatchController extends GeneratedControllerBase {
         return ordering.chooseCardsPile(sa, pile1, pile2, faceUp);
     }
 
-    /**
-     * "Your choice of deathtouch or lifelink" -- Alchemist's Gift and the
-     * other KWChoice pumps. A port of Forge's human controller: one answer
-     * per keyword; a lone option needs no question. Was a loud stub.
-     */
     @Override
     public String chooseKeywordForPump(List<String> options, SpellAbility sa, String prompt,
             forge.game.card.Card tgtCard) {
-        if (options.size() <= 1) {
-            return options.isEmpty() ? null : options.get(0);
-        }
-        String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
-        String who = tgtCard == null ? "it" : ViewerSnapshot.nameFor(tgtCard, player.getView());
-        return options.get(Math.max(0, askIndex("chooseKeywordForPump", options, true,
-                ActionWords.asked(card, "choose what " + who + " gains."))));
+        return namesAndColors.chooseKeywordForPump(options, sa, prompt, tgtCard);
     }
 
     @Override
@@ -1165,30 +1090,10 @@ public final class MatchController extends GeneratedControllerBase {
         return picks.chooseCardsForSplice(sa, cards);
     }
 
-    /**
-     * Which door of a Room -- Keys to the House and Ghostly Dancers' "lock
-     * or unlock a door". A port of Forge's human controller: one answer per
-     * door, saying whether it is locked now; a lone door needs no question.
-     * Was a loud stub.
-     */
     @Override
     public forge.game.card.CardState chooseSingleCardState(SpellAbility sa, List<forge.game.card.CardState> states,
             String message, java.util.Map<String, Object> params) {
-        if (states.size() <= 1) {
-            return states.isEmpty() ? null : states.get(0);
-        }
-        forge.game.card.Card room = params != null && params.get("Object") instanceof forge.game.card.Card c ? c : null;
-        java.util.List<String> labels = new java.util.ArrayList<>();
-        for (forge.game.card.CardState state : states) {
-            String door = state.getName();
-            if (room != null) {
-                door += room.getLockedRooms().contains(state.getStateName()) ? " (locked)" : " (unlocked)";
-            }
-            labels.add(door);
-        }
-        String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
-        String what = message == null ? "choose one." : message.replace("Choose Room to ", "choose a door to ") + ".";
-        return states.get(Math.max(0, askIndex("chooseSingleCardState", labels, true, ActionWords.asked(card, what))));
+        return namesAndColors.chooseSingleCardState(sa, states, message, params);
     }
 
     @Override
@@ -1529,113 +1434,31 @@ public final class MatchController extends GeneratedControllerBase {
         return costsPaid.orderCosts(costs);
     }
 
-    // ---- values that are not game objects ------------------------------
-    //
-    // PHASE_06 §6.105, P6-AG/AH/AI. Everything above chooses a
-    // THING on the board; these choose a word. Pithing Needle names
-    // a card that may not be in the game at all, Adaptive Automaton
-    // names a creature type, Mind Bend names a colour.
-    //
-    // The protocol carries them the same way it carries numbers
-    // (see announceRequirements): one option per value, with the
-    // value in the id (a whole-pool card name is the exception: its
-    // id is its place in the list, name:N). Nothing here invents the list — Forge says
-    // which types and which colours are allowed, which is the whole
-    // of P6-AH's "authoritative allowed values rather than a
-    // hand-maintained frontend rules list".
-
-    /**
-     * Name a type — creature, land, artifact, whatever Forge asks.
-     *
-     * FORGE supplies `validTypes`. It is the game's own list for
-     * this effect, already filtered, and this adapter neither adds
-     * to it nor sorts it into an opinion.
-     *
-     * Optional when Forge says so, and then passing is a real
-     * answer rather than a cancel.
-     */
     @Override
     public String chooseSomeType(
             String kindOfType,
             SpellAbility sa,
             java.util.Collection<String> validTypes,
             boolean isOptional) {
-        java.util.List<String> types = new java.util.ArrayList<>(validTypes);
-        if (types.isEmpty()) {
-            return null;
-        }
-        if (!isOptional && types.size() == 1) {
-            return types.get(0);
-        }
-        String kind = kindOfType.toLowerCase(java.util.Locale.ROOT);
-        String prompt = "Choose a " + kind + " type.";
-        // A text change (Mind Bend) asks TWICE with the same words --
-        // the type to replace, then its replacement -- and Forge's own
-        // prompt cannot tell them apart. Which one this is follows
-        // ChangeTextEffect's order: the first question of a resolution
-        // is the word to replace (found 2026-10-20, check-text-effects).
-        if (sa != null && sa.getApi() == forge.game.ability.ApiType.ChangeText) {
-            boolean second = sa == changeTextAsked;
-            changeTextAsked = second ? null : sa;
-            prompt = sa.getHostCard().getName() + ": "
-                    + (second ? "choose the new " + kind + " type to put in its place."
-                              : "choose the " + kind + " type to replace.");
-        }
-        return pickValue("chooseSomeType", prompt, types, isOptional, types.get(0));
+        return namesAndColors.chooseSomeType(kindOfType, sa, validTypes, isOptional);
     }
 
-    /** The text change whose first type question has been asked. */
-    private SpellAbility changeTextAsked;
-
-    /** Which kind of protection — the same shape, Forge's list. */
     @Override
     public String chooseProtectionType(SpellAbility sa, List<String> choices) {
-        if (choices == null || choices.isEmpty()) {
-            return null;
-        }
-        if (choices.size() == 1) {
-            return choices.get(0);
-        }
-        return pickValue(
-                "chooseProtectionType",
-                "Protection from what?",
-                choices,
-                false,
-                choices.get(0));
+        return namesAndColors.chooseProtectionType(sa, choices);
     }
 
-    /**
-     * Name a colour — §6.105, P6-AI.
-     *
-     * Forge's own short-circuits first, and they are not
-     * optimisations: no colours is no question, and one colour is
-     * not a choice either.
-     */
     @Override
     public byte chooseColor(String message, SpellAbility sa, forge.card.ColorSet colors) {
-        return switch (colors.countColors()) {
-            case 0 -> 0;
-            case 1 -> colors.getColor();
-            default -> askColor(message, colors, false);
-        };
+        return namesAndColors.chooseColor(message, sa, colors);
     }
 
-    /** The same, where colourless is itself an answer. */
     @Override
     public byte chooseColorAllowColorless(
             String message, forge.game.card.Card c, forge.card.ColorSet colors) {
-        if (colors.countColors() == 0) {
-            return 0;
-        }
-        return askColor(message, colors, true);
+        return namesAndColors.chooseColorAllowColorless(message, c, colors);
     }
 
-    /**
-     * Several colours at once.
-     *
-     * One at a time, like every other many-of-something here. The
-     * first `min` cannot be declined and the rest can.
-     */
     @Override
     public forge.card.ColorSet chooseColors(
             String message,
@@ -1643,174 +1466,22 @@ public final class MatchController extends GeneratedControllerBase {
             int min,
             int max,
             forge.card.ColorSet options) {
-        byte chosen = 0;
-        int taken = 0;
-        java.util.List<Byte> remaining = new java.util.ArrayList<>();
-        for (byte color : forge.card.mana.ManaAtom.MANATYPES) {
-            if (options.hasAnyColor(color)) {
-                remaining.add(color);
-            }
-        }
-
-        while (taken < max && !remaining.isEmpty()) {
-            java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-            for (byte color : remaining) {
-                labels.put("color:" + color, forge.card.MagicColor.toLongString(color));
-            }
-            boolean mandatory = taken < min;
-            String answer =
-                    askOne(
-                            "chooseColors",
-                            // One colour, required: the message says it.
-                            min == 1 && max == 1 ? message : message + (mandatory
-                                    ? " (" + PlainWords.number(min - taken) + " more needed)"
-                                    : " (up to " + PlainWords.number(max - taken) + " more, or pass)"),
-                            labels,
-                            mandatory);
-            if (answer == null) {
-                break;
-            }
-            byte picked = Byte.parseByte(answer.substring("color:".length()));
-            chosen |= picked;
-            taken++;
-            remaining.remove(Byte.valueOf(picked));
-        }
-        return forge.card.ColorSet.fromMask(chosen);
+        return namesAndColors.chooseColors(message, sa, min, max, options);
     }
 
-    /** One colour, asked. */
-    private byte askColor(String message, forge.card.ColorSet colors, boolean allowColorless) {
-        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-        if (allowColorless) {
-            labels.put("color:0", "Colorless");
-        }
-        for (byte color : forge.card.mana.ManaAtom.MANATYPES) {
-            if (colors.hasAnyColor(color)) {
-                labels.put("color:" + color, forge.card.MagicColor.toLongString(color));
-            }
-        }
-        String answer = askOne("chooseColor", message, labels, true);
-        if (answer == null) {
-            return allowColorless ? 0 : colors.getColor();
-        }
-        return Byte.parseByte(answer.substring("color:".length()));
-    }
-
-    /**
-     * Name a card — §6.105, §6.106, P6-AG.
-     *
-     * This overload is the answerable one: Forge hands over the
-     * faces it will accept, and they become the options.
-     */
     @Override
     public String chooseCardName(
             SpellAbility sa, List<forge.card.ICardFace> faces, String message) {
-        if (faces == null || faces.isEmpty()) {
-            return null;
-        }
-        java.util.List<String> names = new java.util.ArrayList<>();
-        for (forge.card.ICardFace face : faces) {
-            names.add(face.getName());
-        }
-        if (names.size() == 1) {
-            return names.get(0);
-        }
-        return pickValue("chooseCardName", message, names, false, names.get(0));
+        return namesAndColors.chooseCardName(sa, faces, message);
     }
 
-    /**
-     * Name a card out of the WHOLE POOL — P6-AG.
-     *
-     * Pithing Needle, Meddling Mage, Cabal Therapy: any card name,
-     * in the game or not. Forge's human path lists every face in
-     * the database that its predicate accepts and lets the player
-     * search them; this is that, faithfully, with the search done
-     * over the protocol (owner decision 2026-10-20: search, then
-     * pick).
-     *
-     * EVERY allowed name is an option, held by the gate, so an
-     * answer is checked exactly as any other: it must be one of the
-     * names Forge allowed. The question goes out marked searchable
-     * and without them -- ~30,000 names is not a list to send -- and
-     * the player is sent what they search for, fifty at a time.
-     * Nothing here decides which cards are worth naming.
-     *
-     * Then Forge's own second check, also ported: the name must
-     * also satisfy the effect's `valid` restriction ("a nonland
-     * card name"), tested on a real card instance, and a name that
-     * fails is asked for again -- Forge's loop, not a guess.
-     */
     @Override
     public String chooseCardName(
             SpellAbility sa,
             java.util.function.Predicate<forge.card.ICardFace> faces,
             String valid,
             String message) {
-        forge.StaticData data = forge.StaticData.instance();
-        data.ensureAllCardsLoaded();
-        java.util.List<String> names =
-                data.getCommonCards().streamAllFaces()
-                        .filter(faces)
-                        .map(forge.card.ICardFace::getName)
-                        .distinct()
-                        .sorted()
-                        .collect(java.util.stream.Collectors.toList());
-        if (names.isEmpty()) {
-            return "";
-        }
-        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-        for (String name : names) {
-            labels.put("name:" + labels.size(), name);
-        }
-
-        // Phase 9 W-12 (Amendment 16) -- the window's title and the card's
-        // own words, and the cards this player can see whose names are
-        // allowed: they glow, and a click names one.
-        com.google.gson.JsonObject how = nameLayout(sa, new java.util.HashSet<>(names));
-        host.offerSubject(sa);
-        while (true) {
-            String choice;
-            com.google.gson.JsonObject before = host.arrange();
-            host.arranging(how);
-            try {
-                // Mandatory: Forge's chooser has no cancel here.
-                choice = host.gate().ask(
-                        actedForSeat, authorisedSeat, "chooseCardName",
-                        new java.util.ArrayList<>(labels.keySet()),
-                        true, message, true,
-                        pending -> host.publishDecision(pending, labels));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return "";
-            } finally {
-                host.arranging(before);
-            }
-            String name = labels.get(choice);
-            if (name == null) {
-                return "";
-            }
-            if (valid == null || valid.isBlank()) {
-                return name;
-            }
-            forge.item.PaperCard paper = data.getCommonCards().getCard(name);
-            if (paper == null) {
-                return name;
-            }
-            forge.game.card.Card instance = forge.game.card.Card.fromPaperCard(paper, player);
-            forge.game.card.CardUtil.turnToRightFace(name, instance);
-            if (instance.isValid(valid.split(","), sa.getHostCard().getController(),
-                    sa.getHostCard(), sa)) {
-                return name;
-            }
-            // Not a name this effect accepts. Forge asks again; spec 0097,
-            // item 6: the naming window asking again says why, in red.
-            host.offerRefused(actedForSeat, nameRefused(name));
-        }
-    }
-
-    /** Spec 0097, item 6 -- the canvas's words, said in red in the naming window asking again. */
-    static String nameRefused(String name) {
-        return name + " can't be named here. Try another card.";
+        return namesAndColors.chooseCardName(sa, faces, valid, message);
     }
 
     /**
@@ -1887,27 +1558,6 @@ public final class MatchController extends GeneratedControllerBase {
             case AddOrRemove -> "Remove";
             case IncreaseOrDecrease -> "Decrease";
         };
-    }
-
-    /** One value out of a list of words. */
-    private String pickValue(
-            String kind,
-            String prompt,
-            java.util.List<String> values,
-            boolean optional,
-            String fallback) {
-        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-        for (String value : values) {
-            // The value IS the id. These are not game objects, so
-            // there is no object id to carry (§6.46 types it all
-            // the same way regardless).
-            labels.put("value:" + value, value);
-        }
-        String answer = askOne(kind, prompt, labels, !optional);
-        if (answer == null) {
-            return optional ? null : fallback;
-        }
-        return answer.substring("value:".length());
     }
 
     /** Ask, and give back the chosen id, or null for a pass. */
