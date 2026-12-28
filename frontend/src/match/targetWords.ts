@@ -34,7 +34,7 @@ const TITLE_MOST = 40;
  * artifact, enchantment, or land" run on (`readNoun` decides).
  */
 const NOUN_END =
-  /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and(?!\/or (?!up ))|each|can't|becomes?|has|have|with|that|this|from|on|in|for)\b|\s?\(|[.;]|$/;
+  /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and(?!\/or (?!up ))|each|can't|becomes?|has|have|with|that|this|from|on|in|for|unless|if|fights?)\b|\s?\(|[.;]|$/;
 const WORD = String.raw`[\w'-]+`;
 /** "target player draw a card" ("may have target player draw ..."): the player, not what they do. */
 const PLAYER_ACTS =
@@ -96,15 +96,19 @@ function countRange(count: string | undefined): [number | null, number | null] {
 interface TargetCounts {
   least?: number;
   most?: number;
+  /** It must be another target than the ones before it. */
+  other?: boolean;
 }
 
 /**
  * The words of the target this question asks for: the first whose count is the
  * game's own ("Target creature you control fights up to one target creature
- * you don't control." has two), else the sentence's first.
+ * you don't control." has two), else the sentence's first; "another target"
+ * is the one that must be another.
  */
-function askedTarget(sentence: string, { least, most }: TargetCounts) {
-  const said = [...sentence.matchAll(TARGET)];
+function askedTarget(sentence: string, { least, most, other }: TargetCounts) {
+  const all = [...sentence.matchAll(TARGET)];
+  const said = other && all.length > 1 ? all.filter((m) => m[3]).concat(all) : all;
   const fits = said.find((m) => {
     const [low, high] = countRange(m[1]);
     return (low === null || low === least) && (high === null || high === most);
@@ -137,7 +141,7 @@ const VERBS =
 export function targetWords(
   prompt: string | null,
   name: string | null,
-  part: ({ damage?: number; other?: boolean } & TargetCounts) | null = null,
+  part: ({ damage?: number } & TargetCounts) | null = null,
 ): TargetWords | null {
   if (!prompt) return null;
   let sentence = prompt.trim();
@@ -159,7 +163,7 @@ export function targetWords(
     const asked = askedTarget(sentence, part ?? {});
     const after = sentence.slice(asked.index + asked[0].length).trimStart();
     const count = asked[1];
-    const other = /\banother target\b/i.test(sentence);
+    const other = !!asked[2];
     const noun = readNoun(after, !count || /^(up to )?one$/i.test(count));
     const lead = count
       ? `${countWord(count)} ${asked[3] ? "other " : ""}target`

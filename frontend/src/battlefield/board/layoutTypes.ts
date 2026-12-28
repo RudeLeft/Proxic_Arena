@@ -40,7 +40,7 @@ export interface LayoutCard {
    * token piles. */
   token?: boolean;
   /**
-   * Picked to pay a cost not yet paid: it stands apart from its
+   * Picked to pay a cost not yet paid, or chosen as a target: it stands apart from its
    * pile (so it can be marked, and clicked to take it back); "lean" -- picked
    * to tap -- it leans as a tapped card does (TAPPED_TILT), never sideways.
    */

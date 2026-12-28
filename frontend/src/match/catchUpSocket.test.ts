@@ -201,6 +201,48 @@ describe("late, missed, resume, CAUGHT_UP", () => {
     expect(g.now().sent).toEqual([JSON.stringify({ type: "CAUGHT_UP" })]);
   });
 
+  /** Back after a drop, the game paused for this seat: the pause is told right after the greeting. */
+  const backPaused = () => {
+    const g = game();
+    g.now().opened();
+    g.now().says({ type: "MATCH_HELLO", seat: 1 });
+    g.now().says({ type: "MATCH_SNAPSHOT", state: board() });
+    g.now().dropped();
+    vi.advanceTimersByTime(100);
+    g.now().opened();
+    g.now().says({ type: "MATCH_HELLO", seat: 1 });
+    g.now().says({
+      type: "MATCH_PAUSED",
+      seat: 1,
+      since: 999_000,
+      awayAt: 1_600_000,
+      now: 1_000_000,
+      back: true,
+    });
+    return g;
+  };
+
+  it("the pause told before the boards is not 'nothing missed': no CAUGHT_UP while the missed moves play", () => {
+    const g = backPaused();
+    g.now().says({ type: "MATCH_CATCHUP", from: { gameEpoch: 1, stateRevision: 1 }, count: 1 });
+    g.now().says({ type: "MATCH_SNAPSHOT", sentAt: Date.now() - 5_000, state: board() });
+    expect(g.state().catchUp?.boards).toHaveLength(1);
+    expect(g.now().sent).toEqual([]);
+  });
+
+  it("the pause, then today's whole board: straight to now, and it says what was missed", () => {
+    const g = backPaused();
+    g.now().says({ type: "MATCH_SNAPSHOT", state: board({ turn: 4 }) });
+    expect(g.state().catchUp?.jump).toBe(true);
+    expect(g.now().sent).toEqual([JSON.stringify({ type: "CAUGHT_UP" })]);
+  });
+
+  it("the pause, and nothing missed: CAUGHT_UP with the next word from the game", () => {
+    const g = backPaused();
+    g.now().says({ type: "MATCH_ASKING", seat: 2 });
+    expect(g.now().sent).toEqual([JSON.stringify({ type: "CAUGHT_UP" })]);
+  });
+
   it("a beat naming a board newer than the page holds asks for the whole board; the same or an older one is nothing", () => {
     const g = game();
     g.now().opened();
@@ -305,5 +347,20 @@ describe("the queue in the reducer", () => {
     s = settleCatchUp(s, 1, true);
     s = parse(board(), s);
     expect(s.catchUp).toBeNull();
+  });
+
+  it("a second drop after a jump, its tail over, starts from today's board and log", () => {
+    let s = parse(board(), EMPTY_MATCH);
+    s = parse(board(), s, true);
+    s = settleCatchUp(s, 1, true);
+    vi.advanceTimersByTime(60_000);
+    s = arrive(
+      { ...s, playLog: [{ n: 9 }] as unknown as MatchState["playLog"] },
+      {
+        type: "MATCH_CATCHUP",
+        count: 2,
+      },
+    );
+    expect([s.catchUp?.logFrom, s.catchUp?.missed, s.catchUp?.jump]).toEqual([9, 2, undefined]);
   });
 });

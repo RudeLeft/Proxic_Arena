@@ -143,6 +143,14 @@ describe("the vague titles get the game's own question (S7, F-WIN-06)", () => {
     const long = `Choose ${"a very long engine sentence ".repeat(4)}.`;
     expect(askedTitle(decision({ kind: "chooseSingleEntityForEffect", prompt: long }))).toBeNull();
   });
+
+  it("a card's name with a dot in it stays whole", () => {
+    const asked = (prompt: string) => headingOf(decision({ kind: "confirmAction", prompt }));
+    expect(asked("Sacrifice Mr. Orfeo, the Boulder?")).toBe("Sacrifice Mr. Orfeo, the Boulder?");
+    expect(asked("Sacrifice Dr. Julius Jumblemorph? You gain 1 life.")).toBe(
+      "Sacrifice Dr. Julius Jumblemorph?",
+    );
+  });
 });
 
 describe("the few-cards tray asks the game's question (S7, F-WIN-06)", () => {

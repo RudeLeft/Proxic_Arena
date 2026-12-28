@@ -633,12 +633,14 @@ export function Board({
     const fighting = combat ? inCombat(table, combat) : table;
     // A card picked to pay stands apart from its pile, and a
     // card picked to tap leans (layout's TAPPED_TILT); paid, it is tapped.
-    if (!payPicks || payPicks.size === 0) return fighting;
+    // A chosen target stands apart too: a click on the pile chooses another.
+    if (!payPicks?.size && !chosenTargets?.size) return fighting;
     return fighting.map((card) => {
-      const mark = payPicks.get(card.id);
-      return mark ? { ...card, paying: mark.lean ? ("lean" as const) : ("mark" as const) } : card;
+      const mark = payPicks?.get(card.id);
+      if (!mark && !chosenTargets?.has(card.id)) return card;
+      return { ...card, paying: mark?.lean ? ("lean" as const) : ("mark" as const) };
     });
-  }, [table, combat, payPicks]);
+  }, [table, combat, payPicks, chosenTargets]);
   // Each side's card size last time, so a side grows back only
   // with room to spare. Kept in state, so layout() itself stays pure.
   const [sideSizes, setSideSizes] = useState<Partial<Record<Side, number>>>({});

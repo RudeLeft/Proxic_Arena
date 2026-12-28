@@ -236,6 +236,53 @@ describe('targets: the gold gem, "2 of 2", and Done at the count', () => {
   });
 });
 
+describe("identical tokens in one pile", () => {
+  const twins = [70, 71, 72].map((n) =>
+    card(`card:${n}`, 2, "Saproling", { power: 1, toughness: 1, token: true }),
+  );
+  const twoOf = (chosen: string[]) => ({
+    prompt: "Electrolyze deals 2 damage divided as you choose among one or two targets.",
+    about: { name: "Electrolyze", kind: "spell", from: "hand" },
+    arrange: {
+      targets: {
+        chosen,
+        back: chosen.map((id) => `untarget:${id}`),
+        enough: chosen.length > 0,
+        more: 2 - chosen.length,
+        cancel: "target:cancel",
+      },
+    },
+    options: [
+      ...twins
+        .filter((t) => !chosen.includes(t.id))
+        .map((t) => ({ actionId: `target:${t.id}`, label: "Saproling", objectId: t.id })),
+      { actionId: "target:cancel", label: "Cancel", objectId: null },
+    ],
+  });
+  const drawn = (c: HTMLElement) => [
+    ...c.querySelectorAll<HTMLElement>('button.bf-card[data-object-id^="card:7"]'),
+  ];
+
+  it("a chosen one stands apart, so the next click on the pile chooses another", () => {
+    const c = open();
+    send(state({ battlefield: twins }));
+    ask(twoOf([]));
+    expect(drawn(c)).toHaveLength(1);
+    fireEvent.click(drawn(c)[0]!);
+    expect(socket.answers).toHaveLength(1);
+    const first = socket.answers[0]!.slice("target:".length);
+    ask({ decisionId: 22, ...twoOf([first]) });
+    expect(drawn(c)).toHaveLength(2);
+    fireEvent.click(drawn(c).find((one) => one.dataset["objectId"] !== first)!);
+    expect(socket.answers[1]).toMatch(/^target:card:7/);
+    expect(socket.answers[1]).not.toBe(`target:${first}`);
+    // The chosen one still takes its own choice back.
+    ask({ decisionId: 23, ...twoOf([first]) });
+    fireEvent.click(cardOf(c, first));
+    expect(socket.answers[2]).toBe(`untarget:${first}`);
+  });
+});
+
 describe("a cost picked card by card: gems, the count, take-back and Done", () => {
   const sac = (picked: string[], options: Record<string, unknown>[]) => ({
     kind: "CostSacrifice",

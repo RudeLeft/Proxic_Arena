@@ -357,7 +357,13 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     case "MATCH_CATCHUP": {
       const count = asNumber(message["count"]);
       if (count === null || count <= 0) return state;
-      const now = state.catchUp ?? beginCatchUp(state);
+      const last = state.catchUp;
+      // A finished one is kept only while its own late boards may still follow it.
+      const open =
+        !!last &&
+        (last.boards.length + last.missed > 0 ||
+          (last.tail !== undefined && Date.now() < last.tail));
+      const now = open ? last : beginCatchUp(state);
       return { ...state, catchUp: { ...now, missed: now.missed + count } };
     }
 
@@ -503,6 +509,8 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       const offset = serverNow === null ? 0 : Date.now() - serverNow;
       return {
         ...state,
+        // A new drop: what was said about ending the game at the last one is over.
+        ...(state.paused?.[seat] ? {} : { awayEnd: null }),
         paused: {
           ...(state.paused ?? {}),
           [seat]: {

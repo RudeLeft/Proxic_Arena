@@ -29,6 +29,26 @@ const QUESTION = {
   ],
 };
 
+describe("End the game, refused", () => {
+  it("is not said again at the next drop", () => {
+    const drop = (since: number) => ({
+      type: "MATCH_PAUSED",
+      seat: 2,
+      since,
+      awayAt: since + 600_000,
+    });
+    const refused = apply([
+      { type: "MATCH_HELLO", matchId: "m-1", seat: 1 },
+      drop(1_000),
+      { type: "AWAY_END_REFUSED", reason: "NOT_AWAY" },
+      { ...drop(1_000), back: true },
+      { type: "MATCH_RESUMED", seat: 2 },
+    ]);
+    expect(refused.awayEnd).toBe("NOT_AWAY");
+    expect(apply([drop(900_000)], refused).awayEnd ?? null).toBeNull();
+  });
+});
+
 describe("connecting", () => {
   it("learns its own seat from the greeting", () => {
     const state = apply([{ type: "MATCH_HELLO", matchId: "m-1", seat: 2 }]);

@@ -90,6 +90,12 @@ export function resumeUrl(url: string, base: Record<string, unknown> | null | un
 }
 
 /**
+ * What the server says to every page that opens its game, before the boards
+ * it missed: hearing these alone does not mean nothing was missed.
+ */
+const GREETING = new Set(["MATCH_HELLO", "WATCHING", "MATCH_PAUSED", "MATCH_RESUMED"]);
+
+/**
  * Connect to a match -- and stay connected.
  *
  * Coming back is a real sequence (re-authenticate, re-verify
@@ -115,6 +121,7 @@ export function connectMatch(
   } = {},
 ): MatchSocket {
   let socket: WebSocket;
+  let hush = () => {};
   let closedByUs = false;
   let attempt = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -192,7 +199,6 @@ export function connectMatch(
         onState((previous) => ({ ...previous, stalled: true }));
       }
     }, SILENCE_LOOK_MS);
-    current.addEventListener?.("close", () => clearInterval(silence));
     // This socket asked for a full board; the timer that closes it
     // (the reconnect then brings one) if none has come in time.
     let resyncAsked = false;
@@ -215,6 +221,13 @@ export function connectMatch(
         lost(4000);
       }, MATCH_RESYNC_WAIT_MS);
     };
+    // Its timers, stopped once it is gone or the page has left the game.
+    hush = () => {
+      clearInterval(silence);
+      if (resyncTimer !== null) clearTimeout(resyncTimer);
+      resyncTimer = null;
+    };
+    current.addEventListener?.("close", hush);
     current.onopen = () => {
       if (attempt > 0) logLine("connection", "game connection back");
       attempt = 0;
@@ -258,7 +271,7 @@ export function connectMatch(
         }
         if (unsure && isBoard) how.jump = true;
         unsure = false;
-      } else if (unsure && type !== "MATCH_HELLO" && type !== "WATCHING") {
+      } else if (unsure && !GREETING.has(String(type))) {
         // Back, and holding the newest board already: live at once.
         unsure = false;
         sayCaughtUp();
@@ -373,6 +386,7 @@ export function connectMatch(
     close() {
       closedByUs = true;
       stopBack();
+      hush();
       if (timer !== null) clearTimeout(timer);
       socket.close();
     },

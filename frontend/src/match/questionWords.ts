@@ -485,6 +485,8 @@ export function askedTitle(decision: {
  */
 const SHORT_VERBS =
   /\b(you may )?(choose|search|exile|return|put|reveal|sacrifice|discard|cast)\b/gi;
+/** Where a sentence ends: not at the dot in a card's name ("Mr. Orfeo", "Dr. Julius Jumblemorph"). */
+const SENTENCE_END = /(?<!\b(?:Mrs?|Ms|Dr|St))[.?!](?=\s+\S)/;
 /** The noun a card's object ends on: "a permanent card", "an instant or sorcery card". */
 const CARD_NOUN = /\b(?:cards?|permanents?|creatures?)(?: cards?)?\b/i;
 
@@ -512,7 +514,7 @@ export function shortQuestion(
   // Reminder text in brackets is blanked (same length, so places still match),
   // before the first sentence is found: a full stop inside brackets ends none.
   const blank = said.replace(/\([^)]*\)/g, (m) => " ".repeat(m.length));
-  const end = /[.?!](?=\s+\S)/.exec(blank);
+  const end = SENTENCE_END.exec(blank);
   const first = end ? said.slice(0, end.index + 1) : said;
   const later = end ? said.slice(end.index + 1).trim() : "";
   const plain = blank.slice(0, first.length);
@@ -556,7 +558,7 @@ export function splitQuestion(
 ): { title: string; rest: string | null } | null {
   const said = prompt?.trim();
   if (!said) return null;
-  const end = /[.?!](?=\s+\S)/.exec(said);
+  const end = SENTENCE_END.exec(said);
   const first = end ? said.slice(0, end.index + 1) : said;
   const rest = end ? said.slice(end.index + 1).trim() : "";
   const title = first.endsWith(".") ? first.slice(0, -1) : first;

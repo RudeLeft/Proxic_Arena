@@ -152,6 +152,20 @@ describe("the target hint reads the whole target phrase", () => {
     );
   });
 
+  it("the target ends where the card says what happens next", () => {
+    const hint = (words: string, card: string) => targetWords(words, card)!.hint;
+    expect(hint("Counter target spell unless its controller pays {3}.", "Mana Leak")).toBe(
+      "Choose a target spell.",
+    );
+    const fight = "Target creature you control fights another target creature.";
+    expect(hint(fight, "Pit Fight")).toBe("Choose a target creature you control.");
+    const second = { least: 1, most: 1, other: true };
+    expect(targetWords(fight, "Pit Fight", second)!.hint).toBe("Choose another target creature.");
+    expect(hint("Destroy target creature if it's white.", "Slay")).toBe(
+      "Choose a target creature.",
+    );
+  });
+
   it("counts: two, up to one", () => {
     expect(hint("Tap two target creatures.")).toBe("Choose two target creatures.");
     expect(hint("Return up to one target creature to its owner's hand.")).toBe(
