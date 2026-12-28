@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { paced } from "./motion";
-import { TAPPED_ORIGIN, inCombat, layout, type Box } from "../layout";
+import { TAPPED_ORIGIN, inCombat, layout, type Box } from "../board/layout";
 import { pointOn } from "./effects";
 import { combatScript } from "../dev/fixture";
 import {

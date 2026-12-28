@@ -6,8 +6,8 @@
 // (CloseUpSections) draws these, and fixes0187 tests them.
 
 import type { GivenBy, Snapshot, SnapshotCard } from "../../match/board";
-import { counterWords } from "../Board";
-import { partnerName } from "../fromSnapshot";
+import { counterWords } from "../board/Board";
+import { partnerName } from "../board/fromSnapshot";
 import {
   abilityWords,
   type CardMark,

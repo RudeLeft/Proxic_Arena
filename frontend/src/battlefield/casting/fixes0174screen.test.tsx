@@ -21,7 +21,7 @@ import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { FLIGHT_END_OPACITY } from "./CastingCard";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../motion/effects";
 import { expectNearPx } from "../../testing/test-css";
-import { geometry as layoutGeometry } from "../layout";
+import { geometry as layoutGeometry } from "../board/layout";
 import { castingStackBox } from "./stepAside";
 
 const socket = vi.hoisted(() => ({
@@ -47,7 +47,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
 }));
 
 const { GameScreen, castOnItsWay, announcedFromHand, CAST_PLACE } = await import("../GameScreen");
-const { LANDED_FADE_MS } = await import("../Board");
+const { LANDED_FADE_MS } = await import("../board/Board");
 
 type Recorded = { element: Element; frames: Keyframe[]; animation: Animation };
 let animations: Recorded[] = [];

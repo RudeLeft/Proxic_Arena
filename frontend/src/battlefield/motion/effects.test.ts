@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { geometry, inCombat, layout, TAPPED_ORIGIN, type Box } from "../layout";
+import { geometry, inCombat, layout, TAPPED_ORIGIN, type Box } from "../board/layout";
 import {
   arc,
   arcHeight,

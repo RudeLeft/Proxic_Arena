@@ -28,7 +28,7 @@ import { reduceMatch, type MatchState } from "../../match/state";
 import { CALM_MS, FLIP_MS, HOLD_MS } from "./CastingCard";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../motion/effects";
 import { expectNearPx } from "../../testing/test-css";
-import { geometry as layoutGeometry, type Box } from "../layout";
+import { geometry as layoutGeometry, type Box } from "../board/layout";
 import { LEVEL } from "../look/layers";
 import { castingStackBox, chooseUnderStack } from "./stepAside";
 

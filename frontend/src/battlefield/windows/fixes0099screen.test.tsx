@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { libraryTopBox } from "./LibraryTop";
-import { geometry } from "../layout";
+import { geometry } from "../board/layout";
 import { anchors, boxAt } from "../motion/motion";
 
 const socket = vi.hoisted(() => ({

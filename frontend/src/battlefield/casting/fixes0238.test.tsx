@@ -16,7 +16,7 @@ import type { SnapshotCard } from "../../match/board";
 import { CastingCard, HOLD_MS } from "./CastingCard";
 import { snapshot } from "../catalog/madeUp";
 import { holdingWindow, useHoldsFocus } from "../windows/focusHold";
-import { geometry } from "../layout";
+import { geometry } from "../board/layout";
 import { anchors, boxAt } from "../motion/motion";
 import { waitingLine } from "../plate/stops";
 

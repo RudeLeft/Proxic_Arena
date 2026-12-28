@@ -63,7 +63,7 @@ import {
   RowsTray,
   SplitTray,
 } from "../windows/CardTrays";
-import type { FanCard } from "../pileFan";
+import type { FanCard } from "../board/pileFan";
 import { StickerNameWindow, StickerWindow } from "../windows/StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../windows/TriggerWindows";
 import { Bubble, PeekButton } from "../windows/GameWindow";
@@ -105,7 +105,7 @@ import { PICTURE_M } from "../../ui/pictureSizes";
 import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
 import { NO_LABEL } from "../windows/QuestionWindows";
-import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
+import type { BoardCard, BoardHandCard, CombatView, StackView } from "../board/Board";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
 import {
   BoardStage,
@@ -688,7 +688,7 @@ const SIGILS_FAMILY: EntryDef[] = [
     id: "sigil-column",
     name: "The sigil column on a card",
     what: 'A card\'s sigils up its left column, by group, folding into a "…" mark when they don\'t fit; pointing at it says "Also on this card" and names each (spec 0257).',
-    file: "battlefield/Board.tsx, battlefield/marks.tsx",
+    file: "battlefield/board/Board.tsx, battlefield/marks.tsx",
     component: "<Board> (columnSigils)",
     example: "a creature with flying, first strike, trample, hexproof, vigilance and lifelink",
     same: true,
@@ -895,7 +895,7 @@ const MARKS: EntryDef[] = [
     id: "marks-gem-on-card",
     name: "A gem on its card",
     what: "A chosen card on the table wears its gem at the top left.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board gems>",
     example: "chosen first",
     draw: () => oneCard({}, { gems: new Map([["card:101", 1]]), choosable: new Set(["card:101"]) }),
@@ -943,7 +943,7 @@ const MARKS: EntryDef[] = [
     id: "marks-pay-on-card",
     name: "A pay sign on its card",
     what: "A card picked to pay a cost: the sign at its top right and a thin outline. Tapped to pay (spec 0211): no sign, the gold edge and the tap mark.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board payPicks>",
     example: "tapped to pay",
     draw: () =>
@@ -969,7 +969,7 @@ const MARKS: EntryDef[] = [
     id: "marks-attacker",
     name: "An attacker",
     what: "A creature attacking: turned to the attack, orange.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board combat>",
     example: "attacking the other player",
     draw: (ctx) =>
@@ -987,7 +987,7 @@ const MARKS: EntryDef[] = [
     id: "marks-marked",
     name: "Selected to attack or block (the check)",
     what: "A creature chosen to attack or block, not yet sent: a check mark, and on a pile how many.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board marked>",
     example: "one creature selected to attack",
     draw: () => oneCard({}, { marked: ["card:101"] }),
@@ -1005,7 +1005,7 @@ const MARKS: EntryDef[] = [
     id: "card-words",
     name: "A card with no picture (its words)",
     what: "Spec 0220 (Decision 95 S4 A): a card or token the deck brought no picture for shows its name, type and rules text, mana symbols drawn, in the picture's place.",
-    file: "battlefield/Board.tsx, battlefield/RulesWords.tsx",
+    file: "battlefield/board/Board.tsx, battlefield/RulesWords.tsx",
     component: "<CardFace> (text)",
     example: "Llanowar Elves, {T}: Add {G}.",
     draw: () =>
@@ -1022,7 +1022,7 @@ const MARKS: EntryDef[] = [
     id: "marks-sick",
     name: "Came in this turn (zZz)",
     what: "A creature that can't attack yet this turn.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board> (sick)",
     example: "sick",
     draw: () => oneCard({ sick: true }),
@@ -1031,7 +1031,7 @@ const MARKS: EntryDef[] = [
     id: "marks-tapped",
     name: "A tapped card",
     what: "Turned sideways, the grey tap mark on its top-left corner.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board> (tapped)",
     example: "tapped",
     draw: () => oneCard({ tapped: true }),
@@ -1040,7 +1040,7 @@ const MARKS: EntryDef[] = [
     id: "marks-pile-fan",
     name: "Cards in the pile fan, and their marks",
     what: "Spec 0087: a card you may still use from a graveyard or an exile stands in a small fan beside its plate, with its pile's corner sign (tombstone or exile star) and, where it has one, its mark on the mark tile with the bone rim, the seen eye's size (foretold an eye, plotted a clock, an ability usable from there a bolt; spec 0227, Decision 98 S4 A, was the gold-rimmed square) or a suspended card's round time badge.",
-    file: "battlefield/FanCards.tsx",
+    file: "battlefield/board/FanCards.tsx",
     component: "<FanCardView> (Board fans)",
     example: "Think Twice (flashback), a foretold, a plotted, an unearth and a suspended card",
     draw: (ctx) => <FanTable seat={ctx.viewer} />,
@@ -2949,7 +2949,7 @@ const STACK: EntryDef[] = [
     id: "stack-card",
     name: "A stack card",
     what: "A spell or ability on the stack: gold edge yours, dark red theirs; its numbered badge and caster.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board stack>",
     example: "Lightning Bolt",
     draw: (ctx) => (
@@ -2964,7 +2964,7 @@ const STACK: EntryDef[] = [
     id: "stack-fold",
     name: "A long stack's arrow mark",
     what: "How many are out of sight at that end; the wheel, a drag or a click rolls the name strips behind the front card. Gold when one of them can be chosen.",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board stack> (bf-stack-more)",
     example: "twenty-four spells",
     draw: (ctx) => (
@@ -2980,7 +2980,7 @@ const STACK: EntryDef[] = [
     id: "stack-next",
     name: "The Next label",
     what: "Under the act button: what resolves next, whose it is and every target (Decision 123).",
-    file: "battlefield/NextLabel.tsx",
+    file: "battlefield/board/NextLabel.tsx",
     component: "<NextLabel>",
     example: "Next: Your Lightning Bolt → Grizzly Bears",
     draw: (ctx) => (
@@ -3377,7 +3377,7 @@ const PLATE: EntryDef[] = [
     id: "plate-attack-glow",
     name: "Attack the player: the shield's glow",
     what: "A player being attacked: the life shield glows in its own shape and breathes (Decision 60).",
-    file: "battlefield/Board.tsx",
+    file: "battlefield/board/Board.tsx",
     component: "<Board combat> (bf-attacked-life)",
     example: "Hill Giant attacks the player",
     draw: (ctx) => (
@@ -3467,7 +3467,7 @@ const PLATE: EntryDef[] = [
     id: "plate-this-turn",
     name: "This turn, in words",
     what: "Specs 0103 and 0252: pointing at the counts under a name opens everything the game keeps of that player's turn; how many cards were drawn, never which.",
-    file: "battlefield/thisTurn.tsx",
+    file: "battlefield/board/thisTurn.tsx",
     component: "<ThisTurnCounts>",
     example: "a busy turn",
     draw: () => (

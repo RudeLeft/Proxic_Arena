@@ -9,7 +9,7 @@
 import { act, render } from "@testing-library/react";
 import { withLookTokens } from "../look/lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type BoardHandCard, type StackView } from "../Board";
+import { Board, type BoardCard, type BoardHandCard, type StackView } from "../board/Board";
 import { BUDGETS, SCENES } from "./benchBudgets";
 import { REPORTS, STORM_COPIES, benchScene } from "./benchScenes";
 import { FLY_SYNC_AT, bobInStep, followCards, pauseFlyers } from "../motion/breathMotion";

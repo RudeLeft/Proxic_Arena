@@ -37,7 +37,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 const { GameScreen } = await import("./GameScreen");
-const { STACK_IN_MS } = await import("./Board");
+const { STACK_IN_MS } = await import("./board/Board");
 
 type Recorded = { element: Element; frames: Keyframe[]; animation: Animation };
 let animations: Recorded[] = [];

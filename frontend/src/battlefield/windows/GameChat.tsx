@@ -44,7 +44,7 @@ import {
 import { CloseMark } from "./CloseMark";
 import { ControlNotes, noteAttrs } from "../sigils/ControlNote";
 import { WindowButton } from "./GameWindow";
-import { screenZoom } from "../uiScale";
+import { screenZoom } from "../board/uiScale";
 import { countWords } from "../../base/words";
 
 type Tab = "chat" | "log";

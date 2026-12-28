@@ -15,11 +15,11 @@
 // the plate's show spot at 1.2 of a table card (0.3 s, turning face up),
 // holds (to 0.9 s), and settles onto the tile (0.4 s, its glow fading).
 
-import { sameProps } from "../sameProps";
+import { sameProps } from "../board/sameProps";
 import { Breath } from "../motion/Breath";
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { SnapshotCard } from "../../match/board";
-import type { Box, Geometry } from "../layout";
+import type { Box, Geometry } from "../board/layout";
 import { paced, anchors } from "../motion/motion";
 import { PILE_H, pileW } from "../plate/plate";
 import { pictureUrl } from "../../cards/closeUp";

@@ -9,7 +9,7 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "../Board";
+import { Board, type BoardCard, type StackView } from "../board/Board";
 import { ABILITY_PAY_SCALE, watchedAbility } from "./leaving";
 import { symbolUrl } from "../card/manaPictures";
 import type { PayPip } from "./manaBalls";

@@ -8,9 +8,9 @@
 // says spec 0045's words; the close-up keeps them too. The pictures and
 // colours are the canvas's, exactly; colour always comes with a picture.
 
-import { sameProps } from "../sameProps";
+import { sameProps } from "../board/sameProps";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { counterWords } from "../Board";
+import { counterWords } from "../board/Board";
 import { columnSigils, sortMarks, type CardMark, type ColumnFacts } from "../sigils/marks";
 import { SHIELD, SIGILS } from "../sigils/sigils";
 import {

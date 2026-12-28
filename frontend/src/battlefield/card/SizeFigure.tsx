@@ -11,7 +11,7 @@
 // and its looks run on the card: the pop, the soft edge, the small shake,
 // the rising number -- each a Web Animation, so a click hurries it (A-00).
 
-import { sameProps } from "../sameProps";
+import { sameProps } from "../board/sameProps";
 import { memo, useLayoutEffect, useRef } from "react";
 import { noteAttrs } from "../sigils/ControlNote";
 import {

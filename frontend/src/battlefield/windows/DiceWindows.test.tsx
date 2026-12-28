@@ -25,8 +25,8 @@ import {
   diceWords,
   rollWords,
 } from "./DiceWindows";
-import type { Geometry } from "../layout";
-import type { Question } from "../interaction";
+import type { Geometry } from "../board/layout";
+import type { Question } from "../board/interaction";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },

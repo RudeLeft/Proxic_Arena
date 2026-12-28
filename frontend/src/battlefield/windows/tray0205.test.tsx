@@ -15,7 +15,7 @@ import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DecisionOption } from "../../match/decision";
 import { TRAY_EDGE, Tray, liftedStyle, trayLift } from "./GameWindow";
-import { geometry as layoutGeometry } from "../layout";
+import { geometry as layoutGeometry } from "../board/layout";
 import { sortedChoices } from "./QuestionWindows";
 import { gameFiles, gameText } from "../../testing/gameFiles";
 

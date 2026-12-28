@@ -8,12 +8,12 @@
 // clears it at the next turn). Only what Forge revealed, to whom it revealed
 // it: the worker fills this from the reveal Forge makes to each player.
 
-import { UI_BASE_HEIGHT } from "../uiScale";
+import { UI_BASE_HEIGHT } from "../board/uiScale";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ReportMark, SnapshotCard, SnapshotReveal } from "../../match/board";
-import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "../reports";
+import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "../board/reports";
 import { lightOff, lightOn } from "./reportLight";
-import type { Geometry } from "../layout";
+import type { Geometry } from "../board/layout";
 import { BigCard } from "./QuestionWindows";
 import { ManaText, symbolUrl } from "../card/ManaCost";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";

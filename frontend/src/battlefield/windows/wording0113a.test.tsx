@@ -29,8 +29,8 @@ import {
   diceWords,
 } from "./DiceWindows";
 import { discardWords } from "../casting/discard";
-import type { Question } from "../interaction";
-import type { Geometry } from "../layout";
+import type { Question } from "../board/interaction";
+import type { Geometry } from "../board/layout";
 import { OpeningHand, times } from "./OpeningHand";
 import { PlayLogView } from "./GameChat";
 import {

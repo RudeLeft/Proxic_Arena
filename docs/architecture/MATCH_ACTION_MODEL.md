@@ -32,7 +32,7 @@ its Amendment 12, a click on a card with exactly one option IS that
 choice, unless the option throws the card away (spec 0061) or some of its
 abilities cannot be used now; a click on an attacker or blocker takes it
 back (spec 0042). A card with nothing to do is only selected
-(`frontend/src/battlefield/interaction.ts`, `clickOn`).
+(`frontend/src/battlefield/board/interaction.ts`, `clickOn`).
 
 **Prohibited as a general rule:**
 

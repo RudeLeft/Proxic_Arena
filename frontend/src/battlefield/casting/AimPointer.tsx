@@ -15,11 +15,11 @@
 // The tab preview is an HTML piece beside the SVG, at the same layer.
 import { createContext, useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { screenZoom, unzoomRect } from "../uiScale";
+import { screenZoom, unzoomRect } from "../board/uiScale";
 import { Beam, Ripple } from "./Arrows";
 import { effectSizes, rectEdge } from "../motion/effects";
 import { LAYER } from "../look/layers";
-import type { Box, Geometry } from "../layout";
+import type { Box, Geometry } from "../board/layout";
 import { reducedMotion } from "../motion/reducedMotion";
 
 /** The group inside the board's arrow SVG the aiming beam draws into (Board.tsx). */

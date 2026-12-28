@@ -24,7 +24,7 @@ import {
   WindowShell,
   type Frame,
 } from "./GameWindow";
-import type { Geometry } from "../layout";
+import type { Geometry } from "../board/layout";
 import { resetKeyOwners } from "./keys";
 import { ESCAPE_ORDER } from "../look/layers";
 

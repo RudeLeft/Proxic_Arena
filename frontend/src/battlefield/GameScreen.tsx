@@ -90,18 +90,18 @@ import {
 import { headingFor, shortAsk, headingOf, optionalCostTitle } from "../match/questionWords";
 import { cancelLine, cancelWords } from "../match/cancelWords";
 import { targetTitle } from "../match/targetWords";
-import { Board, type PiledCard } from "./Board";
+import { Board, type PiledCard } from "./board/Board";
 import {
   boardFromSnapshot,
   exilePile,
   keepCards,
   stackGroups,
   type BoardData,
-} from "./fromSnapshot";
-import { fanCards, pileGlows } from "./pileFan";
-import { sameProps } from "./sameProps";
-import { preparedMarkBox } from "./copies";
-import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction";
+} from "./board/fromSnapshot";
+import { fanCards, pileGlows } from "./board/pileFan";
+import { sameProps } from "./board/sameProps";
+import { preparedMarkBox } from "./board/copies";
+import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./board/interaction";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./casting/discard";
 import {
   NO_MARKS,
@@ -142,7 +142,7 @@ import {
 import { BURST_MS, LoadingRing, useVortexHandover } from "./windows/LoadingRing";
 import { STACK_READ_SCALE, stackSpotBoxes } from "./motion/effects";
 import { payingAbility, watchedAbility } from "./casting/leaving";
-import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
+import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./board/layout";
 import { PACE, paced, anchors, boxAt } from "./motion/motion";
 import {
   castCancelled,
@@ -200,8 +200,8 @@ import {
   targetsTitle,
 } from "./windows/QuestionWindows";
 import { REPLAY_RING_C, RevealTray } from "./windows/RevealTray";
-import { openReports } from "./reports";
-import { carryMoments } from "./carry";
+import { openReports } from "./board/reports";
+import { carryMoments } from "./board/carry";
 import {
   RESTART_HOLD_MS,
   RESTART_WAIT_MS,
@@ -225,7 +225,7 @@ import {
   type PlateOpen,
 } from "./plate/PlateRows";
 import { PlayerFlights } from "./motion/flights";
-import type { CompanionSides } from "./companion";
+import type { CompanionSides } from "./board/companion";
 import { useHurry } from "./plate/playerMarks";
 import { reducedMotion } from "./motion/reducedMotion";
 import { manaLines, plateMarks, plateWho, poisonOf, type MarkFacts } from "./plate/plateMarks";
@@ -254,7 +254,7 @@ import {
 import { lifeLanded, useLifeLanded } from "./motion/lifeTicks";
 import { AwayWindow } from "./windows/AwayWindow";
 import { PauseAct, PauseWindow, droppedWord, usePauseLook, type PlateLink } from "./windows/pause";
-import { CATCH_UP_RATE, quicken, useCatchUp } from "./catchUp";
+import { CATCH_UP_RATE, quicken, useCatchUp } from "./board/catchUp";
 import {
   CrankWindow,
   DICE_KINDS,
@@ -322,16 +322,16 @@ import {
   type ActWords,
 } from "./plate/stops";
 import { fitted } from "./plate/actFit";
-import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
+import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./board/zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./windows/OpeningHand";
 import { KEEP_MS } from "./windows/opening";
 import { abilityParts } from "./card/abilities";
-import { useBiggerText } from "./biggerText";
-import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
-import { ThisTurnButton } from "./thisTurn";
-import { KnownTop } from "./knownTop";
+import { useBiggerText } from "./board/biggerText";
+import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./board/uiScale";
+import { ThisTurnButton } from "./board/thisTurn";
+import { KnownTop } from "./board/knownTop";
 import { arrowKeys } from "../ui/arrowKeys";
-import { ReplayLayer, replayPairOf, type ReplayPair } from "./replay";
+import { ReplayLayer, replayPairOf, type ReplayPair } from "./board/replay";
 import {
   DECLARE_KINDS,
   combatTargets,

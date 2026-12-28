@@ -25,7 +25,7 @@ import {
   syntheticFans,
   type SyntheticBoard,
 } from "../src/battlefield/dev/fixture";
-import { fanBoxes, fanMore, fanReach } from "../src/battlefield/pileFan";
+import { fanBoxes, fanMore, fanReach } from "../src/battlefield/board/pileFan";
 import {
   HAND_ORIGIN,
   TAPPED_ORIGIN,
@@ -36,7 +36,7 @@ import {
   type Box,
   type LayoutInput,
   type RowId,
-} from "../src/battlefield/layout";
+} from "../src/battlefield/board/layout";
 import {
   LIFE_R,
   MOVE_MS,

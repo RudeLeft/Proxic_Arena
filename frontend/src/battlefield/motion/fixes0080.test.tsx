@@ -9,16 +9,16 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, PHASE_IN_MS, type BoardCard, type StackView } from "../Board";
+import { Board, PHASE_IN_MS, type BoardCard, type StackView } from "../board/Board";
 import { BANISH_MS, MOVE_MS, hurry } from "./motion";
 import { SHOW_MS } from "./graves";
 import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "../card/CardBadges";
-import { boardFromSnapshot, type Survive } from "../fromSnapshot";
+import { boardFromSnapshot, type Survive } from "../board/fromSnapshot";
 import { planFights, type CombatWave } from "./fights";
 import { DOME_MS, SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
-import type { Box } from "../layout";
+import type { Box } from "../board/layout";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

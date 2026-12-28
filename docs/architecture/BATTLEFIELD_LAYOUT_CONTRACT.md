@@ -43,7 +43,7 @@ right end (§7b, §7f).
 **Amended by** spec 0256 (`docs/features/0256-battlefield-check.md`, owner
 2026-12-21): tapping lands moves only lands, and a pile keeps its place when
 one of its cards changes (§7g).
-**As built:** the board is `frontend/src/battlefield/layout.ts` (React DOM
+**As built:** the board is `frontend/src/battlefield/board/layout.ts` (React DOM
 + SVG, `BATTLEFIELD_RENDERING.md`). What §3 and §6 say about the Phase 0A
 spike -- `layout.mjs`, `BUILD_STATUS.md`, its pinned geometry -- describes
 that spike as it was on 2026-10-14, the reasoning for this contract; none
@@ -373,7 +373,7 @@ lines follow (`creature-2`, ...):
   `SHOW_MIN` (owner 2026-11-07, the canvas's rule): a sharing is taken
   only while the sharing kind's cards do not overlap at all (and every
   card shows at least `SHOW_MIN`); as soon as they would, the next sharing
-  or the next size is tried (code: frontend/src/battlefield/layout.ts, `SHARE_SHOW` and
+  or the next size is tried (code: frontend/src/battlefield/board/layout.ts, `SHARE_SHOW` and
   `sizeSide`).
   Sharing happens only for want of lines: outside combat (three kinds,
   three lines) nothing changes. The two kinds keep to their own stretches

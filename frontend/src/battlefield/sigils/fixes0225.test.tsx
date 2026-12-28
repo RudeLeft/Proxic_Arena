@@ -27,7 +27,7 @@ import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countRenders } from "../../testing/test-renders";
-import { Board, CardFace, type BoardCard } from "../Board";
+import { Board, CardFace, type BoardCard } from "../board/Board";
 import type { CardMark } from "./marks";
 import { Sigil } from "./SigilParts";
 import { gameText } from "../../testing/gameFiles";

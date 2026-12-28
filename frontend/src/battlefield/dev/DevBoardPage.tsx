@@ -22,7 +22,7 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { Board } from "../Board";
+import { Board } from "../board/Board";
 import { applyChanges, combatScript, syntheticBoard, syntheticFans } from "./fixture";
 import { scenarioBoard, scenarioLabel } from "./scenarios";
 import { avatarUrl } from "../../ui/avatars";

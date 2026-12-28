@@ -14,9 +14,9 @@ import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import type { AnchorId } from "../motion/motion";
 import { MOVE_MS, SWEEP_MS, fateMs } from "../motion/motion";
 import { FIGHTS_MAX_MS } from "../motion/fights";
-import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "../piles";
-import { boardFromSnapshot } from "../fromSnapshot";
-import { openReports } from "../reports";
+import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "../board/piles";
+import { boardFromSnapshot } from "../board/fromSnapshot";
+import { openReports } from "../board/reports";
 import { SCENES, type SceneName } from "./benchBudgets";
 import { T } from "../look/lookValues";
 export { SCENES, type SceneName };
@@ -27,7 +27,7 @@ import type {
   DamageWave,
   OpponentHandCard,
   StackView,
-} from "../Board";
+} from "../board/Board";
 
 /** What one board of a scene sets on the Board (the rest stays empty). */
 export interface SceneBoard {

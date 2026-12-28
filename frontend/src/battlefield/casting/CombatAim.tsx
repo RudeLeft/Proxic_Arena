@@ -12,10 +12,10 @@ import { AimLayerContext } from "./AimPointer";
 import { FireArrow, paintFire, type FireTone } from "./Arrows";
 import { TIP_GAP } from "../motion/effects";
 import { fireArrow, type ArrowCard, type ArrowEnd, type FireShape } from "./fireArrow";
-import { TAPPED_ORIGIN, type Box, type Geometry } from "../layout";
+import { TAPPED_ORIGIN, type Box, type Geometry } from "../board/layout";
 import { LIFE_R } from "../motion/motion";
 import { reducedMotion } from "../motion/reducedMotion";
-import { screenZoom, unzoomRect } from "../uiScale";
+import { screenZoom, unzoomRect } from "../board/uiScale";
 
 export function CombatAim({
   geometry,

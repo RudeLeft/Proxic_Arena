@@ -6,7 +6,7 @@
 
 import type { Snapshot, SnapshotCard, TargetRef } from "../../match/board";
 import { SharpCard, closeUpOf } from "../../cards/closeUp";
-import { CardFace, figure, lookOf } from "../Board";
+import { CardFace, figure, lookOf } from "../board/Board";
 import { ManaText } from "../card/ManaCost";
 import { RulesWords } from "../card/RulesWords";
 import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "../sigils/ControlNote";

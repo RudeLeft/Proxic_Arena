@@ -15,7 +15,7 @@ import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { AwayWindow } from "./AwayWindow";
-import { Board, WASH_MS, liveAimed, type BoardCard } from "../Board";
+import { Board, WASH_MS, liveAimed, type BoardCard } from "../board/Board";
 import { combatScript } from "../dev/fixture";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
 import { GONE_MARGIN_MS, useGoneAfter } from "../motion/goneAfter";

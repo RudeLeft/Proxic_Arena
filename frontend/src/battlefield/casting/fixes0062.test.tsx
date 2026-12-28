@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asColour } from "../../testing/test-css";
 import type { SnapshotCard, SnapshotPayment } from "../../match/board";
 import { CastingCard, costPips } from "./CastingCard";
-import type { Box, Geometry } from "../layout";
+import type { Box, Geometry } from "../board/layout";
 import {
   BALL_MS,
   MANA_BALL,
@@ -22,7 +22,7 @@ import {
   pending,
   type BallLedger,
 } from "./manaBalls";
-import { Board } from "../Board";
+import { Board } from "../board/Board";
 
 /** Spec 0110 -- where the card being cast is drawn (its place is not what these tests check). */
 const castAt = { x: 800, y: 300, w: 240, h: 336, scale: 2.5, rotation: 0, z: 0 };

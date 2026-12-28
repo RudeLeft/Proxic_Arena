@@ -545,7 +545,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   object may expose several actions; keying options by object id silently
   dropped a card's second ability for months, then became the normal case
   the moment alternative costs landed. Gate:
-  `frontend/src/battlefield/interaction.test.ts` (Vitest, CI's "Static
+  `frontend/src/battlefield/board/interaction.test.ts` (Vitest, CI's "Static
   analysis and unit tests"): one card's two actions are both offered.
   _AUTO._
 - **PROTO-004 — MUST:** Carry "the player being acted for" separately
@@ -592,7 +592,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   Browser tests run at 1920×1080 unless they say otherwise. **The game
   screen grows as one** (owner 2026-12-15, Phase 12 Decision 86 F-D, spec
   0212): it is laid out for a screen 1080 tall and drawn at screen height /
-  1080 (`frontend/src/battlefield/uiScale.ts`, `zoom` on `.gs-screen`), so
+  1080 (`frontend/src/battlefield/board/uiScale.ts`, `zoom` on `.gs-screen`), so
   windows, labels, words and the corner buttons grow with the board and
   the rail; 3840×2160 at 100% is 1920×1080 exactly twice as big. Below 1080
   tall the scale is 1 (today's sizes; the board alone keeps shrinking with
@@ -1144,7 +1144,7 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **TEST-008 — MUST:** Test across card **counts**, not just viewports —
   0, 1, 8, 9, 23, 60 permanents in a zone. The old battlefield fixture
   filled every zone to exactly its capacity and broke on the ninth land.
-  Gate: `frontend/src/battlefield/layout.test.ts` (Vitest, in CI) lays
+  Gate: `frontend/src/battlefield/board/layout.test.ts` (Vitest, in CI) lays
   out 0, 1, 8, 9, 23, 31 and 60 per kind at each of its viewports,
   from both seats. _AUTO._
 - **TEST-009 — MUST NOT:** Assert that a snapshot arrived when the claim

@@ -18,13 +18,13 @@
 // Pure functions: no React, no DOM. The window measures itself and calls
 // placeWindow with its real size.
 
-import { UI_BASE_HEIGHT } from "../uiScale";
+import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { cornerButtons } from "../plate/cornerButtons";
 import { stackBadgeRects } from "../motion/effects";
-import type { Question } from "../interaction";
-import { TAPPED_ORIGIN, type Box, type Geometry, type Rect } from "../layout";
+import type { Question } from "../board/interaction";
+import { TAPPED_ORIGIN, type Box, type Geometry, type Rect } from "../board/layout";
 
 /** How far the notch's tip stands out of the window's edge: a 16 px square turned 45 degrees, centred on the edge. */
 export const NOTCH_DEPTH = 8 * Math.SQRT2;

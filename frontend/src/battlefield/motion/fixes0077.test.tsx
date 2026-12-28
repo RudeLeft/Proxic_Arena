@@ -9,9 +9,9 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "../Board";
+import { Board, type BoardCard, type StackView } from "../board/Board";
 import { planFights, type CombatWave, type Stand } from "./fights";
-import type { Box } from "../layout";
+import type { Box } from "../board/layout";
 import { paced } from "./motion";
 import {
   endLifeSteps,

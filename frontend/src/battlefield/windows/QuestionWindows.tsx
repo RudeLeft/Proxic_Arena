@@ -29,8 +29,8 @@ import {
   timesWord,
 } from "../../base/words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
-import type { Question } from "../interaction";
-import type { Geometry } from "../layout";
+import type { Question } from "../board/interaction";
+import type { Geometry } from "../board/layout";
 import { ManaText, symbolUrl } from "../card/ManaCost";
 import { payMarks, type PayTone } from "../casting/payPicks";
 import { PaySign, SIGN_COLOUR } from "../casting/PaySign";
@@ -38,7 +38,7 @@ import { PickGem } from "../casting/PickGem";
 import { noteAttrs } from "../sigils/ControlNote";
 import { BigCard, Picture, cardNote, cardOf } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
-import { targetSaid, targetText, type Named, type Speaker } from "../stackRead";
+import { targetSaid, targetText, type Named, type Speaker } from "../board/stackRead";
 import { withoutReminder } from "../card/abilities";
 import {
   allPicked,

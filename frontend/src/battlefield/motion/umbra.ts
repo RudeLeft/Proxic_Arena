@@ -11,7 +11,7 @@
 // decides that an umbra saved anything: the game says so (`survived` "umbra",
 // `by` the Aura -- Forge's own replacement record, never a card's name).
 
-import type { Box } from "../layout";
+import type { Box } from "../board/layout";
 import { curveOf, paced } from "./motion";
 import { EASE, T } from "../look/lookValues";
 

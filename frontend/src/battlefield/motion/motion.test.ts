@@ -6,7 +6,7 @@ import {
   geometry,
   layout,
   type Box,
-} from "../layout";
+} from "../board/layout";
 import {
   GLIDE_LIFT,
   HAND_READ,

@@ -29,9 +29,9 @@ import { curveOf, paced, hurry } from "./motion";
 import { symbolUrl } from "../card/ManaCost";
 import { pillFrames, COUNT_PILL_MS } from "../plate/playerMarks";
 import { reducedMotion } from "./reducedMotion";
-import { holdPool, poolKey, releaseAllPools, releasePool } from "../poolHeld";
+import { holdPool, poolKey, releaseAllPools, releasePool } from "../board/poolHeld";
 import { COLOUR } from "../look/colours";
-import { screenZoom, unzoomRect } from "../uiScale";
+import { screenZoom, unzoomRect } from "../board/uiScale";
 import { EASE, O, T } from "../look/lookValues";
 
 interface Point {

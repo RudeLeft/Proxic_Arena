@@ -35,8 +35,8 @@ import { createPortal } from "react-dom";
 import { ManaText } from "../card/ManaCost";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "../casting/pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
-import { bandOf } from "../tabOrder";
-import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "../uiScale";
+import { bandOf } from "../board/tabOrder";
+import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "../board/uiScale";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
 export function focusByKey(el: HTMLElement): boolean {

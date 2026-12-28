@@ -1,5 +1,5 @@
 // The catch-up queue (spec 0119): a message as it arrived, reduced in order,
-// and the late or missed boards kept for the screen to replay (battlefield/catchUp.ts).
+// and the late or missed boards kept for the screen to replay (battlefield/board/catchUp.ts).
 
 import { type MatchState, reduceMatch, beginCatchUp } from "./state";
 
@@ -20,7 +20,7 @@ export interface Arrival {
  * Apply one server message as it arrived (connectMatch): reduceMatch, then,
  * P11-D6 (spec 0119), a board that came late, or was missed, or any board
  * while a catch-up is under way, joins the catch-up queue for the screen to
- * replay (battlefield/catchUp.ts). Every message is still reduced in order,
+ * replay (battlefield/board/catchUp.ts). Every message is still reduced in order,
  * so `board` is always the newest.
  */
 export function arrive(

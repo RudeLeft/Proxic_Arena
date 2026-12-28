@@ -27,7 +27,7 @@ import { overlaps, type Rect } from "../windows/chatPlace";
 import type { Snapshot } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
 import { countWords } from "../../base/words";
-import type { Question } from "../interaction";
+import type { Question } from "../board/interaction";
 import { T } from "../look/lookValues";
 
 /** The answers that end a question needing several picks (worker CostPicks.DONE, MatchCostDecision). */

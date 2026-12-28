@@ -14,7 +14,7 @@
 // rail's units by scaling as the rail does (Phase 10: nothing moves).
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { screenZoom, unzoomRect } from "../uiScale";
+import { screenZoom, unzoomRect } from "../board/uiScale";
 
 type PopOutCorner = "top-right" | "bottom-right" | "top-left";
 

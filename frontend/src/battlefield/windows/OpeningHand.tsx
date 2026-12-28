@@ -30,7 +30,7 @@ import { useHurry } from "../plate/playerMarks";
 import { reducedMotion } from "../motion/reducedMotion";
 import { paced } from "../motion/motion";
 import { COLOUR, tint } from "../look/colours";
-import { screenZoom } from "../uiScale";
+import { screenZoom } from "../board/uiScale";
 import { EASE, T } from "../look/lookValues";
 
 /** The questions this window answers. */

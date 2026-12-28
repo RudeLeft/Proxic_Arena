@@ -11,7 +11,7 @@ import {
   stackSpotBoxes,
   withSpellBoxes,
 } from "./effects";
-import { geometry, type Box } from "../layout";
+import { geometry, type Box } from "../board/layout";
 
 const meets = (a: Box, b: Box) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

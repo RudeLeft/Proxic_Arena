@@ -12,9 +12,9 @@ import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimPointer, aimPath } from "./AimPointer";
 import { TargetBeam } from "./Arrows";
-import { Board, type StackView } from "../Board";
+import { Board, type StackView } from "../board/Board";
 import { combatScript } from "../dev/fixture";
-import { geometry, inCombat, layout } from "../layout";
+import { geometry, inCombat, layout } from "../board/layout";
 import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

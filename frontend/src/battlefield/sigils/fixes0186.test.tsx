@@ -22,7 +22,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board } from "../Board";
+import { Board } from "../board/Board";
 import { CardBadges } from "../card/CardBadges";
 import { columnSigils } from "./marks";
 import { RIM_COLOUR, SIGILS } from "./sigils";
@@ -30,7 +30,7 @@ import { borrowedFor, stateMarks, type StatePeople } from "./states";
 import { asStates } from "../../cards/cardStates";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
-import { tableCards } from "../fromSnapshot";
+import { tableCards } from "../board/fromSnapshot";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {

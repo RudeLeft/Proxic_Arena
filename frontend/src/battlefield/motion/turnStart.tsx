@@ -16,7 +16,7 @@
 
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Snapshot } from "../../match/board";
-import type { Geometry } from "../layout";
+import type { Geometry } from "../board/layout";
 import { useHurry } from "../plate/playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { paced } from "./motion";

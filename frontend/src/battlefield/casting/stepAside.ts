@@ -24,12 +24,12 @@ import {
   stackManyW,
   stackSpotBoxes,
 } from "../motion/effects";
-import type { Box, Geometry } from "../layout";
-import { stackLane } from "../companion";
+import type { Box, Geometry } from "../board/layout";
+import { stackLane } from "../board/companion";
 import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { curveOf, paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "../motion/motion";
-import { PEEL_MS } from "../piles";
+import { PEEL_MS } from "../board/piles";
 import { EASE, O, T } from "../look/lookValues";
 
 /** Spec 0110 -- the turn track's band at the top of the play area (effects.ts stackSpotBoxes keeps under it too). */

@@ -12,7 +12,7 @@ import type { Decision } from "../../match/decision";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { costPips } from "./CastingCard";
 import { doneOf, pickGems } from "./choosing";
-import { questionOf } from "../interaction";
+import { questionOf } from "../board/interaction";
 import { assignBalls, latestPayment, paymentFor } from "./manaBalls";
 
 /** Lightning Strike: Mountain card:4 tapped (step 10), taken back (11), card:5 tapped (12). */

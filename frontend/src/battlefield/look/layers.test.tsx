@@ -10,10 +10,10 @@ import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimLayerContext, AimPointer } from "../casting/AimPointer";
-import { Board } from "../Board";
+import { Board } from "../board/Board";
 import { combatScript } from "../dev/fixture";
 import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "../windows/keys";
-import { KnownTop } from "../knownTop";
+import { KnownTop } from "../board/knownTop";
 import {
   ESCAPE_ORDER,
   INSIDE,
@@ -23,10 +23,10 @@ import {
   layerStyleText,
   SPACE_ORDER,
 } from "./layers";
-import { geometry } from "../layout";
+import { geometry } from "../board/layout";
 import { popOutPlace } from "../plate/PopOut";
 import { TestPlate, plainPlayer, thisTurn } from "../plate/testPlate";
-import { ThisTurnButton } from "../thisTurn";
+import { ThisTurnButton } from "../board/thisTurn";
 import { gameText } from "../../testing/gameFiles";
 
 const src = (name: string) => gameText(name).replace(/\r\n/g, "\n");

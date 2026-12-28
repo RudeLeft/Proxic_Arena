@@ -32,13 +32,13 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { actHandlers, type OnInspect, type OnPick } from "../cardClicks";
+import { actHandlers, type OnInspect, type OnPick } from "../board/cardClicks";
 import { type CardMark } from "./marks";
-import { sameProps } from "../sameProps";
+import { sameProps } from "../board/sameProps";
 import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "../plate/PopOut";
-import { screenZoom, uiScaleFor, unzoomRect } from "../uiScale";
+import { screenZoom, uiScaleFor, unzoomRect } from "../board/uiScale";
 import { andList } from "../../base/words";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */

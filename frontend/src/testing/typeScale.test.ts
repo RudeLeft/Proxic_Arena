@@ -23,7 +23,7 @@ const SHEETS = [
   "report/report.css",
   "admin/adminReports.css",
   "battlefield/game.css",
-  "battlefield/battlefield.css",
+  "battlefield/board/battlefield.css",
 ];
 // Spec 0288 (Decision 165): eight sizes on the screen, two faces, three weights. The rail is
 // drawn 1.2 times on a 1080-high screen: its two own steps are 12 and 48 there.

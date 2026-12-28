@@ -27,9 +27,9 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard } from "../Board";
+import { Board, type BoardCard } from "../board/Board";
 import { BADGE_ROOF_PILE, badgeRoof, CardBadges, tapRoof } from "../card/CardBadges";
-import { geometry, SIZE_STEPS, TAPPED_ORIGIN, TAPPED_TILT } from "../layout";
+import { geometry, SIZE_STEPS, TAPPED_ORIGIN, TAPPED_TILT } from "../board/layout";
 import { GemTone } from "./PickGem";
 import { pointerBoxes } from "./TargetPointer";
 import type { PayMark } from "./payPicks";

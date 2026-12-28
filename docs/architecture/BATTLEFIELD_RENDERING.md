@@ -122,7 +122,7 @@ which stand without it.
 ## 3. The contract: one place computes positions
 
 ```text
-layout(input, viewport) -> Layout     frontend/src/battlefield/layout.ts
+layout(input, viewport) -> Layout     frontend/src/battlefield/board/layout.ts
 ```
 
 Pure, DOM-free, deterministic. It implements `BATTLEFIELD_LAYOUT_CONTRACT.md`

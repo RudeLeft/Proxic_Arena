@@ -12,8 +12,8 @@ import { endLifeSteps, startLifeSteps, useLifeLanded, useShownPlate } from "./li
 import { PlayerFlights, flyingFrom } from "./flights";
 import { followStarted } from "./breathMotion";
 import { LibraryTop } from "../windows/LibraryTop";
-import { sameProps } from "../sameProps";
-import { CardFace } from "../Board";
+import { sameProps } from "../board/sameProps";
+import { CardFace } from "../board/Board";
 import { CardBadges } from "../card/CardBadges";
 import { SizeFigure } from "../card/SizeFigure";
 import { ManaCost } from "../card/ManaCost";

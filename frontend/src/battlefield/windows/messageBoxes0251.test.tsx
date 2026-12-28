@@ -10,7 +10,7 @@ import { HiddenZoneTray } from "./CardTrays";
 import { messageWords } from "../sigils/ControlNote";
 import { ChoiceWindow } from "./QuestionWindows";
 import { common, decision, option, snapCard, snapshot } from "../catalog/madeUp";
-import { geometry } from "../layout";
+import { geometry } from "../board/layout";
 
 const g = geometry({ width: 1920, height: 1080 });
 const at = { x: 800, y: 400, w: 98, h: 137, scale: 1, rotation: 0, z: 0 };

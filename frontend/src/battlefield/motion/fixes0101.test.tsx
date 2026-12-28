@@ -10,8 +10,8 @@
 import { render } from "@testing-library/react";
 import { paced } from "./motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "../Board";
-import { boardFromSnapshot, type Survive } from "../fromSnapshot";
+import { Board, type BoardCard, type StackView } from "../board/Board";
+import { boardFromSnapshot, type Survive } from "../board/fromSnapshot";
 import { cardMarks } from "../sigils/marks";
 import { SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import { SHIELD_LEAD_MS, UNFOLD_MS, umbraTimes } from "./umbra";

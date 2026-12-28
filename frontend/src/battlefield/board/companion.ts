@@ -1,0 +1,107 @@
+// Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion waits as a
+// small face-up card beside its player's plate: "one card's width taken
+// beside each plate that has one" (Canvas 37). The board keeps its box clear
+// (the table's geometry carries it: `Geometry.companions`, set by layout.ts
+// from `LayoutInput.companions`): that side's lines end left of it, its hand
+// closes up and its pile fan (spec 0087) stands left of it, and the stack's
+// lane -- its cards, the casting card's place with its pay row --
+// runs between the two players' companions, below the other player's and
+// above yours. Nothing on the table is ever drawn under a companion.
+//
+// As built (game.css `.gs-companion`), in the rail's 900-pixel units, like
+// motion.ts's plates: the block is COMPANION_W wide and COMPANION_H tall
+// (the 64 x 88 card, 4 apart, then two 14-unit lines: "Companion" and, on
+// your own, "Pay {3}"), its right edge COMPANION_GAP left of the plate's
+// padding box; the other player's hangs 8 below their plate's top border,
+// yours stands 8 above your plate's bottom one (spec 0250: the edges that
+// never move). Change one, change both
+// (companion0215.test.ts reads game.css).
+
+import { cornerButtons } from "../plate/cornerButtons";
+import type { Geometry, Rect, Side } from "./layout";
+import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "../plate/plate";
+
+export const COMPANION_W = 72;
+export const COMPANION_CARD_W = 64;
+export const COMPANION_CARD_H = 88;
+export const COMPANION_LINE_H = 14;
+export const COMPANION_H = COMPANION_CARD_H + 4 + 2 * COMPANION_LINE_H;
+export const COMPANION_GAP = 10;
+export const COMPANION_TOP = 8;
+
+interface CompanionRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Where a side's companion block stands on the screen, in the board's pixels. */
+export function companionRect(g: Geometry, side: Side): CompanionRect {
+  const at = (v: number) => (v / 900) * g.height;
+  return {
+    x: g.rail.x + at(PLATE_LEFT + 1 - COMPANION_GAP - COMPANION_W),
+    y: at(
+      side === "opponent"
+        ? PLATE_TOP + 2 + COMPANION_TOP
+        : PLATE_BOTTOM - 1 - COMPANION_TOP - COMPANION_H,
+    ),
+    w: at(COMPANION_W),
+    h: at(COMPANION_H),
+  };
+}
+
+/** The sides with a companion waiting. */
+export type CompanionSides = Partial<Record<Side, true>>;
+
+/** The geometry with each waiting companion's box (the table keeps it clear). */
+export function withCompanions(g: Geometry, sides: CompanionSides | undefined): Geometry {
+  const boxes: Partial<Record<Side, Rect>> = {};
+  for (const side of ["viewer", "opponent"] as const) {
+    if (sides?.[side]) boxes[side] = companionRect(g, side);
+  }
+  return Object.keys(boxes).length > 0 ? { ...g, companions: boxes } : g;
+}
+
+/**
+ * Where a side's cards end on the right (px): the table's edge, or a margin
+ * (the table's inset) left of that side's companion.
+ */
+export function rightEdge(g: Geometry, side: Side): number {
+  const edge = g.play.x + g.play.w - g.inset;
+  const c = g.companions?.[side];
+  return c ? Math.min(edge, c.x - g.inset) : edge;
+}
+
+/**
+ * How far a side's hand keeps in from the table's edges (handFan's `keep`):
+ * the pile fan's reach, clear of that side's companion, and yours clear of the
+ * corner buttons (spec 0256) -- its end cards lean out by about an inset.
+ */
+export function handKeep(g: Geometry, side: Side, fanReach = 0): number {
+  return Math.max(handRightKeep(g, side, fanReach), handCornerKeep(g, side));
+}
+
+/** Spec 0258 item 15 -- handKeep's right side alone: the pile fan's reach and the companion. */
+export function handRightKeep(g: Geometry, side: Side, fanReach = 0): number {
+  const c = g.companions?.[side];
+  return Math.max(fanReach, c ? g.play.x + g.play.w - c.x + g.inset : 0);
+}
+
+/** Spec 0258 item 15 -- handKeep's left side alone: your corner buttons. */
+export function handCornerKeep(g: Geometry, side: Side): number {
+  return side === "viewer" ? cornerButtons(g).w + 2 * g.inset : 0;
+}
+
+/**
+ * The stack's lane (px): below the other player's companion and above
+ * yours, a gap clear of each; the whole height with none.
+ */
+export function stackLane(g: Geometry): { top: number; bottom: number } {
+  const gap = 2 * g.inset;
+  const c = g.companions;
+  return {
+    top: c?.opponent ? c.opponent.y + c.opponent.h + gap : -Infinity,
+    bottom: c?.viewer ? c.viewer.y - gap : Infinity,
+  };
+}

@@ -13,7 +13,7 @@ import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { promptOf } from "../../match/questionWords";
 import { targetWords } from "../../match/targetWords";
 import { ptRows } from "./closeUpLines";
-import { boardFromSnapshot } from "../fromSnapshot";
+import { boardFromSnapshot } from "../board/fromSnapshot";
 import { voteLine, voteTitle } from "../GameScreen";
 import { dialWords } from "../windows/QuestionWindows";
 import { SizeFigure } from "./SizeFigure";

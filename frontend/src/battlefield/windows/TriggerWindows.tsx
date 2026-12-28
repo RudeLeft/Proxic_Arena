@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
-import type { Geometry } from "../layout";
+import type { Geometry } from "../board/layout";
 import { ManaText } from "../card/ManaCost";
 import { PickGem } from "../casting/PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";

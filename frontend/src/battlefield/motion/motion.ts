@@ -7,8 +7,8 @@
 // clip that cut a tilted card's corners: a 5-degree tilt fits its line.) The Board only applies
 // what these return; the timing is CSS's and the Web Animations API's.
 
-import { UI_BASE_HEIGHT } from "../uiScale";
-import type { Box, Geometry, Side } from "../layout";
+import { UI_BASE_HEIGHT } from "../board/uiScale";
+import type { Box, Geometry, Side } from "../board/layout";
 import { HAND_READ_LIFT, HAND_RISE_LIFT } from "../look/layers";
 import { COLOUR, rgbOf, tint } from "../look/colours";
 import { DROP, EASE, T } from "../look/lookValues";

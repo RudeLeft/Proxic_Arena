@@ -16,7 +16,7 @@
 // The two must never read alike: the dome is gold, a hex grid, wrapped round
 // the card; the prevention shield is pale blue-white, round, in front.
 
-import type { Box } from "../layout";
+import type { Box } from "../board/layout";
 import type { Point } from "./motion";
 import { curveOf, paced } from "./motion";
 import { COLOUR, tint } from "../look/colours";

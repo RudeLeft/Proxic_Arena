@@ -145,7 +145,7 @@ export interface MatchState {
   /**
    * P11-D6 (spec 0119) -- boards that came late (a stall) or were sent again
    * on a resume (MATCH_CATCHUP), not yet drawn: the screen replays them or
-   * jumps to now (battlefield/catchUp.ts). `board` is the newest meanwhile.
+   * jumps to now (battlefield/board/catchUp.ts). `board` is the newest meanwhile.
    */
   catchUp?: CatchUp | null;
   /**

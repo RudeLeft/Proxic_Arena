@@ -10,12 +10,12 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimLayerContext } from "./AimPointer";
-import { Board } from "../Board";
+import { Board } from "../board/Board";
 import { CombatAim } from "./CombatAim";
 import { routePoints, type Route } from "../motion/effects";
 import { fireArrow, insideCard, type ArrowCard, type ArrowEnd } from "./fireArrow";
 import { combatScript } from "../dev/fixture";
-import { geometry, TAPPED_ORIGIN, type Box } from "../layout";
+import { geometry, TAPPED_ORIGIN, type Box } from "../board/layout";
 import type { Point } from "../motion/motion";
 
 const size = { width: 1920, height: 1080 };

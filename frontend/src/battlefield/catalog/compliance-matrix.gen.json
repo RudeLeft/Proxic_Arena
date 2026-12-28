@@ -40,7 +40,7 @@
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/sigils/fixes0196.test.tsx",
     "frontend/src/battlefield/sigils/fixes0197.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx"
+    "frontend/src/battlefield/board/fixes0216.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
@@ -64,16 +64,16 @@
     "frontend/src/battlefield/casting/clicks0177.test.tsx",
     "frontend/src/battlefield/casting/fixes0070.test.tsx",
     "frontend/src/battlefield/windows/fixes0071.test.tsx",
-    "frontend/src/battlefield/fixes0076.test.tsx",
-    "frontend/src/battlefield/fixes0087.test.tsx",
+    "frontend/src/battlefield/board/fixes0076.test.tsx",
+    "frontend/src/battlefield/board/fixes0087.test.tsx",
     "frontend/src/battlefield/fixes0087screen.test.tsx",
     "frontend/src/battlefield/dev/fixes0090.test.tsx",
-    "frontend/src/battlefield/fixes0125.test.tsx",
+    "frontend/src/battlefield/board/fixes0125.test.tsx",
     "frontend/src/battlefield/motion/fixes0175screen.test.tsx",
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0182.test.tsx",
+    "frontend/src/battlefield/board/fixes0182.test.tsx",
     "frontend/src/battlefield/casting/fixes0211.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
    ],
@@ -90,11 +90,11 @@
     "frontend/e2e/match-stack-read.spec.ts",
     "frontend/e2e/match-states.spec.ts",
     "frontend/src/battlefield/casting/fixes0069.test.tsx",
-    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/board/fixes0181.test.tsx",
     "frontend/src/battlefield/sigils/fixes0186.test.tsx",
-    "frontend/src/battlefield/fixes0190.test.tsx",
+    "frontend/src/battlefield/board/fixes0190.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx",
-    "frontend/src/battlefield/layout.test.ts"
+    "frontend/src/battlefield/board/layout.test.ts"
    ],
    "standard": "Standard 1 item 4; Standard 5 items 3, 5; Standard 6 item 9",
    "decisions": "Decisions 21, 56, 62, 64",
@@ -120,12 +120,12 @@
     "frontend/src/battlefield/motion/fixes0176screen.test.tsx",
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/plate/plate0250.test.tsx",
-    "frontend/src/battlefield/fixes0187.test.tsx",
+    "frontend/src/battlefield/board/fixes0187.test.tsx",
     "frontend/src/battlefield/casting/fixes0189screen.test.tsx",
-    "frontend/src/battlefield/fixes0191.test.tsx",
+    "frontend/src/battlefield/board/fixes0191.test.tsx",
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/sigils/fixes0213.test.tsx",
-    "frontend/src/battlefield/fixes0218.test.tsx",
+    "frontend/src/battlefield/board/fixes0218.test.tsx",
     "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/motion/fixes0222screen.test.tsx",
     "frontend/src/battlefield/sigils/fixes0234.test.tsx",
@@ -133,7 +133,7 @@
     "frontend/src/battlefield/casting/pointing.test.ts",
     "frontend/src/battlefield/windows/sideboard0215.test.tsx",
     "frontend/src/battlefield/windows/wording0113a.test.tsx",
-    "frontend/src/battlefield/wording0113b.test.tsx"
+    "frontend/src/battlefield/board/wording0113b.test.tsx"
    ],
    "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
    "decisions": "Decisions 30, 35, 40, 59, 63",
@@ -148,12 +148,12 @@
     "frontend/e2e/match-stack-leave.spec.ts",
     "frontend/e2e/match-stack-read.spec.ts",
     "frontend/src/battlefield/casting/CastingCard.test.ts",
-    "frontend/src/battlefield/fixes0089.test.tsx",
+    "frontend/src/battlefield/board/fixes0089.test.tsx",
     "frontend/src/battlefield/casting/fixes0174screen.test.tsx",
-    "frontend/src/battlefield/fixes0181.test.tsx",
-    "frontend/src/battlefield/fixes0181b.test.tsx",
-    "frontend/src/battlefield/fixes0184.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx"
+    "frontend/src/battlefield/board/fixes0181.test.tsx",
+    "frontend/src/battlefield/board/fixes0181b.test.tsx",
+    "frontend/src/battlefield/board/fixes0184.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx"
    ],
    "standard": "Standard 5",
    "decisions": "Decisions 45-48, 58, 61, 64",
@@ -167,16 +167,16 @@
    "tests": [
     "frontend/e2e/match-player-sigils.spec.ts",
     "frontend/src/battlefield/windows/SeeingWhatHappened.test.ts",
-    "frontend/src/battlefield/companion0215.test.ts",
+    "frontend/src/battlefield/board/companion0215.test.ts",
     "frontend/src/battlefield/motion/fixes0077.test.tsx",
-    "frontend/src/battlefield/fixes0086.test.tsx",
+    "frontend/src/battlefield/board/fixes0086.test.tsx",
     "frontend/src/battlefield/motion/fixes0089screen.test.tsx",
     "frontend/src/battlefield/motion/fixes0125screen.test.tsx",
     "frontend/src/battlefield/motion/fixes0175screen.test.tsx",
     "frontend/src/battlefield/plate/plate0250.test.tsx",
     "frontend/src/battlefield/casting/fixes0189screen.test.tsx",
     "frontend/src/battlefield/sigils/fixes0213.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/windows/fixes0222.test.tsx",
     "frontend/src/battlefield/look/look.test.ts",
@@ -196,12 +196,12 @@
     "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
     "frontend/src/battlefield/casting/clicks0177.test.tsx",
     "frontend/src/battlefield/windows/fixes0057.test.tsx",
-    "frontend/src/battlefield/fixes0061.test.tsx",
+    "frontend/src/battlefield/board/fixes0061.test.tsx",
     "frontend/src/battlefield/fixes0124screen.test.tsx",
     "frontend/src/battlefield/casting/fixes0174screen.test.tsx",
     "frontend/src/battlefield/motion/fixes0176screen.test.tsx",
     "frontend/src/battlefield/casting/fixes0189screen.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "frontend/src/battlefield/sigils/fixes0234.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
@@ -1999,7 +1999,7 @@
    "checked": "2026-12-16",
    "tests": [
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0218.test.tsx"
+    "frontend/src/battlefield/board/fixes0218.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 92",
@@ -2097,7 +2097,7 @@
    "tests": [
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "ci/check-sigils.mjs"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2112,7 +2112,7 @@
    "tests": [
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
-    "frontend/src/battlefield/fixes0227.test.tsx",
+    "frontend/src/battlefield/board/fixes0227.test.tsx",
     "ci/check-sigils.mjs"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2127,7 +2127,7 @@
    "tests": [
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
-    "frontend/src/battlefield/fixes0227.test.tsx",
+    "frontend/src/battlefield/board/fixes0227.test.tsx",
     "ci/check-sigils.mjs"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2142,7 +2142,7 @@
    "tests": [
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
-    "frontend/src/battlefield/fixes0227.test.tsx",
+    "frontend/src/battlefield/board/fixes0227.test.tsx",
     "ci/check-sigils.mjs"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2233,7 +2233,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0076.test.tsx",
+    "frontend/src/battlefield/board/fixes0076.test.tsx",
     "frontend/src/battlefield/sigils/fixes0178.test.tsx"
    ],
    "standard": "Standard 6 item 5",
@@ -2246,8 +2246,8 @@
    "meets": "yes",
    "checked": "2026-12-22",
    "tests": [
-    "frontend/src/battlefield/fixes0076.test.tsx",
-    "frontend/src/battlefield/fixes0182.test.tsx",
+    "frontend/src/battlefield/board/fixes0076.test.tsx",
+    "frontend/src/battlefield/board/fixes0182.test.tsx",
     "frontend/src/battlefield/motion/fixes0265marks.test.tsx"
    ],
    "standard": "Standard 6 item 5",
@@ -2261,7 +2261,7 @@
    "checked": "2026-12-14",
    "tests": [
     "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
-    "frontend/src/battlefield/fixes0182.test.tsx"
+    "frontend/src/battlefield/board/fixes0182.test.tsx"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
@@ -2273,7 +2273,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0182.test.tsx",
+    "frontend/src/battlefield/board/fixes0182.test.tsx",
     "frontend/e2e/match-given.spec.ts"
    ],
    "standard": "Standard 6 item 4",
@@ -2340,7 +2340,7 @@
     "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
     "frontend/src/battlefield/casting/fixes0070.test.tsx",
     "frontend/src/battlefield/windows/fixes0071.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "ci/check-sigils.mjs"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
@@ -2406,7 +2406,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0125.test.tsx"
+    "frontend/src/battlefield/board/fixes0125.test.tsx"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
@@ -2456,9 +2456,9 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0087.test.tsx",
+    "frontend/src/battlefield/board/fixes0087.test.tsx",
     "frontend/src/battlefield/fixes0087screen.test.tsx",
-    "frontend/src/battlefield/fixes0227.test.tsx",
+    "frontend/src/battlefield/board/fixes0227.test.tsx",
     "frontend/e2e/match-card-words.spec.ts",
     "ci/check-sigils.mjs"
    ],
@@ -2487,7 +2487,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/sigils/fixes0186.test.tsx",
-    "frontend/src/battlefield/layout.test.ts",
+    "frontend/src/battlefield/board/layout.test.ts",
     "frontend/e2e/match-states.spec.ts"
    ],
    "standard": "Standard 6 item 9",
@@ -2500,8 +2500,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0190.test.tsx",
-    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/board/fixes0190.test.tsx",
+    "frontend/src/battlefield/board/fixes0181.test.tsx",
     "frontend/e2e/match-stack-read.spec.ts"
    ],
    "standard": "Standard 5 item 5",
@@ -2787,7 +2787,7 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0218.test.tsx"
+    "frontend/src/battlefield/board/fixes0218.test.tsx"
    ],
    "standard": "Standard 4",
    "decisions": "Decision 92",
@@ -2812,7 +2812,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0191.test.tsx",
+    "frontend/src/battlefield/board/fixes0191.test.tsx",
     "frontend/e2e/report-window.spec.ts",
     "frontend/src/battlefield/windows/fixes0231.test.tsx"
    ],
@@ -2826,7 +2826,7 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0187.test.tsx",
+    "frontend/src/battlefield/board/fixes0187.test.tsx",
     "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-closeup.spec.ts",
     "frontend/src/battlefield/sigils/fixes0213.test.tsx",
@@ -2844,7 +2844,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/windows/fixes0057.test.tsx",
-    "frontend/src/battlefield/wording0113b.test.tsx",
+    "frontend/src/battlefield/board/wording0113b.test.tsx",
     "frontend/src/battlefield/windows/fixes0231.test.tsx"
    ],
    "standard": "Standard 5",
@@ -3028,7 +3028,7 @@
    "checked": "2026-12-18",
    "tests": [
     "frontend/src/battlefield/windows/fixes0057.test.tsx",
-    "frontend/src/battlefield/fixes0061.test.tsx",
+    "frontend/src/battlefield/board/fixes0061.test.tsx",
     "frontend/src/battlefield/casting/pointing.test.ts",
     "frontend/src/battlefield/windows/fixes0231.test.tsx"
    ],
@@ -3043,7 +3043,7 @@
    "checked": "2026-12-18",
    "tests": [
     "frontend/src/battlefield/windows/fixes0057.test.tsx",
-    "frontend/src/battlefield/wording0113b.test.tsx",
+    "frontend/src/battlefield/board/wording0113b.test.tsx",
     "frontend/src/battlefield/windows/fixes0231.test.tsx"
    ],
    "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
@@ -3098,9 +3098,9 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0181.test.tsx",
-    "frontend/src/battlefield/fixes0089.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0181.test.tsx",
+    "frontend/src/battlefield/board/fixes0089.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "ci/check-stack-fades.mjs"
    ],
    "standard": "Standard 5",
@@ -3113,8 +3113,8 @@
    "meets": "yes",
    "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/fixes0181.test.tsx",
-    "frontend/src/battlefield/fixes0245.test.tsx",
+    "frontend/src/battlefield/board/fixes0181.test.tsx",
+    "frontend/src/battlefield/board/fixes0245.test.tsx",
     "frontend/e2e/match-game-choices.spec.ts"
    ],
    "standard": "Standard 5",
@@ -3127,7 +3127,7 @@
    "meets": "yes",
    "checked": "2026-12-21",
    "tests": [
-    "frontend/src/battlefield/nextLabel.test.tsx",
+    "frontend/src/battlefield/board/nextLabel.test.tsx",
     "frontend/e2e/match-next-label.spec.ts"
    ],
    "standard": "Standard 5",
@@ -3142,7 +3142,7 @@
    "tests": [
     "frontend/src/battlefield/casting/CastingCard.test.ts",
     "frontend/src/battlefield/casting/fixes0174screen.test.tsx",
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "ci/check-stack-fades.mjs"
    ],
    "standard": "Standard 5",
@@ -3155,7 +3155,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0184.test.tsx",
+    "frontend/src/battlefield/board/fixes0184.test.tsx",
     "frontend/e2e/match-stack-leave.spec.ts"
    ],
    "standard": "Standard 5",
@@ -3218,7 +3218,7 @@
    "meets": "yes",
    "checked": "2026-12-19",
    "tests": [
-    "frontend/src/battlefield/fixes0103screen.test.tsx",
+    "frontend/src/battlefield/board/fixes0103screen.test.tsx",
     "frontend/e2e/match-plate-rules.spec.ts"
    ],
    "standard": "Standard 6",
@@ -3260,7 +3260,7 @@
    "tests": [
     "frontend/src/battlefield/windows/SeeingWhatHappened.test.ts",
     "frontend/src/battlefield/look/look.test.ts",
-    "frontend/src/battlefield/fixes0216.test.tsx"
+    "frontend/src/battlefield/board/fixes0216.test.tsx"
    ],
    "standard": "Standard 4 item 2; Standard 6 item 7",
    "decisions": "Decisions 26, 50, 60, 64, 91",
@@ -3284,7 +3284,7 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/companion0215.test.ts"
+    "frontend/src/battlefield/board/companion0215.test.ts"
    ],
    "standard": "Standard 2 item 4; Standard 6 item 7",
    "decisions": "Decisions 26, 90",
@@ -3360,7 +3360,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0061.test.tsx",
+    "frontend/src/battlefield/board/fixes0061.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 4",
@@ -3373,7 +3373,7 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0216.test.tsx",
+    "frontend/src/battlefield/board/fixes0216.test.tsx",
     "frontend/src/battlefield/fixes0097.test.tsx",
     "ci/check-colours.mjs"
    ],

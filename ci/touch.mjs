@@ -237,10 +237,10 @@ function selfTest() {
     "docs/features/0150-battlefield-placement-regions.md",
     "frontend/e2e/battlefield.spec.ts",
     "frontend/e2e/bench-scenes.spec.ts",
-    "frontend/src/battlefield/Board.tsx",
+    "frontend/src/battlefield/board/Board.tsx",
     "frontend/src/battlefield/casting/fixes0091.test.tsx",
-    "frontend/src/battlefield/layout.test.ts",
-    "frontend/src/battlefield/layout.ts",
+    "frontend/src/battlefield/board/layout.test.ts",
+    "frontend/src/battlefield/board/layout.ts",
   ]);
   expect("0150: a browser run", s0150.browser);
   expect("0150: bench-scenes.spec.ts", has(s0150, ["bench-scenes.spec.ts"]));
@@ -251,7 +251,7 @@ function selfTest() {
   expect("0150: the board measures", board.length === 4 && board.every((m) => m in s0150.measures));
   expect("0150: nothing unmapped", s0150.unmapped.length === 0);
   // The same without the specs 0150 edited itself: the layout alone still selects them.
-  const layout = select(["frontend/src/battlefield/layout.ts"]);
+  const layout = select(["frontend/src/battlefield/board/layout.ts"]);
   expect("layout.ts alone: bench-scenes and battlefield", has(layout, ["bench-scenes.spec.ts", "battlefield.spec.ts"]));
   expect("layout.ts alone: every game spec", has(layout, game));
 
@@ -299,7 +299,7 @@ function selfTest() {
   expect("ci/decks.json: every game spec", Object.keys(select(["ci/decks.json"]).specs).length === specFiles().game.length);
 
   // 7. Tests and tools outside the browser: no browser specs.
-  for (const f of ["server/src/test/kotlin/X.kt", "frontend/src/battlefield/layout.test.ts", "scripts/check-moves.py", "ci/flaky-report.mjs"])
+  for (const f of ["server/src/test/kotlin/X.kt", "frontend/src/battlefield/board/layout.test.ts", "scripts/check-moves.py", "ci/flaky-report.mjs"])
     expect(`${f}: no specs`, Object.keys(select([f]).specs).length === 0);
   // 8. The measuring kit: its measures, no specs. A page-only change: no measures.
   const kit = select(["frontend/tools/measure/repaint.spec.ts"]);

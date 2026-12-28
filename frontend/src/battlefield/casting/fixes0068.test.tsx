@@ -15,8 +15,8 @@ import { reduceMatch, type MatchState } from "../../match/state";
 import { FLIP_MS, HOLD_MS, castingStackBox } from "./CastingCard";
 import { stackSpotBoxes } from "../motion/effects";
 import { placeWindow, tableFor, windowAsk } from "./pointing";
-import type { Question } from "../interaction";
-import { geometry as layoutGeometry, type Box } from "../layout";
+import type { Question } from "../board/interaction";
+import { geometry as layoutGeometry, type Box } from "../board/layout";
 import type { Snapshot } from "../../match/board";
 import { gameText } from "../../testing/gameFiles";
 

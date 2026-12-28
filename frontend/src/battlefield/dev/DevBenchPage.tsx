@@ -33,13 +33,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Board, type BoardCard } from "../Board";
+import { Board, type BoardCard } from "../board/Board";
 // The game screen's own marks (the "you can pick this" glow) and windows.
 import "../game.css";
 import { benchScene, SCENE_FACES, type BenchScene, type SceneBoard } from "./benchScenes";
 import { RevealTray } from "../windows/RevealTray";
 import { syntheticBoard } from "./fixture";
-import { geometry } from "../layout";
+import { geometry } from "../board/layout";
 import { MOVE_MS } from "../motion/motion";
 import type { SnapshotReveal } from "../../match/board";
 

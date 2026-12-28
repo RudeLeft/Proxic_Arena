@@ -9,8 +9,8 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { castingStackBox } from "./CastingCard";
 import { stackSpotBoxes } from "../motion/effects";
-import type { Question } from "../interaction";
-import { geometry as layoutGeometry, type Box, type Rect } from "../layout";
+import type { Question } from "../board/interaction";
+import { geometry as layoutGeometry, type Box, type Rect } from "../board/layout";
 import {
   ACT_TOP_OF_900,
   NOTCH_DEPTH,

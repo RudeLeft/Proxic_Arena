@@ -28,7 +28,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { motionOver, until } from "./waits";
-import { geometry } from "../src/battlefield/layout";
+import { geometry } from "../src/battlefield/board/layout";
 import { castingStackBox } from "../src/battlefield/casting/stepAside";
 import { STACK_READ_SCALE } from "../src/battlefield/motion/effects";
 import { WholeBoards } from "../src/testing/test-boards";

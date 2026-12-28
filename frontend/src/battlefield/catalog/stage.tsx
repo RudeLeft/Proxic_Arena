@@ -17,13 +17,13 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { Board, type BoardProps } from "../Board";
-import { geometry, type Geometry } from "../layout";
+import { Board, type BoardProps } from "../board/Board";
+import { geometry, type Geometry } from "../board/layout";
 import { sigilH } from "../sigils/SigilParts";
 import { ControlNotes } from "../sigils/ControlNote";
 import { LobbyConnectionContext } from "../../shell/LobbyConnection";
 import { EMPTY_LOBBY } from "../../lobby/state";
-import { uiScaleFor, uiScaleStyle } from "../uiScale";
+import { uiScaleFor, uiScaleStyle } from "../board/uiScale";
 
 /** The three screens the top bar draws at (UI-006: 1920 x 1080 and above). */
 export const SIZES = {

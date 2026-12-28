@@ -11,7 +11,7 @@ import { cloneElement } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paced } from "./motion";
-import { Board, type BoardCard, type StackView } from "../Board";
+import { Board, type BoardCard, type StackView } from "../board/Board";
 import {
   BADGE_LEAD_MS,
   countSpan,
@@ -22,7 +22,7 @@ import {
   TICK_LEAD_MS,
   type SizeChanges,
 } from "./sizeTicks";
-import { boardFromSnapshot } from "../fromSnapshot";
+import { boardFromSnapshot } from "../board/fromSnapshot";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 
 const RESOLVE_MS = paced(380);

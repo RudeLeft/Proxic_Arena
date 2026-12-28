@@ -1,0 +1,591 @@
+// @vitest-environment jsdom
+
+// Spec 0113 (F-0113-D, the game screen's half): the board, the plates, the
+// close-ups and the trays, in plain words. One
+// exact-string assertion per row id (docs/features/wording/0113-wording-table.md);
+
+import { act, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
+import type { Snapshot, SnapshotCard } from "../../match/board";
+import { reduceMatch, type MatchState } from "../../match/state";
+import { abilityParts } from "../card/abilities";
+import { Board, counterName, counterWords, makesWords, type BoardCard } from "./Board";
+import { FanMoreView } from "./FanCards";
+import { extraWords } from "../card/SpellMarks";
+import { TestPlate, plainPlayer, thisTurn } from "../plate/testPlate";
+import { ThisTurnButton } from "./thisTurn";
+import { zoneNotes } from "./zoneTray";
+import { symbolUrl } from "../card/ManaCost";
+import { manaTextParts, pictureSymbol } from "../../base/words";
+
+const socket = vi.hoisted(() => ({
+  onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
+}));
+vi.mock("../../match/connection", async (original) => ({
+  ...(await original<typeof import("../../match/connection")>()),
+  connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
+    socket.onState = onState;
+    return {
+      answer: () => {},
+      search: () => {},
+      concede: () => {},
+      endForAway: () => {},
+      close: () => {},
+    };
+  },
+}));
+vi.mock("../../shell/LobbyConnection", () => ({
+  useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
+}));
+
+const {
+  ATTACK_ALL_WORDS,
+  combatWords,
+  GameScreen,
+  Inspect,
+  libraryWords,
+  markedWords,
+  resolveWords,
+  StackInspect,
+  ZoneViewer,
+} = await import("../GameScreen");
+
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1080);
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  (HTMLElement.prototype as unknown as { animate: unknown }).animate = function () {
+    return {
+      finished: new Promise(() => {}),
+      onfinish: null,
+      oncancel: null,
+      cancel() {},
+      finish() {},
+      playState: "running",
+      currentTime: 0,
+      playbackRate: 1,
+      effect: { getComputedTiming: () => ({ endTime: 0 }) },
+    };
+  };
+  (Element.prototype as unknown as { getAnimations: unknown }).getAnimations = () => [];
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+HTMLCanvasElement.prototype.getContext = (() => null) as never;
+
+let next = 1;
+function permanent(over: Partial<BoardCard>): BoardCard {
+  return {
+    id: `card:${next++}`,
+    seat: 1,
+    name: "Grizzly Bears",
+    kind: "creature",
+    types: "Creature — Bear",
+    tapped: false,
+    attacking: false,
+    blocking: false,
+    sick: false,
+    faceDown: false,
+    known: true,
+    power: 2,
+    toughness: 2,
+    keywords: [],
+    counters: [],
+    attachedTo: null,
+    art: null,
+    ...over,
+  };
+}
+
+function snapCard(over: Partial<SnapshotCard>): SnapshotCard {
+  return {
+    id: "card:1",
+    art: null,
+    seat: 1,
+    name: "Grizzly Bears",
+    tapped: false,
+    faceDown: false,
+    known: true,
+    kind: "creature",
+    types: "Creature — Bear",
+    power: 2,
+    toughness: 2,
+    manaCost: "{1}{G}",
+    damage: 0,
+    sick: false,
+    attacking: false,
+    blocking: false,
+    counters: [],
+    keywords: [],
+    text: "",
+    ...over,
+  } as unknown as SnapshotCard;
+}
+
+function snap(over: Partial<Snapshot> = {}): Snapshot {
+  return {
+    seat: 1,
+    battlefield: [],
+    hand: [],
+    graveyard: [],
+    exile: [],
+    otherHands: [],
+    stack: [],
+    casting: [],
+    players: [
+      { seat: 1, name: "Alice" },
+      { seat: 2, name: "Bob" },
+    ],
+    ...over,
+  } as unknown as Snapshot;
+}
+
+const box = { x: 500, y: 600, w: 100, h: 140, scale: 1, rotation: 0, z: 0 };
+
+// --- Mana (List 2 2a) --------------------------------------------------------------------
+
+describe("mana said in words", () => {
+  it("the helpers page2 added to words.ts (manaTextParts, pictureSymbol)", () => {
+    expect(manaTextParts("{T}: Add {R}.")).toEqual([
+      { shown: "{T}", mana: true },
+      { shown: ": Add ", mana: false },
+      { shown: "{R}", mana: true },
+      { shown: ".", mana: false },
+    ]);
+    expect(["WU", "2W", "RP", "WUP", "R", "10"].map(pictureSymbol)).toEqual([
+      "W/U",
+      "2/W",
+      "R/P",
+      "W/U/P",
+      "R",
+      "10",
+    ]);
+  });
+
+  it("W1-277, W1-278, W1-279: what a land makes", () => {
+    expect(makesWords(["G", "U"])).toBe("green or blue mana");
+    const land = permanent({
+      name: "Yavimaya Coast",
+      kind: "land",
+      types: "Land",
+      power: null,
+      toughness: null,
+      makes: ["G", "U"],
+    });
+    const c = render(
+      <Board battlefield={[land]} hand={[]} viewerSeat={1} artUrl={(a) => a} />,
+    ).container;
+    // Spec 0234 -- in the game's note, not the browser's title.
+    expect(c.querySelector(".bf-makes")!.getAttribute("title")).toBeNull();
+    expect(c.querySelector(".bf-makes")!.getAttribute("data-hover-note-line")).toBe(
+      "Green or blue mana.",
+    );
+    expect([...c.querySelectorAll("img.bf-makes-pip")].map((i) => i.getAttribute("src"))).toEqual([
+      symbolUrl("G"),
+      symbolUrl("U"),
+    ]);
+  });
+
+  it("W1-280: floating mana", () => {
+    const c = render(<TestPlate player={plainPlayer({ manaPool: { R: 2, G: 1 } })} />).container;
+    expect([...c.querySelectorAll(".gs-mana-n")].map((m) => m.textContent)).toEqual(["2", "1"]);
+  });
+});
+
+// --- The board ---------------------------------------------------------------------------
+
+describe("the board's words", () => {
+  // Spec 0178 (Decision 51 D8a): the tags are state sigils now; their words are the notes.
+  it("W1-099: the state tags are sigils whose notes are words, not code-like capitals", () => {
+    const c = render(
+      <Board
+        battlefield={[
+          permanent({ id: "card:900", attacking: true }),
+          permanent({ id: "card:901", name: "Hill Giant", tapped: true }),
+        ]}
+        hand={[]}
+        viewerSeat={1}
+        artUrl={(a) => a}
+      />,
+    ).container;
+    // Spec 0211 (Decision 85): tapped is the corner's tap mark, attacking the strip's.
+    const tags = [...c.querySelectorAll<HTMLElement>(".bf-strip .bf-mark, .bf-tap .bf-mark")].map(
+      (t) => t.dataset.note,
+    );
+    expect(tags).toContain("Attacking");
+    expect(tags).toContain("Tapped");
+  });
+
+  it("W1-282, W1-283: counters as players say them, counted in words", () => {
+    expect(counterName("FIRST_STRIKE")).toBe("first strike");
+    expect(counterName("LORE")).toBe("lore");
+    expect(counterWords({ counters: [{ name: "P1P1", count: 1 }] })).toEqual(["a +1/+1 counter"]);
+    expect(counterWords({ counters: [{ name: "LORE", count: 3 }] })).toEqual(["3 lore counters"]);
+  });
+
+  it("W1-286: regeneration shields counted, not '×2'", () => {
+    const c = render(
+      <Board
+        battlefield={[permanent({ id: "card:930", shields: 2 })]}
+        hand={[]}
+        viewerSeat={1}
+        artUrl={(a) => a}
+      />,
+    ).container;
+    // Spec 0178: the sigil's note says it (its title; the line says what it does).
+    expect(c.querySelector<HTMLElement>(".bf-badges .bf-badge-at")!.dataset.note).toBe(
+      "2 regeneration shields",
+    );
+  });
+
+  it("W1-104 and W1-107: the extra costs", () => {
+    expect(extraWords(["kicked"], 3)).toEqual(["Kicked 3 times"]);
+    expect(extraWords(["kicked"], 2)).toEqual(["Kicked twice"]);
+  });
+
+  it("W1-105: the fan's last card says Open pile, no count (spec 0257)", () => {
+    const c = render(
+      <FanMoreView
+        more={{ side: "viewer", count: 3, names: ["A", "B", "C"], zone: "graveyard", box }}
+      />,
+    ).container;
+    expect(c.querySelector("button")!.textContent).toBe("Open Pile");
+  });
+});
+
+// --- Close-ups, the ability menu, trays --------------------------------------------------
+
+describe("close-ups and trays", () => {
+  it("W1-097 and W1-098: ability lines without dashes or ' · '", () => {
+    expect(
+      abilityParts(
+        "Forgotten Cave — {R}, Discard Forgotten Cave — Cycling ({R}, Discard this card: Draw a card.)",
+        "Forgotten Cave",
+      ).text,
+    ).toBe("Cycling: discard this card to draw a card.");
+    expect(abilityParts("Card — {1} — Draw a card — Then discard a card.", "Card").text).toBe(
+      "Draw a card. Then discard a card.",
+    );
+  });
+
+  it("W1-106: the P/T line with damage", () => {
+    const bears = snapCard({ id: "card:5", power: 3, toughness: 3, damage: 2 });
+    const c = render(
+      <Inspect
+        card={bears}
+        name="Grizzly Bears"
+        costNow={null}
+        artUrl={(a) => a}
+        board={snap({ battlefield: [bears] })}
+        mySeat={1}
+        onClose={vi.fn()}
+      />,
+    ).container;
+    // Spec 0187 (Decision 50 D5) -- the total, then damage on its own line, then what is left.
+    const rows = [...c.querySelectorAll(".gs-cu-pt tr")].map((tr) => tr.textContent);
+    expect(rows.slice(-3)).toEqual([
+      "Total3/3",
+      "Damage (removed at cleanup)−2",
+      "Toughness left1",
+    ]);
+  });
+
+  it("W1-107, W1-108, W1-109: the stack close-up's facts", () => {
+    const entry = (id: string, over: Record<string, unknown> = {}) => ({
+      id,
+      name: "Boggart Shenanigans' trigger",
+      description: "Boggart Shenanigans deals 1 damage to any target",
+      controller: 1,
+      art: null,
+      source: null,
+      targets: [],
+      kind: "trigger",
+      seat: 1,
+      ...over,
+    });
+    const b = snap({
+      stack: [
+        entry("stack:4"),
+        entry("stack:3"),
+        entry("stack:2"),
+        entry("stack:1", {
+          name: "Everflowing Chalice",
+          kind: "spell",
+          extra: ["kicked"],
+          kicks: 3,
+        }),
+      ],
+    } as never);
+    const facts = (id: string) => {
+      const c = render(
+        <StackInspect board={b} id={id} mySeat={1} artUrl={(a) => a} onClose={vi.fn()} />,
+      ).container;
+      const dts = [...c.querySelectorAll("dt")].map((d) => d.textContent ?? "");
+      const dds = [...c.querySelectorAll("dd")].map((d) => d.textContent ?? "");
+      const out: Record<string, string | undefined> = {};
+      dts.forEach((d, i) => (out[d] = dds[i]));
+      return out;
+    };
+    expect(facts("stack:3")["Order"]).toBe("Resolves second");
+    expect(facts("stack:4")["Copies"]).toBe("3 copies, resolving one after another");
+    expect(facts("stack:1")["Cast"]).toBe("Kicked 3 times");
+  });
+
+  it("W1-110, W1-111, W1-288: the zone tray's title and count", () => {
+    const pile = [1, 2, 3].map((n) => snapCard({ id: `card:6${n}`, seat: 2, name: `Card ${n}` }));
+    const open = (b: Snapshot, zone: "graveyard" | "hand") =>
+      render(
+        <ZoneViewer
+          board={b}
+          seat={2}
+          zone={zone}
+          mySeat={1}
+          artUrl={(a) => a}
+          onZone={vi.fn()}
+          onInspect={vi.fn()}
+          onClose={vi.fn()}
+        />,
+      ).container;
+    const named = open(snap({ graveyard: pile }), "graveyard");
+    expect(named.querySelector(".gs-ztray-count")!.textContent).toBe("3 cards, newest first");
+    const hand = open(snap({ otherHands: pile }), "hand");
+    expect(hand.querySelector(".gs-viewer-title")!.textContent).toBe(
+      "Bob's Hand: The Cards You Can See",
+    );
+    const unnamed = open(
+      snap({ graveyard: pile, players: [{ seat: 1, name: "Alice" }] } as never),
+      "graveyard",
+    );
+    expect(unnamed.querySelector(".gs-viewer-title")!.textContent).toBe("Their Graveyard");
+  });
+
+  it("W1-112: counter notes in the tray use the players' name, in words", () => {
+    const card = snapCard({
+      counters: [
+        { name: "P1P1", count: 1 },
+        { name: "TIME", count: 3 },
+      ],
+    });
+    expect(zoneNotes(card, "exile")).toEqual(["A +1/+1 counter", "3 time counters"]);
+  });
+});
+
+// --- The plate's marks, the tray and this turn --------------------------------------------
+
+describe("the plate's marks", () => {
+  const listOf = (
+    over: Parameters<typeof plainPlayer>[0],
+    side: "viewer" | "opponent" = "viewer",
+  ) => {
+    const c = render(
+      <TestPlate player={plainPlayer({ name: "Alice", ...over })} side={side} />,
+    ).container;
+    fireEvent.click(c.querySelector(".gs-mark")!);
+    return c.querySelector(".gs-status-list")!;
+  };
+  it("W1-119: a counter with no picture of its own", () => {
+    expect(listOf({ counters: [{ name: "ACORN_STASH", count: 2 }] }).textContent).toContain(
+      "2 acorn stash counters",
+    );
+  });
+
+  it("W1-118, W1-121 to W1-123: the Ring and the monarch, said, and the list's title", () => {
+    const list = listOf(
+      { designations: ["monarch"], ringTempted: 3, command: ["The Ring"] },
+      "opponent",
+    );
+    expect(list.querySelector(".gs-status-title")!.textContent).toBe("Alice: In Effect for Them");
+    expect(list.textContent).toContain("It has tempted Alice 3 times.");
+    expect(list.textContent).toContain(
+      "Alice draws a card at the end of their turn. Deal combat damage to them to take it.",
+    );
+  });
+
+  it("W1-117, W1-305: this turn, said and titled", () => {
+    const counts = thisTurn({ spells: 2, lifeGained: 3 });
+    const c = render(<ThisTurnButton counts={counts} name="Bob" side="opponent" />).container;
+    fireEvent.click(c.querySelector(".gs-thisturn")!);
+    expect(c.querySelector(".gs-thisturn-by")!.textContent).toBe("Bob, this turn");
+    expect([...c.querySelectorAll(".gs-thisturn-row")].map((r) => r.textContent)).toEqual([
+      "Spells cast2",
+      "Cards drawn0",
+      "Land playedNo",
+      "Life gained3",
+      "Life lost0",
+      "AttackedNo",
+      "A permanent leftNo",
+      "Crime committedNo",
+    ]);
+  });
+});
+
+// --- The act button, the plates and the turn ladder ---------------------------------------
+
+describe("the act button's words", () => {
+  it("W1-040 and W1-292: your own spell's countdown", () => {
+    expect(resolveWords("Lightning Bolt", 3)).toEqual({
+      word: "Resolves in 3",
+      sub: "Click to resolve now",
+      note: "Your Lightning Bolt. Choose it to resolve it now.",
+    });
+  });
+
+  it("W1-042: some selected, not yet pointed", () => {
+    expect(markedWords(2, "declareAttackers")).toEqual({
+      word: "2 chosen",
+      sub: "Choose what to attack",
+      note: "Choose what they attack. Esc takes them back.",
+    });
+  });
+
+  it("W1-043, W1-044: attacking and blocking with some", () => {
+    const b = snap({
+      battlefield: [
+        snapCard({ id: "card:1", attacking: true, power: 3 }),
+        snapCard({ id: "card:2", attacking: true, power: 2 }),
+      ],
+    });
+    expect(combatWords("declareAttackers", b, 1)).toEqual({
+      word: "Attack with 2",
+      sub: "5 power",
+      note: "Choose more, or click one to take it back.",
+    });
+    const blocks = snap({
+      battlefield: [
+        snapCard({ id: "card:1", blocking: true }),
+        snapCard({ id: "card:2", blocking: true }),
+      ],
+    });
+    expect(combatWords("declareBlockers", blocks, 1).word).toBe("Block with 2");
+  });
+
+  it("W1-045: the all-attack button", () => {
+    expect(ATTACK_ALL_WORDS).toBe("Attack with everything");
+  });
+
+  it("W1-113, W1-114: the library warning", () => {
+    expect(libraryWords(0, null)).toBe("Empty: you lose if you have to draw");
+    expect(libraryWords(0, "Bob")).toBe("Empty: Bob loses if they have to draw");
+    expect(libraryWords(3, null)).toBe(
+      "3 cards left. Drawing from an empty library loses the game.",
+    );
+  });
+});
+
+// --- The real game screen: plates, ladder, the control chain, the spectator's side -------
+
+const match: MatchView = {
+  matchId: "m-1",
+  status: "RUNNING",
+  failureCode: null,
+  participants: [
+    { seatNumber: 1, userId: "u-1" },
+    { seatNumber: 2, userId: "u-2" },
+  ],
+  outcome: null,
+} as unknown as MatchView;
+
+let rev = 1;
+function send(state: Record<string, unknown>) {
+  act(() =>
+    socket.onState!((previous) =>
+      reduceMatch(previous, {
+        type: "MATCH_SNAPSHOT",
+        state: {
+          stateRevision: rev++,
+          gameEpoch: 1,
+          turn: 3,
+          phase: "MAIN1",
+          activeSeat: 2,
+          prioritySeat: 2,
+          seat: 1,
+          players: [
+            { seat: 1, name: "Alice", life: 20, handCount: 7, libraryCount: 1, graveyardCount: 0 },
+            {
+              seat: 2,
+              name: "Bob",
+              life: 20,
+              handCount: 7,
+              libraryCount: 40,
+              graveyardCount: 0,
+              counters: [{ name: "POISON", count: 3 }],
+            },
+          ],
+          battlefield: [],
+          hand: [],
+          graveyard: [],
+          exile: [],
+          stack: [],
+          ...state,
+        },
+      }),
+    ),
+  );
+}
+
+describe("the game screen's own words", () => {
+  it("W1-307, W1-287, W1-351, W1-116: plates, piles and the ladder", () => {
+    render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
+    send({ gameEpoch: 2 });
+    const bob = document.querySelector<HTMLElement>('.gs-seat[data-seat="2"]')!;
+    const shown = (selector: string) => bob.querySelector(selector)!.textContent;
+    expect(shown(".gs-seat-name")).toBe("Bob");
+    expect(bob.classList.contains("gs-seat-active")).toBe(true);
+    expect(shown(".gs-life-n")).toBe("20");
+    expect(shown('[data-mark="poison"]')).toContain("3");
+    for (const [pile, n] of Object.entries({ library: "40", graveyard: "0", exile: "0" }))
+      expect(shown(`[data-zone-tile="opponent:${pile}"] .gs-zone-n`)).toBe(n);
+    const alice = document.querySelector<HTMLElement>('.gs-seat[data-seat="1"]')!;
+    expect(
+      alice
+        .querySelector('[data-zone-tile="viewer:library"]')!
+        .getAttribute("data-hover-note-line"),
+    ).toBe("One card left. Drawing from an empty library loses the game.");
+    expect(alice.querySelector('[data-zone-tile="viewer:graveyard"] .gs-zone-n')!.textContent).toBe(
+      "0",
+    );
+    // Spec 0169 (B1): the approved words (specs 0030 and 0034), which fit the line.
+    expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
+    expect(document.querySelector(".gs-game")!.textContent).toBe("Game 2");
+  });
+
+  it("W1-291: who is watching, in words", () => {
+    render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
+    send({});
+    act(() =>
+      socket.onState!((previous) =>
+        reduceMatch(previous, { type: "WATCHING", count: 2, names: ["Ann", "Cal"] }),
+      ),
+    );
+    const pill = document.querySelector(".gs-watching")!;
+    expect(pill.textContent).toBe("2 watching");
+    fireEvent.mouseEnter(pill);
+    expect(
+      [...document.querySelectorAll(".gs-watching-list li")].map((l) => l.textContent),
+    ).toEqual(["Ann", "Cal"]);
+  });
+
+  it("W1-353, W1-289: a spectator's side and turn with no name to give", () => {
+    render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />);
+    send({ spectator: true, seat: 3, viewFrom: 3, activeSeat: 4 });
+    expect(document.querySelector(".gs-switch-sides")!.textContent).toBe(
+      "From this sideSwitch Sides",
+    );
+    expect(document.querySelector(".gs-whose")!.textContent).toBe("Their turn");
+  });
+});

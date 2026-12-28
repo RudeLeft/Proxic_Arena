@@ -15,7 +15,7 @@ import {
   pickCount,
   pickGems,
 } from "./choosing";
-import { questionOf } from "../interaction";
+import { questionOf } from "../board/interaction";
 
 function decision(over: Record<string, unknown> = {}): Decision {
   return {

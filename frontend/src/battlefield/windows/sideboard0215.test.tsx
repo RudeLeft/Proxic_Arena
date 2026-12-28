@@ -13,7 +13,7 @@ import type { Decision } from "../../match/decision";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../../depot/decks";
 import { HiddenZoneTray } from "./CardTrays";
-import type { Geometry } from "../layout";
+import type { Geometry } from "../board/layout";
 import { symbolUrl } from "../card/ManaCost";
 
 const geometry = {

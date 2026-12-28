@@ -54,7 +54,7 @@ import {
   countStepMs,
   useHurry,
 } from "./playerMarks";
-import { heldPool, poolKey, usePoolHeld } from "../poolHeld";
+import { heldPool, poolKey, usePoolHeld } from "../board/poolHeld";
 import { PLATE_LEFT } from "./plate";
 import { PopOut, popOutHolder } from "./PopOut";
 import { pictureUrl } from "../../cards/closeUp";
@@ -63,7 +63,7 @@ import { useGoneAfter } from "../motion/goneAfter";
 import { reducedMotion } from "../motion/reducedMotion";
 import { SigilTile } from "../sigils/SigilTile";
 import { StickerSheets } from "../windows/StickerWindows";
-import { screenZoom, unzoomRect } from "../uiScale";
+import { screenZoom, unzoomRect } from "../board/uiScale";
 import { Titled } from "../windows/Titled";
 
 export type PlateSide = "viewer" | "opponent";

@@ -19,7 +19,7 @@
 
 import { memo, type ReactNode } from "react";
 import { COLOUR } from "../look/colours";
-import { sameProps } from "../sameProps";
+import { sameProps } from "../board/sameProps";
 import { protectionMana, sigilBody, type Holds, type SigilId } from "./sigils";
 
 /** The tile's box, in its own units (the canvas's 120). */

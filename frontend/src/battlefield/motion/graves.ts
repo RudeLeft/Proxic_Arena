@@ -26,8 +26,8 @@
 // is 112 high), scaled to the real board by `k` (board height / 720) and to
 // the real card by its height.
 
-import { UI_BASE_HEIGHT } from "../uiScale";
-import type { Box } from "../layout";
+import { UI_BASE_HEIGHT } from "../board/uiScale";
+import type { Box } from "../board/layout";
 import { paced, curveOf, MOVE_MS, placement, type Point } from "./motion";
 import { COLOUR, tint } from "../look/colours";
 import { EASE, T } from "../look/lookValues";

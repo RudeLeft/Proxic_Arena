@@ -20,7 +20,7 @@ import { useSearchParams } from "react-router";
 // spoken text, the page tokens); the catalog loads what the game has.
 import "../../shell/base.css";
 import "../../shell/app.css";
-import "../battlefield.css";
+import "../board/battlefield.css";
 import "../game.css";
 import "./catalog.css";
 import { FAMILIES, Drawn, type EntryDef, type FamilyDef } from "./entries";
