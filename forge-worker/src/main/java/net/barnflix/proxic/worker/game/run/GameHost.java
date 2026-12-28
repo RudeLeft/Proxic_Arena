@@ -12,6 +12,7 @@ import forge.game.player.RegisteredPlayer;
 
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.CanPay;
 import net.barnflix.proxic.worker.game.combat.BlockRefusals;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.combat.CombatDamage;
@@ -2607,7 +2608,7 @@ public final class GameHost {
             }
             com.google.gson.JsonObject now;
             if (onGameThread) {
-                now = MatchController.currentCost(card, player);
+                now = CanPay.currentCost(card, player);
                 if (now == null) {
                     handCosts.remove(card.getId());
                 } else {

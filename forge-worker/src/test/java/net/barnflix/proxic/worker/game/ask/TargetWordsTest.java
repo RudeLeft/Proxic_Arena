@@ -51,6 +51,6 @@ class TargetWordsTest {
      */
     @Test
     void forgeStillHasTheCostTest() {
-        assertNotNull(MatchController.COST_APPLIES);
+        assertNotNull(CanPay.COST_APPLIES);
     }
 }

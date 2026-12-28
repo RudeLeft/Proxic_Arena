@@ -140,7 +140,7 @@ class Foretold0264Test {
             Card saw = foretoldGame(alicesTurn);
             boltOnTheStack();
             SpellAbility cast = foretoldCast(saw);
-            assertTrue(MatchController.allowedNow(cast, alice),
+            assertTrue(CanPay.allowedNow(cast, alice),
                     "offered with a spell to counter (" + (alicesTurn ? "Alice's" : "Bob's") + " turn)");
             assertNull(WhyNot.targetless(cast), "it has a spell to target");
         }
