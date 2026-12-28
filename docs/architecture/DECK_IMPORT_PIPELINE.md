@@ -181,7 +181,7 @@ refused as before. (A fifth, `USES_STICKERS`, refused a card that uses
 Unfinity's stickers from spec 0129, owner 2026-11-29, until spec 0218,
 Decision 92, built the sticker windows and removed it: such a card now
 resolves like any other, and the game gives its deck sticker sheets,
-`OPEN_FORMAT.md` §4.2b.)
+`docs/game/OPEN_FORMAT.md` §4.2b.)
 
 **The Deck Builder's card search (spec 0273).** The card list is searched in
 the player's browser, not on the server. Once per card list update (and per

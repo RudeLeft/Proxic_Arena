@@ -18,7 +18,7 @@ Open Format: 60-100 cards, at most 4 of a card that is not a basic land; a sideb
 15, kept because Burning Wish and Lurrus use it.
 
 CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/sideboard-deck.zip" protocol/fixtures/sideboard-deck`.
-For the local shots, real pictures under `local/` (docs/testing/GATE_9_REAL_PICTURES.md):
+For the local shots, real pictures under `local/` (docs/build-and-test/GATE_9_REAL_PICTURES.md):
 
 ```text
 node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/p0215/sideboard-deck.zip protocol/fixtures/sideboard-deck

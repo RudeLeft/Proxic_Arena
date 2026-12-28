@@ -104,7 +104,7 @@ again at every connection. A spectator gets `MATCH_HELLO` with `seat: 0`
 and `spectator: true`, then the **public view** (a `MATCH_SNAPSHOT` whose
 state has `spectator: true` and `viewFrom`: no hand, nothing face down)
 carrying the **public play log** so far (spec 0067: only what every
-player may see, `MATCH_STATE_VISIBILITY.md`) and `MATCH_ASKING`, and
+player may see, `docs/game/MATCH_STATE_VISIBILITY.md`) and `MATCH_ASKING`, and
 after that the public view, `MATCH_STEP` and `MATCH_ASKING` as they
 change (`spectate` in `SpectatorSocket.kt`). It is never asked anything, and whatever it sends is
 dropped. The players get `WATCHING` (`count`, people watching, and spec
@@ -436,7 +436,7 @@ snapshot only; and a report card's `table`, the id of that card on the table, se
 reader's own board shows it. Spec 0107: the attacking player's priority question at declare blockers may
 carry "Change split" options, each with its `fight` (a blocked trampler that can trample over); a changed
 split that kept the extra on the blockers is an `action` report (TRAMPLE_KEPT) for the defender only.
-What may appear is `MATCH_STATE_VISIBILITY.md`; every field is in `protocol/README.md`.
+What may appear is `docs/game/MATCH_STATE_VISIBILITY.md`; every field is in `protocol/README.md`.
 
 ## Identity
 

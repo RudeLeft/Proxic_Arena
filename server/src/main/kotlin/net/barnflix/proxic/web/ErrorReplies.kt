@@ -49,7 +49,7 @@ data class Refusal(
 
 /**
  * The sentences more than one route says (spec 0229): one situation, one
- * sentence, in the player words of docs/architecture/PLAYER_WORDS.md.
+ * sentence, in the player words of docs/game/PLAYER_WORDS.md.
  */
 object ErrorWords {
     const val NO_PAGE = "That page doesn't exist."

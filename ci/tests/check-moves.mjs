@@ -9,7 +9,7 @@
 // found by its words. One that is gone, or is there fewer times, is listed and fails the run, until
 // the part's own list says where it went:
 //
-//   docs/testing/moved-checks.json: [{ "was": "<the check, as printed>", "now": "<where, and why>" }]
+//   docs/build-and-test/moved-checks.json: [{ "was": "<the check, as printed>", "now": "<where, and why>" }]
 //
 // That list is emptied when the next part starts; a line in it that matches nothing fails too.
 
@@ -20,7 +20,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const LIST = "docs/testing/moved-checks.json";
+const LIST = "docs/build-and-test/moved-checks.json";
 const E2E = "frontend/e2e";
 
 /** Every check in one file: its text, spaces and trailing commas aside. */

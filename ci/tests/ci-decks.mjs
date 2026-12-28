@@ -125,7 +125,7 @@ function selfTest() {
     if (d.args[1] && !d.args[1].startsWith("--") && !existsSync(join(root, d.args[1])))
       fails.push(`${d.zip}: ${d.args[1]} does not exist`);
   // make-ci-deck.mjs --pictures puts Wizards artwork in a package: local Gate 9
-  // shots only (docs/testing/GATE_9_REAL_PICTURES.md), never a CI deck (GIT-001).
+  // shots only (docs/build-and-test/GATE_9_REAL_PICTURES.md), never a CI deck (GIT-001).
   for (const d of real)
     if (d.args.some((a) => a === "--pictures" || a.startsWith("--pictures=")))
       fails.push(`${d.zip}: --pictures is local only, never in ci/tests/decks.json`);

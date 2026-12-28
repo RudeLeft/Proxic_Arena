@@ -9,7 +9,7 @@ import type { LobbyState, RoomView, MatchSeatView } from "./state";
  * Spec 0056 — why a room cannot start a game while an update waits; spec
  * 0146 — and why no room can open. The owner's words ("An update is coming
  * — new games start again in a few minutes."), the dash made a full stop
- * (docs/architecture/PLAYER_WORDS.md); the server refuses with the same.
+ * (docs/game/PLAYER_WORDS.md); the server refuses with the same.
  */
 export const UPDATE_WAITING_ROOM = "An update is coming. New games start again in a few minutes.";
 

@@ -4,7 +4,7 @@ Prints ``code=true`` or ``code=false`` (for $GITHUB_OUTPUT). Owner's
 "Faster CI Plan", 2026-11-05: a push that changes only documentation runs
 the checks alone -- docs are not in the image, so there is nothing new to
 test, and the checks job still runs the ledger check that reads
-docs/testing/.
+docs/build-and-test/.
 
 Compared with the last commit that passed EVERYTHING -- the revision label
 on :main, which only a fully green run on main promotes (spec 0146; it was
@@ -13,7 +13,7 @@ previous push, so a code push whose run was folded into a later docs push
 is still tested. Anything uncertain counts as code: another event or
 branch, no label, a label that is not an ancestor of HEAD, any error.
 
-docs/testing/ (the ledger), Test Deck/ (the Lab corpus), ci/ and .github/
+docs/build-and-test/ (the ledger), Test Deck/ (the Lab corpus), ci/ and .github/
 (the gate itself) are never documentation, and a "Version X.Y.Z" commit
 always runs everything (scripts/upkeep/release.py needs its full-suite run).
 
@@ -28,7 +28,7 @@ import subprocess
 import sys
 
 DOCS = re.compile(r"\.md$|^docs/")
-NEVER_DOCS = re.compile(r"^(docs/testing/|Test Deck/|ci/|\.github/)")
+NEVER_DOCS = re.compile(r"^(docs/build-and-test/|Test Deck/|ci/|\.github/)")
 
 
 def run(*args):

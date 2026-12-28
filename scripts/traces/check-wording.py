@@ -19,7 +19,7 @@ stack, the play log, the notices, the act button's reason, payments,
 players and the card fields), GAME_ENDED and ERROR frames -- never
 Forge's own GAME_LOG, which goes only to the admin's game record --
 with card and player names replaced by placeholders first, and fails on
-(docs/architecture/PLAYER_WORDS.md):
+(docs/game/PLAYER_WORDS.md):
 
   dash     an em or en dash, " -- " or a spaced hyphen " - ", except the
            printed type line ("Creature — Goblin") and printed card text

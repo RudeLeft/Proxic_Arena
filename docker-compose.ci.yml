@@ -1,5 +1,5 @@
 # The test stack -- GitHub's and every local test stack's (spec 0280, Decision 156,
-# docs/standards/TESTING.md T9): one file, started one way, by ci/run/test-stack.sh.
+# docs/build-and-test/TESTING.md T9): one file, started one way, by ci/run/test-stack.sh.
 #
 #   bash ci/run/test-stack.sh ci                    on a GitHub machine (port 8080)
 #   bash ci/run/test-stack.sh <letter> [--no-build] on this PC, stacks b-z (port 8080 + n)

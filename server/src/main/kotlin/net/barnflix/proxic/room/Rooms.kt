@@ -8,7 +8,7 @@ import java.util.UUID
 // Types first, so the service below reads as rules rather than as
 // column juggling.
 
-/** The one game type offered (docs/architecture/OPEN_FORMAT.md), as rooms, setups and matches store it. */
+/** The one game type offered (docs/game/OPEN_FORMAT.md), as rooms, setups and matches store it. */
 const val OPEN_FORMAT_PRESET = "OPEN_FORMAT_1V1"
 
 /** §5.86 — the room lifecycle, as the database CHECK enforces it. */
@@ -184,7 +184,7 @@ sealed interface RoomError {
     /**
      * Spec 0146 — an update is coming: no new room until it is done. The
      * lobby's own words (the owner's, with the dash made a full stop as
-     * docs/architecture/PLAYER_WORDS.md asks).
+     * docs/game/PLAYER_WORDS.md asks).
      */
     data object UpdateComing : RoomError {
         override val code = "UPDATE_WAITING"

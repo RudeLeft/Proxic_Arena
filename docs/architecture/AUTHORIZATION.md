@@ -99,7 +99,7 @@ Phase 3 left decks unowned (§3.86). Phase 4 gave every deck an owner
 (`owner_user_id`, `V004`) and shares: the owner may view, use, share,
 revoke and delete it; a player it is shared with may view and use it;
 anyone else is told it does not exist (404). One place answers it,
-`DeckAccess.kt`; see `DECK_DEPOT.md`.
+`DeckAccess.kt`; see `docs/game/DECK_DEPOT.md`.
 
 ---
 
@@ -178,7 +178,7 @@ but is disabled" is information an attacker can use.
 Where a later phase would attach, and what already exists for it:
 
 - **Per-deck ownership.** Built in Phase 4 (`DeckAccess.kt`,
-  `DECK_DEPOT.md`).
+  `docs/game/DECK_DEPOT.md`).
 - **Admin HTTP surface.** Built in PHASE_07 (§7.67) on
   `call.requireAdmin(sessions)`; see "Admin-only operations" above.
 - **Per-match authorization.** Built in Phase 6: seat and priority
@@ -188,4 +188,4 @@ Where a later phase would attach, and what already exists for it:
 - **Hidden information** (Phase 6, and AGENTS.md). Authorization here
   is about endpoints; a player seeing only their own hand is a
   separate guarantee enforced where state is serialized, not by a
-  role check (`MATCH_STATE_VISIBILITY.md`).
+  role check (`docs/game/MATCH_STATE_VISIBILITY.md`).

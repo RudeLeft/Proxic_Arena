@@ -7,7 +7,7 @@
 //
 // --pictures <dir> is LOCAL ONLY (Phase 12 Gate 9): real pictures from the
 // owner's corpus, written under local/, never committed, never in ci.yml.
-// See docs/testing/GATE_9_REAL_PICTURES.md.
+// See docs/build-and-test/GATE_9_REAL_PICTURES.md.
 //
 // --crops, --printings, --not-a-picture=, --no-picture= and --old-pictures are described
 // where they are read below (specs 0051, 0053, 0114 and 0165). Every

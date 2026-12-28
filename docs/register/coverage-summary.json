@@ -157,7 +157,7 @@
   }
  },
  "mechanicsLabStatusEntries": {
-  "note": "cards with their own entry in docs/testing/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group",
+  "note": "cards with their own entry in docs/build-and-test/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group",
   "byResult": {
    "PASSED": 53,
    "BLOCKED_BY_UNSUPPORTED_PRESET": 6,

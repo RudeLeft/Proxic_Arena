@@ -26,7 +26,7 @@ import kotlin.test.assertTrue
  * either resolved to the printing asked for or refused by name, Forge
  * builds a deck from it, and a real game starts with it. Whether any
  * one card then PLAYS correctly is Layer B's question, tracked per
- * card in docs/testing/MECHANICS_LAB_COVERAGE.md.
+ * card in docs/build-and-test/MECHANICS_LAB_COVERAGE.md.
  *
  * WHY NOT THROUGH THE UPLOAD ROUTE. The corpus is 390 cards and its
  * art is 289 MB. Open Format allows 100 cards (spec 0051) and a

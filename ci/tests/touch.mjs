@@ -27,7 +27,7 @@ const e2e = join(root, "frontend", "e2e");
 
 // ci/run/changes.py's DOCS and NEVER_DOCS, word for word: one meaning of "documentation".
 const DOCS = /\.md$|^docs\//;
-const NEVER_DOCS = /^(docs\/testing\/|Test Deck\/|ci\/|\.github\/)/;
+const NEVER_DOCS = /^(docs\/build-and-test\/|Test Deck\/|ci\/|\.github\/)/;
 export const isDocs = (file) => DOCS.test(file) && !NEVER_DOCS.test(file);
 
 export const loadMap = () => JSON.parse(readFileSync(join(root, "ci", "tests", "touch-map.json"), "utf8"));
@@ -255,11 +255,11 @@ function selfTest() {
   expect("layout.ts alone: bench-scenes and battlefield", has(layout, ["bench-scenes.spec.ts", "battlefield.spec.ts"]));
   expect("layout.ts alone: every game spec", has(layout, game));
 
-  // 2. Documentation alone: no browser run, no measures. docs/testing/ is not documentation.
+  // 2. Documentation alone: no browser run, no measures. docs/build-and-test/ is not documentation.
   const docs = select(["AGENTS.md", "docs/features/0152-faster-testing.md", "README.md"]);
   expect("docs: documentation only", docs.docsOnly && !docs.browser);
   expect("docs: no specs, no measures", Object.keys(docs.specs).length === 0 && Object.keys(docs.measures).length === 0);
-  expect("docs/testing/ is not documentation", !select(["docs/testing/mechanics-lab-status.json"]).docsOnly);
+  expect("docs/build-and-test/ is not documentation", !select(["docs/build-and-test/mechanics-lab-status.json"]).docsOnly);
   expect("docs + code is not documentation only", !select(["AGENTS.md", "server/src/main/kotlin/X.kt"]).docsOnly);
 
   // 3. A source file no rule knows: every game spec, every board measure.

@@ -1,7 +1,7 @@
 """A library search is asked in plain words, never Forge's.
 
 Maintenance, owner 2026-12-07 ("Check and fix"). Spec 0113 (W1-189),
-docs/architecture/PLAYER_WORDS.md.
+docs/game/PLAYER_WORDS.md.
 
     python -I scripts/lab/check-search-words.py <worker.jar> <res-root> [trace.jsonl]
 

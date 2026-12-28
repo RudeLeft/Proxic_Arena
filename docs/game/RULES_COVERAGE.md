@@ -16,7 +16,7 @@ Arena's part is four things, and each has its proof:
 2. **Show each player only what they may see** -- every Mechanics Lab
    game is checked (`check-hidden-hands`, `check-snapshot-first`).
 3. **Deck legality** -- Open Format is Proxic's own rule, not Forge's
-   (`docs/architecture/OPEN_FORMAT.md`, AGENTS FMT-001/002).
+   (`docs/game/OPEN_FORMAT.md`, AGENTS FMT-001/002).
 4. **Enforce what Forge leaves to its own screen** -- where Forge's game
    code takes whatever answer its controller returns and only its desktop
    screen checks it (below).

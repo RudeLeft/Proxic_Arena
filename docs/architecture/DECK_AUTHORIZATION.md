@@ -8,7 +8,7 @@ lobby and match phases, so it states the rules as they are
 implemented, names the function that answers each question, and is
 explicit about what it does **not** decide.
 
-The feature around these rules is `DECK_DEPOT.md`.
+The feature around these rules is `docs/game/DECK_DEPOT.md`.
 
 ---
 

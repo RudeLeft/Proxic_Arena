@@ -1,4 +1,4 @@
-# The daily speed run (spec 0280, Decision 156; docs/standards/TESTING.md T11).
+# The daily speed run (spec 0280, Decision 156; docs/build-and-test/TESTING.md T11).
 #
 # The speed test (frontend/e2e/match-speed.spec.ts) times how fast the page draws a real
 # game -- frames, the page's own JavaScript, re-renders, idle repaints -- at normal speed

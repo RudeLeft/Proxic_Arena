@@ -515,7 +515,7 @@ Spec 0259 item 9 (Decision 125): `NOT_PLAYABLE_YET` is a deck the engine
 answered for with cards it can't build. Its detail names no card ("Some cards
 in this deck can't be played yet. They're marked in Deck Depot."); the cards
 are the deck's own entries marked `notPlayable: true` in
-`GET /api/decks/{deckId}` (`DECK_DEPOT.md`), written by the same check. The
+`GET /api/decks/{deckId}` (`docs/game/DECK_DEPOT.md`), written by the same check. The
 page reads the code, never the words (PROTO-006), to offer Open Deck Depot
 on the player's own seat's `selectedDeckId` (§5.47). A client that does not
 know the code shows the detail as before; a client that ignores

@@ -1,7 +1,7 @@
 /**
  * Spec 0113 -- the game's words as a player reads them: the one
  * number-word helper and the one mana-words helper every window, label
- * and note uses (docs/architecture/PLAYER_WORDS.md).
+ * and note uses (docs/game/PLAYER_WORDS.md).
  *
  * The owner's rules (spec 0232, Phase 12 Decision 102 S1 A): every number
  * in our own words is a digit ("Draw 2 cards?", "Bob drew 7 cards", "3

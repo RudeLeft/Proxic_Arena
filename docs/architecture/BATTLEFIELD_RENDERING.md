@@ -90,7 +90,7 @@ and is internal renderer state on a canvas.
 **The texture argument was sized for a format this project does not
 play.** `INFERENCE` — §7.16 assumes 150+ distinct faces. Open Format is
 two decks of 60–100 cards at four-of (60–65 when this was written); a representative deck has ~23
-distinct cards (`docs/architecture/OPEN_FORMAT.md`; the Phase 2 import
+distinct cards (`docs/game/OPEN_FORMAT.md`; the Phase 2 import
 fixtures). Two decks plus tokens is roughly **50–60 distinct faces**, a
 third of what §7.16 planned for. This figure is to be confirmed by the
 benchmark in §6, not assumed.
@@ -324,7 +324,7 @@ rather than teleports.
    faces, declared once in `styles.css`: the card-title face
    (`assets/fonts/card-title.woff2`, spec 0032) and Inter in Regular, its
    italic, Semibold and Bold (`assets/fonts/inter-*.woff2`, SIL Open Font
-   License in `OFL-inter.txt`). See `docs/standards/FONTS.md`.
+   License in `OFL-inter.txt`). See `docs/development/FONTS.md`.
 
 9. **Lifecycle guarantees of Phase 1 §1.18 still apply** to the overlay
    layers and any animation loop: no duplicates across navigation, no
@@ -367,7 +367,7 @@ the board reproducibly.
 `frontend/e2e/benchmark.spec.ts` (opt-in, `PROXIC_BENCH=1`) on `/dev/bench`:
 80 permanents, 60 distinct pictures (generated at a real scan's 745 x 1040,
 with grain), five runs, in a real Edge window on the owner's PC
-(i5-13600KF). Evidence: `docs/testing/evidence/p7-benchmark.json`.
+(i5-13600KF). Evidence: `docs/build-and-test/evidence/p7-benchmark.json`.
 
 ```text
                          1920x1080            3840x2160
@@ -410,7 +410,7 @@ budget in `benchBudgets.ts`: the 95th-percentile frame interval <= 100 ms
 in 16.7 ms steps) and the slowest frame <= 250 ms. The same spec checks that a key hurries
 every moment (A-00) and that reduce motion plays nothing that moves for
 longer than 300 ms or loops. Numbers, the machine and the browser: spec
-0090's As built and `docs/testing/evidence/0090-bench-scenes.json`.
+0090's As built and `docs/build-and-test/evidence/0090-bench-scenes.json`.
 
 **Only a missed budget opens the PixiJS door**, and then only for the
 card layer. Because positions come from `layout()` and the tests assert

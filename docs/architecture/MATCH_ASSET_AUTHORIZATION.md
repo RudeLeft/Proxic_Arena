@@ -32,7 +32,7 @@ Forge object → visible identity → imported asset → match-scoped reference
 
 ### Forge object → visible identity
 
-Decided by Forge and the worker (MATCH_STATE_VISIBILITY.md). A card a
+Decided by Forge and the worker (docs/game/MATCH_STATE_VISIBILITY.md). A card a
 viewer may not identify arrives with `known: false` and no name -- so
 there is nothing to look up. Nothing in this chain re-decides
 visibility.

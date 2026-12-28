@@ -433,7 +433,7 @@ the structural checks, and the name check was missing.)
 Open Format: **60–100 cards (60–65 before spec 0051), at most 4 copies of any card, basic
 lands unlimited; an optional sideboard of up to 15, kept only when used (spec 0215).** Contraptions and Attractions, as Forge
 reads them, go to their own small decks outside the 60–100: at least 15
-or 10, one copy of each (Phase 8 Amendment 3, `OPEN_FORMAT.md`). "Any number" cards — Relentless
+or 10, one copy of each (Phase 8 Amendment 3, `docs/game/OPEN_FORMAT.md`). "Any number" cards — Relentless
 Rats and similar — are **not** exempt (owner decision 2026-10-15).
 
 ## 7. Failure behaviour
@@ -443,7 +443,7 @@ Rats and similar — are **not** exempt (owner decision 2026-10-15).
   never a substitution. (Another printing of a card Forge has is kept,
   §4.2.) A card that uses Unfinity's stickers was refused from spec 0129
   until spec 0218 (Decision 92) made it playable; a package carries no
-  sticker sheets (the game gives them, `OPEN_FORMAT.md` §4.2b).
+  sticker sheets (the game gives them, `docs/game/OPEN_FORMAT.md` §4.2b).
 - **Problems are reported a stage at a time.** A structural problem
   is the first one found; a decklist line that does not parse stops at
   that line. Legality is checked in two passes, each reported on its

@@ -25,5 +25,5 @@ deck: the shot shows whichever came up. The Lab half does not read this file (a 
 names its own cards).
 
 Built locally only, as `groups-1-pictures.zip` in a folder of its own (the spec takes the package
-by that name, `docs/testing/GATE_9_REAL_PICTURES.md`), after the stack's deck of that name is
+by that name, `docs/build-and-test/GATE_9_REAL_PICTURES.md`), after the stack's deck of that name is
 removed: a stack reuses a deck it already holds by name.

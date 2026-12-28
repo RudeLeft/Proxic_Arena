@@ -198,7 +198,7 @@ card information and the pages, and every card accounted for. Gates 1-9
 passed; the owner accepted it on 2026-12-22 (Decision 129). Gate 10, the
 owner's play-through, and the jump check by hand go in Phase 15 (Decision
 136). Its standards stay binding
-(`docs/standards/PHASE_12_APPROVED_STANDARDS.md`) and its registers stay
+(`docs/development/SCREEN_STANDARDS.md`) and its registers stay
 live (`docs/register/`).
 
 **Phase 11 is complete** (`docs/history/phases/phase-11/`, accepted
@@ -225,7 +225,7 @@ played.
 generated record of every question Forge can put to a player, a CI gate
 so none can be skipped, a real-game proof for each, and every one built.
 Who applies each Magic rule, and the proof, is
-`docs/architecture/RULES_COVERAGE.md`.
+`docs/game/RULES_COVERAGE.md`.
 
 **Everything requires a session** (owner, 2026-10-24): a visitor who
 is not signed in is sent the sign-in screen and nothing else -- not the
@@ -252,14 +252,14 @@ Depot, and is visible to nobody else until its owner shares it with a player
 In a room, the other player learns that you have chosen a deck —
 never which one.
 An administrator has no privileged access. See
-`docs/architecture/DECK_DEPOT.md` and `DECK_AUTHORIZATION.md`.
+`docs/game/DECK_DEPOT.md` and `DECK_AUTHORIZATION.md`.
 
 **One play mode: Open Format** — 60–100 cards, at most 4 copies of any
 one card (basic lands unlimited), a sideboard of up to 15 only when
 a card uses it, 2 players. Commander
 and Two-Headed Giant are not built and not offered; both are planned on
 the ROADMAP (owner, 2026-10-17). See
-`docs/architecture/OPEN_FORMAT.md`.
+`docs/game/OPEN_FORMAT.md`.
 
 ---
 
@@ -634,15 +634,16 @@ database/                  see its README — migrations are NOT here
 config/                    detekt configuration
 PHASE_15_FULL_AUDIT_LOCKED.md   the active phase's paper
 docs/
-  architecture/            how the game works today (kept current)
+  game/                    the rules and screens: Open Format, who sees what, the words, Deck Depot, the Hall
+  architecture/            how the app is built (kept current)
+  development/             binding standards: screen, capitals, fonts
+  build-and-test/          testing standard, preflight (PREFLIGHT.md), Mechanics Lab ledger and evidence
   features/                one spec per feature; template in README.md
   operations/              Unraid install, updating, rollback, Discord setup, the PostgreSQL 18 move, software index
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION,
                            DECK_DEPOT, LOBBY, MATCH_RUNTIME
   decisions/               ADRs, owner decisions from 130 (DECISIONS.md), the canvas index
-  standards/               binding standards: Phase 12's, testing, capitals, fonts
   register/                rules fidelity and discrepancies, card register, compliance matrix
-  testing/                 Mechanics Lab ledger and evidence, the preflight (PREFLIGHT.md)
   assets/                  logo, icon, brand images
   history/phases/          the main build's phase documents, frozen
 forge_patches/             owner-approved Forge fixes; see its README
@@ -657,7 +658,7 @@ Test Deck/                 Mechanics Lab corpus (read-only input)
 spikes/                    Phase 0A measurement harnesses
 ci/tests/                  which test runs where, skip lists, decks, flake report
 ci/look/                   the checks of the owner's standards (AGENTS UI rules)
-ci/run/                    preflight (docs/testing/PREFLIGHT.md), test-first, test stacks, release promotion
+ci/run/                    preflight (docs/build-and-test/PREFLIGHT.md), test-first, test stacks, release promotion
 ci/speed/                  the measuring kit and the daily speed run's judge
 ```
 

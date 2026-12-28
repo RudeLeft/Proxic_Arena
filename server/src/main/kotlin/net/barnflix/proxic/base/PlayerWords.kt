@@ -7,7 +7,7 @@ import kotlin.math.roundToLong
 
 /**
  * Spec 0114 -- the server's sentences as a player reads them
- * (docs/architecture/PLAYER_WORDS.md): every count in our own words is
+ * (docs/game/PLAYER_WORDS.md): every count in our own words is
  * a digit (spec 0232, Phase 12 Decision 102 S1 A); no "(s)", no code words,
  * no dashes, never the engine's name. The page's twin is
  * `frontend/src/base/words.ts`; the worker's is `PlainWords`.

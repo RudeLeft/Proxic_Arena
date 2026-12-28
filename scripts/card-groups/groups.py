@@ -895,7 +895,7 @@ def main():
                 sys.exit(f"group-notes.json _screen {code}: unknown screen field {key}")
             G[code][field] = value
     API_QUESTIONS.update(forge_questions(src))
-    lab_path = os.path.join(here, "..", "..", "docs", "testing", "mechanics-lab-status.json")
+    lab_path = os.path.join(here, "..", "..", "docs", "build-and-test", "mechanics-lab-status.json")
     lab = json.load(open(lab_path, encoding="utf-8"))["cards"] if os.path.exists(lab_path) else {}
     lab_seen = collections.Counter()
     mine = open(os.path.abspath(__file__), encoding="utf-8").read()
@@ -1093,7 +1093,7 @@ def main():
         "excluded": {k: {"count": len(v), "examples": v[:5]} for k, v in excluded.items()},
         "flags": {"noPrintingFound": {"count": len(no_printing), "meaning": "THINK: no edition file lists this name, so Forge may not load it into its card pool; not checked against a running Forge", "names": no_printing[:60]},
                   "planechaseOnlyEffectOnDeckCard": {"count": len(set(planar_on_deck_cards)), "meaning": "a card that can be in a deck but has a Planechase effect; with no planar deck that part does nothing (group MECH-PLANAR-IDLE, played in scripts/lab/check-worked-cards.py)", "names": sorted(set(planar_on_deck_cards))}},
-        "mechanicsLabStatusEntries": {"note": "cards with their own entry in docs/testing/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group", "byResult": dict(lab_seen)},
+        "mechanicsLabStatusEntries": {"note": "cards with their own entry in docs/build-and-test/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group", "byResult": dict(lab_seen)},
         "parametersTheMapperDoesNotRead": {"meaning": "script parameter names on behaviour lines that groups.py never looks at, with line counts; a limit of the method (top 40 per line class)",
                                            **{cls: dict(c.most_common(40)) for cls, c in not_read.items()},
                                            "distinct": {cls: len(c) for cls, c in not_read.items()}},

@@ -232,7 +232,7 @@ one saved snapshot in 27 and was reverted.
 the server. From the server to each page, since P11-D4 (spec 0117) a
 page that asks is sent each board as a `MATCH_DELTA` made from that
 viewer's full snapshots, and
-since P11-D3 history goes as "keep N" counts (`MATCH_STATE_VISIBILITY.md`).
+since P11-D3 history goes as "keep N" counts (`docs/game/MATCH_STATE_VISIBILITY.md`).
 
 ## Hidden-information strategy
 
@@ -341,7 +341,7 @@ abstract-method count diff on PlayerController
 
 *Note 2026-11-04: all four are settled now* -- the resource tree runs
 read-only (above); the battlefield decisions were made in Phase 7; "any
-number" cards are not exempt (owner, `OPEN_FORMAT.md` §4.3); back faces
+number" cards are not exempt (owner, `docs/game/OPEN_FORMAT.md` §4.3); back faces
 travel in the package (`DECK_PACKAGE_FORMAT.md` §5.0). As recorded then:
 
 None blocking. For completeness:

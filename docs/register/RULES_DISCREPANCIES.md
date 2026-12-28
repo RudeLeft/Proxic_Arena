@@ -18,7 +18,7 @@ checked against.
 - **Evidence**: how it was seen: RUN (a game or test), SOURCE (read in the code, by file and
   symbol) or THINK (a reading, not proven).
 - **Where it comes from**: Forge, the worker or the page; and whether Phase 12 caused it.
-- **Coverage records**: the behaviour groups, specs or rows in `docs/architecture/RULES_COVERAGE.md`
+- **Coverage records**: the behaviour groups, specs or rows in `docs/game/RULES_COVERAGE.md`
   it touches.
 - **Status**: open, owner asked (with the canvas), accepted by the owner (with the Decision),
   fixed (with the spec), or Forge patch proposed (VEND-002).

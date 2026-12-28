@@ -3,7 +3,7 @@
 PHASE_04 §4.170. Each entry names what you see, what it means, and
 what to do.
 
-How it works is `docs/architecture/DECK_DEPOT.md`; the exact rules
+How it works is `docs/game/DECK_DEPOT.md`; the exact rules
 are `DECK_AUTHORIZATION.md`. Problems with the package itself —
 rejected ZIPs, missing cards, bad artwork — are
 `docs/operations/troubleshooting/DECK_IMPORT.md`, which Phase 4 did not change.

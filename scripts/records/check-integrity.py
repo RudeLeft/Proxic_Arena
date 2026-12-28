@@ -11,7 +11,7 @@ an integrity check.
 
 READ-ONLY everywhere (AGENTS VEND-001): every probe is
 `git rev-parse`, `git status`, `git diff`, `git show` or a file hash. Nothing is
-written outside docs/testing/evidence/p6-bm-integrity.json, and that
+written outside docs/build-and-test/evidence/p6-bm-integrity.json, and that
 only with --record.
 
   Test Deck    the canonical TXT and CSV: their COMMITTED bytes
@@ -46,7 +46,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-BASELINE = ROOT / "docs/testing/evidence/p6-bm-integrity.json"
+BASELINE = ROOT / "docs/build-and-test/evidence/p6-bm-integrity.json"
 CORPUS = ["Test Deck/Testing Deck/Proxic_Arena_Mechanics_Lab_SOURCE.txt",
           "Test Deck/Testing Deck/Proxic_Arena_Mechanics_Lab_Coverage.csv"]
 FORGE_TREES = ["spikes/forge-phase0a/forge-upstream", "local/forge-2.0.16-src"]

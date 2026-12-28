@@ -7,7 +7,7 @@ them again (spec 0267, Decision 138 Q8). Nothing calls it.
     python -I -X utf8 scripts/engine/measure-next-verbs.py --self-test <forge-res-root>
 
 Reads the pinned Forge's card scripts (`<res>/cardsfolder`, read-only), less the
-families docs/architecture/RULES_COVERAGE.md "Cards Arena does not cover" lists
+families docs/game/RULES_COVERAGE.md "Cards Arena does not cover" lists
 (planes, phenomena, schemes, Conspiracies, draft bonuses, ante cards), and
 counts, among spells whose words have a target, how many give a clean verb line
 by spec 0266's rule; triggered and activated abilities with targets are counted

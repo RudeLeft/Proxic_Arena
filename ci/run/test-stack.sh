@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One way to start a test stack, on GitHub and on this PC (spec 0280, Decision 156;
-# docs/standards/TESTING.md T9). The same compose file (docker-compose.ci.yml), the
+# docs/build-and-test/TESTING.md T9). The same compose file (docker-compose.ci.yml), the
 # same settings, the same health wait and the same test accounts: a test then fails
 # in both places or in neither. Run from the project folder:
 #

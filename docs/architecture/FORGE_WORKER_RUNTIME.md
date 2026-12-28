@@ -78,7 +78,7 @@ there for each answer read, each board round and seat's board, and each
 frame written (`game/lab/Timing.java`); the server writes its own to its log
 (`match/worker/MatchTiming.kt`). Nothing sent changes. The worker opens **no network
 socket** -- verified in its code and inside the production container
-(P6-BL, `docs/testing/evidence/p6-bl-worker-privacy.md`).
+(P6-BL, `docs/build-and-test/evidence/p6-bl-worker-privacy.md`).
 
 ## Internal protocol
 
@@ -253,4 +253,4 @@ It does not decide legality, hide information on a client's behalf, or
 answer for a player. Forge decides; the worker's `MatchController` asks
 the player every question Forge asks a human (a port of Forge's own
 `PlayerControllerHuman` where needed) and builds each viewer's snapshot
-(MATCH_STATE_VISIBILITY.md).
+(docs/game/MATCH_STATE_VISIBILITY.md).

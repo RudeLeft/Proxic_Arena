@@ -1,4 +1,4 @@
-// The close-call record (spec 0280, Decision 156; docs/standards/TESTING.md). A test that
+// The close-call record (spec 0280, Decision 156; docs/build-and-test/TESTING.md). A test that
 // passes after using most of its time is the next flake: it fails the first slow day. This
 // lists, from Playwright's JSON report, every passed test that used half or more of its
 // time limit, or whose longest step (the "longest step" note, e2e/game-driver.ts) used half

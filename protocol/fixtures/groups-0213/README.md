@@ -15,7 +15,7 @@ Groups 0213 Deck.txt  62 cards: 50 basic lands (10 of each) and the 12 other car
 Open Format: 60-100 cards, at most 4 of a card that is not a basic land.
 
 The shots are local: build the package with real pictures under `local/` (never in `Test Deck/`,
-docs/testing/GATE_9_REAL_PICTURES.md):
+docs/build-and-test/GATE_9_REAL_PICTURES.md):
 
 ```text
 node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/groups-0213-pictures.zip protocol/fixtures/groups-0213

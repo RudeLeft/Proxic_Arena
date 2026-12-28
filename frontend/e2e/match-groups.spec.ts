@@ -47,7 +47,7 @@ const recipes = BATCH
   ? recipesOf(BATCH).filter((r) => ONLY.length === 0 || ONLY.includes(r.group))
   : [];
 // PROXIC_GROUP_DECKS: the folder holding groups-N-pictures.zip, a package built with real
-// pictures (make-ci-deck.mjs --pictures, local only: docs/testing/GATE_9_REAL_PICTURES.md).
+// pictures (make-ci-deck.mjs --pictures, local only: docs/build-and-test/GATE_9_REAL_PICTURES.md).
 // Its own name, because sharedDeck reuses a deck the host already has by name, and a
 // stack that ran the batch before holds "groups-N-deck" with colour blocks.
 // Off by default: the CI-built package in Test Deck/.

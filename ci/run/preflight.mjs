@@ -7,7 +7,7 @@
 //
 // Since spec 0280 every test runs on GitHub before main (ci/run/test-first.mjs: the whole of
 // ci.yml on a test branch, main moved only when it is green), so this PC no longer replays
-// it all (up to 2 hours on one shared PC). What it does, in order (docs/testing/PREFLIGHT.md):
+// it all (up to 2 hours on one shared PC). What it does, in order (docs/build-and-test/PREFLIGHT.md):
 //   1. At once: builds the image ONCE (the gate takes the Forge worker and resources from
 //      it, as CI does) and runs the gate: the worker tests in both orders, the server's
 //      ktlint/detekt and its tests in CI's three parts at once, npm ci only when
@@ -448,7 +448,7 @@ async function preflight(opts) {
   }
   for (const need of ["JAVA_HOME_25_X64", "GRADLE_OPTS"])
     if (!process.env[need]) {
-      console.error(`[preflight] ${need} is not set: set the toolchain as for the gate (docs/testing/PREFLIGHT.md)`);
+      console.error(`[preflight] ${need} is not set: set the toolchain as for the gate (docs/build-and-test/PREFLIGHT.md)`);
       return 2;
     }
   if (browser && !existsSync(join(root, ".env"))) {

@@ -21,7 +21,7 @@ import java.util.function.IntFunction;
  * it, as SeenHands keeps what a seat was shown of a hand. It is the ONE place
  * the worker, not Forge, decides a library card may be shown -- the HID-002
  * exception the owner approved 2026-11-17, recorded in
- * docs/architecture/MATCH_STATE_VISIBILITY.md.
+ * docs/game/MATCH_STATE_VISIBILITY.md.
  *
  * Bookkeeping, per seat:
  *  - [chose] records an answer: these cards, top first, are going on top of

@@ -22,7 +22,7 @@ names its deck in `groups-3.json` (`"fixture": "groups-3b"`), so `match-groups.s
 `groups-3b-pictures.zip` (or `Test Deck/groups-3b-deck.zip`) for it; the rest load `groups-3-*`.
 
 CI builds part a with `scripts/decks/make-ci-deck.mjs "Test Deck/groups-3-deck.zip" protocol/fixtures/groups-3`.
-The shots are local: build each part (with `--pictures`, docs/testing/GATE_9_REAL_PICTURES.md) as
+The shots are local: build each part (with `--pictures`, docs/build-and-test/GATE_9_REAL_PICTURES.md) as
 `groups-3-pictures.zip` in its own folder, and play the part's recipes with `PROXIC_GROUP_ONLY`.
 The host keeps a deck by its package name, so delete the host's `groups-3-pictures` deck between
 the two parts.

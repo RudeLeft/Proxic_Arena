@@ -42,5 +42,5 @@ Stage 3 of spec 0280 empties the lists one feature area at a time.
 
 No check is removed or made weaker. A change that untangles old tests (spec 0280 stage 3) runs `node ci/tests/check-moves.mjs`
 before it is sent: it reads every check in the browser tests, before and after, and any that is gone needs a line in
-`docs/testing/moved-checks.json` saying where it went. Tests prove what players see, never hidden words (AGENTS TEST-014). A test leaves
+`docs/build-and-test/moved-checks.json` saying where it went. Tests prove what players see, never hidden words (AGENTS TEST-014). A test leaves
 only when its checks have moved into another test.

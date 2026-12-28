@@ -9,7 +9,7 @@ import net.barnflix.proxic.deck.frontFaceOf
  * Open Format legality — PHASE_02 §2.44, §2.45.
  *
  * The only play mode (owner decision 2026-10-15,
- * `docs/architecture/OPEN_FORMAT.md`):
+ * `docs/game/OPEN_FORMAT.md`):
  *
  * ```text
  * 60–100 cards (60–65 until spec 0051, owner 2026-11-01)

@@ -277,7 +277,7 @@ the deck name as the first `//` comment (`DECK_PACKAGE_FORMAT.md` §3);
 2026-10-20 (§5.0 there); (4) a re-sent deck is a new deck, refused as a
 duplicate if byte-for-byte the same package from the same owner, and
 refused `DECK_NAME_TAKEN` under a name that owner already uses
-(`DECK_DEPOT.md`).
+(`docs/game/DECK_DEPOT.md`).
 
 1. **Is the deck `.txt` inside the ZIP the same format the old bridge
    parsed** (`4 Lightning Bolt [SET:NUM]`)? Phase 2 must read the

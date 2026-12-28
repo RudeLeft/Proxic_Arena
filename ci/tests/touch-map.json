@@ -19,15 +19,15 @@
   },
   "rules": [
     {
-      "why": "documentation (CI's ci/run/changes.py rule: *.md or docs/, but never docs/testing/, Test Deck/, ci/ or .github/)",
+      "why": "documentation (CI's ci/run/changes.py rule: *.md or docs/, but never docs/build-and-test/, Test Deck/, ci/ or .github/)",
       "docs": true,
       "paths": [],
       "specs": [],
       "measures": []
     },
     {
-      "why": "the Mechanics Lab's ledger and test evidence (the gate's ledger check reads docs/testing/)",
-      "paths": ["docs/testing/**"],
+      "why": "the Mechanics Lab's ledger and test evidence (the gate's ledger check reads docs/build-and-test/)",
+      "paths": ["docs/build-and-test/**"],
       "specs": [],
       "measures": []
     },

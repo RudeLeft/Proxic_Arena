@@ -1,4 +1,4 @@
-// The daily speed run's judge (spec 0280, Decision 156; docs/standards/TESTING.md T11).
+// The daily speed run's judge (spec 0280, Decision 156; docs/build-and-test/TESTING.md T11).
 // One speed game on a shared GitHub machine swings too much to hold up a push (1.125.0
 // needed three re-runs for "45 ms per update against a 41 limit"), so the speed test runs
 // once a day on 5 machines (.github/workflows/speed-daily.yml) and this judges the MEDIAN

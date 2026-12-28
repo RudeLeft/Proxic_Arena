@@ -189,6 +189,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0305 | Sign-ins that end everywhere they are used, and limits on what one account can pile up | Presentation only | Faithful |
 | 0306 | The game screen's files in folders, Phase 15 (Decision 182) | Presentation only: where the game screen's code lives. No game rule changes | Faithful |
 | 0307 | Our code around the rules engine in folders, Phase 15 (Decision 183) | Presentation only: where our own code lives. No game rule changes, and Forge's code is not touched | Faithful |
+| 0308 | Scripts, checks and documents in folders, Phase 15 (Decision 184) | Presentation only: where scripts and papers live. No game rule changes | Faithful |
 
 ## Summary
 

@@ -1,4 +1,4 @@
-// One path to main (spec 0280, Decision 156; docs/standards/TESTING.md): every change runs
+// One path to main (spec 0280, Decision 156; docs/build-and-test/TESTING.md): every change runs
 // the whole of ci.yml on GitHub, on a test branch, and main is moved to that same commit
 // only when the run is green. Main never goes red from a new change, and this PC never
 // replays GitHub's tests (the local preflight is the quick check, ci/run/preflight.mjs).
@@ -18,7 +18,7 @@
 //   2. On its turn, HEAD is rebased on origin/main if main moved. That needs a clean tree and
 //      the same HEAD as when it joined, and a conflict stops it with nothing run.
 //   3. A change of documentation alone (ci/run/changes.py's rule: *.md and docs/, never
-//      docs/testing/, Test Deck/, ci/ or .github/) is pushed to main without a run: main's
+//      docs/build-and-test/, Test Deck/, ci/ or .github/) is pushed to main without a run: main's
 //      run of it is the checks alone, as before.
 //   4. Anything else: HEAD is pushed to refs/heads/test/<sha>, ci.yml is started there
 //      (workflow_dispatch: every job, as main's push would), and it waits. A passed or
@@ -59,7 +59,7 @@ const isAncestor = (a, b) => {
 
 // ci/run/changes.py's documentation rule, the same two patterns.
 const DOCS = /\.md$|^docs\//;
-const NEVER_DOCS = /^(docs\/testing\/|Test Deck\/|ci\/|\.github\/)/;
+const NEVER_DOCS = /^(docs\/build-and-test\/|Test Deck\/|ci\/|\.github\/)/;
 export const docsOnly = (files) => files.length > 0 && files.every((f) => DOCS.test(f) && !NEVER_DOCS.test(f));
 const RELEASE = /^Version \d+\.\d+\.\d+$/;
 
@@ -359,7 +359,7 @@ async function selfTest() {
   await lineSelfTest(expect);
   // The documentation rule is ci/run/changes.py's: the same files go straight to main.
   expect("docs only", docsOnly(["ROADMAP.md", "docs/features/0280-unified-test-plan.md"]));
-  for (const f of ["docs/testing/PREFLIGHT.md", "Test Deck/Testing Deck/x.dck", "ci/README.md", ".github/workflows/ci.yml", "frontend/src/App.tsx", "scripts/lab/lab.py"])
+  for (const f of ["docs/build-and-test/PREFLIGHT.md", "Test Deck/Testing Deck/x.dck", "ci/README.md", ".github/workflows/ci.yml", "frontend/src/App.tsx", "scripts/lab/lab.py"])
     expect(`${f} is not documentation`, !docsOnly(["ROADMAP.md", f]));
   expect("no files is not documentation", !docsOnly([]));
   // The same patterns as ci/run/changes.py, word for word.

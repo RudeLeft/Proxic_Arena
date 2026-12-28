@@ -158,7 +158,7 @@ another stack, below).
 `node ci/run/preflight.mjs` builds the image once, runs the gate, then the
 browser spec files the change itself edits, on one test stack. `node
 ci/run/test-first.mjs` then runs everything on GitHub, and moves main only
-when it is green. `docs/testing/PREFLIGHT.md` says how.
+when it is green. `docs/build-and-test/PREFLIGHT.md` says how.
 
 **A second local stack** (owner 2026-11-21) lets two test runs go at
 once: one run per stack, each with its own database and test accounts.
@@ -182,7 +182,7 @@ configured...` in the postgres log; nothing lost). Keep its data with
 - **A push to main never cancels the run in progress.** It waits; a
   burst of pushes becomes one follow-up run of the newest commit.
 - **A push that changes only documentation** (`.md` files and `docs/`,
-  never `docs/testing/`, `Test Deck/`, `ci/` or `.github/`) runs the
+  never `docs/build-and-test/`, `Test Deck/`, `ci/` or `.github/`) runs the
   checks alone, about three minutes, and publishes nothing: the image
   would be the same. It is compared with the last fully tested commit
   (the revision on `:main`), so a code change folded into it is still

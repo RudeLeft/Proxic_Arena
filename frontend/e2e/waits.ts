@@ -1,4 +1,4 @@
-// Waiting for the real thing (spec 0280 stage 3; docs/standards/TESTING.md T2). A test never guesses
+// Waiting for the real thing (spec 0280 stage 3; docs/build-and-test/TESTING.md T2). A test never guesses
 // how long something takes: it says what it waits for, and looks again until that is so.
 
 import { setTimeout as beat } from "node:timers/promises";

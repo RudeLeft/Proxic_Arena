@@ -88,7 +88,7 @@ seen its results. It also takes the second tidy-up
 (Decision 174), Gate 10, the owner's play-through, and the jump check by
 hand (Decisions 96, 97, 129 and 136). Phase 14 (sound effects) follows it.
 The automatic jump tests keep running on every change. Phase 12's
-approved standards stay binding (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`);
+approved standards stay binding (`docs/development/SCREEN_STANDARDS.md`);
 its registers are `docs/register/`; owner decisions carry on from
 Decision 130 in `docs/decisions/DECISIONS.md`, canvases from Canvas 62 in
 `docs/decisions/CANVAS_INDEX.md`.
@@ -111,18 +111,18 @@ you were asked to do, stop and say so.
 | `docs/features/` | One spec per feature (`README.md` has the template). An owner-approved spec is the authority for its feature, as a locked phase was. |
 | `docs/history/phases/phase-NN/` | **Frozen.** The main build's phase documents (specifications, amendments, deliverables, audits, exit gates, research). Never edited (PHASE-002). The code cites them by section, e.g. "PHASE_06 §6.17". Phase 0's **rules** still bind (`PHASE_00_..._SUPERSEDED.md`); Phase 0B's deferred-question triggers still apply (PHASE-004). |
 | `docs/operations/` | Installing, updating and rolling back on Unraid (`UNRAID_INSTALL.md`, `UPDATING.md`), the Discord voice setup (`DISCORD_SETUP.md`, specs 0155-0156) and the one-time PostgreSQL 16 to 18 move (`POSTGRES_18_UPGRADE.md`, done 2026-12-02); `troubleshooting/` when something misbehaves. |
-| `docs/standards/PHASE_12_APPROVED_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
-| `docs/standards/TESTING.md` | The testing standard (spec 0280 stage 2): rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
-| `docs/standards/CAPITALS.md` | The capitals standard (spec 0290): what has its main words capitalized, what only its first (UI-022). |
-| `docs/standards/FONTS.md` | The font standard (spec 0288): two fonts, eight sizes, and which one goes where (UI-021). |
+| `docs/development/SCREEN_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
+| `docs/build-and-test/TESTING.md` | The testing standard (spec 0280 stage 2): rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
+| `docs/development/CAPITALS.md` | The capitals standard (spec 0290): what has its main words capitalized, what only its first (UI-022). |
+| `docs/development/FONTS.md` | The font standard (spec 0288): two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
-| `docs/testing/PREFLIGHT.md` | The local preflight run before every push (`node ci/run/preflight.mjs`, TEST-013). |
+| `docs/build-and-test/PREFLIGHT.md` | The local preflight run before every push (`node ci/run/preflight.mjs`, TEST-013). |
 | `docs/operations/SOFTWARE_INDEX.md` | Every piece of software we use: version, where it is set, shipped or not, held and why, how to check for updates. Kept in step with the code (ENV-005). |
 | `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16, spec 0129). |
 | `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` | **The locked architecture.** Read before any production code. |
-| `docs/architecture/OPEN_FORMAT.md` | The only supported play mode. Read before anything format-related. |
-| `docs/architecture/RULES_COVERAGE.md` | Who applies each Magic rule (Forge), what Arena enforces on Forge's behalf, every answer Arena gives without asking, and the proof of each. Change it with any change to how a rule is applied. |
+| `docs/game/OPEN_FORMAT.md` | The only supported play mode. Read before anything format-related. |
+| `docs/game/RULES_COVERAGE.md` | Who applies each Magic rule (Forge), what Arena enforces on Forge's behalf, every answer Arena gives without asking, and the proof of each. Change it with any change to how a rule is applied. |
 | `docs/architecture/DECK_PACKAGE_AND_ART.md` | The Deck Builder ZIP contract and the card-art pipeline. |
 | `docs/architecture/DECK_PACKAGE_FORMAT.md` | The deck package itself, which the retired Windows app sent and Arena's import still reads. |
 | `docs/architecture/DECK_IMPORT_PIPELINE.md` | What happens between a package arriving and a deck existing, and where each step's code lives. |
@@ -133,17 +133,17 @@ you were asked to do, stop and say so.
 | `docs/architecture/BATTLEFIELD_RENDERING.md` | **How the board is rendered: React DOM + SVG overlays, one renderer.** PixiJS is a written contingency, not installed (spec 0260). Supersedes Phase 7 §7.15 (owner decision 2026-10-19, Phase 1 Amendment 3). Read before touching the battlefield. |
 | `docs/architecture/AUTHENTICATION.md` | How identity works: hashing, sessions, cookies, CSRF, the admin tool. Read before touching anything in `auth/`. |
 | `docs/architecture/AUTHORIZATION.md` | What an identity may do at the HTTP level. |
-| `docs/architecture/DECK_DEPOT.md` | Deck ownership, private libraries and sharing. |
-| `docs/architecture/HALL_OF_CHAMPIONS.md` | The Hall's rules: rating, seasons, the Belt, badges, records and the page. |
+| `docs/game/DECK_DEPOT.md` | Deck ownership, private libraries and sharing. |
+| `docs/game/HALL_OF_CHAMPIONS.md` | The Hall's rules: rating, seasons, the Belt, badges, records and the page. |
 | `docs/architecture/DECK_AUTHORIZATION.md` | **The deck access rules.** The reference the lobby and match phases are told to use — `canUseDeck`, not a client's claim. |
 | `docs/architecture/MATCH_RUNTIME.md` | How a match launches, runs, ends and fails; restarts; cleanup. |
 | `docs/architecture/MATCH_PROTOCOL.md` | The browser ↔ server match wire. Field detail in `protocol/README.md`. |
 | `docs/architecture/FORGE_WORKER_RUNTIME.md` | The Forge process: pin, build, launch, handshake, internal protocol, resources. |
-| `docs/architecture/MATCH_STATE_VISIBILITY.md` | **Who may see what, decided by Forge.** Read before touching `ViewerSnapshot`. |
+| `docs/game/MATCH_STATE_VISIBILITY.md` | **Who may see what, decided by Forge.** Read before touching `ViewerSnapshot`. |
 | `docs/architecture/MATCH_ACTION_MODEL.md` | How a player acts; selection vs action. |
 | `docs/architecture/MATCH_ASSET_AUTHORIZATION.md` | Card pictures during a match: identity, authorization, retrieval. |
-| `docs/architecture/PLAYER_WORDS.md` | How player-facing words are written (specs 0113-0115), with the exceptions; `scripts/traces/check-wording.py` enforces them. |
-| `docs/testing/MECHANICS_LAB_COVERAGE.md` | The card-by-card regression ledger (generated; edit `mechanics-lab-status.json`). |
+| `docs/game/PLAYER_WORDS.md` | How player-facing words are written (specs 0113-0115), with the exceptions; `scripts/traces/check-wording.py` enforces them. |
+| `docs/build-and-test/MECHANICS_LAB_COVERAGE.md` | The card-by-card regression ledger (generated; edit `mechanics-lab-status.json`). |
 | `Test Deck/` | Mechanics Lab corpus. Read-only test input. |
 
 ---
@@ -215,14 +215,14 @@ you were asked to do, stop and say so.
   a main-deck card that reaches outside the game or puts cards there, or a
   companion in it -- and otherwise left out with no pictures and the
   sender told "Sideboard left out: nothing in this deck uses it."
-  (OPEN_FORMAT.md §4.2a). Gate: `Sideboard0215Test` and
+  (docs/game/OPEN_FORMAT.md §4.2a). Gate: `Sideboard0215Test` and
   `Sideboard0215ImportTest` (server), `Sideboard0215PoolTest` (worker).
   **AMENDED 2026-12-17 (owner decision, Phase 12 Decision 92, spec
   0218; ends spec 0129's sticker refusal).** A card that uses Unfinity's
   stickers is legal. A deck with one gets 10 of the 48 sticker sheets at
   random from Arena, the game dealing 3 (CR 123.2a); sheets are not cards
   -- not in the list, the 60-100, the copy count or the sideboard -- and a
-  deck with no sticker card gets none (OPEN_FORMAT.md §4.2b). Gate:
+  deck with no sticker card gets none (docs/game/OPEN_FORMAT.md §4.2b). Gate:
   `CardPoolTest` `aStickerDeckIsGivenTenSheets` and
   `cardsThatUseStickersPlay` (worker), `MatchPreflightTest` (server).
 - **FMT-004 — MUST NOT:** Use `DeckFormat.canHaveAnyNumberOf()` as the
@@ -736,7 +736,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   2026-12-18, spec 0232, Phase 12 Decision 102 S1 A): "a"/"an" and "one"
   for one thing, "once", "twice", "first" to "tenth", "both" and "no cards"
   stay words, and quoted card text stays as printed
-  (`docs/architecture/PLAYER_WORDS.md`); `scripts/traces/check-wording.py
+  (`docs/game/PLAYER_WORDS.md`); `scripts/traces/check-wording.py
   --source` holds the same number rule for the other pages and the
   server's messages. **Gate:**
   `node ci/look/check-words.mjs` in CI's checks job (self-tested) reads every
@@ -1092,14 +1092,14 @@ Release-blocking. Treat every rule here as security, not presentation.
   something its name; Inter is for everything read, counted or typed. Eight
   sizes, Regular and Semibold (Bold for life totals alone), capitals only for
   12 px labels, a sign neither font has drawn (`Sign.tsx`). The table is
-  `docs/standards/FONTS.md`. **Gate:** `frontend/src/testing/typeScale.test.ts` and
+  `docs/development/FONTS.md`. **Gate:** `frontend/src/testing/typeScale.test.ts` and
   `frontend/src/battlefield/look/look.test.ts`. _AUTO._
 - **UI-022 — MUST:** Capitalize the main words of what names a thing or does
   something (titles, buttons, menus, settings, labels), and only the first
   word of what is read (notes, statuses, messages, emails) (owner
   2026-12-25, Decision 166, spec 0290). Players', decks' and cards' names
   and a card's printed words stay as written. A game window's title and
-  buttons go through `Titled`. The table is `docs/standards/CAPITALS.md`.
+  buttons go through `Titled`. The table is `docs/development/CAPITALS.md`.
   **Gate:** `node ci/look/check-capitals.mjs` in CI's checks job, and
   `frontend/src/testing/mainWords.test.ts`. _AUTO._
 
@@ -1223,7 +1223,7 @@ Release-blocking. Treat every rule here as security, not presentation.
      touched, TEST-012's game, tsc/eslint/prettier/vitest, and the
      worker or server gates if touched. Re-run tsc/eslint/vitest after
      every amendment edit, before pushing. **Before every push, run
-     `node ci/run/preflight.mjs`** (`docs/testing/PREFLIGHT.md`), the quick
+     `node ci/run/preflight.mjs`** (`docs/build-and-test/PREFLIGHT.md`), the quick
      check: the whole gate (worker and server tests, the frontend checks,
      and every script check of CI's checks job, the wording and
      doc-reference checks included), then the browser spec files the change
@@ -1321,7 +1321,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   constant, a choice, an object spread onto it, or `createElement`), and
   an SVG's `focusable`; `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
 - **TEST-015 — MUST:** Follow the testing standard,
-  `docs/standards/TESTING.md`: rules T1-T11, each with its check. Where
+  `docs/build-and-test/TESTING.md`: rules T1-T11, each with its check. Where
   today's tests break a rule, `ci/tests/testing-offenders.json` lists them and
   may only shrink: a new offender is refused, and a cleaned file lowers
   its list (`node ci/tests/check-testing.mjs --shrink`). The deadline rules (a

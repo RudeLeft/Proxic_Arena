@@ -1,4 +1,4 @@
-# Phase 12 — approved standards
+# Screen standards (approved in Phase 12)
 
 Only what the owner has approved, by prompt, with the decision that approved it. Proposals live in
 `standards/`; nothing here is a proposal.
@@ -375,7 +375,7 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
 9. **Safe fallbacks** (proposal 3d rules 2, 4, 5 now): yes and no told by the worker as roles,
    every engine-text fallback recorded, a rewrite by pattern only with a test pinning named cards.
    **"Game", never "match" (Decision 107 S4 A, Canvas 45, spec 0244):** in the game screen too
-   ("End this game for both players?", "Abandon game"); see `PLAYER_WORDS.md`.
+   ("End this game for both players?", "Abandon game"); see `docs/game/PLAYER_WORDS.md`.
    **Whose vote (Decision 106 S7 A, Canvas 44 v2, spec 0243):** "a vote's window says whose it is:
    'Your vote', or 'Pat's vote' with 'You choose how Pat votes.' One extra vote is a yes or no ('Vote
    one more time?'); two or more show the counter."

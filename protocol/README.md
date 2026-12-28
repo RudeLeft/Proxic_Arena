@@ -999,7 +999,7 @@ snapshot.knownTop         spec 0103, item 4: the cards THIS viewer put on top
                           cards. Kept by the worker from the player's own
                           answers (KnownTops, like SeenHands: Forge does not
                           remember it), so it is the HID-002 exception
-                          (MATCH_STATE_VISIBILITY.md). Sent in the owner's own
+                          (docs/game/MATCH_STATE_VISIBILITY.md). Sent in the owner's own
                           snapshot only -- never another seat's, never the
                           public view's. Each card described as shown to its
                           owner, under a stand-in id "known:SEAT:I" (never the
@@ -1912,7 +1912,7 @@ seat is sent is still Forge's per-viewer answer.
 ## The optional sideboard (spec 0215, Phase 12 Decision 90, 2026-12-16)
 
 A deck may carry up to 15 sideboard cards (`docs/features/0215-optional-sideboard.md`,
-OPEN_FORMAT.md 4.2a). Fixtures: `protocol/fixtures/sideboard-deck` (a wish and a
+docs/game/OPEN_FORMAT.md 4.2a). Fixtures: `protocol/fixtures/sideboard-deck` (a wish and a
 companion, kept) and `protocol/fixtures/sideboard-unused-deck` (nothing uses it, left
 out); `groups-5c` carries one for the four sideboard groups.
 
@@ -1962,7 +1962,7 @@ action key FOUND_NOTHING  with a sideboard: "<card> found nothing: your sideboar
 ## Stickers (spec 0218, Phase 12 Decision 92, 2026-12-17)
 
 A deck with a card that uses Unfinity's stickers gets 10 of the 48 sticker sheets from
-Arena at random and the game deals 3 (`docs/features/0218-stickers.md`, OPEN_FORMAT.md
+Arena at random and the game deals 3 (`docs/features/0218-stickers.md`, docs/game/OPEN_FORMAT.md
 4.2b). Sheets are not cards: nothing about them is in a decklist, a package or an import
 answer. Fixture: `protocol/fixtures/stickers-deck` (four _____ Goblin).
 

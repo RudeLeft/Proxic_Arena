@@ -84,7 +84,7 @@ jobs:
   # label on :main -- not the previous push, so a code push whose run was
   # folded into a later docs push is still tested. Anything uncertain
   # (another event, no label, a label that is not an ancestor, any error)
-  # counts as code. docs/testing/ is read by the checks' ledger, Test Deck/
+  # counts as code. docs/build-and-test/ is read by the checks' ledger, Test Deck/
   # is the Lab's corpus, ci/ and .github/ are the gate itself: never docs.
   changes:
     name: What changed
@@ -172,7 +172,7 @@ jobs:
     if: needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-26.04
     # Every push, documentation included: it runs the Mechanics Lab ledger
-    # check, which reads docs/testing/, and the question record.
+    # check, which reads docs/build-and-test/, and the question record.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
@@ -306,7 +306,7 @@ jobs:
       # Spec 0271 (TEST-013 item 5): every browser game and Lab scenario sets its cards or says
       # why any shuffle will do; no Lab scenario replays its own games.
       - run: node ci/tests/check-luck.mjs --self-test && node ci/tests/check-luck.mjs
-      # Spec 0280 stage 2 (docs/standards/TESTING.md): the testing rules about the code, each
+      # Spec 0280 stage 2 (docs/build-and-test/TESTING.md): the testing rules about the code, each
       # against its list of today's offenders, which may only shrink (compared with main's copy).
       # (main's copy is fetched for the comparison; this PC's checkout has it already.)
       - run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
@@ -686,7 +686,7 @@ jobs:
           # battlefield has a row, the one its current type line says.
           python3 -I scripts/traces/check-kinds.py "$traces"/*.jsonl
           # Spec 0113, safety net 1, over the same games: the player's words follow the
-          # owner's rules (docs/architecture/PLAYER_WORDS.md): no dash outside the type line and
+          # owner's rules (docs/game/PLAYER_WORDS.md): no dash outside the type line and
           # quoted card text, no " (N)" card number, "(s)", double space, "colour" or "Forge".
           python3 -I scripts/traces/check-wording.py --res "$res" "$traces"/*.jsonl
           # Spec 0088, over the same games: a library's top card reaches only a

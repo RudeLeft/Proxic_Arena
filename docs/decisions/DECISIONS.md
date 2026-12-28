@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 181; Canvas 99 (`docs/decisions/CANVAS_INDEX.md`); spec 0305 (`ROADMAP.md`).
+**Next free numbers:** Decision 185; Canvas 103 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
 
 ---
 
@@ -576,7 +576,7 @@ chose **A, all four stages** of the deep dive on Canvas 74 section 10:
 
 1. One path to main. Every test runs on GitHub on a test branch before main, the local check is cut to about
    15 minutes, and one script starts a test stack in both places.
-2. `docs/standards/TESTING.md`, every rule with its own check, and today's offenders on shrink-only lists.
+2. `docs/build-and-test/TESTING.md`, every rule with its own check, and today's offenders on shrink-only lists.
 3. The old browser tests untangled one feature area at a time.
 4. The deep dive's steps 6 and 7.
 
@@ -702,7 +702,7 @@ fonts, and approved the plan with the recommended option on all three questions:
 - **Q3 A:** small labels are Inter capitals at 12.
 
 The rule: Beleren gives something its name; Inter is for everything you read, count or type. Barlow, Segoe UI, Arial and
-Consolas go. The standard is `docs/standards/FONTS.md`. The owner sees before and after pictures of every page and game
+Consolas go. The standard is `docs/development/FONTS.md`. The owner sees before and after pictures of every page and game
 window before the release. Spec 0288.
 
 ## Decision 166 — capital letters (Canvas 89)
@@ -890,3 +890,9 @@ click and movement in a game stays as it is. The movement code comes last.
 
 **Owner, 2026-12-27, by prompt (Canvas 101):** "Approve the layout". Spec 0307. Moving and splitting only: every rule, question,
 word and report in a game stays as it is, and Forge's own code is not touched.
+
+## Decision 184 — The scripts, checks and guides go into folders, and the old papers' content into the guides
+
+**Owner, 2026-12-28, by prompt (Canvas 102):** "Approve the layout". Spec 0308. The app does not change. What still applies in
+an old paper is copied into its guide, comments say their own reason, and the owner sees the full list before any paper or
+leftover is removed.
