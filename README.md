@@ -461,7 +461,7 @@ scripts/engine/            tools for a new Forge version
 scripts/upkeep/            releases, version and Scryfall watches, Unraid setup
 scripts/decks/             test deck makers
 Test Deck/                 Mechanics Lab corpus (read-only input)
-spikes/                    harnesses that measured Forge before the build
+spikes/                    Forge's list of questions, read by a script; home of the local Forge copy
 ci/tests/                  which test runs where, skip lists, decks, flake report
 ci/look/                   the checks of the owner's standards (AGENTS UI rules)
 ci/run/                    preflight, test-first, test stacks, release promotion
