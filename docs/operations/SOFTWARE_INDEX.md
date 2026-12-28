@@ -228,7 +228,6 @@ Actions are pinned by exact tag, not by commit.
 | Node scripts (`ci/**/*.mjs`, `scripts/**/*.mjs`) | Node 24 | | Build | Node's own modules, plus the project's TypeScript and Playwright. |
 | `scripts/upkeep/run-production-check.ps1` | Windows PowerShell 5.1 | | PC | |
 | `scripts/upkeep/unraid-setup.sh` | the host's shell | | Host | Uses `openssl` if the host has it. |
-| The first Forge measurements' harnesses (`spikes/forge-phase0a/*/pom.xml`: shade 3.5.3, Java 17) | historical | `spikes/` | No | Not built by anything; kept as evidence. Only the folder's `forge-upstream` path is still used, as where local tools look for Forge's files. |
 
 ## 9. A developer's PC
 

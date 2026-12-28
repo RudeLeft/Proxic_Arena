@@ -13,7 +13,7 @@ Around the game are the pages: sign in, Lobby, Deck Builder, Deck Depot,
 Hall of Champions, Account and Admin.
 
 The release number is in `VERSION`, what changed in each release is
-`CHANGELOG.md`, and what is built and what is next is `ROADMAP.md`. Who
+`CHANGELOG.md`, and what is next is `ROADMAP.md`. Who
 applies each Magic rule, and the proof, is `docs/game/RULES_COVERAGE.md`.
 A CI gate checks that every question Forge can put to a player is
 answered, so none can be skipped.
@@ -428,7 +428,7 @@ Generate a session secret with `openssl rand -hex 32`.
 
 ```text
 AGENTS.md                  operating contract: read first
-ROADMAP.md                 what is built, what is next, how work happens
+ROADMAP.md                 what is next, what was left over, how work happens
 CHANGELOG.md               plain-English notes per release
 VERSION                    the release number; the server build reads it
 forge-pin.properties       the pinned Forge commit (no app version: a release leaves it alone)
@@ -476,7 +476,7 @@ ci/speed/                  the measuring kit and the daily speed run's judge
 1. `AGENTS.md`: the operating contract, and the map of every document.
 2. `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md`: the facts about
    Forge the architecture rests on, and why.
-3. `ROADMAP.md`: what is built and what is next.
+3. `ROADMAP.md`: what is next.
 4. `docs/operations/troubleshooting/FOUNDATION.md`: when something will
    not start.
 5. `docs/architecture/DECK_PACKAGE_FORMAT.md`: the deck package Arena's

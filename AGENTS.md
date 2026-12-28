@@ -30,68 +30,31 @@ C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Deck_Builder
 ```
 
 The old implementation (`Proxic_Arena_OLD`) was deleted by the owner on
-2026-12-02 (ISO-001); its lessons live on in `docs/history/` and in the
-rules below. Only its Complete Build Plan was kept, in the owner's
+2026-12-02 (ISO-001); its lessons live on in the rules below. Only its Complete Build Plan was kept, in the owner's
 git-ignored `local/notes/`.
 
 ---
 
 ## Current work
 
-**The main build is COMPLETE (version 1.1.0, 2026-10-24).** Phase 0A was
-ACCEPTED 2026-10-15 and Phases 1–8 each passed their exit gate; Phase 8
-was accepted by the owner 2026-10-24
-(`docs/history/phases/phase-08/PHASE_08_EXIT_GATE.md`). The phase papers
-are frozen history in `docs/history/phases/`.
+**Phase 15 (the full audit, refactor and security review) is LOCKED and ACTIVE** since 2026-12-26 (Decision 175):
+`PHASE_15_FULL_AUDIT_LOCKED.md`. It also takes the owner's play-through and the jump check by hand (Decisions 96, 97,
+129 and 136). The automatic jump tests keep running on every change. Phase 14 (sound effects) follows it. Phases 0 to
+13 are finished (`ROADMAP.md` "Finished phases").
 
-**From here, work is one feature at a time** (owner decision
-2026-10-22): production work is authorized only on a feature spec the
-owner has approved (`docs/features/`, listed in `ROADMAP.md`).
-Maintenance that changes no behaviour a player or the owner sees — a
-security fix, a dependency refresh, a failing test — needs no spec, but
-is still reported and verified as any change is. *(amended 2026-10-22 —
-this section was "Current phase".)*
+**Work is one feature at a time** (owner, 2026-10-22): production work is authorized only on a feature spec the owner
+has approved (`docs/features/`, listed in `ROADMAP.md`) or under a locked phase. Maintenance that changes no behaviour
+a player or the owner sees — a security fix, a dependency refresh, a failing test — needs no spec, but is still
+reported and verified as any change is.
 
-**Approved feature specs:** `ROADMAP.md` lists every one: what it is, who
-approved it and when, and the release it shipped in. Add or change its row
-when one is approved, built or released; nothing is listed here.
+**When a spec or phase is finished,** what still applies goes into the guide for its subject, written as it stands
+today, with an owner's choice marked as the owner's. A guide never sends the reader to a finished paper.
 
-**Phases:** large work may still be a phase, locked and closed at an exit
-gate as Phases 1–8 were; its document lives at the top level while
-active and moves to `docs/history/phases/` at its close. Phase 8 (every
-Forge question, answered and proven) closed 2026-10-24. Phase 9 (every
-window, popup and prompt in a game) closed 2026-11-06 with version
-1.45.0 (`docs/history/phases/phase-09/PHASE_09_EXIT_GATE.md`). Phase 10
-(animation polish and graphical improvements: nothing on the battlefield
-jumps, P10-R1) closed 2026-11-19 with version 1.73.0
-(`docs/history/phases/phase-10/PHASE_10_EXIT_GATE.md`). Phase 11
-(efficiency: the screen redraws only what changed, the game sends only
-what changed, every page loads fast, in every major browser; plus
-catch-up after a stall and a hard pause while a player is away) was
-accepted by the owner 2026-11-29, with the items its exit gate lists as
-not met still open
-(`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
-released 2026-11-29, and specs 0129-0307 since (and spec 0184's fix d), in
-1.78.0-1.145.0 (the latest, 2026-12-28). **Phase 12 (Battlefield Standardization: one design,
-layer, communication, language, interaction and inspection standard for
-the game screen, every card accounted for) is COMPLETE**: accepted by the
-owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
-(`docs/history/phases/phase-12/PHASE_12_EXIT_GATE.md`, which says where
-its live files went). **Phase 13 (the Deck Builder in Arena) is COMPLETE**:
-accepted by the owner 2026-12-26 (Decision 174), version 1.138.0, with two
-loading targets missed and accepted
-(`docs/history/phases/phase-13/PHASE_13_EXIT_GATE.md`). **Phase 15 (the
-full audit, refactor and security review) is LOCKED and ACTIVE** since
-2026-12-26 (Decision 175): `PHASE_15_FULL_AUDIT_LOCKED.md`. A pilot on the
-Hall of Champions comes first, and the full read only once the owner has
-seen its results. It also takes the second tidy-up
-(Decision 174), Gate 10, the owner's play-through, and the jump check by
-hand (Decisions 96, 97, 129 and 136). Phase 14 (sound effects) follows it.
-The automatic jump tests keep running on every change. Phase 12's
-approved standards stay binding (`docs/development/SCREEN_STANDARDS.md`);
-its registers are `docs/register/`; owner decisions carry on from
-Decision 130 in `docs/decisions/DECISIONS.md`, canvases from Canvas 62 in
-`docs/decisions/CANVAS_INDEX.md`.
+**The finished papers** (specs 0001 to 0307, Phases 0 to 13) are in the project's history under the Git tag `with-old-papers`, where any
+of them can be read. Numbers of theirs in the registers and in the decision record are labels of that time.
+
+The approved standards are binding (`docs/development/SCREEN_STANDARDS.md`); the registers are `docs/register/`; the
+owner's decisions and the canvas index are in `docs/decisions/`.
 
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` first: it
 carries the locked architectural facts (pin, adapter, process model,
@@ -106,10 +69,9 @@ you were asked to do, stop and say so.
 
 | Document | What it is |
 | --- | --- |
-| `ROADMAP.md` | What is built, what is next, and how new work happens. |
+| `ROADMAP.md` | What is next, what was left over, and how new work happens. |
 | `CHANGELOG.md` | Plain-English notes per release; the GitHub release carries the same. |
-| `docs/features/` | One spec per feature (`README.md` has the template). An owner-approved spec is the authority for its feature, as a locked phase was. |
-| `docs/history/phases/phase-NN/` | **Frozen.** The main build's phase documents (specifications, amendments, deliverables, audits, exit gates, research). Never edited (PHASE-002). The code cites them by section, e.g. "PHASE_06 §6.17". Phase 0's **rules** still bind (`PHASE_00_..._SUPERSEDED.md`); Phase 0B's deferred-question triggers still apply (PHASE-004). |
+| `docs/features/` | The specs being worked on (`README.md` has the template). An owner-approved spec is the authority for its feature. |
 | `docs/operations/` | Installing, updating and rolling back on Unraid (`UNRAID_INSTALL.md`, `UPDATING.md`), backups (`BACKUP_AND_RESTORE.md`), the Discord voice setup (`DISCORD_SETUP.md`) and the one-time PostgreSQL 16 to 18 move (`POSTGRES_18_UPGRADE.md`, done 2026-12-02); `troubleshooting/` when something misbehaves. |
 | `docs/development/SCREEN_STANDARDS.md` | The approved standards (1 to 7): binding on the game screen and the pages. |
 | `docs/build-and-test/TESTING.md` | The testing standard: rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
@@ -117,10 +79,10 @@ you were asked to do, stop and say so.
 | `docs/development/CODE_MAP.md` | Where new code goes, the few traps in moving it, and the list to read before a change is finished (PHASE-005). |
 | `docs/development/FONTS.md` | The font standard: two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
-| `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
+| `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `DECISIONS_1_TO_129.md` beside it, which is closed and not edited) and every canvas, Canvas 1 on. |
 | `docs/build-and-test/PREFLIGHT.md` | The local preflight run before every push (`node ci/run/preflight.mjs`, TEST-013). |
 | `docs/operations/SOFTWARE_INDEX.md` | Every piece of software we use: version, where it is set, shipped or not, held and why, how to check for updates. Kept in step with the code (ENV-005). |
-| `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16, spec 0129). |
+| `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16). |
 | `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` | **The locked architecture.** Read before any production code. |
 | `docs/game/OPEN_FORMAT.md` | The only supported play mode. Read before anything format-related. |
 | `docs/game/RULES_COVERAGE.md` | Who applies each Magic rule (Forge), what Arena enforces on Forge's behalf, every answer Arena gives without asking, and the proof of each. Change it with any change to how a rule is applied. |
@@ -223,14 +185,14 @@ you were asked to do, stop and say so.
 - **ISO-001 — RETIRED 2026-12-02 (owner, by prompt):** `Proxic_Arena_OLD`, the
   previous implementation, was deleted once nothing in it was needed
   ("if none of the contents benefits us right now don't save an archive
-  just delete it"). Its lessons are in `docs/history/` and in these rules;
+  just delete it"). Its lessons are in these rules;
   its Complete Build Plan is kept in the owner's git-ignored
   `local/notes/`. `scripts/records/check-integrity.py` no longer checks it.
   _REVIEW._
 - **ISO-002 — RETIRED 2026-12-26 (owner, by prompt):** the Windows Deck
   Builder (`Proxic_Deck_Builder`) is retired: the owner signed the check
   of its 366 rules against Arena's Deck Builder page ("Signed: nothing is
-  missing", Decision 171; `docs/history/phases/phase-13/NOTHING_MISSING.md`). Decks are
+  missing", Decision 171). Decks are
   made on the page. Its folder and its own repository are the owner's to
   archive: never write into them or delete them. Arena's builds and tests
   need nothing from it; only `scripts/upkeep/search-windows-expected.py`, which
@@ -253,20 +215,18 @@ keeps its number and its substance.)*
   phase covers (or maintenance as that section defines it); do not start
   unapproved work because the approved work is blocked or boring.
   _REVIEW._
-- **PHASE-002 — MUST NOT:** Silently change an approved feature spec, or
-  anything in `docs/history/` — the frozen phase documents are never
-  edited at all. An amendment to an approved spec states the reason, the
+- **PHASE-002 — MUST NOT:** Silently change an approved feature spec or a
+  recorded decision. An amendment to an approved spec states the reason, the
   requirement it affects, the old decision, the new decision, the
   evidence, the owner's approval and the date. _USER._
 - **PHASE-003 — MUST:** Escalate when reality contradicts a feature spec,
-  an architecture document or a frozen phase document's rule, in this
+  an architecture document or a locked phase document's rule, in this
   order: requirement, observed reality,
   evidence, impact, options, recommendation, question. Do not silently
   follow the document, and do not silently depart from it. _REVIEW._
 - **PHASE-004 — MUST:** Give every deferred item a **trigger** — the
   condition that makes it blocking again — and record it: in the feature
-  spec that defers it, or in `ROADMAP.md`. Phase 0B's register is frozen
-  with the rest of the history; the one trigger of it still open: voting
+  spec that defers it, or in `ROADMAP.md`. One stands here: voting
   among more than two players has never been run, and must be tested
   before any mode with more than two players is offered. A deferred
   question with a trigger is engineering; without one it is a bug with a
@@ -1245,7 +1205,7 @@ coupling the browser directly to Forge
 dropping or adding a supported format
 changing the Scryfall / Forge responsibility boundary
 discarding a proven safety mechanism from the old project
-changing an approved feature spec, or anything in docs/history/
+changing an approved feature spec, or a decision in docs/decisions/
 abandoning process-per-match isolation without evidence
 locking geometry that has not been observed rendering
 any major architecture decision not covered by an approved feature spec

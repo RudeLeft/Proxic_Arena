@@ -364,7 +364,7 @@ now" (owner's choice). It needs the owner's yes, and a GitHub CLI (`gh`) signed 
 1. `VERSION`: the new number.
 2. `CHANGELOG.md`: a section at the top, `## 1.44.0 — 2026-11-05`, in plain words for the players. The GitHub
    release carries the same text; without the section the script refuses.
-3. The latest version and its date where `AGENTS.md`, `README.md` or `ROADMAP.md` name it (`git grep` the old number).
+3. The latest version and its date where a guide names it (`git grep` the old number).
 4. Commit with exactly this message's first line: `Version 1.44.0`. The script finds the commit by it.
 5. `node ci/run/test-first.mjs` tests it on GitHub and moves main to it when everything is green.
 
