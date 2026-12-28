@@ -2,8 +2,8 @@
 
 What a browser and the Arena server say to each other during a match: the messages, their order and the rules. Every field of a board, a report and a question's layout is in `protocol/README.md`.
 
-The code: the server's `match/socket/` (`MatchSocket.kt`, `PlayerOpen.kt`, `SpectatorSocket.kt`, `MatchMessages.kt`) and `match/launch/MatchRoutes.kt`; the page's `connection.ts`, `state.ts` and the readers (`read*.ts`) in
-`frontend/src/match`.
+The code: the server's `match/socket/` (`MatchSocket.kt`, `GameConnection.kt`, `PlayerOpen.kt`, `SpectatorSocket.kt`, `MatchMessages.kt`) and `match/launch/MatchRoutes.kt`; the page's `connection.ts`, `state.ts` and the readers (`read*.ts`) in
+`frontend/src/match`. One click followed all the way through: `MATCH_ACTION_MODEL.md`.
 
 **The browser never talks to Forge.** The worker's own protocol is internal (`FORGE_WORKER_RUNTIME.md`).
 

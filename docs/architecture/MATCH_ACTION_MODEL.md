@@ -17,6 +17,27 @@ refused before Forge sees it.
   by hiding options on its own judgement.
 - One option is the worker's own, not Forge's: "Change split" for a blocked trampler (`DamageSplits.SPLIT`). Nothing goes to Forge.
 
+## One click, followed through
+
+A player clicks Raging Goblin in their hand and pays for it. Read this first when you look for where something happens.
+
+| Step | Where | What it does |
+|---|---|---|
+| 1. The click | page: `battlefield/board/interaction.ts` (`clickOn`), `pickCard.ts` | Finds the option Forge offered for that card and answers with its id |
+| 2. Sent | page: `match/connection.ts` (`answer`) | `DECISION_RESPONSE` with the question's id and the option's id |
+| 3. Received | server: `match/socket/GameConnection.kt` | Reads the message; who is answering comes from the sign-in, never from the message |
+| 4. Checked | server: `match/live/MatchRuntime.kt`, `LiveMatch.kt` (`answer`) | The right player, this question, an option it offered, and only once |
+| 5. Passed on | server: `match/worker/WorkerCommands.kt` | To this match's own worker process |
+| 6. Checked again | worker: `WorkerMain.java`, `game/run/DecisionGate.java` (`submit`) | The same checks beside the waiting game, then the answer goes in |
+| 7. Forge goes on | worker: `game/ask/Playing.java`, then `game/pay/ManaPayment.java` | Forge casts the spell. Each mana to pay is another question, so steps 1 to 6 run again for each land |
+| 8. What each player may see | worker: `game/run/BoardSender.java`, `game/view/ViewerSnapshot.java` | One board for each player, with what Forge lets that player see |
+| 9. Sent back | server: `match/live/MatchDecisions.kt`, `match/socket/MatchHub.kt`, `match/board/BoardStream.kt` | Each board to its own player, whole or only what changed |
+| 10. Drawn | page: `match/connection.ts`, `state.ts`, `readBoard.ts`, `readDecision.ts` | The new board and the next question |
+
+Its proof, step by step: `interaction.test.ts` (1), `LiveMatchTest.kt` (4), `DecisionGateTest.java` (6),
+`scripts/lab/check-mana-balls.py` (7), `scripts/traces/check-hidden-information.py` (8), `MatchDecisionsTest.kt` (9), and the whole way
+in a real game, `frontend/e2e/match-mana-take-back.spec.ts`.
+
 ## Selection is not action
 
 Selecting or focusing an object and performing a game action are different things. What a click on a card does (`clickOn` in

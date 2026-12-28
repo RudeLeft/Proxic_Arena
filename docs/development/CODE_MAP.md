@@ -2,7 +2,8 @@
 
 README's folder layout names the folders. These are the rules for putting something new in them.
 
-- Each page has its own folder in `frontend/src`; pieces several pages share go in `ui`, and code without a screen in
+- Each page has its own folder in `frontend/src` (Deck Depot is `depot`, the Deck Builder `builder`, the Hall `hall`; a
+  game is `battlefield` for the screen and `match` for the connection); pieces several pages share go in `ui`, and code without a screen in
   `base`. A page's styles stand in its own folder's sheet.
 - `shell/app.css` and `battlefield/game.css` hold no rules, only the list of sheets in a fixed order: where two rules
   weigh the same, the later file wins. Moving a line can change the look.
@@ -17,7 +18,9 @@ README's folder layout names the folders. These are the rules for putting someth
   files: moving one means changing its name there too.
 - A comment gives the reason itself, never the number of an old paper. Where the reason is that the owner chose it, it
   says "the owner's choice".
-- A test file is named by what it tests.
+- A test file is named by what it tests. A page's unit tests stand beside its code (`Name.test.tsx`), its browser tests in
+  `frontend/e2e` (a real game's begin with `match-`); the server's and the worker's in their own `src/test`, in the
+  same package as the code; a Mechanics Lab game in `scripts/lab`. How to write one: `docs/build-and-test/TESTING.md`.
 
 ## A new kind of question in a game
 

@@ -155,8 +155,9 @@ bug in this README.
 The upstream Forge checkout is ~1 GB and belongs to upstream, so it
 is deliberately not in this repository (`.gitignore`). Without it the
 server, the frontend, the database and the Docker stack all build and
-run; the tests that need the built worker or Forge's card data skip,
-saying why (as the database tests skip without Docker).
+run; the server's tests that need the built worker or Forge's card data
+skip, saying why (as the database tests skip without Docker). The
+worker's own tests need Forge's card data and stop without it.
 
 To build it:
 
@@ -167,10 +168,13 @@ git checkout 583714b8bfbd9cb04f8bc39ad95861190caf7691
 for patch in ../../forge_patches/*.patch; do git apply --whitespace=nowarn "$patch"; done
 mvn install -DskipTests -pl forge-core,forge-game,forge-ai -am
 cd ../..
-cd forge-worker && mvn package
+(cd forge-worker && mvn package -Dforge.res=../third_party/forge/forge-gui/res)
 ```
 
-Then point the server at the jar and at Forge's data files:
+`mvn package` runs the worker's tests too; `forge.res` tells them where
+Forge's card data is.
+
+Then, from the project's folder, point the server at the jar and at Forge's data files:
 
 ```bash
 export PROXIC_FORGE_WORKER_JAR=$PWD/forge-worker/target/forge-worker-0.1.0.jar
