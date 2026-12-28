@@ -337,7 +337,8 @@ class LogAddressesTest {
             call(owner, "POST", "$invites/$kim2/cancel")
             // A player's own change of address, confirmed from the new one; a password changed.
             val sam = signIn("sam@example.com")
-            call(sam, "POST", "$api/email", """{"email":"sam.new@example.com"}""")
+            val moving = """{"email":"sam.new@example.com","currentPassword":"$password"}"""
+            call(sam, "POST", "$api/email", moving)
             val confirm = mailedCode("sam.new@example.com", "confirm-email")
             call(null, "POST", "$api/email/confirm", """{"token":"$confirm"}""")
             val newPassword = """{"currentPassword":"$password","newPassword":"another fine passphrase"}"""
