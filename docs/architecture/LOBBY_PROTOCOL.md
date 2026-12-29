@@ -229,7 +229,8 @@ connection then is sent it on their next connect, once.
 
 A client that meets an unfamiliar reason should say something true and vague rather than show the code. A guest offline 10 minutes is taken out instead (`ROOM_REMOVED`, `AWAY`).
 
-What starts the idle clock again is in `LOBBY_ARCHITECTURE.md`, "Expiration". A lobby chat line or an invitation from a member counts at most once a minute and does not move the room's `revision`.
+What starts the idle clock again is in `LOBBY_ARCHITECTURE.md`, "Expiration". A lobby chat line or an invitation from a member counts at most once a minute and does not move the room's `revision`; nor does Keep Open. An Update that changes the cards
+of a deck a member chose takes back that member's ready (and a prepared game), since ready was said of the deck as it was.
 
 ### `ROOMS`
 
@@ -411,7 +412,7 @@ Socket-only codes:
 | `SEAT_HELD` | the seat is held for somebody |
 | `ONE_AT_A_TIME` | an invitation or request is already waiting |
 | `NOT_IN_GAME` | a game chat line from someone not in a game |
-| `MESSAGE_TOO_LONG`, `TOO_FAST` | the chat's limits |
+| `MESSAGE_TOO_LONG`, `TOO_FAST` | the chat's limits (any request can also answer `429 TOO_FAST`, at a pace no player reaches) |
 | `MESSAGE_GONE` | an edit or delete of a line that does not exist, is deleted or is not yours to see, or that names none |
 | `NOT_YOURS` | somebody else's line to edit, or to delete without being an administrator |
 | `CHAT_UNAVAILABLE` | the database failed; try again |

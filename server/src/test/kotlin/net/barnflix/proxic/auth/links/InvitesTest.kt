@@ -96,6 +96,14 @@ class InvitesTest {
     }
 
     @Test
+    fun `a second invitation to one address ends the first`() {
+        val first = invites().create("d@example.com", Role.ADMIN, admin())!!
+        val second = invites().create("d@example.com", Role.PLAYER, admin())!!
+        assertEquals(JoinResult.Invalid, invites().join(first.token, "Dee", password))
+        assertEquals(Role.PLAYER, assertIs<JoinResult.Joined>(invites().join(second.token, "Dee", password)).user.role)
+    }
+
+    @Test
     fun `48 hours, cancel, and send again each end a link`() {
         val expiring = invites().create("a@example.com", Role.PLAYER, admin())!!
         now = now.plus(Duration.ofHours(48))

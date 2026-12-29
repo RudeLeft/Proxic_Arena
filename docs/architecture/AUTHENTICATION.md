@@ -396,7 +396,7 @@ An administrator presses **Send Password Reset** on the Admin page; Arena emails
 their own password. The Admin page has no way to set a password, and never shows the link (owner's choice).
 
 - The code is a 32-byte random token; only its SHA-256 is stored (`password_reset`), and it rides after `#`, out of every log.
-- One use, one hour. A newer reset, or any password change, ends it.
+- One use, one hour. A newer reset, any password change, or disabling the account ends it.
 - At most one reset email per account per 5 minutes, and 5 a day. A link whose email failed is deleted, so it neither works nor counts.
 - If a second reset or email-change message cannot be sent, the link before it works again.
 - `POST /api/auth/reset/peek` and `POST /api/auth/reset` are open to a stranger (the gate lets them through) with the join page's origin check and
@@ -456,8 +456,8 @@ without each call site passing them.
 logged; the **token** is not.
 
 The attempted name on a failure is recorded, because a brute-force attempt is illegible without it. In the log it is hidden like every address (below):
-its first letter and where it is from, or the first letter alone when what was typed is not an address. Admin's Sign-Ins page shows the whole of what
-was typed.
+its first letter and where it is from, or the first letter alone when what was typed is not an address. Admin's Sign-Ins page shows the whole
+address; anything typed that is not one (it may be a password) is kept nowhere and shown as "(not an email)".
 
 **No whole email address is in the log** (owner's choice). `LogAddresses.kt` writes every one as `p***@example.com`, on every line the server puts out:
 its own, an exception's message and stack trace (the database and the mail library name addresses in theirs), an error nothing caught, and the lines a

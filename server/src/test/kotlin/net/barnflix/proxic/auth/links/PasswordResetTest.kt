@@ -247,6 +247,19 @@ class PasswordResetTest {
         }
 
     @Test
+    fun `disabling an account ends the reset link already sent to it`() =
+        withAccounts { database, accounts ->
+            val desk = desk(database, accounts)
+            EmailAddresses(database.dataSource()).set(pat(accounts), "pat@example.com")
+            val pat = accounts.findByEmail("pat@example.com")!!.userId
+            assertIs<ResetSend.Sent>(desk.send(pat, null))
+            val link = lastCode()
+            accounts.setStatus(pat, AccountStatus.DISABLED)
+            accounts.setStatus(pat, AccountStatus.ACTIVE)
+            assertEquals(ResetResult.Invalid, desk.resets.redeem(link, newPassword))
+        }
+
+    @Test
     fun `resets are limited, and refused with the reason when they can't be sent`() =
         withAccounts { database, accounts ->
             val desk = desk(database, accounts)
