@@ -4,6 +4,21 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.152.0 — 2026-12-29
+
+- **Abandon Game takes both players.** Once the first turn has begun, the other player is asked and can end the game or keep playing. If they don't answer for 2 minutes, you can end it alone. Conceding works as before.
+- **Hidden cards stay hidden:** reports, the play log, stack entries and links to face-down cards no longer say more than you could see at the table. While blockers are being chosen, the other player isn't shown the choices early.
+- **Four copies of a card** are counted by the card itself, however its name is written in the list.
+- **Updating a deck in Deck Depot** with different cards, while it is chosen in a room, asks you to press Ready again. Pressing Keep Open no longer gets in the way of the host's Start.
+- **Requests to join:** Accept and Decline now always answer the player you saw, even if somebody else asks at that moment.
+- **Paying costs:** if something changes while you pay, such as a Food being spent for mana, the game asks you again instead of ending.
+- **Your account:** signing out in one tab signs out the others. Only one invitation to an email address works at a time, and disabling an account ends its password reset links. Display names can't have invisible characters. A new display name shows in chat at once.
+- **Printing proxies** takes up to 1,000 cards at once.
+- **For whoever runs the server:** nothing to do, and no setting changes.
+  - At most 16 games run at once, and one player can no longer keep the server busy with too many requests, pages or reports.
+  - What someone types as an email at sign-in is only kept when it is one; it might be a password.
+  - An administrator playing in a game sees the other player's report of it once the game is over.
+
 ## 1.151.0 — 2026-12-29
 
 - **A new email address** now ends any password reset link sent to your old one.
