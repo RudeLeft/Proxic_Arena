@@ -4,6 +4,14 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.151.0 — 2026-12-29
+
+- **A new email address** now ends any password reset link sent to your old one.
+- **The Deck Builder** holds up to 500 decks for each player.
+- **Pasting a deck list** reads up to 600 lines at once. A line of more than 300 characters is listed as not found.
+- **Signing in:** too many wrong passwords from one place are now slowed down even when each try uses a different email. An account can be signed in on 50 devices; after that, the one unused the longest is signed out.
+- **For whoever runs the server:** nothing to do, and no setting changes. Heavy work, such as checking decks, now takes turns, and an administrator's rights are checked again before each change is made.
+
 ## 1.150.0 — 2026-12-28
 
 - **For whoever runs the server:** nothing to do, and no setting changes.
