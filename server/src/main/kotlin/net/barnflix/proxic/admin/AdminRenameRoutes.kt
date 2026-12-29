@@ -3,7 +3,6 @@ package net.barnflix.proxic.admin
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.application.log
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
@@ -27,7 +26,7 @@ import net.barnflix.proxic.web.respondError
 
 fun Route.adminRenameRoutes(admin: AdminServices) {
     put("/accounts/{userId}/display-name") {
-        val by = call.asAdmin(admin) ?: return@put
+        val (by, sent) = call.adminBody<DisplayNameRequest>(admin) ?: return@put
         val userId = call.userIdParam() ?: return@put
         val renames =
             admin.renames
@@ -37,7 +36,7 @@ fun Route.adminRenameRoutes(admin: AdminServices) {
                     ErrorWords.NOT_ON_THIS_SERVER,
                 )
         val name =
-            runCatching { call.receive<DisplayNameRequest>() }.getOrNull()?.displayName?.trim()
+            sent?.displayName?.trim()
                 ?: return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Enter a display name.")
         DisplayNames.rejectionReason(name)?.let { refused ->
             return@put call.respondError(HttpStatusCode.UnprocessableEntity, "INVALID_DISPLAY_NAME", refused)

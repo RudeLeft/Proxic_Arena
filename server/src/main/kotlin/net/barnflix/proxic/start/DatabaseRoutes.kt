@@ -103,7 +103,7 @@ internal fun Route.databaseRoutes(
 ) {
     val sessions = Sessions(database.dataSource())
     val accounts = Accounts(database.dataSource(), sessions)
-    val throttle = LoginThrottle()
+    val throttle = LoginThrottle(perSource = 50)
     // Sign-in attempts an administrator can read.
     val signIns = SignInLog(database.dataSource())
     startSessionMaintenance(sessions, throttle, signIns, OldLinks(database.dataSource()))

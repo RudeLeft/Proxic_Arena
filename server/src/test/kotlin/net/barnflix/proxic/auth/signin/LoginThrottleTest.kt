@@ -114,4 +114,60 @@ class LoginThrottleTest {
         throttle.evictExpired()
         assertEquals(0, throttle.size(), "expired entries were kept")
     }
+
+    private fun guesses(throttle: LoginThrottle) = { source: String, email: String -> throttle.begin(source, email) }
+
+    @Test
+    fun `one address trying a new email each time is slowed, and a home with several players is not`() {
+        val throttle = LoginThrottle(perSource = 50, clock = { now })
+        val guess = guesses(throttle)
+        repeat(50) { assertNull(guess("10.0.0.1", "somebody$it@example.com")) }
+        assertNotNull(guess("10.0.0.1", "one.more@example.com"), "the 51st email from one address")
+        assertNull(guess("10.0.0.2", "one.more@example.com"), "another address is not theirs")
+
+        // Right passwords, over and over: a home of players signing in all evening.
+        repeat(200) {
+            assertNull(guess("10.0.0.3", "player${it % 4}@example.com"), "sign-in $it")
+            throttle.recordSuccess("10.0.0.3", "player${it % 4}@example.com")
+        }
+        // Each is slow to check, so even right ones end somewhere.
+        repeat(100) {
+            throttle.begin("10.0.0.3", "pat@example.com").also { throttle.recordSuccess("10.0.0.3", "pat@example.com") }
+        }
+        assertNotNull(guess("10.0.0.3", "pat@example.com"))
+    }
+
+    @Test
+    fun `one email's limit does not use up the whole address`() {
+        val throttle = LoginThrottle(perSource = 50, clock = { now })
+        repeat(200) { throttle.begin("10.0.0.1", "pat@example.com") }
+        assertNull(throttle.begin("10.0.0.1", "rude@example.com"), "somebody else at the same address")
+    }
+
+    @Test
+    fun `an IPv6 home is one address however many it uses`() {
+        val throttle = throttle(max = 5)
+        repeat(5) { throttle.begin("2001:db8:1:2::$it", "pat@example.com") }
+        assertNotNull(
+            throttle.begin("2001:db8:1:2:ffff::9", "pat@example.com"),
+            "the same home, another of its addresses",
+        )
+        assertNull(throttle.begin("2001:db8:1:3::1", "pat@example.com"), "the home next door")
+    }
+
+    @Test
+    fun `a limit is written down when it is first reached, not at every guess after it`() {
+        val throttle = LoginThrottle(maxAttempts = 5, perSource = 50, clock = { now })
+        repeat(5) { throttle.begin("10.0.0.1", "pat@example.com") }
+        val written =
+            (1..20).count {
+                throttle.begin("10.0.0.1", "pat@example.com") != null &&
+                    throttle.firstRefusal("10.0.0.1", "pat@example.com")
+            }
+        assertEquals(1, written)
+
+        now = now.plus(Duration.ofMinutes(16))
+        repeat(6) { throttle.begin("10.0.0.1", "pat@example.com") }
+        assertTrue(throttle.firstRefusal("10.0.0.1", "pat@example.com"), "the next time it is reached is news again")
+    }
 }

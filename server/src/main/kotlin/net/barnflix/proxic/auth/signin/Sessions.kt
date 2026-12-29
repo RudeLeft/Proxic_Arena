@@ -25,6 +25,9 @@ object SessionPolicy {
 
     /** 256 bits from a CSPRNG. */
     const val TOKEN_BYTES = 32
+
+    /** Devices one account may be signed in on at once: far more than anybody owns. */
+    const val MOST = 50
 }
 
 /**
@@ -177,6 +180,28 @@ class Sessions(
     internal fun open(userId: UUID): Pair<UUID, String> =
         dataSource.connection.use { connection -> open(connection, userId) }
 
+    /**
+     * Past [SessionPolicy.MOST] devices the ones longest unused are signed
+     * out: signing in over and over fills the table.
+     */
+    private fun endOldest(
+        connection: Connection,
+        userId: UUID,
+    ) {
+        connection
+            .prepareStatement(
+                """
+                UPDATE user_session SET revoked_at = now() WHERE session_id IN (
+                    SELECT session_id FROM user_session
+                     WHERE user_id = ? AND revoked_at IS NULL AND expires_at > now()
+                     ORDER BY last_active_at DESC, created_at DESC OFFSET ${SessionPolicy.MOST})
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, userId)
+                statement.executeUpdate()
+            }
+    }
+
     /** [open] on the caller's transaction. */
     internal fun open(
         connection: Connection,
@@ -201,6 +226,7 @@ class Sessions(
                 statement.setString(6, from?.browser)
                 statement.executeUpdate()
             }
+        endOldest(connection, userId)
         return sessionId to token
     }
 }

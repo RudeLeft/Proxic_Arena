@@ -143,6 +143,18 @@ class InvitesTest {
     }
 
     @Test
+    fun `an administrator who has lost the right makes no more invitations`() {
+        val waiting = invites().create("e@example.com", Role.ADMIN, admin())!!
+        val was = admin()
+        database!!.dataSource().connection.use { c ->
+            c.createStatement().use { it.executeUpdate("UPDATE app_user SET role = 'PLAYER' WHERE user_id = '$was'") }
+        }
+        assertNull(invites().create("f@example.com", Role.ADMIN, was))
+        assertNull(invites().resend(waiting.inviteId, was))
+        assertNotNull(invites().peek(waiting.token), "a resend refused leaves the old one as it was")
+    }
+
+    @Test
     fun `only the code's hash is kept`() {
         val invite = invites().create("e@example.com", Role.PLAYER, admin())!!
         database!!.dataSource().connection.use { connection ->

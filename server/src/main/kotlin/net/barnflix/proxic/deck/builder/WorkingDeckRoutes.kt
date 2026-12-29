@@ -13,6 +13,7 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.barnflix.proxic.base.PlayerTurns
 import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.deck.DeckAccess
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -54,13 +55,15 @@ fun Route.workingDeckRoutes(
     check: WorkingDeckCheck,
 ) {
     val desk = WorkingDesk(dataSource, depot, hall, check)
+    // A check reads every card of the list.
+    val turns = PlayerTurns(1)
     route("/working-decks") {
         listRoutes(desk)
         tabRoutes(desk)
         listColumnRoutes(desk)
         saveRoutes(desk)
         putRoute(desk)
-        formatRoutes(desk, check)
+        formatRoutes(desk, check, turns)
         tokenPictureRoute(desk)
         // The deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
         post("/check") {
@@ -69,7 +72,11 @@ fun Route.workingDeckRoutes(
             if (body == null || !lines || body.format?.let(Formats::isKey) == false) {
                 return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", UNCHECKED)
             }
-            call.respond(withContext(Dispatchers.IO) { check.check(body.lines, body.format, body.tokens) })
+            val checked =
+                turns.inTurn(callerId()) {
+                    withContext(Dispatchers.IO) { check.check(body.lines, body.format, body.tokens) }
+                }
+            call.respond(checked)
         }
     }
     editRoute(desk)

@@ -121,6 +121,9 @@ object DeckListParser {
 
     private const val MAX_QUANTITY = 1000
 
+    /** The longest card name is 141; a line far past it was made to be slow to read. */
+    private const val MAX_LINE = 400
+
     /** The comment that starts the token section. */
     const val TOKENS_MARKER = "// Tokens"
 
@@ -186,7 +189,7 @@ object DeckListParser {
 
                 else -> {
                     val match =
-                        LINE.matchEntire(line)
+                        line.takeIf { it.length <= MAX_LINE }?.let(LINE::matchEntire)
                             ?: return DeckParseResult.Invalid(
                                 "This line should be a number of copies and then a card name, " +
                                     "for example \"4 Lightning Bolt\".",

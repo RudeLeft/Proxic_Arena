@@ -71,25 +71,23 @@ class PasswordResets(
                 }
         }
 
-    /** A new link for [userId]; any earlier one dies. Returns the code and when it expires. */
+    /**
+     * A new link for [userId], to be sent to [email]; any earlier one dies.
+     * Returns the code and when it expires, or null when [email] is no longer
+     * the account's address.
+     */
     fun create(
         userId: UUID,
         requestedBy: UUID?,
-    ): Pair<String, Instant> {
+        email: String,
+    ): Pair<String, Instant>? {
         val token = SessionTokens.generate()
         val now = clock()
         val expiresAt = now.plus(LIFETIME)
         // The old link dies and the new one lives together, or neither.
-        dataSource.inTransaction { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE password_reset SET cancelled_at = ? " +
-                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-                ).use {
-                    it.setTimestamp(1, Timestamp.from(now))
-                    it.setObject(2, userId)
-                    it.executeUpdate()
-                }
+        return dataSource.inTransaction { connection ->
+            if (!stillAt(connection, userId, email)) return@inTransaction null
+            cancelWaiting(connection, userId, now)
             connection
                 .prepareStatement(
                     "INSERT INTO password_reset " +
@@ -104,9 +102,20 @@ class PasswordResets(
                     it.setTimestamp(6, Timestamp.from(expiresAt))
                     it.executeUpdate()
                 }
+            token to expiresAt
         }
-        return token to expiresAt
     }
+
+    /** Whether the account still has [email]; its row stays locked, so the address can't change meanwhile. */
+    private fun stillAt(
+        connection: Connection,
+        userId: UUID,
+        email: String,
+    ): Boolean =
+        connection.prepareStatement("SELECT email FROM app_user WHERE user_id = ? FOR UPDATE").use {
+            it.setObject(1, userId)
+            it.executeQuery().use { rows -> rows.next() && rows.getString(1) == email }
+        }
 
     /** Forgets a link that was never delivered; the one before it works on. */
     fun discard(token: String) = dataSource.connection.use { forgetUndelivered(it, "password_reset", token) }
@@ -202,6 +211,23 @@ class PasswordResets(
             }
 
     companion object {
+        /** Ends every link of [userId] nobody has used yet. */
+        fun cancelWaiting(
+            connection: Connection,
+            userId: UUID,
+            now: Instant = Instant.now(),
+        ) {
+            connection
+                .prepareStatement(
+                    "UPDATE password_reset SET cancelled_at = ? " +
+                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(now))
+                    it.setObject(2, userId)
+                    it.executeUpdate()
+                }
+        }
+
         /** How long a link works. */
         val LIFETIME: Duration = Duration.ofHours(1)
 

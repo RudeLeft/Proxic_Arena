@@ -47,13 +47,19 @@ internal class CheckCards(
     fun forLines(lines: List<WorkingLine>): List<CheckRow?> {
         if (lines.isEmpty()) return emptyList()
         val names = lines.map { it.cardName.lowercase(Locale.ROOT) }.toSet()
-        val rows = select("lower(p.name) = ANY (?)", names.toList()).groupBy { it.name.lowercase(Locale.ROOT) }
-        return lines.map { line ->
-            val of = rows[line.cardName.lowercase(Locale.ROOT)].orEmpty()
-            of.firstOrNull {
-                it.setCode.equals(line.setCode, ignoreCase = true) && it.number == line.collectorNumber
-            } ?: of.sortedWith(DEFAULT_FIRST).firstOrNull()
-        }
+        val rows =
+            select("lower(p.name) = ANY (?)", names.toList(), forPicking = true).groupBy {
+                it.name.lowercase(Locale.ROOT)
+            }
+        val picked =
+            lines.map { line ->
+                val of = rows[line.cardName.lowercase(Locale.ROOT)].orEmpty()
+                of.firstOrNull {
+                    it.setCode.equals(line.setCode, ignoreCase = true) && it.number == line.collectorNumber
+                } ?: of.minWithOrNull(DEFAULT_FIRST)
+            }
+        val full = byIds(picked.mapNotNull { it?.id }.toSet())
+        return picked.map { row -> row?.let { full[it.id] } }
     }
 
     /** Printings by their Scryfall ids. */
@@ -111,14 +117,17 @@ internal class CheckCards(
     private fun select(
         where: String,
         values: List<Any>,
+        /** Only what picks a printing: a basic land has a thousand, and their rules and legalities fill the memory. */
+        forPicking: Boolean = false,
     ): List<CheckRow> =
         dataSource.connection.use { c ->
             c
                 .prepareStatement(
                     """
-                    SELECT p.id, p.name, p.mana_cost, p.cmc, p.type_line, p.layout, p.oracle_text_search,
-                           p.keywords::text, p.related_parts::text, p.content_kind, p.set_code, p.collector_number,
-                           p.lang = 'en', p.paper, p.released_at, ($HAS_PICTURE), p.oracle_id, p.legalities::text,
+                    SELECT p.id, p.name, p.mana_cost, p.cmc, p.type_line, p.layout,
+                           ${if (forPicking) "'', '', ''" else RULES}, p.content_kind, p.set_code, p.collector_number,
+                           p.lang = 'en', p.paper, p.released_at, ($HAS_PICTURE), p.oracle_id,
+                           ${if (forPicking) "''" else "p.legalities::text"},
                            p.game_changer
                       FROM card_printing p
                      WHERE p.slot = (SELECT live_slot FROM card_list_state WHERE id = 1) AND $where
@@ -162,6 +171,8 @@ internal class CheckCards(
         )
 
     private companion object {
+        const val RULES = "p.oracle_text_search, p.keywords::text, p.related_parts::text"
+
         /** The printing taken when none is named: a card before a token, a picture, paper, English, newest. */
         val DEFAULT_FIRST: Comparator<CheckRow> =
             compareByDescending<CheckRow> { it.contentKind == "card" }

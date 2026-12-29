@@ -2,7 +2,6 @@ package net.barnflix.proxic.admin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
@@ -44,9 +43,9 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
     }
 
     put("/email") {
-        val by = call.asAdmin(admin) ?: return@put
+        val (by, sent) = call.adminBody<MailSettingsInput>(admin) ?: return@put
         val input =
-            runCatching { call.receive<MailSettingsInput>() }.getOrNull()
+            sent
                 ?: return@put call.respondError(
                     HttpStatusCode.BadRequest,
                     "INVALID_REQUEST",
@@ -75,9 +74,9 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
     }
 
     post("/email/test") {
-        call.asAdmin(admin) ?: return@post
+        val (_, sent) = call.adminBody<EmailTestRequest>(admin) ?: return@post
         val to =
-            runCatching { call.receive<EmailTestRequest>() }.getOrNull()?.to?.let(Emails::normalize)
+            sent?.to?.let(Emails::normalize)
                 ?: return@post call.respondError(
                     HttpStatusCode.UnprocessableEntity,
                     "INVALID_EMAIL",

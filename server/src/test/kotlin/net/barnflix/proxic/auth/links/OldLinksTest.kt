@@ -6,6 +6,7 @@ import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.DockerClientFactory
@@ -87,8 +88,8 @@ class OldLinksTest {
         // Cancelled, replaced and expired ones.
         val cancelled = assertNotNull(invites.create("kim@example.com", Role.PLAYER, owner))
         invites.cancel(cancelled.inviteId)
-        val (replaced, _) = resets.create(pat, owner)
-        val (reset, _) = resets.create(pat, owner)
+        val (replaced, _) = resets.create(pat, owner, emailOf("Pat"))!!
+        val (reset, _) = resets.create(pat, owner, emailOf("Pat"))!!
         assertIs<ResetResult.Done>(resets.redeem(reset, "a brand new passphrase"))
         val change = changes.create(sam, "sam.new@example.com")
         assertIs<EmailConfirm.Done>(changes.confirm(change))
@@ -100,7 +101,7 @@ class OldLinksTest {
         now = started.plus(OldLinks.KEEP).minusSeconds(60)
         assertEquals(emptyMap(), OldLinks(source) { now }.purge())
         val waiting = assertNotNull(invites.create("new@example.com", Role.PLAYER, owner))
-        val (live, _) = resets.create(pat, owner)
+        val (live, _) = resets.create(pat, owner, emailOf("Pat"))!!
 
         now = started.plus(OldLinks.KEEP).plus(Duration.ofMinutes(10))
         val gone = OldLinks(source) { now }.purge()
@@ -137,7 +138,7 @@ class OldLinksTest {
         val accounts = Accounts(source)
         val pat = accounts.createUser("Pat", password, Role.PLAYER).userId
         val resets = PasswordResets(source, accounts, Sessions(source)) { now }
-        repeat(3) { resets.create(pat, null) }
+        repeat(3) { resets.create(pat, null, emailOf("Pat")) }
         OldLinks(source) { now }.purge()
         assertEquals(3, resets.sentSince(pat, now.minus(Duration.ofDays(1))))
     }

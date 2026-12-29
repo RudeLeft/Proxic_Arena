@@ -273,4 +273,12 @@ class OpenFormatTest {
                 .any { it.code == "ATTRACTIONS_DECK_TOO_SMALL" },
         )
     }
+
+    @Test
+    fun `a line made to be slow is refused at once, by its number`() {
+        val began = System.nanoTime()
+        val refused = DeckListParser.parse("4 Lightning Bolt\n1 a" + " ".repeat(200_000) + "[b")
+        assertEquals(2, (refused as DeckParseResult.Invalid).line)
+        assertTrue(System.nanoTime() - began < 2_000_000_000, "it took more than 2 s")
+    }
 }

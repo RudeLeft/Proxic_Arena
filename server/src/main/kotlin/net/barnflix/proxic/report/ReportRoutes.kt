@@ -20,7 +20,9 @@ import io.ktor.server.routing.put
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
+import net.barnflix.proxic.admin.adminBody
 import net.barnflix.proxic.admin.asAdmin
+import net.barnflix.proxic.base.PlayerTurns
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.web.ErrorWords
@@ -45,12 +47,15 @@ fun Route.reportRoutes(
     reports: Reports,
     saved: (Int) -> Unit = {},
 ) {
+    // One at a time from each player: a report's picture is megabytes, read before anything can refuse it.
+    val turns = PlayerTurns(1)
     post("/reports") {
-        val submission =
-            runCatching { call.receive<ReportSubmission>() }.getOrNull()
-                ?: return@post call.respondError(HttpStatusCode.BadRequest, BAD_REPORT)
+        val sender = call.attributes[PRINCIPAL_KEY].user.userId
         try {
-            val number = reports.submit(call.attributes[PRINCIPAL_KEY].user.userId, submission)
+            val number =
+                turns.inTurn(sender) {
+                    runCatching { call.receive<ReportSubmission>() }.getOrNull()?.let { reports.submit(sender, it) }
+                } ?: return@post call.respondError(HttpStatusCode.BadRequest, BAD_REPORT)
             call.respond(HttpStatusCode.Created, ReportSent(number))
             runCatching { saved(number) }
                 .onFailure {
@@ -99,10 +104,10 @@ fun Route.adminReportRoutes(admin: AdminServices) {
         call.respond(report)
     }
     put("/reports/{number}") {
-        call.asAdmin(admin) ?: return@put
+        val (_, sent) = call.adminBody<ReportChange>(admin) ?: return@put
         val number = call.reportNumber() ?: return@put
         val change =
-            runCatching { call.receive<ReportChange>() }.getOrNull()
+            sent
                 ?: return@put call.respondError(HttpStatusCode.BadRequest, BAD_CHANGE)
         val reports = admin.reports
         if (reports == null || !reports.change(number, change)) {
@@ -122,10 +127,10 @@ fun Route.adminReportRoutes(admin: AdminServices) {
 /** "Email new reports", on or off; kept on the server, recorded when switched. */
 private fun Route.adminReportEmailRoutes(admin: AdminServices) {
     put("/report-emails") {
-        val by = call.asAdmin(admin) ?: return@put
+        val (by, sent) = call.adminBody<ReportEmailsChange>(admin) ?: return@put
         val switch = admin.reportEmails ?: return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         val on =
-            runCatching { call.receive<ReportEmailsChange>() }.getOrNull()?.on
+            sent?.on
                 ?: return@put call.respondError(HttpStatusCode.BadRequest, BAD_SWITCH)
         if (switch.set(on, by.user.userId)) {
             admin.records.actions.record(

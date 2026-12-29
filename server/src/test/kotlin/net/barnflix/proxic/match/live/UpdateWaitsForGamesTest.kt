@@ -371,8 +371,8 @@ class UpdateWaitsForGamesTest {
     }
 
     /**
-     * Ended before its worker exists, so there is none to stop: the worker
-     * that starts afterwards is stopped, and the match stays ended.
+     * Ended before its worker exists, so there is none to stop: none is
+     * started afterwards, and the match stays ended.
      */
     @Test
     fun `a game ended before its worker exists does not start after all`() {
@@ -417,8 +417,7 @@ class UpdateWaitsForGamesTest {
             runtime.abandon(launched.match)
             assertIs<WorkerStart.Failed>(runtime.beginBlocking(launched.match))
 
-            val pid = kotlin.test.assertNotNull(ImpostorWorker.pidOf(heard), "the impostor never started")
-            assertEquals(false, ProcessHandle.of(pid).map { it.isAlive }.orElse(false), "a worker with no game")
+            assertEquals(null, ImpostorWorker.pidOf(heard), "a worker with no game")
             assertEquals(Triple("TERMINATED", null, null), matchRow(launched.match.matchId))
             assertEquals(listOf("TERMINATED null"), announced.toList())
             assertEquals(0, runtime.runningCount)

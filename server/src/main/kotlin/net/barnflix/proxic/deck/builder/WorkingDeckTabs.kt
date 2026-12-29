@@ -76,8 +76,6 @@ data class TabsRequest(
     val decks: List<String> = emptyList(),
 )
 
-private const val MAX_TABS = 500
-
 /** The deck tabs. */
 internal fun Route.tabRoutes(desk: WorkingDesk) {
     put("/tabs") {
@@ -85,7 +83,7 @@ internal fun Route.tabRoutes(desk: WorkingDesk) {
         val ids =
             runCatching { call.receive<TabsRequest>().decks.map(UUID::fromString) }
                 .getOrNull()
-                ?.takeIf { it.size <= MAX_TABS }
+                ?.takeIf { it.size <= WorkingDecks.MOST }
                 ?: return@put call.respondError(
                     HttpStatusCode.BadRequest,
                     "INVALID_REQUEST",

@@ -86,10 +86,12 @@ fun Route.accountRoutes(
 
     post("/display-name") {
         if (!call.csrfOk(config)) return@post
-        val principal = call.requireAuth(sessions) ?: return@post
+        call.requireAuth(sessions) ?: return@post
         val body =
             runCatching { call.receive<DisplayNameRequest>() }.getOrNull()
                 ?: return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Enter a display name.")
+        // Asked again: the session may have ended while that was being sent.
+        val principal = call.requireAuth(sessions) ?: return@post
         val name = body.displayName.trim()
         val refused = DisplayNames.rejectionReason(name)
         if (refused != null) {
@@ -115,7 +117,7 @@ fun Route.accountRoutes(
     // list is told, so it shows at once.
     post("/avatar") {
         if (!call.csrfOk(config)) return@post
-        val principal = call.requireAuth(sessions) ?: return@post
+        call.requireAuth(sessions) ?: return@post
         val avatar =
             runCatching { call.receive<AvatarRequest>() }
                 .getOrNull()
@@ -126,6 +128,8 @@ fun Route.accountRoutes(
                     "INVALID_AVATAR",
                     "Choose one of the pictures.",
                 )
+        // Asked again: the session may have ended while that was being sent.
+        val principal = call.requireAuth(sessions) ?: return@post
         accounts.updateAvatar(principal.user.userId, avatar)
         changes.changed()
         call.respond(HttpStatusCode.NoContent)

@@ -46,12 +46,13 @@ class MatchSetupService(
     private val setups = MatchSetupStore(dataSource)
 
     /**
-     * The checks running now, by room and the revision each started from. A
+     * The checks running now, one a room: a room changed meanwhile is told so by
+     * the check it joins. A
      * browser sends a request again when its connection is dropped, and an
      * unanswered one is dropped after [net.barnflix.proxic.web.Limits.REQUEST_READ_TIMEOUT_SECONDS]:
      * the same Start joins the check it already began.
      */
-    private val running = SharedRuns<Pair<UUID, Long>, PrepareResult>()
+    private val running = SharedRuns<UUID, PrepareResult>()
 
     /** Host-only. Validates and freezes; starts nothing. */
     fun prepare(
@@ -62,7 +63,7 @@ class MatchSetupService(
         val checked = firstPass(roomId, hostUserId, expectedRevision)
         if (checked !is FirstPass.Proceed) return (checked as FirstPass.Answer).result
 
-        return running.joinOrRun(roomId to checked.revision) {
+        return running.joinOrRun(roomId) {
             // Step 2 — slow, and outside every lock.
             val problems = checkDecks(preflight, checked.decks)
 

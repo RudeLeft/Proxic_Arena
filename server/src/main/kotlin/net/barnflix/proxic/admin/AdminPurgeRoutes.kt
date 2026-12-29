@@ -3,12 +3,12 @@ package net.barnflix.proxic.admin
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.web.respondError
@@ -59,8 +59,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         call.respond(beltView(desk))
     }
     post("/belt/reset") {
-        val by = call.asAdmin(admin) ?: return@post
-        val request = call.purgeRequest() ?: return@post
+        val (by, request) = call.purgeRequest(admin) ?: return@post
         if (request.confirm != "RESET") return@post call.refuse("TYPE_TO_CONFIRM", "Type RESET to reset the Belt.")
         val at = desk.belt.reset(by.user.userId)
         admin.records.actions.record(by.user.userId, by.user.email, AdminAction.BELT_RESET, "belt", "at=$at")
@@ -69,13 +68,12 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         call.respond(beltView(desk))
     }
     post("/purge/preview") {
-        call.asAdmin(admin) ?: return@post
-        val scope = call.scopeOf(desk, call.purgeRequest() ?: return@post) ?: return@post
+        val (_, request) = call.purgeRequest(admin) ?: return@post
+        val scope = call.scopeOf(desk, request) ?: return@post
         call.respond(desk.purge.preview(scope))
     }
     post("/purge") {
-        val by = call.asAdmin(admin) ?: return@post
-        val request = call.purgeRequest() ?: return@post
+        val (by, request) = call.purgeRequest(admin) ?: return@post
         val scope = call.scopeOf(desk, request) ?: return@post
         if (request.confirm != "PURGE") return@post call.refuse("TYPE_TO_CONFIRM", "Type PURGE to delete.")
         if (scope == PurgeScope.Everything) {
@@ -99,10 +97,13 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
     }
 }
 
-/** The request's body; answered here, and null, when it can't be read. */
-private suspend fun ApplicationCall.purgeRequest(): PurgeRequest? =
-    runCatching { receive<PurgeRequest>() }.getOrNull()
-        ?: null.also { respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "That request could not be read.") }
+/** The administrator and their request; answered here, and null, when it isn't one or can't be read. */
+private suspend fun ApplicationCall.purgeRequest(admin: AdminServices): Pair<Principal, PurgeRequest>? {
+    val (by, request) = adminBody<PurgeRequest>(admin) ?: return null
+    if (request != null) return by to request
+    respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "That request could not be read.")
+    return null
+}
 
 private fun beltView(desk: AdminRecordsDesk): AdminBeltView {
     val belt = desk.hall.hall().belt(Instant.now())

@@ -228,6 +228,25 @@ class PasswordResetTest {
         }
 
     @Test
+    fun `a new email address ends the reset link sent to the old one`() =
+        withAccounts { database, accounts ->
+            val desk = desk(database, accounts)
+            val addresses = EmailAddresses(database.dataSource())
+            addresses.set(pat(accounts), "pat.old@example.com")
+            val pat = accounts.findByEmail("pat.old@example.com")!!.userId
+            assertIs<ResetSend.Sent>(desk.send(pat, null))
+            val old = lastCode()
+
+            addresses.set(pat, "pat@example.com")
+            assertNull(desk.resets.peek(old), "whoever reads the old address could take the account")
+            assertEquals(ResetResult.Invalid, desk.resets.redeem(old, newPassword))
+            assertTrue(accounts.login("pat@example.com", password) is LoginResult.Success)
+
+            // One asked for while the address changed is not made for the old one.
+            assertNull(desk.resets.create(pat, null, "pat.old@example.com"))
+        }
+
+    @Test
     fun `resets are limited, and refused with the reason when they can't be sent`() =
         withAccounts { database, accounts ->
             val desk = desk(database, accounts)

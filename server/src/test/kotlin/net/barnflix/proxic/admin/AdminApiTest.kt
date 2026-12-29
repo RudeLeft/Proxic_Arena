@@ -15,6 +15,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import io.ktor.utils.io.writeStringUtf8
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
@@ -104,6 +105,45 @@ class AdminApiTest {
     ): T =
         database().use { db ->
             db.dataSource().connection.use { c -> c.createStatement().executeQuery(query).use(read) }
+        }
+
+    @Test
+    fun `an administrator demoted while sending a change does not make it`() =
+        testApplication {
+            application { module(config()) }
+            val admin = session("RudeLeft")
+            val pat = userId("Pat")
+            val answer =
+                client.put("/api/admin/accounts/$pat/role") {
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${admin.token}; $CSRF_COOKIE=${admin.csrf}")
+                    header(CSRF_HEADER, admin.csrf)
+                    setBody(
+                        object : io.ktor.http.content.OutgoingContent.WriteChannelContent() {
+                            override val contentType = ContentType.Application.Json
+
+                            override suspend fun writeTo(channel: io.ktor.utils.io.ByteWriteChannel) {
+                                channel.writeStringUtf8("""{"role":""")
+                                channel.flush()
+                                kotlinx.coroutines.delay(1_000)
+                                sqlRun("UPDATE app_user SET role = 'PLAYER' WHERE user_id = '${userId("RudeLeft")}'")
+                                channel.writeStringUtf8(""""ADMIN"}""")
+                            }
+                        },
+                    )
+                }
+            assertEquals(HttpStatusCode.Forbidden, answer.status)
+            assertEquals(
+                "PLAYER",
+                sql("SELECT role FROM app_user WHERE user_id = '$pat'") {
+                    it.next()
+                    it.getString(1)
+                },
+            )
+        }
+
+    private fun sqlRun(change: String) =
+        database().use { db ->
+            db.dataSource().connection.use { c -> c.createStatement().use { it.executeUpdate(change) } }
         }
 
     private class Session(

@@ -2,6 +2,7 @@ package net.barnflix.proxic.deck.depot
 
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.deck.DeckAuthorization
+import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -98,9 +99,8 @@ class DeckSharing(
             )
         }
 
-        existingShare(deckId, recipient.userId)?.let { return ShareResult.AlreadyShared(it) }
-
         return dataSource.connection.use { connection ->
+            existingShare(connection, deckId, recipient.userId)?.let { return ShareResult.AlreadyShared(it) }
             val inserted =
                 connection
                     .prepareStatement(
@@ -119,7 +119,7 @@ class DeckSharing(
             // row went in says Created; the one that lost the race says
             // AlreadyShared, as a repeat does. The row is read back so the
             // answer describes what IS.
-            val stored = existingShare(deckId, recipient.userId)
+            val stored = existingShare(connection, deckId, recipient.userId)
             when {
                 stored == null -> ShareResult.Rejected("SHARE_FAILED", "That share could not be created.")
                 inserted == 0 -> ShareResult.AlreadyShared(stored)
@@ -156,35 +156,39 @@ class DeckSharing(
 
     /** For the owner's eyes only; the route enforces that. */
     fun recipientsOf(deckId: UUID): List<ShareRecipient> =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    """
-                    SELECT u.user_id, u.display_name, s.created_at,
-                           CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
-                      FROM deck_share s
-                      JOIN app_user u ON u.user_id = s.shared_with_user_id
-                     WHERE s.deck_id = ?
-                     ORDER BY s.created_at
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.executeQuery().use { rows ->
-                        buildList {
-                            while (rows.next()) {
-                                add(
-                                    ShareRecipient(
-                                        userId = rows.getObject(1, UUID::class.java),
-                                        displayName = rows.getString(2),
-                                        sharedAt = rows.getTimestamp(3).toInstant().toString(),
-                                        avatar = rows.getString(4),
-                                    ),
-                                )
-                            }
+        dataSource.connection.use { connection -> recipientsOf(connection, deckId) }
+
+    private fun recipientsOf(
+        connection: Connection,
+        deckId: UUID,
+    ): List<ShareRecipient> =
+        connection
+            .prepareStatement(
+                """
+                SELECT u.user_id, u.display_name, s.created_at,
+                       CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
+                  FROM deck_share s
+                  JOIN app_user u ON u.user_id = s.shared_with_user_id
+                 WHERE s.deck_id = ?
+                 ORDER BY s.created_at
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, deckId)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                ShareRecipient(
+                                    userId = rows.getObject(1, UUID::class.java),
+                                    displayName = rows.getString(2),
+                                    sharedAt = rows.getTimestamp(3).toInstant().toString(),
+                                    avatar = rows.getString(4),
+                                ),
+                            )
                         }
                     }
                 }
-        }
+            }
 
     /**
      * Who the owner could share this deck with: every active account except
@@ -218,10 +222,12 @@ class DeckSharing(
                 }
         }
 
+    /** On the caller's connection: a second one, asked for while holding the first, could wait for ever. */
     private fun existingShare(
+        connection: Connection,
         deckId: UUID,
         recipientId: UUID,
-    ): ShareRecipient? = recipientsOf(deckId).firstOrNull { it.userId == recipientId }
+    ): ShareRecipient? = recipientsOf(connection, deckId).firstOrNull { it.userId == recipientId }
 
     private data class FoundUser(
         val userId: UUID,

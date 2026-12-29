@@ -83,14 +83,14 @@ class Invites(
     private val sessions: Sessions,
     internal val clock: () -> Instant = Instant::now,
 ) {
-    /** A new invitation for [email], or null when the address is not one. */
+    /** A new invitation for [email], or null when the address is not one (or [invitedBy] has just lost the right). */
     fun create(
         email: String,
         role: Role,
         invitedBy: UUID,
     ): NewInvite? {
         val address = Emails.normalize(email) ?: return null
-        return dataSource.connection.use { connection -> insert(connection, address, role, invitedBy, clock()) }
+        return dataSource.inTransaction { insert(it, address, role, invitedBy, clock()) }
     }
 
     /** Ends a waiting invitation. False when it had already ended. */
@@ -106,6 +106,7 @@ class Invites(
         val address = Emails.normalize(old.email) ?: return null
         // The old link dies and the new one lives together, or neither.
         return dataSource.inTransaction { connection ->
+            if (!mayInvite(connection, by)) return@inTransaction null
             cancel(connection, inviteId, clock())
             insert(connection, address, Role.valueOf(old.role), by, clock())
         }
@@ -313,13 +314,30 @@ private fun spent(
         }
 }
 
+/**
+ * Whether [userId] is an administrator now. Their row stays held: losing the
+ * right ends every invitation they made, so none may be made behind it.
+ */
+private fun mayInvite(
+    connection: Connection,
+    userId: UUID,
+): Boolean =
+    connection
+        .prepareStatement(
+            "SELECT 1 FROM app_user WHERE user_id = ? AND role = 'ADMIN' AND status = 'ACTIVE' FOR SHARE",
+        ).use {
+            it.setObject(1, userId)
+            it.executeQuery().use { rows -> rows.next() }
+        }
+
 private fun insert(
     connection: Connection,
     address: String,
     role: Role,
     invitedBy: UUID,
     now: Instant,
-): NewInvite {
+): NewInvite? {
+    if (!mayInvite(connection, invitedBy)) return null
     val token = SessionTokens.generate()
     val inviteId = UUID.randomUUID()
     val expiresAt = now.plus(Invites.LIFETIME)

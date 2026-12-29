@@ -88,7 +88,9 @@ class ResetDesk(
                 "${user.displayName} has been sent $PER_DAY_WORDS today. Try again tomorrow.",
             )
         }
-        val (token, expiresAt) = resets.create(userId, by)
+        val (token, expiresAt) =
+            resets.create(userId, by, email)
+                ?: return ResetSend.Refused("EMAIL_CHANGED", "Their email address has just changed. Try again.")
         val message = AccountEmails.passwordReset(linkFor(token), expiresAt, publicOrigin)
         val delivery = mailer.send(email, message.subject, message.text, message.html, message.images)
         // A link nobody received is no use to anyone, and must not count against the limit.

@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import net.barnflix.proxic.base.PlayerTurns
 import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.deck.depot.callerId
 import net.barnflix.proxic.web.respondError
@@ -57,6 +58,7 @@ data class LineDetails(
 internal fun Route.formatRoutes(
     desk: WorkingDesk,
     check: WorkingDeckCheck,
+    turns: PlayerTurns,
 ) {
     put("/{id}/format") {
         val owner = callerId()
@@ -74,6 +76,6 @@ internal fun Route.formatRoutes(
         if (lines == null) {
             return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "That deck list can't be read.")
         }
-        call.respond(LineDetails(withContext(Dispatchers.IO) { check.details(lines) }))
+        call.respond(LineDetails(turns.inTurn(callerId()) { withContext(Dispatchers.IO) { check.details(lines) } }))
     }
 }

@@ -3,7 +3,6 @@ package net.barnflix.proxic.admin
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.application.log
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
@@ -70,7 +69,7 @@ fun Route.adminResetRoutes(admin: AdminServices) {
     }
 
     put("/accounts/{userId}/email") {
-        val by = call.asAdmin(admin) ?: return@put
+        val (by, sent) = call.adminBody<AccountEmailRequest>(admin) ?: return@put
         val userId = call.userIdParam() ?: return@put
         val desk =
             admin.resetDesk
@@ -82,8 +81,7 @@ fun Route.adminResetRoutes(admin: AdminServices) {
         val addresses = desk.addresses
         val user = addresses.user(userId) ?: return@put call.respondError(HttpStatusCode.NotFound, NOT_FOUND)
         val email =
-            runCatching { call.receive<AccountEmailRequest>() }
-                .getOrNull()
+            sent
                 ?.email
                 ?.let(Emails::normalize)
                 ?: return@put call.respondError(

@@ -58,7 +58,8 @@ launching for a room that moved on is that each move is refused, ends the setup,
 
 **Preparing twice** makes one setup. The first preparation moves the room's revision on. The same Start sent again (with the
 `expectedRoomRevision` the setup was taken at, or with none, since the field is optional) gets the existing setup back; any other old
-revision is refused `ROOM_REVISION_STALE`. A Start sent again while its check still runs joins that check (`SharedRuns`).
+revision is refused `ROOM_REVISION_STALE`. A Start sent while a check of that room still
+runs joins that check (`SharedRuns`): one a room, whatever changed meanwhile.
 
 ---
 

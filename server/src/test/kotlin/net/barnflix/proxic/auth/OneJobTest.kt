@@ -118,7 +118,7 @@ class OneJobTest {
 
     @Test
     fun `a reset link whose sign-in fails is still good, and the old password still works`() {
-        val (token, _) = PasswordResets(source(), accounts(), Sessions(source())).create(pat.userId, null)
+        val (token, _) = PasswordResets(source(), accounts(), Sessions(source())).create(pat.userId, null, pat.email)!!
 
         breaking("INSERT INTO user_session") {
             PasswordResets(it, accounts(it), Sessions(it)).redeem(token, new)
@@ -133,9 +133,9 @@ class OneJobTest {
     @Test
     fun `a new reset link that cannot be saved leaves the earlier one working`() {
         val resets = PasswordResets(source(), accounts(), Sessions(source()))
-        val (token, _) = resets.create(pat.userId, null)
+        val (token, _) = resets.create(pat.userId, null, pat.email)!!
         breaking("INSERT INTO password_reset") {
-            PasswordResets(it, accounts(it), Sessions(it)).create(pat.userId, null)
+            PasswordResets(it, accounts(it), Sessions(it)).create(pat.userId, null, pat.email)
         }
         assertIs<ResetResult.Done>(resets.redeem(token, new))
     }
@@ -143,14 +143,16 @@ class OneJobTest {
     @Test
     fun `an invitation that cannot be sent again leaves the first link working`() {
         val invites = accounts().invites()
-        val first = invites.create("finn@example.test", Role.PLAYER, pat.userId)!!
-        breaking("INSERT INTO account_invite") { accounts(it).invites().resend(first.inviteId, pat.userId) }
+        val rude = accounts().createUser("RudeLeft", old, Role.ADMIN).userId
+        val first = invites.create("finn@example.test", Role.PLAYER, rude)!!
+        breaking("INSERT INTO account_invite") { accounts(it).invites().resend(first.inviteId, rude) }
         assertNotNull(invites.peek(first.token))
     }
 
     @Test
     fun `an invitation whose sign-in fails makes no account, and its link still works`() {
-        val invite = accounts().invites().create("finn@example.test", Role.PLAYER, pat.userId)!!
+        val rude = accounts().createUser("RudeLeft", old, Role.ADMIN).userId
+        val invite = accounts().invites().create("finn@example.test", Role.PLAYER, rude)!!
         breaking("INSERT INTO user_session") { accounts(it).invites().join(invite.token, "Finn", new) }
         assertNull(accounts().findByEmail("finn@example.test"), "no account was left half made")
         assertIs<JoinResult.Joined>(accounts().invites().join(invite.token, "Finn", new), "the link still works")

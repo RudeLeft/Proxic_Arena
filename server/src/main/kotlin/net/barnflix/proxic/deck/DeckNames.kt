@@ -121,13 +121,37 @@ object DeckNames {
         val numbered = NUMBERED.matchEntire(name.trim())
         val base = numbered?.groupValues?.get(1) ?: name.trim()
         var n = (numbered?.groupValues?.get(2)?.toIntOrNull() ?: 1) + 1
+        val used = names(connection, ownerUserId)
         while (true) {
             val suffix = " $n"
             val candidate = base.take(MAX_LENGTH - suffix.length).trimEnd() + suffix
-            if (!taken(connection, ownerUserId, candidate, except, exceptWorking)) return candidate
+            val free =
+                candidate.lowercase() !in used || !taken(connection, ownerUserId, candidate, except, exceptWorking)
+            if (free) return candidate
             n++
         }
     }
+
+    /**
+     * Every name [ownerUserId] uses, as [taken] compares them: asked one by
+     * one, a thousand decks took a thousand looks.
+     */
+    private fun names(
+        connection: Connection,
+        ownerUserId: UUID,
+    ): Set<String> =
+        connection
+            .prepareStatement(
+                """
+                SELECT lower(btrim(display_name)) FROM imported_deck WHERE owner_user_id = ?
+                UNION
+                SELECT lower(btrim(display_name)) FROM working_deck WHERE owner_user_id = ?
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, ownerUserId)
+                statement.setObject(2, ownerUserId)
+                statement.executeQuery().use { rows -> buildSet { while (rows.next()) add(rows.getString(1)) } }
+            }
 
     private val NUMBERED = Regex("^(.*\\S) (\\d{1,6})$")
 

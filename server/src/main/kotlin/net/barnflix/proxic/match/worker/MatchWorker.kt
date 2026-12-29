@@ -122,6 +122,10 @@ class MatchWorker(
     /** The game started: a failure from here on ends a game, not a start. */
     @Volatile private var begun = false
 
+    /** Starting the process and [stop] take turns on this. */
+    private val life = Any()
+    private var stopped = false
+
     /** The worker is being read; the reading closes [record] when it ends. */
     private var pumping = false
 
@@ -148,11 +152,14 @@ class MatchWorker(
 
             val command = workerCommand(config, jar)
             val started =
-                childProgram(command)
-                    .redirectError(stderrTarget(config.dataRoot, matchId, log))
-                    .start()
-            process = started
-            spawned = true
+                synchronized(life) {
+                    // Begun after [stop], it would run with nobody to end it.
+                    if (stopped) return WorkerStart.Failed("MATCH_ENDED", "The match ended while it started.")
+                    childProgram(command).redirectError(stderrTarget(config.dataRoot, matchId, log)).start().also {
+                        process = it
+                        spawned = true
+                    }
+                }
             greetAndStart(started, seats)
         } catch (e: Exception) {
             // A worker that cannot be spawned is a RESULT, never an
@@ -424,7 +431,12 @@ class MatchWorker(
      * leaves a 611 MB process running is not a terminate.
      */
     fun stop() {
-        process?.let { running ->
+        val began =
+            synchronized(life) {
+                stopped = true
+                process
+            }
+        began?.let { running ->
             runCatching {
                 running.destroyForcibly()
                 running.waitFor(10, TimeUnit.SECONDS)

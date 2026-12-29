@@ -9,6 +9,8 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.barnflix.proxic.base.PlayerTurns
+import net.barnflix.proxic.deck.depot.callerId
 import net.barnflix.proxic.web.respondError
 
 // The routes of the exact look-ups.
@@ -16,8 +18,12 @@ import net.barnflix.proxic.web.respondError
 /** Largest pasted list read at once (a 100-card deck with a sideboard is ~120 lines). */
 private const val MAX_LIST_CHARS = 20_000
 
+/** Each line is looked up by itself. */
+private const val MAX_LIST_LINES = 600
+
 /** For any signed-in player: the gate over /api/cards has asked (DatabaseRoutes.kt). */
 fun Route.cardLookupRoutes(lookup: CardLookup) {
+    val turns = PlayerTurns(1)
     // The printings window.
     get("/cards/printings") {
         val name =
@@ -39,13 +45,14 @@ fun Route.cardLookupRoutes(lookup: CardLookup) {
                     "INVALID_REQUEST",
                     "That list could not be read.",
                 )
-        if (pasted.text.length > MAX_LIST_CHARS) {
+        if (pasted.text.length > MAX_LIST_CHARS || pasted.text.lines().size > MAX_LIST_LINES) {
             return@post call.respondError(
                 HttpStatusCode.PayloadTooLarge,
                 "LIST_TOO_LONG",
                 "That list is too long to read at once.",
             )
         }
-        call.respond(withContext(Dispatchers.IO) { lookup.read(pasted.text) })
+        val read = turns.inTurn(callerId()) { withContext(Dispatchers.IO) { lookup.read(pasted.text) } }
+        call.respond(read)
     }
 }

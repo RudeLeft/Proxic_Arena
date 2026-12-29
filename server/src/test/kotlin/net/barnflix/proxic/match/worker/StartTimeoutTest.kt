@@ -99,4 +99,15 @@ class StartTimeoutTest {
             listOf(WorkerSeat("Alice", 1, listOf(DeckEntry(60, "Mountain", null, null, "60 Mountain", 1)))),
         )
     }
+
+    @Test
+    fun `a match ended before its worker is there never gets one`() {
+        val config = config(ImpostorWorker.jar(scratch, greeting, listOf(started), 0))
+        val worker = MatchWorker(config, UUID.randomUUID(), startSilenceSeconds = 1)
+        workers += worker
+        worker.stop()
+        val seat = WorkerSeat("Alice", 1, listOf(DeckEntry(60, "Mountain", null, null, "60 Mountain", 1)))
+        assertEquals("MATCH_ENDED", assertIs<WorkerStart.Failed>(worker.start(listOf(seat))).code)
+        assertEquals(false, worker.spawned, "a worker nobody would ever stop")
+    }
 }

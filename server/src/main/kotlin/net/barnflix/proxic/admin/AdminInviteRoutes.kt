@@ -2,7 +2,6 @@ package net.barnflix.proxic.admin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -60,8 +59,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
     }
 
     post("/invites") {
-        val by = call.asAdmin(admin) ?: return@post
-        val body = runCatching { call.receive<InviteRequest>() }.getOrNull()
+        val (by, body) = call.adminBody<InviteRequest>(admin) ?: return@post
         val role = Role.entries.firstOrNull { it.name == body?.role }
         if (body == null || role == null) {
             return@post call.respondError(

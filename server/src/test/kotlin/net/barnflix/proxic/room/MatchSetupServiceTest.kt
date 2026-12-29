@@ -399,6 +399,40 @@ class MatchSetupServiceTest {
     }
 
     @Test
+    fun `a room has one check at a time, even when somebody changes ready meanwhile`() {
+        val room = readyRoom()
+        val checks = AtomicInteger()
+        val checking = CountDownLatch(2)
+        val finish = CountDownLatch(1)
+        val service =
+            setups(
+                DeckPreflight {
+                    checks.incrementAndGet()
+                    checking.countDown()
+                    check(finish.await(20, TimeUnit.SECONDS)) { "never let go" }
+                    DeckCheck(DeckVerdict.VALID, "")
+                },
+            )
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val start = { service.prepare(room.roomId, room.hostUserId) }
+            val first = pool.submit<PrepareResult>(start)
+            assertTrue(checking.await(20, TimeUnit.SECONDS), "both decks are being checked")
+            assertIs<RoomResult.Ok>(rooms().setReady(room.roomId, room.hostUserId, false))
+            assertIs<RoomResult.Ok>(rooms().setReady(room.roomId, room.hostUserId, true))
+            val again = pool.submit<PrepareResult>(start)
+            Thread.sleep(500) // the second is given time to begin a check of its own
+            assertEquals(2, checks.get(), "each pair of checks is over a gigabyte")
+            finish.countDown()
+            for (answer in listOf(first, again)) assertIs<PrepareResult.Refused>(answer.get(20, TimeUnit.SECONDS))
+            assertIs<PrepareResult.Prepared>(service.prepare(room.roomId, room.hostUserId), "the next Start works")
+        } finally {
+            finish.countDown()
+            pool.shutdownNow()
+        }
+    }
+
+    @Test
     fun `the same start sent again after the decks were checked is answered with its setup`() {
         val room = readyRoom()
         val service = setups()

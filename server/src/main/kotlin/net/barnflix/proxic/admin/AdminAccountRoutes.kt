@@ -2,7 +2,6 @@ package net.barnflix.proxic.admin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.AccountRefused
@@ -33,9 +32,9 @@ data class RoleRequest(
 )
 
 internal suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: AdminServices) {
-    val by = call.asAdmin(admin) ?: return
+    val (by, sent) = call.adminBody<CreateAccountRequest>(admin) ?: return
     val body =
-        runCatching { call.receive<CreateAccountRequest>() }.getOrNull()
+        sent
             ?: return call.respondError(
                 HttpStatusCode.BadRequest,
                 "INVALID_REQUEST",
@@ -66,11 +65,10 @@ internal suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: 
 }
 
 internal suspend fun io.ktor.server.routing.RoutingContext.changeStatus(admin: AdminServices) {
-    val by = call.asAdmin(admin) ?: return
+    val (by, sent) = call.adminBody<StatusRequest>(admin) ?: return
     val userId = call.userIdParam() ?: return
     val status =
-        runCatching { call.receive<StatusRequest>() }
-            .getOrNull()
+        sent
             ?.status
             ?.let { s -> AccountStatus.entries.firstOrNull { it.name == s } }
             ?: return call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Choose Active or Disabled.")
@@ -81,11 +79,10 @@ internal suspend fun io.ktor.server.routing.RoutingContext.changeStatus(admin: A
 }
 
 internal suspend fun io.ktor.server.routing.RoutingContext.changeRole(admin: AdminServices) {
-    val by = call.asAdmin(admin) ?: return
+    val (by, sent) = call.adminBody<RoleRequest>(admin) ?: return
     val userId = call.userIdParam() ?: return
     val role =
-        runCatching { call.receive<RoleRequest>() }
-            .getOrNull()
+        sent
             ?.role
             ?.let { r -> Role.entries.firstOrNull { it.name == r } }
             ?: return call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Choose Admin or Player.")

@@ -50,6 +50,8 @@ internal class MatchStarting(
             } else {
                 running = liveMatch(match, begun)
                 live[match.matchId] = running
+                // Ended before it was on the list, so nobody stopped it: it must not start now.
+                if (!records.starting(match.matchId)) running.worker.stop()
                 when (val result = running.worker.start(seats)) {
                     is WorkerStart.Running -> began(running, result, begun)
                     is WorkerStart.Failed -> failed(match, running, result)

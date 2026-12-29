@@ -243,6 +243,22 @@ class DeckAuthorizationTest {
         assertEquals(1, rows, "share rows")
     }
 
+    @Test
+    fun `sharing takes one database connection, never a second while it holds the first`() {
+        val mine = deck("Mono Red", owner)
+        val one =
+            com.zaxxer.hikari.HikariDataSource().apply {
+                dataSource = dataSource()
+                maximumPoolSize = 1
+                connectionTimeout = 2_000
+            }
+        one.use {
+            val sharing = DeckSharing(it, DeckAuthorization(it))
+            assertTrue(sharing.share(mine, owner, recipient) is ShareResult.Created)
+            assertTrue(sharing.share(mine, owner, recipient) is ShareResult.AlreadyShared)
+        }
+    }
+
     /** The third user is the one two-user tests miss. */
     @Test
     fun `a deck shared with one user stays invisible to a third`() {

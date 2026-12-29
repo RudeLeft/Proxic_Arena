@@ -28,7 +28,7 @@ fun CardLookup.read(text: String): ReadList =
                 line.isEmpty() || line.startsWith("#") -> {}
 
                 line.startsWith("//") -> {
-                    if (index == first) {
+                    if (index == first && line.length <= MAX_LINE) {
                         name = deckName(line)
                         format = c.deckFormat(line)
                     }
@@ -41,6 +41,11 @@ fun CardLookup.read(text: String): ReadList =
 
                 board == null -> {
                     skipped[skipped.lastIndex] = skipped.last().let { it.copy(lines = it.lines + 1) }
+                }
+
+                // No card is this long, and a pattern would read it for a long time.
+                line.length > MAX_LINE -> {
+                    notFound += MissingLine(index, line.take(MAX_LINE), 1, board!!)
                 }
 
                 else -> {
@@ -122,7 +127,11 @@ private const val FORMATS =
     "SELECT jsonb_object_keys(legalities) FROM " +
         "(SELECT legalities FROM card_printing WHERE $LIVE AND legalities <> '{}' LIMIT 1) one"
 
-private val LINE = Regex("""^\s*(\d+)\s*[xX]?\s+(.+?)\s*$""")
+/** The longest line read; the longest card name with its set and number is about half of it. */
+private const val MAX_LINE = 300
+
+/** "4 Bolt", "4x Bolt", "4 x Bolt", from a trimmed line. No two parts can share a space: that took for ever. */
+private val LINE = Regex("""^(\d++)(?:\s*+[xX])?\s++(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
 
 private val SIDE_HEADERS = setOf("sideboard", "side", "sb")
 

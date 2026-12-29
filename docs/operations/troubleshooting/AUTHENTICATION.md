@@ -274,6 +274,7 @@ requests.
 
 After 10 failed attempts for one email from one source within 15
 minutes, further attempts are refused for the rest of the window.
+The same goes for one source after 50 failed attempts over any emails.
 
 Wait it out, or restart the server — the counter is in memory, not in
 the database, so a restart clears it.

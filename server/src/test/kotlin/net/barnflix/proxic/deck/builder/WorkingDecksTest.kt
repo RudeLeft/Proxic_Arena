@@ -39,6 +39,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -693,5 +694,17 @@ class WorkingDecksTest {
             listOf("$name (${set.uppercase()} $number) has no picture: pick a printing that has one"),
             result.problems,
         )
+    }
+
+    @Test
+    fun `a player keeps 500 decks at most, each new one under the next free name`() {
+        sql(
+            "INSERT INTO working_deck (working_deck_id, owner_user_id, display_name) " +
+                "SELECT gen_random_uuid(), '$pat', 'New Deck' || CASE n WHEN 1 THEN '' ELSE ' ' || n END " +
+                "FROM generate_series(1, 499) n",
+        )
+        assertEquals("New Deck 500", decks.get(pat, decks.create(pat))!!.displayName)
+        assertFailsWith<TooManyDecks> { decks.create(pat) }
+        decks.create(rude) // another player's decks are not counted with them
     }
 }

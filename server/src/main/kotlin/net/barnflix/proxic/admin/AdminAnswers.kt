@@ -2,6 +2,7 @@ package net.barnflix.proxic.admin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.auth.signin.csrfOk
@@ -17,6 +18,17 @@ internal suspend fun ApplicationCall.asAdmin(admin: AdminServices): Principal? {
     val principal = requireAdmin(admin.sessions) ?: return null
     if (!csrfOk(admin.config)) return null
     return principal
+}
+
+/**
+ * The administrator and what they sent (null when it can't be read). Asked
+ * again once the body is in: sending it can be drawn out for minutes, and
+ * their rights may have been taken away meanwhile.
+ */
+internal suspend inline fun <reified T : Any> ApplicationCall.adminBody(admin: AdminServices): Pair<Principal, T?>? {
+    asAdmin(admin) ?: return null
+    val body = runCatching { receive<T>() }.getOrNull()
+    return asAdmin(admin)?.let { it to body }
 }
 
 internal suspend fun ApplicationCall.userIdParam(): UUID? =

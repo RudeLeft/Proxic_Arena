@@ -9,6 +9,7 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.deck.check.CheckTurns
 import net.barnflix.proxic.web.respondError
 
 // Preparing a match
@@ -74,7 +75,7 @@ fun Route.matchSetupRoutes(
 
         val answer =
             try {
-                setups.prepare(roomId, callerId(), expected)
+                CheckTurns.inTurn(callerId()) { setups.prepare(roomId, callerId(), expected) }
             } catch (failed: Exception) {
                 // A check that broke ends too: both pages kept "Checking decks" up.
                 withContext(NonCancellable) { checking?.let { announcer.roomChecking(it, false) } }

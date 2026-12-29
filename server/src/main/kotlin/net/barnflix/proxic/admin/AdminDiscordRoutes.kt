@@ -2,7 +2,6 @@ package net.barnflix.proxic.admin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
@@ -28,9 +27,9 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
     }
 
     put("/discord") {
-        val by = call.asAdmin(admin) ?: return@put
+        val (by, sent) = call.adminBody<DiscordSettingsInput>(admin) ?: return@put
         val input =
-            runCatching { call.receive<DiscordSettingsInput>() }.getOrNull()
+            sent
                 ?: return@put call.respondError(
                     HttpStatusCode.BadRequest,
                     "INVALID_REQUEST",

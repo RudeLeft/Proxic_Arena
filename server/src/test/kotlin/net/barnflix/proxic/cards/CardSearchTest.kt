@@ -356,6 +356,24 @@ class CardSearchTest {
         }
 
     @Test
+    fun `a pasted list made to be slow is read at once, and one of too many lines is refused`() =
+        withServer { database ->
+            loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
+            val pat = signIn("Pat")
+            val gap = " ".repeat(19_000)
+            for (line in listOf("1$gap", "1 a$gap[", "a$gap(b", "a" + "[".repeat(19_000), "// a$gap(b")) {
+                val began = System.nanoTime()
+                assertEquals(HttpStatusCode.OK, paste(pat, "$line\n4 Island").status)
+                val seconds = (System.nanoTime() - began) / 1e9
+                assertTrue(seconds < 3, "${line.take(5)}... took $seconds s")
+            }
+            assertEquals(HttpStatusCode.OK, paste(pat, "1 x\n".repeat(200)).status)
+            val long = paste(pat, "1 x\n".repeat(700))
+            assertEquals(HttpStatusCode.PayloadTooLarge, long.status)
+            assertTrue("LIST_TOO_LONG" in long.bodyAsText())
+        }
+
+    @Test
     fun `the exact look-ups find every printing of a name, and read a pasted list's lines as the Windows app does`() =
         withServer { database ->
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))

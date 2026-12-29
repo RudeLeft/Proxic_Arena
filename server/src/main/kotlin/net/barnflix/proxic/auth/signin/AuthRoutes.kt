@@ -132,14 +132,16 @@ fun Route.authRoutes(
             val email = SignInNames.normalize(body.email).take(Emails.MAX)
             val source = call.clientSource()
             throttle.begin(source, email)?.let { seconds ->
-                // A throttled attempt is its own event. It
-                // is the one that says somebody is TRYING.
-                call.application.log.authEvent(
-                    AuthEvent.LOGIN_THROTTLED,
-                    AuthResult.REFUSED,
-                    account = email,
-                )
-                signIns?.record(SignInKind.THROTTLED, email, source)
+                // A throttled attempt is its own event: it says somebody is
+                // TRYING. Once per limit, or the flood would fill the list.
+                if (throttle.firstRefusal(source, email)) {
+                    call.application.log.authEvent(
+                        AuthEvent.LOGIN_THROTTLED,
+                        AuthResult.REFUSED,
+                        account = email,
+                    )
+                    signIns?.record(SignInKind.THROTTLED, email, source)
+                }
                 return@post call.respondThrottled(seconds)
             }
 

@@ -234,7 +234,9 @@ Failures answer `403` with `BAD_ORIGIN` or `CSRF_FAILED`.
 In-process, keyed on `source + normalized email` (`LoginThrottle`):
 
 ```text
-10 failed attempts per 15 minutes
+10 failed attempts per 15 minutes, for one email from one source
+50 failed attempts per 15 minutes from one source, over every email
+300 sign-ins of any kind per 15 minutes from one source
 ```
 
 - A guess is counted before it is checked (`LoginThrottle.begin`), so guesses sent together count like guesses sent in turn. A success clears the
@@ -245,7 +247,11 @@ In-process, keyed on `source + normalized email` (`LoginThrottle`):
   keys of their own (a fixed name in place of the email).
 - Keyed on the pair, not on the email alone, so that one attacker cannot lock a legitimate user out by failing logins against their name from
   elsewhere.
+- An IPv6 source is its first half (/64): one home has all of them.
+- The first refusal by each limit is written to the log and the Admin page's sign-ins, not every one after it.
 - Expired entries are evicted rather than accumulating.
+- An account is signed in on at most 50 devices; past that the one unused longest is signed out (`SessionPolicy.MOST`).
+- A new email address ends the reset links sent to the old one (`EmailAddresses.set`).
 
 In-process is honest about what it is: this is one server, and the limit is a brake on guessing, not a distributed defence.
 

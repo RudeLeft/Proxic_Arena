@@ -16,6 +16,9 @@ import javax.sql.DataSource
 // query here names its owner, so another player can neither read, save nor
 // delete one.
 
+/** The player has [WorkingDecks.MOST] decks in the Deck Builder already. */
+class TooManyDecks : RuntimeException()
+
 class WorkingDecks(
     private val dataSource: DataSource,
     /** A deck's lines as Put in Deck Depot would keep them ([WorkingDeckCheck.kept]). */
@@ -220,12 +223,26 @@ class WorkingDecks(
         /** The most copies one line holds (a deck of basic lands is under 100). */
         const val MAX_QUANTITY = 250
 
+        /** The most working decks one player keeps, as many as the tabs hold. */
+        const val MOST = 500
+
+        private fun countOf(
+            c: Connection,
+            owner: UUID,
+        ): Int =
+            c.prepareStatement("SELECT count(*) FROM working_deck WHERE owner_user_id = ?").use { s ->
+                s.setObject(1, owner)
+                s.executeQuery().use { r -> if (r.next()) r.getInt(1) else 0 }
+            }
+
+        /** The caller holds the owner's lock ([DeckNames.lockOwner]). */
         internal fun insert(
             c: Connection,
             owner: UUID,
             head: WorkingHead,
             lines: List<WorkingLine>,
         ): UUID {
+            if (countOf(c, owner) >= MOST) throw TooManyDecks()
             val id = UUID.randomUUID()
             c
                 .prepareStatement(

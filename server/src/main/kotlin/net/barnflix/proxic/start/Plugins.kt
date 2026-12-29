@@ -14,6 +14,8 @@ import net.barnflix.proxic.Dependencies
 import net.barnflix.proxic.StartupStopped
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.deck.builder.TooManyDecks
+import net.barnflix.proxic.deck.builder.WorkingDecks
 import net.barnflix.proxic.match.worker.ForgeWorker
 import net.barnflix.proxic.web.BodySizeLimit
 import net.barnflix.proxic.web.ErrorWords
@@ -128,6 +130,13 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
     // One error shape, everywhere. A thrown exception must not
     // leak a stack trace to a client.
     install(StatusPages) {
+        exception<TooManyDecks> { call, _ ->
+            call.respondError(
+                HttpStatusCode.Conflict,
+                "TOO_MANY_DECKS",
+                "You have ${WorkingDecks.MOST} decks in the Deck Builder. Delete one first.",
+            )
+        }
         exception<Throwable> { call, cause ->
             // A body that passed its limit while a route read it
             // (BodySizeLimit) is the caller's 413, not the server's error.

@@ -22,6 +22,15 @@ private const val MAX_LOSS_REASON = 64
 internal class MatchRecords(
     internal val dataSource: DataSource,
 ) {
+    /** Whether the match is still waiting for its game to start. */
+    fun starting(matchId: UUID): Boolean =
+        dataSource.connection.use { connection ->
+            connection.prepareStatement("SELECT 1 FROM match WHERE match_id = ? AND status = 'LAUNCHING'").use {
+                it.setObject(1, matchId)
+                it.executeQuery().use { rows -> rows.next() }
+            }
+        }
+
     /**
      * Forge reached the running milestone. False: the match was ended
      * while it started, and stays ended.
