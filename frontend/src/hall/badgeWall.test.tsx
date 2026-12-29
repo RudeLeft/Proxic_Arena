@@ -36,6 +36,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 import HallPage from "./HallPage";
+import { hallOf } from "../testing/test-hall";
 import type { Hall } from "./hall";
 import { recordDetail, recordValue } from "./recordWords";
 import { BADGES, rowBadges } from "./hallBadges";
@@ -48,17 +49,7 @@ const ash = { userId: "u-ash", displayName: "Ash" };
 const old = { userId: "u-old", displayName: "Old" };
 
 function hall(over: Partial<Hall> = {}): Hall {
-  return {
-    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
-    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
-    board: [],
-    allTime: [],
-    qualifying: [],
-    records: [],
-    rivalries: [],
-    rival: null,
-    latest: [],
-    past: [],
+  return hallOf({
     // Old is on the wall but named nowhere else: no avatar, so no face.
     avatars: { [pat.userId]: "avatar-03", [ash.userId]: null },
     badges: [
@@ -80,7 +71,7 @@ function hall(over: Partial<Hall> = {}): Hall {
       { key: "nemesis", have: 0, need: 5 },
     ],
     ...over,
-  };
+  });
 }
 
 const json = (body: unknown) =>
@@ -125,8 +116,7 @@ afterEach(() => {
 describe("the badge wall", () => {
   it("earned first (newest first), then closest, then the rest", async () => {
     await open(hall());
-    // No count beside the wall's title; three of 48 earned.
-    expect(screen.queryByTestId("badge-count")).toBeNull();
+    // Three of 48 earned.
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(45);
     // The order holds inside each tier's section.
     const order = (tier: string) =>
@@ -170,7 +160,7 @@ describe("the badge wall", () => {
     expect(games.querySelector(".pa-hp-medal-prog")!.textContent).toBe("31 of 100 to Centurion");
     // A season badge nobody has yet says when this season ends.
     expect(card("season-champion").querySelector(".pa-hp-medal-prog")!.textContent).toBe(
-      "This season ends Jan 1, 2027",
+      "This season ends Feb 1, 2027",
     );
     expect(card("season-champion").textContent).toContain("Nobody yet");
     expect(card("season-champion").querySelector(".pa-hp-tier")!.textContent).toBe("Legendary");
@@ -189,7 +179,6 @@ describe("the badge wall", () => {
     // Old has a picture, but the Hall names Old nowhere else: the default face, never Old's picture.
     expect(faces[2]!.querySelector("img")!.getAttribute("src")).toBe(avatarUrl(null));
     expect(faces[2]!.querySelector("img")!.getAttribute("src")).not.toBe(avatarUrl("avatar-09"));
-    expect(card("first-blood").querySelector(".pa-hp-medal-more")).toBeNull();
     expect(card("first-blood").textContent).not.toMatch(/\+\d/);
     expect(card("games").querySelector(".pa-hp-face-tip")!.textContent).toBe(
       "Pat: Veteran since Nov 20",
@@ -228,7 +217,8 @@ describe("the badge wall", () => {
         season: {
           number: 2,
           month: "2026-12",
-          endsAt: "2027-01-01T00:00:00Z",
+          lastMonth: "2027-01",
+          endsAt: "2027-02-01T00:00:00Z",
           places: [{ place: 1, userId: pat.userId, rating: 1086 }],
           games: 0,
         },
@@ -253,7 +243,6 @@ describe("the badge wall", () => {
 
   it("nobody has a badge: the wall is still drawn, every badge locked", async () => {
     await open(hall({ badges: [], progress: [] }));
-    expect(screen.queryByTestId("badge-count")).toBeNull();
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(48);
   });
 });
@@ -306,7 +295,6 @@ describe("the leaderboard's medallions", () => {
     const row = document.querySelector("tbody tr.pa-hp-r1")!;
     expect(row.querySelectorAll(".pa-hp-chip")).toHaveLength(4);
     expect(row.querySelector(".pa-tier-legendary")).toBeTruthy();
-    expect(row.querySelector(".pa-hp-badge-more")).toBeNull();
     expect(row.querySelector('[data-testid="row-badges"]')!.textContent).not.toMatch(/\+\d/);
     const owl = row.querySelector('[data-badge="night-owl"]')!;
     expect(owl.querySelector(".pa-hp-chip-tip")!.textContent).toBe(

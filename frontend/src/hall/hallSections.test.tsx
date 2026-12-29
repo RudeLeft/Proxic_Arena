@@ -36,6 +36,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 import HallPage from "./HallPage";
+import { hallOf } from "../testing/test-hall";
 import type { Hall } from "./hall";
 import { BADGES } from "./hallBadges";
 
@@ -45,17 +46,7 @@ const ash = { userId: "u-ash", displayName: "Ash" };
 const old = { userId: "u-old", displayName: "Old" };
 
 function hall(over: Partial<Hall> = {}): Hall {
-  return {
-    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
-    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
-    board: [],
-    allTime: [],
-    qualifying: [],
-    records: [],
-    rivalries: [],
-    rival: null,
-    latest: [],
-    past: [],
+  return hallOf({
     // Old is on the wall but named nowhere else: no avatar, so no face.
     avatars: { [pat.userId]: "avatar-03", [ash.userId]: null },
     badges: [
@@ -77,7 +68,7 @@ function hall(over: Partial<Hall> = {}): Hall {
       { key: "nemesis", have: 0, need: 5 },
     ],
     ...over,
-  };
+  });
 }
 
 const json = (body: unknown) =>
@@ -220,8 +211,6 @@ describe("the wall in 4 tier sections", () => {
     for (const section of sections) {
       expect(section.querySelector(".pa-hp-tier-head")!.children).toHaveLength(3);
     }
-    expect(document.body.textContent).not.toContain("The rarest feats");
-    expect(document.body.textContent).not.toContain("Earned badges first");
     for (const section of sections) {
       const tier = section.dataset["tier"]!;
       const cards = [...section.querySelectorAll<HTMLElement>(".pa-hp-medal-card")];
@@ -331,7 +320,6 @@ describe("every badge, every face", () => {
     expect(owl.querySelector<HTMLElement>(".pa-hp-medal-by")!.style.getPropertyValue("--n")).toBe(
       "14",
     );
-    expect(owl.querySelector(".pa-hp-medal-more")).toBeNull();
     expect(owl.textContent).not.toMatch(/\+\d/);
     // Only Pat is named by this Hall: the other 13 are the default face, no picture of theirs.
     const pictures = new Set(

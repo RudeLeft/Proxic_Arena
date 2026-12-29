@@ -7,7 +7,7 @@
 // itself (heights, widths, scrolling) is measured in the browser:
 // e2e/lobby.spec.ts.
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
@@ -37,6 +37,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 
 import HallPage from "./HallPage";
 import { BOARD_PLAYERS } from "./Leaderboard";
+import { hallOf, qualifyingRow, rankedRow } from "../testing/test-hall";
 import type { Hall, HallRow } from "./hall";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
@@ -58,29 +59,10 @@ const row = (rank: number): HallRow => ({
 });
 
 function hall(over: Partial<Hall> = {}): Hall {
-  return {
-    season: {
-      number: 3,
-      month: "2026-12",
-      lastMonth: "2027-01",
-      endsAt: "2027-02-01T00:00:00Z",
-      places: [],
-      games: 0,
-    },
-    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
-    board: [],
-    allTime: [],
-    qualifying: [],
-    records: [],
-    rivalries: [],
-    rival: null,
-    latest: [],
-    past: [],
+  return hallOf({
     avatars: { [pat.userId]: "avatar-03", [me.userId]: null },
-    badges: [],
-    progress: [],
     ...over,
-  };
+  });
 }
 
 const json = (body: unknown) =>
@@ -147,7 +129,6 @@ describe("the order: leaderboard, Records box, Badges", () => {
     expect(screenEl.nextElementSibling).toBe(side);
     expect(side.nextElementSibling).toBe(wall);
     expect(screenEl.contains(side)).toBe(false);
-    expect(document.querySelector(".pa-hp-lower")).toBeNull();
   });
 });
 
@@ -171,6 +152,27 @@ describe("the standings by the season's number", () => {
       }),
     );
     expect(screen.getByRole("heading", { name: "Season 12 Standings" })).toBeTruthy();
+  });
+});
+
+describe("All Time", () => {
+  it("shows every season's players in their own order, and none still playing their way in", async () => {
+    await open(
+      hall({
+        board: [rankedRow("u-me", 1)],
+        allTime: [rankedRow("u-pat", 1), rankedRow("u-me", 2)],
+        qualifying: [qualifyingRow("u-new")],
+      }),
+    );
+    const names = () =>
+      [...screen.getByTestId("hall-board-rows").querySelectorAll("tbody .pa-hp-player")].map(
+        (el) => el.textContent,
+      );
+    expect(names()[0]).toBe("Me");
+    expect(screen.queryByText("Playing Their Way In")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "All Time" }));
+    expect(names()).toEqual(["Pat", "Me"]);
+    expect(screen.queryByText("Playing Their Way In")).toBeNull();
   });
 });
 

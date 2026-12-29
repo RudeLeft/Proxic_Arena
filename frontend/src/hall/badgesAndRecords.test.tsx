@@ -35,6 +35,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 import HallPage from "./HallPage";
+import { hallOf } from "../testing/test-hall";
 import type { Hall } from "./hall";
 import { recordDetail, recordValue } from "./recordWords";
 import { BADGES } from "./hallBadges";
@@ -58,22 +59,11 @@ const NEW = [
 ] as const;
 
 function hall(over: Partial<Hall> = {}): Hall {
-  return {
-    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
-    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
-    board: [],
-    allTime: [],
-    qualifying: [],
-    records: [],
-    rivalries: [],
-    rival: null,
-    latest: [],
-    past: [],
+  return hallOf({
     avatars: { [pat.userId]: "avatar-03", [ash.userId]: null },
     badges: [{ key: "haymaker", holders: [{ userId: ash.userId, at: "2026-12-12T21:00:00Z" }] }],
-    progress: [],
     ...over,
-  };
+  });
 }
 
 const json = (body: unknown) =>

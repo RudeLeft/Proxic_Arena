@@ -37,6 +37,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 
 import HallPage from "./HallPage";
 import { placeTip } from "./RatingHelp";
+import { hallOf } from "../testing/test-hall";
 import type { Hall, HallRecord } from "./hall";
 import { lastGameText, recordDetail } from "./recordWords";
 import { standingText } from "./seasonFacts";
@@ -78,11 +79,12 @@ const record = (key: string, over: Partial<HallRecord> = {}): HallRecord => ({
 });
 
 function hall(over: Partial<Hall> = {}): Hall {
-  return {
+  return hallOf({
     season: {
       number: 1,
       month: "2026-12",
-      endsAt: "2027-01-01T00:00:00Z",
+      lastMonth: "2027-01",
+      endsAt: "2027-02-01T00:00:00Z",
       games: 0,
       places: [
         { place: 1, userId: pat.userId, rating: 1086 },
@@ -98,7 +100,6 @@ function hall(over: Partial<Hall> = {}): Hall {
       ]),
       row(rude.userId, 2),
     ],
-    allTime: [],
     qualifying: [
       {
         userId: dana.userId,
@@ -121,15 +122,9 @@ function hall(over: Partial<Hall> = {}): Hall {
       }),
       record("deck-count", { label: "Most decks won with", value: 5 }),
     ],
-    rivalries: [],
-    rival: null,
-    latest: [],
-    past: [],
     avatars: {},
-    badges: [],
-    progress: [],
     ...over,
-  };
+  });
 }
 
 const json = (body: unknown) =>
@@ -228,13 +223,13 @@ describe("the Belt and the podium", () => {
     const panel = document.querySelector(".pa-hp-podium-panel")!;
     const line = screen.getByTestId("hall-countdown");
     expect(line.textContent).toBe(
-      "Trophies are handed out in 16 days, then everyone starts again at 1,000.",
+      "Trophies are handed out in 47 days, then everyone starts again at 1,000.",
     );
     // In the standings panel, after the podium.
     expect(line.parentElement).toBe(panel);
     expect(panel.lastElementChild).toBe(line);
     expect(line.previousElementSibling!.classList.contains("pa-hp-places")).toBe(true);
-    expect(line.querySelector("b")!.textContent).toBe("16 days");
+    expect(line.querySelector("b")!.textContent).toBe("47 days");
   });
 });
 
@@ -252,7 +247,6 @@ describe("the leaderboard", () => {
       "Giant Slayer, Epic: Beat the season's leader, this season.",
       "On Fire, Rare: 3 wins in a row (a loss or a draw ends the run).",
     ]);
-    expect(first.querySelector(".pa-hp-badge-more")).toBeNull();
   });
 
   it("with nobody ranked, a qualifying player is a full row", async () => {

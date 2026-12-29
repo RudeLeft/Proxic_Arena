@@ -10,5 +10,13 @@
   {
     "was": "expect .poll(async () => { const left = (await (await page.request.get(\"/api/rooms/current\")).json()) as { room: { roomId: string; } | null; }; return left.room === null; }, { timeout: 30000 }) .toBe(true)",
     "now": "match-helpers.ts clearEverything: the same wait for no room left, which now also asks the room to close each time round"
+  },
+  {
+    "was": "expect(page.locator(\".pa-hp-badge-more\")).toHaveCount(0)",
+    "now": "lobby.spec.ts: the check beside it that every ranked row draws every badge the server gives it; the page has had no such marker since every badge is shown"
+  },
+  {
+    "was": "expect(seen.fits, at).toBe(true)",
+    "now": "lobby.spec.ts: the same check, which now measures the leaderboard's foot at the supported height; before, it measured the page's frame, which is always one window tall"
   }
 ]

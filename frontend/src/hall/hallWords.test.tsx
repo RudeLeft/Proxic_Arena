@@ -41,6 +41,29 @@ const tab = (name: string) => fireEvent.click(screen.getByRole("button", { name 
 const words = (selector: string) =>
   [...document.querySelectorAll(selector)].map((el) => el.textContent.trim());
 
+it("Latest says who the Belt passed on to, and why", async () => {
+  await open(
+    hallOf({
+      latest: [
+        {
+          at: "2026-12-14T12:00:00Z",
+          kind: "belt",
+          players: [pat.userId, mike.userId],
+          turn: null,
+          change: null,
+          beltTaken: false,
+        },
+      ],
+    }),
+  );
+  tab("Latest");
+  const card = document.querySelector(".pa-hp-lt")!;
+  expect(card.querySelector("b")!.textContent).toBe("Pat took over the Belt");
+  expect(card.querySelector("small")!.textContent).toContain("ig mike hadn't played for 3 days");
+  // No game was won: no W or D, and no rating beside it.
+  expect(card.querySelector(".pa-hp-lt-change")).toBeNull();
+});
+
 beforeEach(() => {
   forgetKept();
   held.lobby = { ...EMPTY_LOBBY, players: [pat, mike] };

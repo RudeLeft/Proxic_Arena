@@ -222,7 +222,7 @@ class WorkingDeckPut(
             }
             if (depotCount(c, prepared.ownerUserId) >= WorkingDecks.MOST) {
                 val full = "You have ${WorkingDecks.MOST} decks in Deck Depot. Delete one first."
-                return@inTransaction PutResult.Refused("TOO_MANY_DECKS", full, listOf(full))
+                return@inTransaction PutResult.Refused("DECK_DEPOT_FULL", full, listOf(full))
             }
             saveDeck(c, prepared)
             if (working.icon != null) {
