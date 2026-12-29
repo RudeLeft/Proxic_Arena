@@ -4,6 +4,10 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.148.0 — 2026-12-28
+
+- **For whoever runs the server:** housekeeping only, with nothing to do and no setting changes. The database drops three indexes it never needed and adds two it did (a little faster; no data changed), an unused web library was removed, and the server now records in its log when someone is turned away from a deck that isn't theirs.
+
 ## 1.147.0 — 2026-12-28
 
 - **Saving a deck:** if the server can't accept a deck list, the Deck Builder now says so and keeps your last saved version, instead of quietly trying again and again.
