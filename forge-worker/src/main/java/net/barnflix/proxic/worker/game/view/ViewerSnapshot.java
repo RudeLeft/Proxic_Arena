@@ -564,7 +564,9 @@ public final class ViewerSnapshot {
             // The stack as cards: what it is, whose it is, and
             // where it came from, the name as this viewer may know it.
             if (source != null) {
-                entry.addProperty("source", "card:" + source.getId());
+                if (!PlayerMarks.faceDownNow(source)) {
+                    entry.addProperty("source", "card:" + source.getId());
+                }
                 entry.addProperty("name", CardNames.nameFor(source, viewing));
                 // The owner's choice: a card half (Stomp, Ice,
                 // a prepared spell) by the whole card's name, for its picture;
@@ -727,9 +729,7 @@ public final class ViewerSnapshot {
             }
             // Who did it and what they did, in this
             // reader's words, with only the cards this reader may know.
-            int readerSeat = seatOf.getOrDefault(viewer, 0);
             JsonObject action = causes.actions().reportReader.reportFor(viewer,
-                    id -> causes.revealedTo(readerSeat, id),
                     card -> CardFacts.describe(card, viewing, seatOf, true),
                     who -> seatOf.getOrDefault(who, 0));
             if (action != null) {

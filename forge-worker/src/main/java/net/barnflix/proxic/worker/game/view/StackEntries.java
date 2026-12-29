@@ -35,6 +35,8 @@ final class StackEntries {
         JsonObject entry = new JsonObject();
         entry.addProperty("id", "copying:" + sa.getId());
         Card source = sa.getHostCard();
+        boolean hidden = source != null && source.isFaceDown()
+                && !(source.getView().canBeShownTo(viewing) && source.getView().canFaceDownBeShownTo(viewing));
         if (source != null) {
             entry.addProperty("source", "card:" + source.getId());
             entry.addProperty("name", CardNames.nameFor(source, viewing));
@@ -49,19 +51,18 @@ final class StackEntries {
                     entry.addProperty("manaCost", printed.toString());
                 }
                 Player artOwner = copies.artOwner(game, source);
-                if (artOwner != null) {
+                if (artOwner != null && !hidden) {
                     entry.addProperty("artOwner", seatOf.getOrDefault(artOwner, 0));
                 }
                 // A copy carries the choices it copied.
-                SpellChoices.mark(entry, game, sa, source.isFaceDown()
-                        && !(source.getView().canBeShownTo(viewing) && source.getView().canFaceDownBeShownTo(viewing)));
+                SpellChoices.mark(entry, game, sa, hidden);
             }
         }
         Player by = sa.getActivatingPlayer();
         entry.addProperty("controller", by == null ? 0 : seatOf.getOrDefault(by, 0));
         entry.addProperty("kind", sa.isSpell() ? "spell" : sa.isTrigger() ? "trigger" : "ability");
         String said = sa.getStackDescription();
-        entry.addProperty("description", PlainWords.humanise(PlainWords.stackDescription(PlainWords.stackText(
+        entry.addProperty("description", hidden ? "Face-down spell" : PlainWords.humanise(PlainWords.stackDescription(PlainWords.stackText(
                 said == null || said.isBlank() ? String.valueOf(sa) : said),
                 sa.getHostCard() == null ? null : sa.getHostCard().getName())));
         entry.addProperty("copy", true);

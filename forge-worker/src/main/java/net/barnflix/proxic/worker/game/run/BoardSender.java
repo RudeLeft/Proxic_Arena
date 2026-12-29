@@ -182,6 +182,10 @@ public final class BoardSender {
         gameHost.movesWatch.toldStack = stackShown;
         // The creatures the game offers as blockers.
         com.google.gson.JsonArray blockerCandidates = CombatChoices.candidatesJson(current, gameHost.movesWatch.attackersDeclared && !gameHost.movesWatch.blocksDeclared);
+        // Blocks not sent yet change what may block: only the player choosing them is told that.
+        if (blockerCandidates.isEmpty() || current.getCombat() == null || current.getCombat().getAllBlockers().isEmpty()) {
+            candidatesBefore = blockerCandidates;
+        }
         // A lone block refused for menace since the last round: told once, to every board.
         com.google.gson.JsonArray blockRefused = BlockRefusals.drain(gameHost.questionFacts.blockRefusedNow);
         gameHost.movesWatch.sacrificing.clear();
@@ -283,9 +287,7 @@ public final class BoardSender {
             if (leftJson.size() > 0) {
                 snapshot.add("left", leftJson.deepCopy());
             }
-            if (blockerCandidates.size() > 0) {
-                snapshot.add("blockerCandidates", blockerCandidates.deepCopy());
-            }
+            addCandidates(snapshot, seat, blockerCandidates, blockRefused.size() > 0);
             if (blockRefused.size() > 0) {
                 snapshot.add("blockRefused", blockRefused.deepCopy());
             }
@@ -313,6 +315,7 @@ public final class BoardSender {
             WireIds.linkHand(snapshot, gameHost.seenCards.handWires(current, seat));
             HiddenIds.keepTableLinks(snapshot);
             HiddenIds.strip(snapshot, HiddenIds.hiddenZones(hiddenZones, seat));
+            gameHost.seenCards.wireIds.sentFromHidden(seat, SeenCards.topsShown(snapshot));
             // Last: every card by the number it goes by for this seat.
             gameHost.seenCards.wireIds.board(seat, snapshot);
             gameHost.seenCards.wireIds.shows(seat, gameHost.seenCards.openHands(current, seat));
@@ -336,11 +339,11 @@ public final class BoardSender {
             }
         }
         synchronized (publicBacklog) {
-            // Back in sight later, it is another card to whoever starts watching.
-            PlayLog.forgetIds(publicBacklog, outOfSight);
             if (publicLines != null) {
                 publicLines.forEach(publicBacklog::addLast);
             }
+            // Back in sight later, it is another card to whoever starts watching.
+            PlayLog.forgetIds(publicBacklog, outOfSight);
             while (publicBacklog.size() > PUBLIC_LOG_KEPT) {
                 publicBacklog.removeFirst();
             }
@@ -375,9 +378,7 @@ public final class BoardSender {
             if (leftJson.size() > 0) {
                 everyone.add("left", leftJson.deepCopy());
             }
-            if (blockerCandidates.size() > 0) {
-                everyone.add("blockerCandidates", blockerCandidates.deepCopy());
-            }
+            addCandidates(everyone, GameHost.PUBLIC_SEAT, blockerCandidates, blockRefused.size() > 0);
             if (blockRefused.size() > 0) {
                 everyone.add("blockRefused", blockRefused.deepCopy());
             }
@@ -429,6 +430,17 @@ public final class BoardSender {
         Timing.markAt("seat", start, "rev", revision, "seat", seat,
                 "view", viewed - start, "extras", added - viewed, "hide", hidden - added,
                 "send", Timing.now() - hidden);
+    }
+
+    /** What may block, as it stood before the first block of this declaration was picked. */
+    private volatile com.google.gson.JsonArray candidatesBefore = new com.google.gson.JsonArray();
+
+    /** The creatures that may block, for [seat]: as they stood before the picks, while another player is still picking. */
+    private void addCandidates(com.google.gson.JsonObject board, int seat, com.google.gson.JsonArray now, boolean refused) {
+        com.google.gson.JsonArray told = !refused && gameHost.blocksChosenElsewhere(seat) ? candidatesBefore : now;
+        if (!told.isEmpty()) {
+            board.add("blockerCandidates", told.deepCopy());
+        }
     }
 
     /**

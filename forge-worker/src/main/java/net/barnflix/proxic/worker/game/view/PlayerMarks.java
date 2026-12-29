@@ -101,6 +101,12 @@ final class PlayerMarks {
                 .count();
     }
 
+    /** [was], seen face up, is face down now: a link to it would say which card it is. */
+    static boolean faceDownNow(Card was) {
+        Card now = was.isFaceDown() ? null : was.getGame().findById(was.getId());
+        return now != null && now.isFaceDown();
+    }
+
     /** [player]'s floating mana by colour and source, or null when the pool is empty. */
     static JsonArray manaFrom(Player player) {
         forge.game.mana.ManaPool pool = player.getManaPool();
@@ -110,7 +116,8 @@ final class PlayerMarks {
         List<String[]> mana = new ArrayList<>();
         for (Mana each : pool) {
             Card source = each.getSourceCard();
-            mana.add(new String[] {letter(each.getColor()), source == null ? null : "card:" + source.getId()});
+            mana.add(new String[] {letter(each.getColor()), source == null || faceDownNow(source) ? null
+                    : "card:" + source.getId()});
         }
         JsonArray out = new JsonArray();
         for (Run r : runs(mana)) {
@@ -175,7 +182,9 @@ final class PlayerMarks {
                 entry.addProperty("seat", seatOf.getOrDefault(player, 0));
                 Card from = card.getEffectSource();
                 if (from != null && !from.isFaceDown() && from.getName() != null && !from.getName().isEmpty()) {
-                    entry.addProperty("from", "card:" + from.getId());
+                    if (!faceDownNow(from)) {
+                        entry.addProperty("from", "card:" + from.getId());
+                    }
                     entry.addProperty("name", from.getName());
                     entry.addProperty("owner", seatOf.getOrDefault(from.getOwner(), 0));
                     entry.addProperty("known", true);

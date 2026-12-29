@@ -72,6 +72,8 @@ public final class ActionReports {
          * (Mind Rot); otherwise the player who acted.
          */
         Player chooser;
+        /** The cards each seat was shown while its effect resolved. */
+        java.util.Map<Integer, java.util.Set<Integer>> shownTo = java.util.Map.of();
         /** The moved cards, by id, for their names. */
         final java.util.Map<Integer, Card> cards = new java.util.HashMap<>();
         /**
@@ -370,7 +372,7 @@ public final class ActionReports {
         turnReports.anteWaiting.clear();
         latest = null;
         reset();
-        turnReports.controlsFrom.clear();
+        turnReports.forgetGifts();
     }
 
     /**
@@ -558,7 +560,8 @@ public final class ActionReports {
             for (int[] one : report.split) {
                 String place = reportReader.whereIs(one[0]);
                 if (place != null && !"battlefield".equals(place)) {
-                    report.where.put(one[0], place);
+                    // Read after the effects since: what a shuffle mixed in is no longer known here.
+                    report.where.put(one[0], ReportReader.inLibrary(place) ? "library" : place);
                 }
             }
             tell(report);
@@ -600,15 +603,21 @@ public final class ActionReports {
     private volatile boolean revealedHere;
 
     /** Causes#revealed -- a reveal or a look, now. Counted only while the stack resolves. */
-    void revealedNow() {
+    void revealedNow(int seat, List<Integer> cardIds) {
         if (game.getStack().isResolving()) {
+            noteResolving();
             revealedHere = true;
+            shownHere.computeIfAbsent(seat, k -> new java.util.HashSet<>()).addAll(cardIds);
         }
     }
+
+    /** The cards each seat was shown while this effect resolved: its report may name them to it. */
+    private final java.util.Map<Integer, java.util.Set<Integer>> shownHere = new java.util.HashMap<>();
 
     void reset() {
         resolving = null;
         revealedHere = false;
+        shownHere.clear();
         moves.clear();
         shuffled.clear();
         mixed.clear();
@@ -649,6 +658,7 @@ public final class ActionReports {
             Report report = build(sa);
             // Each search another player controlled: its own words, once.
             for (Report each : turnReports.searchedFor(sa)) {
+                each.shownTo = new java.util.HashMap<>(shownHere);
                 tell(each);
             }
             // The owner's choice: no window for what the
@@ -676,6 +686,7 @@ public final class ActionReports {
                 report = told;
             }
             if (report != null) {
+                report.shownTo = new java.util.HashMap<>(shownHere);
                 tell(report);
             }
         } finally {
@@ -872,7 +883,9 @@ public final class ActionReports {
         for (Move move : mine) {
             // Put back together: each is "on top" (or "on the bottom", or
             // shuffled in), wherever in the pile, as the ability says.
-            String place = kind == Kind.PUT_BACK ? putBack : reportReader.whereIs(move.cardId(), mine);
+            String place = kind == Kind.PUT_BACK ? putBack
+                    : drawnAgain(move) ? shuffled.contains(move.owner()) ? "shuffled" : "library"
+                    : reportReader.whereIs(move.cardId(), mine);
             where.put(move.cardId(), place);
         }
         int drew = 0;
@@ -897,6 +910,13 @@ public final class ActionReports {
             }
         }
         return report;
+    }
+
+    /** Put into a library, and out of it again before the effect ended (Gaea's Blessing's own draw): nobody was shown that. */
+    private boolean drawnAgain(Move into) {
+        return into.to() == ZoneType.Library && moves.stream().skip(moves.indexOf(into) + 1L)
+                .anyMatch(later -> later.cardId() == into.cardId() && later.from() == ZoneType.Library
+                        && later.to() == ZoneType.Hand);
     }
 
     /** "Bob cycled Forgotten Cave and drew a card.": the cycled card, now in its graveyard. */

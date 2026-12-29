@@ -107,9 +107,11 @@ class SeatLinks(
         // counted; it still keeps the seat.
         stillOpen: Collection<String> = emptyList(),
     ): List<LinkEvent> {
-        val s = seats[seat] ?: return emptyList()
+        val s = seat(seat)
         stillOpen.filter { it != connectionId }.forEach { s.links.putIfAbsent(it, Link(clock() - RESUME_CAP_MS)) }
-        if (s.links.remove(connectionId) == null || s.links.isNotEmpty()) return emptyList()
+        // One never counted (its page went before it said its table was live) leaves the seat empty all the same.
+        s.links.remove(connectionId)
+        if (s.links.isNotEmpty()) return emptyList()
         // Back for good, and gone again while the game waited for the other seat: a new drop.
         s.steadySince?.let(s::endDrop)
         // A flap: dropped again before the game went on keeps the first drop's time.

@@ -81,6 +81,8 @@ public final class PlayLog {
         Integer unsettled;
         /** It went from a hand to exile: named only while exile shows it (hideTurnedDown). */
         boolean outOfHandIntoExile;
+        /** It went from a library to exile: named unless it lay there face down. */
+        boolean outOfLibraryIntoExile;
         Integer unsettledSeat;
         /** A life loss that a damage event may yet explain (seat, amount). */
         int lossSeat;
@@ -106,6 +108,8 @@ public final class PlayLog {
     private final Map<Integer, Integer> numbered = new HashMap<>();
     /** Cards public where they are now, as every seat may name them. */
     final Map<Integer, JsonObject> publicNames = new HashMap<>();
+    /** Cards that left exile face down since the last flush. */
+    final Set<Integer> leftFaceDown = new HashSet<>();
     final Set<Integer> sacrificing = new HashSet<>();
     /** The card Forge is destroying (forge-2.0.16 no longer marks it). */
     final DestroyWatch destroying = new DestroyWatch();
@@ -533,6 +537,7 @@ public final class PlayLog {
         // And the public log, for spectators.
         seats.add(PUBLIC_SEAT);
         hideTurnedDown();
+        leftFaceDown.clear();
         out.putAll(lines(pending, seats, revision, numbered));
         pending.clear();
         return out;
@@ -575,7 +580,9 @@ public final class PlayLog {
                     // them face down and puts them on the library, all within
                     // one round: they are face up again by now, where nobody
                     // sees them, and nobody was shown one.
-                    boolean gone = fact.outOfHandIntoExile && card != null && (card.getZone() == null
+                    // Beseech the Mirror does the same from the library, on the way to the hand.
+                    boolean wasDown = fact.outOfLibraryIntoExile && card != null && leftFaceDown.contains(card.getId());
+                    boolean gone = (fact.outOfHandIntoExile || wasDown) && card != null && (card.getZone() == null
                             || !MoveLines.PUBLIC_ZONES.contains(Moves.zoneName(card.getZone().getZoneType())));
                     if (card == null || (!card.isFaceDown() && !gone)) {
                         continue;

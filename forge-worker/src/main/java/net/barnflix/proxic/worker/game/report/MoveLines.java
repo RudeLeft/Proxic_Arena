@@ -37,6 +37,9 @@ public final class MoveLines {
         // face down AFTER exiling it (Bottled Cloister, Necropotence), so the
         // name kept as it arrived was never public there (HID-001).
         JsonObject wasPublic = PUBLIC_ZONES.contains(from) && !view.isFaceDown() ? log.publicNames.get(id) : null;
+        if ("exile".equals(from) && view.isFaceDown()) {
+            log.leftFaceDown.add(id);
+        }
         PlayLog.Fact fact = log.fact("move");
         for (Player viewer : log.readers()) {
             JsonObject now = log.cardFor(card, view, viewer);
@@ -180,6 +183,7 @@ public final class MoveLines {
                             " was put onto the battlefield from ", " were put onto the battlefield from ", owner,
                             "'s library");
             case "library-exile" -> {
+                fact.outOfLibraryIntoExile = true;
                 fact.key = "libex:" + owner + (actor == null ? "" : ":" + actor);
                 fact.phrase = actor != null
                         ? (s, items) -> leadFrom(actor, " exiled ", items, " from ", owner, "'s library")

@@ -162,7 +162,8 @@ public final class States {
                 if (colours.size() > 0) {
                     out.add("chosenColors", colours);
                 }
-                String type = card.getChosenType();
+                // The view's: a type chosen in secret (A Killer Among Us) is not on it until it is revealed.
+                String type = card.getView().getChosenType();
                 if (type != null && !type.isBlank()) {
                     out.addProperty("chosenType", type);
                 }

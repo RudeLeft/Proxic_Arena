@@ -72,6 +72,12 @@ public final class Causes {
         final java.util.List<Integer> cards;
         /** Where each card went, fixed once the revealing effect finished. */
         java.util.Map<Integer, String> settled;
+        /**
+         * Where each card was as it was shown, for a reveal no effect made (a
+         * cost): what an effect after it does with the card in secret is not
+         * this seat's to know. Null while an effect resolves: it settles it.
+         */
+        java.util.Map<Integer, String> shownIn;
         /** Each card's face as this seat was first shown it. */
         java.util.Map<Integer, JsonObject> faces;
 
@@ -128,15 +134,6 @@ public final class Causes {
 
     public ActionReports actions() {
         return actions;
-    }
-
-    /** Forge showed this seat this card in its latest reveal. */
-    public boolean revealedTo(int seat, int cardId) {
-        Reveal reveal = reveals.get(seat);
-        // A reveal now stays on screen past its turn; what it lets a
-        // report name is still only this turn's (as when it was cleared then).
-        return reveal != null && reveal.cards.contains(cardId)
-                && (reveal.turn == game.getPhaseHandler().getTurn() || reveal.turn == 0);
     }
 
     /** Forge's events, as it fires them (on the game thread). */
@@ -617,12 +614,16 @@ public final class Causes {
         }
         // (test 3) a card shown while an effect resolves:
         // that effect's report window carries a hidden fact and stays.
-        actions.revealedNow();
+        actions.revealedNow(seat, cardIds);
         String by = resolvingName();
         // "Revealed by Goblin Ringleader".
         String title = told != null ? told.said() : by != null ? revealedBy(by) : forgeWords;
-        reveals.put(seat, new Reveal(revealKeys.incrementAndGet(), title, java.util.List.copyOf(cardIds), told,
-                game.getPhaseHandler().getTurn(), own));
+        Reveal reveal = new Reveal(revealKeys.incrementAndGet(), title, java.util.List.copyOf(cardIds), told,
+                game.getPhaseHandler().getTurn(), own);
+        if (!game.getStack().isResolving()) {
+            reveal.shownIn = placesOf(reveal);
+        }
+        reveals.put(seat, reveal);
     }
 
     /**
@@ -684,13 +685,22 @@ public final class Causes {
     private void settleEach() {
         for (Reveal reveal : reveals.values()) {
             if (reveal.settled == null) {
-                java.util.Map<Integer, String> where = new java.util.HashMap<>();
-                for (int id : reveal.cards) {
-                    where.put(id, whereIs(id, reveal.cards));
+                java.util.Map<Integer, String> where = placesOf(reveal);
+                if (reveal.shownIn != null) {
+                    where.replaceAll((id, now) -> ReportReader.publicZone(now) && !game.findById(id).isFaceDown() ? now
+                            : reveal.shownIn.get(id));
                 }
                 reveal.settled = where;
             }
         }
+    }
+
+    private java.util.Map<Integer, String> placesOf(Reveal reveal) {
+        java.util.Map<Integer, String> where = new java.util.HashMap<>();
+        for (int id : reveal.cards) {
+            where.put(id, whereIs(id, reveal.cards));
+        }
+        return where;
     }
 
     /**

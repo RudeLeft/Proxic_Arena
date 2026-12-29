@@ -184,8 +184,8 @@ class SideboardTest {
         Card lurrus = put(alice, "Lurrus of the Dream-Den", ZoneType.Command);
         assertTrue(CardFacts.isCompanion(lurrus));
         reports.turnReports.releaseAnte();
-        JsonObject forBob = reports.reportReader.reportFor(bob, id -> false, SideboardTest::named, p -> p == alice ? 1 : 2);
-        JsonObject forAlice = reports.reportReader.reportFor(alice, id -> false, SideboardTest::named, p -> p == alice ? 1 : 2);
+        JsonObject forBob = reports.reportReader.reportFor(bob, SideboardTest::named, p -> p == alice ? 1 : 2);
+        JsonObject forAlice = reports.reportReader.reportFor(alice, SideboardTest::named, p -> p == alice ? 1 : 2);
         assertNotNull(forBob, "Bob is told");
         assertEquals("Alice's companion is Lurrus of the Dream-Den.", forBob.get("said").getAsString());
         JsonObject card = forBob.getAsJsonArray("cards").get(0).getAsJsonObject();
@@ -203,7 +203,7 @@ class SideboardTest {
         ActionReports reports = new ActionReports(game, new AtomicLong());
         put(alice, "Lurrus of the Dream-Den", ZoneType.Sideboard);
         reports.turnReports.releaseAnte();
-        JsonObject forAlice = reports.reportReader.reportFor(alice, id -> true, SideboardTest::named, p -> p == alice ? 1 : 2);
+        JsonObject forAlice = reports.reportReader.reportFor(alice, SideboardTest::named, p -> p == alice ? 1 : 2);
         assertTrue(forAlice == null || !forAlice.toString().contains("no sideboard"), String.valueOf(forAlice));
     }
 }

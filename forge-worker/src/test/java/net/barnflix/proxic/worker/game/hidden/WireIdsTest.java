@@ -125,4 +125,26 @@ class WireIdsTest {
         assertEquals("card:" + WireIds.FIRST,
                 board.getAsJsonArray("battlefield").get(0).getAsJsonObject().get("id").getAsString());
     }
+
+    @Test
+    void aLibraryCardTheySawIsAnotherNumberOnceDrawnAndPlayed() {
+        // A top card shown (Future Sight), or one named in a search, went out by the game's own number.
+        wires.sentFromHidden(1, WireIds.cardsIn("{\"libraryTop\":[{\"id\":\"card:61\"}]}"));
+        wires.moved(61, "library", 2, "hand", 2, AT);
+        wires.moved(61, "hand", 2, "stack", null, AT);
+        wires.settle((viewer, card) -> true, List.of());
+        assertEquals("card:" + WireIds.FIRST, wires.name(1, "card:61"));
+        assertEquals("card:61", wires.name(0, "card:61"), "nobody else was shown it");
+    }
+
+    @Test
+    void aSentenceWithAPlayersNameInItIsLeftAlone() {
+        faceDown();
+        JsonObject board = obj("{\"action\":{\"said\":\"card:61 countered your spell.\"},"
+                + "\"battlefield\":[{\"id\":\"card:61\"}]}");
+        wires.board(1, board);
+        assertEquals("card:61 countered your spell.", board.getAsJsonObject("action").get("said").getAsString());
+        assertEquals("card:" + WireIds.FIRST,
+                board.getAsJsonArray("battlefield").get(0).getAsJsonObject().get("id").getAsString());
+    }
 }

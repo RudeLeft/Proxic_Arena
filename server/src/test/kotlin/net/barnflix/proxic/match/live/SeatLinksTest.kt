@@ -51,7 +51,6 @@ class SeatLinksTest {
         val links = links()
         assertFalse(links.paused)
         links.opened(1, "a")
-        assertEquals(emptyList(), links.closed(2, "never"), "seat 2 never connected")
         val events = links.closed(1, "a")
         assertTrue(links.paused)
         assertEquals(listOf<LinkEvent>(LinkEvent.Dropped(1, now, now + away)), events)
@@ -439,6 +438,14 @@ class SeatLinksTest {
         assertEquals(emptyList(), links.closed(2, "registered", stillOpen = listOf("early")))
         assertFalse(links.paused)
         assertTrue(links.closed(2, "early").single() is LinkEvent.Dropped)
+    }
+
+    @Test
+    fun `the seat's only connection, opened before the match was live, drops it as it goes`() {
+        val links = links()
+        // It never said its table was live: its page went first.
+        assertTrue(links.closed(2, "early").single() is LinkEvent.Dropped)
+        assertTrue(links.paused)
     }
 
     /** One page's connection, reading what it is sent. */

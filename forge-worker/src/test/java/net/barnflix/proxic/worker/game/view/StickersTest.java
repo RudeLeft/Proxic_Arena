@@ -305,8 +305,8 @@ class StickersTest {
             o.addProperty("known", true);
             return o;
         };
-        JsonObject forBob = reports.reportReader.reportFor(bob, id -> true, shown, p -> p == alice ? 1 : 2);
-        JsonObject forAlice = reports.reportReader.reportFor(alice, id -> true, shown, p -> p == alice ? 1 : 2);
+        JsonObject forBob = reports.reportReader.reportFor(bob, shown, p -> p == alice ? 1 : 2);
+        JsonObject forAlice = reports.reportReader.reportFor(alice, shown, p -> p == alice ? 1 : 2);
         assertNotNull(forBob, "Bob gets the report");
         assertEquals("Alice put a size sticker on Aerialephant. It's now 5/4.", forBob.get("said").getAsString());
         assertEquals(1, forBob.getAsJsonArray("cards").size(), "with the card's picture");
@@ -316,7 +316,7 @@ class StickersTest {
         Card hidden = onBattlefield(alice, "Grizzly Bears");
         assertTrue(hidden.turnFaceDown(true));
         reports.stickerPut(alice, hidden, "Alice put an art sticker on a face-down permanent.");
-        JsonObject again = reports.reportReader.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject again = reports.reportReader.reportFor(bob, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertFalse(again.toString().contains("Grizzly"), "never named: " + again);
         // A mutated permanent's cards are other cards' ids: never in a report card.
         JsonObject merged = com.google.gson.JsonParser.parseString(

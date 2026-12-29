@@ -400,4 +400,31 @@ class CardStatesTest {
                 Attacks.attackRefused(new String[] {"Akoum Firebird", "must"}));
         assertEquals(Attacks.ATTACK_REFUSED, Attacks.attackRefused(null));
     }
+
+    /** A Killer Among Us: a creature type chosen in secret is told to nobody until the card says it is revealed. */
+    @Test
+    void aTypeChosenInSecretIsNotSaidUntilItIsRevealed() {
+        newGame();
+        Card killer = onBattlefield(alice, "A Killer Among Us");
+        killer.setSecretChosenType("Goblin");
+        assertFalse(String.valueOf(states(killer)).contains("Goblin"), String.valueOf(states(killer)));
+        killer.revealChosenType();
+        assertTrue(String.valueOf(states(killer)).contains("Goblin"), String.valueOf(states(killer)));
+    }
+
+    /** A creature mutated onto while face down: only its controller is told what lies under the pile. */
+    @Test
+    void aFaceDownCardUnderAMutatedPileIsNamedToItsControllerOnly() {
+        newGame();
+        Card pile = onBattlefield(alice, "Gemrazer");
+        Card under = onBattlefield(alice, "Serra Angel");
+        under.turnFaceDown(true);
+        pile.addMergedCard(pile);
+        pile.addMergedCard(under);
+        String bobs = CardFacts.describeShown(pile, bob.getView(), seats).getAsJsonArray("merged").toString();
+        assertFalse(bobs.contains("Serra"), bobs);
+        assertTrue(bobs.contains("Gemrazer"), bobs);
+        String alices = CardFacts.describeShown(pile, alice.getView(), seats).getAsJsonArray("merged").toString();
+        assertTrue(alices.contains("Serra Angel"), alices);
+    }
 }

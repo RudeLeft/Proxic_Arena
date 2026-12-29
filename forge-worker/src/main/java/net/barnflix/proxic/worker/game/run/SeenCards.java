@@ -211,6 +211,11 @@ public final class SeenCards {
         return out;
     }
 
+    /** The library cards [board] shows [seat] (LibraryTops), by the game's own ids. */
+    static java.util.Set<Integer> topsShown(com.google.gson.JsonObject board) {
+        return board.has("libraryTop") ? WireIds.cardsIn(board.get("libraryTop").toString()) : java.util.Set.of();
+    }
+
     /** The cards of other players' hands [seat] still sees for certain, and the numbers they go by. */
     java.util.Map<Integer, Integer> handWires(Game current, int seat) {
         java.util.Map<Integer, Integer> out = new java.util.HashMap<>();
@@ -239,17 +244,27 @@ public final class SeenCards {
         settleSeen();
         Player viewer = playerAt(gameHost.boardSender.seatsByPlayer(current), seat);
         java.util.Map<Integer, Integer> inHand = handWires(current, seat);
+        java.util.Set<Integer> named = null;
         for (Player other : current.getRegisteredPlayers()) {
             if (viewer == null || other == viewer) {
                 continue;
             }
-            String text = null;
+            named = named == null ? WireIds.cardsIn(ask.toString()) : named;
+            // A look into their library (or sideboard) sends the game's own ids.
+            java.util.Set<Integer> looked = new java.util.HashSet<>();
+            for (forge.game.zone.ZoneType zone : java.util.List.of(forge.game.zone.ZoneType.Library, forge.game.zone.ZoneType.Sideboard)) {
+                for (forge.game.card.Card card : other.getCardsIn(zone)) {
+                    if (named.contains(card.getId())) {
+                        looked.add(card.getId());
+                    }
+                }
+            }
+            wireIds.sentFromHidden(seat, looked);
             for (forge.game.card.Card card : other.getCardsIn(forge.game.zone.ZoneType.Hand)) {
                 if (inHand.containsKey(card.getId()) || ViewerSnapshot.maySee(card, viewer.getView())) {
                     continue;
                 }
-                text = text == null ? ask.toString() : text;
-                if (java.util.regex.Pattern.compile("card:" + card.getId() + "(?!\\d)").matcher(text).find()) {
+                if (named.contains(card.getId())) {
                     wireIds.inQuestion(seat, card.getId());
                 }
             }

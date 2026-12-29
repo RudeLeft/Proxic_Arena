@@ -391,7 +391,10 @@ public final class GameHost {
                 : paidFor.isTrigger() ? "trigger"
                 : paidFor.isSpell() ? "spell"
                 : "ability";
-        boolean hidden = beingCast || (card != null && card.isFaceDown());
+        // An ability used from the hand (cycling) can still be taken back: its cost would tell the card.
+        forge.game.card.Card now = card == null || game == null ? null : game.findById(card.getId());
+        boolean inHand = now != null && now.isInZone(forge.game.zone.ZoneType.Hand);
+        boolean hidden = beingCast || inHand || (card != null && card.isFaceDown());
         String forId = card == null ? null : "card:" + card.getId();
         if (back > 0) {
             payments.takenBack(seat, payment, forId, kind, hidden, owing, back);
@@ -886,6 +889,12 @@ public final class GameHost {
     /** The declaration is done (accepted, or the question ended): everyone sees it. */
     public void declared() {
         declaring = null;
+    }
+
+    /** Whether blocks are being chosen now, by another seat than [seat]. */
+    boolean blocksChosenElsewhere(int seat) {
+        PrivateCombat.Declaring now = declaring;
+        return now != null && now.blocks() && now.seat() != seat;
     }
 
     /**

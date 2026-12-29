@@ -183,4 +183,51 @@ class FaceDownReturnTest {
         assertTrue(ReportReader.returnedInSight(ZoneType.Exile, false));
         assertTrue(ReportReader.returnedInSight(ZoneType.Graveyard, false));
     }
+
+    /** Beseech the Mirror: out of the library into exile, face down there, and into the hand, all in one effect. */
+    @Test
+    void theLogNeverNamesACardThatPassedFaceDownFromTheLibraryToTheHand() {
+        newGame();
+        String bobs = String.valueOf(throughExile(true).get(2));
+        assertFalse(bobs.contains("Grizzly Bears"), "Bob's log names it: " + bobs);
+        newGame();
+        bobs = String.valueOf(throughExile(false).get(2));
+        assertTrue(bobs.contains("Grizzly Bears"), "face up in exile it was public: " + bobs);
+    }
+
+    private Map<Integer, JsonArray> throughExile(boolean faceDown) {
+        Card bears = inHand("Grizzly Bears");
+        Card top = game.getAction().moveTo(alice.getZone(ZoneType.Library), bears, null, null);
+        log.flush(1);
+        Card exiled = game.getAction().moveTo(ZoneType.Exile, top, null, null);
+        if (faceDown) {
+            exiled.turnFaceDown(true);
+        }
+        game.getAction().moveTo(alice.getZone(ZoneType.Hand), exiled, null, null);
+        return log.flush(2);
+    }
+
+    /** A card revealed as a cost, then hidden away by a later effect: the one who saw it is not told where it went. */
+    @Test
+    void aRevealNoEffectMadeNeverSaysWhereALaterOnePutTheCard() {
+        newGame();
+        Causes causes = new Causes(game);
+        game.subscribeToEvents(causes.new Listener());
+        Card bears = inHand("Grizzly Bears");
+        causes.revealed(2, List.of(bears.getId()), "Alice revealed", null, false);
+        game.getAction().moveTo(alice.getZone(ZoneType.Library), bears, null, null);
+        game.fireEvent(new forge.game.event.GameEventTurnBegan(alice.getView(), 2));
+        String told = String.valueOf(causes.revealFor(2, card -> new com.google.gson.JsonObject()));
+        assertFalse(told.contains("\"top\"") || told.contains("\"bottom\"") || told.contains("\"library\""), told);
+    }
+
+    /** The game restarted: an extra turn given in the old game is not told in the new one. */
+    @Test
+    void aRestartForgetsTheExtraTurnsOfTheOldGame() {
+        newGame();
+        ActionReports reports = new ActionReports(game, new java.util.concurrent.atomic.AtomicLong());
+        reports.turnReports.extraTurnsFrom.computeIfAbsent(alice, p -> new java.util.ArrayDeque<>());
+        reports.forgetAll();
+        assertTrue(reports.turnReports.extraTurnsFrom.isEmpty());
+    }
 }

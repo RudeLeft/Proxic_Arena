@@ -206,13 +206,13 @@ class FoundNothingTest {
         ActionReports reports = new ActionReports(game, new AtomicLong());
         Card wish = put(alice, "Burning Wish", ZoneType.Exile);
         reports.foundNothing(alice, wish, ReportWords.foundNothingWords("Burning Wish"));
-        JsonObject forAlice = reports.reportReader.reportFor(alice, id -> true, c -> {
+        JsonObject forAlice = reports.reportReader.reportFor(alice, c -> {
             JsonObject o = new JsonObject();
             o.addProperty("name", c.getName());
             o.addProperty("known", true);
             return o;
         }, p -> p == alice ? 1 : 2);
-        JsonObject forBob = reports.reportReader.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject forBob = reports.reportReader.reportFor(bob, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertNotNull(forAlice, "Alice gets the report");
         assertEquals("Burning Wish found nothing: this deck has no sideboard.", forAlice.get("said").getAsString());
         assertEquals("Burning Wish", forAlice.get("source").getAsString());
@@ -232,8 +232,8 @@ class FoundNothingTest {
         put(alice, "Lurrus of the Dream-Den", ZoneType.Library);
         put(bob, "Grizzly Bears", ZoneType.Library);
         reports.turnReports.releaseAnte();
-        JsonObject forAlice = reports.reportReader.reportFor(alice, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
-        JsonObject forBob = reports.reportReader.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject forAlice = reports.reportReader.reportFor(alice, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject forBob = reports.reportReader.reportFor(bob, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertNotNull(forAlice);
         assertEquals("Lurrus of the Dream-Den can't be your companion: this deck has no sideboard.",
                 forAlice.get("said").getAsString());
@@ -245,7 +245,7 @@ class FoundNothingTest {
         assertTrue(forBob == null || !forBob.toString().contains("companion"), "Bob is told nothing: " + forBob);
         int before = forAlice.toString().length();
         reports.turnReports.releaseAnte();
-        JsonObject again = reports.reportReader.reportFor(alice, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject again = reports.reportReader.reportFor(alice, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertEquals(before, again.toString().length(), "told once a game, not each snapshot");
     }
 }

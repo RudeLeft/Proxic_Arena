@@ -122,6 +122,23 @@ public final class WireIds {
         sent.get(viewer).addAll(cards);
     }
 
+    /** [viewer] was sent these cards by the game's own ids while they lay in a library (a top card seen, a search). */
+    public synchronized void sentFromHidden(int viewer, Set<Integer> cards) {
+        sent.get(viewer).addAll(cards);
+    }
+
+    /** Every card [frame] names. */
+    public static Set<Integer> cardsIn(String frame) {
+        Set<Integer> out = new HashSet<>();
+        Matcher m = CARD.matcher(frame);
+        while (m.find()) {
+            if (m.group(1).length() < 10) {
+                out.add(Integer.parseInt(m.group(1)));
+            }
+        }
+        return out;
+    }
+
     /**
      * The cards that came into sight since the last frame, numbered: [known]
      * (viewer, card) says whether that viewer may know what it is now, [left]
@@ -339,8 +356,8 @@ public final class WireIds {
             }
             for (String key : new ArrayList<>(object.keySet())) {
                 JsonElement value = object.get(key);
-                if ("name".equals(key) && isText(value)) {
-                    continue; // a player may be called "card:48": a name is never an id
+                if (isText(value) && ("name".equals(key) || isSentence(key, value.getAsString()))) {
+                    continue; // a player may be called "card:48": a name, or a sentence with it, is never an id
                 }
                 if (isText(value)) {
                     String said = value.getAsString();
@@ -356,6 +373,11 @@ public final class WireIds {
                 }
             }
         }
+    }
+
+    /** Words for a player, not an id: an id has no spaces, but an action's may hold a card's name. */
+    private static boolean isSentence(String key, String said) {
+        return said.indexOf(' ') >= 0 && !"actionId".equals(key) && !"id".equals(key) && !"description".equals(key);
     }
 
     private static boolean isText(JsonElement value) {

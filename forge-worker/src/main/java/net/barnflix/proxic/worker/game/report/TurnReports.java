@@ -102,6 +102,18 @@ public final class TurnReports {
      */
     record Gift(Card card, Player by) {}
 
+    /** The game restarted: nothing given in the old one is left. */
+    void forgetGifts() {
+        controlsFrom.clear();
+        extraTurnsFrom.clear();
+        extraCombatsFrom.clear();
+    }
+
+    /** [place], where everyone sees it: the report names the card, so a hand or a library is not said. */
+    private static String inSight(String place) {
+        return ReportReader.publicZone(place) ? place : null;
+    }
+
     /**
      * The turn that just began is an extra one (Forge's
      * Player#isExtraTurn, set as it began): "Extra turn: this is Alice's turn
@@ -122,7 +134,7 @@ public final class TurnReports {
             Card card = now != null ? now : host;
             ZoneType zone = card.getZone() == null ? ZoneType.Graveyard : card.getZone().getZoneType();
             shown.add(new ActionReports.Move(card.getId(), card.getOwner(), ZoneType.Stack, zone, card.isFaceDown()));
-            where.put(card.getId(), reports.reportReader.whereIs(card.getId()));
+            where.put(card.getId(), inSight(reports.reportReader.whereIs(card.getId())));
             host = card;
         }
         ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), active, host == null ? "" : host.getName(),
@@ -182,7 +194,7 @@ public final class TurnReports {
             Card card = now != null ? now : host;
             ZoneType zone = card.getZone() == null ? ZoneType.Graveyard : card.getZone().getZoneType();
             shown.add(new ActionReports.Move(card.getId(), card.getOwner(), ZoneType.Stack, zone, card.isFaceDown()));
-            where.put(card.getId(), reports.reportReader.whereIs(card.getId()));
+            where.put(card.getId(), inSight(reports.reportReader.whereIs(card.getId())));
             host = card;
         }
         ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), active, host == null ? "" : host.getName(),

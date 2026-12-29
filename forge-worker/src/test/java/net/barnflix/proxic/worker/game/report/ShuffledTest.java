@@ -145,7 +145,7 @@ class ShuffledTest {
         game.getAction().moveToGraveyard(target, null, null);
         game.getStack().resolveStack();
         for (Player reader : List.of(alice, bob)) {
-            assertEquals(null, reports.reportReader.reportFor(reader, id -> true,
+            assertEquals(null, reports.reportReader.reportFor(reader,
                     c -> new com.google.gson.JsonObject(), p -> p == alice ? 1 : 2));
         }
     }

@@ -94,6 +94,15 @@ public final class ReportReader {
         } else {
             drawnUnseen.remove(moved.card().getId());
         }
+        // A card left this hand unseen: which one is not known, so none of the rest is known to be there still.
+        if (moved.from() != null && moved.from().zoneType() == ZoneType.Hand && (moved.card().isFaceDown()
+                || moved.to().zoneType() == ZoneType.Library || moved.to().zoneType() == ZoneType.Exile)) {
+            for (Player each : reports.game.getRegisteredPlayers()) {
+                if (each.getView().equals(moved.from().player())) {
+                    each.getCardsIn(ZoneType.Hand).forEach(card -> drawnUnseen.add(card.getId()));
+                }
+            }
+        }
     }
 
     /** Where a card is now, as the tray says it: a zone, or a library's top or bottom. */
@@ -135,10 +144,9 @@ public final class ReportReader {
 
     /**
      * The latest report as [reader] reads it, for its snapshot, or null.
-     * {@code revealedTo} says whether Forge showed that card to the reader;
      * {@code shown} draws a card the reader may see.
      */
-    public JsonObject reportFor(Player reader, java.util.function.Predicate<Integer> revealedTo,
+    public JsonObject reportFor(Player reader,
             java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
         if (reader == null) {
             return null;
@@ -148,7 +156,7 @@ public final class ReportReader {
         // it (oldest first), each with its own key, stamp and cards.
         List<JsonObject> open = new ArrayList<>();
         for (ReportBook.Entry<Player, ActionReports.Report> entry : reports.book.openFor(reader)) {
-            JsonObject one = render(entry.report(), entry.onlyFor() != null, reader, revealedTo, shown, seatOf);
+            JsonObject one = render(entry.report(), entry.onlyFor() != null, reader, shown, seatOf);
             if (one != null) {
                 open.add(one);
             }
@@ -188,7 +196,6 @@ public final class ReportReader {
 
     /** One report as [reader] reads it, or null when it tells them nothing. */
     private JsonObject render(ActionReports.Report report, boolean personal, Player reader,
-            java.util.function.Predicate<Integer> revealedTo,
             java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
         // The other player's choices and flips this reader was told.
         List<ActionReports.Value> told = new ArrayList<>();
@@ -243,7 +250,7 @@ public final class ReportReader {
         // The cards and the sentence as this reader was first told them.
         final boolean says = main;
         ActionReports.AsTold once = report.asTold.computeIfAbsent(reader,
-                who -> readOnce(report, says, who, w, revealedTo, shown, seatOf));
+                who -> readOnce(report, says, who, w, shown, seatOf));
         out.add("cards", cardsNow(once, shown));
         // The pictures that are not cards: a colour chosen, a coin flipped.
         JsonArray marks = new JsonArray();
@@ -311,9 +318,9 @@ public final class ReportReader {
 
     /** [report]'s cards and sentence for [reader], read from the game once. */
     private ActionReports.AsTold readOnce(ActionReports.Report report, boolean main, Player reader, ReportWords.Words w,
-            java.util.function.Predicate<Integer> revealedTo,
             java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
         ActionReports.AsTold once = new ActionReports.AsTold();
+        java.util.Set<Integer> shownHere = report.shownTo.getOrDefault(seatOf.applyAsInt(reader), java.util.Set.of());
         List<String> named = new ArrayList<>();
         java.util.Set<Integer> visibleIds = new java.util.HashSet<>();
         int hidden = 0;
@@ -358,7 +365,8 @@ public final class ReportReader {
                 if (spell && "stack".equals(place)) {
                     once.leaving = move.cardId();
                 }
-                if (spell && place != null && !"stack".equals(place)) {
+                // Named or not, never where the reader can't look.
+                if (spell && place != null && !"stack".equals(place) && (visible || publicZone(place))) {
                     entry.addProperty("to", place);
                 } else if (!spell && place != null) {
                     entry.addProperty("toSaid", "in " + ReportWords.inWords(place, w.whose(move.owner()).equals("their")
@@ -423,7 +431,7 @@ public final class ReportReader {
             boolean lookedAtByAnother = move.from() == ZoneType.Library && inLibrary(to)
                     && reader != report.actor && reader != report.chooser;
             boolean visible = card != null
-                    && ((move.owner() == reader && !lookedAtByAnother) || publicZone(to) || wasPublic || revealedTo.test(move.cardId()));
+                    && ((move.owner() == reader && !lookedAtByAnother) || publicZone(to) || wasPublic || shownHere.contains(move.cardId()));
             // What another player found for this reader, only where the reader
             // sees it now: a public place face up, or their own hand.
             if (report.kind == ActionReports.Kind.SEARCHED_FOR) {
@@ -486,7 +494,7 @@ public final class ReportReader {
         return once;
     }
 
-    private static boolean inLibrary(String to) {
+    static boolean inLibrary(String to) {
         return "top".equals(to) || "bottom".equals(to) || "library".equals(to) || "shuffled".equals(to);
     }
 

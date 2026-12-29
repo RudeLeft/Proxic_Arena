@@ -475,7 +475,8 @@ public final class CardFacts {
         if (Copies.isCopy(card)) {
             entry.addProperty("copy", true);
             Card original = Copies.of(card.getGame()).originalOf(card.getGame(), card);
-            if (original != null && original.getId() != card.getId()) {
+            // Face down since it was copied: the link would say which card it is.
+            if (original != null && original.getId() != card.getId() && !original.isFaceDown()) {
                 entry.addProperty("copyOf", "card:" + original.getId());
             }
             Player artOwner = Copies.of(card.getGame()).artOwner(card.getGame(), card);
@@ -522,12 +523,14 @@ public final class CardFacts {
             for (Card part : card.getMergedCards()) {
                 JsonObject one = new JsonObject();
                 one.addProperty("id", "card:" + part.getId());
-                one.addProperty("name", CardNames.ownName(part, viewer));
-                one.addProperty("known", true);
+                // A creature mutated onto while it was face down is still nobody's to know but its controller's.
+                boolean down = part.isRealFaceDown() && !card.getController().getView().equals(viewer);
+                one.addProperty("name", down ? "Face-down card" : CardNames.ownName(part, viewer));
+                one.addProperty("known", !down);
                 one.addProperty("seat", seatOf.getOrDefault(part.getController(), 0));
                 one.addProperty("owner", seatOf.getOrDefault(part.getOwner(), 0));
                 forge.item.IPaperCard partPaper = part.getPaperCard();
-                if (partPaper != null && partPaper.getEdition() != null && !partPaper.getEdition().isEmpty()) {
+                if (!down && partPaper != null && partPaper.getEdition() != null && !partPaper.getEdition().isEmpty()) {
                     one.addProperty("printing", partPaper.getEdition() + "/" + partPaper.getCollectorNumber());
                 }
                 if (part.isToken()) {
