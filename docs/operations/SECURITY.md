@@ -51,7 +51,7 @@ another machine.
 | The mail server in the settings | Invitations, resets and notices | The person's address and the message. Always encrypted |
 
 Nothing else is called, and a player's browser calls only the Arena. Addresses are fixed in the code; the two found in an answer (a card list file, a
-picture) are taken only over https. Discord's answers are never followed to another address.
+picture) are taken only over https, from Scryfall's own hosts. Discord's answers are never followed to another address.
 
 ## The logs
 

@@ -69,9 +69,13 @@ class ScryfallTest {
     }
 
     @Test
-    fun `a bulk file anywhere but https or the same address is not downloaded`() {
-        standIn.downloadUri = "http://example.com/default-cards.json"
-        assertFailsWith<SourceFailed> { scryfall.bulkFile() }
+    fun `a bulk file anywhere but on Scryfall's own addresses over https is not downloaded`() {
+        for (elsewhere in listOf("http://data.scryfall.io", "https://example.com", "https://notscryfall.io")) {
+            standIn.downloadUri = "$elsewhere/default-cards.json"
+            assertFailsWith<SourceFailed>(elsewhere) { scryfall.bulkFile() }
+        }
+        standIn.downloadUri = "https://data.scryfall.io/default-cards.json"
+        assertEquals(standIn.downloadUri, scryfall.bulkFile().downloadUri)
     }
 
     @Test

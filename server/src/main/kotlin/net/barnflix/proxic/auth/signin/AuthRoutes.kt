@@ -159,6 +159,8 @@ fun Route.authRoutes(
                         sessionId = result.principal.sessionId,
                     )
                     signIns?.record(SignInKind.SIGNED_IN, email, source, result.principal.user.userId)
+                    // This browser's sign-in from before is replaced, so it ends.
+                    call.principal(sessions)?.let { sessions.revokeSession(it.sessionId) }
                     call.issueSession(config, result)
                     val user = result.principal.user
                     call.respond(

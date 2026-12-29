@@ -115,7 +115,7 @@ class Scryfall(
         ) {
             throw SourceFailed("Scryfall's answer gave no date or address for the card file")
         }
-        if (!safeDownload(uri)) throw SourceFailed("Scryfall's card file address is not https")
+        if (!safeDownload(uri)) throw SourceFailed("Scryfall's card file address is not one of Scryfall's own")
         return BulkFile(date, uri)
     }
 
@@ -140,7 +140,7 @@ class Scryfall(
         into: File,
         percent: (Int) -> Unit = {},
     ) {
-        if (!safeDownload(url)) throw SourceFailed("the download address is not https")
+        if (!safeDownload(url)) throw SourceFailed("the download address is not one of Scryfall's own")
         into.parentFile.mkdirs()
         val response = get(url, api = false, HttpResponse.BodyHandlers.ofInputStream())
         val promised = response.headers().firstValueAsLong("Content-Length").orElse(-1)
@@ -177,7 +177,12 @@ class Scryfall(
     /** A plain text page (the Comprehensive Rules and their page): the same headers and the same 429 rule. */
     fun text(url: String): String = get(url, api = false, HttpResponse.BodyHandlers.ofString()).body()
 
-    private fun safeDownload(uri: String) = uri.startsWith("https://") || origin(uri) == apiOrigin
+    /** Scryfall's own files only, whatever address its answer gives. */
+    private fun safeDownload(uri: String): Boolean {
+        if (origin(uri) == apiOrigin) return true
+        val host = runCatching { URI(uri).host }.getOrNull().orEmpty().lowercase()
+        return uri.startsWith("https://") && (host.endsWith(".scryfall.io") || host.endsWith(".scryfall.com"))
+    }
 
     private fun <T> get(
         url: String,

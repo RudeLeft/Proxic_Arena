@@ -340,6 +340,25 @@ class AuthApiTest {
         }
 
     @Test
+    fun `signing in again in one browser ends the sign-in it replaces`() =
+        testApplication {
+            application { module(config()) }
+            seedUser()
+            val first = login().cookie(SESSION_COOKIE)!!
+            val again =
+                client.post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$first")
+                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
+                }
+
+            suspend fun me(token: String) =
+                client.get("/api/auth/me") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }.status
+            assertEquals(HttpStatusCode.OK, me(again.cookie(SESSION_COOKIE)!!))
+            assertEquals(HttpStatusCode.NoContent, me(first))
+        }
+
+    @Test
     fun `logout needs the CSRF token, like every other change`() =
         testApplication {
             // A page elsewhere posting to /logout must not sign the
