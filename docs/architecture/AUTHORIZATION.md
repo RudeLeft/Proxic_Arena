@@ -86,7 +86,7 @@ may view and use it; anyone else is told it does not exist (404). One place answ
 ## Limits for each player
 
 - A player may send 20 reports an hour. At most 2 card checks per player run at once, as each starts a process of its own; the next waits. Only a
-  player's latest proxy PDF is kept. A game connection is answered with the whole board at most once a second, and a game's record keeps at most
+  player's latest proxy PDF is kept. A player keeps at most 500 decks in the Deck Builder and 500 in Deck Depot. A game connection is answered with the whole board at most once a second, and a game's record keeps at most
   500 refused answers.
 - An open game connection asks again every 30 seconds whether its player is still signed in, as the lobby's does.
 

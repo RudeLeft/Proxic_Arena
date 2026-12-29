@@ -38,6 +38,9 @@ internal class ValidReport(
 )
 
 private const val MAX_ANSWERS = 30
+
+/** The forms' own names for their questions are all shorter. */
+private const val MAX_ANSWER_NAME = 40
 private const val MAX_CONTEXT = 8_000
 
 private const val SUMMARY = 200
@@ -72,6 +75,7 @@ private fun String.kept(): String = replace("\u0000", "")
 /** Strings (and lists of them) only, each bounded. */
 internal fun cleaned(answers: JsonObject): JsonObject {
     check(answers.size <= MAX_ANSWERS, "Too many answers.")
+    check(answers.keys.all { it.length <= MAX_ANSWER_NAME }, "That is not one of the form's questions.")
     return JsonObject(
         answers.entries.associate { (key, value) ->
             key.kept() to

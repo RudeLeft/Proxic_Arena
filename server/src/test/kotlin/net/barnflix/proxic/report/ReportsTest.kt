@@ -226,6 +226,13 @@ class ReportsTest {
     }
 
     @Test
+    fun `an answer to a question no form asks is refused when its name is long`() {
+        val name = "x".repeat(41)
+        val sent = ReportSubmission("PROBLEM", json("""{"happened":"It froze","$name":"y"}"""), json("{}"))
+        assertFailsWith<ReportRefused> { reports().submit(pat.userId, sent) }
+    }
+
+    @Test
     fun `every line a player wrote is marked as theirs in the report's page`() {
         val number =
             reports().submit(

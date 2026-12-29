@@ -301,7 +301,7 @@ internal fun saveNewUser(
 }
 
 /** The email or the display name another account already has; null when neither. */
-private fun taken(
+internal fun taken(
     connection: Connection,
     address: String,
     name: String,

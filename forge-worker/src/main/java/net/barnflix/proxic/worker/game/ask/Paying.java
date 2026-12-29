@@ -575,9 +575,12 @@ final class Paying {
             for (java.util.Map.Entry<forge.game.card.Card, forge.card.mana.ManaCostShard> one : chosen.entrySet()) {
                 byte colour = colourOf.get(one.getKey());
                 owing.payManaViaConvoke(colour);
+                String paidIn = Payments.colour(colour);
+                String symbol = one.getValue().toShortString();
+                String from = "card:" + one.getKey().getId();
                 seat.host.paid(seat.actedForSeat, payment, sa, owing.toString(), java.util.List.of(
-                        new Payments.Mana(Payments.colour(colour), one.getValue().toShortString(),
-                                "card:" + one.getKey().getId())));
+                        one.getKey().getColor().isMulticolor() ? Payments.Mana.fitted(paidIn, symbol, from)
+                                : new Payments.Mana(paidIn, symbol, from)));
             }
         }
         return chosen;

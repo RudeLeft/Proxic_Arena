@@ -69,11 +69,12 @@ fun Route.accountRoutes(
                     "Enter your current password and a new one.",
                 )
 
-        if (!password.proves(call, principal, body.currentPassword, "password")) return@post
+        // The new one first: a refusal of it costs no slow check of the current one.
         val me = principal.user
         PasswordHasher.rejectionReason(body.newPassword, me.displayName, me.email)?.let { reason ->
             return@post call.respondError(HttpStatusCode.UnprocessableEntity, "WEAK_PASSWORD", reason)
         }
+        if (!password.proves(call, principal, body.currentPassword, "password")) return@post
 
         // Accounts records the event (never the password), and
         // that every session died with it.

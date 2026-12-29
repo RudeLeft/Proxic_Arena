@@ -237,7 +237,7 @@ public final class ManaPayment {
                     stalled = 0;
                     // The ball leaves the life total, in the symbol's colour.
                     String shard = Payments.shardPaid(before, Payments.shards(toPay));
-                    tell(payment, paidFor, toPay, List.of(new Payments.Mana(
+                    tell(payment, paidFor, toPay, List.of(Payments.Mana.fitted(
                             Payments.colourOfShard(shard), shard, "life")));
                 }
                 continue;

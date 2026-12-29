@@ -695,7 +695,7 @@ class WorkingDecksTest {
     }
 
     @Test
-    fun `a player keeps 500 decks at most, each new one under the next free name`() {
+    fun `a player keeps 500 decks at most in each place, each new one under the next free name`() {
         sql(
             "INSERT INTO working_deck (working_deck_id, owner_user_id, display_name) " +
                 "SELECT gen_random_uuid(), '$pat', 'New Deck' || CASE n WHEN 1 THEN '' ELSE ' ' || n END " +
@@ -704,5 +704,16 @@ class WorkingDecksTest {
         assertEquals("New Deck 500", decks.get(pat, decks.create(pat))!!.displayName)
         assertFailsWith<TooManyDecks> { decks.create(pat) }
         decks.create(rude) // another player's decks are not counted with them
+        sql(fullDepot(rude))
+        val full = runBlocking { put().put(rude, working(sixty()), update = false, name = null) }
+        assertEquals("You have 500 decks in Deck Depot. Delete one first.", assertIs<PutResult.Refused>(full).detail)
     }
 }
+
+/** 500 decks in Deck Depot. */
+private fun fullDepot(owner: UUID) =
+    """
+    INSERT INTO imported_deck (deck_id, display_name, source_filename, package_sha256, total_cards,
+                               distinct_cards, import_schema_version, owner_user_id)
+    SELECT gen_random_uuid(), 'Deck ' || n, 'x', lpad(n::text, 64, '0'), 60, 1, 1, '$owner' FROM generate_series(1, 500) n
+    """.trimIndent()

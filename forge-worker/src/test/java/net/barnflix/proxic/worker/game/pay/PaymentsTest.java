@@ -52,6 +52,18 @@ class PaymentsTest {
     }
 
     @Test
+    void aColourPickedToFitTheCostIsNotToldWhileTheCostIsHidden() {
+        Payments payments = new Payments();
+        Payments.Payment p = payments.open(new Object(), "{1}{B/P}", false);
+        payments.paid(1, p, "card:40", "cast", true, "{1}",
+                List.of(Payments.Mana.fitted("B", "B/P", "life")));
+        assertEquals("B", mana(only(payments.forViewer(1)), 0).get("colour").getAsString());
+        for (Integer other : new Integer[] {2, null}) {
+            assertEquals("C", mana(only(payments.forViewer(other)), 0).get("colour").getAsString());
+        }
+    }
+
+    @Test
     void anAbilityIsPublicToEveryone() {
         Payments payments = new Payments();
         Payments.Payment p = payments.open(new Object(), "{1}{G}", false);

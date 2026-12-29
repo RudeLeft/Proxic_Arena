@@ -8,6 +8,7 @@ import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.accounts.saveNewUser
+import net.barnflix.proxic.auth.accounts.taken
 import net.barnflix.proxic.auth.accounts.userCreated
 import net.barnflix.proxic.auth.signin.Device
 import net.barnflix.proxic.auth.signin.PasswordHasher
@@ -211,6 +212,10 @@ class Invites(
         val invited = peek(token) ?: return JoinResult.Invalid
         PasswordHasher.rejectionReason(password, displayName, invited.email)?.let {
             return JoinResult.Refused("WEAK_PASSWORD", it)
+        }
+        // So is a name somebody has; it is asked again as the account is made.
+        dataSource.connection.use { taken(it, invited.email, displayName) }?.let {
+            return JoinResult.Refused(it.code, it.message.orEmpty())
         }
         val hash = PasswordHasher.hash(password)
         val joined =

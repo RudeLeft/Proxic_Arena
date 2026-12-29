@@ -42,8 +42,16 @@ public final class Payments {
     /** How many records are kept: enough for a long payment, a few at once. */
     static final int KEPT = 24;
 
-    /** One mana: its colour, the cost's symbol it paid ("1" generic; null if unknown), and its source. */
-    public record Mana(String colour, String shard, String from) {
+    /** One mana: its colour, the cost's symbol it paid ("1" generic; null if unknown), its source, and its colour to the others while the cost is hidden. */
+    public record Mana(String colour, String shard, String from, String toOthers) {
+        public Mana(String colour, String shard, String from) {
+            this(colour, shard, from, colour);
+        }
+
+        /** Its colour was picked to fit the cost: told to the others before the cost is, it would tell the cost. */
+        public static Mana fitted(String colour, String shard, String from) {
+            return new Mana(colour, shard, from, "C");
+        }
     }
 
     /** One payment: its number and the cost being paid when it began ("{2}{B}{B}"). */
@@ -150,7 +158,7 @@ public final class Payments {
             JsonArray mana = new JsonArray();
             for (Mana m : p.mana()) {
                 JsonObject one = new JsonObject();
-                one.addProperty("colour", m.colour());
+                one.addProperty("colour", all ? m.colour() : m.toOthers());
                 if (all && m.shard() != null) {
                     one.addProperty("shard", m.shard());
                 }

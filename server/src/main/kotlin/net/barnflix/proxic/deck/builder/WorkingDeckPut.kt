@@ -220,6 +220,10 @@ class WorkingDeckPut(
             if (DeckNames.taken(c, prepared.ownerUserId, prepared.displayName, exceptWorking = working.id)) {
                 return@inTransaction nameTakenNow(c, prepared, null, working.id)
             }
+            if (depotCount(c, prepared.ownerUserId) >= WorkingDecks.MOST) {
+                val full = "You have ${WorkingDecks.MOST} decks in Deck Depot. Delete one first."
+                return@inTransaction PutResult.Refused("TOO_MANY_DECKS", full, listOf(full))
+            }
             saveDeck(c, prepared)
             if (working.icon != null) {
                 c.prepareStatement("UPDATE imported_deck SET icon = ? WHERE deck_id = ?").use {
@@ -380,6 +384,15 @@ private fun lockedName(
     c.prepareStatement("SELECT display_name FROM working_deck WHERE working_deck_id = ? FOR UPDATE").use {
         it.setObject(1, working.id)
         it.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
+    }
+
+private fun depotCount(
+    c: Connection,
+    owner: UUID,
+): Int =
+    c.prepareStatement("SELECT count(*) FROM imported_deck WHERE owner_user_id = ?").use {
+        it.setObject(1, owner)
+        it.executeQuery().use { r -> if (r.next()) r.getInt(1) else 0 }
     }
 
 /** This pick is [token]'s printing. */
