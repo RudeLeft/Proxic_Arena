@@ -138,10 +138,13 @@ class SpecializeTest {
                 .orElseThrow();
     }
 
+    /** The question last told, its labels with it: on a busy machine they come a moment after the question. */
+    private volatile long told = -1;
+
     private DecisionGate.Pending waitForQuestion() throws InterruptedException {
         for (int i = 0; i < 500; i++) {
             DecisionGate.Pending p = host.gate().pending();
-            if (p != null) {
+            if (p != null && p.decisionId() == told) {
                 return p;
             }
             Thread.sleep(10);
@@ -185,6 +188,7 @@ class SpecializeTest {
         host.onDecision((pending, l) -> {
             labels.set(l);
             subject.set(host.questionFacts.subject());
+            told = pending.decisionId();
         });
         MatchCostDecision costs = new MatchCostDecision(alice, false, sa, skanos, host, 1, 1);
         CostChooseColor colour = part(sa, CostChooseColor.class);
@@ -240,7 +244,10 @@ class SpecializeTest {
 
         Card plains = put("Plains", ZoneType.Hand);
         AtomicReference<Map<String, String>> labels = new AtomicReference<>();
-        host.onDecision((pending, l) -> labels.set(l));
+        host.onDecision((pending, l) -> {
+            labels.set(l);
+            told = pending.decisionId();
+        });
         AtomicReference<PaymentDecision> result = new AtomicReference<>();
         Thread t = new Thread(() -> result.set(costs.visit(discard)));
         t.setDaemon(true);

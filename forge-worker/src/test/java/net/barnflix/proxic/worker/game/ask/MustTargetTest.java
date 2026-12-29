@@ -113,10 +113,13 @@ class MustTargetTest {
         return game.findById(card.getId());
     }
 
+    /** The question last told, its labels with it: on a busy machine they come a moment after the question. */
+    private volatile long told = -1;
+
     private DecisionGate.Pending nextQuestion(long after) throws InterruptedException {
         for (int i = 0; i < 500; i++) {
             DecisionGate.Pending p = host.gate().pending();
-            if (p != null && p.decisionId() != after) {
+            if (p != null && p.decisionId() != after && p.decisionId() == told) {
                 return p;
             }
             Thread.sleep(10);
@@ -156,6 +159,7 @@ class MustTargetTest {
         host.onDecision((pending, l) -> {
             labels.set(l);
             why.set(host.questionFacts.unavailable());
+            told = pending.decisionId();
         });
         MatchController controller = (MatchController) alice.getController();
         AtomicReference<Boolean> chosen = new AtomicReference<>();
@@ -185,7 +189,7 @@ class MustTargetTest {
         Card shock = put("Shock", alice, ZoneType.Hand);
         SpellAbility sa = shock.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
-        host.onDecision((pending, l) -> { });
+        host.onDecision((pending, l) -> told = pending.decisionId());
         MatchController controller = (MatchController) alice.getController();
         Thread t = run("spec-0206-b", () -> controller.chooseTargetsFor(sa));
         DecisionGate.Pending q = nextQuestion(-1);
@@ -214,7 +218,7 @@ class MustTargetTest {
         SpellAbility sa = warp.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
         assertFalse(Targets.canFilterMustTarget(sa), "the engine's client does not filter two parts");
-        host.onDecision((pending, l) -> { });
+        host.onDecision((pending, l) -> told = pending.decisionId());
         AtomicReference<Boolean> setUp = new AtomicReference<>();
         Thread t = run("spec-0206-c", () -> setUp.set(sa.setupTargets()));
         long last = -1;
@@ -269,7 +273,10 @@ class MustTargetTest {
         assertTrue(OneChoice.isListHeading(permanents));
         assertFalse(OneChoice.isListHeading(bears));
         AtomicReference<Map<String, String>> labels = new AtomicReference<>();
-        host.onDecision((pending, l) -> labels.set(l));
+        host.onDecision((pending, l) -> {
+            labels.set(l);
+            told = pending.decisionId();
+        });
         SpellAbility sa = way.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
         MatchController controller = (MatchController) alice.getController();

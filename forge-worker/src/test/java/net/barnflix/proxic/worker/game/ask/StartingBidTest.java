@@ -114,10 +114,13 @@ class StartingBidTest {
         return game.findById(card.getId());
     }
 
+    /** The question last told, its labels with it: on a busy machine they come a moment after the question. */
+    private volatile long told = -1;
+
     private DecisionGate.Pending nextQuestion(long after) throws InterruptedException {
         for (int i = 0; i < 500; i++) {
             DecisionGate.Pending p = host.gate().pending();
-            if (p != null && p.decisionId() != after) {
+            if (p != null && p.decisionId() != after && p.decisionId() == told) {
                 return p;
             }
             Thread.sleep(10);
@@ -154,6 +157,7 @@ class StartingBidTest {
         host.onDecision((pending, l) -> {
             labels.set(l);
             arranged.set(host.questionFacts.arrange());
+            told = pending.decisionId();
         });
         AtomicReference<Throwable> failed = new AtomicReference<>();
         Thread run = new Thread(() -> sa.getApi().getSpellEffect().resolve(sa), "spec-0201-resolve");
@@ -226,6 +230,7 @@ class StartingBidTest {
         host.onDecision((pending, l) -> {
             labels.set(l);
             arranged.set(host.questionFacts.arrange());
+            told = pending.decisionId();
         });
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
         MatchController controller = (MatchController) alice.getController();

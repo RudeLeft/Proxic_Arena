@@ -201,6 +201,18 @@ class WorkingDeckApiTest {
             )
             assertEquals(HttpStatusCode.NotFound, call(sam, "DELETE", "/api/working-decks/$id").status)
             assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/working-decks/$id/copy").status)
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(sam, "PUT", "/api/working-decks/$id/format", """{"format":null}""").status,
+            )
+            val token = """{"cardName":"Goblin","setCode":"M20","collectorNumber":"1","quantity":1}"""
+            assertEquals(HttpStatusCode.NotFound, call(sam, "PUT", "/api/working-decks/$id/token", token).status)
+            assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/working-decks/$id/put", "{}").status)
+            call(sam, "PUT", "/api/working-decks/tabs", """{"decks":["$id"]}""")
+            assertFalse(
+                call(me, "GET", "/api/working-decks").bodyAsText().contains("\"tab\":1"),
+                "Sam opened no tab of mine",
+            )
             // The open tabs, over the web.
             assertEquals(
                 HttpStatusCode.NoContent,
