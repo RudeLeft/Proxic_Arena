@@ -263,7 +263,7 @@ internal class MatchEndings(
         // OPEN, both players still seated with their decks, readiness
         // reset, and not CLOSED (the owner's choice), because two people
         // who have just finished a game are the likeliest to want another.
-        written(match) { records.releaseRoom(match.roomId) }
+        written(match) { records.releaseRoom(match.roomId, match.matchId) }
 
         tell("match") { announcer.matchChanged(match, failureCode, outcome, awaySeat) }
         // And whoever is watching: the result, then a clean close.

@@ -72,6 +72,15 @@ class DatabaseTest {
                 db.migrate()
                 db.workWithRowsOnly("a server secret for the test")
 
+                // Every connection there can be at once, not only the next one.
+                val open = List(10) { db.dataSource().connection }
+                for (connection in open) {
+                    val rows = connection.createStatement().executeQuery("SELECT current_user")
+                    rows.next()
+                    assertTrue(rows.getString(1).startsWith("rows_of_"), rows.getString(1))
+                }
+                open.forEach { it.close() }
+
                 fun run(sql: String) = db.dataSource().connection.use { it.createStatement().execute(sql) }
 
                 fun refused(sql: String) =

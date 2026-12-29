@@ -2,7 +2,6 @@ package net.barnflix.proxic.base
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import com.zaxxer.hikari.util.Credentials
 import net.barnflix.proxic.auth.accounts.NoEmailYet
 import net.barnflix.proxic.start.ServerConfig
 import org.flywaydb.core.Flyway
@@ -30,7 +29,7 @@ import javax.sql.DataSource
  * entirely, and is reported as such.
  */
 class Database private constructor(
-    private val dataSource: HikariDataSource,
+    @Volatile private var dataSource: HikariDataSource,
 ) : AutoCloseable {
     private val log = LoggerFactory.getLogger(Database::class.java)
 
@@ -45,22 +44,28 @@ class Database private constructor(
 
     /**
      * After the update, the server works with an account that can only read
-     * and write rows ([RowsAccount]). Where one can't be made (the account in
+     * and write rows ([RowsAccount]), in a pool of its own: a connection the
+     * owner's pool was still opening could keep the owner's rights. Before
+     * [dataSource] is handed out. Where an account can't be made (the one in
      * the settings may not make others), it goes on with its own, and says so.
      */
     fun workWithRowsOnly(secret: String) {
-        val pool = dataSource.hikariConfigMXBean
-        val owner = Credentials.of(dataSource.username, dataSource.password)
+        val owners = dataSource
         runCatching {
-            val rows = RowsAccount.prepare(dataSource, secret)
-            pool.setCredentials(Credentials.of(rows.name, rows.password))
-            dataSource.hikariPoolMXBean.softEvictConnections()
-            dataSource.connection.use { it.createStatement().execute("SELECT 1 FROM app_user LIMIT 1") }
+            val rows = RowsAccount.prepare(owners, secret)
+            val settings = HikariConfig().also(owners::copyStateTo)
+            settings.username = rows.name
+            settings.password = rows.password
+            HikariDataSource(settings).also { pool ->
+                runCatching { pool.connection.use { it.createStatement().execute("SELECT 1 FROM app_user LIMIT 1") } }
+                    .onFailure { pool.close() }
+                    .getOrThrow()
+            }
         }.onSuccess {
+            dataSource = it
+            owners.close()
             log.info("the database account in use can only read and write rows")
         }.onFailure {
-            pool.setCredentials(owner)
-            dataSource.hikariPoolMXBean?.softEvictConnections()
             log.warnCoded(
                 "DATABASE_ACCOUNT",
                 "no account with fewer rights could be made, so the owner's is used: {}",

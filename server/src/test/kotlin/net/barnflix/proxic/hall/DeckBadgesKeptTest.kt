@@ -109,7 +109,7 @@ class DeckBadgesKeptTest {
             val records = MatchRecords(source())
             records.recordRunning(match.matchId, Instant.now())
             records.recordEnded(match.matchId, GameOutcome(GameOutcome.WINNER, seat, 9), Instant.now())
-            records.releaseRoom(roomId)
+            records.releaseRoom(roomId, match.matchId)
         }
     }
 

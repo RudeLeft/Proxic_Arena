@@ -15,13 +15,8 @@ import { article, orList, lowerFirst, numberWord, capital } from "../base/words"
 interface TargetWords {
   title: string | null;
   said: string;
+  /** What to do ("Choose a creature that isn't a Vampire, Werewolf or Zombie."). */
   hint: string;
-  /**
-   * The hint as an instruction, for the short window
-   * beside your own spell's big card ("Choose a creature that isn't a
-   * Vampire, Werewolf or Zombie.").
-   */
-  choose: string;
   decline: string | null;
   /** What one target is ("creature card"), when the words say; else null. */
   noun: string | null;
@@ -211,7 +206,6 @@ export function targetWords(
     title,
     said,
     hint,
-    choose: hint,
     // The owner's choice: "Don't deal damage" -- the decline names the act, not its amount.
     decline:
       optional && title ? `Don't ${lowerFirst(title.replace(/\b\d+ (?=damage\b)/, ""))}` : null,

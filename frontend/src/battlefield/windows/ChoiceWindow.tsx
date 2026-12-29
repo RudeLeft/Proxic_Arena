@@ -305,7 +305,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       titleClass="gs-question-title"
       kind={decision.kind}
       // The owner's choice: beside your own spell's big card, only what to choose.
-      prompt={short ? (told ? null : words.choose) : promptOf(decision)}
+      prompt={short ? (told ? null : words.hint) : promptOf(decision)}
       actions={pass}
     >
       {!cards && choices.length > SEARCH_FROM && (

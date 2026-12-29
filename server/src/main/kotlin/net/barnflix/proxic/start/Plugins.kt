@@ -9,6 +9,7 @@ import io.ktor.server.plugins.calllogging.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.websocket.*
+import io.ktor.utils.io.ClosedByteChannelException
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.Dependencies
 import net.barnflix.proxic.StartupStopped
@@ -147,7 +148,12 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
                     ErrorWords.TOO_MUCH,
                 )
             }
-            call.application.log.errorCoded("INTERNAL_ERROR", "unhandled error", cause)
+            if (cause is ClosedByteChannelException) {
+                // The visitor left in the middle of an answer or an upload: no fault of the server's.
+                call.application.log.info("the visitor left before the request was finished")
+            } else {
+                call.application.log.errorCoded("INTERNAL_ERROR", "unhandled error", cause)
+            }
             call.respondError(
                 HttpStatusCode.InternalServerError,
                 "INTERNAL_ERROR",

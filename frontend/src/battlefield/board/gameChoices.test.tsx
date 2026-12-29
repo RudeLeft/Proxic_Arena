@@ -410,7 +410,7 @@ describe("small words", () => {
 
   it("a target player who does something is chosen as a player", () => {
     expect(
-      targetWords("Cephalid Broker may have target player draw a card.", "Cephalid Broker")!.choose,
+      targetWords("Cephalid Broker may have target player draw a card.", "Cephalid Broker")!.hint,
     ).toBe("Choose a target player.");
     expect(readNoun("opponent discard two cards.", true)).toBe("opponent");
     expect(readNoun("player or planeswalker.", true)).toBe("player or planeswalker");

@@ -279,7 +279,7 @@ export function CopyTargetWindow({
   const done = doneOf(decision);
   const action = words?.title ?? "Choose a target";
   const title = all ? `${action}, ${timesWord(count)}` : action;
-  const choose = words?.choose ?? "Choose a target.";
+  const choose = words?.hint ?? "Choose a target.";
   return (
     <Bubble
       anchor={anchor}

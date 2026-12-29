@@ -170,7 +170,7 @@ class StandingsSourceTest {
         records.recordRunning(launched.match.matchId, Instant.now())
         val result = outcome(seatOf.getValue(guest), seatOf.getValue(host))
         records.recordEnded(launched.match.matchId, result, Instant.now())
-        records.releaseRoom(launched.match.roomId)
+        records.releaseRoom(launched.match.roomId, launched.match.matchId)
     }
 
     @Test

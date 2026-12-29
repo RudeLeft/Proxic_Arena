@@ -372,7 +372,7 @@ class RoomMaintenanceTest {
         ageRoom(room.roomId, Duration.ofMinutes(150))
 
         MatchRecords(database!!.dataSource())
-            .releaseRoom(room.roomId)
+            .releaseRoom(room.roomId, UUID.randomUUID())
 
         assertEquals(0, maintenance(Recorder()).sweep())
         assertEquals("OPEN", statusOf(room.roomId))

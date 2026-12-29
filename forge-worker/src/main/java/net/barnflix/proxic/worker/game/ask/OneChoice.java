@@ -551,6 +551,18 @@ public final class OneChoice {
     }
 
     /**
+     * "You may cast a spell from your hand" (Twinning Glass, The Face of Boe):
+     * the engine's scripts for them offer the cards of every hand. Only this
+     * player's own hand is theirs to cast from, or to see.
+     */
+    private boolean inAnotherHand(SpellAbility sa, forge.game.GameEntity one) {
+        return sa != null && sa.getApi() == forge.game.ability.ApiType.Play
+                && sa.getParamOrDefault("SpellDescription", "").contains("from your hand")
+                && one instanceof forge.game.card.Card card
+                && card.isInZone(forge.game.zone.ZoneType.Hand) && card.getZone().getPlayer() != player;
+    }
+
+    /**
      * The owner's choice: the one exception to spec
      * 0104: a token entering attacking (Hero of Bladehold's Soldiers) with one
      * possible defender attacks it, unasked. Forge names the token entering
@@ -593,6 +605,7 @@ public final class OneChoice {
         // (ChooseSourceEffect.hasSourceLeft).
         candidates.removeIf(OneChoice::isListHeading);
         candidates.removeIf(this::outsideTheirGame);
+        candidates.removeIf(one -> inAnotherHand(sa, one));
         if (candidates.isEmpty()) {
             return null;
         }

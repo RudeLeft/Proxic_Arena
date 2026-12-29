@@ -146,7 +146,7 @@ class RoomPurgeTest {
         if (ended) {
             val outcome = GameOutcome(GameOutcome.WINNER, winningSeat = 2, turn = 9)
             records.recordEnded(launched.match.matchId, outcome, Instant.now())
-            records.releaseRoom(room.roomId)
+            records.releaseRoom(room.roomId, launched.match.matchId)
         }
         return room.roomId to launched.match.matchId
     }

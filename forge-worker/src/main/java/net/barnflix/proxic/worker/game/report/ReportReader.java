@@ -44,6 +44,15 @@ public final class ReportReader {
         return from == ZoneType.Graveyard || (from == ZoneType.Exile && !faceDownThere);
     }
 
+    /**
+     * Where a report says a card is: [now], or the hand it was returned to in
+     * sight when its owner then put it into the library unseen (Worldpurge:
+     * which cards they kept is theirs to know).
+     */
+    static String lastSeen(ActionReports.Kind kind, ZoneType returnedTo, String now) {
+        return kind == ActionReports.Kind.BOUNCE && returnedTo == ZoneType.Hand && inLibrary(now) ? "hand" : now;
+    }
+
     /** The moves this kind of action is about, without the draws it also made. */
     List<ActionReports.Move> relevant(ActionReports.Kind kind, Player subject, Card host) {
         // Forge can move one card twice in one effect (Cultivate reveals its

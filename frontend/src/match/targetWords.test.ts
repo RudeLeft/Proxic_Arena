@@ -259,7 +259,7 @@ describe("the target hint reads the whole target phrase", () => {
 
   it("the short window's line says Choose", () => {
     expect(
-      targetWords("Destroy target non-Vampire, non-Werewolf, non-Zombie creature.", null)?.choose,
+      targetWords("Destroy target non-Vampire, non-Werewolf, non-Zombie creature.", null)?.hint,
     ).toBe("Choose a target creature that isn't a Vampire, Werewolf or Zombie.");
   });
 });

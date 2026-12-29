@@ -189,4 +189,31 @@ class AwayEndBeforeStartTest {
         assertEquals(false, failed)
         assertEquals("TERMINATED", matchRow(launched.match.matchId).first)
     }
+
+    /**
+     * A game ended twice at once (its result and Abandon Game) gives its
+     * room back twice. By the second time both players may be in the next
+     * game: that one keeps its room.
+     */
+    @Test
+    fun `a room given back late stays locked for the next game`() {
+        val (room, setupId) = preparedRoom()
+        val records = MatchRecords(source())
+        val launcher = MatchLauncher(source(), DeckAuthorization(source()))
+        val first = assertIs<LaunchResult.Launched>(launcher.launch(setupId, room.hostUserId)).match
+        records.recordTerminated(first.matchId, java.time.Instant.now())
+        records.releaseRoom(room.roomId, first.matchId)
+
+        for (member in room.members) check(rooms().setReady(room.roomId, member.userId, true) is RoomResult.Ok)
+        val setups = MatchSetupService(source(), DeckAuthorization(source()), { DeckCheck(DeckVerdict.VALID, "") })
+        val again = assertIs<PrepareResult.Prepared>(setups.prepare(room.roomId, room.hostUserId)).setup.setupId
+        val next = assertIs<LaunchResult.Launched>(launcher.launch(UUID.fromString(again), room.hostUserId)).match
+        records.releaseRoom(room.roomId, first.matchId)
+        assertEquals(RoomStatus.IN_MATCH, rooms().find(room.roomId)!!.status)
+
+        // Its own ending still gives the room back.
+        records.recordTerminated(next.matchId, java.time.Instant.now())
+        records.releaseRoom(room.roomId, next.matchId)
+        assertEquals(RoomStatus.OPEN, rooms().find(room.roomId)!!.status)
+    }
 }

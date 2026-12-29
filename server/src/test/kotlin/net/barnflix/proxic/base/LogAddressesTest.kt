@@ -4,6 +4,7 @@ import ch.qos.logback.classic.LoggerContext
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.AppenderBase
 import ch.qos.logback.core.ConsoleAppender
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
@@ -15,8 +16,11 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import io.ktor.server.routing.get
+import io.ktor.server.routing.routing
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import io.ktor.utils.io.ClosedWriteChannelException
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
@@ -135,6 +139,24 @@ class LogAddressesTest {
         assertHidden("pat@example.com", "sam@example.com")
         assertTrue(lines.any { "550 5.1.1 <p***@example.com>: no such user here" in it && "at " in it }, "$lines")
     }
+
+    /** A visitor who closes the page in the middle of a download is no fault of the server's. */
+    @Test
+    fun `only the server's own faults are logged as errors`() =
+        testApplication {
+            application {
+                module(ServerConfig("0.0.0.0", 0, null, null, "build/test-data"))
+                routing {
+                    get("/api/left") { throw ClosedWriteChannelException(null) }
+                    get("/api/broken") { error("a real fault") }
+                }
+            }
+            client.get("/api/left")
+            assertTrue(lines.any { "the visitor left" in it }, "$lines")
+            assertEquals(emptyList(), lines.filter { " ERROR " in it })
+            assertEquals(HttpStatusCode.InternalServerError, client.get("/api/broken").status)
+            assertTrue(lines.any { " ERROR " in it && "a real fault" in it }, "$lines")
+        }
 
     @Test
     fun `an error nothing caught goes through the log too`() {

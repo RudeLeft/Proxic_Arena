@@ -218,7 +218,7 @@ class MatchLauncherTest {
             GameOutcome(GameOutcome.WINNER, winningSeat = 2, turn = 11),
             java.time.Instant.now(),
         )
-        records.releaseRoom(launched.match.roomId)
+        records.releaseRoom(launched.match.roomId, launched.match.matchId)
 
         val (status, summary, failure) = matchRow(launched.match.matchId)
         assertEquals("ENDED", status)
@@ -736,7 +736,7 @@ class MatchLauncherTest {
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val before = rooms.find(room.roomId)!!.revision
 
-        MatchRecords(source()).releaseRoom(room.roomId)
+        MatchRecords(source()).releaseRoom(room.roomId, UUID.randomUUID())
 
         // Still READY_FOR_MATCH: the UPDATE is conditional on
         // IN_MATCH, so a stray release cannot unlock a prepared

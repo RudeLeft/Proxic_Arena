@@ -886,7 +886,7 @@ public final class ActionReports {
             String place = kind == Kind.PUT_BACK ? putBack
                     : drawnAgain(move) ? shuffled.contains(move.owner()) ? "shuffled" : "library"
                     : reportReader.whereIs(move.cardId(), mine);
-            where.put(move.cardId(), place);
+            where.put(move.cardId(), ReportReader.lastSeen(kind, move.to(), place));
         }
         int drew = 0;
         if (kind == Kind.PUT_BACK) {

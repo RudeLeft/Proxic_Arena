@@ -83,8 +83,15 @@ internal class MatchRecords(
      * can prepare again. The setup they used is CONSUMED and stays
      * that way -- it was claimed, and claiming is what stops a
      * second launch.
+     *
+     * Not while another game is on in the room: a game ended twice at once
+     * (its result and Abandon Game) gives the room back twice, and by the
+     * second time its players may have started the next one.
      */
-    fun releaseRoom(roomId: UUID) {
+    fun releaseRoom(
+        roomId: UUID,
+        endedMatchId: UUID,
+    ) {
         // ONE transaction. As two auto-committed statements there was
         // a moment with the room OPEN and its players still ready --
         // a state nothing else allows, and one a Prepare could have
@@ -97,9 +104,12 @@ internal class MatchRecords(
                         // counted from the game's start, and a room back from a
                         // two-hour game closed at the next sweep.
                         "UPDATE room SET status = 'OPEN', revision = revision + 1, last_activity_at = now() " +
-                            "WHERE room_id = ? AND status = 'IN_MATCH'",
+                            "WHERE room_id = ? AND status = 'IN_MATCH' AND NOT EXISTS (SELECT 1 FROM match m " +
+                            "WHERE m.room_id = room.room_id AND m.match_id <> ? " +
+                            "AND m.status IN ('LAUNCHING', 'RUNNING'))",
                     ).use {
                         it.setObject(1, roomId)
+                        it.setObject(2, endedMatchId)
                         it.executeUpdate()
                     }
             // ONLY if this call is the one that unlocked it. The

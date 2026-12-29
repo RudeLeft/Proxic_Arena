@@ -221,6 +221,18 @@ class FaceDownReturnTest {
         assertFalse(told.contains("\"top\"") || told.contains("\"bottom\"") || told.contains("\"library\""), told);
     }
 
+    /** Worldpurge: back to the hand in sight, then some shuffled away unseen. Which ones is their owner's to know. */
+    @Test
+    void aReturnedCardIsSaidToBeInTheHandWhateverItsOwnerDidWithItUnseen() {
+        for (String now : List.of("shuffled", "library", "top", "bottom")) {
+            assertEquals("hand", ReportReader.lastSeen(ActionReports.Kind.BOUNCE, ZoneType.Hand, now));
+            // Put into the library by the card itself (Time Ebb): said as it is.
+            assertEquals(now, ReportReader.lastSeen(ActionReports.Kind.BOUNCE, ZoneType.Library, now));
+        }
+        // Played again in sight.
+        assertEquals("battlefield", ReportReader.lastSeen(ActionReports.Kind.BOUNCE, ZoneType.Hand, "battlefield"));
+    }
+
     /** The game restarted: an extra turn given in the old game is not told in the new one. */
     @Test
     void aRestartForgetsTheExtraTurnsOfTheOldGame() {
