@@ -235,7 +235,7 @@ data class ServerConfig(
                 staticRoot = getenv("PROXIC_STATIC_ROOT") ?: "frontend/dist",
                 forgeResRoot = getenv("PROXIC_FORGE_RES"),
                 deckImportEnabled =
-                    getenv("DECK_IMPORT_ENABLED")?.toBooleanStrictOrNull() ?: true,
+                    getenv("DECK_IMPORT_ENABLED")?.toBooleanStrictOrNull() ?: false,
                 publicOrigin = getenv("PUBLIC_BASE_URL") ?: "https://proxic.barnflix.net",
                 secureCookies =
                     getenv("PROXIC_SECURE_COOKIES")?.toBooleanStrictOrNull() ?: true,

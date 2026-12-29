@@ -98,6 +98,8 @@ services:
       # docker-compose.unraid.yml or the Dockerfile; CI fails if they
       # name it (scripts/records/check-test-switch.py).
       PROXIC_TEST_DEALS: "true"
+      # Tests send whole deck files; no page does, so the live server refuses them.
+      DECK_IMPORT_ENABLED: "true"
       # TEST ONLY. With a folder, every email the server would
       # send (invitations, resets, a new email's confirmation link, the
       # notices) is written there as a file instead of going out, once an

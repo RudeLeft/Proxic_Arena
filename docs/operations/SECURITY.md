@@ -1,0 +1,64 @@
+# Security: what is held, with which keys, and who is spoken to
+
+For whoever runs the server. How sign-in works is `docs/architecture/AUTHENTICATION.md`; who may do what is `AUTHORIZATION.md` beside it.
+
+## What the server knows about people
+
+| What | How it is kept | How long | Who can read it |
+| --- | --- | --- | --- |
+| Email address | As typed, in the database. Hidden in the log ("p***@example.com") | As long as the account | The player; administrators |
+| Password | Only its Argon2id hash | As long as the account | Nobody |
+| Sign-ins | Only the SHA-256 of each one's token; the kind of device, the browser's name, when it was last used | Ends after 7 days unused or 30 days; its row goes 30 days later | The player, on the Account page; administrators see how many |
+| Attempts to sign in | Time, the email typed, the network address, whether it worked. Never a password | 30 days | Administrators |
+| Links (reset, invitation, new email) | Only the SHA-256 of the code; the email it went to | 30 days after it ended | Administrators see who was invited |
+| Discord account, when linked | Its number, name and picture. No access to it is kept | Until it is unlinked | The player; administrators |
+| Lobby chat | As written, with who wrote it | The newest 100 lines | Every signed-in player |
+| Game chat and results | With the game | Until an administrator purges the game | Its players; results are in the Hall |
+| A game's full record, hands included | A file on the server | 30 days (`PROXIC_MATCH_RECORD_DAYS`) | Administrators |
+| Problem reports | What the player wrote, the picture (saved afresh, nothing hidden in it), the page's log, the server's lines about that game | Until an administrator deletes it | Administrators, and by email when switched on |
+| What administrators did | Who, what and when | For good | Administrators |
+| Decks | In the database, pictures as files named by their own hash | Until their owner deletes them | The owner and whoever they share with |
+
+A lost copy of the database or `/data` therefore gives away email addresses, chat, decks and reports, and no password and no sign-in. A backup holds the
+same: keep it as you keep the server (`BACKUP_AND_RESTORE.md`).
+
+## Keys and secrets
+
+| Secret | What it does | How to change it |
+| --- | --- | --- |
+| `PROXIC_SESSION_SECRET` | Seals the secrets an administrator types in: the mail password, the Discord bot's key and its client secret (AES-256-GCM, a key of its own for each, derived with HMAC-SHA-256) | Change it in the settings file and restart, then type those three in again on the Admin page: the old ones can't be opened any more. Nobody is signed out |
+| `POSTGRES_PASSWORD` | The server's own way into the database | In the database first, then the settings file; restart |
+| Mail password, Discord key and client secret | Sending email; Discord | At the provider, then on the Admin page |
+| Each sign-in's token, each link's code | 256 random bits, made for one person | Never reused: signing out or a new link ends the old one |
+
+Passwords have no key: each hash has its own random salt, and its cost can be raised later (a password is hashed again at the next sign-in).
+
+## Who the server speaks to
+
+| Service | When | What is sent |
+| --- | --- | --- |
+| Scryfall (`api.scryfall.com`, `cards.scryfall.io`) | The daily card list, and pictures | Arena's name and version |
+| Wizards (`magic.wizards.com`, `media.wizards.com`) | With the card list | The same |
+| GitHub (`api.github.com`) | Every 10 minutes: is there a newer release | A fixed name |
+| Discord, when set up | Voice, and linking an account a player asks to link | The bot's key; for linking, the code Discord gave. Nothing about the Arena account |
+| The mail server in the settings | Invitations, resets and notices | The person's address and the message. Always encrypted |
+
+Nothing else is called, and a player's browser calls only the Arena. Addresses are fixed in the code; the two found in an answer (a card list file, a
+picture) are taken only over https. Discord's answers are never followed to another address.
+
+## The logs
+
+- **The server's log** goes to the container's output. Each line has its date and time (UTC), and the request, game and player it is about. No password,
+  token or whole email address is in it, and a line break inside a message is taken out. How long it is kept is Docker's setting, not Arena's.
+- **The same lines in memory**, the newest 20,000, so that a report can carry the ones about its own game.
+- **Sign-ins, and what administrators did**, are in the database too, for the Admin page (above).
+
+What to look for: `err=FORBIDDEN` (somebody tried an Admin address, or a deck that isn't theirs), `LOGIN_FAILURE` and `LOGIN_THROTTLED`.
+
+## When a part has a known security fault
+
+How new versions are found is `SOFTWARE_INDEX.md` ("How to check each layer for updates").
+
+1. Can it be reached in Arena at all? If not, that is written in the index, with the reason, and it waits for the next ordinary update.
+2. If it can, and it is critical or high: a release within 7 days of the fixed version.
+3. If it can, and it is less: the next release, within 30 days.

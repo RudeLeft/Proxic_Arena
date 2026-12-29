@@ -66,7 +66,8 @@ fun Route.accountRoutes(
                 )
 
         if (!call.provesPassword(principal, body.currentPassword, accounts, throttle, "password")) return@post
-        PasswordHasher.rejectionReason(body.newPassword)?.let { reason ->
+        val me = principal.user
+        PasswordHasher.rejectionReason(body.newPassword, me.displayName, me.email)?.let { reason ->
             return@post call.respondError(HttpStatusCode.UnprocessableEntity, "WEAK_PASSWORD", reason)
         }
 

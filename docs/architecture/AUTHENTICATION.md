@@ -113,6 +113,10 @@ than a quarter of the server's memory, whatever the number of cores.
 Minimum **12 characters**; maximum 1024; not only whitespace. Nothing else: no required symbol, no forced digit, no expiry. Composition rules push
 people toward `Password1!` and away from length, which is the only property that reliably helps.
 
+A new password is also refused when it is one too many people use (`CommonPasswords.kt`: fingerprints of the longer ones among the million most used,
+whatever their capitals), or when it holds the person's own display name, their email's name, or "Proxic" (`PasswordHasher.rejectionReason`). There is no
+password history and no forced change, as NIST 800-63B and OWASP advise (owner's choice). A password chosen before these rules still signs in.
+
 The maximum exists because Argon2 cost grows with input: without a bound, a multi-megabyte "password" is a free denial of service.
 
 ### Verification
@@ -150,6 +154,12 @@ Both are enforced in the `authenticate` query itself, together with `revoked_at 
 there is no path that checks three of the four conditions and forgets the fourth.
 
 A successful authentication updates `last_active_at`, which is what makes the idle window a sliding one.
+
+### Which device
+
+Signing in, joining and a password reset each note what the browser says it is (`Device.kt`): a kind of device ("WINDOWS") and the browser's name. The
+browser's own words are not kept, and no network address is. The Account page lists a player's own sign-ins with these ("Where You're Signed In") and
+ends any one of them; an open game or lobby of it closes within 30 seconds. There is no limit on how many an account may have.
 
 ### Revocation
 
@@ -247,6 +257,8 @@ In-process is honest about what it is: this is one server, and the limit is a br
 POST /api/auth/login          email + password -> session
 POST /api/auth/logout         ends this session (CSRF); quiet success if none
 POST /api/auth/logout-all     ends EVERY session this user holds
+GET  /api/auth/sessions       your own sign-ins: device, browser, last used, which is this one
+DELETE /api/auth/sessions/{id} ends one of them (CSRF)
 GET  /api/auth/me             who am I (204, empty, if nobody)
 POST /api/auth/password       change password; revokes EVERY session
 POST /api/auth/display-name   change display name

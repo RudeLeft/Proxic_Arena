@@ -101,7 +101,7 @@ main.pa-main.pa-account {
 .pa-account-inline .pa-check-field .pa-input {
   margin-bottom: 0;
 }
-/* Words on the left, a control on the right (Sounds, Sign out everywhere). */
+/* Words on the left, a control on the right (Sounds, Where You're Signed In). */
 .pa-account-line {
   display: flex;
   align-items: center;
@@ -110,6 +110,42 @@ main.pa-main.pa-account {
 .pa-account-line-text {
   flex: 1;
   min-width: 0;
+}
+/* Where You're Signed In: four devices fit the page at 1920x1080; more scroll inside. */
+.pa-signed-in-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pa-signed-in-body {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+.pa-signed-in-body > .pa-ask {
+  margin: var(--space-8) 0;
+}
+.pa-signed-in {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+/* Half of the fourth shows, so it is plain that the list goes on. */
+.pa-signed-in-long {
+  max-height: 214px;
+}
+.pa-signed-in > li {
+  padding: var(--space-8) 0;
+}
+.pa-signed-in > li + li {
+  border-top: 1px solid var(--pa-line);
+}
+.pa-signed-in-here {
+  color: var(--c-green-74);
+}
+.pa-device-logo {
+  flex: none;
+  fill: var(--c-gold-79);
 }
 /* Sounds: the title and its switch on one line, the words under both at the
    panel's whole width, on one line; beside the switch they wrapped. The

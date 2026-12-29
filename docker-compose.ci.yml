@@ -52,6 +52,8 @@ services:
       # docker-compose.unraid.yml or the Dockerfile; CI fails if they
       # name it (scripts/records/check-test-switch.py).
       PROXIC_TEST_DEALS: "true"
+      # Tests send whole deck files; no page does, so the live server refuses them.
+      DECK_IMPORT_ENABLED: "true"
       # TEST ONLY. Every delta also carries the
       # whole board, and any page whose rebuilt board differs logs
       # DELTA_MISMATCH, which fails its test (e2e/match-helpers.ts): the deltas'

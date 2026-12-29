@@ -38,9 +38,9 @@ import javax.sql.DataSource
 /**
  * Register the deck API.
  *
- * [importEnabled] is on in production (the owner's choice), but it stays a
- * switch: an operator who wants import off should not have to redeploy a
- * different build. An import needs a session.
+ * [importEnabled] is off on the live server (the owner's choice): no page
+ * sends a deck file, only Arena's own tests, whose stacks switch it on.
+ * An import needs a session.
  */
 fun Route.deckRoutes(
     config: ServerConfig,

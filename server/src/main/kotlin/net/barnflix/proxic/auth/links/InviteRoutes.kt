@@ -17,6 +17,7 @@ import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.SignInKind
 import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.auth.signin.clientSource
+import net.barnflix.proxic.auth.signin.device
 import net.barnflix.proxic.auth.signin.issueSession
 import net.barnflix.proxic.auth.signin.originAcceptable
 import net.barnflix.proxic.auth.signin.view
@@ -82,7 +83,10 @@ fun Route.joinRoutes(
                         "INVALID_REQUEST",
                         "Enter a display name and a password.",
                     )
-            when (val result = PasswordHasher.inTurn { invites.join(body.token, body.displayName, body.password) }) {
+            val from = call.device()
+            val result =
+                PasswordHasher.inTurn { invites.join(body.token, body.displayName, body.password, from) }
+            when (result) {
                 JoinResult.Invalid -> {
                     throttle.recordFailure(call.clientSource(), JOIN_KEY)
                     call.respondError(HttpStatusCode.Gone, INVALID)

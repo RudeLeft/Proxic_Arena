@@ -71,6 +71,13 @@ const hall = (board: ReturnType<typeof row>[], qualifying: Hall["qualifying"] = 
 
 let hallReads = 0;
 let answer: () => Promise<Response>;
+const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+const signedIn = [
+  { sessionId: "s1", device: "WINDOWS", browser: "Chrome", lastUsedAt: ago(0), here: true },
+  { sessionId: "s2", device: "IPHONE", browser: "Safari", lastUsedAt: ago(2), here: false },
+  { sessionId: "s3", device: null, browser: null, lastUsedAt: ago(72), here: false },
+];
+let endAnswer = 204;
 
 function serve(body: Hall) {
   hallReads = 0;
@@ -84,8 +91,10 @@ function serve(body: Hall) {
       }
       if (url === "/api/auth/email")
         return Promise.resolve(new Response(JSON.stringify({ email: null })));
-      if (url === "/api/auth/devices")
-        return Promise.resolve(new Response(JSON.stringify({ devices: [] })));
+      if (url === "/api/auth/sessions")
+        return Promise.resolve(new Response(JSON.stringify({ signedIn })));
+      if (url.startsWith("/api/auth/sessions/"))
+        return Promise.resolve(new Response(null, { status: endAnswer }));
       return Promise.resolve(new Response(null, { status: 404 }));
     }),
   );
@@ -147,7 +156,7 @@ describe("Account", () => {
     );
     expect(columns).toEqual([
       ["Profile", "Your Season", "Sounds"],
-      ["Email", "Password", "Sign Out Everywhere"],
+      ["Email", "Password", "Where You’re Signed In"],
     ]);
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     // (Open Hall of Champions) is a link with the button classes, to /hall, no arrow.
@@ -163,6 +172,36 @@ describe("Account", () => {
     // "Email: …" where the username was; no username anywhere.
     expect(screen.getByText("Email:", { exact: false }).textContent).toBe("Email: pat@example.com");
     expect(document.body.textContent).not.toMatch(/username/i);
+  });
+
+  it("lists each device you are signed in on, and signs one of them out", async () => {
+    serve(hall([row("u-pat", 1, 1086, 7)]));
+    page();
+    await settle();
+    const lines = () =>
+      [...document.querySelectorAll<HTMLElement>(".pa-signed-in > li")].map(
+        (li) => li.innerText || li.textContent,
+      );
+    expect(lines()).toEqual([
+      "Windows · ChromeThis device",
+      "iPhone · SafariLast used 2 hours agoSign Out",
+      "Unknown deviceLast used 3 days agoSign Out",
+    ]);
+
+    endAnswer = 500;
+    const phone = () =>
+      document.querySelectorAll(".pa-signed-in > li")[1]!.querySelector("button")!;
+    fireEvent.click(phone());
+    await settle();
+    expect(screen.getByText("That device could not be signed out. Try again.")).toBeTruthy();
+    expect(lines()).toHaveLength(3);
+
+    endAnswer = 204;
+    fireEvent.click(phone());
+    await settle();
+    expect(lines().join()).not.toContain("iPhone");
+    expect(lines()).toHaveLength(2);
+    expect(screen.queryByText("That device could not be signed out. Try again.")).toBeNull();
   });
 
   it("Your season reads the Hall once, and shows place, rating and badges", async () => {

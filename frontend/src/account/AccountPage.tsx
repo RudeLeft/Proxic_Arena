@@ -2,18 +2,19 @@
 //
 // Two columns: you on the left (Profile, Discord once it is set up, Your
 // season, Sounds), keeping your account safe on the right (Email, Password,
-// Sign out everywhere). At 1920x1080 the page fits without scrolling.
+// Where You're Signed In). At 1920x1080 the page fits without scrolling.
 //
 // Its own file, loaded only after signing in (routes.tsx, lazily), so a
 // stranger at the sign-in screen is never sent its code or avatar pictures.
 
 import { Sign } from "../ui/Sign";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
-import { Ask } from "../ui/Ask";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
+import { SignedInPanel } from "./SignedInPanel";
+import { useSignOutSoon } from "./signOutSoon";
 import { Notice } from "../ui/Notice";
 import { NETWORK_FAILURE, postJson } from "./auth";
 import {
@@ -74,7 +75,7 @@ export function AccountPage() {
           {/* Where a password reset goes. */}
           <AccountEmail />
           <PasswordPanel />
-          <SignOutEverywhere />
+          <SignedInPanel />
         </div>
       </div>
     </main>
@@ -382,22 +383,6 @@ function SoundsSection() {
   );
 }
 
-/** How long a "Signing you out" message shows before the sign-out. */
-const SIGN_OUT_AFTER_MS = 1200;
-
-/**
- * Sign out once the message has shown; not once the page is left.
- * The server has ended the session already.
- */
-function useSignOutSoon(): () => void {
-  const { signOut } = useAuth();
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  return () => {
-    timer.current = window.setTimeout(() => void signOut("ended"), SIGN_OUT_AFTER_MS);
-  };
-}
-
 function PasswordPanel() {
   const signOutSoon = useSignOutSoon();
   const [passwordMessage, setPasswordMessage] = useState<{ ok: boolean; text: string } | null>(
@@ -524,72 +509,6 @@ function PasswordPanel() {
         )}
         {passwordMessage && <Notice className="pa-account-message" {...passwordMessage} />}
       </form>
-    </section>
-  );
-}
-
-/** Signing out of THIS device is in the header on every page; this is the act you cannot do from there. */
-function SignOutEverywhere() {
-  const { signOutEverywhere } = useAuth();
-  const signOutSoon = useSignOutSoon();
-  const [sessionMessage, setSessionMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [asking, setAsking] = useState(false);
-  const button = useRef<HTMLButtonElement | null>(null);
-
-  const everywhere = async () => {
-    const revoked = await signOutEverywhere();
-    if (revoked === null) {
-      // Saying "signed out everywhere" when the call failed would be
-      // a lie about security, and the sessions elsewhere really are
-      // still live.
-      setSessionMessage({ ok: false, text: "Those sessions could not be ended. Try again." });
-      return;
-    }
-    setSessionMessage({
-      ok: true,
-      text: `Signed out of ${countWords(revoked, "session")}. You'll be taken to sign in.`,
-    });
-    signOutSoon();
-  };
-
-  return (
-    <section className="pa-panel">
-      <div className="pa-panel-head">
-        <h2 className="pa-panel-title">Sign Out Everywhere</h2>
-      </div>
-      <div className="pa-account-body">
-        <div className="pa-account-line">
-          <div className="pa-account-sub pa-account-line-text">
-            Ends every session on every device, this one included. Use it after a shared computer,
-            or if someone else may know your password.
-          </div>
-          {!asking && (
-            <button
-              ref={button}
-              type="button"
-              className="pa-btn pa-btn-danger"
-              onClick={() => setAsking(true)}
-            >
-              Sign Out Everywhere
-            </button>
-          )}
-        </div>
-        {asking && (
-          <Ask
-            ask="Sign Out Everywhere?"
-            why="Every device is signed out, this one too."
-            no="Stay Signed In"
-            yes="Sign Out Everywhere"
-            back={button}
-            onNo={() => setAsking(false)}
-            onYes={() => {
-              setAsking(false);
-              void everywhere();
-            }}
-          />
-        )}
-        {sessionMessage && <Notice className="pa-account-message" {...sessionMessage} />}
-      </div>
     </section>
   );
 }

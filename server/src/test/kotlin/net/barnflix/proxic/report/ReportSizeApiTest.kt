@@ -116,17 +116,6 @@ class ReportSizeApiTest {
             setBody(json)
         }
 
-    /** A JPEG's first bytes, then noise: [bytes] long, as base64. */
-    private fun jpeg(bytes: Int): String {
-        val body = ByteArray(bytes).also { java.util.Random(11).nextBytes(it) }
-        body[0] = 0xFF.toByte()
-        body[1] = 0xD8.toByte()
-        body[2] = 0xFF.toByte()
-        return java.util.Base64
-            .getEncoder()
-            .encodeToString(body)
-    }
-
     /**
      * The page's log at its fullest: 4,000 lines of 400 characters
      * (reportLog.ts), as JSON lines, cut to what a report takes.
@@ -163,7 +152,7 @@ class ReportSizeApiTest {
             val pat = session("Pat")
             val admin = session("RudeLeft")
 
-            val kept = report(jpeg(9_500_000))
+            val kept = report(jpegOf(9_500_000))
             assertTrue(kept.length > 5 * 1024 * 1024, "over the old 5 MB limit: ${kept.length}")
             val sent = send(pat, kept)
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText().take(300))
@@ -171,9 +160,13 @@ class ReportSizeApiTest {
             val picture =
                 client.get("/api/admin/reports/$number/files/screen.jpg") { authed(admin) }
             assertEquals(HttpStatusCode.OK, picture.status)
-            assertEquals(9_500_000, picture.readRawBytes().size, "the whole picture is kept")
+            // The picture itself, and none of the 9 MB put after its end.
+            val bytes = picture.readRawBytes()
+            val seen = javax.imageio.ImageIO.read(bytes.inputStream())
+            assertEquals(60 to 40, seen.width to seen.height)
+            assertTrue(bytes.size < 10_000, "${bytes.size} bytes")
 
-            val big = report(jpeg(10_500_000))
+            val big = report(jpegOf(10_500_000))
             assertTrue(big.length < Limits.REPORT_BODY_BYTES, "inside the route's limit: ${big.length}")
             val refused = send(pat, big)
             assertEquals(HttpStatusCode.UnprocessableEntity, refused.status, refused.bodyAsText().take(300))
@@ -189,9 +182,9 @@ class ReportSizeApiTest {
         testApplication {
             application { module(config()) }
             val pat = session("Pat")
-            val at = send(pat, report(jpeg(Reports.MAX_PICTURE)))
+            val at = send(pat, report(jpegOf(Reports.MAX_PICTURE)))
             assertEquals(HttpStatusCode.Created, at.status, at.bodyAsText().take(300))
-            val over = send(pat, report(jpeg(Reports.MAX_PICTURE + 1)))
+            val over = send(pat, report(jpegOf(Reports.MAX_PICTURE + 1)))
             assertEquals(HttpStatusCode.UnprocessableEntity, over.status, over.bodyAsText().take(300))
             assertTrue(over.bodyAsText().contains(Reports.PICTURE_TOO_LARGE), over.bodyAsText().take(300))
         }

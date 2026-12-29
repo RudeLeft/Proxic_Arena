@@ -134,6 +134,9 @@ class Sessions(
         }
     }
 
+    /** A player's own sign-ins, for their Account page. */
+    internal fun signedIn(): SignedInList = SignedInList(dataSource)
+
     /** This session only. */
     fun revokeSession(sessionId: UUID) {
         dataSource.connection.use { connection ->
@@ -178,13 +181,14 @@ class Sessions(
     internal fun open(
         connection: Connection,
         userId: UUID,
+        from: Device? = null,
     ): Pair<UUID, String> {
         val token = SessionTokens.generate()
         val sessionId = UUID.randomUUID()
         connection
             .prepareStatement(
-                "INSERT INTO user_session (session_id, user_id, token_sha256, expires_at) " +
-                    "VALUES (?, ?, ?, ?)",
+                "INSERT INTO user_session (session_id, user_id, token_sha256, expires_at, device, browser) " +
+                    "VALUES (?, ?, ?, ?, ?, ?)",
             ).use { statement ->
                 statement.setObject(1, sessionId)
                 statement.setObject(2, userId)
@@ -193,6 +197,8 @@ class Sessions(
                     4,
                     Timestamp.from(Instant.now().plus(SessionPolicy.ABSOLUTE)),
                 )
+                statement.setString(5, from?.kind)
+                statement.setString(6, from?.browser)
                 statement.executeUpdate()
             }
         return sessionId to token

@@ -30,6 +30,9 @@ import {
 /** Read again this long after typing stops. */
 const READ_AFTER_MS = 300;
 const NOT_TEXT = "That isn't a .txt decklist.";
+/** A 100-card list is about 3 KB. */
+const MOST_BYTES = 1_000_000;
+const TOO_BIG = "That file is too big for a deck list. The most is 1 MB.";
 const NOT_MADE = "The deck could not be made just now. Try again.";
 
 type Reading =
@@ -99,6 +102,10 @@ export function BuilderFromList({
     if (!picked) return;
     if (!isTextFile(picked)) {
       setSaid(NOT_TEXT);
+      return;
+    }
+    if (picked.size > MOST_BYTES) {
+      setSaid(TOO_BIG);
       return;
     }
     setSaid(null);

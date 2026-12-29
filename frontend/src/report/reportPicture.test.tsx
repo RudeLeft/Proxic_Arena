@@ -17,6 +17,9 @@ const shots = vi.hoisted(() => ({
   png: vi.fn(() => Promise.resolve("data:image/png;base64,iVBORw0KGgo")),
 }));
 vi.mock("html-to-image", () => ({ toJpeg: shots.jpeg, toPng: shots.png }));
+// jsdom opens no pictures: a real browser does (e2e/report.spec.ts).
+const opened = vi.hoisted((): { as: string | null } => ({ as: "data:image/jpeg;base64,/9j/4AAQ" }));
+vi.mock("./cleanPicture", () => ({ cleanPicture: () => Promise.resolve(opened.as) }));
 
 import {
   MAX_PICTURE_BYTES,
@@ -94,6 +97,18 @@ describe("a picture chosen for a report", () => {
     fireEvent.change(input, { target: { files: [png(MAX_PICTURE_BYTES)] } });
     expect(await view.findByText(/Your picture is added/)).toBeTruthy();
     expect(view.queryByText(PICTURE_TOO_LARGE)).toBeNull();
+  });
+
+  it("that can't be opened says so, and nothing is added", async () => {
+    opened.as = null;
+    const view = dialog();
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [png(100)] } });
+    expect(
+      await view.findByText("That picture couldn't be opened. Choose another PNG or JPEG."),
+    ).toBeTruthy();
+    expect(view.queryByText(/Your picture is added/)).toBeNull();
+    opened.as = "data:image/jpeg;base64,/9j/4AAQ";
   });
 
   it("the same picture can be chosen again after Remove It", async () => {

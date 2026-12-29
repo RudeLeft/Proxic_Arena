@@ -10,6 +10,7 @@
 import { test, expect } from "@playwright/test";
 import {
   emailOf,
+  extraPlayers,
   section,
   secondPassword,
   secondUser,
@@ -162,7 +163,7 @@ test("signing out ends the session and protects the page again", async ({ page }
   // exposed to it.
   await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/logout") && r.status() < 500),
-    page.getByRole("button", { name: "Sign Out", exact: true }).click(),
+    page.locator(".pa-header").getByRole("button", { name: "Sign Out" }).click(),
   ]);
 
   await page.goto("/decks");
@@ -199,6 +200,54 @@ test("sign out everywhere ends sessions in other browsers too", async ({ browser
 
   await page.goto("/decks");
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("the account page lists your devices and signs one of them out", async ({ browser, page }) => {
+  // Ash's own list: the first player's is as long as the tests' own sign-ins.
+  const ash = extraPlayers[0]!;
+  const phone = await browser.newContext({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+  });
+  const phonePage = await phone.newPage();
+  await signInAs(phonePage, ash.name, ash.password);
+  await signInAs(page, ash.name, ash.password);
+  await page.goto("/account");
+  const devices = page.locator(".pa-signed-in > li");
+  await expect(devices.first()).toContainText("This device");
+  await expect(devices.first().getByRole("button")).toHaveCount(0);
+  const iphone = devices.filter({ hasText: "iPhone · Safari" }).first();
+  await expect(iphone).toContainText("Last used just now");
+  const before = await devices.count();
+  await iphone.getByRole("button", { name: "Sign Out" }).click();
+  await expect(devices).toHaveCount(before - 1);
+  expect((await phonePage.request.get("/api/decks")).status()).toBe(401);
+  expect((await page.request.get("/api/decks")).status()).toBe(200);
+  // The page still fits a 1920x1080 screen, however many devices there are.
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);
+  await phone.close();
+});
+
+test("a picture chosen for a report is opened, and a broken one is refused", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  const choose = page.locator('input[type="file"]');
+  await choose.setInputFiles({
+    name: "broken.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]),
+  });
+  await expect(
+    page.getByText("That picture couldn't be opened. Choose another PNG or JPEG."),
+  ).toBeVisible();
+  await choose.setInputFiles({
+    name: "real.png",
+    mimeType: "image/png",
+    buffer: await page.locator(".pa-header").screenshot(),
+  });
+  await expect(page.getByText(/Your picture is added/)).toBeVisible();
 });
 
 test("the account page shows who you are", async ({ page }) => {

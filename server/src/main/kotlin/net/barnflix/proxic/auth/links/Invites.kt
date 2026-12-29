@@ -9,6 +9,7 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.accounts.saveNewUser
 import net.barnflix.proxic.auth.accounts.userCreated
+import net.barnflix.proxic.auth.signin.Device
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.auth.signin.Sessions
@@ -202,11 +203,14 @@ class Invites(
         token: String,
         displayName: String,
         password: String,
+        from: Device? = null,
     ): JoinResult {
         DisplayNames.rejectionReason(displayName)?.let { return JoinResult.Refused("INVALID_DISPLAY_NAME", it) }
-        PasswordHasher.rejectionReason(password)?.let { return JoinResult.Refused("WEAK_PASSWORD", it) }
         // A dead link is turned away before the slow part: the password is worked out with no connection held.
-        if (peek(token) == null) return JoinResult.Invalid
+        val invited = peek(token) ?: return JoinResult.Invalid
+        PasswordHasher.rejectionReason(password, displayName, invited.email)?.let {
+            return JoinResult.Refused("WEAK_PASSWORD", it)
+        }
         val hash = PasswordHasher.hash(password)
         val joined =
             try {
@@ -214,7 +218,7 @@ class Invites(
                     val claimed = claim(connection, token) ?: return@inTransaction null
                     val user = saveNewUser(connection, claimed.email, displayName, claimed.role, hash)
                     spent(connection, claimed, user.userId, clock())
-                    val (sessionId, sessionToken) = sessions.open(connection, user.userId)
+                    val (sessionId, sessionToken) = sessions.open(connection, user.userId, from)
                     JoinResult.Joined(user, sessionId, sessionToken)
                 }
             } catch (e: AccountRefused) {

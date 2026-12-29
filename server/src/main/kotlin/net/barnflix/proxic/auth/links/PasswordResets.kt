@@ -6,6 +6,7 @@ import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.accounts.passwordChanged
 import net.barnflix.proxic.auth.accounts.savePassword
+import net.barnflix.proxic.auth.signin.Device
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.auth.signin.Sessions
@@ -132,14 +133,17 @@ class PasswordResets(
     fun redeem(
         token: String,
         password: String,
+        from: Device? = null,
     ): ResetResult {
         if (token.isBlank()) return ResetResult.Invalid
-        PasswordHasher.rejectionReason(password)?.let { return ResetResult.Refused("WEAK_PASSWORD", it) }
         // A dead link is turned away before the slow part: the password is
         // worked out with no connection held, so ahead of the claim.
         val user =
             live(token)?.let { addresses.user(it) }
                 ?: return ResetResult.Invalid
+        PasswordHasher.rejectionReason(password, user.displayName, user.email)?.let {
+            return ResetResult.Refused("WEAK_PASSWORD", it)
+        }
         val hash = PasswordHasher.hash(password)
         var revoked = 0
         val done =
@@ -152,7 +156,7 @@ class PasswordResets(
                 if (!active) return@inTransaction ResetResult.Invalid
                 // Ends every session and any other reset link.
                 revoked = savePassword(connection, userId, hash)
-                val (sessionId, sessionToken) = sessions.open(connection, userId)
+                val (sessionId, sessionToken) = sessions.open(connection, userId, from)
                 ResetResult.Done(user, sessionId, sessionToken)
             }
         if (done is ResetResult.Done) accounts.passwordChanged(user.userId, user.email, revoked)

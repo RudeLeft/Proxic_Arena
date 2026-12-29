@@ -13,6 +13,7 @@ import { arrowKeys } from "../ui/arrowKeys";
 import { apiFetch } from "../account/auth";
 import { usePageWindow } from "../ui/pageWindow";
 import { WindowClose } from "../ui/WindowClose";
+import { cleanPicture } from "./cleanPicture";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
 import { COLOUR } from "../battlefield/look/colours";
@@ -79,6 +80,7 @@ export const SCREEN_QUALITY = 0.92;
  */
 export const MAX_PICTURE_BYTES = 10_000_000;
 export const PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up to 10 MB.";
+const PICTURE_NOT_OPENED = "That picture couldn't be opened. Choose another PNG or JPEG.";
 
 /**
  * Whose turn, for a report's facts: "Your turn",
@@ -331,11 +333,10 @@ export function ReportDialog({
       return;
     }
     setFailure(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") setAdded(reader.result);
-    };
-    reader.readAsDataURL(file);
+    void cleanPicture(file).then((picture) => {
+      if (picture) setAdded(picture);
+      else setFailure(PICTURE_NOT_OPENED);
+    });
   };
   const addCard = (name: string) => {
     const clean = name.trim();

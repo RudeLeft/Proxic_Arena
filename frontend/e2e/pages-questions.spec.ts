@@ -77,7 +77,7 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
       });
     await signInAs(pat, secondUser, secondPassword);
     await pat.goto("/account");
-    const devices = panelOf(pat, "Sign Out Everywhere");
+    const devices = panelOf(pat, "Where You’re Signed In");
     await asks(
       pat,
       devices,

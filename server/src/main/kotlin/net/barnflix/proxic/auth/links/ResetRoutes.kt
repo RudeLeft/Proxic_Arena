@@ -18,6 +18,7 @@ import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.SignInKind
 import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.auth.signin.clientSource
+import net.barnflix.proxic.auth.signin.device
 import net.barnflix.proxic.auth.signin.issueSession
 import net.barnflix.proxic.auth.signin.view
 import net.barnflix.proxic.start.ServerConfig
@@ -88,7 +89,8 @@ fun Route.resetRoutes(
                         "INVALID_REQUEST",
                         "Enter a new password.",
                     )
-            when (val result = PasswordHasher.inTurn { desk.resets.redeem(body.token, body.password) }) {
+            val from = call.device()
+            when (val result = PasswordHasher.inTurn { desk.resets.redeem(body.token, body.password, from) }) {
                 ResetResult.Invalid -> {
                     throttle.recordFailure(call.clientSource(), RESET_KEY)
                     call.respondError(HttpStatusCode.Gone, RESET_INVALID)

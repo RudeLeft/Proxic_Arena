@@ -95,9 +95,9 @@ class PasswordHasherTest {
         // No composition requirements. "Must contain
         // uppercase" pushes people toward Password1! and away from
         // length, which is the only property that reliably helps.
-        assertEquals(null, PasswordHasher.rejectionReason("a".repeat(12)))
+        assertEquals(null, PasswordHasher.rejectionReason("a lamp by the stairs"))
         assertEquals(null, PasswordHasher.rejectionReason("all lower case and long"))
-        assertEquals(null, PasswordHasher.rejectionReason("12345678901234567890"))
+        assertEquals(null, PasswordHasher.rejectionReason("40718 62953 11846"))
 
         assertTrue(PasswordHasher.rejectionReason("short") != null)
         assertTrue(PasswordHasher.rejectionReason("a".repeat(2000)) != null)
@@ -146,5 +146,23 @@ class PasswordHasherTest {
             signIns.joinAll()
             assertTrue(answered, "every thread was taken by a waiting sign-in")
         }
+    }
+
+    @Test
+    fun `a common password is refused whatever its capitals`() {
+        val words = "That password is too common. Pick something harder to guess."
+        for (common in listOf("password1234", "PassWord1234", "123456789012", "qwertyuiop123")) {
+            assertEquals(words, PasswordHasher.rejectionReason(common), common)
+        }
+    }
+
+    @Test
+    fun `a password never holds its owner's name, their email's or Proxic`() {
+        val words = "Don't use your name or email in your password."
+        assertEquals(words, PasswordHasher.rejectionReason("my rudeleft lamp", "RudeLeft", "someone@example.com"))
+        assertEquals(words, PasswordHasher.rejectionReason("my SomeOne lamp", "RudeLeft", "someone@example.com"))
+        assertEquals("Don't use \"Proxic\" in your password.", PasswordHasher.rejectionReason("proxic arena lamp"))
+        // The part after the @ is everybody's, and a name of two letters is in half of all passwords.
+        assertEquals(null, PasswordHasher.rejectionReason("an example lamp", "Al", "al@example.com"))
     }
 }

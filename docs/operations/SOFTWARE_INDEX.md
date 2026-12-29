@@ -101,6 +101,10 @@ Direct versions are in `gradle.properties`; the whole graph is locked in
 - After changing a server library's version, run `./gradlew :server:dependencies --write-locks`
   and commit `server/gradle.lockfile` with the change; never edit that file by hand.
 
+**Common passwords.** `server/src/main/resources/common-passwords.bin` is made from SecLists' `Passwords/Common-Credentials/Pwdb_top-1000000.txt`
+(github.com/danielmiessler/SecLists, MIT licence, commit 6b02d1ce4133, taken 2026-12-28): every entry of 12 characters or more without an "@", in lower
+case, as the first 8 bytes of its SHA-256, sorted, one after another (29,909).
+
 ### Server tests
 
 | Software | Version we use | Where it's set | Shipped? | Status |

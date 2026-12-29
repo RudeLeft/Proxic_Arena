@@ -30,6 +30,7 @@ import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.records.GameRecord
 import net.barnflix.proxic.module
+import net.barnflix.proxic.report.jpegOf
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.Limits
@@ -643,7 +644,7 @@ class AdminApiTest {
             }
             assertTrue(list.contains("\"where\":\"Lobby\""), list)
             val detail = call(admin, "GET", "/api/admin/reports/$number").bodyAsText()
-            assertTrue(detail.contains("screen.png") && detail.contains("browser-log.jsonl"), detail)
+            assertTrue(detail.contains("screen.jpg") && detail.contains("browser-log.jsonl"), detail)
             assertTrue(detail.contains("\"matchId\":null"), detail)
             assertFalse(detail.contains("game-record"), detail)
 
@@ -653,7 +654,7 @@ class AdminApiTest {
             val badStatus = call(admin, "PUT", "/api/admin/reports/$number", """{"status":"LATER"}""")
             assertEquals(HttpStatusCode.NotFound, badStatus.status)
 
-            val picture = call(admin, "GET", "/api/admin/reports/$number/files/screen.png")
+            val picture = call(admin, "GET", "/api/admin/reports/$number/files/screen.jpg")
             assertEquals(HttpStatusCode.OK, picture.status)
             assertEquals(
                 HttpStatusCode.NotFound,
@@ -669,7 +670,7 @@ class AdminApiTest {
             val folder = "proxic-report-$number/"
             assertTrue(
                 entries.keys.containsAll(
-                    listOf("README.md", "report.json", "screen.png", "browser-log.jsonl").map { folder + it },
+                    listOf("README.md", "report.json", "screen.jpg", "browser-log.jsonl").map { folder + it },
                 ),
                 entries.keys.toString(),
             )
@@ -695,20 +696,10 @@ class AdminApiTest {
             val pat = session("Pat")
             val admin = session("RudeLeft")
 
-            fun jpeg(bytes: Int): String {
-                val body = ByteArray(bytes).also { java.util.Random(7).nextBytes(it) }
-                body[0] = 0xFF.toByte()
-                body[1] = 0xD8.toByte()
-                body[2] = 0xFF.toByte()
-                return java.util.Base64
-                    .getEncoder()
-                    .encodeToString(body)
-            }
-
             fun report(picture: String) =
                 """{"kind":"PROBLEM","answers":{"happened":"Big board."},"picture":"data:image/jpeg;base64,$picture"}"""
 
-            val three = report(jpeg(2_250_000))
+            val three = report(jpegOf(2_250_000))
             assertTrue(three.length in 2_900_000..3_200_000, "about 3 MB: ${three.length}")
             val sent = call(pat, "POST", "/api/reports", three)
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText().take(300))
@@ -720,7 +711,7 @@ class AdminApiTest {
             assertEquals("image/jpeg", picture.headers[HttpHeaders.ContentType]?.substringBefore(";"))
 
             // A body over the route's limit is still refused before it is read.
-            val tooBig = report(jpeg(4_000_000)).padEnd((Limits.REPORT_BODY_BYTES + 1).toInt(), ' ')
+            val tooBig = report(jpegOf(4_000_000)).padEnd((Limits.REPORT_BODY_BYTES + 1).toInt(), ' ')
             val refused = call(pat, "POST", "/api/reports", tooBig)
             assertEquals(HttpStatusCode.PayloadTooLarge, refused.status)
             // The page shows these words; the limit is in the log.

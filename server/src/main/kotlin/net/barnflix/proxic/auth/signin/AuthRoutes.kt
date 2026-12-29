@@ -103,6 +103,7 @@ fun Route.authRoutes(
     // database backs them.
     resets: ResetDesk? = null,
 ) {
+    signedInRoutes(config, sessions)
     // The sign-up page behind an invitation link.
     joinRoutes(config, accounts.invites(), throttle, signIns)
     // The page behind a password reset link.
@@ -142,7 +143,7 @@ fun Route.authRoutes(
                 return@post call.respondThrottled(seconds)
             }
 
-            when (val result = throttle.guess(source, email) { accounts.login(email, body.password) }) {
+            when (val result = throttle.guess(source, email) { accounts.login(email, body.password, call.device()) }) {
                 is LoginResult.Success -> {
                     throttle.recordSuccess(source, email)
                     call.application.log.authEvent(

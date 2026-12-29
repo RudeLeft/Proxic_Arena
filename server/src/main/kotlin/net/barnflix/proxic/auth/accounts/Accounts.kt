@@ -4,6 +4,7 @@ import net.barnflix.proxic.auth.links.Emails
 import net.barnflix.proxic.auth.links.Invites
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
+import net.barnflix.proxic.auth.signin.Device
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.authEvent
@@ -89,7 +90,7 @@ class Accounts(
         displayName: String,
     ): User {
         val address = Emails.normalize(email) ?: throw AccountRefused("INVALID_EMAIL", ErrorWords.NOT_AN_EMAIL)
-        newAccountRefusal(displayName.trim(), password)?.let { throw it }
+        newAccountRefusal(displayName.trim(), address, password)?.let { throw it }
         val hash = PasswordHasher.hash(password)
         val user = dataSource.connection.use { saveNewUser(it, address, displayName, role, hash) }
         userCreated(user)
@@ -105,13 +106,14 @@ class Accounts(
     fun login(
         email: String,
         password: String,
+        from: Device? = null,
     ): LoginResult {
         val row = verified(email, password) ?: return LoginResult.Failed
         // The check is slow: a password changed or an account disabled meanwhile
         // ended every session, and this one must not open after it.
         return dataSource.inTransaction { connection ->
             if (!stillStands(connection, row)) return@inTransaction LoginResult.Failed
-            val (sessionId, token) = sessions.open(connection, row.user.userId)
+            val (sessionId, token) = sessions.open(connection, row.user.userId, from)
             LoginResult.Success(Principal(row.user, sessionId), token)
         }
     }
@@ -132,7 +134,7 @@ class Accounts(
         newPassword: String,
         email: String? = null,
     ) {
-        PasswordHasher.rejectionReason(newPassword)?.let { throw IllegalArgumentException(it) }
+        PasswordHasher.rejectionReason(newPassword, email)?.let { throw IllegalArgumentException(it) }
         val hash = PasswordHasher.hash(newPassword)
         val revoked = dataSource.inTransaction { savePassword(it, userId, hash) }
         passwordChanged(userId, email, revoked)
@@ -246,10 +248,11 @@ internal const val UNIQUE_VIOLATION = "23505"
 /** A new account's display name or password, refused in words; null when both are fine. */
 private fun newAccountRefusal(
     name: String,
+    address: String,
     password: String,
 ): AccountRefused? =
     DisplayNames.rejectionReason(name)?.let { AccountRefused("INVALID_DISPLAY_NAME", it) }
-        ?: PasswordHasher.rejectionReason(password)?.let { AccountRefused("WEAK_PASSWORD", it) }
+        ?: PasswordHasher.rejectionReason(password, name, address)?.let { AccountRefused("WEAK_PASSWORD", it) }
 
 /** A new account, on the caller's connection: [address] normalised, [hash] worked out before. Refused when taken. */
 internal fun saveNewUser(

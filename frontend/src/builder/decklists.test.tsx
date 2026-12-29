@@ -460,6 +460,14 @@ describe("the From a list window", () => {
     await settle();
     expect(screen.getByText("That isn't a .txt decklist.")).toBeTruthy();
     expect((box() as HTMLInputElement).value).toBe("// Two Bolts\n2 Mountain (FDN) 279\n");
+
+    const huge = new File([new Uint8Array(1_000_001).fill(65)], "huge.txt", { type: "text/plain" });
+    fireEvent.drop(area, { dataTransfer: { types: ["Files"], files: [huge] } });
+    await settle();
+    expect(
+      screen.getByText("That file is too big for a deck list. The most is 1 MB."),
+    ).toBeTruthy();
+    expect((box() as HTMLInputElement).value).toBe("// Two Bolts\n2 Mountain (FDN) 279\n");
   });
 
   it("takes the name from a // Name first line until Pat types one", async () => {

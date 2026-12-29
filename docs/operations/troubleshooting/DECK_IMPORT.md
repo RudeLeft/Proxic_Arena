@@ -281,12 +281,10 @@ Type a shorter name on one line.
 
 ## `IMPORT_DISABLED` — "Deck import is disabled on this server."
 
-`DECK_IMPORT_ENABLED=false` on this server. Only the import route is off,
-which only Arena's own tests use; reading, renaming, deleting, sharing and
-icons still work. The server reads it (default `true`), but no compose
-file passes it through, so on the Compose/Unraid stack it is only off if
-someone added it to the `arena-server` environment; remove it there (or
-set `true`) and Compose Up again.
+As it should be on the live server: no page sends a deck file, so the
+route is off unless `DECK_IMPORT_ENABLED=true`. Only Arena's own tests use
+it, and `docker-compose.ci.yml` and `docker-compose.local.yml` switch it on
+for them. Reading, renaming, deleting, sharing and icons all work without it.
 
 ## `IMPORT_FAILED` — "The deck could not be added. Try sending it again."
 

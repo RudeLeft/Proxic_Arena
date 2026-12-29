@@ -53,7 +53,7 @@ everyone. No other code may read the raw address to decide anything (`RoutedPath
 | `GET /api/version`, `/api/system/status` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
 | any other `/api/…` address, real or not | the signed-in user: a stranger gets the same 401 for all |
 | `POST /api/auth/password`, `/display-name`, `/email` (a link to the new address first) | the signed-in user |
-| `POST /api/auth/logout-all` | the signed-in user, for their own sessions only |
+| `POST /api/auth/logout-all`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions/{id}` | the signed-in user, for their own sessions only (another player's answers as one that isn't there) |
 | **every** `/api/decks` route | a signed-in user, and then the deck's own rule: its owner, or a player it is shared with (`DECK_AUTHORIZATION.md`) |
 | `GET /api/pictures/{sha}` | any signed-in user |
 | the Deck Builder's routes (`/api/cards/*`, `/api/working-decks*`, `/api/print*`) | any signed-in user, each for their own decks |

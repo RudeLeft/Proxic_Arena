@@ -60,6 +60,7 @@ object PasswordHasher {
     /** Length only. No composition rules. */
     const val MIN_PASSWORD_LENGTH = 12
     const val MAX_PASSWORD_LENGTH = 1024
+    private const val SHORTEST_NAME = 3
 
     /**
      * How many passwords are worked out at once. Each takes
@@ -94,7 +95,11 @@ object PasswordHasher {
      * people toward `Password1!` and away from length, which is the only
      * property that reliably helps.
      */
-    fun rejectionReason(password: String): String? =
+    fun rejectionReason(
+        password: String,
+        // Whose password it is: their display name and email.
+        vararg whose: String?,
+    ): String? =
         when {
             password.length < MIN_PASSWORD_LENGTH -> {
                 "A password must be at least $MIN_PASSWORD_LENGTH characters long."
@@ -115,10 +120,28 @@ object PasswordHasher {
                 "A password may be at most $MAX_PASSWORD_LENGTH characters."
             }
 
+            CommonPasswords.has(password) -> {
+                "That password is too common. Pick something harder to guess."
+            }
+
+            password.contains("proxic", ignoreCase = true) -> {
+                "Don't use \"Proxic\" in your password."
+            }
+
+            whose.any { it != null && names(password, it.substringBefore('@')) } -> {
+                "Don't use your name or email in your password."
+            }
+
             else -> {
                 null
             }
         }
+
+    /** A name of one or two letters is in half of all passwords, so it counts for nothing. */
+    private fun names(
+        password: String,
+        name: String,
+    ): Boolean = name.length >= SHORTEST_NAME && password.contains(name, ignoreCase = true)
 
     /** Hash a password with a fresh random salt. */
     fun hash(password: String): String {

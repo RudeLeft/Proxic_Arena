@@ -49,6 +49,7 @@ class Reports(
         val valid = validated(submission)
         val sender = userId.toString()
         limit.begin(SENDER, sender)?.let { throw ReportRefused(tooMany(it)) }
+        val picture = valid.picture?.let(CleanPicture::of)
         // An idea carries its words, picture, page
         // and version, and nothing else -- whatever the page sent with it.
         val idea = valid.kind == "IDEA"
@@ -66,7 +67,7 @@ class Reports(
         try {
             dir.mkdirs()
             val attached = mutableListOf<String>()
-            valid.picture?.let {
+            picture?.let {
                 // The screen is sent as a JPEG: kept
                 // under its own name, so a PNG-reader never gets a JPEG.
                 File(dir, pictureName(it)).writeBytes(it)
