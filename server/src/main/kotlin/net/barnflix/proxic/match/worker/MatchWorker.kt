@@ -6,6 +6,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.base.LogContext
+import net.barnflix.proxic.base.childProgram
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckEntry
@@ -147,7 +148,7 @@ class MatchWorker(
 
             val command = workerCommand(config, jar)
             val started =
-                ProcessBuilder(command)
+                childProgram(command)
                     .redirectError(stderrTarget(config.dataRoot, matchId, log))
                     .start()
             process = started

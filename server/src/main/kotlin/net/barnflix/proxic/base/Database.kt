@@ -2,6 +2,7 @@ package net.barnflix.proxic.base
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import com.zaxxer.hikari.util.Credentials
 import net.barnflix.proxic.auth.accounts.NoEmailYet
 import net.barnflix.proxic.start.ServerConfig
 import org.flywaydb.core.Flyway
@@ -41,6 +42,32 @@ class Database private constructor(
      * can change is a schema nobody can reason about.
      */
     fun migrate(): Int = migrate(dataSource)
+
+    /**
+     * After the update, the server works with an account that can only read
+     * and write rows ([RowsAccount]). Where one can't be made (the account in
+     * the settings may not make others), it goes on with its own, and says so.
+     */
+    fun workWithRowsOnly(secret: String) {
+        val pool = dataSource.hikariConfigMXBean
+        val owner = Credentials.of(dataSource.username, dataSource.password)
+        runCatching {
+            val rows = RowsAccount.prepare(dataSource, secret)
+            pool.setCredentials(Credentials.of(rows.name, rows.password))
+            dataSource.hikariPoolMXBean.softEvictConnections()
+            dataSource.connection.use { it.createStatement().execute("SELECT 1 FROM app_user LIMIT 1") }
+        }.onSuccess {
+            log.info("the database account in use can only read and write rows")
+        }.onFailure {
+            pool.setCredentials(owner)
+            dataSource.hikariPoolMXBean?.softEvictConnections()
+            log.warnCoded(
+                "DATABASE_ACCOUNT",
+                "no account with fewer rights could be made, so the owner's is used: {}",
+                describeFailure(it),
+            )
+        }
+    }
 
     /**
      * Observed state, for readiness.

@@ -27,11 +27,18 @@ same: keep it as you keep the server (`BACKUP_AND_RESTORE.md`).
 | Secret | What it does | How to change it |
 | --- | --- | --- |
 | `PROXIC_SESSION_SECRET` | Seals the secrets an administrator types in: the mail password, the Discord bot's key and its client secret (AES-256-GCM, a key of its own for each, derived with HMAC-SHA-256) | Change it in the settings file and restart, then type those three in again on the Admin page: the old ones can't be opened any more. Nobody is signed out |
-| `POSTGRES_PASSWORD` | The server's own way into the database | In the database first, then the settings file; restart |
+| `POSTGRES_PASSWORD` | The owner of the database: used to update the tables at startup, and by `arena-admin`. After that the server works with an account of its own that can only read and write rows; its password is worked out from `PROXIC_SESSION_SECRET` and stored nowhere | In the database first, then the settings file; restart |
 | Mail password, Discord key and client secret | Sending email; Discord | At the provider, then on the Admin page |
 | Each sign-in's token, each link's code | 256 random bits, made for one person | Never reused: signing out or a new link ends the old one |
 
 Passwords have no key: each hash has its own random salt, and its cost can be raised later (a password is hashed again at the next sign-in).
+
+The secrets stand in `.env` on the server's disk. Nobody but the administrator of the machine should be able to read it (`UNRAID_INSTALL.md` has the
+check). The programs the server starts (the rules engine, the picture tools) are not given them.
+
+**Accepted risk (owner's choice, December 2026):** the link between the server and the database is not encrypted, and the secrets are in a file and not a
+key vault. Both run on one machine, on a network of their own that nothing outside reaches. This must be looked at again if the database ever moves to
+another machine.
 
 ## Who the server speaks to
 

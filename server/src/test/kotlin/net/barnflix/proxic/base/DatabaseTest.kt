@@ -6,10 +6,12 @@ import net.barnflix.proxic.start.HealthChecks
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
+import java.sql.SQLException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -60,6 +62,61 @@ class DatabaseTest {
             databasePasswordValue = c.password,
             databaseUserValue = c.username,
         )
+
+    /** What the server may do once it has started, asked of the database itself. */
+    @Test
+    fun `after the update the server can read and write rows, and nothing else`() {
+        // Twice: the second start finds the account the first one made.
+        repeat(2) {
+            Database.connect(configFor(container!!))!!.use { db ->
+                db.migrate()
+                db.workWithRowsOnly("a server secret for the test")
+
+                fun run(sql: String) = db.dataSource().connection.use { it.createStatement().execute(sql) }
+
+                fun refused(sql: String) =
+                    // 42501: not allowed.
+                    assertEquals("42501", assertFailsWith<SQLException>(sql) { run(sql) }.sqlState, sql)
+
+                run(
+                    "INSERT INTO app_user (user_id, email, display_name, role, status, password_hash) VALUES " +
+                        "(gen_random_uuid(), 'a$it@example.com', 'A$it', 'PLAYER', 'ACTIVE', 'x')",
+                )
+                run("UPDATE app_user SET display_name = 'B$it' WHERE email = 'a$it@example.com'")
+                run("DELETE FROM app_user WHERE email = 'a$it@example.com'")
+                run("TRUNCATE card_printing_1")
+                run("TRUNCATE card_printing_2")
+                run("SELECT count(*) FROM flyway_schema_history")
+
+                refused("DROP TABLE app_user")
+                refused("CREATE TABLE extra (x int)")
+                refused("TRUNCATE app_user CASCADE")
+                refused("DELETE FROM flyway_schema_history")
+                refused("CREATE ROLE another")
+                refused("SELECT * FROM pg_authid")
+                refused("COPY (SELECT 1) TO PROGRAM 'true'")
+                refused("SELECT pg_read_file('/etc/passwd')")
+            }
+        }
+    }
+
+    @Test
+    fun `an owner who may not make accounts leaves the server working with its own`() {
+        val c = container!!
+        Database.connect(configFor(c))!!.use { db ->
+            db.dataSource().connection.use {
+                it.createStatement().execute("CREATE ROLE plain_${c.hashCode()} LOGIN PASSWORD 'x'")
+                it.createStatement().execute("GRANT ALL ON SCHEMA public TO plain_${c.hashCode()}")
+            }
+        }
+        val plain = configFor(c).copy(databaseUserValue = "plain_${c.hashCode()}", databasePasswordValue = "x")
+        Database.connect(plain)!!.use { db ->
+            db.migrate()
+            db.workWithRowsOnly("a server secret for the test")
+            assertEquals("ok", db.health())
+            db.dataSource().connection.use { it.createStatement().execute("SELECT count(*) FROM app_user") }
+        }
+    }
 
     @Test
     fun `migration runs once, is recorded, and is idempotent`() {

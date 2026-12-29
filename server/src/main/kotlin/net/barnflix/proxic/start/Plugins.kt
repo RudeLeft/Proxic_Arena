@@ -173,6 +173,7 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
                 database.close()
                 throw StartupStopped(line)
             }
+        config.sessionSecret()?.let(database::workWithRowsOnly)
     }
 
     monitor.subscribe(ApplicationStopped) { database?.close() }

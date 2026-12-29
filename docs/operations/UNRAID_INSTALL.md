@@ -83,6 +83,14 @@ given.
 
 It prints what it did, never a secret value.
 
+Check that only the administrator can read it. The first line should begin with
+`-rw-------`; if it doesn't, the second command puts it right:
+
+```bash
+ls -l .env
+chmod 600 .env
+```
+
 ## Step 3 — Add the stack in the GUI
 
 **Docker** tab → **Compose** → **Add New Compose Stack**:

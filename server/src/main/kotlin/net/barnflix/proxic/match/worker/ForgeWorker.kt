@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.base.childProgram
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.check.StderrTail
 import net.barnflix.proxic.start.BuildInfo
@@ -137,7 +138,7 @@ class ForgeWorker(
             }
 
         val process =
-            ProcessBuilder(command)
+            childProgram(command)
                 // Forge logs to stderr in the worker (it redirects its
                 // own stdout away from the protocol stream). Only the
                 // tail is kept, so a 33,980-script load stays out of our

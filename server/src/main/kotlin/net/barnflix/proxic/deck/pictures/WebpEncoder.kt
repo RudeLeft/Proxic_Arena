@@ -1,5 +1,6 @@
 package net.barnflix.proxic.deck.pictures
 
+import net.barnflix.proxic.base.childProgram
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
@@ -54,7 +55,7 @@ class CwebpEncoder(
         val answered =
             runCatching {
                 val process =
-                    ProcessBuilder(command, "-version")
+                    childProgram(listOf(command, "-version"))
                         .redirectErrorStream(true)
                         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                         .start()
@@ -85,7 +86,7 @@ class CwebpEncoder(
                     listOf(command, "-quiet", "-q", "$QUALITY", "-m", "$METHOD", "-metadata", "none") +
                     listOf(pixels.absolutePath, "-o", partial.absolutePath)
             val process =
-                ProcessBuilder(arguments)
+                childProgram(arguments)
                     .redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                     .start()
@@ -186,7 +187,7 @@ class DwebpDecoder(
         val answered =
             runCatching {
                 val process =
-                    ProcessBuilder(command, "-version")
+                    childProgram(listOf(command, "-version"))
                         .redirectErrorStream(true)
                         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                         .start()
@@ -213,7 +214,7 @@ class DwebpDecoder(
             val arguments =
                 CwebpEncoder.niceCommand() + listOf(command, "-quiet", source.absolutePath, "-o", pixels.absolutePath)
             val process =
-                ProcessBuilder(arguments)
+                childProgram(arguments)
                     .redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                     .start()

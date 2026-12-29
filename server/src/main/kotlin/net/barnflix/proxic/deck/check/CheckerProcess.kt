@@ -3,6 +3,7 @@ package net.barnflix.proxic.deck.check
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.base.childProgram
 import net.barnflix.proxic.base.warnCoded
 import java.io.File
 import java.io.InputStream
@@ -177,7 +178,7 @@ internal fun CardResolver.exchange(
     val run =
         CheckerRun(
             request = request["type"]?.jsonPrimitive?.content ?: "?",
-            process = ProcessBuilder(command(jar)).start(),
+            process = childProgram(command(jar)).start(),
             timeoutSeconds = timeoutSeconds,
         )
     val process = run.process

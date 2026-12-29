@@ -1,5 +1,6 @@
 package net.barnflix.proxic.cards
 
+import net.barnflix.proxic.base.childProgram
 import net.barnflix.proxic.deck.pictures.CwebpEncoder
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -70,7 +71,7 @@ class CwebpPictureMaker(
                 listOf(command, "-quiet", "-q", "$quality", "-m", "$METHOD", "-metadata", "none") + extra +
                 listOf(source.absolutePath, "-o", target.absolutePath)
         val process =
-            ProcessBuilder(arguments)
+            childProgram(arguments)
                 .redirectErrorStream(true)
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .start()
