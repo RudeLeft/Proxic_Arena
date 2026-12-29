@@ -164,8 +164,7 @@ class CardResolverTest {
 
     @Test
     fun `a whole real deck resolves in one worker`() {
-        val export = File("../Test Deck/Basic_Mono_Red_65_Card_Deck.zip")
-        assumeTrue(export.isFile, "SKIPPED: no real export")
+        val export = File("src/test/resources/decks/Basic_Mono_Red_65_Card_Deck.zip")
 
         val text =
             java.util.zip.ZipFile(export).use { zip ->

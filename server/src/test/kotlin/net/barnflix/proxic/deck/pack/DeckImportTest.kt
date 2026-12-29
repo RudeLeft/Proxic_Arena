@@ -36,7 +36,7 @@ import kotlin.test.assertTrue
  * were wrong.
  */
 class DeckImportTest {
-    private val realExport = File("../Test Deck/Basic_Mono_Red_65_Card_Deck.zip")
+    private val realExport = File("src/test/resources/decks/Basic_Mono_Red_65_Card_Deck.zip")
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
     private val resRoot = File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
 
@@ -62,7 +62,6 @@ class DeckImportTest {
         // Every picture is a WebP, read by libwebp's `dwebp`; the real export
         // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
-        assumeTrue(realExport.isFile, "SKIPPED: no real export")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
 
@@ -122,6 +121,10 @@ class DeckImportTest {
 
     @Test
     fun `art is written to disk and a display derivative is generated`() {
+        assumeTrue(
+            runCatching { ProcessBuilder("cwebp", "-version").start().waitFor() == 0 }.getOrDefault(false),
+            "SKIPPED: cwebp is not installed here (CI's server-tests job installs it)",
+        )
         importer.import(realExport, realExport.name, owner)
 
         val store = ArtStore(dataRoot)

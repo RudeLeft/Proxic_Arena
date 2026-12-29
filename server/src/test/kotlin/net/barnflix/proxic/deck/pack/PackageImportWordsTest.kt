@@ -4,6 +4,7 @@ import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.CardResolver
@@ -28,7 +29,7 @@ import kotlin.test.assertIs
  * exactly, with the codes unchanged (PROTO-006).
  */
 class PackageImportWordsTest {
-    private val realExport = File("../Test Deck/Basic_Mono_Red_65_Card_Deck.zip")
+    private val realExport = File("src/test/resources/decks/Basic_Mono_Red_65_Card_Deck.zip")
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
     private val resRoot = File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
 
@@ -48,7 +49,6 @@ class PackageImportWordsTest {
         // Every picture is a WebP, read by libwebp's `dwebp`; the real export
         // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
-        assumeTrue(realExport.isFile, "SKIPPED: no real export")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
         container = TestPostgres.fresh()
@@ -194,7 +194,7 @@ class PackageImportWordsTest {
     fun `too many pictures named`() {
         val named =
             (1..PackageLimits.MAX_IMAGE_COUNT).joinToString(",", "{", "}") {
-                "\"real_cards/Card $it.webp\": \"${"cd".repeat(32)}\""
+                "\"real_cards/Card $it.webp\": \"${SessionTokens.hash("$it")}\""
             }
         val result =
             refused(

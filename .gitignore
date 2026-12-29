@@ -12,6 +12,7 @@
 # Spike archive (~13 MB, mostly bundled card PNGs). The spike's source is
 # small and can be committed separately if we decide to keep it in-tree.
 *.zip
+!server/src/test/resources/decks/*.zip
 
 # --- Build output --------------------------------------------------------
 node_modules/

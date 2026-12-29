@@ -1,7 +1,6 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.deck.check.OpenFormat
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.util.zip.ZipFile
 import kotlin.test.Test
@@ -20,15 +19,10 @@ import kotlin.test.assertTrue
  * something on a machine without the export.
  */
 class DeckListTest {
-    private val realExport = File("../Test Deck/Basic_Mono_Red_65_Card_Deck.zip")
+    private val realExport = File("src/test/resources/decks/Basic_Mono_Red_65_Card_Deck.zip")
 
     @Test
     fun `parses the real Deck Builder export`() {
-        assumeTrue(
-            realExport.isFile,
-            "SKIPPED: no real export at ${realExport.path}",
-        )
-
         val text =
             ZipFile(realExport).use { zip ->
                 val entry = zip.entries().asSequence().first { it.name.endsWith(".txt") }

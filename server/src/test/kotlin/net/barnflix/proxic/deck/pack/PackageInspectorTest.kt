@@ -1,6 +1,5 @@
 package net.barnflix.proxic.deck.pack
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -20,7 +19,7 @@ import kotlin.test.assertTrue
  * real export, and a minimal valid package, must both be ACCEPTED.
  */
 class PackageInspectorTest {
-    private val realExport = File("../Test Deck/Basic_Mono_Red_65_Card_Deck.zip")
+    private val realExport = File("src/test/resources/decks/Basic_Mono_Red_65_Card_Deck.zip")
 
     private fun tmp(name: String): File = File("build/test-packages/$name").apply { parentFile.mkdirs() }
 
@@ -57,8 +56,6 @@ class PackageInspectorTest {
 
     @Test
     fun `the real Deck Builder export is accepted`() {
-        assumeTrue(realExport.isFile, "SKIPPED: no real export")
-
         val result = PackageInspector.inspect(realExport)
         assertTrue(result is PackageResult.Ok, "the real export was rejected: $result")
         val inspected = (result as PackageResult.Ok).inspected
