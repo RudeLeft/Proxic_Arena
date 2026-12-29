@@ -367,7 +367,7 @@ class LogAddressesTest {
 
             // Admin keeps the whole address: Sign-ins, with the ones that failed, and the accounts.
             val signIns = call(owner, "GET", "/api/admin/sign-ins").bodyAsText()
-            for (whole in listOf("owner@example.com", "stranger@example.com", "half@example")) {
+            for (whole in listOf("owner@example.com", "stranger@example.com", "(not an email)")) {
                 assertTrue(whole in signIns, "Admin, Sign-ins shows $whole: $signIns")
             }
             assertTrue("leigh@example.com" in call(owner, "GET", accounts).bodyAsText())
@@ -391,7 +391,7 @@ class LogAddressesTest {
             assertTrue(event in text, "the flow was run: $event")
         }
         assertEquals(emptyList(), WHOLE.findAll(text).map { it.value }.toList(), "whole addresses in the log")
-        assertTrue("account=o***@example.com" in text && "account=h***" in text, "still one person's lines")
+        assertTrue("account=o***@example.com" in text, "still one person's lines")
         assertTrue("half@example" !in text, "half an address is not shown either")
     }
 

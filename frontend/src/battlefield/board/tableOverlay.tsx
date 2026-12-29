@@ -359,7 +359,8 @@ export function tableOverlay({
     };
   }
   lastFan.current = fan;
-  const theirFace = (
+  // Made only where a window shows it.
+  const theirFace = () => (
     <Avatar
       avatar={theirId ? avatarOf(lobby, theirId) : null}
       size={PICTURE_M}
@@ -630,7 +631,7 @@ export function tableOverlay({
         >
           <AwayWindow
             name={theirName}
-            face={theirFace}
+            face={theirFace()}
             minutes={game.awayMinutes}
             note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
             sent={game.awayEnd === "SENT"}
@@ -655,7 +656,7 @@ export function tableOverlay({
             shown={abandon.shown}
             matchId={matchId}
             name={theirName}
-            face={theirFace}
+            face={theirFace()}
             onClose={() => {
               if (abandon.shown === "late") abandon.keepWaiting();
               else setGame((previous) => ({ ...previous, abandon: null }));

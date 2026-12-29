@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "was": "expect(ask).toContainText(\"Nobody wins, and it can't be resumed.\")",
+    "now": "match-concede.spec.ts: the same words in both players' windows, now that both must agree (\"If ... agrees, nobody wins\", \"If you agree, nobody wins, and it can't be resumed.\")"
+  },
+  {
+    "was": "expect(abandoned.ok()).toBe(true)",
+    "now": "match-early-connection.spec.ts: each player's own press is checked with pressAbandon, now that both must agree"
+  }
+]
