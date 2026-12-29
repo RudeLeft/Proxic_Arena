@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.150.0 — 2026-12-28
+
+- **For whoever runs the server:** nothing to do, and no setting changes.
+  - A game's record, on the Admin page or in a report, opens only when the game is over.
+  - After updating the database at start, the server uses an account that can only read and change rows.
+  - The programs the server starts no longer get its passwords.
+
 ## 1.149.0 — 2026-12-28
 
 - **Everyone signs in again, once.** The sign-in cookies have new, better protected names.
