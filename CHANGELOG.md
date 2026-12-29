@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.149.0 — 2026-12-28
+
+- **Everyone signs in again, once.** The sign-in cookies have new, better protected names.
+- **Where You're Signed In**, on the Account page: every device you're signed in on, with its browser and when it was last used. Sign out of any one of them, or of all of them.
+- **New passwords:** one that too many people use, such as "password1234", is refused. So is one with your name, your email's name or "Proxic" in it. The password you have now keeps working.
+- **Chancellor of the Annex and cards like it:** the opening-hand window asks "Use any of these from your opening hand?". It no longer promises the battlefield for a card that is only shown.
+- **Choosing targets:** a card that needs exactly 2 targets says "Choose one more target", not "up to one more".
+- **Report pictures** are saved afresh, so a photo's hidden details, such as where it was taken, are never kept. A picture that can't be opened says so.
+- **Deck list files** can be up to 1 MB.
+- **For whoever runs the server:** nothing to do. The old deck-file upload is closed: no page used it. A new page says what is held about people and with which keys (docs/operations/SECURITY.md).
+
 ## 1.148.0 — 2026-12-28
 
 - **For whoever runs the server:** housekeeping only, with nothing to do and no setting changes. The database drops three indexes it never needed and adds two it did (a little faster; no data changed), an unused web library was removed, and the server now records in its log when someone is turned away from a deck that isn't theirs.
