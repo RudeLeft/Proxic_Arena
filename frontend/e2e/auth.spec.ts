@@ -47,7 +47,7 @@ test("the address everyone types leads in, and every page says who you are", asy
   await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
 
   // ...and out again, from the header, back to Sign in.
-  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+  await page.locator(".pa-header").getByRole("button", { name: "Sign Out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 });
