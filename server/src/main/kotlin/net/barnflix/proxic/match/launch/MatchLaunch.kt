@@ -146,6 +146,18 @@ fun interface MatchStarter {
     }
 }
 
+/** What pressing Abandon Game did. */
+enum class AbandonPress {
+    /** The game is over, with no winner. */
+    ENDED,
+
+    /** The other player is being asked. */
+    ASKED,
+
+    /** The other player said no on this turn. */
+    REFUSED,
+}
+
 /**
  * Ending a match that is not ending by itself (TERMINATED).
  *
@@ -162,6 +174,21 @@ fun interface MatchStarter {
 
 fun interface MatchControl {
     fun abandon(match: Match)
+
+    /** [userId], a player of [match], pressed Abandon Game: ended now, or the other player is asked first. */
+    suspend fun abandonPressed(
+        match: Match,
+        userId: UUID,
+    ): AbandonPress {
+        abandon(match)
+        return AbandonPress.ENDED
+    }
+
+    /** [userId] was asked to end the game and plays on. */
+    suspend fun playOn(
+        match: Match,
+        userId: UUID,
+    ) = Unit
 
     companion object {
         val NONE = MatchControl { }

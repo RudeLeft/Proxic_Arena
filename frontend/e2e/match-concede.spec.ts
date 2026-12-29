@@ -168,7 +168,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
   }
 });
 
-test("abandoning still ends the match with no winner, after asking", async ({ browser }) => {
+test("abandoning ends the match with no winner once both players agree", async ({ browser }) => {
   test.skip(!pkg, "no deck package available");
   const { host, guest } = await twoPlayers(browser);
   try {
@@ -177,12 +177,39 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
     await startAMatch(host, guest, deckName);
     await whoseTurn(host, guest);
 
-    const menu = matchPanel(guest);
-    await gameMenu(menu).click();
-    await menu.getByRole("button", { name: "Abandon Game" }).click();
-    const ask = menu.locator(".gs-end-ask").filter({ hasText: "End This Game for Both Players?" });
-    await expect(ask).toContainText("Nobody wins, and it can't be resumed.");
-    await ask.getByRole("button", { name: "End the Game" }).click();
+    const askToEnd = async (page: Page, other: string) => {
+      const menu = matchPanel(page);
+      await gameMenu(menu).click();
+      await menu.getByRole("button", { name: "Abandon Game" }).click();
+      const ask = menu.locator(".gs-end-ask").filter({ hasText: `Ask ${other} to End This Game?` });
+      await expect(ask).toContainText(`If ${other} agrees, nobody wins`);
+      await ask.getByRole("button", { name: `Ask ${other}` }).click();
+    };
+    const told = (page: Page, words: string) =>
+      page.locator(".gs-away-win").filter({ hasText: words });
+
+    // The guest asks; the host plays on, and the guest is told.
+    await askToEnd(guest, testUser);
+    await expect(matchPanel(guest)).toContainText(`You asked ${testUser} to end the game.`);
+    const asked = told(host, `${secondUser} Wants to End This Game`);
+    await expect(asked).toContainText("If you agree, nobody wins, and it can't be resumed.");
+    await host.screenshot({ path: "test-results/seen/abandon-asked.png" });
+    // A refresh keeps the question.
+    await host.reload();
+    await asked.getByRole("button", { name: "Keep Playing" }).click();
+    await expect(asked).toHaveCount(0);
+    const no = told(guest, `${testUser} Wants to Keep Playing`);
+    await expect(no).toContainText("You can ask again next turn, or concede.");
+    await no.getByRole("button", { name: "OK" }).click();
+    await expect(no).toHaveCount(0);
+
+    // Asked again on the same turn: not yet. The host asks, and the guest agrees.
+    await askToEnd(guest, testUser);
+    await expect(matchPanel(guest)).toContainText("You can ask again next turn.");
+    await askToEnd(host, secondUser);
+    await told(guest, `${testUser} Wants to End This Game`)
+      .getByRole("button", { name: "End the Game" })
+      .click();
 
     for (const page of [host, guest]) {
       // A card: the title, and what it means.

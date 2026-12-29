@@ -102,6 +102,9 @@ class LiveMatch(
 
     fun pending(): DecisionRequest? = pending.get()
 
+    /** Abandon Game, once the game is being played: both players must agree. */
+    val abandonAsk = AbandonAsk()
+
     /**
      * The question still waiting for its player's answer:
      * null once one has gone to the worker. A page that comes back in the

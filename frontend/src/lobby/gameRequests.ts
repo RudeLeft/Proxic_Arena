@@ -87,7 +87,9 @@ export function launchMatch(setupId: string, fetchFn: typeof fetch = fetch): Pro
 }
 
 /**
- * End a match that has stopped responding.
+ * Abandon Game. A game being played asks the other player first (the answer
+ * is then the match as it was); one that never began, or whose other player
+ * asked or has not answered, ends.
  *
  * The browser names a MATCH it is in, and nothing else: it must
  * never control a worker, so there is no pid, path or
@@ -100,6 +102,17 @@ export function abandonMatch(matchId: string, fetchFn: typeof fetch = fetch): Pr
     fetchFn,
     "The game could not be abandoned.",
   );
+}
+
+/** The other player asked to end the game: play on. True once the server has it. */
+export async function playOn(matchId: string): Promise<boolean> {
+  const answer = await call(
+    `/api/matches/${matchId}/play-on`,
+    { method: "POST" },
+    fetch,
+    "That did not reach the game.",
+  );
+  return answer.ok;
 }
 
 /**

@@ -382,6 +382,40 @@ export async function csrfOf(page: Page): Promise<string> {
   return cookies.find((c) => c.name === "proxicarena_csrf")?.value ?? "";
 }
 
+/** Abandon Game: one that is being played (202) asks the other player first. */
+export async function pressAbandon(page: Page, matchId: string) {
+  return page.request.post(`/api/matches/${matchId}/abandon`, {
+    headers: { "X-CSRF-Token": await csrfOf(page) },
+  });
+}
+
+/** End a game with only one of its players here: abandoned when that is enough, else conceded. */
+async function endAlone(page: Page, matchId: string) {
+  if ((await pressAbandon(page, matchId)).status() !== 202) return;
+  await page.evaluate(async (id) => {
+    const scheme = location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(`${scheme}://${location.host}/ws/matches/${id}`);
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 15_000); // The room check after this says whether it ended.
+      socket.addEventListener("close", () => resolve());
+      socket.addEventListener("message", (event) => {
+        const type = (JSON.parse(String(event.data)) as { type?: string }).type;
+        if (type === "MATCH_HELLO") socket.send(JSON.stringify({ type: "CONCEDE" }));
+        if (type === "CONCEDE_ACCEPTED") resolve();
+      });
+    });
+    socket.close();
+  }, matchId);
+  await expect
+    .poll(
+      async () =>
+        ((await (await page.request.get("/api/matches/current")).json()) as { match: unknown })
+          .match,
+      { timeout: 30_000 },
+    )
+    .toBeNull();
+}
+
 /** Leave whatever a previous run left behind. */
 export async function clearEverything(page: Page) {
   const csrf = await csrfOf(page);
@@ -393,7 +427,7 @@ export async function clearEverything(page: Page) {
     match: { matchId: string } | null;
   };
   if (match.match) {
-    await page.request.post(`/api/matches/${match.match.matchId}/abandon`, { headers });
+    await endAlone(page, match.match.matchId);
   }
 
   const room = (await (await page.request.get("/api/rooms/current")).json()) as {

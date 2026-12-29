@@ -3013,6 +3013,45 @@
       "spec": "spec 0242"
     },
     {
+      "id": "win-abandon-asked",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-29",
+      "tests": [
+        "frontend/src/battlefield/windows/abandonWindow.test.tsx",
+        "frontend/src/battlefield/windows/windowShell.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+      "decisions": "Decision 186",
+      "spec": ""
+    },
+    {
+      "id": "win-abandon-declined",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-29",
+      "tests": [
+        "frontend/src/battlefield/windows/abandonWindow.test.tsx",
+        "frontend/src/battlefield/windows/windowShell.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+      "decisions": "Decision 186",
+      "spec": ""
+    },
+    {
+      "id": "win-abandon-late",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-29",
+      "tests": [
+        "frontend/src/battlefield/windows/abandonWindow.test.tsx",
+        "frontend/src/battlefield/windows/windowShell.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+      "decisions": "Decision 186",
+      "spec": ""
+    },
+    {
       "id": "win-action-popup",
       "family": "windows",
       "meets": "yes",

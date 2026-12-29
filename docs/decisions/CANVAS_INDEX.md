@@ -128,8 +128,10 @@ they are in `local/notes/canvases/`.
 | Canvas 101 | v1 | `canvas-101-engine-side-folders/index.html` | Where our code around the rules engine lives, before and after (spec 0307) | Approved, Decision 183 |
 | Canvas 102 | v1 | `canvas-102-scripts-and-documents/index.html` | Scripts, GitHub checks and documents in folders, and how the old papers go (spec 0308) | Approved, Decision 184 |
 | Canvas 103 | v1 | `canvas-103-what-to-remove/index.html` | Which old papers, leftovers and working copies to remove (spec 0308) | Remove all three, keep the canvases, Decision 185 |
+| Canvas 104 | v1 | `local/notes/phase-15/questions/canvas-104.html` | What each upload accepts | A to all four, Decision 186 |
+| Canvas 105 | v1 | `local/notes/phase-15/questions/canvas-105.html` | Abandon Game with both players agreeing: how the other is asked, and no answer | A; A: 2 minutes, Decision 186 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 104. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 106. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

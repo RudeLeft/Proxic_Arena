@@ -164,12 +164,14 @@ class WorkingDeckCheck(
             val leftOut = sideboardUnused(sent, pool)
             val deck = if (leftOut) sent.copy(sideboard = emptyList()) else sent
             val sections = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.section?.let { e.name to it } }.toMap()
+            val names = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.let { e.name to it.name } }.toMap()
             val violations =
-                OpenFormat.validate(deck, sections).map { v ->
+                OpenFormat.validate(deck, sections, names).map { v ->
                     val about =
                         if (v.code == "TOO_MANY_COPIES" && v.line > 0) {
-                            val name = lines[v.line - 1].cardName.lowercase(Locale.ROOT)
-                            deck.allEntries.filter { it.name.lowercase(Locale.ROOT) == name }.map { it.lineNumber - 1 }
+                            val card = { name: String -> (names[name] ?: name).lowercase(Locale.ROOT) }
+                            val same = card(lines[v.line - 1].cardName)
+                            deck.allEntries.filter { card(it.name) == same }.map { it.lineNumber - 1 }
                         } else {
                             emptyList()
                         }

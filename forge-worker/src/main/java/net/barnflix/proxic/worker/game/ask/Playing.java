@@ -33,9 +33,26 @@ final class Playing {
      *
      * Measured: ~240 priority windows in a twelve-turn game.
      * A deck-out game is ~60 turns, so a few thousand is generous;
-     * 50,000 means something is wrong rather than long.
+     * 50,000 means something is wrong rather than long. Counted since a
+     * player last answered anything: a loop answers nothing, and a person
+     * who keeps cancelling is no loop, so they can't end a game this way.
      */
     private static final int MAX_PRIORITY_WINDOWS = 50_000;
+
+    private final Unanswered unanswered = new Unanswered();
+
+    /** Windows in a row with no answer from a player between them. */
+    static final class Unanswered {
+        private int windows;
+        private long answersSeen;
+
+        /** One more window, with {@code answers} given in the game so far. */
+        int window(long answers) {
+            windows = answers == answersSeen ? windows + 1 : 1;
+            answersSeen = answers;
+            return windows;
+        }
+    }
 
     /** What was tried at the current state and achieved nothing. */
     private final java.util.Set<String> declined = new java.util.HashSet<>();
@@ -69,10 +86,11 @@ final class Playing {
         // true. A controller that never makes progress spins at
         // full CPU with no error and no log line. This match had
         // exactly that, for four minutes, stuck on turn 1.
-        if (seat.priorityWindows.get() > MAX_PRIORITY_WINDOWS) {
+        int windows = unanswered.window(seat.host.gate().answers());
+        if (windows > MAX_PRIORITY_WINDOWS) {
             seat.host.gameEnd.failRunaway(
                     player.getName() + " was offered priority "
-                            + seat.priorityWindows.get() + " times; the game is not progressing");
+                            + windows + " times; the game is not progressing");
             throw new IllegalStateException("priority loop guard tripped");
         }
 

@@ -109,6 +109,20 @@ class CardPoolTest {
         assertTrue(printings("Space Beleren").contains("UNF 178"));
     }
 
+    /** However a line writes it, the answer carries the card's own name, which copies are counted by. */
+    @Test
+    void severalWrittenNamesAreOneCard() {
+        for (String written : List.of("Lightning Bolt", "lightning bolt", "Lightning Bolt // a", "Lightning Bolt|M10",
+                "Lightning Bolt+")) {
+            assertEquals("Lightning Bolt", runtime.resolve(written, null, null).cardName, written);
+            assertEquals(Map.of(written, "Lightning Bolt"),
+                    runtime.buildDeck(List.of(new ForgeRuntime.DeckRequest(written, null, null, 1))).names);
+        }
+        assertEquals(runtime.resolve("Reckless Stormseeker", null, null).cardName,
+                runtime.resolve("Storm-Charged Slasher", null, null).cardName, "either face");
+        assertNull(runtime.resolve("Foo the Unprinted", null, null).cardName);
+    }
+
     /**
      * An unknown card reads "Arena doesn't know this card
      * yet."; no resolver reason names the rules engine.

@@ -111,6 +111,23 @@ class DeckImportWordsTest {
     }
 
     @Test
+    fun `one card written two ways is one card`() {
+        val names = mapOf("Lightning Bolt" to "Lightning Bolt", "Lightning Bolt // a" to "Lightning Bolt")
+        val lines = listOf(entry(60, "Mountain", 1), entry(4, "Lightning Bolt", 2), entry(1, "Lightning Bolt // a", 3))
+        assertEquals(
+            "Open Format allows at most 4 copies of \"Lightning Bolt\". This deck has 5.",
+            OpenFormat.validate(ParsedDeck(null, lines), names = names).single().detail,
+        )
+        val side = listOf(entry(60, "Mountain", 1), entry(14, "Auto-Key", 2), entry(1, "Auto-Key // a", 3))
+        val contraptions = mapOf("Auto-Key" to "CONTRAPTIONS")
+        val found = OpenFormat.validate(ParsedDeck(null, side), contraptions, mapOf("Auto-Key // a" to "Auto-Key"))
+        assertEquals(
+            "A Contraption deck can have only one copy of each card. This deck has 15 copies of \"Auto-Key\".",
+            found.single().detail,
+        )
+    }
+
+    @Test
     fun `too few cards, with a big count in digits`() {
         val violation = OpenFormat.validate(ParsedDeck(null, listOf(entry(52, "Mountain", 1)))).single()
         assertEquals("DECK_TOO_SMALL", violation.code)

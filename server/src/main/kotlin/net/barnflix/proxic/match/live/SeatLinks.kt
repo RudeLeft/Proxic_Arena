@@ -63,7 +63,17 @@ class SeatLinks(
     private class Seat {
         val links = LinkedHashMap<String, Link>()
         var droppedSince: Long? = null
+
+        /** Dropped, and back for good since then, while the game waits for the other seat: not away. */
+        var steadySince: Long? = null
         var usedMs = 0L
+
+        /** The drop ended at [back]: only the seat's own time away is counted. */
+        fun endDrop(back: Long) {
+            usedMs += back - droppedSince!!
+            droppedSince = null
+            steadySince = null
+        }
     }
 
     private val seats = HashMap<Int, Seat>()
@@ -100,6 +110,8 @@ class SeatLinks(
         val s = seats[seat] ?: return emptyList()
         stillOpen.filter { it != connectionId }.forEach { s.links.putIfAbsent(it, Link(clock() - RESUME_CAP_MS)) }
         if (s.links.remove(connectionId) == null || s.links.isNotEmpty()) return emptyList()
+        // Back for good, and gone again while the game waited for the other seat: a new drop.
+        s.steadySince?.let(s::endDrop)
         // A flap: dropped again before the game went on keeps the first drop's time.
         val since = s.droppedSince ?: clock().also { s.droppedSince = it }
         pausedNow = true
@@ -125,11 +137,11 @@ class SeatLinks(
         val dropped = seats.filterValues { it.droppedSince != null }
         if (dropped.isEmpty()) return emptyList()
         val now = clock()
-        if (!dropped.values.all { s -> s.links.values.any { ready(it, now) } }) return emptyList()
         dropped.values.forEach { s ->
-            s.usedMs += now - s.droppedSince!!
-            s.droppedSince = null
+            if (s.steadySince == null && s.links.values.any { ready(it, now) }) s.steadySince = now
         }
+        if (dropped.values.any { it.steadySince == null }) return emptyList()
+        dropped.values.forEach { s -> s.endDrop(s.steadySince!!) }
         pausedNow = false
         return listOf(LinkEvent.Resumed(dropped.keys.toSet()))
     }
@@ -151,13 +163,15 @@ class SeatLinks(
             s.droppedSince?.let { SeatPause(n, it, awayAt(s, it), s.links.isNotEmpty()) }
         }
 
-    /** When "End the game" opens against [seat] (ms), or null: not dropped now. */
+    /** When "End the game" opens against [seat] (ms), or null: not gone now (one that is back is never ended for). */
     @Synchronized
-    fun awayAt(seat: Int): Long? = seats[seat]?.let { s -> s.droppedSince?.let { awayAt(s, it) } }
+    fun awayAt(seat: Int): Long? =
+        seats[seat]?.takeIf { it.links.isEmpty() }?.let { s -> s.droppedSince?.let { awayAt(s, it) } }
 
     /** [seat]'s paused time this game so far (ms), the pause under way included. */
     @Synchronized
-    fun usedMs(seat: Int): Long = seats[seat]?.let { s -> s.usedMs + (s.droppedSince?.let { clock() - it } ?: 0) } ?: 0
+    fun usedMs(seat: Int): Long =
+        seats[seat]?.let { s -> s.usedMs + (s.droppedSince?.let { (s.steadySince ?: clock()) - it } ?: 0) } ?: 0
 
     /** The away clock from the drop (D8), or sooner when the budget runs out. */
     private fun awayAt(

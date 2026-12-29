@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 186; Canvas 104 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
+**Next free numbers:** Decision 187; Canvas 106 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
 
 ---
 
@@ -910,3 +910,13 @@ leftover is removed.
   notes say so.
 - **The server's status connection** (`/ws/system`), which no page used: remove it.
 - **1.145.0:** release when green.
+
+## Decision 186 — What an upload may be, and Abandon Game takes both players
+
+**Owner, 2026-12-28 and 2026-12-29, by prompt:**
+
+- **Uploads (Canvas 104):** each place that takes a file accepts only what it needs, as the canvas shows: A to all four.
+- **Abandon Game:** "Both players must agree". Once the first turn has begun, the other player is asked in a window that waits for an
+  answer (Canvas 105, A). After a no, the asker may ask again on another turn, or concede. With no answer for **2 minutes** (Canvas 105,
+  A) the asker may end the game alone. Before the first turn either player still ends it alone. An abandoned game counts for nobody, as
+  before, and conceding does not change.

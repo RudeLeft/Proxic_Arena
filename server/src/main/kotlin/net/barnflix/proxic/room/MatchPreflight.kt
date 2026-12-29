@@ -116,7 +116,7 @@ class MatchPreflight(
         // and traces are not forwarded.
         val built = buildWithOneRetry(deckId, entries) ?: return notChecked()
 
-        val violations = OpenFormat.validate(deck, built.sections)
+        val violations = OpenFormat.validate(deck, built.sections, built.names)
         if (violations.isNotEmpty()) {
             return DeckCheck(
                 DeckVerdict.INVALID_FOR_PRESET,

@@ -44,6 +44,11 @@ Card art and the deck package are in `docs/architecture/DECK_PACKAGE_AND_ART.md`
 
 ## 4. The rules in detail
 
+### 4.0 A card is counted however its name is written
+
+The four copies are counted by the card Forge finds, not by the words in the list: a card written by its front face, both faces or another
+name of its own is one card, in the deck, the sideboard and the side decks.
+
 ### 4.1 Basic lands are exempt from the copy limit
 
 A deck may hold any number of basic lands, as in Magic and Forge: Plains, Island, Swamp, Mountain, Forest, Wastes and their

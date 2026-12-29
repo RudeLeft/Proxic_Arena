@@ -342,6 +342,7 @@ public final class DecisionGate {
         // and a second answer passes both defences (the Mechanics
         // Lab's coin-flip check caught one in about six runs).
         answered.add(question.decisionId());
+        answers.incrementAndGet();
         return null;
     }
 
@@ -466,6 +467,13 @@ public final class DecisionGate {
     public static final String PASS = "pass";
 
     private final AtomicLong playerPasses = new AtomicLong();
+
+    private final AtomicLong answers = new AtomicLong();
+
+    /** How many answers the players have given, so far. */
+    public long answers() {
+        return answers.get();
+    }
 
     /** How many questions a player has answered "no" to, so far. */
     public long playerPasses() {

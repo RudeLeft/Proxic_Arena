@@ -48,6 +48,8 @@ data class CardResolution(
      */
     val typeLine: String? = null,
     val rulesText: String? = null,
+    /** The card's own name: several written names find one card, and copies are counted by this one. */
+    val cardName: String? = null,
 ) {
     /** The key the asking deck line finds this answer by. */
     val key: String get() = resolutionKey(name, requestedSet, requestedNumber)
@@ -126,6 +128,8 @@ data class ForgeDeckBuild(
     val unresolved: List<String>,
     /** Contraption and attraction cards: name to section. */
     val sections: Map<String, String> = emptyMap(),
+    /** The name a line was written with, to the card's own name. */
+    val names: Map<String, String> = emptyMap(),
     /** False when the card checker could not be asked at all (said once, not as a card). */
     val checked: Boolean = true,
 )

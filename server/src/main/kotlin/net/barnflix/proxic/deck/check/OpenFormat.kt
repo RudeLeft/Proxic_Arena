@@ -122,13 +122,23 @@ object OpenFormat {
         deck: ParsedDeck,
         /** Card name (any case) to CONTRAPTIONS or ATTRACTIONS, as Forge reads it; absent is the main deck. */
         sections: Map<String, String> = emptyMap(),
+        /**
+         * A line's name (any case) to the card's own name, as Forge finds it.
+         * Several written names find one card (either face, "Name // anything",
+         * "Name|SET"), so copies are counted by the card.
+         */
+        names: Map<String, String> = emptyMap(),
     ): List<DeckViolation> {
         val violations = mutableListOf<DeckViolation>()
-        val sectionOf = sections.mapKeys { it.key.lowercase() }
-        val (sideEntries, mainEntries) = deck.entries.partition { it.name.lowercase() in sectionOf }
+        val cardNames = names.mapKeys { it.key.lowercase() }
+        val cardOf = { entry: DeckEntry -> (cardNames[entry.name.lowercase()] ?: entry.name).lowercase() }
+        // Keyed by the line's name or the card's own: both are looked for.
+        val sideOf = sections.mapKeys { it.key.lowercase() }
+        val sectionOf = { entry: DeckEntry -> sideOf[entry.name.lowercase()] ?: sideOf[cardOf(entry)] }
+        val (sideEntries, mainEntries) = deck.entries.partition { sectionOf(it) != null }
 
         SIDE_DECKS.forEach { (section, least) ->
-            val cards = sideEntries.filter { sectionOf[it.name.lowercase()] == section }
+            val cards = sideEntries.filter { sectionOf(it) == section }
             if (cards.isEmpty()) return@forEach
             val word = if (section == "CONTRAPTIONS") "Contraption" else "Attraction"
             val a = if (section == "CONTRAPTIONS") "A" else "An"
@@ -141,7 +151,7 @@ object OpenFormat {
                             "This deck has ${PlayerWords.number(total)}.",
                     )
             }
-            cards.groupBy { it.name.lowercase() }.forEach { (_, same) ->
+            cards.groupBy(cardOf).forEach { (_, same) ->
                 val copies = same.sumOf { it.quantity }
                 if (copies > SIDE_DECK_MAX_COPIES) {
                     violations +=
@@ -184,7 +194,7 @@ object OpenFormat {
                 )
         }
 
-        violations += copyViolations(mainEntries, deck.sideboard)
+        violations += copyViolations(mainEntries + deck.sideboard, cardOf)
         return violations
     }
 
@@ -195,12 +205,12 @@ object OpenFormat {
      * sideboard together.
      */
     private fun copyViolations(
-        mainEntries: List<DeckEntry>,
-        sideboard: List<DeckEntry>,
+        entries: List<DeckEntry>,
+        cardOf: (DeckEntry) -> String,
     ): List<DeckViolation> =
-        (mainEntries + sideboard)
-            .filterNot { isBasicLand(it.name) }
-            .groupBy { it.name.lowercase() }
+        entries
+            .filterNot { isBasicLand(cardOf(it)) }
+            .groupBy(cardOf)
             .mapNotNull { (_, sameCard) ->
                 val copies = sameCard.sumOf { it.quantity }
                 if (copies <= MAX_COPIES) return@mapNotNull null

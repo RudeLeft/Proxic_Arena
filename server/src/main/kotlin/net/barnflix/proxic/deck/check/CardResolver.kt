@@ -181,6 +181,11 @@ class CardResolver(
                     ?.mapValues { it.value.jsonPrimitive.content }
                     ?.filterValues { it in OpenFormat.SIDE_DECKS }
                     .orEmpty(),
+            names =
+                reply["names"]
+                    ?.jsonObject
+                    ?.mapValues { it.value.jsonPrimitive.content }
+                    .orEmpty(),
         )
     }
 
@@ -259,6 +264,7 @@ class CardResolver(
                         ?.takeIf { it == CardResolution.USES_SIDEBOARD || it == CardResolution.COMPANION },
                 typeLine = (card["typeLine"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
                 rulesText = (card["rulesText"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
+                cardName = (card["cardName"] as? JsonPrimitive)?.content,
             )
         }
     }

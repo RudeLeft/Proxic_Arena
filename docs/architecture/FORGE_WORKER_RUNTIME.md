@@ -74,8 +74,8 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
 | `PING` | `PONG` | |
 | `VERSION` | `WORKER_READY` | `forgeCommit`, `forgeRelease`, `workerVersion`, `javaVersion`, `pid`, `resourcesUsable`, `resourceProblems?` (only when not usable) |
 | `VERIFY_RESOURCES` | `RESOURCES` | |
-| `RESOLVE_CARDS` | `CARDS_RESOLVED` | For an import. `printingMatters?` on a card whose printing changes it; `typeLine?` and `rulesText?` are the printed card's, for the Deck Depot's words |
-| `BUILD_DECK` | `DECK_BUILT` | The check before a match is made |
+| `RESOLVE_CARDS` | `CARDS_RESOLVED` | For an import. `cardName?` is the card's own name, however the list wrote it (copies are counted by it); `printingMatters?` on a card whose printing changes it; `typeLine?` and `rulesText?` are the printed card's, for the Deck Depot's words |
+| `BUILD_DECK` | `DECK_BUILT` | The check before a match is made. `names`: each written name with the card's own |
 | `CARD_POOL` | `CARD_POOL` | Every card and printing this Forge resolves, for the deck rules: cards (name, faces, `section?`, printings as `"EDITION NUMBER"` in Forge's preferred order, `printingMatters?`), editions, `setCodes` |
 | `START_GAME` `matchId`, players | `GAME_STARTED` | The running milestone |
 | | `MATCH_SNAPSHOT` | One per seat, per change |

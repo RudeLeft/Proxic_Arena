@@ -167,6 +167,23 @@ class MatchPreflightTest {
         assertEquals(DeckVerdict.VALID, check.verdict, check.detail)
     }
 
+    @Test
+    fun `one card under several names counts as one card`() {
+        val workerJar = java.io.File("../forge-worker/target/forge-worker-0.1.0.jar")
+        val resRoot = java.io.File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
+        assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
+        assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
+        val withWorker = config().copy(forgeWorkerJar = workerJar.path, forgeResRoot = resRoot.path)
+        val preflight = MatchPreflight(database!!.dataSource(), CardResolver(withWorker))
+        for (other in listOf("Lightning Bolt // a", "Lightning Bolt|M10", "Lightning Bolt+")) {
+            val check = preflight.validate(deckWith(56 to "Mountain", 4 to "Lightning Bolt", 1 to other))
+            assertEquals(DeckVerdict.INVALID_FOR_PRESET, check.verdict, other)
+            assertTrue("at most 4 copies of \"Lightning Bolt\"" in check.detail, check.detail)
+        }
+        val fair = deckWith(56 to "Mountain", 2 to "Reckless Stormseeker", 2 to "Storm-Charged Slasher")
+        assertEquals(DeckVerdict.VALID, preflight.validate(fair).verdict, "both faces, 4 in all")
+    }
+
     /**
      * The deck check, asked through a stand-in
      * checker process that follows [script] (see [FakeChecker]). Returns

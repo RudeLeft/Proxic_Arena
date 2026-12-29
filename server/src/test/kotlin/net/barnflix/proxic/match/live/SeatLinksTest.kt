@@ -169,6 +169,35 @@ class SeatLinksTest {
     }
 
     @Test
+    fun `a player who is back is never ended for, however long the other stays away`() {
+        val links = links()
+        val live = liveMatch(links)
+        links.opened(1, "a")
+        links.opened(2, "b")
+        links.closed(2, "b")
+        links.closed(1, "a")
+        now += 3_000
+        links.opened(2, "b2")
+        links.caughtUp(2, "b2")
+        now += 2_000
+        links.tick()
+        now += away
+        links.opened(1, "a2")
+        val conceded = mutableListOf<Int>()
+        val send = { seat: Int -> conceded.add(seat) }
+        assertEquals("NOT_AWAY", live.endForAway(ALICE, now, send = send), "Bob has been back all along")
+        assertEquals(5_000L, links.usedMs(2), "only Bob's own time away is counted")
+        // Bob's page refreshes: a new drop, with its own clock.
+        links.closed(2, "b2")
+        assertEquals("NOT_AWAY", live.endForAway(ALICE, now, send = send))
+        assertEquals(now + away - 5_000, links.awayAt(2))
+        assertEquals(emptyList(), conceded)
+        now += away - 5_000
+        assertNull(live.endForAway(ALICE, now, send = send))
+        assertEquals(listOf(2), conceded)
+    }
+
+    @Test
     fun `a flap restarts the 2 s and keeps the first drop's time`() {
         val links = links()
         links.opened(2, "a")

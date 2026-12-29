@@ -83,6 +83,7 @@ import { ResultBanner } from "../windows/ResultBanner";
 import { SPECTATE_LOADING_WORDS, SpectatorOver } from "../windows/Spectating";
 import { ZoneViewer } from "../windows/ZoneViewer";
 import { pileNote } from "../board/pileWords";
+import { AbandonWindow } from "../windows/AbandonWindow";
 import { AwayWindow } from "../windows/AwayWindow";
 import { ControlNote, noteAttrs } from "../sigils/ControlNote";
 import { popOutHolder } from "../plate/PopOut";
@@ -2737,7 +2738,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-abandon",
     name: "End this game for both players?",
-    what: "The same window for Abandon game; nobody wins.",
+    what: "The same window for Abandon game, before the first turn; nobody wins.",
     file: "battlefield/windows/GameMenu.tsx",
     component: "<EndAsk>",
     example: "you clicked Abandon game in the gear's menu",
@@ -2748,6 +2749,81 @@ const WINDOWS: EntryDef[] = [
           <EndAsk what="abandon" opponent="Pat" busy={false} onEnd={() => {}} onKeep={() => {}} />
         </div>
       </ScreenStage>
+    ),
+  },
+  {
+    id: "win-abandon-asked",
+    name: "Pat wants to end this game",
+    what: "The other player pressed Abandon Game: beside their plate, answered before anything else is pressed.",
+    file: "battlefield/windows/AbandonWindow.tsx",
+    component: "<AbandonWindow>",
+    example: "Pat asked to end the game",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-away-win"
+        win={() => (
+          <AbandonWindow
+            shown="asked"
+            name="Pat"
+            face={<Avatar avatar={null} size={PICTURE_M} eager />}
+            note={null}
+            sent={false}
+            onEnd={() => {}}
+            onPlay={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-abandon-declined",
+    name: "Pat wants to keep playing",
+    what: "The answer to your Abandon Game: no.",
+    file: "battlefield/windows/AbandonWindow.tsx",
+    component: "<AbandonWindow>",
+    example: "you asked, and Pat plays on",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-away-win"
+        win={() => (
+          <AbandonWindow
+            shown="declined"
+            name="Pat"
+            face={<Avatar avatar={null} size={PICTURE_M} eager />}
+            note={null}
+            sent={false}
+            onEnd={() => {}}
+            onPlay={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-abandon-late",
+    name: "Pat hasn't answered for 2 minutes",
+    what: "Your Abandon Game unanswered: Keep waiting, or End the game with no winner.",
+    file: "battlefield/windows/AbandonWindow.tsx",
+    component: "<AbandonWindow>",
+    example: "you asked 2 minutes ago",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-away-win"
+        win={() => (
+          <AbandonWindow
+            shown="late"
+            name="Pat"
+            face={<Avatar avatar={null} size={PICTURE_M} eager />}
+            note={null}
+            sent={false}
+            onEnd={() => {}}
+            onPlay={() => {}}
+          />
+        )}
+      />
     ),
   },
   {

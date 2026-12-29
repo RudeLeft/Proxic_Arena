@@ -160,8 +160,21 @@ export interface MatchState {
    * absent: the game is live. Told again on every connection (the greeting).
    */
   paused?: Readonly<Record<number, SeatPaused>>;
+  /** Abandon Game: the question between the players, or its "no", until closed. */
+  abandon?: AbandonAsk | null;
   /** The last seat back (MATCH_RESUMED) and when (this page's ms). */
   resumed?: { seat: number; at: number } | null;
+}
+
+/** A player asked to end the game (ABANDON_ASKED), in this page's time. */
+export interface AbandonAsk {
+  /** Which question this is: the server's own time for it. */
+  key: number;
+  seat: number;
+  /** From when the asker may end it alone. */
+  aloneAt: number;
+  /** The other player plays on. */
+  declined: boolean;
 }
 
 /** One dropped seat, as MATCH_PAUSED said it (in this page's time). */
@@ -497,6 +510,19 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
 
     case "AWAY_END_REFUSED":
       return { ...state, awayEnd: asText(message["reason"]) ?? "REFUSED" };
+
+    case "ABANDON_ASKED": {
+      const seat = asNumber(message["seat"]);
+      const aloneAt = asNumber(message["aloneAt"]);
+      if (seat === null || aloneAt === null) return state;
+      const offset = Date.now() - (asNumber(message["now"]) ?? Date.now());
+      const ask = { key: aloneAt, seat, aloneAt: aloneAt + offset, declined: false };
+      return { ...state, abandon: ask };
+    }
+
+    case "ABANDON_DECLINED":
+      if (!state.abandon || state.abandon.seat !== asNumber(message["seat"])) return state;
+      return { ...state, abandon: { ...state.abandon, declined: true } };
 
     // A player's game connection dropped (or is back and catching up).
     case "MATCH_PAUSED": {

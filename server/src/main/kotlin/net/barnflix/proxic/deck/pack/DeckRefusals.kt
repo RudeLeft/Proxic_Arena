@@ -22,7 +22,8 @@ internal fun legalityByForge(
 ): List<DeckViolation> {
     if (resolutions.any { it.status == CardResolution.Status.UNAVAILABLE }) return emptyList()
     val sections = resolutions.mapNotNull { r -> r.section?.let { r.name to it } }.toMap()
-    return OpenFormat.validate(deck, sections)
+    val names = resolutions.mapNotNull { r -> r.cardName?.let { r.name to it } }.toMap()
+    return OpenFormat.validate(deck, sections, names)
 }
 
 internal fun notLegal(reasons: List<String>) =

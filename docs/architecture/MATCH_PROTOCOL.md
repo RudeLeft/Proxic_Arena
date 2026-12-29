@@ -23,7 +23,8 @@ Every frame the server sends carries `protocolVersion` (now **1**), `type` and a
 POST /api/matches                        {setupId}; the host launches (MATCH_RUNTIME.md)
 GET  /api/matches/current                the caller's LAUNCHING/RUNNING match, or null
 GET  /api/matches/{id}                   one match, participants only
-POST /api/matches/{id}/abandon           any participant; TERMINATED, no winner
+POST /api/matches/{id}/abandon           any participant; TERMINATED, no winner; a game being played asks the other player (202)
+POST /api/matches/{id}/play-on           the other player's no to that question; 204
 GET  /api/matches/{id}/assets/{assetId}  card artwork, by its sha256 (MATCH_ASSET_AUTHORIZATION.md); the page uses
                                          /api/pictures/{sha} instead (below)
 GET  /api/matches/watch/{roomId}         the game a room is playing, to watch
@@ -86,6 +87,7 @@ A signed-in user who is not a player is let in as a spectator when the match is 
 WATCHING          only when somebody is watching
 MATCH_HELLO       matchId, seat, awayMinutes (when "End the game" is offered), spectator? (seat 0)
 MATCH_PAUSED      each pause under way (a dropped seat), if any
+ABANDON_ASKED     a question to end the game that still waits, if any
 MATCH_SNAPSHOT    the board as THIS player may see it      (if any yet)
 DECISION_REQUEST  the question still waiting for this player (if any)
 MATCH_ASKING      who is being asked now
@@ -108,6 +110,9 @@ MATCH_BEAT              players: gameEpoch?, stateRevision? -- nothing else sent
 MATCH_PAUSED            players and spectators: seat, since, awayAt, now, endNow?, back? -- a player's game connection
                         dropped: the game is paused (back: it has a connection again and is catching up)
 MATCH_RESUMED           seat -- back, the game goes on
+ABANDON_ASKED           seat, aloneAt, now -- this player asks to end the game with no winner, and may end it alone from
+                        aloneAt (MATCH_RUNTIME.md, "Abandon")
+ABANDON_DECLINED        seat: the player who asked -- the other plays on
 MATCH_CATCHUP           on a resume: from {gameEpoch, stateRevision}, count -- the next `count` boards and steps are the ones
                         missed, oldest first
 WATCHING                to the players: count, names
@@ -181,7 +186,7 @@ seat is the authenticated user's.
 **Reports stay and gather.** The worker keeps every report each seat has not closed (`ReportBook`), across turns, and sends the newest as `action` with the older ones `gathered`. It forgets them for a seat once the server sends it
 `REPORTS_CLOSED` (seat, `upTo`) for that seat's user. The page hides closed reports at once and keeps the stamp for the match's game, because the server replays the last board it sent.
 
-**The player left waiting.** A disconnect never concedes, with one exception: once the other player's GAME connection has been down for 10 minutes (`PROXIC_AWAY_MINUTES`), or sooner once that seat's paused time this game is spent
+**The player left waiting.** A disconnect never concedes, with one exception: once the other player's GAME connection has been down for 10 minutes and still is (`PROXIC_AWAY_MINUTES`), or sooner once that seat's paused time this game is spent
 (`match/live/SeatLinks.kt`, `awayAt`), the player still at the table may send `END_FOR_AWAY`. The server then sends the worker `CONCEDE` for the other seat, so the winner is still Forge's. The server checks the time itself; the page only
 says when to offer it. **A game is never ended by a timer.**
 

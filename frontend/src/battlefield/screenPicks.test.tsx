@@ -108,6 +108,24 @@ describe("conceding and abandoning ask in the shared window", () => {
     expect(open("concede", false, null).c.textContent).toContain("Your opponent wins,");
   });
 
+  it("once the game is being played, Abandon asks the other player", () => {
+    const words = (opponent: string | null) =>
+      render(
+        <EndAsk
+          what="abandon"
+          asks
+          opponent={opponent}
+          busy={false}
+          onEnd={() => {}}
+          onKeep={() => {}}
+        />,
+      ).container.textContent;
+    const pat = words("Pat");
+    expect(pat).toContain("Ask Pat to End This Game?");
+    expect(pat).toContain("If Pat agrees, nobody wins, and it can't be resumed.");
+    expect(words(null)).toContain("Ask Your Opponent to End This Game?");
+  });
+
   for (const what of ["concede", "abandon"] as const)
     it(`${what}: Escape, Enter and the gold button keep playing, and only the plain button ends`, () => {
       const { c, log, button } = open(what);

@@ -23,6 +23,7 @@ import { useVoiceClick } from "../../lobby/voiceClick";
 export function EndAsk({
   what,
   opponent,
+  asks = false,
   busy,
   onEnd,
   onKeep,
@@ -30,13 +31,19 @@ export function EndAsk({
   what: "concede" | "abandon";
   /** Who wins if you concede; null before the game has said. */
   opponent: string | null;
+  /** Abandon asks the other player first: the game is being played. */
+  asks?: boolean;
   /** The match is being ended: nothing more to press. */
   busy: boolean;
   onEnd: () => void;
   onKeep: () => void;
 }) {
   const concede = what === "concede";
-  const title = concede ? "Concede this game?" : "End this game for both players?";
+  const title = concede
+    ? "Concede this game?"
+    : asks
+      ? `Ask ${opponent ?? "your opponent"} to end this game?`
+      : "End this game for both players?";
   const keep = () => {
     if (!busy) onKeep();
   };
@@ -55,11 +62,13 @@ export function EndAsk({
       <p className="gs-question-prompt">
         {concede
           ? `${opponent ?? "Your opponent"} wins, and it can't be undone.`
-          : "Nobody wins, and it can't be resumed."}
+          : asks
+            ? `If ${opponent ?? "your opponent"} agrees, nobody wins, and it can't be resumed.`
+            : "Nobody wins, and it can't be resumed."}
       </p>
       <WindowActions>
         <WindowButton look="second" disabled={busy} onClick={onEnd}>
-          {concede ? "Concede" : "End the game"}
+          {concede ? "Concede" : asks ? `Ask ${opponent ?? "your opponent"}` : "End the game"}
         </WindowButton>
         <WindowButton look="main" disabled={busy} onClick={keep}>
           Keep playing
@@ -74,6 +83,7 @@ export function GameMenu({
   match,
   report,
   live,
+  started,
   choices,
   onList,
   concession,
@@ -97,6 +107,8 @@ export function GameMenu({
   /** What a report from here knows about the game. */
   report: ReportGame | undefined;
   live: boolean;
+  /** The first turn has begun: Abandon Game asks the other player first. */
+  started: boolean;
   /** How many options the question on screen has, or null for none. */
   choices: number | null;
   onList: () => void;
@@ -112,8 +124,8 @@ export function GameMenu({
     voiceUrl ? { url: voiceUrl, mode: voiceMode ?? "open" } : null,
     voiceUrl,
   );
-  // Concede is a real loss, Forge's; Abandon is for a stuck or
-  // broken game and has no winner. Each asks first, and only one asks
+  // Concede is a real loss, Forge's; Abandon has no winner, and once the
+  // game is being played it takes both players. Each asks first, and only one asks
   // at a time.
   const [confirming, setConfirming] = useState<"concede" | "abandon" | null>(null);
   const [abandoning, setAbandoning] = useState(false);
@@ -197,7 +209,9 @@ export function GameMenu({
             >
               <span className="gs-dock-item-name">Abandon Game</span>
               <span className="gs-dock-item-what">
-                For a stuck game: it ends for both of you with no winner.
+                {started
+                  ? "Ends the game with no winner, if you both agree."
+                  : "Ends the game for both of you with no winner."}
               </span>
             </button>
           </div>
@@ -206,6 +220,7 @@ export function GameMenu({
           <EndAsk
             what={confirming}
             opponent={opponent}
+            asks={started}
             busy={abandoning}
             onEnd={() => {
               if (confirming === "abandon") return void abandon();

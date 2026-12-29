@@ -213,6 +213,9 @@ class MatchRuntime(
         endings.endedOnPurpose(match, live.remove(match.matchId))
     }
 
+    /** Abandon Game as a player presses it: a game being played asks the other player first. */
+    val abandoning: MatchControl = Abandoning({ live[it] }, decisions, this)
+
     /** Its worker is alive: being played on this server now (may be watched). */
     override fun isLive(matchId: UUID): Boolean = live[matchId]?.worker?.isAlive() == true
 

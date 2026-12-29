@@ -176,7 +176,7 @@ public final class ForgeRuntime {
             }
         }
         return new DeckBuild(
-                built.deck.getMain().toFlatList().size(), counts, built.unresolved, sections);
+                built.deck.getMain().toFlatList().size(), counts, built.unresolved, sections, built.names);
     }
 
     /**
@@ -195,6 +195,7 @@ public final class ForgeRuntime {
         forge.deck.CardPool main = deck.getMain();
 
         java.util.List<String> unresolved = new java.util.ArrayList<>();
+        java.util.Map<String, String> names = new java.util.TreeMap<>();
         for (DeckRequest entry : requested) {
             Resolution resolution = resolve(entry.name, entry.setCode, entry.collectorNumber);
             if (!"RESOLVED".equals(resolution.status)) {
@@ -209,6 +210,7 @@ public final class ForgeRuntime {
                 unresolved.add(entry.name + " (LOOKUP_FAILED)");
                 continue;
             }
+            names.put(entry.name, card.getName());
             // The owner's choice: a Contraption or an
             // Attraction goes to its own deck, by Forge's own test of the
             // card, and Forge deals those decks from these sections.
@@ -225,7 +227,7 @@ public final class ForgeRuntime {
             }
         }
 
-        return new BuiltDeck(deck, unresolved);
+        return new BuiltDeck(deck, unresolved, names);
     }
 
     /** The owner's choice: how many sheets Arena brings for a sticker deck. */
@@ -292,10 +294,13 @@ public final class ForgeRuntime {
     public static final class BuiltDeck {
         public final forge.deck.Deck deck;
         public final java.util.List<String> unresolved;
+        /** The name a line was written with, to the card's own name. */
+        public final java.util.Map<String, String> names;
 
-        public BuiltDeck(forge.deck.Deck deck, java.util.List<String> unresolved) {
+        BuiltDeck(forge.deck.Deck deck, java.util.List<String> unresolved, java.util.Map<String, String> names) {
             this.deck = deck;
             this.unresolved = unresolved;
+            this.names = names;
         }
     }
 
@@ -336,13 +341,17 @@ public final class ForgeRuntime {
         public final java.util.List<String> unresolved;
         /** Cards in a contraption or attraction deck: name to CONTRAPTIONS or ATTRACTIONS. */
         public final java.util.Map<String, String> sections;
+        /** The name a line was written with, to the card's own name. */
+        public final java.util.Map<String, String> names;
 
         DeckBuild(int totalCards, java.util.Map<String, Integer> countsByName,
-                java.util.List<String> unresolved, java.util.Map<String, String> sections) {
+                java.util.List<String> unresolved, java.util.Map<String, String> sections,
+                java.util.Map<String, String> names) {
             this.totalCards = totalCards;
             this.countsByName = countsByName;
             this.unresolved = unresolved;
             this.sections = sections;
+            this.names = names;
         }
     }
 
@@ -404,6 +413,12 @@ public final class ForgeRuntime {
          * found no card or the card has none (a vanilla creature, a basic land).
          */
         public final String rulesText;
+        /**
+         * The card's own name. Several written names find one card (either
+         * face, "Name // anything", "Name|SET"), so the server counts copies
+         * by this one; null when Forge found no card.
+         */
+        public final String cardName;
 
         private Resolution(String status, String detail, String actualSet, String actualNumber,
                 String category, String section, String backFace, String colors, boolean printingMatters) {
@@ -426,6 +441,7 @@ public final class ForgeRuntime {
             this.sideboard = sideboard;
             this.typeLine = card == null ? null : typeLineOf(card);
             this.rulesText = card == null ? null : rulesTextOf(card);
+            this.cardName = card == null ? null : card.getName();
         }
 
         static Resolution resolved(PaperCard card) {

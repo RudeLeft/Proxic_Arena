@@ -169,6 +169,9 @@ public final class WorkerMain {
                         JsonObject item = new JsonObject();
                         item.addProperty("name", name);
                         item.addProperty("status", resolution.status);
+                        if (resolution.cardName != null) {
+                            item.addProperty("cardName", resolution.cardName);
+                        }
                         if (resolution.detail != null) {
                             item.addProperty("detail", resolution.detail);
                         }
@@ -254,6 +257,9 @@ public final class WorkerMain {
                     JsonObject sections = new JsonObject();
                     built.sections.forEach(sections::addProperty);
                     response.add("sections", sections);
+                    JsonObject names = new JsonObject();
+                    built.names.forEach(names::addProperty);
+                    response.add("names", names);
                     send(response);
                 } catch (RuntimeException e) {
                     send(error("BUILD_FAILED", e.getClass().getSimpleName()));

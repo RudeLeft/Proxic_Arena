@@ -147,8 +147,15 @@ only then runs the stop above. Docker must allow a little longer: `stop_grace_pe
 
 ## Abandon
 
-`POST /api/matches/{id}/abandon`, **any participant**: the trapped case is exactly the one where somebody's browser is gone.
-`TERMINATED`, no winner, so there is nothing to gain by abandoning a game you are losing.
+`POST /api/matches/{id}/abandon`, **any participant**: the trapped case is exactly the one where somebody's browser is gone. The match
+ends `TERMINATED`, with no winner.
+
+- Before the first turn, or with no worker behind the match any more, it ends at once.
+- Once the game is being played it takes **both players** (Decision 186), so nobody leaves a loss without a result (`AbandonAsk.kt`). The
+  first press asks: `202`, and `ABANDON_ASKED` to both. The other player's own press ends the game; `POST /api/matches/{id}/play-on` keeps
+  it going, and the asker is told (`ABANDON_DECLINED`) and may ask again on another turn (`409 ABANDON_REFUSED` before then).
+- With no answer for 2 minutes the asker's next press ends it, so a stuck game or a player who left never traps anyone.
+- An administrator's end (the Admin page) asks nobody.
 
 ## Cleanup
 

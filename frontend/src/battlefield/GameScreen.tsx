@@ -25,7 +25,8 @@ import { ControlNotes } from "./sigils/ControlNote";
 import { mainWords } from "../base/words";
 import { type Snapshot, type SnapshotCard, type SnapshotReveal, targetKey } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
-import { awayEndReport, concessionText } from "../match/words";
+import { abandonText, awayEndReport, concessionText } from "../match/words";
+import { useAbandonShown } from "./windows/AbandonWindow";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { settleCatchUp } from "../match/catchUpQueue";
 import { type MatchSocket } from "../match/connection";
@@ -932,7 +933,13 @@ export function GameScreen({
     theirPause !== null &&
     pause.now >= theirPause.at.awayAt &&
     keptWaiting !== goneSince;
+  // Abandon Game: the other player's question, or what became of mine.
+  const abandon = useAbandonShown(
+    live && !finished ? game.abandon : null,
+    watching ? null : (mine?.seatNumber ?? null),
+  );
   const pauseWindowShown =
+    !abandon.shown &&
     !watching &&
     live &&
     theirPause !== null &&
@@ -3000,6 +3007,8 @@ export function GameScreen({
                     mine,
                     gameWindow,
                     awayLong,
+                    abandon,
+                    matchId: match.matchId,
                     finished,
                     theirName,
                     theirId,
@@ -3086,7 +3095,13 @@ export function GameScreen({
                   live={live && !finished}
                   choices={decision ? decision.options.length - (question?.cancel ? 1 : 0) : null}
                   onList={toggleList}
-                  concession={finished ? null : concessionText(game.concession)}
+                  started={started}
+                  concession={
+                    finished
+                      ? null
+                      : (concessionText(game.concession) ??
+                        abandonText(game.abandon, mine?.seatNumber ?? null, theirName))
+                  }
                   bigger={bigger}
                   onBigger={setBigger}
                   opponent={board?.players.find((p) => p.seat !== mine?.seatNumber)?.name ?? null}

@@ -109,40 +109,43 @@ fun Route.matchRoutes(
          * players could not leave, close, or prepare again until the
          * 24-hour sweep.
          *
-         * ANY PARTICIPANT may do it, not just the host. The trapped case is
-         * precisely the one where somebody's browser or connection is gone,
-         * and a host-only hatch would be shut exactly when it is needed.
-         * The tradeoff is that one player can end the other's game, and it
-         * is worth taking because nothing is at stake in the result: the
-         * opponent is never declared the winner, so an abandoned match
-         * records no winner at all. There is nothing to gain by abandoning
-         * a game you are losing.
+         * ANY PARTICIPANT may ask, not just the host: the trapped case is
+         * precisely the one where somebody's browser or connection is gone.
+         * An abandoned match records no winner, so a game being played ends
+         * this way only when both agree (the owner's choice), or when the
+         * other player has not answered for 2 minutes: the server decides
+         * ([MatchControl.abandonPressed]). A losing player concedes.
          */
         post("/{$MATCH_ID}/abandon") {
-            val matchId =
-                call.parameters[MATCH_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                    ?: return@post respondBadRequest(ErrorWords.NO_GAME)
+            val match = playedByCaller(matches) ?: return@post
+            val press =
+                LogContext.withFields(LogContext.MATCH_ID to match.matchId.toString()) {
+                    control.abandonPressed(match, callerId())
+                }
+            when (press) {
+                AbandonPress.ENDED -> {
+                    call.respond(MatchResponse(match.copy(status = MatchStatus.TERMINATED).viewFor(callerId())))
+                }
 
-            val match = matches.find(matchId)
-            // A match you are not in and one that does not exist
-            // are the same answer.
-            if (match == null || match.participants.none { it.userId == callerId() }) {
-                return@post call.respondError(HttpStatusCode.NotFound, "MATCH_NOT_FOUND", ErrorWords.NO_GAME)
-            }
-            if (match.status != MatchStatus.LAUNCHING && match.status != MatchStatus.RUNNING) {
-                return@post call.respondError(
-                    HttpStatusCode.Conflict,
-                    "MATCH_NOT_RUNNING",
-                    "That game is already over.",
-                )
-            }
+                AbandonPress.ASKED -> {
+                    call.respond(HttpStatusCode.Accepted, MatchResponse(match.viewFor(callerId())))
+                }
 
-            LogContext.withFields(LogContext.MATCH_ID to matchId.toString()) { control.abandon(match) }
-            call.respond(
-                MatchResponse(
-                    match.copy(status = MatchStatus.TERMINATED).viewFor(callerId()),
-                ),
-            )
+                AbandonPress.REFUSED -> {
+                    call.respondError(
+                        HttpStatusCode.Conflict,
+                        "ABANDON_REFUSED",
+                        "The other player wants to keep playing. You can ask again next turn.",
+                    )
+                }
+            }
+        }
+
+        // The other player's question to end the game, answered: play on.
+        post("/{$MATCH_ID}/play-on") {
+            val match = playedByCaller(matches) ?: return@post
+            control.playOn(match, callerId())
+            call.respond(HttpStatusCode.NoContent)
         }
 
         watchRoute(matches, rooms, assets)
@@ -233,4 +236,24 @@ private suspend fun Handler.respondRefusal(error: LaunchError) {
             is LaunchError.RevalidationFailed -> HttpStatusCode.UnprocessableEntity
         }
     call.respondError(status, error.code, error.detail)
+}
+
+/** The running game the caller plays in, or null once it has answered why not. */
+private suspend fun RoutingContext.playedByCaller(matches: MatchStore): Match? {
+    val matchId = call.parameters[MATCH_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+    if (matchId == null) {
+        respondBadRequest(ErrorWords.NO_GAME)
+        return null
+    }
+    val match = matches.find(matchId)
+    // A match you are not in and one that does not exist are the same answer.
+    if (match == null || match.participants.none { it.userId == callerId() }) {
+        call.respondError(HttpStatusCode.NotFound, "MATCH_NOT_FOUND", ErrorWords.NO_GAME)
+        return null
+    }
+    if (match.status != MatchStatus.LAUNCHING && match.status != MatchStatus.RUNNING) {
+        call.respondError(HttpStatusCode.Conflict, "MATCH_NOT_RUNNING", "That game is already over.")
+        return null
+    }
+    return match
 }

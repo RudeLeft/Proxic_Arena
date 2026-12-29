@@ -29,6 +29,12 @@
   z-index: var(--layer-state);
   pointer-events: none;
 }
+/* Asked to end the game: answered before anything else is pressed. */
+.gs-abandon-first {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+}
 /* On their plate, from the moment they drop. */
 .gs-seat-away {
   justify-self: start;

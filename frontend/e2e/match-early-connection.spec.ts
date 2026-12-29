@@ -34,7 +34,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, csrfOf, sharedDeck, startAMatch, watchDeltas } from "./match-helpers";
+import { clearEverything, pressAbandon, sharedDeck, startAMatch, watchDeltas } from "./match-helpers";
 import { drive } from "./speed-kit";
 import { LINKS, relay, type Relay } from "../tools/measure/link";
 
@@ -349,10 +349,9 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
       await guest.close();
       void page.goto("/game").catch(() => undefined);
       await expect.poll(() => routed, { timeout: 30_000 }).toBe(true);
-      const abandoned = await host.request.post(`/api/matches/${matchId}/abandon`, {
-        headers: { "X-CSRF-Token": await csrfOf(host) },
-      });
-      expect(abandoned.ok()).toBe(true);
+      // Both players end it.
+      for (const player of [guest, host])
+        expect((await pressAbandon(player, matchId)).ok()).toBe(true);
       release();
       await expect.poll(() => earlyClosed, { timeout: 15_000, message: "4003" }).not.toBeNull();
       await expect

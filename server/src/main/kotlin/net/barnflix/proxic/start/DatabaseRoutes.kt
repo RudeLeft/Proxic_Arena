@@ -259,7 +259,7 @@ internal fun Route.databaseRoutes(
             rooms = roomService,
             roomAnnouncer = lobby,
             matchAnnouncer = lobby,
-            control = matchRuntime,
+            control = matchRuntime.abandoning,
             assets = matchRuntime,
             artStore = ArtStore(File(config.dataRoot)),
         )

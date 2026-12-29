@@ -3,6 +3,7 @@
 
 import { countWords } from "../base/words";
 import type { SnapshotReveal } from "./board";
+import type { AbandonAsk } from "./state";
 
 /** Where a concession stands, in words; null when there is none. */
 export function concessionText(concession: string | null): string | null {
@@ -22,6 +23,16 @@ export function concessionText(concession: string | null): string | null {
     default:
       return "That concession was not accepted.";
   }
+}
+
+/** What the asker reads in the menu's place while the other player has not answered Abandon Game. */
+export function abandonText(
+  ask: AbandonAsk | null | undefined,
+  mySeat: number | null,
+  name: string,
+): string | null {
+  if (!ask || ask.declined || ask.seat !== mySeat) return null;
+  return `You asked ${name} to end the game. Waiting for an answer.`;
 }
 
 /** Where "End the game" stands, in words; null when there is none. */

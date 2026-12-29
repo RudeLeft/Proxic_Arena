@@ -80,6 +80,8 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
             // Every pause under way (a returning player's own seat
             // included: "back", catching up), right after the hello.
             hub.pauses.greeting(live).forEach { opened.offer(Outgoing.Message(it)) }
+            // And a question to end the game that still waits.
+            live?.abandonAsk?.run { waiting?.let { opened.offer(Outgoing.Message(message(it))) } }
 
             // STATE FIRST. A decision references
             // objects by id, so the board has to arrive before

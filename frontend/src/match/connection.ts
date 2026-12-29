@@ -93,7 +93,13 @@ export function resumeUrl(url: string, base: Record<string, unknown> | null | un
  * What the server says to every page that opens its game, before the boards
  * it missed: hearing these alone does not mean nothing was missed.
  */
-const GREETING = new Set(["MATCH_HELLO", "WATCHING", "MATCH_PAUSED", "MATCH_RESUMED"]);
+const GREETING = new Set([
+  "MATCH_HELLO",
+  "WATCHING",
+  "MATCH_PAUSED",
+  "MATCH_RESUMED",
+  "ABANDON_ASKED",
+]);
 
 /**
  * Connect to a match -- and stay connected.

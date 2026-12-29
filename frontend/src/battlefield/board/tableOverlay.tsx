@@ -36,6 +36,7 @@ import { RevealTray, REPLAY_RING_C } from "../windows/RevealTray";
 import { RESTART_HOLD_MS } from "../windows/restart";
 import { WindowFacts } from "../windows/GameWindow";
 import { playingFor, voteLine } from "../windows/playersWords";
+import { AbandonTold, type useAbandonShown } from "../windows/AbandonWindow";
 import { AwayWindow } from "../windows/AwayWindow";
 import { Avatar } from "../../ui/avatars";
 import { avatarOf, rankOf } from "../../lobby/lobbyView";
@@ -202,6 +203,8 @@ export function tableOverlay({
   mine,
   gameWindow,
   awayLong,
+  abandon,
+  matchId,
   finished,
   theirName,
   theirId,
@@ -311,6 +314,8 @@ export function tableOverlay({
   mine: MatchSeatView | undefined;
   gameWindow: (geometry: Geometry) => JSX.Element;
   awayLong: boolean;
+  abandon: ReturnType<typeof useAbandonShown>;
+  matchId: string;
   finished: boolean;
   theirName: string;
   theirId: string | null;
@@ -354,6 +359,14 @@ export function tableOverlay({
     };
   }
   lastFan.current = fan;
+  const theirFace = (
+    <Avatar
+      avatar={theirId ? avatarOf(lobby, theirId) : null}
+      size={PICTURE_M}
+      rank={theirId ? rankOf(lobby, theirId) : undefined}
+      noted
+    />
+  );
   return (
     <>
       {/* Only once a roll has been made since the page opened. */}
@@ -617,14 +630,7 @@ export function tableOverlay({
         >
           <AwayWindow
             name={theirName}
-            face={
-              <Avatar
-                avatar={theirId ? avatarOf(lobby, theirId) : null}
-                size={PICTURE_M}
-                rank={theirId ? rankOf(lobby, theirId) : undefined}
-                noted
-              />
-            }
+            face={theirFace}
             minutes={game.awayMinutes}
             note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
             sent={game.awayEnd === "SENT"}
@@ -633,6 +639,26 @@ export function tableOverlay({
             onEnd={() => {
               setGame((previous) => ({ ...previous, awayEnd: null }));
               socketRef.current?.endForAway();
+            }}
+          />
+        </div>
+      )}
+      {abandon.shown && !awayLong && (
+        <div
+          className="gs-away-front"
+          style={{
+            width: geometry.play.w,
+            ["--rail-scale" as string]: String(geometry.height / 900),
+          }}
+        >
+          <AbandonTold
+            shown={abandon.shown}
+            matchId={matchId}
+            name={theirName}
+            face={theirFace}
+            onClose={() => {
+              if (abandon.shown === "late") abandon.keepWaiting();
+              else setGame((previous) => ({ ...previous, abandon: null }));
             }}
           />
         </div>
