@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.153.0 — 2026-12-29
+
+- **Hidden costs stay hidden:** while the cost of a face-down or unrevealed card is being paid, the other player isn't shown a colour that would give the card away.
+- **Deck Depot** holds up to 500 decks for each player, like the Deck Builder.
+- **Signing in again** in the same browser ends the sign-in it replaces, so Where You're Signed In lists that browser once.
+- **For whoever runs the server:** nothing to do, and no setting changes. Card files are only ever downloaded from Scryfall's own addresses.
+
 ## 1.152.0 — 2026-12-29
 
 - **Abandon Game takes both players.** Once the first turn has begun, the other player is asked and can end the game or keep playing. If they don't answer for 2 minutes, you can end it alone. Conceding works as before.
