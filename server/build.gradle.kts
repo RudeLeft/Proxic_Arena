@@ -274,4 +274,19 @@ tasks.test {
         reports.junitXml.outputLocation.set(layout.buildDirectory.dir("test-results/$name"))
         reports.html.outputLocation.set(layout.buildDirectory.dir("reports/tests/$name"))
     }
+
+    // The tests' temporary folders stay in the build folder, a folder for
+    // each part, emptied before a run and removed after a green one. In the
+    // system's own they were never removed (12,000 on the owner's PC).
+    val scratch =
+        layout.buildDirectory
+            .dir("scratch/${project.findProperty("testResults") ?: "all"}")
+            .get()
+            .asFile
+    systemProperty("java.io.tmpdir", scratch.path)
+    doFirst {
+        scratch.deleteRecursively()
+        scratch.mkdirs()
+    }
+    doLast { scratch.deleteRecursively() }
 }

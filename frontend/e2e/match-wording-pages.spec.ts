@@ -30,10 +30,17 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { secondPassword, secondUser, signIn, signInAs, testUser, uploadPackage } from "./helpers";
+import {
+  scratchFolder,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+  uploadPackage,
+} from "./helpers";
 import {
   chooseDeck,
   clearEverything,
@@ -103,7 +110,7 @@ test("deck import: a card Arena doesn't know and a picture that isn't one, in pl
   await page.goto("/decks");
 
   // The unknown card: 60 cards, so only the card check can refuse it.
-  const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-0114-"));
+  const directory = scratchFolder();
   const list = join(directory, "Unknown Card Deck.txt");
   writeFileSync(list, "56 Mountain\n4 Mistyped Goblin\n");
   const unknownPkg = join(directory, "unknown-card-deck.zip");

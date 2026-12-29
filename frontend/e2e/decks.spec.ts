@@ -17,11 +17,11 @@ import {
   signInAs,
   testUser,
   uploadPackage,
+  scratchFolder,
 } from "./helpers";
 import { chooseDeck, clearEverything, inviteIn, openRoom, sharedDeck } from "./match-helpers";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 /** One band of the open deck's cards (or its tokens), by the title it shows. */
@@ -161,7 +161,7 @@ test("a real package imports and its artwork renders", async ({ page }) => {
 test("a rejected package explains itself without mentioning logs", async ({ page }) => {
   // The error view, which is the half of this page a user
   // meets when something is wrong.
-  const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
+  const directory = scratchFolder();
   const notAPackage = join(directory, "not-a-deck.zip");
   writeFileSync(notAPackage, "this is not a zip archive at all");
 
@@ -177,7 +177,7 @@ test("an illegal deck lists every problem at once", async ({ page }) => {
   test.setTimeout(60_000);
 
   // A deck that breaks two rules: too few cards, and five copies.
-  const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
+  const directory = scratchFolder();
   const illegal = join(directory, "illegal.zip");
   writeFileSync(
     join(directory, "Illegal Deck.txt"),
@@ -250,7 +250,7 @@ test("a card opens large, steps through the deck, turns over, and the size is re
 }) => {
   // Through real clicks and keys.
   test.setTimeout(240_000);
-  const pkg = delverPackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
+  const pkg = delverPackage(scratchFolder());
   await page.goto("/decks");
   await importPackage(page, pkg);
   await deckRow(page, "Delver Zoom").click();
@@ -296,7 +296,7 @@ test("a failed delete says so, and the deck stays", async ({ page }) => {
   // (Its phone fold, P1, is no longer tested: phones are
   // best effort, AGENTS UI-006.)
   test.setTimeout(240_000);
-  const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
+  const directory = scratchFolder();
   await page.goto("/decks");
   await importPackage(page, mountainPackage(directory, "phone", "Phone Deck", 60));
 
@@ -327,7 +327,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   // Through real clicks. Two DIFFERENT packages (so not the duplicate-package
   // rule) that declare the SAME name.
   test.setTimeout(240_000);
-  const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
+  const directory = scratchFolder();
   const first = mountainPackage(directory, "clash-a", "Clash Deck", 60);
   const second = mountainPackage(directory, "clash-b", "Clash Deck", 61);
   const mine = section(page, "My Decks");
@@ -384,7 +384,7 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
   // id, so a rename while the deck is chosen in a room is allowed -- and
   // Pat, playing RudeLeft's shared copy, is shown the new name.
   test.setTimeout(300_000);
-  const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
+  const directory = scratchFolder();
   const stamp = Date.now().toString(36);
   const pkg = mountainPackage(directory, `Rename Room ${stamp}`, `Rename Room ${stamp}`, 60);
 
@@ -447,7 +447,7 @@ test("an imported deck shows the icon its colours suggest, keeps the one chosen,
   // The deck arrives from the Deck Builder, so the suggestion
   // shows until one is chosen from Change icon.
   test.setTimeout(240_000);
-  const pkg = delverPackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
+  const pkg = delverPackage(scratchFolder());
   await page.goto("/decks");
   await importPackage(page, pkg);
 
@@ -498,7 +498,7 @@ function apePackage(directory: string) {
 
 test("a deck's token pictures show in their own band, outside the card count", async ({ page }) => {
   test.setTimeout(240_000);
-  const pkg = apePackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
+  const pkg = apePackage(scratchFolder());
   await page.goto("/decks");
   await importPackage(page, pkg);
   await deckRow(page, "Ape Pictures").click();

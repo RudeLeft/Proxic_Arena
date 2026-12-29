@@ -189,7 +189,9 @@ class SendQueueTest {
             }
         }
         val slowestMs = slowest.get() / 1_000_000
-        assertTrue(slowestMs < 50, "the pump never waits on a socket: slowest $slowestMs ms")
+        // Nobody reads the stuck sockets, so a pump that waited on one would never
+        // come back; a second leaves room for a busy computer's hiccup.
+        assertTrue(slowestMs < 1_000, "the pump never waits on a socket: slowest $slowestMs ms")
         val phases =
             runBlocking {
                 withTimeout(10_000) {

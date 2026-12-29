@@ -7,9 +7,9 @@
 //
 // Credentials come from the environment, so no test file carries one.
 
-import { expect, type APIResponse, type Locator, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { expect, test, type APIResponse, type Locator, type Page } from "@playwright/test";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The first account's display name; it signs in with [emailOf] it. */
@@ -170,4 +170,12 @@ export function section(scope: Page | Locator, heading: string | RegExp, exact =
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: heading, exact }) })
     .last();
+}
+
+/** A new empty folder for the files a test makes, in the test's own results:
+ * Playwright empties those before every run. */
+export function scratchFolder(): string {
+  const results = test.info().outputDir;
+  mkdirSync(results, { recursive: true });
+  return mkdtempSync(join(results, "files-"));
 }
