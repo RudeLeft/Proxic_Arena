@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.hall.HallGame
 import net.barnflix.proxic.match.records.GameRecords
+import net.barnflix.proxic.match.records.STILL_PLAYED
+import net.barnflix.proxic.match.records.stillPlayed
 import net.barnflix.proxic.web.respondError
 import java.sql.Timestamp
 import java.time.Instant
@@ -32,7 +34,7 @@ data class AdminMatchView(
     val endedAt: String?,
     /** "RudeLeft vs Pat", in seat order. */
     val players: String,
-    /** The record's size in bytes; null when none is kept (too old, or never written). */
+    /** The record's size in bytes; null when none is kept (too old, or never written) and while the game is played. */
     val recordBytes: Long?,
     /**
      * How it ended, in a line: Forge's result, or the stored code of why
@@ -99,7 +101,10 @@ class AdminMatches(
                                         createdAt = rows.getTimestamp("created_at").toInstant().toString(),
                                         endedAt = rows.getTimestamp("ended_at")?.toInstant()?.toString(),
                                         players = rows.getString("players").orEmpty(),
-                                        recordBytes = file.takeIf { it.isFile }?.length(),
+                                        recordBytes =
+                                            file
+                                                .takeIf { it.isFile && rows.getString("status") !in STILL_PLAYED }
+                                                ?.length(),
                                         ending =
                                             endingOf(
                                                 rows.getString("status"),
@@ -138,7 +143,7 @@ class AdminMatches(
 
     val keepDays: Long get() = records.keep.toDays()
 
-    /** The record as a download, or 404 when none is kept. */
+    /** The record as a download, 404 when none is kept, or 409 while the game is played. */
     suspend fun download(
         call: ApplicationCall,
         matchId: UUID,
@@ -146,6 +151,10 @@ class AdminMatches(
         val file = records.fileFor(matchId)
         if (!file.isFile) {
             call.respondError(HttpStatusCode.NotFound, "NO_RECORD", "No record is kept for that game.")
+            return
+        }
+        if (dataSource.stillPlayed(matchId)) {
+            call.respondError(HttpStatusCode.Conflict, "GAME_RUNNING", STILL_ON)
             return
         }
         call.response.header(
@@ -160,6 +169,7 @@ class AdminMatches(
 
     internal companion object {
         private const val RECENT = 50
+        const val STILL_ON = "That game is still being played. Its record opens when it is over."
 
         /**
          * How a match ended, for the Admin list: a game

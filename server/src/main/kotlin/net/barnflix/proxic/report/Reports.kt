@@ -7,6 +7,7 @@ import kotlinx.serialization.json.contentOrNull
 import net.barnflix.proxic.auth.signin.LoginThrottle
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.records.GameRecords
+import net.barnflix.proxic.match.records.STILL_PLAYED
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.OutputStream
@@ -161,14 +162,17 @@ class Reports(
             connection
                 .prepareStatement(
                     """
-                    SELECT r.*, u.display_name AS who, u.email AS who_email FROM bug_report r
+                    SELECT r.*, u.display_name AS who, u.email AS who_email, m.status AS game_status FROM bug_report r
                       JOIN app_user u ON u.user_id = r.user_id
+                      LEFT JOIN match m ON m.match_id = r.match_id
                      WHERE r.number = ?
                     """.trimIndent(),
                 ).use { statement ->
                     statement.setInt(1, number)
                     statement.executeQuery().use { rows ->
                         if (!rows.next()) return null
+                        // While the reported game is still being played, what shows both hands is nobody's to read.
+                        val open = if (rows.getString("game_status") in STILL_PLAYED) FILES - BOTH_HANDS else FILES
                         ReportDetail(
                             number = number,
                             kind = rows.getString("kind"),
@@ -182,7 +186,7 @@ class Reports(
                             matchId = rows.getObject("match_id", UUID::class.java)?.toString(),
                             adminNote = rows.getString("admin_note"),
                             files =
-                                FILES.mapNotNull { name ->
+                                open.mapNotNull { name ->
                                     File(
                                         folderOf(number),
                                         name,
@@ -233,7 +237,10 @@ class Reports(
     fun file(
         number: Int,
         name: String,
-    ): File? = name.takeIf { it in FILES }?.let { File(folderOf(number), it) }?.takeIf { it.isFile }
+    ): File? =
+        File(folderOf(number), name)
+            .takeIf { name in FILES && it.isFile }
+            ?.takeIf { name !in BOTH_HANDS || detail(number)?.files.orEmpty().any { it.name == name } }
 
     /** The report's stored screen (JPEG or PNG), or none. */
     fun picture(number: Int): File? = file(number, PICTURE_JPEG) ?: file(number, PICTURE)
@@ -285,6 +292,7 @@ class Reports(
         const val GAME_RECORD = "game-record.jsonl.gz"
         const val SERVER_LOG = "server-log.txt"
         const val ENGINE_ERRORS = "engine-errors.txt"
+        private val BOTH_HANDS = setOf(GAME_RECORD, ENGINE_ERRORS)
         val FILES = listOf(PICTURE, PICTURE_JPEG, BROWSER_LOG, GAME_RECORD, SERVER_LOG, ENGINE_ERRORS)
 
         /** What an idea keeps of the page's context. */

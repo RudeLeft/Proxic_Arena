@@ -11,7 +11,7 @@ import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { gunzipSync, inflateRawSync } from "node:zlib";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { clearEverything, csrfOf, sharedDeck, startAMatch } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
@@ -110,6 +110,17 @@ test("a report from a real game reaches the administrator, with everything in it
     expect(Object.keys(idea.context).sort()).toEqual(["page", "version"]);
     // The screen comes as a JPEG.
     expect(idea.files.map((f) => f.name)).toEqual(["screen.jpg"]);
+
+    // While the game is played nobody reads its record, which shows both hands: here
+    // the administrator is one of its players.
+    const record = `/api/admin/reports/${number}/files/game-record.jsonl.gz`;
+    expect((await host.request.get(record)).status()).toBe(404);
+    expect((await host.request.get(`/api/admin/matches/${matchId}/record`)).status()).toBe(409);
+    await host.request.post(`/api/matches/${matchId}/abandon`, {
+      headers: { "X-CSRF-Token": await csrfOf(host) },
+    });
+    await expect.poll(async () => (await host.request.get(record)).status()).toBe(200);
+    expect((await host.request.get(`/api/admin/matches/${matchId}/record`)).status()).toBe(200);
 
     // The administrator's Reports tab: counted, listed, opened.
     await host.goto("/admin?tab=reports");

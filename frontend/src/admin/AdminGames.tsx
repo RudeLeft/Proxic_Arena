@@ -97,7 +97,11 @@ export function GamesPanel({
                   Download Record · {sizeText(m.recordBytes)}
                 </a>
               ) : (
-                <span className="pa-admin-account-meta">No record kept</span>
+                <span className="pa-admin-account-meta">
+                  {["LAUNCHING", "RUNNING"].includes(m.status)
+                    ? "Record opens when the game is over"
+                    : "No record kept"}
+                </span>
               )}
             </li>
           );

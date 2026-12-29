@@ -32,16 +32,19 @@ import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.match.launch.MatchControl
 import net.barnflix.proxic.match.records.GameRecords
 import net.barnflix.proxic.match.records.MatchStore
+import net.barnflix.proxic.match.records.stillPlayed
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
+import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The Admin page's changes and its Games list, against a real database. */
 class AdminServicesTest {
@@ -156,6 +159,25 @@ class AdminServicesTest {
         val list = AdminMatches(source(), GameRecords(config().dataRoot)).list(limit = 2)
         assertEquals(listOf("A|2=B vs Pat", "A|2=B vs Pat"), list.map { it.players })
         assertEquals(listOf("A|2=B won on turn 1", "A|2=B won on turn 2"), list.map { it.ending })
+    }
+
+    @Test
+    fun `a running game offers no record, and one that is over does`() {
+        games(1)
+        val records = GameRecords(config().dataRoot)
+        val matches = AdminMatches(source(), records)
+        val id = UUID.fromString(matches.list().single().matchId)
+        records.fileFor(id).apply { parentFile.mkdirs() }.writeText("both hands")
+        assertEquals(10L, matches.list().single().recordBytes)
+        for (status in listOf("LAUNCHING", "RUNNING")) {
+            source().connection.use {
+                it.createStatement().execute(
+                    "UPDATE match SET status = '$status', ended_at = NULL",
+                )
+            }
+            assertEquals(null, matches.list().single().recordBytes, status)
+            assertTrue(source().stillPlayed(id), status)
+        }
     }
 
     /** [count] finished games, each a minute older than the last: game n lasted n turns. */

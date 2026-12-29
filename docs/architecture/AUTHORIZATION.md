@@ -138,7 +138,8 @@ the transaction that makes the change, with every active administrator's row loc
 leave none.
 
 - A player's report holds a copy of the game record, with both players' hidden cards, so nothing of it is ever sent back to a player: only
-  administrators read, download or delete it. The game record goes along only if the player leaves it ticked, and only for a game they played in.
+  administrators read, download or delete it. While that game is still being played, nobody opens its record, here or under Games: an administrator may
+  be one of its players (owner's choice, `StillPlayed.kt`). The game record goes along only if the player leaves it ticked, and only for a game they played in.
 - An idea keeps only its words, its picture, the page and the version, whatever else the page sent. The page's own log stays in the browser's memory
   (the last 15 minutes) and leaves it only inside a report the player sends.
 - Admin's purge deletes one player's finished games, finished games before a date, or everything but the accounts (a fresh start). Each shows its

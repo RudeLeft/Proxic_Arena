@@ -158,6 +158,32 @@ class ReportsTest {
         assertTrue("Lobby" in page, page)
     }
 
+    @Test
+    fun `a running game's record in a report is nobody's to read until the game is over`() {
+        val matchId = game()
+        val record = records.fileFor(matchId).apply { parentFile.mkdirs() }
+        java.util.zip
+            .GZIPOutputStream(record.outputStream())
+            .use { it.write("both hands".toByteArray()) }
+        val number = reports().submit(pat.userId, problem(matchId))
+
+        fun shown() = reports().detail(number)!!.files.any { it.name == Reports.GAME_RECORD }
+
+        fun zipped() =
+            java.io
+                .ByteArrayOutputStream()
+                .also { reports().zip(number, it) }
+                .toString(Charsets.ISO_8859_1)
+        assertFalse(shown())
+        assertEquals(null, reports().file(number, Reports.GAME_RECORD))
+        assertFalse(Reports.GAME_RECORD in zipped())
+
+        execute("UPDATE match SET status = 'ENDED', ended_at = now() WHERE match_id = '$matchId'")
+        assertTrue(shown())
+        assertNotNull(reports().file(number, Reports.GAME_RECORD))
+        assertTrue(Reports.GAME_RECORD in zipped())
+    }
+
     private fun game(): UUID {
         val (room, setup, match) = List(3) { UUID.randomUUID() }
         execute(

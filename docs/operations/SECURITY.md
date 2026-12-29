@@ -14,7 +14,7 @@ For whoever runs the server. How sign-in works is `docs/architecture/AUTHENTICAT
 | Discord account, when linked | Its number, name and picture. No access to it is kept | Until it is unlinked | The player; administrators |
 | Lobby chat | As written, with who wrote it | The newest 100 lines | Every signed-in player |
 | Game chat and results | With the game | Until an administrator purges the game | Its players; results are in the Hall |
-| A game's full record, hands included | A file on the server | 30 days (`PROXIC_MATCH_RECORD_DAYS`) | Administrators |
+| A game's full record, hands included | A file on the server | 30 days (`PROXIC_MATCH_RECORD_DAYS`) | Administrators, once the game is over |
 | Problem reports | What the player wrote, the picture (saved afresh, nothing hidden in it), the page's log, the server's lines about that game | Until an administrator deletes it | Administrators, and by email when switched on |
 | What administrators did | Who, what and when | For good | Administrators |
 | Decks | In the database, pictures as files named by their own hash | Until their owner deletes them | The owner and whoever they share with |
