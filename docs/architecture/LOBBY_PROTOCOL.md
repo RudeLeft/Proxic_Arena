@@ -212,7 +212,8 @@ The rate limit is 5 at once, then one more every 2 seconds (`PlayerLimit`); over
 
 ### `MATCH`
 
-`matchId`, `status`, `failureCode?`, `participants` (`userId`, `seatNumber`, and `deckName` on your own seat only), and the result at the end.
+`matchId`, `status`, `failureCode?`, `participants` (`userId`, `seatNumber`, and `deckName` on your own seat only), and at the end the result: `outcome`,
+`endedOnTurn`, and where they apply `winningSeat`, `reason`, `concededSeat` and `lossReason`.
 
 A game that "End the game" ended before its first turn is `TERMINATED` with `awaySeat` and `failureCode` `AWAY_BEFORE_START` (to the player left waiting) or `ENDED_WHILE_AWAY` (to the away player). A player with no
 connection then is sent it on their next connect, once.
@@ -288,7 +289,7 @@ Every active account, online or not: `userId`, `displayName`, and `avatar` and `
 | --- | --- |
 | `available` | false (Discord down, or not set up properly) hides the Voice Chat box and every voice button (Join Room Voice Chat, the game menu's Join Voice) |
 | `live` | false is "Voice list unavailable" |
-| `people` | the Lobby voice channel's, by their **Discord** names (never their Arena names, even when linked), in the order they came in. `face` is this server's copy of their picture (`GET /api/voice/faces/{id}`, signed in, only for somebody in voice now) |
+| `people` | the Lobby voice channel's, by their **Discord** names (never their Arena names, even when linked), in the order they came in. `face` is this server's copy of their picture (`GET /api/voice/faces/{id}`, signed in, only for somebody in the Lobby voice channel now) |
 | `tables` | each open room's own channel. Links are `https://discord.com/channels/{server}/{channel}` |
 
 A Save or Turn Discord Off in Admin's Discord box sends everybody `available` false at once (then, after a Save, the new channels when they are ready). Once off, nothing is sent on connect.
@@ -296,7 +297,7 @@ A Save or Turn Discord Off in Admin's Discord box sends everybody `available` fa
 `VOICE_YOU` is `you` = `{linked, where, roomId}`. A player links their Discord in Account → Discord. `where` is one of:
 
 - `LOBBY`;
-- `TABLE`: an open room's channel, and `roomId` is that room;
+- `TABLE`: a room's channel, and `roomId` is that room (null when the room has closed and its channel is about to go);
 - `OTHER`: any other channel;
 - `NONE`.
 
@@ -327,19 +328,19 @@ Any signed-in player (`hall/HallView.kt`). What the numbers mean is `docs/game/H
 
 | Part | What it carries |
 | --- | --- |
-| `season`, `past` | each season's `number`, `month`, `endsAt`, `games` (its finished games) and `places` (`place`, `userId`, `rating`) |
+| `season`, `past` | each season's `number`, `month`, `lastMonth` (only when it is longer than a month), `endsAt`, `games` (its finished games) and `places` (`place`, `userId`, `rating`) |
 | `belt` | `holder`, `since`, `defences`, `defendBy`, `idleDays` (how many days the holder has) |
 | `board`, `allTime` | the leaderboards; each row's `badges` carry every badge the player has, best first |
-| `qualifying` | players not ranked yet: `games`, `wins`, `losses`, `draws`, `form` (the last five) and `last`, their last game this season (`result` win, loss or draw, `opponent`, absent for a disabled account, `turn`, `at`). The opponent is always a player the answer already names, so `avatars` gains nobody |
-| `records` | `key`, `label`, `userId`, `value`, `detail`, `at` (when it was set) and, for a run, `from` |
-| `rivalries`, `rival` | each with `lastWinner` (absent: a draw), `lastTurn` and `lastAt`, its last game; `rival` is the viewer's own |
+| `qualifying` | players not ranked yet: `games`, `wins`, `losses`, `draws`, `form` (the last five) and `last`, their last game this season (`result` win, loss or draw, `opponent`, null for a disabled account, `turn`, `at`). The opponent is always a player the answer already names, so `avatars` gains nobody |
+| `records` | `key`, `label`, `userId`, `value`, `detail`, `at` (when it was set) and, for a run, a Belt reign or the longest game by time, `from` |
+| `rivalries`, `rival` | each with `lastWinner` (null: a draw), `lastTurn` and `lastAt`, its last game; `rival` is the viewer's own |
 | `latest` | the latest results |
 | `badges` | the badge wall: for each badge somebody on the boards has, its `key` and its `holders`, newest first: `userId`, `at` when it was earned, `level` 1 to 3 (Regular, Veteran, Centurion) for the `games` badge only, `run` (the wins in a row) for On Fire only |
 | `progress` | the viewer's own `key`, `have`, `need` for each badge that counts towards something |
 | `avatars` | the faces of the players named. The wall's holders are not added: the page draws a holder the answer names nowhere else with the default face |
 
 - A row's badge is its `key`, with `label` only where it is not the badge's name (On Fire's run, Veteran). The page's catalogue has the rest.
-- A record's `detail` is the opponent's id for `damage-game` and `damage-turn`, the beaten player's id for `closest-call`, and the deck's name for `highest-life`, `life-gained`, `spells-turn` and `biggest-army`. Elsewhere it is a
+- A record's `detail` is the opponent's id for `damage-game` and `damage-turn`, the beaten player's id for `closest-call`, `longest-game`, `longest-time` and `biggest-upset`, and the deck's name for `fastest-win`, `highest-life`, `life-gained`, `spells-turn` and `biggest-army`. Elsewhere it is a
   season's months, "now" for a reign still going, or empty.
 - A disabled account can be named as the Belt's holder, in `latest`, in a record's `detail` and in a past season's `places`. `PLAYERS` does not list it, and the page says "a former player".
 - A game ended by a concession counts for no record and no game badge (`hall/Highlights.kt`). It still counts for the rating, the boards, the Belt and the latest results.
@@ -395,7 +396,7 @@ say the room exists. Joining and asking to join are the calls a non-member is me
 | `ROOM_REVISION_STALE` | `409` | the room changed; refresh and choose again |
 | `DECK_NOT_USABLE` | `422` | not a deck you may use, and the answer for a deck that does not exist |
 | `DECK_REQUIRED` | `422` | ready needs a deck |
-| `INVALID_ROOM_CONFIGURATION` | `422` | a player count the preset does not allow; the host removing themselves |
+| `INVALID_ROOM_CONFIGURATION` | `422` | a player count the preset does not allow; the host removing themselves; preparing with the wrong number of players, or a preset no longer offered |
 | `INVALID_ROOM_NAME` | `422` | one line, ≤ 17 characters |
 | `SETUP_NOT_READY` | `409` | with per-seat `needsAttention`, below |
 | `INVALID_ROOM_ID` / `INVALID_USER_ID` / `INVALID_DECK_ID` | `400` | not a uuid |
@@ -441,7 +442,7 @@ Every member appears in `seats`, so the answer does not reveal the roster by omi
 Per-player codes: `DECK_REQUIRED`, `NOT_READY`, `NOT_CONNECTED`, `ACCESS_REVOKED`, `INVALID_FOR_PRESET`, `NOT_PLAYABLE_YET`, `FORGE_RESOLUTION_ERROR`.
 
 - **`NOT_PLAYABLE_YET`** is a deck the engine answered for with cards it can't build. Its detail names no card ("Some cards in this deck can't be played yet. They're marked in Deck Depot."). The cards are the deck's own entries marked
-  `notPlayable: true` in `GET /api/decks/{deckId}` (`docs/game/DECK_DEPOT.md`), written by the same check. The page reads the code, never the words (AGENTS PROTO-006), to offer Open Deck Depot on the player's own seat's `selectedDeckId`. A
+  `notPlayable: true` in `GET /api/decks/{deckId}` (`docs/game/DECK_DEPOT.md`), written by the same check. The page reads the code, never the words (AGENTS PROTO-006), to offer Open in Deck Depot on the player's own seat's `selectedDeckId`. A
   client that does not know the code shows the detail.
 - **`FORGE_RESOLUTION_ERROR`** is only "the deck could not be checked right now".
 

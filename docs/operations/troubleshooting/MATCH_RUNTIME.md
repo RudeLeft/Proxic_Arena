@@ -32,13 +32,14 @@ signed in.
   there may end the game. How it works: `protocol/README.md`, "The game
   pauses while a player's connection is down".
 - **The match died.** If the server restarted, every running match is
-  ended (`FAILED_RUNTIME`, `SERVER_RESTARTED`) and the page says the game
-  stopped; refresh. A match does not survive a restart by design. A
+  ended (`FAILED_RUNTIME`, `SERVER_RESTARTED`) and the page says "The
+  server is being updated". A match does not survive a restart by design. A
   server told to stop first waits up to 2 hours for running
   games to end (`PROXIC_STOP_WAIT_MINUTES`, `ServerStopping.kt`), so this
   is a stop that ran out of time, or one with the wait set to 0.
-- **Truly stuck.** Either player can press **Abandon Game**: no winner
-  is recorded and the room comes back. Then look at that match's log.
+- **Truly stuck.** Either player can press **Abandon Game**: it ends when
+  the other player agrees, or, with no answer for 2 minutes, when it is
+  pressed again. No winner is recorded and the room comes back. Then look at that match's log.
 
 ## "Something went wrong, so this game has no winner."
 
@@ -72,6 +73,8 @@ is the other cause: allow ~1 GiB per concurrent match.
 | `WORKER_INCOMPATIBLE` | wrong protocol version or wrong Forge commit | an image built from mismatched parts; redeploy a CI-built image |
 | `GAME_START_TIMEOUT` | Forge said nothing for 180 s with no question open | match log; host load |
 
+The other codes are in `docs/architecture/MATCH_RUNTIME.md`, "Runtime failure".
+
 A pregame question a player is slow to answer does **not** time out.
 
 ## Launch refused
@@ -82,7 +85,7 @@ A pregame question a player is slow to answer does **not** time out.
 | `MATCH_ALREADY_LAUNCHED` | the other click won; the match is starting |
 | `UPDATE_WAITING` | an update is coming: no new game starts until it is done (`MatchLaunch.kt`) |
 | `SETUP_NOT_READY` | prepare the match again |
-| `LAUNCH_REVALIDATION_FAILED` | a seat's deck or account changed since preparing; that player picks again |
+| `LAUNCH_REVALIDATION_FAILED` | a seat's deck or account changed since preparing; that player picks again. Or 16 games are on already: try again when one ends |
 
 ## A card picture is missing
 

@@ -595,7 +595,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   owner** (`keys.ts`): Escape goes to the first open of close-up, game
   menu, plate pop-out, action pop-up, cancel a target or payment (or the asking window's decline or Start over), unselect
   attackers; Space to typing in chat, then "resolve now", then Peek;
-  Enter to the asking window's lit gold button (a focused button keeps
+  Enter to the Concede or Abandon question, then the asking window's lit gold button (a focused button keeps
   its own, a table card or life total not; no number keys); nothing listens for those keys
   on its own. A new layer needs the
   owner's approval and a spec. **Gate:** `node ci/look/check-layers.mjs` in
@@ -779,7 +779,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   card's rules text, and the tap, seen and fan marks as above. _AUTO._
 - **UI-015 — MUST:** Name every shadow, time and easing curve in the
   battlefield's style sheets from ONE list (owner's choice): `frontend/src/battlefield/look/look-tokens.css`,
-  a `:root` block `battlefield.css` `@import`s once for both battlefield
+  a `:root` block `battlefield.css` `@import`s once for all the battlefield's
   sheets -- `--t-<N>` (N milliseconds;
   `0.15s` and `150ms` one name), `--ease-<name>` (every `cubic-bezier()` and
   `steps()`; the keywords `ease`, `ease-out`, `linear` ... are names
@@ -792,7 +792,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   (the card's height, a pointer or merge colour) stays in its rule, as a
   root name can't see them. Code that reads a sheet's text reads it through
   `lookTokens.ts` `withLookTokens`. **Gate:** `node ci/look/check-look-tokens.mjs`
-  in CI's checks job (self-tested) fails, in `frontend/src/battlefield/*.css`,
+  in CI's checks job (self-tested) fails, in every sheet under `frontend/src/battlefield/`,
   a `box-shadow` or `text-shadow` that is not `none` or one name, a
   `drop-shadow()`, a time other than zero, a curve, a name not in the list;
   and in the list, two names with one value, a time not `--t-<N>: <N>ms` and
@@ -1108,7 +1108,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   change's own spec files on one stack; `--all` deals every game spec but
   match-speed), `node ci/run/test-first.mjs --self-test` and
   `python3 -I ci/run/tested.py --self-test` (the test branch's verdict: every
-  part present and passed), `node ci/tests/browser-shard.mjs --check` (match-speed
+  part present and passed), `node ci/tests/browser-shard.mjs --check 9 --other 2` (match-speed
   on no push machine, and the daily workflow runs it),
   `node ci/speed/speed-median.mjs --self-test`, `node ci/tests/close-calls.mjs
   --self-test`, `python3 -I scripts/records/check-test-switch.py` (GitHub's and

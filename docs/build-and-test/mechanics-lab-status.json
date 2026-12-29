@@ -416,8 +416,8 @@
       "owner": "P8_COVERAGE",
       "required": "Required",
       "tests": "P6-AR",
-      "result": "CLASSIFIED",
-      "notes": "OUT_OF_ACCEPTED_SCOPE, recorded here for P6-AR. Learn fetches a Lesson from outside the game; Open Format has no sideboard (§2.45, FMT-002) and the adapter's sideboard is null, so there is nothing to fetch. Which option Forge then offers has not been run."
+      "result": "PASSED",
+      "evidence": "Behaviour group BG-305 (Learn), docs/register/group-verification.md: scripts/lab/check-groups.py groups-5 plays it (worker), and it was seen in a real game."
     },
     "Creative Technique": {
       "owner": "P8_COVERAGE",
@@ -429,7 +429,7 @@
       "owner": "P8_COVERAGE",
       "tests": "P6-AQ",
       "result": "BLOCKED_BY_UNSUPPORTED_PRESET",
-      "blocker": "Multiplayer: Open Format seats two (FMT-001)."
+      "blocker": "Only its discount for several opponents (undaunted) needs more than two seats (FMT-001); the spell itself is played as BG-031."
     },
     "Expropriate": {
       "owner": "P8_COVERAGE",

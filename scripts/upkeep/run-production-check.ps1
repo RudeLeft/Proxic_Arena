@@ -30,7 +30,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$frontend = Join-Path $PSScriptRoot "..\frontend"
+$frontend = Join-Path $PSScriptRoot "..\..\frontend"
 
 function Read-Secret([string]$prompt) {
     $secure = Read-Host $prompt -AsSecureString

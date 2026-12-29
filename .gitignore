@@ -63,7 +63,7 @@ frontend/playwright-report/
 /local/
 /.worktrees/
 
-# Spec 0152: the local preflight's logs and reports (ci/run/preflight.mjs), and
+# The local preflight's logs and reports (ci/run/preflight.mjs), and
 # the build-info file `tsc -b` leaves beside the frontend's tsconfig.
 /.preflight/
 frontend/tsconfig.tsbuildinfo

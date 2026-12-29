@@ -72,7 +72,7 @@ function selfTest() {
         title: "match-speed.spec.ts",
         suites: [
           {
-            title: "a real game's speed (spec 0095)",
+            title: "a real game's speed",
             specs: [{ title: "at real speed", file: "match-speed.spec.ts", tests: [{ status: "skipped", projectName: "match" }] }],
           },
         ],
@@ -88,7 +88,7 @@ function selfTest() {
   const fails = [];
   if (r.total !== 3) fails.push(`counted ${r.total} tests, not 3`);
   if (r.skipped.length !== 2) fails.push(`found ${r.skipped.length} skips, not 2`);
-  if (r.unexpected.length !== 1 || r.unexpected[0].key !== "match-speed.spec.ts › a real game's speed (spec 0095) › at real speed")
+  if (r.unexpected.length !== 1 || r.unexpected[0].key !== "match-speed.spec.ts › a real game's speed › at real speed")
     fails.push(`unexpected: ${JSON.stringify(r.unexpected)}`);
   // The real list names real specs.
   const real = readAllowed(readFileSync(join(root, "ci", "tests", "expected-browser-skips.txt"), "utf8"));

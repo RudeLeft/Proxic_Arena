@@ -3,7 +3,9 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reduceMatch, EMPTY_MATCH, type AbandonAsk } from "../../match/state";
+import { ESCAPE_ORDER } from "../look/layers";
 import { AbandonTold, useAbandonShown } from "./AbandonWindow";
+import { useKeyOwner } from "./keys";
 
 const calls: string[] = [];
 let status = 204;
@@ -72,6 +74,26 @@ describe("Abandon Game takes both players", () => {
     expect(closed).toHaveBeenCalledOnce();
     await press(button(c, "End the Game"));
     expect(calls.at(-1)).toBe("/api/matches/m1/abandon");
+  });
+
+  it("Escape keeps playing, and never answers a question of the game's behind it", async () => {
+    const behind = vi.fn();
+    function Behind() {
+      useKeyOwner("Escape", ESCAPE_ORDER.cancel, true, behind);
+      return null;
+    }
+    render(
+      <>
+        <Behind />
+        <Page ask={askedBy(1).abandon ?? null} seat={2} onClose={vi.fn()} />
+      </>,
+    );
+    await act(() => {
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      return Promise.resolve();
+    });
+    expect(calls).toEqual(["/api/matches/m1/play-on"]);
+    expect(behind).not.toHaveBeenCalled();
   });
 
   it("an answer that did not arrive leaves the question open and says so", async () => {

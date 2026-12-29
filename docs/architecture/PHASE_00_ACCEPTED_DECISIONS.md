@@ -119,7 +119,7 @@ new StaticData(cards, tokens, null, null, editions, <new empty temp folder>,
   custom set. It may not be a missing folder either: Forge creates one, and the production resource tree is read-only.
 - **`loadNonLegalCards` is true** (the one `true` in the call): the card pool is unrestricted, joke sets included.
 - Loading the cards takes about 2.8 seconds (measured with forge-2.0.15), so it happens once per worker, on the first request that
-  needs it. forge-2.0.16 has 34,468 card scripts and 686 edition files.
+  needs it. forge-2.0.16 has 34,465 card scripts and 686 edition files.
 
 ## Forge resource requirements
 

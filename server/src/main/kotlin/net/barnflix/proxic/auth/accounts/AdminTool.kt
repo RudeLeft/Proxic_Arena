@@ -226,7 +226,7 @@ class AdminTool(
         if (user == null) return refused!!
 
         val password =
-            when (val choice = passwordFor(args)) {
+            when (val choice = passwordFor(args, user.displayName, user.email)) {
                 is PasswordChoice.Refused -> return AdminResult.failure(choice.words)
                 is PasswordChoice.Chosen -> choice.password
             }
@@ -303,7 +303,11 @@ class AdminTool(
      * the alternative was a test-only bootstrap credential — which must
      * never exist.
      */
-    private fun passwordFor(args: List<String>): PasswordChoice {
+    private fun passwordFor(
+        args: List<String>,
+        // Whose password it is, as PasswordHasher.rejectionReason takes them.
+        vararg whose: String?,
+    ): PasswordChoice {
         val read =
             if (args.contains("--password-stdin")) {
                 firstLine(stdin)?.takeIf { it.isNotEmpty() }?.let { PasswordChoice.Chosen(it) }
@@ -312,7 +316,7 @@ class AdminTool(
                 readNewPassword()
             }
         if (read !is PasswordChoice.Chosen) return read
-        return PasswordHasher.rejectionReason(read.password)?.let { PasswordChoice.Refused(it) } ?: read
+        return PasswordHasher.rejectionReason(read.password, *whose)?.let { PasswordChoice.Refused(it) } ?: read
     }
 
     /**

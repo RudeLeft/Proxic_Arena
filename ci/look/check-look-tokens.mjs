@@ -2,7 +2,7 @@
 // easing curve in the battlefield's style sheets is a name from ONE list,
 // frontend/src/battlefield/look/look-tokens.css.
 //
-// Fails the build when a battlefield sheet (frontend/src/battlefield/*.css) writes
+// Fails the build when a battlefield sheet (any under frontend/src/battlefield/) writes
 // one itself instead of naming it:
 //
 //   - a `box-shadow` or `text-shadow` that is not `none` (or a CSS-wide keyword)

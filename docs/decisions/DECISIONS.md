@@ -1,13 +1,51 @@
 # Owner decisions (after Phase 12)
 
-The owner's numbered decisions since Phase 12 closed on 2026-12-22. The numbers carry on from Phase 12's record:
+The owner's numbered decisions since Phase 12 closed on 2026-12-22. Specs 0001 to 0307 and the phase papers named here are
+under the Git tag `with-old-papers` (Decision 185; Phase 12's and 13's papers are there in `docs/history/phases/`). The numbers carry on from Phase 12's record:
 Decisions 1-129 are in `DECISIONS_1_TO_129.md` beside this file (closed, never edited), and the code and
 specs cite them as "Phase 12 Decision N" or "Decision N". Each new decision is added at the end, never rewritten:
 its number and title, who decided, when and how (by prompt, in chat), the owner's own words, what it approves, and the
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 187; Canvas 106 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
+**Next free numbers:** Decision 188; Canvas 106 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
+
+**Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
+
+| Decision | What no longer holds | Now |
+|---|---|---|
+| 25, 26, 28, 57 | the other player's colour magenta; "something you lose" crimson | 64 |
+| 30 | a × on each report | 63 |
+| 33 | counts written as words | 102 |
+| 41 D7 | no act button while a window holds the answer | 122 |
+| 46 E3 | the words and arrows on stack cards | 61, 62, 64, 126 |
+| 47 E4, 86 F-A | where the "Next" label stands | 123 |
+| 50 | "+N" for what is folded away | 124 |
+| 50, 51 | the marks' rim colours | 64, 65 |
+| 51 D8b | the blue clasp between blockers | 56 |
+| 54 item 1 | an engine change for Cancel at "Choose one" | 55 |
+| 75, 90, 107 S1 | the Windows Deck Builder sending decks; linked computers | 168, 171 |
+| 88 Q2 | the sideboard after Phase 12 | 89 |
+| 92 Q4, 105 S6 | no Stickers row; coolness in words | 115 |
+| 95 S4 | the face of a table card with no picture | 134 Q9 |
+| 96, 97 | Phase 12 stays open | 129 |
+| 109 | screen-reader words are kept | 125 S12 item 20: none at all |
+| 125 item 24 | tapped lands always at the far left | 135, for a full row |
+| 130 | the history index lists Phase 12 | 185 |
+| 132 Q2 | a TRIGGER or ABILITY strip on the card | 133 |
+| 136 | sound effects before the full audit | 174 |
+| 137 Q5, Q6 | "Save" and "Save as a copy"; drafts in Deck Depot | 140 |
+| 140 Q1 | only the owner sees the Deck Builder | 158 |
+| 140 Q7 | any printing change restarts a deck's record | 155, for one made to print |
+| 140 Q15 | a printing with no picture prints as a plain card | 141 |
+| 140 Q18 | the Results Gallery | 142 Q2 |
+| 140 Q19 | linked computers stay until the Windows app retires | 168 |
+| 144 Q2, Q3, 147 Q4 | the Admin page's card list and picture words | 157 |
+| 144, 167 | the deck rebuild's panel; Deck Pictures | 170 |
+| 150 Q1, 151 | filters 480 and deck 380 wide | 172 |
+| 154 Q1 | "From a list" beside New deck | 161 Q2 |
+| 175 | `docs/history/` is not edited | 185 |
+| 176 | the owner sees any change to the Belt's history first | 177 |
 
 ---
 
@@ -920,3 +958,17 @@ leftover is removed.
   answer (Canvas 105, A). After a no, the asker may ask again on another turn, or concede. With no answer for **2 minutes** (Canvas 105,
   A) the asker may end the game alone. Before the first turn either player still ends it alone. An abandoned game counts for nobody, as
   before, and conceding does not change.
+
+## Decision 187 — Passwords, a player's own sign-ins, and two wordings
+
+**Owner, 2026-12-28, by prompt** (the canvases with no number in `CANVAS_INDEX.md`'s introduction, and Canvas 104). Built in 1.147.0
+to 1.149.0; written down here on 2026-12-29, when a documentation check found it was in no decision.
+
+- **Passwords:** common ones are refused, and ones that hold the player's name, their email's name or "Proxic". No history of old
+  passwords is kept: the owner first asked for the last 20 to be refused, and chose to skip it after reading that current guidance
+  advises against it.
+- **Sign-ins (Canvas 104 Q1, A):** the Account page lists a player's own sign-ins, one line each with the kind of device, and any one
+  can be signed out.
+- **The sign-in cookies** take the `__Host-` name; everybody signs in once more.
+- **A card that can only be revealed from the opening hand** asks "Use any of these from your opening hand?".
+- **A working deck that can't be saved** says "This deck list couldn't be saved. Your last saved version is kept."

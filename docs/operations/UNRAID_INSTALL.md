@@ -137,7 +137,7 @@ arena-server   pulls ghcr.io/rudeleft/proxic_arena:latest, then starts
   missing bind-mount source as `root`, the server runs as uid 100,
   and card art would fail with permission denied on the first import.
 
-Watch the `arena-server` log for `Successfully applied N migrations`
+Watch the `arena-server` log for `flyway applied=N`
 (on a fresh database, every one in `server/src/main/resources/db/migration`;
 an update applies only the new ones).
 
@@ -168,8 +168,8 @@ Use your own email address (it is what you sign in with) and the display
 name other players will see (up to 12 characters).
 
 It prompts for the password — twice, not echoed, never on a command
-line, never in shell history. **Minimum 12 characters** (at most 1024, and not only spaces), no
-other rules.
+line, never in shell history. **Minimum 12 characters** (at most 1024, and not only spaces). A very
+common one, or one with "Proxic", your name or your email's name in it, is refused.
 
 A password passed as `--password=...` is **refused outright**. Then:
 
@@ -270,6 +270,8 @@ that fails stops nothing else.
 | Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
 | What a killed server left of a deck being sent | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
 | What Print Proxies fetched and made | `data/temp/print-png/`, `data/temp/print-pdf/` | With the row above: daily, once a day old |
+| Chat | database | Checked every hour: a game's, 30 minutes after it ended; the lobby's, all but the newest 100 lines |
+| Closed rooms | database | Checked every hour, 7 days after they closed |
 | Pictures neither a deck nor the picture copy has held for 30 days | `data/art/` | Weekly |
 
 - Reports are not on this list: each keeps its own copies in `data/bug-reports/<number>/`, so it

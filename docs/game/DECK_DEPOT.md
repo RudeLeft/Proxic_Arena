@@ -188,8 +188,8 @@ deck check (`MatchPreflight`) writes it each time the engine answers for the dec
 other card cleared. A deck never checked since it came shows no marks; the engine already refuses cards it doesn't know before a
 deck gets in.
 
-The check's red card in the Lobby names no card (`NOT_PLAYABLE_YET`, `docs/architecture/LOBBY_PROTOCOL.md`), and its Open Deck
-Depot button opens `/decks?deck=<deckId>`. There each marked card's picture is greyed a little and its name line ends in red "Not
+The check's red card in the Lobby names no card (`NOT_PLAYABLE_YET`, `docs/architecture/LOBBY_PROTOCOL.md`), and its Open in
+Deck Depot button opens `/decks?deck=<deckId>`. There each marked card's picture is greyed a little and its name line ends in red "Not
 playable yet" (Small, Medium and Large; no words over the picture). Under the deck's name one red line names every such card:
 "Can't be played yet: Oracle of the Alpha and Faceless Agent", never "and N more". Such a deck is refused at the table (owner's
 choice).

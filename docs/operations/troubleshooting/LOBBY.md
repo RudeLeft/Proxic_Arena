@@ -239,7 +239,8 @@ readying somebody else and no endpoint that would accept one.
 Readiness is reset by anything that changes what people agreed to:
 
 - the player count changing,
-- your deck changing,
+- your deck changing, or its owner changing its cards (everyone's tick,
+  if the game was prepared),
 - losing access to your deck (everyone's tick, if the game was
   prepared),
 - your deck failing the preflight,
@@ -318,7 +319,7 @@ Causes, most likely first:
    must not launch matches with unchecked ones.
 2. **A card no longer resolves** after a Forge pin change
    (`NOT_PLAYABLE_YET`). The message names no card: the
-   red card's Open Deck Depot opens the deck (`/decks?deck=<id>`), where
+   red card's Open in Deck Depot opens the deck (`/decks?deck=<id>`), where
    each such card's picture is greyed and the name under it is followed by
    a red "Not playable yet", and a red line under
    the deck's name names every one (`deck_entry.not_playable`).

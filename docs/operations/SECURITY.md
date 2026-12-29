@@ -8,12 +8,13 @@ For whoever runs the server. How sign-in works is `docs/architecture/AUTHENTICAT
 | --- | --- | --- | --- |
 | Email address | As typed, in the database. Hidden in the log ("p***@example.com") | As long as the account | The player; administrators |
 | Password | Only its Argon2id hash | As long as the account | Nobody |
-| Sign-ins | Only the SHA-256 of each one's token; the kind of device, the browser's name, when it was last used | Ends after 7 days unused or 30 days; its row goes 30 days later | The player, on the Account page; administrators see how many |
-| Attempts to sign in | Time, the email typed, the network address, whether it worked. Never a password | 30 days | Administrators |
+| Sign-ins | Only the SHA-256 of each one's token; the kind of device, the browser's name, when it was last used | Ends after 7 days unused or 30 days; its row goes 60 days after the sign-in | The player, on the Account page; administrators see how many |
+| Attempts to sign in | Time, the email typed (anything that is not an email is not kept), the network address, whether it worked. Never a password | 30 days | Administrators |
 | Links (reset, invitation, new email) | Only the SHA-256 of the code; the email it went to | 30 days after it ended | Administrators see who was invited |
-| Discord account, when linked | Its number, name and picture. No access to it is kept | Until it is unlinked | The player; administrators |
+| Discord account, when linked | Its number, name and picture. No access to it is kept | Until it is unlinked | The player |
 | Lobby chat | As written, with who wrote it | The newest 100 lines | Every signed-in player |
-| Game chat and results | With the game | Until an administrator purges the game | Its players; results are in the Hall |
+| Game chat | With the game | Until 30 minutes after the game ends; an hourly job deletes it | Its players |
+| Results | With the game | Until an administrator purges the game | Every signed-in player, in the Hall |
 | A game's full record, hands included | A file on the server | 30 days (`PROXIC_MATCH_RECORD_DAYS`) | Administrators, once the game is over |
 | Problem reports | What the player wrote, the picture (saved afresh, nothing hidden in it), the page's log, the server's lines about that game | Until an administrator deletes it | Administrators, and by email when switched on |
 | What administrators did | Who, what and when | For good | Administrators |
@@ -47,11 +48,11 @@ another machine.
 | Scryfall (`api.scryfall.com`, `cards.scryfall.io`) | The daily card list, and pictures | Arena's name and version |
 | Wizards (`magic.wizards.com`, `media.wizards.com`) | With the card list | The same |
 | GitHub (`api.github.com`) | Every 10 minutes: is there a newer release | A fixed name |
-| Discord, when set up | Voice, and linking an account a player asks to link | The bot's key; for linking, the code Discord gave. Nothing about the Arena account |
+| Discord, when set up | Voice, and linking an account a player asks to link | The bot's key, and the open rooms' names (they name the voice channels); for linking, the code Discord gave and the app's Client Secret. Nothing about the Arena account |
 | The mail server in the settings | Invitations, resets and notices | The person's address and the message. Always encrypted |
 
-Nothing else is called, and a player's browser calls only the Arena. Addresses are fixed in the code; the two found in an answer (a card list file, a
-picture) are taken only over https, from Scryfall's own hosts. Discord's answers are never followed to another address.
+Nothing else is called, and a player's browser calls only the Arena. Addresses are fixed in the code; the three found in an answer are taken only
+over https: a card list file and a picture from Scryfall's own hosts, the rules text from `media.wizards.com`. Discord's answers are never followed to another address.
 
 ## The logs
 

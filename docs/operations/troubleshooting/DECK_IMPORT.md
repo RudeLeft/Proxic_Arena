@@ -33,7 +33,8 @@ so such a package always gets this and never `UNEXPECTED_ENTRY`.
 The upload is not a readable ZIP. A `.zip` extension is not
 evidence.
 
-Usually the wrong file; a renamed decklist is not a package.
+Usually the wrong file; a renamed decklist is not a package. A
+password-protected ZIP gets this too.
 
 ## `NO_FILE` — "No deck file arrived. Try sending it again."
 
@@ -161,7 +162,8 @@ The sender sees each problem as a sentence naming the
 card, never the code or the file inside the deck file: "The picture for
 Foo is not a WebP file.", "... could not be opened.", "... is too
 big (9000 by 9000 pixels).", "... is too small (10 by 10 pixels).", "...
-has no size we can read." The codes above are in the server's log
+has no size we can read.", "This deck's pictures are too big (more than
+200 MB)." The codes above are in the server's log
 ("picture real_cards/... refused: NOT_A_PICTURE"), not the problem lines.
 
 A file the archive itself declares as over 16 MB is refused before any
@@ -240,15 +242,16 @@ deck again from the Deck Builder."; the other two name the file.
 
 ## `UNSUPPORTED_COMPRESSION` — "This deck file can't be opened safely. Export the deck again from the Deck Builder."
 
-A file inside the archive is packed some way other than stored or
-deflated, which includes an encrypted (password-protected) ZIP
-(`PackageInspector.kt` `entryRejection`). Never send a password-protected
-copy.
+A guard only (`PackageInspector.kt` `entryRejection`): Java already
+refuses an archive packed some way other than stored or deflated, and a
+password-protected one, when it opens it, so the answer is `NOT_A_ZIP`.
 
 ## `PICTURE_NOT_HELD` — "Some pictures were not sent and are not in any of your decks."
 
 The package's `pictures.json` named a picture by its hash instead of
 sending it, but none of the sender's own decks uses that picture. Send the package again with the picture in it.
+It is also the answer when `pictures.json` can't be read, or when named and
+sent pictures together are over 500; the problem line says which.
 
 ## `DUPLICATE_PACKAGE` — "You already have this deck: "...""
 

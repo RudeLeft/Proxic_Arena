@@ -65,8 +65,8 @@ that doesn't is sent the same messages uncompressed. The code is `server/.../web
   hand but the viewer's own (less what Forge shows in `otherHands`). This covers moves, payments, rolls, reports, damage
   and the play log. The name and the place stay, since they were public. The id goes, because it is a handle on the card
   wherever it moves (worker `HiddenIds`; `scripts/traces/check-hidden-hands.py`).
-- A card that came out of a zone hidden from this viewer gets a made-up number for that viewer, from 1,000,001 up (worker
-  `WireIds`). Two seats may be sent different numbers for one card. An answer carries the number the page was given.
+- A card that came out of a zone hidden from this viewer gets a made-up number for that viewer, from 1,000,001 up, when it
+  arrived face down, or when it left a hand and the viewer had been sent its id before (worker `WireIds`). Two seats may be sent different numbers for one card. An answer carries the number the page was given.
 
 ## The board: `MATCH_SNAPSHOT.state`
 
@@ -508,7 +508,8 @@ kind, amount, source?, combat?}]}`; a new key is a new round. Public.
   - `mana` is `[{colour, shard?, from}]`: `colour` W, U, B, R, G or C; `shard` the symbol it paid (`"1"`, `"B"`, `"B/G"`,
     `"B/P"`); `from` a `card:N`, `"pool"` or `"life"`.
   - `back` — the `n` of a step this record takes back: a permanent tapped for the payment was untapped.
-  - A spell still being cast, and a face-down card's ability, keep `cost`, `owing` and `shard` to their payer.
+  - A spell still being cast, and a face-down card's ability, keep `cost`, `owing` and `shard` to their payer; a
+    colour that was picked to fit the cost is `C` to the others.
   - A card now in a hidden zone has no `for`, and its mana says `from: "unseen"`.
 - **`playLog?`** — this round's play log lines for THIS seat, written by the worker from Forge's events with only what the
   seat may identify at that moment, never from Forge's game log: `[{n, rev, turn, active, step, kind, parts, life?,
@@ -522,7 +523,7 @@ kind, amount, source?, combat?}]}`; a new key is a new round. Public.
   - The server keeps each seat's last 2,000 lines, and puts the whole log in the board it sends a connection that just
     arrived.
   - The public view has only the lines every player may read alike ("Bob drew a card"), never one Forge showed one seat, and
-    never `private`. Its first board brings the game's log from line 1.
+    never `private`. Its first board brings the game's log so far (its last 2,000 lines).
 
 **`kept`** (server to browser only). `payments` and `rolls` are sent once per connection. The worker still builds each whole,
 and the server stores the whole board. But each connection remembers the lists its page holds, and a board carries only the
@@ -566,7 +567,8 @@ source, said, cards, marks?, gathered?, earlierCards?}`.
 - It is **never told to the player who made the choice**; the table below has the few exceptions.
 - `by` is the seat that acted. 0 is the game's own report: `byWords` is then "Your deck", drawn under the game's shield.
 - `cards` may be empty. Each has the report's own id, `action:N:I`; a card hidden from the reader is a nameless back.
-  - `to` — where it went: `hand`, `top`, `bottom`, `library`, `shuffled`, `graveyard`, `exile`, `out`.
+  - `to` — where it went: `hand`, `top`, `bottom`, `library`, `shuffled`, `graveyard`, `exile`,
+    `battlefield`, `out`.
   - `table` — that card's id on the table, so pointing at a row lights it. Sent ONLY while this reader's own snapshot shows
     that card in a board list (battlefield, hand, otherHands, casting, graveyard, exile, command, libraryTop, sideboard,
     companions) and the reader may identify it. Never a card only on the stack, nor one in a hidden zone
@@ -753,10 +755,11 @@ then?, ...}`. On the wire from the worker every value is text.
 `{word, tone, lean?, picked: [{objectId, actionId, label}], least?, most?}`, on a cost paid by picking cards one at a time:
 CostTapType, CostUntapType, CostSacrifice, CostExile, CostCollectEvidence, CostForage, CostReturn, CostPutCardToLib,
 CostReveal, CostBehold, CostDiscard, CostExiledMoveToGrave, CostUnattach, `chooseCardsForCost`,
-`chooseCardsForConvokeOrImprovise`.
+`chooseCardsForConvokeOrImprovise`, `chooseCardsForSplice`, `enlistAttackers`, `exertAttackers`, `chooseContraptionsToCrank`,
+`chooseCardsToRevealFromHand`.
 
 - `word` is the ribbon: TAP, UNTAP, SACRIFICE, EXILE, TO HAND, TO LIBRARY, TO GRAVEYARD, REVEAL, BEHOLD, DISCARD, UNATTACH,
-  GIVE; PAY for a cost not named. `tone` is `tap`, `untap`, `sacrifice`, `exile`, `hand`, `library`, `reveal`, `discard` or
+  GIVE, ENLIST, EXERT, CRANK, SPLICE; PAY for a cost not named. `tone` is `tap`, `untap`, `sacrifice`, `exile`, `hand`, `library`, `reveal`, `discard` or
   `other`.
 - `lean: true` — picked to tap: the card leans as a tapped card does.
 - `picked` is in the order picked. Each `actionId` (`unpick:card:N`) takes that card back. The question accepts it, but it is
@@ -846,8 +849,8 @@ itself. Spectators are sent it too.
 
 - `WATCHING` — to the players only: `count`, and `names`, who is watching by display name, each person once, sorted.
 - `MATCH_ENDED` — to spectators only: `matchId, status, failureCode?, outcome?, winningSeat?, endedOnTurn?, reason?,
-  concededSeat?, lossReason?`. The result fields are there only when there is a result: none on a failure or an abandon, and no
-  `winningSeat` on a draw. They are the lobby `MATCH`'s, by seat. The socket is closed next (1000 "game over").
+  concededSeat?, lossReason?`. The result fields are there only when there is a result: none on an abandon, a failed start or a
+  server stop, only `outcome` `FAILED` and `endedOnTurn` when the worker failed, and no `winningSeat` on a draw. They are the lobby `MATCH`'s, by seat. The socket is closed next (1000 "game over").
 
 ## Only what changed
 
@@ -1019,7 +1022,8 @@ address the server resolves:
 | `4002` | "behind" | the server: this connection fell too far behind (the lobby too) |
 | `4003` | "no game" | the server: nothing behind an early address |
 
-The standard ones used are `1000` "game over" (a spectator, after the end) and `1008` (not signed in, or not a player in this
+The standard ones used are `1000` "game over" (a spectator, after the end), `1013` "too many open pages" (a player's 21st open
+connection: the page tries again) and `1008` (not signed in, or not a player in this
 match: the page does not retry).
 
 ## Test-only: the Lab's deal

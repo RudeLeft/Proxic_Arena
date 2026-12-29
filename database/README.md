@@ -12,9 +12,9 @@ reports an error, because as far as Flyway is concerned it does not
 exist. A migration that silently does not run is worse than one that
 fails.
 
-This directory is kept because the Phase 1 repository layout names
-it, and because an empty `database/migrations/` with no explanation
-is exactly the trap described above.
+This directory is kept only for this note: an empty
+`database/migrations/` with no explanation is exactly the trap
+described above.
 
 If you are adding a migration:
 

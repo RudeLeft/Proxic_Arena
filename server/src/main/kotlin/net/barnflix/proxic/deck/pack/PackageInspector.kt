@@ -218,8 +218,9 @@ object PackageInspector {
                 CANNOT_OPEN_SAFELY,
             )
         }
-        // Anything other than stored or deflated, which
-        // includes encrypted entries. The exporter uses deflate.
+        // Anything other than stored or deflated. Java's own reader refuses
+        // most of these, and encrypted entries, when the file is opened
+        // (NOT_A_ZIP); this is for one that it lets through.
         if (entry.method != java.util.zip.ZipEntry.STORED &&
             entry.method != java.util.zip.ZipEntry.DEFLATED
         ) {

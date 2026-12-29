@@ -3,8 +3,9 @@
 What to keep, how to copy it, and how to put it back on the **same** PostgreSQL version. A new major version of
 PostgreSQL is a different job: `POSTGRES_18_UPGRADE.md`.
 
-The database steps below were rehearsed on 2026-12-28 with a test server's database (a 244 MB dump of 42 tables):
-restored into a new, empty PostgreSQL 18.7, every table came back identical. They have not been run on the live server.
+The database steps below were rehearsed with test servers' databases, restored into a new, empty PostgreSQL 18.7: on
+2026-12-28 (a 244 MB dump of 42 tables, every table identical) and on 2026-12-29 as they stand now (every table's row
+count the same). They have not been run on the live server.
 
 ## What to keep
 
@@ -25,13 +26,14 @@ Nothing stops for this. In the Unraid terminal:
 mkdir -p /mnt/user/appdata/proxic_arena/backups
 cd /mnt/user/appdata/proxic_arena/src
 f=/mnt/user/appdata/proxic_arena/backups/proxic-$(date +%F-%H%M).sql
-docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$f" && echo DUMP-OK
+docker compose exec -T postgres sh -c 'pg_dump --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$f" && echo DUMP-OK
 ls -lh "$f"
 tail -n 6 "$f"
 ```
 
 You should see `DUMP-OK`, a size that is not zero, and `-- PostgreSQL database dump complete` among the last lines. A
-dump cut short never has that line. Copy the file off the server too: a backup on the same disk is lost with it.
+dump cut short never has that line. `--no-privileges` leaves out the rights of the server's own limited account, which
+is not in the file; the server gives them again at every start. Copy the file off the server too: a backup on the same disk is lost with it.
 
 ## Restore it
 
@@ -69,6 +71,13 @@ you have: it is moved aside, and is the way back.
    ```
 
    You should see `RESTORE-OK` and no `ERROR` line. With an `ERROR`, stop and go back (below).
+
+   **A backup made without `--no-privileges` since 1.150.0** stops with `role "rows_of_..." does not exist`. Go back to
+   step 2 (move the half-filled folder aside under another name), and after step 3 make that account first, with the name from the message:
+
+   ```bash
+   docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE ROLE rows_of_<the rest of the name>"'
+   ```
 
 5. **The files, only if they are lost or damaged too.** Move `v2/data` aside the same way and copy the saved folder in
    its place. The server sets the folder's owner itself when it starts.

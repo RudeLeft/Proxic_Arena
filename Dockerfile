@@ -157,7 +157,7 @@ WORKDIR /app
 COPY --from=server  /src/server/build/install/server/ /app/
 COPY --from=frontend /src/dist/ /app/frontend/dist/
 
-# The worker jar and Forge's own data files (~430 MB of card
+# The worker jar and Forge's own data files (~480 MB of card
 # scripts, editions and token definitions — no artwork).
 # CI publishes this image to ghcr.io/rudeleft/proxic_arena, and
 # the host pulls it from there (docs/operations/UPDATING.md).

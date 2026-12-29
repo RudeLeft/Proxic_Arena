@@ -10,7 +10,7 @@ Proxic has actually done with it (from `mechanics-lab-status.json`).
 > **Passing P6-AS does not mean all mechanics in the corpus are supported.** It proves
 > the corpus is read as written, every card resolves to the printing asked for, Forge
 > builds it, its art maps, and a real game starts with it. Whether any one card PLAYS
-> correctly is the per-card result below, and most of those are not yet tested.
+> correctly is the per-card result below, and most of those have no result here.
 
 ## The whole corpus (Layer A, P6-AS)
 
@@ -86,8 +86,9 @@ Proxic has actually done with it (from `mechanics-lab-status.json`).
 
 ## Every card
 
-Phase owners: 48 P6_REQUIRED, 227 P8_COVERAGE. Unlisted in the status file means `P8_COVERAGE`, exploratory, not yet tested: in the corpus,
-resolved by Forge, and not yet the subject of any Proxic test.
+Phase owners: 48 P6_REQUIRED, 227 P8_COVERAGE. Unlisted in the status file means `P8_COVERAGE`, exploratory, with no result in this
+ledger. Many of those cards have been played for their behaviour group since:
+`docs/register/group-verification.md`.
 
 | Card | Printing | Qty | Category | Mechanics (CSV) | Owner | Required | Result |
 |---|---|---|---|---|---|---|---|
@@ -275,7 +276,7 @@ resolved by Forge, and not yet the subject of any Proxic test.
 | Platinum Emperion | UMA:233 | 1 | Advanced rules | Life total can't change | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
 | Polukranos, World Eater | THS:172 | 1 | Actions & choices | Monstrosity; X activation; fight-like divided damage trigger | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
 | Prey Upon | J22:710 | 1 | Combat & evergreen | Fight | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
-| Professor of Symbology | STX:24 | 1 | Actions & choices | Learn; outside-the-game Lesson or discard/draw | P8_COVERAGE | Required | CLASSIFIED |
+| Professor of Symbology | STX:24 | 1 | Actions & choices | Learn; outside-the-game Lesson or discard/draw | P8_COVERAGE | Required | PASSED |
 | Propaganda | CLB:730 | 1 | Combat & evergreen | Attack tax; declare-attacker cost legality | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
 | Protege's Awakening | FRA:37 | 1 | Card structures | Empower Jace; create/select Jace planeswalker token and add loyalty | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
 | Questing Beast | ELD:171 | 1 | Combat & evergreen | Vigilance; deathtouch; haste; blocking restriction; damage-prevention exception; combat-damage trigger | P8_COVERAGE | Exploratory | NOT_YET_TESTED |

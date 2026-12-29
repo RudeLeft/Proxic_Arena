@@ -89,6 +89,7 @@ name     := text, may contain " // " for a multi-face card
 - **The format label is ignored.** The real export declares `(commander)` for a 65-card mono-red deck: it reflects a setting, not legality. Legality is
   Arena's own determination.
 - The printing is optional.
+- A line is at most 400 characters.
 
 ### 3.2 Sections
 
@@ -231,7 +232,7 @@ Structural, before anything is extracted (`PackageInspector`; the first failure 
 | ≤ 600 entries | `TOO_MANY_ENTRIES` |
 | Not empty | `EMPTY_ARCHIVE` |
 | Each entry: no path escapes the staging directory | `UNSAFE_PATH` |
-| Each entry: STORED or DEFLATE | `UNSUPPORTED_COMPRESSION` |
+| Each entry: STORED or DEFLATE | `NOT_A_ZIP` (Java refuses it on opening; `UNSUPPORTED_COMPRESSION` is a guard behind that) |
 | Each entry: ≤ 16 MB | `ENTRY_TOO_LARGE` |
 | The whole package, expanded: ≤ 200 MB | `UNCOMPRESSED_TOO_LARGE` |
 | No two entries have the same path, ignoring case | `DUPLICATE_PATH` |
@@ -293,5 +294,5 @@ No program sends this format now except Arena's tests. If it ever changes:
 
 ---
 
-**Verified by:** `DeckListTest`, `PackageInspectorTest`, `CardResolverTest`, `DeckImportTest`, `DeckApiTest` and the `decks.spec.ts` browser tests, each of
-which imports the real export.
+**Verified by:** `DeckListTest`, `PackageInspectorTest`, `CardResolverTest`, `DeckImportTest`, `DeckApiTest`, which read the real export's list, and the `decks.spec.ts`
+browser tests, which send the real export when it is in `Test Deck/` and the CI deck otherwise.

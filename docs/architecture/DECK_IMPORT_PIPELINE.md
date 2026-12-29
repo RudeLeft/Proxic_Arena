@@ -77,7 +77,8 @@ The checks are the import's own, with the same player words, in this order:
 
 1. a card still waiting for its picture is refused (`PICTURE_WAITING`);
 2. `OpenFormat.certainViolations`, `DeckNames.taken`, `CardResolver`, `SideboardUse`, `legalityByForge`, `cardsRefused`;
-3. a printing with no picture is refused by name (`PICTURE_MISSING`).
+3. a printing with no picture is refused by name (`PICTURE_MISSING`);
+4. a new deck is refused when the player already has 500 in Deck Depot (`DECK_DEPOT_FULL`; this check is not the import's).
 
 It writes the same rows through `saveDeck` / `saveDeckLines` (`DeckRows.kt`) in one transaction. An **Update** replaces the Depot deck's lines, back faces and
 crops in place (same id).
@@ -319,5 +320,5 @@ and `Contraptions` when the deck has them. Read back, it gives the same deck.
 | `CardResolver.kt`, `CheckerProcess.kt` | the worker conversation |
 | `ArtStore.kt`, `PictureCopies.kt` | validation, hashing, the table copy |
 | `DeckImporter.kt` | the pipeline itself; its pictures are in `PackageArtwork.kt`, its refusals in `DeckRefusals.kt` |
-| `server/src/main/resources/db/migration` | the tables: V002 first, then V004 and V005 (owner, shares, per-owner uniqueness), V015, V025, V033, V035 |
+| `server/src/main/resources/db/migration` | the tables: V002 first; later files add to them (search the folder for `imported_deck`, `deck_entry` and `working_deck`) |
 | `forge-worker/.../ForgeRuntime.java` | Forge, inside the worker |

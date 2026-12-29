@@ -19,6 +19,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -294,6 +295,18 @@ class AdminToolTest {
 
         assertNull(sessions.authenticate(token))
         assertTrue(accounts.login(emailOf("Player"), "a different long passphrase") is LoginResult.Success)
+    }
+
+    @Test
+    fun `set-password refuses a password that holds the player's name, and says why`() {
+        tool.run(listOf("create", emailOf("Player"), "--name", "Rosalind"))
+        val named = toolWith(ScriptedPrompt("rosalind keeps goblins", "rosalind keeps goblins"))
+
+        val result = named.run(listOf("set-password", emailOf("Player")))
+
+        assertNotEquals(0, result.exitCode)
+        assertTrue("name" in result.message, result.message)
+        assertTrue(accounts.login(emailOf("Player"), goodPassword) is LoginResult.Success)
     }
 
     @Test

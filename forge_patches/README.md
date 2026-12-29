@@ -3,7 +3,7 @@
 **Two local Forge patches are applied: 0001 and 0003.** Proxic's own deliberate rule
 exceptions, which are not engine patches, are listed at the end
 ("Proxic's rule exceptions"), so the answer to "what do we patch?"
-includes them. Each is a patch file in this
+includes them. Each of the two patches is a file in this
 directory, applied in order by the Docker build to a fresh clone of the pinned
 commit in `../forge-pin.properties`. Patch 0002 was approved too and was
 dropped at the move to forge-2.0.16 (owner, 2026-11-29; below), its file
@@ -12,7 +12,7 @@ removed; its record stays here. The vendored checkout under
 pin). A patched Forge must be reproducible from upstream plus these
 files, and nothing else.
 
-Rules for a patch (AGENTS VEND-002, PHASE_01 §1.62):
+Rules for a patch (AGENTS VEND-002):
 
 1. It needs an owner decision, recorded here.
 2. It lives here as a patch file, never as an edit to a checkout.
@@ -135,7 +135,7 @@ inherent to its design; not patched.
 | Applies to | Forge `583714b8bfbd9cb04f8bc39ad95861190caf7691` (forge-2.0.16), after 0001; `forge-game/src/main/java/forge/game/combat/CombatUtil.java` and `forge-game/src/main/java/forge/game/phase/PhaseHandler.java` |
 | Change | `CombatUtil.checkPropagandaEffects` and `payRequiredBlockCosts` get an overload that records each paid tax's payment (the old signatures unchanged, calling it with `null`); `PhaseHandler` refunds this attempt's paid attack taxes with Forge's own `ManaRefundService` when a declined tax makes the attack illegal and the declaration starts over, and refunds a blocker's paid taxes when the "can't block alone" pass removes it |
 | Approved | By the owner, 2026-12-15 ("Patch the engine", Phase 12 Decision 82) |
-| Spec | `docs/features/0217-forge-patch-0003-combat-tax-refund.md` (RD-001) |
+| Spec | 0217 (under the Git tag `with-old-papers`); RD-001 in `docs/register/RULES_DISCREPANCIES.md` |
 | Regression test | `scripts/lab/check-cost-forms.py rd-001` and `rd-001-block` (in CI, `cost-forms`) |
 
 **The defect** (RD-001, reproduced by spec 0208). Propaganda; Mogg
@@ -182,5 +182,5 @@ owner by name as a deliberate exception (Phase 12 Decision 78,
 | Cancel during a cast | Back out at the target or payment step; the card goes back, nothing is paid | CR 734.1 undoes only illegal actions | Phase 9, words in 0176 | Lab `check-modes.py` |
 | Cancel at "Choose one" | Back out at a spell's first mode pick | CR 734.1 | 0180 (Decision 55) | Lab `check-modes.py` |
 | Take back a land | Untap one permanent just tapped for mana, only when nothing else happened (no trigger, mana not spent elsewhere) | CR 605.3b, 734.1 | 0183 (Decision 54) | Lab `check-mana-take-back.py` |
-| Take back a cost Proxic can't pay yet | A player's own spell or ability whose cost Proxic can't pay yet is taken back, mana returned, with "Proxic can't do this yet: ..." | CR 734.1 (reversal) applied to a cost the rules allow but Proxic can't ask yet | 0208 (Decision 81) | `CantPayYet0208Test`, Lab `check-cost-forms.py` |
+| Take back a cost Proxic can't pay yet | A player's own spell or ability whose cost Proxic can't pay yet is taken back, mana returned, with "Proxic can't do this yet: ..." | CR 734.1 (reversal) applied to a cost the rules allow but Proxic can't ask yet | 0208 (Decision 81) | `CantPayYetTest`, Lab `check-cost-forms.py` |
 | Modes asked before the stack (engine order, accepted) | Nothing for the player: a spell's "Choose one" is asked before the card moves to the stack; the result is the same | CR 601.2a-b order | engine behaviour, no Proxic code (RD-002) | Lab `check-modes.py` |

@@ -38,7 +38,8 @@
 # (back up, move the 16 folder aside, restore into 18). If this file
 # meets the 16 files still at the top of v2/postgres, the 18 image
 # refuses to start ("Error: in 18+, these Docker images are configured
-# to store database data in a format...") and touches nothing.
+# to store database data in a format...") and changes no data; it leaves
+# an empty 18/docker folder to remove (the runbook has it).
 #
 # Run on the real host; the port note below came out of doing it.
 
@@ -113,8 +114,7 @@ services:
     labels:
       # Clicking the container's WebUI opens the TUNNEL, not the LAN
       # port. Unraid's usual http://[IP]:[PORT] would open a page
-      # where signing in silently fails -- a browser will not keep a
-      # Secure cookie over plain HTTP (owner decision D2). Sending
+      # where signing in is refused: it needs https (owner decision D2). Sending
       # people to the address that works is worth losing the
       # convention over.
       net.unraid.docker.webui: "https://proxic.barnflix.net"

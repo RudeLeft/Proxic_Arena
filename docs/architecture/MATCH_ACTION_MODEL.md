@@ -137,8 +137,8 @@ than sent), never a list the client maintains.
 
 ## Questions Forge may ask
 
-`MatchController` answers a question for the player only when there is exactly one answer (as Forge's own client does); otherwise it
-asks. Every question a game can reach is built; the record is `forge-worker/src/test/resources/forge-questions.tsv`. One that Forge adds
+`MatchController` answers a question for the player only when there is exactly one answer (as Forge's own client does), or for one of the
+exceptions listed in `docs/game/RULES_COVERAGE.md`; otherwise it asks. Every question a game can reach is built; the record is `forge-worker/src/test/resources/forge-questions.tsv`. One that Forge adds
 later **fails the match loudly**, naming the method, until it is built: never a silent default (AGENTS STUB-001, STUB-002).
 
 - A question kind added to `forge-questions.tsv` as asked also needs its own window title on the page: `everyQuestion.test.ts` reads

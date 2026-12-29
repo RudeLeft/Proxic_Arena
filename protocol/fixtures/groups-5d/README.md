@@ -3,7 +3,7 @@
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the batch 5 recipes
 (`scripts/card-groups/recipes/groups-5.json`) marked `"fixture": "groups-5d"`: the Un-set groups whose
 browser shots need a Contraption or an Attraction deck: MECH:AdvanceCrank, MECH:AssembleContraption, MECH:OpenAttraction and
-MECH:ClaimThePrize.
+MECH:ClaimThePrize. Batch 2's TR-UNSET and batch 4's RP-UNSET-PLANAR bring it too.
 
 ```text
 Groups 5d Deck.txt  60 main-deck cards: 28 Mountain, 28 Swamp, Wrench-Rigger,

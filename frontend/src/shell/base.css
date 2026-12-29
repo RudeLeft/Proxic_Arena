@@ -212,7 +212,7 @@ main.pa-main.pa-frame {
 }
 
 /* --- the page bar stays at the top (the owner's choice) ----------
- * On the five pages with the page frame the bar (logo, the pages, the
+ * On the pages with the page frame the bar (logo, the pages, the
  * Connected pill, Report, Sign out) stays locked at the window's top while
  * the page scrolls under it, as it already did on the Hall of Champions;
  * the game screen, /watch and the sign-in pages have no page frame, so

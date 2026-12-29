@@ -120,7 +120,7 @@ exception is the app's own image, which the compose files take as
 version is released, to the image CI built and tested on
 that release's commit after every required check passed (Firefox's included;
 Safari's engine is checked too, but stops nothing); every
-green push to main moves `main` instead.
+green push to main that changes more than documents moves `main` instead.
 
 ## Prerequisites
 
@@ -172,7 +172,8 @@ cd ../..
 ```
 
 `mvn package` runs the worker's tests too; `forge.res` tells them where
-Forge's card data is.
+Forge's card data is. The server's tests look for it in
+`spikes/forge-phase0a/forge-upstream/forge-gui/res` instead; `ci/run/preflight.mjs` puts it there.
 
 Then, from the project's folder, point the server at the jar and at Forge's data files:
 
@@ -346,7 +347,7 @@ forge.release=forge-2.0.16
 forge.maven.version=2.0.16
 ```
 
-The server reports it at `/api/version`. The worker reports its own,
+The server reports it to an administrator at `/api/version`. The worker reports its own,
 and the server **compares the two** — a worker built against a
 different checkout is refused rather than used.
 
@@ -437,7 +438,7 @@ server/                    Kotlin/Ktor: HTTP, WS, sessions
 forge-worker/              Java/Maven: Forge, one JVM per match
 frontend/                  React + Vite; the board is DOM + SVG
   e2e/                     Playwright, against a running stack
-protocol/                  the wire (README.md) and the shared fixtures: four messages, test decks, delta boards,
+protocol/                  the wire (README.md) and the shared fixtures: test decks, delta boards,
                            recorded Lab games
 database/                  see its README; migrations are NOT here
 config/                    detekt configuration
@@ -473,7 +474,7 @@ ci/speed/                  the measuring kit and the daily speed run's judge
 
 ## Where to start reading
 
-1. `AGENTS.md`: the operating contract, and the map of every document.
+1. `AGENTS.md`: the operating contract, and the map of the documents.
 2. `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md`: the facts about
    Forge the architecture rests on, and why.
 3. `ROADMAP.md`: what is next.

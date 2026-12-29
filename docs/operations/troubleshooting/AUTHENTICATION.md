@@ -20,12 +20,9 @@ history line afterwards.
 **Logging in at `http://<unraid-ip>:8765` will not work, and that is
 by design** (owner's choice).
 
-In production the session cookie carries `Secure`, and a browser
-refuses to keep a `Secure` cookie delivered over plain HTTP. The
-login request succeeds, the server sets the cookie, the browser
-discards it, and the next request looks anonymous — so the page
-bounces straight back to the login form with no error. Nothing is
-broken.
+In production signing in needs https. The server refuses it from an
+`http://` page (403 `BAD_ORIGIN`), and a browser would not keep the
+`Secure` session cookie over plain HTTP either. Nothing is broken.
 
 ```text
 sign in here       https://proxic.barnflix.net
@@ -42,8 +39,8 @@ read from inside the container:
 docker compose exec arena-server wget -qO- http://127.0.0.1:8080/api/health/ready
 ```
 
-If you want to prove the cookie is the cause, sign in through the
-tunnel and watch the same browser reach `/decks` happily.
+To prove that is the cause, sign in through the tunnel: the same
+browser reaches `/decks`.
 
 ---
 
@@ -64,7 +61,7 @@ When it fails, it is almost always one of these:
 | `The two passwords don't match.` | The password and its repeat differed. Nothing was created or changed; run it again. |
 | `Give a display name with --name <display name>.`, or `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` | `create` needs `--name`, and keeps sign-up's 1-12 character name (`AdminTool`, `DisplayNames.rejectionReason`). |
 | `No database configured. Set PROXIC_DATABASE_URL.` | The container has no database setting at all. |
-| `A password must be at least 12 characters long.` | Exactly that. No composition rules otherwise; a password may not be only spaces, nor over 1024 characters. |
+| `A password must be at least 12 characters long.` | Exactly that. No composition rules otherwise; a password may not be only spaces, nor over 1024 characters, nor too common, nor hold "Proxic", your display name or your email's name; each has its own sentence. |
 | `An account with the email "..." already exists.`, or `Someone already uses that name. Try another.` | Emails and display names are each one account's, compared ignoring capitals — `Pat@Example.com` and `pat@example.com` are one account. `list` will show it. |
 | `No account with the email "...".` | The other commands name the account by its email, as `list` shows it. |
 | the usage text (`arena-admin <command>` and the command list) | The command was not recognised. The argument order is `create <email> --name <display name> [--admin] --password-stdin`. |
@@ -187,15 +184,14 @@ You sign in, and the very next page is anonymous again.
 
 Almost always the cookie, not the session:
 
-1. **The LAN address over HTTP.** The first section of this document.
-2. **A different hostname than you signed in on.** The cookie belongs
+1. **A different hostname than you signed in on.** The cookie belongs
    to the host that set it; `proxic.barnflix.net` and the LAN IP do
    not share one.
-3. **The clock.** A session's expiry is written from the server's
+2. **The clock.** A session's expiry is written from the server's
    clock and checked against Postgres's (`now()`), so a badly wrong
    clock on either can expire a session as it is created.
    `docker compose exec arena-server date`.
-4. **Someone changed the password** — that revokes every session,
+3. **Someone changed the password** — that revokes every session,
    including the one you just made, if the two raced.
 
 A session that works and then stops after a week is not a fault:
@@ -215,7 +211,7 @@ proxicarena_csrf      present, HttpOnly NOT ticked
 On the live site both names begin with `__Host-`.
 
 - **Neither is there** after a successful login: the browser rejected
-  them. `Secure` over HTTP (above) is the usual reason.
+  them, or something between it and the server took them out.
 - **`proxicarena_session` is missing but the CSRF cookie is there**:
   something is stripping the cookie in transit — check the Cloudflare
   tunnel configuration before suspecting the server.
@@ -256,15 +252,17 @@ string would end up in logs, referrers and browser history.
 ## `BAD_ORIGIN` — 403 from the right page
 
 The `Origin` of a mutating request matched neither the configured
-origin nor the request's own `Host`.
+origin nor the request's own `Host` over https.
 
+- Signing in at the LAN address over http: use the tunnel (the first
+  section of this document).
 - From the app itself: the proxy is rewriting `Host` or `Origin`.
   Compare the two headers in the Network tab; they should name the
   hostname you typed.
 - From a tool: send an `Origin` header matching the site, or make the
   request without one.
 
-The check accepts the request's own Host because the application answers to
+The check accepts the request's own Host over https because the application answers to
 several names; with only the configured one it would refuse its **own**
 requests.
 
@@ -274,7 +272,8 @@ requests.
 
 After 10 failed attempts for one email from one source within 15
 minutes, further attempts are refused for the rest of the window.
-The same goes for one source after 50 failed attempts over any emails.
+The same goes for one source after 50 failed attempts over any emails,
+or 300 sign-ins of any kind.
 
 Wait it out, or restart the server — the counter is in memory, not in
 the database, so a restart clears it.

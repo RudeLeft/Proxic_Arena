@@ -53,7 +53,7 @@ Every account has an email. This is a fail-safe for a very old database (an old 
 `Database.migrate` stops at V044, gives each account without an email a stand-in, `no-email-<user id>@proxic.invalid`
 (`auth/accounts/NoEmailYet.kt`), warns in the log how many (`err=ACCOUNT_WITHOUT_EMAIL`), and goes on. Nobody else is affected and the server
 starts. That person cannot sign in: they read the same "The email or password you entered is incorrect." as anybody, until an administrator gives the
-account an address (Admin, Manage, Change email address) or the host does (`arena-admin set-email <the stand-in> <email>`; `list` shows it). Nothing
+account an address (Admin, Manage, Change Email Address) or the host does (`arena-admin set-email <the stand-in> <email>`; `list` shows it). Nothing
 is ever emailed to a stand-in.
 
 Two old accounts that share an email or a display name still stop V045, and the server does not start: which of the two keeps it is for a person to
@@ -62,9 +62,9 @@ say. That takes running version 1.110.0 once, whose Admin page lists them.
 ### Changing an email
 
 **By the player**, on the Account page (`POST /api/auth/email`). It asks for the current password, checked and counted as the password change's is
-(`provesPassword`), and changes nothing yet: `ResetDesk.requestEmailChange` emails a link to the NEW address (`EmailChanges`, table `email_change`).
+(`PasswordCheck.proves`), and changes nothing yet: `ResetDesk.requestEmailChange` emails a link to the NEW address (`EmailChanges`, table `email_change`).
 
-- The link is good once and for one hour; only the code's SHA-256 is kept; a newer request or any other change of the address ends it. At most one a
+- The link is good once and for one hour; only the code's SHA-256 is kept; a newer request, any other change of the address, a password change or disabling the account ends it. At most one a
   minute and five a day.
 - It opens `/confirm-email#<code>`, which posts it to `POST /api/auth/email/confirm` (open to a stranger, origin-checked and throttled like the reset
   page). Only then does the address change, and the old address is told what it became.
@@ -114,7 +114,7 @@ Minimum **12 characters**; maximum 1024; not only whitespace. Nothing else: no r
 people toward `Password1!` and away from length, which is the only property that reliably helps.
 
 A new password is also refused when it is one too many people use (`CommonPasswords.kt`: fingerprints of the longer ones among the million most used,
-whatever their capitals), or when it holds the person's own display name, their email's name, or "Proxic" (`PasswordHasher.rejectionReason`). There is no
+whatever their capitals), or when it holds the person's own display name, their email's name, or "Proxic" (`PasswordHasher.rejectionReason`; a name of one or two letters counts for nothing). There is no
 password history and no forced change, as NIST 800-63B and OWASP advise (owner's choice). A password chosen before these rules still signs in.
 
 The maximum exists because Argon2 cost grows with input: without a bound, a multi-megabyte "password" is a free denial of service.
@@ -159,7 +159,7 @@ A successful authentication updates `last_active_at`, which is what makes the id
 
 Signing in, joining and a password reset each note what the browser says it is (`Device.kt`): a kind of device ("WINDOWS") and the browser's name. The
 browser's own words are not kept, and no network address is. The Account page lists a player's own sign-ins with these ("Where You're Signed In") and
-ends any one of them; an open game or lobby of it closes within 30 seconds. There is no limit on how many an account may have.
+ends any one of them; an open game or lobby of it closes within 30 seconds. An account has at most 50; past that the one unused longest is signed out.
 
 ### Revocation
 
@@ -167,7 +167,8 @@ Sessions are **revoked, not deleted, while they matter**: `revoked_at` is set to
 days after it expired. A deleted row answers no questions afterwards; a revoked one still shows that a session existed, when it started and when it
 ended.
 
-A session ends when: the user signs out (here, or everywhere); the password changes (on the Account page, by a reset link or by `arena-admin
+A session ends when: the user signs out (here, everywhere, or that one device on the Account page); the same browser signs in again; it is the one unused
+longest and a 51st begins; the password changes (on the Account page, by a reset link or by `arena-admin
 set-password`: every session, see below); an administrator disables the account or signs it out (Admin page or `arena-admin revoke-sessions`); or
 either lifetime runs out.
 
@@ -206,7 +207,8 @@ Two independent gates on every mutating request (POST/PUT/PATCH/DELETE) made wit
 
 1. **Double submit.** The CSRF token is in a readable cookie and must be echoed in the `X-CSRF-Token` **header**. A cross-site attacker can cause the
    cookie to be sent but cannot read it to set the header.
-2. **Origin check.** The `Origin` header, when there is one, must be the configured origin **or the request's own Host**. `Referer` is not read, and a
+2. **Origin check.** The `Origin` header, when there is one, must be the configured origin **or the request's own Host over https** (over http too only where
+   `PROXIC_SECURE_COOKIES` is false, as on a PC). `Referer` is not read, and a
    request with no `Origin` passes this gate (the double submit still holds it).
 
 The open POSTs (sign-in, joining by invitation, a password reset and confirming a new email) have no session and so no CSRF cookie yet; they get the
@@ -215,7 +217,7 @@ player out; without one it is a quiet success.
 
 The header, never a query parameter: a token in a URL ends up in logs, referrers and browser history.
 
-"Or its own Host" is needed because the app is reached by several names (LAN address, tunnel hostname) and only one of them is configured. Without it
+"Or its own Host" is needed because the app can be reached by several names and only one of them is configured. Without it
 the application's **own** requests are refused with `BAD_ORIGIN`.
 
 Failures answer `403` with `BAD_ORIGIN` or `CSRF_FAILED`.
@@ -306,7 +308,7 @@ The login response never contains the token: it is set as a cookie and nowhere e
 - Page code is fetched ahead with `modulepreload` links, never `fetch()` (Safari's engine downloads it twice) and never `preload as=script` (Chrome's
   engine remembers a refusal, so the page would not load after signing in). Styles are fetched ahead only once the server has confirmed the session,
   because Safari's engine remembers a refused style.
-- The game's code is fetched ahead while the player sits in a room, and nothing more is fetched ahead once Start match is pressed. If the match does
+- The game's code is fetched ahead while the player sits in a room, and nothing more is fetched ahead once Start Game is pressed. If the match does
   not start, fetching goes on.
 
 ## Administration
@@ -396,7 +398,7 @@ An administrator presses **Send Password Reset** on the Admin page; Arena emails
 their own password. The Admin page has no way to set a password, and never shows the link (owner's choice).
 
 - The code is a 32-byte random token; only its SHA-256 is stored (`password_reset`), and it rides after `#`, out of every log.
-- One use, one hour. A newer reset, any password change, or disabling the account ends it.
+- One use, one hour. A newer reset, any password change, a change of email or disabling the account ends it.
 - At most one reset email per account per 5 minutes, and 5 a day. A link whose email failed is deleted, so it neither works nor counts.
 - If a second reset or email-change message cannot be sent, the link before it works again.
 - `POST /api/auth/reset/peek` and `POST /api/auth/reset` are open to a stranger (the gate lets them through) with the join page's origin check and
@@ -433,7 +435,9 @@ LOGOUT            LOGOUT_EVERYWHERE
 PASSWORD_CHANGED  DISPLAY_NAME_CHANGED (detail by=self, or
                    by=<admin email> from the Admin page)
 SESSION_REVOKED   (an administrator ends someone's sessions: the
-                   Admin page's sign-out, arena-admin revoke-sessions)
+                   Admin page's sign-out, arena-admin revoke-sessions; or a
+                   player ends one of their own on the Account page,
+                   detail from=account-page)
 USER_CREATED      USER_DISABLED     USER_ENABLED
 ROLE_CHANGED      (the Admin page; detail role=ADMIN or PLAYER)
 ADMIN_PASSWORD_RESET (arena-admin set-password; PASSWORD_CHANGED too)
@@ -464,6 +468,6 @@ its own, an exception's message and stack trace (the database and the mail libra
 player's report carries (`report/RecentLogLines.kt`). It is done where lines leave (`AddressHidingEncoder` in `logback.xml`), so a new log line cannot
 forget it. `LogAddressesTest` runs every flow that handles an address and reads what came out.
 
-The account-changing events (created, disabled, enabled, password changed) are emitted by `Accounts`, not by the routes, so the admin CLI and the
-account page cannot forget them: one `PASSWORD_CHANGED` per change, wherever it was made. The Admin page's enable, disable, role change and sign-out
+The account-changing events are emitted where the change is made (created and password changed by `Accounts`, disabled and enabled by
+`AdminAccounts.setStatus`), not by the routes, so the admin CLI and the pages cannot forget them: one `PASSWORD_CHANGED` per change, wherever it was made. The Admin page's enable, disable, role change and sign-out
 write their own rows (`AdminAccounts`) and record their events there, beside the `admin_action` row that says who did it (`AuthEventsTest`).

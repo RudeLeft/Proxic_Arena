@@ -2,6 +2,10 @@
 
 **Status: LOCKED and ACTIVE, December 26, 2026** (owner, in chat: "i approve Draft 4, start the pilot"; Decision 175). Any change from here is a dated amendment (PHASE-002).
 
+**Amended 2026-12-27 (Decisions 177 and 178):** clear faults are fixed without asking and listed for the owner after each area; standards and how the app works do not change; the private records stay on the owner's PC only, with no backup.
+
+**Amended 2026-12-28 (Decision 185):** the scripts, checks and tests were sorted and compared, not read in full; every other source line is read. The remaining test work is done in this phase's own chat, not a separate one.
+
 Phase 14, sound effects, follows this phase. Approving the plan approves its method and the operating choices at its end. It does not approve downloads, sharing project material, spending money, removals, running the security tools or changes to the project: each of those is asked for when it comes up. The owner sees the pilot's results before the full read begins.
 
 Some security wording of the approved draft is kept in the owner's private copy, because this repository is public. The private copy is complete.

@@ -67,7 +67,7 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
   answers. `WORKER_READY` has none, whether it answers `VERSION` or is sent unprompted at start.
 - An `ERROR` never carries one; the request's `decisionId`, where there is one, says what it answers.
 - A frame the worker sends on its own (WORKER_READY, DECISION_REQUEST, MATCH_SNAPSHOT, ...) has none.
-- Forge's own chatter shares stdout, so the server skips a line that does not start with `{`.
+- Anything Forge prints goes to stderr, and so to the match log (`WorkerMain.main`); the server also skips a line that does not start with `{`.
 
 | Server to worker | Worker to server | What it is |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
 | `DECISION_SEARCH` | `DECISION_OPTIONS`, or `ERROR SEARCH_REFUSED` | |
 | | `MATCH_STEP` | A step nobody is asked at (public) |
 | `CONCEDE` `seat` | `CONCEDE_ACCEPTED` `seat`, or `ERROR CONCEDE_REFUSED` | "End the game" is a CONCEDE too. Before the first turn it is refused `NOT_STARTED` and the server ends the game with no winner. With no game: `ERROR NO_GAME` |
-| `WATCHED` `on` | none | Build the public view too, sent as `MATCH_SNAPSHOT` seat 0. Its `playLog` is the public log, from line 1 |
+| `WATCHED` `on` | none | Build the public view too, sent as `MATCH_SNAPSHOT` seat 0. Its `playLog` is the public log so far (its last 2,000 lines) |
 | `REPORTS_CLOSED` `seat`, `upTo` | none | That seat closed its report window: its reports up to the stamp `upTo` are gone from its next snapshots. Nothing in the game changes, and no snapshot is sent for it |
 | `HOLD` / `GO` | none | The game is paused (a player's connection dropped) / goes on. See below |
 | `GAME_RESULT` | `GAME_RESULT` | Diagnostics |
@@ -102,7 +102,7 @@ held, and an open question is untouched.
   the end forever.
 
 **The game record.** Every frame each way is also written, in order and timed, to `<dataRoot>/match-records/<matchId>.jsonl.gz`, with
-the server's own refusals as notes. It holds both players' hidden information, so only an administrator can download it
+the server's own refusals (a game's first 500) as notes. It stops at 2,000,000,000 characters, and its last line says so. It holds both players' hidden information, so only an administrator can download it
 (`GET /api/admin/matches/{id}/record`). Records are deleted after `PROXIC_MATCH_RECORD_DAYS` (30 by default), and the worker's own log
 with them.
 

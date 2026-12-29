@@ -60,7 +60,7 @@ const reasoned = (lines, i, word) =>
   lines[i].includes(`// ${word}:`) || (i > 0 && /^\s*\/\/ /.test(lines[i - 1]) && lines[i - 1].includes(`${word}:`));
 
 export const startsGame = (text) => /\b(startAMatch|startWithDecks)\(/.test(text);
-export const isGameProject = (file) => /^match-.*\.spec\.ts$/.test(file);
+export const isGameProject = (file) => /^match[^/]*\.spec\.ts$/.test(file);
 
 /** What the code has now, for every code rule; `files` maps an e2e file name to its text. */
 export function measure(files) {

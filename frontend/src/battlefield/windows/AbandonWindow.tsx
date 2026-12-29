@@ -5,7 +5,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
-import { ENTER_ORDER } from "../look/layers";
+import { ENTER_ORDER, ESCAPE_ORDER } from "../look/layers";
 import { useKeyOwner } from "./keys";
 import { abandonMatch, playOn } from "../../lobby/gameRequests";
 import type { AbandonAsk } from "../../match/state";
@@ -87,7 +87,13 @@ export function AbandonWindow({
   return (
     <>
       {shown === "asked" && <div className="gs-abandon-first" />}
-      <WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">
+      <WindowShell
+        frame="away"
+        holds="closeUp"
+        pointer="gs-away-pointer"
+        // Nothing behind it is answered first, by Escape neither.
+        escape={shown === "asked" ? { rank: ESCAPE_ORDER.gameMenu, on: play } : undefined}
+      >
         <WindowHead
           picture={face}
           pictureClass="gs-away-face"

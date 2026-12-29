@@ -134,7 +134,7 @@ A setup is `READY` until something ends it:
 |---|---|---|
 | the host cancels | `INVALIDATED` | `OPEN`, readiness reset |
 | a guest leaves, is removed, or is taken out for being away, or a member unticks ready (owner's choice) | `INVALIDATED` | `OPEN`, readiness reset |
-| a chosen deck is deleted, or no longer shared with the player who chose it (`RoomDeckWatch`) | `INVALIDATED` | `OPEN`, readiness reset |
+| a chosen deck is deleted, has its cards changed, or is no longer shared with the player who chose it (`RoomDeckWatch`) | `INVALIDATED` | `OPEN`, readiness reset |
 | the host closes the room, or leaves it | `INVALIDATED` | `CLOSED` |
 | the room closes idle or with its host away | `INVALIDATED` | `CLOSED` |
 | an administrator closes the room (Admin page) | `INVALIDATED` | `CLOSED` |

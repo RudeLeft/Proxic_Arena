@@ -48,7 +48,8 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
 7. **One key, one owner.** Escape closes only the top-most thing, in this order: close-up, game menu, plate pop-out,
    action pop-up, cancel a target or payment, unselect attackers. Space: typing in chat, then "resolve now", then Peek.
    Enter: the Concede or Abandon question, then the game's window. Concede and Abandon ask in the normal game window
-   beside the gear; there Escape, Enter and the gold "Keep playing" all keep playing.
+   beside the gear; there Escape, Enter and the gold "Keep playing" all keep playing. Once turn 1 has begun, Abandon Game asks the other player in a window on
+   the away window's level, answered before anything else on the table; Escape and Enter there keep playing (Decision 186).
 8. **Behind the scenes:** Tab stays inside an open window. A pointed-at attacker that leaves combat lets go. Marks end in
    their own time. The window helpers are written once, and so is the card lookup every window and the game screen share.
    `/dev/board` loads the game's own style sheet. **Redraws:** a part is drawn for a card only when it shows something,
@@ -76,7 +77,8 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
   orders things inside the rail and can never lift a piece over the cards. That is why everything that opens from a
   plate goes through the portal (`PopOut.tsx`).
 - An open question window never blocks the table: cards, hand and plates stay clickable, because many questions are
-  answered there. Only the Tab key is held inside the window; do not make the table inert.
+  answered there. Only the Tab key is held inside the window; do not make the table inert. The one exception is the
+  other player's request to end the game, which is answered first (Decision 186).
 
 ## Standard 2 — The look of the game screen
 
@@ -298,7 +300,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
 9. **Safe fallbacks:** the worker tells the page which answer is yes and which is no, as roles, never by the words. Every
    engine text shown for want of our own is recorded. Rewriting engine text by pattern is allowed only with a test that
    pins it for named cards.
-   - **"Game", never "match",** in the game screen too ("End this game for both players?", "Abandon game").
+   - **"Game", never "match",** in the game screen too ("End this game for both players?" before turn 1, "Ask Pat to end this game?" after it).
    - **Whose vote:** a vote's window says "Your vote", or "Pat's vote" with "You choose how Pat votes." One extra vote is
      a yes or no ("Vote one more time?"); two or more show the counter.
    - **Notices past three:** one small line names the waiting ones ("Waiting: Update coming · ..."), no count.
@@ -649,7 +651,7 @@ The pages around the game: the Lobby, Deck Depot, Account, the Hall, sign-in, wa
    showing its note. The header tabs get the white focus ring. The Proxic logo is never a Tab stop (still clickable to the
    Lobby). During a game, Tab skips the hidden page header.
 4. **The "Not playable yet" mark:** the Lobby's red "Your deck needs attention" card says "Some cards in this deck can't be
-   played yet. They're marked in Deck Depot." with an Open Deck Depot button, and names no cards. Deck Depot marks each
+   played yet. They're marked in Deck Depot." with an Open in Deck Depot button, and names no cards. Deck Depot marks each
    such card under its greyed picture, in the card's name line, in red: "Not playable yet". A red line under the deck's
    name names every one: "Can't be played yet: Oracle of the Alpha and Faceless Agent".
 5. **Lists name everything.** The owner: "Whenever we can avoid it we need to stay away from N+ wording/options". The
@@ -681,7 +683,7 @@ The pages around the game: the Lobby, Deck Depot, Account, the Hall, sign-in, wa
 - The pages share one frame (`main.pa-frame`): the title and the first box sit at the same height on the Lobby, the Hall of
   Champions, Deck Depot, Account and Admin, so nothing jumps when you switch pages. The Lobby, the Hall and Deck Depot
   fill the window inside 20 px sides, with no maximum width; Account (1,400 px) and Admin (1,800 px) are centred (owner's
-  choice).
+  choice). The Deck Builder has the same frame, with three columns of its own.
 - The scrollbar's place is always kept, so a page that scrolls is as wide as one that does not. On the Hall, in a window
   1,100 px wide or more, the app element scrolls and not the window: anything that reads or keeps the scroll position must
   handle both.

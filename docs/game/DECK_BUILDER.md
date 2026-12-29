@@ -42,10 +42,10 @@ The page where a player searches every card and builds a deck. How a deck then g
   is tried again by itself. The server refuses a save made from an older list than the one it holds, and Put in Deck
   Depot waits until the newest list is saved (owner's choice).
 - Closing a deck's tab only puts the deck away and asks nothing. The open tabs are kept with the account, and a working
-  deck is kept until its player deletes it (owner's choice).
+  deck is kept until its player deletes it (owner's choice). A player has at most 500 here and 500 in Deck Depot.
 - A list that is pasted, uploaded or dropped always makes a new deck, so nothing already built is overwritten. Nothing
   is dropped quietly: every line that names no card, every section not read and every swapped printing is listed before
-  the deck is made (owner's choice).
+  the deck is made (owner's choice). A list is at most 20,000 characters and 600 lines.
 - "Changes not in Deck Depot yet" counts, per printing with main deck and sideboard apart, the copies taken out and the
   copies put in, and shows the larger, so a swap counts once. It compares with what Put in Deck Depot would keep, so a
   sideboard that would be left out is no change. Only the Deck Builder says it: Deck Depot shows nothing about what is

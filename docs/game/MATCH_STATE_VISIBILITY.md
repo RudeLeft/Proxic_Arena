@@ -61,7 +61,7 @@ last 24 `payments`, `rolls`, `action`, `damage`, the play log), so the worker st
 - The name, the reason and the place stay: they were public. The id goes. A move loses `why`, `into` and `spent` with it; its
   `last` size stays, public from the board. A mana says it came from "unseen".
 - A card Forge revealed to the viewer (Goblin Ringleader's four) stays in the `reveal` tray under a stand-in id,
-  `reveal:KEY:I`, as `action` cards do.
+  `revealed:N:I`, as `action` cards do.
 - A stack entry's `source` does not count as the card on view (Sensei's Divining Top can be back in the library under its own
   ability). A "(N)" id inside Forge's own text (a stack entry's `description`) is cut out too for a hidden card
   (`HiddenIds.BOARD`, `HiddenIds.untext`).
@@ -179,7 +179,7 @@ A face-down card in exile stays "Face-down" the same way.
   foretold or plotted), even when it turns out to be a land that can't be cast. Leaving it out would tell the viewer what it
   is.
 - While a spell is still being cast it is face down to everyone but its caster, so each mana paid tells the others only its
-  color and where it came from. The cost, what is still owed and the symbol each mana paid go to the payer alone.
+  color and where it came from, and a color picked to fit the cost is told as colorless. The cost, what is still owed and the symbol each mana paid go to the payer alone.
 
 ## Private decisions
 

@@ -11,7 +11,7 @@ it), inside the transaction that does the writing, because a rule enforced in a 
 
 A room is a `UUID`, and that is all it is.
 
-**There is no join code.** Codes exist so strangers can find each other. Arena has no self-registration: the owner creates every account, so there are no strangers. Codes
+**There is no join code.** Codes exist so strangers can find each other. Arena has no self-registration: every account comes from an administrator's invitation or `arena-admin`, so there are no strangers. Codes
 would bring collisions, secure generation, attempt throttling and log redaction, all to solve problems the code itself creates.
 
 A room id is **not** a capability. The only ways into a room are an invitation the server recorded, or an Ask to Join the host accepts. A non-member who reads a room, or
@@ -111,15 +111,16 @@ third party shared with them. Deck **contents** never travel at all.
 
 ### When access changes underneath a room
 
-The first two rows clear the selection *and* the readiness that rested on it (`RoomDeckWatch`). Preparation clears neither on its own check.
+The first two rows clear the selection *and* the readiness that rested on it, the third only the readiness (`RoomDeckWatch`). Preparation clears neither on its own check.
 
 | Trigger | What happens |
 | --- | --- |
 | share revoked | that recipient's seat is cleared; everyone else keeps their deck |
 | deck deleted | every seat holding it is cleared, in every active room |
+| a chosen deck's cards are changed (Update) | every seat holding it keeps it and is no longer ready |
 | preparation | `canUseDeck` is asked again for every seat; a seat that fails is a `SETUP_PROBLEM` and is not cleared. A deck that fails the check in Forge clears that seat's readiness, never its selection |
 
-If the game was already prepared, either of the first two also ends the setup, opens the room again and leaves nobody ready. Otherwise the room would stay prepared with a
+If the game was already prepared, any of the first three also ends the setup, opens the room again and leaves nobody ready. Otherwise the room would stay prepared with a
 game that cannot start, and the prepared seat would keep the deck from being deleted.
 
 The members are told, rather than finding out when the host cannot start the match.
@@ -141,6 +142,7 @@ Server-authoritative, and yours alone to change.
 | changing your own deck | yours |
 | a material room change, such as the player count | everyone's |
 | losing access to your deck | yours; everyone's if the game is prepared |
+| your deck's cards being changed, by you or by the owner who shares it | yours; everyone's if the game is prepared |
 | a failed preflight for your deck | yours |
 | cancelling a preparation | everyone's |
 | a guest leaving or being removed while the game is prepared | everyone's (owner's choice) |
@@ -212,8 +214,8 @@ What a page may send, and everything it is sent, is in `LOBBY_PROTOCOL.md`.
    OPEN ──────────────────────────► READY_FOR_MATCH
       ◄──────────────────────────
              cancel-preparation, or a guest leaves / is removed / is away,
-             a member unticks ready, or a chosen deck is deleted or no
-             longer shared
+             a member unticks ready, or a chosen deck is deleted,
+             changed or no longer shared
       │                                    │
       │ host closes / host leaves          │ restart
       ▼                                    ▼
@@ -231,14 +233,14 @@ What a page may send, and everything it is sent, is in `LOBBY_PROTOCOL.md`.
 `CLOSED` is terminal, and so is `EXPIRED`, which only old rows carry: nothing sets it. Closing ends the memberships and invalidates any unconsumed setup. The room row stays as a record until
 the sweep removes it.
 
-While `READY_FOR_MATCH`, ordinary configuration is blocked and cancelling is the way back. Anything that takes a player or a deck out of a prepared room ends the setup, or Start game could seat a
+While `READY_FOR_MATCH`, ordinary configuration is blocked and cancelling is the way back. Anything that takes a player or a deck out of a prepared room ends the setup, or Start Game could seat a
 player who has left. The page greys the ready tick out while the game is prepared, so unticking it there is the server's guard for a request from elsewhere.
 
 ---
 
 ## Optimistic concurrency
 
-Every mutation a player makes bumps `room.revision`. A restart's `RoomRecovery` bumps it when it reopens a prepared room, but not when it only resets readiness in an open one. A client may send
+Every mutation a player makes bumps `room.revision`, except what only restarts the idle clock (Keep It Open, a chat line, an invitation). A restart's `RoomRecovery` bumps it when it reopens a prepared room, but not when it only resets readiness in an open one. A client may send
 `expectedRoomRevision`, and a mismatch is `409 ROOM_REVISION_STALE` rather than a silent overwrite.
 
 It is checked **inside the transaction, after the row lock**, the only place the answer cannot go stale between the check and the write.

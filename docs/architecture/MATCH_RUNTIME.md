@@ -22,7 +22,8 @@ is made from).
    `SETUP_NOT_READY`.
 5. Revalidate: the preset is still offered, every account is still active, every seat's deck still exists and is still usable by that
    player (`LAUNCH_REVALIDATION_FAILED`). A seat's failure names the seat and which of the three it is ("Pat's deck is gone"), never the
-   detail behind it. A withdrawn preset or an empty setup names no seat.
+   detail behind it. A withdrawn preset or an empty setup names no seat, and nor does the last check, 16 games on
+   already (`MOST_GAMES`): the same code, and the setup is kept.
 6. **Claim the setup**: `READY → CONSUMED`, and continue only if that update changed a row. Reading the status and then updating is the
    race this avoids: two concurrent launches create exactly one match. The loser is told `MATCH_ALREADY_LAUNCHED`, not "not found".
 7. Insert `match` in `LAUNCHING` and one `match_participant` per seat, with a copy of each seat's deck name, deck version, colours and

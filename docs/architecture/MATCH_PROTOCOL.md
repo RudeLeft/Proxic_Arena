@@ -49,7 +49,7 @@ GET  /api/matches/watch/{roomId}         the game a room is playing, to watch
 
 Authenticated by the session cookie, like every request. A match the user is not in and a match that does not exist close the same way (`1008`, "not a participant"): knowing a match id grants nothing by itself.
 
-The close codes (`1000`, `1008`, `4000` to `4003`) are in `protocol/README.md`, "Close codes".
+The close codes (`1000`, `1008`, `1013`, `4000` to `4003`) are in `protocol/README.md`, "Close codes".
 
 - **The lobby (`/ws/user`) and the game keep separate connections** (owner's choice). Joined into one, a lobby drop would pause the game, and private game data would share a line with the lobby's.
 
@@ -116,8 +116,8 @@ ABANDON_DECLINED        seat: the player who asked -- the other plays on
 MATCH_CATCHUP           on a resume: from {gameEpoch, stateRevision}, count -- the next `count` boards and steps are the ones
                         missed, oldest first
 WATCHING                to the players: count, names
-MATCH_ENDED             to spectators only: matchId, status, failureCode?, and with a result: outcome, winningSeat? (none on a
-                        draw), endedOnTurn, reason?, concededSeat?, lossReason?. By seat, never a name
+MATCH_ENDED             to spectators only: matchId, status, failureCode?, and with a result, or a worker that failed
+                        (outcome FAILED): outcome, winningSeat? (none on a draw), endedOnTurn, reason?, concededSeat?, lossReason?. By seat, never a name
 DECISION_REQUEST        the question (below)
 DECISION_ACCEPTED       decisionId -- a receipt, not a game event
 DECISION_REFUSED        decisionId, reason (see "Refusals")
@@ -125,7 +125,7 @@ DECISION_CLEARED        nothing is waiting on you
 MATCH_ASKING            seat: the seat being asked now, or null (nobody is; the rules engine is working). To every participant,
                         on every change and on connect. doing?: a fixed word for what that seat is doing ("Choosing
                         blockers"), none at priority. subject?: what everyone can see it is about, only with doing
-DECISION_OPTIONS        decisionId, query, total, options (search results; each with cost?, types? and use?)
+DECISION_OPTIONS        decisionId, query, total, options (search results; each with cost? and types?)
 DECISION_SEARCH_REFUSED decisionId, reason
 CONCEDE_ACCEPTED        the concession went to Forge; the end follows, or a later CONCEDE_REFUSED with the worker's reason
 CONCEDE_REFUSED         reason: NOT_A_PLAYER, UNREACHABLE (the server's); NOT_STARTED, GAME_OVER, NO_SEAT, NO_GAME (the

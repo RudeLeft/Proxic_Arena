@@ -232,7 +232,7 @@ frames in a visible window: a hidden test browser drops frames by itself.
 
 **The busiest moments** are scenes of their own (`/dev/bench?scene=<name>`, `benchScenes.ts`): a board wipe, a wave of 64 tokens,
 a combat of ten with first strike, twenty flyers, day turning to night, a whole army to pick from, storm, a report
-window with five reports. `frontend/e2e/bench-scenes.spec.ts` holds each to `benchBudgets.ts` in every full run: 95 of 100 frames within
+window with five reports, flyers in a hidden tab. `frontend/e2e/bench-scenes.spec.ts` holds each to `benchBudgets.ts` in every full run: 95 of 100 frames within
 100 ms and none over 250 ms. It also proves that a key hurries every moment, and that with reduced motion nothing moves
 for longer than 300 ms or loops.
 

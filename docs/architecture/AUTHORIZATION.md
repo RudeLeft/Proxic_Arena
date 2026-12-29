@@ -52,7 +52,7 @@ everyone. No other code may read the raw address to decide anything (`RoutedPath
 | `GET /api/auth/me` | anyone (204, nothing, when not signed in) |
 | `GET /api/version`, `/api/system/status` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
 | any other `/api/…` address, real or not | the signed-in user: a stranger gets the same 401 for all |
-| `POST /api/auth/password`, `/display-name`, `/email` (a link to the new address first) | the signed-in user |
+| `POST /api/auth/password`, `/display-name`, `/avatar`, `/email` (a link to the new address first), `GET /api/auth/email` | the signed-in user |
 | `POST /api/auth/logout-all`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions/{id}` | the signed-in user, for their own sessions only (another player's answers as one that isn't there) |
 | **every** `/api/decks` route | a signed-in user, and then the deck's own rule: its owner, or a player it is shared with (`DECK_AUTHORIZATION.md`) |
 | `GET /api/pictures/{sha}` | any signed-in user |
@@ -61,7 +61,7 @@ everyone. No other code may read the raw address to decide anything (`RoutedPath
 | `GET`, `POST`, `DELETE /api/voice/link`, `GET /api/voice/link/back`, `GET /api/voice/link/face`, `POST /api/voice/move` | the signed-in user, for their own Discord link and their own move only; the return from Discord also checks its one-use state, tied to that player and session (`discord/DiscordLinkRoutes.kt`, `DiscordLinking`) |
 | `/api/admin/*` | an administrator (below) |
 | `GET /ws/user` | any signed-in user |
-| `GET /ws/matches/{matchId}` | a signed-in player seated in that match; anyone else signed in may watch it while it is running here; otherwise closed `VIOLATED_POLICY` "not a participant" (`match/socket/MatchSocket.kt`) |
+| `GET /ws/matches/{matchId}` | a signed-in player seated in that match; anyone else signed in may watch it while it is running here; a game that just ended here: told its end; otherwise closed `VIOLATED_POLICY` "not a participant" (`match/socket/MatchSocket.kt`) |
 | `GET /ws/matches/current` | a signed-in user, for the game they are seated in now (`MatchStore.activeMatchOf`), as the id route gives it to that seat; no such game: closed `4003` "no game" (`match/socket/EarlyMatchSockets.kt`) |
 | `GET /ws/matches/watch/{roomId}` | a signed-in user who is NOT a player of that room's game, the public view while it may be watched (`mayWatch`); a player of it, an unknown room or no watchable game: closed `4003` "no game", nothing sent; a game that just ended there: told its end (`match/socket/EarlyMatchSockets.kt`) |
 
@@ -88,6 +88,8 @@ may view and use it; anyone else is told it does not exist (404). One place answ
 - A player may send 20 reports an hour. At most 2 card checks per player run at once, as each starts a process of its own; the next waits. Only a
   player's latest proxy PDF is kept. A player keeps at most 500 decks in the Deck Builder and 500 in Deck Depot. A game connection is answered with the whole board at most once a second, and a game's record keeps at most
   500 refused answers.
+- A player has at most 20 open connections (`web/PlayerSockets.kt`). Changes: 100 at once, then one every 200 ms; those told to every page, 40 at once,
+  then one a second (`start/DatabaseRoutes.kt`). The whole server plays at most 16 games at once (`MatchLauncher.kt`).
 - An open game connection asks again every 30 seconds whether its player is still signed in, as the lobby's does.
 
 ## Compressed answers
@@ -122,10 +124,12 @@ The Admin page also has:
 - invitations, the email account, the Discord settings, the Belt reset and purge, the update hold;
 - the card list's state and Check Now (`GET /api/admin/card-list`, `POST /api/admin/card-list/check`);
 - the picture copy's state, Stop and Resume (`/api/admin/pictures`, `/stop`, `/resume`);
-- the reports (`report/ReportRoutes.kt`).
+- the finished and running games and each one's record to download (`GET /api/admin/matches`, `/matches/{matchId}/record`);
+- the reports, and the switch that emails new ones (`report/ReportRoutes.kt`, `PUT /api/admin/report-emails`).
 
-**The record.** Every admin action is written to the server log and to `admin_action` (who, what, to which account or room, when), never a
+**The record.** Every action on the Admin page is written to the server log and to `admin_action` (who, what, to which account or room, when), never a
 password. Except: the card list's Check Now, the picture copy's Stop and Resume, changing or deleting a report, and sending a test email.
+`arena-admin` writes its events to its own console instead (`AUTHENTICATION.md`).
 
 **Chat.** An administrator may delete anybody's chat line on the lobby socket (`CHAT_DELETE`, `lobby/ChatDesk.kt`; a game's chat only in games they
 are seated in). It is recorded as `CHAT_MESSAGE_DELETED`, without the line's words (`admin/ChatDeletions.kt`).
@@ -142,11 +146,11 @@ leave none.
   be one of its players (owner's choice, `StillPlayed.kt`). The game record goes along only if the player leaves it ticked, and only for a game they played in.
 - An idea keeps only its words, its picture, the page and the version, whatever else the page sent. The page's own log stays in the browser's memory
   (the last 15 minutes) and leaves it only inside a report the player sends.
-- Admin's purge deletes one player's finished games, finished games before a date, or everything but the accounts (a fresh start). Each shows its
+- Admin's purge deletes one player's finished games, finished games before a date, or nearly everything (a fresh start). Each shows its
   counts first and needs PURGE typed, which the server checks too; a game being played is never touched, and a fresh start is refused while one is
   (owner's choice).
-- A fresh start also deletes decks, pictures, rooms, reports, the lobby chat, sign-in history and Belt resets. Accounts and the record of
-  administrators' actions stay.
+- A fresh start also deletes Deck Depot's decks, pictures, rooms, reports, the lobby chat, sign-in history and Belt resets. Accounts, Deck Builder
+  decks and the record of administrators' actions stay.
 - A red dot on the header's Admin word tells administrators, and nobody else, that the card list check has failed three days running or that the
   picture copy stopped because the disk is nearly full. It never shows in a game, and it goes once the fault is fixed (owner's choice).
 

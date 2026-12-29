@@ -299,7 +299,7 @@ Error: in 18+, these Docker images are configured to store database data in a
 The 18 image found a PostgreSQL **16** database where it expected its
 own (`PG_VERSION` at the top of the mount, or a mount at the old
 `/var/lib/postgresql/data`). It refuses rather than start an empty
-database beside it: nothing has been changed or lost, and the server
+database beside it: no data has been changed or lost, and the server
 waits for a healthy database, so the site is down.
 
 Cause: the compose files were updated to 18 (a `git pull`) without the

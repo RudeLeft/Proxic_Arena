@@ -76,7 +76,7 @@ the `Dockerfile`'s `runtime` stage.
 ### Libraries in the server (`/app/lib`, 63 jars)
 
 Direct versions are in `gradle.properties`; the whole graph is locked in
-`server/gradle.lockfile` (233 coordinates).
+`server/gradle.lockfile` (232 coordinates).
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ Actions are pinned by exact tag, not by commit.
 | Folder-owner helper (`init-data`, Unraid only) | `3.25.1` @ `deacde40308b` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
 | Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/run/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
-| Email (SMTP), Discord, Scryfall (card list and pictures), GitHub (the release check) and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`); `PROXIC_CARD_LIST_*`, `PROXIC_PICTURE_COPY`, `PROXIC_RELEASE_CHECK_MINUTES` | Yes | Outside services. |
+| Email (SMTP), Discord, Scryfall (card list and pictures), Wizards (the rules text), GitHub (the release check) and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`); `PROXIC_CARD_LIST_*`, `PROXIC_PICTURE_COPY`, `PROXIC_RELEASE_CHECK_MINUTES` | Yes | Outside services. |
 
 ## 8. Scripts and tools in the repository
 

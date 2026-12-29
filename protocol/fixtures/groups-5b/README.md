@@ -7,7 +7,8 @@ Batch 5's cards do not fit one Open Format deck; the rest are in `protocol/fixtu
 
 ```text
 Groups 5b Deck.txt  66 cards: 30 basic lands (6 Forest, 6 Island, 9 Mountain, 4 Plains, 5 Swamp)
-                    and the 36 other cards those recipes deal (two Myr Servitor)
+                    and 36 other cards (two Myr Servitor): those the recipes deal, and Cantankerous
+                    Keepers and Random Encounter, whose recipes bring groups-5e
 ```
 
 Each card appears as many times as one seat's deal in one recipe names it (both seats bring this
