@@ -25,6 +25,7 @@ import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
+import net.barnflix.proxic.auth.signin.useCookies
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -113,6 +114,7 @@ class AdminServicesTest {
         val answers = createApplicationPlugin("Answers") { onCallRespond { _, _ -> order += "answered" } }
         testApplication {
             application {
+                useCookies(secure = false)
                 install(ContentNegotiation) { json() }
                 install(answers)
                 routing { adminRoutes(services) }

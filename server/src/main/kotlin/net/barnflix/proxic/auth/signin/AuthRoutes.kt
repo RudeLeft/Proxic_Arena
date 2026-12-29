@@ -34,8 +34,6 @@ import net.barnflix.proxic.web.respondError
 // explicit that the browser is told WHO it is for display, never
 // WHAT it may do.
 
-const val SESSION_COOKIE = "proxicarena_session"
-const val CSRF_COOKIE = "proxicarena_csrf"
 const val CSRF_HEADER = "X-CSRF-Token"
 
 @Serializable
@@ -311,6 +309,7 @@ internal fun ApplicationCall.issueSession(
     config: ServerConfig,
     result: LoginResult.Success,
 ) {
+    dropOldCookies(config)
     setSessionCookie(config, SESSION_COOKIE, result.token, httpOnly = true)
     // The CSRF token is deliberately READABLE by JavaScript: the
     // page must echo it in a header, which is the half a
@@ -318,10 +317,19 @@ internal fun ApplicationCall.issueSession(
     setSessionCookie(config, CSRF_COOKIE, SessionTokens.generate(), httpOnly = false)
 }
 
+/** The plain names a secure server used before `__Host-`: nothing reads them, so they are taken away. */
+private fun ApplicationCall.dropOldCookies(config: ServerConfig) {
+    if (!config.secureCookies) return
+    for (name in listOf(SESSION_COOKIE, CSRF_COOKIE)) {
+        response.cookies.append(name = name, value = "", maxAge = 0L, path = "/", secure = true)
+    }
+}
+
 internal fun ApplicationCall.clearSession(config: ServerConfig) {
+    dropOldCookies(config)
     for (name in listOf(SESSION_COOKIE, CSRF_COOKIE)) {
         response.cookies.append(
-            name = name,
+            name = cookieName(name, config.secureCookies),
             value = "",
             maxAge = 0L,
             path = "/",
@@ -338,7 +346,7 @@ private fun ApplicationCall.setSessionCookie(
     httpOnly: Boolean,
 ) {
     response.cookies.append(
-        name = name,
+        name = cookieName(name, config.secureCookies),
         value = value,
         maxAge = SessionPolicy.ABSOLUTE.seconds,
         path = "/",

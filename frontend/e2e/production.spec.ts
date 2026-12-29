@@ -465,8 +465,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
             .catch(() => 0))
         ) {
           const csrf =
-            (await page.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value ??
-            "";
+            (await page.context().cookies()).find((c) => c.name.endsWith("proxicarena_csrf"))
+              ?.value ?? "";
           await page.request
             .post(`/api/matches/${match.matchId}/abandon`, { headers: { "X-CSRF-Token": csrf } })
             .catch(() => undefined);
@@ -480,8 +480,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
         const room = await current(page, "rooms").catch(() => null);
         if (room?.roomId) {
           const csrf =
-            (await page.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value ??
-            "";
+            (await page.context().cookies()).find((c) => c.name.endsWith("proxicarena_csrf"))
+              ?.value ?? "";
           const headers = { "X-CSRF-Token": csrf };
           if (page === host)
             await page.request

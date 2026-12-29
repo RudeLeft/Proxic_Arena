@@ -232,6 +232,15 @@ describe("choosing several targets", () => {
     );
   });
 
+  it("a card that needs exactly 2 never says up to", () => {
+    const exactly = asked(["card:7"], 1, false);
+    Object.assign(exactly.arrange!.targets!, { least: 2, most: 2 });
+    expect(targetsTitle(exactly, "Choose a target")).toBe("Choose one more target");
+    const upTo = asked(["card:7"], 1);
+    Object.assign(upTo.arrange!.targets!, { least: 0, most: 2 });
+    expect(targetsTitle(upTo, "Choose a target")).toBe("Choose up to one more target");
+  });
+
   it("the count reached, the title says it is ready", () => {
     expect(targetsTitle(asked(["player:2", "card:7"], 0), "Choose a target")).toBe(
       "2 targets chosen",

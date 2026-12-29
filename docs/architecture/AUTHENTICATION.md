@@ -174,6 +174,9 @@ proxicarena_csrf      readable by JS, SameSite=Lax, Path=/, Max-Age=30d
 (both plain HTTP on the machine itself), because a browser will not keep a `Secure` cookie delivered over plain HTTP: a local stack would otherwise
 appear to sign you in and then immediately not know you. In production, Cloudflare terminates TLS and the flag stays on.
 
+With `Secure` on, both names begin with `__Host-` (`__Host-proxicarena_session`). A browser keeps such a cookie only when it is `Secure`, for this host
+alone and for `Path=/`, so no other address under the same domain can plant one. The server then reads only those names (`AuthCookies.kt`).
+
 The session cookie is `HttpOnly` so that script cannot read it. The CSRF cookie is deliberately **not**, because the page must read it to echo it
 back. That asymmetry is the whole mechanism, not an oversight.
 

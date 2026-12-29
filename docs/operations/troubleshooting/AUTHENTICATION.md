@@ -212,6 +212,8 @@ proxicarena_session   present, HttpOnly ticked
 proxicarena_csrf      present, HttpOnly NOT ticked
 ```
 
+On the live site both names begin with `__Host-`.
+
 - **Neither is there** after a successful login: the browser rejected
   them. `Secure` over HTTP (above) is the usual reason.
 - **`proxicarena_session` is missing but the CSRF cookie is there**:
@@ -242,7 +244,7 @@ Outside the browser (curl, a script, a test), send both:
 
 ```bash
 curl -X POST https://proxic.barnflix.net/api/decks/... \
-  -H "Cookie: proxicarena_session=...; proxicarena_csrf=TOKEN" \
+  -H "Cookie: __Host-proxicarena_session=...; __Host-proxicarena_csrf=TOKEN" \
   -H "X-CSRF-Token: TOKEN"
 ```
 

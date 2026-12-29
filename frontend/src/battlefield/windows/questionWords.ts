@@ -229,7 +229,9 @@ export function targetsTitle(decision: Decision, heading: string): string {
     const n = t.chosen.length;
     return `${capital(numberWord(n))} target${n === 1 ? "" : "s"} chosen`;
   }
-  return `Choose up to ${numberWord(t.more)} more target${t.more === 1 ? "" : "s"}`;
+  // "Up to" only when the game allows fewer: a card that needs exactly 2 says so.
+  const exact = t.least !== undefined && t.least === t.most;
+  return `Choose ${exact ? "" : "up to "}${numberWord(t.more)} more target${t.more === 1 ? "" : "s"}`;
 }
 
 /**

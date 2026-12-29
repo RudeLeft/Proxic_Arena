@@ -1107,6 +1107,8 @@ companion, kept), `sideboard-unused-deck` (nothing uses it, left out) and `group
 - **The companion question**, before the opening hands: `arrange.companion: true`, zone `sideboard`, "Use Lurrus of the Dream-Den as
   your companion?", Use / Not this game. The other seat's waiting line stays "Choosing": naming a companion would tell them one was
   possible even when it is declined.
+- **`chooseSaToActivateFromOpeningHand`** — `arrange.openingUse: true` when a card offered does something without starting on the battlefield
+  (Chancellor of the Annex is only shown): the window asks "Use any of these from your opening hand?".
 - **A wish's choice**: zone `sideboard`, only the cards it may take. The other seat's waiting line reads "Choosing a card from outside
   the game", whatever the sideboard holds.
 - **`moves`** — `sideboard` as `from` or `to`: a wish's card out of it (named only to whoever may see it), Wizened Arbiter's into it (a

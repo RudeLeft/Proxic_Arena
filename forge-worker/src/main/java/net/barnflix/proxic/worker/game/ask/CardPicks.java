@@ -646,7 +646,7 @@ final class CardPicks {
     }
 
     /** As arranged(), for a gate question asked directly. */
-    private String arrangedAsk(com.google.gson.JsonObject how, Looking.Asking<String> ask) throws InterruptedException {
+    String arrangedAsk(com.google.gson.JsonObject how, Looking.Asking<String> ask) throws InterruptedException {
         com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
         seat.host.questionFacts.arranging(how);
         try {

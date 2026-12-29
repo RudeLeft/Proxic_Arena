@@ -227,11 +227,12 @@ def chancellor():
     g = game("chancellor", [("Plains", 60)], [("Plains", 30), ("Chancellor of the Annex", 30)],
              deal={2: {"hand": ["Chancellor of the Annex", "Plains", "Plains", "Plains", "Plains", "Plains", "Plains"]}})
     w = Watch(g)
-    st = {"offered": [], "taken": False}
+    st = {"offered": [], "asked": [], "taken": False}
 
     def policy(g, f):
         if f.get("kind") == "chooseSaToActivateFromOpeningHand":
             st["offered"].append((f["authorisedSeat"], [o.get("label") for o in f.get("options", [])]))
+            st["asked"].append((f.get("prompt") or "", (f.get("arrange") or {}).get("openingUse")))
             if f["authorisedSeat"] == 2 and not st["taken"]:
                 o = next((o["actionId"] for o in f.get("options", []) if "Chancellor" in (o.get("label") or "")), None)
                 if o:
@@ -254,6 +255,8 @@ def chancellor():
     if not st["taken"]:
         return "inconclusive", "Bob was never offered the Chancellor's reveal", found
     problems = [found["stopped"]] if found["stopped"] else []
+    if not all(use and "battlefield" not in prompt for prompt, use in st["asked"]):
+        problems.append(f"Bob was promised the battlefield for a card that is only shown: {st['asked']}")
     if looking[1]:
         problems.append(f"Alice was told in a grey notice: {looking[1]}")
     if not shown:

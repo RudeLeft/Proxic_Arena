@@ -252,15 +252,16 @@ export function OpeningHand({
     most = hand.length;
     title = "Your opening hand";
     // The owner's choice: the question in the window's line, not on the cards.
-    line = "Which cards start on the battlefield? They aren't cast, and nothing is paid.";
+    // A Chancellor is only shown, never put onto the battlefield.
+    const use = decision.arrange?.openingUse === true;
+    line = use
+      ? "Use any of these from your opening hand?"
+      : "Which cards start on the battlefield? They aren't cast, and nothing is paid.";
     pickable = (card) => !!optionFor(decision, card);
     buttons = [
       {
         key: "begin",
-        word:
-          picked.length > 0
-            ? `Begin with ${numberWord(picked.length)} on the battlefield`
-            : "Begin with none on the battlefield",
+        word: `${use ? "Use" : "Begin with"} ${picked.length > 0 ? numberWord(picked.length) : "none"}${use ? "" : " on the battlefield"}`,
         act: () => onBegin(picked),
       },
     ];

@@ -1039,6 +1039,19 @@ describe("W1 the opening hand window", () => {
     fireEvent.click(cards[1]!);
     expect(text(c, ".gs-opening-button")).toBe("Begin with 2 on the Battlefield");
   });
+  it("a Chancellor is used, never promised to the battlefield", () => {
+    const d = decision({
+      kind: "chooseSaToActivateFromOpeningHand",
+      options: hand.map((h) => option(`opening:${h.id}`, { objectId: h.id })),
+      arrange: { openingUse: true },
+    });
+    const c = opening(d, 0);
+    expect(text(c, ".gs-opening-line")).toBe("Use any of these from your opening hand?");
+    expect(text(c, ".gs-opening-button")).toBe("Use None");
+    fireEvent.click(c.querySelectorAll<HTMLButtonElement>(".gs-opening-card")[0]!);
+    expect(text(c, ".gs-opening-button")).toBe("Use One");
+    expect(c.textContent).not.toMatch(/battlefield/i);
+  });
 });
 
 describe("W1 the play log's turn line", () => {

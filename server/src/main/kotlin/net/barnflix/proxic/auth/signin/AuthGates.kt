@@ -50,7 +50,7 @@ suspend fun DefaultWebSocketServerSession.socketPrincipal(
     }
     // The cookie that authenticates every other request
     // authenticates the upgrade too.
-    val principal = call.request.cookies[SESSION_COOKIE]?.let { sessions.authenticateOffLoop(it) }
+    val principal = call.authCookie(SESSION_COOKIE)?.let { sessions.authenticateOffLoop(it) }
     if (principal == null) {
         // Refused, and told why in a way that does not
         // distinguish "no cookie" from "bad cookie".
@@ -61,7 +61,7 @@ suspend fun DefaultWebSocketServerSession.socketPrincipal(
 
 /** The principal for this call, or null. */
 suspend fun ApplicationCall.principal(sessions: Sessions): Principal? {
-    val token = request.cookies[SESSION_COOKIE] ?: return null
+    val token = authCookie(SESSION_COOKIE) ?: return null
     return sessions.authenticateOffLoop(token)
 }
 
@@ -156,7 +156,7 @@ suspend fun ApplicationCall.csrfOk(config: ServerConfig): Boolean {
         return false
     }
 
-    val cookie = request.cookies[CSRF_COOKIE]
+    val cookie = authCookie(CSRF_COOKIE)
     val header = request.header(CSRF_HEADER)
     // Header only. A token accepted from a query string
     // ends up in logs, referrers and browser history.

@@ -70,7 +70,7 @@ fun Route.userSocket(
     webSocket("/ws/user") {
         val principal = socketPrincipal(sessions, config) ?: return@webSocket
         // Re-checked every REVALIDATE_SECONDS.
-        val token = call.request.cookies[SESSION_COOKIE]!!
+        val token = call.authCookie(SESSION_COOKIE)!!
 
         val connectionId = "uconn-${userConnectionSequence.incrementAndGet()}"
         // Connection, session and user together. NEVER the

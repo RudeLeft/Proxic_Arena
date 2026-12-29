@@ -280,6 +280,7 @@ function asArrange(value: unknown): DecisionArrange | null {
     discard: asNumber(v["discard"]),
     clash: v["clash"] === true,
     companion: v["companion"] === true,
+    openingUse: v["openingUse"] === true,
     stickers: asStickerLayout(v["stickers"]),
     stickerName: asStickerName(v["stickerName"]),
   };

@@ -146,8 +146,30 @@ class AuthApiTest {
             // tunnel's origin leg is plain HTTP.
             seedUser()
             application { module(config().copy(secureCookies = true)) }
-            val session = login().rawCookie(SESSION_COOKIE)!!
+            val session = login().rawCookie("__Host-$SESSION_COOKIE")!!
             assertTrue(session.contains("Secure", ignoreCase = true), session)
+            assertTrue(session.contains("Path=/", ignoreCase = true), session)
+            assertTrue(!session.contains("Domain", ignoreCase = true), session)
+        }
+
+    @Test
+    fun `a secure server takes the session only under its __Host- name`() =
+        testApplication {
+            seedUser()
+            application { module(config().copy(secureCookies = true)) }
+            val signedIn = login()
+            val token = signedIn.cookie("__Host-$SESSION_COOKIE")!!
+
+            suspend fun askedWith(name: String) =
+                client.get("/api/decks") { header(HttpHeaders.Cookie, "$name=$token") }.status
+            assertEquals(HttpStatusCode.OK, askedWith("__Host-$SESSION_COOKIE"))
+            // Another address of the same domain can plant this one.
+            assertEquals(HttpStatusCode.Unauthorized, askedWith(SESSION_COOKIE))
+            // The old names are taken away at sign-in.
+            for (old in listOf(SESSION_COOKIE, CSRF_COOKIE)) {
+                val gone = signedIn.rawCookie(old)
+                assertTrue(gone != null && gone.contains("Max-Age=0", ignoreCase = true), "$old: $gone")
+            }
         }
 
     @Test

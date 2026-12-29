@@ -250,6 +250,12 @@ export interface DecisionArrange {
    * chooser only.
    */
   companion?: boolean;
+  /**
+   * The opening hand's cards that do something without starting on the
+   * battlefield (Chancellor of the Annex is only shown): the window asks to
+   * use them, and promises no battlefield.
+   */
+  openingUse?: boolean;
   /** Another player's hand: whose (their seat). */
   owner?: number | null;
   /**

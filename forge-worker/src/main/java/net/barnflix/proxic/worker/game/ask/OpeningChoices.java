@@ -168,15 +168,22 @@ final class OpeningChoices {
                 labels.put(id, sa.getHostCard().getName() + " · "
                         + PlainWords.named(String.valueOf(sa.getDescription()), sa.getHostCard().getName()));
             }
+            // Only a Leyline's kind starts on the battlefield: a Chancellor is shown and stays in the hand.
+            boolean use = usable.stream().anyMatch(sa -> !startsOnBattlefield(sa));
+            com.google.gson.JsonObject how = use ? new com.google.gson.JsonObject() : null;
+            if (use) {
+                how.addProperty("openingUse", true);
+            }
             String prompt = chosen.isEmpty()
-                    ? "Begin the game with any of these on the battlefield? Choose them in the order they happen."
+                    ? (use ? "Use any of these from your opening hand?" : "Begin the game with any of these on the battlefield?")
+                            + " Choose them in the order they happen."
                     : "Any more? " + PlainWords.capitalNumber(chosen.size()) + " chosen so far.";
             String choice;
             try {
-                choice = seat.host.gate().ask(
+                choice = seat.picks.arrangedAsk(how, () -> seat.host.gate().ask(
                         seat.actedForSeat, seat.authorisedSeat, "chooseSaToActivateFromOpeningHand",
                         new java.util.ArrayList<>(byId.keySet()), false, prompt,
-                        pending -> seat.host.publishDecision(pending, labels));
+                        pending -> seat.host.publishDecision(pending, labels)));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
@@ -189,6 +196,12 @@ final class OpeningChoices {
             remaining.removeIf(sa -> sa.getHostCard() == picked.getHostCard());
         }
         return chosen;
+    }
+
+    /** "You may begin the game with it on the battlefield": the effect itself puts the card there. */
+    private static boolean startsOnBattlefield(SpellAbility sa) {
+        return sa.getApi() == forge.game.ability.ApiType.ChangeZone
+                && "Battlefield".equals(sa.getParam("Destination"));
     }
 
     /**

@@ -17,6 +17,7 @@ import net.barnflix.proxic.auth.accounts.LoginResult
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.useCookies
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -184,6 +185,7 @@ class EarlyMatchSocketsTest {
         val server =
             embeddedServer(Netty, port = 0, host = "127.0.0.1") {
                 install(WebSockets)
+                useCookies(secure = false)
                 routing { matchSocket(sessions, MatchStore(source()), runtime, hub, config, rooms, 1.seconds) }
             }.start(wait = false)
         try {

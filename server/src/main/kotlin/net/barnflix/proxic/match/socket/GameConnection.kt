@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.authCookie
 import net.barnflix.proxic.auth.signin.authenticateOffLoop
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.live.MatchRuntime
@@ -80,7 +81,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.whil
     work: suspend () -> Unit,
 ) {
     val session = this
-    val token = call.request.cookies[SESSION_COOKIE].orEmpty()
+    val token = call.authCookie(SESSION_COOKIE).orEmpty()
     val asking =
         launch {
             do {

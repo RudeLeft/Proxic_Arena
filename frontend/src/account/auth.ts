@@ -38,10 +38,13 @@ export const NETWORK_FAILURE: LoginFailure = {
   detail: "The server could not be reached.",
 };
 
-/** The CSRF token, from the cookie the server left readable. */
+/**
+ * The CSRF token, from the cookie the server left readable: `__Host-` on the
+ * live site, the plain name on a local stack (plain HTTP).
+ */
 export function csrfToken(): string | null {
   if (typeof document === "undefined") return null;
-  const match = document.cookie.match(/(?:^|;\s*)proxicarena_csrf=([^;]+)/);
+  const match = document.cookie.match(/(?:^|;\s*)(?:__Host-)?proxicarena_csrf=([^;]+)/);
   return match?.[1] ?? null;
 }
 
