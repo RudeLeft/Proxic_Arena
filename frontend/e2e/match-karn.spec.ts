@@ -28,6 +28,8 @@ import {
   choices,
   clearEverything,
   discardIfAsked,
+  endTogether,
+  gameMenu,
   isAsked,
   matchPanel,
   passes,
@@ -232,7 +234,14 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
     expect(held, "the guest's page never showed the restart window").toBe(true);
     expect(await told(host)).toBe(false);
     await host.screenshot({ path: "test-results/seen/karn-restart.png", fullPage: true });
+    // Still the same match being played: ending it takes both players, and the menu says so.
+    await gameMenu(host).click();
+    await expect(host.getByRole("button", { name: "Abandon Game" })).toContainText(
+      "Ends the game with no winner, if you both agree.",
+    );
   } finally {
+    // Game 2 is at its opening hands, where nobody can concede: both agree to end it.
+    await endTogether(host, guest).catch(() => undefined);
     await clearEverything(host).catch(() => undefined);
     await host.context().close();
     await guest.context().close();

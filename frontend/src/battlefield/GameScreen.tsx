@@ -3095,7 +3095,8 @@ export function GameScreen({
                   live={live && !finished}
                   choices={decision ? decision.options.length - (question?.cancel ? 1 : 0) : null}
                   onList={toggleList}
-                  started={started}
+                  // Karn's second game is the same match, still being played, from its opening hands.
+                  started={started || (game.board?.gameEpoch ?? 1) > 1}
                   concession={
                     finished
                       ? null

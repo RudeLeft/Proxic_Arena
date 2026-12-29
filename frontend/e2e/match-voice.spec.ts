@@ -426,7 +426,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // The game ends; the room stays open, and so does its channel.
     await gameMenu(guestMenu).click();
     await guestMenu.getByRole("button", { name: "Abandon Game" }).click();
-    await guestMenu.getByRole("button", { name: "End the Game" }).click();
+    await guestMenu.locator(".gs-end-ask").getByRole("button", { name: /^Ask / }).click();
+    await host.locator(".gs-away-win").getByRole("button", { name: "End the Game" }).click();
     await host.goto("/play");
     const mine = host.locator(".pa-room-mine");
     const roomJoin = mine.getByRole("link", { name: "Join Room Voice Chat", exact: true });

@@ -6,5 +6,9 @@
   {
     "was": "expect(abandoned.ok()).toBe(true)",
     "now": "match-early-connection.spec.ts: each player's own press is checked with pressAbandon, now that both must agree"
+  },
+  {
+    "was": "expect .poll(async () => { const left = (await (await page.request.get(\"/api/rooms/current\")).json()) as { room: { roomId: string; } | null; }; return left.room === null; }, { timeout: 30000 }) .toBe(true)",
+    "now": "match-helpers.ts clearEverything: the same wait for no room left, which now also asks the room to close each time round"
   }
 ]

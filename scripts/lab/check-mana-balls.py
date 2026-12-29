@@ -25,7 +25,8 @@ reads the `payments` both seats were sent:
              the whole {4}{W}.
   floating   Sol Ring's spare {C} pays Signal Pest's {1}: from "pool", grey.
   ability    cycling Forgotten Cave ({R}): kind "ability", red, the {R};
-             public, so the other seat is told the symbol and the cost too.
+             it can still be taken back from the hand, so the other seat is
+             told the colour and the land, never the symbol or the cost.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its card.
@@ -404,10 +405,11 @@ def ability():
         problems.append(f"the Mountain's red pays the {{R}}: {got}")
     if any(p.get("kind") != "ability" for p in mine):
         problems.append(f"an ability's payment: {[p.get('kind') for p in mine]}")
-    if shape(theirs) != got or any(p.get("cost") != "{R}" for p in theirs):
-        problems.append(f"an ability is public: seat 2 sees the symbol and the cost too: {theirs}")
+    if [m[:1] + m[2:] for p in shape(theirs) for m in p] != [m[:1] + m[2:] for p in got for m in p] or \
+            any("cost" in p or "shard" in m for p in theirs for m in p["mana"]):
+        problems.append(f"seat 2 is told the colour and the land, not the symbol or the cost: {theirs}")
     return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "cycling: the Mountain's red pays the {R}; the other seat is told it all", found)
+        ("ok", "cycling: the Mountain's red pays the {R}; the other seat is told the colour and the land", found)
 
 
 SCENARIOS = {"nekrataal": nekrataal, "sol-ring": sol_ring, "phyrexian": phyrexian, "convoke": convoke,

@@ -498,3 +498,8 @@
   animation-delay: -1.3s;
   animation-play-state: paused;
 }
+
+/* The question that waits covers its own stage here, not every entry. */
+.ct-viewport .gs-abandon-first {
+  position: absolute;
+}

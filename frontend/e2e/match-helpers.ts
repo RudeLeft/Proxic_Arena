@@ -389,6 +389,16 @@ export async function pressAbandon(page: Page, matchId: string) {
   });
 }
 
+/** End the game both of these players are in: each presses Abandon Game. */
+export async function endTogether(one: Page, other: Page) {
+  const { match } = (await (await one.request.get("/api/matches/current")).json()) as {
+    match: { matchId: string } | null;
+  };
+  if (!match) return;
+  await pressAbandon(one, match.matchId);
+  await pressAbandon(other, match.matchId);
+}
+
 /** End a game with only one of its players here: abandoned when that is enough, else conceded. */
 async function endAlone(page: Page, matchId: string) {
   if ((await pressAbandon(page, matchId)).status() !== 202) return;
@@ -430,27 +440,23 @@ export async function clearEverything(page: Page) {
     await endAlone(page, match.match.matchId);
   }
 
-  const room = (await (await page.request.get("/api/rooms/current")).json()) as {
-    room: { roomId: string; hostUserId: string } | null;
-  };
-  if (room.room) {
-    await page.request.post(`/api/rooms/${room.room.roomId}/close`, { headers });
-    await page.request.post(`/api/rooms/${room.room.roomId}/leave`, { headers });
-  }
-
   // VERIFIED, not assumed. This helper silently did nothing for
   // three runs because it sent the wrong CSRF header name and
   // every call came back 403 -- and the tests then failed far
   // away, in setup, on a room they had not made. A cleanup that
   // cannot prove it worked is worse than none, because it turns
-  // a clear failure into a confusing one.
+  // a clear failure into a confusing one. Asked again each time: a room
+  // refuses to close until the game that just ended has given it back.
   await expect
     .poll(
       async () => {
         const left = (await (await page.request.get("/api/rooms/current")).json()) as {
           room: { roomId: string } | null;
         };
-        return left.room === null;
+        if (left.room === null) return true;
+        await page.request.post(`/api/rooms/${left.room.roomId}/close`, { headers });
+        await page.request.post(`/api/rooms/${left.room.roomId}/leave`, { headers });
+        return false;
       },
       { timeout: 30_000 },
     )
