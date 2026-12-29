@@ -312,7 +312,7 @@ jobs:
       # The Lab and the page specs are dealt by measured
       # time, every scenario and every page spec to exactly one machine.
       - run: python3 -I ci/tests/lab-shard.py --self-test
-      - run: node ci/tests/browser-shard.mjs --check 11 --other 2
+      - run: node ci/tests/browser-shard.mjs --check 9 --other 2
 
       - run: npm ci
         working-directory: frontend
@@ -800,8 +800,8 @@ jobs:
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
     # the old 45. When the deal nears 18 min, share the machines out again
     # or refresh ci/tests/browser-durations.json, do not raise this.
-    # "other 2/2" also runs server tests parts 2 and 3:
-    # ~8.5 + ~10 min, so twice that.
+    # "other 2/2" also runs server tests parts 2 and 3, about 15 min, and is
+    # dealt that much less of the page specs; its limit leaves room for both.
     timeout-minutes: ${{ matrix.server && 35 || 25 }}
     # Eleven machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
@@ -901,7 +901,7 @@ jobs:
       # Every game spec dealt to exactly one machine, or this fails.
       - name: The deal covers every game spec
         if: matrix.part == 'other 1/2'
-        run: node ci/tests/browser-shard.mjs --check 11 --other 2
+        run: node ci/tests/browser-shard.mjs --check 9 --other 2
 
       - name: Run the browser suite
         working-directory: frontend

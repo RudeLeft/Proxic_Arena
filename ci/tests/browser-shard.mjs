@@ -11,8 +11,8 @@
 // playwright.config.ts, and every one is dealt to exactly one machine. A
 // spec missing from ci/tests/browser-durations.json still runs, weighted as
 // defaultSeconds. The "other" project is the complement: every other spec
-// file of the folder, dealt the same way over its own machines
-// (on one machine it took 14-15 min, the slowest job).
+// file of the folder, dealt the same way over its own machines, the last
+// of which also runs server tests and so gets fewer.
 //
 //   node ci/tests/browser-shard.mjs <k> <n>   the filters for machine k of n,
 //                                       one per line
@@ -55,9 +55,9 @@ export const matchSpecs = () => allMatchSpecs().filter((name) => !DAILY.includes
 export const weightOf = (name) =>
   durations.seconds[name] ?? durations.otherSeconds?.[name] ?? durations.defaultSeconds;
 
-/** The files dealt over n machines: longest first, each to the one with the least so far. */
-export function dealFiles(files, n, weight = weightOf) {
-  const machines = Array.from({ length: n }, () => ({ total: 0, files: [] }));
+/** The files dealt over n machines: longest first, each to the one with the least so far; the last machine starts with `extra` seconds of other work. */
+export function dealFiles(files, n, weight = weightOf, extra = 0) {
+  const machines = Array.from({ length: n }, (_, i) => ({ total: i === n - 1 ? extra : 0, files: [] }));
   for (const name of [...files].sort((a, b) => weight(b) - weight(a) || a.localeCompare(b))) {
     const least = machines.reduce((best, m) => (m.total < best.total ? m : best));
     least.files.push(name);
@@ -73,10 +73,12 @@ export const otherSpecs = () =>
     .sort();
 
 const deal = (n, specs = matchSpecs()) => dealFiles(specs, n);
+/** The page specs: the last machine runs server tests as well (ci.yml browser-tests). */
+const dealPages = (n) => dealFiles(otherSpecs(), n, weightOf, durations.serverTestSeconds);
 
-/** Exits if the deal of these specs over n machines misses one or repeats one. */
-function checkDeal(specs, n, what) {
-  const machines = deal(n, specs);
+/** Exits if these machines' deal of these specs misses one or repeats one. */
+function checkDeal(specs, machines, what) {
+  const n = machines.length;
   const dealt = machines.flatMap((m) => m.files);
   const once = new Set(dealt);
   if (dealt.length !== specs.length || once.size !== specs.length || specs.some((s) => !once.has(s))) {
@@ -108,9 +110,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         process.exit(1);
       }
     }
-    checkDeal(matchSpecs(), Number(args[1]), "game specs");
+    checkDeal(matchSpecs(), deal(Number(args[1])), "game specs");
     console.log(`daily, not on a push machine: ${DAILY.join(" ")} (.github/workflows/speed-daily.yml)`);
-    if (args[2] === "--other") checkDeal(otherSpecs(), Number(args[3]), "page specs");
+    if (args[2] === "--other") checkDeal(otherSpecs(), dealPages(Number(args[3])), "page specs");
   } else {
     const other = args[0] === "--other";
     const [first, second] = other ? args.slice(1) : args;
@@ -120,7 +122,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       console.error("usage: browser-shard.mjs [--other] <k> <n> | --check <n> [--other <m>]");
       process.exit(2);
     }
-    const mine = deal(n, other ? otherSpecs() : matchSpecs())[k - 1].files;
+    const mine = (other ? dealPages(n) : deal(n))[k - 1].files;
     if (mine.length === 0) {
       console.error(`machine ${k}/${n} has no ${other ? "page" : "game"} specs: use fewer machines`);
       process.exit(1);

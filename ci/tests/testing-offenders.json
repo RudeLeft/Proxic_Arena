@@ -302,9 +302,9 @@
  ],
  "T5features": {},
  "T10budgets": {
-  "Browser tests (other 2/2) and server tests": 2100,
+  "Browser tests (other 2/2) and server tests": 1620,
   "Browser tests": 1500,
-  "Mechanics Lab": 2100,
+  "Mechanics Lab": 1500,
   "Other engines": 1800,
   "Server tests": 1200,
   "Build the candidate image": 1800
