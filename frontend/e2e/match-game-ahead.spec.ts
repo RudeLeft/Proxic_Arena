@@ -72,6 +72,9 @@ test("sitting in a room fetches the game's code and mana pictures ahead; Start g
 
   try {
     // Not in a room: the lobby fetches none of the game's code.
+    // Deck Depot, where sharedDeck leaves the host, may still be asking for its
+    // decks' colour pictures: those are not the lobby's.
+    await host.goto("about:blank");
     const hostSeen = requests(host);
     const guestSeen = requests(guest);
     await host.goto("/play");
