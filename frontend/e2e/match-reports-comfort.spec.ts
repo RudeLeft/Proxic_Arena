@@ -73,24 +73,25 @@ const liveTable = (page: Page) =>
       .sort(),
   );
 
-/** While a replay plays: its stage, the cards on its layer, and its animations' speeds. */
+/**
+ * While a replay plays: its stage, the cards on its layer, and its animations' speeds. The layer
+ * slows an animation at its first tick after it began (replay.tsx, 16 ms), so one still at full
+ * speed is looked at again for up to 250 ms: one never slowed keeps its full speed here.
+ */
 const replayNow = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
     const layer = document.querySelector<HTMLElement>(".gs-replay");
     if (!layer) return null;
-    return {
+    const seen = layer.getAnimations({ subtree: true });
+    const now = {
       stage: layer.dataset.replayStage ?? "",
       cards: layer.querySelectorAll("[data-object-id]").length,
-      rates: [
-        ...new Set(
-          (typeof layer.getAnimations === "function"
-            ? layer.getAnimations({ subtree: true })
-            : []
-          ).map((a) => a.playbackRate),
-        ),
-      ],
       ring: document.querySelector(".gs-reveal-replaying") !== null,
     };
+    const from = performance.now();
+    while (seen.some((a) => a.playbackRate === 1) && performance.now() - from < 250)
+      await new Promise((next) => setTimeout(next, 16));
+    return { ...now, rates: [...new Set(seen.map((a) => a.playbackRate))] };
   });
 
 /** [replayNow] once the replay's cards are on its layer and moving. */
@@ -365,8 +366,12 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
               }));
             return {
               col,
-              x: document.querySelectorAll(".gs-reveal .gs-report-x").length,
-              rowPics: document.querySelectorAll(".gs-reveal .gs-report-row-pic").length,
+              x: [...document.querySelectorAll(".gs-reveal button")].filter((b) =>
+                (b.textContent ?? "").includes("×"),
+              ).length,
+              rowPics: document.querySelectorAll(
+                ".gs-reveal .gs-report-row img:not(.gs-report-row-face img)",
+              ).length,
               coversNow: cards.filter((c) => overlaps(c.box, col.right)).map((c) => c.zone),
               coveredAt340: cards.filter((c) => overlaps(c.box, col.left + 340)).map((c) => c.zone),
               opponentLands: cards.filter((c) => /opponent.*land/i.test(c.zone)).map((c) => c.box),
@@ -634,7 +639,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           const tap = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          const listedNow = panel.locator(".gs-win li button, .gs-question li button");
+          const listedNow = panel.locator(".gs-win li button");
           if ((await tap.count()) > 0) await clickUnlessCombat(tap, brainstormWait);
           else if ((await listedNow.count()) > 0)
             await clickUnlessCombat(listedNow, brainstormWait);
@@ -654,9 +659,9 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (Pat's Opt was cast over Brainstorm there).
-          if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
+          if ((await panel.locator(".gs-win").count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, brainstormWait);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, brainstormWait);

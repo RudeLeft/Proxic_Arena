@@ -313,7 +313,11 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
               lifted: await page
                 .locator('[data-lifted="true"]')
                 .evaluateAll((els) => els.map((e) => e.getAttribute("data-object-id"))),
-              faded: await page.locator(".bf-stack-faded").count(),
+              faded: await page
+                .locator('.bf-cards button[data-zone="stack"]')
+                .evaluateAll(
+                  (els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1).length,
+                ),
             };
             await page.mouse.move(0, 0);
           }
@@ -435,7 +439,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             const tap = page
               .locator('.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])')
               .filter({ hasNotText: /^Spellskite/ });
-            const listedNow = panel.locator(".gs-win li button, .gs-question li button");
+            const listedNow = panel.locator(".gs-win li button");
             if ((await tap.count()) > 0) await clickIf(tap, PAYING);
             else if ((await listedNow.count()) > 0)
               await clickUnlessCombat(listedNow, `${TARGETING}, ${SPLIT}`);
@@ -458,11 +462,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
                 .catch(() => null);
               await realClick(page, theirLife);
             } else if ((await done.count()) > 0) await clickUnlessCombat(done, SPLIT);
-            else
-              await clickUnlessCombat(
-                panel.locator(".gs-win li button, .gs-question li button"),
-                SPLIT,
-              );
+            else await clickUnlessCombat(panel.locator(".gs-win li button"), SPLIT);
             continue;
           }
           if (/Lightning Bolt/.test(label) && (await theirOgre.count()) > 0) {
@@ -506,7 +506,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
               continue;
             }
           }
-          const listed = panel.locator(".gs-win li button, .gs-question li button");
+          const listed = panel.locator(".gs-win li button");
           const choosable = page
             .locator('.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])')
             .filter({ hasNotText: /^Spellskite/ });
@@ -529,9 +529,9 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (a Bolt was cast over Spellskite there).
-          if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
+          if ((await panel.locator(".gs-win").count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           // Never Spellskite (its ability costs 2 life): only when step 2 says so.
           const board = page
             .locator('.bf-cards button[data-choosable="true"]')
@@ -653,7 +653,6 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
       aims.some((a) => /^Spellskite/.test(a.name) && a.tone === "mine"),
       "the Bolt's gold pointer came to Spellskite",
     ).toBe(true);
-    expect(await host.locator("[data-swing]").count(), "nothing swings").toBe(0);
     const guestSaid = swung!["guestSaid"] as string[];
     expect(
       guestSaid.filter((s) => s.includes("changed")),

@@ -87,7 +87,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     });
 
     // There is no Hold button.
-    await expect(matchPanel(host).locator("button.gs-hold")).toHaveCount(0);
+    await expect(matchPanel(host).getByRole("button", { name: /^Hold/ })).toHaveCount(0);
 
     let ranOut = false;
     let clicked = false;
@@ -205,14 +205,12 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
         if (!priority) {
           // Targets go to the opponent; anything else: first choice or pass.
           const face = page.locator(".gs-seat-opponent .gs-life.gs-choosable");
-          const listed = panel.locator(
-            ".gs-question li button, .gs-win li button, .gs-combat li button",
-          );
+          const listed = panel.locator(".gs-win li button, .gs-combat li button");
           const board = panel.locator('.bf-cards button[data-choosable="true"]');
           // While the spell flies the act button waits to offer the window,
           // and cards stay choosable because they can be played: nothing is asked, so nothing
           // is clicked.
-          const asked = (await panel.locator(".gs-win, .gs-question, .gs-combat").count()) > 0;
+          const asked = (await panel.locator(".gs-win, .gs-combat").count()) > 0;
           if (!asked && (await face.count()) === 0) continue;
           if ((await face.count()) > 0) await click(face);
           else if ((await listed.count()) > 0) await clickUnless(listed, PRIORITY);

@@ -107,7 +107,7 @@ const YES_NO = "yes/no";
 const kindsOn = (page: Page) =>
   page
     .locator(
-      `:is(.gs-question, .gs-win, .gs-combat)[data-kind], .gs-win.gs-bubble:not(.gs-away-win), ${PRIORITY}`,
+      `:is(.gs-win, .gs-combat)[data-kind], .gs-win.gs-bubble:not(.gs-away-win), ${PRIORITY}`,
     )
     .evaluateAll(
       (els, [yesNo, move]) =>

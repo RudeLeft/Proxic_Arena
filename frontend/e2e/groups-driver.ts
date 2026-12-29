@@ -190,7 +190,7 @@ const answerButton: StepHandler = async (ctx, step) => {
   const label = (step as Step & { label?: string }).label ?? "";
   const page = ctx.pages[step.seat ?? 1];
   const button = page
-    .locator(".gs-win button, .gs-question button")
+    .locator(".gs-win button")
     .filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, "i") });
   if ((await button.count()) === 0) return false;
   return realClick(page, button.first());
@@ -505,9 +505,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     if (!kind || ROUTINE.has(kind)) return false;
     if (step.answer === "none") {
       // The window's own Pass (Mox Diamond's "up to one, or pass"), else the act button's.
-      const own = page
-        .locator(".gs-win button, .gs-question button")
-        .filter({ hasText: /^\s*(Pass|No)\s*$/i });
+      const own = page.locator(".gs-win button").filter({ hasText: /^\s*(Pass|No)\s*$/i });
       return answer(((await own.count()) > 0 ? own : passButton(page)).first());
     }
     const options = await choices(page);

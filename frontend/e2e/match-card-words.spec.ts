@@ -325,7 +325,6 @@ test("sigils hold what they name, a shield count, dungeons on the plate, words f
       const tile = mark.locator(".bf-mark.bf-sigil");
       await expect(tile).toHaveAttribute("data-sigil", "foretold");
       await expect(tile).toHaveAttribute("data-rim", "bone");
-      await expect(page.locator(".bf-fan-square")).toHaveCount(0);
       // Never gold: the tile's rim light is the bone colour.
       const rim = await tile.evaluate((el) => {
         const style = getComputedStyle(el);

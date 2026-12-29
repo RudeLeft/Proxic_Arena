@@ -121,14 +121,14 @@ without taking another away, or a job waits.**
 | Machines | What they run |
 | --- | --- |
 | 1 | Server tests part 1, then the Lab's two timing benchmarks |
-| 4 | The Mechanics Lab, dealt by measured time (`ci/tests/lab-shard.py`, times in `ci/tests/lab-durations.json`) |
-| 11 | The browser game specs (`match*.spec.ts`), dealt by measured time (`ci/tests/browser-shard.mjs`, times in `ci/tests/browser-durations.json`) |
+| 6 | The Mechanics Lab, dealt by measured time (`ci/tests/lab-shard.py`, times in `ci/tests/lab-durations.json`) |
+| 9 | The browser game specs (`match*.spec.ts`), dealt by measured time (`ci/tests/browser-shard.mjs`, times in `ci/tests/browser-durations.json`) |
 | 2 | Every other browser spec; the second, "other 2/2", then runs server tests parts 2 and 3 |
 | 2 | "Other engines": Firefox and WebKit each load every page, check a hidden tab and the WebP pictures, and play a game to its end |
 
 - A failure in Firefox stops a release; one in WebKit (Safari) does not
   (AGENTS UI-007).
-- A green run takes about half an hour.
+- A green run takes about 25 minutes.
 - A browser test gets one retry. A test that passed only on it is listed
   as a flake in the run's summary, never a quiet pass (AGENTS TEST-013).
 

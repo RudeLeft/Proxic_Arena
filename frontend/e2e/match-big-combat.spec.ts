@@ -234,7 +234,7 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
           continue;
         }
         // Anything else: its first choice, a board choice, or pass.
-        const listed = panel.locator(".gs-question li button, .gs-win li button");
+        const listed = panel.locator(".gs-win li button");
         const board = panel.locator('.bf-cards button[data-choosable="true"]');
         if ((await listed.count()) > 0) await clickUnlessCombat(listed);
         else if ((await board.count()) > 0) await clickUnlessCombat(board);

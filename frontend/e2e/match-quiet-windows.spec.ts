@@ -117,9 +117,7 @@ async function payOrAnswer(page: Page): Promise<boolean> {
   const tap = page.locator(
     '.bf-cards button[data-choosable="true"][data-controller="viewer"][data-zone$=":lands"], .bf-cards button[data-choosable="true"][data-controller="viewer"][data-zone*="land"]',
   );
-  const listed = panel.locator(
-    ".gs-win li button:not(:disabled), .gs-question li button:not(:disabled)",
-  );
+  const listed = panel.locator(".gs-win li button:not(:disabled)");
   const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
   // Never a target question: every one is read above (aimed, or backed out
   // of), and one can open between that look and these clicks.
@@ -417,7 +415,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
           // Never a target question: it can come in between the look above and
           // this click (CI run 44905040418: the Raven's bounce was cancelled).
           const asked = '.gs-win:not([data-kind="chooseTargetsFor"])';
-          const listed = panel.locator(`.gs-question li button, ${asked} li button`);
+          const listed = panel.locator(`${asked} li button`);
           const main = panel.locator(`${asked} button.gs-win-btn-main:not(:disabled)`);
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);

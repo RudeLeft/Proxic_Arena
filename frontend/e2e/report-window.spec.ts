@@ -75,12 +75,11 @@ function measure(page: Page) {
     };
     return {
       width: box.width,
-      exes: col.querySelectorAll(".gs-report-x").length,
       crossButtons: [...col.querySelectorAll("button")].filter((b) =>
         (b.textContent ?? "").includes("×"),
       ).length,
       rowPictures: col.querySelectorAll(
-        ".gs-report-row-pic, .gs-report-row img, .gs-report-row [style*='background-image']",
+        ".gs-report-row img, .gs-report-row [style*='background-image']",
       ).length,
       rowButtons: [...col.querySelectorAll(".gs-report-row")].map(
         (r) => r.querySelectorAll("button").length,
@@ -113,7 +112,6 @@ test.describe("the report window in a real browser", () => {
       const m = await measure(page);
       console.log(JSON.stringify(m));
       expect(m.width).toBeCloseTo(440, 0);
-      expect(m.exes).toBe(0);
       expect(m.crossButtons).toBe(0);
       expect(m.rowPictures).toBe(0);
       expect(m.rowButtons).toEqual([1, 1, 1, 1]);

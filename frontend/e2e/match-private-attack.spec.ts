@@ -220,7 +220,7 @@ test("the attacker chosen and not yet sent is not on the other player's board", 
           const tap = page.locator(
             '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickNow(listed);
           else if ((await tap.filter({ hasText: /^Forest/ }).count()) > 0)

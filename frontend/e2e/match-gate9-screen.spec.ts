@@ -309,7 +309,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
 
         if (!(await priorityHere(page))) {
           const question = matchPanel(page);
-          const listed = question.locator(".gs-question li button, .gs-win li button");
+          const listed = question.locator(".gs-win li button");
           const main = question.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const them = question.locator(".gs-seat-opponent .gs-life.gs-choosable");
           const lands = page

@@ -71,7 +71,7 @@ const cancelFit = (page: Page) =>
       const sub = button.querySelector<HTMLElement>(".gs-act-sub");
       const word = button.querySelector<HTMLElement>(".gs-act-word");
       const box = button.getBoundingClientRect();
-      const overlaps = [...document.querySelectorAll<HTMLElement>(".gs-steps, .gs-tray, .gs-plate")]
+      const overlaps = [...document.querySelectorAll<HTMLElement>(".gs-steps, .gs-tray, .gs-seat")]
         .filter((e) => !button.contains(e) && !e.contains(button))
         .map((e) => e.getBoundingClientRect())
         .filter(
@@ -248,7 +248,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
           continue;
         }
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const unread = isHost ? MODES : TARGETING;
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);

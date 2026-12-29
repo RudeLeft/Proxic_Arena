@@ -114,7 +114,7 @@ async function shootBoth(host: Page, guest: Page, name: string) {
 const listed = (page: Page, name: RegExp): Locator =>
   matchPanel(page)
     .locator(
-      ".gs-question li button:not(:disabled), .gs-win li button:not(:disabled), button.gs-option:not(:disabled):not(.gs-option-unpayable)",
+      ".gs-win li button:not(:disabled), button.gs-option:not(:disabled):not(.gs-option-unpayable)",
     )
     .filter({ hasText: name });
 
@@ -470,7 +470,7 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
           continue;
         }
         if (!(await priorityHere(page))) {
-          const list = panel.locator(".gs-question li button, .gs-win li button");
+          const list = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await list.count()) > 0) await clickUnlessCombat(list);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);

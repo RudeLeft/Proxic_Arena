@@ -158,7 +158,7 @@ test("Mogg Flunkies' refusal names it; a may-draw asks in our words", async ({ b
           await clickNow(panel.locator("button.gs-act-combat:not([disabled])"));
           continue;
         }
-        const listed = panel.locator(".gs-question li button, .gs-win li button");
+        const listed = panel.locator(".gs-win li button");
         if ((await listed.count()) > 0) {
           await clickNow(listed.first());
           continue;

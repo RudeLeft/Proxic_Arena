@@ -772,7 +772,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           continue;
         }
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, unread);

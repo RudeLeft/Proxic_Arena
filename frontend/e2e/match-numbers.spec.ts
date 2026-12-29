@@ -290,9 +290,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             await click(done);
             continue;
           }
-          const listed = panel.locator(
-            ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
-          );
+          const listed = panel.locator(".gs-win li button, .gs-win button.gs-win-btn-main");
           // Never a target already chosen: a click on one takes it back (the
           // owner's choice).
           const fresh = ':not([data-chosen-target="true"])';

@@ -286,7 +286,7 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
           const tap = page.locator(
             '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, DAMAGE_KIND);
           else if ((await tap.filter({ hasText: /^(Forest|Swamp)/ }).count()) > 0)

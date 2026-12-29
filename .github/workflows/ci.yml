@@ -22,19 +22,16 @@
 #
 # The long tiers run on several machines at once (owner, 2026-10-21:
 # "the checks take longer and longer"): server tests in three parts on
-# two machines, the Mechanics Lab on four, the browser suite on thirteen.
+# two machines, the Mechanics Lab on six, the browser suite on eleven.
 # The repository is public, so the machines cost nothing -- but GitHub runs
 # at most 20 jobs at once, so the wave after the build is 20: server 1, Lab
-# 4, engines 2, browser 13, one of which (other 2/2) also runs the server
-# tests' parts 2 and 3 (it was 21 from the Lab's fourth
-# machine, 2026-12-13, so one job always waited; the two shortest by the
-# last twelve green runs' times, other 2/2 ~8.5 min and server 2/2 ~10 min,
-# share a machine). Every part is defined as "the rest" or dealt from the
+# 6, engines 2, browser 11, one of which (other 2/2) also runs the server
+# tests' parts 2 and 3. Every part is defined as "the rest" or dealt from the
 # folder itself -- a new test can never fall between them.
 #
 # The owner's choice, to make this faster while testing nothing less: the
-# game specs are dealt over eleven machines by measured time, the rest on
-# two; the Lab starts its longest scenarios first, over four machines, with
+# game specs are dealt over nine machines by measured time, the rest on
+# two; the Lab starts its longest scenarios first, over six machines, with
 # its two timing benchmarks on their own (after server tests part 1, on its
 # machine); a push to main does not cancel the run in progress; and a push
 # that changes only documentation runs the checks alone (the image it would
@@ -546,24 +543,21 @@ jobs:
 
 
   mechanics-lab:
-    name: Mechanics Lab (${{ matrix.shard }}/4)
+    name: Mechanics Lab (${{ matrix.shard }}/6)
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'
     # Its own job since 2026-10-20: fifteen scenario games after the
     # server suite ran the Server tests job into its 45-minute limit.
-    # Two machines since 2026-10-21, three since 2026-11-05, four since
-    # 2026-12-13 (the five groups-N scenarios, one game per
-    # behaviour group, about 390 games when the batches are full; added once in
-    # one go so the batches never edit this job); dealt by
-    # measured time (see the list below).
+    # Six machines since 2026-12-29 (four took 22 to 29 minutes and decided every
+    # run), dealt by measured time (see the list below).
     # A slow machine took 25 minutes for what others play in 12 to 21, and was cut off
     # after its last game. A hung scenario still ends at its own limit below.
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7.0.1
       # The Forge worker runs on Java 25, as in the image;
@@ -611,8 +605,8 @@ jobs:
       # five minutes in its last game, every game before it passing -- because a hung scenario once
       # ran the whole job into its time limit, and a killed job keeps no
       # log at all, so nobody could tell which one it was.
-      # The groups-N have thirty (groups-5 took 18 of its 20 minutes, then ran out twice with
-      # the worker no slower). -u: a scenario cut off still shows the games it finished.
+      # The groups-N have thirty; batch 5 took 22 of them, so groups-5b plays every second
+      # game of it (its traces are groups-5's, whose groups they witness). -u: a scenario cut off still shows the games it finished.
       # An INCONCLUSIVE scenario (exit 2) never reached its moment -- the
       # shuffle never dealt what it needed -- and proves nothing either
       # way, so it gets ONE more game (after three
@@ -632,10 +626,7 @@ jobs:
           # longest first, each to the
           # machine with the least so far, and each machine plays its own
           # longest first, so none starts last. Dealt round-robin until then,
-          # one machine always got the most (up to 17.5 min against 10). The
-          # times were refreshed from run 50143550111 (the behaviour
-          # group scenarios had weighed 5-10 s, and Lab 1/4 had 17.3 min of
-          # games against Lab 2/4's 12.1; ~12.6 each by the new times). Every
+          # one machine always got the most (up to 17.5 min against 10). Every
           # scenario CI plays is in this list exactly once (lab-shard.py
           # refuses a name listed twice); a new one goes anywhere in it. (every
           # scenario script is here; check-hidden-information reads the traces below,
@@ -650,9 +641,9 @@ jobs:
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
               take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top hidden-places always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal rooms-and-words cost-forms \
-              groups-1 groups-2 groups-3 groups-4 groups-5 worked-cards deep-dive-3 found-nothing sideboard stickers \
+              groups-1 groups-2 groups-3 groups-4 groups-5 groups-5b worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
-            | python3 -I ci/tests/lab-shard.py "$shard" 4 \
+            | python3 -I ci/tests/lab-shard.py "$shard" 6 \
             | xargs -n 1 -P 3 sh -c \
               'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices|worked-cards|deep-dive-3|seen-worlds|one-move-*) limit=900;; groups-*) limit=1800;; esac;
                run() { timeout $limit python3 -I -u "scripts/lab/check-$0.py" "$jar" "$res" "$traces/$0.jsonl" > "$traces/$0.log" 2>&1; };
@@ -732,7 +723,7 @@ jobs:
           same scripts/traces/check-kinds.py
           same scripts/traces/check-wording.py --res "$res"
           # Every question these games asked, for the job below,
-          # which reads all three parts of the Lab together.
+          # which reads every part of the Lab together.
           python3 -I scripts/traces/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
           # What each behaviour group showed in these games, for
           # the witness job below (every credited group still witnessed).
@@ -761,7 +752,7 @@ jobs:
         run: docker logout ghcr.io
 
   # A question the record says Proxic answers must have been
-  # asked in this run's Mechanics Lab games -- all three parts. A
+  # asked in this run's Mechanics Lab games -- every part of it. A
   # scenario that stops reaching its question fails here, instead of
   # passing for a check that no longer checks anything.
   questions-asked:
@@ -781,7 +772,7 @@ jobs:
 
   # The owner's choice: a behaviour group the evidence records
   # credit to a Lab scenario must still be witnessed by that scenario's games in
-  # this run -- all four parts. A scenario that stops showing its group fails
+  # this run -- every part of it. A scenario that stops showing its group fails
   # here instead of keeping a machine PASS it no longer earns.
   group-witness:
     name: Every credited behaviour group was witnessed
@@ -803,34 +794,30 @@ jobs:
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'  # not again on main: the test branch's run passed
-    # Each game machine is dealt ~12 min of games
-    # (`node ci/tests/browser-shard.mjs --check 11 --other 2` says how much)
-    # plus ~2 min of setup, so a normal run is under 16 min
-    # and 25 leaves room for a test's one CI retry
+    # Each game machine is dealt ~16 min of games
+    # (`node ci/tests/browser-shard.mjs --check 9 --other 2` says how much)
+    # plus ~2 min around them, and 25 leaves room for a test's one CI retry
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
-    # the old 45. Over six machines the deal had grown to ~18 min each and
-    # machine 4 hit the limit (run 46214730647); when the deal nears 18 min
-    # again, add machines or refresh ci/tests/browser-durations.json, do not
-    # raise this. Refreshed 2026-12-17 (run 50143550111): the
-    # deal had drifted to 10-14 min of games a machine; ~12 min each now.
+    # the old 45. When the deal nears 18 min, share the machines out again
+    # or refresh ci/tests/browser-durations.json, do not raise this.
     # "other 2/2" also runs server tests parts 2 and 3:
     # ~8.5 + ~10 min, so twice that.
     timeout-minutes: ${{ matrix.server && 35 || 25 }}
-    # Thirteen machines, each with its own server and database, so the
+    # Eleven machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
     # spec that is not a game spec, dealt over two by measured time; the
-    # game specs (match*.spec.ts) over eleven (ci/tests/browser-shard.mjs).
+    # game specs (match*.spec.ts) over nine (ci/tests/browser-shard.mjs).
     # "Other" takes 14-15 min on one machine, the slowest job once the Lab
     # was dealt by time, so it has two.
-    # Thirteen because GitHub runs at most 20 jobs of a free account at once,
-    # and this wave is exactly 20 (server 1, Lab 4, engines 2, browser 13):
+    # Eleven because GitHub runs at most 20 jobs of a free account at once,
+    # and this wave is exactly 20 (server 1, Lab 6, engines 2, browser 11):
     # a machine added anywhere makes a job wait. Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min).
     strategy:
       fail-fast: false
       matrix:
-        part: [other 1/2, other 2/2, match 1/11, match 2/11, match 3/11, match 4/11, match 5/11, match 6/11, match 7/11, match 8/11, match 9/11, match 10/11, match 11/11]
+        part: [other 1/2, other 2/2, match 1/9, match 2/9, match 3/9, match 4/9, match 5/9, match 6/9, match 7/9, match 8/9, match 9/9]
         # The shortest browser machine runs server tests
         # parts 2 and 3 after its specs (the server-tests job's machine 2 until then).
         include:
@@ -937,8 +924,8 @@ jobs:
               printf 'page specs here:\n'; printf '  %s\n' "${files[@]}"
               npx playwright test --project=other "${files[@]}" ;;
             *)
-              k=${PART#match }; k=${k%/11}
-              mapfile -t files < <(node ../ci/tests/browser-shard.mjs "$k" 11)
+              k=${PART#match }; k=${k%/9}
+              mapfile -t files < <(node ../ci/tests/browser-shard.mjs "$k" 9)
               printf 'game specs here:\n'; printf '  %s\n' "${files[@]}"
               npx playwright test --project=match "${files[@]}" ;;
           esac

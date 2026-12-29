@@ -62,7 +62,7 @@ const settled = async (page: Page) =>
     .locator(".bf-stack-slot")
     .evaluateAll((els) => els.every((e) => Number(getComputedStyle(e).opacity) > 0.99)));
 
-/** What a page shows of the pile: each item's words, edges, studs, beams, pointers, the Next label and the act button. */
+/** What a page shows of the pile: each item's words, edges, beams, pointers, the Next label and the act button. */
 type Pile = {
   items: {
     id: string;
@@ -74,7 +74,6 @@ type Pile = {
     words: string;
     w: number;
   }[];
-  studs: number;
   /** Every stack beam's source (there must be none). */
   beams: string[];
   /** Each target pointer: the card it is on, its colour, its arrow above the card. */
@@ -146,7 +145,6 @@ const pileOf = (page: Page): Promise<Pile> =>
     probe.remove();
     return {
       items,
-      studs: document.querySelectorAll("[data-stud]").length,
       beams,
       pointers,
       next: [...(document.querySelector(".gs-next")?.children ?? [])].map(
@@ -321,7 +319,7 @@ test("four spells from both players: every number readable, no line of words, th
           continue;
         }
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickNow(listed.first());
           else if ((await main.count()) > 0) await clickNow(main.first());
@@ -390,10 +388,9 @@ test("four spells from both players: every number readable, no line of words, th
         // The owner's choice: no line of words on a stack card.
         for (const item of p.items)
           expect(item.words, `${at}: item ${item.order} says what it aims at`).not.toContain("→");
-        // No arrow and no stud; the front's target (the other Counterspell) wears the pointer above it -- gold on the
+        // No arrow; the front's target (the other Counterspell) wears the pointer above it -- gold on the
         // page whose Counterspell is in front (the guest's), red on the other.
         expect(p.beams, `${at}: no stack beam`).toEqual([]);
-        expect(p.studs, `${at}: no stud`).toBe(0);
         expect(
           p.pointers.map((m) => [m.on, m.tone]),
           `${at}: one pointer, on the front's target`,

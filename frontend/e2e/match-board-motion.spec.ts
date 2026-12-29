@@ -183,7 +183,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
           const birds = mana.filter({ hasText: "Birds of Paradise" });
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await birds.count()) > 0) await clickUnlessCombat(birds);
           else if ((await mana.count()) > 0) await clickUnlessCombat(mana);
           else if ((await listed.count()) > 0) await clickUnlessCombat(listed);

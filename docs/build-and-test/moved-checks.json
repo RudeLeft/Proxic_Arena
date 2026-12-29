@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "was": "expect(await page.locator(\"[data-stud]\").count(), `${what}: no stud`).toBe(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(await page.locator(\"[data-attack-badge], .bf-aim-at, .bf-aim-name\").count(), `${what}: no badges`).toBe(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(panel.locator(\".gs-question-looking\")).toHaveCount(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(page.locator(\".bf-fan-square\")).toHaveCount(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(seen.dots, `${name} saw a priority dot`).toBe(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(page.locator(\".gs-priority-dot\")).toHaveCount(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(matchPanel(guest).locator(\".gs-question, .gs-win, .gs-combat\")).toHaveCount(0)",
+    "now": "match-mindslaver.spec.ts: the same check without the old question window, which no page draws"
+  },
+  {
+    "was": "expect(page.locator(\".bf-state, .bf-zone\")).toHaveCount(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6); the check after it (no worded badge) stays"
+  },
+  {
+    "was": "expect(await host.locator(\"[data-swing]\").count(), \"nothing swings\").toBe(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(p.studs, `${at}: no stud`).toBe(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(page.locator(\"[data-clasp], [data-swords], .bf-swords-mark\")).toHaveCount(0)",
+    "now": "it could not fail: no page draws this name any more (TESTING.md T6)"
+  },
+  {
+    "was": "expect(matchPanel(host).locator(\"button.gs-hold\")).toHaveCount(0)",
+    "now": "match-window.spec.ts: no button that says Hold, whatever its class"
+  },
+  {
+    "was": "expect(await notes(page)).toEqual({ subs: [], notes: [] })",
+    "now": "pages-titles.spec.ts: the same check on the notes; no page draws the sub-line"
+  },
+  {
+    "was": "expect(await notes(page), name).toEqual({ subs: [], notes: [] })",
+    "now": "pages-titles.spec.ts: the same check on the notes; no page draws the sub-line"
+  },
+  {
+    "was": "expect(m.exes).toBe(0)",
+    "now": "report-window.spec.ts: the check beside it, no button that shows a ×"
+  }
+]

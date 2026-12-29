@@ -160,7 +160,7 @@ const answerButton: StepHandler = async (ctx, step) => {
   const s = step as BatchStep;
   const page = ctx.pages[s.seat ?? 1];
   const button = page
-    .locator(".gs-win button, .gs-question button")
+    .locator(".gs-win button")
     .filter({ hasText: new RegExp(`^\\s*${s.label ?? ""}\\s*$`, "i") });
   if ((await button.count()) === 0) return false;
   return realClick(page, button.first());

@@ -647,7 +647,7 @@ function selfTest() {
   const ciText = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   const { wave, total, serverParts } = afterBuildWave(ciText);
   expect(`the wave after the build is 20 machines (${wave.map((j) => `${j.id} ${j.machines}`).join(", ")})`, total === 20);
-  expect("browser-tests: 13 machines", wave.find((j) => j.id === "browser-tests")?.machines === 13);
+  expect("browser-tests: 11 machines", wave.find((j) => j.id === "browser-tests")?.machines === 11);
   const partsRun = serverParts.map((p) => p.split(":")[1]).sort().join(" ");
   expect(`server parts 1, 2, 3 each run once (${serverParts.join(", ")})`, partsRun === "1 2 3");
   for (const job of new Set(serverParts.map((p) => p.split(":")[0]))) {

@@ -185,7 +185,7 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
 
         // --- the soulbond question: Forge's own, answered by a real click on Elder Cathar.
         if (isHost && st.lookoutClicked && !st.pairClicked) {
-          const win = panel.locator(".gs-win, .gs-question").filter({ hasText: /pair/i });
+          const win = panel.locator(".gs-win").filter({ hasText: /pair/i });
           if ((await win.count()) > 0) {
             if (!st.pairAsked) {
               st.pairAsked = (await win.first().allTextContents()).join(" ").slice(0, 160);
@@ -229,7 +229,7 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
         // answer is not the real click on Elder Cathar.
         const pairWait =
           isHost && st.lookoutClicked && !st.pairClicked
-            ? { css: ".gs-win, .gs-question", words: "pair" }
+            ? { css: ".gs-win", words: "pair" }
             : undefined;
         if (await answerCardTray(page, pairWait ? { saying: pairWait } : {})) continue;
         const combat = panel.locator("button.gs-act-combat");
@@ -238,7 +238,7 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
           continue;
         }
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, undefined, pairWait);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, undefined, pairWait);

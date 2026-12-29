@@ -19,6 +19,8 @@
 //     `// limit:` on its line or the line above.
 // T5  files named by feature, never by spec number or "fixes"; a new file that starts a game
 //     names its feature in T5features, and a feature has one game file.
+// T6  every page marker a test names (a pa-, bf- or gs- class, a data- attribute) is on a page:
+//     ci/tests/page-markers.mjs.
 // T8  each open flake row (ROADMAP "Flakes") says "Open -- seen once", "Open -- seen twice" or
 //     "Open -- not seen" (a suspicion); --overdue lists the ones seen twice.
 // T9  a test stack is started only by ci/run/test-stack.sh.
@@ -26,11 +28,12 @@
 // T10 (--overdue) the last day's GitHub runs: a whole run over 30 min or a machine over 15 min
 //     (T10budgets lists the machines allowed longer for now, by name prefix, in seconds).
 //
-// T4 is ci/tests/check-luck.mjs, T6 comes with stage 4, T11 is ci/tests/browser-shard.mjs --check.
+// T4 is ci/tests/check-luck.mjs, T11 is ci/tests/browser-shard.mjs --check.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { missingMarkers, pageSource, selfTest as markersSelfTest } from "./page-markers.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const LISTS = join(root, "ci", "tests", "testing-offenders.json");
@@ -247,9 +250,11 @@ function baseLists() {
 
 function checkCode() {
   const listed = JSON.parse(readFileSync(LISTS, "utf8"));
-  const now = measure(e2eFiles());
+  const files = e2eFiles();
+  const now = measure(files);
   const errors = [
     ...compare(listed, now),
+    ...missingMarkers(files, pageSource(root)),
     ...flakeForm(flakeRows(readFileSync(join(root, "ROADMAP.md"), "utf8"))),
     ...stackStarts(stackFiles()),
   ];
@@ -381,8 +386,9 @@ function selfTest() {
   const T = 100 * day;
   const stale = staleCloseCalls([{ at: T - 8 * day, rows: [{ test: "a > x", what: "test" }, { test: "b > y", what: "step" }] }, { at: T - day, rows: [{ test: "a > x", what: "test" }] }, { at: T - day, rows: [{ test: "c > z", what: "test" }] }], T);
   ok(stale.length === 1 && stale[0].includes("8 days: a > x (test)"), `T7: on the record a week and still on it (${stale.join("; ")})`);
-  const over = overBudget([{ id: 1, branch: "test/x", seconds: 1900, jobs: [{ name: "Mechanics Lab (1/4)", seconds: 1700 }, { name: "Browser tests (match 1/11)", seconds: 1000 }, { name: "checks", seconds: 300 }] }], { "Mechanics Lab": 1800 });
+  const over = overBudget([{ id: 1, branch: "test/x", seconds: 1900, jobs: [{ name: "Mechanics Lab (1/6)", seconds: 1700 }, { name: "Browser tests (match 1/9)", seconds: 1000 }, { name: "checks", seconds: 300 }] }], { "Mechanics Lab": 1800 });
   ok(over.length === 2 && over[0].includes("32 min") && over[1].includes("Browser tests"), `T10: run and machine budgets, with an allowance (${over.join("; ")})`);
+  markersSelfTest(ok);
   console.log(failed ? `check-testing self-test: ${failed} failed` : "check-testing self-test: ok");
   process.exit(failed ? 1 : 0);
 }

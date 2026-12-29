@@ -257,7 +257,7 @@ test("the tap mark comes and turns with its land; the attack strip comes with th
           if (await realClick(page, lit(page, /Llanowar Elves/).first())) st.cast = true;
           continue;
         }
-        const listed = panel.locator(".gs-question li button, .gs-win li button");
+        const listed = panel.locator(".gs-win li button");
         if ((await listed.count()) > 0) {
           await clickNow(listed.first());
           continue;

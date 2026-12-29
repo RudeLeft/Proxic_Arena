@@ -286,11 +286,9 @@ test("a foretold counterspell, Brainstorm's put-back and order, the search tray 
           // While the other player's spell is still arriving the act button
           // waits to offer Resolve, and the hand's cards are choosable because they can be
           // cast: nothing is asked, so nothing is clicked (a Bolt was cast there).
-          const asked = (await panel.locator(".gs-win, .gs-question").count()) > 0;
+          const asked = (await panel.locator(".gs-win").count()) > 0;
           if (!asked && (await them.count()) === 0) continue;
-          const listed = panel.locator(
-            ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
-          );
+          const listed = panel.locator(".gs-win li button, .gs-win button.gs-win-btn-main");
           const board = page.locator(
             '[data-zone="viewer:hand"][data-choosable="true"], .bf-cards button[data-choosable="true"], [data-zone="stack"][data-choosable="true"], .gs-life.gs-choosable',
           );

@@ -169,7 +169,7 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
           const mana = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           // "Discard a card" at the end of a turn with eight in hand is
           // answered above (pick, then Discard). Never the damage tray (read
           // above): it can open between that look and these clicks.

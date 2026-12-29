@@ -1,7 +1,7 @@
 // Page fixes after 1.81.0, against the real stack.
 //
-// (browser half) no page outside the game draws a sub-line or a
-// panel note, but the chat's unread count — every page, every Admin section.
+// (browser half) no page outside the game draws a panel
+// note, but the chat's unread count — every page, every Admin section.
 // The Hall button is a link with the button classes, and goes to /hall;
 // it says Open Hall of Champions, on one line with 20% to spare.
 // (browser half) the deck picture is asked for only by the Deck
@@ -14,10 +14,9 @@ import { test, expect, type Page } from "@playwright/test";
 import { section, signIn } from "./helpers";
 import { expectOneLine } from "./oneLine";
 
-/** The sub-lines and notes a page draws (the chat's unread count is allowed). */
+/** The notes a page draws (the chat's unread count is allowed). */
 const notes = (page: Page) =>
   page.evaluate(() => ({
-    subs: [...document.querySelectorAll(".pa-page-sub")].map((e) => e.textContent),
     notes: [...document.querySelectorAll(".pa-panel-note:not(.pa-chat-unread)")].map(
       (e) => e.textContent,
     ),
@@ -51,7 +50,7 @@ test("titles stand alone, Open Hall of Champions, the deck picture, Build a New 
   if (new URL(page.url()).pathname !== "/play") await page.goto("/play");
   await expect(page.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Around the Arena" })).toBeVisible();
-  expect(await notes(page)).toEqual({ subs: [], notes: [] });
+  expect(await notes(page)).toEqual({ notes: [] });
   const around = section(page, "Around the Arena", true);
   const hallLink = around.getByRole("link", { name: "Open Hall of Champions" });
   await expect(hallLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
@@ -62,7 +61,7 @@ test("titles stand alone, Open Hall of Champions, the deck picture, Build a New 
   // The Hall.
   await expect(page).toHaveURL(/\/hall$/);
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
-  expect(await notes(page)).toEqual({ subs: [], notes: [] });
+  expect(await notes(page)).toEqual({ notes: [] });
   // Under the podium, centred.
   const line = await page.getByTestId("hall-countdown").evaluate((p) => {
     const panel = p.closest(".pa-hp-podium-panel")!.getBoundingClientRect();
@@ -80,7 +79,7 @@ test("titles stand alone, Open Hall of Champions, the deck picture, Build a New 
   await page.goto("/account");
   await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
   await expect(page.locator(".pa-season-label").last()).toHaveText(/^Badges · \d+$/);
-  expect(await notes(page)).toEqual({ subs: [], notes: [] });
+  expect(await notes(page)).toEqual({ notes: [] });
   const seasonLink = section(page, "Your Season", true).getByRole("link", {
     name: "Open Hall of Champions",
   });
@@ -109,7 +108,7 @@ test("titles stand alone, Open Hall of Champions, the deck picture, Build a New 
     await tab.click();
     await expect(tab).toHaveClass(/pa-admin-tab-on/);
     await expect(page.locator(".pa-admin-panel .pa-panel-title").first()).toBeVisible();
-    expect(await notes(page), name).toEqual({ subs: [], notes: [] });
+    expect(await notes(page), name).toEqual({ notes: [] });
   }
 
   const before = asked.length;
@@ -119,7 +118,7 @@ test("titles stand alone, Open Hall of Champions, the deck picture, Build a New 
   await expect(page.getByRole("heading", { level: 1, name: "Deck Depot" })).toBeVisible();
   const library = section(page, "Library", true);
   await expect(library.locator(".pa-deck-group").first()).toBeVisible();
-  expect(await notes(page)).toEqual({ subs: [], notes: [] });
+  expect(await notes(page)).toEqual({ notes: [] });
   const empty = page.getByRole("heading", { name: "Your Library Is Empty" });
   await expect(page.getByRole("button", { name: "Build a New Deck" })).toHaveCount(1);
   if (!(await empty.isVisible())) {
@@ -145,6 +144,6 @@ test("titles stand alone, Open Hall of Champions, the deck picture, Build a New 
     await library.locator(".pa-deck-row").first().click();
     await expect(page.locator(".pa-deck-hero")).toBeVisible();
     await expect(picture).toHaveCount(0);
-    expect(await notes(page)).toEqual({ subs: [], notes: [] });
+    expect(await notes(page)).toEqual({ notes: [] });
   }
 });

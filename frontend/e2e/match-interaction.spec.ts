@@ -187,9 +187,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
 
         if (!priority) {
           // Any other question: the first choice, a board choice, or pass.
-          const listed = panel.locator(
-            ".gs-question li button, .gs-win li button, .gs-combat li button",
-          );
+          const listed = panel.locator(".gs-win li button, .gs-combat li button");
           // Not a creature already attacking or blocking: a click on it takes
           // it back, and the loop would never end. By its data-attacking /
           // data-blocking: the card carries no words for it.

@@ -135,7 +135,7 @@ const paying = (page: Page) => matchPanel(page).locator('[data-kind="applyManaTo
 const listed = (page: Page, name: RegExp): Locator =>
   matchPanel(page)
     .locator(
-      ".gs-question li button:not(:disabled), .gs-win li button:not(:disabled), button.gs-option:not(:disabled):not(.gs-option-unpayable), .gs-win button.gs-win-btn:not(:disabled)",
+      ".gs-win li button:not(:disabled), button.gs-option:not(:disabled):not(.gs-option-unpayable), .gs-win button.gs-win-btn:not(:disabled)",
     )
     .filter({ hasText: name });
 /** The pictures an element draws (every <img> src inside it). */
@@ -438,7 +438,7 @@ test("a card half wears its whole card's picture, a flipped card is upside down,
           continue;
         }
         if (!(await priorityHere(page))) {
-          const list = panel.locator(".gs-question li button, .gs-win li button");
+          const list = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await list.count()) > 0) await clickUnlessCombat(list);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);

@@ -1068,10 +1068,9 @@ test("lines and combat effects follow the game", async ({ page }) => {
       }
     };
     checkEnds(atRest);
-    // The owner's choice: no stud; the focused stack item's targets on
+    // The owner's choice: the focused stack item's targets on
     // the table -- the pointed-at item's (step 9), else the front one's --
     // wear the pointer (one per drawn card), nothing else does.
-    expect(await page.locator("[data-stud]").count(), `${what}: no stud`).toBe(0);
     const front = scene.stack.find((s) => s.id === scene.pointedStack) ?? scene.stack[0];
     const aimedAt = new Set(
       [
@@ -1092,14 +1091,10 @@ test("lines and combat effects follow the game", async ({ page }) => {
       `${what}: the front item's targets wear the pointer`,
     ).toEqual(aimedAt);
 
-    // No badge or name pill; every drawn attacker -- blocked ones
+    // Every drawn attacker -- blocked ones
     // and piles too -- draws its own arrow while pointed at (one per pile;
     // a blocked one a short arrow to each of its blockers), and moving away
     // takes it off again.
-    expect(
-      await page.locator("[data-attack-badge], .bf-aim-at, .bf-aim-name").count(),
-      `${what}: no badges`,
-    ).toBe(0);
     const leadOf = (id: string) => expected.slots.find((s) => s.ids.includes(id))!.ids[0]!;
     // Every fighting pair, as drawn (one per pile and blocker), all combat
     // long: tied by its attacker's blue tether when the blocker stands in line

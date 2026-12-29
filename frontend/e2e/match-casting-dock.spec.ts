@@ -275,7 +275,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
           else await clickNow(passButton(page));
         } else {
           if (await answerCardTray(page)) continue;
-          const list = matchPanel(page).locator(".gs-question li button, .gs-win li button");
+          const list = matchPanel(page).locator(".gs-win li button");
           if ((await list.count()) > 0) await clickUnlessCombat(list.first());
           else await clickNow(passButton(page));
         }

@@ -231,7 +231,7 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await board.count()) > 0) await clickUnlessCombat(board);

@@ -147,7 +147,7 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
               '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
             )
             .filter({ hasText: LANDS });
-          const listedNow = panel.locator(".gs-win li button, .gs-question li button");
+          const listedNow = panel.locator(".gs-win li button");
           if ((await tap.count()) > 0) await clickIf(tap, PAYING);
           else if ((await listedNow.count()) > 0) await clickUnlessCombat(listedNow, TARGETING);
           else
@@ -164,7 +164,7 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);
           else await clickNow(passButton(page));

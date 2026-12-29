@@ -10,7 +10,8 @@ Reads scripts/card-groups/recipes/groups-<batch>.json ({"recipes": [...]}, the s
 and the batch's own steps (scripts/card-groups/steps_batch<batch>.py). Each recipe is one game
 (scripts/lab/lab_groups.py), its trace beside the one named: groups-1.jsonl -> groups-1-EF-SCRY.jsonl,
 its recorded boards -> groups-1-EF-SCRY.moments.json, and every result in groups-1.results.json.
-GROUPS_ONLY=<code,code> plays only those.
+GROUPS_ONLY=<code,code> plays only those. GROUPS_PART=k/n plays every n-th from the k-th
+(check-groups-5.py and -5b.py, a half of batch 5 each; both name their traces groups-5).
 
 Exit 0 when every recipe passes (or the batch has none yet), 1 when one is WRONG, 2 when
 one never reached its steps (INCONCLUSIVE), as every Lab check does.
@@ -48,8 +49,12 @@ def run(batch, jar, res, trace):
     custom = lab_groups.load_steps(batch)
     recipes = recipes_of(batch)
     only = {c for c in os.environ.get("GROUPS_ONLY", "").split(",") if c}
+    part = os.environ.get("GROUPS_PART")
     if only:
         recipes = [r for r in recipes if r.get("group") in only]
+    elif part:
+        at, of = map(int, part.split("/"))
+        recipes = recipes[at - 1::of]
     bad = {r.get("group"): lab_groups.validate(r, custom) for r in recipes}
     bad = {k: v for k, v in bad.items() if v}
     if bad:
@@ -72,7 +77,7 @@ def run(batch, jar, res, trace):
         print(f"{recipe['group']} ({recipe['card']}): {result['status']}"
               + (f" -- {'; '.join(result['problems'])}" if result.get("problems") else ""))
     if base:
-        with open(base + ".results.json", "w", encoding="utf-8") as fh:
+        with open(base + (f"-part-{part[0]}" if part else "") + ".results.json", "w", encoding="utf-8") as fh:
             json.dump({"batch": batch, "results": results}, fh, indent=1)
     statuses = {r["status"] for r in results}
     passed = sum(1 for r in results if r["status"] == "PASS")
@@ -82,7 +87,7 @@ def run(batch, jar, res, trace):
     if "INCONCLUSIVE" in statuses:
         print(f"INCONCLUSIVE: {len(results) - passed} of {len(results)} recipes never reached their steps")
         return 2
-    print(f"OK: all {len(results)} recipes of batch {batch} passed with their witness")
+    print(f"OK: all {len(results)} recipes of batch {batch}{f' part {part}' if part else ''} passed with their witness")
     return 0
 
 

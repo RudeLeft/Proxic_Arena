@@ -2,7 +2,7 @@
 // slowed (Chrome's own throttling, frontend/e2e/cpu-slowdown.ts) and in the
 // company CI gives them -- each named spec with the spec that runs just
 // before it on its CI machine (ci/tests/browser-shard.mjs deals the game specs over
-// eleven; Playwright runs a machine's files in name order). A previous spec's
+// nine; Playwright runs a machine's files in name order). A previous spec's
 // leftovers answering in the next game is the first suspect for a CI-only
 // failure, and a fast laptop hides timing races a runner shows.
 //
@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const frontend = join(root, "frontend");
-const MACHINES = 11; // as .github/workflows/ci.yml's "match k/11" parts
+const MACHINES = 9; // as .github/workflows/ci.yml's "match k/9" parts
 const MATCH_SPEC = /^match[^\\/]*\.spec\.ts$/; // as ci/tests/browser-shard.mjs
 
 const args = process.argv.slice(2);

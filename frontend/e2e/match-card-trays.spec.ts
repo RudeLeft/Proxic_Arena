@@ -106,8 +106,6 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
         // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-over").count()) > 0) break;
-        // The old scry box is gone for good.
-        await expect(panel.locator(".gs-question-looking")).toHaveCount(0);
 
         const tray = panel.locator(TRAY).first();
         if ((await tray.count()) > 0) {
@@ -235,9 +233,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          const listed = panel.locator(
-            ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
-          );
+          const listed = panel.locator(".gs-win li button, .gs-win button.gs-win-btn-main");
           // Thoughtseize: the opponent, not yourself, when both are offered.
           const them = panel.locator(".gs-seat-opponent .gs-life.gs-choosable");
           const board = page.locator(

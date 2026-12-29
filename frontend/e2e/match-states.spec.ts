@@ -274,11 +274,10 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
     await expect(card(guest, CLASS).locator(".bf-sigil-n")).toHaveText("2");
 
     // The tethers: one per blocked attacker, a line per blocker
-    // into one blue shield, clear of every card's name; no clasp, no swords.
+    // into one blue shield, clear of every card's name.
     for (const page of [guest, host]) {
       const who = page === guest ? "guest" : "host";
       await expect(page.locator("[data-block-tether]")).toHaveCount(2);
-      await expect(page.locator("[data-clasp], [data-swords], .bf-swords-mark")).toHaveCount(0);
       const one = page.locator(`[data-block-tether][data-attacker="${A1}"]`);
       expect(await one.getAttribute("data-blockers").then((b) => b!.split(" ").sort())).toEqual([
         B1,

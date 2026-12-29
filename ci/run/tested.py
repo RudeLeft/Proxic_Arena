@@ -33,10 +33,10 @@ PARTS = (
     ("the image", re.compile(r"^Build the candidate image$"), 1),
     ("the checks", re.compile(r"^Static analysis and unit tests$"), 1),
     ("the server tests", re.compile(r"^Server tests \("), 1),
-    ("the Mechanics Lab", re.compile(r"^Mechanics Lab \(\d+/\d+\)$"), 4),
+    ("the Mechanics Lab", re.compile(r"^Mechanics Lab \(\d+/\d+\)$"), 6),
     ("the Lab's questions", re.compile(r"^Every answered question"), 1),
     ("the Lab's groups", re.compile(r"^Every credited behaviour group"), 1),
-    ("the browser tests", re.compile(r"^Browser tests \("), 13),
+    ("the browser tests", re.compile(r"^Browser tests \("), 11),
     ("the other engines", re.compile(r"^Other engines \("), 2),
 )
 MAY_SKIP = re.compile(r"^Promote to main$")
@@ -91,9 +91,9 @@ def self_test():
 
     full = (
         [job("What changed"), job("Build the candidate image"), job("Static analysis and unit tests"), job("Server tests (1/2)")]
-        + [job(f"Mechanics Lab ({k}/4)") for k in range(1, 5)]
+        + [job(f"Mechanics Lab ({k}/6)") for k in range(1, 7)]
         + [job("Every answered question was asked"), job("Every credited behaviour group was witnessed")]
-        + [job(f"Browser tests (match {k}/11)") for k in range(1, 12)]
+        + [job(f"Browser tests (match {k}/9)") for k in range(1, 10)]
         + [job("Browser tests (other 1/2)"), job("Browser tests (other 2/2) and server tests (2/2)")]
         + [job("Other engines (firefox)"), job("Other engines (webkit)"), job("Promote to main", "skipped")]
     )
@@ -101,11 +101,11 @@ def self_test():
     webkit_red = [job(j["name"], "failure") if j["name"] == "Other engines (webkit)" else j for j in full]
     assert verdict(webkit_red)[0], "a red Safari-engine machine (continue-on-error in ci.yml) was refused"
     bites = {
-        "a failed browser machine": [job(j["name"], "failure") if j["name"] == "Browser tests (match 3/11)" else j for j in full],
-        "a cancelled Lab machine": [job(j["name"], "cancelled") if j["name"] == "Mechanics Lab (2/4)" else j for j in full],
+        "a failed browser machine": [job(j["name"], "failure") if j["name"] == "Browser tests (match 3/9)" else j for j in full],
+        "a cancelled Lab machine": [job(j["name"], "cancelled") if j["name"] == "Mechanics Lab (2/6)" else j for j in full],
         "a skipped server part": [job(j["name"], "skipped") if j["name"] == "Server tests (1/2)" else j for j in full],
         "a Lab-only run": [j for j in full if not j["name"].startswith(("Browser", "Other engines", "Static", "Server"))],
-        "a browser machine missing": [j for j in full if j["name"] != "Browser tests (match 11/11)"],
+        "a browser machine missing": [j for j in full if j["name"] != "Browser tests (match 9/9)"],
         "no engines": [j for j in full if not j["name"].startswith("Other engines")],
         "a failed Firefox machine": [job(j["name"], "failure") if j["name"] == "Other engines (firefox)" else j for j in full],
         "a docs-only run": [job("What changed"), job("Static analysis and unit tests"), job("Promote to main", "skipped")],

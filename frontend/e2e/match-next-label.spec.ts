@@ -304,9 +304,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     expect.soft(words.behind, "on the dark, not the ready gold").toBeLessThan(0.1);
     const meets = await host.evaluate(() => {
       const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
-      const window = document
-        .querySelector(".gs-ab")!
-        .closest("[data-window], .gs-question, .gs-win");
+      const window = document.querySelector(".gs-ab")!.closest("[data-window], .gs-win");
       const w = (window ?? document.querySelector(".gs-ab")!).getBoundingClientRect();
       const row = box(".gs-dock-row");
       return !!row && w.left < row.right && w.right > row.left && w.bottom > row.top;

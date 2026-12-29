@@ -257,7 +257,7 @@ test("a drawn card lifts off its owner's Library tile, and the number drops as i
             continue;
           }
           if ((await choosable.count()) > 0) await clickUnlessCombat(choosable);
-          else await clickUnlessCombat(panel.locator(".gs-win li button, .gs-question li button"));
+          else await clickUnlessCombat(panel.locator(".gs-win li button"));
           continue;
         }
         const priority =
@@ -266,7 +266,7 @@ test("a drawn card lifts off its owner's Library tile, and the number drops as i
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);

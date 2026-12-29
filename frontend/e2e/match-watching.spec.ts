@@ -84,7 +84,7 @@ async function playOn(
     await watch.check();
     for (const page of [host, guest]) {
       const list = matchPanel(page).locator(
-        ".gs-question li button, .gs-win li button, button.gs-win-tile:not(:disabled), .gs-win button.gs-win-btn-main",
+        ".gs-win li button, button.gs-win-tile:not(:disabled), .gs-win button.gs-win-btn-main",
       );
       // Discarding down to seven at cleanup: pick a card, then Discard.
       if (await discardIfAsked(page)) continue;
@@ -201,7 +201,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     const before = await turnOf(viewer);
     let asked = 0;
     const onlyBacks = async () => {
-      asked += await viewer.locator(".gs-win, .gs-question, button.gs-act").count();
+      asked += await viewer.locator(".gs-win, button.gs-act").count();
       expect(await viewer.locator('[data-zone="viewer:hand"]').count()).toBe(0);
       // Either seat's hand is backs only -- the card
       // back's picture, no card's face, no name, no words on any of its cards.
@@ -476,7 +476,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
           const mana = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           // A board card is mana only while "Pay the mana" is asked: priority
           // can come back between the look above and this click, and a click

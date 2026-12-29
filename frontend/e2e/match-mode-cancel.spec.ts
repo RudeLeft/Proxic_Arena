@@ -230,7 +230,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
           continue;
         }
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const unread = isHost ? MODES : TARGETING;
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);

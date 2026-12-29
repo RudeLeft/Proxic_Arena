@@ -159,7 +159,7 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
           const mana = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await mana.count()) > 0) await clickUnlessCombat(mana);
           else if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else await clickNow(passButton(page));

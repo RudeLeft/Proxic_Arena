@@ -174,9 +174,7 @@ async function payOrAnswer(page: Page, unread?: string): Promise<boolean> {
   const tap = page.locator(
     '.bf-cards button[data-choosable="true"][data-controller="viewer"][data-zone$=":lands"], .bf-cards button[data-choosable="true"][data-controller="viewer"][data-zone*="land"]',
   );
-  const listed = panel.locator(
-    ".gs-win li button:not(:disabled), .gs-question li button:not(:disabled)",
-  );
+  const listed = panel.locator(".gs-win li button:not(:disabled)");
   const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
   if ((await tap.count()) > 0) await clickUnlessCombat(tap, unread);
   else if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);
@@ -472,7 +470,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
             );
             continue;
           }
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, unread);
@@ -861,7 +859,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         )
           continue;
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, unread);

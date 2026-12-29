@@ -213,7 +213,7 @@ export async function step(page: Page, cast = true): Promise<void> {
     }
     return clickNow(act);
   }
-  const listed = panel.locator(".gs-question li button, .gs-win li button");
+  const listed = panel.locator(".gs-win li button");
   if ((await listed.count()) > 0) return clickUnlessCombat(listed);
   const board = panel.locator('.bf-cards button[data-choosable="true"]');
   if ((await board.count()) > 0) return clickUnlessCombat(board);

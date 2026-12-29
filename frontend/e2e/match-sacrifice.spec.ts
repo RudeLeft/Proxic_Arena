@@ -170,7 +170,7 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
         if (!priority) {
           // Any other question (paying mana, a discard): the first choice,
           // a board choice, or pass.
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = panel.locator(
             '.bf-cards button[data-choosable="true"], .gs-life.gs-choosable',
           );
@@ -432,7 +432,7 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, SACRIFICE);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, SACRIFICE);

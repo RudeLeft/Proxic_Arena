@@ -276,7 +276,7 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
           // Nothing on the board to tap: answer the window's own option
           // ("Use {G} you already made", CI a03a3db stalled 120 s here).
           if ((await any.count()) > 0) await clickUnlessCombat(any);
-          else await clickUnlessCombat(panel.locator(".gs-win li button, .gs-question li button"));
+          else await clickUnlessCombat(panel.locator(".gs-win li button"));
           continue;
         }
         const priority =
@@ -284,7 +284,7 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await board.count()) > 0) await clickUnlessCombat(board);

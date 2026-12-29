@@ -344,7 +344,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           // tray.
           if (await answerCardTray(page)) continue;
           const list = matchPanel(page).locator(
-            ".gs-question li button, .gs-win li button, button.gs-win-tile:not(:disabled)",
+            ".gs-win li button, button.gs-win-tile:not(:disabled)",
           );
           const card = page.locator('[data-zone="viewer:hand"][data-choosable="true"]');
           const done = matchPanel(page).locator(".gs-win button.gs-win-btn-main:not(:disabled)");

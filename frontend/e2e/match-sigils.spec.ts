@@ -155,7 +155,6 @@ test("sigils in the left column, the +N, the middle strip, haste; no words acros
 
     // No word tag across any card, on either page.
     for (const page of [guest, host]) {
-      await expect(page.locator(".bf-state, .bf-zone")).toHaveCount(0);
       await expect(page.locator(".bf-badges[title]")).toHaveCount(0);
     }
 

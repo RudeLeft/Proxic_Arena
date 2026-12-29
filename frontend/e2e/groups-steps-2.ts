@@ -143,12 +143,12 @@ async function confirm(ctx: Ctx, step: Batch2Step): Promise<boolean> {
 
 async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const page = ctx.pages[step.seat ?? 1];
-  const kinds = await askedKinds(page, ".gs-question[data-kind], .gs-win[data-kind]");
+  const kinds = await askedKinds(page, ".gs-win[data-kind]");
   if (kinds.includes(step.kind ?? "")) {
     // With "contains", only once a window says those words.
     if (!step.contains) return true;
     const said = new RegExp(step.contains.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-    return (await page.locator(".gs-win, .gs-question").filter({ hasText: said }).count()) > 0;
+    return (await page.locator(".gs-win").filter({ hasText: said }).count()) > 0;
   }
   // A yes/no window may carry no kind: its button, when the step names one.
   if (!step.label) return false;

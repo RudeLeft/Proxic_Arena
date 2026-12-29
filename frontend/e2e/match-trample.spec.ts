@@ -295,7 +295,7 @@ test("trample: Change split keeps it all on the blocker and the defender is told
           const tap = page.locator(
             '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           // Never the damage window (read above): it can open between that
           // look and these clicks, and its main button is its Done.

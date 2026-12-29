@@ -371,7 +371,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
                 '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
               )
               .filter({ hasText: /Swamp|Mountain|Island|Plains/ });
-            const listedNow = panel.locator(".gs-win li button, .gs-question li button");
+            const listedNow = panel.locator(".gs-win li button");
             if ((await tap.count()) > 0) await clickIf(tap, PAYING);
             else if ((await listedNow.count()) > 0) await clickUnlessCombat(listedNow, TARGETING);
             else
@@ -386,7 +386,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
             await realClick(page, onStack);
             continue;
           }
-          const listed = panel.locator(".gs-win li button, .gs-question li button");
+          const listed = panel.locator(".gs-win li button");
           const done = panel.locator("button.gs-targets-done");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await done.count()) > 0) await clickUnlessCombat(done);
@@ -401,7 +401,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = page
             .locator('.bf-cards button[data-choosable="true"]')
             .filter({ hasNotText: /^Prodigal Pyromancer/ });
@@ -985,7 +985,7 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
               '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
             )
             .filter({ hasText: LANDS });
-          const listedNow = panel.locator(".gs-win li button, .gs-question li button");
+          const listedNow = panel.locator(".gs-win li button");
           if ((await tap.count()) > 0) await clickIf(tap, PAYING);
           else if ((await listedNow.count()) > 0) await clickUnlessCombat(listedNow, READ_HERE);
           else
@@ -1002,7 +1002,7 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, READ_HERE);
           else if ((await main.count()) > 0) await clickUnlessCombat(main, READ_HERE);
           else await clickNow(passButton(page));

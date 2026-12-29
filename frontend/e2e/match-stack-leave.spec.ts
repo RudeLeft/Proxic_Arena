@@ -624,7 +624,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
           }
         }
         if (!(await priorityHere(page))) {
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           // Bonesplitter's abilities, if it asks which: Equip.
           const equip = listed.filter({ hasText: /Equip/ });

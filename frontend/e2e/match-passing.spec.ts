@@ -368,7 +368,7 @@ test("the ante window, Bob's move over Passing, and Passing re-checked after a m
           const tap = page.locator(
             '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-win li button, .gs-question li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await tap.count()) > 0) await clickIf(tap, PAYING);
           else if ((await listed.count()) > 0)
             await clickUnlessCombat(listed, aimShown ? undefined : TARGETING);
@@ -381,7 +381,7 @@ test("the ante window, Bob's move over Passing, and Passing re-checked after a m
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);
           else await clickNow(passButton(page));
@@ -566,7 +566,7 @@ test("passing up a playable card keeps Passing away for the rest of the turn", a
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);
           else await clickNow(passButton(page));

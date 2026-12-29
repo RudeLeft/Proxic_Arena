@@ -623,9 +623,7 @@ export async function isAsked(page: Page): Promise<boolean> {
   // Discarding to hand size is the act button (.gs-discard), no
   // window; "List choices" still lists the cards.
   return (
-    (await page
-      .locator(`.gs-question, ${PRIORITY}, .gs-combat, .gs-win, .gs-opening, .gs-discard`)
-      .count()) > 0
+    (await page.locator(`${PRIORITY}, .gs-combat, .gs-win, .gs-opening, .gs-discard`).count()) > 0
   );
 }
 
@@ -686,7 +684,7 @@ export async function choices(page: Page): Promise<Locator> {
       .click({ timeout: 2_000 })
       .catch(() => undefined);
   }
-  return page.locator(".gs-question, .gs-win").getByRole("listitem").getByRole("button");
+  return page.locator(".gs-win").getByRole("listitem").getByRole("button");
 }
 
 /**
@@ -946,7 +944,7 @@ export async function answerCardTray(
  * Why (CI): after a click the page disables every option until
  * the server replies (`busy`), so a loop can read a question that is
  * already answered. It then clicked a disabled "Island -- still owing {1}";
- * the next question (Declare attackers) has no `.gs-question` list, and the
+ * the next question (Declare attackers) has no `.gs-win` list, and the
  * unbounded click waited out the whole 20-minute test. A real pointer click
  * still (TEST-003), only bounded, and nothing disabled.
  */
@@ -1000,7 +998,7 @@ export const PRIORITY =
  * click on the board meaning something else (CI 45050944578: Mogg Fanatic
  * activated, its sacrifice question unanswered for 120 s).
  */
-export const PAYING = ':is(.gs-question, .gs-win)[data-kind="applyManaToCost"]';
+export const PAYING = '.gs-win[data-kind="applyManaToCost"]';
 
 /** Your move's question kind: no window shows it, the act button ([PRIORITY]) does. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
@@ -1013,7 +1011,7 @@ export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
  */
 export async function askedKinds(
   page: Page,
-  shown = ".gs-question[data-kind], .gs-win[data-kind], .gs-combat[data-kind]",
+  shown = ".gs-win[data-kind], .gs-combat[data-kind]",
 ): Promise<string[]> {
   return page
     .locator(`${shown}, ${PRIORITY}`)
@@ -1728,7 +1726,7 @@ export function watchGame(
                 `stack ${count('[data-zone="stack"]')}`,
                 `mine ${count('.bf-cards [data-zone^="viewer:"]:not([data-zone="viewer:hand"])')}`,
                 `theirs ${count('.bf-cards [data-zone^="opponent:"]:not([data-zone="opponent:hand"])')}`,
-                `asked ${count(".gs-question, button.gs-act, .gs-combat, .gs-win, .gs-opening, .gs-discard")}`,
+                `asked ${count("button.gs-act, .gs-combat, .gs-win, .gs-opening, .gs-discard")}`,
                 `question "${text(".gs-question-title, .gs-win h2, .gs-opening-title, .gs-act-word")}"`,
               ].join(", "),
             };

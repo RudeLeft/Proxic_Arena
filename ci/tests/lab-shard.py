@@ -48,25 +48,25 @@ def names_of(text):
 def self_test():
     durations = load_durations()
     names = list(durations["seconds"]) + ["a-new-scenario"]
-    for n in (1, 2, 3, 4):
+    for n in range(1, 7):
         dealt = [x for m in deal(names, n, durations) for x in m["names"]]
         assert sorted(dealt) == sorted(names), f"{n} machines: not every scenario dealt exactly once"
         assert deal(list(reversed(names)), n, durations) == deal(names, n, durations), "the deal depends on the list's order"
-    # CI's machine count (ci.yml mechanics-lab: four since Gate 9 Batch 0).
-    four = deal(names, 4, durations)
-    longest = sorted(durations["seconds"], key=lambda x: -durations["seconds"][x])[:4]
-    homes = {next(i for i, m in enumerate(four) if x in m["names"]) for x in longest}
-    assert len(homes) == 4, "the four longest scenarios share a machine"
-    totals = [m["total"] for m in four]
+    # CI's machine count (ci.yml mechanics-lab).
+    six = deal(names, 6, durations)
+    longest = sorted(durations["seconds"], key=lambda x: -durations["seconds"][x])[:6]
+    homes = {next(i for i, m in enumerate(six) if x in m["names"]) for x in longest}
+    assert len(homes) == 6, "the six longest scenarios share a machine"
+    totals = [m["total"] for m in six]
     assert max(totals) - min(totals) <= max(durations["seconds"].values()), f"uneven deal: {totals}"
-    assert any("a-new-scenario" in m["names"] for m in four), "an unmeasured scenario was dropped"
+    assert any("a-new-scenario" in m["names"] for m in six), "an unmeasured scenario was dropped"
     try:
         names_of("a b a")
     except SystemExit:
         pass
     else:
         raise AssertionError("a name listed twice was accepted")
-    print(f"lab-shard self-test passed ({len(names) - 1} measured scenarios; 4 machines: "
+    print(f"lab-shard self-test passed ({len(names) - 1} measured scenarios; 6 machines: "
           f"{', '.join(str(round(t / 60, 1)) for t in totals)} min of games each)")
 
 

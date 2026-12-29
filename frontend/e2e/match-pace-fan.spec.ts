@@ -192,7 +192,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
           const tap = page.locator(
             '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone="viewer:hand"]):not([data-zone$=":graveyard"])',
           );
-          const listed = panel.locator(".gs-win li button, .gs-question li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await tap.count()) > 0) await clickIf(tap, PAYING);
           else if ((await listed.count()) > 0) await clickUnlessCombat(listed, unaimed);
           else
@@ -209,7 +209,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
             .count()) > 0;
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);
           else await clickNow(passButton(page));

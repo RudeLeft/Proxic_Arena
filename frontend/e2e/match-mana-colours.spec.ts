@@ -41,20 +41,17 @@ const SPELLS =
 const LANDS =
   /^(Dismal Backwater|Jungle Hollow|Bloodfell Caves|Scoured Barrens|Dimir Guildgate|Golgari Guildgate|Rakdos Guildgate|Orzhov Guildgate)/;
 
-/** Every report window and notice the page ever shows, and every priority dot, from now on. */
+/** Every report window and waiting line the page ever shows, from now on. */
 async function record(page: Page) {
   await page.evaluate(() => {
-    const w = window as unknown as { __seen0092?: { windows: string[]; dots: number } };
-    const seen = { windows: [] as string[], dots: 0 };
+    const w = window as unknown as { __seen0092?: { windows: string[] } };
+    const seen = { windows: [] as string[] };
     w.__seen0092 = seen;
     const look = () => {
-      for (const el of document.querySelectorAll(
-        ".gs-reveal, .gs-notice, .gs-notices li, .gs-waiting",
-      )) {
+      for (const el of document.querySelectorAll(".gs-reveal, .gs-waiting")) {
         const text = (el.textContent ?? "").trim();
         if (text && !seen.windows.includes(text)) seen.windows.push(text.slice(0, 200));
       }
-      seen.dots += document.querySelectorAll(".gs-priority-dot").length;
     };
     new MutationObserver(look).observe(document.body, {
       subtree: true,
@@ -68,9 +65,8 @@ async function record(page: Page) {
 const seenOn = (page: Page) =>
   page.evaluate(
     () =>
-      (window as unknown as { __seen0092: { windows: string[]; dots: number } }).__seen0092 ?? {
+      (window as unknown as { __seen0092?: { windows: string[] } }).__seen0092 ?? {
         windows: [],
-        dots: -1,
       },
   );
 
@@ -140,7 +136,7 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
           const mana = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           if ((await mana.count()) > 0) {
             // Bounded (P11 test sweep, habit 4): the payment can end after the count.
             const land = LANDS.test(
@@ -199,10 +195,7 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
           .filter({ hasText: /picked/ })
           .count(),
       ).toBe(0);
-      // No priority dot on either plate, at any moment of the game.
-      expect(seen.dots, `${name} saw a priority dot`).toBe(0);
       await expect(page.locator(".gs-seat")).toHaveCount(2);
-      await expect(page.locator(".gs-priority-dot")).toHaveCount(0);
       // The screen reader is told who has it instead (one plate or none, never both).
       // Read from the plates' data-priority, not their words (PROTO-006).
       expect(await page.locator('.gs-seat[data-priority="true"]').count()).toBeLessThanOrEqual(1);

@@ -82,7 +82,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
           // yes-or-no window (madness at cleanup: "Do you want to play Fiery
           // Temper?") has its own buttons, not a list.
           const question = matchPanel(page).locator(
-            ".gs-question li button, .gs-win li button, .gs-combat li button, .gs-win button.gs-win-btn:not(.gs-peek-btn)",
+            ".gs-win li button, .gs-combat li button, .gs-win button.gs-win-btn:not(.gs-peek-btn)",
           );
           if ((await question.count()) > 0) {
             await question
@@ -91,7 +91,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
               .catch(() => undefined);
             acted = true;
           } else if (
-            (await matchPanel(page).locator(".gs-question, .gs-win, .gs-combat").count()) > 0 &&
+            (await matchPanel(page).locator(".gs-win, .gs-combat").count()) > 0 &&
             (await matchPanel(page).locator('.bf-cards button[data-choosable="true"]').count()) > 0
           ) {
             // A question answered on the board: click a highlighted card,

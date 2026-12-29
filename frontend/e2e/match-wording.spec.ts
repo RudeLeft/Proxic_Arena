@@ -403,7 +403,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
             continue;
           }
           const listed = panel
-            .locator(".gs-win li button:not(:disabled), .gs-question li button:not(:disabled)")
+            .locator(".gs-win li button:not(:disabled)")
             .filter({ hasNotText: /^Island\b/ });
           if ((await listed.count()) > 0) {
             const label = (
@@ -446,7 +446,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
           // Never Fabricate's cost window: it can come in between the look above
           // and this click (CI run 44900484054 pressed its main button unread).
           const asked = `.gs-win:not(:has(button.gs-cost-act))${notDig}`;
-          const listed = panel.locator(`.gs-question li button, ${asked} li button`);
+          const listed = panel.locator(`${asked} li button`);
           const main = panel.locator(`${asked} button.gs-win-btn-main:not(:disabled)`);
           if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);

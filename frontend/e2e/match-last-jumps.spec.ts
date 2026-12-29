@@ -559,7 +559,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
             continue;
           }
           if ((await choosable.count()) > 0) await clickUnlessCombat(choosable);
-          else await clickUnlessCombat(panel.locator(".gs-win li button, .gs-question li button"));
+          else await clickUnlessCombat(panel.locator(".gs-win li button"));
           continue;
         }
         const priority =
@@ -570,9 +570,9 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
           // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (Think Twice was cast over Village Rites there).
-          if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
+          if ((await panel.locator(".gs-win").count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');
           // Never the Wurm's offer while Q1 waits for it: it can open between
           // Q1's look above and these clicks, and a generic Yes here is not

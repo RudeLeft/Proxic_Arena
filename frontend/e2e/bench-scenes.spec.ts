@@ -312,7 +312,7 @@ test.describe("Moments, timed", () => {
       page.evaluate((at) => {
         for (const a of document.getAnimations()) {
           const name = (a as unknown as { animationName?: string }).animationName ?? "";
-          if (name.startsWith("gs-breathe")) {
+          if (name.startsWith("gs-breathe-")) {
             a.pause();
             a.currentTime = at;
           } else if (name.startsWith("bf-fly")) a.pause();
