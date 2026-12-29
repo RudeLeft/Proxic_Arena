@@ -43,7 +43,6 @@ dependencies {
     implementation("io.ktor:ktor-server-call-id-jvm:$ktorVersion")
     implementation("io.ktor:ktor-server-auto-head-response-jvm:$ktorVersion")
     implementation("io.ktor:ktor-server-status-pages-jvm:$ktorVersion")
-    implementation("io.ktor:ktor-server-cors-jvm:$ktorVersion")
     // Gzip for the built files and the JSON lists (HttpEfficiency.kt).
     implementation("io.ktor:ktor-server-compression-jvm:$ktorVersion")
     implementation("ch.qos.logback:logback-classic:$logbackVersion")

@@ -3,14 +3,18 @@ package net.barnflix.proxic.deck
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.routing.RoutingContext
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.depot.DeckLibrary
 import net.barnflix.proxic.deck.depot.DeckSummary
 import net.barnflix.proxic.deck.depot.callerId
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
+import org.slf4j.LoggerFactory
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
+
+private val deckLog = LoggerFactory.getLogger("net.barnflix.proxic.deck.DeckAuthorization")
 
 // Deck authorization.
 //
@@ -97,12 +101,16 @@ class DeckAuthorization(
     fun accessFor(
         userId: UUID,
         deckId: UUID,
-    ): DeckAccess = dataSource.connection.use { accessFor(it, userId, deckId) }
+        // Log a turn-away when the deck exists but is not this user's. The
+        // per-picture asset check passes false: a denied picture is noise.
+        audit: Boolean = true,
+    ): DeckAccess = dataSource.connection.use { accessFor(it, userId, deckId, audit) }
 
     private fun accessFor(
         connection: Connection,
         userId: UUID,
         deckId: UUID,
+        audit: Boolean = true,
     ): DeckAccess =
         connection
             .prepareStatement(
@@ -126,7 +134,24 @@ class DeckAuthorization(
                     // which the caller must not be able to tell apart
                     // from "not yours". Both are NO_ACCESS
                     // here, and both answer 404 at the route.
-                    if (!rows.next()) DeckAccess.NO_ACCESS else DeckAccess.valueOf(rows.getString(1))
+                    if (!rows.next()) {
+                        DeckAccess.NO_ACCESS
+                    } else {
+                        DeckAccess.valueOf(rows.getString(1)).also { access ->
+                            // A row means the deck exists; NO_ACCESS here is a
+                            // real turn-away (exists but not theirs), worth a
+                            // trace. The 404 the route sends is unchanged, so a
+                            // stranger still cannot tell this from "no such deck".
+                            if (audit && access == DeckAccess.NO_ACCESS) {
+                                deckLog.warnCoded(
+                                    "FORBIDDEN",
+                                    "deck turn-away: {} has no access to deck {}",
+                                    userId,
+                                    deckId,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -153,7 +178,7 @@ class DeckAuthorization(
         deckId: UUID,
         assetSha256: String,
     ): Boolean {
-        if (!accessFor(userId, deckId).mayView()) return false
+        if (!accessFor(userId, deckId, audit = false).mayView()) return false
         return dataSource.connection.use { connection ->
             // A deck's back faces are its pictures too;
             // and its token pictures; and its art

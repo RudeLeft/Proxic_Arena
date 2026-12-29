@@ -73,14 +73,14 @@ the `Dockerfile`'s `runtime` stage.
 | Server build image | `25.0.5.1_2-jdk-alpine` @ `22edbb102142` | `Dockerfile` `server` stage, `eclipse-temurin` image | Build | Current. |
 | Kotlin compiler's own parts (compiler, daemon, scripting; also Gson 2.8.9 and trove4j in the Gradle plugin) | 2.0.21 | `server/gradle.lockfile` (the plugins' own parts are not locked: no buildscript lockfile) | Build | Follows Kotlin. |
 
-### Libraries in the server (`/app/lib`, 64 jars)
+### Libraries in the server (`/app/lib`, 63 jars)
 
 Direct versions are in `gradle.properties`; the whole graph is locked in
 `server/gradle.lockfile` (233 coordinates).
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Ktor (web server: pages, API, game sockets; 22 jars) | `3.2.4` | `gradle.properties` `ktorVersion` | Yes | **Held**: Ktor 3.3+ needs Kotlin 2.2. 3.6.2 is newest. 3.2.4 is JetBrains' security back-port of the 3.2 line. Ktor lists its security fixes in its own tracker (YouTrack), not as GitHub advisories. Lifts with Kotlin. |
+| Ktor (web server: pages, API, game sockets; 21 jars) | `3.2.4` | `gradle.properties` `ktorVersion` | Yes | **Held**: Ktor 3.3+ needs Kotlin 2.2. 3.6.2 is newest. 3.2.4 is JetBrains' security back-port of the 3.2 line. Ktor lists its security fixes in its own tracker (YouTrack), not as GitHub advisories. Lifts with Kotlin. |
 | Netty (network engine under Ktor; 14 jars) | `4.2.21.Final` | `gradle.properties` `nettyVersion` | Yes | Current. The two macOS-only `kqueue` jars ride along unused. |
 | Kotlin standard library and reflection (at run time) | 2.1.21 | `server/gradle.lockfile`, through Ktor | Yes | Held, follows Ktor. |
 | kotlinx-coroutines | 1.10.2 | `server/gradle.lockfile`, through Ktor | Yes | Held: 1.11 needs Kotlin 2.2. |
