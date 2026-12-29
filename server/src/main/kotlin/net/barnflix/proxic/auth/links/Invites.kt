@@ -218,7 +218,7 @@ class Invites(
                 dataSource.inTransaction { connection ->
                     val claimed = claim(connection, token) ?: return@inTransaction null
                     val user = saveNewUser(connection, claimed.email, displayName, claimed.role, hash)
-                    spent(connection, claimed, user.userId, clock())
+                    spent(connection, claimed, user.userId)
                     val (sessionId, sessionToken) = sessions.open(connection, user.userId, from)
                     JoinResult.Joined(user, sessionId, sessionToken)
                 }
@@ -273,7 +273,9 @@ fun Invites.hasAccount(email: String): Boolean = EmailAddresses(dataSource).used
 
 /** Email addresses: checked for shape, compared in lower case. */
 object Emails {
-    private val SHAPE = Regex("^[^@\\s]{1,64}@[^@\\s.]+(\\.[^@\\s.]+)+$")
+    // None of the marks that give an address a name or a second address beside it.
+    private const val MARKS = "@\\s<>(),:;\"\\[\\]\\\\"
+    private val SHAPE = Regex("^[^$MARKS]{1,64}@[^$MARKS.]+(\\.[^$MARKS.]+)+$")
     const val MAX = 254
 
     fun normalize(email: String): String? {
@@ -291,27 +293,17 @@ private data class Claimed(
 
 // Outside [Invites] because detekt counts its functions; each runs on a connection the caller holds.
 
-/** [claimed] made [userId]'s account: any other invitation waiting for that address can make none, and ends. */
+/** [claimed] made [userId]'s account. */
 private fun spent(
     connection: Connection,
     claimed: Claimed,
     userId: UUID,
-    now: Instant,
 ) {
     connection.prepareStatement("UPDATE account_invite SET used_by = ? WHERE invite_id = ?").use {
         it.setObject(1, userId)
         it.setObject(2, claimed.inviteId)
         it.executeUpdate()
     }
-    connection
-        .prepareStatement(
-            "UPDATE account_invite SET cancelled_at = ? " +
-                "WHERE email = ? AND used_at IS NULL AND cancelled_at IS NULL",
-        ).use {
-            it.setTimestamp(1, Timestamp.from(now))
-            it.setString(2, claimed.email)
-            it.executeUpdate()
-        }
 }
 
 /**
@@ -338,6 +330,8 @@ private fun insert(
     now: Instant,
 ): NewInvite? {
     if (!mayInvite(connection, invitedBy)) return null
+    // One link an address: an earlier one may have been for another role.
+    endInvitesTo(connection, address)
     val token = SessionTokens.generate()
     val inviteId = UUID.randomUUID()
     val expiresAt = now.plus(Invites.LIFETIME)
@@ -373,6 +367,21 @@ private fun cancel(
             it.setObject(2, inviteId)
             it.executeUpdate() == 1
         }
+
+/** Ends every invitation to [email] (normalised) that nobody has used yet. */
+internal fun endInvitesTo(
+    connection: Connection,
+    email: String,
+) {
+    connection
+        .prepareStatement(
+            "UPDATE account_invite SET cancelled_at = now() " +
+                "WHERE email = ? AND used_at IS NULL AND cancelled_at IS NULL",
+        ).use {
+            it.setString(1, email)
+            it.executeUpdate()
+        }
+}
 
 /** [userId] is an administrator no more: the invitations they sent and nobody has used yet end with it. */
 internal fun endInvitesFrom(

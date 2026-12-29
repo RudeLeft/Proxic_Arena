@@ -103,7 +103,9 @@ private suspend fun DefaultWebSocketServerSession.watchEarly(
 
         match != null && mayWatch(match, runtime) -> {
             val asks = hub.deltas.asked(call.request.queryParameters["deltas"])
-            spectate(match.matchId, user, runtime, hub, asks.spectators, resumeFrom = null)
+            hub.sockets.hold(this, user.userId) {
+                spectate(match.matchId, user, runtime, hub, asks.spectators, resumeFrom = null)
+            }
         }
 
         // The room's game just ended here: told how, then closed normally.

@@ -276,7 +276,7 @@ class RoomMaintenanceTest {
 
         val idle = RoomIdle(database!!.dataSource())
         assertNull(idle.keepOpen(room.roomId, userId("Pat")), "only a member keeps it open")
-        assertNotNull(idle.keepOpen(room.roomId, host))
+        assertEquals(room.revision, assertNotNull(idle.keepOpen(room.roomId, host)).revision)
 
         assertEquals(0, maintenance(Recorder()).sweep())
         assertEquals("OPEN", statusOf(room.roomId))

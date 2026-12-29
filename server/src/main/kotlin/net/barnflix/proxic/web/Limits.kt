@@ -32,7 +32,7 @@ object Limits {
      */
     const val MAX_WS_FRAME_BYTES: Long = 1L * 1024 * 1024
 
-    /** Seconds a request may take to arrive before Netty drops it. */
+    /** Seconds a connection may stay silent while its request arrives; every byte starts them again. */
     const val REQUEST_READ_TIMEOUT_SECONDS: Int = 30
 
     /** Seconds a response may take to write. */

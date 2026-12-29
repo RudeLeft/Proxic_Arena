@@ -86,6 +86,12 @@ class MatchLauncher(
 
             revalidate(connection, setup)?.let { return@inTransaction refuse(it) }
 
+            if (gamesOn(connection) >= MOST_GAMES) {
+                return@inTransaction refuse(
+                    LaunchError.RevalidationFailed("$MOST_GAMES games are on already. Try again when one ends."),
+                )
+            }
+
             // The claim. Everything above is a precondition;
             // THIS is the thing that makes a second launch lose.
             if (!claimSetup(connection, setupId)) {
@@ -167,6 +173,16 @@ class MatchLauncher(
                 it.setObject(1, setupId)
                 it.executeUpdate() == 1
             }
+
+    private fun gamesOn(connection: Connection): Int =
+        connection
+            .prepareStatement("SELECT count(*) FROM match WHERE status IN ('LAUNCHING', 'RUNNING')")
+            .use { s -> s.executeQuery().use { it.next().let { _ -> it.getInt(1) } } }
+
+    private companion object {
+        /** Each game's engine takes up to 940 MB. */
+        const val MOST_GAMES = 16
+    }
 
     // --- writing the record --------------------------------------------------
 

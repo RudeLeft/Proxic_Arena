@@ -1,5 +1,7 @@
 package net.barnflix.proxic.lobby
 
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.UUID
 
 // Pending invitations.
@@ -71,6 +73,9 @@ class Invitations {
     // interleave with another offer doing the same.
     private val byRecipient = HashMap<UUID, Invitation>()
 
+    /** Those whose player is being seated now: the very ones, not others like them. */
+    private val beingAnswered = Collections.newSetFromMap(IdentityHashMap<Invitation, Boolean>())
+
     @Synchronized
     fun offer(
         fromUserId: UUID,
@@ -86,26 +91,36 @@ class Invitations {
     }
 
     /**
-     * Spend an invitation, if there is one for this room.
+     * Begin to spend an invitation, if there is one for this room.
      *
-     * Consumed rather than merely checked: an invitation admits you
-     * once. Null is what stops a listed room id from working as a
-     * key.
+     * An invitation admits you once, so only one answer at a time has it.
+     * Null is what stops a listed room id from working as a key. It stays in
+     * the list meanwhile, so it can still be withdrawn; [answered] ends it.
      *
      * [asked] must match: a player cannot accept their own request
      * -- only the host answers one, and an invitation is
      * only the player's to accept.
      */
     @Synchronized
-    fun consume(
+    fun answering(
         userId: UUID,
         roomId: UUID,
         asked: Boolean = false,
-    ): Invitation? {
-        val invitation = byRecipient[userId] ?: return null
-        if (invitation.roomId != roomId || invitation.asked != asked) return null
-        byRecipient.remove(userId)
-        return invitation
+    ): Invitation? = byRecipient[userId]?.takeIf { it.roomId == roomId && it.asked == asked && beingAnswered.add(it) }
+
+    /**
+     * The answer is known: a [seated] player's invitation is spent, another
+     * waits again. False when it was ended meanwhile, and both sides told.
+     */
+    @Synchronized
+    fun answered(
+        invitation: Invitation,
+        seated: Boolean,
+    ): Boolean {
+        beingAnswered.remove(invitation)
+        val stands = byRecipient[invitation.toUserId] === invitation
+        if (stands && seated) byRecipient.remove(invitation.toUserId)
+        return stands
     }
 
     /** The player ends theirs: declines an invitation, or takes back a request ([asked]). */
@@ -115,14 +130,17 @@ class Invitations {
         asked: Boolean = false,
     ): Invitation? = byRecipient[userId]?.takeIf { it.asked == asked }?.also { byRecipient.remove(userId) }
 
-    /** The host ends theirs: takes back an invitation, or declines a request ([asked]). */
+    /** The host ends theirs: takes back an invitation, or declines the request [askedBy] made. */
     @Synchronized
     fun withdraw(
         fromUserId: UUID,
-        asked: Boolean = false,
+        askedBy: UUID? = null,
     ): Invitation? {
         val invitation =
-            byRecipient.values.firstOrNull { it.fromUserId == fromUserId && it.asked == asked } ?: return null
+            byRecipient.values.firstOrNull {
+                it.fromUserId == fromUserId && it.asked == (askedBy != null) &&
+                    (askedBy == null || it.toUserId == askedBy)
+            } ?: return null
         byRecipient.remove(invitation.toUserId)
         return invitation
     }

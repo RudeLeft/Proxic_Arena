@@ -18,6 +18,7 @@ import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.deck.DeckAccess
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckNames
+import net.barnflix.proxic.deck.check.CheckTurns
 import net.barnflix.proxic.deck.depot.callerId
 import net.barnflix.proxic.deck.depot.deckIdOrNull
 import net.barnflix.proxic.hall.HallCache
@@ -84,9 +85,11 @@ fun Route.workingDeckRoutes(
 
 private fun Route.listRoutes(desk: WorkingDesk) {
     val decks = desk.decks
+    // Every open tab's deck is read: one list at a time for a player.
+    val lists = PlayerTurns(1)
     get {
         val owner = callerId()
-        call.respond(WorkingDeckList(withContext(Dispatchers.IO) { decks.list(owner) }))
+        call.respond(WorkingDeckList(lists.inTurn(owner) { withContext(Dispatchers.IO) { decks.list(owner) } }))
     }
 
     post {
@@ -175,7 +178,12 @@ private fun Route.putRoute(desk: WorkingDesk) {
                     DeckNames.RULE,
                 )
             }
-        when (val result = withContext(Dispatchers.IO) { desk.depot.put(owner, id, body.update, name) }) {
+        when (
+            val result =
+                CheckTurns.inTurn(owner) {
+                    withContext(Dispatchers.IO) { desk.depot.put(owner, id, body.update, name) }
+                }
+        ) {
             PutResult.Gone -> {
                 notFound()
             }

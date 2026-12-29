@@ -63,9 +63,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# Read only: the two jobs that push an image say so themselves.
 permissions:
   contents: read
-  packages: write
+  packages: read
 
 env:
   IMAGE: ghcr.io/rudeleft/proxic_arena
@@ -128,6 +129,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: docker/setup-buildx-action@v4.4.1
@@ -1247,6 +1251,9 @@ jobs:
   publish:
     name: Promote to main
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
     needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, group-witness, browser-tests, engines]
     # Only main publishes. A pull request gets the full gate and
     # changes nothing anyone can deploy. A documentation-only push tests

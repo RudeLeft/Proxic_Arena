@@ -154,7 +154,7 @@ class Scryfall(
                 patience.watched(response.body()) { body ->
                     into.outputStream().use { out ->
                         val buffer = ByteArray(BUFFER)
-                        while (true) {
+                        while (got <= MOST_BYTES) {
                             val n = body.read(buffer)
                             if (n < 0) break
                             out.write(buffer, 0, n)
@@ -168,7 +168,10 @@ class Scryfall(
             } catch (e: IOException) {
                 e
             }
-        if (broke != null || (promised >= 0 && promised != got)) throw stopped().apply { broke?.let(::initCause) }
+        val whole = promised < 0 || promised == got
+        if (broke != null || !whole || got > MOST_BYTES) {
+            throw stopped().apply { broke?.let(::initCause) }
+        }
     }
 
     /** A plain text page (the Comprehensive Rules and their page): the same headers and the same 429 rule. */
@@ -263,6 +266,9 @@ class Scryfall(
     companion object {
         const val TRIES = 3
         private const val PERCENT = 100
+
+        /** Several times the largest file asked for. */
+        private const val MOST_BYTES = 4L * 1024 * 1024 * 1024
         private const val BUFFER = 64 * 1024
         private const val TIMEOUT_SECONDS = 30L
         private const val HTTP_OK = 200

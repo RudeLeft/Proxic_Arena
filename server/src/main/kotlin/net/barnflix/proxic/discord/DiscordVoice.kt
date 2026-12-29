@@ -117,7 +117,7 @@ class DiscordVoice(
             rooms,
             log,
             closeDelay,
-            inChannel = gateway.voice::inChannel,
+            inChannel = { channel -> gateway.voice.inChannel(channel).takeIf { gateway.live } },
             passAfter = { wait ->
                 runCatching { thread.schedule(::nudge, wait.toMillis() + SETTLE_MILLIS, TimeUnit.MILLISECONDS) }
             },
@@ -189,8 +189,9 @@ class DiscordVoice(
         thread.submit(::step).get()
     }
 
-    /** The picture of somebody in voice now; null for anybody else (VoiceFaces). */
-    fun faceOf(userId: String): String? = gateway.voice.avatarOf(userId)
+    /** The picture of somebody in the Lobby channel now, as the page shows; null for anybody else (VoiceFaces). */
+    fun faceOf(userId: String): String? =
+        gateway.voice.avatarOf(userId)?.takeIf { gateway.voice.channelOf(userId) == tables.lobbyId }
 
     fun status(): DiscordStatusView {
         val last = tables.lastError

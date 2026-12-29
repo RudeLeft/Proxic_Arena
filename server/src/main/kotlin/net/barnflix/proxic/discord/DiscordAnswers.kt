@@ -30,6 +30,10 @@ internal class Buckets(
 
     fun waitFor(route: String) {
         val wait = (notBefore[route] ?: return) - System.currentTimeMillis()
+        // A long one is not slept out: Discord counts as down until then.
+        if (wait > MOST_MILLIS) {
+            throw DiscordFailure("Discord asked us to slow down.", down = true, retryAfter = Duration.ofMillis(wait))
+        }
         if (wait > 0) sleep(Duration.ofMillis(wait))
     }
 
@@ -49,6 +53,10 @@ internal class Buckets(
         } else {
             notBefore.remove(route)
         }
+    }
+
+    private companion object {
+        const val MOST_MILLIS = 30_000L
     }
 }
 

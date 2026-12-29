@@ -72,7 +72,9 @@ fun Route.matchSocket(
                     .parse(call.request.queryParameters["resume"])
                     .takeIf { hub.deltas.spectatorCatchup }
             whileSignedIn(sessions, recheck) {
-                spectate(matchId!!, principal.user, runtime, hub, asks.spectators, back)
+                hub.sockets.hold(this, principal.user.userId) {
+                    spectate(matchId!!, principal.user, runtime, hub, asks.spectators, back)
+                }
             }
             return@webSocket
         }

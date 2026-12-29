@@ -13,6 +13,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
 
 // The deck rules the Deck Builder follows.
 //
@@ -47,7 +48,7 @@ class DeckRules(
 
     private val log = LoggerFactory.getLogger(DeckRules::class.java)
     private val folder = File(dataRoot, "deck-rules")
-    private val lock = Any()
+    private val lock = ReentrantLock()
 
     @Volatile
     private var built: Document? = null
@@ -61,12 +62,16 @@ class DeckRules(
      */
     fun document(): Document? {
         built?.let { return it }
-        synchronized(lock) {
+        // One asks the worker, for minutes: the others are not kept waiting for it on a thread each.
+        if (!lock.tryLock(WAIT_SECONDS, TimeUnit.SECONDS)) return null
+        try {
             built?.let { return it }
             if (failedAt?.let { nanoTime() - it < ASK_AGAIN_NANOS } == true) return null
             val cards = storedPool() ?: askPool()
             failedAt = if (cards == null) nanoTime() else null
             return cards?.let(::assemble).also { built = it }
+        } finally {
+            lock.unlock()
         }
     }
 
@@ -123,6 +128,8 @@ class DeckRules(
     }
 
     companion object {
+        private const val WAIT_SECONDS = 10L
+
         /**
          * Raised when CARD_POOL's answer changes shape or meaning, so a kept pool
          * is asked again. 2: printings in Forge's preferred order.

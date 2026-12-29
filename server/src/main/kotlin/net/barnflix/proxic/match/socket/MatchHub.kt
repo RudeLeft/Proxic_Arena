@@ -10,6 +10,7 @@ import net.barnflix.proxic.match.worker.DecisionRefusal
 import net.barnflix.proxic.match.worker.DecisionRequest
 import net.barnflix.proxic.match.worker.MatchTiming
 import net.barnflix.proxic.match.worker.WorkerEvent
+import net.barnflix.proxic.web.PlayerSockets
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -27,6 +28,9 @@ class MatchHub(
     val deltas: DeltaSettings = DeltaSettings(),
 ) : DecisionAnnouncer {
     private val log = LoggerFactory.getLogger(MatchHub::class.java)
+
+    /** How many game connections one player may hold, and how fast they are heard. */
+    val sockets = PlayerSockets()
 
     val watchers = MatchWatchers()
 

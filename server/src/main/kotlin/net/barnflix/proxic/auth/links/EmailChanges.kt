@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.accounts.stillSignedIn
 import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
@@ -68,15 +69,27 @@ class EmailChanges(
     fun sentSince(
         userId: UUID,
         since: Instant,
+    ): Int = dataSource.connection.use { sentSince(it, userId, since) }
+
+    private fun sentSince(
+        connection: Connection,
+        userId: UUID,
+        since: Instant,
     ): Int =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement("SELECT count(*) FROM email_change WHERE user_id = ? AND created_at > ?")
-                .use {
-                    it.setObject(1, userId)
-                    it.setTimestamp(2, Timestamp.from(since))
-                    it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
-                }
+        connection.prepareStatement("SELECT count(*) FROM email_change WHERE user_id = ? AND created_at > ?").use {
+            it.setObject(1, userId)
+            it.setTimestamp(2, Timestamp.from(since))
+            it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
+        }
+
+    /** The account's row held, so two requests are answered one after the other. */
+    private fun held(
+        connection: Connection,
+        userId: UUID,
+    ): Boolean =
+        connection.prepareStatement("SELECT 1 FROM app_user WHERE user_id = ? FOR UPDATE").use {
+            it.setObject(1, userId)
+            it.executeQuery().use { rows -> rows.next() }
         }
 
     /**
@@ -103,15 +116,22 @@ class EmailChanges(
                 }
         }
 
-    /** A new link for [userId] to start using [newEmail]; any earlier one dies. */
+    /**
+     * A new link for [userId] to start using [newEmail]; any earlier one dies.
+     * Null when another was made in the last [SPACING] (asked for twice at once),
+     * or [session], which it was asked on, has ended meanwhile.
+     */
     fun create(
         userId: UUID,
         newEmail: String,
-    ): String {
+        session: UUID? = null,
+    ): String? {
         val token = SessionTokens.generate()
         val now = clock()
         // The old link dies and the new one lives together, or neither.
-        dataSource.inTransaction { connection ->
+        return dataSource.inTransaction { connection ->
+            val standing = held(connection, userId) && (session == null || stillSignedIn(connection, userId, session))
+            if (!standing || sentSince(connection, userId, now.minus(SPACING)) > 0) return@inTransaction null
             cancelWaiting(connection, userId, now)
             connection
                 .prepareStatement(
@@ -126,12 +146,12 @@ class EmailChanges(
                     it.setTimestamp(6, Timestamp.from(now.plus(LIFETIME)))
                     it.executeUpdate()
                 }
+            token
         }
-        return token
     }
 
     /** Forgets a link that was never delivered, so it does not count against the limit; the one before it works on. */
-    fun discard(token: String) = dataSource.connection.use { forgetUndelivered(it, "email_change", token) }
+    fun discard(token: String) = dataSource.inTransaction { forgetUndelivered(it, "email_change", token) }
 
     /**
      * Spends the link and changes the address. Claimed in one statement, so

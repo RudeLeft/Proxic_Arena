@@ -64,10 +64,9 @@ data class EmailConfirmRequest(
  */
 internal fun Route.accountEmailRoutes(
     config: ServerConfig,
-    accounts: Accounts,
     sessions: Sessions,
     resets: ResetDesk,
-    throttle: LoginThrottle,
+    password: PasswordCheck,
 ) {
     val addresses = resets.addresses
     get("/email") {
@@ -96,8 +95,10 @@ internal fun Route.accountEmailRoutes(
         val old = addresses.of(principal.user.userId)
         if (old == email) return@post call.respond(EmailView(old))
         // The current password too (the owner's choice), before anything is told or sent.
-        if (!call.provesPassword(principal, body.currentPassword, accounts, throttle, "email")) return@post
-        when (val sent = withContext(Dispatchers.IO) { resets.requestEmailChange(principal.user, email) }) {
+        if (!password.proves(call, principal, body.currentPassword, "email")) return@post
+        val asked =
+            withContext(Dispatchers.IO) { resets.requestEmailChange(principal.user, email, principal.sessionId) }
+        when (val sent = asked) {
             is EmailChangeSend.Sent -> {
                 call.respond(HttpStatusCode.Accepted, EmailView(old, sentTo = sent.to))
             }
@@ -123,11 +124,11 @@ internal fun Route.accountEmailRoutes(
     // mail may be read on a device that is not signed in. Origin-checked and
     // throttled as the join and reset pages are, every dead link the same.
     post("/email/confirm") {
-        if (!call.joinAllowed(config, throttle, CONFIRM_KEY)) return@post
+        if (!call.joinAllowed(config, password.throttle, CONFIRM_KEY)) return@post
         val token = runCatching { call.receive<EmailConfirmRequest>() }.getOrNull()?.token.orEmpty()
         when (val result = resets.changes.confirm(token)) {
             EmailConfirm.Invalid -> {
-                throttle.recordFailure(call.clientSource(), CONFIRM_KEY)
+                password.throttle.recordFailure(call.clientSource(), CONFIRM_KEY)
                 call.respondError(HttpStatusCode.Gone, CONFIRM_INVALID)
             }
 

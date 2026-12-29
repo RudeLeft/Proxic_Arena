@@ -14,11 +14,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.lobby.LobbySocketHandler
 import net.barnflix.proxic.match.socket.fellBehind
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.web.PlayerSockets
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
@@ -67,112 +69,124 @@ fun Route.userSocket(
     config: ServerConfig,
     lobby: LobbySocketHandler? = null,
 ) {
+    val sockets = PlayerSockets()
     webSocket("/ws/user") {
         val principal = socketPrincipal(sessions, config) ?: return@webSocket
-        // Re-checked every REVALIDATE_SECONDS.
-        val token = call.authCookie(SESSION_COOKIE)!!
+        sockets.hold(this, principal.user.userId) { signedIn(principal, sessions, lobby, sockets) }
+    }
+}
 
-        val connectionId = "uconn-${userConnectionSequence.incrementAndGet()}"
-        // Connection, session and user together. NEVER the
-        // token: a log is the one place a session secret must not
-        // reach, because logs are copied, shipped and kept.
-        LogContext.withFields(
-            LogContext.CONNECTION_ID to connectionId,
-            LogContext.SESSION_ID to principal.sessionId.toString(),
-            LogContext.PLAYER_ID to principal.user.userId.toString(),
-        ) {
-            call.application.log.info("authenticated ws open")
+/** One page's lobby connection, from the hello to its close. */
+private suspend fun DefaultWebSocketServerSession.signedIn(
+    principal: Principal,
+    sessions: Sessions,
+    lobby: LobbySocketHandler?,
+    sockets: PlayerSockets,
+) {
+    // Re-checked every REVALIDATE_SECONDS.
+    val token = call.authCookie(SESSION_COOKIE)!!
+
+    val connectionId = "uconn-${userConnectionSequence.incrementAndGet()}"
+    // Connection, session and user together. NEVER the
+    // token: a log is the one place a session secret must not
+    // reach, because logs are copied, shipped and kept.
+    LogContext.withFields(
+        LogContext.CONNECTION_ID to connectionId,
+        LogContext.SESSION_ID to principal.sessionId.toString(),
+        LogContext.PLAYER_ID to principal.user.userId.toString(),
+    ) {
+        call.application.log.info("authenticated ws open")
+    }
+
+    try {
+        sendFrame(
+            "HELLO",
+            buildJsonObject {
+                put("connectionId", connectionId)
+                // Safe identity only: who, not what they
+                // may do. Authorisation is never a client claim.
+                put("userId", principal.user.userId.toString())
+                put("displayName", principal.user.displayName)
+            },
+        )
+
+        // Presence begins once the client has been greeted, so
+        // a joining announcement never arrives before the
+        // connection knows who it is.
+        val session =
+            lobby?.open(connectionId, principal.user, outgoing) { waiting, oldest ->
+                fellBehind("lobby connection $connectionId", waiting, oldest)
+            }
+
+        while (true) {
+            // The timeout IS the revalidation clock: a quiet
+            // connection is re-checked on schedule rather than
+            // only when the client happens to say something.
+            // Three outcomes, and conflating two of them was a
+            // bug: null means the revalidation timeout fired,
+            // a CLOSED result means the peer has gone, and
+            // anything else is a frame.
+            //
+            // A close must never be read as null: the loop would treat
+            // a dead connection as a quiet one, spin at once, ask for
+            // the session again on every pass and never reach its own
+            // cleanup, and the player's departure would never be
+            // announced.
+            val received =
+                withTimeoutOrNull(REVALIDATE_SECONDS * 1000) {
+                    incoming.receiveCatching()
+                }
+            if (received != null && received.isClosed) break
+
+            val frame = received?.getOrNull()
+
+            if (frame != null) sockets.heard(principal.user.userId)
+            if (!stillAuthorised(sessions, token, principal.sessionId)) {
+                // The session has ended: say so, then close.
+                sendFrame("SESSION_ENDED", buildJsonObject { put("reason", "revoked") })
+                close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "session ended"))
+                return
+            }
+
+            if (frame == null) continue // the revalidation tick
+            if (frame !is Frame.Text) continue
+
+            val message =
+                runCatching {
+                    wireJson.parseToJsonElement(frame.readText()) as JsonObject
+                }.getOrNull()
+            val type = message?.get("type")?.toString()?.trim('"')
+            when {
+                type == "PING" -> {
+                    sendFrame("PONG", buildJsonObject {})
+                }
+
+                // The lobby owns everything else it recognises.
+                // It answers the client itself, because most of
+                // its replies go to OTHER connections too.
+                type != null && session?.handles(type) == true -> {
+                    session.handle(type, message)
+                }
+
+                else -> {
+                    sendFrame(
+                        "ERROR",
+                        buildJsonObject { put("errorCode", "UNKNOWN_TYPE") },
+                    )
+                }
+            }
         }
-
-        try {
-            sendFrame(
-                "HELLO",
-                buildJsonObject {
-                    put("connectionId", connectionId)
-                    // Safe identity only: who, not what they
-                    // may do. Authorisation is never a client claim.
-                    put("userId", principal.user.userId.toString())
-                    put("displayName", principal.user.displayName)
-                },
-            )
-
-            // Presence begins once the client has been greeted, so
-            // a joining announcement never arrives before the
-            // connection knows who it is.
-            val session =
-                lobby?.open(connectionId, principal.user, outgoing) { waiting, oldest ->
-                    fellBehind("lobby connection $connectionId", waiting, oldest)
-                }
-
-            while (true) {
-                // The timeout IS the revalidation clock: a quiet
-                // connection is re-checked on schedule rather than
-                // only when the client happens to say something.
-                // Three outcomes, and conflating two of them was a
-                // bug: null means the revalidation timeout fired,
-                // a CLOSED result means the peer has gone, and
-                // anything else is a frame.
-                //
-                // A close must never be read as null: the loop would treat
-                // a dead connection as a quiet one, spin at once, ask for
-                // the session again on every pass and never reach its own
-                // cleanup, and the player's departure would never be
-                // announced.
-                val received =
-                    withTimeoutOrNull(REVALIDATE_SECONDS * 1000) {
-                        incoming.receiveCatching()
-                    }
-                if (received != null && received.isClosed) break
-
-                val frame = received?.getOrNull()
-
-                if (!stillAuthorised(sessions, token, principal.sessionId)) {
-                    // The session has ended: say so, then close.
-                    sendFrame("SESSION_ENDED", buildJsonObject { put("reason", "revoked") })
-                    close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "session ended"))
-                    return@webSocket
-                }
-
-                if (frame == null) continue // the revalidation tick
-                if (frame !is Frame.Text) continue
-
-                val message =
-                    runCatching {
-                        wireJson.parseToJsonElement(frame.readText()) as JsonObject
-                    }.getOrNull()
-                val type = message?.get("type")?.toString()?.trim('"')
-                when {
-                    type == "PING" -> {
-                        sendFrame("PONG", buildJsonObject {})
-                    }
-
-                    // The lobby owns everything else it recognises.
-                    // It answers the client itself, because most of
-                    // its replies go to OTHER connections too.
-                    type != null && session?.handles(type) == true -> {
-                        session.handle(type, message)
-                    }
-
-                    else -> {
-                        sendFrame(
-                            "ERROR",
-                            buildJsonObject { put("errorCode", "UNKNOWN_TYPE") },
-                        )
-                    }
-                }
-            }
-        } catch (expected: TimeoutCancellationException) {
-            // The loop's own timeout escaping is not an error.
-            call.application.log.debug("authenticated ws timeout", expected)
-        } finally {
-            // Presence must end even when the connection died badly:
-            // a user who appears online forever is worse than one
-            // who flickers, because somebody will try to invite
-            // them.
-            lobby?.close(connectionId, principal.user)
-            LogContext.withFields(LogContext.CONNECTION_ID to connectionId) {
-                call.application.log.info("authenticated ws close")
-            }
+    } catch (expected: TimeoutCancellationException) {
+        // The loop's own timeout escaping is not an error.
+        call.application.log.debug("authenticated ws timeout", expected)
+    } finally {
+        // Presence must end even when the connection died badly:
+        // a user who appears online forever is worse than one
+        // who flickers, because somebody will try to invite
+        // them.
+        lobby?.close(connectionId, principal.user)
+        LogContext.withFields(LogContext.CONNECTION_ID to connectionId) {
+            call.application.log.info("authenticated ws close")
         }
     }
 }

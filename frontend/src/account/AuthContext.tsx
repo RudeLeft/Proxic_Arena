@@ -24,6 +24,7 @@ import {
 import { forgetAvatars } from "../ui/knownAvatars";
 import { forgetKept } from "../early/kept";
 import { clearLog } from "../report/reportLog";
+import { searchIsOf } from "../base/keptSearchKey";
 import { endEarly, startEarly, whoAnswered } from "../early/early";
 import { primedFetch } from "../early/firstReads";
 
@@ -60,7 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // signing in here never sends them.
   const logOf = useRef<string | null>(null);
   useEffect(() => {
-    if (state.status === "authenticated") logOf.current = state.user.userId;
+    if (state.status !== "authenticated") return;
+    logOf.current = state.user.userId;
+    searchIsOf(state.user.userId);
   }, [state]);
 
   useEffect(() => {
@@ -122,13 +125,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return await logoutEverywhere();
   }, []);
 
-  const sessionExpired = useCallback(() => {
+  /** Signed out by the server: elsewhere in this browser, or because the session ended. */
+  const gone = useCallback((reason?: "expired") => {
     forgetAvatars();
     // The pages' kept data goes with the person.
     forgetKept();
+    clearLog();
     endEarly();
-    setState({ status: "anonymous", reason: "expired" });
+    setState({ status: "anonymous", ...(reason ? { reason } : {}) });
   }, []);
+  const sessionExpired = useCallback(() => gone("expired"), [gone]);
 
   // An API said 401. Asked once more before
   // anybody is sent away -- "who am I" is the one answer that settles it (a
@@ -138,28 +144,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // page was open: the role is read again, and Admin goes from the header and
   // the page at once (AdminOnly.tsx). Nobody else's 403 asks anything.
   const role = state.status === "authenticated" ? state.user.role : null;
+  const userId = state.status === "authenticated" ? state.user.userId : null;
   useEffect(() => {
     if (role === null) return undefined;
     let asking = false;
-    let gone = false;
+    let left = false;
     const stop = onRefused((status) => {
       if (asking || (status === 403 && role !== "ADMIN")) return;
       asking = true;
       void fetchAuthState().then((now) => {
         asking = false;
-        if (gone) return;
-        if (now.status === "anonymous" && now.reason === "expired") sessionExpired();
-        if (now.status === "authenticated" && now.user.role !== role) {
+        if (left) return;
+        if (now.status === "anonymous" && !now.unanswered) gone(now.reason);
+        if (now.status !== "authenticated") return;
+        // Another tab signed somebody else in: nothing of the first player's stays.
+        if (now.user.userId !== userId) {
+          gone();
+          signedIn(now.user);
+        } else if (now.user.role !== role) {
           forgetKept((key) => key.startsWith("admin/"));
           setState(now);
         }
       });
     });
     return () => {
-      gone = true;
+      left = true;
       stop();
     };
-  }, [role, sessionExpired]);
+  }, [role, userId, gone, signedIn]);
 
   const setUser = useCallback((user: AuthUser) => {
     setState({ status: "authenticated", user });

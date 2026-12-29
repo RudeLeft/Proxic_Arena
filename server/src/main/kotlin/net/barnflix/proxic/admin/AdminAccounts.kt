@@ -5,6 +5,7 @@ import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.LastSeen
 import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.endedWith
 import net.barnflix.proxic.auth.links.endInvitesFrom
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
@@ -141,7 +142,7 @@ class AdminAccounts(
                 }
                 // With the change, never after it: a disabled account has no session left.
                 if (status == AccountStatus.DISABLED) {
-                    revoked = revokeAllFor(connection, userId)
+                    revoked = endedWith(connection, userId)
                     endInvitesFrom(connection, userId)
                 }
             }

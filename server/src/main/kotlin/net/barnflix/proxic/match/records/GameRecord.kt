@@ -116,6 +116,8 @@ class GameRecord private constructor(
     fun note(noteJson: String) = write("note", noteJson)
 
     private val refusals = AtomicInteger()
+    private var kept = 0L
+    private var full = false
 
     /**
      * An answer the server refused, which the worker never saw. The first
@@ -150,8 +152,13 @@ class GameRecord private constructor(
     ) {
         val out = writer ?: return
         val ms = (System.nanoTime() - started) / NANOS_PER_MILLI
+        if (full) return
+        kept += json.length
+        full = kept > MOST_KEPT
+        // Its last line says that there is no more, not that nothing more happened.
+        val said = if (full) "{\"recordFull\":true}" else json
         runCatching {
-            out.write("{\"ms\":$ms,\"from\":\"$from\",\"frame\":$json}\n")
+            out.write("{\"ms\":$ms,\"from\":\"$from\",\"frame\":$said}\n")
             out.flush()
         }
     }
@@ -159,6 +166,9 @@ class GameRecord private constructor(
     companion object {
         private const val NANOS_PER_MILLI = 1_000_000L
         private const val REFUSALS_KEPT = 500
+
+        /** Before it is zipped: many times the longest real game. */
+        private const val MOST_KEPT = 2_000_000_000L
         private const val ACTION_ID_KEPT = 200
 
         /** A record for this match, or one that writes nothing if the file cannot be made. */

@@ -447,13 +447,14 @@ final class CardCosts {
      * which three cards.
      */
     public PaymentDecision visit(forge.game.cost.CostForage cost) {
-        forge.game.card.CardCollection food = forge.game.card.CardLists.filter(
+        // Less what another part of this cost already takes.
+        forge.game.card.CardCollection food = decision.free(forge.game.card.CardLists.filter(
                 player.getCardsIn(forge.game.zone.ZoneType.Battlefield),
                 forge.game.card.CardPredicates.isType("Food"),
-                forge.game.card.CardPredicates.canBeSacrificedBy(ability, decision.isEffect()));
-        forge.game.card.CardCollection grave = forge.game.card.CardLists.filter(
+                forge.game.card.CardPredicates.canBeSacrificedBy(ability, decision.isEffect())));
+        forge.game.card.CardCollection grave = decision.free(forge.game.card.CardLists.filter(
                 player.getCardsIn(forge.game.zone.ZoneType.Graveyard),
-                forge.game.card.CardPredicates.canExiledBy(ability, decision.isEffect()));
+                forge.game.card.CardPredicates.canExiledBy(ability, decision.isEffect())));
         if (!food.isEmpty() && decision.choice("forage", () -> decision.confirm("Forage by sacrificing a Food? (Or pass to exile"
                 + " 3 cards from your graveyard.)"))) {
             Card one = decision.counterCosts.pickOne(food, "CostForage", "Forage: sacrifice a Food.");

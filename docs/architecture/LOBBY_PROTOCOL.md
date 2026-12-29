@@ -161,8 +161,8 @@ Every frame the server sends is an envelope:
 | `INVITE_WITHDRAW` | — | host only; the player is told |
 | `JOIN_ASK` | `roomId` | ask for an open seat nobody holds; not while in a room |
 | `JOIN_CANCEL` | — | take your request back; the host is told |
-| `JOIN_ACCEPT` | — | host only: the request becomes a seat |
-| `JOIN_DECLINE` | — | host only; the asker is told |
+| `JOIN_ACCEPT` | `userId`: who asked | host only: the request becomes a seat; `INVITATION_GONE` when that player is no longer asking |
+| `JOIN_DECLINE` | `userId`: who asked | host only; the asker is told |
 | `CHAT` | `text`, `scope?` | ≤ 500 characters, rate limited; kept |
 | `ACTIVITY` | `away` | this tab went idle (5 minutes, or hidden that long) or came back; sent only on a change |
 | `REACT` | `lineId`, `emoji`, `on`, `scope?` | one of 👍 ❤️ 😂 😮 😢 🔥; same rate limit as `CHAT`; kept with its line. On a line that is gone, deleted or not yours to see, nothing happens |
@@ -171,7 +171,7 @@ Every frame the server sends is an envelope:
 
 Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 
-The rate limit is 5 at once, then one more every 2 seconds (`ChatLimiter`); over it is `TOO_FAST`.
+The rate limit is 5 at once, then one more every 2 seconds (`PlayerLimit`); over it is `TOO_FAST`.
 
 ### Server → client
 

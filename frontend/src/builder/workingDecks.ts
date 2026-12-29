@@ -3,6 +3,7 @@
 // UI-free, like decks.ts. A working deck is kept on the server and saved
 // whole; Put in Deck Depot runs the import's own checks there.
 
+import { pathPart } from "../base/pathPart";
 import { apiFetch } from "../account/auth";
 import { counted } from "../base/words";
 
@@ -123,7 +124,7 @@ export async function getWorkingDeck(
   fetchFn: typeof fetch = fetch,
 ): Promise<WorkingDeck | "gone" | null> {
   try {
-    const response = await apiFetch(`/api/working-decks/${id}`, {}, fetchFn);
+    const response = await apiFetch(`/api/working-decks/${pathPart(id)}`, {}, fetchFn);
     if (response.status === 404) return "gone";
     return response.ok ? await body<WorkingDeck>(response) : null;
   } catch {
@@ -136,7 +137,7 @@ export const newWorkingDeck = (fetchFn: typeof fetch = fetch) =>
 
 /** Make a Copy: the new working deck. */
 export const copyWorkingDeck = (id: string, fetchFn: typeof fetch = fetch) =>
-  answerOf<WorkingDeck>(`/api/working-decks/${id}/copy`, { method: "POST" }, fetchFn);
+  answerOf<WorkingDeck>(`/api/working-decks/${pathPart(id)}/copy`, { method: "POST" }, fetchFn);
 
 /** The open tabs, in order. A failure costs only the next visit's tabs. */
 export async function saveTabs(decks: string[], fetchFn: typeof fetch = fetch): Promise<void> {
@@ -144,7 +145,7 @@ export async function saveTabs(decks: string[], fetchFn: typeof fetch = fetch): 
 }
 
 export const deleteWorkingDeck = (id: string, fetchFn: typeof fetch = fetch) =>
-  done(`/api/working-decks/${id}`, { method: "DELETE" }, fetchFn);
+  done(`/api/working-decks/${pathPart(id)}`, { method: "DELETE" }, fetchFn);
 
 /** Save the whole list. [keepalive] for the save made as the page goes. */
 export async function saveLines(
@@ -156,7 +157,7 @@ export async function saveLines(
 ): Promise<SaveOutcome> {
   try {
     const response = await apiFetch(
-      `/api/working-decks/${id}/lines`,
+      `/api/working-decks/${pathPart(id)}/lines`,
       { ...asJson("PUT", { revision, lines }), keepalive },
       fetchFn,
     );
@@ -179,7 +180,7 @@ export async function renameWorkingDeck(
 ): Promise<NameOutcome> {
   try {
     const response = await apiFetch(
-      `/api/working-decks/${id}/name`,
+      `/api/working-decks/${pathPart(id)}/name`,
       asJson("PUT", { displayName }),
       fetchFn,
     );
@@ -207,7 +208,7 @@ export async function putInDepot(
 ): Promise<PutOutcome> {
   try {
     const response = await apiFetch(
-      `/api/working-decks/${id}/put`,
+      `/api/working-decks/${pathPart(id)}/put`,
       asJson("POST", { update, displayName }),
       fetchFn,
     );
@@ -242,7 +243,7 @@ export async function editDepotDeck(
   deckId: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<string | null> {
-  const path = `/api/decks/${deckId}/edit`;
+  const path = `/api/decks/${pathPart(deckId)}/edit`;
   const answer = await answerOf<{ workingDeckId: string }>(path, { method: "POST" }, fetchFn);
   return answer?.workingDeckId ?? null;
 }
@@ -323,11 +324,11 @@ export const checkDeck = (
 
 /** The format a deck is built for; null for any. */
 export const saveFormat = (id: string, format: string | null, fetchFn: typeof fetch = fetch) =>
-  done(`/api/working-decks/${id}/format`, asJson("PUT", { format }), fetchFn);
+  done(`/api/working-decks/${pathPart(id)}/format`, asJson("PUT", { format }), fetchFn);
 
 /** The picture of a token the deck brings: a line naming it and its printing. */
 export const saveToken = (id: string, token: WorkingLine, fetchFn: typeof fetch = fetch) =>
-  done(`/api/working-decks/${id}/token`, asJson("PUT", token), fetchFn);
+  done(`/api/working-decks/${pathPart(id)}/token`, asJson("PUT", token), fetchFn);
 
 /** Everything the card list keeps of a card, by its columns. */
 export type CardDetails = Record<string, unknown>;

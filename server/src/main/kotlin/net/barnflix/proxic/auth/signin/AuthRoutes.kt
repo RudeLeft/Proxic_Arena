@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.LoginResult
+import net.barnflix.proxic.auth.accounts.PasswordCheck
 import net.barnflix.proxic.auth.accounts.SignInNames
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.accounts.accountRoutes
@@ -130,6 +131,8 @@ fun Route.authRoutes(
 
             // No address is longer: anything past it only fills the log and the counts.
             val email = SignInNames.normalize(body.email).take(Emails.MAX)
+            // Something else typed there may be their password: it is written down nowhere.
+            val named = email.takeIf { Emails.normalize(it) != null } ?: "(not an email)"
             val source = call.clientSource()
             throttle.begin(source, email)?.let { seconds ->
                 // A throttled attempt is its own event: it says somebody is
@@ -138,9 +141,9 @@ fun Route.authRoutes(
                     call.application.log.authEvent(
                         AuthEvent.LOGIN_THROTTLED,
                         AuthResult.REFUSED,
-                        account = email,
+                        account = named,
                     )
-                    signIns?.record(SignInKind.THROTTLED, email, source)
+                    signIns?.record(SignInKind.THROTTLED, named, source)
                 }
                 return@post call.respondThrottled(seconds)
             }
@@ -171,9 +174,9 @@ fun Route.authRoutes(
                     call.application.log.authEvent(
                         AuthEvent.LOGIN_FAILURE,
                         AuthResult.FAILURE,
-                        account = email,
+                        account = named,
                     )
-                    signIns?.record(SignInKind.FAILED, email, source)
+                    signIns?.record(SignInKind.FAILED, named, source)
                     // One message, one status, every
                     // time. 401 and nothing that distinguishes an
                     // unknown user from a wrong password.
@@ -262,7 +265,7 @@ fun Route.authRoutes(
         // function past its complexity threshold: the answer to a
         // route table that has outgrown one function is a second
         // function, not a higher threshold.
-        accountRoutes(config, accounts, sessions, throttle, changes, resets)
+        accountRoutes(config, accounts, sessions, PasswordCheck(accounts, throttle, signIns), changes, resets)
     }
 }
 

@@ -58,9 +58,10 @@ jobs:
             echo "::notice title=Version Watch::$1"
             echo "### $1" >> "$GITHUB_STEP_SUMMARY"
           }
+          # Our own issues only: anybody can open one with the same title.
           # Once per new build, tag or version: an issue with this title, open
           # or closed, is enough (titles carry the new digest, tag or version).
-          gh issue list --state all --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/titles.txt"
+          gh issue list --app github-actions --state all --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/titles.txt"
           opened=0
           for t in "$RUNNER_TEMP"/found/*.title; do
             [ -e "$t" ] || continue

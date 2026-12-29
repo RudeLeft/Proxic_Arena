@@ -48,6 +48,8 @@ class FirstLooks internal constructor(
                 is PictureCopyStore.ToCopy -> found.work
             }
         if (work.faces.none { it.face == face }) return PictureCopy.LookResult.NoPicture
+        // Far more than any page shows; past it the page asks again later.
+        if (inFlight.size >= MOST_WAITING) return PictureCopy.LookResult.Failed
         val future =
             inFlight.computeIfAbsent(printingId) {
                 CompletableFuture
@@ -74,5 +76,6 @@ class FirstLooks internal constructor(
 
     private companion object {
         const val LOOK_MILLIS = 60_000L
+        const val MOST_WAITING = 1_000
     }
 }

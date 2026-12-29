@@ -91,7 +91,7 @@ class OldLinksTest {
         val (replaced, _) = resets.create(pat, owner, emailOf("Pat"))!!
         val (reset, _) = resets.create(pat, owner, emailOf("Pat"))!!
         assertIs<ResetResult.Done>(resets.redeem(reset, "a brand new passphrase"))
-        val change = changes.create(sam, "sam.new@example.com")
+        val change = changes.create(sam, "sam.new@example.com")!!
         assertIs<EmailConfirm.Done>(changes.confirm(change))
         AdminActionsRow.write(source, owner)
         assertEquals(listOf(2, 1, 2), LINKS.map(::count))

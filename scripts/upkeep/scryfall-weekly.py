@@ -222,7 +222,9 @@ def report(gained, run_url=""):
 
 def file_issue(gained, body, gh):
     """Open, update or close the one issue. `gh(args) -> stdout`. Returns what was done."""
-    found = gh(["issue", "list", "--state", "open", "--search", f'"{ISSUE_TITLE}" in:title', "--json", "number,title"])
+    # Only our own: anybody can open an issue with this title.
+    found = gh(["issue", "list", "--app", "github-actions", "--state", "open",
+                "--search", f'"{ISSUE_TITLE}" in:title', "--json", "number,title"])
     numbers = [item["number"] for item in json.loads(found or "[]") if item.get("title") == ISSUE_TITLE]
     if numbers and gained:
         gh(["issue", "edit", str(numbers[0]), "--body", body])

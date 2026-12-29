@@ -206,7 +206,8 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         invitationGone: quiet
           ? state.invitationGone
           : [
-              ...state.invitationGone,
+              // The last few: the notices above it are gone in seconds.
+              ...state.invitationGone.slice(-9),
               { fromDisplayName: asFilled(other?.["displayName"]), reason },
             ],
       };

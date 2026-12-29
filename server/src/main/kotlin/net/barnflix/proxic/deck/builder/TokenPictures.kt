@@ -34,7 +34,9 @@ class TokenPictures(
                 .prepareStatement(
                     """
                     INSERT INTO working_deck_token (working_deck_id, token_name, set_code, collector_number)
-                    SELECT working_deck_id, ?, ?, ? FROM working_deck WHERE working_deck_id = ? AND owner_user_id = ?
+                    SELECT working_deck_id, ?, ?, ? FROM working_deck d WHERE working_deck_id = ? AND owner_user_id = ?
+                       AND (SELECT count(*) FILTER (WHERE lower(token_name) <> lower(?)) FROM working_deck_token t
+                             WHERE t.working_deck_id = d.working_deck_id) < ${WorkingDecks.MAX_LINES}
                     ON CONFLICT (working_deck_id, lower(token_name))
                       DO UPDATE SET set_code = excluded.set_code, collector_number = excluded.collector_number
                     """.trimIndent(),
@@ -44,6 +46,7 @@ class TokenPictures(
                     s.setString(3, pick.collectorNumber)
                     s.setObject(4, id)
                     s.setObject(5, owner)
+                    s.setString(6, pick.cardName)
                     s.executeUpdate() == 1
                 }
         }

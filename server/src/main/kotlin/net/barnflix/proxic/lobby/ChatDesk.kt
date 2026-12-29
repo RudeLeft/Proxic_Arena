@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
@@ -33,7 +34,7 @@ class ChatDesk(
     private val hub: LobbyHub,
     private val store: ChatStore,
     private val tables: GameTables,
-    private val limiter: ChatLimiter,
+    private val limiter: PlayerLimit,
     /** A lobby line from a room's member keeps the room open: true when its clock moved. */
     private val chatted: (UUID) -> Boolean = { false },
     /** ...and then the room list goes out again. */

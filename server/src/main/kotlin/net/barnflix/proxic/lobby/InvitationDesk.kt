@@ -54,11 +54,6 @@ class InvitationDesk(
         changed()
     }
 
-    suspend fun endAll(
-        ended: List<Invitation>,
-        reason: InvitationEnd,
-    ) = ended.forEach { end(it, reason) }
-
     /**
      * A reload must show what was already asked, both ways: the host's
      * "Invited" button and the player's Accept are state the server
@@ -170,7 +165,7 @@ class InvitationDesk(
         roomChanged: suspend (Room) -> Unit,
     ) {
         val invitation =
-            invitations.consume(user.userId, roomId)
+            invitations.answering(user.userId, roomId)
                 ?: return reply(errorMessage("INVITATION_GONE", "That invitation is no longer open."))
         seat(invitation, reply, roomChanged)
     }
@@ -221,64 +216,71 @@ class InvitationDesk(
         }
     }
 
-    /** The host says yes to the request: it becomes a seat, as an accepted invitation does. */
+    /** The host says yes to [playerId]'s request: it becomes a seat, as an accepted invitation does. */
     suspend fun admit(
         host: User,
+        playerId: UUID?,
         reply: suspend (JsonObject) -> Unit,
         roomChanged: suspend (Room) -> Unit,
     ) {
-        val held = invitations.outgoingFrom(host.userId)?.takeIf { it.asked }
+        // The player the host saw, never whoever is asking by the time the answer arrives.
+        val held = invitations.outgoingFrom(host.userId)?.takeIf { it.asked && it.toUserId == playerId }
         val request =
-            held?.let { invitations.consume(it.toUserId, it.roomId, asked = true) }
+            held?.let { invitations.answering(it.toUserId, it.roomId, asked = true) }
                 ?: return reply(errorMessage("INVITATION_GONE", "That request is no longer open."))
         seat(request, reply, roomChanged)
     }
 
-    /**
-     * Somebody ends a held seat without taking it. [asHost] is who is
-     * acting, [asked] which kind they mean. The side that began it
-     * taking it back is WITHDRAWN; the other side saying no is DECLINED
-     * -- the host declining a request, the player an invitation.
-     */
-    suspend fun drop(
-        user: User,
-        asHost: Boolean,
-        asked: Boolean,
+    /** The host takes back their invitation, or says no to the request [askedBy] made. */
+    suspend fun withdraw(
+        host: User,
+        askedBy: UUID? = null,
     ) {
-        val ended =
-            if (asHost) invitations.withdraw(user.userId, asked) else invitations.decline(user.userId, asked)
-        ended?.let { end(it, if (asHost != asked) InvitationEnd.WITHDRAWN else InvitationEnd.DECLINED) }
+        val ended = invitations.withdraw(host.userId, askedBy) ?: return
+        end(ended, if (askedBy == null) InvitationEnd.WITHDRAWN else InvitationEnd.DECLINED)
     }
 
-    /** A consumed invitation or request becomes the player's seat. */
+    /** The player says no to an invitation, or takes back the request they made ([asked]). */
+    suspend fun decline(
+        player: User,
+        asked: Boolean,
+    ) {
+        val ended = invitations.decline(player.userId, asked) ?: return
+        end(ended, if (asked) InvitationEnd.WITHDRAWN else InvitationEnd.DECLINED)
+    }
+
+    /** An invitation or request being answered becomes the player's seat. */
     private suspend fun seat(
         held: Invitation,
         reply: suspend (JsonObject) -> Unit,
         roomChanged: suspend (Room) -> Unit,
     ) {
-        when (val result = rooms.join(held.roomId, held.toUserId)) {
+        val result =
+            try {
+                rooms.join(held.roomId, held.toUserId)
+            } catch (e: Exception) {
+                invitations.answered(held, seated = false)
+                throw e
+            }
+        // Refused is not anybody's answer: it waits again, unless one of them ended it meanwhile.
+        val stands = invitations.answered(held, seated = result is RoomResult.Ok)
+        when (result) {
             is RoomResult.Refused -> {
-                // Not anybody's answer: put it back, so neither side loses
-                // it to a refusal neither of them chose. If it cannot go
-                // back -- the host sent another meanwhile, or somebody
-                // else invited the player -- both sides are told it ended,
-                // rather than it vanishing (2026-10-24 review).
-                val back = invitations.offerIn(rooms, held.fromUserId, held.roomId, held.toUserId, held.asked)
-                when (back) {
-                    null -> end(held, InvitationEnd.ROOM_CLOSED)
-                    is OfferResult.Sent -> Unit
-                    else -> end(held, InvitationEnd.WITHDRAWN)
-                }
                 reply(errorMessage(result.error))
             }
 
             is RoomResult.Ok -> {
-                end(held, InvitationEnd.ACCEPTED)
+                if (stands) end(held, InvitationEnd.ACCEPTED)
                 roomChanged(result.room)
             }
         }
     }
 }
+
+internal suspend fun InvitationDesk.endAll(
+    ended: List<Invitation>,
+    reason: InvitationEnd,
+) = ended.forEach { end(it, reason) }
 
 /**
  * Holds the seat, or null when the room closed meanwhile: what a closing

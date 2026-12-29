@@ -47,6 +47,7 @@ private val NEVER_COMPRESSED =
     listOf(
         "/api/auth",
         "/api/admin/email",
+        "/api/admin/sign-ins", // What strangers typed beside what players did
         "/api/cards/search",
         "/api/health",
         "/ws",

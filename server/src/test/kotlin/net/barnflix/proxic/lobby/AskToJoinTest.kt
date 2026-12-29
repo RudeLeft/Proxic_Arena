@@ -216,11 +216,11 @@ class AskToJoinTest {
             // The key rule: a player cannot accept their own request, either way in.
             pat.say("""{"type":"INVITE_ACCEPT","roomId":"$roomId"}""")
             assertEquals("INVITATION_GONE", assertNotNull(pat.await("ERROR")).text("errorCode"))
-            pat.say("""{"type":"JOIN_ACCEPT"}""")
+            pat.say("""{"type":"JOIN_ACCEPT","userId":"${userId("Pat")}"}""")
             assertEquals("INVITATION_GONE", assertNotNull(pat.await("ERROR")).text("errorCode"))
 
             // The host says yes: Pat is seated, and both are told it ended as ACCEPTED.
-            host.say("""{"type":"JOIN_ACCEPT"}""")
+            host.say("""{"type":"JOIN_ACCEPT","userId":"${userId("Pat")}"}""")
             val seated = assertNotNull(pat.await("ROOM"))
             assertEquals(2, seated["room"]!!.jsonObject["members"]!!.jsonArray.size)
             val ended = assertNotNull(host.await("INVITATION_ENDED"))
@@ -236,7 +236,7 @@ class AskToJoinTest {
             // Declined: Pat is told, and the seat is free again on the list.
             pat.say("""{"type":"JOIN_ASK","roomId":"$roomId"}""")
             host.await("JOIN_ASKED")
-            host.say("""{"type":"JOIN_DECLINE"}""")
+            host.say("""{"type":"JOIN_DECLINE","userId":"${userId("Pat")}"}""")
             val declined = assertNotNull(pat.await("INVITATION_ENDED"))
             assertEquals(
                 listOf("DECLINED", "FROM_YOU", "true"),
@@ -262,13 +262,37 @@ class AskToJoinTest {
             assertNotNull(host.await("ROOMS") { heldIn(it, roomId) == null })
         }
 
+    @Test
+    fun `an answer meant for one player is never given to the next who asks`() =
+        withThree { roomId, host, pat, sam ->
+            pat.say("""{"type":"JOIN_ASK","roomId":"$roomId"}""")
+            host.await("JOIN_ASKED")
+            pat.say("""{"type":"JOIN_CANCEL"}""")
+            host.await("INVITATION_ENDED")
+            sam.say("""{"type":"JOIN_ASK","roomId":"$roomId"}""")
+            assertEquals("Sam", assertNotNull(host.await("JOIN_ASKED"))["from"]!!.jsonObject.text("displayName"))
+
+            // The host pressed both on Pat's request, just as Sam's took its place.
+            host.say("""{"type":"JOIN_DECLINE","userId":"${userId("Pat")}"}""")
+            host.say("""{"type":"JOIN_ACCEPT","userId":"${userId("Pat")}"}""")
+            assertEquals("INVITATION_GONE", assertNotNull(host.await("ERROR")).text("errorCode"))
+
+            host.say("""{"type":"JOIN_ACCEPT","userId":"${userId("Sam")}"}""")
+            assertEquals(
+                2,
+                assertNotNull(sam.await("ROOM"))["room"]!!
+                    .jsonObject["members"]!!
+                    .jsonArray.size,
+            )
+        }
+
     /** The other player hears the deck check begin, and end. */
     @Test
     fun `pressing Start tells the other player the decks are being checked, and when the check stops`() =
         withThree { roomId, host, pat, _ ->
             pat.say("""{"type":"JOIN_ASK","roomId":"$roomId"}""")
             host.await("JOIN_ASKED")
-            host.say("""{"type":"JOIN_ACCEPT"}""")
+            host.say("""{"type":"JOIN_ACCEPT","userId":"${userId("Pat")}"}""")
             assertNotNull(pat.await("ROOM"))
 
             // Nobody has chosen a deck, so the check ends without a match.

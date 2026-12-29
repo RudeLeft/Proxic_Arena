@@ -231,7 +231,8 @@ final class CounterCosts {
             forge.game.card.CounterType kind = kinds.size() == 1 ? kinds.get(0)
                     : decision.choice("remove which counter from " + card.getName(),
                             () -> card.getController().getController().chooseCounterType(kinds, ability,
-                                    "Which kind of counter do you remove from " + card.getName() + "?", null));
+                                    "Which kind of counter do you remove from " + card.getName() + "?", null),
+                            kinds::contains);
             if (kind == null) {
                 return null;
             }
@@ -276,52 +277,42 @@ final class CounterCosts {
     private forge.game.GameEntityCounterTable counterTable(
             Card card, forge.game.card.CounterType type, int toRemove) {
         final forge.game.GameEntityCounterTable table = new forge.game.GameEntityCounterTable();
-        if (type != null) {
-            table.put(null, card, type, toRemove);
+        com.google.common.collect.Multiset<forge.game.card.CounterType> kinds = removable(table, card, type);
+        if (kinds.size() < toRemove) {
+            // Gone since the cost was chosen: not payable, never paid in part.
             return table;
         }
-
-        com.google.common.collect.Multiset<forge.game.card.CounterType> kinds =
-                table.filterToRemove(card);
-        for (forge.game.card.CounterType kind
-                : com.google.common.collect.ImmutableList.copyOf(kinds.elementSet())) {
-            if (!card.canRemoveCounters(kind)) {
-                kinds.remove(kind);
-            }
-        }
-        if (kinds.isEmpty()) {
-            return table;
-        }
-        if (kinds.size() == 1) {
-            table.put(null, card, kinds.elementSet().iterator().next(), toRemove);
+        if (type != null || kinds.elementSet().size() == 1) {
+            table.put(null, card, type != null ? type : kinds.elementSet().iterator().next(), toRemove);
             return table;
         }
 
         forge.game.player.PlayerController controller = card.getController().getController();
-        while (toRemove > 0) {
+        int left = toRemove;
+        while (left > 0) {
             java.util.List<forge.game.card.CounterType> offered = new java.util.ArrayList<>(kinds.elementSet());
             forge.game.card.CounterType chosen = decision.choice("remove which counters from " + card.getName(),
                     () -> controller.chooseCounterType(
                             offered,
                             ability,
                             "Which kind of counter do you remove?",
-                            null));
+                            null),
+                    offered::contains);
             if (chosen == null) {
-                break;
+                return new forge.game.GameEntityCounterTable();
             }
-            int max = Math.min(toRemove, kinds.count(chosen));
+            int max = Math.min(left, kinds.count(chosen));
             int min = Math.max(1, max - kinds.size());
             int chosenAmount = decision.choice("remove how many counters", () ->
                     controller.chooseNumber(
                             ability,
                             // "How many charge counters do you remove?"
                             "How many " + PlainWords.counterName(chosen.getName()) + " counters do you remove?",
-                            min, max, null));
-            if (chosenAmount > 0) {
-                table.put(null, card, chosen, chosenAmount);
-                kinds = table.filterToRemove(card);
-            }
-            toRemove -= chosenAmount;
+                            min, max, null),
+                    amount -> amount != null && amount >= min && amount <= max);
+            table.put(null, card, chosen, chosenAmount);
+            left -= chosenAmount;
+            kinds = removable(table, card, null);
         }
         return table;
     }

@@ -59,6 +59,9 @@ final class Divisions {
         return finishDivision(ability);
     }
 
+    /** The most one question offers: an endless combo's damage would be a list of millions. */
+    private static final int MOST_OFFERED = 1_000;
+
     /**
      * How much of a divided amount goes to `target` -- Forge's own
      * question (InputSelectTargets' "Select how much damage to deal
@@ -83,7 +86,7 @@ final class Divisions {
         };
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         com.google.gson.JsonArray values = new com.google.gson.JsonArray();
-        for (int amount = 1; amount <= most; amount++) {
+        for (int amount = 1; amount <= Math.min(most, MOST_OFFERED); amount++) {
             labels.put("divide:" + amount, String.valueOf(amount));
             values.add(amount);
         }
@@ -159,7 +162,7 @@ final class Divisions {
             String who = entity instanceof forge.game.card.Card card
                     ? CardNames.nameFor(card, player.getView()) : String.valueOf(entity);
             List<String> amounts = new java.util.ArrayList<>();
-            for (int amount = 0; amount <= most; amount++) {
+            for (int amount = 0; amount <= Math.min(most, MOST_OFFERED); amount++) {
                 amounts.add(String.valueOf(amount));
             }
             // "Harm's Way prevents 2 damage. How much goes to Bob? (2 left; it would take 3.)"

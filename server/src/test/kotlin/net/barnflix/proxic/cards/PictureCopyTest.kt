@@ -1,12 +1,19 @@
 package net.barnflix.proxic.cards
 
 import com.sun.net.httpserver.HttpServer
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Principal
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.signin.SIGNED_IN
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.web.RawServer
@@ -479,6 +486,12 @@ class PictureCopyTest {
                 routing {
                     route("/api") {
                         onSlowThreads()
+                        // Each look another player's: one player's own wait for each other.
+                        intercept(ApplicationCallPipeline.Plugins) {
+                            val user =
+                                User(UUID.randomUUID(), "pat@example.test", "Pat", Role.PLAYER, AccountStatus.ACTIVE)
+                            call.attributes.put(SIGNED_IN, Principal(user, UUID.randomUUID()))
+                        }
                         cardPictureRoutes(job)
                         get("/other") { call.respondText("here") }
                     }

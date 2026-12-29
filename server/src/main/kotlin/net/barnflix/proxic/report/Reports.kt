@@ -49,13 +49,14 @@ class Reports(
     ): Int {
         val valid = validated(submission)
         val sender = userId.toString()
-        limit.begin(SENDER, sender)?.let { throw ReportRefused(tooMany(it)) }
+        val refused = if (rows.unread(userId) >= UNREAD) WAITING else limit.begin(SENDER, sender)?.let(::tooMany)
+        refused?.let { throw ReportRefused(it) }
         val picture = valid.picture?.let(CleanPicture::of)
         // An idea carries its words, picture, page
         // and version, and nothing else -- whatever the page sent with it.
         val idea = valid.kind == "IDEA"
         val context =
-            if (idea) JsonObject(submission.context.filterKeys { it in IDEA_CONTEXT }) else submission.context
+            if (idea) JsonObject(valid.context.filterKeys { it in IDEA_CONTEXT }) else valid.context
         val matchId =
             submission.matchId
                 ?.takeUnless { idea }
@@ -93,7 +94,6 @@ class Reports(
             return number
         } catch (e: Exception) {
             dir.deleteRecursively()
-            limit.giveBack(SENDER, sender)
             log.warnCoded("RECORD_NOT_WRITTEN", "report #{} not saved", number, e)
             throw ReportRefused("Your report could not be saved. Try again.").also { it.initCause(e) }
         }
@@ -157,22 +157,40 @@ class Reports(
                 }
         }
 
-    fun detail(number: Int): ReportDetail? =
+    /**
+     * One report, as [viewer] may see it. While its game is still played, an
+     * administrator seated in it does not see the other player's screen or
+     * page. No viewer is every administrator at once: the email.
+     */
+    fun detail(
+        number: Int,
+        viewer: UUID? = null,
+    ): ReportDetail? =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
                     """
-                    SELECT r.*, u.display_name AS who, u.email AS who_email, m.status AS game_status FROM bug_report r
+                    SELECT r.*, u.display_name AS who, u.email AS who_email, m.status AS game_status,
+                           EXISTS (SELECT 1 FROM match_participant p JOIN app_user a ON a.user_id = p.user_id
+                                    WHERE p.match_id = r.match_id AND p.user_id <> r.user_id
+                                      AND a.role = 'ADMIN' AND p.user_id = COALESCE(?, p.user_id)) AS seated
+                      FROM bug_report r
                       JOIN app_user u ON u.user_id = r.user_id
                       LEFT JOIN match m ON m.match_id = r.match_id
                      WHERE r.number = ?
                     """.trimIndent(),
                 ).use { statement ->
-                    statement.setInt(1, number)
+                    statement.setObject(1, viewer, java.sql.Types.OTHER)
+                    statement.setInt(2, number)
                     statement.executeQuery().use { rows ->
                         if (!rows.next()) return null
                         // While the reported game is still being played, what shows both hands is nobody's to read.
-                        val open = if (rows.getString("game_status") in STILL_PLAYED) FILES - BOTH_HANDS else FILES
+                        val open =
+                            when {
+                                rows.getString("game_status") !in STILL_PLAYED -> FILES
+                                rows.getBoolean("seated") -> emptyList()
+                                else -> FILES - BOTH_HANDS
+                            }
                         ReportDetail(
                             number = number,
                             kind = rows.getString("kind"),
@@ -237,20 +255,19 @@ class Reports(
     fun file(
         number: Int,
         name: String,
-    ): File? =
-        File(folderOf(number), name)
-            .takeIf { name in FILES && it.isFile }
-            ?.takeIf { name !in BOTH_HANDS || detail(number)?.files.orEmpty().any { it.name == name } }
+        viewer: UUID? = null,
+    ): File? = File(folderOf(number), name).takeIf { detail(number, viewer)?.files.orEmpty().any { it.name == name } }
 
-    /** The report's stored screen (JPEG or PNG), or none. */
+    /** The report's stored screen (JPEG or PNG) for the email, or none. */
     fun picture(number: Int): File? = file(number, PICTURE_JPEG) ?: file(number, PICTURE)
 
     /** The zip: README.md first, the report as data, then every file it has. */
     fun zip(
         number: Int,
         out: OutputStream,
+        viewer: UUID? = null,
     ): Boolean {
-        val report = detail(number) ?: return false
+        val report = detail(number, viewer) ?: return false
         ZipOutputStream(out).use { zip ->
             fun put(
                 name: String,
@@ -269,6 +286,11 @@ class Reports(
 
     companion object {
         const val PER_HOUR = 20
+
+        /** One player's reports nobody has read yet: Admin lists the newest 200 of everybody's. */
+        const val UNREAD = 50
+        private const val WAITING =
+            "You have $UNREAD reports waiting to be read. Try again when an administrator has read some."
         private const val SENDER = "report"
 
         private fun tooMany(seconds: Long): String {

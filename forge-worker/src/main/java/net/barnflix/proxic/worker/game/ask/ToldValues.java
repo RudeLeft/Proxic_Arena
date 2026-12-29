@@ -89,7 +89,9 @@ public final class ToldValues {
         // A die roll, recorded once, by the roller's own
         // controller (Forge tells every player): the page tumbles a die.
         if (sa != null && sa.getApi() == forge.game.ability.ApiType.RollDice && realtimeTarget == player) {
-            java.util.regex.Matcher m = ROLLED.matcher(value == null ? "" : value.split("\\R", 2)[0]);
+            // Without the player's name, which may end in digits of its own.
+            java.util.regex.Matcher m = ROLLED.matcher(
+                    value == null ? "" : value.replace(player.getName(), "").split("\\R", 2)[0]);
             if (m.find()) {
                 java.util.List<Integer> results = new java.util.ArrayList<>();
                 for (String n : m.group(1).split(",\\s*")) {
@@ -224,5 +226,5 @@ public final class ToldValues {
     }
 
     /** Forge's "Alice rolled 4, 5" (lblPlayerRolledResult): the final results. */
-    private static final java.util.regex.Pattern ROLLED = java.util.regex.Pattern.compile("(\\d+(?:,\\s*\\d+)*)\\s*$");
+    private static final java.util.regex.Pattern ROLLED = java.util.regex.Pattern.compile("(?<!\\d)(\\d{1,9}(?:,\\s*\\d{1,9})*)\\s*$");
 }

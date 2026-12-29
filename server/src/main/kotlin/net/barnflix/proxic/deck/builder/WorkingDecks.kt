@@ -1,6 +1,7 @@
 package net.barnflix.proxic.deck.builder
 
 import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckNames
 import java.sql.Connection
 import java.util.Locale
@@ -187,6 +188,8 @@ class WorkingDecks(
     ): UUID? =
         dataSource.inTransaction { c ->
             DeckNames.lockOwner(c, owner)
+            // Asked again here: a share may have been taken back since the button was pressed.
+            if (!DeckAuthorization(dataSource).canUseDeck(c, owner, deckId)) return@inTransaction null
             val depot = depotDeck(c, deckId) ?: return@inTransaction null
             val name = DeckNames.nextFree(c, owner, depot.name)
             val head = WorkingHead(name, depot.icon, tokens = TokenPictures.ofDepot(c, deckId))

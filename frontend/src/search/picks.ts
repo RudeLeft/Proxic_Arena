@@ -3,6 +3,7 @@
 // pick's own words (the tags, and the advice when nothing fits), and the
 // search as it was left, kept in this browser. UI-free.
 
+import { SEARCH_KEY } from "../base/keptSearchKey";
 import type { HeadingFilters } from "./columns";
 import type { Sort } from "./protocol";
 import { DEFAULT_CRITERIA, type Criteria, type NumberField, type Vocabulary } from "./types";
@@ -71,7 +72,6 @@ export interface KeptSearch {
   filters: HeadingFilters;
 }
 
-const KEY = "proxic.deckBuilder.search";
 const EMPTY: KeptSearch = {
   criteria: DEFAULT_CRITERIA,
   searched: null,
@@ -91,7 +91,7 @@ const known = (kept: Partial<Criteria>): Criteria =>
 
 export function keptSearch(): KeptSearch {
   try {
-    const kept = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as KeptSearch | null;
+    const kept = JSON.parse(window.localStorage.getItem(SEARCH_KEY) ?? "null") as KeptSearch | null;
     if (!kept) return EMPTY;
     return {
       ...EMPTY,
@@ -107,7 +107,7 @@ export function keptSearch(): KeptSearch {
 
 export function keepSearch(search: KeptSearch) {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(search));
+    window.localStorage.setItem(SEARCH_KEY, JSON.stringify(search));
   } catch {
     // A private window: it lasts until the page closes.
   }

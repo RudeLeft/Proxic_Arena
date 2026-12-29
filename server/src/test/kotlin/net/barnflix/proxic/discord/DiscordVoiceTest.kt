@@ -194,6 +194,22 @@ class DiscordVoiceTest {
     }
 
     @Test
+    fun `after a restart, a channel two open rooms could own is left alone until neither is open`() {
+        val category = discord.channel(DiscordVoice.CATEGORY_NAME, DiscordRest.CATEGORY)
+        discord.channel(DiscordVoice.LOBBY_NAME, DiscordRest.VOICE)
+        val shared = discord.channel("Friday Night", DiscordRest.VOICE, category.id)
+        discord.join("300000000000000003", "pomgy", shared.id)
+        repeat(2) { rooms += TableRoom(UUID.randomUUID(), "Friday Night") }
+
+        val voice = voice()
+        voice.startGateway()
+        eventually("the live connection is up") { voice.gateway.live }
+        voice.stepNow()
+        assertTrue(discord.channels.containsKey(shared.id), "people may be talking in it")
+        assertEquals(shared.id, discord.voice["300000000000000003"])
+    }
+
+    @Test
     fun `a channel deleted while the bot was disconnected is made again when it reconnects`() {
         val voice = voice()
         voice.startGateway()
@@ -331,7 +347,7 @@ class DiscordVoiceTest {
     }
 
     @Test
-    fun `a face is served for somebody in voice, and nobody else`() {
+    fun `a face is served for somebody in the Lobby channel, and nobody else`() {
         val voice = voice()
         voice.startGateway()
         voice.stepNow()
@@ -340,6 +356,10 @@ class DiscordVoiceTest {
         val faces = VoiceFaces(voice)
         assertTrue(faces.of("300000000000000021")!!.contentEquals(StandInDiscord.PNG))
         assertNull(faces.of("300000000000000099"))
+        discord.join("300000000000000022", "Bix", discord.channel("Somewhere Else", DiscordRest.VOICE).id)
+        discord.join("300000000000000023", "Cam", lobbyId())
+        eventually("Cam in, after Bix") { voice.view.people.size == 2 }
+        assertNull(faces.of("300000000000000022"))
     }
 
     @Test

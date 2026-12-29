@@ -5,6 +5,7 @@ import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 import java.util.concurrent.Callable
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
 
@@ -110,8 +111,19 @@ class VoicePlayers internal constructor(
         discordId: String,
         roomId: UUID,
     ): MoveResult =
-        runCatching { thread.submit(Callable { moveNow(discordId, roomId) }).get(MOVE_WAIT_SECONDS, TimeUnit.SECONDS) }
-            .getOrDefault(MoveResult.FAILED)
+        if (!moving.add(discordId)) {
+            MoveResult.FAILED
+        } else {
+            val move = thread.submit(Callable { moveNow(discordId, roomId) })
+            runCatching { move.get(MOVE_WAIT_SECONDS, TimeUnit.SECONDS) }
+                // Given up on: not moved later, when they may have gone elsewhere.
+                .onFailure { move.cancel(false) }
+                .getOrDefault(MoveResult.FAILED)
+                .also { moving.remove(discordId) }
+        }
+
+    /** Whose move is under way: one at a time each. */
+    private val moving = ConcurrentHashMap.newKeySet<String>()
 
     /**
      * Q3 "A" — a linked player left their room: in its channel, to Lobby at once; anywhere else, untouched.

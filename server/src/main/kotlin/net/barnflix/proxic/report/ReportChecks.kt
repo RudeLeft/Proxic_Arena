@@ -3,6 +3,7 @@ package net.barnflix.proxic.report
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import net.barnflix.proxic.report.Reports.Companion.KINDS
 import net.barnflix.proxic.report.Reports.Companion.MAX_ANSWER
@@ -31,6 +32,7 @@ internal class ValidReport(
     val kind: String,
     val summary: String,
     val answers: JsonObject,
+    val context: JsonObject,
     val picture: ByteArray?,
     val log: String?,
 )
@@ -51,31 +53,51 @@ internal fun validated(submission: ReportSubmission): ValidReport {
     check(submission.context.toString().length <= MAX_CONTEXT, "Too much was sent with it.")
     val log = submission.browserLog?.takeIf { it.isNotBlank() }
     check(log == null || log.length <= MAX_LOG, "The page's log is too large to send.")
-    return ValidReport(kind, summary.take(SUMMARY), answers, submission.picture?.let(::pictureBytes), log)
+    val context = textOnly(submission.context)
+    return ValidReport(kind, summary.take(SUMMARY), answers, context, submission.picture?.let(::pictureBytes), log)
 }
+
+/** What the page knew, its text values only: anything else is not the form's. */
+private fun textOnly(context: JsonObject): JsonObject =
+    buildJsonObject {
+        for ((key, value) in context) {
+            val text = (value as? JsonPrimitive)?.contentOrNull ?: continue
+            put(key.kept(), JsonPrimitive(text.kept()))
+        }
+    }
+
+/** Without the one character the database can't keep. */
+private fun String.kept(): String = replace("\u0000", "")
 
 /** Strings (and lists of them) only, each bounded. */
 internal fun cleaned(answers: JsonObject): JsonObject {
     check(answers.size <= MAX_ANSWERS, "Too many answers.")
     return JsonObject(
-        answers.mapValues { (_, value) ->
-            when (value) {
-                is JsonPrimitive -> {
-                    JsonPrimitive((value.contentOrNull ?: "").take(MAX_ANSWER))
-                }
+        answers.entries.associate { (key, value) ->
+            key.kept() to
+                when (value) {
+                    is JsonPrimitive -> {
+                        JsonPrimitive((value.contentOrNull ?: "").kept().take(MAX_ANSWER))
+                    }
 
-                is JsonArray -> {
-                    JsonArray(
-                        value.take(MAX_ANSWERS).map {
-                            JsonPrimitive((it as? JsonPrimitive)?.contentOrNull.orEmpty().take(MAX_ANSWER))
-                        },
-                    )
-                }
+                    is JsonArray -> {
+                        JsonArray(
+                            value.take(MAX_ANSWERS).map {
+                                JsonPrimitive(
+                                    (it as? JsonPrimitive)
+                                        ?.contentOrNull
+                                        .orEmpty()
+                                        .kept()
+                                        .take(MAX_ANSWER),
+                                )
+                            },
+                        )
+                    }
 
-                else -> {
-                    throw ReportRefused("That answer is not one the form gives.")
+                    else -> {
+                        throw ReportRefused("That answer is not one the form gives.")
+                    }
                 }
-            }
         },
     )
 }

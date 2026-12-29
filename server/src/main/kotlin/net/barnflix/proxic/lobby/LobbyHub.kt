@@ -53,7 +53,7 @@ data class PresenceEntry(
  */
 class LobbyConnection(
     val connectionId: String,
-    val user: User,
+    user: User,
     outgoing: SendChannel<Frame>,
     behind: (waiting: Int, oldestMillis: Long) -> Unit = { _, _ -> },
 ) {
@@ -76,6 +76,15 @@ class LobbyConnection(
 
     /** The connection is gone: what is still queued is never sent. */
     fun stop() = queue.stop()
+
+    /** Whose it is, by the name they have now. */
+    @Volatile var user: User = user
+        private set
+
+    /** Their name is [name] from now on. */
+    fun renamed(name: String) {
+        if (name != user.displayName) user = user.copy(displayName = name)
+    }
 
     /** When this tab went idle, as its page reported; null while active. */
     @Volatile var awaySince: Instant? = null
@@ -167,6 +176,11 @@ class LobbyHub(
             first.user.displayName,
             awaySince = set.awaySince()?.toString(),
         )
+    }
+
+    /** Everybody here by the name they have now: a page may stay open for days after a change. */
+    fun named(everyone: List<PresenceEntry>) {
+        for (each in everyone) connections[each.userId]?.forEach { it.renamed(each.displayName) }
     }
 
     // --- sending ---------------------------------------------------------

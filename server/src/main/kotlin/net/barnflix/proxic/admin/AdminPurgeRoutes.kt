@@ -88,7 +88,8 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
             by.user.email,
             AdminAction.PURGE,
             request.scope,
-            "userId=${request.userId}; before=${request.before}; games=${done.games}; decks=${done.decks}; " +
+            "userId=${(scope as? PurgeScope.Player)?.userId}; before=${(scope as? PurgeScope.Before)?.at}; " +
+                "games=${done.games}; decks=${done.decks}; " +
                 "rooms=${done.rooms}; reports=${done.reports}; signIns=${done.signIns}",
         )
         desk.hall.invalidate()

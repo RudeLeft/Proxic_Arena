@@ -42,6 +42,12 @@ fun interface DeckAccessListener {
     suspend fun deckRenamed(deckId: UUID) = Unit
 
     /**
+     * The deck's cards were changed in place. Nobody's access changed, but
+     * a player who said they were ready said it of the deck as it was.
+     */
+    suspend fun deckChanged(deckId: UUID) = Unit
+
+    /**
      * What the Hall shows of this deck changed: its icon, or it
      * is gone (its games keep its name). Called AFTER the write, so a read
      * that follows sees it.

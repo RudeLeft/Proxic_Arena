@@ -55,8 +55,9 @@ jobs:
           fi
           title="Forge $new is out (we play $old)"
           if [ -n "$OLD$NEW" ]; then title="[test] $title"; fi
-          # Once per release: an issue with this title, open or closed, is enough.
-          if gh issue list --state all --limit 200 --json title --jq '.[].title' | grep -Fxq "$title"; then
+          # Once per release: an issue of ours with this title, open or closed, is
+          # enough. Anybody can open one, so theirs do not count.
+          if gh issue list --app github-actions --state all --limit 200 --json title --jq '.[].title' | grep -Fxq "$title"; then
             say "$title: already reported in an issue."
             echo "go=false" >> "$GITHUB_OUTPUT"
             exit 0

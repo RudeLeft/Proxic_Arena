@@ -25,7 +25,8 @@ export interface AuthUser {
 export type AuthState =
   | { status: "loading" }
   | { status: "authenticated"; user: AuthUser }
-  | { status: "anonymous"; reason?: "expired" };
+  /** `unanswered`: the server did not say so; it could not be asked. */
+  | { status: "anonymous"; reason?: "expired"; unanswered?: true };
 
 export interface LoginFailure {
   errorCode: string;
@@ -113,7 +114,8 @@ export async function fetchAuthState(fetchFn: typeof fetch = fetch): Promise<Aut
     // (AUTHENTICATION.md "Cookies"). Sign in then says why.
     if (response.status === 204 && csrfToken() !== null)
       return { status: "anonymous", reason: "expired" };
-    if (!response.ok || response.status === 204) return { status: "anonymous" };
+    if (response.status === 204) return { status: "anonymous" };
+    if (!response.ok) return { status: "anonymous", unanswered: true };
     const body = (await response.json()) as { authenticated: boolean; user?: AuthUser };
     if (!body.authenticated || !body.user) return { status: "anonymous" };
     learnAvatars([[body.user.userId, body.user.avatar]]);
@@ -122,7 +124,7 @@ export async function fetchAuthState(fetchFn: typeof fetch = fetch): Promise<Aut
     // The server being unreachable is not the same as being signed
     // out, but the page can do nothing either way, and claiming to
     // be signed in without a server would be worse.
-    return { status: "anonymous" };
+    return { status: "anonymous", unanswered: true };
   }
 }
 

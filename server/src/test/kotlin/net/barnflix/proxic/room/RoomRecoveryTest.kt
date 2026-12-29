@@ -211,6 +211,19 @@ class RoomRecoveryTest {
         assertTrue(watch().roomsHolding(insertDeck(userId("RudeLeft"))).isEmpty())
     }
 
+    /** Ready was said of the cards as they were. */
+    @Test
+    fun `a deck whose cards change stays selected, and its players say ready again`() {
+        val deckId = insertDeck(userId("RudeLeft"))
+        val room = readyRoom(deckId)
+
+        val after = watch().unreadyDeck(deckId).single()
+
+        assertTrue(after.members.none { it.ready })
+        assertTrue(after.members.all { it.selectedDeckId == deckId })
+        assertTrue(after.revision > room.revision, "a Start match already on its way is turned away")
+    }
+
     // --- A share is revoked -----------------------------------------
 
     /**

@@ -12,6 +12,7 @@ import kotlinx.serialization.json.put
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.base.PlayerLimit
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.Test
@@ -89,7 +90,7 @@ class ChatDeleteRecordTest {
             var recorded = 0
             var toldFirst: String? = null
             val desk =
-                ChatDesk(hub, OneLine(), GameTables.None, ChatLimiter(), adminDeleted = { who, what ->
+                ChatDesk(hub, OneLine(), GameTables.None, PlayerLimit(), adminDeleted = { who, what ->
                     assertEquals(admin to line, who to what)
                     toldFirst = runBlocking { heard(500) }
                     recorded++
@@ -106,7 +107,7 @@ class ChatDeleteRecordTest {
             var recorded = 0
             lateinit var asking: Job
             val store = OneLine(deleting = { asking.cancel() })
-            val desk = ChatDesk(hub, store, GameTables.None, ChatLimiter(), adminDeleted = { _, _ -> recorded++ })
+            val desk = ChatDesk(hub, store, GameTables.None, PlayerLimit(), adminDeleted = { _, _ -> recorded++ })
             asking = launch { desk.handle("CHAT_DELETE", admin, ask) { error("refused: $it") } }
             asking.join()
             assertEquals(1, recorded, "the words are gone, so the record must be there")

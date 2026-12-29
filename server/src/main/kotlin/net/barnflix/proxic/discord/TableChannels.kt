@@ -28,8 +28,8 @@ internal class TableChannels(
     private val rooms: () -> List<TableRoom>,
     private val log: Logger,
     private val closeDelay: Duration,
-    /** Who is in a voice channel now (the live connection). */
-    private val inChannel: (String) -> List<VoiceState>,
+    /** Who is in a voice channel now; null while the live connection is down (its list is an old one). */
+    private val inChannel: (String) -> List<VoiceState>?,
     /** Ask for a pass after this long (a closed table's minute). */
     private val passAfter: (Duration) -> Unit,
 ) {
@@ -40,6 +40,9 @@ internal class TableChannels(
 
     /** Open room -> its channel. */
     val tables = LinkedHashMap<UUID, String>()
+
+    /** A channel found again that could be any of several open rooms' -> its name. */
+    private val unsure = HashMap<String, String>()
 
     /** Discord counts as down: no buttons. */
     var down = false
@@ -93,6 +96,7 @@ internal class TableChannels(
         if (categoryId == channelId) categoryId = null
         tables.entries.removeIf { it.value == channelId }
         closing.remove(channelId)
+        unsure.remove(channelId)
         closedRooms.values.remove(channelId)
     }
 
@@ -100,7 +104,7 @@ internal class TableChannels(
     fun channelOf(roomId: UUID): String? = tables[roomId] ?: closedRooms[roomId]
 
     /** A channel in Proxic Tables this knows of: an open room's, or one closing. */
-    fun isTable(channelId: String): Boolean = channelId in tables.values || channelId in closing
+    fun isTable(channelId: String): Boolean = channelId in tables.values || channelId in closing || channelId in unsure
 
     /**
      * The live connection started afresh: a channel may have been deleted
@@ -132,9 +136,13 @@ internal class TableChannels(
         val inCategory = channels.filter { it.type == DiscordRest.VOICE && it.parentId == category.id }
         // After a restart, or after a channel went missing: a room's channel found by its name.
         adopt(inCategory, open)
-        // Any channel in Proxic Tables that is no open room's: cleared now.
+        // Any channel in Proxic Tables that is no open room's: cleared now. One whose
+        // name several open rooms have may be any of theirs: left until none has it.
+        val names = open.mapTo(HashSet()) { channelName(it.name) }
+        unsure.clear()
         for (channel in inCategory) {
-            if (channel.id !in tables.values && channel.id !in closing) closing[channel.id] = now
+            if (channel.id in tables.values || channel.id in closing) continue
+            if (channel.name in names) unsure[channel.id] = channel.name else closing[channel.id] = now
         }
     }
 
@@ -159,6 +167,12 @@ internal class TableChannels(
             closedRooms[roomId] = channelId
             passAfter(closeDelay)
         }
+        val names = open.mapTo(HashSet()) { channelName(it.name) }
+        for (channelId in unsure.filterValues { it !in names }.keys.toList()) {
+            unsure.remove(channelId)
+            closing[channelId] = now.plus(closeDelay)
+            passAfter(closeDelay)
+        }
         createAgainAt.keys.retainAll(openIds)
         for (room in open) {
             if (room.roomId in tables || createAgainAt[room.roomId]?.isAfter(now) == true) continue
@@ -175,28 +189,34 @@ internal class TableChannels(
 
     /** Each closed table's minute is up: everyone in it to Lobby, then the channel goes. */
     private fun closeDue(now: Instant) {
+        // One more try, a while from now; false when it has had them all.
+        fun waitedOn(channelId: String): Boolean {
+            val tries = (closeTries[channelId] ?: 0) + 1
+            closeTries[channelId] = tries
+            if (tries < MAX_CLOSE_TRIES) closing[channelId] = now.plus(RETRY)
+            return tries < MAX_CLOSE_TRIES
+        }
         // A room its host closed after its channel began its minute: due now.
         for (roomId in closeAtOnce.toList()) {
             closedRooms[roomId]?.let { if (it in closing) closing[it] = now }
             if (roomId !in tables) closeAtOnce.remove(roomId)
         }
         for (channelId in closing.filterValues { !it.isAfter(now) }.keys.toList()) {
+            // Nobody is moved by an old list: they may be elsewhere by now. It waits, a few times.
+            val people = inChannel(channelId)
+            if (people == null && waitedOn(channelId)) continue
             try {
-                lobbyId?.let { lobby -> inChannel(channelId).forEach { rest.move(it.userId, lobby) } }
+                lobbyId?.let { lobby -> people?.forEach { rest.move(it.userId, lobby) } }
                 rest.delete(channelId)
                 closing.remove(channelId)
                 closeTries.remove(channelId)
                 closedRooms.values.remove(channelId)
             } catch (failure: DiscordFailure) {
                 if (failure.down) throw failure
-                val tries = (closeTries[channelId] ?: 0) + 1
-                closeTries[channelId] = tries
-                if (tries >= MAX_CLOSE_TRIES) {
+                if (!waitedOn(channelId)) {
                     closing.remove(channelId)
                     closeTries.remove(channelId)
                     closedRooms.values.remove(channelId)
-                } else {
-                    closing[channelId] = now.plus(RETRY)
                 }
                 trouble(failure, now)
             }

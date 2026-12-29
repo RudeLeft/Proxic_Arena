@@ -77,11 +77,23 @@ class HallKept(
         season: YearMonth,
     ): Walked {
         val count = playedBy(now)
+        return held(now, count) ?: synchronized(this) { held(now, count) ?: walk(now, season, count) }
+    }
+
+    private fun held(
+        now: Instant,
+        count: Int,
+    ): Walked? =
         kept
             .get()
-            ?.takeIf {
-                it.count == count && !now.isBefore(it.holds.first) && now.isBefore(it.holds.second)
-            }?.let { return it }
+            ?.takeIf { it.count == count && !now.isBefore(it.holds.first) && now.isBefore(it.holds.second) }
+
+    /** One at a time: whoever asks meanwhile is given this one. */
+    private fun walk(
+        now: Instant,
+        season: YearMonth,
+        count: Int,
+    ): Walked {
         val upToNow = games.subList(0, count)
         val belt = Belt(upToNow, seasons, resets).at(now)
         // The one walk: the season's and all time's tables, the

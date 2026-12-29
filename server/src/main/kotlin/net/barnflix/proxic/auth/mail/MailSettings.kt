@@ -1,6 +1,8 @@
 package net.barnflix.proxic.auth.mail
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.base.inTransaction
+import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -93,14 +95,17 @@ class MailSettings(
         by: UUID,
     ): MailSave {
         problem(input)?.let { return MailSave.Refused(it) }
-        if (input.password == null && wouldSendItElsewhere(input)) return MailSave.Refused(PASSWORD_AGAIN)
-        val sealed: ByteArray? =
-            when {
-                input.password == null -> storedSealed()
-                input.password.isEmpty() -> null
-                else -> box?.seal(input.password) ?: return MailSave.Refused(NO_SECRET)
+        val typed: ByteArray? =
+            input.password?.takeIf { it.isNotEmpty() }?.let {
+                box?.seal(it) ?: return MailSave.Refused(NO_SECRET)
             }
-        dataSource.connection.use { connection ->
+        // What is saved is read and written under one lock: a saved password never follows another save's server.
+        return dataSource.inTransaction { connection ->
+            connection.createStatement().use { it.execute("LOCK TABLE mail_settings IN SHARE ROW EXCLUSIVE MODE") }
+            if (input.password == null && wouldSendItElsewhere(connection, input)) {
+                return@inTransaction MailSave.Refused(PASSWORD_AGAIN)
+            }
+            val sealed = if (input.password == null) storedSealed(connection) else typed
             connection
                 .prepareStatement(
                     """
@@ -121,8 +126,8 @@ class MailSettings(
                     it.setObject(7, by)
                     it.executeUpdate()
                 }
+            MailSave.Saved
         }
-        return MailSave.Saved
     }
 
     /** Back to the settings file (or to no email at all). */
@@ -160,41 +165,42 @@ class MailSettings(
         }
 
     /** A saved password goes only to the server and username it was typed for. */
-    private fun wouldSendItElsewhere(input: MailSettingsInput): Boolean {
-        val saved = stored()?.first?.takeIf { storedSealed() != null } ?: return false
+    private fun wouldSendItElsewhere(
+        connection: Connection,
+        input: MailSettingsInput,
+    ): Boolean {
+        val saved = stored(connection)?.first?.takeIf { storedSealed(connection) != null } ?: return false
         return !input.host.trim().equals(saved.host, ignoreCase = true) ||
             input.username.trim() != saved.username.orEmpty()
     }
 
-    private fun storedSealed(): ByteArray? =
-        dataSource.connection.use { connection ->
-            connection.createStatement().use { statement ->
-                statement.executeQuery("SELECT password_sealed FROM mail_settings WHERE id = 1").use { rows ->
-                    if (rows.next()) rows.getBytes(1) else null
-                }
+    private fun storedSealed(connection: Connection): ByteArray? =
+        connection.createStatement().use { statement ->
+            statement.executeQuery("SELECT password_sealed FROM mail_settings WHERE id = 1").use { rows ->
+                if (rows.next()) rows.getBytes(1) else null
             }
         }
 
-    private fun stored(): Pair<MailConfig, String>? =
-        dataSource.connection.use { connection ->
-            connection.createStatement().use { statement ->
-                statement
-                    .executeQuery(
-                        "SELECT host, port, security, username, from_address, password_sealed, updated_at " +
-                            "FROM mail_settings WHERE id = 1",
-                    ).use { rows ->
-                        if (!rows.next()) return null
-                        val password = rows.getBytes(6)?.let { sealed -> box?.open(sealed) }
-                        MailConfig(
-                            host = rows.getString(1),
-                            port = rows.getInt(2),
-                            username = rows.getString(4),
-                            password = password,
-                            from = rows.getString(5),
-                            security = rows.getString(3),
-                        ) to rows.getTimestamp(7).toInstant().toString()
-                    }
-            }
+    private fun stored(): Pair<MailConfig, String>? = dataSource.connection.use(::stored)
+
+    private fun stored(connection: Connection): Pair<MailConfig, String>? =
+        connection.createStatement().use { statement ->
+            statement
+                .executeQuery(
+                    "SELECT host, port, security, username, from_address, password_sealed, updated_at " +
+                        "FROM mail_settings WHERE id = 1",
+                ).use { rows ->
+                    if (!rows.next()) return null
+                    val password = rows.getBytes(6)?.let { sealed -> box?.open(sealed) }
+                    MailConfig(
+                        host = rows.getString(1),
+                        port = rows.getInt(2),
+                        username = rows.getString(4),
+                        password = password,
+                        from = rows.getString(5),
+                        security = rows.getString(3),
+                    ) to rows.getTimestamp(7).toInstant().toString()
+                }
         }
 
     private companion object {

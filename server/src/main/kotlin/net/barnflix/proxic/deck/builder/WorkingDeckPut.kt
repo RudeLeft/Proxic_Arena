@@ -46,6 +46,8 @@ sealed interface PutResult {
         val deckId: UUID,
         val displayName: String,
         val updated: Boolean,
+        /** The update changed its cards, not only its name or pictures. */
+        val otherCards: Boolean = false,
     ) : PutResult
 
     /** Refused, in the import's words. */
@@ -109,6 +111,7 @@ class WorkingDeckPut(
         return try {
             val result = check(owner, workingId, update, name)
             if (result is PutResult.Put && result.updated) {
+                if (result.otherCards) deckAccess.deckChanged(result.deckId)
                 deckAccess.deckRenamed(result.deckId)
                 deckAccess.deckShown(result.deckId)
             }
@@ -293,7 +296,7 @@ class WorkingDeckPut(
                     it.executeUpdate()
                 }
             relink(c, working.id, deckId, prepared.displayName, next)
-            PutResult.Put(deckId, prepared.displayName, updated = true)
+            PutResult.Put(deckId, prepared.displayName, updated = true, otherCards = cardChange)
         }
 
     private fun nameTakenNow(

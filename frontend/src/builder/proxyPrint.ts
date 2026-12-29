@@ -6,6 +6,7 @@
 // counts what each set of ticks prints, makes the PDF and keeps it until the
 // daily clean-up (server deck/print/ProxyRoutes.kt).
 
+import { pathPart } from "../base/pathPart";
 import { apiFetch } from "../account/auth";
 import { asJson, type WorkingLine } from "./workingDecks";
 
@@ -147,7 +148,7 @@ export async function printJob(
   fetchFn: typeof fetch = fetch,
 ): Promise<PrintJob | "gone" | null> {
   try {
-    const response = await apiFetch(`/api/print/jobs/${id}`, {}, fetchFn);
+    const response = await apiFetch(`/api/print/jobs/${pathPart(id)}`, {}, fetchFn);
     if (response.status === 404) return "gone";
     return response.ok ? ((await response.json()) as PrintJob) : null;
   } catch {
@@ -158,7 +159,7 @@ export async function printJob(
 /** Stop the job; its partial files go. */
 export async function cancelPrint(id: string, fetchFn: typeof fetch = fetch): Promise<void> {
   try {
-    await apiFetch(`/api/print/jobs/${id}`, { method: "DELETE" }, fetchFn);
+    await apiFetch(`/api/print/jobs/${pathPart(id)}`, { method: "DELETE" }, fetchFn);
   } catch {
     // Not told, the server makes the PDF to its end; the daily clean-up takes it.
   }
@@ -166,7 +167,7 @@ export async function cancelPrint(id: string, fetchFn: typeof fetch = fetch): Pr
 
 /** The finished PDF's address: to download, or with [inline] to open in a new tab. */
 export const pdfUrl = (id: string, inline = false) =>
-  `/api/print/jobs/${id}/pdf${inline ? "?inline=1" : ""}`;
+  `/api/print/jobs/${pathPart(id)}/pdf${inline ? "?inline=1" : ""}`;
 
 /**
  * A printing picked from Deck Depot, saved in the Depot deck (no new version:
@@ -179,7 +180,11 @@ export async function saveDepotPrinting(
   fetchFn: typeof fetch = fetch,
 ): Promise<"saved" | "notOwner" | { problem: string }> {
   try {
-    const response = await apiFetch(`/api/decks/${deckId}/printing`, asJson("POST", swap), fetchFn);
+    const response = await apiFetch(
+      `/api/decks/${pathPart(deckId)}/printing`,
+      asJson("POST", swap),
+      fetchFn,
+    );
     if (response.ok) return "saved";
     if (response.status === 409) return "notOwner";
     return { problem: await said(response, LOST) };

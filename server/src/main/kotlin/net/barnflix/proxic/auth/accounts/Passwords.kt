@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth.accounts
 
 import net.barnflix.proxic.auth.links.EmailChanges
+import net.barnflix.proxic.auth.links.PasswordResets
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.PasswordHasher
@@ -80,6 +81,16 @@ internal fun Accounts.rehash(
     }
 }
 
+/** What a disabled account loses at once: every session, and every link to a new one. Returns the sessions. */
+internal fun endedWith(
+    connection: Connection,
+    userId: UUID,
+): Int {
+    PasswordResets.cancelWaiting(connection, userId)
+    EmailChanges.cancelWaiting(connection, userId)
+    return revokeAllFor(connection, userId)
+}
+
 /**
  * A new password and everything that ends with it, on the caller's
  * transaction: any reset link still out, any change of email
@@ -99,14 +110,5 @@ internal fun savePassword(
             it.setObject(2, userId)
             it.executeUpdate()
         }
-    connection
-        .prepareStatement(
-            "UPDATE password_reset SET cancelled_at = now() " +
-                "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-        ).use {
-            it.setObject(1, userId)
-            it.executeUpdate()
-        }
-    EmailChanges.cancelWaiting(connection, userId)
-    return revokeAllFor(connection, userId)
+    return endedWith(connection, userId)
 }

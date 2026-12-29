@@ -185,7 +185,12 @@ export default function LobbyPage() {
             onDecline={() => send({ type: "INVITE_DECLINE" })}
             onAsk={(roomId) => send({ type: "JOIN_ASK", roomId })}
             onCancelAsk={() => send({ type: "JOIN_CANCEL" })}
-            onAnswerAsk={(yes) => send({ type: yes ? "JOIN_ACCEPT" : "JOIN_DECLINE" })}
+            onAnswerAsk={(yes) =>
+              send({
+                type: yes ? "JOIN_ACCEPT" : "JOIN_DECLINE",
+                userId: lobby.askedBy?.from.userId,
+              })
+            }
             onSelectDeck={(deckId) => {
               if (room) void run(() => selectDeck(room.roomId, deckId, room.revision));
             }}

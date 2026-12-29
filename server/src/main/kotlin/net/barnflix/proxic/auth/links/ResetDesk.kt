@@ -8,6 +8,7 @@ import net.barnflix.proxic.auth.mail.AccountEmail
 import net.barnflix.proxic.auth.mail.AccountEmails
 import net.barnflix.proxic.auth.mail.Delivery
 import net.barnflix.proxic.auth.mail.Mailer
+import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.base.warnCoded
 import java.time.Duration
@@ -52,6 +53,7 @@ class ResetDesk(
     val changes: EmailChanges = EmailChanges(resets.dataSource, resets.clock),
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(ResetDesk::class.java)
+    private val emailAsks = PlayerLimit(burst = 10, refillEvery = Duration.ofMinutes(5), clock = clock)
 
     /** The code goes after "#": a browser never sends it to the server or to Cloudflare's logs. */
     fun linkFor(token: String): String = "${publicOrigin.trimEnd('/')}/reset#$token"
@@ -134,7 +136,14 @@ class ResetDesk(
     fun requestEmailChange(
         user: User,
         newEmail: String,
+        /** The session it was asked on. */
+        session: UUID? = null,
     ): EmailChangeSend {
+        // Counted before anything is looked up or sent, whatever comes of it: a refusal
+        // says whether an address has an account, and an email that fails still went out.
+        if (!emailAsks.allow(user.userId)) {
+            return EmailChangeSend.Refused("TOO_MANY", "You've tried that a lot. Wait a few minutes and try again.")
+        }
         if (addresses.usedByAnother(newEmail, user.userId)) {
             return EmailChangeSend.Refused("EMAIL_TAKEN", EmailAddresses.TAKEN)
         }
@@ -151,7 +160,9 @@ class ResetDesk(
         if (changes.sentSince(user.userId, now.minus(Duration.ofDays(1))) >= EmailChanges.PER_DAY) {
             return EmailChangeSend.Refused("TOO_MANY", "That's enough email changes for today. Try again tomorrow.")
         }
-        val token = changes.create(user.userId, newEmail)
+        val token =
+            changes.create(user.userId, newEmail, session)
+                ?: return EmailChangeSend.Refused("NOT_SENT", "That didn't go through. Try again in a minute.")
         val message = AccountEmails.confirmEmail(newEmail, confirmLinkFor(token), publicOrigin)
         val delivery = mailer.send(newEmail, message.subject, message.text, message.html, message.images)
         if (delivery != Delivery.Sent) changes.discard(token)

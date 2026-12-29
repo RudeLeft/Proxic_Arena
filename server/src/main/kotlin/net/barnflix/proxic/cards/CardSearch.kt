@@ -7,6 +7,7 @@ import io.ktor.server.application.call
 import io.ktor.server.request.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
+import io.ktor.server.response.respondOutputStream
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.coroutines.Dispatchers
@@ -250,10 +251,9 @@ fun Route.cardSearchRoutes(search: CardSearch) {
             call.response.headers.append(HttpHeaders.ContentEncoding, "gzip")
             call.respondBytes(file.gzip, ContentType.Application.Json)
         } else {
-            call.respondBytes(
-                GZIPInputStream(file.gzip.inputStream()).use { it.readBytes() },
-                ContentType.Application.Json,
-            )
+            call.respondOutputStream(ContentType.Application.Json) {
+                GZIPInputStream(file.gzip.inputStream()).use { it.copyTo(this) }
+            }
         }
     }
 }

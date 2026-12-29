@@ -351,10 +351,7 @@ class WorkingDecksTest {
         // A new name only: the same deck, the record stays.
         assertEquals(WorkingRename.Renamed, decks.rename(rude, id, "Red Burn Mk II"))
         val renamed = runBlocking { put().put(rude, id, update = true, name = null) }
-        assertEquals(
-            PutResult.Put(deck, "Red Burn Mk II", updated = true),
-            renamed,
-        )
+        assertEquals(PutResult.Put(deck, "Red Burn Mk II", updated = true), renamed)
         assertEquals(1, int("SELECT version FROM imported_deck WHERE deck_id = '$deck'"))
         assertEquals(before, record(deck))
 
@@ -362,10 +359,7 @@ class WorkingDecksTest {
         val swapped = sixty().dropLast(1) + line(14, quantity = 2) + line(15, quantity = 2)
         assertIs<SaveResult.Saved>(decks.save(rude, id, decks.get(rude, id)!!.revision, swapped))
         val updated = runBlocking { put().put(rude, id, update = true, name = null) }
-        assertEquals(
-            PutResult.Put(deck, "Red Burn Mk II", updated = true),
-            updated,
-        )
+        assertEquals(PutResult.Put(deck, "Red Burn Mk II", updated = true, otherCards = true), updated)
         assertEquals(
             listOf("Red Burn Mk II|dragon|2|60"),
             query("SELECT display_name, icon, version, total_cards FROM imported_deck WHERE deck_id = '$deck'") {
@@ -400,10 +394,14 @@ class WorkingDecksTest {
         sql("UPDATE working_deck SET owner_user_id = '$pat' WHERE working_deck_id = '$pats'")
         val shared = runBlocking { put().put(pat, pats, update = false, name = "Red Burn") }
         assertIs<PutResult.Put>(shared)
-        val before =
-            cardsOf(shared.deckId)
+        val before = cardsOf(shared.deckId)
 
         assertNull(decks.editOwn(rude, shared.deckId), "not RudeLeft's deck")
+        assertNull(decks.editCopy(rude, shared.deckId), "not shared with RudeLeft (or no longer)")
+        sql(
+            "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                "VALUES ('${UUID.randomUUID()}', '${shared.deckId}', '$rude', '$pat')",
+        )
         val copy = decks.editCopy(rude, shared.deckId)!!
         val made = decks.get(rude, copy)!!
         assertEquals("Red Burn", made.displayName)

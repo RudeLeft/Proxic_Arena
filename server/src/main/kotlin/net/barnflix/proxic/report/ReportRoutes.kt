@@ -98,13 +98,15 @@ fun Route.adminReportRoutes(admin: AdminServices) {
     }
     adminReportEmailRoutes(admin)
     get("/reports/{number}") {
-        call.asAdmin(admin) ?: return@get
+        val by = call.asAdmin(admin) ?: return@get
         val number = call.reportNumber() ?: return@get
-        val report = admin.reports?.detail(number) ?: return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
+        val report =
+            admin.reports?.detail(number, by.user.userId)
+                ?: return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         call.respond(report)
     }
     put("/reports/{number}") {
-        val (_, sent) = call.adminBody<ReportChange>(admin) ?: return@put
+        val (by, sent) = call.adminBody<ReportChange>(admin) ?: return@put
         val number = call.reportNumber() ?: return@put
         val change =
             sent
@@ -113,7 +115,10 @@ fun Route.adminReportRoutes(admin: AdminServices) {
         if (reports == null || !reports.change(number, change)) {
             return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         }
-        call.respond(reports.detail(number) ?: return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT))
+        call.respond(
+            reports.detail(number, by.user.userId)
+                ?: return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT),
+        )
     }
     delete("/reports/{number}") {
         call.asAdmin(admin) ?: return@delete
@@ -147,10 +152,10 @@ private fun Route.adminReportEmailRoutes(admin: AdminServices) {
 /** One file to read in the page, or the whole report as a zip. */
 private fun Route.adminReportDownloads(admin: AdminServices) {
     get("/reports/{number}/files/{name}") {
-        call.asAdmin(admin) ?: return@get
+        val by = call.asAdmin(admin) ?: return@get
         val number = call.reportNumber() ?: return@get
         val file =
-            admin.reports?.file(number, call.parameters["name"].orEmpty())
+            admin.reports?.file(number, call.parameters["name"].orEmpty(), by.user.userId)
                 ?: return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         val type =
             when {
@@ -163,7 +168,7 @@ private fun Route.adminReportDownloads(admin: AdminServices) {
         call.respondFile(file)
     }
     get("/reports/{number}/zip") {
-        call.asAdmin(admin) ?: return@get
+        val by = call.asAdmin(admin) ?: return@get
         val number = call.reportNumber() ?: return@get
         val reports = admin.reports
         if (reports?.detail(number) == null) return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
@@ -173,6 +178,6 @@ private fun Route.adminReportDownloads(admin: AdminServices) {
                 .withParameter(ContentDisposition.Parameters.FileName, "proxic-report-$number.zip")
                 .toString(),
         )
-        call.respondOutputStream(ContentType.Application.Zip) { reports.zip(number, this) }
+        call.respondOutputStream(ContentType.Application.Zip) { reports.zip(number, this, by.user.userId) }
     }
 }

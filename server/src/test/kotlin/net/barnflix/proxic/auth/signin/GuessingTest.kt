@@ -97,7 +97,7 @@ class GuessingTest {
         }
 
     @Test
-    fun `an endless email is refused like any other, and only an address's length of it is kept`() =
+    fun `an endless email is refused like any other, and is not kept`() =
         testApplication {
             seedUser()
             application { module(config()) }
@@ -111,13 +111,13 @@ class GuessingTest {
                 Database.connect(config())!!.use { database ->
                     database.dataSource().connection.use { c ->
                         c.createStatement().use { s ->
-                            s.executeQuery("SELECT max(length(username)) FROM sign_in_event").use { rows ->
+                            s.executeQuery("SELECT username FROM sign_in_event").use { rows ->
                                 rows.next()
-                                rows.getInt(1)
+                                rows.getString(1)
                             }
                         }
                     }
                 }
-            assertEquals(254, kept)
+            assertEquals("(not an email)", kept)
         }
 }

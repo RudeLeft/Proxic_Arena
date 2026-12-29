@@ -2,6 +2,7 @@ package net.barnflix.proxic.auth.accounts
 
 import net.barnflix.proxic.auth.links.Emails
 import net.barnflix.proxic.auth.links.Invites
+import net.barnflix.proxic.auth.links.endInvitesTo
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.Device
@@ -133,11 +134,18 @@ class Accounts(
         userId: UUID,
         newPassword: String,
         email: String? = null,
-    ) {
+        /** The session it was asked on: false, and nothing is changed, when that has ended meanwhile. */
+        session: UUID? = null,
+    ): Boolean {
         PasswordHasher.rejectionReason(newPassword, email)?.let { throw IllegalArgumentException(it) }
         val hash = PasswordHasher.hash(newPassword)
-        val revoked = dataSource.inTransaction { savePassword(it, userId, hash) }
+        val revoked =
+            dataSource.inTransaction { connection ->
+                if (session != null && !stillSignedIn(connection, userId, session)) return@inTransaction null
+                savePassword(connection, userId, hash)
+            } ?: return false
         passwordChanged(userId, email, revoked)
+        return true
     }
 
     fun setStatus(
@@ -155,7 +163,7 @@ class Accounts(
                     }
                 // A disabled account's sessions end immediately,
                 // not whenever they happen to expire.
-                if (status == AccountStatus.DISABLED) revokeAllFor(connection, userId) else 0
+                if (status == AccountStatus.DISABLED) endedWith(connection, userId) else 0
             }
         log.authEvent(
             if (status == AccountStatus.DISABLED) AuthEvent.USER_DISABLED else AuthEvent.USER_ENABLED,
@@ -265,6 +273,8 @@ internal fun saveNewUser(
     val user = User(UUID.randomUUID(), address, displayName.trim(), role, AccountStatus.ACTIVE)
     val refused = taken(connection, address, user.displayName)
     if (refused != null) throw refused
+    // An invitation still waiting for this address can make no account, now or once the address is free again.
+    endInvitesTo(connection, address)
     try {
         connection
             .prepareStatement(

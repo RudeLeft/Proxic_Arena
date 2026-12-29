@@ -236,8 +236,6 @@ class HttpEfficiencyTest {
         testApplication {
             seed()
             application { module(config()) }
-            // Enough sign-ins that the administrator's list is worth compressing.
-            repeat(20) { signIn("Pat") }
             val rude = signIn("RudeLeft")
 
             for (path in listOf("/", "/assets/entry.js", "/assets/entry.css", "/assets/lobby.js")) {
@@ -251,11 +249,6 @@ class HttpEfficiencyTest {
                     path,
                 )
             }
-            val list = read("/api/admin/sign-ins", rude)
-            assertEquals("gzip", list.headers[HttpHeaders.ContentEncoding])
-            // The same list as an uncompressed read, byte for byte.
-            assertEquals(read("/api/admin/sign-ins", rude, gzip = false).bytes().size, list.bytes().size)
-
             // Never: fonts (already compressed), anything under /api/auth, a client that did not ask.
             assertNull(read("/assets/font.woff2", rude).headers[HttpHeaders.ContentEncoding])
             assertNull(read("/api/auth/me", rude).headers[HttpHeaders.ContentEncoding])
@@ -275,7 +268,7 @@ class HttpEfficiencyTest {
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/assets/x.js"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/admin/accounts"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/authority"))
-        val never = listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/ws/user")
+        val never = listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/api/admin/sign-ins", "/ws/user")
         // A route that gzips its own answer, gzipped again, is unreadable.
         for (path in never + "/api/cards/search/abc") {
             assertFalse(compressible(io.ktor.http.HttpMethod.Get, path), path)

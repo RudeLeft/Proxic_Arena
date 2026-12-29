@@ -2,6 +2,7 @@ package net.barnflix.proxic.discord
 
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.auth.accounts.Principal
+import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.IOException
@@ -83,11 +84,14 @@ class DiscordLinking(
     /** The client ID found for one running Discord's settings (asked of Discord once). */
     @Volatile private var clientId: Pair<DiscordConfig, String>? = null
 
+    private val starts = PlayerLimit(burst = 10, refillEvery = Duration.ofSeconds(10))
+
     /** Discord's authorize page for this player, with a fresh state; [config] is the running Discord's. */
     fun start(
         who: Principal,
         config: DiscordConfig?,
     ): LinkStart {
+        if (!starts.allow(who.user.userId)) return LinkStart.Refused("That was a lot at once. Try again in a minute.")
         if (config == null || !config.configured || config.clientSecret() == null) {
             return LinkStart.Refused("Linking Discord isn't switched on here yet.")
         }
@@ -98,7 +102,8 @@ class DiscordLinking(
                     ?.also { clientId = config to it }
                 ?: return LinkStart.Refused("Discord could not be reached. Try again in a minute.")
         val now = clock.instant()
-        pending.values.removeIf { it.until.isBefore(now) }
+        // One start at a time for a sign-in: a new one takes the old one's place.
+        pending.values.removeIf { it.until.isBefore(now) || it.sessionId == who.sessionId }
         val bytes = ByteArray(STATE_BYTES).also(random::nextBytes)
         val state = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
         pending[state] = Pending(who.user.userId, who.sessionId, now.plus(STATE_LIFE), config, id)

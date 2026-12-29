@@ -151,7 +151,7 @@ class SpectatingTest {
         hub.spectators.open(match.matchId, dave, "d1", Channel(Channel.UNLIMITED))
         note(dave)
         note(carol)
-        assertEquals(listOf(true, true, true), told)
+        assertEquals(listOf(true), told, "the worker sends every board again each time it is told")
         assertEquals(setOf(dave), live.spectators)
 
         hub.spectators.close(match.matchId, dave, "d1")

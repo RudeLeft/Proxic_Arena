@@ -78,6 +78,18 @@ internal class ReportRows(
         }
     }
 
+    /** How many of [userId]'s reports nobody has read yet. */
+    fun unread(userId: UUID): Int =
+        dataSource.connection.use { connection ->
+            connection.prepareStatement("SELECT count(*) FROM bug_report WHERE user_id = ? AND status = 'NEW'").use {
+                it.setObject(1, userId)
+                it.executeQuery().use { row ->
+                    row.next()
+                    row.getInt(1)
+                }
+            }
+        }
+
     fun playedIn(
         userId: UUID,
         matchId: UUID,

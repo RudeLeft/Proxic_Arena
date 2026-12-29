@@ -188,6 +188,9 @@ class LiveMatch(
         java.util.concurrent.ConcurrentHashMap
             .newKeySet()
 
+    /** What the worker was last told: somebody watches, or nobody does. Held under [spectators]. */
+    var watched: Boolean = false
+
     /**
      * A concession sent for an away seat by "End the game"
      * ([endForAway]): the conceding seat, and the player who pressed the

@@ -247,7 +247,7 @@ class MatchWorker(
             Thread({
                 // Everything the worker's messages set off is logged with its game.
                 LogContext.withFields(LogContext.MATCH_ID to matchId.toString()) {
-                    runCatching { reader.forEachLine { line -> dispatch(line) } }
+                    runCatching { reader.eachLine { line -> dispatch(line) } }
                         .onFailure {
                             log.warnCoded(
                                 "WORKER_STOPPED",

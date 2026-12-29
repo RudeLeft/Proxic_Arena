@@ -80,7 +80,11 @@ class RoomIdle(
         store.inTransaction { connection ->
             val room = store.lockedRoom(connection, roomId) ?: return@inTransaction null
             if (!room.isMember(userId) || room.status == RoomStatus.IN_MATCH) return@inTransaction null
-            store.touch(connection, roomId)
+            // Only the clock, as a chat line: a guest pressing it must not undo the host's Start match.
+            connection.prepareStatement("UPDATE room SET last_activity_at = now() WHERE room_id = ?").use {
+                it.setObject(1, roomId)
+                it.executeUpdate()
+            }
             store.load(connection, roomId)
         }
 

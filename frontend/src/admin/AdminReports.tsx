@@ -396,6 +396,11 @@ function ReportView({
     );
   }
   if (!report) return <p className="pa-group-empty">Reading the report…</p>;
+  // What their page knew: only its words, whatever an older report holds.
+  const said = (key: string) => {
+    const value: unknown = report.context[key];
+    return typeof value === "string" ? value : "";
+  };
   const has = (name: string) => report.files.some((f) => f.name === name);
   const shot = ["screen.jpg", "screen.png"].find(has) ?? null;
   const readLog = log?.tab === logTab ? log : null;
@@ -418,9 +423,9 @@ function ReportView({
           <span className="pa-report-note">
             From <b>{report.displayName}</b>
             {report.email ? ` (${report.email})` : ""} · {gameDateTime(report.createdAt)}
-            {report.context["version"] ? ` · Proxic Arena ${report.context["version"]}` : ""}
-            {report.context["browser"] ? ` · ${report.context["browser"]}` : ""}
-            {report.context["screen"] ? ` · ${report.context["screen"]}` : ""}
+            {said("version") ? ` · Proxic Arena ${said("version")}` : ""}
+            {said("browser") ? ` · ${said("browser")}` : ""}
+            {said("screen") ? ` · ${said("screen")}` : ""}
           </span>
         </div>
         <label className="pa-report-field">
@@ -473,12 +478,11 @@ function ReportView({
               </div>
             );
           })}
-          {report.context["turn"] && (
+          {said("turn") && (
             <div>
               <dt>The moment</dt>
               <dd>
-                {report.context["game"]} · turn {report.context["turn"]} · {report.context["whose"]}{" "}
-                · {report.context["step"]}
+                {said("game")} · turn {said("turn")} · {said("whose")} · {said("step")}
               </dd>
             </div>
           )}

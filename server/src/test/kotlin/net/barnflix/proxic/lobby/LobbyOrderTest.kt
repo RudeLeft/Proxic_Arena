@@ -19,6 +19,7 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
+import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
@@ -243,7 +244,7 @@ class LobbyOrderTest {
     @Test
     fun `two of a player's tabs never spend the same turn to speak`() {
         val now = Instant.now()
-        val limiter = ChatLimiter(burst = 1, refillEvery = Duration.ofHours(1), clock = { now })
+        val limiter = PlayerLimit(burst = 1, refillEvery = Duration.ofHours(1), clock = { now })
         val barrier = CyclicBarrier(2)
         val players = List(SPOKEN) { UUID.randomUUID() }
         val allowed = List(SPOKEN) { AtomicInteger() }

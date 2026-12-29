@@ -339,7 +339,7 @@ class AccountsTest {
                 "accepted email: $bad",
             )
         }
-        for (bad in listOf("", "   ", "Thirteen chrs")) {
+        for (bad in listOf("", "   ", "Thirteen chrs", "Ru\u200Bde", "Ru\u202Ede")) {
             assertTrue(
                 runCatching { accounts.createUser("fine@example.test", password, Role.PLAYER, bad) }.isFailure,
                 "accepted display name: $bad",

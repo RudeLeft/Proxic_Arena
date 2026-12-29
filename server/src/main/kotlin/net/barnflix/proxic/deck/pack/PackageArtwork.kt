@@ -128,6 +128,8 @@ private fun DeckImporter.storeArtwork(
     into: Artwork,
 ): List<String> {
     val problems = mutableListOf<String>()
+    // Counted as it unpacks: the sizes the archive declares are only its word.
+    var left = PackageLimits.MAX_UNCOMPRESSED_BYTES
     ZipFile(upload).use { zip ->
         for (member in inspected.imageEntries + inspected.cropEntries) {
             // A picture only a left-out sideboard card wears is not kept.
@@ -140,6 +142,14 @@ private fun DeckImporter.storeArtwork(
                 extracted.outputStream().use { output ->
                     input.copyAtMost(output, PackageLimits.MAX_ENTRY_BYTES + 1)
                 }
+            }
+            left -= extracted.length()
+            if (left < 0) {
+                extracted.delete()
+                return listOf(
+                    "This deck's pictures are too big (more than " +
+                        "${PlayerWords.megabytes(PackageLimits.MAX_UNCOMPRESSED_BYTES)}).",
+                )
             }
             when (val stored = artStore.store(extracted, member)) {
                 // The sentence alone, never its code in front;

@@ -2,6 +2,7 @@ package net.barnflix.proxic.auth.accounts
 
 import net.barnflix.proxic.auth.links.EmailChanges
 import net.barnflix.proxic.auth.links.PasswordResets
+import net.barnflix.proxic.auth.links.endInvitesTo
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.util.UUID
@@ -108,6 +109,7 @@ class EmailAddresses(
                 connection.rollback(before)
                 return false
             }
+            endInvitesTo(connection, email)
             EmailChanges.cancelWaiting(connection, userId)
             // A reset link went to the address that was replaced: whoever reads that mail must not get in.
             PasswordResets.cancelWaiting(connection, userId)

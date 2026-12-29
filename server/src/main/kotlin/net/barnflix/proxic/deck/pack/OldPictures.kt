@@ -32,6 +32,8 @@ internal object OldPictures {
 
     /** The refusal when [zip] carries or names a PNG or JPEG card picture or art crop; null otherwise. */
     fun refusal(zip: ZipFile): PackageResult.Rejected? {
+        // Too many entries is the inspector's to refuse: they are not listed here first.
+        if (zip.size() > PackageLimits.MAX_ENTRIES) return null
         val entries = zip.entries().toList()
         val carried = entries.any { named(it.name) }
         val listed =

@@ -170,6 +170,13 @@ class ProxyPrints(
             val kept = mutableMapOf<Pair<UUID, Int>, File>()
             faces.forEachIndexed { i, face ->
                 stopIfAsked(job)
+                // The disk also holds the games and the decks.
+                if (pictures.apply { mkdirs() }.usableSpace < MIN_FREE) {
+                    log.warnCoded("PRINT_FAILED", "proxy sheet {}: the data disk is almost full", job.id)
+                    job.problem = "The server is out of room for card pictures. Try again tomorrow."
+                    job.stage = FAILED
+                    return
+                }
                 job.current = face.name
                 job.done = i
                 picture(face, job)?.let { kept[face.printingId to face.face] = it } ?: job.notFetched.add(face.name)
@@ -240,7 +247,8 @@ class ProxyPrints(
             stopIfAsked(job)
             if (fetched(face.png, file, job)) return file
         }
-        return file.takeIf { good }
+        // The old one, or the one another job saved meanwhile (Windows refuses to replace a file being read).
+        return file.takeIf { good || readable(it) }
     }
 
     private fun fetched(
@@ -272,6 +280,7 @@ class ProxyPrints(
     }
 
     companion object {
+        private const val MIN_FREE = 2L * 1024 * 1024 * 1024
         const val PICTURES = "print-png"
         const val PDFS = "print-pdf"
         const val PICTURES_STAGE = "PICTURES"

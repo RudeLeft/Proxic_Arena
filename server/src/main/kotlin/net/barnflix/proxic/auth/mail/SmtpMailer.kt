@@ -5,6 +5,7 @@ import jakarta.mail.Message
 import jakarta.mail.PasswordAuthentication
 import jakarta.mail.Session
 import jakarta.mail.Transport
+import jakarta.mail.internet.AddressException
 import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeBodyPart
 import jakarta.mail.internet.MimeMessage
@@ -56,7 +57,7 @@ class SmtpMailer(
             val message =
                 MimeMessage(session).apply {
                     setFrom(InternetAddress(config.from))
-                    setRecipients(Message.RecipientType.TO, InternetAddress.parse(to, true))
+                    setRecipient(Message.RecipientType.TO, onlyAddress(to))
                     setSubject(subject, "UTF-8")
                     setContent(
                         MimeMultipart("alternative").apply {
@@ -73,6 +74,11 @@ class SmtpMailer(
             Delivery.Failed(reasonFor(e))
         }
     }
+
+    /** [to] as one address and nothing else: no name, no second address. */
+    private fun onlyAddress(to: String): InternetAddress =
+        InternetAddress.parse(to, true).singleOrNull()?.takeIf { it.address == to }
+            ?: throw AddressException("not one address")
 
     internal companion object {
         private const val TIMEOUT_MS = "15000"

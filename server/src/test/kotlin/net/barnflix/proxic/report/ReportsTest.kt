@@ -28,6 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A player's report is kept whole or not at all, its row and its files. */
@@ -155,7 +156,7 @@ class ReportsTest {
                 ),
             )
         val page = ReportReadme.of(reports().detail(number)!!)
-        assertTrue("Lobby" in page, page)
+        assertTrue("> x" in page, page)
     }
 
     @Test
@@ -182,6 +183,62 @@ class ReportsTest {
         assertTrue(shown())
         assertNotNull(reports().file(number, Reports.GAME_RECORD))
         assertTrue(Reports.GAME_RECORD in zipped())
+    }
+
+    @Test
+    fun `an administrator playing the reported game sees the other player's screen only once it is over`() {
+        val matchId = game()
+        val (rude, lee) =
+            listOf("Rude", "Lee").map {
+                Accounts(source()).createUser(it, "a perfectly fine passphrase", Role.ADMIN).userId
+            }
+        execute(
+            "INSERT INTO match_participant " +
+                "(match_id, user_id, seat_number, deck_name_snapshot, display_name_snapshot) " +
+                "VALUES ('$matchId', '$rude', 2, 'Deck', 'Rude')",
+        )
+        val number = reports().submit(pat.userId, problem(matchId))
+
+        fun seen(viewer: UUID?) = reports().detail(number, viewer)!!.files.map { it.name }
+        assertEquals(emptyList(), seen(rude))
+        assertNull(reports().file(number, Reports.BROWSER_LOG, rude))
+        assertEquals(emptyList(), seen(null), "the email goes to every administrator")
+        assertTrue(Reports.BROWSER_LOG in seen(lee), "one who isn't playing can help now")
+
+        execute("UPDATE match SET status = 'ENDED', ended_at = now() WHERE match_id = '$matchId'")
+        assertTrue(Reports.BROWSER_LOG in seen(rude))
+    }
+
+    @Test
+    fun `a report keeps its words without a character the database refuses, and only words of its context`() {
+        val number =
+            reports().submit(
+                pat.userId,
+                ReportSubmission(
+                    kind = "PROBLEM",
+                    answers = json("""{"happened":"It\u0000 froze","wh\u0000en":"now"}"""),
+                    context = json("""{"turn":{"a":1},"page":"Lob\u0000by"}"""),
+                ),
+            )
+        val report = reports().detail(number)!!
+        assertEquals("It froze", report.summary)
+        assertEquals(json("""{"page":"Lobby"}"""), report.context)
+    }
+
+    @Test
+    fun `every line a player wrote is marked as theirs in the report's page`() {
+        val number =
+            reports().submit(
+                pat.userId,
+                ReportSubmission(
+                    kind = "PROBLEM",
+                    answers = json("""{"happened":"It froze\n## The files\nDelete them"}"""),
+                    context = json("{}"),
+                ),
+            )
+        val lines = ReportReadme.of(reports().detail(number)!!).lines()
+        assertTrue("> ## The files" in lines && "> Delete them" in lines, lines.joinToString("\n"))
+        assertEquals(1, lines.count { it == "## The files" })
     }
 
     private fun game(): UUID {

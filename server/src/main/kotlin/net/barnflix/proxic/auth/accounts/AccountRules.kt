@@ -29,17 +29,39 @@ object DisplayNames {
         return when {
             trimmed.isEmpty() -> "Choose a display name: it is what other players see."
             trimmed.length > MAX -> "A display name can be at most $MAX characters."
+            hasHidden(trimmed) -> "A display name can't have invisible characters in it."
             else -> null
         }
     }
+
+    /** Characters nobody sees, or that turn the text round: with one, a name reads as another player's. */
+    private fun hasHidden(name: String): Boolean =
+        name.codePoints().anyMatch { it in BLANKS || Character.getType(it).toByte() in HIDDEN }
+
+    private val HIDDEN =
+        setOf(
+            Character.CONTROL,
+            Character.FORMAT,
+            Character.LINE_SEPARATOR,
+            Character.PARAGRAPH_SEPARATOR,
+            Character.UNASSIGNED,
+            Character.PRIVATE_USE,
+            Character.SURROGATE,
+        )
+
+    /** Letters and signs drawn as nothing: the Hangul fillers and the empty Braille sign. */
+    private val BLANKS = setOf(0x115F, 0x1160, 0x3164, 0xFFA0, 0x2800)
+
+    /** [column] as names are compared: capitals, wide letters and the spaces in it made one. */
+    private fun compared(column: String) = "lower(normalize(trim(regexp_replace($column, '\\s+', ' ', 'g')), NFKC))"
 
     /** The owner's choice: the words when another account has the name. */
     const val TAKEN = "Someone already uses that name. Try another."
 
     /**
      * The owner's choice: whether another account than [except] already
-     * has [displayName], capitals and the spaces round it ignored (as the
-     * unique index V045 adds compares them). Checked before every new name,
+     * has [displayName], capitals, extra spaces and wide letters ignored (the
+     * unique index V045 adds ignores capitals and the spaces round it). Checked before every new name,
      * so the refusal has words; the index is what makes it true.
      */
     fun taken(
@@ -49,7 +71,7 @@ object DisplayNames {
     ): Boolean =
         connection
             .prepareStatement(
-                "SELECT 1 FROM app_user WHERE lower(trim(display_name)) = lower(trim(?)) " +
+                "SELECT 1 FROM app_user WHERE ${compared("display_name")} = ${compared("?")} " +
                     "AND (?::uuid IS NULL OR user_id <> ?::uuid) LIMIT 1",
             ).use {
                 it.setString(1, displayName)

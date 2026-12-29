@@ -184,11 +184,10 @@ class MatchSetupServiceTest {
         assertEquals(2, prepared.setup.players.size)
         assertEquals(room.revision, prepared.setup.sourceRoomRevision)
 
-        // Identity, seat, deck and the captured
+        // Identity, seat and the captured
         // display name, which is the field V006 was missing.
         val seats = prepared.setup.players.sortedBy { it.seatNumber }
         assertEquals(listOf(1, 2), seats.map { it.seatNumber })
-        assertTrue(seats.all { it.deckId.isNotBlank() })
         assertEquals(
             setOf("RudeLeft", "Pat"),
             seats.map { it.displayName }.toSet(),

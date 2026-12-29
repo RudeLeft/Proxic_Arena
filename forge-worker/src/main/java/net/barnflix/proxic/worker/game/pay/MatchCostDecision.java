@@ -75,6 +75,10 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     boolean quiet;
     /** ASK and SETTLE: the answers kept for the part asked now, in order, and how many are used. */
     private java.util.List<Object> kept = new java.util.ArrayList<>();
+
+    /** An answer, and the words of the question it was given to. */
+    private record Kept(String which, Object given) { }
+
     private int used;
     private final java.util.Map<forge.game.cost.CostPart, java.util.List<Object>> answers =
             new java.util.IdentityHashMap<>();
@@ -337,9 +341,10 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
             throw new NeedsChoice(which, from, needed, leaves);
         }
         if (phase == Phase.SETTLE && used < kept.size()) {
-            T answer = (T) kept.get(used++);
-            if (works.test(answer)) {
-                return answer;
+            Kept answer = (Kept) kept.get(used++);
+            // Only to the question it was given to: one skipped now leaves its answer behind.
+            if (answer.which.equals(which) && works.test((T) answer.given)) {
+                return (T) answer.given;
             }
             // The rest of this part was answered for what is gone.
             used = kept.size();
@@ -351,7 +356,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         unchoose();
         try {
             T answer = live.get();
-            kept.add(answer);
+            kept.add(new Kept(which, answer));
             return answer;
         } finally {
             host.questionFacts.costWords(null, null);
@@ -360,10 +365,15 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
     /** A choice that isn't of cards (a colour, a kind of counter, how many): its own words say it. */
     <T> T choice(String which, java.util.function.Supplier<T> live) {
+        return choice(which, live, answer -> true);
+    }
+
+    /** The same, and [works] says whether an answer kept still does. */
+    <T> T choice(String which, java.util.function.Supplier<T> live, java.util.function.Predicate<T> works) {
         String[] title = words;
         words = null;
         try {
-            return choice(which, java.util.List.of(), 1, false, live, answer -> true);
+            return choice(which, java.util.List.of(), 1, false, live, works);
         } finally {
             words = title;
         }
@@ -416,7 +426,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         for (forge.game.cost.CostPart part : parts) {
             if (part instanceof forge.game.cost.CostExile) {
                 for (Object answer : answers.getOrDefault(part, java.util.List.of())) {
-                    if (answer instanceof java.util.List<?> cards && !cards.isEmpty()
+                    if (answer instanceof Kept one && one.given instanceof java.util.List<?> cards && !cards.isEmpty()
                             && cards.get(0) instanceof Card card) {
                         return card;
                     }

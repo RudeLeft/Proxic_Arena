@@ -160,7 +160,7 @@ class OneJobTest {
 
     @Test
     fun `an email change that cannot be saved leaves its link working`() {
-        val token = EmailChanges(source()).create(pat.userId, "pat.new@example.test")
+        val token = EmailChanges(source()).create(pat.userId, "pat.new@example.test")!!
         breaking("UPDATE app_user SET email") { EmailChanges(it).confirm(token) }
         assertIs<EmailConfirm.Done>(EmailChanges(source()).confirm(token), "the link still works")
         assertEquals("pat.new@example.test", EmailAddresses(source()).of(pat.userId))
@@ -168,7 +168,7 @@ class OneJobTest {
 
     @Test
     fun `an address taken at the last moment is refused, and the link is spent`() {
-        val token = EmailChanges(source()).create(pat.userId, "sam@example.test")
+        val token = EmailChanges(source()).create(pat.userId, "sam@example.test")!!
         val beaten =
             FailingDataSource(source(), "UPDATE app_user SET email") { accounts().createUser("Sam", old, Role.PLAYER) }
         assertIs<EmailConfirm.Refused>(EmailChanges(beaten).confirm(token))

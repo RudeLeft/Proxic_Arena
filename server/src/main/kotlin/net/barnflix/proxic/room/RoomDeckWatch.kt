@@ -86,6 +86,27 @@ class RoomDeckWatch(
         return store.load(connection, roomId)
     }
 
+    /**
+     * A deck's cards were changed in place: whoever chose it is no longer
+     * ready, and a game prepared with it is prepared again. They keep the choice.
+     */
+    fun unreadyDeck(deckId: UUID): List<Room> =
+        store.inTransaction { connection ->
+            seatsHolding(connection, deckId).keys.mapNotNull { roomId ->
+                val room = store.lockedRoom(connection, roomId)
+                if (room == null || room.status == RoomStatus.IN_MATCH) return@mapNotNull null
+                connection
+                    .prepareStatement(
+                        "UPDATE room_member SET ready = FALSE WHERE room_id = ? AND selected_deck_id = ?",
+                    ).use {
+                        it.setObject(1, roomId)
+                        it.setObject(2, deckId)
+                        it.executeUpdate()
+                    }
+                changed(connection, roomId, room.status)
+            }
+        }
+
     /** The active rooms where somebody has this deck selected, unchanged. */
     fun roomsHolding(deckId: UUID): List<Room> =
         store.withConnection { connection ->
@@ -160,6 +181,10 @@ class RoomDeckAccess(
         // And they find out, rather than discovering it when
         // the host cannot start the match.
         for (room in changed) announcer.roomChanged(room)
+    }
+
+    override suspend fun deckChanged(deckId: UUID) {
+        for (room in watch.unreadyDeck(deckId)) announcer.roomChanged(room)
     }
 
     override suspend fun deckShown(deckId: UUID) = hallChanged()

@@ -63,6 +63,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
     try {
         askingFor(runtime, matchId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
         for (frame in incoming) {
+            hub.sockets.heard(userId)
             // A spectator changes nothing: whatever arrives is dropped, but for
             // MATCH_RESYNC (the public view again, whole).
             val text = (frame as? Frame.Text)?.readText() ?: continue
@@ -95,7 +96,10 @@ internal fun watching(
     synchronized(live.spectators) {
         val here = hub.spectators.users(live.match.matchId)
         if (userId in here) live.spectators.add(userId) else live.spectators.remove(userId)
-        tell(here.isNotEmpty())
+        // One more, or one fewer, changes nothing for the worker: each telling has it send every board again.
+        if (here.isNotEmpty() == live.watched) return
+        live.watched = here.isNotEmpty()
+        tell(live.watched)
     }
 }
 

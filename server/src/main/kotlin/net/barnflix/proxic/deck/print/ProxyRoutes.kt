@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.base.PlayerTurns
 import net.barnflix.proxic.deck.DeckAccess
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.builder.WorkingDecks
@@ -104,6 +105,12 @@ fun Route.proxyRoutes(
     reprintRoute(desk.authorization, reprints)
 }
 
+/** Working out a sheet reads every printing of the deck: one at a time for a player. */
+private val plans = PlayerTurns(1)
+
+private const val MOST_PROXIES = 1_000
+private const val TOO_MANY = "That is too many cards for one PDF. The most is 1,000."
+
 /** What the routes share: which deck a request names, if the caller may print it. */
 private class PrintDesk(
     private val dataSource: DataSource,
@@ -154,8 +161,10 @@ private fun Route.planRoute(desk: PrintDesk) {
         val user = callerId()
         val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post notFound()
         val view =
-            withContext(Dispatchers.IO) {
-                desk.deckOf(user, request)?.let { (name, lines) -> desk.sheets.plan(lines).view(name) }
+            plans.inTurn(user) {
+                withContext(Dispatchers.IO) {
+                    desk.deckOf(user, request)?.let { (name, lines) -> desk.sheets.plan(lines).view(name) }
+                }
             } ?: return@post notFound()
         call.respond(view)
     }
@@ -169,8 +178,10 @@ private fun Route.jobRoutes(
         val user = callerId()
         val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post notFound()
         val found =
-            withContext(Dispatchers.IO) {
-                desk.deckOf(user, request)?.let { (name, lines) -> name to desk.sheets.plan(lines) }
+            plans.inTurn(user) {
+                withContext(Dispatchers.IO) {
+                    desk.deckOf(user, request)?.let { (name, lines) -> name to desk.sheets.plan(lines) }
+                }
             }
                 ?: return@post notFound()
         val (name, plan) = found
@@ -185,6 +196,10 @@ private fun Route.jobRoutes(
         val proxies = plan.proxies(layout)
         if (proxies.isEmpty()) {
             return@post call.respondError(HttpStatusCode.UnprocessableEntity, "NOTHING_TO_PRINT", NOTHING)
+        }
+        // Far more than a deck, its sideboard and every token it makes.
+        if (proxies.size > MOST_PROXIES) {
+            return@post call.respondError(HttpStatusCode.UnprocessableEntity, "TOO_MANY_TO_PRINT", TOO_MANY)
         }
         val started =
             prints.start(user, name, proxies, layout) ?: return@post call.respondError(

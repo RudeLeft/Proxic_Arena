@@ -27,7 +27,6 @@ data class MatchSetupPlayer(
      */
     val displayName: String,
     val seatNumber: Int,
-    val deckId: String,
 )
 
 @Serializable

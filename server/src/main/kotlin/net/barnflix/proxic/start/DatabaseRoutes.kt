@@ -1,6 +1,9 @@
 package net.barnflix.proxic.start
 
+import io.ktor.http.HttpMethod
 import io.ktor.server.application.*
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.httpMethod
 import io.ktor.server.routing.*
 import net.barnflix.proxic.admin.adminRoutes
 import net.barnflix.proxic.admin.update.UpdateWaiting
@@ -18,6 +21,7 @@ import net.barnflix.proxic.auth.signin.installSignedInGate
 import net.barnflix.proxic.auth.signin.requireAuth
 import net.barnflix.proxic.auth.signin.userSocket
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.check.CardResolver
@@ -58,8 +62,11 @@ import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.matchPresetRoutes
 import net.barnflix.proxic.room.matchSetupRoutes
 import net.barnflix.proxic.room.roomRoutes
+import net.barnflix.proxic.web.notTooFast
 import net.barnflix.proxic.web.routedPath
 import java.io.File
+import java.time.Duration
+import java.util.UUID
 
 // The routes, timers and dependencies that need PostgreSQL, in the order they start.
 
@@ -75,6 +82,7 @@ private const val TEST_DEALS_ON = "PROXIC_TEST_DEALS is on: tests may deal set c
  * (see databaseRoutes). In /api/reports any signed-in player sends a
  * report.
  */
+
 private val GUARDED_API =
     listOf(
         "/api/decks",
@@ -88,6 +96,24 @@ private val GUARDED_API =
         "/api/cards", // The search file and the exact look-ups (any signed-in player)
         "/api/print", // Proxy print sheets (any signed-in player; CARD-004)
     )
+
+/** What one player may change, and how often: far above what a person's clicks do. */
+private class Changes {
+    private val asked = PlayerLimit(burst = 100, refillEvery = Duration.ofMillis(200))
+
+    /** Changes that go out to every page, or have the Hall counted again. */
+    private val told = PlayerLimit(burst = 40, refillEvery = Duration.ofSeconds(1))
+
+    /** Whether [player] may make this request now; when not, they have been answered. */
+    suspend fun allowed(
+        call: ApplicationCall,
+        path: String,
+        player: UUID,
+    ): Boolean {
+        if (call.request.httpMethod == HttpMethod.Get) return true
+        return call.notTooFast(if (path.startsWith("/api/rooms") || "/shares" in path) told else asked, player)
+    }
+}
 
 /**
  * Routes, sweeps and dependencies that need PostgreSQL.
@@ -171,6 +197,7 @@ internal fun Route.databaseRoutes(
         rooms = roomService,
     )
 
+    val changes = Changes()
     route("/api") {
         // Every deck endpoint requires a session (the owner's choice).
         //
@@ -193,6 +220,7 @@ internal fun Route.databaseRoutes(
             if (GUARDED_API.none { path.startsWith(it) }) return@intercept
             val principal = call.requireAuth(sessions) ?: return@intercept finish()
             if (!call.csrfOk(config)) return@intercept finish()
+            if (!changes.allowed(call, path, principal.user.userId)) return@intercept finish()
             call.attributes.put(PRINCIPAL_KEY, principal)
         }
 

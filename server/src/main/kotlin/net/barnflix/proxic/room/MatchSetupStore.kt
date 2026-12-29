@@ -77,7 +77,7 @@ internal class MatchSetupStore(
         connection
             .prepareStatement(
                 """
-                SELECT user_id, display_name, seat_number, deck_id
+                SELECT user_id, display_name, seat_number
                   FROM match_setup_player
                  WHERE setup_id = ?
                  ORDER BY seat_number
@@ -92,7 +92,6 @@ internal class MatchSetupStore(
                                     userId = rows.getObject(1, UUID::class.java).toString(),
                                     displayName = rows.getString(2),
                                     seatNumber = rows.getInt(3),
-                                    deckId = rows.getObject(4, UUID::class.java).toString(),
                                 ),
                             )
                         }

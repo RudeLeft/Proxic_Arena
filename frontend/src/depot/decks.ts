@@ -1,6 +1,7 @@
 // Deck Depot client. UI-free, like status.ts. Decks are made in the Deck
 // Builder, which puts them here, so there is no upload.
 
+import { pathPart } from "../base/pathPart";
 import { apiFetch, heard } from "../account/auth";
 import { primedFetch } from "../early/firstReads";
 import { learnAvatars } from "../ui/knownAvatars";
@@ -174,7 +175,9 @@ export async function getDeck(
 ): Promise<DeckDetail | null> {
   try {
     // A 401 here tells the page you were signed out.
-    const response = heard(await fetchFn(`/api/decks/${deckId}`, { credentials: "same-origin" }));
+    const response = heard(
+      await fetchFn(`/api/decks/${pathPart(deckId)}`, { credentials: "same-origin" }),
+    );
     if (!response.ok) return null;
     return (await response.json()) as DeckDetail;
   } catch {
@@ -224,7 +227,7 @@ export async function listShares(
 ): Promise<ShareList | null> {
   try {
     const response = heard(
-      await fetchFn(`/api/decks/${deckId}/shares`, { credentials: "same-origin" }),
+      await fetchFn(`/api/decks/${pathPart(deckId)}/shares`, { credentials: "same-origin" }),
     );
     if (!response.ok) return null;
     const body = (await response.json()) as Partial<ShareList>;
@@ -251,7 +254,7 @@ export async function renameDeck(
   let response: Response;
   try {
     response = await apiFetch(
-      `/api/decks/${deckId}`,
+      `/api/decks/${pathPart(deckId)}`,
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -281,7 +284,7 @@ export async function setDeckIcon(
 ): Promise<boolean> {
   try {
     const response = await apiFetch(
-      `/api/decks/${deckId}/icon`,
+      `/api/decks/${pathPart(deckId)}/icon`,
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -313,7 +316,7 @@ export async function shareDeck(
   let response: Response;
   try {
     response = await apiFetch(
-      `/api/decks/${deckId}/shares`,
+      `/api/decks/${pathPart(deckId)}/shares`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -347,7 +350,7 @@ export async function revokeShare(
 ): Promise<boolean> {
   try {
     const response = await apiFetch(
-      `/api/decks/${deckId}/shares/${userId}`,
+      `/api/decks/${pathPart(deckId)}/shares/${pathPart(userId)}`,
       { method: "DELETE" },
       fetchFn,
     );
@@ -359,7 +362,11 @@ export async function revokeShare(
 
 export async function deleteDeck(deckId: string, fetchFn: typeof fetch = fetch): Promise<boolean> {
   try {
-    const response = await apiFetch(`/api/decks/${deckId}`, { method: "DELETE" }, fetchFn);
+    const response = await apiFetch(
+      `/api/decks/${pathPart(deckId)}`,
+      { method: "DELETE" },
+      fetchFn,
+    );
     return response.status === 204;
   } catch {
     return false;

@@ -7,6 +7,8 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import net.barnflix.proxic.auth.signin.SIGNED_IN
+import net.barnflix.proxic.base.PlayerTurns
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
@@ -22,6 +24,8 @@ import java.util.UUID
 //   GET /api/card-pictures/{printingId}?face=1&size=full|crop
 
 fun Route.cardPictureRoutes(copy: PictureCopy) {
+    // One player's looks wait for each other, not everybody's for theirs.
+    val turns = PlayerTurns(LOOKS_AT_ONCE)
     get("/card-pictures/{printingId}") {
         val id = runCatching { UUID.fromString(call.parameters["printingId"]) }.getOrNull()
         val face =
@@ -29,7 +33,12 @@ fun Route.cardPictureRoutes(copy: PictureCopy) {
                 ?.toIntOrNull()
                 ?.takeIf { it in 0..MAX_FACE } ?: 0
         val size = call.request.queryParameters["size"]
-        val found = id?.let { copy.firstLooks.opened(it, face) }
+        val found =
+            id?.let {
+                turns.inTurn(
+                    call.attributes[SIGNED_IN].user.userId,
+                ) { copy.firstLooks.opened(it, face) }
+            }
         val copied = (found as? PictureCopy.LookResult.Copied)?.face
         val sha = if (size == "crop") copied?.cropSha else copied?.fullSha
         if (sha == null) {
@@ -43,3 +52,4 @@ fun Route.cardPictureRoutes(copy: PictureCopy) {
 }
 
 private const val MAX_FACE = 7
+private const val LOOKS_AT_ONCE = 24

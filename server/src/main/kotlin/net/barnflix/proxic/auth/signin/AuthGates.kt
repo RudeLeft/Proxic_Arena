@@ -201,5 +201,6 @@ internal fun ApplicationCall.originAcceptable(config: ServerConfig): Boolean {
     val host = request.header(HttpHeaders.Host) ?: return false
     // A browser's Origin carries no port when it is the default for
     // the scheme, so both forms are compared.
-    return origin == "http://$host" || origin == "https://$host"
+    // Where cookies need https, a page read over http is somebody else's.
+    return origin == "https://$host" || (!config.secureCookies && origin == "http://$host")
 }

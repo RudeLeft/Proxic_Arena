@@ -18,6 +18,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.launch.MatchAnnouncer
@@ -40,7 +41,7 @@ class LobbyService(
     private val hub: LobbyHub,
     private val rooms: RoomService,
     private val invitations: Invitations = Invitations(),
-    private val chat: ChatLimiter = ChatLimiter(),
+    private val chat: PlayerLimit = PlayerLimit(),
     /** Every active account, for the Players list. */
     private val accounts: () -> List<PresenceEntry> = { emptyList() },
     /**
@@ -206,6 +207,7 @@ class LobbyService(
         // A name or avatar changed, or an administrator created, disabled
         // or enabled an account: the Players list, and the Hall (which
         // leaves disabled accounts out), change for everybody.
+        accountChanges?.onChange { hub.named(accounts()) }
         accountChanges?.onChange(standingsDesk::accountsChanged)
         // Renamed by an administrator while here:
         // told at once. Not here: the notice waits for their next connect.
@@ -449,19 +451,17 @@ class LobbyService(
 
     /**
      * Housekeeping, on the room sweep's timer.
-     *
-     * `ChatLimiter.evictIdle` is called here: left uncalled it leaks one
-     * map entry per user who ever spoke, and small is not the same as fixed
-     * (AGENTS TEST-010).
      */
     fun sweep() {
-        chat.evictIdle()
         // A game's chat is kept through its end screen, then deleted for good.
         val log = LoggerFactory.getLogger(LobbyService::class.java)
         runCatching { chatDesk.sweep() }
             .onSuccess { if (it > 0) log.info("game chat lines deleted: {}", it) }
             .onFailure { log.warnCoded("CHAT_FAILED", "game chat lines not deleted; will retry", it) }
     }
+
+    /** Invitations, requests and going idle, sent no faster than anybody could click. */
+    private val asks = PlayerLimit(burst = 20, refillEvery = Duration.ofSeconds(1))
 
     private inner class Session(
         private val connection: LobbyConnection,
@@ -478,23 +478,25 @@ class LobbyService(
             type: String,
             message: JsonObject,
         ) {
+            // Each of these tells another player, or everybody.
+            if (type in TELLS) asks.waitTurn(me)
             when (type) {
                 "INVITE" -> invite(message)
 
                 "INVITE_ACCEPT" -> accept(message)
 
-                "INVITE_DECLINE" -> desk.drop(connection.user, asHost = false, asked = false)
+                "INVITE_DECLINE" -> desk.decline(connection.user, asked = false)
 
-                "INVITE_WITHDRAW" -> desk.drop(connection.user, asHost = true, asked = false)
+                "INVITE_WITHDRAW" -> desk.withdraw(connection.user)
 
                 // Ask to join, and the host's answer.
                 "JOIN_ASK" -> ask(message)
 
-                "JOIN_CANCEL" -> desk.drop(connection.user, asHost = false, asked = true)
+                "JOIN_CANCEL" -> desk.decline(connection.user, asked = true)
 
-                "JOIN_ACCEPT" -> desk.admit(connection.user, ::reply, ::roomChanged)
+                "JOIN_ACCEPT" -> desk.admit(connection.user, message.uuid("userId"), ::reply, ::roomChanged)
 
-                "JOIN_DECLINE" -> desk.drop(connection.user, asHost = true, asked = true)
+                "JOIN_DECLINE" -> message.uuid("userId")?.let { desk.withdraw(connection.user, askedBy = it) }
 
                 // CHAT, REACT, CHAT_EDIT, CHAT_DELETE.
                 in ChatDesk.TYPES -> chatDesk.handle(type, connection.user, message, ::reply)
@@ -552,6 +554,7 @@ class LobbyService(
     }
 
     private companion object {
+        val TELLS = setOf("INVITE", "JOIN_ASK", "ACTIVITY")
         val HANDLED =
             setOf(
                 "INVITE",

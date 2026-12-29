@@ -118,7 +118,7 @@ class PasswordResets(
         }
 
     /** Forgets a link that was never delivered; the one before it works on. */
-    fun discard(token: String) = dataSource.connection.use { forgetUndelivered(it, "password_reset", token) }
+    fun discard(token: String) = dataSource.inTransaction { forgetUndelivered(it, "password_reset", token) }
 
     /**
      * Whether a link works: the account's email, which the page shows above
@@ -248,23 +248,34 @@ class PasswordResets(
 /**
  * [table]'s link [token], which was never delivered, is deleted, and the link
  * it replaced is waiting again: that one ended at the moment this one was
- * made. Not when this one has ended too, by a change made meanwhile.
+ * made. Not when this one was used (the email had arrived after all) or
+ * has ended too, by a change made meanwhile: the account is held first, so
+ * such a change is either seen here or sees what this left.
  */
 internal fun forgetUndelivered(
     connection: Connection,
     table: String,
     token: String,
 ) {
+    val hash = SessionTokens.hash(token)
+    connection
+        .prepareStatement(
+            "SELECT 1 FROM app_user WHERE user_id = (SELECT user_id FROM $table WHERE token_hash = ?) FOR UPDATE",
+        ).use {
+            it.setString(1, hash)
+            it.execute()
+        }
     connection
         .prepareStatement(
             """
-            WITH gone AS (DELETE FROM $table WHERE token_hash = ? RETURNING user_id, created_at, cancelled_at)
+            WITH gone AS (DELETE FROM $table WHERE token_hash = ? AND used_at IS NULL
+                          RETURNING user_id, created_at, cancelled_at)
             UPDATE $table earlier SET cancelled_at = NULL FROM gone
              WHERE earlier.user_id = gone.user_id AND earlier.cancelled_at = gone.created_at
                AND earlier.used_at IS NULL AND gone.cancelled_at IS NULL
             """.trimIndent(),
         ).use {
-            it.setString(1, SessionTokens.hash(token))
+            it.setString(1, hash)
             it.executeUpdate()
         }
 }

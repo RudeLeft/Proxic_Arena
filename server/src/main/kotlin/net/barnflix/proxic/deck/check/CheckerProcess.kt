@@ -9,6 +9,7 @@ import java.io.File
 import java.io.InputStream
 import java.util.Optional
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -169,6 +170,26 @@ internal class CheckerRun(
  * a card at a time. [timeoutSeconds] is for the whole of it, the start included.
  */
 internal fun CardResolver.exchange(
+    request: JsonObject,
+    jar: File,
+    timeoutSeconds: Long,
+): JsonObject? {
+    val from = System.nanoTime()
+    if (!checkers.tryAcquire(timeoutSeconds, TimeUnit.SECONDS)) {
+        log.warnCoded("CARD_CHECKER_SILENT", "no card checker was free for {}s", timeoutSeconds)
+        return null
+    }
+    try {
+        return exchangeNow(request, jar, timeoutSeconds - TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - from))
+    } finally {
+        checkers.release()
+    }
+}
+
+/** Every player's checkers together: ~611 MB each. */
+private val checkers = Semaphore(4, true)
+
+private fun CardResolver.exchangeNow(
     request: JsonObject,
     jar: File,
     timeoutSeconds: Long,

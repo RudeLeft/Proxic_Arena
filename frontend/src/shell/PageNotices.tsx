@@ -48,6 +48,8 @@ import { onServerNewer } from "./updateReload";
 
 /** How often an open page asks whether the server has been updated. */
 const VERSION_CHECK_MS = 60_000;
+/** News waiting to be read: three show, and each is gone in 8 s. */
+const MOST_NEWS = 20;
 
 async function buildIdNow(): Promise<string | null> {
   try {
@@ -155,10 +157,12 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       ...(roomNews && lobby.notice ? [lobbyNoticeOf(lobby.notice)] : []),
     ];
     if (arrived.length === 0) return;
-    setNews((list) => [
-      ...list,
-      ...arrived.map((item) => ({ ...item, key: `news-${(newsCount.current += 1)}` })),
-    ]);
+    setNews((list) =>
+      [
+        ...list,
+        ...arrived.map((item) => ({ ...item, key: `news-${(newsCount.current += 1)}` })),
+      ].slice(-MOST_NEWS),
+    );
     setLobby((previous) => ({
       ...previous,
       news: previous.news.slice(lobby.news.length),
@@ -258,12 +262,15 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
         title: `${askedBy.from.displayName} would like to join your room`,
         line: "Their seat is held until you answer. You can also answer from the seat in your room.",
         actions: [
-          { label: "Decline", run: () => send({ type: "JOIN_DECLINE" }) },
+          {
+            label: "Decline",
+            run: () => send({ type: "JOIN_DECLINE", userId: askedBy.from.userId }),
+          },
           {
             label: "Accept",
             primary: true,
             run: () => {
-              send({ type: "JOIN_ACCEPT" });
+              send({ type: "JOIN_ACCEPT", userId: askedBy.from.userId });
               toLobby();
             },
           },

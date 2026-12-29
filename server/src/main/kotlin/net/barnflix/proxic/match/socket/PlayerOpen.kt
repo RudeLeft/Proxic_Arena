@@ -10,6 +10,7 @@ import net.barnflix.proxic.match.live.MatchRuntime
 import net.barnflix.proxic.match.live.askingFor
 import net.barnflix.proxic.match.worker.MatchTiming
 import net.barnflix.proxic.web.Limits
+import net.barnflix.proxic.web.PlayerSockets
 import java.util.UUID
 
 // A player's game connection. Split from MatchSocket.kt because two
@@ -35,6 +36,12 @@ internal data class PlayerOpen(
  * the page sends (with its queue, its catch-up and its seat links).
  */
 internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.player(
+    open: PlayerOpen,
+    runtime: MatchRuntime,
+    hub: MatchHub,
+) = hub.sockets.hold(this, open.userId) { seated(open, runtime, hub) }
+
+private suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.seated(
     open: PlayerOpen,
     runtime: MatchRuntime,
     hub: MatchHub,
@@ -115,7 +122,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
         // screen does not guess it from priority.
         askingFor(runtime, matchId, userId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
 
-        listen(connection, runtime, matchId, userId) {
+        listen(connection, runtime, open, hub.sockets) {
             // The match as it is now: it may have become live since this connection opened.
             runtime.liveMatch(matchId)?.links?.caughtUp(seat, connectionId)
         }
@@ -139,13 +146,16 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
 private suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.listen(
     connection: Connection,
     runtime: MatchRuntime,
-    matchId: UUID,
-    userId: UUID,
+    open: PlayerOpen,
+    sockets: PlayerSockets,
     /** The page said its table is live: the resume rule's catch-up. */
     caughtUpNow: () -> Unit,
 ) {
+    val matchId = open.matchId
+    val userId = open.userId
     val resyncs = Resyncs(matchId, connection.connectionId)
     for (frame in incoming) {
+        sockets.heard(userId)
         val text = (frame as? Frame.Text)?.readText() ?: continue
         // A delta did not fit: the board again, whole, then the question.
         if (resyncs.asked(text, connection)) {
