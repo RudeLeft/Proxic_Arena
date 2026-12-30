@@ -9,7 +9,7 @@
 // one over the lower part of the list.
 
 import { Sign } from "../ui/Sign";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ManaCost } from "../battlefield/card/ManaCost";
 import { CloseMark } from "../battlefield/windows/CloseMark";
 import { CompareMark } from "./CompareMark";
@@ -327,19 +327,22 @@ function FormatReasons({ check }: { check: FormatCheck }) {
 /** The folded bars pinned at the bottom, and the one opened over the lower part of the list. */
 export function Folds({
   parts,
+  open,
+  onOpen,
   pointed,
   onPoint,
   actions,
   onToken,
 }: {
   parts: FoldParts;
+  open: Fold | null;
+  onOpen: (fold: Fold | null) => void;
   pointed: string | null;
   onPoint: (p: Pointed | null) => void;
   actions: LineActions;
   /** Change Picture beside a token. */
   onToken: (token: BroughtCard) => void;
 }) {
-  const [open, setOpen] = useState<Fold | null>(null);
   const folds: [Fold, ReactNode][] = [["sideboard", <b>{count(parts.sideboard)}</b>]];
   for (const section of ["ATTRACTIONS", "CONTRAPTIONS"] as const)
     if (parts.sections[section].length > 0)
@@ -352,7 +355,7 @@ export function Folds({
       key={fold}
       type="button"
       className="pa-builder-fold"
-      onClick={() => setOpen(shownOpen === fold ? null : fold)}
+      onClick={() => onOpen(shownOpen === fold ? null : fold)}
     >
       <span>
         <Sign of={shownOpen === fold ? "down" : "right"} />

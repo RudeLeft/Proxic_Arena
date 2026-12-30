@@ -59,8 +59,11 @@ The page where a player searches every card and builds a deck. How a deck then g
 
 ## Formats
 
-- A deck may be built for a format played elsewhere. The format's check only helps: it never stops Put in Deck Depot or
-  a game, because every Arena game is Open Format. A commander's colors are not checked (owner's choice).
+- A deck may be built for a format played elsewhere. That format's check only helps: it never stops Put in Deck Depot or
+  a game, because Arena does not play that format.
+- A Commander deck is held to all of Commander's rules, its commander's colors too: what breaks one stops Put in Deck
+  Depot (owner's choice). The faults are listed once, in Commander Check at the bottom, never again under the gold button;
+  a refused Put in Deck Depot opens it.
 - Formats' names come only from `cards/Formats.kt`, and their deck rules only from `FormatCheck.RULES`, which the deck's
   check and the card's window both read. A format with no rule there has only its cards checked, and the page says so.
 

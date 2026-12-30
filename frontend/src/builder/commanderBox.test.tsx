@@ -33,23 +33,29 @@ let lines: WorkingLine[];
 let format: string | null;
 let adder: Adder;
 
+const reasonsOf = (sent: WorkingLine[]) =>
+  sent.flatMap((l, i) => {
+    if (BANNED.includes(l.cardName))
+      return [{ text: `${l.cardName} is banned in Commander.`, stops: true, lines: [i] }];
+    return l.quantity > 1 && l.cardName !== "Mountain"
+      ? [
+          {
+            text: `${l.cardName}: ${l.quantity} copies. Commander allows 1.`,
+            stops: true,
+            lines: [i],
+          },
+        ]
+      : [];
+  });
 const check = (sent: WorkingLine[]) => {
   const first = sent.filter((l) => l.commander);
   return {
     checked: true,
-    reasons: sent.flatMap((l, i) => {
-      if (BANNED.includes(l.cardName))
-        return [{ text: `${l.cardName} is banned in Commander.`, stops: true, lines: [i] }];
-      return l.quantity > 1 && l.cardName !== "Mountain"
-        ? [
-            {
-              text: `${l.cardName}: ${l.quantity} copies. Commander allows 1.`,
-              stops: true,
-              lines: [i],
-            },
-          ]
-        : [];
-    }),
+    reasons: reasonsOf(sent),
+    format: format && {
+      ...{ name: "Commander", notes: [], gameChangers: [] },
+      problems: reasonsOf(sent).map((r) => r.text),
+    },
     cards: sent.map((l) => {
       const lead = LEADERS[l.cardName];
       return {
@@ -118,6 +124,11 @@ beforeEach(() => {
       if (url.endsWith("/check")) return json(check(sent!.lines));
       if (url.endsWith("/lines")) return json({ revision: 1, changed: 0, waits: [] });
       if (url.endsWith("/format")) return json({});
+      if (url.endsWith("/put"))
+        return json(
+          { detail: "Not a Commander deck", problems: reasonsOf(lines).map((r) => r.text) },
+          422,
+        );
       return json({
         ...{ workingDeckId: "w1", displayName: "Mine", revision: 0, lines, origin: null },
         ...{ changed: 0, waits: [], format: format && { key: format, name: "Commander" } },
@@ -160,6 +171,23 @@ describe("the commander's box", () => {
     await add("Mountain");
     expect(box()).toContain("4 of 100 cards");
     expect(list()).toEqual(["2 Mountain", "1 Sol Ring"]);
+  });
+
+  it("what is wrong is listed once, in Commander Check, which a refused deck opens", async () => {
+    lines = [line(1, "Krenko, Mob Boss", true), line(2, "Sol Ring")];
+    await open();
+    const times = () => document.body.textContent.split("Commander allows 1.").length - 1;
+    expect(screen.getByText(/Commander Check/).closest("button")!.textContent).toContain(
+      "1 to fix",
+    );
+    expect(times()).toBe(0);
+    fireEvent.click(screen.getByText("Put in Deck Depot"));
+    await settle();
+    expect(document.body.textContent).toContain("Mine was not put in Deck Depot.");
+    expect(document.querySelector(".pa-builder-drawer")!.textContent).toContain(
+      "Sol Ring: 2 copies. Commander allows 1.",
+    );
+    expect(times()).toBe(1);
   });
 
   it("the crown puts a second commander beside the first, or takes its place", async () => {

@@ -95,18 +95,18 @@ export function CommanderBox({
             <p className="pa-builder-command-colors">
               Colors <ManaCost cost={colors.map((c) => `{${c}}`).join("") || "{C}"} />
             </p>
-            <p>{cards} of 100 cards</p>
             {leaders.length === 1 && leaders[0]!.card?.commander?.pairs && (
               <p>A second commander can lead with it.</p>
             )}
+            <div className="pa-builder-command-foot">
+              <p>{cards} of 100 cards</p>
+              <button type="button" className="pa-btn pa-btn-sm" onClick={onChange}>
+                Change
+              </button>
+            </div>
           </>
         )}
       </div>
-      {!refused && leaders.length > 0 && (
-        <button type="button" className="pa-btn pa-btn-sm" onClick={onChange}>
-          Change
-        </button>
-      )}
     </section>
   );
 }

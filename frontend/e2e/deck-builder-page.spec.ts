@@ -818,13 +818,16 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await expect(chip(page, "Format", "Banned").locator(".pa-db-count")).toHaveText("1");
   await expect(chip(page, "Format", "Only One Allowed")).toBeDisabled();
 
-  // Its check, folded at the bottom of the deck; it never stops Put in Deck Depot.
-  await expect(bar).toHaveText(/Commander Check\s*3 to fix/i);
+  // Its check, folded at the bottom of the deck: the one place that lists what stops it.
+  await expect(bar).toHaveText(/Commander Check\s*6 to fix/i);
   await bar.click();
   await expect(deck(page).locator(".pa-builder-drawer li")).toContainText([
-    "The deck has 3 cards. Commander needs exactly 100, your commander included.",
+    "A Commander deck has exactly 100 cards, its commander included. This one has 3.",
+    "Choose a commander for this deck.",
     "Zzyzx Goblin Chieftain: 2 copies. Commander allows 1.",
     "Zzyzx Spark is banned in Commander.",
+    "Line 1, Zzyzx Goblin Chieftain: Arena doesn't know this card yet.",
+    "Line 2, Zzyzx Spark: Arena doesn't know this card yet.",
     "1 Game Changer: Zzyzx Goblin Chieftain.",
   ]);
   expect(await nothingCut(page)).toEqual([]);

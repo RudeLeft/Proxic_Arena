@@ -140,7 +140,8 @@ class WorkingDeckCheck(
                         )
                     // Commander's rules stop the deck: what is wrong is what the reasons say.
                     if (Formats.isCommander(it)) {
-                        seen.copy(problems = stops?.reasons.orEmpty().map { r -> r.text }, notes = emptyList())
+                        val (stop, warn) = stops?.reasons.orEmpty().partition { r -> r.stops }
+                        seen.copy(problems = stop.map { r -> r.text }, notes = warn.map { r -> r.text })
                     } else {
                         seen
                     }

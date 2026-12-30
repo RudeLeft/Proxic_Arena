@@ -302,6 +302,10 @@ test("a Commander game: the room, the box, casting from it, its return and its d
     await expect(mine).toContainText("Pat3 of 21");
     // The other player reads the same of it: they are "You".
     await expect(box(guest, "opponent")).toContainText("You3 of 21");
+    // Nothing of it is left for the tests after it: an unfinished game takes the Lobby's place.
+    await clearEverything(host);
+    await clearDecks(host, testUser);
+    await clearDecks(guest, secondUser);
   } finally {
     await host.context().close();
     await guest.context().close();

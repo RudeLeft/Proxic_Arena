@@ -21,6 +21,7 @@ import {
   Mark,
   mainOrder,
   Problem,
+  type Fold,
   type LineActions,
   type Pointed,
   type Shown,
@@ -99,6 +100,7 @@ export function DeckColumn({
   const [put, setPut] = useState<PutShown>({ kind: "idle" });
   const [choosing, setChoosing] = useState(false);
   const [refused, setRefused] = useState<Refused | null>(null);
+  const [fold, setFold] = useState<Fold | null>(null);
 
   const { deck, setDeck, missing, unread, save, read, load, flush, change, newest } = useDeckSaving(
     id,
@@ -256,6 +258,7 @@ export function DeckColumn({
       await onChanged();
     } else if (outcome.kind === "refused") {
       setPut({ kind: "refused", name: deck?.displayName ?? "", problems: outcome.problems });
+      if (commander) setFold("format");
     } else if (outcome.kind === "taken") {
       setPut({
         kind: "refused",
@@ -298,6 +301,10 @@ export function DeckColumn({
   const view = shownOf(deck.lines, check);
   const main = mainOf(view);
   const reasons = check?.result.reasons ?? [];
+  // The answer for the format before is not this one's.
+  const formatCheck = (check?.result.format?.name === format?.name && check?.result.format) || null;
+  // A Commander deck's are in its own check, at the bottom: never the same list twice.
+  const listed = commander && formatCheck ? [] : reasons;
   const said = new Set(reasons.map((r) => r.text));
   // A refusal's reasons the column does not list already (a picture it waits for, the engine's own answer).
   const others = put.kind === "refused" ? put.problems.filter((p) => !said.has(p)) : [];
@@ -376,7 +383,7 @@ export function DeckColumn({
             </p>
           )}
           {put.kind === "failed" && !choosing && <Problem>{put.message}</Problem>}
-          {(reasons.length > 0 || others.length > 0) && (
+          {(listed.length > 0 || others.length > 0) && (
             <ul className="pa-builder-reasons">
               {others.map((text) => (
                 <li key={text} className="pa-builder-stop">
@@ -384,7 +391,7 @@ export function DeckColumn({
                   <span>{text}</span>
                 </li>
               ))}
-              {reasons.map((r) => (
+              {listed.map((r) => (
                 <li key={r.text} className={r.stops ? "pa-builder-stop" : "pa-builder-warn"}>
                   <Mark stops={r.stops} />
                   <span>{r.text}</span>
@@ -427,9 +434,10 @@ export function DeckColumn({
             },
             brought: check?.result.brought ?? [],
             sideboardLeftOut: check?.result.sideboardLeftOut ?? false,
-            // The answer for the format before is not this one's.
-            format: (check?.result.format?.name === format?.name && check?.result.format) || null,
+            format: formatCheck,
           }}
+          open={fold}
+          onOpen={setFold}
           pointed={pointed?.key ?? null}
           onPoint={setPointed}
           actions={actions}

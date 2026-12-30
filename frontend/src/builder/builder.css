@@ -3282,12 +3282,21 @@ main.pa-main.pa-db {
   flex: none;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-14);
-  margin: var(--space-14) var(--space-22) 0;
+  gap: var(--space-10);
+  margin: var(--space-14) var(--space-22) var(--space-8);
   padding: var(--space-10) var(--space-12);
 }
-.pa-builder-command > .pa-btn {
-  align-self: flex-end;
+.pa-builder-command-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.pa-builder-command-foot p {
+  white-space: nowrap;
+}
+.pa-builder-command-foot .pa-btn {
+  margin: 0;
 }
 .pa-builder-command-card,
 .pa-builder-command-none {
@@ -3296,12 +3305,26 @@ main.pa-main.pa-db {
   height: 101px;
 }
 .pa-builder-command-card {
+  position: relative;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: var(--radius-4);
   overflow: hidden;
   background: none;
   cursor: pointer;
+}
+.pa-builder-command-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A card with no picture: its name, at a size that reads in a box this small. */
+.pa-builder-command-card .pa-card-words-name {
+  padding: 0;
+  border: 0;
+  font-size: var(--pa-size-xs);
 }
 .pa-builder-command-none {
   display: grid;
