@@ -90,8 +90,9 @@ Compose.
 
 That database starts with no accounts, and every page needs one. Once the
 server has started against it, make the first, an administrator, in a shell
-with the same three settings and `JAVA_HOME` a Java 25 (Gradle itself runs on
-17); it asks for the password twice:
+with the same three settings and both Javas ("One shell for both", under
+Prerequisites: the tool needs the 25, Gradle the 17). It asks for the password
+twice:
 
 ```bash
 ./gradlew :server:installDist

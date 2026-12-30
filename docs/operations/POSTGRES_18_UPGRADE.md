@@ -139,8 +139,8 @@ SQL
 cat /mnt/user/appdata/proxic_arena/backups/pg16-fingerprint.txt
 ```
 
-You should see one line per table, name, rows, checksum (about 42
-on an up-to-date server, fewer on an older one), starting:
+You should see one line per table (about 42 on an up-to-date server,
+fewer on an older one), each with its name, rows and checksum, starting:
 
 ```text
 account_invite|0|d41d8cd98f00b204e9800998ecf8427e
