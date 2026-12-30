@@ -20,10 +20,21 @@ fun withRecords(
     userId: UUID,
 ): DeckLibrary {
     if (hall == null || (library.mine.isEmpty() && library.sharedWithMe.isEmpty())) return library
-    val records = DeckRecords.of(hall.hall().games, userId)
-    if (records.isEmpty()) return library
+    val kept = hall.hall()
+    val records = DeckRecords.of(kept.games, userId)
+    val tests = DeckRecords.of(kept.testGames, userId)
+    if (records.isEmpty() && tests.isEmpty()) return library
 
-    fun DeckSummary.scored() = records[deckId]?.let { copy(wins = it.wins, losses = it.losses) } ?: this
+    fun DeckSummary.scored(): DeckSummary {
+        val people = records[deckId]
+        val computer = tests[deckId]
+        return copy(
+            wins = people?.wins ?: 0,
+            losses = people?.losses ?: 0,
+            computerWins = computer?.wins ?: 0,
+            computerLosses = computer?.losses ?: 0,
+        )
+    }
     return DeckLibrary(library.mine.map { it.scored() }, library.sharedWithMe.map { it.scored() })
 }
 

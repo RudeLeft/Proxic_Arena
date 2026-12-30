@@ -242,6 +242,14 @@ describe("changed since, waiting and refusals", () => {
 describe("the Update window", () => {
   const fromDepot = { deckId: "d1", displayName: "Red Burn", wins: 12, losses: 4 };
 
+  it("comes first when a changed deck is to be tested", async () => {
+    shown = deck({ origin: fromDepot, changed: 2 });
+    await open();
+    fireEvent.click(screen.getByText("Test This Deck"));
+    await settle();
+    expect(text()).toContain("Red Burn is already in Deck Depot. 2 cards changed");
+  });
+
   it("shows both choices and the record's note, then says what Update did", async () => {
     shown = deck({ origin: fromDepot, changed: 2 });
     putAnswer = () =>

@@ -209,7 +209,8 @@ public final class GameHost {
         boolean commander = isCommanderGame(seats);
         List<RegisteredPlayer> registered = new ArrayList<>();
         for (Seat seat : seats) {
-            LobbyPlayer lobby = new WorkerLobbyPlayer(seat.displayName, seat.seatNumber, this);
+            LobbyPlayer lobby = seat.computer != null ? seat.computer.apply(this)
+                    : new WorkerLobbyPlayer(seat.displayName, seat.seatNumber, this);
             // Identity, not equality. Two seats may carry the same
             // display name as far as the worker knows, and a map keyed
             // on the name would collapse them into one seat, which is
@@ -1087,15 +1088,24 @@ public final class GameHost {
         /** TEST ONLY -- the Lab's deal for this seat; null in every real game. */
         public final LabDeal deal;
 
+        /** Who plays a seat no player sits in (computer-player/); null for a player. */
+        final java.util.function.Function<GameHost, LobbyPlayer> computer;
+
         public Seat(String displayName, int seatNumber, Deck deck) {
             this(displayName, seatNumber, deck, null);
         }
 
         public Seat(String displayName, int seatNumber, Deck deck, LabDeal deal) {
+            this(displayName, seatNumber, deck, deal, null);
+        }
+
+        public Seat(String displayName, int seatNumber, Deck deck, LabDeal deal,
+                java.util.function.Function<GameHost, LobbyPlayer> computer) {
             this.displayName = displayName;
             this.seatNumber = seatNumber;
             this.deck = deck;
             this.deal = deal;
+            this.computer = computer;
         }
     }
 }

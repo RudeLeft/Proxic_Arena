@@ -29,10 +29,11 @@ Multi-stage `Dockerfile`, `worker` stage (Maven, Temurin 25). The worker's own c
 Java 25 only; Forge's jars inside it are Java 17 bytecode.
 
 1. Clone the pinned Forge release and verify the commit.
-2. `git apply` every `forge_patches/*.patch`. A patch that does not apply fails the build.
-3. `mvn install` forge-core, forge-game and forge-ai (the last only for three checks of what can be paid:
+2. `git apply` every `forge_patches/*.patch`. A patch that does not apply fails the build. Then every
+   `computer-player/patches/*.patch` (none today); one that changes a file outside `forge-ai/` fails it too.
+3. `mvn install` forge-core, forge-game and forge-ai (the last for the computer opponent and three checks of what can be paid:
    `PHASE_00_ACCEPTED_DECISIONS.md`, "Forge packaging model").
-4. `mvn package` the worker: one shaded jar.
+4. `mvn package` the worker, with `computer-player/` compiled in: one shaded jar.
 
 The runtime image carries `/app/forge/forge-worker.jar` and Forge's resources at `/app/forge/res` (`PROXIC_FORGE_WORKER_JAR`,
 `PROXIC_FORGE_RES`). The worker is built **once per image** and promoted with it; nothing compiles on the host

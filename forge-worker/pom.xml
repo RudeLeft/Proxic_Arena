@@ -55,12 +55,12 @@
       <artifactId>forge-core</artifactId>
       <version>${forge.maven.version}</version>
     </dependency>
-    <!-- For three checks: Forge's "can this be paid now?", each spell's
+    <!-- For the computer opponent (computer-player/), and three checks: Forge's "can this be paid now?", each spell's
          current cost (ComputerUtilMana canPayManaCost, calculateManaCost,
          in test mode), so the board can dim what cannot be afforded
          (the owner's choice), and which cards could convoke or
          improvise a cost (ComputerUtilMana getConvokeOrImproviseFromList,
-         from MatchController couldConvoke). No computer player is created or used. forge-ai has no GUI coupling. -->
+         from MatchController couldConvoke). forge-ai has no GUI coupling. -->
     <dependency>
       <groupId>forge</groupId>
       <artifactId>forge-ai</artifactId>
@@ -103,8 +103,29 @@
         <directory>src/main/resources</directory>
         <filtering>true</filtering>
       </resource>
+      <resource>
+        <directory>../computer-player/levels</directory>
+        <targetPath>levels</targetPath>
+      </resource>
     </resources>
     <plugins>
+      <!-- The computer player's own folder is compiled in with the worker: each uses the other. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.15.0</version>
+        <executions>
+          <execution>
+            <id>default-compile</id>
+            <configuration>
+              <compileSourceRoots>
+                <root>${project.basedir}/src/main/java</root>
+                <root>${project.basedir}/../computer-player/src</root>
+              </compileSourceRoots>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>

@@ -48,6 +48,12 @@ export interface ChatLine {
   old?: boolean;
 }
 
+/** The account every seat the computer plays names (the server's `TheComputer.userId`). */
+export const THE_COMPUTER = "00000000-0000-4000-8000-000000000311";
+
+/** How well the computer plays. */
+export type ComputerLevel = "EASY" | "HARD";
+
 export interface RoomMemberView {
   userId: string;
   displayName: string;
@@ -57,7 +63,8 @@ export interface RoomMemberView {
   /**
    * What the table knows: that this seat has chosen.
    *
-   * The two below are present only on YOUR OWN seat. An
+   * The two below are present only on YOUR OWN seat, and on the
+   * computer's when you are the host, who chose it. An
    * opponent's deck name is not the lobby's to show, and the
    * server does not send it.
    */
@@ -70,6 +77,10 @@ export interface RoomMemberView {
    * server did not say (lobbyView.ts `avatarOf` then asks elsewhere).
    */
   avatar?: string | null;
+  /** The computer plays this seat, this well; null for a player. */
+  computer?: ComputerLevel | null;
+  /** The cards of its deck it doesn't know how to use: for the host, who chose the deck. */
+  computerAvoids?: string[];
 }
 
 export interface RoomView {

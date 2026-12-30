@@ -39,7 +39,7 @@ git-ignored `local/notes/`.
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
 2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) came in
-1.155.0. Next is a computer opponent (Decision 195), then Commander for 3 and 4, each with its own canvas and spec. **Phase 14 (sound effects)** starts when the owner says so.
+1.155.0. A computer opponent (spec 0311, Decision 195) is being built; then Commander for 3 and 4, with its own canvas and spec. **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 
@@ -278,7 +278,9 @@ Binding on all work.
   belongs in the Proxic-owned adapter, outside the Forge tree. _REVIEW._
 - **VEND-002 — MUST:** Stop and ask the owner before applying any Forge
   patch. If approved it must be minimal, isolated, documented in
-  `forge_patches/`, and covered by a regression test. _USER._
+  `forge_patches/`, and covered by a regression test. A patch to the
+  computer player alone (`forge-ai/`) goes in `computer-player/patches/`,
+  which the image build holds to that folder. _USER._
 - **VEND-003 — MUST NOT:** Solve an integration problem by copying a
   Forge class into Proxic and modifying it. Prefer subclassing,
   composition, adapters and published interfaces. _REVIEW._

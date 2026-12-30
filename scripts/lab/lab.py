@@ -134,6 +134,8 @@ class Game:
         self.sideboards = sideboards or {}
         # {seat: [names]}: each seat's commanders. Both seats have some, or neither: it is a Commander game then.
         self.commanders = commanders or {}
+        # {seat: "EASY" or "HARD"}: the seats the computer plays (computer-player/). They are never asked.
+        self.computer = {}
         self.state = {}            # seat -> latest snapshot, that seat's view
         self.ended = None          # the GAME_ENDED frame
         self.error = None          # an ERROR frame that stopped the game
@@ -354,6 +356,8 @@ class Game:
                         out["cards"].append(dict(card, section="SIDEBOARD"))
                     for name in self.commanders.get(n) or []:
                         out["cards"].append({"name": name, "quantity": 1, "section": "COMMANDER"})
+                    if n in self.computer:
+                        out["computer"] = self.computer[n]
                     if n in self.stops:
                         out["stops"] = self.stops[n]
                     if n in self.deal:

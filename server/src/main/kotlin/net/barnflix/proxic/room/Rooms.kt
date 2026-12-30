@@ -49,6 +49,8 @@ data class RoomMember(
     val selectedDeckName: String?,
     val ready: Boolean,
     val isHost: Boolean,
+    /** The computer plays this seat, this well; null for a player. */
+    val computer: ComputerLevel? = null,
 )
 
 /**
@@ -97,6 +99,9 @@ data class Room(
     fun member(userId: UUID): RoomMember? = members.firstOrNull { it.userId == userId }
 
     fun isMember(userId: UUID): Boolean = member(userId) != null
+
+    /** The next free seat, not a chosen one. */
+    fun freeSeat(): Int = (1..desiredPlayerCount).first { seat -> members.none { it.seatNumber == seat } }
 
     /** Every configured seat is taken. */
     fun isFull(): Boolean = members.size >= desiredPlayerCount

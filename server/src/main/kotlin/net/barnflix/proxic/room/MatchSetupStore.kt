@@ -133,8 +133,8 @@ internal class MatchSetupStore(
             .prepareStatement(
                 """
                 INSERT INTO match_setup_player
-                    (setup_id, user_id, seat_number, deck_id, team_id, display_name)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (setup_id, user_id, seat_number, deck_id, team_id, display_name, computer)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """.trimIndent(),
             ).use { statement ->
                 for (member in room.members) {
@@ -148,6 +148,7 @@ internal class MatchSetupStore(
                     statement.setObject(4, member.selectedDeckId)
                     statement.setNull(5, java.sql.Types.INTEGER)
                     statement.setString(6, member.displayName)
+                    statement.setString(7, member.computer?.name)
                     statement.addBatch()
                 }
                 statement.executeBatch()

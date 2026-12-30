@@ -163,7 +163,7 @@ def bullet_list(items):
     return shown
 
 
-def report(old, new, old_tag, new_tag, patches_dir):
+def report(old, new, old_tag, new_tag, *patches_dirs):
     old_cards, new_cards = files_under(old, CARDS), files_under(new, CARDS)
     changed = [p for p in new_cards if p in old_cards and new_cards[p] != old_cards[p]]
     old_editions, new_editions = files_under(old, EDITIONS), files_under(new, EDITIONS)
@@ -183,7 +183,8 @@ def report(old, new, old_tag, new_tag, patches_dir):
     new_variants = {card_name(s) for s in new_cards.values() if changes_by_printing(s)}
 
     patches = sorted(
-        os.path.join(patches_dir, p) for p in os.listdir(patches_dir) if p.endswith(".patch")
+        (os.path.join(folder, p) for folder in patches_dirs for p in os.listdir(folder) if p.endswith(".patch")),
+        key=lambda p: (patches_dirs.index(os.path.dirname(p)), p),
     )
 
     lines = [f"Forge **{new_tag}** is out. We play **{old_tag}**.", ""]
@@ -369,7 +370,8 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     _, old, new, old_tag, new_tag = argv
-    sys.stdout.write(report(old, new, old_tag, new_tag, os.path.join(ROOT, "forge_patches")))
+    sys.stdout.write(report(old, new, old_tag, new_tag, os.path.join(ROOT, "forge_patches"),
+                            os.path.join(ROOT, "computer-player", "patches")))
     return 0
 
 

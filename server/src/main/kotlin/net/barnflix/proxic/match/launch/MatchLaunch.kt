@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match.launch
 
 import net.barnflix.proxic.match.worker.GameOutcome
+import net.barnflix.proxic.room.ComputerLevel
 import java.util.UUID
 
 // Launching a match.
@@ -27,6 +28,8 @@ data class MatchParticipant(
     val deckName: String,
     val displayName: String,
     val teamId: Int? = null,
+    /** The computer plays this seat, this well; null for a player. */
+    val computer: ComputerLevel? = null,
 )
 
 data class Match(

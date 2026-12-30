@@ -13,6 +13,8 @@ import { minutesLeft } from "../base/dates";
 import { knownAvatar } from "../ui/knownAvatars";
 import type { Names } from "../base/people";
 import { PICTURE_XS } from "../ui/pictureSizes";
+import { COMPUTER_FACE } from "../ui/avatars";
+import { THE_COMPUTER } from "./state";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./state";
 import { capital, countWords, lowerFirst, shortTime } from "../base/words";
 
@@ -359,6 +361,7 @@ export function holdsBelt(lobby: LobbyState, userId: string | null | undefined):
  * moment the row is drawn. Once the socket's lists name them, they win.
  */
 export function avatarOf(lobby: LobbyState, userId: string): string | null {
+  if (userId === THE_COMPUTER) return COMPUTER_FACE;
   const player = lobby.players.find((p) => p.userId === userId);
   const present = lobby.presence.find((p) => p.userId === userId);
   if (player || present) return player?.avatar ?? present?.avatar ?? null;

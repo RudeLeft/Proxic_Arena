@@ -95,9 +95,9 @@ class FirstAccount(
     }
 
     private fun anybody(connection: java.sql.Connection): Boolean =
-        connection.prepareStatement("SELECT EXISTS (SELECT 1 FROM app_user)").use { statement ->
-            statement.executeQuery().use { it.next() && it.getBoolean(1) }
-        }
+        connection
+            .prepareStatement("SELECT EXISTS (SELECT 1 FROM app_user WHERE status <> 'COMPUTER')")
+            .use { statement -> statement.executeQuery().use { it.next() && it.getBoolean(1) } }
 
     private fun bare(code: String) = code.filter(Char::isLetterOrDigit).uppercase()
 

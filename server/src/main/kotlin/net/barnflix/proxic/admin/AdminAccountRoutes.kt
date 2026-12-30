@@ -70,7 +70,7 @@ internal suspend fun io.ktor.server.routing.RoutingContext.changeStatus(admin: A
     val status =
         sent
             ?.status
-            ?.let { s -> AccountStatus.entries.firstOrNull { it.name == s } }
+            ?.let { s -> AccountStatus.entries.firstOrNull { it.name == s && it != AccountStatus.COMPUTER } }
             ?: return call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Choose Active or Disabled.")
     val action = if (status == AccountStatus.DISABLED) AdminAction.DISABLE_ACCOUNT else AdminAction.ENABLE_ACCOUNT
     call.answer(admin, by, admin.adminAccounts.setStatus(userId, status), action) { name ->

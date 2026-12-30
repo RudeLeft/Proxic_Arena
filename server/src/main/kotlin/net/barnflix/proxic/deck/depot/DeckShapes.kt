@@ -58,6 +58,9 @@ data class DeckSummary(
      */
     val wins: Int = 0,
     val losses: Int = 0,
+    /** The same against the computer, which counts nowhere else. */
+    val computerWins: Int = 0,
+    val computerLosses: Int = 0,
     /** Who leads it, in a Commander deck; a deck with none is for Open Format. */
     val commanders: List<String> = emptyList(),
 )

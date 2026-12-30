@@ -2,6 +2,7 @@ package net.barnflix.proxic.match.launch
 
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.room.ComputerLevel
 import net.barnflix.proxic.room.RoomFormat
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.start.BuildInfo
@@ -143,7 +144,8 @@ class MatchLauncher(
             // Asked again HERE, because a share revoked between preparation
             // and launch is revoked. The host is told which seat, never
             // why.
-            if (!deckAuthorization.canUseDeck(connection, seat.userId, seat.deckId)) {
+            val deckUser = if (seat.computer == null) seat.userId else setup.hostUserId
+            if (!deckAuthorization.canUseDeck(connection, deckUser, seat.deckId)) {
                 return LaunchError.RevalidationFailed(
                     "${seat.displayName} can no longer use their deck. " +
                         "Press Start Game again.",
@@ -226,12 +228,12 @@ class MatchLauncher(
                 INSERT INTO match_participant
                     (match_id, user_id, seat_number, team_id, deck_id,
                      deck_name_snapshot, display_name_snapshot, deck_version,
-                     played_deck_id, played_colors)
+                     played_deck_id, played_colors, computer)
                 VALUES (?, ?, ?, ?, ?, ?, ?,
                         -- The deck's version as the game starts, for its record.
                         coalesce((SELECT version FROM imported_deck WHERE deck_id = ?), 1),
                         -- The deck as played, for the Hall's badges: kept when the deck changes or goes.
-                        ?, (SELECT colors FROM imported_deck WHERE deck_id = ?))
+                        ?, (SELECT colors FROM imported_deck WHERE deck_id = ?), ?)
                 """.trimIndent(),
             ).use { statement ->
                 for (seat in setup.seats) {
@@ -243,6 +245,7 @@ class MatchLauncher(
                     statement.setString(6, seat.deckName)
                     statement.setString(7, seat.displayName)
                     for (at in 8..10) statement.setObject(at, seat.deckId)
+                    statement.setString(11, seat.computer?.name)
                     statement.addBatch()
                 }
                 statement.executeBatch()
@@ -285,6 +288,7 @@ class MatchLauncher(
                         deckId = it.deckId,
                         deckName = it.deckName,
                         displayName = it.displayName,
+                        computer = it.computer,
                     )
                 },
         )
@@ -314,7 +318,9 @@ class MatchLauncher(
         val deckId: UUID?,
         val deckName: String,
         val displayName: String,
+        /** The computer's account is no player's, and always may. */
         val accountActive: Boolean,
+        val computer: ComputerLevel?,
     )
 
     private data class StoredSetup(
@@ -402,7 +408,7 @@ class MatchLauncher(
             .prepareStatement(
                 """
                 SELECT p.user_id, p.seat_number, p.deck_id, p.display_name,
-                       d.display_name, u.status
+                       d.display_name, u.status, p.computer
                   FROM match_setup_player p
                   JOIN app_user u ON u.user_id = p.user_id
                   LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
@@ -414,6 +420,7 @@ class MatchLauncher(
                 statement.executeQuery().use { rows ->
                     buildList {
                         while (rows.next()) {
+                            val computer = rows.getString(7)?.let(ComputerLevel::valueOf)
                             add(
                                 StoredSeat(
                                     userId = rows.getObject(1, UUID::class.java),
@@ -421,7 +428,8 @@ class MatchLauncher(
                                     deckId = rows.getObject(3, UUID::class.java),
                                     deckName = rows.getString(5) ?: "a deck that no longer exists",
                                     displayName = rows.getString(4),
-                                    accountActive = rows.getString(6) == "ACTIVE",
+                                    accountActive = computer != null || rows.getString(6) == "ACTIVE",
+                                    computer = computer,
                                 ),
                             )
                         }

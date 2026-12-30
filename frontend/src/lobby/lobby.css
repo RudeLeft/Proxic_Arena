@@ -356,6 +356,19 @@
   margin: var(--space-16) var(--space-24) 0;
 }
 
+.pa-room-computer .pa-select-wrap {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+/* The cards of its deck the computer can't use well. */
+.pa-room-avoids {
+  margin: var(--space-10) var(--space-24) 0;
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--c-orange-74);
+  border-radius: var(--radius-8);
+  background: rgb(var(--c-orange-74-rgb) / 12%);
+}
+
 /* The three steps */
 .pa-steps {
   list-style: none;

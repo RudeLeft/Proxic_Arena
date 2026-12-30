@@ -121,7 +121,7 @@ class HallGameSource(
     /** The Hall as it stands, for this server's clock. */
     fun hall(zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Hall {
         val active = activeUsers()
-        return Hall(games(), zone, resets(), shares()) { it in active }
+        return Hall(games(), zone, resets(), shares(), testGames = games(computer = true)) { it in active }
     }
 
     /**
@@ -158,7 +158,8 @@ class HallGameSource(
             }
         }
 
-    fun games(): List<HallGame> =
+    /** The games between players, which is all the Hall counts; or, [computer], those against the computer. */
+    fun games(computer: Boolean = false): List<HallGame> =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
@@ -177,9 +178,12 @@ class HallGameSource(
                       LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
                       LEFT JOIN match_player_numbers n ON n.match_id = p.match_id AND n.user_id = p.user_id
                      WHERE m.status = 'ENDED' AND m.ended_at IS NOT NULL
+                       AND ? = EXISTS (SELECT 1 FROM match_participant c
+                                        WHERE c.match_id = m.match_id AND c.computer IS NOT NULL)
                      ORDER BY m.ended_at, m.match_id, p.seat_number
                     """.trimIndent(),
                 ).use { statement ->
+                    statement.setBoolean(1, computer)
                     statement.executeQuery().use { rows ->
                         val seats = LinkedHashMap<UUID, MutableList<HallSeat>>()
                         val heads = LinkedHashMap<UUID, Head>()

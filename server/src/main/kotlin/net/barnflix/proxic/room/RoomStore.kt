@@ -219,7 +219,7 @@ internal class RoomStore(
                 .prepareStatement(
                     """
                     SELECT m.user_id, u.display_name, m.seat_number,
-                           m.selected_deck_id, d.display_name, m.ready
+                           m.selected_deck_id, d.display_name, m.ready, m.computer
                       FROM room_member m
                       JOIN app_user u ON u.user_id = m.user_id
                       LEFT JOIN imported_deck d ON d.deck_id = m.selected_deck_id
@@ -232,15 +232,19 @@ internal class RoomStore(
                         buildList {
                             while (rows.next()) {
                                 val userId = rows.getObject(1, UUID::class.java)
+                                val computer = rows.getString(7)?.let(ComputerLevel::valueOf)
+                                val deckId = rows.getObject(4, UUID::class.java)
                                 add(
                                     RoomMember(
                                         userId = userId,
                                         displayName = rows.getString(2),
                                         seatNumber = rows.getInt(3),
-                                        selectedDeckId = rows.getObject(4, UUID::class.java),
+                                        selectedDeckId = deckId,
                                         selectedDeckName = rows.getString(5),
-                                        ready = rows.getBoolean(6),
+                                        // The computer is ready as soon as it has a deck.
+                                        ready = if (computer == null) rows.getBoolean(6) else deckId != null,
                                         isHost = userId == room.hostUserId,
+                                        computer = computer,
                                     ),
                                 )
                             }
@@ -252,7 +256,7 @@ internal class RoomStore(
     }
 }
 
-/** The rooms in the lobby where somebody has [deckId] selected, each with who has. */
+/** The rooms in the lobby where somebody has [deckId] selected, each with who chose it (the host, for the computer). */
 internal fun seatsHolding(
     connection: Connection,
     deckId: UUID,
@@ -260,7 +264,7 @@ internal fun seatsHolding(
     connection
         .prepareStatement(
             """
-            SELECT m.room_id, m.user_id
+            SELECT m.room_id, CASE WHEN m.computer IS NULL THEN m.user_id ELSE r.host_user_id END
               FROM room_member m
               JOIN room r ON r.room_id = m.room_id
              WHERE m.selected_deck_id = ?

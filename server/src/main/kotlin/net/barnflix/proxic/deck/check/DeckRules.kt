@@ -138,9 +138,10 @@ class DeckRules(
          * Neither changes the Forge commit, so without this the kept pool and
          * the version would never change. 4: `sideboard` (USES or COMPANION) on a
          * card that uses one. 5: cards that use stickers are in the
-         * pool.
+         * pool. 6: `computerAvoids` on a card the engine's computer player
+         * can't use well.
          */
-        const val POOL_REVISION = 5
+        const val POOL_REVISION = 6
 
         private val ASK_AGAIN_NANOS = TimeUnit.MINUTES.toNanos(1)
         private val POOL_PARTS = listOf("cards", "setCodes")

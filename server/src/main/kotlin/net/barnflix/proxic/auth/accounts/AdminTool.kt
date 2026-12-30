@@ -175,7 +175,7 @@ class AdminTool(
                            (SELECT count(*) FROM user_session s
                             WHERE s.user_id = u.user_id
                               AND s.revoked_at IS NULL AND s.expires_at > now())
-                    FROM app_user u ORDER BY lower(u.display_name)
+                    FROM app_user u WHERE u.status <> 'COMPUTER' ORDER BY lower(u.display_name)
                     """.trimIndent(),
                 ).use { result ->
                     while (result.next()) {

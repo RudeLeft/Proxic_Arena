@@ -110,7 +110,21 @@ RUN set -eu; cd /forge; \
     done; \
     git diff --stat
 
-# forge-core and forge-game (Strategy A), and forge-ai for three checks:
+# The computer opponent's own patches (computer-player/patches/README.md),
+# after those. They may change forge-ai alone: one that touches anything
+# else stops the build. No patch at all is fine.
+COPY computer-player/ /build/computer-player/
+RUN set -eu; cd /forge; \
+    for patch in /build/computer-player/patches/*.patch; do \
+        [ -e "$patch" ] || continue; \
+        if git apply --numstat "$patch" | cut -f3 | grep -v '^forge-ai/'; then \
+            echo "$patch changes more than forge-ai" >&2; exit 1; \
+        fi; \
+        echo "applying $patch"; git apply --whitespace=nowarn "$patch"; \
+    done
+
+# forge-core and forge-game (Strategy A), and forge-ai for the computer
+# opponent (computer-player/) and three checks:
 # Forge's "can this be paid now?", each spell's current cost
 # (ComputerUtilMana; the owner's choice, so the board can dim what can't be paid), and
 # which cards could convoke or improvise a cost

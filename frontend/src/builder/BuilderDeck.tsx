@@ -29,6 +29,7 @@ import {
 import { DeckName } from "./BuilderDeckName";
 import { CommanderBox, refusalOf, type Refused } from "./CommanderBox";
 import { PutChoice, type Sent } from "./PutInDepot";
+import { useTestDeck } from "../lobby/computer";
 import { useDeckSaving, type SaveState } from "./useDeckSaving";
 import {
   cardDetails,
@@ -286,6 +287,18 @@ export function DeckColumn({
     } else await send(false, null);
   };
 
+  // Tested as it stands in Deck Depot: put there first when it is new, asked about when it changed.
+  const { opening, problem: notTested, test } = useTestDeck();
+  const testPressed = async () => {
+    setPut({ kind: "checking" });
+    const ready = await settled();
+    if (typeof ready === "string") return setPut({ kind: "failed", message: ready });
+    setPut({ kind: "idle" });
+    if (ready.origin && ready.changed > 0) return setChoosing(true);
+    if (ready.origin) return test(ready.origin.deckId, commander);
+    const sent = await send(false, null);
+    if (sent.kind === "put") await test(sent.deckId, commander);
+  };
   if (missing)
     return (
       <section className="pa-section pa-panel pa-builder-deck" hidden={!active}>
@@ -370,6 +383,15 @@ export function DeckColumn({
           >
             {put.kind === "checking" && !choosing ? "Checking…" : "Put in Deck Depot"}
           </button>
+          <button
+            type="button"
+            className="pa-btn pa-btn-second pa-btn-wide"
+            disabled={waiting || opening || put.kind === "checking"}
+            onClick={() => void testPressed()}
+          >
+            Test This Deck
+          </button>
+          {notTested && <Problem>{notTested}</Problem>}
           {waiting &&
             deck.waits.map((name) => (
               <p key={name} className="pa-builder-wait">

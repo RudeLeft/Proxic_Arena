@@ -132,7 +132,8 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | maven-surefire-plugin (runs the worker's tests) | `3.6.1` | `forge-worker/pom.xml` `maven-surefire-plugin` | Build | Current. |
 | maven-shade-plugin (packs the worker jar) | `3.6.2` | `forge-worker/pom.xml` `maven-shade-plugin` | Build | Current. |
 | properties-maven-plugin (reads the Forge pin) | `1.4.0` | `forge-worker/pom.xml` `properties-maven-plugin` | Build | Current. |
-| Maven's built-in plugins (compiler 3.16.0, jar 3.5.1, resources 3.5.0, install 3.2.0) | Maven 3.10.3's defaults | the Maven image | Build | Current (the newest of each 3.x). |
+| maven-compiler-plugin (compiles the worker and `computer-player/`) | `3.15.0` | `forge-worker/pom.xml` `maven-compiler-plugin` | Build | 3.16.0 is out. |
+| Maven's built-in plugins (jar 3.5.1, resources 3.5.0, install 3.2.0) | Maven 3.10.3's defaults | the Maven image | Build | Current (the newest of each 3.x). |
 | JUnit Jupiter (worker tests) | `5.14.5` | `forge-worker/pom.xml` `junit-jupiter` | Test | Held with the server's JUnit. |
 | Forge's own build plugins (compiler 3.8.1, checkstyle 10.18.2 and others, used when the image builds Forge) | Forge's | Forge's `pom.xml` | Build | Forge's. |
 | **Guava** (inside the worker jar, from forge-core) | 33.3.1-android (2024) | Forge's `forge-core/pom.xml` | Yes | Forge's. **Has a high-rated advisory, GHSA-xxph-c9ww-hj94** (fixed in 33.7.2). Not reachable: it needs Java-serialized input, and the worker reads only JSON. Report only (VEND rules). |

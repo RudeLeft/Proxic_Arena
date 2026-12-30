@@ -86,6 +86,10 @@ There are 2, held by the server (`room/RoomFormat.kt`): `OPEN_FORMAT_1V1`, which
 The host changes it with `PUT /api/rooms/{id}/format`; an id the server does not hold is refused. A deck with a commander fits a
 Commander room only, and any other deck an Open Format room only: asked when a deck is chosen, at Ready, and again at Start.
 
+**The computer** can take the open seat (`room/ComputerSeat.kt`). Every such seat names one account that nobody can sign in
+to and no list shows (`TheComputer`), it is always ready once its deck is chosen, and a game against it counts for nothing in
+the Hall of Champions.
+
 **Two-Headed Giant is unreachable.** It is not in the catalog, there is no way to ask for it, and the service holds the player count at 2. The schema's CHECK is wider,
 `BETWEEN 2 AND 8` (V006), so a seat model that holds more stays reachable (AGENTS FMT-005).
 

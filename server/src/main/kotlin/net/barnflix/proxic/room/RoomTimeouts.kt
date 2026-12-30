@@ -68,7 +68,7 @@ fun idleSteps(
         offlineSince(userId)?.let { !it.plus(timeouts.away).isAfter(now) } ?: false
     }
     if (gone(room.hostUserId)) return listOf(IdleStep.HostAway)
-    val guests = room.members.filter { !it.isHost && gone(it.userId) }
+    val guests = room.members.filter { !it.isHost && it.computer == null && gone(it.userId) }
     // Taking a guest out is something happening: the clock starts again,
     // as a host-alone room, from the removal.
     if (guests.isNotEmpty()) return guests.map { IdleStep.GuestAway(it.userId) }

@@ -1098,6 +1098,12 @@ It is an endpoint of its own, not a field on `POST /api/matches`, because the br
 match, never Forge options. A field there would sit in the production request body, switch or not; an unmounted route is no surface
 at all. Hidden information is unchanged: what each seat is sent is still Forge's per-viewer answer.
 
+## The computer opponent
+
+A **`START_GAME`** seat with `"computer": "EASY"` or `"HARD"` is played by the worker itself (`computer-player/README.md`). It is
+never asked a question, and what it reveals reaches the other seat as any player's would. A `CARD_POOL` card with
+`computerAvoids: true` is one the engine marks as a card its computer player can't use well.
+
 ## Commander
 
 The rules of a Commander deck and game are in `docs/game/OPEN_FORMAT.md` and `docs/features/0310-commander-two-players.md`.

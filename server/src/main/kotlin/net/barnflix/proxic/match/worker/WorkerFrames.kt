@@ -183,6 +183,7 @@ fun startGameFrame(
                         put("seatNumber", seat.seatNumber)
                         put("cards", cardsOf(seat))
                         if (seat.stops) put("stops", true)
+                        seat.computer?.let { put("computer", it) }
                         // TEST ONLY. Only MatchRuntime attaches
                         // one, and only with PROXIC_TEST_DEALS on.
                         seat.deal?.let { deal ->

@@ -31,6 +31,7 @@ export function RoomsColumn({
   onReady,
   onStart,
   onCancelStart,
+  onComputer,
   onRemove,
   onClose,
   onLeave,
@@ -55,6 +56,7 @@ export function RoomsColumn({
   onReady: (ready: boolean) => void;
   onStart: () => void;
   onCancelStart: () => void;
+  onComputer: Parameters<typeof YourRoom>[0]["onComputer"];
   onRemove: (userId: string) => void;
   onClose: () => void;
   onLeave: () => void;
@@ -112,6 +114,7 @@ export function RoomsColumn({
           onStart={onStart}
           onCancelStart={onCancelStart}
           onAnswerAsk={onAnswerAsk}
+          onComputer={onComputer}
           onRemove={onRemove}
           onClose={onClose}
           onLeave={onLeave}

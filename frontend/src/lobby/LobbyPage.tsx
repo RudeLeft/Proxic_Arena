@@ -31,9 +31,11 @@ import {
   leaveRoom,
   removeMember,
   selectDeck,
+  setComputer,
   setFormat,
   setReady,
 } from "./roomRequests";
+import { keepComputer, seatComputer } from "./computer";
 import { currentMatchAnswer } from "./gameRequests";
 import { ChatPanel } from "./LobbyChat";
 import { LobbyVoice } from "./LobbyVoice";
@@ -204,6 +206,15 @@ export default function LobbyPage() {
             onStart={() => void startMatch()}
             onCancelStart={() => {
               if (room) void run(() => cancelPreparation(room.roomId));
+            }}
+            onComputer={(setup) => {
+              if (!room) return;
+              if (setup) keepComputer(setup);
+              void run(() =>
+                setup
+                  ? setComputer(room.roomId, setup.level, setup.deckId, room.revision)
+                  : seatComputer(room),
+              );
             }}
             onRemove={(userId) => {
               if (room) void run(() => removeMember(room.roomId, userId, room.revision));

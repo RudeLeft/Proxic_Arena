@@ -23,7 +23,7 @@ Build from a **complete upstream checkout** at the pin, selecting modules (`forg
 needs). No patched POM and no local edit; the approved patches below are applied by the image build to its own fresh clone.
 
 `forge-gui` is never built or used: it is Swing. `forge-ai` has no GUI coupling and brings one library, Apache Commons Math 3.6.1.
-It is there only for three checks of what can be paid, and **no computer player is created or used**:
+It is there for the computer opponent (`computer-player/`, Decision 195) and for three checks of what can be paid:
 
 - `ComputerUtilMana.canPayManaCost` in test mode: can this be paid now? The board dims what cannot be afforded;
 - `ComputerUtilMana.calculateManaCost`: a spell's current cost;

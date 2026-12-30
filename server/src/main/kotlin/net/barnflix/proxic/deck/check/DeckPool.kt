@@ -22,6 +22,8 @@ data class PoolCard(
     val sideboard: String?,
     /** "EDITION NUMBER", the engine's own edition codes. */
     val printings: Set<String>,
+    /** The engine's computer player doesn't know how to use it. */
+    val computerAvoids: Boolean = false,
 )
 
 /** The rules' cards by the engine's name key, and the set codes its lookup accepts. */
@@ -76,6 +78,7 @@ class DeckPool(
                                 ?.mapNotNull { (it as? JsonPrimitive)?.content }
                                 ?.toSet()
                                 .orEmpty(),
+                        computerAvoids = one.text("computerAvoids") == "true",
                     )
                 cards.putIfAbsent(cardKey(name), card)
                 (one["faces"] as? JsonArray)?.forEach { face ->

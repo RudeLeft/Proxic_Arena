@@ -1,0 +1,3 @@
+# Hard: tries its best moves out on copies of the game before it chooses.
+CHEAT_WITH_MANA_ON_SHUFFLE=false
+FLAT_MC_ENABLED=true

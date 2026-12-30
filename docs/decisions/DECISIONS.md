@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 196; Canvas 113 (`docs/decisions/CANVAS_INDEX.md`); spec 0311.
+**Next free numbers:** Decision 196; Canvas 113 (`docs/decisions/CANVAS_INDEX.md`); spec 0312.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1070,4 +1070,8 @@ allowed or not part of the roadmap it is now".
 - **What:** the rules engine's own computer player, which the worker already carries.
 - **Where:** "the forge ai should have its own folder and it needs its own patch folder incase we need to patch it outside of
   forges updates". The rules engine's own code and `forge_patches/` stay as they are.
-- **Next:** nothing is built until the owner has approved a canvas (Canvas 112) and its spec.
+- **Canvas 112, by prompt:** Q1 A, our part and its patches in one folder, `computer-player/`. Q2 A, from an open room and
+  from a deck ("Test This Deck"). Q3 A, it plays any deck its player can play. Q4 A, Easy and Hard. Q5, the owner asked why
+  the pace had a setting; it has none and plays at the table's own pace. Q6 A, its games count for nothing but a line of
+  their own on the deck.
+- **Built** as spec 0311: "Approve, build it".

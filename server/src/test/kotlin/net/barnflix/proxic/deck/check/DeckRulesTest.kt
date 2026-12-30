@@ -92,8 +92,8 @@ class DeckRulesTest {
                 asked++
                 pool
             }, forgeCommit = "ffff").document()!!
-        // Revision 5 (sticker cards in the pool); revision 2 is still never served.
-        assertEquals(5, DeckRules.POOL_REVISION)
+        // Revision 6 (the cards the computer can't use); revision 2 is still never served.
+        assertEquals(6, DeckRules.POOL_REVISION)
         assertEquals(1, asked, "the revision-2 pool is not served")
         assertEquals(listOf(listOf("M10 146")), printings(document))
         assertTrue(File(root, "deck-rules/pool-r${DeckRules.POOL_REVISION}-ffff.json").isFile)

@@ -80,7 +80,7 @@ class AdminPurge(
                         rooms = count(connection, "SELECT count(*) FROM room"),
                         reports = count(connection, "SELECT count(*) FROM bug_report"),
                         signIns = count(connection, "SELECT count(*) FROM sign_in_event"),
-                        accountsKept = count(connection, "SELECT count(*) FROM app_user"),
+                        accountsKept = count(connection, "SELECT count(*) FROM app_user WHERE status <> 'COMPUTER'"),
                         refused = refusedNow(connection),
                     )
                 }
@@ -163,7 +163,7 @@ class AdminPurge(
             .prepareStatement(
                 """
                 SELECT u.display_name, count(*) FROM match_participant p JOIN app_user u ON u.user_id = p.user_id
-                 WHERE p.match_id = ANY (?) AND p.user_id <> ?
+                 WHERE p.match_id = ANY (?) AND p.user_id <> ? AND p.computer IS NULL
                  GROUP BY u.user_id, u.display_name ORDER BY count(*) DESC, lower(u.display_name)
                 """.trimIndent(),
             ).use { statement ->

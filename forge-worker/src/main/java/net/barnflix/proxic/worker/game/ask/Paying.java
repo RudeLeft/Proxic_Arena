@@ -114,8 +114,8 @@ final class Paying {
      * Forge's human input asks for permanents one at a time and
      * offers automatic payment only as a BUTTON (InputPayMana's Auto,
      * which hands the payment to the AI's ComputerUtilMana.payManaCost).
-     * Proxic has no such button and no computer player (forge-ai only
-     * checks costs in test mode: payable, currentCost): the rules
+     * Proxic has no such button, and for a player forge-ai only checks
+     * costs in test mode (payable, currentCost): the rules
      * enforce what is legal and the player decides everything the
      * rules leave open.
      *

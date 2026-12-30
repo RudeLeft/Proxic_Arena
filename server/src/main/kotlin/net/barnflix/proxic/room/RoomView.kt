@@ -45,7 +45,8 @@ data class RoomMemberView(
      */
     val deckSelected: Boolean,
     /**
-     * Present ONLY on the viewer's own seat.
+     * Present ONLY on the viewer's own seat, and on the computer's for
+     * the host, who chose it.
      *
      * Null on everybody else's, which is the difference between a
      * personalized snapshot and a broadcast.
@@ -61,6 +62,10 @@ data class RoomMemberView(
      * absent means an older server, null means the default face.
      */
     val avatar: String?,
+    /** EASY or HARD where the computer sits; null for a player. */
+    val computer: String? = null,
+    /** The cards of its deck the computer doesn't know how to use: for the host. */
+    val computerAvoids: List<String> = emptyList(),
 )
 
 @Serializable
@@ -95,6 +100,8 @@ fun Room.viewFor(
     viewerId: UUID,
     /** Each member's avatar, active accounts only (RoomViews.of); absent is the default face. */
     avatars: Map<UUID, String?> = emptyMap(),
+    /** The cards of a deck the computer doesn't know how to use. */
+    computerAvoids: (UUID) -> List<String> = { emptyList() },
 ): RoomView =
     RoomView(
         roomId = roomId.toString(),
@@ -107,6 +114,7 @@ fun Room.viewFor(
         everyoneReady = everyoneReady(),
         members =
             members.map { member ->
+                val chooser = deckUserOf(member) == viewerId
                 RoomMemberView(
                     userId = member.userId.toString(),
                     displayName = member.displayName,
@@ -114,12 +122,16 @@ fun Room.viewFor(
                     ready = member.ready,
                     isHost = member.isHost,
                     deckSelected = member.selectedDeckId != null,
-                    // Your own deck, and only your own.
-                    selectedDeckId =
-                        member.selectedDeckId.takeIf { member.userId == viewerId }?.toString(),
-                    selectedDeckName =
-                        member.selectedDeckName.takeIf { member.userId == viewerId },
+                    // The deck you chose, and only that one.
+                    selectedDeckId = member.selectedDeckId.takeIf { chooser }?.toString(),
+                    selectedDeckName = member.selectedDeckName.takeIf { chooser },
                     avatar = avatars[member.userId],
+                    computer = member.computer?.name,
+                    computerAvoids =
+                        member.selectedDeckId
+                            ?.takeIf { chooser && member.computer != null }
+                            ?.let(computerAvoids)
+                            .orEmpty(),
                 )
             },
     )
@@ -131,11 +143,12 @@ fun Room.viewFor(
  */
 class RoomViews(
     private val names: AccountNames,
+    private val computerAvoids: (UUID) -> List<String> = { emptyList() },
 ) {
     fun of(
         room: Room,
         viewerId: UUID,
-    ): RoomView = room.viewFor(viewerId, names.avatarsOf(room.members.map { it.userId }))
+    ): RoomView = room.viewFor(viewerId, names.avatarsOf(room.members.map { it.userId }), computerAvoids)
 }
 
 /** Which HTTP status a refusal deserves. */

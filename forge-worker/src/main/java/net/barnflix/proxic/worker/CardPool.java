@@ -175,6 +175,8 @@ final class CardPool {
         final boolean printingMatters;
         /** USES or COMPANION ({@code Resolution.sideboardUse}), else null. */
         final String sideboard;
+        /** The engine's own mark for a card its computer player can't use well. */
+        final boolean computerAvoids;
         final TreeSet<String> seen = new TreeSet<>();
         final List<Printing> printings = new ArrayList<>();
 
@@ -183,6 +185,7 @@ final class CardPool {
             this.name = card.getName();
             this.printingMatters = ForgeRuntime.Resolution.printingMatters(rules);
             this.sideboard = ForgeRuntime.Resolution.sideboardUse(rules);
+            this.computerAvoids = rules.getAiHints().getRemAIDecks();
             faces.add(rules.getMainPart().getName());
             if (rules.getOtherPart() != null) {
                 faces.add(rules.getOtherPart().getName());
@@ -209,6 +212,9 @@ final class CardPool {
             // sends one only when something in the deck can use it.
             if (sideboard != null) {
                 one.addProperty("sideboard", sideboard);
+            }
+            if (computerAvoids) {
+                one.addProperty("computerAvoids", true);
             }
             JsonArray printingList = new JsonArray();
             printings.stream().sorted(preferred).map(Printing::text).forEach(printingList::add);

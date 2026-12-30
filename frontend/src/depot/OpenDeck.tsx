@@ -15,6 +15,7 @@ import { ShareLine } from "./ShareLine";
 import { PICTURE_XL } from "../ui/pictureSizes";
 import { PrintProxies } from "../builder/PrintProxies";
 import { editDepotDeck } from "../builder/workingDecks";
+import { useTestDeck } from "../lobby/computer";
 import { andList } from "../base/words";
 
 /** "Nov 28" (the game's one date style), or nothing for a date that cannot be read. */
@@ -92,6 +93,18 @@ export function OpenDeck({
   const printButton = (
     <button type="button" className="pa-btn" onClick={() => setPrinting(true)}>
       Print Proxies
+    </button>
+  );
+
+  const { opening, problem: notTested, test } = useTestDeck();
+  const testButton = (
+    <button
+      type="button"
+      className="pa-btn pa-btn-second"
+      disabled={opening}
+      onClick={() => void test(detail.deckId, !!summary?.commanders?.length)}
+    >
+      Test This Deck
     </button>
   );
 
@@ -203,7 +216,9 @@ export function OpenDeck({
         {!owned && !renaming && (
           <div className="pa-deck-head-actions">
             {editButton}
+            {testButton}
             {printButton}
+            {notTested && <p className="pa-deck-delete-failed">{notTested}</p>}
             {editFailed && (
               <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
             )}
@@ -232,6 +247,7 @@ export function OpenDeck({
             ) : (
               <>
                 {editButton}
+                {testButton}
                 {printButton}
                 <button
                   ref={renameButton}
@@ -267,6 +283,7 @@ export function OpenDeck({
             {editFailed && (
               <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
             )}
+            {notTested && <p className="pa-deck-delete-failed">{notTested}</p>}
             {deleteFailed && !confirming && (
               <p className="pa-deck-delete-failed">That deck could not be deleted. Try again.</p>
             )}

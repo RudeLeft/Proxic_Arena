@@ -247,7 +247,7 @@
     },
     {
       "why": "the Forge worker",
-      "paths": ["forge-worker/**", "forge_patches/**"],
+      "paths": ["forge-worker/**", "forge_patches/**", "computer-player/**"],
       "specs": ["@game"],
       "measures": ["timeline"]
     },

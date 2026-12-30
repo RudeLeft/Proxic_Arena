@@ -433,36 +433,40 @@ class StandInDiscord : AutoCloseable {
         }
         if (gatewaySilent) awaitCancellation()
         send(Frame.Text("""{"op":10,"d":{"heartbeat_interval":1000}}"""))
-        for (frame in incoming) {
-            val message =
-                (frame as? Frame.Text)?.readText()?.let { Json.parseToJsonElement(it) as? JsonObject } ?: continue
-            when ((message["op"] as? JsonPrimitive)?.intOrNull) {
-                1 -> {
-                    send(Frame.Text("""{"op":11}"""))
-                }
-
-                2, 6 -> {
-                    val key = acceptKey
-                    val token = ((message["d"] as? JsonObject)?.get("token") as? JsonPrimitive)?.contentOrNull
-                    if (key != null && token != key && token != "Bot $key") {
-                        close(CloseReason(4004, "Authentication failed."))
-                        return
+        try {
+            for (frame in incoming) {
+                val message =
+                    (frame as? Frame.Text)?.readText()?.let { Json.parseToJsonElement(it) as? JsonObject } ?: continue
+                when ((message["op"] as? JsonPrimitive)?.intOrNull) {
+                    1 -> {
+                        send(Frame.Text("""{"op":11}"""))
                     }
-                    identifies.incrementAndGet()
-                    synchronized(order) {
-                        sockets += this
-                        outgoing.trySend(
-                            Frame.Text(
-                                """{"op":0,"t":"READY","s":1,"d":{"session_id":"stand-in",""" +
-                                    """"resume_gateway_url":"ws://127.0.0.1:$port/gateway"}}""",
-                            ),
-                        )
-                        outgoing.trySend(Frame.Text(guildCreate()))
+
+                    2, 6 -> {
+                        val key = acceptKey
+                        val token = ((message["d"] as? JsonObject)?.get("token") as? JsonPrimitive)?.contentOrNull
+                        if (key != null && token != key && token != "Bot $key") {
+                            close(CloseReason(4004, "Authentication failed."))
+                            return
+                        }
+                        identifies.incrementAndGet()
+                        synchronized(order) {
+                            sockets += this
+                            outgoing.trySend(
+                                Frame.Text(
+                                    """{"op":0,"t":"READY","s":1,"d":{"session_id":"stand-in",""" +
+                                        """"resume_gateway_url":"ws://127.0.0.1:$port/gateway"}}""",
+                                ),
+                            )
+                            outgoing.trySend(Frame.Text(guildCreate()))
+                        }
                     }
                 }
             }
+        } finally {
+            // Also when it closes while an answer is on its way: that answer throws.
+            sockets -= this
         }
-        sockets -= this
     }
 
     private fun guildCreate(): String =

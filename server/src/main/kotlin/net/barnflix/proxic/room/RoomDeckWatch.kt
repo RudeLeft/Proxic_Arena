@@ -131,7 +131,7 @@ class RoomDeckWatch(
 
             for (member in room.members) {
                 val deckId = member.selectedDeckId ?: continue
-                if (deckAuthorization.canUseDeck(connection, member.userId, deckId)) continue
+                if (deckAuthorization.canUseDeck(connection, room.deckUserOf(member), deckId)) continue
 
                 clearDeck(connection, roomId, member.userId)
                 changed = true

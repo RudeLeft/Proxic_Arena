@@ -79,6 +79,14 @@ data class RoomFormatRequest(
     val expectedRoomRevision: Long? = null,
 )
 
+/** The computer's seat: how well it plays, and the deck the host chose for it. */
+@Serializable
+data class ComputerRequest(
+    val level: String = "",
+    val deckId: String? = null,
+    val expectedRoomRevision: Long? = null,
+)
+
 fun Route.roomRoutes(
     rooms: RoomService,
     announcer: RoomAnnouncer = SilentAnnouncer,
@@ -303,6 +311,24 @@ private fun Route.memberRoutes(
         respondRoom(
             rooms,
             rooms.selectDeck(roomId, callerId(), deckId, body.expectedRoomRevision),
+            announcer,
+        )
+    }
+
+    // The host seats the computer, or changes what it plays and how well.
+    put("/{$ROOM_ID}/computer") {
+        val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
+        val body = bodyOrNull<ComputerRequest>()
+        val level =
+            ComputerLevel.entries.firstOrNull { it.name == body?.level }
+                ?: return@put respondBadBody("Choose Easy or Hard.")
+        val deckId = body?.deckId?.let(::uuidOrNull)
+        if (body?.deckId != null && deckId == null) {
+            return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
+        }
+        respondRoom(
+            rooms,
+            rooms.setComputer(roomId, callerId(), level, deckId, body?.expectedRoomRevision),
             announcer,
         )
     }

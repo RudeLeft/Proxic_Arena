@@ -50,6 +50,7 @@ CORPUS = ["Test Deck/Testing Deck/Proxic_Arena_Mechanics_Lab_SOURCE.txt",
           "Test Deck/Testing Deck/Proxic_Arena_Mechanics_Lab_Coverage.csv"]
 FORGE_TREES = ["spikes/forge-phase0a/forge-upstream", "local/forge-2.0.16-src"]
 PATCHES = ROOT / "forge_patches"
+COMPUTER_PATCHES = ROOT / "computer-player" / "patches"
 
 
 def git(where, *args):
@@ -99,8 +100,8 @@ def forge_tree(pinned):
     return candidates[0] if candidates else ROOT / FORGE_TREES[0]
 
 
-def patch_names():
-    return sorted(p.name.split("-", 1)[0] for p in PATCHES.glob("*.patch")) if PATCHES.is_dir() else []
+def patch_names(folder):
+    return sorted(p.name.split("-", 1)[0] for p in folder.glob("*.patch")) if folder.is_dir() else []
 
 
 if "--record" in sys.argv:
@@ -134,7 +135,8 @@ changed = [line for line in git(FORGE, "status", "--porcelain").splitlines() if 
 diff = git(FORGE, "diff", "--stat", pinned) if head else "no tree"
 report(not changed and not diff, "Forge tree", "no change against the pin" if not changed and not diff
        else "; ".join(changed[:5]) or diff[:200])
-names = patch_names()
-report(True, "Patches", f"{', '.join(names)} recorded in forge_patches/" if names else "none")
+for folder in (PATCHES, COMPUTER_PATCHES):
+    names = patch_names(folder)
+    report(True, f"Patches in {folder.relative_to(ROOT).as_posix()}/", ", ".join(names) or "none")
 
 sys.exit(0 if all(results) else 1)

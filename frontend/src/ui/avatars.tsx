@@ -17,6 +17,7 @@
 
 import { useEffect, useState } from "react";
 import loadingAvatar from "../assets/avatars/default.svg";
+import computerFace from "../assets/avatars/computer.svg";
 import noAvatar from "../assets/avatars/no-avatar.webp";
 import type { PresenceKind, Rank } from "../lobby/lobbyView";
 import type { PictureSize, RailSize } from "./pictureSizes";
@@ -37,8 +38,12 @@ export const AVATARS: string[] = [...byName.keys()].sort(
   (a, b) => Number(a.slice("avatar-".length)) - Number(b.slice("avatar-".length)),
 );
 
+/** The computer opponent's face: a cog, so nobody takes it for a player. Never one to choose. */
+export const COMPUTER_FACE = "computer";
+
 /** The picture for [avatar], or the no-avatar picture when there is none (or it is unknown). */
 export function avatarUrl(avatar: string | null | undefined): string {
+  if (avatar === COMPUTER_FACE) return computerFace;
   return (avatar && byName.get(avatar)) || noAvatar;
 }
 

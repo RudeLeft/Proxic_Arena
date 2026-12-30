@@ -12,6 +12,8 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+import net.barnflix.proxic.computer.ComputerPlayer;
+import net.barnflix.proxic.computer.Level;
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.ask.Rebalanced;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
@@ -337,8 +339,11 @@ public final class WorkerMain {
                         } catch (IllegalArgumentException e) {
                             dealRefused = e.getMessage();
                         }
-                        seats.add(new GameHost.Seat(
-                                name, seatNumber, built.deck, deal));
+                        // A seat the computer plays says how well.
+                        Level level = seat.has("computer") && !seat.get("computer").isJsonNull()
+                                ? Level.valueOf(seat.get("computer").getAsString()) : null;
+                        seats.add(new GameHost.Seat(name, seatNumber, built.deck, deal, level == null ? null
+                                : host -> new ComputerPlayer(name, level, resRoot.toPath(), host)));
                         // Present (whatever its value): this seat
                         // follows the one stops rule. Absent: asked every
                         // time (the Mechanics Lab).

@@ -95,6 +95,7 @@
     "alternate-win": 17,
     "card-owner": 17,
     "commander": 25,
+    "computer": 150,
     "bottom-order": 16,
     "card-name": 16,
     "agent-of-kotis": 15,

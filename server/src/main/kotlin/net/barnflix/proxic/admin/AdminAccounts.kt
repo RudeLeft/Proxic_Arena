@@ -100,6 +100,7 @@ class AdminAccounts(
                            CASE WHEN u.status = 'ACTIVE' THEN u.avatar END,
                            ${LastSeen.OF_U}
                       FROM app_user u
+                     WHERE u.status <> 'COMPUTER'
                      ORDER BY u.status = 'ACTIVE' DESC, u.role = 'ADMIN' DESC, lower(u.display_name)
                     """.trimIndent(),
                 ).use { statement ->
@@ -240,7 +241,7 @@ class AdminAccounts(
     ): AdminChange.Done? =
         connection
             .prepareStatement(
-                "SELECT email, display_name FROM app_user WHERE user_id = ?" +
+                "SELECT email, display_name FROM app_user WHERE user_id = ? AND status <> 'COMPUTER'" +
                     if (lock) " FOR UPDATE" else "",
             ).use {
                 it.setObject(1, userId)

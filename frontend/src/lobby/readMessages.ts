@@ -290,6 +290,10 @@ function asMember(value: unknown): RoomMemberView | null {
     deckSelected: v["deckSelected"] === true,
     selectedDeckId: asFilled(v["selectedDeckId"]),
     selectedDeckName: asFilled(v["selectedDeckName"]),
+    computer: v["computer"] === "EASY" || v["computer"] === "HARD" ? v["computer"] : null,
+    computerAvoids: Array.isArray(v["computerAvoids"])
+      ? (v["computerAvoids"] as unknown[]).filter((n) => typeof n === "string")
+      : [],
     // Said by the room data: a name of the set, or the default face.
     ...("avatar" in v ? { avatar: user.avatar ?? null } : {}),
   };

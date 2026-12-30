@@ -3,6 +3,7 @@ package net.barnflix.proxic.match.records
 import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.launch.MatchParticipant
 import net.barnflix.proxic.match.launch.MatchStatus
+import net.barnflix.proxic.room.ComputerLevel
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
@@ -104,7 +105,7 @@ class MatchStore(
             .prepareStatement(
                 """
                 SELECT user_id, seat_number, deck_id, deck_name_snapshot,
-                       display_name_snapshot, team_id
+                       display_name_snapshot, team_id, computer
                   FROM match_participant
                  WHERE match_id = ?
                  ORDER BY seat_number
@@ -122,6 +123,7 @@ class MatchStore(
                                     deckName = rows.getString(4),
                                     displayName = rows.getString(5),
                                     teamId = rows.getObject(6) as? Int,
+                                    computer = rows.getString(7)?.let(ComputerLevel::valueOf),
                                 ),
                             )
                         }

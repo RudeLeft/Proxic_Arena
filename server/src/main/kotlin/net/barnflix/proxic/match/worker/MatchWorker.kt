@@ -55,6 +55,8 @@ data class WorkerSeat(
     val stops: Boolean = false,
     /** TEST ONLY: the seat's deal, attached only when PROXIC_TEST_DEALS is on. */
     val deal: SeatDeal? = null,
+    /** The computer plays this seat, this well (the worker's levels); null for a player. */
+    val computer: String? = null,
 )
 
 sealed interface WorkerStart {

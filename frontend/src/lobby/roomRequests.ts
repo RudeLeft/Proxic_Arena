@@ -10,7 +10,7 @@ import { primedFetch } from "../early/firstReads";
 import { asFilled } from "../base/read";
 import { asRoom } from "./readMessages";
 import { call, MALFORMED, JSON_HEADERS, type RoomFailure } from "./request";
-import type { RoomView } from "./state";
+import type { ComputerLevel, RoomView } from "./state";
 
 /** The room you are in (null: none), or that the server did not say. */
 export async function currentRoomAnswer(
@@ -90,6 +90,25 @@ export function selectDeck(
       method: "PUT",
       headers: JSON_HEADERS,
       body: JSON.stringify({ deckId, expectedRoomRevision: revision }),
+    },
+    fetchFn,
+  );
+}
+
+/** The host seats the computer, or changes its deck or how well it plays. */
+export function setComputer(
+  roomId: string,
+  level: ComputerLevel,
+  deckId: string | null,
+  revision: number,
+  fetchFn: typeof fetch = fetch,
+): Promise<RoomResult> {
+  return roomCall(
+    `/api/rooms/${roomId}/computer`,
+    {
+      method: "PUT",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ level, deckId, expectedRoomRevision: revision }),
     },
     fetchFn,
   );

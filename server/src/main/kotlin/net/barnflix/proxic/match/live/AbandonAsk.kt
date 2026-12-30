@@ -98,12 +98,14 @@ internal class Abandoning(
     private val decisions: DecisionAnnouncer,
     private val ending: MatchControl,
 ) : MatchControl by ending {
-    /** One that is still starting, or has no worker any more, ends at once. */
+    /** One that is still starting, has no worker any more, or is against the computer, ends at once. */
     override suspend fun abandonPressed(
         match: Match,
         userId: UUID,
     ): AbandonPress {
-        val playing = live(match.matchId)?.takeIf { it.running && it.worker.isAlive() }
+        // Nobody is there to agree when the computer plays.
+        val alone = match.participants.any { it.computer != null }
+        val playing = live(match.matchId)?.takeIf { !alone && it.running && it.worker.isAlive() }
         val seat = playing?.seatOf(userId)
         val press = if (seat == null) AbandonPress.ENDED else playing.abandonAsk.press(seat, playing.turn)
         when (press) {

@@ -115,7 +115,8 @@ class UnreachableQuestionsTest {
      * "Your deck has cards the computer cannot play" (revealAISkipCards):
      * Forge sends it only with the cards a controller complained about,
      * and the worker's controller never complains -- it keeps Forge's own
-     * default, which complains about nothing.
+     * default, which complains about nothing. The computer's own seat says
+     * nothing either (scripts/lab/check-computer.py "slaver": its deck has such a card).
      */
     @Test
     void theWorkerNeverComplainsAboutAiCards() throws NoSuchMethodException {

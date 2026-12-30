@@ -9,7 +9,8 @@ import { Link } from "react-router";
 import type { DeckLibrary } from "../depot/decks";
 import type { KeptData } from "../early/kept";
 import { updateReason, closesIn, updateClosesText, COMMANDER_ROOM, ROOM_FORMATS } from "./words";
-import type { RoomView, DirectoryRoom, LobbyState } from "./state";
+import type { ComputerLevel, DirectoryRoom, LobbyState, RoomMemberView, RoomView } from "./state";
+import { ComputerSeat } from "./ComputerSeat";
 import {
   roomStatus,
   updateClosesFirst,
@@ -51,6 +52,10 @@ export function asListed(room: RoomView): DirectoryRoom {
   };
 }
 
+const isComputer = (
+  seat: RoomMemberView | null,
+): seat is RoomMemberView & { computer: ComputerLevel } => !!seat?.computer;
+
 /** The room you are in: who is seated, the three steps, and what your role may do. */
 export function YourRoom({
   room,
@@ -68,6 +73,7 @@ export function YourRoom({
   onStart,
   onCancelStart,
   onAnswerAsk,
+  onComputer,
   onRemove,
   onClose,
   onLeave,
@@ -90,6 +96,8 @@ export function YourRoom({
   onStart: () => void;
   onCancelStart: () => void;
   onAnswerAsk: (yes: boolean) => void;
+  /** The host seats the computer (null: as last time), or changes how it plays. */
+  onComputer: (setup: { level: ComputerLevel; deckId: string | null } | null) => void;
   onRemove: (userId: string) => void;
   onClose: () => void;
   onLeave: () => void;
@@ -111,6 +119,8 @@ export function YourRoom({
   const preparing = room.status === "READY_FOR_MATCH";
   const playing = room.status === "IN_MATCH";
   const guest = room.members.find((m) => !m.isHost) ?? null;
+  // Somebody to ask about before the room closes; the computer goes without a word.
+  const person = guest && !guest.computer ? guest : null;
   const other = room.members.find((m) => m.userId !== me) ?? null;
   // Not while an update waits: the room says why. A room left
   // prepared but not started (a tab that died between the two steps) offers
@@ -124,6 +134,27 @@ export function YourRoom({
     // Only decks for what the room plays.
   ].filter(({ deck }) => !!deck.commanders?.length === commander);
   const otherDecks = library.mine.length + library.sharedWithMe.length > decks.length;
+  const noDeck =
+    decksRead.value && decks.length === 0
+      ? commander
+        ? "No Commander Decks Yet"
+        : otherDecks
+          ? "No Open Format Decks Yet"
+          : "No Decks Yet"
+      : "Choose a Deck";
+  const optionsFor = (seat: RoomMemberView | null) =>
+    decks.map(({ deck, shared }) => (
+      <option key={deck.deckId} value={deck.deckId}>
+        {/* The room's word for the chosen deck wins: it is the server's
+            current name, and the list here was read when the page
+            opened (it may be renamed while chosen). */}
+        {deck.deckId === seat?.selectedDeckId && seat.selectedDeckName
+          ? seat.selectedDeckName
+          : deck.displayName}{" "}
+        ({deck.totalCards} cards)
+        {shared ? ` · shared by ${deck.ownerDisplayName}` : ""}
+      </option>
+    ));
   const chosen = decks.find(({ deck }) => deck.deckId === myMember?.selectedDeckId)?.deck ?? null;
   const invited = lobby.outgoing?.roomId === room.roomId ? lobby.outgoing.to : null;
   const askedBy = iHost && lobby.askedBy?.roomId === room.roomId ? lobby.askedBy.from : null;
@@ -148,7 +179,9 @@ export function YourRoom({
       : !readyDone
         ? "Waiting for you to be ready"
         : other && !other.ready
-          ? `Waiting for ${other.displayName} to be ready`
+          ? other.computer
+            ? "Waiting for the computer's deck"
+            : `Waiting for ${other.displayName} to be ready`
           : "Waiting for the host";
   // The other player sees the check too, from the moment Start is pressed.
   const checking = preparing || starting || lobby.checking === room.roomId;
@@ -216,7 +249,9 @@ export function YourRoom({
               avatar={avatarOf(lobby, member.userId)}
               size={SEAT_AVATAR}
               rank={rankOf(lobby, member.userId)}
-              {...presenceOf(lobby, member.userId, member.displayName, now)}
+              {...(member.computer
+                ? {}
+                : presenceOf(lobby, member.userId, member.displayName, now))}
             />
             <span className="pa-seat-text">
               <span className="pa-seat-name">
@@ -229,7 +264,7 @@ export function YourRoom({
               </span>
               {/* Your own deck only; the other player's is never shown. */}
               <span className="pa-seat-deck">
-                {member.userId === me
+                {member.userId === me || (member.computer && iHost)
                   ? (member.selectedDeckName ?? "No deck chosen yet")
                   : playing
                     ? "Playing"
@@ -267,6 +302,18 @@ export function YourRoom({
                     : "Invite someone from Players"}
               </span>
             </span>
+            {iHost && !invited && !askedBy && room.status === "OPEN" && (
+              <span className="pa-seat-answer">
+                <button
+                  type="button"
+                  className="pa-btn pa-btn-second"
+                  disabled={busy}
+                  onClick={() => onComputer(null)}
+                >
+                  Play the Computer
+                </button>
+              </span>
+            )}
             {askedBy && (
               // Answered right on the seat as well as in the pop-up.
               <span className="pa-seat-answer">
@@ -305,6 +352,16 @@ export function YourRoom({
         )}
       </div>
 
+      {iHost && !playing && isComputer(guest) && (
+        <ComputerSeat
+          seat={guest}
+          options={optionsFor(guest)}
+          none={noDeck}
+          disabled={busy || preparing || starting}
+          onSet={(level, deckId) => onComputer({ level, deckId })}
+        />
+      )}
+
       {playing ? (
         <p className="pa-your-room-note">
           The game is being played. Nothing here can change it. Closing a browser or leaving the
@@ -327,26 +384,9 @@ export function YourRoom({
                   {/* Shown until a deck is chosen, never offered in the
                       open list: the only choices are decks. */}
                   <option value="" disabled hidden>
-                    {decksRead.value && decks.length === 0
-                      ? commander
-                        ? "No Commander Decks Yet"
-                        : otherDecks
-                          ? "No Open Format Decks Yet"
-                          : "No Decks Yet"
-                      : "Choose a Deck"}
+                    {noDeck}
                   </option>
-                  {decks.map(({ deck, shared }) => (
-                    <option key={deck.deckId} value={deck.deckId}>
-                      {/* The room's word for the chosen deck wins: it is the server's
-                        current name, and the list here was read when the page
-                        opened (it may be renamed while chosen). */}
-                      {deck.deckId === myMember?.selectedDeckId && myMember.selectedDeckName
-                        ? myMember.selectedDeckName
-                        : deck.displayName}{" "}
-                      ({deck.totalCards} cards)
-                      {shared ? ` · shared by ${deck.ownerDisplayName}` : ""}
-                    </option>
-                  ))}
+                  {optionsFor(myMember)}
                 </select>
                 <DropArrow />
               </span>
@@ -452,7 +492,7 @@ export function YourRoom({
                       ref={removeButton}
                       className="pa-btn"
                       disabled={busy}
-                      onClick={() => setRemoving(guest.userId)}
+                      onClick={() => (person ? setRemoving(guest.userId) : onRemove(guest.userId))}
                     >
                       Remove {guest.displayName}
                     </button>
@@ -463,7 +503,7 @@ export function YourRoom({
                     className="pa-btn pa-btn-danger"
                     disabled={busy}
                     // Asked first only when somebody else would be sent away.
-                    onClick={() => (guest ? setClosing(guest.userId) : onClose())}
+                    onClick={() => (person ? setClosing(person.userId) : onClose())}
                   >
                     Close Room
                   </button>

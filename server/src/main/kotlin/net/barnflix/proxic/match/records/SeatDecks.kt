@@ -34,6 +34,7 @@ internal fun MatchRecords.seatsFor(match: Match): List<WorkerSeat>? =
                 cards,
                 // Every player follows the one stops rule.
                 stops = true,
+                computer = participant.computer?.name,
             )
         }
     }

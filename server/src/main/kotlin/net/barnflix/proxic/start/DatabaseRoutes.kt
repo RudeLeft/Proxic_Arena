@@ -25,6 +25,7 @@ import net.barnflix.proxic.base.PlayerLimit
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.computerAvoids
 import net.barnflix.proxic.deck.check.deckRulesOf
 import net.barnflix.proxic.deck.depot.DeckCategoryFill
 import net.barnflix.proxic.deck.depot.deckRoutes
@@ -156,7 +157,8 @@ internal fun Route.databaseRoutes(
     // "Update coming": a newer release switches it on too, and
     // while it is on no room opens either (RoomService.create).
     val updateWaiting = UpdateWaiting()
-    val roomService = RoomService(database.dataSource(), DeckAuthorization(database.dataSource()), updateWaiting)
+    val deckRules = deckRulesOf(config)
+    val roomService = roomsOf(database.dataSource(), updateWaiting, deckRules)
     val lobbyHub = LobbyHub()
     val lobby = lobbyService(database, roomService, lobbyHub, accountChanges, updateWaiting)
     // Before ApplicationStopped closes the database.
@@ -333,10 +335,15 @@ internal fun Route.databaseRoutes(
             pictures = cardList.pictures, // The picture copy.
         )
 
-        val deckRules = deckRulesOf(config)
         deckBuilderPageRoutes(config, database, deckRules, cardList, deckAccess, lobby.hall)
     }
 }
+
+private fun roomsOf(
+    source: javax.sql.DataSource,
+    updateWaiting: UpdateWaiting,
+    deckRules: net.barnflix.proxic.deck.check.DeckRules,
+) = RoomService(source, DeckAuthorization(source), updateWaiting, computerAvoids(source, deckRules))
 
 /** The lobby, with the account list its Players panel needs. */
 private fun lobbyService(

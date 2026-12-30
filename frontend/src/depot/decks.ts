@@ -24,6 +24,9 @@ export interface DeckSummary {
    */
   wins?: number;
   losses?: number;
+  /** The same against the computer, which counts nowhere else. */
+  computerWins?: number;
+  computerLosses?: number;
   /** Who leads it, in a Commander deck; empty in any other. */
   commanders?: string[];
 }

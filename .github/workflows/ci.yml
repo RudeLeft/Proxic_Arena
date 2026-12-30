@@ -655,12 +655,12 @@ jobs:
               spell-choices survive-rows didnt-happen turn-ends known-top hidden-places \
               always-choose stack-rests no-target quiet-reports soulbond card-owner \
               semantic-choices moments trample-walkers player-sigils states battlefield-deal \
-              rooms-and-words cost-forms commander \
+              rooms-and-words cost-forms commander computer \
               groups-1 groups-2 groups-3 groups-4 groups-5 groups-5b worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
             | python3 -I ci/tests/lab-shard.py "$shard" 6 \
             | xargs -n 1 -P 3 sh -c \
-              'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices|worked-cards|deep-dive-3|seen-worlds|one-move-*) limit=900;; groups-*) limit=1800;; esac;
+              'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices|computer|worked-cards|deep-dive-3|seen-worlds|one-move-*) limit=900;; groups-*) limit=1800;; esac;
                run() { timeout $limit python3 -I -u "scripts/lab/check-$0.py" "$jar" "$res" "$traces/$0.jsonl" > "$traces/$0.log" 2>&1; };
                run; s=$?;
                if [ $s = 2 ]; then

@@ -68,11 +68,16 @@ All under `/api`. Every one requires a session.
 // PUT /rooms/{id}/format      — lets go of a chosen deck that does not fit, and nobody is ready
 { "presetId": "COMMANDER_1V1", "expectedRoomRevision": 7 }
 
+// PUT /rooms/{id}/computer    — host only: seats the computer, or changes its level or deck (EASY | HARD)
+{ "level": "HARD", "deckId": "uuid | null", "expectedRoomRevision": 7 }
+
 // PUT /rooms/{id}/player-count
 { "playerCount": 2, "expectedRoomRevision": 42 }
 ```
 
 `expectedRoomRevision` is optional everywhere it appears. `DELETE` and `prepare-match` carry no body, so theirs rides in the query string: `?expectedRoomRevision=42`.
+
+The computer's deck must be one its host can play. It is removed as any player is, `DELETE /rooms/{id}/members/{userId}`.
 
 There is **no field for whose** deck or readiness. The host cannot assign a deck because the endpoint cannot express it, and a body that adds one is ignored.
 

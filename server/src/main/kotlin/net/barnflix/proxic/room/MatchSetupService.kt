@@ -239,7 +239,7 @@ class MatchSetupService(
 
                 // Asked again here, because a share
                 // revoked since the selection is revoked now.
-                !deckAuthorization.canUseDeck(connection, member.userId, deckId) -> {
+                !deckAuthorization.canUseDeck(connection, room.deckUserOf(member), deckId) -> {
                     SeatProblem(
                         member.userId,
                         DeckVerdict.ACCESS_REVOKED.name,
@@ -257,7 +257,7 @@ class MatchSetupService(
 
                 // Present, not merely seated. A player who
                 // closed the tab cannot answer Forge's first prompt.
-                !presence.isOnline(member.userId) -> {
+                member.computer == null && !presence.isOnline(member.userId) -> {
                     SeatProblem(
                         member.userId,
                         "NOT_CONNECTED",

@@ -58,12 +58,14 @@ class RoomService(
     internal val deckAuthorization: DeckAuthorization,
     /** "Update coming": no new room while it is on. */
     private val newGames: NewGames = NewGames.OPEN,
+    /** The cards of a deck the computer doesn't know how to use. */
+    computerAvoids: (UUID) -> List<String> = { emptyList() },
 ) {
     internal val store = RoomStore(dataSource)
     // --- reads --------------------------------------------------------
 
     /** A room as one viewer may see it, with each seat's avatar. */
-    val views = RoomViews(AccountNames(dataSource))
+    val views = RoomViews(AccountNames(dataSource), computerAvoids)
 
     /**
      * The room, or null.
@@ -181,10 +183,7 @@ class RoomService(
                     }
 
                     else -> {
-                        // The next free seat, not a chosen one.
-                        val taken = room.members.map { it.seatNumber }.toSet()
-                        val seatNumber = (1..room.desiredPlayerCount).first { it !in taken }
-                        store.seat(connection, roomId, userId, seatNumber)
+                        store.seat(connection, roomId, userId, room.freeSeat())
                         store.touch(connection, roomId)
                         RoomResult.Ok(store.load(connection, roomId)!!)
                     }

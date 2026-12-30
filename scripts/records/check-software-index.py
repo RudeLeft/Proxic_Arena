@@ -142,6 +142,9 @@ def code_versions(root):
     patches = len(list((root / "forge_patches").glob("*.patch")))
     if patches:
         add(found, "forge_patches", str(patches), "forge_patches/")
+    computers = len(list((root / "computer-player/patches").glob("*.patch")))
+    if computers:
+        add(found, "computer-player/patches", str(computers), "computer-player/patches/")
 
     for workflow in sorted((root / ".github/workflows").glob("*.yml")):
         rel = ".github/workflows/" + workflow.name

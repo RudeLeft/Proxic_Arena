@@ -325,7 +325,14 @@ describe("Delete moves into the open deck's header", () => {
     const actions = remove.parentElement!;
     const labels = [...actions.querySelectorAll("button")].map((b) => b.textContent);
     // Edit and Print proxies first: every player has them.
-    expect(labels).toEqual(["Edit", "Print Proxies", "Rename", "Change Icon", "Delete Deck"]);
+    expect(labels).toEqual([
+      "Edit",
+      "Test This Deck",
+      "Print Proxies",
+      "Rename",
+      "Change Icon",
+      "Delete Deck",
+    ]);
     expect(remove.className).toContain("pa-btn-danger");
     expect(remove.className).toContain("pa-deck-delete");
 

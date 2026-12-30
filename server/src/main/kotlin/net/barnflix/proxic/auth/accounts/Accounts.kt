@@ -21,7 +21,13 @@ import javax.sql.DataSource
 
 enum class Role { PLAYER, ADMIN }
 
-enum class AccountStatus { ACTIVE, DISABLED }
+enum class AccountStatus {
+    ACTIVE,
+    DISABLED,
+
+    /** The computer opponent's own account: nobody's, never signed in to (room/ComputerSeat.kt). */
+    COMPUTER,
+}
 
 data class User(
     val userId: UUID,

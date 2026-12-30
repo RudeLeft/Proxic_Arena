@@ -137,9 +137,10 @@ export function idleWords(minutes: number): string {
 }
 
 export const COMMANDER_ROOM = "COMMANDER_1V1";
+export const OPEN_FORMAT_ROOM = "OPEN_FORMAT_1V1";
 
 /** What a room can play, by the server's ids. */
 export const ROOM_FORMATS = [
-  { presetId: "OPEN_FORMAT_1V1", name: "Open Format" },
+  { presetId: OPEN_FORMAT_ROOM, name: "Open Format" },
   { presetId: COMMANDER_ROOM, name: "Commander" },
 ];

@@ -22,6 +22,8 @@ class Hall(
     private val resets: List<Instant> = emptyList(),
     /** (Generous) when each player first shared a deck with another player. */
     private val shares: Map<UUID, Instant> = emptyMap(),
+    /** The finished games against the computer: they count for nothing here, only on a deck's own line. */
+    val testGames: List<HallGame> = emptyList(),
     private val counted: (UUID) -> Boolean,
 ) {
     /** Every finished game, oldest first (the lobby's latest results read it). */

@@ -203,7 +203,7 @@ public final class Payments {
      * ([before], [after]: the unpaid symbols, Forge's own list, one entry per
      * mana). Null when none is fewer.
      */
-    static String shardPaid(List<String> before, List<String> after) {
+    public static String shardPaid(List<String> before, List<String> after) {
         Map<String, Integer> left = new HashMap<>();
         for (String s : after) {
             left.merge(s, 1, Integer::sum);
@@ -219,7 +219,7 @@ public final class Payments {
     }
 
     /** Forge's unpaid symbols, short ("B", "1", "B/G"), one per mana still due. */
-    static List<String> shards(forge.game.mana.ManaCostBeingPaid toPay) {
+    public static List<String> shards(forge.game.mana.ManaCostBeingPaid toPay) {
         List<String> out = new ArrayList<>();
         for (forge.card.mana.ManaCostShard shard : toPay.getUnpaidShards()) {
             out.add(shard.toShortString());
