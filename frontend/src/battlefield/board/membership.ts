@@ -90,6 +90,7 @@ function identity(card: LayoutCard): string {
     card.damage ?? 0,
     card.dies?.left ?? null,
     card.ringBearer ?? false,
+    card.commander === true,
     card.sector ?? null,
     card.sprocket ?? null,
     card.phasedOut === true,

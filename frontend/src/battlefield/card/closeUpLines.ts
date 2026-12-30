@@ -290,7 +290,8 @@ export function linkLines(
  */
 export function cardSigils(
   card: SnapshotCard,
-  board: Pick<Snapshot, "battlefield" | "exile"> & Partial<Pick<Snapshot, "players">>,
+  board: Pick<Snapshot, "battlefield" | "exile"> &
+    Partial<Pick<Snapshot, "players" | "commanders">>,
   mySeat?: number,
 ): CardMark[] {
   const partner = card.pairedWith
@@ -309,6 +310,7 @@ export function cardSigils(
     givenBy: card.givenBy,
     counters: card.counters,
     ringBearer: card.ringBearer,
+    commander: board.commanders?.some((c) => c.card.id === card.id),
     copy: card.copy,
     phasedOut: card.phasedOut,
     shields: card.shields,

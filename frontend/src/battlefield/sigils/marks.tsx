@@ -423,6 +423,8 @@ export function sortMarks(marks: readonly CardMark[]): CardMark[] {
 /** The state fields a column sigil is read from, beside the keywords. */
 export interface ColumnFacts extends Marked {
   ringBearer?: boolean | undefined;
+  /** It leads a Commander deck. */
+  commander?: boolean | undefined;
   copy?: boolean | undefined;
   phasedOut?: boolean | undefined;
   shields?: number | undefined;
@@ -468,6 +470,7 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
   if (card.phasedOut) state("phased", "phased", "Phased out");
   if (card.copy) state("copy", "copy", "A copy");
   if (card.ringBearer) state("ring", "ring", "Ring-bearer");
+  if (card.commander) state("commander", "commander", "Commander");
   if (card.prepared)
     state("prepared", "prepared", `Prepared: ${card.prepared.name}`, {
       meaning: `${card.prepared.name} waits on it.`,

@@ -28,6 +28,8 @@ export interface BoardCard extends LayoutCard {
   flipped?: boolean;
   /** The Ring-bearer (public): marked on the card, in words too. */
   ringBearer?: boolean;
+  /** It leads a Commander deck (public). */
+  commander?: boolean;
   /**
    * Soulbond: its partner's name as this viewer may know it
    * ("a face-down creature" for one it may not), for the link mark's words.

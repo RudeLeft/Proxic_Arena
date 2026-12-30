@@ -673,6 +673,7 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
 // id: "sigil-lifelink" id: "sigil-infect" id: "sigil-wither" id: "sigil-toxic" id: "sigil-haste"
 // id: "sigil-vigilance" id: "sigil-reach" id: "sigil-defender" id: "sigil-banding"
 // id: "sigil-bandswith" id: "sigil-flanking" id: "sigil-paired" id: "sigil-copy" id: "sigil-ring"
+// id: "sigil-commander"
 // id: "sigil-prepared" id: "sigil-leaves" id: "sigil-classlevel" id: "sigil-chosen"
 // id: "sigil-monstrous" id: "sigil-renowned" id: "sigil-suspected" id: "sigil-saddled"
 // id: "sigil-casesolved" id: "sigil-harnessed" id: "sigil-used" id: "sigil-protector"

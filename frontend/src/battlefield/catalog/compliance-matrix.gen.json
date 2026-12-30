@@ -45,7 +45,7 @@
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
    "spec": "specs 0178, 0193",
-   "note": "84 of 84 entries meet their standard."
+   "note": "85 of 85 entries meet their standard."
   },
   {
    "id": "card-marks",
@@ -1818,6 +1818,20 @@
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
    "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-commander",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-30",
+   "tests": [
+    "frontend/src/battlefield/plate/commanderBox.test.tsx",
+    "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
+    "frontend/src/battlefield/sigils/sigilTiles.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 193",
+   "spec": "spec 0310"
   },
   {
    "id": "sigil-prepared",

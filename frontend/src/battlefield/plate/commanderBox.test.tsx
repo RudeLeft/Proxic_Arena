@@ -10,8 +10,11 @@ import { asSnapshot } from "../../match/readBoard";
 import { commandCardBox, withCompanions } from "../board/companion";
 import { boardFromSnapshot } from "../board/fromSnapshot";
 import { geometry } from "../board/geometry";
+import { tableCards } from "../board/tableCards";
+import { cardSigils } from "../card/closeUpLines";
 import { castCancelled, castOrigin } from "../casting/theirCast";
 import { anchors } from "../motion/motion";
+import { columnSigils } from "../sigils/marks";
 import { cardOf } from "../windows/windowParts";
 import { CommanderBox } from "./CommanderBox";
 import { CompanionContext } from "./plateIcons";
@@ -67,7 +70,7 @@ describe("what the box says", () => {
   it("cast twice before: 4 more mana, ringed, before its printed cost", () => {
     draw([one({ casts: 2 })]);
     const [extra] = document.querySelectorAll<HTMLImageElement>(".gs-command-extra img");
-    expect(extra!.src).toMatch(/\/4\W/);
+    expect(extra!.src).toMatch(/sym_4\b/);
     expect(document.querySelectorAll(".gs-command-cost img")).toHaveLength(4);
   });
 
@@ -90,6 +93,20 @@ describe("what the box says", () => {
     expect(draw([one({ damage: hits })])).toContain("You15 of 21Pat16 of 21");
     const red = document.querySelectorAll(".gs-command-danger");
     expect([...red].map((r) => r.textContent)).toEqual(["Pat16 of 21"]);
+  });
+});
+
+describe("on the battlefield", () => {
+  it("wears a crown, on the card and in its close-up; no other card does", () => {
+    const other = { ...card, id: "card:62", name: "Goblin" };
+    const snap = board([sent({ place: "battlefield" })], {
+      battlefield: [{ ...card, id: ID }, other],
+    });
+    const [krenko, goblin] = tableCards(snap, null);
+    expect(columnSigils(krenko!).map((m) => m.words)).toEqual(["Commander"]);
+    expect(columnSigils(goblin!)).toEqual([]);
+    expect(cardSigils(snap.battlefield[0]!, snap).map((m) => m.words)).toEqual(["Commander"]);
+    expect(cardSigils(snap.battlefield[1]!, snap)).toEqual([]);
   });
 });
 

@@ -456,6 +456,12 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" d="M9 5.5L12 3l3 2.5" />
     </>
   ),
+  commander: (
+    <>
+      <path className="f" d="M3.5 16.5L4.5 7l4.5 4L12 4.5 15 11l4.5-4 1 9.5z" />
+      <path className="s" d="M4.5 20h15" />
+    </>
+  ),
   prepared: (
     <>
       <path className="s" d="M12 21v-9" />

@@ -98,6 +98,7 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
   for (const h of snapshot.damage?.hits ?? [])
     if (h.by === "prevent-next" && "object" in h.target)
       soaked.set(h.target.object, (soaked.get(h.target.object) ?? 0) + (h.prevented ?? 0));
+  const leaders = new Set(snapshot.commanders?.map((c) => c.card.id));
   let exile: Map<string, SnapshotCard> | null = null;
   const inExile = (id: string) => {
     exile ??= new Map(snapshot.exile.map((c) => [c.id, c]));
@@ -140,6 +141,7 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
       was.prepared === prep &&
       was.inCombat === inCombat &&
       was.must === must &&
+      (was.out.commander ?? false) === leaders.has(card.id) &&
       sameRefs(was.held, held)
     )
       return was.out;
@@ -149,6 +151,7 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
       inCombat,
       used,
     );
+    if (leaders.has(card.id)) out.commander = true;
     if (!used) derived.set(card, { prepared: prep, held, must, inCombat, out });
     return out;
   });

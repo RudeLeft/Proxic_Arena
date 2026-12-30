@@ -1811,6 +1811,20 @@
       "spec": "specs 0178, 0193"
     },
     {
+      "id": "sigil-commander",
+      "family": "sigils",
+      "meets": "yes",
+      "checked": "2026-12-30",
+      "tests": [
+        "frontend/src/battlefield/plate/commanderBox.test.tsx",
+        "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
+        "frontend/src/battlefield/sigils/sigilTiles.test.tsx"
+      ],
+      "standard": "Standard 6 items 2-4, 8",
+      "decisions": "Decision 193",
+      "spec": "spec 0310"
+    },
+    {
       "id": "sigil-prepared",
       "family": "sigils",
       "meets": "yes",

@@ -62,6 +62,7 @@ export interface LayoutCard {
   /** Facts a stack compares (absent: as if none). */
   damage?: number;
   ringBearer?: boolean;
+  commander?: boolean;
   sector?: string | null;
   sprocket?: number | null;
   /** Phased out, or holding regeneration shields: a stack compares these too. */

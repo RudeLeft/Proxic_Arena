@@ -266,6 +266,13 @@ export const SIGILS = Object.freeze({
     "Legendary, and creatures with greater power can't block it (more as the Ring grows).",
     "state",
   ),
+  commander: k(
+    5,
+    "bone",
+    "Commander",
+    "A player who has been dealt 21 or more combat damage by it loses the game.",
+    "state",
+  ),
   prepared: k(5, "bone", "Prepared", "A spell waits on it.", "state"),
   leaves: k(
     5,
