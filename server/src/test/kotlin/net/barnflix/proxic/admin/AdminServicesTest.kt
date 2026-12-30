@@ -35,9 +35,6 @@ import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.match.records.stillPlayed
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
@@ -54,24 +51,10 @@ class AdminServicesTest {
     private lateinit var admin: User
     private lateinit var pat: User
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-admin-services",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-admin-services")
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
         val accounts = Accounts(source())

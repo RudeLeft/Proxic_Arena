@@ -12,7 +12,6 @@ import net.barnflix.proxic.deck.pictures.dwebpHere
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -42,10 +41,6 @@ class PackageImportWordsTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         // Every picture is a WebP, read by libwebp's `dwebp`; the real export
         // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
@@ -54,15 +49,9 @@ class PackageImportWordsTest {
         container = TestPostgres.fresh()
         dataRoot = File("build/test-words-import-${System.currentTimeMillis()}")
         config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
+            container!!.config(dataRoot.path).copy(
                 forgeWorkerJar = workerJar.path,
-                dataRoot = dataRoot.path,
                 forgeResRoot = resRoot.path,
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         database = Database.connect(config)!!.also { it.migrate() }
         importer = DeckImporter(config, database!!.dataSource(), CardResolver(config))

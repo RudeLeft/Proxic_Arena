@@ -1,6 +1,7 @@
 package net.barnflix.proxic.web
 
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
@@ -9,9 +10,6 @@ import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
@@ -31,25 +29,14 @@ class SlowWorkTest {
     private var container: FreshDatabase? = null
     private var database: Database? = null
     private lateinit var server: RawServer
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         val config =
-            ServerConfig(
+            container!!.config("build/test-slow-work").copy(
                 host = "127.0.0.1",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = "build/test-slow-work",
-                secureCookies = false,
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         database = Database.connect(config)!!.also { it.migrate() }
         Accounts(database!!.dataSource()).createUser("Pat", password, Role.PLAYER)

@@ -1,14 +1,11 @@
 package net.barnflix.proxic.match.worker
 
 import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.HealthChecks
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -85,20 +82,16 @@ class ForgeWorkerTest {
     /** Why the worker can't be used is in the log, with what it wrote as it went. */
     @Test
     fun `a probe that fails says why in the log`() {
-        val logger = LoggerFactory.getLogger(ForgeWorker::class.java) as Logger
-        val appender = ListAppender<ILoggingEvent>().also { it.start() }
-        logger.addAppender(appender)
-        try {
-            val junk = File("build/not-a-worker-either.jar")
-            junk.parentFile.mkdirs()
-            ZipOutputStream(junk.outputStream()).use { it.putNextEntry(ZipEntry("nothing.txt")) }
-            ForgeWorker(config(junk.path, null)).probe(timeoutSeconds = 20)
-            ForgeWorker(config("/no/such/worker.jar", null)).probe()
-            ForgeWorker(config(null, null)).probe()
-        } finally {
-            logger.detachAppender(appender)
-        }
-        val warned = appender.list.filter { it.level == Level.WARN }.map { it.formattedMessage }
+        val warned =
+            LogLines(ForgeWorker::class.java).use { log ->
+                val junk = File("build/not-a-worker-either.jar")
+                junk.parentFile.mkdirs()
+                ZipOutputStream(junk.outputStream()).use { it.putNextEntry(ZipEntry("nothing.txt")) }
+                ForgeWorker(config(junk.path, null)).probe(timeoutSeconds = 20)
+                ForgeWorker(config("/no/such/worker.jar", null)).probe()
+                ForgeWorker(config(null, null)).probe()
+                log.events.filter { it.level == Level.WARN }.map { it.formattedMessage }
+            }
         assertEquals(2, warned.size, "none for a server with no worker set: $warned")
         assertTrue(warned[0].contains("worker exited (code 1) before handshake"), warned[0])
         assertTrue(warned[0].contains("stderr tail: Error: "), "java's own words: ${warned[0]}")

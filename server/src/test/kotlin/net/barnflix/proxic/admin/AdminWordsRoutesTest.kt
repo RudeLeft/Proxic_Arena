@@ -1,31 +1,18 @@
 package net.barnflix.proxic.admin
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.put
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
-import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
+import net.barnflix.proxic.call
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.launch.MatchAnnouncer
@@ -37,10 +24,7 @@ import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -52,19 +36,13 @@ import kotlin.test.assertTrue
 /**
  * The Admin API's sentences, exact, on a
  * real server and database.
- * Codes are unchanged except W3-029's, where the code and the words
- * disagreed.
  */
 class AdminWordsRoutesTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database().use { db ->
             val accounts = Accounts(db.dataSource())
@@ -74,66 +52,16 @@ class AdminWordsRoutesTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-words-0115",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-admin-words")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
     private fun userId(username: String): UUID {
         database().use { return Accounts(it.dataSource()).findByName(username)!!.userId }
-    }
-
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private suspend fun ApplicationTestBuilder.call(
-        session: Session,
-        method: String,
-        path: String,
-        json: String? = null,
-    ): HttpResponse {
-        val build: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
-            header(CSRF_HEADER, session.csrf)
-            json?.let {
-                contentType(ContentType.Application.Json)
-                setBody(it)
-            }
-        }
-        return when (method) {
-            "GET" -> client.get(path, build)
-            "PUT" -> client.put(path, build)
-            else -> client.post(path, build)
-        }
     }
 
     private fun detail(body: String) = Regex(""""detail":"([^"]*)"""").find(body)?.groupValues?.get(1)
@@ -209,9 +137,7 @@ class AdminWordsRoutesTest {
         testApplication {
             application { module(config()) }
             val detail = "UnsupportedOperationException: choosePermanentsToSacrifice"
-            val logged = ListAppender<ILoggingEvent>().also { it.start() }
-            val logger = LoggerFactory.getLogger(MatchEndings::class.java) as Logger
-            logger.addAppender(logged)
+            val log = LogLines(MatchEndings::class.java)
             val matchId =
                 database().use { db ->
                     val (id, setup, room) = seedRunningMatch(db)
@@ -224,7 +150,7 @@ class AdminWordsRoutesTest {
                     )
                     id
                 }
-            logger.detachAppender(logged)
+            log.close()
 
             val body = call(session("RudeLeft"), "GET", "/api/admin/matches").bodyAsText()
             assertTrue(body.contains(matchId.toString()), body)
@@ -232,8 +158,8 @@ class AdminWordsRoutesTest {
             assertFalse(body.contains("\"ending\":\"Stopped: UnsupportedOperationException"), body)
             assertTrue(body.contains("\"failureDetail\":\"$detail\""), body)
             assertTrue(
-                logged.list.map { it.formattedMessage }.any { it.contains(matchId.toString()) && it.contains(detail) },
-                "the worker's detail was not logged: ${logged.list.map { it.formattedMessage }}",
+                log.lines.any { it.contains(matchId.toString()) && it.contains(detail) },
+                "the worker's detail was not logged: ${log.lines}",
             )
         }
 

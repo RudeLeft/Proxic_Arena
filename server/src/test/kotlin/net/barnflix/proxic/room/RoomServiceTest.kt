@@ -8,9 +8,6 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.sql.Connection
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -44,25 +41,13 @@ class RoomServiceTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-room-service",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-room-service"),
                 )!!
                 .also { it.migrate() }
 
@@ -82,8 +67,8 @@ class RoomServiceTest {
 
     @AfterTest
     fun stop() {
-        database.close()
-        container!!.stop()
+        if (::database.isInitialized) database.close()
+        container?.stop()
     }
 
     /** `(Connection) -> Unit`: JUnit silently SKIPS a @Test returning a value. */

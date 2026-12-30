@@ -13,25 +13,22 @@ import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.deck.pictures.dwebpHere
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -58,10 +55,6 @@ class DeckApiTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         // Every picture is a WebP, read by libwebp's `dwebp`; the real export
         // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
@@ -80,17 +73,10 @@ class DeckApiTest {
     }
 
     private fun config(importEnabled: Boolean = true) =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
+        container!!.config(dataRoot.path).copy(
             forgeWorkerJar = workerJar.path,
-            dataRoot = dataRoot.path,
             forgeResRoot = resRoot.path,
             deckImportEnabled = importEnabled,
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
     /**
@@ -109,35 +95,13 @@ class DeckApiTest {
         }
     }
 
-    private val testPassword = "a perfectly fine passphrase"
-    private var sessionCookie: String? = null
-    private var csrfToken: String? = null
-
-    private suspend fun io.ktor.server.testing.ApplicationTestBuilder.signIn() {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf("RudeLeft")}","password":"$testPassword"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)
-                ?.firstOrNull { it.startsWith("$name=") }
-                ?.substringAfter("=")
-                ?.substringBefore(";")
-        sessionCookie = cookie(SESSION_COOKIE)
-        csrfToken = cookie(CSRF_COOKIE)
-    }
+    private val testPassword = TEST_PASSWORD
+    private lateinit var signedIn: Session
 
     /** Attach the session and CSRF token to a request. */
     private fun HttpRequestBuilder.authed() {
-        header(
-            HttpHeaders.Cookie,
-            "${SESSION_COOKIE}=$sessionCookie; " +
-                "${CSRF_COOKIE}=$csrfToken",
-        )
-        header(CSRF_HEADER, csrfToken ?: "")
+        header(HttpHeaders.Cookie, signedIn.cookie)
+        header(CSRF_HEADER, signedIn.csrf)
     }
 
     private fun uploadBody(file: File = realExport) =
@@ -159,7 +123,7 @@ class DeckApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
 
             val imported =
                 client.post("/api/decks/import") {
@@ -214,7 +178,7 @@ class DeckApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
 
             val first =
                 client.post("/api/decks/import") {
@@ -249,7 +213,7 @@ class DeckApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
 
             val notAZip = File("build/not-a-package.zip").apply { writeText("not a zip at all") }
             val response =
@@ -276,7 +240,7 @@ class DeckApiTest {
         testApplication {
             application { module(config(importEnabled = false)) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
 
             val response =
                 client.post("/api/decks/import") {
@@ -301,7 +265,7 @@ class DeckApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
 
             for (id in listOf(
                 "../../../etc/passwd",
@@ -329,7 +293,7 @@ class DeckApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
 
             val deckId =
                 json
@@ -365,7 +329,7 @@ class DeckApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            signIn()
+            signedIn = session("RudeLeft")
             assertEquals(
                 HttpStatusCode.NotFound,
                 client.get("/api/decks/${java.util.UUID.randomUUID()}") { authed() }.status,

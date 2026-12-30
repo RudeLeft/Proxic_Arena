@@ -28,9 +28,6 @@ import net.barnflix.proxic.match.launch.MatchParticipant
 import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -57,23 +54,11 @@ class LobbyOrderTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-lobby",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-lobby"),
                 )!!
                 .also { it.migrate() }
         val accounts = Accounts(source())

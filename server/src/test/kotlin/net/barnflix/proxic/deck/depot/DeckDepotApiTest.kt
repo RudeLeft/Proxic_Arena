@@ -15,22 +15,20 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.sql.Connection
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -55,34 +53,22 @@ import kotlin.test.assertTrue
  */
 class DeckDepotApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val sha = "c".repeat(64)
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         seedUsers()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-depot",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-depot")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -194,27 +180,6 @@ class DeckDepotApiTest {
         }
     }
 
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.getAs(
         session: Session,
         path: String,
@@ -225,7 +190,7 @@ class DeckDepotApiTest {
         path: String,
     ): HttpResponse =
         client.delete(path) {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             header(CSRF_HEADER, session.csrf)
         }
 
@@ -244,7 +209,7 @@ class DeckDepotApiTest {
             share(sharedToMe, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val body = getAs(signIn("RudeLeft"), "/api/decks").bodyAsText()
+            val body = getAs(session("RudeLeft"), "/api/decks").bodyAsText()
 
             assertTrue(body.contains(mine.toString()), body)
             assertTrue(body.contains(sharedToMe.toString()), body)
@@ -265,7 +230,7 @@ class DeckDepotApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val body = getAs(signIn("RudeLeft"), "/api/decks").bodyAsText()
+            val body = getAs(session("RudeLeft"), "/api/decks").bodyAsText()
             assertTrue(body.contains("\"ownerDisplayName\":\"Pat\""), body)
         }
 
@@ -277,7 +242,7 @@ class DeckDepotApiTest {
         testApplication {
             val pats = insertDeck("Pats_Private", "Pat")
             application { module(config()) }
-            val sam = signIn("Sam")
+            val sam = session("Sam")
 
             val hidden = getAs(sam, "/api/decks/$pats")
             val absent = getAs(sam, "/api/decks/${UUID.randomUUID()}")
@@ -309,10 +274,10 @@ class DeckDepotApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val asOwner = getAs(signIn("Pat"), "/api/decks/$deck").bodyAsText()
+            val asOwner = getAs(session("Pat"), "/api/decks/$deck").bodyAsText()
             assertTrue(asOwner.contains("\"access\":\"OWNER\""), asOwner)
 
-            val asRecipient = getAs(signIn("RudeLeft"), "/api/decks/$deck").bodyAsText()
+            val asRecipient = getAs(session("RudeLeft"), "/api/decks/$deck").bodyAsText()
             assertTrue(asRecipient.contains("\"access\":\"SHARED\""), asRecipient)
         }
 
@@ -330,15 +295,15 @@ class DeckDepotApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            assertEquals(HttpStatusCode.Forbidden, deleteAs(signIn("RudeLeft"), "/api/decks/$deck").status)
-            assertEquals(HttpStatusCode.NotFound, deleteAs(signIn("Sam"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.Forbidden, deleteAs(session("RudeLeft"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.NotFound, deleteAs(session("Sam"), "/api/decks/$deck").status)
 
             // ...and it is still there, which is what makes the two
             // refusals mean something.
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Pat"), "/api/decks/$deck").status)
 
-            assertEquals(HttpStatusCode.NoContent, deleteAs(signIn("Pat"), "/api/decks/$deck").status)
-            assertEquals(HttpStatusCode.NotFound, getAs(signIn("Pat"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.NoContent, deleteAs(session("Pat"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.NotFound, getAs(session("Pat"), "/api/decks/$deck").status)
         }
 
     // --- artwork --------------------------------
@@ -352,18 +317,18 @@ class DeckDepotApiTest {
             // The owner may.
             assertEquals(
                 HttpStatusCode.OK,
-                getAs(signIn("Pat"), "/api/decks/$deck/assets/$sha").status,
+                getAs(session("Pat"), "/api/decks/$deck/assets/$sha").status,
             )
             // A stranger may not, and learns nothing.
             assertEquals(
                 HttpStatusCode.NotFound,
-                getAs(signIn("Sam"), "/api/decks/$deck/assets/$sha").status,
+                getAs(session("Sam"), "/api/decks/$deck/assets/$sha").status,
             )
 
             share(deck, with = "Sam", by = "Pat")
             assertEquals(
                 HttpStatusCode.OK,
-                getAs(signIn("Sam"), "/api/decks/$deck/assets/$sha").status,
+                getAs(session("Sam"), "/api/decks/$deck/assets/$sha").status,
             )
         }
 
@@ -377,7 +342,7 @@ class DeckDepotApiTest {
             insertDeck("Has_Art", "Pat", withArt = true)
             val empty = insertDeck("No_Art", "Pat")
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
 
             assertEquals(
                 HttpStatusCode.NotFound,
@@ -398,7 +363,7 @@ class DeckDepotApiTest {
             val deck = insertDeck("With_Art", "Pat", withArt = true)
             application { module(config()) }
 
-            val response = getAs(signIn("Pat"), "/api/decks/$deck/assets/$sha")
+            val response = getAs(session("Pat"), "/api/decks/$deck/assets/$sha")
             val cacheControl = response.headers[HttpHeaders.CacheControl].orEmpty()
             assertTrue(cacheControl.contains("private"), "cache-control was: $cacheControl")
             assertFalse(cacheControl.contains("public"), cacheControl)
@@ -415,7 +380,7 @@ class DeckDepotApiTest {
             original.mkdirs()
             java.io.File(original, "$sha.webp").writeBytes(ByteArray(FULL_BYTES) { 2 })
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
 
             val small = getAs(pat, "/api/decks/$deck/assets/$sha")
             val full = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
@@ -428,7 +393,7 @@ class DeckDepotApiTest {
             // The same check either way: a size is no more visible than its picture.
             assertEquals(
                 HttpStatusCode.NotFound,
-                getAs(signIn("Sam"), "/api/decks/$deck/assets/$sha?size=full").status,
+                getAs(session("Sam"), "/api/decks/$deck/assets/$sha?size=full").status,
             )
         }
 
@@ -472,16 +437,16 @@ class DeckDepotApiTest {
             }
             application { module(config()) }
 
-            val detail = getAs(signIn("Pat"), "/api/decks/$deck").bodyAsText()
+            val detail = getAs(session("Pat"), "/api/decks/$deck").bodyAsText()
             // The page hands out the picture's one address; the old
             // per-deck address below keeps its own checks for an open page.
             assertTrue(detail.contains("\"backArtUrl\":\"/api/pictures/$back\""), detail)
             assertTrue(detail.contains("\"backFaceName\":\"Insectile Aberration\""), detail)
 
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$deck/assets/$back").status)
-            assertEquals(HttpStatusCode.NotFound, getAs(signIn("Sam"), "/api/decks/$deck/assets/$back").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Pat"), "/api/decks/$deck/assets/$back").status)
+            assertEquals(HttpStatusCode.NotFound, getAs(session("Sam"), "/api/decks/$deck/assets/$back").status)
             share(deck, with = "Sam", by = "Pat")
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck/assets/$back").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Sam"), "/api/decks/$deck/assets/$back").status)
         }
 
     private suspend fun ApplicationTestBuilder.postAs(
@@ -490,7 +455,7 @@ class DeckDepotApiTest {
         json: String,
     ): HttpResponse =
         client.post(path) {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             header(CSRF_HEADER, session.csrf)
             contentType(ContentType.Application.Json)
             setBody(json)
@@ -514,13 +479,13 @@ class DeckDepotApiTest {
             val deck = insertDeck("To_Share", "RudeLeft")
             application { module(config()) }
 
-            val created = shareWith(signIn("RudeLeft"), deck, "Pat")
+            val created = shareWith(session("RudeLeft"), deck, "Pat")
             assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
             assertTrue(created.bodyAsText().contains("\"displayName\":\"Pat\""), created.bodyAsText())
             assertFalse(created.bodyAsText().contains("@"), "never an email")
 
             // Pat can now open it, and sees the relationship named.
-            val detail = getAs(signIn("Pat"), "/api/decks/$deck")
+            val detail = getAs(session("Pat"), "/api/decks/$deck")
             assertEquals(HttpStatusCode.OK, detail.status)
             assertTrue(detail.bodyAsText().contains("\"access\":\"SHARED\""))
         }
@@ -531,7 +496,7 @@ class DeckDepotApiTest {
         testApplication {
             val deck = insertDeck("Twice", "RudeLeft")
             application { module(config()) }
-            val owner = signIn("RudeLeft")
+            val owner = session("RudeLeft")
 
             assertEquals(HttpStatusCode.Created, shareWith(owner, deck, "Pat").status)
             assertEquals(HttpStatusCode.OK, shareWith(owner, deck, "Pat").status)
@@ -547,7 +512,7 @@ class DeckDepotApiTest {
             val deck = insertDeck("Mine", "RudeLeft")
             application { module(config()) }
 
-            val response = shareWith(signIn("RudeLeft"), deck, "RudeLeft")
+            val response = shareWith(session("RudeLeft"), deck, "RudeLeft")
             assertEquals(HttpStatusCode.UnprocessableEntity, response.status)
             assertTrue(response.bodyAsText().contains("CANNOT_SHARE_WITH_OWNER"), response.bodyAsText())
         }
@@ -565,12 +530,12 @@ class DeckDepotApiTest {
                 "NoSuchPerson",
                 "",
             )) {
-                val response = shareWith(signIn("RudeLeft"), deck, nobody)
+                val response = shareWith(session("RudeLeft"), deck, nobody)
                 assertEquals(HttpStatusCode.NotFound, response.status, nobody)
             }
 
             assertTrue(
-                getAs(signIn("RudeLeft"), "/api/decks/$deck/shares")
+                getAs(session("RudeLeft"), "/api/decks/$deck/shares")
                     .bodyAsText()
                     .contains("\"shareCount\":0"),
             )
@@ -587,7 +552,7 @@ class DeckDepotApiTest {
             }
             application { module(config()) }
 
-            val response = shareWith(signIn("RudeLeft"), deck, "Sam")
+            val response = shareWith(session("RudeLeft"), deck, "Sam")
             assertEquals(HttpStatusCode.UnprocessableEntity, response.status)
             assertTrue(response.bodyAsText().contains("SHARE_USER_DISABLED"), response.bodyAsText())
         }
@@ -600,12 +565,12 @@ class DeckDepotApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val response = shareWith(signIn("RudeLeft"), deck, "Sam")
+            val response = shareWith(session("RudeLeft"), deck, "Sam")
             assertEquals(HttpStatusCode.Forbidden, response.status)
             assertTrue(response.bodyAsText().contains("DECK_OWNER_REQUIRED"), response.bodyAsText())
 
             // ...and Sam really did not get it.
-            assertEquals(HttpStatusCode.NotFound, getAs(signIn("Sam"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.NotFound, getAs(session("Sam"), "/api/decks/$deck").status)
         }
 
     /** A stranger cannot share somebody else's deck, and
@@ -616,7 +581,7 @@ class DeckDepotApiTest {
             val deck = insertDeck("Pats_Private", "Pat")
             application { module(config()) }
 
-            val response = shareWith(signIn("Sam"), deck, "Sam")
+            val response = shareWith(session("Sam"), deck, "Sam")
             assertEquals(HttpStatusCode.NotFound, response.status)
         }
 
@@ -629,20 +594,20 @@ class DeckDepotApiTest {
             share(deck, with = "Sam", by = "Pat")
             application { module(config()) }
 
-            val asOwner = getAs(signIn("Pat"), "/api/decks/$deck/shares")
+            val asOwner = getAs(session("Pat"), "/api/decks/$deck/shares")
             assertEquals(HttpStatusCode.OK, asOwner.status)
             assertTrue(asOwner.bodyAsText().contains("\"shareCount\":2"))
 
             // A recipient may see the deck but not the other
             // recipients -- 403, because 404 would be a lie they can
             // disprove.
-            val asRecipient = getAs(signIn("RudeLeft"), "/api/decks/$deck/shares")
+            val asRecipient = getAs(session("RudeLeft"), "/api/decks/$deck/shares")
             assertEquals(HttpStatusCode.Forbidden, asRecipient.status)
             assertFalse(asRecipient.bodyAsText().contains("Sam"), "the other recipient leaked")
 
             assertEquals(
                 HttpStatusCode.NotFound,
-                getAs(signIn("Casey"), "/api/decks/$deck/shares").status,
+                getAs(session("Casey"), "/api/decks/$deck/shares").status,
             )
         }
 
@@ -652,10 +617,10 @@ class DeckDepotApiTest {
         testApplication {
             val deck = insertDeck("Revoked", "RudeLeft", withArt = true)
             application { module(config()) }
-            val owner = signIn("RudeLeft")
+            val owner = session("RudeLeft")
             assertEquals(HttpStatusCode.Created, shareWith(owner, deck, "Pat").status)
 
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             assertEquals(HttpStatusCode.OK, getAs(pat, "/api/decks/$deck").status)
             assertEquals(HttpStatusCode.OK, getAs(pat, "/api/decks/$deck/assets/$sha").status)
 
@@ -684,11 +649,11 @@ class DeckDepotApiTest {
             application { module(config()) }
 
             val samId = userId("Sam")
-            val response = deleteAs(signIn("RudeLeft"), "/api/decks/$deck/shares/$samId")
+            val response = deleteAs(session("RudeLeft"), "/api/decks/$deck/shares/$samId")
             assertEquals(HttpStatusCode.Forbidden, response.status)
 
             // Sam still has it.
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Sam"), "/api/decks/$deck").status)
         }
 
     /** Sharing is a mutation, so CSRF applies. */
@@ -697,11 +662,11 @@ class DeckDepotApiTest {
         testApplication {
             val deck = insertDeck("Mine", "RudeLeft")
             application { module(config()) }
-            val owner = signIn("RudeLeft")
+            val owner = session("RudeLeft")
 
             val response =
                 client.post("/api/decks/$deck/shares") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${owner.token}; $CSRF_COOKIE=${owner.csrf}")
+                    header(HttpHeaders.Cookie, owner.cookie)
                     contentType(ContentType.Application.Json)
                     setBody("""{"userId":"${userId("Pat")}"}""")
                 }
@@ -727,7 +692,7 @@ class DeckDepotApiTest {
         testApplication {
             val pats = insertDeck("Pats_Private", "Pat", withArt = true)
             application { module(config()) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
 
             assertEquals(HttpStatusCode.NotFound, getAs(admin, "/api/decks/$pats").status)
             assertEquals(HttpStatusCode.NotFound, getAs(admin, "/api/decks/$pats/assets/$sha").status)
@@ -740,7 +705,7 @@ class DeckDepotApiTest {
             assertFalse(library.contains(pats.toString()), library)
 
             // ...and Pat still has it, untouched by all that.
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$pats").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Pat"), "/api/decks/$pats").status)
         }
 
     /** Several recipients, each independent of the others. */
@@ -749,12 +714,12 @@ class DeckDepotApiTest {
         testApplication {
             val deck = insertDeck("Group_Deck", "RudeLeft")
             application { module(config()) }
-            val owner = signIn("RudeLeft")
+            val owner = session("RudeLeft")
 
             assertEquals(HttpStatusCode.Created, shareWith(owner, deck, "Pat").status)
             assertEquals(HttpStatusCode.Created, shareWith(owner, deck, "Sam").status)
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$deck").status)
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Pat"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Sam"), "/api/decks/$deck").status)
 
             assertEquals(
                 HttpStatusCode.NoContent,
@@ -763,8 +728,8 @@ class DeckDepotApiTest {
 
             // Revoking one leaves the other alone -- a revoke that
             // took everybody with it would pass a one-recipient test.
-            assertEquals(HttpStatusCode.NotFound, getAs(signIn("Pat"), "/api/decks/$deck").status)
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.NotFound, getAs(session("Pat"), "/api/decks/$deck").status)
+            assertEquals(HttpStatusCode.OK, getAs(session("Sam"), "/api/decks/$deck").status)
         }
 
     /** The answer rooms and matches rely on. */

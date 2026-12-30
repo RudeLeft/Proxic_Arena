@@ -72,7 +72,7 @@ dependencies {
 
     // The invitation email. Jakarta Mail (its Angus
     // implementation) speaks SMTP to any ordinary email account; the
-    // owner approved adding it 2026-10-25.
+    // owner approved adding it.
     implementation("org.eclipse.angus:angus-mail:$angusMailVersion")
 
     testImplementation("io.ktor:ktor-server-test-host-jvm:$ktorVersion")
@@ -94,7 +94,7 @@ dependencies {
 // stays Java 17's, like the worker's: Kotlin 1.9 can emit at most Java 21
 // bytecode and Kotlin 2.0 at most 22, so neither can say 25, and without
 // these two lines the build refuses ("Inconsistent JVM-target
-// compatibility ... (25) and (21)", RUN 2026-12-01). The image runs it on 25.
+// compatibility ... (25) and (21)"). The image runs it on 25.
 kotlin {
     jvmToolchain(25)
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
@@ -198,7 +198,7 @@ detekt {
 
 // detekt takes its JVM target from the toolchain (25), which its Kotlin
 // cannot read (detekt 1.23.6 on Kotlin 1.9: "Invalid value (25) passed to
-// --jvm-target", RUN 2026-12-01; 1.23.8 is on Kotlin 2.0, whose highest
+// --jvm-target"; 1.23.8 is on Kotlin 2.0, whose highest
 // is 22); it analyses for the bytecode the build emits (above).
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach { jvmTarget = "17" }
 tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach { jvmTarget = "17" }
@@ -206,6 +206,9 @@ tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configure
 tasks.test {
     useJUnitPlatform()
     testLogging { events("passed", "failed", "skipped") }
+
+    // A secret for ChildProgramTest: with none set, leaving them out proves nothing.
+    environment("PROXIC_TEST_SECRET", "x")
 
     // ErrorRepliesTest (and SessionsOffLoopTest) read the server's
     // source text, so the text is an input: a changed comment or sentence

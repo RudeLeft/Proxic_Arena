@@ -1,33 +1,18 @@
 package net.barnflix.proxic.report
 
-import io.ktor.client.request.delete
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.put
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
-import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -40,14 +25,10 @@ import kotlin.test.assertTrue
  */
 class ReportEmailApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         java.io.File("build/test-report-emails/bug-reports").deleteRecursively()
         container =
             TestPostgres.fresh()
@@ -59,19 +40,11 @@ class ReportEmailApiTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-report-emails",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-report-emails")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -82,59 +55,6 @@ class ReportEmailApiTest {
         database().use { db ->
             db.dataSource().connection.use { c -> c.createStatement().executeQuery(query).use(read) }
         }
-
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(
-        username: String,
-        secret: String = password,
-        from: String? = null,
-    ): HttpResponse =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            from?.let { header("CF-Connecting-IP", it) }
-            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
-        }
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val response = signIn(username)
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private suspend fun ApplicationTestBuilder.call(
-        session: Session?,
-        method: String,
-        path: String,
-        json: String? = null,
-        csrf: Boolean = true,
-    ): HttpResponse {
-        val build: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
-            session?.let {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=${it.token}; $CSRF_COOKIE=${it.csrf}")
-                if (csrf) header(CSRF_HEADER, it.csrf)
-            }
-            json?.let {
-                contentType(ContentType.Application.Json)
-                setBody(it)
-            }
-        }
-        return when (method) {
-            "GET" -> client.get(path, build)
-            "PUT" -> client.put(path, build)
-            "DELETE" -> client.delete(path, build)
-            else -> client.post(path, build)
-        }
-    }
 
     /**
      * Admin → Reports, "Email new reports": on by default, kept

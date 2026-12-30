@@ -85,15 +85,15 @@ class AdminTool(
 
     /**
      * [run], with the database's failures said in one plain line: with
-     * Postgres down the tool printed a stack trace after the pool's
-     * ten-second wait (until 2026-11-04).
+     * Postgres down the tool would otherwise print a stack trace after the
+     * pool's ten-second wait.
      */
     fun runSafely(args: List<String>): AdminResult =
         try {
             run(args)
         } catch (e: java.sql.SQLException) {
             // Nothing of the driver's goes on the line.
-            // Owner 2026-11-29: nor its message in the log, which can carry
+            // The owner's choice: nor its message in the log, which can carry
             // a URL or host; the kind, SQL state and root cause class only,
             // as the server's own log line (Database.describeFailure).
             log.warnCoded("DATABASE_UNREACHABLE", "arena-admin: database unreachable: {}", Database.describeFailure(e))
@@ -322,8 +322,8 @@ class AdminTool(
 
     /**
      * Ask twice; a typo in a password nobody can see is a lockout.
-     * Owner 2026-11-29: a mismatch says so; it said "at least 12
-     * characters" whatever was typed. Not yet checked ([passwordFor]).
+     * The owner's choice: a mismatch says so, not "at least 12
+     * characters". Not yet checked ([passwordFor]).
      */
     internal fun readNewPassword(): PasswordChoice {
         val first = prompt.read("New password: ") ?: return PasswordChoice.Refused(NO_TERMINAL)
@@ -341,7 +341,7 @@ class AdminTool(
 
         /**
          * The first line of [input], without its line break (`\n` or
-         * `\r\n`); null when there is nothing at all. Owner 2026-11-29:
+         * `\r\n`); null when there is nothing at all. The owner's choice:
          * nothing else is taken off. It was trimmed, and a passphrase
          * that begins or ends with a space was set without it, though
          * signing in never strips one (PasswordHasher).

@@ -35,7 +35,7 @@ data class SignInView(
     val known: Boolean,
     val address: String? = null,
     /**
-     * (review #19) the account's own display name when the name
+     * the account's own display name when the name
      * matched one; null when it matched none (the page then shows what was typed).
      */
     val displayName: String? = null,

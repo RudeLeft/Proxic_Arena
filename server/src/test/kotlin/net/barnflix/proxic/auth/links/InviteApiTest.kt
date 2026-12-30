@@ -3,13 +3,11 @@ package net.barnflix.proxic.auth.links
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
-import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
@@ -18,20 +16,21 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -42,14 +41,10 @@ import kotlin.test.assertTrue
 /** Invitations over HTTP: who may invite, and what a stranger with a link may do. */
 class InviteApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
@@ -61,48 +56,21 @@ class InviteApiTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
-
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-invite-api",
-            secureCookies = false,
-            sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
-
-    private class Signed(
-        val token: String,
-        val csrf: String,
-    )
-
-    private fun HttpResponse.cookie(name: String): String =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Signed {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-        return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
+    fun stop() {
+        container?.stop()
     }
 
+    private fun config() =
+        container!!.config("build/test-invite-api").copy(
+            sessionSecretValue = "test-only-session-secret-0123456789abcdef",
+        )
+
     private suspend fun ApplicationTestBuilder.invite(
-        who: Signed,
+        who: Session,
         email: String,
     ): HttpResponse =
         client.post("/api/admin/invites") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${who.token}; $CSRF_COOKIE=${who.csrf}")
+            header(HttpHeaders.Cookie, who.cookie)
             header(CSRF_HEADER, who.csrf)
             contentType(ContentType.Application.Json)
             setBody("""{"email":"$email","role":"PLAYER"}""")
@@ -121,7 +89,7 @@ class InviteApiTest {
     fun `an administrator invites, and a stranger with the link makes the account and is signed in`() =
         testApplication {
             application { module(config()) }
-            val sent = invite(signIn("RudeLeft"), "sam@example.com")
+            val sent = invite(session("RudeLeft"), "sam@example.com")
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val body = Json.parseToJsonElement(sent.bodyAsText()).jsonObject
             // No email account in a test: not emailed, and the link to copy instead.
@@ -158,7 +126,7 @@ class InviteApiTest {
     fun `an account needs a display name of at most 12 characters, and the link stays usable`() =
         testApplication {
             application { module(config()) }
-            val sent = invite(signIn("RudeLeft"), "kim@example.com")
+            val sent = invite(session("RudeLeft"), "kim@example.com")
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val code =
                 Json
@@ -190,7 +158,7 @@ class InviteApiTest {
     fun `an invitation to an email that already has an account is refused`() =
         testApplication {
             application { module(config()) }
-            val refused = invite(signIn("RudeLeft"), emailOf("Pat").uppercase())
+            val refused = invite(session("RudeLeft"), emailOf("Pat").uppercase())
             assertEquals(HttpStatusCode.Conflict, refused.status, refused.bodyAsText())
             assertTrue(refused.bodyAsText().contains("EMAIL_TAKEN"), refused.bodyAsText())
         }
@@ -199,7 +167,7 @@ class InviteApiTest {
     fun `a player cannot invite, and a stranger gets nothing else`() =
         testApplication {
             application { module(config()) }
-            assertEquals(HttpStatusCode.Forbidden, invite(signIn("Pat"), "x@example.com").status)
+            assertEquals(HttpStatusCode.Forbidden, invite(session("Pat"), "x@example.com").status)
             // The gate still closes the Admin API to a stranger.
             assertEquals(HttpStatusCode.Unauthorized, anonymous("/api/admin/invites", "{}").status)
             assertEquals(HttpStatusCode.Gone, anonymous("/api/auth/join/peek", """{"token":"nope"}""").status)
@@ -214,54 +182,36 @@ class InviteApiTest {
             assertEquals(HttpStatusCode.TooManyRequests, answers.last())
         }
 
-    // --- the Email tab ---------------------------------------
-
-    private suspend fun ApplicationTestBuilder.asAdmin(
-        who: Signed,
-        method: io.ktor.http.HttpMethod,
-        path: String,
-        body: String? = null,
-    ): HttpResponse =
-        client.request(path) {
-            this.method = method
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${who.token}; $CSRF_COOKIE=${who.csrf}")
-            header(CSRF_HEADER, who.csrf)
-            if (body != null) {
-                contentType(ContentType.Application.Json)
-                setBody(body)
-            }
-        }
-
     @Test
     fun `the Email tab saves the account, never sends the password back, and a failed test says why`() =
         testApplication {
             application { module(config()) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
             val secret = "zzzz-app-password-zzzz"
             // An address nothing listens on, so the test send fails at once.
             val settings =
                 """{"host":"127.0.0.1","port":1,"security":"starttls","username":"me@example.com",""" +
                     """"from":"Proxic Arena <me@example.com>","password":"$secret"}"""
-            val saved = asAdmin(admin, HttpMethod.Put, "/api/admin/email", settings)
+            val saved = call(admin, "PUT", "/api/admin/email", settings)
             assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
             assertFalse(saved.bodyAsText().contains(secret), "the password never comes back")
             assertTrue(saved.bodyAsText().contains("\"passwordSaved\":true"))
 
-            val read = asAdmin(admin, HttpMethod.Get, "/api/admin/email")
+            val read = call(admin, "GET", "/api/admin/email")
             assertFalse(read.bodyAsText().contains(secret))
-            val invites = asAdmin(admin, HttpMethod.Get, "/api/admin/invites")
+            val invites = call(admin, "GET", "/api/admin/invites")
             assertTrue(invites.bodyAsText().contains("\"emailReady\":true"), "the Email tab's account is used")
 
             val test =
-                asAdmin(admin, HttpMethod.Post, "/api/admin/email/test", """{"to":"me@example.com"}""")
+                call(admin, "POST", "/api/admin/email/test", """{"to":"me@example.com"}""")
             assertTrue(test.bodyAsText().contains("\"sent\":false"), test.bodyAsText())
             assertTrue(test.bodyAsText().contains("Couldn't reach the email server"), test.bodyAsText())
             assertFalse(test.bodyAsText().contains(secret))
 
             // A player gets nothing; removing goes back to no email.
-            val player = asAdmin(signIn("Pat"), HttpMethod.Get, "/api/admin/email")
+            val player = call(session("Pat"), "GET", "/api/admin/email")
             assertEquals(HttpStatusCode.Forbidden, player.status)
-            val removed = asAdmin(admin, HttpMethod.Delete, "/api/admin/email")
+            val removed = call(admin, "DELETE", "/api/admin/email")
             assertTrue(removed.bodyAsText().contains("\"source\":\"NONE\""), removed.bodyAsText())
         }
 
@@ -269,7 +219,7 @@ class InviteApiTest {
     fun `an invitation whose address is an account's by now is not sent again`() =
         testApplication {
             application { module(config()) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
 
             suspend fun resend(address: String): HttpStatusCode {
                 assertEquals(HttpStatusCode.Created, invite(admin, address).status)
@@ -285,7 +235,7 @@ class InviteApiTest {
                     }
                 return client
                     .post("/api/admin/invites/$id/resend") {
-                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${admin.token}; $CSRF_COOKIE=${admin.csrf}")
+                        header(HttpHeaders.Cookie, admin.cookie)
                         header(CSRF_HEADER, admin.csrf)
                     }.status
             }
@@ -298,12 +248,12 @@ class InviteApiTest {
     fun `an administrator's waiting invitations end when they stop being one, and nobody else's`() =
         testApplication {
             application { module(config()) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
             val pat =
                 Database.connect(config())!!.use { Accounts(it.dataSource()).findByName("Pat")!!.userId }
 
             suspend fun link(
-                by: Signed,
+                by: Session,
                 email: String,
             ) = invite(by, email).bodyAsText().substringAfter("/join#").substringBefore('"')
 
@@ -313,12 +263,12 @@ class InviteApiTest {
             suspend fun change(
                 what: String,
                 to: String,
-            ) = asAdmin(admin, HttpMethod.Put, "/api/admin/accounts/$pat/$what", """{"$what":"$to"}""").status
+            ) = call(admin, "PUT", "/api/admin/accounts/$pat/$what", """{"$what":"$to"}""").status
 
             val mine = link(admin, "mine@example.com")
             listOf("role" to "PLAYER", "status" to "DISABLED").forEach { (what, to) ->
                 assertEquals(HttpStatusCode.OK, change("role", "ADMIN"))
-                val theirs = link(signIn("Pat"), "$what@example.com")
+                val theirs = link(session("Pat"), "$what@example.com")
                 assertTrue(works(theirs), "Pat's link works while Pat is an administrator")
                 assertEquals(HttpStatusCode.OK, change(what, to))
                 assertFalse(works(theirs), "it ended with Pat's $what")

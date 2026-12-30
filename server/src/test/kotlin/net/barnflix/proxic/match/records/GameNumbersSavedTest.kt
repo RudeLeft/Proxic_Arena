@@ -27,9 +27,6 @@ import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -50,10 +47,6 @@ class GameNumbersSavedTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
@@ -65,20 +58,10 @@ class GameNumbersSavedTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-match-launch",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-match-launch")
 
     private fun source() = database!!.dataSource()
 
@@ -198,9 +181,9 @@ class GameNumbersSavedTest {
     }
 
     /**
-     * 's unit half (and TEST-010: the real ending path saves them) --
-     * a game ended by poison writes one row per player with its numbers, and
-     * the end reason on the game; a second ending writes nothing more.
+     * The real ending path saves the numbers (TEST-010): a game
+     * ended by poison writes one row per player with its numbers, and the end
+     * reason on the game; a second ending writes nothing more.
      */
     @Test
     fun `a finished game saves one row of numbers per player, and how it ended`() {

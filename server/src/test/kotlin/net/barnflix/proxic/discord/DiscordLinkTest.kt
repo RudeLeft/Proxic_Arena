@@ -1,14 +1,9 @@
 package net.barnflix.proxic.discord
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
-import io.ktor.client.request.post
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -30,22 +25,20 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
+import net.barnflix.proxic.session
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.net.URI
 import java.net.URLDecoder
 import java.sql.Connection
@@ -76,9 +69,9 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 class DiscordLinkTest {
     private var container: FreshDatabase? = null
     private val discord = StandInDiscord()
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val json = Json { ignoreUnknownKeys = true }
-    private lateinit var appender: ListAppender<ILoggingEvent>
+    private val log = LogLines()
     private val answers = mutableListOf<String>()
 
     /** Redirects not followed: the test reads where Discord's return sends the player. */
@@ -98,10 +91,6 @@ class DiscordLinkTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
             database.migrate()
@@ -110,59 +99,24 @@ class DiscordLinkTest {
             accounts.createUser("Pat", password, Role.PLAYER)
             accounts.createUser("Sam", password, Role.PLAYER)
         }
-        appender = ListAppender<ILoggingEvent>().also { it.start() }
-        (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT").apply {
-            level = Level.INFO
-            addAppender(appender)
-        }
     }
 
     @AfterTest
     fun stop() {
-        if (::appender.isInitialized) {
-            (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT").detachAppender(appender)
-        }
+        log.close()
         discord.close()
         container?.stop()
     }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-discord-link",
-            secureCookies = false,
+        container!!.config("build/test-discord-link").copy(
             publicOrigin = origin,
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
             discord = discord.unset(),
         )
 
-    private class Signed(
-        val session: String,
-        val csrf: String,
-    ) {
-        val cookie get() = "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf"
-    }
-
-    private suspend fun ApplicationTestBuilder.signIn(name: String): Signed {
-        val cookies =
-            http
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(n: String) = cookies.first { it.startsWith("$n=") }.substringAfter("=").substringBefore(";")
-        return Signed(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.call(
-        who: Signed,
+        who: Session,
         method: HttpMethod,
         path: String,
         body: String? = null,
@@ -187,7 +141,7 @@ class DiscordLinkTest {
 
     /** Discord's authorize page, as the player's browser would go through it: the redirect's query. */
     private suspend fun ApplicationTestBuilder.linkAs(
-        who: Signed,
+        who: Session,
         user: StandInDiscord.OAuthUser,
     ): String {
         assertEquals(HttpStatusCode.OK, call(who, HttpMethod.Post, "/api/voice/link").status, answers.last())
@@ -205,7 +159,7 @@ class DiscordLinkTest {
     }
 
     private suspend fun ApplicationTestBuilder.openRoom(
-        who: Signed,
+        who: Session,
         name: String,
     ): String {
         val response = call(who, HttpMethod.Post, "/api/rooms", """{"name":"$name"}""")
@@ -213,7 +167,7 @@ class DiscordLinkTest {
         return read()["room"]!!.jsonObject.text("roomId")
     }
 
-    private suspend fun ApplicationTestBuilder.move(who: Signed): String {
+    private suspend fun ApplicationTestBuilder.move(who: Session): String {
         assertEquals(HttpStatusCode.OK, call(who, HttpMethod.Post, "/api/voice/move").status, answers.last())
         return read().text("result")
     }
@@ -250,7 +204,7 @@ class DiscordLinkTest {
         }
     }
 
-    private suspend fun ApplicationTestBuilder.connected(admin: Signed) {
+    private suspend fun ApplicationTestBuilder.connected(admin: Session) {
         val until = System.nanoTime() + 10_000_000_000
         while (true) {
             call(admin, HttpMethod.Get, "/api/admin/discord")
@@ -265,8 +219,8 @@ class DiscordLinkTest {
         testApplication {
             application { module(config()) }
             useClient()
-            val admin = signIn("RudeLeft")
-            val player = signIn("Pat")
+            val admin = session("RudeLeft")
+            val player = session("Pat")
 
             // Discord on, no secret: no Link Discord.
             val bot = """"key":"test-only-bot-key","serverId":"${discord.guildId}""""
@@ -313,7 +267,7 @@ class DiscordLinkTest {
 
             // The secret is in no answer, no action row and no log line.
             assertTrue(answers.none { it.contains(secret) }, "an answer carried the secret")
-            assertTrue(appender.list.none { it.formattedMessage.contains(secret) }, "the log carried the secret")
+            assertTrue(log.events.none { it.formattedMessage.contains(secret) }, "the log carried the secret")
             Database.connect(config())!!.use { database ->
                 database.dataSource().connection.use { c ->
                     c.createStatement().executeQuery("SELECT coalesce(detail,'') FROM admin_action").use { rows ->
@@ -330,10 +284,10 @@ class DiscordLinkTest {
         testApplication {
             application { module(config()) }
             useClient()
-            val admin = signIn("RudeLeft")
-            val player = signIn("Pat")
-            val otherTab = signIn("Pat")
-            val sam = signIn("Sam")
+            val admin = session("RudeLeft")
+            val player = session("Pat")
+            val otherTab = session("Pat")
+            val sam = session("Sam")
             call(
                 admin,
                 HttpMethod.Put,
@@ -417,14 +371,18 @@ class DiscordLinkTest {
                                 if (linking != null) return
                                 linking = thread(start = false) { links.link(DiscordLink(userId, pat.id, "pat", null)) }
                                 linking.start()
-                                while (linking.isAlive && linking.state != Thread.State.BLOCKED) Thread.onSpinWait()
+                                eventually("the link waits, or is made") {
+                                    !linking.isAlive ||
+                                        linking.state == Thread.State.BLOCKED
+                                }
                             }
                         }
                     }
                 }
             links = DiscordLinks(between)
             links.all()
-            linking!!.join()
+            linking!!.join(10_000)
+            assertFalse(linking.isAlive, "the link never ended")
             assertEquals(mapOf(pat.id to userId), links.all())
 
             assertFailsWith<FailingDataSource.Broke> {
@@ -460,9 +418,9 @@ class DiscordLinkTest {
         testApplication {
             application { module(config()) }
             useClient()
-            val admin = signIn("RudeLeft")
-            val player = signIn("Pat")
-            val sam = signIn("Sam")
+            val admin = session("RudeLeft")
+            val player = session("Pat")
+            val sam = session("Sam")
             call(
                 admin,
                 HttpMethod.Put,

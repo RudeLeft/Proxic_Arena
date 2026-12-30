@@ -18,9 +18,6 @@ import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.web.RawServer
 import net.barnflix.proxic.web.onSlowThreads
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.net.InetSocketAddress
 import java.time.Duration
@@ -66,17 +63,9 @@ class PictureCopyTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         database = TestPostgres.fresh()
         dataSource =
-            PGSimpleDataSource().apply {
-                setURL(database!!.jdbcUrl)
-                user = database!!.username
-                password = database!!.password
-            }
+            database!!.dataSource()
         loadList(PRINTINGS)
     }
 

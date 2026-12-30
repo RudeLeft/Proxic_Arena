@@ -79,10 +79,7 @@ internal fun stillSignedIn(
     userId: UUID,
     session: UUID,
 ): Boolean {
-    connection.prepareStatement("SELECT 1 FROM app_user WHERE user_id = ? FOR UPDATE").use {
-        it.setObject(1, userId)
-        it.execute()
-    }
+    holdAccount(connection, userId)
     return connection
         .prepareStatement("SELECT 1 FROM user_session WHERE session_id = ? AND user_id = ? AND revoked_at IS NULL")
         .use {
@@ -91,3 +88,13 @@ internal fun stillSignedIn(
             it.executeQuery().use { rows -> rows.next() }
         }
 }
+
+/** The account's row held, so two requests are answered one after the other; false: no such account. */
+internal fun holdAccount(
+    connection: Connection,
+    userId: UUID,
+): Boolean =
+    connection.prepareStatement("SELECT 1 FROM app_user WHERE user_id = ? FOR UPDATE").use {
+        it.setObject(1, userId)
+        it.executeQuery().use { rows -> rows.next() }
+    }

@@ -1,8 +1,5 @@
 package net.barnflix.proxic.base
 
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import net.barnflix.proxic.auth.accounts.AccountChanges
@@ -17,10 +14,8 @@ import net.barnflix.proxic.discord.LinkOutcome
 import net.barnflix.proxic.discord.LinkStart
 import net.barnflix.proxic.discord.StandInDiscord
 import org.postgresql.ds.PGSimpleDataSource
-import org.slf4j.LoggerFactory
 import java.util.UUID
 import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -29,22 +24,13 @@ import kotlin.test.assertTrue
 
 /** Failures that were dropped without a word say why, and never a secret. */
 class LoggedReasonsTest {
-    private val appender = ListAppender<ILoggingEvent>()
-    private val root get() = (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT")
-
-    @BeforeTest
-    fun watch() {
-        appender.start()
-        root.addAppender(appender)
-    }
+    private val log = LogLines()
 
     @AfterTest
-    fun unwatch() {
-        root.detachAppender(appender)
-    }
+    fun unwatch() = log.close()
 
     private fun warned(code: String) =
-        appender.list.filter { it.mdcPropertyMap[LogContext.ERROR_CODE] == code }.map { it.formattedMessage }
+        log.events.filter { it.mdcPropertyMap[LogContext.ERROR_CODE] == code }.map { it.formattedMessage }
 
     private val who =
         Principal(
@@ -75,7 +61,7 @@ class LoggedReasonsTest {
         assertEquals(2, said.size, "$said")
         assertTrue(Regex("/api/nowhere/applications/@me gave status 4\\d\\d$").containsMatchIn(said[0]), said[0])
         assertTrue(said[1].endsWith("/api/v10/applications/@me gave ConnectException"), said[1])
-        assertTrue(appender.list.none { SECRET in it.formattedMessage }, "never the token or the secret")
+        assertTrue(log.events.none { SECRET in it.formattedMessage }, "never the token or the secret")
     }
 
     @Test
@@ -107,7 +93,7 @@ class LoggedReasonsTest {
         runBlocking { changes.changed() }
         assertEquals(1, told)
         assertEquals(1, warned("ACCOUNT_CHANGE_UNTOLD").size)
-        assertTrue(appender.list.any { it.throwableProxy?.message == "the Players list broke" })
+        assertTrue(log.events.any { it.throwableProxy?.message == "the Players list broke" })
     }
 
     @Test

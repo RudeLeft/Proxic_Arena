@@ -39,7 +39,7 @@ class EncoderMissing(
 
 /**
  * libwebp's `cwebp`, one child process per picture: quality 80, method 4
- * (method 6 saved about 2% more for 70% more time, research 2026-11-27), no
+ * (method 6 saved about 2% more for 70% more time), no
  * metadata, at a low priority (`nice`) and with a time limit. The pixels go
  * to it as a PPM file in the temporary folder (a tmpfs in the container), the
  * answer to a `.part` file renamed when whole, as [ZoomCopy.write] does.

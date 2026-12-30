@@ -10,13 +10,8 @@ import kotlin.test.assertTrue
 /**
  * Decklist parsing and Open Format legality.
  *
- * The first test runs against the REAL Deck Builder export, which is kept
- * out of the repository (it carries ~12 MB of artwork). It skips with a
- * reason when the file is absent, like the Forge worker tests, rather than
- * passing silently.
- *
- * Everything else uses inline fixtures, so the suite still means
- * something on a machine without the export.
+ * The first test reads a real Deck Builder export, kept in the repository
+ * without its artwork. Everything else uses inline fixtures.
  */
 class DeckListTest {
     private val realExport = File("src/test/resources/decks/Basic_Mono_Red_65_Card_Deck.zip")

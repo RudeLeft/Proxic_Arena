@@ -3,7 +3,6 @@ package net.barnflix.proxic.deck.depot
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
-import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -15,21 +14,19 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.sql.Connection
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -46,34 +43,22 @@ import kotlin.test.assertTrue
  */
 class DeckDepotPhase7ApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val sha = "c".repeat(64)
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         seedUsers()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-depot",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-depot")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -185,27 +170,6 @@ class DeckDepotPhase7ApiTest {
         }
     }
 
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.getAs(
         session: Session,
         path: String,
@@ -219,7 +183,7 @@ class DeckDepotPhase7ApiTest {
         name: String,
     ): HttpResponse =
         client.patch("/api/decks/$deckId") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             header(CSRF_HEADER, session.csrf)
             contentType(ContentType.Application.Json)
             setBody("""{"displayName":${kotlinx.serialization.json.JsonPrimitive(name)}}""")
@@ -242,7 +206,7 @@ class DeckDepotPhase7ApiTest {
             val deck = insertDeck("Old name", "RudeLeft")
             application { module(config()) }
 
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val renamed = renameAs(me, deck, "  New name  ")
             assertEquals(HttpStatusCode.OK, renamed.status, renamed.bodyAsText())
             // Trimmed: the spaces were not part of the name.
@@ -257,7 +221,7 @@ class DeckDepotPhase7ApiTest {
             val other = insertDeck("Control", "RudeLeft")
             application { module(config()) }
 
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             for (clash in listOf("Burn", "burn", " BURN ")) {
                 val refused = renameAs(me, other, clash)
                 assertEquals(HttpStatusCode.Conflict, refused.status, clash)
@@ -273,7 +237,7 @@ class DeckDepotPhase7ApiTest {
             val mine = insertDeck("Mine", "RudeLeft")
             application { module(config()) }
 
-            assertEquals(HttpStatusCode.OK, renameAs(signIn("RudeLeft"), mine, "Burn").status)
+            assertEquals(HttpStatusCode.OK, renameAs(session("RudeLeft"), mine, "Burn").status)
         }
 
     @Test
@@ -282,7 +246,7 @@ class DeckDepotPhase7ApiTest {
             val deck = insertDeck("burn", "RudeLeft")
             application { module(config()) }
 
-            assertEquals(HttpStatusCode.OK, renameAs(signIn("RudeLeft"), deck, "Burn").status)
+            assertEquals(HttpStatusCode.OK, renameAs(session("RudeLeft"), deck, "Burn").status)
             assertEquals("Burn", nameOf(deck))
         }
 
@@ -295,7 +259,7 @@ class DeckDepotPhase7ApiTest {
             val third = insertDeck("Other", "RudeLeft")
             application { module(config()) }
 
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             assertEquals(HttpStatusCode.Conflict, renameAs(me, third, "Twin").status)
             // One of the pair can leave it.
             assertEquals(HttpStatusCode.OK, renameAs(me, second, "Twin 2").status)
@@ -309,12 +273,12 @@ class DeckDepotPhase7ApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val recipient = renameAs(signIn("RudeLeft"), deck, "Mine now")
+            val recipient = renameAs(session("RudeLeft"), deck, "Mine now")
             assertEquals(HttpStatusCode.Forbidden, recipient.status)
             assertTrue(recipient.bodyAsText().contains("DECK_OWNER_REQUIRED"))
             // A stranger's answer is the same as a deck that does not exist.
-            assertEquals(HttpStatusCode.NotFound, renameAs(signIn("Casey"), deck, "Mine now").status)
-            assertEquals(HttpStatusCode.NotFound, renameAs(signIn("Casey"), UUID.randomUUID(), "x").status)
+            assertEquals(HttpStatusCode.NotFound, renameAs(session("Casey"), deck, "Mine now").status)
+            assertEquals(HttpStatusCode.NotFound, renameAs(session("Casey"), UUID.randomUUID(), "x").status)
             assertEquals("Pats_Deck", nameOf(deck))
         }
 
@@ -324,7 +288,7 @@ class DeckDepotPhase7ApiTest {
             val deck = insertDeck("Fine", "RudeLeft")
             application { module(config()) }
 
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             for (bad in listOf("", "   ", "x".repeat(81), "two\nlines")) {
                 val refused = renameAs(me, deck, bad)
                 assertEquals(HttpStatusCode.UnprocessableEntity, refused.status, bad)
@@ -339,10 +303,10 @@ class DeckDepotPhase7ApiTest {
             val deck = insertDeck("Fine", "RudeLeft")
             application { module(config()) }
 
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val forged =
                 client.patch("/api/decks/$deck") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${me.token}; $CSRF_COOKIE=${me.csrf}")
+                    header(HttpHeaders.Cookie, me.cookie)
                     contentType(ContentType.Application.Json)
                     setBody("""{"displayName":"Hijacked"}""")
                 }
@@ -360,7 +324,7 @@ class DeckDepotPhase7ApiTest {
             database().use { Accounts(it.dataSource()).setStatus(userId("Casey"), AccountStatus.DISABLED) }
             application { module(config()) }
 
-            val body = getAs(signIn("RudeLeft"), "/api/decks/$deck/shares").bodyAsText()
+            val body = getAs(session("RudeLeft"), "/api/decks/$deck/shares").bodyAsText()
             val candidates = body.substringAfter("\"candidates\"")
             // Sam can be offered; Pat already holds it, Casey is
             // disabled, and you do not share with yourself.
@@ -381,8 +345,8 @@ class DeckDepotPhase7ApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            assertEquals(HttpStatusCode.Forbidden, getAs(signIn("RudeLeft"), "/api/decks/$deck/shares").status)
-            assertEquals(HttpStatusCode.NotFound, getAs(signIn("Casey"), "/api/decks/$deck/shares").status)
+            assertEquals(HttpStatusCode.Forbidden, getAs(session("RudeLeft"), "/api/decks/$deck/shares").status)
+            assertEquals(HttpStatusCode.NotFound, getAs(session("Casey"), "/api/decks/$deck/shares").status)
         }
 
     @Test
@@ -396,7 +360,7 @@ class DeckDepotPhase7ApiTest {
             share(lent, with = "Sam", by = "Pat")
             application { module(config()) }
 
-            val body = getAs(signIn("RudeLeft"), "/api/decks").bodyAsText()
+            val body = getAs(session("RudeLeft"), "/api/decks").bodyAsText()
             val library =
                 kotlinx.serialization.json.Json
                     .parseToJsonElement(body)
@@ -424,7 +388,7 @@ class DeckDepotPhase7ApiTest {
         body: String,
     ): HttpResponse =
         client.put("/api/decks/$deckId/icon") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             header(CSRF_HEADER, session.csrf)
             contentType(ContentType.Application.Json)
             setBody(body)
@@ -438,15 +402,15 @@ class DeckDepotPhase7ApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val owner = signIn("Pat")
+            val owner = session("Pat")
             val set = iconAs(owner, deck, """{"icon":"goblin"}""")
             assertEquals(HttpStatusCode.OK, set.status, set.bodyAsText())
             assertTrue(getAs(owner, "/api/decks").bodyAsText().contains("\"icon\":\"goblin\""))
             // Shared with RudeLeft: the owner's icon, shown, not changeable.
-            val holder = signIn("RudeLeft")
+            val holder = session("RudeLeft")
             assertTrue(getAs(holder, "/api/decks").bodyAsText().contains("\"icon\":\"goblin\""))
             assertEquals(HttpStatusCode.Forbidden, iconAs(holder, deck, """{"icon":"fire"}""").status)
-            assertEquals(HttpStatusCode.NotFound, iconAs(signIn("Casey"), deck, """{"icon":"fire"}""").status)
+            assertEquals(HttpStatusCode.NotFound, iconAs(session("Casey"), deck, """{"icon":"fire"}""").status)
 
             // Only a name from the set; null goes back to the suggestion.
             assertEquals(HttpStatusCode.UnprocessableEntity, iconAs(owner, deck, """{"icon":"../x"}""").status)
@@ -460,7 +424,7 @@ class DeckDepotPhase7ApiTest {
         testApplication {
             val deck = insertDeck("Goblin Rush", "Pat")
             application { module(config()) }
-            val owner = signIn("Pat")
+            val owner = session("Pat")
             assertEquals(HttpStatusCode.OK, iconAs(owner, deck, """{"icon":"goblin"}""").status)
 
             for (body in listOf("{", "", "[]", "{}", """{"icno":"fire"}""", """{"icon":{"name":"fire"}}""")) {

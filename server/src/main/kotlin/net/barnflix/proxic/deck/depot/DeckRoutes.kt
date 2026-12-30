@@ -21,8 +21,8 @@ import net.barnflix.proxic.deck.pictures.copyPictures
 import net.barnflix.proxic.deck.pictures.pictureRoutes
 import net.barnflix.proxic.deck.pictures.respondPicture
 import net.barnflix.proxic.hall.HallCache
-import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.start.callerId
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.io.File
@@ -199,12 +199,6 @@ fun Route.deckRoutes(
 /** The deck id in the path, or null when it is not a uuid. */
 internal fun RoutingContext.deckIdOrNull(): UUID? =
     call.parameters["deckId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-
-/**
- * The signed-in player making this request: from their session, never from
- * anything a client can send. The /api gate refuses anybody signed out.
- */
-internal fun RoutingContext.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 /**
  * Remove the deck and its entries.

@@ -9,10 +9,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.records.MatchRecords
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -41,10 +38,6 @@ class RoomMaintenanceTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
@@ -58,20 +51,10 @@ class RoomMaintenanceTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-room-sweep",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-room-sweep")
 
     private fun rooms() = RoomService(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
 

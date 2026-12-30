@@ -100,7 +100,7 @@ class ProxyPrintsTest {
                     )
                 }.flatten()
         // The pictures wait until the start has been read: they come at once here, and a busy machine
-        // could be placing the 14 cards by then (CI run 51839974937).
+        // could be placing the 14 cards by then.
         val pictures = CountDownLatch(1).also { gate = it }
         val started = prints.start(rude, "Snapshot Deck", proxies, layoutOf(proxies.size))!!
         assertEquals(4, started.total, "the pictures to get, from the start")

@@ -8,9 +8,7 @@ import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import java.sql.SQLException
 import java.sql.Timestamp
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -18,6 +16,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -40,25 +39,13 @@ class AccountsTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-data",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-data"),
                 )!!
                 .also { it.migrate() }
         sessions = Sessions(database!!.dataSource())
@@ -116,8 +103,8 @@ class AccountsTest {
         // V045's unique indexes: what makes the checks above true under a race.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         for ((email, name) in listOf("RudeLeft@Example.Test" to "X", "x@example.test" to "RUDELEFT ")) {
-            val failure =
-                runCatching {
+            val refused =
+                assertFailsWith<SQLException>("accepted $email / $name") {
                     database!!.dataSource().connection.use { c ->
                         c
                             .prepareStatement(
@@ -130,7 +117,7 @@ class AccountsTest {
                             }
                     }
                 }
-            assertTrue(failure.isFailure, "accepted $email / $name")
+            assertEquals(UNIQUE_VIOLATION, refused.sqlState, "$refused")
         }
     }
 

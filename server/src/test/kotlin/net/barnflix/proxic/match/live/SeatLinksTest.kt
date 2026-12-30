@@ -332,7 +332,11 @@ class SeatLinksTest {
                     if (!live.links.paused && drop == null) {
                         drop = Thread { pauses.closed(live, 2, "b2", { true }) }.also { it.start() }
                         val settled = setOf(Thread.State.BLOCKED, Thread.State.TERMINATED)
-                        while (drop!!.state !in settled) Thread.onSpinWait()
+                        val until = System.nanoTime() + 10_000_000_000
+                        while (drop!!.state !in settled) {
+                            check(System.nanoTime() < until) { "the drop neither finished nor waited" }
+                            Thread.onSpinWait()
+                        }
                     }
                     listOf(page.connection)
                 },
@@ -359,7 +363,7 @@ class SeatLinksTest {
         )
     }
 
-    // ---- CI run 46054823866: a pause while the match is still being launched
+    // ---- a pause while the match is still being launched
 
     @Test
     fun `a match paused while its worker has not started yet is not forgotten, and goes on`() {

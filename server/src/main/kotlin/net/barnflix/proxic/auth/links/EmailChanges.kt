@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.accounts.holdAccount
 import net.barnflix.proxic.auth.accounts.stillSignedIn
 import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.base.inTransaction
@@ -82,16 +83,6 @@ class EmailChanges(
             it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
         }
 
-    /** The account's row held, so two requests are answered one after the other. */
-    private fun held(
-        connection: Connection,
-        userId: UUID,
-    ): Boolean =
-        connection.prepareStatement("SELECT 1 FROM app_user WHERE user_id = ? FOR UPDATE").use {
-            it.setObject(1, userId)
-            it.executeQuery().use { rows -> rows.next() }
-        }
-
     /**
      * The owner's choice: the change still waiting for its link to be opened, for the
      * account's own page; null when there is none. Never logged.
@@ -130,7 +121,8 @@ class EmailChanges(
         val now = clock()
         // The old link dies and the new one lives together, or neither.
         return dataSource.inTransaction { connection ->
-            val standing = held(connection, userId) && (session == null || stillSignedIn(connection, userId, session))
+            val standing =
+                holdAccount(connection, userId) && (session == null || stillSignedIn(connection, userId, session))
             if (!standing || sentSince(connection, userId, now.minus(SPACING)) > 0) return@inTransaction null
             cancelWaiting(connection, userId, now)
             connection

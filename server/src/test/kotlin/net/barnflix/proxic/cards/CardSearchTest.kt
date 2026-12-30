@@ -22,21 +22,19 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.DeckRules
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
+import net.barnflix.proxic.session
 import net.barnflix.proxic.start.BuildInfo
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.Instant
@@ -52,7 +50,7 @@ import kotlin.test.assertTrue
 /**
  * The Deck Builder's search file: what it carries, that
  * it is made once per card list update with the update in its address, the
- * engine's playable names, and its routes (every signed-in player since Gate A; the owner's choice).
+ * engine's playable names, and its routes (every signed-in player; the owner's choice).
  */
 class CardSearchTest {
     private val pool = CardFixtures.text("deck-rules-pool.json")
@@ -173,27 +171,15 @@ class CardSearchTest {
     // -- over HTTP, with a real PostgreSQL -----------------------------------
 
     private val dataRoot = File("build/test-card-search")
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     private fun withServer(test: suspend ApplicationTestBuilder.(FreshDatabase) -> Unit) {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         val database = TestPostgres.fresh()
         try {
             val config =
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = database.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = dataRoot.path,
-                    secureCookies = false,
-                    sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-                    databasePasswordValue = database.password,
-                    databaseUserValue = database.username,
-                )
+                database
+                    .config(dataRoot.path)
+                    .copy(sessionSecretValue = "test-only-session-secret-0123456789abcdef")
             Database.connect(config)!!.use { db ->
                 db.migrate()
                 Accounts(db.dataSource()).apply {
@@ -220,33 +206,11 @@ class CardSearchTest {
         at: Instant,
     ) {
         val store =
-            CardListStore(
-                org.postgresql.ds.PGSimpleDataSource().apply {
-                    setURL(database.jdbcUrl)
-                    user = database.username
-                    password = database.password
-                },
-            )
+            CardListStore(database.dataSource())
         val spare = store.emptySpare()
         store.load(spare, CardFixtures.cards.asSequence().map(CardRow::from))
         store.saveCatalogs(spare, catalogs)
         store.switchTo(spare, date, null, 1_000, at)
-    }
-
-    private suspend fun ApplicationTestBuilder.signIn(name: String): String {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-            }
-
-        fun cookie(key: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$key=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=${cookie(CSRF_COOKIE)}"
     }
 
     private suspend fun ApplicationTestBuilder.ask(
@@ -287,8 +251,9 @@ class CardSearchTest {
     @Test
     fun `the file is made once per list, its address changes with the list, and every signed-in player gets it`() =
         withServer { database ->
-            val ada = signIn("Ada")
-            val pat = signIn("Pat")
+            val log = LogLines()
+            val ada = session("Ada").cookie
+            val pat = session("Pat").cookie
             assertEquals(HttpStatusCode.NotFound, ask("/api/cards/search", ada).status, "no list yet")
 
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
@@ -329,8 +294,11 @@ class CardSearchTest {
             assertEquals(expected.length, text.length, "differs at $at: ${text.drop(at - 80).take(200)}")
             assertTrue(at == expected.length, "differs at $at: ${text.drop(at - 80).take(200)}")
 
-            // Made once: asked again, the same bytes (the same object kept), the same address.
+            // Asked again: the same address, and no second file.
             assertEquals(where, address(ask("/api/cards/search", ada).bodyAsText()))
+
+            fun made() = log.lines.count { it.startsWith("search file ") && " made: " in it }
+            assertEquals(1, made(), "made once per list")
 
             // A new list: a new address; the old one is not served any more.
             loadList(database, "2026-10-03", Instant.parse("2026-12-25T04:00:00Z"))
@@ -338,12 +306,14 @@ class CardSearchTest {
             assertNotEquals(where, next)
             assertEquals(HttpStatusCode.NotFound, ask(where, ada).status)
             assertEquals(HttpStatusCode.OK, ask(next, ada).status)
+            assertEquals(2, made(), "one more for the new list")
+            log.close()
         }
 
     @Test
     fun `a paste that cannot be read is refused, not a server error`() =
         withServer {
-            val cookies = signIn("Pat")
+            val cookies = session("Pat").cookie
             val answer =
                 client.post("/api/cards/lines") {
                     header(HttpHeaders.Cookie, cookies)
@@ -359,7 +329,7 @@ class CardSearchTest {
     fun `a pasted list made to be slow is read at once, and one of too many lines is refused`() =
         withServer { database ->
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
-            val pat = signIn("Pat")
+            val pat = session("Pat").cookie
             val gap = " ".repeat(19_000)
             for (line in listOf("1$gap", "1 a$gap[", "a$gap(b", "a" + "[".repeat(19_000), "// a$gap(b")) {
                 val began = System.nanoTime()
@@ -377,8 +347,8 @@ class CardSearchTest {
     fun `the exact look-ups find every printing of a name, and read a pasted list's lines as the Windows app does`() =
         withServer { database ->
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
-            val ada = signIn("Ada")
-            val pat = signIn("Pat")
+            val ada = session("Ada").cookie
+            val pat = session("Pat").cookie
             assertEquals(HttpStatusCode.OK, paste(pat, "1 Island").status)
             val read =
                 paste(
@@ -510,10 +480,8 @@ class CardSearchTest {
     }
 
     /**
-     * The Windows app's reader tests (tests/test_deck_architecture.py
-     * _encodings_check, _paren_printing_check, the domain check's sections,
-     * tolerant and bare lists; tests/test_open_deck_printings_shared.py's
-     * token check), ported over the test cards, and what Arena adds: the
+     * What the Windows app's own reader is held to (set and number after a
+     * card, sections, tolerant and bare lists, tokens), and what Arena adds: the
      * name line, every line that names nothing, skipped sections counted,
      * Attractions and Contraptions read, and a picture-less printing swapped.
      */
@@ -521,7 +489,7 @@ class CardSearchTest {
     fun `a pasted list reads as the Windows app reads it, with every slip, swap and skipped section named`() =
         withServer { database ->
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
-            val ada = signIn("Ada")
+            val ada = session("Ada").cookie
 
             // _encodings_check: a byte-order mark (even twice) hides neither the name line nor a card.
             for (marked in listOf("\uFEFF", "\uFEFF\uFEFF")) {

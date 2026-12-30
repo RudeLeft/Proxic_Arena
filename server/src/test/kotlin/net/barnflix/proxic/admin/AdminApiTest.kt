@@ -1,6 +1,5 @@
 package net.barnflix.proxic.admin
 
-import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -17,15 +16,15 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.ktor.utils.io.writeStringUtf8
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
@@ -33,10 +32,9 @@ import net.barnflix.proxic.match.records.GameRecord
 import net.barnflix.proxic.module
 import net.barnflix.proxic.report.jpegOf
 import net.barnflix.proxic.room.RoomService
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
+import net.barnflix.proxic.signInBody
 import net.barnflix.proxic.web.Limits
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -57,14 +55,10 @@ import kotlin.test.assertTrue
  */
 class AdminApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         // The database is fresh each run, so the report folders must be
         // too: report 3 of an earlier run otherwise lends its files to
         // this run's report 3.
@@ -79,19 +73,11 @@ class AdminApiTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-admin",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-admin")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -115,7 +101,7 @@ class AdminApiTest {
             val pat = userId("Pat")
             val answer =
                 client.put("/api/admin/accounts/$pat/role") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${admin.token}; $CSRF_COOKIE=${admin.csrf}")
+                    header(HttpHeaders.Cookie, admin.cookie)
                     header(CSRF_HEADER, admin.csrf)
                     setBody(
                         object : io.ktor.http.content.OutgoingContent.WriteChannelContent() {
@@ -146,11 +132,6 @@ class AdminApiTest {
             db.dataSource().connection.use { c -> c.createStatement().use { it.executeUpdate(change) } }
         }
 
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
     private suspend fun ApplicationTestBuilder.signIn(
         username: String,
         secret: String = password,
@@ -159,45 +140,8 @@ class AdminApiTest {
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
             from?.let { header("CF-Connecting-IP", it) }
-            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
+            setBody(signInBody(username, secret))
         }
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val response = signIn(username)
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private suspend fun ApplicationTestBuilder.call(
-        session: Session?,
-        method: String,
-        path: String,
-        json: String? = null,
-        csrf: Boolean = true,
-    ): HttpResponse {
-        val build: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
-            session?.let {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=${it.token}; $CSRF_COOKIE=${it.csrf}")
-                if (csrf) header(CSRF_HEADER, it.csrf)
-            }
-            json?.let {
-                contentType(ContentType.Application.Json)
-                setBody(it)
-            }
-        }
-        return when (method) {
-            "GET" -> client.get(path, build)
-            "PUT" -> client.put(path, build)
-            "DELETE" -> client.delete(path, build)
-            else -> client.post(path, build)
-        }
-    }
 
     @Test
     fun `a player reaches no admin route, and nobody signed out does either`() =
@@ -341,7 +285,7 @@ class AdminApiTest {
             application { module(config()) }
             val admin = session("RudeLeft")
             val pat = userId("Pat")
-            // Owner 2026-10-28: the route that set a password is gone.
+            // No administrator sets anybody's password: there is no such route (the owner's choice).
             val gone = "/api/admin/accounts/$pat/password"
             val old = call(admin, "POST", gone, """{"password":"anything at all here"}""")
             assertEquals(HttpStatusCode.NotFound, old.status)
@@ -384,7 +328,7 @@ class AdminApiTest {
             assertTrue(body.contains("\"email\":\"$nobody\",\"known\":false,\"address\":\"203.0.113.8\""), body)
             val signedIn = "\"kind\":\"SIGNED_IN\",\"email\":\"$pat\",\"known\":true,\"address\":\"198.51.100.2\""
             assertTrue(body.contains(signedIn), body)
-            // (review #19) the account's own name when the name matched one; none otherwise.
+            // The account's own name when the name matched one; none otherwise.
             assertTrue(body.contains("\"address\":\"198.51.100.2\",\"displayName\":\"Pat\""), body)
             assertFalse(body.contains("\"address\":\"203.0.113.8\",\"displayName\":\""), body)
             assertFalse(body.contains("wrong password") || body.contains("whatever it is"))
@@ -606,7 +550,7 @@ class AdminApiTest {
         }
 
     /**
-     * (D, E, F) a player's report reaches the
+     * A player's report reaches the
      * administrators, its zip holds the report and its files, and only an
      * administrator reads any of it.
      */
@@ -716,7 +660,7 @@ class AdminApiTest {
             )
             val readme = entries[folder + "README.md"]!!
             assertTrue(readme.contains("## What happened") && readme.contains("The rooms list did not update."), readme)
-            assertTrue(readme.contains("**From**") || readme.contains("From **Pat**"), readme)
+            assertTrue(readme.contains("From **Pat**"), readme)
             assertTrue(readme.contains("Looking"), readme)
 
             assertEquals(HttpStatusCode.NoContent, call(admin, "DELETE", "/api/admin/reports/$number").status)
@@ -724,10 +668,9 @@ class AdminApiTest {
         }
 
     /**
-     * The owner's choice: the screen comes as a JPEG
-     * and the report route takes up to 5 MB: a 3 MB report is kept (its
-     * picture as screen.jpg, served as a JPEG), one over the route's limit
-     * is refused before it is read. (The limit is 32 MiB since 2026-12-06.)
+     * The owner's choice: the screen comes as a JPEG. A 3 MB report is kept
+     * (its picture as screen.jpg, served as a JPEG); one over the route's
+     * limit, 32 MiB, is refused before it is read.
      */
     @Test
     fun `a 3 MB report with a JPEG screen is kept, one over the route's limit is refused`() =
@@ -801,17 +744,17 @@ private val everyRoute =
         // "Update waiting".
         "GET" to "/api/admin/update-waiting",
         "POST" to "/api/admin/update-waiting",
-        // Invitations (added 2026-12-07).
+        // Invitations.
         "GET" to "/api/admin/invites",
         "POST" to "/api/admin/invites",
         "POST" to "/api/admin/invites/{room}/resend",
         "POST" to "/api/admin/invites/{room}/cancel",
-        // The Email box (added 2026-12-07).
+        // The Email box.
         "GET" to "/api/admin/email",
         "PUT" to "/api/admin/email",
         "DELETE" to "/api/admin/email",
         "POST" to "/api/admin/email/test",
-        // The Discord box (added 2026-12-07).
+        // The Discord box.
         "GET" to "/api/admin/discord",
         "PUT" to "/api/admin/discord",
         "DELETE" to "/api/admin/discord",

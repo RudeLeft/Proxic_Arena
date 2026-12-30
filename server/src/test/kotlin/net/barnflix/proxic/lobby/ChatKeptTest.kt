@@ -4,26 +4,21 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.assertNone
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.await
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -44,9 +39,7 @@ import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -70,15 +63,10 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 class ChatKeptTest {
     private var container: FreshDatabase? = null
     private var database: Database? = null
-    private val password = "a perfectly fine passphrase"
-    private val json = Json { ignoreUnknownKeys = true }
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
         val accounts = Accounts(source())
@@ -93,50 +81,17 @@ class ChatKeptTest {
         container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-chat-kept",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-chat-kept")
 
     private fun source() = database!!.dataSource()
 
     private fun userId(name: String) = Accounts(source()).findByName(name)!!.userId
 
-    private suspend fun ApplicationTestBuilder.tokenFor(name: String): String =
-        client
-            .post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-            }.headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
-    /** Read frames until one of [type] (and, when given, [scope]) arrives, or give up. */
-    private suspend fun DefaultClientWebSocketSession.await(
+    /** The next message of [type] about the lobby, or about the game with [scope] "game". */
+    private suspend fun DefaultClientWebSocketSession.awaitChat(
         type: String,
-        timeoutMillis: Long = 8_000,
         scope: String? = null,
-    ): JsonObject? =
-        withTimeoutOrNull(timeoutMillis) {
-            var found: JsonObject? = null
-            while (found == null) {
-                val frame = incoming.receive()
-                if (frame !is Frame.Text) continue
-                val message =
-                    runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull() ?: continue
-                if (message.str("type") == type && message.str("scope") == scope) found = message
-            }
-            found
-        }
+    ): JsonObject = await(type) { it.str("scope") == scope }
 
     private suspend fun DefaultClientWebSocketSession.say(text: String) = send(Frame.Text(text))
 
@@ -163,22 +118,22 @@ class ChatKeptTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val rude = tokenFor("RudeLeft")
-            val pat = tokenFor("Pat")
+            val rude = session("RudeLeft").token
+            val pat = session("Pat").token
             client.page(rude) {
                 val host = this
-                assertEquals(emptyList(), await("CHAT_HISTORY")!!.lines(), "a new server: nothing kept yet")
+                assertEquals(emptyList(), awaitChat("CHAT_HISTORY").lines(), "a new server: nothing kept yet")
                 client.page(pat) {
-                    await("CHAT_HISTORY")
-                    host.await("PRESENCE_JOINED")
+                    awaitChat("CHAT_HISTORY")
+                    host.awaitChat("PRESENCE_JOINED")
                     host.say("""{"type":"CHAT","text":"anyone up for a game?"}""")
-                    first = await("CHAT")!!.str("messageId")!!
+                    first = awaitChat("CHAT").str("messageId")!!
                     host.say("""{"type":"CHAT","text":"two minutes"}""")
-                    val second = await("CHAT")!!.str("messageId")!!
+                    val second = awaitChat("CHAT").str("messageId")!!
                     say("""{"type":"REACT","lineId":"$first","emoji":"👍","on":true}""")
-                    host.await("REACTION")
+                    host.awaitChat("REACTION")
                     host.say("""{"type":"CHAT_EDIT","lineId":"$second","text":"five minutes"}""")
-                    val edited = await("CHAT_EDITED")!!
+                    val edited = awaitChat("CHAT_EDITED")
                     assertEquals(second, edited.str("lineId"))
                     assertEquals("five minutes", edited.str("text"))
                     assertTrue(edited.str("editedAt") != null, "an edit says when")
@@ -189,8 +144,8 @@ class ChatKeptTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            client.page(tokenFor("Pat")) {
-                val lines = await("CHAT_HISTORY")!!.lines()
+            client.page(session("Pat").token) {
+                val lines = awaitChat("CHAT_HISTORY").lines()
                 assertEquals(listOf("anyone up for a game?", "five minutes"), lines.map { it.str("text") })
                 assertEquals(first, lines[0].str("messageId"))
                 assertEquals("RudeLeft", lines[0]["from"]!!.jsonObject.str("displayName"))
@@ -221,8 +176,8 @@ class ChatKeptTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            client.page(tokenFor("Pat")) {
-                val lines = await("CHAT_HISTORY")!!.lines()
+            client.page(session("Pat").token) {
+                val lines = awaitChat("CHAT_HISTORY").lines()
                 assertEquals(100, lines.size, "a new page gets the 100")
                 assertEquals("line 5", lines.first().str("text"))
             }
@@ -240,39 +195,43 @@ class ChatKeptTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val rude = tokenFor("RudeLeft")
-            val pat = tokenFor("Pat")
-            val sam = tokenFor("Sam")
+            val rude = session("RudeLeft").token
+            val pat = session("Pat").token
+            val sam = session("Sam").token
             client.page(rude) {
                 val author = this
-                assertNull(await("CHAT_HISTORY")!!.str("moderator"), "a player is not told they moderate")
+                assertNull(awaitChat("CHAT_HISTORY").str("moderator"), "a player is not told they moderate")
                 client.page(pat) {
                     val other = this
-                    other.await("CHAT_HISTORY")
+                    other.awaitChat("CHAT_HISTORY")
                     author.say("""{"type":"CHAT","text":"my secret plan"}""")
-                    val line = other.await("CHAT")!!.str("messageId")!!
+                    val line = other.awaitChat("CHAT").str("messageId")!!
 
                     other.say("""{"type":"CHAT_EDIT","lineId":"$line","text":"hacked"}""")
-                    assertEquals("NOT_YOURS", other.await("ERROR")!!.str("errorCode"))
+                    assertEquals("NOT_YOURS", other.awaitChat("ERROR").str("errorCode"))
                     other.say("""{"type":"CHAT_DELETE","lineId":"$line"}""")
-                    assertEquals("NOT_YOURS", other.await("ERROR")!!.str("errorCode"))
+                    assertEquals("NOT_YOURS", other.awaitChat("ERROR").str("errorCode"))
                     other.say("""{"type":"REACT","lineId":"$line","emoji":"😂","on":true}""")
-                    author.await("REACTION")
+                    author.awaitChat("REACTION")
                     assertEquals(1, count("SELECT count(*) FROM chat_reaction"))
 
                     client.page(sam) {
                         val admin = this
-                        assertEquals("true", admin.await("CHAT_HISTORY")!!.str("moderator"), "an admin may delete any")
+                        assertEquals(
+                            "true",
+                            admin.awaitChat("CHAT_HISTORY").str("moderator"),
+                            "an admin may delete any",
+                        )
                         admin.say("""{"type":"CHAT_EDIT","lineId":"$line","text":"admin words"}""")
-                        assertEquals("NOT_YOURS", admin.await("ERROR")!!.str("errorCode"), "an admin edits nobody's")
+                        assertEquals("NOT_YOURS", admin.awaitChat("ERROR").str("errorCode"), "an admin edits nobody's")
                         assertEquals(
                             "my secret plan",
                             DatabaseChat(source()).line(UUID.fromString(line))!!.text,
                             "the refused edits changed nothing",
                         )
                         admin.say("""{"type":"CHAT_DELETE","lineId":"$line"}""")
-                        assertEquals(line, author.await("CHAT_DELETED")!!.str("lineId"))
-                        assertEquals(line, other.await("CHAT_DELETED")!!.str("lineId"))
+                        assertEquals(line, author.awaitChat("CHAT_DELETED").str("lineId"))
+                        assertEquals(line, other.awaitChat("CHAT_DELETED").str("lineId"))
                     }
 
                     // Gone from the database, not hidden: no words, no reactions.
@@ -294,18 +253,18 @@ class ChatKeptTest {
 
                     // A deleted line cannot be edited back.
                     author.say("""{"type":"CHAT_EDIT","lineId":"$line","text":"back again"}""")
-                    assertEquals("MESSAGE_GONE", author.await("ERROR")!!.str("errorCode"))
+                    assertEquals("MESSAGE_GONE", author.awaitChat("ERROR").str("errorCode"))
 
                     // Your own: deleted, and no admin record for it.
                     author.say("""{"type":"CHAT","text":"oops"}""")
-                    val oops = other.await("CHAT")!!.str("messageId")!!
+                    val oops = other.awaitChat("CHAT").str("messageId")!!
                     author.say("""{"type":"CHAT_DELETE","lineId":"$oops"}""")
-                    assertEquals(oops, other.await("CHAT_DELETED")!!.str("lineId"))
+                    assertEquals(oops, other.awaitChat("CHAT_DELETED").str("lineId"))
                     assertEquals(1, count("SELECT count(*) FROM admin_action WHERE action = 'CHAT_MESSAGE_DELETED'"))
                 }
                 // A new page: "Message deleted" under the sender's name, nothing more.
                 client.page(pat) {
-                    val lines = await("CHAT_HISTORY")!!.lines()
+                    val lines = awaitChat("CHAT_HISTORY").lines()
                     assertEquals(2, lines.size)
                     for (gone in lines) {
                         assertEquals("true", gone.str("deleted"))
@@ -329,43 +288,43 @@ class ChatKeptTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val rude = tokenFor("RudeLeft")
-            val pat = tokenFor("Pat")
-            val sam = tokenFor("Sam")
+            val rude = session("RudeLeft").token
+            val pat = session("Pat").token
+            val sam = session("Sam").token
             val game = startGame()
             client.page(rude) {
                 val host = this
-                assertEquals(game.toString(), await("CHAT_HISTORY", scope = "game")!!.str("matchId"))
+                assertEquals(game.toString(), awaitChat("CHAT_HISTORY", "game").str("matchId"))
                 client.page(sam) {
                     val admin = this
-                    admin.await("CHAT_HISTORY", scope = "game")
+                    admin.awaitChat("CHAT_HISTORY", "game")
                     client.page(pat) {
-                        await("CHAT_HISTORY", scope = "game")
+                        awaitChat("CHAT_HISTORY", "game")
                         host.say("""{"type":"CHAT","text":"gl hf","scope":"game"}""")
-                        val line = await("CHAT", scope = "game")!!.str("messageId")!!
-                        assertNull(admin.await("CHAT", 1_500, scope = "game"), "an outsider heard a game line")
+                        val line = awaitChat("CHAT", "game").str("messageId")!!
+                        admin.assertNone("CHAT", "an outsider heard a game line") { it.str("scope") == "game" }
 
                         // Not seated: as if there were no such line, whatever their role.
                         admin.say("""{"type":"CHAT_DELETE","lineId":"$line"}""")
-                        assertEquals("MESSAGE_GONE", admin.await("ERROR")!!.str("errorCode"))
+                        assertEquals("MESSAGE_GONE", admin.awaitChat("ERROR").str("errorCode"))
                         admin.say("""{"type":"CHAT_EDIT","lineId":"$line","text":"x"}""")
-                        assertEquals("MESSAGE_GONE", admin.await("ERROR")!!.str("errorCode"))
+                        assertEquals("MESSAGE_GONE", admin.awaitChat("ERROR").str("errorCode"))
                         admin.say("""{"type":"REACT","lineId":"$line","emoji":"👍","on":true}""")
-                        assertNull(host.await("REACTION", 1_500, scope = "game"), "an outsider's reaction landed")
+                        host.assertNone("REACTION", "an outsider's reaction landed") { it.str("scope") == "game" }
                         assertEquals(0, count("SELECT count(*) FROM chat_reaction"))
 
                         // A seated player's edit reaches the other seat, as the game's.
                         host.say("""{"type":"CHAT_EDIT","lineId":"$line","text":"gl hf!","scope":"game"}""")
-                        assertEquals("gl hf!", await("CHAT_EDITED", scope = "game")!!.str("text"))
+                        assertEquals("gl hf!", awaitChat("CHAT_EDITED", "game").str("text"))
                     }
                     // Pat's refresh: the game's chat is back; Sam's new page has none.
                     client.page(pat) {
-                        val back = await("CHAT_HISTORY", scope = "game")!!
+                        val back = awaitChat("CHAT_HISTORY", "game")
                         assertEquals(game.toString(), back.str("matchId"))
                         assertEquals(listOf("gl hf!"), back.lines().map { it.str("text") })
                     }
                     client.page(sam) {
-                        assertEquals(emptyList(), await("CHAT_HISTORY", scope = "game")!!.lines())
+                        assertEquals(emptyList(), awaitChat("CHAT_HISTORY", "game").lines())
                     }
                     // The lobby never had it.
                     assertEquals(1, count("SELECT count(*) FROM chat_message WHERE match_id IS NOT NULL"))
@@ -379,7 +338,7 @@ class ChatKeptTest {
             val chat = DatabaseChat(source())
             assertEquals(0, chat.sweep(), "on the end screen it is kept")
             client.page(pat) {
-                assertEquals(1, await("CHAT_HISTORY", scope = "game")!!.lines().size, "the end screen still has it")
+                assertEquals(1, awaitChat("CHAT_HISTORY", "game").lines().size, "the end screen still has it")
             }
             source().connection.use {
                 it.createStatement().executeUpdate(
@@ -390,7 +349,7 @@ class ChatKeptTest {
             assertEquals(1, chat.sweep(), "half an hour on, deleted")
             assertEquals(0, count("SELECT count(*) FROM chat_message"))
             client.page(pat) {
-                assertEquals(emptyList(), await("CHAT_HISTORY", scope = "game")!!.lines())
+                assertEquals(emptyList(), awaitChat("CHAT_HISTORY", "game").lines())
             }
         }
 
@@ -400,12 +359,12 @@ class ChatKeptTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            client.page(tokenFor("Sam")) {
-                await("CHAT_HISTORY")
+            client.page(session("Sam").token) {
+                awaitChat("CHAT_HISTORY")
                 say("""{"type":"CHAT_DELETE","lineId":"${UUID.randomUUID()}"}""")
-                assertEquals("MESSAGE_GONE", await("ERROR")!!.str("errorCode"))
+                assertEquals("MESSAGE_GONE", awaitChat("ERROR").str("errorCode"))
                 say("""{"type":"CHAT_EDIT","lineId":"not-an-id","text":"x"}""")
-                assertEquals("MESSAGE_GONE", await("ERROR")!!.str("errorCode"))
+                assertEquals("MESSAGE_GONE", awaitChat("ERROR").str("errorCode"))
                 assertFalse(count("SELECT count(*) FROM admin_action") > 0, "nothing to record")
             }
         }

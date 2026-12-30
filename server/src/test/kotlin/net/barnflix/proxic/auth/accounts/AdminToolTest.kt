@@ -9,9 +9,6 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
@@ -69,25 +66,13 @@ class AdminToolTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-data",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-data"),
                 )!!
                 .also { it.migrate() }
 
@@ -157,7 +142,7 @@ class AdminToolTest {
         val mismatched = toolWith(ScriptedPrompt(goodPassword, "something else entirely"))
         val result = mismatched.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
         assertEquals(1, result.exitCode)
-        // Owner 2026-11-29: said as a mismatch, not as "at least 12 characters".
+        // The owner's choice: said as a mismatch, not as "at least 12 characters".
         assertEquals("The two passwords don't match.", result.message)
         assertNull(accounts.findByName("RudeLeft"))
     }

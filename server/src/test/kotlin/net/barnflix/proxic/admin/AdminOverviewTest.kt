@@ -16,23 +16,21 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
+import net.barnflix.proxic.signIn
 import java.time.Instant
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -48,14 +46,10 @@ import kotlin.test.assertTrue
  */
 class AdminOverviewTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database().use { db ->
             val accounts = Accounts(db.dataSource())
@@ -69,39 +63,21 @@ class AdminOverviewTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-admin-overview",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-admin-overview")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
-    private suspend fun ApplicationTestBuilder.signIn(
-        username: String,
-        secret: String = password,
-    ): HttpResponse =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
-        }
-
     private suspend fun ApplicationTestBuilder.overview(
-        cookies: String,
-        csrf: String,
+        who: Session,
         query: String,
     ): HttpResponse =
         client.get("/api/admin/overview$query") {
-            header(HttpHeaders.Cookie, cookies)
-            header(CSRF_HEADER, csrf)
+            header(HttpHeaders.Cookie, who.cookie)
+            header(CSRF_HEADER, who.csrf)
         }
 
     private fun numbers(body: String) = Json.parseToJsonElement(body) as JsonObject
@@ -113,19 +89,10 @@ class AdminOverviewTest {
             signIn("Pat", "a wrong password")
             signIn("nobody-here", "whatever it is")
             signIn("Pat")
-            val admin = signIn("RudeLeft")
-
-            fun cookie(name: String) =
-                admin.headers
-                    .getAll(HttpHeaders.SetCookie)!!
-                    .first { it.startsWith("$name=") }
-                    .substringAfter("=")
-                    .substringBefore(";")
-            val csrf = cookie(CSRF_COOKIE)
-            val cookies = "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf"
+            val admin = session("RudeLeft")
             val hourAgo = Instant.now().minusSeconds(3600)
 
-            val today = overview(cookies, csrf, "?since=$hourAgo")
+            val today = overview(admin, "?since=$hourAgo")
             assertEquals(HttpStatusCode.OK, today.status, today.bodyAsText())
             val n = numbers(today.bodyAsText())
             val expected =
@@ -151,25 +118,25 @@ class AdminOverviewTest {
             // An invitation not yet answered is counted for the Accounts section.
             val invited =
                 client.post("/api/admin/invites") {
-                    header(HttpHeaders.Cookie, cookies)
-                    header(CSRF_HEADER, csrf)
+                    header(HttpHeaders.Cookie, admin.cookie)
+                    header(CSRF_HEADER, admin.csrf)
                     contentType(ContentType.Application.Json)
                     setBody("""{"email":"finn@example.com","role":"PLAYER"}""")
                 }
             assertTrue(invited.status.isSuccess(), invited.bodyAsText())
-            val waiting = numbers(overview(cookies, csrf, "?since=$hourAgo").bodyAsText())
+            val waiting = numbers(overview(admin, "?since=$hourAgo").bodyAsText())
             assertEquals("1", waiting["invitesWaiting"].toString())
 
             // A day that began after every attempt counts none of them today;
             // the 24-hour list still names three.
             val tomorrow = Instant.now().plusSeconds(60)
-            val later = numbers(overview(cookies, csrf, "?since=$tomorrow").bodyAsText())
+            val later = numbers(overview(admin, "?since=$tomorrow").bodyAsText())
             assertEquals("0", later["signedInToday"].toString())
             assertEquals("0", later["failedToday"].toString())
             assertEquals("3", later["signInNames"].toString())
 
-            assertEquals(HttpStatusCode.BadRequest, overview(cookies, csrf, "").status)
-            assertEquals(HttpStatusCode.BadRequest, overview(cookies, csrf, "?since=yesterday").status)
+            assertEquals(HttpStatusCode.BadRequest, overview(admin, "").status)
+            assertEquals(HttpStatusCode.BadRequest, overview(admin, "?since=yesterday").status)
         }
 
     /** A busy day: more than the lists hold (50 games, 200 sign-ins, 50 invitations). */
@@ -177,19 +144,10 @@ class AdminOverviewTest {
     fun `a busy day is counted whole, not only as far as the lists go`() =
         testApplication {
             application { module(config()) }
-            val admin = signIn("RudeLeft")
-
-            fun cookie(name: String) =
-                admin.headers
-                    .getAll(HttpHeaders.SetCookie)!!
-                    .first { it.startsWith("$name=") }
-                    .substringAfter("=")
-                    .substringBefore(";")
-            val csrf = cookie(CSRF_COOKIE)
-            val cookies = "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf"
+            val admin = session("RudeLeft")
             fill()
 
-            val n = numbers(overview(cookies, csrf, "?since=${Instant.now().minusSeconds(3600)}").bodyAsText())
+            val n = numbers(overview(admin, "?since=${Instant.now().minusSeconds(3600)}").bodyAsText())
             val expected =
                 mapOf(
                     "gamesToday" to "60",

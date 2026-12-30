@@ -4,36 +4,32 @@ import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
 import io.ktor.client.request.post
-import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.assertNone
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.await
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -52,14 +48,10 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
  */
 class LobbySocketTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
@@ -73,56 +65,13 @@ class LobbySocketTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-lobby",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
-
-    private suspend fun ApplicationTestBuilder.tokenFor(username: String): String =
-        client
-            .post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }.headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=")
-            .substringBefore(";")
+    private fun config() = container!!.config("build/test-lobby")
 
     private val json = Json { ignoreUnknownKeys = true }
-
-    /** Read frames until one of [type] arrives, or give up. */
-    private suspend fun DefaultClientWebSocketSession.await(
-        type: String,
-        timeoutMillis: Long = 8_000,
-    ): JsonObject? =
-        withTimeoutOrNull(timeoutMillis) {
-            while (true) {
-                val frame = incoming.receive()
-                if (frame !is Frame.Text) continue
-                // Not every text frame is a protocol message -- an
-                // empty one arrives as a connection winds down, and
-                // failing to parse it would fail the test for a
-                // reason that is not the test's subject.
-                val raw = frame.readText()
-                val message =
-                    runCatching {
-                        json.parseToJsonElement(raw).jsonObject
-                    }.getOrNull() ?: continue
-                if (message["type"]?.jsonPrimitive?.content == type) return@withTimeoutOrNull message
-            }
-            @Suppress("UNREACHABLE_CODE")
-            null
-        }
 
     private suspend fun DefaultClientWebSocketSession.say(text: String) {
         send(Frame.Text(text))
@@ -135,11 +84,11 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val first = tokenFor("RudeLeft")
-            val second = tokenFor("Pat")
+            val first = session("RudeLeft").token
+            val second = session("Pat").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$first") }) {
-                val presence = await("PRESENCE")!!
+                val presence = await("PRESENCE")
                 // Only RudeLeft is here so far.
                 assertEquals(1, presence["users"]!!.jsonArray.size)
 
@@ -148,17 +97,17 @@ class LobbySocketTest {
                     { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$second") },
                 ) {
                     // The newcomer sees both...
-                    val theirs = await("PRESENCE")!!
+                    val theirs = await("PRESENCE")
                     assertEquals(2, theirs["users"]!!.jsonArray.size)
                 }
 
                 // ...and the first connection was told about the
                 // arrival rather than having to poll.
-                val joined = await("PRESENCE_JOINED")!!
+                val joined = await("PRESENCE_JOINED")
                 assertEquals("Pat", joined["displayName"]!!.jsonPrimitive.content)
 
                 // And about the departure, when that tab closed.
-                val left = await("PRESENCE_LEFT")!!
+                val left = await("PRESENCE_LEFT")
                 assertEquals("Pat", left["displayName"]!!.jsonPrimitive.content)
             }
         }
@@ -174,8 +123,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val hostToken = tokenFor("RudeLeft")
-            val guestToken = tokenFor("Pat")
+            val hostToken = session("RudeLeft").token
+            val guestToken = session("Pat").token
             // The guest wears one; the host the default face.
             Database.connect(config())!!.use { database ->
                 database.dataSource().connection.use {
@@ -210,7 +159,7 @@ class LobbySocketTest {
                     assertEquals(
                         1,
                         host
-                            .await("ROOM")!!["room"]!!
+                            .await("ROOM")["room"]!!
                             .jsonObject["members"]!!
                             .jsonArray.size,
                     )
@@ -218,7 +167,7 @@ class LobbySocketTest {
                     val patId = userId("Pat")
                     host.say("""{"type":"INVITE","userId":"$patId"}""")
 
-                    val invitation = guest.await("INVITED")!!
+                    val invitation = guest.await("INVITED")
                     assertEquals(
                         roomId.toString(),
                         invitation["roomId"]!!.jsonPrimitive.content,
@@ -232,8 +181,8 @@ class LobbySocketTest {
 
                     // BOTH sides learn the room changed, from one
                     // message with one source of truth.
-                    val guestRoom = guest.await("ROOM")!!
-                    val hostRoom = host.await("ROOM")!!
+                    val guestRoom = guest.await("ROOM")
+                    val hostRoom = host.await("ROOM")
                     for (message in listOf(guestRoom, hostRoom)) {
                         val members = message["room"]!!.jsonObject["members"]!!.jsonArray
                         assertEquals(2, members.size, message.toString())
@@ -275,9 +224,9 @@ class LobbySocketTest {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
             val emails = listOf("RudeLeft", "Pat", "Sam").map { emailOf(it) }
-            val hostToken = tokenFor("RudeLeft")
-            val guestToken = tokenFor("Pat")
-            val bystanderToken = tokenFor("Sam")
+            val hostToken = session("RudeLeft").token
+            val guestToken = session("Pat").token
+            val bystanderToken = session("Sam").token
             val received = mutableMapOf<String, MutableList<String>>()
 
             fun check(
@@ -337,8 +286,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val hostToken = tokenFor("RudeLeft")
-            val outsiderToken = tokenFor("Sam")
+            val hostToken = session("RudeLeft").token
+            val outsiderToken = session("Sam").token
             val roomId = createRoom("RudeLeft")
 
             client.webSocket(
@@ -348,7 +297,7 @@ class LobbySocketTest {
                 await("PRESENCE")
                 say("""{"type":"INVITE_ACCEPT","roomId":"$roomId"}""")
 
-                val error = await("ERROR")!!
+                val error = await("ERROR")
                 // Every room is listed, so a room id is no secret; the
                 // consumed invitation is the only thing between a list and
                 // a seat, and it says so.
@@ -362,14 +311,14 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val token = tokenFor("RudeLeft")
+            val token = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }) {
                 await("PRESENCE")
                 say("""{"type":"INVITE","userId":"${userId("Pat")}"}""")
                 assertEquals(
                     "ROOM_HOST_REQUIRED",
-                    await("ERROR")!!["errorCode"]!!.jsonPrimitive.content,
+                    await("ERROR")["errorCode"]!!.jsonPrimitive.content,
                 )
             }
         }
@@ -380,7 +329,7 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val hostToken = tokenFor("RudeLeft")
+            val hostToken = session("RudeLeft").token
             createRoom("RudeLeft")
 
             client.webSocket(
@@ -391,7 +340,7 @@ class LobbySocketTest {
                 say("""{"type":"INVITE","userId":"${userId("Sam")}"}""")
                 assertEquals(
                     "USER_NOT_ONLINE",
-                    await("ERROR")!!["errorCode"]!!.jsonPrimitive.content,
+                    await("ERROR")["errorCode"]!!.jsonPrimitive.content,
                 )
             }
         }
@@ -404,8 +353,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val first = tokenFor("RudeLeft")
-            val second = tokenFor("Pat")
+            val first = session("RudeLeft").token
+            val second = session("Pat").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$first") }) {
                 val host = this
@@ -420,7 +369,7 @@ class LobbySocketTest {
 
                     host.say("""{"type":"CHAT","text":"shall we?"}""")
 
-                    val heard = await("CHAT")!!
+                    val heard = await("CHAT")
                     assertEquals("shall we?", heard["text"]!!.jsonPrimitive.content)
                     assertEquals(
                         "RudeLeft",
@@ -436,8 +385,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val first = tokenFor("RudeLeft")
-            val second = tokenFor("Pat")
+            val first = session("RudeLeft").token
+            val second = session("Pat").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$first") }) {
                 val host = this
@@ -447,9 +396,9 @@ class LobbySocketTest {
                     host.await("PRESENCE_JOINED")
 
                     host.say("""{"type":"CHAT","text":"gg","scope":"game"}""")
-                    val refused = host.await("ERROR")!!
+                    val refused = host.await("ERROR")
                     assertEquals("NOT_IN_GAME", refused["errorCode"]!!.jsonPrimitive.content)
-                    assertEquals(null, await("CHAT", 1_500), "the lobby heard a game line")
+                    assertNone("CHAT", "the lobby heard a game line")
                 }
             }
         }
@@ -469,8 +418,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val watcher = tokenFor("Pat")
-            val talker = tokenFor("RudeLeft")
+            val watcher = session("Pat").token
+            val talker = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$watcher") }) {
                 val tabOne = this
@@ -494,7 +443,7 @@ class LobbySocketTest {
                             val heard = tab.await("CHAT")
                             assertEquals(
                                 "both tabs, please",
-                                heard?.get("text")?.jsonPrimitive?.content,
+                                heard["text"]!!.jsonPrimitive.content,
                                 "a tab received: $heard",
                             )
                         }
@@ -509,32 +458,32 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val token = tokenFor("RudeLeft")
+            val token = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }) {
                 await("PRESENCE")
                 say("""{"type":"CHAT","text":"${"x".repeat(600)}"}""")
                 assertEquals(
                     "MESSAGE_TOO_LONG",
-                    await("ERROR")!!["errorCode"]!!.jsonPrimitive.content,
+                    await("ERROR")["errorCode"]!!.jsonPrimitive.content,
                 )
             }
         }
 
-    /** Owner 2026-11-29: exactly 500 is allowed, so the words say "or fewer", not "under". */
+    /** The owner's choice: exactly 500 is allowed, so the words say "or fewer", not "under". */
     @Test
     fun `500 characters are sent and 501 are refused in words that match`() =
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val token = tokenFor("RudeLeft")
+            val token = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }) {
                 await("PRESENCE")
                 say("""{"type":"CHAT","text":"${"x".repeat(500)}"}""")
-                assertEquals(500, await("CHAT")!!["text"]!!.jsonPrimitive.content.length)
+                assertEquals(500, await("CHAT")["text"]!!.jsonPrimitive.content.length)
                 say("""{"type":"CHAT","text":"${"y".repeat(501)}"}""")
-                val refused = await("ERROR")!!
+                val refused = await("ERROR")
                 assertEquals("MESSAGE_TOO_LONG", refused["errorCode"]!!.jsonPrimitive.content)
                 assertEquals("Keep it to 500 characters or fewer.", refused["detail"]!!.jsonPrimitive.content)
             }
@@ -548,8 +497,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val first = tokenFor("RudeLeft")
-            val second = tokenFor("Pat")
+            val first = session("RudeLeft").token
+            val second = session("Pat").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$first") }) {
                 val host = this
@@ -563,17 +512,17 @@ class LobbySocketTest {
                     host.await("PRESENCE_JOINED")
 
                     host.say("""{"type":"CHAT","text":"gl hf"}""")
-                    val line = await("CHAT")!!["messageId"]!!.jsonPrimitive.content
+                    val line = await("CHAT")["messageId"]!!.jsonPrimitive.content
 
                     say("""{"type":"REACT","lineId":"$line","emoji":"😂","on":true}""")
-                    val heard = host.await("REACTION")!!
+                    val heard = host.await("REACTION")
                     assertEquals(line, heard["lineId"]!!.jsonPrimitive.content)
                     assertEquals("😂", heard["emoji"]!!.jsonPrimitive.content)
                     assertEquals("true", heard["on"]!!.jsonPrimitive.content)
                     assertEquals("Pat", heard["from"]!!.jsonObject["displayName"]!!.jsonPrimitive.content)
 
                     say("""{"type":"REACT","lineId":"$line","emoji":"😂","on":false}""")
-                    assertEquals("false", host.await("REACTION")!!["on"]!!.jsonPrimitive.content)
+                    assertEquals("false", host.await("REACTION")["on"]!!.jsonPrimitive.content)
                 }
             }
         }
@@ -584,15 +533,15 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val token = tokenFor("RudeLeft")
+            val token = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }) {
                 await("PRESENCE")
                 val line = UUID.randomUUID()
                 say("""{"type":"REACT","lineId":"$line","emoji":"<b>hi</b>"}""")
-                assertEquals("INVALID_REQUEST", await("ERROR")!!["errorCode"]!!.jsonPrimitive.content)
+                assertEquals("INVALID_REQUEST", await("ERROR")["errorCode"]!!.jsonPrimitive.content)
                 say("""{"type":"REACT","lineId":"not-a-line","emoji":"👍"}""")
-                assertEquals("INVALID_REQUEST", await("ERROR")!!["errorCode"]!!.jsonPrimitive.content)
+                assertEquals("INVALID_REQUEST", await("ERROR")["errorCode"]!!.jsonPrimitive.content)
             }
         }
 
@@ -602,13 +551,13 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val token = tokenFor("RudeLeft")
+            val token = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }) {
                 await("PRESENCE")
                 val line = UUID.randomUUID()
                 repeat(8) { say("""{"type":"REACT","lineId":"$line","emoji":"🔥","on":${it % 2 == 0}}""") }
-                assertEquals("TOO_FAST", await("ERROR")!!["errorCode"]!!.jsonPrimitive.content)
+                assertEquals("TOO_FAST", await("ERROR")["errorCode"]!!.jsonPrimitive.content)
             }
         }
 
@@ -623,8 +572,8 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val watcher = tokenFor("Pat")
-            val idler = tokenFor("RudeLeft")
+            val watcher = session("Pat").token
+            val idler = session("RudeLeft").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$watcher") }) {
                 val pat = this
@@ -638,15 +587,15 @@ class LobbySocketTest {
                         tabTwo.await("PRESENCE")
 
                         tabOne.say("""{"type":"ACTIVITY","away":true}""")
-                        assertEquals(null, pat.await("PRESENCE_AWAY", 1_500), "one idle tab of two is not away")
+                        pat.assertNone("PRESENCE_AWAY", "one idle tab of two is not away")
 
                         tabTwo.say("""{"type":"ACTIVITY","away":true}""")
-                        val away = pat.await("PRESENCE_AWAY")!!
+                        val away = pat.await("PRESENCE_AWAY")
                         assertEquals(userId("RudeLeft").toString(), away["userId"]!!.jsonPrimitive.content)
                         assertTrue(away["awaySince"] != null, "away carries since when: $away")
 
                         tabOne.say("""{"type":"ACTIVITY","away":false}""")
-                        val back = pat.await("PRESENCE_AWAY")!!
+                        val back = pat.await("PRESENCE_AWAY")
                         assertEquals(null, back["awaySince"], "back: no awaySince")
                     }
                 }
@@ -659,18 +608,17 @@ class LobbySocketTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val idler = tokenFor("RudeLeft")
-            val newcomer = tokenFor("Pat")
+            val idler = session("RudeLeft").token
+            val newcomer = session("Pat").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$idler") }) {
                 await("PRESENCE")
                 say("""{"type":"ACTIVITY","away":true}""")
                 // Everybody is told, the idler too: only then is it so. Connecting
-                // the newcomer straight after saying it raced the server (CI,
-                // 2026-10-25, once connecting also read the standings).
-                assertTrue(await("PRESENCE_AWAY") != null, "the server took the idler as away")
+                // the newcomer straight after saying it would race the server.
+                await("PRESENCE_AWAY") // the server took the idler as away
                 client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$newcomer") }) {
-                    val presence = await("PRESENCE")!!
+                    val presence = await("PRESENCE")
                     val rude =
                         presence["users"]!!
                             .jsonArray
@@ -678,7 +626,7 @@ class LobbySocketTest {
                             .first { it["displayName"]!!.jsonPrimitive.content == "RudeLeft" }
                     assertTrue(rude["awaySince"] != null, "the newcomer sees RudeLeft away: $rude")
 
-                    val players = await("PLAYERS")!!["players"]!!.jsonArray.map { it.jsonObject }
+                    val players = await("PLAYERS")["players"]!!.jsonArray.map { it.jsonObject }
                     val signedIn =
                         players.filter { it["displayName"]!!.jsonPrimitive.content in setOf("Pat", "RudeLeft") }
                     assertEquals(2, signedIn.size, "both are listed: $players")
@@ -703,22 +651,12 @@ class LobbySocketTest {
      * and the socket tests only ever captured the session cookie.
      */
     private suspend fun ApplicationTestBuilder.createRoom(username: String): UUID {
-        val cookies =
-            client
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
-
-        val csrf = cookie(CSRF_COOKIE)
+        val host = session(username)
         val body =
             client
                 .post("/api/rooms") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
+                    header(HttpHeaders.Cookie, host.cookie)
+                    header(CSRF_HEADER, host.csrf)
                 }.bodyAsText()
 
         return UUID.fromString(

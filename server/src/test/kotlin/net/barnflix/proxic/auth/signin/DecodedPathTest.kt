@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth.signin
 
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
@@ -9,10 +10,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
-import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.RawServer
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -36,16 +34,12 @@ class DecodedPathTest {
     private var container: FreshDatabase? = null
     private lateinit var server: RawServer
     private lateinit var site: File
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
-        site = Files.createTempDirectory("site-0241").toFile()
+        site = Files.createTempDirectory("site").toFile()
         File(site, ".vite").mkdirs()
         File(site, "assets").mkdirs()
         File(site, "index.html").writeText("<html><head></head><body>the page</body></html>")
@@ -53,16 +47,9 @@ class DecodedPathTest {
         File(site, "assets/inside.js").writeText("signed-in only")
         File(site, ".vite/manifest.json").writeText("""{"index.html":{"file":"assets/entry.js","isEntry":true}}""")
         val config =
-            ServerConfig(
+            container!!.config(File(site, "data").path).copy(
                 host = "127.0.0.1",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = File(site, "data").path,
                 staticRoot = site.path,
-                secureCookies = false,
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         Database.connect(config)!!.use { database ->
             database.migrate()

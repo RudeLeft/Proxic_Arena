@@ -10,25 +10,23 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -45,15 +43,11 @@ import kotlin.test.assertTrue
  */
 class BodyLimitApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val dataRoot = File("build/test-body-limit-api")
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
             database.migrate()
@@ -69,42 +63,12 @@ class BodyLimitApiTest {
     }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = dataRoot.path,
-            secureCookies = false,
+        container!!.config(dataRoot.path).copy(
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
-    private class Signed(
-        val token: String,
-        val csrf: String,
-    )
-
-    private fun HttpResponse.cookie(name: String): String =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
-    private suspend fun ApplicationTestBuilder.signIn(): Signed {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf("Pat")}","password":"$password"}""")
-            }
-        assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
-        return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
-    }
-
-    private fun HttpRequestBuilder.authed(who: Signed) {
-        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${who.token}; $CSRF_COOKIE=${who.csrf}")
+    private fun HttpRequestBuilder.authed(who: Session) {
+        header(HttpHeaders.Cookie, who.cookie)
         header(CSRF_HEADER, who.csrf)
     }
 
@@ -167,18 +131,18 @@ class BodyLimitApiTest {
     fun `a real sign-in still works, declared or chunked`() =
         testApplication {
             application { module(config()) }
-            signIn()
+            session("Pat")
             val body = """{"email":"${emailOf("Pat")}","password":"$password"}"""
             val chunked = client.post("/api/auth/login") { setBody(ChunkedBody(body.toByteArray())) }
             assertEquals(HttpStatusCode.OK, chunked.status, chunked.bodyAsText())
         }
 
-    /** On a second route with its own limit: a problem report (5 MB, 32 MiB from 2026-12-06). */
+    /** On a second route with its own limit: a problem report (32 MiB). */
     @Test
     fun `the report route counts against its own limit`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn()
+            val pat = session("Pat")
             val limit = Limits.bodyLimitFor("/api/reports")
             assertEquals(Limits.REPORT_BODY_BYTES, limit)
             // Says nothing happened, so the route refuses it as a report (422)
@@ -216,7 +180,7 @@ class BodyLimitApiTest {
     fun `the deck import route keeps its bigger limit`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn()
+            val pat = session("Pat")
             val boundary = "proxic-0118-boundary"
             val junk = ByteArray(2 * 1024 * 1024) { (it % 251).toByte() }
             val multipart =

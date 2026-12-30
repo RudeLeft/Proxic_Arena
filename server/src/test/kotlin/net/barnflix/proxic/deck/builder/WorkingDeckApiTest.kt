@@ -2,39 +2,29 @@ package net.barnflix.proxic.deck.builder
 
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.put
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
-import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -51,14 +41,10 @@ import kotlin.test.assertTrue
  */
 class WorkingDeckApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database().use { db ->
             val accounts = Accounts(db.dataSource())
@@ -69,19 +55,11 @@ class WorkingDeckApiTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-working-api",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-working-api")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -116,50 +94,6 @@ class WorkingDeckApiTest {
         return id
     }
 
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(name: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-            }
-
-        fun cookie(c: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$c=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private suspend fun ApplicationTestBuilder.call(
-        s: Session,
-        method: String,
-        path: String,
-        body: String? = null,
-    ): HttpResponse {
-        val setup: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${s.token}; $CSRF_COOKIE=${s.csrf}")
-            header(CSRF_HEADER, s.csrf)
-            if (body != null) {
-                contentType(ContentType.Application.Json)
-                setBody(body)
-            }
-        }
-        return when (method) {
-            "GET" -> client.get(path, setup)
-            "POST" -> client.post(path, setup)
-            "PUT" -> client.put(path, setup)
-            "PATCH" -> client.patch(path, setup)
-            else -> client.delete(path, setup)
-        }
-    }
-
     private fun field(
         response: String,
         name: String,
@@ -174,7 +108,7 @@ class WorkingDeckApiTest {
             val deck = depotDeck("Red Burn", "Pat")
             application { module(config()) }
             assertEquals(HttpStatusCode.Unauthorized, client.get("/api/working-decks").status)
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             val made = call(pat, "POST", "/api/working-decks")
             assertTrue(made.status.isSuccess(), made.bodyAsText())
             val id = field(made.bodyAsText(), "workingDeckId")
@@ -187,9 +121,9 @@ class WorkingDeckApiTest {
     fun `another player can neither read, save, rename nor delete your working deck`() =
         testApplication {
             application { module(config()) }
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
-            val sam = signIn("Sam")
+            val sam = session("Sam")
             assertEquals(HttpStatusCode.NotFound, call(sam, "GET", "/api/working-decks/$id").status)
             assertEquals(
                 HttpStatusCode.NotFound,
@@ -231,8 +165,8 @@ class WorkingDeckApiTest {
     fun `the List's columns are kept for the player alone, and only columns there are`() =
         testApplication {
             application { module(config()) }
-            val me = signIn("RudeLeft")
-            val sam = signIn("Sam")
+            val me = session("RudeLeft")
+            val sam = session("Sam")
             val path = "/api/working-decks/columns"
             val none = """{"columns":[]}"""
             assertEquals(none, call(me, "GET", path).bodyAsText())
@@ -259,7 +193,7 @@ class WorkingDeckApiTest {
     fun `a deck keeps the format it is built for, a copy has it too, and only its owner sets it`() =
         testApplication {
             application { module(config()) }
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
             val path = "/api/working-decks/$id"
             val commander = """"format":{"key":"duel","name":"Duel Commander"}"""
@@ -270,7 +204,7 @@ class WorkingDeckApiTest {
             assertEquals(HttpStatusCode.BadRequest, call(me, "PUT", "$path/format", """{"format":"a b"}""").status)
             assertEquals(
                 HttpStatusCode.NotFound,
-                call(signIn("Sam"), "PUT", "$path/format", """{"format":"modern"}""").status,
+                call(session("Sam"), "PUT", "$path/format", """{"format":"modern"}""").status,
             )
             val checked = call(me, "POST", "/api/working-decks/check", """{"lines":[],"format":"duel"}""").bodyAsText()
             assertTrue(checked.contains("The deck has 0 cards. Duel Commander needs exactly 100"), checked)
@@ -282,7 +216,7 @@ class WorkingDeckApiTest {
     fun `a working deck is never in Deck Depot, a room's pick or a share`() =
         testApplication {
             application { module(config()) }
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
             call(me, "PUT", "/api/working-decks/$id/name", """{"displayName":"Hidden Goblins"}""")
             assertFalse(call(me, "GET", "/api/decks").bodyAsText().contains("Hidden Goblins"))
@@ -305,7 +239,7 @@ class WorkingDeckApiTest {
     fun `two tabs - an older save is refused and the newer list stays`() =
         testApplication {
             application { module(config()) }
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
             val line = """{"quantity":4,"cardName":"Lightning Bolt","setCode":"M10","collectorNumber":"146"}"""
             val first = call(me, "PUT", "/api/working-decks/$id/lines", """{"revision":1,"lines":[$line]}""")
@@ -330,7 +264,7 @@ class WorkingDeckApiTest {
         testApplication {
             val deck = depotDeck("Goblins", "RudeLeft")
             application { module(config()) }
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
             val taken = call(me, "PUT", "/api/working-decks/$id/name", """{"displayName":"Goblins"}""")
             assertEquals(HttpStatusCode.Conflict, taken.status)
@@ -374,13 +308,13 @@ class WorkingDeckApiTest {
             val signedOut = client.post("/api/print/plan") { contentType(ContentType.Application.Json) }
             assertEquals(HttpStatusCode.Unauthorized, signedOut.status)
             // A player who is not an administrator prints, but never another player's deck.
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             assertEquals(
                 HttpStatusCode.NotFound,
                 call(pat, "POST", "/api/print/plan", """{"deckId":"$mine"}""").status,
             )
 
-            val me = signIn("RudeLeft")
+            val me = session("RudeLeft")
             val working = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
             val own = call(me, "POST", "/api/print/plan", """{"deckId":"$mine"}""")
             assertEquals(HttpStatusCode.OK, own.status)
@@ -401,7 +335,7 @@ class WorkingDeckApiTest {
             assertFalse(printed("M\\u0007"), "a control character")
 
             // Sam: the deck lent to them prints; RudeLeft's own deck and working deck do not.
-            val sam = signIn("Sam")
+            val sam = session("Sam")
             assertEquals(HttpStatusCode.OK, call(sam, "POST", "/api/print/plan", """{"deckId":"$lent"}""").status)
             assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/print/plan", """{"deckId":"$mine"}""").status)
             assertEquals(

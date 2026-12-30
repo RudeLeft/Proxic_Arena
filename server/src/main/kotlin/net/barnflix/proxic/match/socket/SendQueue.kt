@@ -10,8 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.match.board.DiffMemo
 
-// (the per-connection queue; owner 2026-11-26, "Build it
-// now") the server never waits on a slow page.
+// One queue for each connection: the server never waits on a slow page.
 //
 // Before: everything the worker says is handled on the match's pump thread
 // (MatchWorker.startPump), which sent each message to each connection in
@@ -19,7 +18,7 @@ import net.barnflix.proxic.match.board.DiffMemo
 // `outgoing` holds 8 frames; once one connection's frames, its writer and
 // the socket buffers behind it were full, `send` suspended, the pump stopped
 // reading the worker, and the game froze for BOTH players until Ktor's ping
-// timeout closed that connection (RUN 2026-11-26: 28.7 s, a third connection
+// timeout closed that connection (measured: 28.7 s, a third connection
 // that never read).
 //
 // Now each connection has its own queue and one coroutine that empties it in

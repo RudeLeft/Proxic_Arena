@@ -7,9 +7,6 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -28,25 +25,12 @@ class MailSettingsTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-mail-settings",
-                        secureCookies = false,
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-mail-settings"),
                 )!!
                 .also { it.migrate() }
         Accounts(database!!.dataSource()).createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
@@ -55,7 +39,7 @@ class MailSettingsTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
     private fun admin() = Accounts(database!!.dataSource()).findByName("RudeLeft")!!.userId

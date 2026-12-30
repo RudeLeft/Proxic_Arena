@@ -153,7 +153,7 @@ class LimitsTest {
 
     /**
      * A problem report has its own, bigger limit
-     * (5 MB, then 32 MiB from 2026-12-06); its neighbours keep 1 MB.
+     * (32 MiB); its neighbours keep 1 MB.
      */
     @Test
     fun `the report limit is raised for the report route alone`() {

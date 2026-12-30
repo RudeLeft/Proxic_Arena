@@ -24,6 +24,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.AccountStatus
@@ -31,9 +32,7 @@ import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.AdminTool
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
@@ -56,9 +55,7 @@ import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -78,17 +75,13 @@ import kotlin.test.assertTrue
 class HallRefreshTest {
     private var container: FreshDatabase? = null
     private var database: Database? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private lateinit var ann: UUID
     private lateinit var bea: UUID
     private val reads = AtomicInteger()
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
         val accounts = Accounts(source())
@@ -102,17 +95,7 @@ class HallRefreshTest {
         container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-hall-refresh",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-hall-refresh")
 
     private fun source() = database!!.dataSource()
 
@@ -322,25 +305,20 @@ class HallRefreshTest {
         val deck = HallSeed.decks(source(), listOf(ann), 1).single()
         testApplication {
             application { module(config()) }
-            val cookies =
-                client
-                    .post("/api/auth/login") {
-                        contentType(ContentType.Application.Json)
-                        setBody("""{"email":"${emailOf("Ann")}","password":"$password"}""")
-                    }.headers
-                    .getAll(HttpHeaders.SetCookie)!!
-
-            fun cookie(name: String) =
-                cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
-            val signedIn = "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=${cookie(CSRF_COOKIE)}"
+            val signedIn = session("Ann")
 
             suspend fun generous() =
-                client.get("/api/hall") { header(HttpHeaders.Cookie, signedIn) }.bodyAsText().contains("\"generous\"")
+                client
+                    .get(
+                        "/api/hall",
+                    ) { header(HttpHeaders.Cookie, signedIn.cookie) }
+                    .bodyAsText()
+                    .contains("\"generous\"")
             assertFalse(generous())
             val shared =
                 client.post("/api/decks/$deck/shares") {
-                    header(HttpHeaders.Cookie, signedIn)
-                    header(CSRF_HEADER, cookie(CSRF_COOKIE))
+                    header(HttpHeaders.Cookie, signedIn.cookie)
+                    header(CSRF_HEADER, signedIn.csrf)
                     contentType(ContentType.Application.Json)
                     setBody("""{"userId":"$bea"}""")
                 }
@@ -348,8 +326,8 @@ class HallRefreshTest {
             assertTrue(generous())
             val revoked =
                 client.delete("/api/decks/$deck/shares/$bea") {
-                    header(HttpHeaders.Cookie, signedIn)
-                    header(CSRF_HEADER, cookie(CSRF_COOKIE))
+                    header(HttpHeaders.Cookie, signedIn.cookie)
+                    header(CSRF_HEADER, signedIn.csrf)
                 }
             assertEquals(HttpStatusCode.NoContent, revoked.status)
             assertFalse(generous(), "taken back: read again at once")

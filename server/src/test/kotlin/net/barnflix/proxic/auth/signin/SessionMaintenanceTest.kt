@@ -7,12 +7,10 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
-import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.sql.Connection
+import java.time.Duration
+import java.time.Instant
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -34,60 +32,42 @@ class SessionMaintenanceTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
     private fun database(): Database {
         val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = "build/test-maintenance",
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
-            )
+            container!!.config("build/test-maintenance")
         return Database.connect(config)!!.also { it.migrate() }
     }
 
-    /** `(Connection) -> Unit`, never a value: JUnit silently SKIPS a
-     * `@Test` whose method returns one, and two tests in this project
-     * once never ran because a helper returned a row count. */
-    private fun withConnection(
+    private fun <T> withConnection(
         database: Database,
-        body: (Connection) -> Unit,
-    ) {
-        database.dataSource().connection.use(body)
-    }
+        body: (Connection) -> T,
+    ): T = database.dataSource().connection.use(body)
 
-    private fun seedUser(database: Database): Pair<Accounts, java.util.UUID> {
+    private fun seedUser(database: Database): Accounts {
         val sessions = Sessions(database.dataSource())
         val accounts = Accounts(database.dataSource(), sessions)
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
-        return accounts to accounts.findByName("RudeLeft")!!.userId
+        return accounts
     }
 
-    private fun sessionCount(database: Database): Int {
-        var count = -1
+    private fun sessionCount(database: Database): Int =
         withConnection(database) { connection ->
             connection.prepareStatement("SELECT count(*) FROM user_session").use { statement ->
                 statement.executeQuery().use { rows ->
                     rows.next()
-                    count = rows.getInt(1)
+                    rows.getInt(1)
                 }
             }
         }
-        return count
-    }
 
     /**
      * Age a session so it looks long expired, as the clock would.
@@ -120,7 +100,7 @@ class SessionMaintenanceTest {
     @Test
     fun `a session long past expiry is removed`() {
         val database = database()
-        val (accounts, _) = seedUser(database)
+        val accounts = seedUser(database)
         accounts.login(emailOf("RudeLeft"), "a perfectly fine passphrase")
         assertEquals(1, sessionCount(database))
 
@@ -140,7 +120,7 @@ class SessionMaintenanceTest {
     @Test
     fun `a live session, and a recently expired one, are both kept`() {
         val database = database()
-        val (accounts, _) = seedUser(database)
+        val accounts = seedUser(database)
         accounts.login(emailOf("RudeLeft"), "a perfectly fine passphrase")
 
         val maintenance = SessionMaintenance(Sessions(database.dataSource()), LoginThrottle(), log)
@@ -176,9 +156,10 @@ class SessionMaintenanceTest {
     }
 
     @Test
-    fun `the sweep also evicts stale throttle entries`() {
+    fun `the sweep forgets old wrong passwords, and only old ones`() {
         val database = database()
-        val throttle = LoginThrottle()
+        var now = Instant.parse("2026-10-16T12:00:00Z")
+        val throttle = LoginThrottle(clock = { now })
         repeat(3) { throttle.recordFailure("1.2.3.4", "RudeLeft") }
         assertTrue(throttle.retryAfter("1.2.3.4", "RudeLeft") == null)
 
@@ -191,6 +172,11 @@ class SessionMaintenanceTest {
             throttle.retryAfter("1.2.3.4", "RudeLeft") != null,
             "ten failures should still be throttled after a sweep",
         )
+
+        // Past the 15 minutes a wrong password counts for.
+        now = now.plus(Duration.ofMinutes(16))
+        SessionMaintenance(Sessions(database.dataSource()), throttle, log).sweep()
+        assertEquals(0, throttle.size(), "old wrong passwords were kept")
     }
 
     /** One part that fails stops neither the others nor the next sweep. */

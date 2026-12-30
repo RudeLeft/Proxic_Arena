@@ -9,10 +9,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -37,10 +34,6 @@ class RoomRecoveryTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
@@ -52,20 +45,10 @@ class RoomRecoveryTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-room-recovery",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-room-recovery")
 
     private fun source() = database!!.dataSource()
 

@@ -19,7 +19,7 @@ class LogContextTest {
     fun clear() = MDC.clear()
 
     @Test
-    fun `every field named by 1_41 is in the log pattern`() {
+    fun `every field is in the log pattern`() {
         val pattern =
             javaClass.classLoader
                 .getResourceAsStream("logback.xml")!!

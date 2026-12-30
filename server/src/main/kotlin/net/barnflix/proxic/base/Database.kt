@@ -150,7 +150,7 @@ class Database private constructor(
             val everything = flyway()
             var applied = 0
             // Compared as versions, not as text: Flyway names this one
-            // "045", from its file name (RUN 2026-12-05).
+            // "045", from its file name.
             val everyoneHasAnEmail = MigrationVersion.fromVersion("45")
             if (everything.info().pending().any { it.version == everyoneHasAnEmail }) {
                 applied += flyway("44").migrate().migrationsExecuted
@@ -260,7 +260,7 @@ class Database private constructor(
          *    up instead of being fatal. (Startup's database update
          *    still needs it: [migrate] waits the pool's
          *    connectionTimeout for it, then startup stops with
-         *    [updateFailedLine], owner 2026-12-06.)
+         *    [updateFailedLine].)
          *
          * 2. An unusable JDBC URL still throws during construction,
          *    whatever that timeout says, because the driver is

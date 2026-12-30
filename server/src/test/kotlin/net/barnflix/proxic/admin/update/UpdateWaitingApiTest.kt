@@ -1,6 +1,5 @@
 package net.barnflix.proxic.admin.update
 
-import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -14,33 +13,27 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.await
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
@@ -53,14 +46,10 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
  */
 class UpdateWaitingApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { db ->
             db.migrate()
@@ -72,40 +61,11 @@ class UpdateWaitingApiTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
-
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-update-waiting",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
-
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
+    fun stop() {
+        container?.stop()
     }
+
+    private fun config() = container!!.config("build/test-update-waiting")
 
     private suspend fun ApplicationTestBuilder.switch(
         session: Session,
@@ -113,7 +73,7 @@ class UpdateWaitingApiTest {
         csrf: Boolean = true,
     ): HttpResponse =
         client.post("/api/admin/update-waiting") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             if (csrf) header(CSRF_HEADER, session.csrf)
             contentType(ContentType.Application.Json)
             setBody("""{"on":$on}""")
@@ -121,25 +81,10 @@ class UpdateWaitingApiTest {
 
     private suspend fun ApplicationTestBuilder.state(session: Session): HttpResponse =
         client.get("/api/admin/update-waiting") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
         }
 
     private val json = Json { ignoreUnknownKeys = true }
-
-    /** Read frames until one of [type] arrives, or give up. */
-    private suspend fun DefaultClientWebSocketSession.await(
-        type: String,
-        timeoutMillis: Long = 8_000,
-    ): JsonObject? =
-        withTimeoutOrNull(timeoutMillis) {
-            var found: JsonObject? = null
-            while (found == null) {
-                val frame = incoming.receive() as? Frame.Text ?: continue
-                val message = runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull()
-                if (message?.get("type")?.jsonPrimitive?.content == type) found = message
-            }
-            found
-        }
 
     @Test
     fun `only an administrator can switch it, and only with the CSRF token`() =
@@ -171,21 +116,21 @@ class UpdateWaitingApiTest {
 
             wsClient.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${pat.token}") }) {
                 // Sent on arrival after the welcome's UPDATE_WAITING: that one is past.
-                assertNotNull(await("STANDINGS"))
+                await("STANDINGS")
 
                 assertEquals(HttpStatusCode.OK, switch(admin, on = true).status)
-                val switchedOn = assertNotNull(await("UPDATE_WAITING"), "not told it is on")
+                val switchedOn = await("UPDATE_WAITING")
                 assertEquals(true, switchedOn["on"]!!.jsonPrimitive.boolean)
 
                 // A page opened while it waits is told on connect (another
                 // player's, so Pat's page hears only the switch itself).
                 wsClient.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${sam.token}") }) {
-                    val told = assertNotNull(await("UPDATE_WAITING"), "a new page was not told")
+                    val told = await("UPDATE_WAITING")
                     assertEquals(true, told["on"]!!.jsonPrimitive.boolean)
                 }
 
                 assertEquals(HttpStatusCode.OK, switch(admin, on = false).status)
-                val switchedOff = assertNotNull(await("UPDATE_WAITING"), "not told it is off")
+                val switchedOff = await("UPDATE_WAITING")
                 assertEquals(false, switchedOff["on"]!!.jsonPrimitive.boolean)
             }
             assertTrue(state(admin).bodyAsText().contains("\"on\":false"))
@@ -193,7 +138,7 @@ class UpdateWaitingApiTest {
 
     private suspend fun ApplicationTestBuilder.openRoom(session: Session): HttpResponse =
         client.post("/api/rooms") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             header(CSRF_HEADER, session.csrf)
             contentType(ContentType.Application.Json)
             setBody("{}")

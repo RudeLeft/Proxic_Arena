@@ -238,8 +238,7 @@ class LobbyHub(
  * A reload closes the old connection and opens the new one at nearly
  * the same moment, on two coroutines. Unserialised, the old one's
  * "left" could be sent AFTER the new one's "arrived", and everybody
- * else then showed a player who was there as offline (owner report
- * 2026-10-21). Per user, so a slow connection holds up nobody else's.
+ * else then showed a player who was there as offline. Per user, so a slow connection holds up nobody else's.
  */
 class PresenceTurns {
     private val locks = ConcurrentHashMap<UUID, Mutex>()

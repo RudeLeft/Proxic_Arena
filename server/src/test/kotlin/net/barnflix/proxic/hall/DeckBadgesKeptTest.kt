@@ -19,9 +19,6 @@ import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
@@ -45,22 +42,9 @@ class DeckBadgesKeptTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         val fresh = TestPostgres.fresh().also { container = it }
         val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = fresh.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = "build/test-deck-badges",
-                secureCookies = false,
-                databasePasswordValue = fresh.password,
-                databaseUserValue = fresh.username,
-            )
+            fresh.config("build/test-deck-badges")
         database = Database.connect(config)!!.also { it.migrate() }
         val accounts = Accounts(source())
         pat = accounts.createUser("Pat", "a perfectly fine passphrase", Role.PLAYER).userId

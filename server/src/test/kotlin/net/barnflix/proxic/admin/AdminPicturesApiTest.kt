@@ -2,33 +2,23 @@ package net.barnflix.proxic.admin
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
-import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
 import net.barnflix.proxic.cards.CardFixtures
 import net.barnflix.proxic.cards.CardListStore
 import net.barnflix.proxic.cards.CardRow
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -44,32 +34,22 @@ import kotlin.test.assertTrue
  */
 class AdminPicturesApiTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database().use { Accounts(it.dataSource()).createUser("RudeLeft", password, Role.ADMIN) }
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
     private fun config(pictureCopy: Boolean = false) =
-        ServerConfig(
+        container!!.config("build/test-admin-pictures").copy(
             pictureCopy = pictureCopy,
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-admin-pictures",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
@@ -81,41 +61,6 @@ class AdminPicturesApiTest {
         database().use { db ->
             db.dataSource().connection.use { c -> c.createStatement().executeQuery(query).use(read) }
         }
-
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private suspend fun ApplicationTestBuilder.call(
-        session: Session?,
-        method: String,
-        path: String,
-    ): HttpResponse {
-        val build: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
-            session?.let {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=${it.token}; $CSRF_COOKIE=${it.csrf}")
-                header(CSRF_HEADER, it.csrf)
-            }
-        }
-        return if (method == "GET") client.get(path, build) else client.post(path, build)
-    }
 
     /** The Card pictures panel with the copy off (as in tests): off, and Stop says so. */
     @Test
@@ -167,9 +112,7 @@ class AdminPicturesApiTest {
                 )
             val sha = "b".repeat(64)
             database().use { db ->
-                net.barnflix.proxic.cards
-                    .CardListStore(db.dataSource())
-                    .load(1, sequenceOf(row))
+                CardListStore(db.dataSource()).load(1, sequenceOf(row))
                 db.dataSource().connection.use { c ->
                     c.createStatement().use { s ->
                         s.execute(
@@ -186,7 +129,7 @@ class AdminPicturesApiTest {
             val noFollow = createClient { followRedirects = false }
             val picture =
                 noFollow.get("/api/card-pictures/${row.id}?size=full") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${admin.token}; $CSRF_COOKIE=${admin.csrf}")
+                    header(HttpHeaders.Cookie, admin.cookie)
                 }
             assertEquals(HttpStatusCode.Found, picture.status)
             assertEquals("/api/pictures/$sha?size=full", picture.headers[HttpHeaders.Location])

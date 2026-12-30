@@ -1,10 +1,7 @@
 package net.barnflix.proxic.deck.pictures
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
+import net.barnflix.proxic.base.LogLines
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.File
@@ -38,15 +35,11 @@ import kotlin.test.assertTrue
  */
 class WebpPicturesTest {
     private val dir = Files.createTempDirectory("webp").toFile()
-    private val logs = ListAppender<ILoggingEvent>().also { it.start() }
-
-    init {
-        (LoggerFactory.getLogger(ArtStore::class.java) as Logger).addAppender(logs)
-    }
+    private val log = LogLines(ArtStore::class.java)
 
     @AfterTest
     fun tidy() {
-        (LoggerFactory.getLogger(ArtStore::class.java) as Logger).detachAppender(logs)
+        log.close()
         dir.deleteRecursively()
     }
 
@@ -182,10 +175,10 @@ class WebpPicturesTest {
         assertEquals(store.originalPath(sha), store.fileFor(sha, closeUp = false), "the original, at the table too")
         assertTrue(store.needsCopies(store.originalPath(sha)), "the copy is still owed")
         val warned =
-            logs.list.filter {
-                it.formattedMessage.contains("table copy of picture $sha was not made (the encoder fell over)")
+            log.lines.filter {
+                it.contains("table copy of picture $sha was not made (the encoder fell over)")
             }
-        assertEquals(1, warned.size, logs.list.joinToString { it.formattedMessage })
+        assertEquals(1, warned.size, log.lines.joinToString())
         assertTrue(File(dir, "data/art").walkTopDown().none { it.name.endsWith(".part") })
         assertFalse(File(dir, "data/art/display").walkTopDown().any { it.isFile }, "no copy left behind")
     }

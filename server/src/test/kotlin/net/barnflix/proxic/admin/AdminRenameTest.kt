@@ -1,13 +1,7 @@
 package net.barnflix.proxic.admin
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
-import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
-import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -18,86 +12,60 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.await
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * An administrator renames a player (canvas choices A/A): the display name only, the sign-up
+ * An administrator renames a player: the display name only, the sign-up
  * rule, logged, and the player told once -- at once, or next time.
  */
 class AdminRenameTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
-    private lateinit var appender: ListAppender<ILoggingEvent>
-    private val json = Json { ignoreUnknownKeys = true }
+    private val password = TEST_PASSWORD
+    private val log = LogLines()
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database().use { db ->
             val accounts = Accounts(db.dataSource())
             accounts.createUser("RudeLeft", password, Role.ADMIN)
             accounts.createUser("Pat", password, Role.PLAYER)
         }
-        appender = ListAppender<ILoggingEvent>().also { it.start() }
-        (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT").apply {
-            level = Level.INFO
-            addAppender(appender)
-        }
     }
 
     @AfterTest
     fun stop() {
-        (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT").detachAppender(appender)
-        container!!.stop()
+        log.close()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-admin-rename",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-admin-rename")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -113,49 +81,16 @@ class AdminRenameTest {
             }
         }
 
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-
-        fun cookie(name: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.rename(
         session: Session,
         userId: Any,
         name: String,
     ): HttpResponse =
         client.put("/api/admin/accounts/$userId/display-name") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(HttpHeaders.Cookie, session.cookie)
             header(CSRF_HEADER, session.csrf)
             contentType(ContentType.Application.Json)
             setBody("""{"displayName":"$name"}""")
-        }
-
-    private suspend fun DefaultClientWebSocketSession.await(type: String): JsonObject? =
-        withTimeoutOrNull(8_000) {
-            var found: JsonObject? = null
-            while (found == null) {
-                val frame = incoming.receive()
-                if (frame !is Frame.Text) continue
-                val message = runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull()
-                if (message?.get("type")?.jsonPrimitive?.content == type) found = message
-            }
-            found
         }
 
     @Test
@@ -178,7 +113,7 @@ class AdminRenameTest {
             assertEquals("Patty", after.displayName)
             assertEquals(emailOf("Pat"), after.email, "the email they sign in with must never change")
 
-            val events = appender.list.map { it.formattedMessage }.filter { it.startsWith("auth event=") }
+            val events = log.lines.filter { it.startsWith("auth event=") }
             assertTrue(
                 events.any { it.contains("DISPLAY_NAME_CHANGED") && it.contains("by=${emailOf("RudeLeft")}") },
                 "no DISPLAY_NAME_CHANGED by the administrator: $events",
@@ -196,7 +131,7 @@ class AdminRenameTest {
             val patToken = session("Pat").token
 
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$patToken") }) {
-                val told = assertNotNull(await("RENAMED"), "no RENAMED on connect")
+                val told = await("RENAMED")
                 assertEquals("Patty", told["displayName"]!!.jsonPrimitive.content)
             }
             assertNull(pending(pat.userId), "told, so the notice must be gone")
@@ -215,7 +150,7 @@ class AdminRenameTest {
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$patToken") }) {
                 await("PRESENCE")
                 assertEquals(HttpStatusCode.OK, rename(admin, pat.userId, "Patty").status)
-                val told = assertNotNull(await("RENAMED"), "no RENAMED while online")
+                val told = await("RENAMED")
                 assertEquals("Patty", told["displayName"]!!.jsonPrimitive.content)
             }
             assertNull(pending(pat.userId), "told, so the notice must be gone")

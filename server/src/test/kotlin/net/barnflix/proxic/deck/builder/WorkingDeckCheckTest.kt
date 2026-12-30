@@ -22,9 +22,6 @@ import net.barnflix.proxic.deck.check.DeckRules
 import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.UUID
 import javax.sql.DataSource
@@ -57,17 +54,9 @@ class WorkingDeckCheckTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         database = TestPostgres.fresh()
         dataSource =
-            PGSimpleDataSource().apply {
-                setURL(database!!.jdbcUrl)
-                user = database!!.username
-                password = database!!.password
-            }
+            database!!.dataSource()
         Accounts(dataSource).createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
         rude = Accounts(dataSource).findByName("RudeLeft")!!.userId
         CardListStore(dataSource).load(1, CardFixtures.cards.map(CardRow::from).asSequence())

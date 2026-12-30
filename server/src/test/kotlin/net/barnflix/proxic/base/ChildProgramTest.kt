@@ -9,6 +9,8 @@ class ChildProgramTest {
     fun `a program the server starts is given no secret, and still what it needs`() {
         val program = childProgram(listOf("tool", "-x"))
         assertEquals(listOf("tool", "-x"), program.command())
+        // Set by server/build.gradle.kts, so there is always one to leave out.
+        assertEquals("x", System.getenv("PROXIC_TEST_SECRET"))
         assertTrue(program.environment().keys.any { it.equals("PATH", ignoreCase = true) })
         assertTrue(program.environment().keys.none { secret(it) }, program.environment().keys.toString())
     }

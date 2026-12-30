@@ -23,19 +23,16 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -53,15 +50,11 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 class DiscordLobbyTest {
     private var container: FreshDatabase? = null
     private val discord = StandInDiscord()
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val json = Json { ignoreUnknownKeys = true }
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
             database.migrate()
@@ -76,40 +69,12 @@ class DiscordLobbyTest {
     }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-discord",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
+        container!!.config("build/test-discord").copy(
             discord = discord.config(invite = "https://discord.gg/proxic"),
         )
 
-    private class Signed(
-        val session: String,
-        val csrf: String,
-    ) {
-        val cookie get() = "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf"
-    }
-
-    private suspend fun ApplicationTestBuilder.signIn(): Signed {
-        val cookies =
-            client
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
-        return Signed(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.openRoom(
-        who: Signed,
+        who: Session,
         name: String,
     ): Pair<String, Long> {
         val started = System.nanoTime()
@@ -132,7 +97,7 @@ class DiscordLobbyTest {
     }
 
     private suspend fun ApplicationTestBuilder.closeRoom(
-        who: Signed,
+        who: Session,
         roomId: String,
     ): Long {
         val started = System.nanoTime()
@@ -168,7 +133,7 @@ class DiscordLobbyTest {
         testApplication {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
-            val me = signIn()
+            val me = session("RudeLeft")
             client.webSocket("/ws/user", { header(HttpHeaders.Cookie, me.cookie) }) {
                 val ready = voiceWhere { it["available"]!!.jsonPrimitive.boolean }!!
                 assertEquals("https://discord.gg/proxic", ready["inviteUrl"]!!.jsonPrimitive.content)
@@ -247,7 +212,7 @@ class DiscordLobbyTest {
     fun `with Discord not answering, rooms open and close as fast as ever`() =
         testApplication {
             application { module(config()) }
-            val me = signIn()
+            val me = session("RudeLeft")
             // Warm the routes up once, then let Discord stop answering.
             val (first, _) = openRoom(me, "Warm Up")
             closeRoom(me, first)

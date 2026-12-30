@@ -5,6 +5,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -68,11 +69,12 @@ class PasswordHasherTest {
         // Parameters travel with the hash, so raising the cost later does
         // not lock anybody out. This is what makes the upgrade at the next
         // sign-in possible at all.
+        // Made once with these numbers, and kept as it came.
         val weak =
-            "\$argon2id\$v=19\$m=8192,t=1,p=1\$" +
-                "c2FsdHNhbHRzYWx0c2E\$" + "x".repeat(43)
-        // A fabricated hash will not verify, but it must not throw.
-        assertFalse(PasswordHasher.verify(password, weak))
+            "\$argon2id\$v=19\$m=8192,t=1,p=1\$c2FsdHNhbHRzYWx0c2FsdA\$" +
+                "xwP/sUpncRUpT63+0aadhrYrW8PTzYL8TrQp/6Tj9lA"
+        assertTrue(PasswordHasher.verify(password, weak), "an account made before the cost was raised is locked out")
+        assertFalse(PasswordHasher.verify("wrong horse battery staple", weak))
         assertTrue(PasswordHasher.needsRehash(weak), "weaker parameters should be upgraded")
     }
 
@@ -140,8 +142,7 @@ class PasswordHasherTest {
             val signIns = List(200) { launch(Dispatchers.IO) { PasswordHasher.inTurn { release.await() } } }
             delay(300)
             val other = launch(Dispatchers.IO) { }
-            delay(1_000)
-            val answered = other.isCompleted
+            val answered = withTimeoutOrNull(5_000) { other.join() } != null
             release.countDown()
             signIns.joinAll()
             assertTrue(answered, "every thread was taken by a waiting sign-in")

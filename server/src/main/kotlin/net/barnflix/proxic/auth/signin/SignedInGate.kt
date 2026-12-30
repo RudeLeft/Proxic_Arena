@@ -25,7 +25,7 @@ import net.barnflix.proxic.web.respondError
 import net.barnflix.proxic.web.routedPath
 import java.io.File
 
-// Signed in, or the sign-in screen and nothing else — owner 2026-10-24.
+// Signed in, or the sign-in screen and nothing else (the owner's choice).
 //
 // "The only thing people can see if they are not logged in is the login
 // screen." One gate in front of every request, before any route:

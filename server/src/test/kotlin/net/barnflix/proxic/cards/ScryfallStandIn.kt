@@ -27,7 +27,7 @@ class ScryfallStandIn : AutoCloseable {
     /** Where the bulk file is said to be; null: here. */
     @Volatile var downloadUri: String? = null
 
-    /** Today's answer names the file `jsonl_download_uri`; true: the old `download_uri`. */
+    /** Scryfall names the file `jsonl_download_uri`; true: `download_uri`, as it did before. */
     @Volatile var oldKey = false
 
     @Volatile var file: ByteArray = CardFixtures.sliceJsonlGz
@@ -37,7 +37,7 @@ class ScryfallStandIn : AutoCloseable {
 
     @Volatile var catalogs: Map<String, List<String>> = CardFixtures.catalogs
 
-    @Volatile var rulesPage: String = CardFixtures.text("rules-page.html")
+    val rulesPage: String = CardFixtures.text("rules-page.html")
 
     @Volatile var rules: String = CardFixtures.text("rules.txt")
 

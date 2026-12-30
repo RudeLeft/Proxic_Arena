@@ -7,10 +7,7 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.time.Clock
 import java.time.Duration
@@ -38,23 +35,11 @@ class PictureCleanupTest {
 
     @BeforeTest
     fun setUp() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         val c = TestPostgres.fresh().also { container = it }
         db =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = c.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = root.path,
-                        databasePasswordValue = c.password,
-                        databaseUserValue = c.username,
-                    ),
+                    c.config(root.path),
                 )!!
                 .also { it.migrate() }
         val accounts = Accounts(db.dataSource())

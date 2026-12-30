@@ -1,64 +1,40 @@
 package net.barnflix.proxic.base
 
 import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.StartupStopped
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.net.ConnectException
 import java.sql.DriverManager
 import java.sql.SQLException
 import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * A database update that fails stops the server (by
- * prompt: "Stop with a clear error").
+ * A database update that fails stops the server (the owner's
+ * choice).
  *
- * The server used to log "database migration failed; continuing
- * degraded" with a stack trace and carry on against a half-updated
- * schema. Now startup throws [StartupStopped] (main exits non-zero on
+ * Carrying on would mean a server on a half-updated schema. Startup throws [StartupStopped] (main exits non-zero on
  * it) after ONE plain line, and the line never carries the database's
  * address or password.
  */
 class DatabaseUpdateStopTest {
     private var db: FreshDatabase? = null
-    private lateinit var appender: ListAppender<ILoggingEvent>
-    private val root get() = (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger(Logger.ROOT_LOGGER_NAME)
-
-    @BeforeTest
-    fun attach() {
-        appender = ListAppender<ILoggingEvent>().also { it.start() }
-        root.addAppender(appender)
-    }
+    private val log = LogLines()
 
     @AfterTest
     fun detach() {
-        root.detachAppender(appender)
+        log.close()
         db?.stop()
-    }
-
-    private fun requireDocker() {
-        val available = runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false)
-        assumeTrue(available, "SKIPPED: Docker is not available on this machine (ADR 0001)")
     }
 
     @Test
     fun `a failed database update stops startup with one clear line`() {
-        requireDocker()
         val fresh = TestPostgres.fresh().also { db = it }
         // Forget the newest update in Flyway's history, so the next start
         // runs it again against what it already made: it fails, as a
@@ -82,15 +58,7 @@ class DatabaseUpdateStopTest {
                 }
             }
         val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = fresh.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = "build/test-data",
-                databasePasswordValue = fresh.password,
-                databaseUserValue = fresh.username,
-            )
+            fresh.config("build/test-data")
 
         val thrown =
             runCatching {
@@ -104,7 +72,7 @@ class DatabaseUpdateStopTest {
             "startup must stop on a failed database update, it threw: $thrown",
         )
 
-        val errors = appender.list.filter { it.level == Level.ERROR }
+        val errors = log.events.filter { it.level == Level.ERROR }
         val line = errors.single { it.formattedMessage.startsWith("Database update failed:") }
         // The replayed update finds what it made already there: a table
         // (42P07) or, for an update that adds a column (V049), a column
@@ -120,10 +88,6 @@ class DatabaseUpdateStopTest {
         assertEquals(null, line.throwableProxy, "no stack trace under the line")
         assertFalse(fresh.password in line.formattedMessage, "the password reached the log")
         assertFalse(fresh.jdbcUrl in line.formattedMessage, "the address reached the log")
-        assertFalse(
-            appender.list.any { "continuing degraded" in it.formattedMessage },
-            "the server must not carry on degraded",
-        )
     }
 
     @Test

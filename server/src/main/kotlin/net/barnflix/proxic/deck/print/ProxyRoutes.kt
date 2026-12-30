@@ -32,9 +32,9 @@ import net.barnflix.proxic.deck.depot.DeckReprint
 import net.barnflix.proxic.deck.depot.DepotReprint
 import net.barnflix.proxic.deck.depot.Reprint
 import net.barnflix.proxic.deck.depot.ReprintResult
-import net.barnflix.proxic.deck.depot.callerId
 import net.barnflix.proxic.deck.depot.deckIdOrNull
 import net.barnflix.proxic.start.PRINCIPAL_KEY
+import net.barnflix.proxic.start.callerId
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource

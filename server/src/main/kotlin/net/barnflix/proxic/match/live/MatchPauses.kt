@@ -82,8 +82,8 @@ class MatchPauses internal constructor(
      * A match whose game is over (its worker gone): forgotten, nothing more to
      * resume. NOT a match whose worker has not started yet: one paused while
      * launching (a page reloaded during the opening hands) was forgotten here
-     * and never went on, every answer refused for ever (CI run 46054823866:
-     * match.spec's pregame, "The game is running" never came).
+     * and never went on, every answer refused for ever ("The game is
+     * running" never came).
      */
     private val gone: (LiveMatch) -> Boolean = { it.worker.ended() },
 ) {

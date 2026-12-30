@@ -152,7 +152,7 @@ data class DecisionRequest(
      */
     val refused: String? = null,
     /**
-     * Owner 2026-10-22 — what a question that can be backed out of is
+     * The owner's choice: what a question that can be backed out of is
      * about ("name", "kind": spell/ability/trigger/card, and a spell's
      * "from"), so Cancel can say what it undoes. The asking player's own
      * spell; passed through untouched to that seat only.

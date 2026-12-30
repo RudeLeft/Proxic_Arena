@@ -44,9 +44,6 @@ import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
 import net.barnflix.proxic.start.BuildInfo
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.DataInputStream
 import java.io.File
 import java.net.InetSocketAddress
@@ -87,10 +84,6 @@ class EarlyMatchSocketsTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
         val accounts = Accounts(source())
@@ -103,17 +96,7 @@ class EarlyMatchSocketsTest {
         container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-early-sockets",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-early-sockets")
 
     private fun source() = database!!.dataSource()
 

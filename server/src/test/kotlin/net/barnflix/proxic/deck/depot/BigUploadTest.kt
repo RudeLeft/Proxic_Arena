@@ -11,7 +11,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
@@ -19,21 +18,19 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.pack.PackageLimits
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
 import net.barnflix.proxic.web.Limits
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.Random
 import java.util.zip.Deflater
@@ -53,7 +50,7 @@ import kotlin.test.assertTrue
  * (`formFieldLimit`); Ktor 2 had no cap. Our own limits are the route's
  * body limit (150 MiB, `Limits.bodyLimitFor`, every byte counted)
  * and `PackageLimits.MAX_ARCHIVE_BYTES`. Without `formFieldLimit`
- * in `handleImport`, a 105 MiB package is a 500 here (RUN 2026-12-01).
+ * in `handleImport`, a 105 MiB package is a 500 here.
  *
  * No Forge here: the package's deck list is 40 cards, which Arena refuses
  * itself (`DECK_NOT_LEGAL`) after the package has been opened and its deck
@@ -63,15 +60,11 @@ import kotlin.test.assertTrue
  */
 class BigUploadTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val dataRoot = File("build/test-big-upload")
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
             database.migrate()
@@ -88,42 +81,12 @@ class BigUploadTest {
     }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = dataRoot.path,
-            secureCookies = false,
+        container!!.config(dataRoot.path).copy(
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
-    private class Signed(
-        val token: String,
-        val csrf: String,
-    )
-
-    private fun HttpResponse.cookie(name: String): String =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
-    private suspend fun ApplicationTestBuilder.signIn(): Signed {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf("Pat")}","password":"$password"}""")
-            }
-        assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
-        return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
-    }
-
-    private fun HttpRequestBuilder.authed(who: Signed) {
-        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${who.token}; $CSRF_COOKIE=${who.csrf}")
+    private fun HttpRequestBuilder.authed(who: Session) {
+        header(HttpHeaders.Cookie, who.cookie)
         header(CSRF_HEADER, who.csrf)
     }
 
@@ -161,7 +124,7 @@ class BigUploadTest {
     fun `a deck package between 50 and 150 MB reaches the import route whole`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn()
+            val pat = session("Pat")
             // 7 x 15 MiB: over Ktor 3's 50 MiB part cap, under every limit of ours
             // (each picture under PackageLimits.MAX_ENTRY_BYTES, 16 MiB).
             val upload = bigPackage(pictures = 7, pictureBytes = 15 * 1024 * 1024)
@@ -184,7 +147,7 @@ class BigUploadTest {
     fun `a package over 150 MB is still refused in today's words, every byte counted`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn()
+            val pat = session("Pat")
             val limit = Limits.bodyLimitFor("/api/decks/import")
             assertEquals(PackageLimits.MAX_ARCHIVE_BYTES, limit)
             // Chunked (no declared length): only the count can stop it, and it

@@ -20,7 +20,6 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 import io.ktor.server.routing.routing
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -29,11 +28,12 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
@@ -55,10 +55,8 @@ import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
+import net.barnflix.proxic.session
 import net.barnflix.proxic.start.PRINCIPAL_KEY
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -75,14 +73,10 @@ import kotlin.test.assertTrue
  */
 class MatchRoutesTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
@@ -96,43 +90,16 @@ class MatchRoutesTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-match-routes",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-match-routes")
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private data class Creds(
-        val session: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Creds {
-        val cookies =
-            client
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
-
-        return Creds(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private fun io.ktor.client.request.HttpRequestBuilder.signedBy(creds: Creds) {
-        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${creds.session}; $CSRF_COOKIE=${creds.csrf}")
+    private fun io.ktor.client.request.HttpRequestBuilder.signedBy(creds: Session) {
+        header(HttpHeaders.Cookie, creds.cookie)
         header(CSRF_HEADER, creds.csrf)
     }
 
@@ -272,7 +239,7 @@ class MatchRoutesTest {
     fun `there are no stop settings to read or save`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
 
             val read = client.get("/api/matches/stops") { signedBy(host) }
             assertTrue(!read.status.isSuccess(), "GET stops answered ${read.status}")
@@ -290,11 +257,11 @@ class MatchRoutesTest {
     fun `launching without the CSRF header is refused`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
 
             val response =
                 client.post("/api/matches") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${host.session}")
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${host.token}")
                     contentType(ContentType.Application.Json)
                     setBody("""{"setupId":"${UUID.randomUUID()}"}""")
                 }
@@ -308,7 +275,7 @@ class MatchRoutesTest {
     fun `the host launches a prepared setup`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val setupId = preparedSetup()
 
             val response =
@@ -375,7 +342,7 @@ class MatchRoutesTest {
     fun `a non-host cannot launch`() =
         testApplication {
             application { module(config()) }
-            val guest = signIn("Pat")
+            val guest = session("Pat")
             val setupId = preparedSetup()
 
             val response =
@@ -400,7 +367,7 @@ class MatchRoutesTest {
     fun `extra fields in the launch body are ignored`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val setupId = preparedSetup()
             val stranger = userId("Sam")
 
@@ -444,7 +411,7 @@ class MatchRoutesTest {
     fun `a setup rewritten to Two-Headed Giant cannot be launched`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val setupId = preparedSetup()
             tamper("match_setup", "setup_id", setupId, "TWO_HEADED_GIANT")
 
@@ -465,7 +432,7 @@ class MatchRoutesTest {
     fun `a setup rewritten to an unsupported preset cannot be launched`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val setupId = preparedSetup()
             tamper("match_setup", "setup_id", setupId, "COMMANDER")
 
@@ -488,7 +455,7 @@ class MatchRoutesTest {
     fun `a room rewritten to Two-Headed Giant cannot be prepared`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val roomId = readyRoom()
             tamper("room", "room_id", roomId.toString(), "TWO_HEADED_GIANT")
 
@@ -522,7 +489,7 @@ class MatchRoutesTest {
     fun `current match is null when there is no match`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
 
             val before = client.get("/api/matches/current") { signedBy(host) }
             assertEquals(
@@ -536,8 +503,8 @@ class MatchRoutesTest {
     fun `a non-participant cannot read a match`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val stranger = signIn("Sam")
+            val host = session("RudeLeft")
+            val stranger = session("Sam")
             val setupId = preparedSetup()
 
             val launched =
@@ -572,7 +539,7 @@ class MatchRoutesTest {
     fun `a player sees their own deck name and not their opponent's`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val setupId = preparedSetup()
 
             val launched =
@@ -588,7 +555,7 @@ class MatchRoutesTest {
                     .jsonObject["matchId"]!!
                     .jsonPrimitive.content
 
-            val guest = signIn("Pat")
+            val guest = session("Pat")
             // By id rather than `current`: see the note above about
             // racing the async FAILED_STARTUP on a worker-less
             // server. This route does not filter on status.
@@ -613,7 +580,7 @@ class MatchRoutesTest {
     fun `the Hall of Champions answers a signed-in player`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
 
             val response = client.get("/api/hall") { signedBy(host) }
             assertEquals(HttpStatusCode.OK, response.status)
@@ -627,7 +594,7 @@ class MatchRoutesTest {
     fun `a malformed setup id is a bad request`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
 
             val response =
                 client.post("/api/matches") {
@@ -652,7 +619,7 @@ class MatchRoutesTest {
     fun `a test deal is refused with the switch off`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
 
             val refused =
                 client.post("/api/matches/test-deal") {
@@ -676,11 +643,11 @@ class MatchRoutesTest {
     fun `a test deal is queued with the switch on, by a player of that match`() =
         testApplication {
             application { module(config().copy(testDeals = true)) }
-            val host = signIn("RudeLeft")
-            val stranger = signIn("Sam")
+            val host = session("RudeLeft")
+            val stranger = session("Sam")
 
             suspend fun post(
-                creds: Creds,
+                creds: Session,
                 body: String,
             ) = client.post("/api/matches/test-deal") {
                 signedBy(creds)

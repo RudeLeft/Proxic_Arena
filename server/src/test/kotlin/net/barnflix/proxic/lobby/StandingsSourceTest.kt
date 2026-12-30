@@ -24,9 +24,6 @@ import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -50,25 +47,12 @@ class StandingsSourceTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-standings",
-                        secureCookies = false,
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-standings"),
                 )!!
                 .also { it.migrate() }
         val accounts = Accounts(source())
@@ -80,7 +64,7 @@ class StandingsSourceTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
     private fun source() = database!!.dataSource()

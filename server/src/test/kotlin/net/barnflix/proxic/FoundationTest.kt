@@ -78,7 +78,6 @@ class FoundationTest {
             val body = client.get("/api/version").bodyAsText()
             val v = json.decodeFromString(VersionInfo.serializer(), body)
             assertEquals(1, v.protocolVersion)
-            // Forge-2.0.16 (was forge-2.0.15, 4ec5f1a2).
             assertEquals("forge-2.0.16", v.forgeRelease)
             assertEquals("583714b8bfbd9cb04f8bc39ad95861190caf7691", v.forgeCommit)
             assertTrue(v.javaVersion.isNotBlank())
@@ -91,9 +90,12 @@ class FoundationTest {
             application {
                 module(ServerConfig("0.0.0.0", 0, "postgres://user:hunter2@db/x", null, "build/test-data"))
             }
-            val body = client.get("/api/system/status").bodyAsText()
+            val response = client.get("/api/system/status")
+            val body = response.bodyAsText()
+            assertEquals(HttpStatusCode.OK, response.status, body)
             assertTrue("hunter2" !in body, "status leaked a credential: $body")
             assertTrue("postgres://" !in body, "status leaked a connection string: $body")
+            assertTrue("test-data" !in body, "status leaked a path: $body")
         }
 
     /** One error shape, and no stack traces. */

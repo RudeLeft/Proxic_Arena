@@ -1,11 +1,7 @@
 package net.barnflix.proxic.auth.accounts
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.auth.signin.Sessions
-import org.slf4j.LoggerFactory
+import net.barnflix.proxic.base.LogLines
 import java.io.PrintWriter
 import java.net.ConnectException
 import java.sql.Connection
@@ -67,20 +63,15 @@ class AdminToolDatabaseDownTest {
         assertTrue('\n' !in result.message)
     }
 
-    /** Owner 2026-11-29: the log line is the kind, SQL state and root cause class, never the message. */
+    /** The log line is the kind, SQL state and root cause class, never the message. */
     @Test
     fun `the log line names the failure without the driver's message`() {
-        val appender = ListAppender<ILoggingEvent>().also { it.start() }
-        val logger = (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger(AdminTool::class.java)
-        logger.level = Level.INFO
-        logger.addAppender(appender)
-        try {
-            val sessions = Sessions(Down)
-            AdminTool(Accounts(Down, sessions), sessions, Down).runSafely(listOf("list"))
-        } finally {
-            logger.detachAppender(appender)
-        }
-        val line = appender.list.single { it.formattedMessage.startsWith("arena-admin:") }.formattedMessage
+        val line =
+            LogLines(AdminTool::class.java).use { log ->
+                val sessions = Sessions(Down)
+                AdminTool(Accounts(Down, sessions), sessions, Down).runSafely(listOf("list"))
+                log.lines.single { it.startsWith("arena-admin:") }
+            }
         assertEquals(
             "arena-admin: database unreachable: " +
                 "SQLTransientConnectionException (SQL state 08001; caused by ConnectException)",

@@ -3,26 +3,22 @@ package net.barnflix.proxic.hall
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.lobby.standingsMessage
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 import java.time.Instant
 import kotlin.test.Test
@@ -41,7 +37,7 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
  */
 @EnabledIfSystemProperty(named = "proxic.measure.hall", matches = "[0-9,]+")
 class HallMeasure {
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @Test
     fun `the Hall and the lobby's join, timed against the number of finished games`() {
@@ -57,16 +53,7 @@ class HallMeasure {
         val container = TestPostgres.fresh()
         try {
             val config =
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-hall-measure",
-                    secureCookies = false,
-                    databasePasswordValue = container.password,
-                    databaseUserValue = container.username,
-                )
+                container.config("build/test-hall-measure")
             Database.connect(config)!!.use { database ->
                 database.migrate()
                 val source = database.dataSource()
@@ -109,16 +96,7 @@ class HallMeasure {
                 testApplication {
                     application { module(config) }
                     val client = createClient { install(ClientWebSockets) }
-                    val token =
-                        client
-                            .post("/api/auth/login") {
-                                contentType(ContentType.Application.Json)
-                                setBody("""{"email":"${emailOf("Seat1")}","password":"$password"}""")
-                            }.headers
-                            .getAll(HttpHeaders.SetCookie)!!
-                            .first { it.startsWith("$SESSION_COOKIE=") }
-                            .substringAfter("=")
-                            .substringBefore(";")
+                    val token = session("Seat1").token
                     val hallTimes = mutableListOf<Double>()
                     repeat(WARM + REPEAT) { round ->
                         val began = System.nanoTime()

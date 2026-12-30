@@ -12,16 +12,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.signInBody
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -30,35 +28,20 @@ import kotlin.test.assertEquals
 /** Guessing a password: every guess counts, however it is sent, and an endless email fills nothing. */
 class GuessingTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-guessing",
-            // The test engine is not HTTPS, so a Secure cookie would be
-            // dropped and every test here would fail for the wrong
-            // reason. Production keeps it on.
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-guessing")
 
     private fun seedUser() =
         Database.connect(config())!!.use { database ->
@@ -71,7 +54,7 @@ class GuessingTest {
             .post("/api/auth/login") {
                 saidToBeFrom?.let { header("X-Forwarded-For", it) }
                 contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf("RudeLeft")}","password":"not the password at all"}""")
+                setBody(signInBody("RudeLeft", "not the password at all"))
             }.status
 
     @Test

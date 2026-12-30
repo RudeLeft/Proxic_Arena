@@ -26,7 +26,7 @@ import kotlin.test.assertIs
  * [PackageImportWordsTest]; these need neither.
  */
 class DeckImportWordsTest {
-    private val root = File("build/test-words-0114").apply { mkdirs() }
+    private val root = File("build/test-import-words").apply { mkdirs() }
 
     private fun tmp(name: String): File = File(root, name).apply { parentFile.mkdirs() }
 
@@ -128,7 +128,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `too few cards, with a big count in digits`() {
+    fun `too few cards`() {
         val violation = OpenFormat.validate(ParsedDeck(null, listOf(entry(52, "Mountain", 1)))).single()
         assertEquals("DECK_TOO_SMALL", violation.code)
         assertEquals("Open Format requires at least 60 cards. This deck has 52.", violation.detail)
@@ -154,7 +154,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `an Attraction deck counts in words`() {
+    fun `an Attraction deck`() {
         val deck = ParsedDeck(null, listOf(entry(60, "Mountain", 1), entry(1, "Balloon Stand", 2)))
         val detail = OpenFormat.validate(deck, mapOf("Balloon Stand" to "ATTRACTIONS")).single().detail
         assertEquals("An Attraction deck needs at least 10 Attractions, or none. This deck has one.", detail)
@@ -237,7 +237,6 @@ class DeckImportWordsTest {
     fun `not a picture, named by its card`() {
         val result = refused(tmp("script.webp").apply { writeText("<script>") }, "real_cards/Lightning Bolt [M10].webp")
         assertEquals("NOT_A_PICTURE", result.code)
-        // WebP only ("... is not a PNG, JPEG or WebP file." before).
         assertEquals("The picture for Lightning Bolt is not a WebP file.", result.detail)
     }
 

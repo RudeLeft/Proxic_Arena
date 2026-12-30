@@ -9,7 +9,7 @@ import javax.sql.DataSource
 /**
  * A database that fails at one save: any statement whose SQL
  * holds [at] throws instead of running. Not a `SQLException`, on purpose:
- * the copies this spec replaced undid their work on that kind only.
+ * work must be undone whatever is thrown, not on that kind only.
  * With [then], that runs before each such statement instead.
  */
 class FailingDataSource(

@@ -1,9 +1,5 @@
 package net.barnflix.proxic.discord
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
@@ -29,20 +25,17 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -62,9 +55,9 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 class DiscordSettingsApiTest {
     private var container: FreshDatabase? = null
     private val discord = StandInDiscord()
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val json = Json { ignoreUnknownKeys = true }
-    private lateinit var appender: ListAppender<ILoggingEvent>
+    private val log = LogLines()
 
     /** Test keys only: what the stand-in lets in, and one it refuses. */
     private val keyOne = "test-only-bot-key-ONE.abc123"
@@ -76,10 +69,6 @@ class DiscordSettingsApiTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config(discord.unset()))!!.use { database ->
             database.migrate()
@@ -87,58 +76,23 @@ class DiscordSettingsApiTest {
             accounts.createUser("RudeLeft", password, Role.ADMIN)
             accounts.createUser("Pat", password, Role.PLAYER)
         }
-        appender = ListAppender<ILoggingEvent>().also { it.start() }
-        (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT").apply {
-            level = Level.INFO
-            addAppender(appender)
-        }
     }
 
     @AfterTest
     fun stop() {
-        if (::appender.isInitialized) {
-            (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger("ROOT").detachAppender(appender)
-        }
+        log.close()
         discord.close()
         container?.stop()
     }
 
     private fun config(settingsFile: DiscordConfig) =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-discord-settings",
-            secureCookies = false,
+        container!!.config("build/test-discord-settings").copy(
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
             discord = settingsFile,
         )
 
-    private class Signed(
-        val session: String,
-        val csrf: String,
-    ) {
-        val cookie get() = "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf"
-    }
-
-    private suspend fun ApplicationTestBuilder.signIn(name: String): Signed {
-        val cookies =
-            client
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(n: String) = cookies.first { it.startsWith("$n=") }.substringAfter("=").substringBefore(";")
-        return Signed(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.call(
-        who: Signed,
+        who: Session,
         method: HttpMethod,
         body: String? = null,
         csrf: Boolean = true,
@@ -155,7 +109,7 @@ class DiscordSettingsApiTest {
             }.also { answers += it.bodyAsText() }
 
     private suspend fun ApplicationTestBuilder.save(
-        who: Signed,
+        who: Session,
         key: String?,
         serverId: String,
         invite: String = "",
@@ -175,7 +129,7 @@ class DiscordSettingsApiTest {
             .jsonPrimitive.content
 
     private suspend fun ApplicationTestBuilder.stateBecomes(
-        admin: Signed,
+        admin: Session,
         state: String,
     ): JsonObject {
         val until = System.nanoTime() + 10_000_000_000
@@ -257,7 +211,7 @@ class DiscordSettingsApiTest {
         testApplication {
             application { module(config(discord.unset())) }
             val client = createClient { install(ClientWebSockets) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
             discord.acceptKey = keyOne
 
             val before = call(admin, HttpMethod.Get).read()
@@ -331,9 +285,9 @@ class DiscordSettingsApiTest {
             for (key in listOf(keyOne, keyTwo)) {
                 assertTrue(answers.none { it.contains(key) }, "an answer carried the key")
                 assertTrue(actionRows().none { it.contains(key) }, "an action row carried the key")
-                assertTrue(appender.list.none { it.formattedMessage.contains(key) }, "the log carried the key")
+                assertTrue(log.events.none { it.formattedMessage.contains(key) }, "the log carried the key")
                 assertTrue(
-                    appender.list.none { e -> e.throwableProxy?.message?.contains(key) == true },
+                    log.events.none { e -> e.throwableProxy?.message?.contains(key) == true },
                     "a logged error carried the key",
                 )
             }
@@ -353,8 +307,8 @@ class DiscordSettingsApiTest {
     fun `wrong settings are refused in plain words, and only an administrator may see or change them`() =
         testApplication {
             application { module(config(discord.unset())) }
-            val admin = signIn("RudeLeft")
-            val player = signIn("Pat")
+            val admin = session("RudeLeft")
+            val player = session("Pat")
 
             for (method in listOf(HttpMethod.Get, HttpMethod.Put, HttpMethod.Delete)) {
                 val refused = call(player, method, """{"key":"$keyOne","serverId":"${discord.guildId}"}""")
@@ -400,7 +354,7 @@ class DiscordSettingsApiTest {
         // A settings file with the stand-in's key and server ID.
         testApplication {
             application { module(config(discord.config())) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
             val view = stateBecomes(admin, "CONNECTED")
             assertEquals("SERVER", view["source"]!!.jsonPrimitive.content)
             assertTrue(view["keySaved"]!!.jsonPrimitive.boolean, "the settings file's key counts as saved")
@@ -416,7 +370,7 @@ class DiscordSettingsApiTest {
         val callsBefore = discord.calls.size
         testApplication {
             application { module(config(discord.config())) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
             val view = call(admin, HttpMethod.Get).read()
             assertEquals("NOT_SET_UP", view.state())
             assertEquals("NONE", view["source"]!!.jsonPrimitive.content)
@@ -429,7 +383,7 @@ class DiscordSettingsApiTest {
     fun `a Save and Turn off answer at once while Discord hangs`() =
         testApplication {
             application { module(config(discord.unset())) }
-            val admin = signIn("RudeLeft")
+            val admin = session("RudeLeft")
             assertEquals(HttpStatusCode.OK, save(admin, keyOne, discord.guildId).status)
             stateBecomes(admin, "CONNECTED")
             discord.hangMillis = 30_000

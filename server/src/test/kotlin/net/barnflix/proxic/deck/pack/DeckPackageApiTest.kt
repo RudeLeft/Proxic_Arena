@@ -13,18 +13,18 @@ import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.depot.DeckDetail
 import net.barnflix.proxic.deck.depot.ImportAcceptedResponse
@@ -32,11 +32,9 @@ import net.barnflix.proxic.deck.depot.ImportRejectedResponse
 import net.barnflix.proxic.deck.pictures.CwebpEncoder
 import net.barnflix.proxic.deck.pictures.DwebpDecoder
 import net.barnflix.proxic.deck.pictures.TestWebp
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -64,7 +62,7 @@ import kotlin.test.assertTrue
 class DeckPackageApiTest {
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
     private val resRoot = File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val json = Json { ignoreUnknownKeys = true }
 
     private var container: FreshDatabase? = null
@@ -72,10 +70,6 @@ class DeckPackageApiTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
         container = TestPostgres.fresh()
@@ -95,17 +89,10 @@ class DeckPackageApiTest {
     }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
+        container!!.config(dataRoot.path).copy(
             forgeWorkerJar = workerJar.path,
-            dataRoot = dataRoot.path,
             forgeResRoot = resRoot.path,
-            secureCookies = false,
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
     // --- a legal package, taken apart so a test can change one piece ---
@@ -159,36 +146,13 @@ class DeckPackageApiTest {
 
     // --- signing in and sending, as a browser does ---
 
-    private class Signed(
-        val token: String,
-        val csrf: String,
-    ) {
-        val cookies get() = "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf"
-    }
-
-    private fun HttpResponse.cookie(name: String): String =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Signed {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-        return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.send(
-        who: Signed,
+        who: Session,
         packageBytes: ByteArray,
         name: String? = null,
     ): HttpResponse =
         client.post("/api/decks/import") {
-            header(HttpHeaders.Cookie, who.cookies)
+            header(HttpHeaders.Cookie, who.cookie)
             header(CSRF_HEADER, who.csrf)
             setBody(
                 MultiPartFormDataContent(
@@ -208,15 +172,15 @@ class DeckPackageApiTest {
         }
 
     /** The names in [who]'s Deck Depot. */
-    private suspend fun ApplicationTestBuilder.names(who: Signed): String =
-        client.get("/api/decks") { header(HttpHeaders.Cookie, who.cookies) }.bodyAsText()
+    private suspend fun ApplicationTestBuilder.names(who: Session): String =
+        client.get("/api/decks") { header(HttpHeaders.Cookie, who.cookie) }.bodyAsText()
 
     /** A send lands in the sender's Deck Depot; a taken name or the same package is refused. */
     @Test
     fun `a sent deck lands in the Deck Depot, and a taken name asks for another`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
 
             val sent = send(pat, packageBytes)
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
@@ -244,8 +208,8 @@ class DeckPackageApiTest {
     fun `a picture already in your decks is not sent again, and another player's is not yours`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
-            val sam = signIn("Sam")
+            val pat = session("Pat")
+            val sam = session("Sam")
 
             assertEquals(HttpStatusCode.Created, send(pat, packageBytes).status)
 
@@ -273,7 +237,7 @@ class DeckPackageApiTest {
     fun `a token card travels as a picture and shows on the deck's page`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             val apeBytes = picture(0x4f7a3a)
             val withApe =
                 withDeckText(deckText.value.decodeToString().trimEnd() + "\n\n// Tokens\n1 Ape [TMH1:2]\n") +
@@ -289,14 +253,14 @@ class DeckPackageApiTest {
                 json.decodeFromString(
                     DeckDetail.serializer(),
                     client
-                        .get("/api/decks/${accepted.deckId}") { header(HttpHeaders.Cookie, pat.cookies) }
+                        .get("/api/decks/${accepted.deckId}") { header(HttpHeaders.Cookie, pat.cookie) }
                         .bodyAsText(),
                 )
             val ape = detail.tokens.single()
             assertEquals("Ape", ape.name)
             assertEquals(sha256(apeBytes), ape.artUrl?.substringAfterLast('/'))
             assertTrue(detail.entries.none { it.cardName == "Ape" })
-            val picture = client.get(assertNotNull(ape.artUrl)) { header(HttpHeaders.Cookie, pat.cookies) }
+            val picture = client.get(assertNotNull(ape.artUrl)) { header(HttpHeaders.Cookie, pat.cookie) }
             assertEquals(HttpStatusCode.OK, picture.status, "a deck's token picture is its picture too")
         }
 
@@ -315,7 +279,7 @@ class DeckPackageApiTest {
     fun `a 100-card deck of pictures and art crops is accepted, and 101 cards are not`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             val crop = TestWebp.solid(96, 72, 0x335577)
             val entries =
                 mapOf(
@@ -364,27 +328,27 @@ class DeckPackageApiTest {
     fun `a picture has one address, for signed-in players only`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
-            val sam = signIn("Sam")
+            val pat = session("Pat")
+            val sam = session("Sam")
             val sent = send(pat, packageBytes)
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
-            val page = client.get("/api/decks/${accepted.deckId}") { header(HttpHeaders.Cookie, pat.cookies) }
+            val page = client.get("/api/decks/${accepted.deckId}") { header(HttpHeaders.Cookie, pat.cookie) }
             val detail = json.decodeFromString(DeckDetail.serializer(), page.bodyAsText())
             val address = assertNotNull(detail.entries.first { it.artUrl != null }.artUrl)
             val sha = images.values.map(::sha256).single { address.endsWith(it) }
             assertEquals("/api/pictures/$sha", address)
 
             // Sam was never shown Pat's deck, and may still load the picture by its address.
-            val loaded = client.get(address) { header(HttpHeaders.Cookie, sam.cookies) }
+            val loaded = client.get(address) { header(HttpHeaders.Cookie, sam.cookie) }
             assertEquals(HttpStatusCode.OK, loaded.status)
             assertEquals("private, max-age=31536000, immutable", loaded.headers[HttpHeaders.CacheControl])
-            val closeUp = client.get("$address?size=full") { header(HttpHeaders.Cookie, sam.cookies) }
+            val closeUp = client.get("$address?size=full") { header(HttpHeaders.Cookie, sam.cookie) }
             assertEquals(HttpStatusCode.OK, closeUp.status)
 
             assertEquals(HttpStatusCode.Unauthorized, client.get(address).status, "nobody signed in (D2)")
-            val unknown = client.get("/api/pictures/${"0".repeat(64)}") { header(HttpHeaders.Cookie, sam.cookies) }
+            val unknown = client.get("/api/pictures/${"0".repeat(64)}") { header(HttpHeaders.Cookie, sam.cookie) }
             assertEquals(HttpStatusCode.NotFound, unknown.status)
-            val bad = client.get("/api/pictures/..%2F..%2Fsecret") { header(HttpHeaders.Cookie, sam.cookies) }
+            val bad = client.get("/api/pictures/..%2F..%2Fsecret") { header(HttpHeaders.Cookie, sam.cookie) }
             assertEquals(HttpStatusCode.NotFound, bad.status)
         }
 
@@ -398,7 +362,7 @@ class DeckPackageApiTest {
     fun `each printing of a card wears its own picture`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             val name = picture(0x8a3b2a)
             val sixty = picture(0x2a8a3b)
             val sixtyTwo = picture(0x3b2a8a)
@@ -436,7 +400,10 @@ class DeckPackageApiTest {
                 "Forge's check ran: each printing resolved (import answer: ${sent.bodyAsText()})",
             )
             assertEquals(0, accepted.entriesWithoutArt, "every line has a picture: ${sent.bodyAsText()}")
-            val page = client.get("/api/decks/${accepted.deckId}") { header(HttpHeaders.Cookie, signIn("Pat").cookies) }
+            val page =
+                client.get(
+                    "/api/decks/${accepted.deckId}",
+                ) { header(HttpHeaders.Cookie, session("Pat").cookie) }
             assertEquals(HttpStatusCode.OK, page.status, "the deck's page: ${page.bodyAsText()}")
             val detail = json.decodeFromString(DeckDetail.serializer(), page.bodyAsText())
             val worn = detail.entries.associate { it.collectorNumber to it.artUrl?.substringAfterLast('/') }
@@ -493,7 +460,7 @@ class DeckPackageApiTest {
                 "SKIPPED: cwebp and dwebp are not installed here (CI's server-tests job installs them)",
             )
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             val art = BufferedImage(626, 457, BufferedImage.TYPE_INT_RGB)
             for (x in 0 until 626) for (y in 0 until 457) art.setRGB(x, y, (x * 7 + y * 13) and 0xffffff)
             val cropFile = File.createTempFile("crop", ".webp")
@@ -512,7 +479,7 @@ class DeckPackageApiTest {
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
 
             val signedIn: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
-                header(HttpHeaders.Cookie, pat.cookies)
+                header(HttpHeaders.Cookie, pat.cookie)
             }
             val answer = client.get("/api/pictures/${sha256(crop)}?size=full", signedIn)
             assertEquals(HttpStatusCode.OK, answer.status)
@@ -534,7 +501,7 @@ class DeckPackageApiTest {
     fun `a deck with PNG or JPEG pictures is refused whole with one sentence`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn("Pat")
+            val pat = session("Pat")
             val list = "Old.txt" to "56 Mountain\n4 Lightning Bolt\n".toByteArray()
             val older =
                 mapOf(

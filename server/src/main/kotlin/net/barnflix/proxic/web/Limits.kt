@@ -93,7 +93,7 @@ object Limits {
             "/api/decks/import" to 150L * 1024 * 1024,
             // The owner's choice: a problem report:
             // its screen picture (now a JPEG) and its log, with room to spare;
-            // 32 MiB since 2026-12-06 (a picture of up to 10 MB).
+            // 32 MiB (a picture of up to 10 MB).
             "/api/reports" to REPORT_BODY_BYTES,
         )
 

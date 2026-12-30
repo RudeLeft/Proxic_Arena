@@ -25,8 +25,7 @@ import kotlin.test.assertTrue
  * ([frontNameOf]), and then every
  * card through the MATCH-time lookup ([MatchArt]) — because a card
  * that has art in the Deck Depot and none on the battlefield is the
- * failure a player actually sees. Two-faced cards had exactly that
- * until 2026-10-20.
+ * failure a player actually sees. Two-faced cards once had exactly that.
  *
  * Local only: the images are Wizards artwork and never committed
  * (AGENTS GIT-001). Declared in ci/tests/expected-skips.txt.

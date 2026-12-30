@@ -14,9 +14,6 @@ import net.barnflix.proxic.match.launch.LaunchResult
 import net.barnflix.proxic.match.launch.MatchLauncher
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.worker.GameOutcome
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -37,23 +34,11 @@ class RoomPurgeTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-room-purge",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-room-purge"),
                 )!!
                 .also { it.migrate() }
         val accounts = Accounts(source())

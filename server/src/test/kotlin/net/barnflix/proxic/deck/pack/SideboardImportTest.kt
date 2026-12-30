@@ -11,9 +11,7 @@ import net.barnflix.proxic.deck.check.SIDEBOARD_LEFT_OUT
 import net.barnflix.proxic.deck.pictures.TestWebp
 import net.barnflix.proxic.deck.pictures.dwebpHere
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -47,24 +45,14 @@ class SideboardImportTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot != null, "SKIPPED: no Forge resource checkout")
         container = TestPostgres.fresh()
         dataRoot = File("build/test-sideboard-${System.currentTimeMillis()}")
         val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
+            container!!.config(dataRoot.path).copy(
                 forgeWorkerJar = workerJar.path,
-                dataRoot = dataRoot.path,
                 forgeResRoot = resRoot!!.path,
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         database = Database.connect(config)!!.also { it.migrate() }
         importer = DeckImporter(config, database!!.dataSource(), CardResolver(config))

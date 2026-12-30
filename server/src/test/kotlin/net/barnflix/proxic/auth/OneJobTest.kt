@@ -18,9 +18,6 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -44,23 +41,11 @@ class OneJobTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-one-job",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-one-job"),
                 )!!
                 .also { it.migrate() }
         pat = accounts().createUser("Pat", old, Role.PLAYER)

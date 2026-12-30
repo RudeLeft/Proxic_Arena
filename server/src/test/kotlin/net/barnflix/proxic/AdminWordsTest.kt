@@ -14,8 +14,9 @@ import kotlin.test.assertTrue
  * The admin and owner-only sentences the server
  * writes that need no database.
  * The routes' sentences are in `admin/AdminWordsRoutesTest`; the
- * command line's in `auth/AdminToolTest`; the reset and email-settings
- * refusals in `auth/PasswordResetTest` and `auth/MailSettingsTest`.
+ * command line's in `auth/accounts/AdminToolTest`; the reset and
+ * email-settings refusals in `auth/links/PasswordResetTest` and
+ * `auth/mail/MailSettingsTest`.
  */
 class AdminWordsTest {
     @Test

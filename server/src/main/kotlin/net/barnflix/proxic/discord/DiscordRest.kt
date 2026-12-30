@@ -18,8 +18,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 
 // The few Discord API calls the tables need, over the JDK's own
-// HTTP client (no library). Checked against Discord's documentation on
-// 2026-12-05 (the spec's As built lists the pages):
+// HTTP client (no library). Checked against Discord's documentation:
 //
 // - GET    /guilds/{guild}/channels          the server's channels (VIEW_CHANNEL)
 // - POST   /guilds/{guild}/channels          a voice channel or category (MANAGE_CHANNELS)

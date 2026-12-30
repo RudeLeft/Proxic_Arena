@@ -3,9 +3,6 @@ package net.barnflix.proxic.base
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.start.HealthChecks
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.sql.SQLException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -28,20 +25,8 @@ import kotlin.test.assertTrue
 class DatabaseTest {
     private var container: FreshDatabase? = null
 
-    private fun requireDocker() {
-        val probe = runCatching { DockerClientFactory.instance().isDockerAvailable }
-        // The REASON matters. A silent false here is how a skip
-        // becomes permanent: nobody ever learns why Docker was not
-        // found, and the tests quietly never run again.
-        probe.exceptionOrNull()?.let { println("DOCKER PROBE FAILED: $it") }
-        val available = probe.getOrDefault(false)
-        if (!available) println("DOCKER PROBE: isDockerAvailable=false DOCKER_HOST=" + System.getenv("DOCKER_HOST"))
-        assumeTrue(available, "SKIPPED: Docker is not available on this machine (ADR 0001)")
-    }
-
     @BeforeTest
     fun start() {
-        requireDocker()
         // TestPostgres pins the image by digest, not `latest`.
         container =
             TestPostgres.fresh(migrated = false)
@@ -52,16 +37,7 @@ class DatabaseTest {
         container?.stop()
     }
 
-    private fun configFor(c: FreshDatabase) =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = c.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-data",
-            databasePasswordValue = c.password,
-            databaseUserValue = c.username,
-        )
+    private fun configFor(c: FreshDatabase) = c.config("build/test-data")
 
     /** What the server may do once it has started, asked of the database itself. */
     @Test
@@ -133,7 +109,7 @@ class DatabaseTest {
         val db = Database.connect(configFor(c))!!
         db.use {
             // Every migration in the repository applies. The count
-            // grows with each phase, so this asserts "more than
+            // grows with every change to the schema, so this asserts "more than
             // none" rather than a number that needs editing every
             // time; the IDEMPOTENCY assertion below is the point.
             assertTrue(it.migrate() >= 1, "migrations should apply on a clean database")
@@ -175,7 +151,7 @@ class DatabaseTest {
      * instead of deleted.
      */
     @Test
-    fun `migrations create exactly the tables their phases defined`() {
+    fun `migrations create exactly these tables`() {
         val c = container!!
         Database.connect(configFor(c))!!.use { db ->
             db.migrate()

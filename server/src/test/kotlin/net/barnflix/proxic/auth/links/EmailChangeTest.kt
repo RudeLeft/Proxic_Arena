@@ -27,9 +27,6 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -73,10 +70,6 @@ class EmailChangeTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
             database.migrate()
@@ -87,21 +80,16 @@ class EmailChangeTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-email-change",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-email-change")
 
-    private fun <T> withDesk(block: (ResetDesk, Accounts, EmailAddresses) -> T): T =
+    /** A test's whole body: it answers nothing, because JUnit passes over a test that returns a value. */
+    private fun withDesk(block: (ResetDesk, Accounts, EmailAddresses) -> Unit) = fromDesk(block)
+
+    private fun <T> fromDesk(block: (ResetDesk, Accounts, EmailAddresses) -> T): T =
         Database.connect(config())!!.use { database ->
             val source = database.dataSource()
             val sessions = Sessions(source)
@@ -131,7 +119,7 @@ class EmailChangeTest {
     fun `the new address gets a link, nothing changes until it is clicked, and then it is the sign-in`() =
         testApplication {
             val code =
-                withDesk { desk, accounts, addresses ->
+                fromDesk { desk, accounts, addresses ->
                     val pat = accounts.findByName("Pat")!!
                     assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "pat.new@example.com"))
                     assertEquals("pat.new@example.com", outbox.last().to, "the link goes to the NEW address")
@@ -258,7 +246,7 @@ class EmailChangeTest {
         testApplication {
             application { module(config()) }
             val (pat, owner) =
-                withDesk { desk, accounts, _ ->
+                fromDesk { desk, accounts, _ ->
                     now = Instant.now()
                     assertIs<EmailChangeSend.Sent>(
                         desk.requestEmailChange(accounts.findByName("Pat")!!, "pat.waiting@example.com"),

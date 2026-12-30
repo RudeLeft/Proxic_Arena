@@ -16,8 +16,7 @@ import kotlin.concurrent.thread
 // Why a card checker gave no answer, for the log only.
 //
 // A deck check that got no DECK_BUILT once said nothing at all: the
-// checker's stderr was discarded and the null was silent (CI run
-// 46174852258, match-stolen-picture). These pieces keep just enough to
+// checker's stderr was discarded and the null was silent. These pieces keep just enough to
 // say why: the last few KB of what the checker wrote to stderr, and a
 // one-line account of how the exchange ended. No player sees any of it.
 

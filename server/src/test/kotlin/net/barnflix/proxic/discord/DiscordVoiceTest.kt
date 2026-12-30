@@ -232,7 +232,7 @@ class DiscordVoiceTest {
         val newLobby = lobbyId()
         assertTrue(newLobby != oldLobby)
         // Read with care: while the bot reconnects the view can be empty for a moment
-        // (CI run 47689147208 caught `lobbyUrl!!` there), and that is "not yet", not a failure.
+        // (no `lobbyUrl!!` here), and that is "not yet", not a failure.
         eventually("the pages are told the new links") {
             val table = tableChannels().singleOrNull()?.id
             voice.view.lobbyUrl?.endsWith("/$newLobby") == true &&

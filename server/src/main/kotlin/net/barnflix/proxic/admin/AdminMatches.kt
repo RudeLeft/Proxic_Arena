@@ -43,7 +43,7 @@ data class AdminMatchView(
      * (W3-022 had kept it to the server log and the record).
      */
     val ending: String? = null,
-    /** (review #14) the turns a finished game lasted; null when unknown. */
+    /** the turns a finished game lasted; null when unknown. */
     val turns: Int? = null,
     /**
      * The owner's choice ("Makes sure that the logging on the
@@ -192,7 +192,7 @@ class AdminMatches(
                 else -> null
             }
 
-        /** (review #14) a finished game's turns, from Forge's result; null otherwise. */
+        /** a finished game's turns, from Forge's result; null otherwise. */
         fun turnsOf(
             status: String,
             summary: String?,

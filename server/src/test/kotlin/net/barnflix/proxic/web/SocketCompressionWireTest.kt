@@ -205,8 +205,8 @@ class SocketCompressionWireTest {
                 ws.send(helpers.clientDeflate(ByteArray(2 * 1024 * 1024)), compressed = true)
                 // Closed, not answered: the extension refuses the message before
                 // it is inflated past 1 MB, and the session ends. Ktor may get its
-                // close frame out first or drop the connection first (CI run
-                // 45048612802 read end-of-stream): both are the bomb refused. An
+                // close frame out first or drop the connection first (read
+                // as end-of-stream): both are the bomb refused. An
                 // echo of any kind is the failure.
                 val frame =
                     try {

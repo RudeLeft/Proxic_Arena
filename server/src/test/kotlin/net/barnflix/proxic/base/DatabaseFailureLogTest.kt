@@ -1,15 +1,9 @@
 package net.barnflix.proxic.base
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.start.ServerConfig
-import org.slf4j.LoggerFactory
 import java.net.ConnectException
 import java.sql.SQLException
 import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -28,21 +22,10 @@ import kotlin.test.assertTrue
  */
 class DatabaseFailureLogTest {
     private val secret = "password=hunter2 host=db.example"
-    private lateinit var appender: ListAppender<ILoggingEvent>
-
-    @BeforeTest
-    fun attach() {
-        appender = ListAppender<ILoggingEvent>().also { it.start() }
-        (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger(Database::class.java).apply {
-            level = Level.INFO
-            addAppender(appender)
-        }
-    }
+    private val log = LogLines(Database::class.java)
 
     @AfterTest
-    fun detach() {
-        (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger(Database::class.java).detachAppender(appender)
-    }
+    fun detach() = log.close()
 
     /** A driver-shaped error: a named SQLException with its state, over a refused socket. */
     private class PSQLException(
@@ -107,7 +90,7 @@ class DatabaseFailureLogTest {
                 databaseUserValue = "proxic",
             )
         assertNull(Database.connect(config), "an unusable URL builds no pool")
-        val line = appender.list.single { it.formattedMessage.startsWith("could not create the connection pool") }
+        val line = log.events.single { it.formattedMessage.startsWith("could not create the connection pool") }
         // Hikari's own message names the URL; the driver manager's
         // "No suitable driver" carries the state 08001.
         assertTrue("SQL state 08001" in line.formattedMessage, line.formattedMessage)

@@ -35,9 +35,6 @@ data class SignedInResponse(
     val signedIn: List<SignedIn>,
 )
 
-/** More than anybody has; the test accounts of a long-lived stack have hundreds. */
-private const val MOST_SHOWN = 50
-
 /** Whoever a sign-in lets in now is on the list, by the same rule as [Sessions.authenticate]. */
 internal class SignedInList(
     private val dataSource: DataSource,
@@ -55,7 +52,7 @@ internal class SignedInList(
                      WHERE user_id = ? AND revoked_at IS NULL AND expires_at > now()
                        AND last_active_at > now() - ?::interval
                      ORDER BY session_id = ? DESC, last_active_at DESC
-                     LIMIT $MOST_SHOWN
+                     LIMIT ${SessionPolicy.MOST}
                     """.trimIndent(),
                 ).use { statement ->
                     statement.setObject(1, userId)

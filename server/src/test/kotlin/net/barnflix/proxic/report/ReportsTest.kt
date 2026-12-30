@@ -12,9 +12,6 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.match.records.GameRecords
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.nio.file.Files
 import java.time.Duration
@@ -41,23 +38,11 @@ class ReportsTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = root.path,
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config(root.path),
                 )!!
                 .also { it.migrate() }
         pat = Accounts(source()).createUser("Pat", "a perfectly fine passphrase", Role.PLAYER)

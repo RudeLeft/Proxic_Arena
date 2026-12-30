@@ -13,6 +13,7 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
@@ -23,21 +24,20 @@ import net.barnflix.proxic.auth.mail.AccountEmails
 import net.barnflix.proxic.auth.mail.Delivery
 import net.barnflix.proxic.auth.mail.EmailFrame
 import net.barnflix.proxic.auth.mail.Mailer
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
-import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
+import net.barnflix.proxic.signIn
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -53,7 +53,7 @@ import kotlin.test.assertTrue
 /** Password reset by email: the link, its limits, the page, the notices. */
 class PasswordResetTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val newPassword = "a brand new passphrase"
 
     /** What the fake mail account was asked to send. */
@@ -79,30 +79,23 @@ class PasswordResetTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
-        container = TestPostgres.fresh(migrated = false)
+        container = TestPostgres.fresh()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-password-reset",
-            secureCookies = false,
+        container!!.config("build/test-password-reset").copy(
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
-    private fun <T> withAccounts(block: (Database, Accounts) -> T): T =
+    /** A test's whole body: it answers nothing, because JUnit passes over a test that returns a value. */
+    private fun withAccounts(block: (Database, Accounts) -> Unit) = fromAccounts(block)
+
+    private fun <T> fromAccounts(block: (Database, Accounts) -> T): T =
         Database.connect(config())!!.use { database ->
             database.migrate()
             val accounts = Accounts(database.dataSource())
@@ -138,12 +131,8 @@ class PasswordResetTest {
 
     @Test
     fun `invited accounts take their invitation's address at migration`() {
-        val dataSource =
-            org.postgresql.ds.PGSimpleDataSource().apply {
-                setUrl(container!!.jdbcUrl)
-                user = container!!.username
-                password = container!!.password
-            }
+        val empty = TestPostgres.fresh(migrated = false)
+        val dataSource = empty.dataSource()
         Flyway
             .configure()
             .dataSource(dataSource)
@@ -184,6 +173,7 @@ class PasswordResetTest {
         assertEquals("sam@example.com", EmailAddresses(dataSource).of(sam), "the newest invitation's address")
         assertNull(EmailAddresses(dataSource).of(old), "no invitation, no address")
         // Joining takes the invitation's address too: InvitesTest (it is the sign-in).
+        empty.stop()
     }
 
     @Test
@@ -278,7 +268,6 @@ class PasswordResetTest {
             assertEquals(ResetSend.Sent("p•••@example.com"), sent)
             val soon = desk.send(pat(accounts), null) as ResetSend.Refused
             assertEquals("TOO_SOON", soon.code)
-            // "five minutes", not "5 minutes".
             assertEquals(
                 "A reset was sent to Pat in the last 5 minutes. Wait a few minutes before sending another.",
                 soon.detail,
@@ -307,25 +296,17 @@ class PasswordResetTest {
             setBody(body)
         }
 
-    private fun HttpResponse.cookie(name: String): String =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
     @Test
     fun `the link's page sets the password, ends every session and signs the player in`() =
         testApplication {
             now = Instant.now() // the server reads this link with its own clock
             val code =
-                withAccounts { database, accounts ->
+                fromAccounts { database, accounts ->
                     assertIs<ResetSend.Sent>(desk(database, accounts).send(pat(accounts), null))
                     lastCode()
                 }
             application { module(config()) }
-            val before = anonymous("/api/auth/login", """{"email":"${emailOf("Pat")}","password":"$password"}""")
-            val oldSession = before.cookie(SESSION_COOKIE)
+            val oldSession = session("Pat").token
 
             assertEquals(HttpStatusCode.Gone, anonymous("/api/auth/reset/peek", """{"token":"made-up"}""").status)
             val peek = anonymous("/api/auth/reset/peek", """{"token":"$code"}""")
@@ -346,7 +327,7 @@ class PasswordResetTest {
 
             val replay = anonymous("/api/auth/reset", """{"token":"$code","password":"$newPassword"}""")
             assertEquals(HttpStatusCode.Gone, replay.status, "once only")
-            val signIn = anonymous("/api/auth/login", """{"email":"${emailOf("Pat")}","password":"$newPassword"}""")
+            val signIn = signIn("Pat", newPassword)
             assertEquals(HttpStatusCode.OK, signIn.status)
         }
 
@@ -374,22 +355,14 @@ class PasswordResetTest {
         testApplication {
             withAccounts { _, _ -> }
             application { module(config()) }
-            val login = anonymous("/api/auth/login", """{"email":"${emailOf("Pat")}","password":"$password"}""")
-            val session = login.cookie(SESSION_COOKIE)
-            val csrf = login.cookie(CSRF_COOKIE)
+            val pat = session("Pat")
 
             suspend fun change(
                 email: String,
                 with: String = password,
-            ) = client.post("/api/auth/email") {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                header(CSRF_HEADER, csrf)
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"$email","currentPassword":"$with"}""")
-            }
+            ) = call(pat, "POST", "/api/auth/email", """{"email":"$email","currentPassword":"$with"}""")
 
-            suspend fun mine() =
-                client.get("/api/auth/email") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session") }.bodyAsText()
+            suspend fun mine() = call(pat, "GET", "/api/auth/email").bodyAsText()
 
             assertEquals("""{"email":"${emailOf("Pat")}","sentTo":null,"waiting":null}""", mine())
             assertEquals(HttpStatusCode.UnprocessableEntity, change("no").status)
@@ -458,6 +431,5 @@ class PasswordResetTest {
             val refused = assertIs<ResetSend.Refused>(desk.send(pat(accounts), null))
             assertEquals("EMAIL_FAILED", refused.code)
             assertIs<ResetResult.Done>(desk.resets.redeem(lastCode(), newPassword))
-            Unit
         }
 }

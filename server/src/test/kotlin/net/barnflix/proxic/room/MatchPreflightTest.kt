@@ -1,21 +1,16 @@
 package net.barnflix.proxic.room
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -40,10 +35,6 @@ class MatchPreflightTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
@@ -54,22 +45,11 @@ class MatchPreflightTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            // No worker. Every test here either never reaches Forge
-            // or is specifically about what happens when it cannot.
-            forgeWorkerJar = null,
-            dataRoot = "build/test-preflight",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    /** No worker: every test here either never reaches Forge or is about what happens when it cannot. */
+    private fun config() = container!!.config("build/test-preflight")
 
     private fun preflight() = MatchPreflight(database!!.dataSource(), CardResolver(config()))
 
@@ -196,15 +176,13 @@ class MatchPreflightTest {
                 .toFile()
         val jar = java.io.File(dir, "worker.jar").apply { writeText("stand-in") }
         val state = java.io.File(dir, "starts")
-        val appender = ListAppender<ILoggingEvent>().apply { start() }
-        val logger = LoggerFactory.getLogger(MatchPreflight::class.java) as Logger
-        logger.addAppender(appender)
+        val log = LogLines(MatchPreflight::class.java)
         try {
             val resolver = CardResolver(config().copy(forgeWorkerJar = jar.path), fakeChecker(state, script))
             val check = MatchPreflight(database!!.dataSource(), resolver).validate(deckOf(60))
-            return Triple(check, state.readText().trim().toInt(), appender.list.map { it.formattedMessage })
+            return Triple(check, state.readText().trim().toInt(), log.lines)
         } finally {
-            logger.detachAppender(appender)
+            log.close()
             dir.deleteRecursively()
         }
     }

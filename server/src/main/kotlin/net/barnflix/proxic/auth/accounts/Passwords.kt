@@ -43,8 +43,7 @@ fun Accounts.passwordMatches(
 
 /**
  * The one PASSWORD_CHANGED for every path (the Account page, a reset link,
- * arena-admin), once it is saved; the Account page logged a second until
- * 2026-11-04.
+ * arena-admin), once it is saved.
  */
 internal fun Accounts.passwordChanged(
     userId: UUID,

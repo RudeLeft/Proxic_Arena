@@ -73,8 +73,8 @@ suspend fun ApplicationCall.principal(sessions: Sessions): Principal? {
  * A WebSocket's handler runs on its connection's Netty event loop, which
  * every other connection on that loop shares -- live games' sockets among
  * them. With the query on that thread, a slow database stopped those
- * games' messages and beats for as long as it waited (RUN 2026-11-27,
- * stack B: commits 1-5 s in WALSync, 10 s waits for a pool connection;
+ * games' messages and beats for as long as it waited (measured:
+ * commits 1-5 s in WALSync, 10 s waits for a pool connection;
  * a page opening its sockets froze another player's game until the page
  * gave up on the silence, 4001, and came back). Every session check goes
  * through here; `SessionsOffLoopTest` holds the line.

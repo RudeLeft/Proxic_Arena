@@ -1,8 +1,5 @@
 package net.barnflix.proxic.auth.mail
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
@@ -13,13 +10,10 @@ import net.barnflix.proxic.auth.accounts.NoEmailYet
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.FlywayException
 import org.flywaydb.core.api.MigrationVersion
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import javax.sql.DataSource
 import kotlin.test.AfterTest
@@ -49,17 +43,9 @@ class EmailSwitchTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh(migrated = false)
         source =
-            PGSimpleDataSource().apply {
-                setURL(container!!.jdbcUrl)
-                user = container!!.username
-                password = container!!.password
-            }
+            container!!.dataSource()
         flyway(BEFORE).migrate()
     }
 
@@ -190,16 +176,12 @@ class EmailSwitchTest {
         val others = "SELECT user_id || display_name || password_hash || role || status FROM app_user ORDER BY user_id"
         val before = rows(others)
 
-        val appender = ListAppender<ILoggingEvent>().also { it.start() }
-        val logger = LoggerFactory.getLogger(Database::class.java) as Logger
-        logger.addAppender(appender)
         val pending = flyway().info().pending().size
-        try {
-            assertEquals(pending, Database.migrate(source), "V045 and every one after it")
-        } finally {
-            logger.detachAppender(appender)
-        }
-        val said = appender.list.map { it.formattedMessage }.single { it.contains("had no email") }
+        val said =
+            LogLines(Database::class.java).use { log ->
+                assertEquals(pending, Database.migrate(source), "V045 and every one after it")
+                log.lines.single { "had no email" in it }
+            }
         assertTrue(said.startsWith("2 accounts had no email"), said)
         assertFalse(said.contains("Pat"), "no names: $said")
         assertEquals(before, rows(others), "only the missing emails changed")

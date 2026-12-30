@@ -1,6 +1,5 @@
 package net.barnflix.proxic.hall
 
-import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -18,25 +17,24 @@ import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.await
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.lobby.LobbyConnection
 import net.barnflix.proxic.lobby.LobbyHub
 import net.barnflix.proxic.lobby.LobbyService
@@ -46,9 +44,7 @@ import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -75,17 +71,13 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
  */
 class HallTriggersTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val json = Json { ignoreUnknownKeys = true }
     private lateinit var players: List<UUID>
     private lateinit var decks: List<UUID>
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database().use { db ->
             val source = db.dataSource()
@@ -109,17 +101,7 @@ class HallTriggersTest {
         container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-hall-triggers",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-hall-triggers")
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
@@ -134,50 +116,18 @@ class HallTriggersTest {
     /** What a Hall page shows that a trigger can change: the board (who, and their deck) and the Belt. */
     private fun summary(view: HallView) = view.board.map { it.userId to it.deck } to view.belt.holder
 
-    private class Session(
-        val token: String,
-        val csrf: String,
-    ) {
-        val cookie get() = "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf"
-    }
-
-    private suspend fun ApplicationTestBuilder.session(username: String): Session {
-        val cookies =
-            client
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
     private suspend fun ApplicationTestBuilder.served(session: Session): HallView =
         json.decodeFromString(
             HallView.serializer(),
             client.get("/api/hall") { header(HttpHeaders.Cookie, session.cookie) }.bodyAsText(),
         )
 
-    private suspend fun DefaultClientWebSocketSession.awaitStandings(): JsonObject? =
-        withTimeoutOrNull(8_000) {
-            while (true) {
-                val frame = incoming.receive() as? Frame.Text ?: continue
-                val message =
-                    runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull() ?: continue
-                if (message["type"]?.jsonPrimitive?.content == "STANDINGS") return@withTimeoutOrNull message
-            }
-            @Suppress("UNREACHABLE_CODE")
-            null
-        }
-
     /** A new connection's STANDINGS: the kept places a join is handed. */
     private suspend fun ApplicationTestBuilder.joinStandings(session: Session): JsonObject {
         var got: JsonObject? = null
         val sockets = createClient { install(ClientWebSockets) }
         sockets.webSocket("/ws/user", { header(HttpHeaders.Cookie, session.cookie) }) {
-            got = awaitStandings()
+            got = await("STANDINGS")
         }
         return assertNotNull(got)
     }
@@ -219,9 +169,9 @@ class HallTriggersTest {
         val heard = Channel<JsonObject>(Channel.UNLIMITED)
         val sockets = createClient { install(ClientWebSockets) }
         sockets.webSocket("/ws/user", { header(HttpHeaders.Cookie, watcher.cookie) }) {
-            awaitStandings() // this connection's own join
+            await("STANDINGS") // this connection's own join
             change(admin)
-            heard.send(assertNotNull(awaitStandings(), "the change was broadcast"))
+            heard.send(await("STANDINGS"))
         }
         val after = freshStandings().places()
         val hallAfter = summary(fresh().view(Instant.now(), players.first()))

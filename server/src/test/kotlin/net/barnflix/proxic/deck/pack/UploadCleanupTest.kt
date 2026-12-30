@@ -12,11 +12,8 @@ import net.barnflix.proxic.base.linkFolder
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
-import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.RawServer
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.Socket
@@ -160,22 +157,11 @@ class UploadCleanupTest {
      */
     @Test
     fun `a slow send is never touched while the check runs`() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         val config =
-            ServerConfig(
+            container!!.config(root.path).copy(
                 host = "127.0.0.1",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = root.path,
-                secureCookies = false,
                 sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         Database.connect(config)!!.use {
             Accounts(it.dataSource()).createUser("Pat", PASSWORD, Role.PLAYER)

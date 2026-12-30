@@ -7,9 +7,6 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.findByName
 import org.flywaydb.core.Flyway
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.DockerClientFactory
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
@@ -34,23 +31,16 @@ class DeckOwnershipMigrationTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh(migrated = false)
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun dataSource(): DataSource =
-        PGSimpleDataSource().apply {
-            setUrl(container!!.jdbcUrl)
-            user = container!!.username
-            password = container!!.password
-        }
+    private fun dataSource(): DataSource = container!!.dataSource()
 
     /** Migrate as far as a named version, the way production arrived there. */
     private fun migrateTo(

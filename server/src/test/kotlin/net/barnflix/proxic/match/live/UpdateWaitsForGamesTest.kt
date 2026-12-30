@@ -26,9 +26,6 @@ import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.selectDeck
 import net.barnflix.proxic.room.setReady
 import net.barnflix.proxic.start.BuildInfo
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -51,10 +48,6 @@ class UpdateWaitsForGamesTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
@@ -66,20 +59,10 @@ class UpdateWaitsForGamesTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-update-waits",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-update-waits")
 
     private fun source() = database!!.dataSource()
 

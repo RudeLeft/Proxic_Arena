@@ -23,6 +23,8 @@ import io.ktor.server.testing.testApplication
 import io.ktor.utils.io.ClosedWriteChannelException
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.AdminTool
@@ -30,16 +32,14 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.mail.Delivery
 import net.barnflix.proxic.auth.mail.MailConfig
 import net.barnflix.proxic.auth.mail.SmtpMailer
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.module
 import net.barnflix.proxic.report.RecentLogLines
+import net.barnflix.proxic.session
 import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.net.ServerSocket
 import java.nio.file.Files
@@ -173,7 +173,7 @@ class LogAddressesTest {
     }
 
     @Test
-    fun `a mail server that refuses the address puts nothing whole in the log`() {
+    fun `a mail server without TLS is refused, and puts nothing whole in the log`() {
         ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { listening ->
             thread(isDaemon = true) {
                 listening.accept().use { socket ->
@@ -183,14 +183,13 @@ class LogAddressesTest {
                     socket.getInputStream().bufferedReader().forEachLine { line ->
                         when {
                             line.startsWith("EHLO") -> say("502 no")
-                            line.startsWith("RCPT") -> say("550 5.1.1 ${line.substringAfter(':')} no such user")
                             line.startsWith("QUIT") -> say("221 bye")
                             else -> say("250 ok")
                         }
                     }
                 }
             }
-            // This stand-in has no TLS, which Arena insists on: a failure either way.
+            // This stand-in has no TLS, which Arena insists on.
             val config = MailConfig("127.0.0.1", listening.localPort, null, null, "arena@example.com", "starttls")
             val sent = SmtpMailer({ config }, log).send("pat@example.com", "s", "t", "<p>h</p>", emptyList())
             assertIs<Delivery.Failed>(sent)
@@ -201,37 +200,17 @@ class LogAddressesTest {
 
     // --- every flow that handles an address, through the real server ---
 
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private val mailDir = Files.createTempDirectory("log-mail").toFile()
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = Files.createTempDirectory("log-data").toString(),
-            secureCookies = false,
+        container!!.config(Files.createTempDirectory("log-data").toString()).copy(
             sessionSecretValue = "test-only-session-secret-0123456789abcdef",
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
             testMailDir = mailDir.path,
         )
 
-    private class Signed(
-        val token: String,
-        val csrf: String,
-    )
-
-    private fun HttpResponse.cookie(name: String) =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
-
     private suspend fun ApplicationTestBuilder.call(
-        who: Signed?,
+        who: Session?,
         method: String,
         path: String,
         body: String? = null,
@@ -242,7 +221,7 @@ class LogAddressesTest {
             client.request(path) {
                 this.method = HttpMethod.parse(method)
                 if (who != null) {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${who.token}; $CSRF_COOKIE=${who.csrf}")
+                    header(HttpHeaders.Cookie, who.cookie)
                     header(CSRF_HEADER, who.csrf)
                 }
                 if (body != null) {
@@ -258,9 +237,9 @@ class LogAddressesTest {
     private suspend fun ApplicationTestBuilder.signIn(
         email: String,
         with: String = password,
-    ): Signed {
+    ): Session {
         val answer = call(null, "POST", "/api/auth/login", """{"email":"$email","password":"$with"}""")
-        return Signed(answer.cookie(SESSION_COOKIE), answer.cookie(CSRF_COOKIE))
+        return answer.session()
     }
 
     /** The code after "#" in the newest email to [to] with a [page] link. */
@@ -314,10 +293,6 @@ class LogAddressesTest {
 
     @Test
     fun `every flow that handles an address leaves no whole one in the log, and Admin still shows it`() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         val config = config()
         byTheCommandLine(config)

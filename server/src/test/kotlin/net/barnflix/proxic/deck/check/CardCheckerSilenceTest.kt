@@ -1,15 +1,11 @@
 package net.barnflix.proxic.deck.check
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
+import net.barnflix.proxic.base.LogLines
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.start.ServerConfig
-import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,18 +23,11 @@ class CardCheckerSilenceTest {
     private val dir = Files.createTempDirectory("card-checker-silence").toFile()
     private val jar = File(dir, "worker.jar").apply { writeText("not a real jar; the fake command ignores it") }
     private val state = File(dir, "starts")
-    private val appender = ListAppender<ILoggingEvent>()
-    private val logger = LoggerFactory.getLogger(CardResolver::class.java) as Logger
-
-    @BeforeTest
-    fun watch() {
-        appender.start()
-        logger.addAppender(appender)
-    }
+    private val log = LogLines(CardResolver::class.java)
 
     @AfterTest
     fun unwatch() {
-        logger.detachAppender(appender)
+        log.close()
         dir.deleteRecursively()
     }
 
@@ -50,7 +39,7 @@ class CardCheckerSilenceTest {
 
     private val deck = listOf(DeckEntry(4, "Lightning Bolt", null, null, "4 Lightning Bolt", 1))
 
-    private fun silences() = appender.list.map { it.formattedMessage }.filter { it.startsWith(SILENT) }
+    private fun silences() = log.lines.filter { it.startsWith(SILENT) }
 
     @Test
     fun `a checker that dies is logged with its exit code, duration and stderr tail`() {
@@ -126,7 +115,7 @@ class CardCheckerSilenceTest {
     @Test
     fun `a wrong answer to a deck import names what came`() {
         resolver("built").resolve(deck)
-        val said = appender.list.map { it.formattedMessage }
+        val said = log.lines
         assertTrue(said.any { it.contains("reply type DECK_BUILT") }, "$said")
     }
 

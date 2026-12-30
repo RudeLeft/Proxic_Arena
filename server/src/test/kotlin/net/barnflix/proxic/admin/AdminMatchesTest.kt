@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * How a match ended, for the Admin list — owner 2026-10-22. A game that
+ * How a match ended, for the Admin list. A game that
  * stopped at Eldrazi Monument's upkeep trigger was listed only as stopped;
  * finding why took downloading its record.
  */

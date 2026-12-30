@@ -2,9 +2,6 @@ package net.barnflix.proxic.base
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.sql.Connection
 import kotlin.test.AfterTest
@@ -19,10 +16,6 @@ class TransactionsTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         database = TestPostgres.fresh(migrated = false)
         source().connection.use { it.run("CREATE TABLE kept (n INT)") }
     }
@@ -32,12 +25,7 @@ class TransactionsTest {
         database?.stop()
     }
 
-    private fun source() =
-        PGSimpleDataSource().apply {
-            setURL(database!!.jdbcUrl)
-            user = database!!.username
-            password = database!!.password
-        }
+    private fun source() = database!!.dataSource()
 
     private fun Connection.run(sql: String) = createStatement().use { it.execute(sql) }
 
@@ -62,6 +50,16 @@ class TransactionsTest {
             }
         assertEquals("done", answer)
         assertEquals(2, kept())
+
+        val early =
+            source().inTransaction { connection ->
+                connection.run("INSERT INTO kept VALUES (3)")
+                if (!connection.autoCommit) return@inTransaction "early"
+                connection.run("INSERT INTO kept VALUES (4)")
+                "no transaction"
+            }
+        assertEquals("early", early)
+        assertEquals(3, kept())
     }
 
     @Test

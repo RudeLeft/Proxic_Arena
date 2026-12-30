@@ -3,9 +3,6 @@ package net.barnflix.proxic.cards
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -34,17 +31,9 @@ class CardListUpdateTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         database = TestPostgres.fresh()
         dataSource =
-            PGSimpleDataSource().apply {
-                setURL(database!!.jdbcUrl)
-                user = database!!.username
-                password = database!!.password
-            }
+            database!!.dataSource()
         folder.deleteRecursively()
     }
 
@@ -127,7 +116,7 @@ class CardListUpdateTest {
                     while (r.next()) put(r.getString(1), r.getBoolean(2))
                 }
             }
-        val theirs = CardFixtures.expectedRows.mapValues { (_, row) -> row.string("universes_beyond") == "true" }
+        val theirs = CardFixtures.expectedRows.mapValues { (_, row) -> row.text("universes_beyond") == "true" }
         assertEquals(theirs, ours)
         assertTrue(ours.values.count { it } > 0)
     }

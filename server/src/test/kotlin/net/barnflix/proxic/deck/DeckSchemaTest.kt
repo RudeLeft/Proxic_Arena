@@ -7,9 +7,6 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.sql.Connection
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -32,10 +29,6 @@ class DeckSchemaTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
@@ -43,15 +36,7 @@ class DeckSchemaTest {
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = c.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-data",
-                        databasePasswordValue = c.password,
-                        databaseUserValue = c.username,
-                    ),
+                    c.config("build/test-data"),
                 )!!
                 .also { it.migrate() }
     }
@@ -95,9 +80,8 @@ class DeckSchemaTest {
                 statement.setString(2, name)
                 statement.setString(3, "$name.zip")
                 statement.setString(4, checksum)
-                // There is no such thing as an
-                // ownerless deck any more, so even a schema test needs a
-                // user. That constraint is the point of the phase.
+                // Every deck has an owner, so even a schema test needs a
+                // user.
                 statement.setObject(5, ownerId())
                 statement.executeUpdate()
             }
@@ -121,7 +105,7 @@ class DeckSchemaTest {
     private val checksumB = "b".repeat(64)
 
     @Test
-    fun `V002 applies and creates exactly the deck tables`() =
+    fun `the migrations make the deck tables`() =
         withConnection { connection ->
             val tables = mutableListOf<String>()
             connection
@@ -147,7 +131,7 @@ class DeckSchemaTest {
         }
 
     /**
-     * The owner's D3 decision, enforced by the database.
+     * The owner's choice, enforced by the database.
      *
      * In code alone, two uploads racing would both pass a
      * check-then-insert and both succeed.
@@ -168,12 +152,6 @@ class DeckSchemaTest {
     fun `a different package with the same display name is allowed`() {
         // Names are not identity, so the schema allows this. The
         // importer refuses a name its owner already has (DeckNames.taken); that is code, not a constraint.
-        //
-        // A BLOCK body, not `= withConnection { ... }`. An expression
-        // body here returns whatever the last statement returns, and
-        // JUnit SILENTLY DOES NOT RUN a @Test method that returns a
-        // value. This test and the next one vanished that way: not
-        // failing, not skipped, simply absent from the report.
         withConnection { connection ->
             insertDeck(connection, checksumA, "Mono Red")
             insertDeck(connection, checksumB, "Mono Red")

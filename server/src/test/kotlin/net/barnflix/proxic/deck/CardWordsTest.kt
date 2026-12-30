@@ -2,13 +2,9 @@ package net.barnflix.proxic.deck
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
@@ -17,10 +13,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.CardResolver
@@ -28,13 +24,11 @@ import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.deck.depot.DeckCategoryFill
 import net.barnflix.proxic.deck.pack.DeckImporter
 import net.barnflix.proxic.deck.pack.ImportResult
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -54,17 +48,13 @@ import kotlin.test.assertTrue
 class CardWordsTest {
     private var container: FreshDatabase? = null
     private var database: Database? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
     private lateinit var work: File
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
-        work = File("build/test-words-0233-${System.currentTimeMillis()}").apply { mkdirs() }
+        work = File("build/test-card-words-${System.currentTimeMillis()}").apply { mkdirs() }
         database = Database.connect(config())!!.also { it.migrate() }
         val accounts = Accounts(database!!.dataSource())
         accounts.createUser("RudeLeft", password, Role.PLAYER)
@@ -79,17 +69,7 @@ class CardWordsTest {
         if (::work.isInitialized) work.deleteRecursively()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-words-0233",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-card-words")
 
     private fun userId(name: String): UUID = Accounts(database!!.dataSource()).findByName(name)!!.userId
 
@@ -242,18 +222,8 @@ class CardWordsTest {
         name: String,
         deckId: UUID,
     ): Pair<HttpStatusCode, String> {
-        val login =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-            }
-        val token =
-            login.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$SESSION_COOKIE=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        val response = client.get("/api/decks/$deckId") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }
+        val viewer = session(name).cookie
+        val response = client.get("/api/decks/$deckId") { header(HttpHeaders.Cookie, viewer) }
         return response.status to response.bodyAsText()
     }
 

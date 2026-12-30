@@ -14,17 +14,21 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.call
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
+import net.barnflix.proxic.signIn
+import net.barnflix.proxic.signInBody
 import net.barnflix.proxic.web.withoutRequestId
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -42,35 +46,20 @@ import kotlin.test.assertTrue
 class AuthApiTest {
     private var container: FreshDatabase? = null
     private val json = Json { ignoreUnknownKeys = true }
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-auth",
-            // The test engine is not HTTPS, so a Secure cookie would be
-            // dropped and every test here would fail for the wrong
-            // reason. Production keeps it on.
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-auth")
 
     /** Create the user directly; there is no registration API. */
     private fun seedUser(
@@ -84,23 +73,6 @@ class AuthApiTest {
         }
     }
 
-    private suspend fun ApplicationTestBuilder.login(
-        username: String = "RudeLeft",
-        secret: String = password,
-    ): HttpResponse =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
-        }
-
-    private fun HttpResponse.cookie(name: String): String? =
-        headers
-            .getAll(HttpHeaders.SetCookie)
-            ?.firstOrNull { it.startsWith("$name=") }
-            ?.substringAfter("=")
-            ?.substringBefore(";")
-            ?.takeIf { it.isNotBlank() }
-
     private fun HttpResponse.rawCookie(name: String): String? =
         headers.getAll(HttpHeaders.SetCookie)?.firstOrNull { it.startsWith("$name=") }
 
@@ -112,15 +84,15 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val response = login()
+            val response = signIn("RudeLeft")
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
             val me = json.decodeFromString(MeResponse.serializer(), response.bodyAsText())
             assertTrue(me.authenticated)
             assertEquals("RudeLeft", me.user?.displayName)
             assertEquals(emailOf("RudeLeft"), me.user?.email, "your own email comes back to you")
 
-            assertTrue(response.cookie(SESSION_COOKIE) != null, "no session cookie")
-            assertTrue(response.cookie(CSRF_COOKIE) != null, "no CSRF cookie")
+            assertTrue(response.cookie(SESSION_COOKIE).isNotBlank(), "no session cookie")
+            assertTrue(response.cookie(CSRF_COOKIE).isNotBlank(), "no CSRF cookie")
         }
 
     @Test
@@ -128,7 +100,7 @@ class AuthApiTest {
         testApplication {
             seedUser()
             application { module(config()) }
-            val response = login()
+            val response = signIn("RudeLeft")
 
             val session = response.rawCookie(SESSION_COOKIE)!!
             // JavaScript must not be able to read the session
@@ -146,7 +118,7 @@ class AuthApiTest {
             // tunnel's origin leg is plain HTTP.
             seedUser()
             application { module(config().copy(secureCookies = true)) }
-            val session = login().rawCookie("__Host-$SESSION_COOKIE")!!
+            val session = signIn("RudeLeft").rawCookie("__Host-$SESSION_COOKIE")!!
             assertTrue(session.contains("Secure", ignoreCase = true), session)
             assertTrue(session.contains("Path=/", ignoreCase = true), session)
             assertTrue(!session.contains("Domain", ignoreCase = true), session)
@@ -157,8 +129,8 @@ class AuthApiTest {
         testApplication {
             seedUser()
             application { module(config().copy(secureCookies = true)) }
-            val signedIn = login()
-            val token = signedIn.cookie("__Host-$SESSION_COOKIE")!!
+            val signedIn = signIn("RudeLeft")
+            val token = signedIn.cookie("__Host-$SESSION_COOKIE")
 
             suspend fun askedWith(name: String) =
                 client.get("/api/decks") { header(HttpHeaders.Cookie, "$name=$token") }.status
@@ -177,8 +149,8 @@ class AuthApiTest {
         testApplication {
             seedUser()
             application { module(config()) }
-            val response = login()
-            val token = response.cookie(SESSION_COOKIE)!!
+            val response = signIn("RudeLeft")
+            val token = response.cookie(SESSION_COOKIE)
             assertTrue(!response.bodyAsText().contains(token), "the session token was in the body")
         }
 
@@ -190,8 +162,8 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val wrong = login(secret = "not the right password")
-            val unknown = login(username = "nobody-at-all")
+            val wrong = signIn("RudeLeft", "not the right password")
+            val unknown = signIn("nobody-at-all")
 
             assertEquals(HttpStatusCode.Unauthorized, wrong.status)
             assertEquals(HttpStatusCode.Unauthorized, unknown.status)
@@ -204,7 +176,7 @@ class AuthApiTest {
         }
 
     @Test
-    fun `repeated failures are throttled, then allowed again`() =
+    fun `repeated failures are throttled`() =
         testApplication {
             // Throttled, never locked.
             seedUser()
@@ -212,7 +184,7 @@ class AuthApiTest {
 
             var throttled: HttpResponse? = null
             repeat(15) {
-                val response = login(secret = "wrong every time")
+                val response = signIn("RudeLeft", "wrong every time")
                 if (response.status == HttpStatusCode.TooManyRequests) throttled = response
             }
             assertTrue(throttled != null, "repeated failures were never throttled")
@@ -225,30 +197,20 @@ class AuthApiTest {
     // --- changing the password -------------------------------------
 
     private suspend fun ApplicationTestBuilder.changePassword(
-        signedIn: HttpResponse,
+        signedIn: Session,
         current: String,
         next: String = "another fine passphrase",
-    ): HttpResponse {
-        val session = signedIn.cookie(SESSION_COOKIE)!!
-        val csrf = signedIn.cookie(CSRF_COOKIE)!!
-        return client.post("/api/auth/password") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-            header(CSRF_HEADER, csrf)
-            contentType(ContentType.Application.Json)
-            setBody("""{"currentPassword":"$current","newPassword":"$next"}""")
-        }
-    }
+    ): HttpResponse =
+        call(signedIn, "POST", "/api/auth/password", """{"currentPassword":"$current","newPassword":"$next"}""")
 
     @Test
     fun `wrong current passwords on the password change are throttled like signing in`() =
         testApplication {
-            // 2026-11-18 (documentation audit): the route checked the
-            // current password through login(), outside LoginThrottle,
-            // so a signed-in session could guess it without limit.
+            // Otherwise a signed-in session could guess the current
+            // password without limit.
             seedUser()
             application { module(config()) }
-            val signedIn = login()
-            assertEquals(HttpStatusCode.OK, signedIn.status)
+            val signedIn = session("RudeLeft")
 
             val answers = List(15) { changePassword(signedIn, current = "wrong every time") }
             assertEquals(
@@ -270,11 +232,11 @@ class AuthApiTest {
     @Test
     fun `a password change opens no session of its own`() =
         testApplication {
-            // 2026-11-18 (documentation audit): login() opened a
-            // throwaway session row for every successful change.
+            // Checking the current password is no sign-in: it must not
+            // leave a session row behind.
             seedUser()
             application { module(config()) }
-            val signedIn = login()
+            val signedIn = session("RudeLeft")
 
             fun sessionRows(): Int =
                 Database.connect(config())!!.use { database ->
@@ -302,8 +264,8 @@ class AuthApiTest {
         testApplication {
             // The page uses this to decide whether to show a
             // login form. A 401 here would make "signed out" look like
-            // "broken". Since 2026-10-24 it says nothing at all (204):
-            // a stranger is told nothing (owner).
+            // "broken". It says nothing at all (204): a stranger is told
+            // nothing (the owner's choice).
             application { module(config()) }
             val response = client.get("/api/auth/me")
             assertEquals(HttpStatusCode.NoContent, response.status)
@@ -316,25 +278,21 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val token = login().cookie(SESSION_COOKIE)!!
-            val csrf = login().cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
 
             val me =
                 client.get("/api/auth/me") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${signedIn.token}")
                 }
             assertTrue(json.decodeFromString(MeResponse.serializer(), me.bodyAsText()).authenticated)
 
             val out =
-                client.post("/api/auth/logout") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                }
+                call(signedIn, "POST", "/api/auth/logout")
             assertEquals(HttpStatusCode.NoContent, out.status)
 
             val after =
                 client.get("/api/auth/me") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${signedIn.token}")
                 }
             assertEquals(HttpStatusCode.NoContent, after.status, "a revoked session still authenticated")
         }
@@ -344,17 +302,17 @@ class AuthApiTest {
         testApplication {
             application { module(config()) }
             seedUser()
-            val first = login().cookie(SESSION_COOKIE)!!
+            val first = session("RudeLeft").token
             val again =
                 client.post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
                     header(HttpHeaders.Cookie, "$SESSION_COOKIE=$first")
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
+                    setBody(signInBody("RudeLeft", password))
                 }
 
             suspend fun me(token: String) =
                 client.get("/api/auth/me") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }.status
-            assertEquals(HttpStatusCode.OK, me(again.cookie(SESSION_COOKIE)!!))
+            assertEquals(HttpStatusCode.OK, me(again.cookie(SESSION_COOKIE)))
             assertEquals(HttpStatusCode.NoContent, me(first))
         }
 
@@ -365,24 +323,19 @@ class AuthApiTest {
             // player out (it had no check at all).
             seedUser()
             application { module(config()) }
-            val response = login()
-            val session = response.cookie(SESSION_COOKIE)!!
-            val csrf = response.cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
 
             assertEquals(
                 HttpStatusCode.Forbidden,
-                client
-                    .post("/api/auth/logout") {
-                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                    }.status,
+                call(signedIn, "POST", "/api/auth/logout", csrf = false).status,
                 "no CSRF header should be refused",
             )
             assertEquals(
                 HttpStatusCode.Forbidden,
                 client
                     .post("/api/auth/logout") {
-                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                        header(CSRF_HEADER, csrf)
+                        header(HttpHeaders.Cookie, signedIn.cookie)
+                        header(CSRF_HEADER, signedIn.csrf)
                         header(HttpHeaders.Origin, "https://elsewhere.example")
                     }.status,
                 "a foreign origin should be refused",
@@ -390,7 +343,7 @@ class AuthApiTest {
             assertTrue(
                 client
                     .get("/api/auth/me") {
-                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session")
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${signedIn.token}")
                     }.bodyAsText()
                     .contains("RudeLeft"),
                 "a refused sign-out still signed the player out",
@@ -418,13 +371,11 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val response = login()
-            val token = response.cookie(SESSION_COOKIE)!!
-            val csrf = response.cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
 
             val without =
                 client.post("/api/auth/display-name") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf")
+                    header(HttpHeaders.Cookie, signedIn.cookie)
                     contentType(ContentType.Application.Json)
                     setBody("""{"displayName":"Forged"}""")
                 }
@@ -433,7 +384,7 @@ class AuthApiTest {
 
             val mismatched =
                 client.post("/api/auth/display-name") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf")
+                    header(HttpHeaders.Cookie, signedIn.cookie)
                     header(CSRF_HEADER, "a-different-value")
                     contentType(ContentType.Application.Json)
                     setBody("""{"displayName":"Forged"}""")
@@ -449,17 +400,10 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val response = login()
-            val token = response.cookie(SESSION_COOKIE)!!
-            val csrf = response.cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
 
             val ok =
-                client.post("/api/auth/display-name") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"displayName":"Eric"}""")
-                }
+                call(signedIn, "POST", "/api/auth/display-name", """{"displayName":"Eric"}""")
             assertEquals(HttpStatusCode.OK, ok.status, ok.bodyAsText())
             assertTrue(ok.bodyAsText().contains("Eric"))
         }
@@ -470,17 +414,10 @@ class AuthApiTest {
         testApplication {
             seedUser()
             application { module(config()) }
-            val response = login()
-            val token = response.cookie(SESSION_COOKIE)!!
-            val csrf = response.cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
 
             suspend fun rename(name: String) =
-                client.post("/api/auth/display-name") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"displayName":"$name"}""")
-                }
+                call(signedIn, "POST", "/api/auth/display-name", """{"displayName":"$name"}""")
 
             assertEquals(HttpStatusCode.OK, rename("Penelope Mar").status, "12 is the longest allowed")
             val long = rename("Penelope Marc")
@@ -503,17 +440,9 @@ class AuthApiTest {
         testApplication {
             seedUser()
             application { module(config()) }
-            val response = login()
-            val token = response.cookie(SESSION_COOKIE)!!
-            val csrf = response.cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
 
-            suspend fun choose(body: String) =
-                client.post("/api/auth/avatar") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
+            suspend fun choose(body: String) = call(signedIn, "POST", "/api/auth/avatar", body)
 
             assertEquals(HttpStatusCode.NoContent, choose("""{"avatar":"avatar-07"}""").status)
             Database.connect(config())!!.use { database ->
@@ -543,7 +472,7 @@ class AuthApiTest {
                 client.post("/api/auth/login") {
                     header(HttpHeaders.Origin, "https://evil.example")
                     contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
+                    setBody(signInBody("RudeLeft", password))
                 }
             assertEquals(HttpStatusCode.Forbidden, response.status)
             assertTrue(response.bodyAsText().contains("BAD_ORIGIN"))
@@ -570,7 +499,7 @@ class AuthApiTest {
                     header(HttpHeaders.Origin, "http://localhost")
                     header(HttpHeaders.Host, "localhost")
                     contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
+                    setBody(signInBody("RudeLeft", password))
                 }
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         }
@@ -599,7 +528,7 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val token = login().cookie(SESSION_COOKIE)!!
+            val token = session("RudeLeft").token
             val response =
                 client.get("/api/decks") {
                     header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
@@ -643,7 +572,7 @@ class AuthApiTest {
                 assertTrue(response.bodyAsText().contains("UNAUTHENTICATED"), path)
             }
             // Signed in, the real one answers and the made-up one is missing.
-            val cookie = "$SESSION_COOKIE=${login().cookie(SESSION_COOKIE)!!}"
+            val cookie = "$SESSION_COOKIE=${session("RudeLeft").token}"
             assertEquals(HttpStatusCode.OK, client.get("/api/version") { header(HttpHeaders.Cookie, cookie) }.status)
             val missing = client.get("/api/no-such-thing") { header(HttpHeaders.Cookie, cookie) }
             assertEquals(HttpStatusCode.NotFound, missing.status)
@@ -674,7 +603,7 @@ class AuthApiTest {
             // The page itself is the sign-in screen, at any address.
             assertEquals(HttpStatusCode.OK, client.get("/decks").status)
 
-            val cookie = "$SESSION_COOKIE=${login().cookie(SESSION_COOKIE)!!}"
+            val cookie = "$SESSION_COOKIE=${session("RudeLeft").token}"
             val lobby = client.get("/assets/lobby.js") { header(HttpHeaders.Cookie, cookie) }
             assertEquals(HttpStatusCode.OK, lobby.status)
             // Kept by the browser, never by a shared cache.
@@ -703,7 +632,7 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.NotFound, gone.status)
             assertEquals(listOf("no-store"), gone.headers.getAll(HttpHeaders.CacheControl))
 
-            val cookie = "$SESSION_COOKIE=${login().cookie(SESSION_COOKIE)!!}"
+            val cookie = "$SESSION_COOKIE=${session("RudeLeft").token}"
             val missing = client.get("/assets/no-such-file.webp") { header(HttpHeaders.Cookie, cookie) }
             assertEquals(HttpStatusCode.NotFound, missing.status)
             assertEquals(listOf("no-store"), missing.headers.getAll(HttpHeaders.CacheControl))
@@ -736,22 +665,17 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            val first = login().cookie(SESSION_COOKIE)!!
-            val second = login().cookie(SESSION_COOKIE)!!
-            val third = login()
-            val thirdSession = third.cookie(SESSION_COOKIE)!!
-            val csrf = third.cookie(CSRF_COOKIE)!!
+            val first = session("RudeLeft").token
+            val second = session("RudeLeft").token
+            val third = session("RudeLeft")
 
             val response =
-                client.post("/api/auth/logout-all") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$thirdSession; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                }
+                call(third, "POST", "/api/auth/logout-all")
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
             assertTrue(response.bodyAsText().contains("3"), response.bodyAsText())
 
             // Every one of them, including the caller's own.
-            for ((label, token) in listOf("first" to first, "second" to second, "third" to thirdSession)) {
+            for ((label, token) in listOf("first" to first, "second" to second, "third" to third.token)) {
                 val me =
                     client.get("/api/auth/me") {
                         header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
@@ -778,15 +702,10 @@ class AuthApiTest {
                 client.post("/api/auth/logout-all").status,
             )
 
-            val response = login()
-            val session = response.cookie(SESSION_COOKIE)!!
-            val csrf = response.cookie(CSRF_COOKIE)!!
+            val signedIn = session("RudeLeft")
             assertEquals(
                 HttpStatusCode.Forbidden,
-                client
-                    .post("/api/auth/logout-all") {
-                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                    }.status,
+                call(signedIn, "POST", "/api/auth/logout-all", csrf = false).status,
                 "no CSRF header should be refused",
             )
 
@@ -795,7 +714,7 @@ class AuthApiTest {
             assertTrue(
                 client
                     .get("/api/auth/me") {
-                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session")
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${signedIn.token}")
                     }.bodyAsText()
                     .contains("RudeLeft"),
             )

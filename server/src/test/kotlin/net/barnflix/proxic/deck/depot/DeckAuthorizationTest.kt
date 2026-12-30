@@ -9,9 +9,6 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAccess
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
@@ -40,25 +37,13 @@ class DeckAuthorizationTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-deck-auth",
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-deck-auth"),
                 )!!
                 .also { it.migrate() }
 
@@ -74,8 +59,8 @@ class DeckAuthorizationTest {
 
     @AfterTest
     fun stop() {
-        database.close()
-        container!!.stop()
+        if (::database.isInitialized) database.close()
+        container?.stop()
     }
 
     /** `(Connection) -> Unit`: JUnit silently skips a @Test that returns a value. */

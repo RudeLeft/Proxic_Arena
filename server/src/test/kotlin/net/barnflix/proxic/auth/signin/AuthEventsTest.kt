@@ -1,31 +1,22 @@
 package net.barnflix.proxic.auth.signin
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
-import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.AdminTool
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.LogLines
+import net.barnflix.proxic.call
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
+import net.barnflix.proxic.signIn
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -46,48 +37,26 @@ import kotlin.test.assertTrue
  */
 class AuthEventsTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
-    private lateinit var appender: ListAppender<ILoggingEvent>
+    private val password = TEST_PASSWORD
+
+    // Everything the server logs: the events come from several loggers (the
+    // Ktor application, and Accounts), and a test that watched only one would
+    // pass while the other leaked.
+    private val log = LogLines()
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
-
-        // Attach to the ROOT logger: the events come from several
-        // loggers (the Ktor application, and Accounts), and a test
-        // that watched only one would pass while the other leaked.
-        appender = ListAppender<ILoggingEvent>()
-        appender.start()
-        val root = LoggerFactory.getILoggerFactory() as LoggerContext
-        root.getLogger("ROOT").apply {
-            level = Level.INFO
-            addAppender(appender)
-        }
     }
 
     @AfterTest
     fun stop() {
-        val root = LoggerFactory.getILoggerFactory() as LoggerContext
-        root.getLogger("ROOT").detachAppender(appender)
-        container!!.stop()
+        log.close()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-auth-events",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-auth-events")
 
     private fun seed(): Accounts {
         val database = Database.connect(config())!!.also { it.migrate() }
@@ -97,9 +66,7 @@ class AuthEventsTest {
         }
     }
 
-    private fun lines(): List<String> = appender.list.map { it.formattedMessage }
-
-    private fun events(): List<String> = lines().filter { it.startsWith("auth event=") }
+    private fun events(): List<String> = log.lines.filter { it.startsWith("auth event=") }
 
     /** The events it names, actually emitted. */
     @Test
@@ -109,27 +76,9 @@ class AuthEventsTest {
             application { module(config()) }
 
             // A failure, a success, and a sign-out.
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf("RudeLeft")}","password":"wrong"}""")
-            }
-            val ok =
-                client.post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
-                }
-
-            fun cookie(name: String) =
-                ok.headers
-                    .getAll(HttpHeaders.SetCookie)!!
-                    .first { it.startsWith("$name=") }
-                    .substringBefore(';')
+            signIn("RudeLeft", "wrong")
             // Signing out takes the CSRF token, as the page sends it.
-            val csrf = cookie(CSRF_COOKIE)
-            client.post("/api/auth/logout") {
-                header(HttpHeaders.Cookie, "${cookie(SESSION_COOKIE)}; $csrf")
-                header(CSRF_HEADER, csrf.substringAfter('='))
-            }
+            call(session("RudeLeft"), "POST", "/api/auth/logout")
 
             val recorded = events()
             for (event in listOf("LOGIN_FAILURE", "LOGIN_SUCCESS", "LOGOUT", "USER_CREATED")) {
@@ -155,35 +104,17 @@ class AuthEventsTest {
         }
 
     /**
-     * 2026-11-04 (owner, from the documentation review): a password
-     * changed on the Account page was recorded twice, and the Admin
-     * page's disable, enable, role change and sign-out were not
-     * recorded at all, nor arena-admin's set-password and
-     * revoke-sessions as what they are.
+     * One event each: a password changed on the Account page; the Admin
+     * page's disable, enable, role change and sign-out; and arena-admin's
+     * set-password and revoke-sessions, as what they are.
      */
     @Test
     fun `every account change is recorded once, wherever it is made`() =
         testApplication {
             val accounts = seed()
             application { module(config()) }
-            val ok =
-                client.post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
-                }
-
-            fun cookie(name: String) =
-                ok.headers
-                    .getAll(HttpHeaders.SetCookie)!!
-                    .first { it.startsWith("$name=") }
-                    .substringBefore(';')
-            val csrf = cookie(CSRF_COOKIE)
-            client.post("/api/auth/password") {
-                header(HttpHeaders.Cookie, "${cookie(SESSION_COOKIE)}; $csrf")
-                header(CSRF_HEADER, csrf.substringAfter('='))
-                contentType(ContentType.Application.Json)
-                setBody("""{"currentPassword":"$password","newPassword":"another fine passphrase"}""")
-            }
+            val passwords = """{"currentPassword":"$password","newPassword":"another fine passphrase"}"""
+            call(session("RudeLeft"), "POST", "/api/auth/password", passwords)
             assertEquals(
                 1,
                 events().count { it.contains("event=PASSWORD_CHANGED") },
@@ -245,38 +176,20 @@ class AuthEventsTest {
             seed()
             application { module(config()) }
 
-            val response =
-                client.post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
-                }
-            val raw = response.headers.getAll(HttpHeaders.SetCookie)!!
-            val token =
-                raw
-                    .first { it.startsWith("$SESSION_COOKIE=") }
-                    .substringAfter("=")
-                    .substringBefore(";")
-            val csrf =
-                raw
-                    .first { it.startsWith("$CSRF_COOKIE=") }
-                    .substringAfter("=")
-                    .substringBefore(";")
+            val signedIn = session("RudeLeft")
 
             // Also exercise a wrong password, because a failure
             // handler is where a "helpful" log line tends to go.
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf("RudeLeft")}","password":"hunter2-not-the-real-one"}""")
-            }
+            signIn("RudeLeft", "hunter2-not-the-real-one")
 
-            val everything = lines().joinToString("\n")
+            val everything = log.lines.joinToString("\n")
             for (
             (what, secret) in
             listOf(
                 "the password" to password,
                 "a wrong password" to "hunter2-not-the-real-one",
-                "the session token" to token,
-                "the CSRF token" to csrf,
+                "the session token" to signedIn.token,
+                "the CSRF token" to signedIn.csrf,
             )
             ) {
                 assertTrue(secret !in everything, "$what reached the log")

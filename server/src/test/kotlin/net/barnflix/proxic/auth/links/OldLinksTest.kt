@@ -7,12 +7,10 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -24,24 +22,16 @@ import kotlin.test.assertNull
 /** A one-time link's row goes 30 days after the link ended; nothing else does. */
 class OldLinksTest {
     private var container: FreshDatabase? = null
-    private lateinit var source: PGSimpleDataSource
+    private lateinit var source: DataSource
     private val password = "a perfectly fine passphrase"
     private val started: Instant = Instant.now().minusSeconds(60)
     private var now = started
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         source =
-            PGSimpleDataSource().apply {
-                setURL(container!!.jdbcUrl)
-                user = container!!.username
-                password = container!!.password
-            }
+            container!!.dataSource()
     }
 
     @AfterTest
@@ -143,7 +133,7 @@ class OldLinksTest {
         assertEquals(3, resets.sentSince(pat, now.minus(Duration.ofDays(1))))
     }
 
-    /** Nothing may point at the four: a foreign key added later would make the clean-up fail, or take more with it. */
+    /** Nothing may point at the three: a foreign key added later would make the clean-up fail, or take more with it. */
     @Test
     fun `no other table points at a link`() {
         val pointing =
@@ -162,7 +152,7 @@ class OldLinksTest {
     /** One row of Admin's record, kept for good. */
     private object AdminActionsRow {
         fun write(
-            source: PGSimpleDataSource,
+            source: DataSource,
             by: UUID,
         ) = net.barnflix.proxic.admin
             .AdminActions(source)

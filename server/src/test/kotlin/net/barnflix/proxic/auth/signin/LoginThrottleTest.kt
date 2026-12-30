@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 /**
  * Login throttling.
  *
- * Carry-forward C4: every limit in this project is tested with its
+ * Every limit in this project is tested with its
  * NEGATIVE CONTROL. A throttle that refuses everybody passes "too
  * many attempts are blocked" perfectly while locking the owner out
  * of their own server.
@@ -115,26 +115,23 @@ class LoginThrottleTest {
         assertEquals(0, throttle.size(), "expired entries were kept")
     }
 
-    private fun guesses(throttle: LoginThrottle) = { source: String, email: String -> throttle.begin(source, email) }
-
     @Test
     fun `one address trying a new email each time is slowed, and a home with several players is not`() {
         val throttle = LoginThrottle(perSource = 50, clock = { now })
-        val guess = guesses(throttle)
-        repeat(50) { assertNull(guess("10.0.0.1", "somebody$it@example.com")) }
-        assertNotNull(guess("10.0.0.1", "one.more@example.com"), "the 51st email from one address")
-        assertNull(guess("10.0.0.2", "one.more@example.com"), "another address is not theirs")
+        repeat(50) { assertNull(throttle.begin("10.0.0.1", "somebody$it@example.com")) }
+        assertNotNull(throttle.begin("10.0.0.1", "one.more@example.com"), "the 51st email from one address")
+        assertNull(throttle.begin("10.0.0.2", "one.more@example.com"), "another address is not theirs")
 
         // Right passwords, over and over: a home of players signing in all evening.
         repeat(200) {
-            assertNull(guess("10.0.0.3", "player${it % 4}@example.com"), "sign-in $it")
+            assertNull(throttle.begin("10.0.0.3", "player${it % 4}@example.com"), "sign-in $it")
             throttle.recordSuccess("10.0.0.3", "player${it % 4}@example.com")
         }
         // Each is slow to check, so even right ones end somewhere.
         repeat(100) {
             throttle.begin("10.0.0.3", "pat@example.com").also { throttle.recordSuccess("10.0.0.3", "pat@example.com") }
         }
-        assertNotNull(guess("10.0.0.3", "pat@example.com"))
+        assertNotNull(throttle.begin("10.0.0.3", "pat@example.com"))
     }
 
     @Test

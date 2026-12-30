@@ -5,14 +5,10 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.match.records.GameRecords
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -26,7 +22,7 @@ import kotlin.test.assertTrue
 /**
  * The Admin purge, on a real database: what each kind counts
  * is exactly what it deletes, games being played are never touched, and a
- * fresh start keeps the accounts (E, F).
+ * fresh start keeps the accounts.
  */
 class AdminPurgeTest {
     private var container: FreshDatabase? = null
@@ -35,21 +31,9 @@ class AdminPurgeTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         val c = TestPostgres.fresh().also { container = it }
         val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = c.jdbcUrl,
-                forgeWorkerJar = null,
-                dataRoot = root.path,
-                databasePasswordValue = c.password,
-                databaseUserValue = c.username,
-            )
+            c.config(root.path)
         db = Database.connect(config)!!.also { it.migrate() }
     }
 
@@ -293,7 +277,4 @@ class AdminPurgeTest {
         assertTrue(exists(started!!), "the new game is still there")
         assertEquals(2, count("SELECT count(*) FROM match"))
     }
-
-    @Suppress("unused")
-    private val keep: DataSource? = null
 }

@@ -30,14 +30,9 @@ import kotlin.test.assertTrue
  * (one plain thread, as MatchWorker's) sends each of them 400 messages in
  * turn, through the hub, as MatchDecisions does.
  *
- * At 7a802a7a (before the per-connection queue) this FAILS: the hub sent to
- * each connection in turn and waited for Ktor's `outgoing` to take the frame,
- * so once Alice's socket was full the pump stopped and Bob got nothing more
- * (RUN 2026-11-26: this file run in a checkout of 7a802a7a). Now each
- * connection has its own queue and the pump never waits.
- *
- * Written with only what 7a802a7a already had (`MatchWatchers.open`'s first
- * four arguments, `MatchHub.sendTo`), so the same file runs on both.
+ * With no queue for each connection this fails: the hub sends to each in
+ * turn and waits for Ktor's `outgoing` to take the frame, so once Alice's
+ * socket is full the pump stops and Bob gets nothing more.
  */
 class StuckSocketWireTest {
     private val matchId: UUID = UUID.randomUUID()

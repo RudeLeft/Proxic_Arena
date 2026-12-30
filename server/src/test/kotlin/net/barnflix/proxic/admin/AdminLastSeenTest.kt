@@ -9,9 +9,6 @@ import net.barnflix.proxic.auth.signin.SignInKind
 import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.AfterTest
@@ -37,10 +34,6 @@ class AdminLastSeenTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
     }
 
@@ -52,16 +45,7 @@ class AdminLastSeenTest {
     private fun database(): Database =
         Database
             .connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-admin-last-seen",
-                    secureCookies = false,
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
+                container!!.config("build/test-admin-last-seen"),
             )!!
             .also { it.migrate() }
 

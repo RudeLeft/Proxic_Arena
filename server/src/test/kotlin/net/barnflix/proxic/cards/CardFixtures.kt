@@ -1,7 +1,6 @@
 package net.barnflix.proxic.cards
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -47,7 +46,7 @@ object CardFixtures {
 
     /** What the Windows Deck Builder's importer worked out, by Scryfall id. */
     val expectedRows: Map<String, JsonObject> by lazy {
-        expected.getValue("rows").jsonArray.associate { row -> row.jsonObject.string("id")!! to row.jsonObject }
+        expected.getValue("rows").jsonArray.associate { row -> row.jsonObject.text("id")!! to row.jsonObject }
     }
 
     /** Its counts: card, token, emblem, art. */
@@ -61,9 +60,3 @@ object CardFixtures {
         }
     }
 }
-
-internal fun JsonObject.string(key: String): String? =
-    (this[key] as? JsonPrimitive)
-        ?.takeUnless {
-            it is JsonNull
-        }?.content

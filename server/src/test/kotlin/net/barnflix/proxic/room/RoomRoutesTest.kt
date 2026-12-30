@@ -14,7 +14,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -23,20 +22,17 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -54,14 +50,10 @@ import kotlin.test.assertTrue
  */
 class RoomRoutesTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
 
@@ -75,19 +67,11 @@ class RoomRoutesTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-room-routes",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-room-routes")
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -99,27 +83,8 @@ class RoomRoutesTest {
      * carried only the session would prove the routes work for a client
      * that cannot exist.
      */
-    private data class Creds(
-        val session: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Creds {
-        val cookies =
-            client
-                .post("/api/auth/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-                }.headers
-                .getAll(HttpHeaders.SetCookie)!!
-
-        fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
-
-        return Creds(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
-
-    private fun HttpRequestBuilder.signedBy(creds: Creds) {
-        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${creds.session}; $CSRF_COOKIE=${creds.csrf}")
+    private fun HttpRequestBuilder.signedBy(creds: Session) {
+        header(HttpHeaders.Cookie, creds.cookie)
         header(CSRF_HEADER, creds.csrf)
     }
 
@@ -141,7 +106,8 @@ class RoomRoutesTest {
             .jsonObject["errorCode"]!!
             .jsonPrimitive.content
 
-    private suspend fun HttpClient.createRoom(creds: Creds): JsonObject = post("/api/rooms") { signedBy(creds) }.room()
+    private suspend fun HttpClient.createRoom(creds: Session): JsonObject =
+        post("/api/rooms") { signedBy(creds) }.room()
 
     // --- the gate ---------------------------------------------------------
 
@@ -189,7 +155,7 @@ class RoomRoutesTest {
     fun `creating a room seats the host`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
 
             val response =
                 client.post("/api/rooms") { signedBy(token) }
@@ -220,7 +186,7 @@ class RoomRoutesTest {
     fun `a second room is refused while you are in one`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
             client.createRoom(token)
 
             val second =
@@ -234,7 +200,7 @@ class RoomRoutesTest {
     fun `current room is null before, and the room after`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
 
             val before =
                 client.get("/api/rooms/current") {
@@ -270,8 +236,8 @@ class RoomRoutesTest {
     fun `a non-member cannot tell a real room from an invented one`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val stranger = signIn("Pat")
+            val host = session("RudeLeft")
+            val stranger = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
 
             val real =
@@ -314,8 +280,8 @@ class RoomRoutesTest {
     fun `a member sees their own deck by name and nobody else's`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val guest = signIn("Pat")
+            val host = session("RudeLeft")
+            val guest = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             val guestId = seat(roomId, "Pat")
             val deckId = insertDeck(guestId, "Pat's secret brew")
@@ -367,7 +333,7 @@ class RoomRoutesTest {
     fun `each seat carries its avatar, an active account's only`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
             sql("UPDATE app_user SET avatar = 'avatar-07' WHERE display_name = 'Pat'")
@@ -398,7 +364,7 @@ class RoomRoutesTest {
     fun `selecting a deck you cannot use is refused`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
             val roomId = client.createRoom(token)["roomId"]!!.jsonPrimitive.content
 
             val response =
@@ -416,7 +382,7 @@ class RoomRoutesTest {
     fun `readying without a deck is refused`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
             val roomId = client.createRoom(token)["roomId"]!!.jsonPrimitive.content
 
             val response =
@@ -441,8 +407,8 @@ class RoomRoutesTest {
     fun `a body claiming another user is ignored`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val guest = signIn("Pat")
+            val host = session("RudeLeft")
+            val guest = session("Pat")
             val room = client.createRoom(host)
             val roomId = room["roomId"]!!.jsonPrimitive.content
             val hostId = room["hostUserId"]!!.jsonPrimitive.content
@@ -478,8 +444,8 @@ class RoomRoutesTest {
     fun `a non-host cannot close the room`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val other = signIn("Pat")
+            val host = session("RudeLeft")
+            val other = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
 
@@ -504,8 +470,8 @@ class RoomRoutesTest {
     fun `the host removes a member`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val guest = signIn("Pat")
+            val host = session("RudeLeft")
+            val guest = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             val guestId = seat(roomId, "Pat")
 
@@ -530,7 +496,7 @@ class RoomRoutesTest {
     fun `the host cannot remove themselves`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val room = client.createRoom(host)
             val roomId = room["roomId"]!!.jsonPrimitive.content
             val hostId = room["hostUserId"]!!.jsonPrimitive.content
@@ -548,8 +514,8 @@ class RoomRoutesTest {
     fun `the host leaving closes the room for everyone`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val guest = signIn("Pat")
+            val host = session("RudeLeft")
+            val guest = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
 
@@ -578,7 +544,7 @@ class RoomRoutesTest {
     fun `a stale revision is a conflict, not a silent overwrite`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val room = client.createRoom(host)
             val roomId = room["roomId"]!!.jsonPrimitive.content
             val staleRevision = room["revision"]!!.jsonPrimitive.content.toLong()
@@ -601,7 +567,7 @@ class RoomRoutesTest {
     fun `a request without a revision is not refused`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
 
             val response =
@@ -617,7 +583,7 @@ class RoomRoutesTest {
     fun `the player count cannot drop below the people in the room`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
+            val host = session("RudeLeft")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
 
@@ -637,8 +603,8 @@ class RoomRoutesTest {
     fun `a member cannot prepare the match`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val guest = signIn("Pat")
+            val host = session("RudeLeft")
+            val guest = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
 
@@ -661,8 +627,8 @@ class RoomRoutesTest {
     fun `the host is told which seats need attention, never why`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            signIn("Pat")
+            val host = session("RudeLeft")
+            session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             val guestId = seat(roomId, "Pat")
 
@@ -705,8 +671,8 @@ class RoomRoutesTest {
     fun `cancelling preparation is host-only`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val guest = signIn("Pat")
+            val host = session("RudeLeft")
+            val guest = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
 
@@ -720,8 +686,8 @@ class RoomRoutesTest {
     fun `a non-member cannot read the match setup`() =
         testApplication {
             application { module(config()) }
-            val host = signIn("RudeLeft")
-            val stranger = signIn("Pat")
+            val host = session("RudeLeft")
+            val stranger = session("Pat")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
 
             val response =
@@ -734,7 +700,7 @@ class RoomRoutesTest {
     fun `the preset list is Open Format only`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
 
             val response = client.get("/api/match-presets") { signedBy(token) }
             assertEquals(HttpStatusCode.OK, response.status)
@@ -765,7 +731,7 @@ class RoomRoutesTest {
     fun `a malformed room id is a bad request, not a not-found`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
 
             val response =
                 client.get("/api/rooms/not-a-uuid") {
@@ -780,7 +746,7 @@ class RoomRoutesTest {
     fun `a nonsense body is refused cleanly`() =
         testApplication {
             application { module(config()) }
-            val token = signIn("RudeLeft")
+            val token = session("RudeLeft")
             val roomId = client.createRoom(token)["roomId"]!!.jsonPrimitive.content
 
             val response =

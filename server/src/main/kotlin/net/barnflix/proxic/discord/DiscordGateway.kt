@@ -42,8 +42,8 @@ import java.util.concurrent.atomic.AtomicLong
 //   spaced out (RETRY_SECONDS).
 // - Who is TALKING is not on this connection at all: Discord only sends
 //   "speaking" (op 5) on a voice connection, which means the bot joining
-//   the channel with end-to-end voice encryption (DAVE, required since
-//   2026-03-01). Not built; see the spec's As built.
+//   the channel with end-to-end voice encryption (DAVE, which
+//   Discord requires). Not built.
 //
 // Everything here runs on the WebSocket's own thread or its scheduler;
 // nothing a player does waits on it.

@@ -125,7 +125,7 @@ class GameNumbersBoardCountsTest {
     }
 
     /**
-     * 's hidden half -- Alice's own face-down permanent (her board
+     * What is hidden from others -- Alice's own face-down permanent (her board
      * carries its real card: here, a land with every basic type), a hand, a
      * library and an exiled card with land types, and an "attacker" id that is
      * a hand card: the counts equal those of the same board as Bob sees it

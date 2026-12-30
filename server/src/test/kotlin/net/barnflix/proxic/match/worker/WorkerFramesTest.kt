@@ -252,7 +252,7 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(request.copy(refused = null)).toString().contains("refused"))
     }
 
-    /** Owner 2026-10-22 -- what Cancel backs out of reaches the browser. */
+    /** The owner's choice: what Cancel backs out of reaches the browser. */
     @Test
     fun `what a question is about reaches the browser`() {
         val request =

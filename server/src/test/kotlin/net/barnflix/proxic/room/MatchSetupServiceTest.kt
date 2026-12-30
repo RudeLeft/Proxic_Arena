@@ -32,9 +32,6 @@ import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.launch.LaunchResult
 import net.barnflix.proxic.match.launch.MatchLauncher
 import net.barnflix.proxic.start.PRINCIPAL_KEY
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -68,10 +65,6 @@ class MatchSetupServiceTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database = Database.connect(config())!!.also { it.migrate() }
@@ -85,20 +78,10 @@ class MatchSetupServiceTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-match-setup",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-match-setup")
 
     private fun rooms() = RoomService(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
 
@@ -537,7 +520,7 @@ class MatchSetupServiceTest {
     }
 
     /**
-     * Owner 2026-11-04 — a player who leaves (or is removed) after the
+     * The owner's choice: a player who leaves (or is removed) after the
      * game was prepared cancels it: the room is OPEN again with nobody
      * ready, and no setup is left that could seat somebody who left.
      */

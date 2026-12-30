@@ -28,11 +28,10 @@ import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.cookie
 import net.barnflix.proxic.module
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.net.InetSocketAddress
 import java.time.Duration
@@ -54,10 +53,6 @@ class SetupTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         database { it.migrate() }
         codeFile.writeText("K7QM-4XPD-92HT\n")
@@ -107,13 +102,6 @@ class SetupTest {
         createClient { followRedirects = false }
             .get(path) { header(HttpHeaders.Host, host) }
             .headers[HttpHeaders.Location]
-
-    private fun HttpResponse.cookie(name: String): String =
-        headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$name=") }
-            .substringAfter("=")
-            .substringBefore(";")
 
     private suspend fun HttpResponse.word(key: String) =
         Json

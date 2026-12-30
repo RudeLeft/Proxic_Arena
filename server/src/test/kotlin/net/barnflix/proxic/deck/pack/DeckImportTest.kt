@@ -15,7 +15,6 @@ import net.barnflix.proxic.deck.pictures.webpSize
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -55,10 +54,6 @@ class DeckImportTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         // Every picture is a WebP, read by libwebp's `dwebp`; the real export
         // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
@@ -70,15 +65,9 @@ class DeckImportTest {
 
         dataRoot = File("build/test-import-${System.currentTimeMillis()}")
         val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
+            container!!.config(dataRoot.path).copy(
                 forgeWorkerJar = workerJar.path,
-                dataRoot = dataRoot.path,
                 forgeResRoot = resRoot.path,
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         database = Database.connect(config)!!.also { it.migrate() }
         importer = DeckImporter(config, database!!.dataSource(), CardResolver(config))
@@ -215,15 +204,9 @@ class DeckImportTest {
     @Test
     fun `a contraption deck is not called illegal when the card checker is down`() {
         val noWorker =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = container!!.jdbcUrl,
+            container!!.config(dataRoot.path).copy(
                 forgeWorkerJar = File(dataRoot, "no-such-worker.jar").path,
-                dataRoot = dataRoot.path,
                 forgeResRoot = resRoot.path,
-                databasePasswordValue = container!!.password,
-                databaseUserValue = container!!.username,
             )
         val down = DeckImporter(noWorker, database!!.dataSource(), CardResolver(noWorker))
         val contraptions =
@@ -694,15 +677,9 @@ class DeckImportTest {
         DeckCategoryFill(
             database!!.dataSource(),
             CardResolver(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
+                container!!.config(dataRoot.path).copy(
                     forgeWorkerJar = workerJar.path,
-                    dataRoot = dataRoot.path,
                     forgeResRoot = resRoot.path,
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
                 ),
             ),
             org.slf4j.LoggerFactory.getLogger("test"),

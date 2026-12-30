@@ -11,9 +11,6 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.AfterTest
@@ -35,25 +32,12 @@ class InvitesTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
         database =
             Database
                 .connect(
-                    ServerConfig(
-                        host = "0.0.0.0",
-                        port = 0,
-                        databaseUrl = container!!.jdbcUrl,
-                        forgeWorkerJar = null,
-                        dataRoot = "build/test-invites",
-                        secureCookies = false,
-                        databasePasswordValue = container!!.password,
-                        databaseUserValue = container!!.username,
-                    ),
+                    container!!.config("build/test-invites"),
                 )!!
                 .also { it.migrate() }
         accounts().createUser("RudeLeft", password, Role.ADMIN)
@@ -62,7 +46,7 @@ class InvitesTest {
     @AfterTest
     fun stop() {
         database?.close()
-        container!!.stop()
+        container?.stop()
     }
 
     private fun sessions() = Sessions(database!!.dataSource())
@@ -175,7 +159,7 @@ class InvitesTest {
     }
 
     @Test
-    fun `addresses`() {
+    fun `an address is trimmed and lowered, and what is not one is refused`() {
         assertNull(Emails.normalize("not an email"))
         assertNull(Emails.normalize("a@b"))
         assertEquals("sam@example.com", Emails.normalize("  Sam@Example.COM "))
@@ -183,11 +167,11 @@ class InvitesTest {
 
     @Test
     fun `an account made ends the other invitations waiting for its address`() {
-        val first = invites().create("e@example.com", Role.PLAYER, admin())!!
-        val second = invites().create("e@example.com", Role.PLAYER, admin())!!
+        val waiting = invites().create("e@example.com", Role.PLAYER, admin())!!
         val other = invites().create("f@example.com", Role.PLAYER, admin())!!
-        assertIs<JoinResult.Joined>(invites().join(second.token, "Eve", password))
-        assertNull(invites().peek(first.token), "it could never make an account")
+        // Made another way: joining with an invitation spends that one itself.
+        accounts().createUser("e@example.com", password, Role.PLAYER, "Eve")
+        assertNull(invites().peek(waiting.token), "it could never make an account")
         assertEquals(0, invites().recent().count { it.email == "e@example.com" && it.state == "WAITING" })
         assertNotNull(invites().peek(other.token), "another address's still waits")
     }

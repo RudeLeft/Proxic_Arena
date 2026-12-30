@@ -1,13 +1,18 @@
 package net.barnflix.proxic.auth.signin
 
+import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.client.plugins.websocket.webSocketSession
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.server.testing.testApplication
+import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
@@ -20,12 +25,11 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
@@ -43,28 +47,16 @@ class UserSocketTest {
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container =
             TestPostgres.fresh()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-ws",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
+    private fun config() = container!!.config("build/test-ws")
 
     /** Create a user and open a session, returning its token. */
     private fun seedSession(): Pair<String, Accounts> {
@@ -96,6 +88,18 @@ class UserSocketTest {
             }
         }
 
+    /** The server closes the connection, says [why], and sends nothing before that. */
+    private suspend fun assertRefused(
+        client: HttpClient,
+        why: String,
+        request: HttpRequestBuilder.() -> Unit,
+    ) {
+        val socket = client.webSocketSession("/ws/user", request)
+        val closed = withTimeout(5_000) { socket.closeReason.await() }
+        assertEquals(CloseReason(CloseReason.Codes.VIOLATED_POLICY, why), closed)
+        assertNull(socket.incoming.receiveCatching().getOrNull(), "a refused client was sent something")
+    }
+
     @Test
     fun `an anonymous connection is refused`() =
         testApplication {
@@ -103,16 +107,7 @@ class UserSocketTest {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
 
-            // The connection closes rather than hanging open
-            // unauthenticated.
-            var sawHello = false
-            runCatching {
-                client.webSocket("/ws/user") {
-                    val frame = withTimeoutOrNull(3_000) { incoming.receive() }
-                    if (frame is Frame.Text) sawHello = frame.readText().contains("HELLO")
-                }
-            }
-            assertTrue(!sawHello, "an anonymous client was greeted")
+            assertRefused(client, "authentication required") {}
         }
 
     @Test
@@ -122,20 +117,13 @@ class UserSocketTest {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
 
-            var sawHello = false
-            runCatching {
-                client.webSocket("/ws/user", {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=not-a-real-token")
-                }) {
-                    val frame = withTimeoutOrNull(3_000) { incoming.receive() }
-                    if (frame is Frame.Text) sawHello = frame.readText().contains("HELLO")
-                }
+            assertRefused(client, "authentication required") {
+                header(HttpHeaders.Cookie, "$SESSION_COOKIE=not-a-real-token")
             }
-            assertTrue(!sawHello, "a forged cookie was accepted")
         }
 
     /**
-     * 2026-10-22 review — the cookie alone is not enough. It is
+     * The cookie alone is not enough. It is
      * SameSite=Lax, so a page on any other barnflix.net subdomain is
      * the same site and the browser would send it; only the Origin
      * says the upgrade came from somewhere else.
@@ -147,17 +135,10 @@ class UserSocketTest {
             application { module(config()) }
             val client = createClient { install(ClientWebSockets) }
 
-            var sawHello = false
-            runCatching {
-                client.webSocket("/ws/user", {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
-                    header(HttpHeaders.Origin, "https://elsewhere.barnflix.net")
-                }) {
-                    val frame = withTimeoutOrNull(3_000) { incoming.receive() }
-                    if (frame is Frame.Text) sawHello = frame.readText().contains("HELLO")
-                }
+            assertRefused(client, "unexpected origin") {
+                header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
+                header(HttpHeaders.Origin, "https://elsewhere.barnflix.net")
             }
-            assertTrue(!sawHello, "a foreign page was greeted")
 
             // The negative control: our own page, same cookie.
             client.webSocket("/ws/user", {
@@ -200,8 +181,8 @@ class UserSocketTest {
 
                 val next = nextAnswer()
                 assertTrue(
-                    next == null || next.contains("SESSION_ENDED"),
-                    "a revoked session kept answering: $next",
+                    next != null && next.contains("SESSION_ENDED"),
+                    "a revoked session was not ended: $next",
                 )
             }
         }

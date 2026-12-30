@@ -11,6 +11,9 @@ import java.util.Locale
 // "Pat" signs in as pat@example.test. One rule, here, so every test that
 // signs a player in agrees with the one that made the account.
 
+/** The password the test accounts are made with, unless a test is about passwords. */
+const val TEST_PASSWORD = "a perfectly fine passphrase"
+
 /** The address a test account called [name] signs in with. */
 fun emailOf(name: String): String = "${name.trim().lowercase(Locale.ROOT)}@example.test"
 

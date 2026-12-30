@@ -2,28 +2,24 @@ package net.barnflix.proxic
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.session
+import net.barnflix.proxic.signIn
 import net.barnflix.proxic.start.BuildInfo
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -41,14 +37,10 @@ import kotlin.test.assertTrue
 class PlayerWordsRoutesTest {
     private var container: FreshDatabase? = null
     private val json = Json { ignoreUnknownKeys = true }
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
         Database.connect(config())!!.use { database ->
             database.migrate()
@@ -58,36 +50,11 @@ class PlayerWordsRoutesTest {
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
-    private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-words-routes",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
-        )
-
-    private suspend fun ApplicationTestBuilder.login(
-        username: String,
-        secret: String = password,
-    ): HttpResponse =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
-        }
-
-    private suspend fun ApplicationTestBuilder.session(username: String): String =
-        login(username)
-            .headers
-            .getAll(HttpHeaders.SetCookie)!!
-            .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=")
-            .substringBefore(";")
+    private fun config() = container!!.config("build/test-words-routes")
 
     private suspend fun ApplicationTestBuilder.getAs(
         session: String,
@@ -105,12 +72,12 @@ class PlayerWordsRoutesTest {
     fun `a player's version has no engine fields, an administrator's has them`() =
         testApplication {
             application { module(config()) }
-            val player = getAs(session("Pat"), "/api/version").body()
+            val player = getAs(session("Pat").token, "/api/version").body()
             for (field in engineFields) assertFalse(field in player, "a player was sent $field: $player")
             assertEquals(BuildInfo.PROXIC_VERSION, player["proxicVersion"]!!.jsonPrimitive.content)
             assertTrue("buildId" in player, "the update check needs the build id: $player")
 
-            val admin = getAs(session("RudeLeft"), "/api/version").body()
+            val admin = getAs(session("RudeLeft").token, "/api/version").body()
             for (field in engineFields) assertTrue(field in admin, "the administrator lost $field: $admin")
             assertEquals(BuildInfo.FORGE_RELEASE, admin["forgeRelease"]!!.jsonPrimitive.content)
         }
@@ -119,7 +86,7 @@ class PlayerWordsRoutesTest {
     fun `ids a player never typed are said as things`() =
         testApplication {
             application { module(config()) }
-            val pat = session("Pat")
+            val pat = session("Pat").token
             val uuid = UUID.randomUUID()
             val sha = "ab".repeat(32)
             assertEquals("NOT_FOUND" to "That page doesn't exist.", getAs(pat, "/api/no-such-thing").said())
@@ -150,7 +117,7 @@ class PlayerWordsRoutesTest {
             application { module(config()) }
             var throttled: HttpResponse? = null
             repeat(15) {
-                val response = login("Pat", "wrong every time")
+                val response = signIn("Pat", "wrong every time")
                 if (response.status == HttpStatusCode.TooManyRequests) throttled = response
             }
             val refusal = throttled!!.said()

@@ -8,29 +8,26 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.pictures.TestWebp
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.session
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
@@ -62,17 +59,13 @@ import kotlin.test.assertTrue
 class DeckUploadOwnerTest {
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
     private val resRoot = File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     private var container: FreshDatabase? = null
     private lateinit var dataRoot: File
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
         container = TestPostgres.fresh()
@@ -91,42 +84,14 @@ class DeckUploadOwnerTest {
     }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
+        container!!.config(dataRoot.path).copy(
             forgeWorkerJar = workerJar.path,
-            dataRoot = dataRoot.path,
             forgeResRoot = resRoot.path,
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
         )
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
     private fun userId(name: String): UUID = database().use { Accounts(it.dataSource()).findByName(name)!!.userId }
-
-    private class Session(
-        val token: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(name: String): Session {
-        val response =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
-            }
-
-        fun cookie(cookieName: String) =
-            response.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$cookieName=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
-    }
 
     private suspend fun ApplicationTestBuilder.library(session: Session): String =
         client.get("/api/decks") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}") }.bodyAsText()
@@ -159,7 +124,7 @@ class DeckUploadOwnerTest {
         claimedOwner: UUID,
     ): HttpResponse =
         client.post("/api/decks/import") {
-            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${by.token}; $CSRF_COOKIE=${by.csrf}")
+            header(HttpHeaders.Cookie, by.cookie)
             header(CSRF_HEADER, by.csrf)
             setBody(
                 MultiPartFormDataContent(
@@ -180,7 +145,7 @@ class DeckUploadOwnerTest {
     fun `a client cannot choose the owner of a deck it uploads`() =
         testApplication {
             application { module(config()) }
-            val uploader = signIn("RudeLeft")
+            val uploader = session("RudeLeft")
 
             val response = upload(uploader, claimedOwner = userId("Pat"))
 
@@ -200,6 +165,6 @@ class DeckUploadOwnerTest {
                 }
             }
             assertTrue(library(uploader).contains(deckId), "the uploader lost the deck")
-            assertFalse(library(signIn("Pat")).contains(deckId), "a deck was planted in another user's library")
+            assertFalse(library(session("Pat")).contains(deckId), "a deck was planted in another user's library")
         }
 }

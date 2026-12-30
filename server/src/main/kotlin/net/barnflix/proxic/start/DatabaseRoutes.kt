@@ -5,6 +5,7 @@ import io.ktor.server.application.*
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.httpMethod
 import io.ktor.server.routing.*
+import io.ktor.server.routing.RoutingContext
 import net.barnflix.proxic.admin.adminRoutes
 import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.AccountChanges
@@ -73,6 +74,12 @@ import java.util.UUID
 val PRINCIPAL_KEY: io.ktor.util.AttributeKey<Principal> =
     io.ktor.util.AttributeKey("proxic.principal")
 
+/**
+ * The signed-in player making this request: from their session, never from
+ * anything a client can send. The /api gate refuses anybody signed out.
+ */
+internal fun RoutingContext.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
+
 /** Said once at startup when the test-only deals are on (with the TEST_SWITCH_ON code). */
 private const val TEST_DEALS_ON = "PROXIC_TEST_DEALS is on: tests may deal set cards. Never in production."
 
@@ -81,7 +88,6 @@ private const val TEST_DEALS_ON = "PROXIC_TEST_DEALS is on: tests may deal set c
  * (see databaseRoutes). In /api/reports any signed-in player sends a
  * report.
  */
-
 private val GUARDED_API =
     listOf(
         "/api/decks",
@@ -132,7 +138,7 @@ internal fun Route.databaseRoutes(
     // Sign-in attempts an administrator can read.
     val signIns = SignInLog(database.dataSource())
     startSessionMaintenance(sessions, throttle, signIns, OldLinks(database.dataSource()))
-    // Owner 2026-10-24: a stranger gets the sign-in screen and nothing else.
+    // The owner's choice: a stranger gets the sign-in screen and nothing else.
     openTheDoor(config, accounts, sessions, throttle, signIns)
     val accountChanges = AccountChanges()
 

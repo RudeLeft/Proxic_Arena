@@ -114,7 +114,7 @@ internal fun Application.installRoutes(
                 // bundle -- a stale cached page looks like a code bug.
                 // It says no-store (installSignedInGate), so no
                 // browser or cache keeps the failure.
-                // Owner 2026-11-29: mostly a script or stylesheet a page
+                // The owner's choice: mostly a script or stylesheet a page
                 // left open across an update still names, so a picture
                 // keeps the picture words and anything else says reload.
                 call.attributes.put(OWN_NOT_FOUND_WORDS, Unit)

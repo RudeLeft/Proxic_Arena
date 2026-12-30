@@ -7,10 +7,8 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.readRawBytes
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.post
@@ -19,18 +17,15 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.ktor.utils.io.toByteArray
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Session
+import net.barnflix.proxic.TEST_PASSWORD
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
-import net.barnflix.proxic.auth.signin.CSRF_COOKIE
-import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.start.ServerConfig
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.testcontainers.DockerClientFactory
+import net.barnflix.proxic.session
 import java.io.File
 import java.util.zip.GZIPInputStream
 import kotlin.test.AfterTest
@@ -52,30 +47,20 @@ import kotlin.test.assertTrue
  */
 class HttpEfficiencyTest {
     private var container: FreshDatabase? = null
-    private val password = "a perfectly fine passphrase"
+    private val password = TEST_PASSWORD
 
     @BeforeTest
     fun start() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
         container = TestPostgres.fresh()
     }
 
     @AfterTest
-    fun stop() = container!!.stop()
+    fun stop() {
+        container?.stop()
+    }
 
     private fun config() =
-        ServerConfig(
-            host = "0.0.0.0",
-            port = 0,
-            databaseUrl = container!!.jdbcUrl,
-            forgeWorkerJar = null,
-            dataRoot = "build/test-http-efficiency",
-            secureCookies = false,
-            databasePasswordValue = container!!.password,
-            databaseUserValue = container!!.username,
+        container!!.config("build/test-http-efficiency").copy(
             staticRoot = builtFrontend().path,
         )
 
@@ -109,32 +94,9 @@ class HttpEfficiencyTest {
         return dir
     }
 
-    private class Person(
-        val cookie: String,
-        val csrf: String,
-    )
-
-    private suspend fun ApplicationTestBuilder.signIn(username: String): Person {
-        val answer =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
-            }
-        assertEquals(HttpStatusCode.OK, answer.status, answer.bodyAsText())
-
-        fun value(name: String) =
-            answer.headers
-                .getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$name=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        val csrf = value(CSRF_COOKIE)
-        return Person("$SESSION_COOKIE=${value(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf", csrf)
-    }
-
     private suspend fun ApplicationTestBuilder.read(
         path: String,
-        who: Person?,
+        who: Session?,
         gzip: Boolean = true,
     ): HttpResponse =
         client.get(path) {
@@ -157,8 +119,8 @@ class HttpEfficiencyTest {
         testApplication {
             seed()
             application { module(config()) }
-            val rude = signIn("RudeLeft")
-            val pat = signIn("Pat")
+            val rude = session("RudeLeft")
+            val pat = session("Pat")
             val apis =
                 listOf("/api/auth/me", "/api/version", "/api/decks", "/api/hall", "/api/rooms", "/api/system/status")
             for (who in listOf(rude, pat)) {
@@ -191,8 +153,8 @@ class HttpEfficiencyTest {
         testApplication {
             seed()
             application { module(config()) }
-            val rude = signIn("RudeLeft")
-            val pat = signIn("Pat")
+            val rude = session("RudeLeft")
+            val pat = session("Pat")
             // The sign-in screen's files: public, and the same bytes for a stranger and for both people.
             for (file in listOf("/assets/entry.js", "/assets/entry.css", "/assets/font.woff2")) {
                 val seen = listOf(null, rude, pat).map { read(file, it) }
@@ -236,7 +198,7 @@ class HttpEfficiencyTest {
         testApplication {
             seed()
             application { module(config()) }
-            val rude = signIn("RudeLeft")
+            val rude = session("RudeLeft")
 
             for (path in listOf("/", "/assets/entry.js", "/assets/entry.css", "/assets/lobby.js")) {
                 val answer = read(path, rude)
@@ -282,7 +244,7 @@ class HttpEfficiencyTest {
      * by default (Mode.All); ours answers only, as Ktor 2's did, so the body
      * limit (BodySizeLimit.kt) counts the bytes a route reads. A route reading the
      * raw body gets the gzip bytes as sent. Without `mode = CompressResponse`
-     * in installHttpEfficiency it gets the unpacked text (RUN 2026-12-01).
+     * in installHttpEfficiency it gets the unpacked text.
      * (A typed `receive<T>()` is not reached by the unpacking either way:
      * ContentNegotiation reads first.)
      */
