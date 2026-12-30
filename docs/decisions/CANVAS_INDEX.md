@@ -134,8 +134,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 105 | v1 | `local/notes/phase-15/questions/canvas-105.html` | Abandon Game with both players agreeing: how the other is asked, and no answer | A; A: 2 minutes, Decision 186 |
 | Canvas 106 | v2 | `canvas-106-easy-install/canvas-106-v2.html` | The install page, the Windows file, the first account and signing in at home (spec 0309) | v2 approved; A to the other three, Decision 189 |
 | Canvas 107 | v1 | `canvas-107-three-wordings/index.html` | Three wordings that broke the word rules, and the tidy-up's list of fixes | B; A; A; yes to the fixes, Decision 191 |
+| Canvas 108 | v1 | `canvas-108-two-pulses/index.html` | The LIVE dot in the lobby and the unread Chat & Log button: today's pulse beside one the browser draws for almost nothing | waiting for the owner |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 108. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 109. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
