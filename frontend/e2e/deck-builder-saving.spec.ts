@@ -136,7 +136,8 @@ test.beforeAll(async ({ browser }) => {
   openCardList();
   newSearchFile();
   LANDS.forEach((name, i) => {
-    land(name, `Basic Land — ${name}`, 230 + i, `https://cards.invalid/${name}.png`);
+    // Numbers past the set's last card (249): a stack with the whole card list has the real ones too.
+    land(name, `Basic Land — ${name}`, 280 + i, `https://cards.invalid/${name}.png`);
     sql(
       `INSERT INTO card_picture (printing_id, face, full_sha256, source, byte_size, copied_at, copied_by) ` +
         `SELECT p.id, 0, e.art_sha256, p.image_png, 32, now(), 'FILL' FROM card_printing p, deck_entry e ` +
@@ -234,7 +235,7 @@ test("a new deck is kept, saved through a lost connection, refused by the import
   await expect(builder(again).getByText("Saved", { exact: true })).toBeVisible();
   // Its printing: the picture shown when its line is pointed at.
   await line(again, "Mountain").hover();
-  await expect(again.locator(".pa-builder-picture-cap")).toHaveText("M10 230 · Mountain");
+  await expect(again.locator(".pa-builder-picture-cap")).toHaveText("M10 280 · Mountain");
   const library = await (await again.request.get("/api/decks")).text();
   expect(library).not.toContain("Forty-one");
 
