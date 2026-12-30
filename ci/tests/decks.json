@@ -220,7 +220,7 @@
       }
     },
     {
-      "why": "Phase 9 W-11: the questions whose answer is a number (X, splitting damage, multikicker, energy).",
+      "why": "The questions whose answer is a number (X, splitting damage, multikicker, energy).",
       "decks": {
         "numbers-deck.zip": ["protocol/fixtures/numbers-deck"]
       }
@@ -336,7 +336,7 @@
       }
     },
     {
-      "why": "Phase 11 P11-B6 -- Ranger Class, Deadly Dispute, Palace Jailer, Lingering Souls and Smitten Swordmaster, for the real-click game of the moments no browser game had clicked (match-moments.spec.ts).",
+      "why": "Ranger Class, Deadly Dispute, Palace Jailer, Lingering Souls and Smitten Swordmaster, for the real-click game of the moments no browser game had clicked (match-moments.spec.ts).",
       "decks": {
         "moments-deck.zip": ["protocol/fixtures/moments-deck"]
       }

@@ -57,9 +57,9 @@ style:
 
 exceptions:
   TooGenericExceptionCaught:
-    # Deliberate in exactly two places: a health check and a worker
-    # probe. Both exist to turn ANY failure into a reported state,
-    # and a diagnostic that can propagate an exception is not a
+    # Deliberate where any failure must become a reported state: a
+    # health check, a worker probe, a job that must not stop the
+    # server. A diagnostic that can propagate an exception is not a
     # diagnostic.
     active: false
   SwallowedException:

@@ -1,14 +1,14 @@
-The fonts the app ships (P11-E14: one set, two preloaded).
+The fonts the app ships: one set, two preloaded.
 
 **card-title.woff2** is the card-title face (Beleren), the owner's own file
 (spec 0032), unchanged: headings and names on every page, and the
-battlefield's card names (spec 0132). Not preloaded; `font-display: swap`.
-Spec 0132 measured a trimmed copy (35,724 -> 25,248 bytes); the owner kept
-the full file (2026-12-03) so the battlefield stays pixel-identical (the
+battlefield's card names. Not preloaded; `font-display: swap`.
+A trimmed copy was measured (35,724 -> 25,248 bytes); the owner kept
+the full file so the battlefield stays pixel-identical (the
 trim let the font's own "n before g" join take effect).
 
-**inter-\*.woff2** are the reading face (spec 0288; github.com/rsms/inter 4.1,
+**inter-\*.woff2** are the reading face (github.com/rsms/inter 4.1,
 SIL Open Font License, `OFL-inter.txt`): the `-latin` files hold the everyday letters
-(spec 0296, cut with fontTools from the whole files), Regular and Semibold of them preloaded;
+(cut with fontTools from the whole files), Regular and Semibold of them preloaded;
 the italic, and the Bold of the life totals, load when drawn. A whole file loads only when a
 letter outside the `unicode-range` in `styles.css` is drawn.

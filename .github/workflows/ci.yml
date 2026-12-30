@@ -428,7 +428,7 @@ jobs:
             ~/.gradle/wrapper
           # The server tests resolve far more than the checks job (the whole
           # compile and test classpaths), so they keep their own copy; a
-          # first run starts from the checks job's (CI run 45906524872: the
+          # first run starts from the checks job's (once: the
           # shared copy lacked kotlin-stdlib's and Ktor's POMs, and 429s).
           key: gradle-server-${{ runner.os }}-${{ hashFiles('server/gradle.lockfile', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', 'build.gradle.kts', 'settings.gradle.kts') }}
           restore-keys: |
@@ -470,7 +470,7 @@ jobs:
         run: |
           # Both classpaths the tests compile and run with. A retry waits and
           # asks again for what is missing only: --refresh-dependencies made
-          # one 429 into hundreds of requests (CI run 45906524872).
+          # one 429 into hundreds of requests.
           resolve() { for c in compileClasspath testRuntimeClasspath; do ./gradlew :server:dependencies --configuration "$c" --no-daemon -q > /dev/null || return 1; done; }
           resolve || { sleep 60; resolve; } || { sleep 120; resolve; }
       # The server makes card pictures' WebP copies with libwebp's
@@ -1047,7 +1047,7 @@ jobs:
 
       # The whole server log as well, kept as a file. The 200
       # lines above did not reach back to the moment a deck check gave no
-      # answer (CI run 46174852258, match-stolen-picture). Named per
+      # answer. Named per
       # machine: job-index, since a part's name holds a "/".
       - name: Keep the whole server log, if anything failed
         if: failure() || cancelled()

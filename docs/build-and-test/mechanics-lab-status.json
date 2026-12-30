@@ -1,11 +1,11 @@
 {
   "_comment": [
     "The HAND-MAINTAINED half of docs/build-and-test/MECHANICS_LAB_COVERAGE.md.",
-    "The card list, printings, categories and mechanics come from the read-only TXT and CSV in Test Deck/Testing Deck (PHASE_06 §6.4) and are never copied here.",
+    "The card list, printings, categories and mechanics come from the read-only TXT and CSV in Test Deck/Testing Deck and are never copied here.",
     "This file says only what Proxic has DONE with a card: who owns it, what scenario tests it, and what happened.",
     "Edit this, then run: python scripts/records/mechanics-lab-ledger.py   (CI runs it with --check).",
     "A card not listed here is P8_COVERAGE, Exploratory, NOT_YET_TESTED.",
-    "outsideCorpus (spec 0162): cards a scenario plays that the read-only corpus does not hold, each with tests, scenario, result, evidence and notes; the ledger lists them in a section of their own.",
+    "outsideCorpus: cards a scenario plays that the read-only corpus does not hold, each with tests, scenario, result, evidence and notes; the ledger lists them in a section of their own.",
     "result is one of PASSED, FAILED, NOT_YET_TESTED, BLOCKED_BY_FORGE, BLOCKED_BY_DECK_PACKAGE, BLOCKED_BY_PROTOCOL, BLOCKED_BY_UNSUPPORTED_PRESET, CLASSIFIED.",
     "PASSED needs evidence that ASSERTS the mechanic. A card that merely appeared in a game is not PASSED."
   ],
@@ -57,7 +57,7 @@
       "tests": "P6-U, §6.37",
       "scenario": "The controlling player answers the controlled player's decisions; the controlled player cannot.",
       "result": "PASSED",
-      "notes": "Found and fixed: seats were mapped by Player.getLobbyPlayer(), which is the CURRENT controller's, so under Mindslaver the controlled player was filed under the master's seat -- the master got two snapshots a round (one from the controlled player's view) and the controlled player none. Now getOriginalLobbyPlayer(); a mutation run confirms the check catches the old mapping. Other players' hand cards Forge lets the viewer see now travel as otherHands. Found and fixed 2026-12-07 (maintenance, not yet released): the concession and the game result still matched seats by getLobbyPlayer(), so during Bob's Mindslaver turn Alice conceding conceded Bob (Alice won) and Bob conceding was refused NO_SEAT; both now by the original lobby player.",
+      "notes": "Found and fixed: seats were mapped by Player.getLobbyPlayer(), which is the CURRENT controller's, so under Mindslaver the controlled player was filed under the master's seat -- the master got two snapshots a round (one from the controlled player's view) and the controlled player none. Now getOriginalLobbyPlayer(); a mutation run confirms the check catches the old mapping. Other players' hand cards Forge lets the viewer see now travel as otherHands. Found and fixed 2026-12-07: the concession and the game result still matched seats by getLobbyPlayer(), so during Bob's Mindslaver turn Alice conceding conceded Bob (Alice won) and Bob conceding was refused NO_SEAT; both now by the original lobby player.",
       "evidence": "scripts/lab/check-mindslaver.py (worker, in CI) and frontend/e2e/match-mindslaver.spec.ts (browser), 2026-10-20. During the controlled turn every question for seat 2 is actedForSeat 2, authorisedSeat 1; seat 2 answering one is refused WRONG_SEAT; seat 1 sees seat 2's hand then and not before; each seat gets exactly one snapshot per round, its own; seat 2 answers again afterwards. In the browser: the host is asked under 'Playing for seat 2' and shown 'Pat's hand, as far as you may see it' (words as of 2026-11-04), the guest is asked nothing. Screenshots seen/mindslaver-*.png. scripts/lab/check-concede.py mindslaver-master and mindslaver-controlled (worker, in CI), 2026-12-07: either seat conceding during Bob's controlled turn loses, and GAME_ENDED records that seat as having conceded; both WRONG on the unfixed worker (winner seat 1 with conceded seat 2; CONCEDE_REFUSED NO_SEAT)."
     },
     "Pithing Needle": {
@@ -458,12 +458,12 @@
     "Village Rites": {
       "tests": "P6-AA (supporting)",
       "result": "NOT_YET_TESTED",
-      "notes": "Its sacrifice cost is exercised by the P6-AA scenario (CostSacrifice); the card's own draw is not asserted."
+      "notes": "Its sacrifice cost is exercised by Agent of Kotis' scenario (CostSacrifice); the card's own draw is not asserted."
     },
     "Evolving Wilds": {
       "tests": "P6-AE (supporting)",
       "result": "NOT_YET_TESTED",
-      "notes": "Its search is the surrounding interaction in the P6-AE scenario; the land arriving tapped is not asserted."
+      "notes": "Its search is the surrounding interaction in Panglacial Wurm's scenario; the land arriving tapped is not asserted."
     },
     "Bonesplitter": {
       "owner": "P8_COVERAGE",

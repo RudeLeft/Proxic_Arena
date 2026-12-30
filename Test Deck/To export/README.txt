@@ -19,9 +19,10 @@ different card.
 1. Basic_Mono_Red_65_Card_Deck.txt   (needed)
    Export to:  Proxic_Arena\Test Deck\Basic_Mono_Red_65_Card_Deck.zip
    Inside:     65 cards, 11 different, 11 PNGs (no Storm-Charged Slasher).
-   Used by:    the server's deck tests (DeckList, PackageInspector,
-               CardResolver, DeckImport, DeckApi), the Decks page browser
-               test, and the game browser tests that prefer a real deck.
+   Used by:    the Decks page browser test, and the game browser tests
+               that prefer a real deck. (The server's deck tests read
+               their own copy with drawn pictures, in
+               server/src/test/resources/decks.)
 
 2. Basic_Mono_Green_60_Card_Deck.txt   (optional)
    Export to:  Proxic_Arena\Test Deck\Basic_Mono_Green_60_Card_Deck.zip

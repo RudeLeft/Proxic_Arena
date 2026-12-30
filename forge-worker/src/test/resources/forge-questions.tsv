@@ -10,7 +10,7 @@
 #
 #   entry     Q method(Param,Types) or C CostKind, exactly as reflected
 #   status    ASKS / TELLS / ENGINE / UNBUILT / UNREACHABLE / ROUTES-TO /
-#             NOT-A-QUESTION (Phase 8 "Kinds of entry")
+#             NOT-A-QUESTION 
 #   asks      for ASKS: the question name(s) the page receives -- each must
 #             be asked in that CI run's Mechanics Lab games
 #             (scripts/traces/check-questions-asked.py)
@@ -18,24 +18,24 @@
 #   cards     examples
 #   evidence  the scenario(s) that reach it, LoudFailureTest for a loud
 #             stop, "-> entry" for ROUTES-TO, "-" for a property, or
-#             "PENDING: why" while its proof is still to come (P8-E closes
-#             these; the exit gate allows none). scripts/records/check-question-record.py
+#             "PENDING: why" while its proof is still to come (none
+#             is left). scripts/records/check-question-record.py
 #             holds every piece of evidence to existing and running in CI.
 #
 entry	status	asks	name	cards	evidence
 C CostAddMana	ENGINE		Add mana as a cost (Braid of Fire's upkeep): nothing to choose once Forge has asked whether to pay	1 card: Braid of Fire	scripts/lab/check-cost-kinds.py
-C CostBehold	ASKS	CostBehold	Behold as a cost: one you control or one from your hand, exactly that many, one click each	25 cards: Kinsbaile Aspirant, Champion of the Clachan	scripts/lab/check-cost-kinds.py
+C CostBehold	ASKS	CostBehold	Behold as a cost: one you control or one from your hand, exactly that many, one click each	25 cards: Kinsbaile Aspirant, Caustic Exhale	scripts/lab/check-cost-kinds.py
 C CostBeholdExile	ASKS	CostBehold	Behold and exile it: the same choice as behold, then exiled	the champions: Champion of the Clachan, Champions of the Shoal	scripts/lab/check-cost-kinds.py
 C CostBlight	ASKS	CostBlight	Blight N: which creature you control gets the -1/-1 counters	23 cards: Sting-Slinger, Boggart Mischief, Cinder Strike	scripts/lab/check-cost-kinds.py
-C CostChooseColor	ASKS	chooseColors	Choose a colour as a cost: Specialize (spec 0199) -- Forge builds this cost from the Specialize keyword, never from a card script, so the old script search missed it	19 cards: Skanos, Dragon Vassal, Alora, Rogue Companion, Gale, Conduit of the Arcane and every other Specialize card	SpecializeTest, scripts/lab/check-groups-1.py
+C CostChooseColor	ASKS	chooseColors	Choose a colour as a cost: Specialize -- Forge builds this cost from the Specialize keyword, never from a card script, so the old script search missed it	19 cards: Skanos, Dragon Vassal, Alora, Rogue Companion, Gale, Conduit of the Arcane and every other Specialize card	SpecializeTest, scripts/lab/check-groups-1.py
 C CostChooseCreatureType	ASKS	chooseSomeType	Choose a creature type as a cost: the type question	2 cards: Caller of the Hunt, Celestial Reunion	scripts/lab/check-cost-kinds.py
 C CostCollectEvidence	ASKS	CostCollectEvidence	Collect evidence N: graveyard cards one at a time until their total mana value is N, then more or Done	25 cards: Forensic Researcher, Sample Collector, Cryptex	scripts/lab/check-cost-kinds.py
 C CostDamage	ASKS	confirmPayment	Take damage as a cost ("unless that player has it deal 5 damage to them"): a yes or no, asked of whoever may pay	18 cards: Blazing Salvo, Browbeat, Book Burning	scripts/lab/check-cost-kinds.py
-C CostDiscard	ASKS	CostDiscard	Discard as a cost; two with the same name one at a time, a card with no namesake not offered and one of another name refused with the reason (spec 0208)	Faithless Looting, Wild Mongrel, Sphinx of the Chimes	scripts/lab/check-modes.py, scripts/lab/check-cost-forms.py
+C CostDiscard	ASKS	CostDiscard	Discard as a cost; two with the same name one at a time, a card with no namesake not offered and one of another name refused with the reason	Collective Brutality, Wild Mongrel, Sphinx of the Chimes	scripts/lab/check-modes.py, scripts/lab/check-cost-forms.py
 C CostDraw	ASKS	confirmPayment	Draw cards as a cost: a yes or no ("Academy Wall: draw a card?")	52 cards: Academy Wall, Daring Saboteur, Baral, Fetid Gargantua	scripts/lab/check-cost-kinds.py
 C CostEnlist	ASKS	CostEnlist	Enlist: which creature at home to tap; its power is added	the enlist cards	scripts/lab/check-combat-choices.py
 C CostExert	ASKS	confirmPayment	Exert the card itself as a cost: a yes or no ("Exert Steward of Solidarity?"); every exert cost is this form	2 cards: Steward of Solidarity, Arena of Glory	scripts/lab/check-cost-kinds.py
-C CostExile	ASKS	CostExile,confirmPayment	Exile as a cost; spec 0208: the top of your library as a yes or no, the topmost cards of a kind with nothing asked, a single graveyard you choose, a total (mana value, black mana symbols, card types) counted as you pick with Done only once it is reached and a card that would go past it refused with the reason, two that share a card type	Force of Will, Arc-Slogger, Night Soil, Spinning Darkness, Fabrication Foundry, The Capitoline Triad, Baron Helmut Zemo, Nethergoyf, Eye of Ojer Taq	scripts/lab/check-costs.py, scripts/lab/check-cost-forms.py
+C CostExile	ASKS	CostExile,confirmPayment	Exile as a cost: the top of your library as a yes or no, the topmost cards of a kind with nothing asked, a single graveyard you choose, a total (mana value, black mana symbols, card types) counted as you pick with Done only once it is reached and a card that would go past it refused with the reason, two that share a card type	Force of Will, Arc-Slogger, Night Soil, Spinning Darkness, Fabrication Foundry, The Capitoline Triad, Baron Helmut Zemo, Nethergoyf, Eye of Ojer Taq	scripts/lab/check-costs.py, scripts/lab/check-cost-forms.py
 C CostExileFromStack	ASKS	CostExileFromStack	Exile spells from the stack as a cost: one at a time, named by the stack's description	4 cards: Nivmagus Elemental, Dragon's Approach, Synthesis Pod	scripts/lab/check-cost-kinds.py
 C CostExiledMoveToGrave	ASKS	CostExiledMoveToGrave	Put exiled cards into their owners' graveyards as a cost: exactly that many, one click each	16 cards: Wasteland Strangler, Blight Herder, Processor Assault	scripts/lab/check-cost-kinds.py
 C CostFlipCoin	ASKS	confirmPayment	Flip a coin as a cost: a yes or no ("Flip one coin for Karplusan Minotaur?")	1 card: Karplusan Minotaur	scripts/lab/check-cost-kinds.py
@@ -48,7 +48,7 @@ C CostPayEnergy	ASKS	confirmPayment	Pay energy (confirmed)	Aether Hub, energy ca
 C CostPayLife	ASKS	confirmPayment	Pay life (confirmed when optional)	fetch lands, Phyrexian costs	scripts/lab/check-costs.py
 C CostPayShards	UNREACHABLE		Pay with shards: no card in Forge's card files has such a cost (Forge's Adventure mode only)	-	scripts/lab/check-unreachable.py
 C CostPromiseGift	ENGINE		Promise a gift: which opponent receives it -- with one opponent no question, as Forge's own screen	27 cards: Blooming Blast, Dawn's Truce, Crumb and Get It	scripts/lab/check-cost-kinds.py
-C CostPutCardToLib	ASKS	CostPutCardToLib	Put cards on top of your library from hand or graveyard, one click each; from a single graveyard (Jotun Grunt's cumulative upkeep, paid while its trigger resolves): whose graveyard, then the cards, required once it is chosen (spec 0208)	11 cards: Leashling, Hidden Retreat, Penance; and Jotun Grunt	scripts/lab/check-cost-kinds.py, scripts/lab/check-cost-forms.py
+C CostPutCardToLib	ASKS	CostPutCardToLib	Put cards on top of your library from hand or graveyard, one click each; from a single graveyard (Jotun Grunt's cumulative upkeep, paid while its trigger resolves): whose graveyard, then the cards, required once it is chosen	11 cards: Leashling, Hidden Retreat, Penance; and Jotun Grunt	scripts/lab/check-cost-kinds.py, scripts/lab/check-cost-forms.py
 C CostPutCounter	ASKS	CostPutCounter	Put a counter as a cost: where	rare chosen-counter costs	scripts/lab/check-you-choose.py
 C CostPutCounterYou	ASKS	confirmPayment	Counters on yourself as a cost (The Serpent Society's ward, five poison): a yes or no	1 card: The Serpent Society	scripts/lab/check-you-choose.py
 C CostRemoveAnyCounter	ASKS	CostRemoveAnyCounter	Remove counters of any kind as a cost: one at a time, which permanent then which kind; the card itself with one kind is a yes or no	39 cards: Moonlit Lamenter, Fain the Broker, Glen Elendra Guardian	scripts/lab/check-cost-kinds.py
@@ -57,7 +57,7 @@ C CostReturn	ASKS	CostReturn	Return permanents you control to hand as a cost	94 
 C CostReveal	ASKS	CostReveal	Reveal cards from your hand as a cost (shown to the other player)	76 cards: Charge of the Forever-Beast, Draconic Roar, the reveal-a-Dragon cards	scripts/lab/check-cost-kinds.py
 C CostRevealChosen	ENGINE		Reveal the card or player chosen earlier: nothing to choose (Forge's own screen asks nothing)	Stalking Leonin, Guardian Archon, Emissary of Grudges, A Killer Among Us	scripts/lab/check-cost-kinds.py
 C CostRollDice	ASKS	confirmPayment	Roll dice as a cost: a yes or no ("Roll one d8 for Clay Golem?")	1 card: Clay Golem	scripts/lab/check-cost-kinds.py
-C CostSacrifice	ASKS	CostSacrifice	Sacrifice as a cost; with different names one at a time, a second of a name refused with the reason (spec 0208)	Village Rites, Fling, Viscera Seer, Transmutation Font	scripts/lab/check-agent-of-kotis.py, scripts/lab/check-cost-forms.py
+C CostSacrifice	ASKS	CostSacrifice	Sacrifice as a cost; with different names one at a time, a second of a name refused with the reason	Village Rites, Fling, Viscera Seer, Transmutation Font	scripts/lab/check-agent-of-kotis.py, scripts/lab/check-cost-forms.py
 C CostTap	ENGINE		Tap the permanent the ability is on: no choice	every activated ability	scripts/lab/check-mana-pool.py
 C CostTapType	ASKS	CostTapType	Tap untapped creatures or artifacts you control as a cost -- a number, sharing a type, or enough power to crew	239 cards: Springleaf Drum, Hecatomb, Diversionary Tactics; every Vehicle's crew	scripts/lab/check-cost-kinds.py
 C CostUnattach	ASKS	confirmPayment	Unattach as a cost: one card is a yes or no ("Unattach Leonin Bola?"), several one click each	9 cards: Leonin Bola, Heartseeker, Shuriken	scripts/lab/check-cost-kinds.py
@@ -66,7 +66,7 @@ C CostUntapType	ASKS	CostUntapType	Untap permanents as a cost: exactly that many
 Q addKeywordCost(SpellAbility,Cost,KeywordInterface,String)	ROUTES-TO		Forge forwards this to chooseNumberForKeywordCost	-	-> Q chooseNumberForKeywordCost(SpellAbility,Cost,KeywordInterface,String,int)
 Q announceRequirements(SpellAbility,int,int,String)	ASKS	announceRequirements	Choose X: how much to pay for X	Fireball, Stroke of Genius, every {X} cost	scripts/lab/check-you-choose.py
 Q applyManaToCost(ManaCostBeingPaid,SpellAbility,String,ManaConversionMatrix,boolean)	ASKS	applyManaToCost,chooseManaAbility	Pay a mana cost: what to tap, or floating mana to spend	every spell with a mana cost	scripts/lab/check-alternate-win.py,scripts/lab/check-mana-choice.py
-Q arrangeForScry(CardCollection)	ASKS	arrangeForScry	Scry 2 or more: the cards for the bottom, then the order on top	Preordain, Serum Visions, Lost Well	scripts/lab/check-surveil.py
+Q arrangeForScry(CardCollection)	ASKS	arrangeForScry	Scry 2 or more: the cards for the bottom, then the order on top	Preordain, Serum Visions, Lost Legion	scripts/lab/check-surveil.py
 Q arrangeForSurveil(CardCollection)	ASKS	arrangeForSurveil	Surveil: keep on top or put into the graveyard, then the order	Consider, Price of Fame, Notion Rain	scripts/lab/check-surveil.py
 Q assignCombatDamage(Card,CardCollectionView,CardCollectionView,int,GameEntity,boolean)	ASKS	assignCombatDamage	Assign combat damage among several blockers	any attacker blocked by two or more creatures	scripts/lab/check-combat-choices.py
 Q autoPassCancel()	NOT-A-QUESTION		A hint to Forge's desktop screen: stop auto-passing	-	-
@@ -78,8 +78,8 @@ Q chooseBinary(SpellAbility,String,BinaryChoiceType,Boolean)	ASKS	chooseBinary	A
 Q chooseBinary(SpellAbility,String,BinaryChoiceType,Map)	ROUTES-TO		Forge forwards this to chooseBinary	-	-> Q chooseBinary(SpellAbility,String,BinaryChoiceType,Boolean)
 Q chooseCardName(SpellAbility,List,String)	ASKS	chooseCardName	Name a card	Pithing Needle, Phyrexian Revoker, Meddling Mage	scripts/lab/check-card-name.py
 Q chooseCardName(SpellAbility,Predicate,String,String)	ASKS	chooseCardName	Name a card	Pithing Needle, Phyrexian Revoker, Meddling Mage	scripts/lab/check-card-name.py
-Q chooseCardToKeepStickers(CardCollectionView)	ASKS	chooseSingleEntityForEffect	Stickers on a merged (mutated) or melded permanent leaving the battlefield: which card keeps them (CR 123.5c), in the choosing window, one card, no pass (spec 0218, Phase 12 Decision 92 Q3 A)	Gemrazer mutated onto a stickered _____ Goblin, then exiled	scripts/lab/check-stickers.py
-Q chooseCardsForConvokeOrImprovise(SpellAbility,ManaCost,CardCollectionView,boolean,boolean,Integer)	ASKS	chooseCardsForConvokeOrImprovise	Convoke or improvise: which creatures or artifacts to tap	Chord of Calling, Reckless Fireweaver	scripts/lab/check-costs.py
+Q chooseCardToKeepStickers(CardCollectionView)	ASKS	chooseSingleEntityForEffect	Stickers on a merged (mutated) or melded permanent leaving the battlefield: which card keeps them (CR 123.5c), in the choosing window, one card, no pass	Gemrazer mutated onto a stickered _____ Goblin, then exiled	scripts/lab/check-stickers.py
+Q chooseCardsForConvokeOrImprovise(SpellAbility,ManaCost,CardCollectionView,boolean,boolean,Integer)	ASKS	chooseCardsForConvokeOrImprovise	Convoke or improvise: which creatures or artifacts to tap	Chord of Calling, Whir of Invention	scripts/lab/check-costs.py
 Q chooseCardsForCost(CardCollectionView,SpellAbility,CostPartWithList,int,boolean,String)	ASKS	chooseCardsForCost	Pay with cards while something resolves: "unless you return / discard / reveal / tap" -- or pass and do not pay	~200 cards: Coral Atoll and the karoo lands, discard-unless and reveal-unless effects	scripts/lab/check-cost-kinds.py
 Q chooseCardsForEffect(CardCollectionView,SpellAbility,String,int,int,boolean,Map)	ASKS	chooseEntitiesForEffect,chooseSingleEntityForEffect	Choose cards for an effect	Karn Liberated, Mutate, many effects	scripts/lab/check-you-choose.py
 Q chooseCardsForEffectMultiple(Map,SpellAbility,String,boolean)	ASKS	chooseEntitiesForEffect	Look and take up to one card of each kind ("a creature card and/or a land card"): one question per kind, naming it	12 cards: Gift of the Gargantuan, Harper Recruiter, Kiora	scripts/lab/check-you-choose.py
@@ -97,7 +97,7 @@ Q chooseColor(String,SpellAbility,ColorSet)	ASKS	chooseColor	Choose a colour	Ion
 Q chooseColorAllowColorless(String,Card,ColorSet)	ASKS	chooseColor	Choose a colour, or colourless	Reflecting Pool, Exotic Orchard-style mana when a colourless land is out	scripts/lab/check-you-choose.py
 Q chooseColors(String,SpellAbility,int,int,ColorSet)	ASKS	chooseColors	Choose several colours	rare multi-colour choices	scripts/lab/check-you-choose.py
 Q chooseContraptionsToCrank(List)	ASKS	chooseContraptionsToCrank	Which Contraptions on this turn's sprocket to crank: any, one click each, then pass	Un-set: every Contraption (Goblin Slingshot...), assembled by Wrench-Rigger and others	scripts/lab/check-unset.py
-Q chooseCounterType(List,SpellAbility,String,Map)	ASKS	chooseCounterType	Which kind of counter	Proliferate choices, Vivien's Arkbow	scripts/lab/check-you-choose.py
+Q chooseCounterType(List,SpellAbility,String,Map)	ASKS	chooseCounterType	Which kind of counter	Elspeth Resplendent	scripts/lab/check-you-choose.py
 Q chooseDiceToReroll(List)	ASKS	chooseDiceToReroll	Which dice to reroll (Monitor Monitor): any, one click each, then pass	Un-set: Monitor Monitor	scripts/lab/check-dice.py
 Q chooseEntitiesForEffect(FCollectionView,int,int,DelayedReveal,SpellAbility,String,Player,Map)	ASKS	chooseEntitiesForEffect	Choose several things, one click at a time	Entwine, Spree, Delve, Battle defenders	scripts/lab/check-costs.py
 Q chooseFlipResult(SpellAbility,Player,boolean)	ASKS	chooseFlipResult	Krark's Thumb: which of two different flips counts (heads or tails, or win or lose)	1 card: Krark's Thumb	scripts/lab/check-you-choose.py
@@ -105,8 +105,8 @@ Q chooseKeywordForPump(List,SpellAbility,String,Card)	ASKS	chooseKeywordForPump	
 Q chooseManaFromPool(List)	ENGINE		Which floating mana pays when Forge's automatic pool payment finds a tie (red and green for a generic): the first, as Forge's own screen -- reached by every affordability check with mixed mana floating	Manamorphose + Mind Stone	scripts/lab/check-cost-kinds.py
 Q chooseModeForAbility(SpellAbility,List,int,int,boolean)	ASKS	chooseModeForAbility	Choose a mode	Cryptic Command, Escalate, Spree, Pawprint	scripts/lab/check-modes.py
 Q chooseNewTargetsFor(SpellAbility,Predicate,boolean)	ASKS	chooseTargetsFor	Choose new targets for a copy	Krark, the Thumbless; Twincast	scripts/lab/check-coin-flip.py
-Q chooseNumber(SpellAbility,String,List,Player)	ASKS	chooseNumber	Choose a number	Marvel of Engineering-style counts, Spell Pierce X	scripts/lab/check-tracked-state.py
-Q chooseNumber(SpellAbility,String,int,int)	ASKS	chooseNumber	Choose a number	Marvel of Engineering-style counts, Spell Pierce X	scripts/lab/check-tracked-state.py
+Q chooseNumber(SpellAbility,String,List,Player)	ASKS	chooseNumber	Choose a number	Harnessed Lightning ("pay any amount of {E}")	scripts/lab/check-tracked-state.py
+Q chooseNumber(SpellAbility,String,int,int)	ASKS	chooseNumber	Choose a number	Harnessed Lightning ("pay any amount of {E}")	scripts/lab/check-tracked-state.py
 Q chooseNumber(SpellAbility,String,int,int,Map)	ASKS	chooseNumber	How many extra votes (two or more; one extra vote is a yes or no, confirmAction); without a Voter it is chooseNumber	Two Ballot Brokers, Tivit	scripts/lab/check-votes-and-kill.py
 Q chooseNumberForCostReduction(SpellAbility,int,int)	ENGINE		"Up to {2} less": the whole reduction, no question (Forge's own screen asks only in full-control mode)	3 cards: Urza's Filter, Mana Matrix, Planar Gate	scripts/lab/check-cost-kinds.py
 Q chooseNumberForKeywordCost(SpellAbility,Cost,KeywordInterface,String,int)	ASKS	chooseNumberForKeywordCost	How many times to pay a keyword's extra cost (Multikicker, Replicate, Squad); yes or no for once-only ones (Offspring, Casualty, Conspire)	104 cards: Everflowing Chalice, Rust-Shield Rampager, Squad and Replicate cards	scripts/lab/check-cost-kinds.py
@@ -127,7 +127,7 @@ Q chooseSingleCardFace(SpellAbility,String,Predicate,String)	UNREACHABLE		Choose
 Q chooseSingleCardForZoneChange(ZoneType,List,SpellAbility,CardCollection,DelayedReveal,String,boolean,Player)	ASKS	chooseSingleEntityForEffect	Choose one card to move	a single tutor, a single return	scripts/lab/check-panglacial-wurm.py
 Q chooseSingleCardState(SpellAbility,List,String,Map)	ASKS	chooseSingleCardState	Which door of a Room to lock or unlock: one answer per door, saying whether it is locked	30 cards: Keys to the House, Ghostly Dancers, Marina Vendrell	scripts/lab/check-you-choose.py
 Q chooseSingleEntityForEffect(FCollectionView,DelayedReveal,SpellAbility,String,boolean,Player,Map)	ASKS	chooseSingleEntityForEffect	Choose one thing for an effect	Karn Liberated, Mutate, Initiative	scripts/lab/check-karn.py
-Q chooseSingleReplacementEffect(List)	ASKS	chooseSingleReplacementEffect	Which replacement effect applies first	two different replacement effects at once (a Siege entering; identical ones are not asked, Phase 9 Amendment 20)	scripts/lab/check-shapes.py
+Q chooseSingleReplacementEffect(List)	ASKS	chooseSingleReplacementEffect	Which replacement effect applies first	two different replacement effects at once (a Siege entering; identical ones are not asked)	scripts/lab/check-shapes.py
 Q chooseSingleSpellForEffect(List,SpellAbility,String,Map)	ASKS	chooseSingleSpellForEffect	Choose one ability for an effect	Undercity rooms, modal triggers	scripts/lab/check-tracked-state.py
 Q chooseSingleStaticAbility(List)	ENGINE		Which cost reduction applies first: Forge's own order, as its desktop does unless 'full control' is on (Forge asks it only for cost reductions)	rare layered statics	scripts/lab/check-costs.py
 Q chooseSomeType(String,SpellAbility,Collection,boolean)	ASKS	chooseSomeType	Choose a type: creature type, land type	Mind Bend, Cavern of Souls, Kindred cards	scripts/lab/check-text-effects.py
@@ -136,8 +136,8 @@ Q chooseSpellAbilityToPlay()	ASKS	chooseSpellAbilityToPlay	Your move: play a lan
 Q chooseSprocket(Card,List)	ASKS	chooseSprocket	Which sprocket a Contraption is assembled onto: each says how many are there and which cranks next turn	Un-set: Wrench-Rigger, Steamflogger Boss	scripts/lab/check-unset.py
 Q chooseStartingHand(List)	UNREACHABLE		Backup Plan's extra starting hands: a Conspiracy, and a deck holding one is refused before the game (Forge's variant cards never resolve into a Proxic deck)	-	scripts/lab/check-unreachable.py
 Q chooseStartingPlayer(boolean)	ASKS	chooseStartingPlayer	Play or draw	every game	scripts/lab/check-printings.py
-Q chooseSticker(List,Card,SpellAbility,boolean)	ASKS	chooseSticker	Which sticker from your three sticker sheets goes on a card: the sheets as on paper, each sticker the game offers an answer, used ones marked, the rest dimmed with the reason; a pass only when the card says "may" (spec 0218, Phase 12 Decision 92 Q1 A)	_____ Goblin (name), Lineprancers (size, two tickets), Pin Collection (ability, no ticket cost)	scripts/lab/check-stickers.py
-Q chooseStickerNamePosition(Sticker,Card)	ASKS	chooseStickerNamePosition	Where a name sticker's word goes in a name with no blank: each answer the finished name (CR 123.6b); a name with a blank fills it with no question (spec 0218, Phase 12 Decision 92 Q2 A)	Sword-Swallowing Seraph, Aerialephant	scripts/lab/check-stickers.py
+Q chooseSticker(List,Card,SpellAbility,boolean)	ASKS	chooseSticker	Which sticker from your three sticker sheets goes on a card: the sheets as on paper, each sticker the game offers an answer, used ones marked, the rest dimmed with the reason; a pass only when the card says "may"	_____ Goblin (name), Lineprancers (size, two tickets), Pin Collection (ability, no ticket cost)	scripts/lab/check-stickers.py
+Q chooseStickerNamePosition(Sticker,Card)	ASKS	chooseStickerNamePosition	Where a name sticker's word goes in a name with no blank: each answer the finished name (CR 123.6b); a name with a blank fills it with no question	Sword-Swallowing Seraph, Aerialephant	scripts/lab/check-stickers.py
 Q chooseTarget(SpellAbility,List)	ASKS	chooseTarget	Which of a spell's targets to change (asked when it has two or more): click the target	43 cards: Spellskite, Deflecting Swat, Redirect-style effects	scripts/lab/check-you-choose.py
 Q chooseTargetsFor(SpellAbility)	ASKS	chooseTargetsFor,divideAsYouChoose	Choose targets (and divide damage among them)	Lightning Bolt, Fireball split, every targeted spell	scripts/lab/check-concede.py,scripts/lab/check-shapes.py
 Q complainCardsCantPlayWell(Deck)	NOT-A-QUESTION		Forge's warning about AI-unfriendly cards: not for people	-	-
@@ -162,7 +162,7 @@ Q getGame()	NOT-A-QUESTION		A property: the game	-	-
 Q getLobbyPlayer()	NOT-A-QUESTION		A property: the lobby player	-	-
 Q getMatch()	NOT-A-QUESTION		A property: the match	-	-
 Q getPlayer()	NOT-A-QUESTION		A property: the player	-	-
-Q getSideboardingReport()	UNREACHABLE		What a computer player changed when it sideboarded by itself, for the game log (spec 0129) -- read only while sideboarding between games, as sideboard is: one game per match; Forge's own default (nothing to report) is kept	-	UnreachableQuestionsTest
+Q getSideboardingReport()	UNREACHABLE		What a computer player changed when it sideboarded by itself, for the game log -- read only while sideboarding between games, as sideboard is: one game per match; Forge's own default (nothing to report) is kept	-	UnreachableQuestionsTest
 Q helpPayForAssistSpell(ManaCostBeingPaid,SpellAbility,int,int)	ASKS	chooseNumber	Assist, the helper: how much of the generic mana to pay (0 is none), then a normal mana payment	the same 16	scripts/lab/check-you-choose.py
 Q isAI()	NOT-A-QUESTION		A property: is this the computer	-	-
 Q isFullControl(FullControlFlag)	NOT-A-QUESTION		A property: 'full control' flags	-	-
@@ -174,7 +174,7 @@ Q orderAndPlaySimultaneousSa(List)	ASKS	orderSimultaneousAbilities	Order your tr
 Q orderAttackers(Card,CardCollection)	UNREACHABLE		Forge's old damage-assignment-order rule, off in every Proxic game	-	UnreachableQuestionsTest
 Q orderBlocker(Card,Card,CardCollection)	UNREACHABLE		same rule, off	-	UnreachableQuestionsTest
 Q orderBlockers(Card,CardCollection)	UNREACHABLE		same rule, off	-	UnreachableQuestionsTest
-Q orderCosts(List)	ENGINE		The order a cost's parts are paid in: chosen for the player, what can be given back first and sacrifices last, so backing out loses nothing (Phase 8 Amendment 2)	-	scripts/lab/check-cost-kinds.py
+Q orderCosts(List)	ENGINE		The order a cost's parts are paid in: chosen for the player, what can be given back first and sacrifices last, so backing out loses nothing	-	scripts/lab/check-cost-kinds.py
 Q orderMoveToZoneList(CardCollectionView,ZoneType,SpellAbility)	ASKS	orderMoveToZoneList	Put cards in order (on top of a library, ...)	Brainstorm, Karn Liberated	scripts/lab/check-karn.py
 Q orderSimultaneousSa(List)	UNREACHABLE		never called by Forge's rules at the pinned version	-	UnreachableQuestionsTest
 Q payCombatCost(Card,Cost,SpellAbility,String)	ENGINE		Pays a cost to attack or block (and exert) through Forge's own payment questions -- the mana question names the creature and says passing means it doesn't attack	35 cards: Ghostly Prison, Propaganda, War Cadence	scripts/lab/check-combat-choices.py
@@ -189,12 +189,12 @@ Q resetAtEndOfTurn()	NOT-A-QUESTION		Housekeeping at the end of a turn	-	-
 Q reveal(CardCollectionView,ZoneType,Player,String,boolean)	TELLS		Shows a player cards: "look at", "reveal" -- to that player only when private	-	scripts/lab/check-multiface.py
 Q reveal(List,ZoneType,PlayerView,String,boolean)	TELLS		Shows a player cards: "look at", "reveal" -- to that player only when private	-	scripts/lab/check-multiface.py
 Q revealAISkipCards(String,Map)	UNREACHABLE		Forge's warning about cards its computer player cannot play: sent only with cards a controller complained about, and the worker's never complains	-	UnreachableQuestionsTest
-Q revealAnte(String,Multimap)	TELLS		Tells a player every copy of their ante cards was taken out before the game: ante is not played (was a loud stop -- such a deck could not start); spec 0124: in the report window, to that player only, from the first turn	Contract from Below, Darkpact, Jeweled Bird, Amulet of Quoz, Demonic Attorney, Rebirth, Timmerian Fiends	scripts/lab/check-unreachable.py
+Q revealAnte(String,Multimap)	TELLS		Tells a player every copy of their ante cards was taken out before the game: ante is not played (was a loud stop -- such a deck could not start): in the report window, to that player only, from the first turn	Contract from Below, Darkpact, Jeweled Bird, Amulet of Quoz, Demonic Attorney, Rebirth, Timmerian Fiends	scripts/lab/check-unreachable.py
 Q revealUnsupported(Map)	UNREACHABLE		Forge's notice of cards it has no rules for: only a card its files do not have, and a deck naming one is refused before the game	-	scripts/lab/check-unreachable.py
 Q sideboard(Deck,GameType,String)	UNREACHABLE		Sideboarding between games: one game per match	-	UnreachableQuestionsTest
-Q sideboardsByItself()	UNREACHABLE		Whether a computer player sideboards by itself between games (spec 0129) -- read only while sideboarding between games, as sideboard is: one game per match; Forge's own default (no) is kept	-	UnreachableQuestionsTest
-Q specifyManaCombo(SpellAbility,ColorSet,int,boolean)	ASKS	specifyManaCombo	Add N mana in any combination of colours: which colour, one mana at a time	88 cards: Manamorphose, Firebrand Archer-style combination mana	scripts/lab/check-cost-kinds.py
+Q sideboardsByItself()	UNREACHABLE		Whether a computer player sideboards by itself between games -- read only while sideboarding between games, as sideboard is: one game per match; Forge's own default (no) is kept	-	UnreachableQuestionsTest
+Q specifyManaCombo(SpellAbility,ColorSet,int,boolean)	ASKS	specifyManaCombo	Add N mana in any combination of colours: which colour, one mana at a time	88 cards: Manamorphose	scripts/lab/check-cost-kinds.py
 Q tempShowCards(Iterable)	NOT-A-QUESTION		Show cards for a moment (Forge's desktop)	-	-
 Q tuckCardsViaMulligan(CardCollectionView,int)	ASKS	tuckCardsViaMulligan	After a mulligan: which cards go to the bottom	every mulligan	scripts/lab/check-mulligan.py
-Q vote(SpellAbility,String,List,ListMultimap,Player,boolean)	ASKS	chooseSingleEntityForEffect	Council's Judgment, Expropriate	37 cards	scripts/lab/check-you-choose.py
+Q vote(SpellAbility,String,List,ListMultimap,Player,boolean)	ASKS	chooseSingleEntityForEffect	Vote: one of the choices the card gives, or one of the things it lets you vote for	37 cards: Council's Judgment, Expropriate	scripts/lab/check-you-choose.py
 Q willPutCardOnTop(Card)	ASKS	willPutCardOnTop	One card: top or bottom of the library	Opt, scry 1	scripts/lab/check-surveil.py

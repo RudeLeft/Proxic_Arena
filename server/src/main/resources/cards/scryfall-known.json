@@ -1,5 +1,5 @@
 {
- "_about": "Spec 0268, Decision 145: the Scryfall words Arena knows. The server reads the catalog names and the card shapes; scripts/upkeep/scryfall-weekly.py (weekly, in GitHub) reports any word Scryfall uses that is not here. Add a word once it has been looked at.",
+ "_about": "The Scryfall words Arena knows. The server reads the catalog names and the card shapes; scripts/upkeep/scryfall-weekly.py (weekly, in GitHub) reports any word Scryfall uses that is not here. Add a word once it has been looked at.",
  "catalogs": {
   "card-types": [
    "Artifact",

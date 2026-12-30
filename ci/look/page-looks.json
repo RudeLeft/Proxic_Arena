@@ -1,5 +1,5 @@
 {
-    "about": "The looks (shadows, weights, line heights, border widths) and layers the page sheets' rules for the game's chat and the Belt mark write themselves (game-scope.mjs, ratchet). Colours are not counted: since spec 0260 part 2 every page colour is a name from colours.ts (check-colours.mjs). Counts only shrink.",
+    "about": "The looks (shadows, weights, line heights, border widths) and layers the page sheets' rules for the game's chat and the Belt mark write themselves (game-scope.mjs, ratchet). Colours are not counted: every page colour is a name from colours.ts (check-colours.mjs). Counts only shrink.",
     "looks": {
         "1px in border": 4,
         "1px in border-top": 2,

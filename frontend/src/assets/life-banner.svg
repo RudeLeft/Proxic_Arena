@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 108" width="92" height="108">
-  <!-- Spec 0032: the life banner, drawn after the owner's banner (canvas L2):
+  <!-- The life banner, drawn after the owner's banner:
        a gold frame, red velvet, a ruby in each top corner and at the point. -->
   <defs>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
