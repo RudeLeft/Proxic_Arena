@@ -397,7 +397,8 @@ permanent Lobby channel a minute after the room closes (at once when its
 host closes it), and show who is in Lobby voice on the Lobby page. It needs a Discord server and a bot of your
 own; **`docs/operations/DISCORD_SETUP.md`** has every click. The bot's
 key, the server's ID and the invitation link go into **Admin → Server and
-Checks → Discord** and **Save**: no terminal, no restart. Its badge says Connected, Not set up, or what went wrong. Leave it
+Checks → Discord** and **Save**: no terminal, no restart. Its badge says Connected, Not set up or Problem, and the line
+under its title says what went wrong. Leave it
 empty and nothing about Discord shows.
 
 Players can also **Link Discord** (Account page). Then Join Room Voice

@@ -13,7 +13,7 @@ How a deck comes to exist in Deck Depot, and where each step's code lives. There
 a signed-in browser
     │  POST /api/decks/import, session + CSRF
     ▼
-upload ────────────────────────── DeckRoutes.handleImport
+upload ────────────────────────── DeckUpload.handleImport
     │  one .zip, multipart; the owner is the session's account
     │  streamed to /data/temp/uploads/upload-<uuid>.zip
     │  route limit 150 MB; the GLOBAL body limit stays at 1 MB
@@ -133,7 +133,7 @@ A send in progress is always younger than that.
 
 Everything is decided from the archive's central directory, before any member is written. A check performed *during* extraction has already let the bytes
 through. The sizes the directory declares are the uploader's word, though, so each member is also read at most one byte past its limit when it is taken out
-(`DeckImporter.runImport`'s decklist read, `copyAtMost` for pictures): one that inflates past its claim is refused (`DECK_TEXT_TOO_LARGE`, `IMAGE_TOO_LARGE`)
+(`DeckImporter.runImport`'s decklist read, `copyAtMost` for pictures): one that inflates past its limit is refused (`DECK_TEXT_TOO_LARGE`, `IMAGE_TOO_LARGE`)
 rather than filling the disk.
 
 Rejections are listed in `DECK_PACKAGE_FORMAT.md` section 6.

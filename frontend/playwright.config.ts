@@ -35,8 +35,8 @@ const chromium = {
 // with PROXIC_SCREENS, run by hand) and the header and room-name checks
 // (pages-browsers). They run as projects named for the engines in
 // PROXIC_E2E_ENGINES ("firefox,webkit": CI's engines job), Playwright's bundled
-// ones. Without it, none: a plain run here never starts Firefox (it doesn't
-// start on the owner's PC; the owner's choice). Chromium runs them in "other",
+// ones. Without it, none: a plain run here never starts Firefox (the
+// owner's choice). Chromium runs them in "other",
 // or "match" for a game spec. Here a test gets the page limit (45 s), so a game
 // spec on this list sets its own.
 const ENGINE_SPEC =

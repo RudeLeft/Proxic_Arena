@@ -1,8 +1,9 @@
-// The owner's choice: one key, one owner. Escape
-// and Space each go to ONE piece: the open one that comes first in the
+// The owner's choice: one key, one owner. Escape,
+// Space and Enter each go to ONE piece: the open one that comes first in the
 // order layers.ts states (ESCAPE_ORDER: close-up, game menu, plate pop-out,
 // action pop-up, cancel a target or payment, unselect attackers; SPACE_ORDER:
-// "resolve now", then Peek, and typing in the chat before either). One
+// "resolve now", then Peek, and typing in the chat before either; ENTER_ORDER: the game menu's
+// question, then the asking window). One
 // document-level listener decides; the pieces register what they own instead
 // of each listening for the key (one press closed
 // the status list AND cancelled the spell).

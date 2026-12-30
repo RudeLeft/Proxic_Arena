@@ -6,7 +6,7 @@ For whoever runs the server. How sign-in works is `docs/architecture/AUTHENTICAT
 
 | What | How it is kept | How long | Who can read it |
 | --- | --- | --- | --- |
-| Email address | As typed, in the database. Hidden in the log ("p***@example.com") | As long as the account | The player; administrators |
+| Email address | In lower case, in the database. Hidden in the log ("p***@example.com") | As long as the account | The player; administrators |
 | Password | Only its Argon2id hash | As long as the account | Nobody |
 | Sign-ins | Only the SHA-256 of each one's token; the kind of device, the browser's name, when it was last used | Ends after 7 days unused or 30 days; its row goes 60 days after the sign-in | The player, on the Account page; administrators see how many |
 | Attempts to sign in | Time, the email typed (anything that is not an email is not kept), the network address, whether it worked. Never a password | 30 days | Administrators |
@@ -47,7 +47,7 @@ another machine.
 
 | Service | When | What is sent |
 | --- | --- | --- |
-| Scryfall (`api.scryfall.com`, `cards.scryfall.io`) | The daily card list, and pictures | Arena's name and version |
+| Scryfall (`api.scryfall.com`, and the hosts its answers name under `scryfall.io` and `scryfall.com`, such as `cards.scryfall.io` for pictures) | The daily card list, and pictures | Arena's name and version |
 | Wizards (`magic.wizards.com`, `media.wizards.com`) | With the card list | The same |
 | GitHub (`api.github.com`) | Every 10 minutes: is there a newer release | A fixed name |
 | Discord, when set up | Voice, and linking an account a player asks to link | The bot's key, and the open rooms' names (they name the voice channels); for linking, the code Discord gave and the app's Client Secret. Nothing about the Arena account |

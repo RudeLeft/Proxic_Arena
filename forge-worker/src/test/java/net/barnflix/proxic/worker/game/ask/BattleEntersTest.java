@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * The owner's choice: a battle entering asks no
  * "which effect applies": its protector and its defense counters both happen.
- * The game itself is scripts/lab/check-battles.py (Invasion of Zendikar cast).
+ * The game itself is BASE-BATTLE in scripts/lab/check-groups-1.py (Invasion of Zendikar cast).
  */
 class BattleEntersTest extends RealCardsTest {
 

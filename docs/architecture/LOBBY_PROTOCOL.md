@@ -178,6 +178,7 @@ The rate limit is 5 at once, then one more every 2 seconds (`PlayerLimit`); over
 | Type | When | To whom |
 | --- | --- | --- |
 | `HELLO` | on connect | the connection |
+| `PONG` | the answer to a `PING` | the connection |
 | `PRESENCE` | on connect; entries carry `awaySince` | every tab of that user |
 | `PRESENCE_JOINED` | a user's **first** connection | everyone else |
 | `PRESENCE_LEFT` | a user's **last** disconnection (`lastSeenAt`) | everyone else |
@@ -257,7 +258,7 @@ Every active account, online or not: `userId`, `displayName`, and `avatar` and `
 - A request to join is the same record as an invitation, begun by the player. It has the same endings, and only the host can accept it (`INVITE_ACCEPT` for one's own request is `INVITATION_GONE`).
 - `INVITATION_ENDED.reason` is `ACCEPTED`, `DECLINED`, `WITHDRAWN`, `ROOM_CLOSED`, `SEAT_FILLED` or `OFFLINE` (gone for a minute; a reload is back inside it).
 - `direction` is from the reader's side: `FROM_YOU` for the one who began it, `TO_YOU` for the other. `DECLINED` means the other side said no; `WITHDRAWN` that the side that began it took it back.
-- Refusals: `ROOM_NOT_OPEN`, `ROOM_FULL`, `PLAYER_IN_A_ROOM`, `USER_NOT_ONLINE`, `SEAT_HELD`, `ONE_AT_A_TIME`.
+- Refusals of an invitation: `ROOM_HOST_REQUIRED`, `ROOM_FULL`, `CANNOT_INVITE_YOURSELF`, `USER_NOT_ONLINE`, `PLAYER_IN_A_ROOM`, `ONE_INVITATION_AT_A_TIME`, `PLAYER_ALREADY_INVITED`. Of a request to join: `ROOM_NOT_OPEN`, `ROOM_FULL`, `PLAYER_IN_A_ROOM`, `USER_NOT_ONLINE`, `SEAT_HELD`, `ONE_AT_A_TIME`.
 
 ### Chat
 
@@ -278,7 +279,7 @@ Every active account, online or not: `userId`, `displayName`, and `avatar` and `
 `on`: whether the update hold ("Update coming") is on. It is switched on by an administrator, by itself when a newer release is published, or while the server waits for games before a stop. While it is on:
 
 - no room opens and no new game starts, and the room says why;
-- a room with no game closes 10 minutes in (`ROOMS`' `updateClosesAt`);
+- a room with no game closes 10 minutes after the hold first listed it (`ROOMS`' `updateClosesAt`);
 - every page shows the Update notice until it is off.
 
 ### `VOICE` and `VOICE_YOU`

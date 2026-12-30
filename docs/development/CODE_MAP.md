@@ -29,17 +29,21 @@ forge-pin.properties       the pinned Forge commit (no app version: a release le
 server/                    Kotlin/Ktor: HTTP, WS, sessions
 forge-worker/              Java/Maven: Forge, one JVM per match
 frontend/                  React + Vite; the board is DOM + SVG
-  e2e/                     Playwright, against a running stack
+    e2e/                     Playwright, against a running stack
+  tools/                   the speed measures, the jump check and the bundle check
 protocol/                  the wire (README.md) and the shared fixtures: test decks, delta boards,
                            recorded Lab games
 database/                  see its README; migrations are NOT here
 config/                    detekt configuration
+gradle/                    the Gradle wrapper
+.github/workflows/         GitHub's jobs: CI, the release, the daily and weekly runs
 install/                   what a new server is installed from: README.md's Windows, Linux and Unraid files
 docs/
   game/                    the rules and screens: Open Format, who sees what, the words, Deck Depot, the Hall
   architecture/            how the app is built
   development/             binding standards: screen, capitals, fonts; where new code goes; building and running it
-  build-and-test/          testing standard, preflight (PREFLIGHT.md), Mechanics Lab ledger and evidence
+  build-and-test/          testing standard, preflight (PREFLIGHT.md), Mechanics Lab ledger and evidence, the behaviour groups with
+                           real card pictures
   features/                the specs being worked on, and their template
   decisions/               the owner's decisions and the canvas index
   operations/              Unraid install, updating, rollback, backup and restore, Discord setup, what is held about people (SECURITY.md),

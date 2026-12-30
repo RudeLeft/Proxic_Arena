@@ -70,7 +70,7 @@ export function pointerTop(drawnH: number): number {
 /**
  * The pointer's boxes inside its card, in card heights from the
  * card's top-left corner: the arrow (with its bob's reach) and, for divided
- * damage, the share. Battlefield.css draws these numbers.
+ * damage, the share. lines.css draws these numbers.
  */
 export function pointerBoxes(
   drawnH: number,

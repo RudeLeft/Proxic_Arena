@@ -157,8 +157,8 @@ mismatch here means a genuinely different printing.
 | --- | --- |
 | `NOT_A_PICTURE` | the file is not a WebP by its first bytes, whatever it is called (a PNG or a JPEG renamed `.webp` lands here) |
 | `UNDECODABLE_IMAGE` | a picture's header, but the data is corrupt -- or the server has no `dwebp` (below) |
-| `UNREASONABLE_DIMENSIONS` | smaller than 50 px or larger than 4000 px |
-| `IMAGE_TOO_LARGE` | a picture whose data turned out larger than the archive declared |
+| `UNREASONABLE_DIMENSIONS` | smaller than 50 px or larger than 4000 px, or its header gives no size that can be read |
+| `IMAGE_TOO_LARGE` | a picture over 16 MB once unpacked, though the archive declared less |
 
 The sender sees each problem as a sentence naming the
 card, never the code or the file inside the deck file: "The picture for

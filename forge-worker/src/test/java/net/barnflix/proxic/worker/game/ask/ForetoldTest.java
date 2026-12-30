@@ -38,7 +38,7 @@ import java.util.List;
  * counter") when there is none. Deep dive 7 saw the reverse in a real game:
  * the face-down card was held to sorcery timing (a face-down card is no
  * instant), and Forge's hasCandidates says "yes" to any stack target.
- * The real click is frontend/e2e/match-foretold.spec.ts.
+ * The real click is frontend/e2e/match-deep-dive-7.spec.ts.
  */
 class ForetoldTest {
 

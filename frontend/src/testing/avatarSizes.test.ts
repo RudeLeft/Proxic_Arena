@@ -388,7 +388,7 @@ describe("the five picture sizes (AGENTS UI-008)", () => {
 // outside UI-008 is on one scale, 16, 20, 24, 28 or 40 px: an <svg> sized in
 // code, an icon component's size, and a stylesheet rule sizing an icon (an svg
 // or img, or a class that names one: -mark, -eye, -icon, -sign, -tick, -medal,
-// -pic, -pause, -badge, -tile). Faces and deck icons are UI-008's above; mana
+// -pic, -pause, -badge, -tile, -ticket, -cup). Faces and deck icons are UI-008's above; mana
 // symbols are words (the owner's choice) and follow the text; the act coin's
 // picture is sized by its ring (the owner's choice).
 describe("small icons on one scale", () => {

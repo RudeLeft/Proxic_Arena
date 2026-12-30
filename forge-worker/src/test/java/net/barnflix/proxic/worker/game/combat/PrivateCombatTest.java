@@ -13,8 +13,7 @@ import java.util.Set;
 /**
  * The owner's choice: attackers or blockers still being chosen are
  * drawn as not declared on every other board. The game itself:
- * the Mechanics Lab scenario private-combat and the browser's match-order
- * spec.
+ * the browser's match-private-attack spec.
  */
 class PrivateCombatTest {
 

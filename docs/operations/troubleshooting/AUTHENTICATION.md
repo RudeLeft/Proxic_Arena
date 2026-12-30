@@ -121,7 +121,7 @@ Work through it in this order:
 4. Only then look at the server log. A failed sign-in logs the
    email tried, hidden (`LOGIN_FAILURE ... account=p***@example.com`),
    not why it failed; the password is never logged. Admin's Sign-Ins tab
-   shows the whole email.
+   shows the player's name, or the whole email typed when no account has it.
 
 ---
 

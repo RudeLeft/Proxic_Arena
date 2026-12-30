@@ -19,7 +19,7 @@
 // too, and the page sheets' rules for the game's own pieces (game-scope.mjs).
 //
 // The check is static: it sees the name, not where the piece is mounted.
-// The unit tests (layers.test.ts) hold the list itself monotonic and
+// The unit tests (layers.test.tsx) hold the list itself monotonic and
 // complete, and the real-screen measurements in the spec hold the order.
 //
 //   node ci/look/check-layers.mjs            over the repository

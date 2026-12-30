@@ -31,8 +31,9 @@ New games are on hold: a newer release is published, an
 administrator switched on **Hold New Games**, or the server is waiting
 for games to end before it stops. No room opens and no game starts
 until the update is done; games being played carry on. A room with no
-game closes 10 minutes after the hold began ("The room closed for an
-update. New games start again in a few minutes."). This is the rule
+game closes 10 minutes after the hold began, or after its game ended if
+that was later ("The room closed for an update. New games start again in
+a few minutes."). This is the rule
 working: `docs/operations/UPDATING.md`.
 
 ---

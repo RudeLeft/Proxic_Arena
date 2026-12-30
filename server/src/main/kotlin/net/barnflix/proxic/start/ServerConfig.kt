@@ -82,16 +82,16 @@ data class ServerConfig(
      * TEST ONLY (PROXIC_TEST_MAIL_DIR=<a folder>). Every email
      * the server would send is written there as a file instead (TestMailer),
      * for the real-click run to follow a confirmation link. Named only by
-     * docker-compose.local.yml, empty unless the shell sets it; never in
-     * production (scripts/records/check-test-switch.py).
+     * docker-compose.local.yml and docker-compose.ci.yml, empty unless the shell
+     * sets it; never in production (scripts/records/check-test-switch.py).
      */
     val testMailDir: String? = null,
     /**
      * TEST ONLY (PROXIC_TEST_TIMING=true). Timing marks
      * in the server's log and the worker's (match/worker/MatchTiming.kt, the
      * worker's game/lab/Timing.java, which reads the same variable): nothing a
-     * player is sent changes. Set only by docker-compose.local.yml; never
-     * in production (scripts/records/check-test-switch.py).
+     * player is sent changes. Set only by docker-compose.local.yml
+     * and docker-compose.ci.yml, off unless the shell asks; never in production (scripts/records/check-test-switch.py).
      */
     val testTiming: Boolean = false,
     /**
@@ -160,7 +160,7 @@ data class ServerConfig(
     /**
      * TEST ONLY (PROXIC_TEST_SCRYFALL_URL=<a stand-in>). Scryfall,
      * and the Comprehensive Rules page (its /rules), at a stand-in. Named
-     * only by docker-compose.local.yml, empty unless the shell sets it; never
+     * only by docker-compose.local.yml and docker-compose.ci.yml; never
      * in production (scripts/records/check-test-switch.py).
      */
     val testScryfallUrl: String? = null,

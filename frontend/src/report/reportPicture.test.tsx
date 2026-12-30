@@ -17,7 +17,7 @@ const shots = vi.hoisted(() => ({
   png: vi.fn(() => Promise.resolve("data:image/png;base64,iVBORw0KGgo")),
 }));
 vi.mock("html-to-image", () => ({ toJpeg: shots.jpeg, toPng: shots.png }));
-// jsdom opens no pictures: a real browser does (e2e/report.spec.ts).
+// jsdom opens no pictures: a real browser does (e2e/match-report.spec.ts).
 const opened = vi.hoisted((): { as: string | null } => ({ as: "data:image/jpeg;base64,/9j/4AAQ" }));
 vi.mock("./cleanPicture", () => ({ cleanPicture: () => Promise.resolve(opened.as) }));
 

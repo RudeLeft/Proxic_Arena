@@ -446,7 +446,7 @@ their own password. The Admin page has no way to set a password, and never shows
 
 ## What is deliberately not here
 
-- No open self-registration (only by invitation, or a new install's setup code for its first account), no "Forgot your password?" (an administrator starts a reset), no "remember me", no signing in through
+- No open self-registration (only by invitation, or a new install's setup code for its first account), no password reset a player can start (the sign-in page says to ask the person who runs the Arena; an administrator sends the link), no "remember me", no signing in through
   OAuth (Discord's OAuth only links a Discord account to a signed-in player), no second factor.
 - No device tokens.
 - No account lockout: a throttle, not a lock, so a user cannot be locked out by someone else failing logins at their name.

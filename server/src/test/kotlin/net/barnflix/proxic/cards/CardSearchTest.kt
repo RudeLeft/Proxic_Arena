@@ -201,7 +201,7 @@ class CardSearchTest {
                     createUser("Pat", password, Role.PLAYER)
                 }
             }
-            // A pool already kept for this Forge, so no worker is needed (as DeviceLinkApiTest).
+            // A pool already kept for this Forge, so no worker is needed.
             dataRoot.deleteRecursively()
             File(dataRoot, "deck-rules").mkdirs()
             File(dataRoot, "deck-rules/pool-r${DeckRules.POOL_REVISION}-${BuildInfo.FORGE_COMMIT}.json").writeText(pool)

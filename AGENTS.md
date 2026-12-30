@@ -109,6 +109,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/MATCH_ASSET_AUTHORIZATION.md` | Card pictures during a match: identity, authorization, retrieval. |
 | `docs/game/PLAYER_WORDS.md` | How player-facing words are written, with the exceptions; `scripts/traces/check-wording.py` enforces them. |
 | `docs/build-and-test/MECHANICS_LAB_COVERAGE.md` | The card-by-card regression ledger (generated; edit `mechanics-lab-status.json`). |
+| `docs/build-and-test/GATE_9_REAL_PICTURES.md` | Playing the behaviour groups with real card pictures, on the owner's PC only. |
 | `Test Deck/` | Mechanics Lab corpus. Read-only test input. |
 
 ---
@@ -574,7 +575,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   **Small icons:** every other icon
   (an `<svg>` sized in code, an icon component's `size`, a stylesheet rule
   sizing an svg, img or a `-mark`/`-eye`/`-icon`/`-sign`/`-tick`/`-medal`/
-  `-pic`/`-pause`/`-badge`/`-tile`) is 16, 20, 24, 28 or 40 px; mana symbols
+  `-pic`/`-pause`/`-badge`/`-tile`/`-ticket`/`-cup`) is 16, 20, 24, 28 or 40 px; mana symbols
   are words and follow the text. Gate: the same file. _AUTO._
 - **UI-009 — MUST:** Give every layer number on the game screen a name
   from ONE list (owner's choice, Standard 1): `frontend/src/battlefield/look/layers.ts` (`LAYER`, bottom to
@@ -1183,7 +1184,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   defined by its TXT and CSV, which are versioned; the 275 images
   (about 303 MB, 289 MiB) are Wizards artwork delivered at runtime and git keeps every
   byte forever. Gate: `.gitignore` ignores every `real_cards/` folder at
-  any depth, and `*.zip`. _AUTO._
+  any depth, and `*.zip` except the server tests' own deck
+  (`server/src/test/resources/decks/`). _AUTO._
 - **GIT-002 — MUST:** Commit or push only when the owner asks. _USER._
 - **GIT-003 — MUST:** Write commit messages that explain *why*, including
   what was tried and rejected. The old project's history is usable as a
