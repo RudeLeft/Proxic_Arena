@@ -87,6 +87,8 @@ test("Test This Deck: the computer sits down, plays, loses, and the deck counts 
       budgetMs: 240_000,
       stepMs: 90_000,
       everyMs: 150,
+      // Winning is what it is for: the end may come between two looks.
+      allowEnd: true,
       seen: () => did,
     });
     while (watch.running() && (await gameResult(page).count()) === 0) {
