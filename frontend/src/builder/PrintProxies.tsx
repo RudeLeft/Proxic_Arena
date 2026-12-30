@@ -9,6 +9,7 @@
 // then the finished PDF with Download PDF and Open in a new tab.
 // Closing the window, whichever way, stops a job still running.
 
+import "./builder.css";
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";

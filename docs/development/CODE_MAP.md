@@ -71,7 +71,8 @@ ci/speed/                  the measuring kit and the daily speed run's judge
   game is `battlefield` for the screen and `match` for the connection); pieces several pages share go in `ui`, and code without a screen in
   `base`. A page's styles stand in its own folder's sheet.
 - `shell/app.css` and `battlefield/game.css` hold no rules, only the list of sheets in a fixed order: where two rules
-  weigh the same, the later file wins. Moving a line can change the look.
+  weigh the same, the later file wins. Moving a line can change the look. The Deck Builder and Admin bring their own
+  sheets with their pages (`builder/builder.css`, `admin/admin.css`), so no other page downloads them.
 - In any sheet, write an animation without a name as separate properties (`animation-duration` and so on), never the
   `animation` shorthand: the build's CSS minifier turns such a shorthand into `none`, so the movement works in
   development and is dead in the built page.

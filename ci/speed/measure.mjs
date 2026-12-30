@@ -16,6 +16,7 @@
 //   (any of them) --pw-output DIR   Playwright's own files (traces, attachments) under DIR,
 //                                   not beside the run's numbers (--out's playwright-<k>-<project>)
 //   node ci/speed/measure.mjs timeline [--runs 3] [--out DIR] [--cpu 1,4]
+//   node ci/speed/measure.mjs idle    [--runs 3] [--out DIR] [--grep RE]   (every page with nobody touching it)
 //   node ci/speed/measure.mjs session [--runs 1] [--out DIR]   (half an hour, then three games)
 //   node ci/speed/measure.mjs timeline-chart DIR
 //   node ci/speed/measure.mjs compare DIR [--against BEFORE_DIR]
@@ -62,7 +63,7 @@ const opt = (name, fallback) => {
 
 function usage() {
   console.error(
-    "usage: node ci/speed/measure.mjs redraw|repaint|loading|timeline|session [--runs N] [--out DIR] ... | timeline-chart DIR | compare DIR [--against DIR]",
+    "usage: node ci/speed/measure.mjs redraw|repaint|loading|timeline|idle|session [--runs N] [--out DIR] ... | timeline-chart DIR | compare DIR [--against DIR]",
   );
   process.exit(2);
 }
@@ -252,6 +253,9 @@ if (what === "compare") {
   for (const name of names) console.log(`  ${name}: ${sel.measures[name][0]}${sel.measures[name].length > 1 ? ` and ${sel.measures[name].length - 1} more` : ""}`);
   for (const name of names) await runNamed(name, map.measures[name], Number(opt("runs", "3")), join(out, name));
   console.log(`[measure] done. Compare each with the other side: node ci/speed/measure.mjs compare ${join(out, "<measure>")} --against <before>/<measure>`);
+} else if (what === "idle") {
+  const out = resolve(opt("out", join(frontend, "test-results", "measure", `idle-${stamp}`)));
+  await run("idle.spec.ts", Number(opt("runs", "3")), out, {}, ["chromium"], opt("grep"));
 } else if (what === "redraw" || what === "repaint" || what === "loading" || what === "timeline") {
   const runs = Number(opt("runs", "3"));
   const out = resolve(opt("out", join(frontend, "test-results", "measure", `${what}-${stamp}`)));

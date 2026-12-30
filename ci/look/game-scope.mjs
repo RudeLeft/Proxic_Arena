@@ -102,10 +102,11 @@ export function gamePart(text) {
     return out + blank(t.slice(last));
 }
 
-/** The sheets shell/app.css brings in, one a page folder, in its order. */
+/** The sheets shell/app.css brings in, one a page folder, in its order, then the two that Admin and the Deck Builder bring themselves. */
 function appParts(root) {
     const text = readFileSync(join(root, "frontend", "src", "shell", "app.css"), "utf8");
-    return [...text.matchAll(/^@import "([^"]+)";/gm)].map((m) => posix.join("frontend/src/shell", m[1]));
+    const listed = [...text.matchAll(/^@import "([^"]+)";/gm)].map((m) => posix.join("frontend/src/shell", m[1]));
+    return [...listed, "frontend/src/admin/admin.css", "frontend/src/builder/builder.css"];
 }
 
 /** The page sheets, whole -- shell/*.css, app.css's parts, the Hall's, report.css, adminReports.css, styles.css: [{ file, text }]. */
@@ -205,7 +206,7 @@ export function scopeSelfTest() {
         if (!threw) bad(`colourEntries reads past "${v}"`);
     }
     const sheets = pageSheets(here).map((s) => s.file);
-    const parts = ["ui/ui.css", "cards/cards.css", "depot/depot.css", "lobby/lobby.css", "admin/admin.css", "account/account.css", "match/match.css", "shell/shell.css", "builder/builder.css"];
+    const parts = ["ui/ui.css", "cards/cards.css", "depot/depot.css", "lobby/lobby.css", "account/account.css", "match/match.css", "shell/shell.css", "admin/admin.css", "builder/builder.css"];
     for (const need of ["shell/app.css", "shell/base.css", "report/report.css", "styles.css", ...parts])
         if (!sheets.includes(`frontend/src/${need}`)) bad(`the page sheet ${need} is not read`);
     const game = gameSheets(here).map((s) => s.file);

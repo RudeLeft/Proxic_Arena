@@ -13,6 +13,8 @@
 // owner's choice): a browser left signed in as an administrator can change
 // accounts. That was decided, not missed.
 
+// First, so the sections' own sheets come after it.
+import "./admin.css";
 import { counted } from "../base/words";
 import { arrowKeys } from "../ui/arrowKeys";
 import { LoadFailed } from "../ui/LoadState";

@@ -29,10 +29,11 @@
 //     (T10budgets lists the machines allowed longer for now, by name prefix, in seconds).
 //
 // T4 is ci/tests/check-luck.mjs, T11 is ci/tests/browser-shard.mjs --check.
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { missingMarkers, pageSource, selfTest as markersSelfTest } from "./page-markers.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -272,8 +273,20 @@ function checkCode() {
 }
 
 const gh = (args) => execFileSync("gh", args, { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 });
+const ghSoon = async (args) => (await promisify(execFile)("gh", args, { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 })).stdout;
 
-function checkOverdue() {
+/** [work] on every item, ten at a time (one at a time, a week's records take longer than the job may); in order. */
+export async function tenAtOnce(items, work) {
+  const out = new Array(items.length);
+  let next = 0;
+  const lane = async () => {
+    for (let i = next++; i < items.length; i = next++) out[i] = await work(items[i]);
+  };
+  await Promise.all(Array.from({ length: 10 }, lane));
+  return out;
+}
+
+async function checkOverdue() {
   const listed = JSON.parse(readFileSync(LISTS, "utf8"));
   const found = twiceSeen(flakeRows(readFileSync(join(root, "ROADMAP.md"), "utf8"))).map((r) => `T8 flake seen twice and still open: ${r.test.slice(0, 100)}`);
   const since = Date.now() - (CLOSE_CALL_DAYS + 1) * 86_400_000;
@@ -284,12 +297,12 @@ function checkOverdue() {
   const tmp = mkdtempSync(join(root, "local", "tmp", "overdue-"));
   const records = [];
   try {
-    for (const a of arts) {
+    await tenAtOnce(arts, async (a) => {
       const dir = join(tmp, String(a.id));
-      gh(["run", "download", String(a.workflow_run.id), "-n", a.name, "-D", dir]);
+      await ghSoon(["run", "download", String(a.workflow_run.id), "-n", a.name, "-D", dir]);
       const file = join(dir, "close-calls.json");
       if (existsSync(file)) records.push({ at: Date.parse(a.created_at), rows: JSON.parse(readFileSync(file, "utf8")) });
-    }
+    });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -297,20 +310,20 @@ function checkOverdue() {
   // Yesterday's passed runs; a run is timed from its latest attempt's start (a re-run of failed
   // machines is not counted as one long run), each machine by its own times.
   const from = Date.now() - 86_400_000;
-  const runs = JSON.parse(gh(["run", "list", "--workflow", "ci.yml", "--status", "success", "--limit", "100", "--json", "databaseId,headBranch,createdAt,startedAt"]))
-    .filter((r) => Date.parse(r.createdAt) >= from)
-    .map((r) => {
-      const t = (s) => Date.parse(s);
-      const jobs = JSON.parse(gh(["api", `repos/{owner}/{repo}/actions/runs/${r.databaseId}/jobs?per_page=100`])).jobs
-        .filter((j) => j.started_at && j.completed_at && j.conclusion !== "skipped");
-      const latest = jobs.filter((j) => t(j.started_at) >= t(r.startedAt));
-      return {
-        id: r.databaseId,
-        branch: r.headBranch,
-        seconds: latest.length ? (Math.max(...latest.map((j) => t(j.completed_at))) - t(r.startedAt)) / 1000 : 0,
-        jobs: jobs.map((j) => ({ name: j.name, seconds: (t(j.completed_at) - t(j.started_at)) / 1000 })),
-      };
-    });
+  const passed = JSON.parse(gh(["run", "list", "--workflow", "ci.yml", "--status", "success", "--limit", "100", "--json", "databaseId,headBranch,createdAt,startedAt"]))
+    .filter((r) => Date.parse(r.createdAt) >= from);
+  const runs = await tenAtOnce(passed, async (r) => {
+    const t = (s) => Date.parse(s);
+    const jobs = JSON.parse(await ghSoon(["api", `repos/{owner}/{repo}/actions/runs/${r.databaseId}/jobs?per_page=100`])).jobs
+      .filter((j) => j.started_at && j.completed_at && j.conclusion !== "skipped");
+    const latest = jobs.filter((j) => t(j.started_at) >= t(r.startedAt));
+    return {
+      id: r.databaseId,
+      branch: r.headBranch,
+      seconds: latest.length ? (Math.max(...latest.map((j) => t(j.completed_at))) - t(r.startedAt)) / 1000 : 0,
+      jobs: jobs.map((j) => ({ name: j.name, seconds: (t(j.completed_at) - t(j.started_at)) / 1000 })),
+    };
+  });
   found.push(...overBudget(runs, listed.T10budgets));
   const text = found.length ? found.map((f) => `- ${f}`).join("\n") : "Nothing overdue.";
   console.log(text);
@@ -319,7 +332,7 @@ function checkOverdue() {
   process.exit(found.length ? 1 : 0);
 }
 
-function selfTest() {
+async function selfTest() {
   let failed = 0;
   const ok = (cond, what) => {
     if (!cond) {
@@ -384,6 +397,15 @@ function selfTest() {
   ok(stacks.length === 1 && stacks[0].startsWith("T9 ci/other.sh:1"), `T9: a stack started outside test-stack.sh (${stacks.join("; ")})`);
   const day = 86_400_000;
   const T = 100 * day;
+  let busy = 0;
+  let most = 0;
+  const got = await tenAtOnce([...Array(25).keys()], async (n) => {
+    most = Math.max(most, ++busy);
+    await new Promise((r) => setTimeout(r, 2));
+    busy--;
+    return n * 2;
+  });
+  ok(most === 10 && got.length === 25 && got.every((x, i) => x === i * 2), "tenAtOnce: ten at a time, in order");
   const stale = staleCloseCalls([{ at: T - 8 * day, rows: [{ test: "a > x", what: "test" }, { test: "b > y", what: "step" }] }, { at: T - day, rows: [{ test: "a > x", what: "test" }] }, { at: T - day, rows: [{ test: "c > z", what: "test" }] }], T);
   ok(stale.length === 1 && stale[0].includes("8 days: a > x (test)"), `T7: on the record a week and still on it (${stale.join("; ")})`);
   const over = overBudget([{ id: 1, branch: "test/x", seconds: 1900, jobs: [{ name: "Mechanics Lab (1/6)", seconds: 1700 }, { name: "Browser tests (match 1/9)", seconds: 1000 }, { name: "checks", seconds: 300 }] }], { "Mechanics Lab": 1800 });

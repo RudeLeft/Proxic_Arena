@@ -20,8 +20,12 @@ export const sheetParts = (list: string): readonly string[] => [
   ),
 ];
 
-/** shell/app.css and the sheets it brings in. */
-export const APP_SHEETS = sheetParts("shell/app.css");
+/** shell/app.css and the sheets it brings in, then the two pages' own that come after it. */
+export const APP_SHEETS = [
+  ...sheetParts("shell/app.css"),
+  "admin/admin.css",
+  "builder/builder.css",
+];
 
 /** The signed-in pages' look as the browser has it: every sheet of APP_SHEETS, the import lines left out. */
 export const appCss = (): string =>

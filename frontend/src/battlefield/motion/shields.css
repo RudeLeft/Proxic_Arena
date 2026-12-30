@@ -26,9 +26,14 @@
     filter calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out;
 }
 .bf-card[data-phased="true"]::after {
+  /* Two of the light side by side, slid across the card (which clips them): a
+     moved picture costs nothing, a moved background is painted every frame. */
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: -250%;
+  width: 500%;
   pointer-events: none;
   background: linear-gradient(
     115deg,
@@ -36,15 +41,15 @@
     rgb(var(--c-blue-94-rgb) / 35%) 50%,
     transparent 70%
   );
-  background-size: 250% 100%;
+  background-size: 50% 100%;
   animation: bf-phase-shimmer var(--t-2600) linear infinite;
 }
 @keyframes bf-phase-shimmer {
   from {
-    background-position: 120% 0;
+    transform: translateX(-36%);
   }
   to {
-    background-position: -120% 0;
+    transform: translateX(36%);
   }
 }
 @media (prefers-reduced-motion: reduce) {

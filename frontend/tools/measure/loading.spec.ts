@@ -674,7 +674,7 @@ test("every page: cold, reload, in the app, over each link", async ({ browser, b
         await page.goto("/play");
         await usableAt(page, "lobby");
         await page.waitForTimeout(1_000);
-        const order = ["Hall", "Deck Depot", "Account", "Admin", "lobby"];
+        const order = ["Hall", "Deck Depot", "Deck Builder", "Account", "Admin", "lobby"];
         for (const round of ["first", "again"])
           for (const which of order) {
             const def = PAGES.find((p) => p.name === which)!;

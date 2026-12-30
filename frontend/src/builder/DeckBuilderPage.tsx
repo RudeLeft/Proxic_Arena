@@ -17,6 +17,7 @@
 // What is added is the printing on show, to the deck or its
 // sideboard, and the search is there again when the player comes back.
 
+import "./builder.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { BuilderCompare, CompareBar } from "./BuilderCompare";

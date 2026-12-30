@@ -5,14 +5,14 @@
  *
  * Each page folder has its own sheet; this is the list that brings them in, as one
  * built file. The order is fixed: where two rules weigh the same, the later one wins.
+ * Two pages bring their own, after this file, so that nobody else downloads them: the
+ * Deck Builder (builder/builder.css, with its print window) and Admin (admin/admin.css).
  * No rules here. */
 
 @import "../ui/ui.css";
 @import "../cards/cards.css";
 @import "../depot/depot.css";
 @import "../lobby/lobby.css";
-@import "../admin/admin.css";
 @import "../account/account.css";
 @import "../match/match.css";
 @import "./shell.css";
-@import "../builder/builder.css";

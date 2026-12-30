@@ -187,7 +187,15 @@ function Header() {
     let timer = 0;
     const ahead = () => {
       timer = window.setTimeout(
-        () => preloadPages(["/play", "/hall", "/decks", "/account", ...(admin ? ["/admin"] : [])]),
+        () =>
+          preloadPages([
+            "/play",
+            "/hall",
+            "/decks",
+            "/deck-builder",
+            "/account",
+            ...(admin ? ["/admin"] : []),
+          ]),
         PRELOAD_AFTER_MS,
       );
     };

@@ -95,8 +95,6 @@ export function ChatPanel({
 }) {
   // "away N minutes" on each face moves with the clock.
   const now = useMinute();
-  const [draft, setDraft] = useState("");
-  const [pickerOpen, setPickerOpen] = useState(false);
   /** The line whose reaction row is up: from its toolbar's react button. */
   const [rowFor, setRowFor] = useState<string | null>(null);
   /** The line whose toolbar a tap brought up (a mouse needs none: it points). */
@@ -106,8 +104,6 @@ export function ChatPanel({
   /** The line whose "Delete this message?" is up. */
   const [confirmFor, setConfirmFor] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const pickerRef = useRef<HTMLDivElement | null>(null);
 
   const lastId = lines[lines.length - 1]?.id ?? null;
 
@@ -158,41 +154,9 @@ export function ChatPanel({
     setAtBottom(log.scrollHeight - log.scrollTop - log.clientHeight <= BOTTOM_SLACK);
   };
 
-  // --- the emoji panel (C3) ---------------------------------------------
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const away = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (pickerRef.current?.contains(target)) return;
-      if ((target as Element).closest?.(".pa-emoji-toggle")) return;
-      setPickerOpen(false);
-    };
-    document.addEventListener("mousedown", away);
-    return () => document.removeEventListener("mousedown", away);
-  }, [pickerOpen]);
-
-  const insert = (emoji: string) => {
-    const input = inputRef.current;
-    const start = input?.selectionStart ?? draft.length;
-    const end = input?.selectionEnd ?? draft.length;
-    const next = draft.slice(0, start) + emoji + draft.slice(end);
-    // One that does not fit is not added: cut, it would be half an emoji.
-    if (next.length > MAX_CHAT_LENGTH) return;
-    setDraft(next);
-    requestAnimationFrame(() => {
-      input?.focus();
-      const at = start + emoji.length;
-      input?.setSelectionRange(at, at);
-    });
-  };
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
+  // Your own line: the log goes to it, and nothing above it is news any more.
+  const said = (text: string) => {
     onSay(text);
-    setDraft("");
-    setPickerOpen(false);
     setNewBefore(null);
     setAtBottom(true);
     const log = logRef.current;
@@ -310,6 +274,76 @@ export function ChatPanel({
         })}
       </div>
 
+      <ChatWriting
+        look={look}
+        connected={lobby.connection === "open"}
+        onSay={said}
+        onClose={onClose}
+      />
+    </section>
+  );
+}
+
+/**
+ * The box a message is written in, with its emoji. Its own part so that a
+ * letter typed redraws the box and not every line of the log.
+ */
+function ChatWriting({
+  look,
+  connected,
+  onSay,
+  onClose,
+}: {
+  look: "page" | "game";
+  /** The lobby's connection is open. */
+  connected: boolean;
+  onSay: (text: string) => void;
+  onClose: (() => void) | undefined;
+}) {
+  const [draft, setDraft] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const pickerRef = useRef<HTMLDivElement | null>(null);
+
+  // --- the emoji panel (C3) ---------------------------------------------
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const away = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (pickerRef.current?.contains(target)) return;
+      if ((target as Element).closest?.(".pa-emoji-toggle")) return;
+      setPickerOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  }, [pickerOpen]);
+
+  const insert = (emoji: string) => {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? draft.length;
+    const end = input?.selectionEnd ?? draft.length;
+    const next = draft.slice(0, start) + emoji + draft.slice(end);
+    // One that does not fit is not added: cut, it would be half an emoji.
+    if (next.length > MAX_CHAT_LENGTH) return;
+    setDraft(next);
+    requestAnimationFrame(() => {
+      input?.focus();
+      const at = start + emoji.length;
+      input?.setSelectionRange(at, at);
+    });
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    onSay(text);
+    setDraft("");
+    setPickerOpen(false);
+  };
+
+  return (
+    <>
       {pickerOpen && (
         <div
           className="pa-emoji-panel"
@@ -365,7 +399,7 @@ export function ChatPanel({
         <button
           type="submit"
           className={look === "game" ? "gs-win-btn gs-win-btn-main" : "pa-btn"}
-          disabled={draft.trim().length === 0 || lobby.connection !== "open"}
+          disabled={draft.trim().length === 0 || !connected}
         >
           Send
         </button>
@@ -379,7 +413,7 @@ export function ChatPanel({
           </button>
         )}
       </form>
-    </section>
+    </>
   );
 }
 

@@ -59,6 +59,9 @@ list of them in `ci/tests/testing-offenders.json` that **may only shrink**:
   compares, run by run and with `compare <after> --against <before>`. A number is steady when every run is within 10%
   of the median. The owner accepted the Deck Builder's loading as it is: on slow 4G about 37 seconds for a first
   visit and 1.0 second for a return visit. Do not make either slower without asking.
+- **A page left alone.** `node ci/speed/measure.mjs idle` counts what every page, the game (played, watched and paused)
+  and a few held moments of a game draw while nobody touches them. Outside a running animation the answer is nothing.
+  An animation that never ends moves only `transform` or `opacity`: the browser paints anything else again on every frame.
 
 ## The card register
 

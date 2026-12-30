@@ -135,10 +135,26 @@ export function usePauseLook(
       : null;
   if (!at && !backFor && now - (resumed?.at ?? 0) >= BACK_LOOK_MS) lookShown.current = false;
   const ticking = at !== null || backFor !== null;
+  /** What this clock has passed at [time]: the same answer twice is the same screen. */
+  const momentsPassed = (time: number) =>
+    at
+      ? [
+          at.back ? "back" : Math.floor((time - at.since) / 1000),
+          time - (heard.current?.at ?? 0) >= PAUSE_SETTLE_MS,
+          time >= at.awayAt,
+        ].join()
+      : String(time - (resumed?.at ?? 0) >= BACK_LOOK_MS);
+  const moments = useRef(momentsPassed);
+  moments.current = momentsPassed;
   useEffect(() => {
     if (!ticking) return undefined;
     setNow(Date.now());
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    // The whole screen is drawn from this clock, so it moves only when that
+    // changes something: a second on the act button, or one of the limits.
+    const timer = window.setInterval(() => {
+      const next = Date.now();
+      setNow((was) => (moments.current(was) === moments.current(next) ? was : next));
+    }, 250);
     return () => window.clearInterval(timer);
   }, [ticking]);
   useEffect(() => {

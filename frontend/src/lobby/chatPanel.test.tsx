@@ -43,6 +43,26 @@ it("a full chat scrolls to a new line, and stays put for somebody reading furthe
   expect(log.scrollTop).toBe(1_000);
 });
 
+it("a letter typed does not draw the messages again", () => {
+  let read = 0;
+  const lobby = reduceLobby({ ...EMPTY_LOBBY, connection: "open" }, line(1));
+  const chat = lobby.chat.map((l) => ({
+    ...l,
+    get text() {
+      read += 1;
+      return "Good game";
+    },
+  }));
+  render(panel({ ...lobby, chat }));
+  expect(screen.getByText("Good game")).toBeTruthy();
+  const before = read;
+  const box = screen.getByPlaceholderText<HTMLInputElement>("Type a message…");
+  fireEvent.change(box, { target: { value: "w" } });
+  fireEvent.change(box, { target: { value: "we" } });
+  expect(box.value).toBe("we");
+  expect(read).toBe(before);
+});
+
 it("an emoji past the longest message is not added, whole or in half", () => {
   render(panel({ ...EMPTY_LOBBY, connection: "open" }));
   const box = screen.getByPlaceholderText<HTMLInputElement>("Type a message…");
