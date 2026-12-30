@@ -25,6 +25,9 @@ export const testPassword = process.env.PROXIC_E2E_PASSWORD ?? "a perfectly fine
  */
 export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
 
+/** The computer opponent, by the name its seat shows; its account has no real address. */
+export const theComputer = "The Computer";
+
 /**
  * The email a test account signs in with: its display name in
  * lower case at proxic.test, as ci/run/test-stack.sh and CI make them (and
@@ -35,6 +38,7 @@ export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
 export function emailOf(name: string): string {
   if (name === testUser && process.env.PROXIC_E2E_EMAIL) return process.env.PROXIC_E2E_EMAIL;
   if (name === secondUser && process.env.PROXIC_E2E_EMAIL_2) return process.env.PROXIC_E2E_EMAIL_2;
+  if (name === theComputer) return "the-computer";
   return name.includes("@") ? name : `${name.toLowerCase()}@proxic.test`;
 }
 export const secondPassword =

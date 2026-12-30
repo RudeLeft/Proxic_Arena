@@ -151,6 +151,9 @@
   padding-top: var(--space-16);
   border-top: 1px solid var(--pa-line-soft);
 }
+.pa-builder-put .pa-btn + .pa-btn {
+  margin-top: var(--space-8);
+}
 .pa-builder-put p,
 .pa-builder-refused p {
   margin: var(--space-8) 0 0;
