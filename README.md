@@ -53,7 +53,7 @@ Install [Docker](https://docs.docker.com/engine/install/) first. Then use either
 
 ## If you need to change the yaml file
 
-Do this only if port 8765 is already in use, or you want the data somewhere else. It works with Portainer and Unraid. The Windows file and the Linux line download a fresh copy each time, so a change made there is lost.
+Do this only if port 8765 is already in use, or you want the data somewhere else. It works with Portainer and Unraid. The Windows file and the Linux line download a fresh copy each time, so a change made there is lost; the Windows file finds a free port by itself.
 
 Change the text before the colon and leave the rest. The data folder is in the file twice, under `setup` and under `arena-server`: change both the same way.
 

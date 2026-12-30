@@ -9,7 +9,6 @@ cd /d "%SystemRoot%\System32"
 title Proxic Arena
 set "FOLDER=%LOCALAPPDATA%\ProxicArena"
 set "FILE=https://github.com/RudeLeft/Proxic_Arena/releases/latest/download/compose.yaml"
-set "PORT=8765"
 
 where docker >nul 2>nul
 if errorlevel 1 (
@@ -43,6 +42,14 @@ if errorlevel 1 (
   echo double-click this file again.
   goto :failed
 )
+
+rem The port in the browser: the one Arena has already, or 8765, or the next one
+rem no other program holds. It is written into compose.yaml.
+set "OURS="
+if exist "%FOLDER%\compose.yaml" for /f "tokens=2 delims=:" %%p in ('docker compose -f "%FOLDER%\compose.yaml" port arena-server 8080 2^>nul') do set "OURS=%%p"
+set "PORT="
+for /f %%p in ('powershell -NoProfile -Command "$p = 0; if (Test-Path -LiteralPath $env:FOLDER\port.txt) { [void][int]::TryParse((Get-Content -LiteralPath $env:FOLDER\port.txt -TotalCount 1), [ref]$p) }; if ($p -lt 1 -or $p -gt 65535) { $p = [int]$env:OURS }; if ($p -eq 0) { foreach ($p in 8765..8799) { try { $l = [Net.Sockets.TcpListener]::Create($p); $l.ExclusiveAddressUse = $true; $l.Start(); $l.Stop(); break } catch { } } }; $f = $env:FOLDER + '\compose.new'; [IO.File]::WriteAllText($f, [IO.File]::ReadAllText($f).Replace([char]34 + '8765:8080', [char]34 + $p + ':8080')); $p"') do set "PORT=%%p"
+if not defined PORT goto :failed
 move /y "%FOLDER%\compose.new" "%FOLDER%\compose.yaml" >nul
 
 echo Downloading Proxic Arena (about 1.5 GB)...
@@ -51,6 +58,7 @@ if errorlevel 1 goto :docker_failed
 echo Starting...
 docker compose --progress quiet -f "%FOLDER%\compose.yaml" up -d --wait
 if errorlevel 1 goto :docker_failed
+>"%FOLDER%\port.txt" echo %PORT%
 
 rem The setup code is in the log of the "setup" container, which checks its shape.
 set "CODE="
