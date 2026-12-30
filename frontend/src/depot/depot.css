@@ -604,6 +604,9 @@
   display: block;
   height: 100%;
 }
+.pa-mix-commander {
+  background: var(--c-main-bottom);
+}
 .pa-mix-land {
   background: var(--c-sand-46);
 }

@@ -1,8 +1,9 @@
 // The open deck's numbers in Deck Depot, under its header.
 
-import type { CardBand, DeckDetail, DeckSummary } from "./decks";
+import { COMMANDER_BAND, type CardBand, type DeckDetail, type DeckSummary } from "./decks";
 
 const STRIP: { label: string; className: string }[] = [
+  { label: COMMANDER_BAND, className: "pa-mix-commander" },
   { label: "Lands", className: "pa-mix-land" },
   { label: "Creatures", className: "pa-mix-creature" },
   { label: "Spells", className: "pa-mix-spell" },

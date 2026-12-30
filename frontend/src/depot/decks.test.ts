@@ -111,5 +111,7 @@ describe("bands", () => {
   it("leaves out an empty band", () => {
     expect(bandsOf([entry(1, 60, "LAND")]).map((b) => b.label)).toEqual(["Lands"]);
     expect(bandsOf([])).toEqual([]);
+    const led = bandsOf([entry(1, 99, "LAND"), { ...entry(2, 1, "CREATURE"), commander: true }]);
+    expect(led.map((b) => `${b.label} ${b.count}`)).toEqual(["Commander 1", "Lands 99"]);
   });
 });

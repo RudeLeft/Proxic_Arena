@@ -62,6 +62,10 @@ describe("the Deck Depot's card size", () => {
 describe("a library row's line", () => {
   it("yours: the card count only", () => {
     expect(rowLine({ totalCards: 60, ownerDisplayName: "RudeLeft" }, true)).toBe("60 cards");
+    const commanders = ["Tymna the Weaver", "Thrasios, Triton Hero"];
+    expect(rowLine({ totalCards: 100, ownerDisplayName: "RudeLeft", commanders }, true)).toBe(
+      "100 cards · led by Tymna the Weaver and Thrasios, Triton Hero",
+    );
   });
   it("shared with you: the count first, then whose", () => {
     expect(rowLine({ totalCards: 60, ownerDisplayName: "RudeLeft" }, false)).toBe(

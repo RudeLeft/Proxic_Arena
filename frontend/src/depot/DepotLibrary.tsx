@@ -9,18 +9,25 @@ import { ColorPips } from "./ColorPips";
 import { PICTURE_M } from "../ui/pictureSizes";
 import { newWorkingDeck } from "../builder/workingDecks";
 import { counted } from "../base/words";
+import { realName } from "../cards/cardNames";
 
 /**
- * A row's one line. The card count first; one of yours says
- * only that ("60 cards": who it is shared with is on the deck's own page), one
- * shared with you adds whose it is ("60 cards · shared by Ash").
+ * A row's one line. The card count first, then who leads a Commander deck
+ * ("100 cards · led by Krenko, Mob Boss"), then whose it is when it is shared
+ * with you ("60 cards · shared by Ash"). Who yours is shared with is on the
+ * deck's own page.
  */
 export function rowLine(
-  deck: Pick<DeckSummary, "totalCards" | "ownerDisplayName">,
+  deck: Pick<DeckSummary, "totalCards" | "ownerDisplayName" | "commanders">,
   owned: boolean,
 ): string {
-  const cards = counted(deck.totalCards, "card");
-  return owned ? cards : `${cards} · shared by ${deck.ownerDisplayName}`;
+  return [
+    counted(deck.totalCards, "card"),
+    deck.commanders?.length ? `led by ${deck.commanders.map(realName).join(" and ")}` : null,
+    owned ? null : `shared by ${deck.ownerDisplayName}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /**

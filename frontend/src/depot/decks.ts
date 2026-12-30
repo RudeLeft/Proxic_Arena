@@ -58,6 +58,8 @@ export interface DeckEntryView {
   backArtUrl?: string;
   /** A card of the deck's sideboard (the owner's choice), not of the deck. */
   sideboard?: boolean;
+  /** It leads the deck, a Commander deck. */
+  commander?: boolean;
   /**
    * The printed card's type line and rules text, as Forge
    * answered them at import: shown in the picture's place when it fails to
@@ -99,6 +101,9 @@ const BANDS: { category: CardCategory; label: string }[] = [
 /** The deck page's band for the sideboard, shown last. */
 export const SIDEBOARD_BAND = "Sideboard";
 
+/** The deck page's band for who leads a Commander deck, shown first. */
+export const COMMANDER_BAND = "Commander";
+
 /** Deck Depot's own order of the bands. */
 const DEPOT_ORDER: CardCategory[] = ["LAND", "CREATURE", "SPELL"];
 
@@ -119,7 +124,7 @@ export function bandsOf(
     entries: of,
   });
   // The sideboard's cards are a band of their own, never the deck's.
-  const deck = entries.filter((entry) => !entry.sideboard);
+  const deck = entries.filter((entry) => !entry.sideboard && !entry.commander);
   const bands = order
     .map((category) => BANDS.find((b) => b.category === category)!)
     .map(({ category, label }) =>
@@ -132,6 +137,12 @@ export function bandsOf(
     band(
       "Not sorted yet",
       deck.filter((entry) => !BANDS.some(({ category }) => category === entry.category)),
+    ),
+  );
+  bands.unshift(
+    band(
+      COMMANDER_BAND,
+      entries.filter((entry) => entry.commander),
     ),
   );
   bands.push(

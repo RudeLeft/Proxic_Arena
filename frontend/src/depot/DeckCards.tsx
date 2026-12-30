@@ -4,6 +4,7 @@
 import { useState } from "react";
 import {
   bandsOf,
+  COMMANDER_BAND,
   SIDEBOARD_BAND,
   type CardBand,
   type DeckDetail,
@@ -34,8 +35,8 @@ export function savedSize(): CardSize {
   }
 }
 
-/** Creatures first, then spells, then lands. */
-const SHOWN_ORDER = ["Creatures", "Spells", "Lands"];
+/** Who leads the deck first, then creatures, spells and lands. */
+const SHOWN_ORDER = [COMMANDER_BAND, "Creatures", "Spells", "Lands"];
 
 /** The sections in the order the page shows them; any other band (not sorted yet) last. */
 export function shownBands(entries: DeckEntryView[]): CardBand[] {
