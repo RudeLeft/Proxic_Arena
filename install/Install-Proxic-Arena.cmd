@@ -3,6 +3,9 @@ rem Installs Proxic Arena on this computer, or updates it. Docker Desktop
 rem must be installed first. It downloads compose.yaml, which says what
 rem Docker runs, into your own AppData folder, starts it and opens Arena.
 setlocal
+rem Windows looks for a program in the current folder first. From Downloads that
+rem could be anybody's file with the same name, so work from Windows' own.
+cd /d "%SystemRoot%\System32"
 title Proxic Arena
 set "FOLDER=%LOCALAPPDATA%\ProxicArena"
 set "FILE=https://github.com/RudeLeft/Proxic_Arena/releases/latest/download/compose.yaml"
@@ -49,7 +52,7 @@ echo Starting...
 docker compose --progress quiet -f "%FOLDER%\compose.yaml" up -d --wait
 if errorlevel 1 goto :docker_failed
 
-rem The setup code is in the log of the "setup" container until it is used.
+rem The setup code is in the log of the "setup" container, which checks its shape.
 set "CODE="
 for /f "tokens=4" %%c in ('docker compose -f "%FOLDER%\compose.yaml" logs --no-log-prefix setup ^| findstr /b /c:"Your setup code:"') do set "CODE=%%c"
 

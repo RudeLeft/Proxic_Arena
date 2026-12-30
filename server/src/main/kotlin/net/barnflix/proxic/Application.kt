@@ -4,6 +4,7 @@ import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import net.barnflix.proxic.auth.signin.useCookies
+import net.barnflix.proxic.auth.signin.useTunnel
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.logStrayFailures
 import net.barnflix.proxic.match.worker.ForgeWorker
@@ -95,6 +96,7 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnvironment()) {
     MatchTiming
         .enable(config.testTiming)
     useCookies { config.address.secure }
+    useTunnel { !config.homeInstall || config.address.saved != null }
     val dependencies = installPluginsAndDependencies(config)
     installRoutes(config, dependencies)
 }

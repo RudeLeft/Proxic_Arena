@@ -300,7 +300,8 @@ internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
  * trustworthy when nothing but the proxy can set it.
  *
  * The server is reachable only through the tunnel, which sets the
- * header itself, and the LAN port. No other header is believed.
+ * header itself, and the LAN port. No other header is believed, and not
+ * this one while a new install has no tunnel: anybody could send it.
  *
  * The peer's address as written, never its name.
  * `remoteHost` looks the address up in reverse DNS on the request's
@@ -308,7 +309,7 @@ internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
  * 1.1 s, and it was most of a local sign-in's 1.2 s.
  */
 internal fun ApplicationCall.clientSource(): String =
-    request.header("CF-Connecting-IP")?.take(MAX_ADDRESS) ?: request.local.remoteAddress
+    request.header("CF-Connecting-IP")?.takeIf { behindTunnel() }?.take(MAX_ADDRESS) ?: request.local.remoteAddress
 
 /** An IPv6 address with a zone is under 64; anything longer is not an address. */
 private const val MAX_ADDRESS = 64

@@ -57,6 +57,12 @@ compose up -d --force-recreate --wait || fail "it did not start again"
 compose logs --no-log-prefix setup | grep -q "already set up" || fail "the second start did not find it set up"
 [ "$(leads /setup)" = "http://127.0.0.1:$port/" ] || fail "a second start opened the setup page again"
 
+# What a broken-into Arena could write there never reaches the log the Windows file reads.
+compose exec -T arena-server sh -c 'printf "%s\n%s" "K7QM-4XPD-92HT" "x\"&calc&rem" > /secrets/arena/setup-code'
+compose up -d --force-recreate --no-deps setup
+sleep 3
+compose logs --no-log-prefix setup | grep -q "setup code\|calc" && fail "the setup container passed on what is not a code"
+
 inside() { compose exec -T "$@"; }
 [ "$(inside arena-server sh -c 'id -u; ls /secrets')" = "100
 arena" ] || fail "Arena's container has more than its own secrets, or runs as root"

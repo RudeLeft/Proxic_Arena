@@ -9,6 +9,7 @@ import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.request.header
 import io.ktor.server.request.httpMethod
+import io.ktor.server.request.path
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respond
@@ -31,8 +32,10 @@ import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.auth.signin.clientSource
 import net.barnflix.proxic.auth.signin.device
 import net.barnflix.proxic.auth.signin.issueSession
+import net.barnflix.proxic.auth.signin.originAcceptable
 import net.barnflix.proxic.auth.signin.view
 import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.Refusal
 import net.barnflix.proxic.web.respondError
 import net.barnflix.proxic.web.routedPath
@@ -59,10 +62,14 @@ internal fun Route.setupRoutes(
 ) {
     route("/setup") {
         post {
-            if (!call.joinAllowed(config, throttle, SETUP_KEY)) return@post
+            if (!call.originAcceptable(config)) {
+                return@post call.respondError(HttpStatusCode.Forbidden, "BAD_ORIGIN", ErrorWords.NOT_VERIFIED)
+            }
             val body = runCatching { call.receive<SetupRequest>() }.getOrNull() ?: SetupRequest()
             if (!first.open()) return@post call.respondError(HttpStatusCode.Gone, ALREADY_SET_UP)
+            // Only a wrong code is slowed, so nobody's guesses keep the right one out.
             if (!first.isCode(body.code)) {
+                if (!call.joinAllowed(config, throttle, SETUP_KEY)) return@post
                 throttle.recordFailure(call.clientSource(), SETUP_KEY)
                 return@post call.respondError(HttpStatusCode.UnprocessableEntity, WRONG_CODE)
             }
@@ -114,7 +121,7 @@ internal fun Application.installSetupSignposts(
     val setup = path == "/setup"
     val to =
         when {
-            saved != null && "https://${call.request.header(HttpHeaders.Host)}" != saved -> saved + path
+            saved != null && "https://${call.request.header(HttpHeaders.Host)}" != saved -> saved + call.request.path()
             setup != withContext(Dispatchers.IO) { first.open() } -> if (setup) "/" else "/setup"
             else -> return@intercept
         }

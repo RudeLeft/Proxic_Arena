@@ -30,10 +30,12 @@ import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.module
 import net.barnflix.proxic.start.ServerConfig
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.net.InetSocketAddress
+import java.time.Duration
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -88,8 +90,10 @@ class SetupTest {
         email: String = "you@example.com",
         name: String = "RudeLeft",
         host: String = "192.168.1.20:8765",
+        claims: String? = null,
     ): HttpResponse =
         client.post("/api/setup") {
+            claims?.let { header("CF-Connecting-IP", it) }
             header(HttpHeaders.Host, host)
             header(HttpHeaders.Origin, "http://$host")
             contentType(ContentType.Application.Json)
@@ -141,14 +145,15 @@ class SetupTest {
         }
 
     @Test
-    fun `a wrong code makes nothing, and guessing is slowed`() =
+    fun `guessing is slowed, whatever address it claims, and never keeps the right code out`() =
         testApplication {
             application { module(config()) }
-            val answers = (1..60).map { setUp(code = "AAAA-AAAA-%04d".format(it)) }
+            val answers = (1..60).map { setUp(code = "AAAA-AAAA-%04d".format(it), claims = "203.0.113.$it") }
             assertEquals(HttpStatusCode.UnprocessableEntity, answers.first().status)
             assertEquals("WRONG_SETUP_CODE", answers.first().word("errorCode"))
             assertEquals(HttpStatusCode.TooManyRequests, answers.last().status)
             assertNull(database { Accounts(it.dataSource()).findByEmail("you@example.com") })
+            assertEquals(HttpStatusCode.Created, setUp().status)
         }
 
     @Test
@@ -346,6 +351,24 @@ class WebAddressTest {
             server.stop(0)
         }
         assertFalse(ours.reaches(here), "nobody there")
+    }
+
+    @Test
+    fun `an answer that begins and never ends is given up on`() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext(AddressCheck.ADDRESS_CHECK_PATH) { exchange ->
+            exchange.sendResponseHeaders(200, 0)
+            exchange.responseBody.write('A'.code)
+            exchange.responseBody.flush()
+        }
+        server.start()
+        try {
+            assertTimeoutPreemptively(Duration.ofSeconds(20)) {
+                assertFalse(AddressCheck(Duration.ofMillis(300)).reaches("http://127.0.0.1:${server.address.port}"))
+            }
+        } finally {
+            server.stop(0)
+        }
     }
 
     @Test

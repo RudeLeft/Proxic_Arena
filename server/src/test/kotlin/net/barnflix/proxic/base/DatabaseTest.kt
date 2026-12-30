@@ -280,6 +280,8 @@ class DatabaseTest {
                                     "room_member",
                                     "sign_in_event",
                                     "user_session",
+                                    // A new install's web address (one row at most).
+                                    "web_address",
                                     "working_deck",
                                     "working_deck_line",
                                     "working_deck_token",

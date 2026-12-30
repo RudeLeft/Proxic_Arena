@@ -355,10 +355,12 @@ routes are not mounted, and the address and the cookies are what the settings sa
   secret and the setup code. Each is in a folder that only the program needing it can read, and reaches it as a file (`POSTGRES_PASSWORD_FILE`,
   `PROXIC_SESSION_SECRET_FILE`, `PROXIC_SETUP_CODE_FILE`), never as a setting `docker inspect` would show.
 - **The first account.** While there is no account, every page leads to `/setup`. `POST /api/setup` makes an administrator, given the code (12 random
-  letters and numbers, shown only in the setup container's log). Wrong codes count against the sign-in throttle. The account table is locked while it
+  letters and numbers, shown only in the setup container's log). Wrong codes are slowed as wrong passwords are; the right one never is, so
+  nobody's guesses keep the owner out. The account table is locked while it
   is made, so two people pressing at once make one account. Then the code's file is deleted and the page is closed for good.
 - **At home, before a web address.** Sign-in works over plain http, with cookies that are not `Secure` (a browser would drop them), and links name the
   address an administrator last used, never one a stranger's request named. Anybody on that network could read the traffic (owner's choice, Decision 189).
+  `CF-Connecting-IP` is not believed until then either: with no tunnel, anybody could send it to get around the limits on guessing.
 - **The web address.** `PUT /api/admin/web-address` takes an https name. The server first asks that address a question over https that only it can
   answer (`AddressCheck`), so a mistyped address, another server or a tunnel that changes the name is refused. Saving ends every sign-in, since each
   had crossed the network unencrypted. From then on cookies are `Secure` and `__Host-`, requests from any other origin are refused, and pages opened

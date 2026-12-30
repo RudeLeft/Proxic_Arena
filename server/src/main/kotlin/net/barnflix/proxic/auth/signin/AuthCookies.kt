@@ -11,6 +11,16 @@ const val CSRF_COOKIE = "proxicarena_csrf"
 
 private val SECURE_COOKIES = AttributeKey<() -> Boolean>("proxic.secure-cookies")
 
+private val BEHIND_TUNNEL = AttributeKey<() -> Boolean>("proxic.behind-tunnel")
+
+/**
+ * Called once, at startup: whether visitors come through Cloudflare, asked
+ * each time. A new install has no tunnel until its web address is saved.
+ */
+internal fun Application.useTunnel(there: () -> Boolean) = attributes.put(BEHIND_TUNNEL, there)
+
+internal fun ApplicationCall.behindTunnel() = application.attributes.getOrNull(BEHIND_TUNNEL)?.invoke() ?: true
+
 /** Called once, at startup: whether this server's cookies are Secure, asked each time (WebAddress). */
 internal fun Application.useCookies(secure: () -> Boolean) = attributes.put(SECURE_COOKIES, secure)
 

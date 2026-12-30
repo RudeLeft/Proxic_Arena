@@ -6,7 +6,7 @@
 # the log of the "setup" container; the setup page asks for it once, to make
 # the first account. Then only the people you invite can sign in.
 
-name: proxic-arena
+name: proxic-arena-home
 
 services:
   # Runs for a second at each start: makes the passwords and the setup code

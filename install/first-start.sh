@@ -11,6 +11,7 @@ postgres=/secrets/postgres
 
 # keep <file> <text>: whole or not at all, if the computer stops halfway.
 keep() {
+  rm -f "$1.new"
   printf '%s\n' "$2" > "$1.new"
   mv "$1.new" "$1"
 }
@@ -37,9 +38,14 @@ chmod 700 "$arena" "$postgres"
 # Only the folder: what is in it is Arena's already.
 chown proxic:proxic /data
 
-if [ -s "$arena/setup-code" ]; then
-  echo "Your setup code: $(cat "$arena/setup-code")"
-  echo "Open Arena in your browser and enter it to make the first account."
-else
-  echo "Proxic Arena is already set up."
-fi
+# Arena's program can write in its folder, and the Windows file passes on what
+# is said here: only a code, whole and nothing else, is ever said.
+c='[A-HJ-NP-Z2-9]'
+code=$(head -c 100 "$arena/setup-code" 2>/dev/null || true)
+case $code in
+  $c$c$c$c-$c$c$c$c-$c$c$c$c)
+    echo "Your setup code: $code"
+    echo "Open Arena in your browser and enter it to make the first account."
+    ;;
+  *) echo "Proxic Arena is already set up." ;;
+esac
