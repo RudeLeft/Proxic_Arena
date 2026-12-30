@@ -1,4 +1,4 @@
-# Open Format — the only supported play mode
+# Open Format, and Commander for 2 players
 
 Every rule in sections 1 and 4 is the owner's choice: ask before changing one. In force as AGENTS FMT-001 to FMT-005. In
 code: `OpenFormat` (`server/src/main/kotlin/net/barnflix/proxic/deck/check/OpenFormat.kt`).
@@ -15,12 +15,12 @@ side decks       Contraptions: at least 15; Attractions: at least 10; one copy o
 stickers         a sticker deck gets 10 sticker sheets from Arena at random
 ```
 
-There is no other preset, no command zone, no teams and no shared life.
+Open Format has no command zone, no teams and no shared life.
 
-## 2. Modes that are planned, not built
+## 2. Commander, and what is planned
 
-Commander for 2 players is being built (`docs/features/0310-commander-two-players.md`) and not offered yet; it changes nothing
-here. Two-Headed Giant is on the ROADMAP, not built and not offered. How far either may go is AGENTS FMT-005. Forge can't play Two-Headed Giant without a patch upstream.
+A room plays Open Format or Commander for 2 players (`docs/features/0310-commander-two-players.md`), as its host chooses;
+Commander changes nothing above. Two-Headed Giant is on the ROADMAP, not built and not offered. How far either may go is AGENTS FMT-005. Forge can't play Two-Headed Giant without a patch upstream.
 
 **Commander's deck rules** (CR 903.5; checked by `deck/check/CommanderFormat.kt` wherever Open Format's are): a deck with a
 commander, or a working deck built for Commander, has exactly 100 cards with its 1 or 2 commanders; 1 copy of a card, but

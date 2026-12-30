@@ -38,8 +38,8 @@ git-ignored `local/notes/`.
 ## Current work
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
-2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) is
-being built. **Phase 14 (sound effects)** starts when the owner says so.
+2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) came in
+1.155.0; Commander for 3 and 4 is next, with its own canvas and spec. **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 
@@ -86,7 +86,7 @@ you were asked to do, stop and say so.
 | `docs/operations/SOFTWARE_INDEX.md` | Every piece of software we use: version, where it is set, shipped or not, held and why, how to check for updates. Kept in step with the code (ENV-005). |
 | `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16). |
 | `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` | **The locked architecture.** Read before any production code. |
-| `docs/game/OPEN_FORMAT.md` | The only supported play mode. Read before anything format-related. |
+| `docs/game/OPEN_FORMAT.md` | The two play modes and their deck rules. Read before anything format-related. |
 | `docs/game/RULES_COVERAGE.md` | Who applies each Magic rule (Forge), what Arena enforces on Forge's behalf, every answer Arena gives without asking, and the proof of each. Change it with any change to how a rule is applied. |
 | `docs/architecture/DECK_PACKAGE_AND_ART.md` | The Deck Builder ZIP contract and the card-art pipeline. |
 | `docs/architecture/DECK_PACKAGE_FORMAT.md` | The deck package itself, which the retired Windows app sent and Arena's import still reads. |
@@ -115,21 +115,20 @@ you were asked to do, stop and say so.
 
 ---
 
-## FORMAT — the only supported play mode
+## FORMAT — the supported play modes
 
 - **FMT-001 — MUST NOT:** Implement or offer any play mode other than
-  **Open Format**: 60 to 100 cards in a deck, no more than 4 copies of a
-  specific card, unrestricted card pool, 2 players. **Commander for 2
-  players is being built** (owner, 2026-12-30, Decision 193) on
-  `docs/features/0310-commander-two-players.md`, and only as that spec
-  says; until it is released, no player is offered it. Two-Headed Giant
+  these two. **Open Format**: 60 to 100 cards in a deck, no more than 4
+  copies of a specific card, unrestricted card pool, 2 players.
+  **Commander for 2 players** (owner, 2026-12-30, Decision 193): Magic's
+  own rules, only as `docs/features/0310-commander-two-players.md` says.
+  Two-Headed Giant
   is intended for later (ROADMAP.md); nothing offers, exposes or enables
   it. The player count is bounded at 2. _USER to change._
   The Deck Builder page's
   format filter, Commander Game Changer filter and other-format checks
-  help a player build a deck to play **elsewhere**. They offer no game, no
-  room choice and no deck rule in Arena; every Arena game is still Open
-  Format.
+  help a player build a deck to play **elsewhere**. But for Commander's own
+  rules, they offer no game, no room choice and no deck rule in Arena.
 - **FMT-005 — MUST:** Keep multiplayer reachable without rework, and
   stop there. The boundary is the point of this rule: "design for"
   became licence to build Commander the moment it was left vague.

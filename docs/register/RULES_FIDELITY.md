@@ -191,7 +191,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0307 | Our code around the rules engine in folders, Phase 15 (Decision 183) | Presentation only: where our own code lives. No game rule changes, and Forge's code is not touched | Faithful |
 | 0308 | Scripts, checks and documents in folders, Phase 15 (Decision 184) | Presentation only: where scripts and papers live. No game rule changes | Faithful |
 | 0309 | Installing Arena from one file, a setup page for the first account, and the web address in Admin | Presentation only | Faithful |
-| 0310 | Commander for 2 players (Decision 193) | 903 (Commander: the deck, the command zone, the extra cost, the damage, the moves back), 702.124 (partner), 103.4 (40 life), 704.6c, 704.6d. The deck's rules are checked by Arena, everything in the game by the rules engine, unpatched | Being built |
+| 0310 | Commander for 2 players (Decision 193) | 903 (Commander: the deck, the command zone, the extra cost, the damage, the moves back), 702.124 (partner), 103.4 (40 life), 704.6c, 704.6d. The deck's rules are checked by Arena, everything in the game by the rules engine, unpatched | Faithful |
 
 ## Summary
 

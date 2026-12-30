@@ -1,6 +1,6 @@
 # 0310 — Commander for 2 players
 
-**Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvases 109 and 110, Decision 193, "Start commander".
+**Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvases 109 and 110, Decision 193, "Start commander". Built; released in 1.155.0. The owner's own game (F-0310-J) is still to come.
 **Owner decisions:** Decisions 193 and 194.
 
 ## What the player sees

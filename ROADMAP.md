@@ -3,7 +3,7 @@
 What is next, what was left over, and how new work happens. Read `AGENTS.md` first. What each release brought is in
 `CHANGELOG.md`.
 
-**One play mode today: Open Format** — 60–100 cards, max 4 copies of a specific card (basic lands unlimited), an
+**Two play modes: Commander for 2 players (spec 0310), and Open Format** — 60–100 cards, max 4 copies of a specific card (basic lands unlimited), an
 optional sideboard of up to 15 kept only when something uses it, 2 players. See `docs/game/OPEN_FORMAT.md`.
 
 ## How work happens now
@@ -23,7 +23,7 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 | What | Status |
 |---|---|
 | **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | Next; the owner approves its plan first |
-| Commander: 2 players first, then 3 and 4 | 2 players: being built, `docs/features/0310-commander-two-players.md` (owner, 2026-12-30, Decision 193). 3 and 4: after it, with a canvas and a spec of its own |
+| Commander for 3 and 4 players (2 players: 1.155.0, `docs/features/0310-commander-two-players.md`) | Next for Commander (owner, 2026-12-30, Decision 193), with a canvas and a spec of its own |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
 | Ante: an optional "play for ante" table setting so the about 9 ante cards (Jeweled Bird, Contract from Below) do something. What happens to a lost card of an uploaded deck is decided when it is scoped | Planned (owner, 2026-12-17, Decision 93; a possible later option, not scoped) |
@@ -40,7 +40,7 @@ a normal game; a draft mode, which would wake the "as you draft" bonuses of abou
 draw; undo and replays; best of three; offering our engine patches upstream; a new tag for a card that comes back from
 a hidden zone. A computer opponent: never (2026-10-23).
 
-Commander and Two-Headed Giant are not built and nothing offers them, but the runtime is designed so they stay
+Commander for 3 and 4 and Two-Headed Giant are not built and nothing offers them, but the runtime is designed so they stay
 reachable without rework. AGENTS FMT-001 and FMT-005 draw that line — a seat model that can hold four is in scope; a
 game that seats four is not.
 

@@ -10,7 +10,7 @@ philosophy — and it maps the rest of the documents.
 approved (`docs/features/`, listed in `ROADMAP.md`), or under a locked
 phase. **No phase is active**: Phase 15 (the full audit) was accepted by the
 owner on 2026-12-29 (Decision 190), version 1.154.1. Phase 14 (sound
-effects) starts when the owner says so, after Commander has begun. Phases 0 to 13 and 15 are
+effects) starts when the owner says so. Phases 0 to 13 and 15 are
 finished. See AGENTS.md "Current work". Who applies each Magic rule, and
 the proof, is `docs/game/RULES_COVERAGE.md`.
 Before calling any change finished, read down "Before a change is
@@ -19,13 +19,13 @@ Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any
 production code — it carries the architectural facts Phase 0A
 established.
 
-**One play mode only: Open Format** — 60-100 card deck, max 4
+**Two play modes. Open Format** — 60-100 card deck, max 4
 copies of a specific card, an optional sideboard of up to 15 (kept only
 when a card uses it), unrestricted card pool, 2 players.
 
-**Commander for 2 players is being built** (owner, 2026-12-30, Decision
-193) on `docs/features/0310-commander-two-players.md`; no player is offered
-it until it is released. Two-Headed Giant is **not built and not offered**.
+**Commander for 2 players** (owner, 2026-12-30, Decision 193), as
+`docs/features/0310-commander-two-players.md` says; 3 and 4 players come
+next, with their own canvas and spec. Two-Headed Giant is **not built and not offered**.
 AGENTS.md FMT-005 draws the
 line: a seat model that can hold four is in scope; a game that seats
 four is not. See `docs/game/OPEN_FORMAT.md`, FMT-001 and
