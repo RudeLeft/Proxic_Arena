@@ -1,7 +1,8 @@
 # Owner decisions (after Phase 12)
 
 The owner's numbered decisions since Phase 12 closed on 2026-12-22. Specs 0001 to 0307 and the phase papers named here are
-under the Git tag `with-old-papers`, and Phase 15's with specs 0308 and 0309 under `phase-15-papers` (Decision 185; Phase 12's and 13's papers are there in `docs/history/phases/`). The numbers carry on from Phase 12's record:
+under the Git tag `with-old-papers` (Decision 185; Phase 12's and 13's papers are there in `docs/history/phases/`). Phase 15's
+paper and specs 0308 and 0309 are under `phase-15-papers`. The numbers carry on from Phase 12's record:
 Decisions 1-129 are in `DECISIONS_1_TO_129.md` beside this file (closed, never edited), and the code and
 specs cite them as "Phase 12 Decision N" or "Decision N". Each new decision is added at the end, never rewritten:
 its number and title, who decided, when and how (by prompt, in chat), the owner's own words, what it approves, and the

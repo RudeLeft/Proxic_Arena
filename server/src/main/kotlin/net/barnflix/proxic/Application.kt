@@ -92,7 +92,7 @@ class StartupStopped(
  */
 fun Application.module(config: ServerConfig = ServerConfig.fromEnvironment()) {
     // TEST ONLY. Timing marks in the log, off unless
-    // PROXIC_TEST_TIMING=true (the local override only).
+    // PROXIC_TEST_TIMING=true (the local and CI overrides only).
     MatchTiming
         .enable(config.testTiming)
     useCookies { config.address.secure }

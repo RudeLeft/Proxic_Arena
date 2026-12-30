@@ -29,7 +29,7 @@ forge-pin.properties       the pinned Forge commit (no app version: a release le
 server/                    Kotlin/Ktor: HTTP, WS, sessions
 forge-worker/              Java/Maven: Forge, one JVM per match
 frontend/                  React + Vite; the board is DOM + SVG
-    e2e/                     Playwright, against a running stack
+  e2e/                     Playwright, against a running stack
   tools/                   the speed measures, the jump check and the bundle check
 protocol/                  the wire (README.md) and the shared fixtures: test decks, delta boards,
                            recorded Lab games

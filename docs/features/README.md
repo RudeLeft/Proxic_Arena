@@ -10,7 +10,8 @@ amendment (PHASE-002). A big feature simply has a longer spec.
 
 Name: `NNNN-short-name.md`, numbered in order; the next free number stands in `docs/decisions/DECISIONS.md`.
 List every spec in `ROADMAP.md` "Ahead", with its status. When it ships, what still applies goes into the guide for
-its subject, its row leaves `ROADMAP.md`, and the release's `CHANGELOG.md` entry says what came.
+its subject, its row leaves `ROADMAP.md`, its file leaves this folder once a Git tag holds it
+(AGENTS "Current work"), and the release's `CHANGELOG.md` entry says what came.
 
 Write the status as `**Approved by the owner YYYY-MM-DD (by prompt)**` followed by the canvas or option chosen.
 

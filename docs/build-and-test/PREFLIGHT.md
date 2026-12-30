@@ -133,7 +133,9 @@ hand: `TESTING.md`, "Speed".
 
 - A new deck: add it to `ci/tests/decks.json` (its fixture, any switches, and why);
   CI and the preflight both build from that list.
-- A new browser spec: nothing; it is in `other` or the game specs by name.
+- A new browser spec: it is in `other` or the game specs by name. One that
+  starts a game also names its feature in `T5features` of
+  `ci/tests/testing-offenders.json` (`TESTING.md` T5), or the check refuses it.
   A new test helper or page: if no rule of `touch-map.json` fits, it
   selects every game spec until one does.
 - A new skip CI makes too: add it to `ci/tests/expected-browser-skips.txt` with

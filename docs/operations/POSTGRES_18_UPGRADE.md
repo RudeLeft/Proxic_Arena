@@ -139,8 +139,8 @@ SQL
 cat /mnt/user/appdata/proxic_arena/backups/pg16-fingerprint.txt
 ```
 
-You should see one line per table, name, rows, checksum, about 25
-lines, starting:
+You should see one line per table, name, rows, checksum (about 42
+on an up-to-date server, fewer on an older one), starting:
 
 ```text
 account_invite|0|d41d8cd98f00b204e9800998ecf8427e
@@ -418,10 +418,10 @@ works with either PostgreSQL. (If the release that brought 18 also
 changed the database, roll the server back too, as in `UPDATING.md`
 "Rolling back", and say so first.)
 
-**Afterwards**, to try again another day: `git checkout main` in `src`
-returns to the newest compose files, and the upgrade starts again from
-step 1 (move `postgres-18-rolled-back` out of the way first, e.g. rename
-it with the date; it is not needed).
+**Afterwards**, to try again another day: leave `src` as it is until
+then, and start again from step 1. At step 7, run `git checkout main` before
+`git pull`. (Move `postgres-18-rolled-back` out of the way first, e.g. rename
+it with the date; it is not needed.)
 
 ---
 

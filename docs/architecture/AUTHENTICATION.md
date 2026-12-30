@@ -489,8 +489,8 @@ without each call site passing them.
 logged; the **token** is not.
 
 The attempted name on a failure is recorded, because a brute-force attempt is illegible without it. In the log it is hidden like every address (below):
-its first letter and where it is from, or the first letter alone when what was typed is not an address. Admin's Sign-Ins page shows the whole
-address; anything typed that is not one (it may be a password) is kept nowhere and shown as "(not an email)".
+its first letter and where it is from, or the first letter alone when what was typed is not an address. Admin's Sign-Ins page shows the player's name, or the whole
+address typed when no account has it; anything typed that is not an address (it may be a password) is kept nowhere and shown as "(not an email)".
 
 **No whole email address is in the log** (owner's choice). `LogAddresses.kt` writes every one as `p***@example.com`, on every line the server puts out:
 its own, an exception's message and stack trace (the database and the mail library name addresses in theirs), an error nothing caught, and the lines a

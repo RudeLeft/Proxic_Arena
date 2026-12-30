@@ -88,6 +88,16 @@ copied from `.env.example`, unless you changed it; `devonly` only with no
 `.env`). `.env.example`'s `postgres` host name only works inside
 Compose.
 
+That database starts with no accounts, and every page needs one. Once the
+server has started against it, make the first, an administrator, in a shell
+with the same three settings and `JAVA_HOME` a Java 25 (Gradle itself runs on
+17); it asks for the password twice:
+
+```bash
+./gradlew :server:installDist
+server/build/install/server/bin/arena-admin create you@example.com --name You --admin
+```
+
 PostgreSQL runs in Docker; the server and Vite run on the host, where
 a rebuild is seconds rather than an image build. Vite serves the page
 on <http://localhost:5173> and proxies `/api` and `/ws` to Ktor on

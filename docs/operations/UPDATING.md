@@ -1,6 +1,9 @@
 # Updating the server
 
 This is about the owner's server. How to update one installed from `README.md` is in `README.md`.
+To go back a version on one of those (Unraid or Portainer), read "Rolling back" below first, then change `:latest` to the
+version, e.g. `:1.154.0`, in both places in its compose file (`setup` and `arena-server`) and update the stack. Never go
+older than 1.154.0, the first release these files work with.
 
 **Two clicks. No terminal, no git, no build.**
 
@@ -168,8 +171,8 @@ The first stack keeps 8080 and the project name `proxic-arena`.
 
 **A local stack whose volume PostgreSQL 16 made** stops at its database
 (`Error: in 18+, these Docker images are configured...` in the postgres log;
-nothing lost). Keep its data with `POSTGRES_18_UPGRADE.md`, or, for test data
-only, `docker compose -p <project> down -v` and make the stack again.
+nothing lost). To keep its data, dump it from 16 and restore it into a new volume (the
+order is `POSTGRES_18_UPGRADE.md`'s; its folders are Unraid's), or, for test data only, `docker compose -p <project> down -v` and make the stack again.
 
 ---
 

@@ -347,12 +347,11 @@ Cloudflare's free tier caps uploads at 100 MB, which is **below**
 Arena's own limit, so a 120 MB package fails at the edge with no
 Arena error at all.
 
-### `dataRoot` is not `ok`, or art disappears after a restart
+### `dataRoot` is not `ok`
 
 `/data` must be a real volume. In the Unraid deployment it is
-`/mnt/user/appdata/proxic_arena/v2/data`. If the bind mount is
-missing, imports succeed into the container's own filesystem and
-vanish when it is recreated.
+`/mnt/user/appdata/proxic_arena/v2/data`. If it is not
+mounted, nothing can be saved: the container's own disk is read-only.
 
 ```bash
 docker compose exec arena-server sh -c 'touch /data/probe && rm /data/probe && echo writable'

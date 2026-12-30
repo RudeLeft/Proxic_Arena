@@ -183,7 +183,7 @@ The rate limit is 5 at once, then one more every 2 seconds (`PlayerLimit`); over
 | `PRESENCE_JOINED` | a user's **first** connection | everyone else |
 | `PRESENCE_LEFT` | a user's **last** disconnection (`lastSeenAt`) | everyone else |
 | `PRESENCE_AWAY` | a player became away (`awaySince`) or came back (no `awaySince`); away only when every tab of theirs is | everybody |
-| `PLAYERS` | on connect; again when an account's name or picture changes, or an administrator creates, disables or enables one; within a minute when somebody joins by invitation or `arena-admin` changes an account | every tab of that user; everybody when it changes |
+| `PLAYERS` | on connect; again when an account's name or picture changes, or an administrator creates, disables or enables one; within a minute when somebody joins by invitation or `arena-admin` creates, disables or enables an account | every tab of that user; everybody when it changes |
 | `ROOMS` | on connect, and on any room change | every tab of that user; everybody when it changes |
 | `ROOM` | on connect, when you are in a room; and on any room change | each member, **individually**: each copy names only their own deck |
 | `ROOM_CHECKING` | the host pressed Start and both decks are being checked (`roomId`, `checking: true`), or the check ended without a match (`false`) | the room's members |

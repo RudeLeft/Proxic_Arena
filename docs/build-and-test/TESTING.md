@@ -72,8 +72,10 @@ list of them in `ci/tests/testing-offenders.json` that **may only shrink**:
   catch-all group to make the count come out.
 - Group numbers (BG-001 on) never change, because the evidence is tied to them. Add a new group
   at the end of `LATE` in `scripts/card-groups/groups.py`, never in the middle of the list.
-- To rebuild the register after a Forge update, run `population.py <forge-src> <out-dir>`, then
-  `groups.py <forge-src> <out-dir>`, then `evidence.py`, all in `scripts/card-groups/`. The
+- To rebuild the register after a Forge update, run
+  `population.py <forge-src> local/notes/phase-12/register`, then
+  `groups.py <forge-src> local/notes/phase-12/register docs/register` (the last folder is where
+  `evidence.py` reads the groups), then `evidence.py`, all in `scripts/card-groups/`. The
   card-to-group list they make (`coverage-register.jsonl`, 22 MB) is not in git: it lives in
   `local/notes/phase-12/register/`, and `evidence.py` and `pick-representatives.py` read it
   there. Without it, CI only accepts the committed totals while the verified groups are
@@ -81,6 +83,9 @@ list of them in `ci/tests/testing-offenders.json` that **may only shrink**:
 
 ## Mechanics Lab scenarios
 
+- A new scenario script, `scripts/lab/check-<name>.py`, runs in CI only once `<name>` is in the
+  list of the `mechanics-lab` job in `.github/workflows/ci.yml`. One that takes over 5 minutes
+  also needs its name in the time limits just below that list.
 - A scenario for a question checks five things: the right player was asked; the options are
   exactly Forge's; the pick is what happens on the board afterwards; the other player learns
   nothing hidden; and nothing was answered for the player. Pick an option other than the first

@@ -18,7 +18,7 @@ import java.time.Instant;
  * (frontend/tools/measure/timeline.spec.ts) reads them back.
  *
  * Off unless the environment says {@code PROXIC_TEST_TIMING=true}, which
- * only docker-compose.local.yml sets (the worker inherits the server's
+ * only docker-compose.local.yml and docker-compose.ci.yml name (the worker inherits the server's
  * environment; scripts/records/check-test-switch.py keeps it out of production).
  * Off, every call is a test of one boolean: nothing is written and
  * nothing a player sees or is sent changes. On, each mark is one line on

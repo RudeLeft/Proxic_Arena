@@ -197,7 +197,7 @@ deck_crop_art   a card's art crop
 Art is **content-addressed**, so there is no promotion step:
 
 ```text
-/data/art/original/<ab>/<sha256>.webp       the picture as sent; also the close-up
+/data/art/original/<ab>/<sha256>.webp       the picture, as sent or as the picture copy made it; also the close-up
 /data/art/display/<ab>/<sha256>.webp        the table copy: 384 px wide (a narrower picture keeps
                                             its width), WebP at quality 80; <sha256>.nowebp
                                             when the copy was no lighter

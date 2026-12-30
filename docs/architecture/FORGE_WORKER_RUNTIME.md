@@ -52,7 +52,7 @@ carry a seat's `labDeal`. A worker started without it refuses one with `ERROR LA
 
 stdout is the protocol. stderr goes to `<dataRoot>/match-logs/<matchId>.log`.
 
-With `PROXIC_TEST_TIMING=true` in the server's environment (the local stack only, when asked for), the worker, which inherits it, also
+With `PROXIC_TEST_TIMING=true` in the server's environment (the local and test stacks only, when asked for), the worker, which inherits it, also
 writes a `proxic-timing` line there for each answer read, each board round and seat's board, and each frame written
 (`game/lab/Timing.java`). The server writes its own to its log (`match/worker/MatchTiming.kt`). Nothing sent changes.
 

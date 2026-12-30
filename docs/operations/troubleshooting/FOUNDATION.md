@@ -312,15 +312,18 @@ Cause: the compose files were updated to 18 (a `git pull`) without the
 upgrade steps. Before refusing, the image made one empty folder,
 `18/docker`, inside the 16 folder; after
 `docker compose down`, `rmdir` it (`v2/postgres/18/docker`, then
-`v2/postgres/18`) so the 16 folder is as it was. Either do them now, from the start
-(`docs/operations/POSTGRES_18_UPGRADE.md`: back up, move the 16 folder
-aside, restore into 18), or go back to 16 for now with that runbook's
-Rollback section (the 16 folder is still where it was, so only the
-compose files go back).
+`v2/postgres/18`) so the 16 folder is as it was. Then put the
+old compose files back and start 16 again: in `src`, `git checkout ORIG_HEAD`
+(the commit before the pull; `git reflog` lists it if that is not it), check
+that `grep -n 'image: postgres' docker-compose.yml` says 16, and
+`docker compose up -d`. The site is back. Do the upgrade
+(`docs/operations/POSTGRES_18_UPGRADE.md`) from its step 1 when you are ready;
+at its step 7, run `git checkout main` before `git pull`.
 
 On a **local** stack the same message means its named volume still
-holds a 16 database. The same runbook works there; for a stack holding
-only test data, `docker compose -p <project> down -v` and recreating its
+holds a 16 database. The runbook's order holds there (dump from 16, a new
+empty volume, restore into 18), but its folders and commands are Unraid's;
+for a stack holding only test data, `docker compose -p <project> down -v` and recreating its
 test accounts (`ci/run/local-stack-b.sh` for stack B) is quicker.
 
 ## Starting the dev stack broke the production stack

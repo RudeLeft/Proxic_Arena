@@ -3,6 +3,12 @@
 Each entry names what you see, what it means, and
 what to do about it.
 
+The `docker compose` commands here are for a server set up by hand, run in its
+`src` folder. For one installed from `README.md`, see the top of `FOUNDATION.md`
+beside this file. On Unraid or Portainer, open the Console of the container with
+`arena-server` in its name and type only the part from `/app/bin/arena-admin`,
+without `--password-stdin`: it asks for the password.
+
 The mechanism is `docs/architecture/AUTHENTICATION.md`; who may do
 what is `docs/architecture/AUTHORIZATION.md`.
 

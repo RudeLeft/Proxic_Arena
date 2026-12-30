@@ -2,6 +2,10 @@
 
 Each entry names what you see, what it means, and what to do.
 
+The `docker compose` commands here are for a server set up by hand, run in its
+`src` folder. For one installed from `README.md`, see the top of `FOUNDATION.md`
+beside this file.
+
 How it works is `docs/game/DECK_DEPOT.md`; the exact rules
 are `docs/architecture/DECK_AUTHORIZATION.md`. Problems with a package itself
 (rejected ZIPs, missing cards, bad artwork) are
@@ -143,7 +147,7 @@ Two different things, and only one is a fault:
 signed-in player (owner's choice: a player learns an address only by being
 shown the card). A 404 there (the route's `PICTURE_NOT_FOUND`, which reaches
 the browser as `NOT_FOUND` like every 404) means the file is not on the
-server; see "`dataRoot` is not `ok`, or art disappears after a restart" in
+server; see "`dataRoot` is not `ok`" in
 `DECK_IMPORT.md`.
 
 **The per-deck address,** `/api/decks/{deckId}/assets/{assetId}`, needs

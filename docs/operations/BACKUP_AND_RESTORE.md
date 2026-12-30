@@ -8,6 +8,13 @@ so the commands below do not work there as written. What to keep there: on Unrai
 `/mnt/user/appdata/proxic_arena`; elsewhere, the Docker volumes whose names end in `app-data`, `postgres-data`,
 `arena-secrets` and `postgres-secrets`.
 
+- **To copy them:** stop Arena first (Compose Down on Unraid), since a copy of the database made while it runs may not be
+  whole. Copy them all together: the database opens only with the password in `secrets`.
+- **To put them back on an empty Unraid server:** copy the three folders to the same place, keeping their owners (`cp -a`),
+  before the first Compose Up in `README.md`. The setup log then says "Proxic Arena is already set up." and you sign in as
+  before. This has not been rehearsed.
+- **Docker volumes (Windows, Linux, Portainer):** there are no written steps yet for putting them back.
+
 The database steps below were rehearsed with test servers' databases, restored into a new, empty PostgreSQL 18.7: on
 2026-12-28 (a 244 MB dump of 42 tables, every table identical) and on 2026-12-29 as they stand now (every table's row
 count the same). They have not been run on the live server.
@@ -45,6 +52,10 @@ is not in the file; the server gives them again at every start. Copy the file of
 The site is down while this runs. What happened after the backup was made is lost. Nothing here deletes the database
 you have: it is moved aside, and is the way back.
 
+**On an empty machine**, first do Steps 0 and 1 of `UNRAID_INSTALL.md`, copy your saved `.env` into `src`, and run its Step 2
+(it keeps the secrets already in the file). Run `mkdir -p /mnt/user/appdata/proxic_arena/v2/postgres`, copy the saved `data`
+folder to `v2/data`, and go on from step 3 below. Then add the stack with Step 3 of `UNRAID_INSTALL.md`.
+
 1. **Stop everything.** Never add `-v`.
 
    ```bash
@@ -77,8 +88,9 @@ you have: it is moved aside, and is the way back.
 
    You should see `RESTORE-OK` and no `ERROR` line. With an `ERROR`, stop and go back (below).
 
-   **A backup made without `--no-privileges` since 1.150.0** stops with `role "rows_of_..." does not exist`. Go back to
-   step 2 (move the half-filled folder aside under another name), and after step 3 make that account first, with the name from the message:
+   **A backup made without `--no-privileges` since 1.150.0** stops with `role "rows_of_..." does not exist`. Start
+   again from step 1 (stop everything, and in step 2 move the half-filled folder aside under another name;
+   `postgres-before-restore` stays as it is), and after step 3 make that account first, with the name from the message:
 
    ```bash
    docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE ROLE rows_of_<the rest of the name>"'

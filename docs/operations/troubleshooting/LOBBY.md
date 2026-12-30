@@ -2,6 +2,10 @@
 
 What each symptom actually means, and what to do about it.
 
+The `docker compose` commands here are for a server set up by hand, run in its
+`src` folder. For one installed from `README.md`, see the top of `FOUNDATION.md`
+beside this file.
+
 Most entries end with "this is the rule working". That is not a
 dismissal — it is the most useful thing to know first, because the
 alternative is looking for a bug that is not there.
