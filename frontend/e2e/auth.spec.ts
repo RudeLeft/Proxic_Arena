@@ -62,7 +62,7 @@ test("an anonymous visitor to a protected page is sent to login", async ({ page 
 });
 
 test("signing in always lands in the lobby, whatever was asked for", async ({ page }) => {
-  // Owner 2026-10-24: the Lobby first, every time -- also for an old
+  // The owner's choice: the Lobby first, every time -- also for an old
   // link that still names a page, or somewhere else entirely.
   await page.goto("/login?from=%2Fdecks");
   await page.getByLabel("Email").fill(email);
@@ -83,12 +83,8 @@ test("a wrong password says so without revealing whether the user exists", async
   // The red notice above the button.
   const error = page.locator(".pa-signin-slot .pa-notice-bad");
   await expect(error).toBeVisible();
-  // The message must not distinguish an unknown user from
-  // a wrong password, and the page must not invent wording the
-  // server never sent.
-  await expect(error).not.toContainText(/no such user|unknown user|does not exist|disabled/i);
-
-  // The owner's wording.
+  // The owner's wording: it must not tell an unknown user from a wrong
+  // password, and the page must not invent words the server never sent.
   await expect(error).toHaveText("The email or password you entered is incorrect.");
   // The email survives a failed attempt; the password does not.
   await expect(page.getByLabel("Email")).toHaveValue(email);
@@ -100,7 +96,7 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
   await page.getByLabel("Email").fill("definitely-not-a-user@proxic.test");
   await page.getByLabel("Password", { exact: true }).fill("whatever");
   await page.getByRole("button", { name: "Sign In" }).click();
-  // Its words waited for, not only the alert (P11 test sweep, habit 3).
+  // Its words waited for, not only the alert.
   const problem = page.locator(".pa-signin-slot .pa-notice-bad");
   await expect(problem).not.toBeEmpty();
   const unknown = await problem.textContent();
@@ -119,7 +115,7 @@ test("the session cookie is not readable from JavaScript", async ({ page }) => {
   // HttpOnly, proven from the page's own point of view
   // rather than by reading a response header.
   await signIn(page);
-  await expect(page).toHaveURL(/\/play$|\/decks$/);
+  await expect(page).toHaveURL(/\/play$/);
 
   const visible = await page.evaluate(() => document.cookie);
   expect(visible).not.toContain("proxicarena_session");
@@ -137,12 +133,6 @@ test("a signed-in user stays signed in across a reload", async ({ page }) => {
 
   await page.reload();
   await expect(page.getByRole("button", { name: "Build a New Deck" })).toBeVisible();
-  await expect(page).not.toHaveURL(/\/login/);
-});
-
-test("visiting login while signed in goes to the app", async ({ page }) => {
-  await signIn(page);
-  await page.goto("/login");
   await expect(page).not.toHaveURL(/\/login/);
 });
 
@@ -261,7 +251,7 @@ test("the account page shows who you are", async ({ page }) => {
 });
 
 test("a stranger is sent the sign-in screen and nothing else", async ({ page }) => {
-  // Owner 2026-10-24. Every address refuses alike -- real or not -- so
+  // The owner's choice. Every address refuses alike -- real or not -- so
   // nothing can be mapped from outside; the health checks answer only
   // inside the server's container; "who am I" says nothing.
   for (const path of [
@@ -385,6 +375,7 @@ test("a stranger asks for the sign-in files and who am I, and nothing else", asy
     await page.goto(path);
     await expect(page.getByLabel("Email")).toBeVisible();
   }
+  // still: nothing else is asked for after the page is drawn
   await page.waitForTimeout(500);
   const signedIn = await earlyFiles(page);
   const api = seen.requests.filter((r) => r.url.startsWith("/api/")).map((r) => r.url);
@@ -404,6 +395,7 @@ test("a session that ended elsewhere: each early start is refused, costs nothing
   const seen = watched(page);
   await page.goto("/play");
   await expect(page.getByLabel("Email")).toBeVisible();
+  // still: the early starts are all there is, with no later request
   await page.waitForTimeout(1_000);
   const signedIn = await earlyFiles(page);
   // Every early start and data request answered before any is read: a
@@ -442,7 +434,7 @@ test("a session that ended elsewhere: each early start is refused, costs nothing
   const body = refused.reduce((sum, r) => sum + r.body, 0);
   const headers = refused.reduce((sum, r) => sum + r.headers, 0);
   console.log(
-    `[P11-E5] stale hint: ${refused.length} refusals, ${body} bytes of body, ${headers} of headers`,
+    `stale hint: ${refused.length} refusals, ${body} bytes of body, ${headers} of headers`,
   );
   // Each a refusal's sentence, never a file or a list.
   for (const r of refused) expect(r.body, r.url).toBeLessThan(200);
@@ -474,6 +466,7 @@ test("the page waits for who am I before drawing, while its code, data and conne
     });
     const seen = watched(page);
     await page.goto(path);
+    // still: nothing is drawn for as long as who am I is out
     await page.waitForTimeout(1_500);
     // Who am I is still out: nothing of any page is drawn, signed in or not.
     await expect(page.locator(".pa-header")).toHaveCount(0);

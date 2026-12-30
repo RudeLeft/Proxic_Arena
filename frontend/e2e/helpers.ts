@@ -1,6 +1,6 @@
 // Shared end-to-end helpers.
 //
-// The accounts must exist before these run (ci/run/local-stack.sh makes them):
+// The accounts must exist before these run (ci/run/test-stack.sh makes them):
 //
 //   echo "<password>" | docker compose exec -T arena-server \
 //     /app/bin/arena-admin create rudeleft@proxic.test --name RudeLeft --admin --password-stdin
@@ -27,7 +27,7 @@ export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
 
 /**
  * The email a test account signs in with: its display name in
- * lower case at proxic.test, as ci/run/local-stack.sh and CI make them (and
+ * lower case at proxic.test, as ci/run/test-stack.sh and CI make them (and
  * match-accounts.json lists them). An email is returned as it is. The live
  * check (scripts/upkeep/run-production-check.ps1) names its players' real emails in
  * PROXIC_E2E_EMAIL and PROXIC_E2E_EMAIL_2, for [testUser] and [secondUser].
@@ -46,19 +46,28 @@ export async function signInAs(page: Page, name: string, password: string): Prom
   await page.getByLabel("Email").fill(emailOf(name));
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
-  await expect(page).not.toHaveURL(/\/login/);
-}
-
-export async function signIn(page: Page): Promise<void> {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(emailOf(testUser));
-  await page.getByLabel("Password", { exact: true }).fill(testPassword);
-  await page.getByRole("button", { name: "Sign In" }).click();
   // Wait for sign-in to COMPLETE before the caller navigates.
   // Without this, a following page.goto aborts the login request in
   // flight, and the tests fail with "not signed in" while the same
   // flow works perfectly by hand.
   await expect(page).not.toHaveURL(/\/login/);
+}
+
+/** Sign in as the first account. */
+export const signIn = (page: Page): Promise<void> => signInAs(page, testUser, testPassword);
+
+/** The page's own CSRF token, which every request that changes something sends. */
+export async function csrfOf(page: Page): Promise<string> {
+  const cookies = await page.context().cookies();
+  return cookies.find((c) => c.name === "proxicarena_csrf")?.value ?? "";
+}
+
+/** The signed-in player's own id. */
+export async function myId(page: Page): Promise<string> {
+  const me = (await (await page.request.get("/api/auth/me")).json()) as {
+    user: { userId: string };
+  };
+  return me.user.userId;
 }
 
 /** The + beside the Deck Builder's tabs: New deck, From a list, or a deck that is put away. */
@@ -96,7 +105,7 @@ export const extraPlayers: { name: string; email: string; password: string }[] =
 /**
  * Share the deck open in the Deck Depot with the player called [name],
  * through the page's list of players.
- * The list shows display names only (unique since then) and sends an id.
+ * The list shows display names only (no two players share one) and sends an id.
  */
 export async function shareOpenDeckWith(page: Page, name: string): Promise<void> {
   const select = page.locator(".pa-share-form select");
@@ -113,11 +122,8 @@ export async function shareOpenDeckWith(page: Page, name: string): Promise<void>
  * import pipeline (the Forge resolution included) and not around it.
  */
 export async function uploadPackage(page: Page, file: string, name?: string): Promise<APIResponse> {
-  const csrf =
-    (await page.context().cookies()).find((cookie) => cookie.name === "proxicarena_csrf")?.value ??
-    "";
   return page.request.post("/api/decks/import", {
-    headers: { "X-CSRF-Token": csrf },
+    headers: { "X-CSRF-Token": await csrfOf(page) },
     multipart: {
       ...(name === undefined ? {} : { name }),
       package: { name: basename(file), mimeType: "application/zip", buffer: readFileSync(file) },

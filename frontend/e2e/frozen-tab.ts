@@ -1,6 +1,6 @@
 // The owner's choice: a REAL hidden and frozen game tab.
 //
-// Playwright keeps every page it drives visible (RUN 2026-11-26: a page
+// Playwright keeps every page it drives visible (tried: a page
 // behind another tab, and one in a minimised window, both still said
 // `visible`, in a launched Edge and in one attached over CDP), and
 // Chromium's lifecycle "frozen" does nothing to a visible page. So the tab
@@ -11,9 +11,8 @@
 // `freeze` / `resume` events). Headed only, Windows Edge; by hand, not CI.
 
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { scratchFolder } from "./helpers";
+import { until } from "./waits";
 
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
@@ -80,7 +79,7 @@ export class PlainEdge {
   }
 
   static async start(port = 9335): Promise<PlainEdge> {
-    const dir = mkdtempSync(join(tmpdir(), "proxic-frozen-"));
+    const dir = scratchFolder();
     const child = spawn(
       EDGE,
       [
@@ -93,16 +92,12 @@ export class PlainEdge {
       ],
       { stdio: "ignore" },
     );
-    for (let i = 0; i < 50; i++) {
-      await new Promise((r) => setTimeout(r, 200));
-      if (
-        await fetch(`http://127.0.0.1:${port}/json/version`).then(
-          (r) => r.ok,
-          () => false,
-        )
-      )
-        return new PlainEdge(child, port);
-    }
+    const open = () =>
+      fetch(`http://127.0.0.1:${port}/json/version`).then(
+        (r) => r.ok,
+        () => false,
+      );
+    if (await until(open, 10_000, 200)) return new PlainEdge(child, port);
     throw new Error("Edge did not open its DevTools port");
   }
 

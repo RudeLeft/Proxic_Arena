@@ -1,1 +1,130 @@
-[]
+[
+  {
+    "was": "expect(form.locator(\".pa-admin-invite-note\")).toContainText(\"48 hours\")",
+    "now": "admin.spec.ts holds the whole note, both ways it can read"
+  },
+  {
+    "was": "expect(form.locator(\".pa-admin-invite-note\")).not.toContainText(/username/i)",
+    "now": "admin.spec.ts holds the whole note, both ways it can read"
+  },
+  {
+    "was": "expect(playerPage.getByLabel(\"Username\")).toHaveCount(0)",
+    "now": "admin.spec.ts holds the exact list of boxes on the join page"
+  },
+  {
+    "was": "expect(menuItem(row, /Set a new password/i)).toHaveCount(0)",
+    "now": "admin.spec.ts holds the exact list of the Manage menu"
+  },
+  {
+    "was": "expect(server.locator(\".pa-admin-check\").filter({ hasText: row }).first()).toBeVisible()",
+    "now": "admin.spec.ts holds the exact list of rows"
+  },
+  {
+    "was": "expect(server).not.toContainText(\"Board drawing\")",
+    "now": "admin.spec.ts holds the exact list of rows"
+  },
+  {
+    "was": "expect(server.getByRole(\"button\", { name: \"Run check\" })).toHaveCount(0)",
+    "now": "admin.spec.ts: no button at all in that section"
+  },
+  {
+    "was": "expect(admin.locator(\".pa-admin-message\")).not.toContainText(\"Done.\")",
+    "now": "the exact sentence checked just before rules it out"
+  },
+  {
+    "was": "expect(ended.match.outcome?.winningSeat ?? null).toBeNull()",
+    "now": "it read a field the answer does not have; admin.spec.ts reads the ending in the administrator's list of games"
+  },
+  {
+    "was": "expect(error).not.toContainText(/no such user|unknown user|does not exist|disabled/i)",
+    "now": "the exact sentence checked just after rules it out"
+  },
+  {
+    "was": "expect(page).toHaveURL(/\\/play$|\\/decks$/)",
+    "now": "auth.spec.ts holds /play alone"
+  },
+  {
+    "was": "expect(Math.abs(start.x - (box.x - box.h * 0.02)) < 1 && Math.abs(start.y - studY(spot, at, expected.geometry.cardH)) < 1, `${what}: ${line.from} starts at its stud on the stack`).toBe(true)",
+    "now": "never reached: the exact list of lines holds none from the stack"
+  },
+  {
+    "was": "expect(end.x >= box.x - tipGap - 1 && end.x <= box.x + box.w + 1 && end.y >= box.y - 1 && end.y <= box.y + box.h + 1, `${what}: ${line.kind} ends on ${line.to}'s card`).toBe(true)",
+    "now": "never reached: the exact list of lines holds none to the stack"
+  },
+  {
+    "was": "expect(back.every((p) => p.state === \"running\")).toBe(true)",
+    "now": "the wait just before it proves the same"
+  },
+  {
+    "was": "expect(pat).toHaveURL(/\\/deck-builder/)",
+    "now": "deck-builder-page.spec.ts, a player who is not an administrator"
+  },
+  {
+    "was": "expect(pat.locator(\".pa-db-layout\")).toBeVisible()",
+    "now": "deck-builder-page.spec.ts, a player who is not an administrator"
+  },
+  {
+    "was": "expect(page.getByText(/60.65 cards/)).toHaveCount(0)",
+    "now": "decks.spec.ts holds the empty library's exact text"
+  },
+  {
+    "was": "expect(indicator(page, \"Board drawing\")).toHaveCount(0)",
+    "now": "foundation.spec.ts holds the exact list of rows"
+  },
+  {
+    "was": "expect(page.getByText(/Not implemented|Not found|Foundation Build|Rules engine/i)).toHaveCount(0)",
+    "now": "foundation.spec.ts: the same without the words no page has any more"
+  },
+  {
+    "was": "expect(hostHeard.first(\"MATCH_PAUSED\", 0), \"the seat kept a connection: never paused\").toBeNull()",
+    "now": "frozen-tab.spec.ts: the same, counted from the moment the tab closes"
+  },
+  {
+    "was": "expect(page).not.toHaveURL(/\\/login/)",
+    "now": "signIn is signInAs now, which holds it; and auth.spec.ts, signing in always lands in the lobby"
+  },
+  {
+    "was": "expect(name).toHaveAttribute(\"placeholder\", \"Room name (optional)\")",
+    "now": "the box is found by that very placeholder"
+  },
+  {
+    "was": "expect(geometry).toEqual({ rowHeight: geometry.aroundRowHeight, aroundRowHeight: geometry.aroundRowHeight, inputHeight: 40, buttonHeight: 32, sameRow: true, order: true, rightSide: true, inside: true, placeholderFits: true, sideways: false })",
+    "now": "lobby.spec.ts: the same without comparing a height with itself"
+  },
+  {
+    "was": "expect(section(page, \"This Season\")).toHaveCount(0)",
+    "now": "lobby.spec.ts holds the exact list of the lobby's parts"
+  },
+  {
+    "was": "expect(page.getByRole(\"heading\", { name: `Season ${hall.season.number} Standings` })).toBeVisible()",
+    "now": "lobby.spec.ts: the same, read from the Hall the page was served"
+  },
+  {
+    "was": "expect(band).toContainText(\"Nobody yet\")",
+    "now": "lobby.spec.ts counts the 3 empty places"
+  },
+  {
+    "was": "expect(players(page).locator(CHAMPION).first()).toBeVisible({ timeout: 20000 })",
+    "now": "lobby.spec.ts: exactly one medal in Players, on the leader's row"
+  },
+  {
+    "was": "expect(wall.locator(\".pa-hp-medal-card\")).toHaveCount(mine.length || 0)",
+    "now": "lobby.spec.ts: the same, mine.length"
+  },
+  {
+    "was": "expect(page.getByRole(\"button\", { name: /Show all/i })).toHaveCount(0)",
+    "now": "lobby.spec.ts counts every record's card"
+  },
+  {
+    "was": "expect(guest.locator(\".gs-over .gs-over-why\")).toContainText(why.slice(0, -1))",
+    "now": "match-alternate-win.spec.ts: the same words"
+  },
+  {
+    "was": "expect(first.text).toContain(\"Tap to Skip\")",
+    "now": "the button says \"Click to Skip\" now (Decision 191)"
+  },
+  {
+    "was": "expect(win(host)).toContainText(\"Your two Ballot Brokers let you vote up to two additional times.\")",
+    "now": "the sentence has digits now (Decision 191)"
+  }
+]

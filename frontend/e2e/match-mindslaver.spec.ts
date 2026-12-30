@@ -144,7 +144,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
         );
         const out = (await mine.filter({ hasText: "Mindslaver" }).count()) > 0;
         const untapped = await cardCount(
-          mine.filter({ hasText: "Mountain" }).filter({ hasNotText: "tapped" }),
+          mine.filter({ hasText: "Mountain" }).and(live.locator('[data-tapped="false"]')),
         );
         const lands = await cardCount(mine.filter({ hasText: "Mountain" }));
         // Forge offers what cannot be paid for; count first.

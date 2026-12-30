@@ -186,7 +186,6 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
         : table;
       snap.state["phase"] = calm ? "MAIN2" : "COMBAT_DECLARE_BLOCKERS";
       snap.state["activeSeat"] = you;
-      snap.state["priority"] = you;
       snap.state["combat"] = calm
         ? null
         : {

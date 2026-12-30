@@ -9,7 +9,7 @@
 // still works. Discord links open in a new tab; the test answers discord.com
 // itself, so nothing leaves the machine.
 //
-// The stack must point at the stand-in: ci/run/local-stack.sh does (port + 1000),
+// The stack must point at the stand-in: ci/run/test-stack.sh does (port + 1000),
 // CI's compose file names 9080. Every other spec runs with nothing listening
 // there, Discord "down": no box, no buttons.
 //
@@ -35,11 +35,10 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DiscordStandIn, GUILD } from "./discord-stand-in";
 import { FALLBACK_MS } from "../src/account/discordApp";
-import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { csrfOf, extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { expectOneLine } from "./oneLine";
 import {
   clearEverything,
-  csrfOf,
   matchPanel,
   openRoom,
   sharedDeck,

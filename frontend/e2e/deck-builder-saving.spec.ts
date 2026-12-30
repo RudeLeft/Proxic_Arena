@@ -1,7 +1,6 @@
 // The owner's choice: working decks, autosave and
-// Put in Deck Depot, by real clicks on the Deck Builder's placeholder page and
-// Deck Depot, as the administrator RudeLeft (and Pat, who shares a deck and
-// who may not open the page).
+// Put in Deck Depot, by real clicks on the Deck Builder and Deck Depot, as the
+// administrator RudeLeft (and Pat, a player, who shares a deck).
 //
 // A local stack holds no card list (PROXIC_CARD_LIST_HOURS=0), so this file
 // puts five printings in it for the run -- the five basic lands of the CI
@@ -12,12 +11,11 @@
 // afterwards. Screenshots go to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { ciFixture, shooter } from "./game-kit";
 import {
-  emailOf,
+  csrfOf,
   secondPassword,
   secondUser,
   shareOpenDeckWith,
@@ -27,37 +25,40 @@ import {
   uploadPackage,
   openNewDeck,
 } from "./helpers";
+import {
+  addPrinting,
+  closeCardList,
+  container,
+  newSearchFile,
+  openCardList,
+  sql,
+  userId,
+} from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
-const ciDeck = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const MARK = "e2e-0272";
 const LANDS = ["Mountain", "Island", "Forest", "Swamp", "Plains"];
 
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
 
-/** psql in the stack's database container. */
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      db,
-      "sh",
-      "-c",
-      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
-    ],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
-const userId = (name: string) =>
-  sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(name)}'`);
-
-const csrfOf = async (page: Page) =>
-  (await page.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value ?? "";
+/** A land in the live card list, marked as this file's: only what the list has of every card. */
+const land = (name: string, type: string, number: number, picture: string | null) =>
+  addPrinting({
+    name,
+    type,
+    set: "m10",
+    number: `${number}`,
+    artist: MARK,
+    colors: 0,
+    stats: null,
+    rarity: null,
+    setName: null,
+    setType: null,
+    layout: null,
+    released: "2009-07-17",
+    picture,
+  });
 
 /**
  * Every deck and working deck of the signed-in player named in [names] goes,
@@ -66,7 +67,7 @@ const csrfOf = async (page: Page) =>
 async function clearNamed(page: Page, owner: string, names: string[]) {
   const list = names.map((n) => `'${n}'`).join(",");
   const id = userId(owner);
-  const sha = createHash("sha256").update(readFileSync(ciDeck)).digest("hex");
+  const sha = createHash("sha256").update(readFileSync(ciFixture)).digest("hex");
   sql(`DELETE FROM working_deck WHERE owner_user_id = '${id}' AND display_name IN (${list})`);
   const decks = sql(
     `SELECT deck_id FROM imported_deck WHERE owner_user_id = '${id}' ` +
@@ -78,7 +79,7 @@ async function clearNamed(page: Page, owner: string, names: string[]) {
 }
 
 async function importAs(page: Page, name: string): Promise<string> {
-  const response = await uploadPackage(page, ciDeck, name);
+  const response = await uploadPackage(page, ciFixture, name);
   expect(response.status(), await response.text()).toBe(201);
   return ((await response.json()) as { deckId: string }).deckId;
 }
@@ -96,10 +97,7 @@ const depotLines = (deckId: string) =>
     `SELECT string_agg(quantity || ' ' || card_name, ', ' ORDER BY line_number) FROM deck_entry WHERE deck_id = '${deckId}'`,
   );
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS);
 
 const builder = (page: Page) => page.locator(".pa-builder-deck:visible");
 const line = (page: Page, card: string) =>
@@ -116,8 +114,6 @@ async function lineButton(page: Page, card: string, tip: string) {
 const plus = (page: Page, card: string) => lineButton(page, card, "One more");
 const minus = (page: Page, card: string) => lineButton(page, card, "One fewer");
 
-let slotWasEmpty = false;
-let switchedAt = "";
 let redBurn = "";
 
 test.beforeAll(async ({ browser }) => {
@@ -137,27 +133,14 @@ test.beforeAll(async ({ browser }) => {
   await page.close();
 
   // The card list: five printings, each with the CI deck's own picture of it.
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
-  // A new search file, with these printings in it (its address names the switch's time, so a new time each run).
-  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
-  LANDS.forEach((land, i) => {
-    sql(
-      `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-        `oracle_text_search, colors, color_identity, produced_mana, color_indicator, set_code, collector_number, lang, ` +
-        `released_at, paper, games, promo, promo_types, frame_effects, finishes, artist, reserved, full_art, game_changer, ` +
-        `image_png, legalities, keywords, related_parts, card_faces, content_kind, colors_mask, identity_mask, produced_mask, ` +
-        `trait_flags, pips_w, pips_u, pips_b, pips_r, pips_g, pips_c, back_mana_cost) ` +
-        `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), gen_random_uuid(), '${land}', lower('${land}'), '', 0, ` +
-        `'Basic Land — ${land}', 'Basic Land — ${land}', '', '', '', '', '', '', 'm10', '${230 + i}', 'en', '2009-07-17', ` +
-        `true, 'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, 'https://cards.invalid/${land}.png', ` +
-        `'{}', '[]', '[]', '[]', 'card', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ''`,
-    );
+  openCardList();
+  newSearchFile();
+  LANDS.forEach((name, i) => {
+    land(name, `Basic Land — ${name}`, 230 + i, `https://cards.invalid/${name}.png`);
     sql(
       `INSERT INTO card_picture (printing_id, face, full_sha256, source, byte_size, copied_at, copied_by) ` +
         `SELECT p.id, 0, e.art_sha256, p.image_png, 32, now(), 'FILL' FROM card_printing p, deck_entry e ` +
-        `WHERE p.artist = '${MARK}' AND p.name = '${land}' AND e.deck_id = '${redBurn}' AND e.card_name = '${land}'`,
+        `WHERE p.artist = '${MARK}' AND p.name = '${name}' AND e.deck_id = '${redBurn}' AND e.card_name = '${name}'`,
     );
   });
 
@@ -189,10 +172,7 @@ test.afterAll(async ({ browser }) => {
     `DELETE FROM card_picture WHERE printing_id IN (SELECT id FROM card_printing WHERE artist = '${MARK}')`,
   );
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
-  sql(
-    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
-  );
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
   const page = await browser.newPage();
   await signIn(page);
   await clearNamed(page, testUser, [
@@ -213,7 +193,7 @@ test.afterAll(async ({ browser }) => {
 
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, refused by the import's words", async ({
+test("a new deck is kept, saved through a lost connection, refused by the import's words", async ({
   page,
   context,
 }) => {
@@ -245,7 +225,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await expect(builder(page).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   expect(serverLines("Forty-one")).toBe("41 Mountain");
 
-  // Check 1: the tab closed and opened again: all 41 there, "Saved"; not in Deck Depot.
+  // The tab closed and opened again: all 41 there, "Saved"; not in Deck Depot.
   await page.close();
   const again = await context.newPage();
   await again.goto("/deck-builder");
@@ -258,7 +238,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   const library = await (await again.request.get("/api/decks")).text();
   expect(library).not.toContain("Forty-one");
 
-  // Check 6: refused, each reason under the button; it stays, saved.
+  // Refused, each reason under the button; it stays, saved.
   await again.getByRole("button", { name: "Put in Deck Depot" }).click();
   await expect(
     again.getByText("Forty-one was not put in Deck Depot. It stays here, saved."),
@@ -268,15 +248,15 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await expect(
     again.getByText("Open Format requires at least 60 cards. This deck has 41."),
   ).toBeVisible();
-  await shot(again, "refusal-lines");
+  await snap(again, "refusal-lines");
 
-  // Check 2: the network cut mid-change, then back.
+  // The network cut mid-change, then back.
   await context.setOffline(true);
   await plus(again, "Mountain");
   await expect(again.getByText("Not saved, trying again")).toBeVisible({
     timeout: 10_000,
   });
-  await shot(again, "not-saved-line");
+  await snap(again, "not-saved-line");
   await context.setOffline(false);
   await expect(builder(again).getByText("Saved", { exact: true })).toBeVisible({ timeout: 15_000 });
   expect(serverLines("Forty-one")).toBe("42 Mountain");
@@ -292,7 +272,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   expect(added).toBe("60 1");
 });
 
-test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts the record, Add as a new deck keeps it", async ({
+test("Edit, a swap kept apart from Deck Depot, Update restarts the record, Add as a new deck keeps it", async ({
   page,
   browser,
 }) => {
@@ -307,12 +287,12 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await page.reload();
   const head = page.locator(".pa-deck-head");
   await expect(head.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
-  await shot(page, "depot-header-edit");
+  await snap(page, "depot-header-edit");
   await head.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(page).toHaveURL(/\/deck-builder\?deck=/);
   await expect(page.getByText("Working deck · from Deck Depot")).toBeVisible();
 
-  // Check 3: two Mountains out, two Islands in; the tab closed.
+  // Two Mountains out, two Islands in; the tab closed.
   await minus(page, "Mountain");
   await minus(page, "Mountain");
   await plus(page, "Island");
@@ -329,9 +309,9 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   expect(depotLines(redBurn)).toBe(before);
   await tab.goto(url);
   await expect(tab.getByText("2 cards changed since it was put in Deck Depot")).toBeVisible();
-  await shot(tab, "placeholder-saved-changed");
+  await snap(tab, "saved-changed");
 
-  // Check 4: the window, the note with the record; Update.
+  // The window, the note with the record; Update.
   await tab.getByRole("button", { name: "Put in Deck Depot" }).click();
   await expect(
     tab.getByText("Red Burn is already in Deck Depot. 2 cards changed since it was put there."),
@@ -342,7 +322,7 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
       "Updating Red Burn changes the deck itself. Its record (2-1) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a new deck.",
     ),
   ).toBeVisible();
-  await shot(tab, "update-window");
+  await snap(tab, "update-window");
   await tab.getByRole("button", { name: "Update Red Burn" }).click();
   await expect(
     tab.getByText(/Red Burn is updated in Deck Depot\. Its record starts again at 0-0\./),
@@ -418,24 +398,12 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await patPage.close();
 });
 
-test("check 6: a card with no picture on any printing greys the button and is named", async ({
-  page,
-}) => {
+test("a card with no picture on any printing greys the button and is named", async ({ page }) => {
   await signIn(page);
   // A made-up card whose only printing has no picture, put in Red Burn 2 (a
   // real card's other printings have pictures on a stack with the full card list).
   const card = "Zzyzx Unpictured Land";
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, set_code, collector_number, lang, ` +
-      `released_at, paper, games, promo, promo_types, frame_effects, finishes, artist, reserved, full_art, game_changer, ` +
-      `image_png, legalities, keywords, related_parts, card_faces, content_kind, colors_mask, identity_mask, produced_mask, ` +
-      `trait_flags, pips_w, pips_u, pips_b, pips_r, pips_g, pips_c, back_mana_cost) ` +
-      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), gen_random_uuid(), '${card}', lower('${card}'), '', 0, ` +
-      `'Land', 'Land', '', '', '', '', '', '', 'm10', '299', 'en', '2009-07-17', ` +
-      `true, 'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, NULL, ` +
-      `'{}', '[]', '[]', '[]', 'card', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ''`,
-  );
+  land(card, "Land", 299, null);
   const working = `(SELECT working_deck_id FROM working_deck WHERE display_name = 'Red Burn 2' AND owner_user_id = '${userId(testUser)}')`;
   sql(
     `INSERT INTO working_deck_line (working_deck_id, position, quantity, card_name) ` +
@@ -446,15 +414,13 @@ test("check 6: a card with no picture on any printing greys the button and is na
     await page.goto(`/deck-builder?deck=${id}`);
     await expect(page.getByText(`Waits for the picture of ${card}`)).toBeVisible();
     await expect(page.getByRole("button", { name: "Put in Deck Depot" })).toBeDisabled();
-    await shot(page, "waiting-line");
+    await snap(page, "waiting-line");
   } finally {
     sql(`DELETE FROM working_deck_line WHERE card_name = '${card}'`);
   }
 });
 
-test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the Deck Builder (Gate A)", async ({
-  browser,
-}) => {
+test("Edit a copy of a shared deck; a player has Edit on their own deck", async ({ browser }) => {
   test.setTimeout(300_000);
   const pat = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   await signInAs(pat, secondUser, secondPassword);
@@ -462,24 +428,21 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the De
   const lands = await importAs(pat, "Lands of Pat");
   await pat.goto(`/decks?deck=${lands}`);
   await shareOpenDeckWith(pat, testUser);
-  // Check 8, since Gate A (the owner's choice): a player who is not an
-  // administrator has Edit and Print proxies on their own deck, and the page.
+  // The owner's choice: a player who is not an
+  // administrator has Edit and Print proxies on their own deck.
   const patHead = pat.locator(".pa-deck-head");
   await expect(patHead.getByRole("button", { name: "Rename" })).toBeVisible();
   await expect(patHead.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
   await expect(patHead.getByRole("button", { name: "Print Proxies" })).toBeVisible();
-  await pat.goto("/deck-builder");
-  await expect(pat).toHaveURL(/\/deck-builder/);
-  await expect(pat.locator(".pa-db-layout")).toBeVisible();
   const before = depotLines(lands);
 
-  // Check 7: RudeLeft's copy is his own; Pat's deck is untouched.
+  // RudeLeft's copy is his own; Pat's deck is untouched.
   const me = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   await signIn(me);
   await me.goto(`/decks?deck=${lands}`);
   const copy = me.locator(".pa-deck-head").getByRole("button", { name: "Edit a Copy" });
   await expect(copy).toBeVisible();
-  await shot(me, "depot-header-edit-a-copy");
+  await snap(me, "depot-header-edit-a-copy");
   await copy.click();
   await expect(me.getByText("Working deck · new")).toBeVisible();
   await expect(builder(me).locator(".pa-builder-name")).toHaveText("Lands of Pat");

@@ -106,7 +106,6 @@ test("ordering and damage by clicking; the note clear of gems; the title at the 
       snap.state["battlefield"] = [...mine, ...across];
       snap.state["phase"] = "MAIN1";
       snap.state["activeSeat"] = g.seat;
-      snap.state["priority"] = g.seat;
       Object.assign(snap.state, over);
       r.send(snap);
     };

@@ -28,11 +28,18 @@
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { secondPassword, secondUser, signIn, signInAs, testUser, uploadPackage } from "./helpers";
+import {
+  csrfOf,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+  uploadPackage,
+} from "./helpers";
 import {
   clearEverything,
   clickNow,
-  csrfOf,
   discardIfAsked,
   gameRunning,
   matchPanel,

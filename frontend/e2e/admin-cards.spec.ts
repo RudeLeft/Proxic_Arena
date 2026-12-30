@@ -19,7 +19,7 @@ const today = new Date();
 const on = (d: number, hour = 4) =>
   new Date(today.getFullYear(), today.getMonth(), today.getDate() + d, hour, 0).toISOString();
 
-/** The card list's answer in each drawn state (q2 C), dated around today. */
+/** The card list's answer in each drawn state, dated around today. */
 const STATES: Record<string, Record<string, unknown>> = {
   "in-use": {
     on: true,
@@ -115,7 +115,7 @@ test("each card list line fits on one line at 1920 x 1080", async ({ page }) => 
     if (process.env.PROXIC_E2E_SHOTS)
       await page.screenshot({ path: join(process.env.PROXIC_E2E_SHOTS, `cards-${name}.png`) });
   }
-  // What each state says, as drawn on the canvas.
+  // What each state says.
   await serveCardList(page, STATES["three-days"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(".pa-admin-cards .pa-status-word")).toHaveText(

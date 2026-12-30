@@ -7,7 +7,7 @@
 //
 // No test touches Scryfall: the pictures come from a stand-in on the host
 // (this file's own, at the stack's port + 2000, where PROXIC_TEST_SCRYFALL_URL
-// points the stack: ci/run/local-stack.sh, docker-compose.ci.yml), and every
+// points the stack: ci/run/test-stack.sh, docker-compose.ci.yml), and every
 // printing this file prints is its own, pointing there. CI's stack holds no
 // card list, so this file puts its printings in it (psql in the stack's
 // database, PROXIC_E2E_CONTAINER, as the other Deck Builder tests do): made-up
@@ -23,37 +23,29 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import { emailOf, signIn, testUser, uploadPackage } from "./helpers";
+import { ciFixture, shooter } from "./game-kit";
+import { csrfOf, signIn, uploadPackage } from "./helpers";
+import {
+  addPrinting,
+  closeCardList,
+  container,
+  newSearchFile,
+  openCardList,
+  q,
+  sql,
+  userId,
+} from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-0279";
 const DECK = "Zzyzx Goblins 0279";
 const DEPOT = "Lands 0279";
-const ciDeck = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const stackPort = Number(new URL(process.env.PROXIC_E2E_URL ?? "http://localhost:8080").port || 80);
 const STAND_PORT = stackPort + 2000;
 const STAND = `http://host.docker.internal:${STAND_PORT}`;
 
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
-
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      db,
-      "sh",
-      "-c",
-      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
-    ],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
-const q = (text: string) => `'${text.replace(/'/g, "''")}'`;
 
 /** A Scryfall-sized PNG of one colour, written out here (no picture library). */
 function png(colour: number): Buffer {
@@ -95,7 +87,7 @@ const stand = {
   },
 };
 
-// name, copies, type line, set, number, extra
+/** A card of the working deck: its printing, and how many copies. */
 interface Card {
   name: string;
   copies: number;
@@ -142,48 +134,46 @@ function printing(c: {
   makes?: string;
   noPicture?: boolean;
 }) {
-  const id = c.id ?? randomUUID();
-  const picture = `${STAND}/png/${c.set}-${c.number}.png?1700000000`;
-  const faces = c.faces
-    ? JSON.stringify(
-        c.faces.map((name, i) => ({
-          name,
-          image_uris: { png: `${STAND}/png/${c.set}-${c.number}-${i}.png?1700000000` },
-        })),
-      )
-    : "[]";
-  const parts = c.makes
-    ? JSON.stringify([
-        {
-          object: "related_card",
-          id: TOKEN_ID,
-          component: "token",
-          name: c.makes,
-          type_line: "Token Creature — Goblin",
-        },
-      ])
-    : "[]";
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, set_code, set_name, collector_number, lang, ` +
-      `released_at, paper, games, promo, promo_types, frame_effects, finishes, artist, reserved, full_art, game_changer, ` +
-      `image_png, image_status, legalities, keywords, related_parts, card_faces, layout, content_kind, colors_mask, identity_mask, ` +
-      `produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, pips_g, pips_c, back_mana_cost) ` +
-      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), '${id}', ${q(c.name)}, lower(${q(c.name)}), '{R}', 1, ` +
-      `${q(c.type)}, ${q(c.type)}, '', '', 'R', 'R', '', '', '${c.set}', 'Test Set 0279', '${c.number}', 'en', ` +
-      `'2030-03-0${c.set.endsWith("b") ? 4 : 3}', true, 'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, ` +
-      `'${picture}', '${c.noPicture ? "missing" : "highres_scan"}', '{}', '[]', '${parts}', '${faces}', ` +
-      `'${c.faces ? "modal_dfc" : "normal"}', '${c.kind ?? "card"}', 8, 8, 0, 0, 0, 0, 0, 1, 0, 0, ''`,
-  );
-  return id;
+  const at = `${STAND}/png/${c.set}-${c.number}`;
+  addPrinting({
+    ...(c.id ? { id: c.id } : {}),
+    name: c.name,
+    type: c.type,
+    set: c.set,
+    setName: "Test Set 0279",
+    setType: null,
+    number: c.number,
+    artist: MARK,
+    cost: "{R}",
+    cmc: 1,
+    redPips: 1,
+    stats: null,
+    rarity: null,
+    released: c.set.endsWith("b") ? "2030-03-04" : "2030-03-03",
+    picture: `${at}.png?1700000000`,
+    pictureStatus: c.noPicture ? "missing" : "highres_scan",
+    kind: c.kind ?? "card",
+    layout: c.faces ? "modal_dfc" : "normal",
+    faces: (c.faces ?? []).map((name, i) => ({
+      name,
+      image_uris: { png: `${at}-${i}.png?1700000000` },
+    })),
+    parts: c.makes
+      ? [
+          {
+            object: "related_card",
+            id: TOKEN_ID,
+            component: "token",
+            name: c.makes,
+            type_line: "Token Creature — Goblin",
+          },
+        ]
+      : [],
+  });
 }
 
-const userId = () => sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(testUser)}'`);
-const csrfOf = async (page: Page) =>
-  (await page.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value ?? "";
-
 async function clearDepot(page: Page) {
-  const sha = createHash("sha256").update(readFileSync(ciDeck)).digest("hex");
+  const sha = createHash("sha256").update(readFileSync(ciFixture)).digest("hex");
   const decks = sql(
     `SELECT deck_id FROM imported_deck WHERE owner_user_id = '${userId()}' ` +
       `AND (display_name = '${DEPOT}' OR package_sha256 = '${sha}')`,
@@ -209,8 +199,6 @@ const printFiles = () =>
 
 let workingId = "";
 let depotId = "";
-let slotWasEmpty = false;
-let switchedAt = "";
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(300_000);
@@ -231,10 +219,8 @@ test.beforeAll(async ({ browser }) => {
   });
   await new Promise<void>((done) => stand.server!.listen(STAND_PORT, "0.0.0.0", done));
 
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
-  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  openCardList();
+  newSearchFile();
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
   printing({
     id: TOKEN_ID,
@@ -267,7 +253,7 @@ test.beforeAll(async ({ browser }) => {
   const page = await browser.newPage();
   await signIn(page);
   await clearDepot(page);
-  const response = await uploadPackage(page, ciDeck, DEPOT);
+  const response = await uploadPackage(page, ciFixture, DEPOT);
   expect(response.status(), await response.text()).toBe(201);
   depotId = ((await response.json()) as { deckId: string }).deckId;
   await page.close();
@@ -303,10 +289,7 @@ test.afterAll(async ({ browser }) => {
     `DELETE FROM card_picture WHERE printing_id IN (SELECT id FROM card_printing WHERE artist = '${MARK}')`,
   );
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
-  sql(
-    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
-  );
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
   const page = await browser.newPage();
   await signIn(page);
   await clearDepot(page);
@@ -319,10 +302,7 @@ const tick = (page: Page, title: string) =>
   printWindow(page).locator(".pa-print-tick", { hasText: title });
 const make = (page: Page) => printWindow(page).getByRole("button", { name: "Make the PDF" });
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS);
 
 /** The window inside the screen, and none of its words cut. */
 async function onScreen(page: Page): Promise<string[]> {
@@ -370,7 +350,7 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
     printWindow(page).getByText("Choose a printing for Zzyzx Fanatic first."),
   ).toBeVisible();
   expect(await onScreen(page)).toEqual([]);
-  await shot(page, "p0279-no-picture-block");
+  await snap(page, "p0279-no-picture-block");
 
   // One click: every copy takes it (the deck's own save), the block goes.
   await block.locator(".pa-print-tile").click();
@@ -405,7 +385,7 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
   await tick(page, "Brought with the Deck").click();
   await expect(pagesLine(page)).toHaveText("8pages · 72 cards · no empty places");
   expect(await onScreen(page)).toEqual([]);
-  await shot(page, "p0279-print-window");
+  await snap(page, "p0279-print-window");
 
   // Make the PDF: the pictures held at the stand-in, so the first step shows.
   stand.held = true;
@@ -415,7 +395,7 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
   await expect(printWindow(page).getByText("Get the 15 card pictures from Scryfall")).toBeVisible();
   await expect(printWindow(page).getByText("Lay out 8 pages, 72 cards")).toBeVisible();
   await expect(printWindow(page).getByText("Closing the window stops it too.")).toBeVisible();
-  await shot(page, "p0279-progress");
+  await snap(page, "p0279-progress");
   stand.release();
   await expect(printWindow(page).getByText(`${DECK} proxies.pdf is ready`)).toBeVisible({
     timeout: 60_000,
@@ -425,7 +405,7 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
       "8 pages, 72 cards: 62 main deck, 2 sideboard, 8 tokens. Kept until tomorrow's clean-up.",
     ),
   ).toBeVisible();
-  await shot(page, "p0279-ready");
+  await snap(page, "p0279-ready");
   // Every picture came from the stand-in, each exact printing once.
   const pictures = stand.asked.filter((u) => u.startsWith("/png/"));
   expect(new Set(pictures).size).toBe(pictures.length);
@@ -502,5 +482,5 @@ test("from Deck Depot: the header's button, a pick that keeps the record, and Ca
   await download.saveAs(file);
   expect(pagesOf(file)).toBe(8);
   await printWindow(page).getByText("Close", { exact: true }).click();
-  await shot(page, "p0279-deck-depot-header-button");
+  await snap(page, "p0279-deck-depot-header-button");
 });

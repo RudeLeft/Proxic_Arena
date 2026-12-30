@@ -8,7 +8,7 @@
 //   inspect  [seat]'s page right-clicks the table card [name] (its close-up), takes the
 //            shot [moment], and closes it with Escape.
 //
-// And Batch 3's steps (playFirst, expect...), which the recipes share.
+// And groups-steps-3.ts's steps (playFirst, expect...), which the recipes share.
 
 import { expect } from "@playwright/test";
 import { shoot, type Step, type StepHandler } from "./groups-driver";
@@ -24,11 +24,15 @@ const point: StepHandler = async (ctx, step) => {
   const mark = page.locator(s.selector ?? "").first();
   await expect(mark, `${s.selector} on seat ${seat}'s page`).toBeVisible({ timeout: 30_000 });
   await mark.hover();
-  await page
+  const opened = await page
     .locator(".bf-sigil-note")
     .first()
     .waitFor({ timeout: 5_000 })
-    .catch(() => undefined);
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!opened) return `the note of ${s.selector} never opened`;
   ctx.shots.push(await shoot(page, ctx.recipe, s.moment ?? "pointed", seat, "live"));
   await page.mouse.move(2, 2);
   return true;

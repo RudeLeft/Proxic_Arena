@@ -11,19 +11,25 @@
 // 1920 x 1080 and 1920 x 947.
 //
 // CI's stack holds no card list, so this file puts the printings the list
-// names in it (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec
-// 0275's does), each only where the list has no printing at that set and
+// names in it (psql in the stack's database, PROXIC_E2E_CONTAINER, as
+// deck-builder-column.spec.ts does), each only where the list has no printing at that set and
 // number already, so a stack with the whole card list reads its own. They
 // and the decks made are taken out afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { emailOf, fromPlus, signIn, testUser } from "./helpers";
+import { readFileSync } from "node:fs";
+import { shooter } from "./game-kit";
+import { fromPlus, signIn } from "./helpers";
+import {
+  addPrinting,
+  closeCardList,
+  container,
+  openCardList,
+  q,
+  sql,
+  userId,
+} from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-0278";
 const DECK = "Rakdos Goblins";
@@ -31,22 +37,6 @@ const DECK = "Rakdos Goblins";
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
 
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      db,
-      "sh",
-      "-c",
-      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
-    ],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
-const q = (text: string) => `'${text.replace(/'/g, "''")}'`;
 const LIVE = "(SELECT live_slot FROM card_list_state WHERE id = 1)";
 
 interface Card {
@@ -57,30 +47,27 @@ interface Card {
   layout?: string;
   kind?: string;
   /** Scryfall's word for a printing it has no picture of. */
-  imageStatus?: string;
+  pictureStatus?: string;
 }
 
 /** One printing in the live list, marked as this file's, unless the list has one at its set and number. */
 function printing(card: Card) {
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, power, toughness, rarity, set_code, ` +
-      `set_name, set_type, collector_number, lang, released_at, paper, games, promo, promo_types, frame_effects, ` +
-      `finishes, artist, reserved, full_art, game_changer, image_png, image_status, legalities, keywords, ` +
-      `related_parts, card_faces, layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, ` +
-      `pips_w, pips_u, pips_b, pips_r, pips_g, pips_c, back_mana_cost) ` +
-      `SELECT ${LIVE}, '${randomUUID()}', ${q(card.name)}, lower(${q(card.name)}), '{R}', 1, ` +
-      `${q(card.type ?? "Instant")}, ${q(card.type ?? "Instant")}, '', '', 'R', 'R', '', '', '', '', 'rare', ` +
-      `'${card.set.toLowerCase()}', 'Test Set 0278', 'expansion', ${q(card.number)}, 'en', '2030-02-02', true, ` +
-      `'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, 'https://cards.invalid/0278.png', ` +
-      `${card.imageStatus ? q(card.imageStatus) : "NULL"}, '{}', '[]', '[]', '[]', '${card.layout ?? "normal"}', ` +
-      `'${card.kind ?? "card"}', 8, 8, 0, 0, 0, 0, 0, 1, 0, 0, '' ` +
-      `WHERE NOT EXISTS (SELECT 1 FROM card_printing WHERE slot = ${LIVE} AND lower(set_code) = ` +
-      `'${card.set.toLowerCase()}' AND collector_number = ${q(card.number)})`,
+  const set = card.set.toLowerCase();
+  const there = sql(
+    `SELECT count(*) FROM card_printing WHERE slot = ${LIVE} AND lower(set_code) = ${q(set)} ` +
+      `AND collector_number = ${q(card.number)}`,
   );
+  if (there !== "0") return;
+  addPrinting({
+    ...card,
+    set,
+    cost: "{R}",
+    cmc: 1,
+    redPips: 1,
+    setName: "Test Set 0278",
+    artist: MARK,
+  });
 }
-
-const userId = () => sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(testUser)}'`);
 
 /** The made deck's lines as saved: "4 Lightning Bolt PLST CLB-187 main", by name. */
 const savedLines = (name: string) =>
@@ -109,7 +96,7 @@ const CARDS: Card[] = [
     type: "Card // Card",
     layout: "art_series",
     kind: "art",
-    imageStatus: "missing",
+    pictureStatus: "missing",
   },
   { name: "Thoughtseize", set: "TSR", number: "334" },
   { name: "Terminate", set: "MAR", number: "40" },
@@ -151,7 +138,6 @@ const LIST = [
   "1 Goblin Piledriver (ONS) 205",
 ].join("\n");
 
-let slotWasEmpty = false;
 /** "Lightning Bolt (PLST) CLB-187": the newest English paper Lightning Bolt with a picture (the owner's choice). */
 let swapped = "";
 
@@ -161,8 +147,7 @@ const forget = () =>
   );
 
 test.beforeAll(() => {
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  openCardList();
   CARDS.forEach(printing);
   const [set, number] = sql(
     `SELECT upper(set_code) || '|' || collector_number FROM card_printing p WHERE slot = ${LIVE} ` +
@@ -177,7 +162,7 @@ test.beforeAll(() => {
 test.afterAll(() => {
   forget();
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
 });
 
 const win = (page: Page) => page.locator(".pa-db-list-window");
@@ -187,10 +172,7 @@ const box = (page: Page) => win(page).getByLabel("The List");
 const marked = (page: Page, kind: "red" | "gold") => win(page).locator(`.pa-db-list-${kind}`);
 const column = (page: Page) => page.locator(".pa-builder-deck:visible");
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS);
 
 async function openBuilder(page: Page, height = 1080) {
   await page.setViewportSize({ width: 1920, height });
@@ -263,7 +245,7 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
   await expect(win(page).locator(".pa-db-window-title")).toHaveText("New Deck from a List");
   await expect(win(page).getByLabel("Deck Name")).toHaveValue("Pasted Deck");
   await expect(win(page).getByRole("button", { name: "Make the Deck" })).toBeDisabled();
-  await shot(page, "from-a-list-window");
+  await snap(page, "from-a-list-window");
 
   await paste(page, LIST);
   await expect(counts(page)).toHaveText([
@@ -287,7 +269,7 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
   await expect(marked(page, "gold")).toHaveText(["4 Lightning Bolt (ASTX) 76s"]);
   await expect(marked(page, "red")).toHaveCSS("border-left-color", "rgb(240, 178, 168)");
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "live-reading-with-marks");
+  await snap(page, "live-reading-with-marks");
 
   // The typo fixed where it is marked: a click on its row, End, one letter.
   const red = (await marked(page, "red").boundingBox())!;
@@ -320,7 +302,7 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
     expect(lines).toContain(want);
   expect(lines.some((l) => l.startsWith("4 Goblin Guide "))).toBe(true);
   expect(lines.some((l) => /Goblin Lackey|Goblin Piledriver/.test(l))).toBe(false);
-  await shot(page, "deck-made");
+  await snap(page, "deck-made");
 });
 
 test("Download saves the open deck as a .txt file, and pasted back it makes the same deck", async ({
@@ -348,7 +330,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
     "",
   ]);
   await column(page).getByRole("button", { name: "Download" }).hover();
-  await shot(page, "saved-line-download");
+  await snap(page, "saved-line-download");
 
   // Pasted back: every line found, nothing marked, the name read from its first line.
   await fromPlus(page, "From a List");
@@ -415,7 +397,7 @@ test("Upload a .txt file and a .txt file dropped on the box are read as a paste 
   );
   await expect(counts(page)).toHaveText(["4 of 4 main-deck cards found"]);
   await expect(win(page).getByLabel("Deck Name")).toHaveValue("Pasted Deck");
-  await shot(page, "dropped-file");
+  await snap(page, "dropped-file");
   await drop("Goblins.png", "not a list", "image/png");
   await expect(win(page).getByText("That isn't a .txt decklist.")).toBeVisible();
   await expect(counts(page)).toHaveText(["4 of 4 main-deck cards found"]);
@@ -432,5 +414,5 @@ test("the window fits at 1920 x 947 with nothing cut or wrapped", async ({ page 
     "3 of 3 sideboard cards found",
   ]);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "live-reading-947");
+  await snap(page, "live-reading-947");
 });

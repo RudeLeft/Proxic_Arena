@@ -12,8 +12,9 @@
 
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { ciFixture, realExport } from "./game-kit";
 import {
+  csrfOf,
   emailOf,
   noticeCard,
   section,
@@ -25,7 +26,6 @@ import {
 } from "./helpers";
 import {
   clearEverything,
-  csrfOf,
   gameResult,
   matchPanel,
   openRoom,
@@ -126,12 +126,10 @@ test("an administrator invites someone, who makes their own account; then sends 
     await admin.getByRole("button", { name: "+ Invite" }).click();
     const form = section(admin, "Invite Someone", true);
     await form.getByLabel("Their Email Address").fill(invited);
-    // The note never speaks of a username. (Its "They choose a
-    // display name and password." shows only with an email account set up,
-    // which this stack has not: emailPages.test.tsx and the real-click
-    // run read it.)
-    await expect(form.locator(".pa-admin-invite-note")).toContainText("48 hours");
-    await expect(form.locator(".pa-admin-invite-note")).not.toContainText(/username/i);
+    // The whole note: without an email account set up, as on this stack, or with one.
+    await expect(form.locator(".pa-admin-invite-note")).toHaveText(
+      /^(Email isn't set up on this server yet, so you'll get the link to send yourself\. It works once, for 48 hours\.|They get an email with a link that works once, for 48 hours\. They choose a display name and password\.)$/,
+    );
     await form.getByRole("button", { name: /Make the link|Send invitation/i }).click();
     const link = await admin.locator(".pa-admin-invite-link input").inputValue();
     expect(link).toMatch(/\/join#.{40,}$/);
@@ -141,8 +139,13 @@ test("an administrator invites someone, who makes their own account; then sends 
     // The person: the link, a display name and password, then the lobby.
     await playerPage.goto(link.replace(/^https?:\/\/[^/]+/, ""));
     await expect(playerPage.getByRole("heading", { name: "Create your account" })).toBeVisible();
-    // No Username box; the invited email, shown and not editable.
-    await expect(playerPage.getByLabel("Username")).toHaveCount(0);
+    // Every box there is; the invited email, shown and not editable.
+    await expect(playerPage.locator(".pa-signin-form label")).toHaveText([
+      "Email",
+      "Display Name",
+      "Password",
+      "Confirm Password",
+    ]);
     await expect(playerPage.getByLabel("Email")).toHaveValue(invited);
     await expect(playerPage.getByLabel("Email")).not.toBeEditable();
     // A display name is at most 12 characters.
@@ -172,7 +175,14 @@ test("an administrator invites someone, who makes their own account; then sends 
     const row = accountRow(admin, shown);
     await expect(row).toContainText(invited);
     await manage(row);
-    await expect(menuItem(row, /Set a new password/i)).toHaveCount(0);
+    await expect(row.locator(".pa-admin-menu-text")).toHaveText([
+      "Change Display Name",
+      "Change Email Address",
+      "Send Password Reset",
+      "Sign Out Everywhere",
+      "Make Admin",
+      "Disable Account",
+    ]);
     await menuItem(row, "Send Password Reset").click();
     // No email account on this stack (or, while the Email tab test runs,
     // one nothing listens on): refused in words, and no link shown.
@@ -334,12 +344,8 @@ test("the server's health is on the title row, seen from every section", async (
   }
 });
 
-/**
- * Status's rows are in Server and Checks. The
- * board-drawing check went with the unused drawing engine, so no Board drawing
- * row and no Run check.
- */
-test("Server and Checks: Status's rows, and no Board drawing row", async ({ browser }) => {
+/** The server's own checks are in Server and Checks: these rows, and nothing to press. */
+test("Server and Checks shows the server's own checks", async ({ browser }) => {
   const context = await browser.newContext();
   const admin = await context.newPage();
   try {
@@ -359,16 +365,19 @@ test("Server and Checks: Status's rows, and no Board drawing row", async ({ brow
       await expect(admin.locator(".pa-admin-content")).not.toContainText("Loading");
     }
     const server = section(admin, "Server and Checks", true);
-    for (const row of ["Version", "Server", "Database", "Live connection", "Rules engine"])
-      await expect(
-        server.locator(".pa-admin-check").filter({ hasText: row }).first(),
-      ).toBeVisible();
+    await expect(server.locator(".pa-admin-check dt")).toHaveText([
+      "Version",
+      "Server",
+      "Database",
+      "Live connection",
+      "Rules engine",
+      "Game records kept",
+    ]);
+    await expect(server.getByRole("button")).toHaveCount(0);
     await expect(
       server.locator(".pa-admin-check").filter({ hasText: "Live connection" }),
     ).toContainText("Ready");
-    await expect(server).not.toContainText("Board drawing");
-    await expect(server.getByRole("button", { name: "Run check" })).toHaveCount(0);
-    // Hold new games, worded as review #13 asks.
+    // Hold new games, and what that means in words.
     const hold = section(admin, "Before an Update", true);
     await expect(
       hold
@@ -388,14 +397,15 @@ test("Server and Checks: Status's rows, and no Board drawing row", async ({ brow
  * Each column title against the first row under it: where the title's
  * words start and where the cell's content starts (its button or pill
  * when it has one, else its words). Returns the columns more than 2px
- * apart, and any title that wrapped onto a second line.
+ * apart, any title that wrapped onto a second line, and a list whose titles or
+ * row are not there.
  */
 async function misaligned(page: Page, head: string, row: string): Promise<string[]> {
   return page.evaluate(
     ([h, r]: [string, string]) => {
       const headEl = document.querySelector(h);
       const rowEl = document.querySelector(r);
-      if (!headEl || !rowEl) return [];
+      if (!headEl || !rowEl) return [`no ${headEl ? r : h}`];
       // A display:contents wrapper's children are the grid's cells.
       const cells = (el: Element): Element[] =>
         [...el.children].flatMap((c) =>
@@ -418,7 +428,7 @@ async function misaligned(page: Page, head: string, row: string): Promise<string
       };
       const titles = cells(headEl);
       const data = cells(rowEl);
-      if (!titles[0]) return [];
+      if (!titles[0]) return [`no titles in ${h}`];
       const lineHeight = parseFloat(getComputedStyle(titles[0]).lineHeight) || 20;
       return titles.flatMap((title, i) => {
         const name = (title.textContent ?? "").trim();
@@ -436,7 +446,7 @@ async function misaligned(page: Page, head: string, row: string): Promise<string
 }
 
 test("every Admin column title sits over its data", async ({ browser }) => {
-  // Owner 2026-10-27: titles drifted from their data (Manage and
+  // Titles once drifted from their data (Manage and
   // Download record sat right of theirs; "Last attempt" wrapped). A list
   // with no rows on this stack is skipped.
   const admin = await asAdmin(browser);
@@ -456,6 +466,7 @@ test("every Admin column title sits over its data", async ({ browser }) => {
         ".pa-admin-signin-line:not(.pa-admin-list-head)",
       ],
     ];
+    const measured: string[] = [];
     for (const [tab, head, row] of lists) {
       await openTab(admin, tab);
       // An empty list shows no titles (Rooms, when nobody has one open).
@@ -469,7 +480,11 @@ test("every Admin column title sits over its data", async ({ browser }) => {
         );
       if (!shown) continue;
       expect(await misaligned(admin, head, row), `${tab} ${head}`).toEqual([]);
+      measured.push(head);
     }
+    expect(measured, "Accounts and Sign-Ins always have rows").toEqual(
+      expect.arrayContaining([".pa-admin-table-head", ".pa-admin-list-head.pa-admin-signin-line"]),
+    );
   } finally {
     await admin.context().close();
   }
@@ -490,7 +505,7 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
     await openTab(admin, "Sign-Ins");
     const line = section(admin, "Sign-Ins", true).getByRole("listitem").filter({ hasText: name });
     await expect(line).toContainText("Failed");
-    // (review #19) what was typed, in grey, only when no account matches.
+    // What was typed, in grey, only when no account matches.
     await expect(line).toContainText(`typed “${name}@proxic.test” · no such account`);
     // The password tried is never anywhere on the page.
     await expect(admin.getByText("not a real password")).toHaveCount(0);
@@ -550,7 +565,6 @@ test("force close asks first, and the player in the room is told", async ({ brow
     await expect(done(admin)).toContainText(
       /Admin Closes This is closed\. .+ was told an administrator closed it\./,
     );
-    await expect(admin.locator(".pa-admin-message")).not.toContainText("Done.");
     await admin.screenshot({ path: "test-results/seen/0115-force-closed.png" });
 
     await expect(noticeCard(player, "An administrator closed this room")).toBeVisible();
@@ -562,8 +576,26 @@ test("force close asks first, and the player in the room is told", async ({ brow
   }
 });
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
+/** RudeLeft and Pat, each in a browser of their own with nothing left open, and an administrator's page. */
+async function playersAndAdmin(browser: Browser) {
+  const hostContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  await signIn(host);
+  await clearEverything(host);
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
+  await signInAs(guest, secondUser, secondPassword);
+  await clearEverything(guest);
+  const admin = await asAdmin(browser);
+  const close = async () => {
+    await clearEverything(host);
+    await clearEverything(guest);
+    await hostContext.close();
+    await guestContext.close();
+    await admin.context().close();
+  };
+  return { host, guest, admin, close };
+}
 
 test("force closing a room mid-game ends the game with no winner, for both players", async ({
   browser,
@@ -575,15 +607,7 @@ test("force closing a room mid-game ends the game with no winner, for both playe
   const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
   test.skip(!pkg, "no deck package available");
 
-  const hostContext = await browser.newContext();
-  const host = await hostContext.newPage();
-  await signIn(host);
-  await clearEverything(host);
-  const guestContext = await browser.newContext();
-  const guest = await guestContext.newPage();
-  await signInAs(guest, secondUser, secondPassword);
-  await clearEverything(guest);
-  const admin = await asAdmin(browser);
+  const { host, guest, admin, close } = await playersAndAdmin(browser);
 
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
@@ -617,25 +641,26 @@ test("force closing a room mid-game ends the game with no winner, for both playe
       };
       expect(current.match).toBeNull();
     }
-    // Recorded as ended, and with no winner.
+    // Recorded as ended, and with no winner: the administrator's list has a finished game's
+    // result here ("RudeLeft won on turn 9"), and nothing for this one.
     const ended = (await (await host.request.get(`/api/matches/${matchId}`)).json()) as {
-      match?: { status: string; outcome?: { winningSeat?: number } | null };
+      match: { status: string };
     };
-    if (ended.match) {
-      expect(ended.match.status).toBe("TERMINATED");
-      expect(ended.match.outcome?.winningSeat ?? null).toBeNull();
-    }
+    expect(ended.match.status).toBe("TERMINATED");
+    const { matches } = (await (await admin.request.get("/api/admin/matches")).json()) as {
+      matches: { matchId: string; status: string; ending: string | null }[];
+    };
+    expect(matches.find((m) => m.matchId === matchId)).toMatchObject({
+      status: "TERMINATED",
+      ending: null,
+    });
   } finally {
-    await clearEverything(host);
-    await clearEverything(guest);
-    await hostContext.close();
-    await guestContext.close();
-    await admin.context().close();
+    await close();
   }
 });
 
 /**
- * (TEST-012) a real game, really conceded, then the
+ * A real game, really conceded, then the
  * Games tab really opened: the result reads "won on turn" by name, and the
  * line holds no code word ("Seat 2", an enum).
  */
@@ -644,15 +669,7 @@ test("a finished game reads who won on which turn on the Games tab", async ({ br
   const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
   test.skip(!pkg, "no deck package available");
 
-  const hostContext = await browser.newContext();
-  const host = await hostContext.newPage();
-  await signIn(host);
-  await clearEverything(host);
-  const guestContext = await browser.newContext();
-  const guest = await guestContext.newPage();
-  await signInAs(guest, secondUser, secondPassword);
-  await clearEverything(guest);
-  const admin = await asAdmin(browser);
+  const { host, guest, admin, close } = await playersAndAdmin(browser);
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
     // luck: conceded at the first decision, whoever holds it
@@ -681,7 +698,7 @@ test("a finished game reads who won on which turn on the Games tab", async ({ br
     const line = records
       .locator(".pa-admin-record")
       .filter({ has: admin.locator(`a[href*="${matchId}"]`) });
-    // (review #14) the concession in the result, the
+    // The concession in the result, the
     // turns in the Lasted column.
     await expect(line.locator(".pa-admin-outcome")).toHaveText(
       new RegExp(`^${secondUser} won · ${testUser} conceded$`),
@@ -691,11 +708,7 @@ test("a finished game reads who won on which turn on the Games tab", async ({ br
     await expect(line).not.toContainText(/Seat \d|[A-Z]{3,}_[A-Z]+/);
     await admin.screenshot({ path: "test-results/seen/0115-game-records.png" });
   } finally {
-    await clearEverything(host);
-    await clearEverything(guest);
-    await hostContext.close();
-    await guestContext.close();
-    await admin.context().close();
+    await close();
   }
 });
 

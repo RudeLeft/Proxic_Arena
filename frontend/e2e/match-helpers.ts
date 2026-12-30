@@ -26,7 +26,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
+import { csrfOf, emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { motionOver, until } from "./waits";
 import { geometry } from "../src/battlefield/board/geometry";
 import { castingStackBox } from "../src/battlefield/casting/stepAside";
@@ -376,11 +376,6 @@ export async function settle(
 
 /** How many targets the page marks as chosen now (the TARGET tags). */
 export const chosenTargets = (page: Page) => page.locator('[data-chosen-target="true"]').count();
-
-export async function csrfOf(page: Page): Promise<string> {
-  const cookies = await page.context().cookies();
-  return cookies.find((c) => c.name === "proxicarena_csrf")?.value ?? "";
-}
 
 /** Abandon Game: one that is being played (202) asks the other player first. */
 export async function pressAbandon(page: Page, matchId: string) {

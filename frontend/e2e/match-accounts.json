@@ -1,9 +1,9 @@
 {
   "_comment": [
-    "Extra LOCAL test players for the concurrency specs (P6-AX, P6-AY, P6-AZ):",
+    "Extra LOCAL test players for the concurrency specs:",
     "three matches at once need six seats. These exist only on a local or CI",
     "stack, created by arena-admin; CI creates them from this file. Not real",
-    "accounts and not valid anywhere else. Spec 0154: each signs in with its",
+    "accounts and not valid anywhere else. Each signs in with its",
     "email; the name is its display name."
   ],
   "accounts": [

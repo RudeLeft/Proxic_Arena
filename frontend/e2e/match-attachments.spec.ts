@@ -149,7 +149,7 @@ test("attachments are drawn with what they modify, on either side of the table",
         pick = -1; // nobody fights: the board stays readable
       } else if (/Your move/i.test(heading) && live === host) {
         const mine = cardsOf(host, "viewer");
-        const free = mine.filter({ hasNotText: "tapped" });
+        const free = mine.and(host.locator('[data-tapped="false"]'));
         const mountains = await cardCount(free.filter({ hasText: "Mountain" }));
         const plains = await cardCount(free.filter({ hasText: "Plains" }));
         const lands = mountains + plains + (await cardCount(free.filter({ hasText: "Forest" })));
@@ -196,7 +196,7 @@ test("attachments are drawn with what they modify, on either side of the table",
           pick = find(/^Bonesplitter · \{1\}/);
       } else if (/Your move/i.test(heading)) {
         // The guest: lands, and Grizzly Bears to be pacified.
-        const free = cardsOf(guest, "viewer").filter({ hasNotText: "tapped" });
+        const free = cardsOf(guest, "viewer").and(guest.locator('[data-tapped="false"]'));
         const forests = await cardCount(free.filter({ hasText: "Forest" }));
         pick = find(/^Forest · .*Play land/i);
         if (pick < 0) pick = find(/Play land/i);

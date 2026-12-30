@@ -4,34 +4,23 @@
 // deck that is put away, a change never lost by switching or closing, the
 // tabs there again next time, and a row too full for them all.
 
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { shot } from "./game-kit";
-import { emailOf, fromPlus, signIn, testUser } from "./helpers";
+import { fromPlus, signIn } from "./helpers";
+import { container, sql, userId } from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    ["exec", db, "sh", "-c", `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement}"`],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
 const GOBLINS = "Tabs Rakdos Goblins";
 const BURN = "Tabs Red Burn";
 const TEMPO = "Tabs Mono-Blue Tempo";
 const ELVES = "Tabs Elf Tribal";
-const OWNER = () => sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(testUser)}'`);
 
 const clean = () => {
   sql("DELETE FROM working_deck WHERE display_name LIKE 'Tabs %'");
@@ -45,7 +34,7 @@ function made(name: string, depot?: number, tab?: number) {
   if (origin) {
     sql(
       `INSERT INTO imported_deck (deck_id, display_name, source_filename, total_cards, distinct_cards, ` +
-        `import_schema_version, owner_user_id) VALUES ('${origin}', '${name}', 'tabs', ${depot}, 1, 1, '${OWNER()}')`,
+        `import_schema_version, owner_user_id) VALUES ('${origin}', '${name}', 'tabs', ${depot}, 1, 1, '${userId()}')`,
     );
     sql(
       `INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, resolution_status) ` +
@@ -54,7 +43,7 @@ function made(name: string, depot?: number, tab?: number) {
   }
   sql(
     `INSERT INTO working_deck (working_deck_id, owner_user_id, display_name, origin_deck_id, origin_version, tab_position) ` +
-      `VALUES ('${id}', '${OWNER()}', '${name}', ${origin ? `'${origin}', 1` : "NULL, NULL"}, ${tab ?? "NULL"})`,
+      `VALUES ('${id}', '${userId()}', '${name}', ${origin ? `'${origin}', 1` : "NULL, NULL"}, ${tab ?? "NULL"})`,
   );
   sql(
     `INSERT INTO working_deck_line (working_deck_id, position, quantity, card_name) VALUES ('${id}', 1, 20, 'Mountain')`,
@@ -83,7 +72,7 @@ async function oneMore(page: Page, name: string) {
 
 test.beforeEach(async ({ page }) => {
   clean();
-  sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${OWNER()}'`);
+  sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId()}'`);
   await signIn(page);
 });
 test.afterAll(clean);
@@ -144,7 +133,7 @@ test("decks open in tabs, keep every change through switching and closing, and a
   expect(copies(TEMPO)).toBe("21");
 
   // Next time: the same tabs, and the deck changed last.
-  await page.goto("/lobby");
+  await page.goto("/play");
   await page.goto("/deck-builder");
   await expect(tabs(page).locator(".pa-db-tab-name")).toHaveText([GOBLINS, BURN, TEMPO]);
   await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(TEMPO);

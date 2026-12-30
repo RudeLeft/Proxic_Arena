@@ -4,16 +4,15 @@
 // player and as the administrator.
 // "Your Season" reads /api/hall once, not at all after a Hall visit
 // in the same tab, and nothing on the page moves when it lands.
-// (every section working as before, is the Account tests already in
-// auth, admin and lobby.)
-// with 25 and with all 48 badges (the Hall's answer changed here),
+// (What each section does is tested in auth, admin and lobby.)
+// With 25 and with all 48 badges (the Hall's answer changed here),
 // the badges are the Hall's own 22 px medallions, every one shown and named,
 // at most two lines, and the page still fits 1920x1080 as a player and as the
 // administrator, the Discord panel shown too.
 
 import { test, expect, type Page } from "@playwright/test";
 import { BADGES } from "../src/hall/hallBadges";
-import { section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { myId, section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 
 /** The page fits its window: nothing to scroll, across or down. */
 async function fits(page: Page) {
@@ -68,9 +67,7 @@ for (const who of ["player", "administrator"] as const) {
       expect(page.viewportSize()).toEqual({ width: 1920, height: 1080 });
       if (who === "player") await signInAs(page, secondUser, secondPassword);
       else await signIn(page);
-      const me = (
-        (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
-      ).user.userId;
+      const me = await myId(page);
       // The viewer on the leaderboard holding the first `count` badges (all
       // 48 is the most a player can hold: 12 in each tier).
       const held = BADGES.slice(0, count).map((badge) => ({ key: badge.key }));

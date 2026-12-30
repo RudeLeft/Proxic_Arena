@@ -7,6 +7,7 @@
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import {
+  csrfOf,
   deckCard,
   deckRow,
   importPackage,
@@ -21,6 +22,7 @@ import {
 } from "./helpers";
 import { chooseDeck, clearEverything, inviteIn, openRoom, sharedDeck } from "./match-helpers";
 import { execFileSync } from "node:child_process";
+import { ciFixture, realExport } from "./game-kit";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -36,8 +38,6 @@ const cardBands = (cards: Locator) =>
     .locator("div:has(> .pa-band-head)")
     .filter({ hasNot: cards.page().locator(".pa-band-title", { hasText: /^Tokens$/ }) });
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-
 /**
  * Any importable package: the real Deck Builder export when a
  * developer has one, otherwise the generated CI fixture.
@@ -49,8 +49,7 @@ const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Car
  */
 function anyPackage(): string | null {
   if (existsSync(realExport)) return realExport;
-  const fixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
-  return existsSync(fixture) ? fixture : null;
+  return existsSync(ciFixture) ? ciFixture : null;
 }
 
 /** Remove every deck, so a run does not depend on what came before. */
@@ -60,10 +59,9 @@ async function clearDecks(page: Page) {
   // second run met "that deck has already been imported" instead of
   // a clean slate — a test-harness failure that looked exactly like
   // a product bug.
-  const cookies = await page.context().cookies();
-  const csrf = cookies.find((cookie) => cookie.name === "proxicarena_csrf")?.value ?? "";
+  const csrf = await csrfOf(page);
 
-  // The library is two named lists now.
+  // The library is two named lists.
   // Only `mine` is deletable; a deck shared with you is not yours to
   // clear, and the server would refuse anyway.
   const library = (await (await page.request.get("/api/decks")).json()) as {
@@ -78,10 +76,7 @@ async function clearDecks(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  // Every deck endpoint needs a session now.
-  // These tests predate authentication and failed when it landed,
-  // which is the rule working. They sign in rather than being
-  // exempted.
+  // Every deck endpoint needs a session.
   await signIn(page);
   await clearDecks(page);
 });
@@ -91,8 +86,10 @@ test("an empty Deck Depot leads to the Deck Builder with a new deck", async ({ p
   await expect(page.getByRole("heading", { name: "Your Library Is Empty" })).toBeVisible();
   await expect(page.getByText("Build your first deck and put it in Deck Depot.")).toBeVisible();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
-  // The format rules are not spelled out here.
-  await expect(page.getByText(/60.65 cards/)).toHaveCount(0);
+  // That one line only: the format rules are not spelled out here.
+  await expect(page.locator(".pa-depot-empty p")).toHaveText([
+    "Build your first deck and put it in Deck Depot.",
+  ]);
   await page.getByRole("button", { name: "Build a New Deck" }).click();
   await expect(page).toHaveURL(/\/deck-builder\?deck=/);
   await expect(page.locator(".pa-db-deck").getByText("New Deck").first()).toBeVisible();
@@ -158,9 +155,11 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   expect(widths.every((width) => width <= 384)).toBe(true);
 });
 
-test("a rejected package explains itself without mentioning logs", async ({ page }) => {
-  // The error view, which is the half of this page a user
-  // meets when something is wrong.
+test("the server's refusal of a broken package says why, without mentioning logs", async ({
+  page,
+}) => {
+  // The Deck Builder's export window shows the refusal to the player: the
+  // Deck Depot has no upload box.
   const directory = scratchFolder();
   const notAPackage = join(directory, "not-a-deck.zip");
   writeFileSync(notAPackage, "this is not a zip archive at all");
@@ -173,7 +172,7 @@ test("a rejected package explains itself without mentioning logs", async ({ page
   expect(text).not.toMatch(/stack|exception|logs|docker/i);
 });
 
-test("an illegal deck lists every problem at once", async ({ page }) => {
+test("the server's refusal of an illegal deck lists every problem at once", async ({ page }) => {
   test.setTimeout(60_000);
 
   // A deck that breaks two rules: too few cards, and five copies.
@@ -208,7 +207,7 @@ test("an illegal deck lists every problem at once", async ({ page }) => {
   expect(body.problems).toHaveLength(3);
 });
 
-test("importing the same package twice is refused and points at the deck", async ({ page }) => {
+test("the server's refusal of a package sent twice names the deck you have", async ({ page }) => {
   // Any valid package proves this rule, so it runs on CI with the
   // generated fixture rather than skipping.
   const pkg = anyPackage();
@@ -220,7 +219,7 @@ test("importing the same package twice is refused and points at the deck", async
 
   const again = await uploadPackage(page, pkg!);
   expect(again.status()).toBe(409);
-  // Owner decision D3: refusing is right, a dead end is not -- the
+  // The owner's choice: refusing is right, a dead end is not -- the
   // sentence names the deck you have.
   expect(((await again.json()) as { detail: string }).detail).toMatch(
     /You already have this deck: "/i,
@@ -293,23 +292,24 @@ test("a card opens large, steps through the deck, turns over, and the size is re
 });
 
 test("a failed delete says so, and the deck stays", async ({ page }) => {
-  // (Its phone fold, P1, is no longer tested: phones are
-  // best effort, AGENTS UI-006.)
   test.setTimeout(240_000);
   const directory = scratchFolder();
   await page.goto("/decks");
-  await importPackage(page, mountainPackage(directory, "phone", "Phone Deck", 60));
+  await importPackage(page, mountainPackage(directory, "kept", "Kept Deck", 60));
 
   // The server refuses the delete: the row says so, and the deck stays.
   await page.route("**/api/decks/*", (route) =>
     route.request().method() === "DELETE" ? route.fulfill({ status: 500 }) : route.fallback(),
   );
   // Delete is in the open deck's header, and asks first.
-  await deckRow(page, "Phone Deck").click();
+  await deckRow(page, "Kept Deck").click();
   await page.getByRole("button", { name: "Delete Deck" }).click();
   await page.locator(".pa-ask").getByRole("button", { name: "Delete Deck" }).click();
   await expect(page.getByText("That deck could not be deleted. Try again.")).toBeVisible();
   await page.unroute("**/api/decks/*");
+  await expect(deckRow(page, "Kept Deck")).toBeVisible();
+  await page.reload();
+  await expect(deckRow(page, "Kept Deck")).toBeVisible();
 });
 
 /** A legal, art-free package whose decklist declares [name]: 60 or more Mountains. */

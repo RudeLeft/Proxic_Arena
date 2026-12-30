@@ -7,8 +7,8 @@
 // were measured on (the owner's), not to a shared CI runner, and they are
 // committed as evidence with that machine named. Drives /dev/bench at 80
 // permanents showing 60 different pictures, at 1920x1080 and 3840x2160,
-// with pictures at a scan's full size ("full", as served today) and at the
-// size the table draws them ("fit", the planned srcset), five runs each.
+// with pictures at a scan's full size ("full"), at the size the table draws
+// them ("fit") and as the game sends them ("served"), five runs each.
 //
 // Budgets:
 //   60 fps sustained through a full re-centre at 80 permanents

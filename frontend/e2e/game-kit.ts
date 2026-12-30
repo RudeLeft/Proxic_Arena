@@ -12,7 +12,9 @@
 // The bounded game loop the long specs share is next door, in game-driver.ts.
 
 import type { Locator, Page } from "@playwright/test";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { importPackage } from "./helpers";
 import { boardCards, cardCount, matchPanel } from "./match-helpers";
 import { motionOver } from "./waits";
 
@@ -24,6 +26,18 @@ export const deckZip = (name: string) => join(process.cwd(), "..", "Test Deck", 
 export const realExport = deckZip("Basic_Mono_Red_65_Card_Deck.zip");
 /** CI's stand-in for it: 65 basics (ci/tests/decks.json's gate deck). */
 export const ciFixture = deckZip("ci-deck.zip");
+
+/** The names of [page]'s player's own decks, at least one: a small deck is imported when there is none. */
+export async function ownDecks(page: Page): Promise<string[]> {
+  const names = async () =>
+    (
+      (await (await page.request.get("/api/decks")).json()) as { mine: { displayName: string }[] }
+    ).mine.map((deck) => deck.displayName);
+  const mine = await names();
+  if (mine.length > 0) return mine;
+  await importPackage(page, existsSync(ciFixture) ? ciFixture : realExport);
+  return names();
+}
 
 // --- the board -------------------------------------------------------------
 

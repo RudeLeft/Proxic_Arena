@@ -1,4 +1,4 @@
-// (the owner's choice) a tab that is only hidden
+// The owner's choice: a tab that is only hidden
 // never pauses the game; a tab the browser freezes keeps its connection (the
 // browser answers the pings), so it is not a drop either, and when it wakes it
 // reconnects, catches up and draws the server's board. Only if the browser
@@ -16,15 +16,15 @@
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { Devtools, PlainEdge } from "./frozen-tab";
+import { deckZip } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 import { serverBoard } from "./slow-link";
 import { drive } from "./speed-kit";
 
 test.describe.configure({ timeout: 30 * 60_000 });
-const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
+const pkg = deckZip("green-deck.zip");
 const HIDDEN_MS = Number(process.env["FROZEN_HIDDEN_MS"] ?? 90_000);
 const FROZEN_MS = Number(process.env["FROZEN_MS"] ?? 90_000);
 
@@ -99,9 +99,10 @@ test("a hidden tab never pauses the game; a frozen tab comes back cleanly, pausi
     // page loads may have paused and resumed the game before: not counted).
     const start = Date.now();
     await guest.close();
+    // still: the seat keeps its other connection, so the game is not paused
     await host.waitForTimeout(3_000);
     expect(
-      hostHeard.first("MATCH_PAUSED", 0),
+      hostHeard.first("MATCH_PAUSED", start),
       "the seat kept a connection: never paused",
     ).toBeNull();
 
@@ -114,7 +115,7 @@ test("a hidden tab never pauses the game; a frozen tab comes back cleanly, pausi
     expect(hostHeard.first("MATCH_PAUSED", start), "a hidden tab never pauses the game").toBeNull();
 
     // 2. Frozen for FROZEN_MS. Edge fails the page's sockets at the freeze,
-    // but closes the connection itself only later (RUN 2026-11-27: after 15,
+    // but closes the connection itself only later (seen: after 15,
     // 44 and 89 s, a normal close at the server, and once not within 3 min):
     // until then its pings are answered and the server sees the seat
     // connected. So the game pauses when Edge lets go, not at the freeze.

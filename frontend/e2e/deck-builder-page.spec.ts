@@ -1,6 +1,6 @@
 // The Deck Builder page, as the owner chose it, by real clicks, at 1920 x 1080 and
-// in a browser window (1920 x 947), as the administrator RudeLeft (and Pat, who may
-// not open it): type "goblin", tick Red, read the count beside Creature, click it,
+// in a browser window (1920 x 947), as the administrator RudeLeft (and Pat, a
+// player, who has the page too): type "goblin", tick Red, read the count beside Creature, click it,
 // Search, open Zzyzx Goblin Chieftain's printings, pick one, see it big, Add 1 to
 // the deck; the result's +, the magnifier's close-up, List's six columns and a
 // heading's sort, a faded choice that can't be clicked, Advanced filters' tag, and
@@ -21,20 +21,19 @@
 // All of it is taken out afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { shooter } from "./game-kit";
+import { openNewDeck, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
-  emailOf,
-  openNewDeck,
-  secondPassword,
-  secondUser,
-  signIn,
-  signInAs,
-  testUser,
-} from "./helpers";
+  addPrinting,
+  closeCardList,
+  container,
+  newSearchFile,
+  openCardList,
+  sql,
+  userId,
+} from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-0274";
 const DECK = "Goblins 0274";
@@ -43,24 +42,6 @@ const CATALOG_AT = 2_740_000;
 
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
-
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      db,
-      "sh",
-      "-c",
-      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
-    ],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
-const userId = (name: string) =>
-  sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(name)}'`);
 
 /** Zzyzx Goblin Scout 1 to this many, for the comparison. */
 const SCOUTS = 6;
@@ -71,7 +52,7 @@ const GOBLIN = {
   cmc: 3,
   type: "Creature — Goblin",
   text: "Haste",
-  stats: "'2', '2'",
+  stats: ["2", "2"] as [string, string] | null,
   redPips: 2,
 };
 const SPARK = {
@@ -79,7 +60,7 @@ const SPARK = {
   cmc: 1,
   type: "Instant",
   text: "Deals 1 damage",
-  stats: "NULL, NULL",
+  stats: null,
   redPips: 1,
 };
 
@@ -94,26 +75,19 @@ function printing(
   picture: boolean,
   card = GOBLIN,
 ) {
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, power, toughness, rarity, set_code, ` +
-      `set_name, set_type, collector_number, lang, released_at, paper, games, promo, promo_types, frame_effects, ` +
-      `finishes, artist, reserved, full_art, game_changer, image_png, legalities, keywords, related_parts, card_faces, ` +
-      `layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, ` +
-      `pips_g, pips_c, back_mana_cost) ` +
-      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), gen_random_uuid(), '${name}', lower('${name}'), ` +
-      `'${card.cost}', ${card.cmc}, '${card.type}', '${card.type}', '${card.text}', lower('${card.text}'), 'R', 'R', '', '', ` +
-      `${card.stats}, 'rare', ` +
-      `'${set}', '${setName}', 'expansion', '${number}', 'en', '${released}', true, 'paper', false, '[]', '[]', '[]', ` +
-      `'${artist}', false, false, false, ${picture ? `'https://cards.invalid/${set}.png'` : "NULL"}, '{}', '[]', '[]', ` +
-      `'[]', 'normal', 'card', 8, 8, 0, 0, 0, 0, 0, ${card.redPips}, 0, 0, ''`,
-  );
+  addPrinting({
+    name,
+    set,
+    setName,
+    number,
+    released,
+    artist,
+    ...card,
+    ...(picture ? {} : { picture: null }),
+  });
 }
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS);
 
 /** Every chosen piece of words on the page: none cut off, none on two lines where it should be one. */
 async function nothingCut(page: Page): Promise<string[]> {
@@ -169,12 +143,8 @@ async function nothingCut(page: Page): Promise<string[]> {
 /** Decks the comparison makes by adding to none. */
 const made: string[] = [];
 
-let slotWasEmpty = false;
-let switchedAt = "";
-
 test.beforeAll(() => {
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  openCardList();
   printing(
     "Zzyzx Goblin Chieftain",
     "e74a",
@@ -224,27 +194,22 @@ test.beforeAll(() => {
         `AND slot = (SELECT live_slot FROM card_list_state WHERE id = 1))`,
     ),
   );
-  // A new search file, with these printings in it (its address names the switch's time, so a new time each run).
-  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  newSearchFile();
   sql(
-    `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId(testUser)}'`,
+    `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId()}'`,
   );
 });
 
 test.afterAll(() => {
   sql(
-    `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId(testUser)}'`,
+    `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId()}'`,
   );
   for (const id of made) sql(`DELETE FROM working_deck WHERE working_deck_id = '${id}'`);
   sql(`DELETE FROM card_printing WHERE artist LIKE '${MARK}%'`);
   sql(
     `DELETE FROM card_catalog WHERE catalog = 'card-types' AND position BETWEEN ${CATALOG_AT} AND ${CATALOG_AT + 1}`,
   );
-  sql(
-    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
-  );
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
 });
 
 const filters = (page: Page) => page.locator(".pa-db-filters");
@@ -290,7 +255,7 @@ for (const [width, height] of [
   [1920, 1080],
   [1920, 947],
 ] as const) {
-  test(`the paper's check at ${width} x ${height}: goblin, Red, Creature, Search, Zzyzx Goblin Chieftain's printings, Add 1`, async ({
+  test(`at ${width} x ${height}: goblin, Red, Creature, Search, Zzyzx Goblin Chieftain's printings, Add 1`, async ({
     page,
   }) => {
     test.setTimeout(300_000);
@@ -323,7 +288,7 @@ for (const [width, height] of [
     const faded = filters(page).locator(".pa-db-chip:disabled").first();
     await expect(faded).toBeDisabled();
     await expect(faded).toHaveCSS("opacity", "0.35");
-    if (big) await shot(page, "tags-and-faded-choices");
+    if (big) await snap(page, "tags-and-faded-choices");
 
     await page.getByRole("button", { name: /^Search · / }).click();
     await expect(results(page).locator(".pa-db-results-count")).toHaveText(/^[\d,]+ cards?$/);
@@ -341,7 +306,7 @@ for (const [width, height] of [
     await expect(results(page).locator(".pa-db-results-count")).toHaveText(/cards?$/);
     // A picture that is not there settles as the card's words (CI and test stacks have none).
     await expect(results(page).locator(".pa-card-wait")).toHaveCount(0, { timeout: 30_000 });
-    if (big) await shot(page, "whole-page-pictures");
+    if (big) await snap(page, "whole-page-pictures");
 
     // Zzyzx Goblin Tester: the dark band across its picture.
     const tester = await findTile(page, "Zzyzx Goblin Tester");
@@ -349,7 +314,7 @@ for (const [width, height] of [
     await tester.hover();
     // Side + and +, the magnifier and Compare.
     await expect(tester.locator(".pa-db-round")).toHaveCount(4);
-    if (big) await shot(page, "cant-be-played-yet-pointed-at");
+    if (big) await snap(page, "cant-be-played-yet-pointed-at");
     // The +: one copy of the printing on show.
     await tester.getByRole("button", { name: "+", exact: true }).click();
     await expect(await printingOf(page, "Zzyzx Goblin Tester")).toHaveText(
@@ -366,7 +331,7 @@ for (const [width, height] of [
     // Zzyzx Goblin Chieftain's printings window.
     const chieftain = await findTile(page, "Zzyzx Goblin Chieftain");
     await chieftain.hover();
-    if (big) await shot(page, "pointed-at-card");
+    if (big) await snap(page, "pointed-at-card");
     await chieftain.locator(".pa-db-card").click();
     const win = page.locator(".pa-db-window");
     await expect(win.locator(".pa-db-window-title")).toHaveText("Zzyzx Goblin Chieftain");
@@ -387,7 +352,7 @@ for (const [width, height] of [
     );
     await expect(win.locator(".pa-db-picked-art")).toBeVisible();
     expect(await nothingCut(page)).toEqual([]);
-    await shot(page, big ? "printings-window" : "printings-window-947");
+    await snap(page, big ? "printings-window" : "printings-window-947");
     await win.getByRole("button", { name: "Add 1 to the Deck" }).click();
     await win.locator(".pa-window-close").click();
     await expect(win).toHaveCount(0);
@@ -420,19 +385,19 @@ for (const [width, height] of [
     expect(after.map((n) => n.toLowerCase())).toEqual(
       [...after.map((n) => n.toLowerCase())].sort().reverse(),
     );
-    if (big) await shot(page, "whole-page-list");
+    if (big) await snap(page, "whole-page-list");
 
     // Advanced filters: Rarity inside, then closed: its pick is a tag under the button.
     const advanced = filters(page).getByRole("button", { name: /Advanced Filters/ });
     await advanced.click();
     await chip(page, "Rarity", "Rare").click();
     await advanced.scrollIntoViewIfNeeded();
-    if (big) await shot(page, "advanced-filters-open");
+    if (big) await snap(page, "advanced-filters-open");
     await advanced.click();
     const tag = filters(page).locator(".pa-db-tag", { hasText: "Rarity: Rare" });
     await expect(tag).toBeVisible();
     expect(await nothingCut(page)).toEqual([]);
-    if (!big) await shot(page, "whole-page-947");
+    if (!big) await snap(page, "whole-page-947");
     await tag.locator(".pa-db-tag-x").click();
     await expect(tag).toHaveCount(0);
   });
@@ -445,11 +410,11 @@ for (const [width, height] of [
   test(`comparing at ${width} x ${height}: picked in Results, the printings window and the deck, seven at most, copies added and taken out`, async ({
     page,
   }) => {
-    const seen = (name: string) => shot(page, height === 1080 ? name : `${name}-947`);
+    const seen = (name: string) => snap(page, height === 1080 ? name : `${name}-947`);
     await page.setViewportSize({ width, height });
     await signIn(page);
     // No deck open: its tabs put away.
-    sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId(testUser)}'`);
+    sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId()}'`);
     await page.goto("/deck-builder");
     await filters(page).getByPlaceholder("Part of a name").fill("zzyzx goblin");
     await page.getByRole("button", { name: /^Search · / }).click();
@@ -563,7 +528,7 @@ for (const [width, height] of [
   });
 }
 
-test("a player who is not an administrator has the Deck Builder button and its page (Gate A)", async ({
+test("a player who is not an administrator has the Deck Builder button and its page", async ({
   page,
 }) => {
   await signInAs(page, secondUser, secondPassword);
@@ -662,7 +627,7 @@ for (const height of [1080, 947]) {
     const view = (await results(page).locator(".pa-db-results-scroll").boundingBox())!;
     const card = (await tiles.first().locator(".pa-db-card").boundingBox())!;
     expect(card.y + card.height).toBeLessThanOrEqual(view.y + view.height);
-    await shot(page, `card-size-two-${height}`);
+    await snap(page, `card-size-two-${height}`);
 
     // The smallest; pointing at a card shows its whole name and the small buttons.
     await slider.fill("0");
@@ -679,7 +644,7 @@ for (const height of [1080, 947]) {
         return words.getBoundingClientRect().width <= b.getBoundingClientRect().width;
       }),
     ).toBe(true);
-    await shot(page, `card-size-eight-${height}`);
+    await snap(page, `card-size-eight-${height}`);
 
     // Remembered on this computer; List has no slider.
     await page.reload();
@@ -696,7 +661,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   browser,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  sql(`UPDATE app_user SET list_columns = NULL WHERE user_id = '${userId(testUser)}'`);
+  sql(`UPDATE app_user SET list_columns = NULL WHERE user_id = '${userId()}'`);
   await signIn(page);
   const openList = async (on: Page) => {
     await on.goto("/deck-builder");
@@ -721,7 +686,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   for (const name of ["Set", "Year", "Mana Value", "Power"])
     await menu.getByRole("button", { name, exact: true }).click();
   await expect(menu.getByRole("button", { name: "Name", exact: true })).toBeDisabled();
-  await shot(page, "columns-menu");
+  await snap(page, "columns-menu");
   await page.keyboard.press("Escape");
   await expect(menu.locator(".pa-db-menu")).toHaveCount(0);
 
@@ -745,7 +710,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   await scroller.evaluate((el) => (el.scrollLeft = el.scrollWidth));
   expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
   expect((await list.locator(".pa-db-row-name").first().boundingBox())!.x).toBeCloseTo(nameAt, 0);
-  await shot(page, "columns-slid");
+  await snap(page, "columns-slid");
   await scroller.evaluate((el) => (el.scrollLeft = 0));
 
   // Mana value 2 or more: the Spark (1) goes; its tag says so.
@@ -754,7 +719,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   await expect(count).toHaveText("10 of 11 printings");
   await list.getByPlaceholder("Biggest").fill("1");
   await expect(list.getByText("The smallest is above the biggest.")).toBeVisible();
-  await shot(page, "columns-numbers");
+  await snap(page, "columns-numbers");
   await expect(count).toHaveText("10 of 11 printings");
   await list.getByPlaceholder("Biggest").fill("");
   await page.keyboard.press("Escape");
@@ -764,7 +729,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   const offered = Number(await setA.locator("span").last().innerText());
   await setA.click();
   await expect(count).toHaveText(`${offered} of 11 printings`);
-  await shot(page, "columns-filter");
+  await snap(page, "columns-filter");
   await page.keyboard.press("Escape");
   const tags = list.locator(".pa-db-results-tags .pa-db-tag");
   await expect(tags).toHaveText(["Mana Value: 2 or more", "Set: E74A"]);
@@ -778,7 +743,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   await expect(tile(page, "Zzyzx Goblin Chieftain")).toBeVisible();
   await expect(tile(page, "Zzyzx Spark")).toHaveCount(0);
   await expect(tags).toHaveCount(2);
-  await shot(page, "columns-pictures-tags");
+  await snap(page, "columns-pictures-tags");
   await tags.first().getByRole("button").click();
   await expect(tile(page, "Zzyzx Spark")).toBeVisible();
 
@@ -824,10 +789,10 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   facts("Zzyzx Goblin Chieftain", '{"commander":"legal","vintage":"legal"}', true);
   facts("Zzyzx Spark", '{"commander":"banned","vintage":"restricted"}', false);
   facts("Zzyzx Goblin Tester", '{"commander":"legal"}', false);
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  newSearchFile();
   const id = sql(
     `INSERT INTO working_deck (working_deck_id, owner_user_id, display_name) ` +
-      `VALUES (gen_random_uuid(), '${userId(testUser)}', '${name}') RETURNING working_deck_id`,
+      `VALUES (gen_random_uuid(), '${userId()}', '${name}') RETURNING working_deck_id`,
   ).split("\n")[0]!;
   sql(
     `INSERT INTO working_deck_line (working_deck_id, position, quantity, card_name, set_code, collector_number) VALUES ` +
@@ -842,7 +807,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
 
   // Under the deck's name: built for Commander.
   await deck(page).getByRole("button", { name: "For Any Format" }).click({ timeout: 120_000 });
-  await shot(page, "format-menu");
+  await snap(page, "format-menu");
   await deck(page).getByRole("button", { name: "Commander", exact: true }).click();
   await expect(deck(page).getByRole("button", { name: "For Commander" })).toBeVisible();
   const format = filters(page).locator(".pa-db-format .pa-db-picker-open");
@@ -863,7 +828,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
     "1 Game Changer: Zzyzx Goblin Chieftain.",
   ]);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "format-check");
+  await snap(page, "format-check");
 
   // Search by it: the Game Changers alone, then the banned.
   const count = results(page).locator(".pa-db-results-count");
@@ -871,7 +836,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await page.getByRole("button", { name: /^Search · / }).click();
   await expect(count).toHaveText("1 card");
   await expect(tile(page, "Zzyzx Goblin Chieftain")).toBeVisible();
-  await shot(page, "format-game-changers");
+  await snap(page, "format-game-changers");
   await chip(page, "Game Changers", "Any").click();
   await chip(page, "Format", "Banned").click();
   await page.getByRole("button", { name: /^Search · / }).click();
@@ -881,7 +846,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   // Another format for this search only; its list has counts.
   await chip(page, "Format", "Can Be Played").click();
   await format.click();
-  await shot(page, "format-filter-list");
+  await snap(page, "format-filter-list");
   await filters(page).locator(".pa-db-menu-item", { hasText: "Vintage" }).click();
   await expect(format).toHaveText(/^Vintage/);
   await expect(filters(page).getByText("Game Changers", { exact: true })).toHaveCount(0);
@@ -893,7 +858,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
 
   // Download asks which file.
   await deck(page).getByRole("button", { name: "Download" }).click();
-  await shot(page, "format-download");
+  await snap(page, "format-download");
   const saving = page.waitForEvent("download");
   await deck(page).getByRole("button", { name: "Every Card's Details" }).click();
   const file = await saving;
@@ -921,7 +886,7 @@ test("adding the printing on show, Side + and the picked cards; nothing fits, an
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await signIn(page);
-  sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId(testUser)}'`);
+  sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId()}'`);
   await page.goto("/deck-builder");
   const name = filters(page).getByPlaceholder("Part of a name");
   const search = filters(page).getByRole("button", { name: /^Search · / });
@@ -945,7 +910,7 @@ test("adding the printing on show, Side + and the picked cards; nothing fits, an
   await expect(page).toHaveURL(/deck=/);
   made.push(new URL(page.url()).searchParams.get("deck")!);
   await tile(page, "Zzyzx Goblin Scout 1").hover();
-  await shot(page, "side-plus");
+  await snap(page, "side-plus");
 
   // Two picked: 1 of each to the deck.
   for (const i of [2, 3]) {
@@ -953,7 +918,7 @@ test("adding the printing on show, Side + and the picked cards; nothing fits, an
     await tile(page, `Zzyzx Goblin Scout ${i}`).getByTitle("Compare").click();
   }
   const bar = page.locator(".pa-db-compare-bar");
-  await shot(page, "compare-bar-adds");
+  await snap(page, "compare-bar-adds");
   await bar.getByRole("button", { name: "Add 1 of Each" }).click();
   await expect(lines).toHaveText([
     "Zzyzx Goblin Scout 2",
@@ -968,7 +933,7 @@ test("adding the printing on show, Side + and the picked cards; nothing fits, an
   await expect(search).toHaveText("Search · 0 Cards");
   const advice = filters(page).locator(".pa-db-loosen");
   await expect(advice).toContainText(`Without Power: 99 or more, ${SCOUTS + 2} do.`);
-  await shot(page, "nothing-fits");
+  await snap(page, "nothing-fits");
   await advice.getByRole("button", { name: "Take It Off" }).click();
   await expect(search).toHaveText(`Search · ${SCOUTS + 2} Cards`);
 
@@ -976,7 +941,7 @@ test("adding the printing on show, Side + and the picked cards; nothing fits, an
   await filters(page).getByText("Contains", { exact: true }).hover();
   const note = page.locator(".pa-db-filter-note");
   await expect(note).toContainText("All of these colors, and maybe more.");
-  await shot(page, "filter-note");
+  await snap(page, "filter-note");
   const over = (await note.boundingBox())!;
   expect(over.y + over.height).toBeLessThanOrEqual(1080);
 

@@ -11,6 +11,7 @@
 // - the Admin page sends no request at all while its browser tab is hidden.
 
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { ownDecks } from "./game-kit";
 import { emailOf, section, secondPassword, secondUser, signIn } from "./helpers";
 
 /** Hold back every GET whose address [matches] until `release`. */
@@ -51,15 +52,11 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
   const page = await context.newPage();
   try {
     await signIn(page);
-    // RudeLeft's own lists, read once.
-    const rudesDecks = (
-      (await (await page.request.get("/api/decks")).json()) as {
-        mine: { displayName: string }[];
-      }
-    ).mine.map((d) => d.displayName);
+    // RudeLeft's own decks, one at least.
+    const rudesDecks = await ownDecks(page);
     await header(page, "Deck Depot").click();
     await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
-    if (rudesDecks.length > 0) await expect(myDecks(page).first()).toBeVisible();
+    await expect(myDecks(page).first()).toBeVisible();
     await header(page, "Hall of Champions").click();
     await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
     await header(page, "Admin").click();
@@ -69,8 +66,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     // Revisits with every read held: what shows is what was kept.
     const reads = await holdReads(page, /\/api\/(decks|hall|admin\/)/);
     await header(page, "Deck Depot").click();
-    if (rudesDecks.length > 0)
-      await expect(myDecks(page).filter({ hasText: rudesDecks[0]! }).first()).toBeVisible();
+    await expect(myDecks(page).filter({ hasText: rudesDecks[0]! }).first()).toBeVisible();
     await header(page, "Hall of Champions").click();
     await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
     await header(page, "Admin").click();
@@ -108,6 +104,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     await expect(page).not.toHaveURL(/\/login/);
     await header(page, "Deck Depot").click();
     await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+    // still: none of RudeLeft's decks is drawn a moment later
     await page.waitForTimeout(500);
     const library = page
       .getByRole("heading", { name: "Library", exact: true })
@@ -116,6 +113,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     for (const name of rudesDecks)
       await expect(page.getByText(name, { exact: true })).toHaveCount(0);
     await header(page, "Hall of Champions").click();
+    // still: the Hall RudeLeft saw is not drawn a moment later
     await page.waitForTimeout(500);
     await expect(page.getByRole("heading", { name: "Leaderboard" })).toHaveCount(0);
     await expect(page.getByText("Loading…")).toBeVisible();
@@ -129,6 +127,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/play$/); // A player lands in the Lobby
     await expect(page.getByRole("heading", { name: "Lobby", level: 1 })).toBeVisible();
+    // still: nothing is asked late
     await page.waitForTimeout(500);
     expect(adminAsked).toEqual([]);
   } finally {
@@ -156,11 +155,10 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
   const page = await context.newPage();
   try {
     await signIn(page);
-    // The other five tabs' lists are read ahead once, when the open tab's
-    // lists and the numbers are in (AdminPage `readAhead`): all five answered
-    // before the watch starts. A fixed 1 s settle was not enough: on CI the
-    // numbers came after it, and the read-ahead's five lists were counted
-    // as re-reads while hidden (CI run 46217707380; ROADMAP's flakes).
+    // The other tabs' lists are read ahead once, when the open tab's
+    // lists and the numbers are in (AdminPage `readAhead`): all four answered
+    // before the watch starts, or on a slow machine they would be counted
+    // as re-reads while hidden.
     const READ_AHEAD = [
       "/api/admin/rooms",
       "/api/admin/matches",
@@ -175,9 +173,8 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
       .poll(() => answered, { timeout: 30_000 })
       .toEqual(expect.arrayContaining(READ_AHEAD));
     const asked: string[] = [];
-    // The data it asks for, not its code: at CI speed the page's later code
-    // chunks were still loading here (CPU 4x, P11 test sweep: nine
-    // /assets/*.js after the 1 s), which is no re-read of a list.
+    // The data it asks for, not its code: on a slow machine the page's later code
+    // chunks are still loading here, which is no re-read of a list.
     page.on("request", (r) => {
       const path = new URL(r.url()).pathname;
       if (path.startsWith("/api/")) asked.push(path);
@@ -188,13 +185,14 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
     });
     // Ten minutes hidden, a minute at a time: it once re-read 8 lists every 30 s.
     for (let minute = 0; minute < 10; minute++) await page.clock.fastForward("01:00");
+    // still: no list is asked for late
     await page.waitForTimeout(500);
     expect(asked).toEqual([]);
     await page.evaluate(() => {
       (window as unknown as { __hidden: boolean }).__hidden = false;
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    // Both waited for (P11 test sweep, habit 3): the overview can be asked after the accounts.
+    // Both waited for: the overview can be asked after the accounts.
     await expect
       .poll(() => asked)
       .toEqual(expect.arrayContaining(["/api/admin/accounts", "/api/admin/overview"]));

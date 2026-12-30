@@ -662,7 +662,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         await cdp.send("Animation.enable");
         await cdp.send("Animation.setPlaybackRate", { playbackRate: SLOW });
       }
-    // 's frame count, on every page: each frame, the viewer's library
+    // The frame count, on every page: each frame, the viewer's library
     // and graveyard tile numbers when they change, and every card stream that
     // starts (a leaving card's ghost with its turn: its back, then its face).
     for (const page of [host, guest])

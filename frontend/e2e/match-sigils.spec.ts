@@ -138,7 +138,6 @@ test("sigils in the left column, the +N, the middle strip, haste; no words acros
       snap.state["battlefield"] = table;
       snap.state["phase"] = "COMBAT_DECLARE_BLOCKERS";
       snap.state["activeSeat"] = you;
-      snap.state["priority"] = you;
       snap.state["combat"] = {
         // As the worker sends combat: each attacker {id, target} (the page
         // drops any other shape, such as {attacker, defender}).

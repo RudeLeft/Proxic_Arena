@@ -156,7 +156,7 @@ test.describe("Moments, timed", () => {
             const left =
               (Number(t.endTime) - Number(a.currentTime ?? 0)) / Math.abs(a.playbackRate || 1);
             // Named, so a failure says whether the key sped it up (rate) and
-            // where its clock stood (CI run 45900514138 gave only "28.3").
+            // where its clock stood ("28.3" alone says too little).
             const name =
               (a as CSSAnimation).animationName ??
               ((a.effect as KeyframeEffect | null)?.target as Element | null)?.className ??
@@ -190,12 +190,10 @@ test.describe("Moments, timed", () => {
       // An animation's time moves only when a frame is drawn: on a busy CI
       // machine the last frame can be older than the 160 ms just waited, so
       // its clock (and `left`) would still read the moment before. Two frames
-      // bring every clock up to now first (CI run 45896843614: wash, two
-      // animations "28.2 ms left" each, identical; the same code passed an
-      // hour before on d08294d6).
+      // bring every clock up to now first.
       // And those two frames' gap is the page's own frame here: "within a
-      // frame" is that, never less than the 20 ms allowed before (P11 test
-      // sweep, habit 1; a frame at 4x CPU or on a busy runner is 33-67 ms).
+      // frame" is that, never less than the 20 ms allowed before
+      // (a frame at 4x CPU or on a busy runner is 33-67 ms).
       const frame = await page.evaluate(
         () =>
           new Promise<number>((done) =>
@@ -462,7 +460,7 @@ test.describe("Moments, timed", () => {
       });
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    // Polled (P11 test sweep, habit 3): the page's pause can land after the event's dispatch returns.
+    // Polled: the page's pause can land after the event's dispatch returns.
     await expect.poll(async () => (await phases()).every((p) => p.state === "paused")).toBe(true);
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
@@ -474,7 +472,6 @@ test.describe("Moments, timed", () => {
     });
     await expect.poll(async () => (await phases()).every((p) => p.state === "running")).toBe(true);
     const back = await phases();
-    expect(back.every((p) => p.state === "running")).toBe(true);
     expect(Math.max(...back.map((p) => p.at)) - Math.min(...back.map((p) => p.at))).toBeLessThan(
       20,
     );

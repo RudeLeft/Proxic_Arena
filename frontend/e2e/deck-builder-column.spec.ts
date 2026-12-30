@@ -15,13 +15,21 @@
 // afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { emailOf, signIn, testUser } from "./helpers";
+import { shooter } from "./game-kit";
+import { signIn } from "./helpers";
+import {
+  addPrinting,
+  closeCardList,
+  container,
+  newSearchFile,
+  openCardList,
+  q,
+  sql,
+  userId,
+  type Printing,
+} from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-0275";
 const DECK = "Column 0275";
@@ -29,60 +37,9 @@ const DECK = "Column 0275";
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
 
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      db,
-      "sh",
-      "-c",
-      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
-    ],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
-const q = (text: string) => `'${text.replace(/'/g, "''")}'`;
-
-interface Card {
-  name: string;
-  set?: string;
-  number: string;
-  cost?: string;
-  cmc?: number;
-  type?: string;
-  keywords?: string[];
-  parts?: { id: string; component: string; name: string; type_line: string }[];
-  layout?: string;
-  kind?: string;
-  id?: string;
-  artist?: string;
-}
-
-/** One printing in the live list, marked as this file's. */
-function printing(card: Card) {
-  const id = card.id ?? randomUUID();
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, power, toughness, rarity, set_code, ` +
-      `set_name, set_type, collector_number, lang, released_at, paper, games, promo, promo_types, frame_effects, ` +
-      `finishes, artist, reserved, full_art, game_changer, image_png, legalities, keywords, related_parts, card_faces, ` +
-      `layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, ` +
-      `pips_g, pips_c, back_mana_cost) ` +
-      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), '${id}', ${q(card.name)}, lower(${q(card.name)}), ` +
-      `${q(card.cost ?? "")}, ${card.cmc ?? 0}, ${q(card.type ?? "Instant")}, ${q(card.type ?? "Instant")}, '', '', ` +
-      `'R', 'R', '', '', '', '', 'rare', '${card.set ?? "e75a"}', 'Test Set 0275', 'expansion', '${card.number}', 'en', ` +
-      `'2030-02-02', true, 'paper', false, '[]', '[]', '[]', ${q(card.artist ?? MARK)}, false, false, false, ` +
-      `'https://cards.invalid/0275.png', '{}', ${q(JSON.stringify(card.keywords ?? []))}, ` +
-      `${q(JSON.stringify(card.parts ?? []))}, '[]', '${card.layout ?? "normal"}', '${card.kind ?? "card"}', ` +
-      `8, 8, 0, 0, 0, 0, 0, 1, 0, 0, ''`,
-  );
-  return id;
-}
-
-const userId = () => sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(testUser)}'`);
+/** One red printing in the live list, marked as this file's. */
+const printing = (card: Partial<Printing> & { name: string; number: string }) =>
+  addPrinting({ set: "e75a", setName: "Test Set 0275", artist: MARK, redPips: 1, ...card });
 
 type Line = [quantity: number, name: string, number: string, sideboard?: boolean];
 
@@ -158,12 +115,9 @@ const KRENKO =
   "Krenko, Mob Boss: 2 copies. Allowed, but it's legendary: you can control only one at a time, so Arena asks you to discard the other.";
 
 const decks: Record<string, string> = {};
-let slotWasEmpty = false;
-let switchedAt = "";
 
 test.beforeAll(() => {
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  openCardList();
   printing({ name: "Lightning Bolt", number: "1", cost: "{R}", cmc: 1, artist: `${MARK} A` });
   printing({
     name: "Lightning Bolt",
@@ -296,8 +250,7 @@ test.beforeAll(() => {
     keywords: ["Specialize"],
     parts: faces,
   });
-  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  newSearchFile();
   sql(
     `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId()}'`,
   );
@@ -320,10 +273,7 @@ test.afterAll(() => {
     `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId()}'`,
   );
   sql(`DELETE FROM card_printing WHERE artist LIKE '${MARK}%'`);
-  sql(
-    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
-  );
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
 });
 
 const column = (page: Page) => page.locator(".pa-builder-deck:visible");
@@ -334,10 +284,7 @@ const line = (page: Page, name: string) =>
 const reasons = (page: Page) => column(page).locator(".pa-builder-reasons li");
 const saved = (page: Page) => column(page).locator(".pa-builder-saved", { hasText: /^Saved$/ });
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS);
 
 async function openDeck(page: Page, id: string, height = 1080) {
   await page.setViewportSize({ width: 1920, height });
@@ -431,7 +378,7 @@ test("a 101-card deck is warned at once, and Put in Deck Depot refuses it in the
   // The refusal's reason is the warning already listed: the list stays the same.
   await expect(reasons(page)).toHaveText([SIZE]);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "refused-deck");
+  await snap(page, "refused-deck");
   await page.reload();
   await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck101 of 100", {
     timeout: 60_000,
@@ -445,7 +392,7 @@ test("five Lightning Bolts: the red mark on its line", async ({ page }) => {
   await expect(line(page, "Goblin Guide").locator(".pa-builder-mark")).toHaveCount(0);
   await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck61");
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "warnings-with-marks");
+  await snap(page, "warnings-with-marks");
 });
 
 test("two Krenkos only warn; Brisela, the Role sheet, the Goblin and five faces are brought", async ({
@@ -478,7 +425,7 @@ test("two Krenkos only warn; Brisela, the Role sheet, the Goblin and five faces 
     ),
   ).toBeVisible();
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "brought-with-the-deck");
+  await snap(page, "brought-with-the-deck");
 
   // The Goblin's picture, picked from the token's own two printings, still there on coming back.
   const change = brought.getByRole("button", { name: "Change Picture" });
@@ -486,7 +433,7 @@ test("two Krenkos only warn; Brisela, the Role sheet, the Goblin and five faces 
   await change.click();
   const win = page.locator(".pa-db-window");
   await expect(win.locator(".pa-db-printing")).toHaveCount(2);
-  await shot(page, "change-picture-window");
+  await snap(page, "change-picture-window");
   await win.locator(".pa-db-printing", { hasText: `${MARK} B` }).click();
   await win.getByRole("button", { name: "Use This Picture" }).click();
   await expect(win).toHaveCount(0);
@@ -521,8 +468,8 @@ test("each line button ends Saved; the sideboard bar opens and closes", async ({
   await change.hover();
   await expect(change.locator(".pa-builder-tip")).toHaveText("Change printing");
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "line-pointed-with-picture");
-  await shot(page, "groups");
+  await snap(page, "line-pointed-with-picture");
+  await snap(page, "groups");
 
   const after = async (lines: string[]) => {
     await expect(saved(page)).toBeVisible({ timeout: 15_000 });
@@ -555,7 +502,7 @@ test("each line button ends Saved; the sideboard bar opens and closes", async ({
   const drawer = column(page).locator(".pa-builder-drawer");
   await expect(drawer.locator(".pa-builder-card")).toHaveText(["Goblin Guide"]);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "sideboard-open");
+  await snap(page, "sideboard-open");
   await lineButton(page, "Goblin Guide", "Move to main deck");
   await after([
     "4 Goblin Guide E75A 10 main",
@@ -609,6 +556,6 @@ for (const height of [1080, 947]) {
       }, box.y);
     expect(stuck?.[1]).toBe(0);
     expect(await nothingCut(page)).toEqual([]);
-    await shot(page, height === 1080 ? "hundred-card-deck-scrolled" : "hundred-card-deck-947");
+    await snap(page, height === 1080 ? "hundred-card-deck-scrolled" : "hundred-card-deck-947");
   });
 }

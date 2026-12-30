@@ -177,7 +177,6 @@ test("the close-up's sections, one item per line, damage in orange, Turn over", 
       snap.state["battlefield"] = table;
       snap.state["phase"] = "MAIN2";
       snap.state["activeSeat"] = you;
-      snap.state["priority"] = you;
       r.send(snap);
     };
     board(g);

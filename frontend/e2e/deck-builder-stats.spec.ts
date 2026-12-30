@@ -14,36 +14,26 @@
 // taken out afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { emailOf, signIn, testUser } from "./helpers";
+import { shooter } from "./game-kit";
+import { signIn } from "./helpers";
+import {
+  addPrinting,
+  closeCardList,
+  container,
+  newSearchFile,
+  openCardList,
+  q,
+  sql,
+  userId,
+} from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-0277";
 const DECK = "Rakdos Goblins 0277";
 
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
-
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      db,
-      "sh",
-      "-c",
-      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
-    ],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
-const q = (text: string) => `'${text.replace(/'/g, "''")}'`;
 
 // name, copies, cost, mana value, type line, identity, makes (masks: W 1, U 2, B 4, R 8, G 16)
 type Card = [string, number, string, number, string, number, number];
@@ -79,38 +69,27 @@ const WIDE: Card[] = Array.from({ length: 20 }, (_, i): Card => [
 const WIDE_DECK = `${DECK} wide`;
 
 /** One printing in the live list, marked as this file's: no picture anywhere (the words show). */
-function printing([name, , cost, cmc, type, identity, makes]: Card, number: number) {
-  const letters = (mask: number) =>
-    ["W", "U", "B", "R", "G"].filter((_, i) => mask & (1 << i)).join(",");
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, power, toughness, rarity, set_code, ` +
-      `set_name, set_type, collector_number, lang, released_at, paper, games, promo, promo_types, frame_effects, ` +
-      `finishes, artist, reserved, full_art, game_changer, image_png, legalities, keywords, related_parts, card_faces, ` +
-      `layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, ` +
-      `pips_g, pips_c, back_mana_cost) ` +
-      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), '${randomUUID()}', ${q(name)}, lower(${q(name)}), ` +
-      `${q(cost)}, ${cmc}, ${q(type)}, ${q(type)}, '', '', '${letters(identity)}', '${letters(identity)}', ` +
-      `'${letters(makes)}', '', '', '', 'rare', 'e77a', 'Test Set 0277', 'expansion', '${number}', 'en', ` +
-      `'2030-02-02', true, 'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, ` +
-      `'https://cards.invalid/0277.png', '{}', '[]', '[]', '[]', 'normal', 'card', ` +
-      `${identity}, ${identity}, ${makes}, 0, 0, 0, 0, 0, 0, 0, ''`,
-  );
-}
-
-const userId = () => sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(testUser)}'`);
+const printing = ([name, , cost, cmc, type, colors, makes]: Card, number: number) =>
+  addPrinting({
+    name,
+    cost,
+    cmc,
+    type,
+    colors,
+    makes,
+    set: "e77a",
+    setName: "Test Set 0277",
+    number: `${number}`,
+    artist: MARK,
+  });
 
 let deckId = "";
 let wideId = "";
-let slotWasEmpty = false;
-let switchedAt = "";
 
 test.beforeAll(() => {
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  openCardList();
   [...RAKDOS, DURESS, ...WIDE].forEach((card, i) => printing(card, i + 1));
-  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  newSearchFile();
   sql(
     `DELETE FROM working_deck WHERE display_name LIKE ${q(`${DECK}%`)} AND owner_user_id = '${userId()}'`,
   );
@@ -139,10 +118,7 @@ test.afterAll(() => {
     `DELETE FROM working_deck WHERE display_name LIKE ${q(`${DECK}%`)} AND owner_user_id = '${userId()}'`,
   );
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
-  sql(
-    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
-  );
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
 });
 
 const statsWindow = (page: Page) => page.locator(".pa-db-stats");
@@ -152,10 +128,7 @@ const part = (page: Page, title: string) =>
   });
 const barLabels = (page: Page, title: string) => part(page, title).locator(".pa-db-chart-slot b");
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS);
 
 async function openStats(page: Page, height: number, id = deckId, name = DECK) {
   await page.setViewportSize({ width: 1920, height });
@@ -285,7 +258,7 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
   await expect(odds.locator("tbody tr").first()).toHaveText("Goblin Bushwhacker439.9%48.8%60.1%");
   await expect(odds.getByText("Duress")).toHaveCount(0);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "stats-window");
+  await snap(page, "stats-window");
 
   await part(page, "Mana Curve").getByRole("button", { name: "By Type" }).click();
   await expect(part(page, "Mana Curve").locator(".pa-db-stats-legend span")).toHaveText([
@@ -304,7 +277,7 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
     "0",
   ]);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "curve-by-type");
+  await snap(page, "curve-by-type");
   await part(page, "Mana Curve").getByRole("button", { name: "By Color" }).click();
   await expect(part(page, "Mana Curve").locator(".pa-db-stats-legend span")).toHaveText([
     "Black 6",
@@ -312,7 +285,7 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
     "Multicolor 4",
   ]);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "curve-by-color");
+  await snap(page, "curve-by-color");
 
   await win.getByRole("button", { name: "Close" }).click();
   await expect(win).toHaveCount(0);
@@ -344,7 +317,7 @@ test("the sample hand: seven from the main deck, Draw a Card, New Hand, Back to 
     for (const name of await handNames(7)) expect(names.has(name), name).toBe(true);
   }
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "sample-hand");
+  await snap(page, "sample-hand");
   await win.getByRole("button", { name: "Draw a Card" }).click();
   await expect(hand).toHaveCount(8);
   const eight = await handNames(8);
@@ -354,7 +327,7 @@ test("the sample hand: seven from the main deck, Draw a Card, New Hand, Back to 
   expect(last!.y).toBeGreaterThan(first!.y + first!.height);
   expect(Math.round(last!.x)).toBe(Math.round(first!.x));
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "sample-hand-eight-cards");
+  await snap(page, "sample-hand-eight-cards");
   await win.getByRole("button", { name: "New Hand" }).click();
   await expect(hand).toHaveCount(7);
   await win.getByRole("button", { name: "Back to Stats" }).click();
@@ -378,7 +351,7 @@ test("at 1920 x 947 the window fits the screen and only the draw odds rows scrol
   await openStats(page, 947);
   await expect(part(page, "Draw Odds").locator("tbody tr")).toHaveCount(16);
   expect(await nothingCut(page)).toEqual([]);
-  await shot(page, "stats-window-947");
+  await snap(page, "stats-window-947");
 });
 
 test("a deck of 80 cards in 36 rows: at 1920 x 947 the draw odds rows scroll, nothing else", async ({

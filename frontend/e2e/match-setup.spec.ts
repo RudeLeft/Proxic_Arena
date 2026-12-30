@@ -20,6 +20,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import {
+  csrfOf,
   importPackage,
   noticeCard,
   secondPassword,
@@ -32,7 +33,6 @@ import {
 import {
   chooseDeck,
   clearEverything,
-  csrfOf,
   expectReady,
   inviteIn,
   markReady,

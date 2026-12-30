@@ -12,26 +12,21 @@
 //   castWith    cast a card by the "List choices" line that holds [contains] (face down),
 //               on the seat's own turn in [phase] when one is given (MAIN1 -> "Main 1").
 //   controlled  seat 1 is asked a question during seat 2's turn (Mindslaver).
-//   answerButton  a yes/no question answered by its button (Ponder's "shuffle the library?"),
-//               which the List choices route of the routine leaves open; one marked
-//               "browser" is a window only the real client opens (the order of two triggers,
-//               a "Pay 2 life?" offer), which the Lab passes by.
 //   answerPlayer  a question answered by a player's name, [who] "opponent" or "you" (the Lab's
 //               seats are Alice and Bob, the real ones the test accounts).
-//   playFirst   the Lab's: seat 1 plays first. Here settlePregame has already answered the
-//               roll, so a game may begin on seat 2's turn; every step waits for its seat.
+//   playFirst   the Lab's: seat 1 plays first. Here groupPregame has already answered
+//               the roll, for the recipe's first seat (seat 1 unless it says so): done there.
 //   pointSigil  point at the seat's own plate sigil [sigil] (Angel's Grace's "cantLose" lock),
 //               so the shot that follows shows its note; the Lab has no pointer: done there.
 
 import type { Page } from "@playwright/test";
-import { type Step, type StepHandler } from "./groups-driver";
+import { shownTurn, type Step, type StepHandler } from "./groups-driver";
 import {
   answer,
   choices,
   doing,
   isAsked,
   PAYING,
-  realClick,
   stackCard,
   tableCards,
   wordsOf,
@@ -54,19 +49,10 @@ type BatchStep = Step & {
 const onStack = (page: Page, name: string) =>
   stackCard(page, name, '.bf-stack-slot:not([data-waiting="true"]) [data-zone="stack"]');
 
-const turnNow = async (page: Page) =>
-  Number(
-    /\d+/.exec(
-      (await page
-        .locator(".gs-turn, [data-turn]")
-        .first()
-        .textContent()
-        .catch(() => null)) ?? "",
-    )?.[0] ?? 0,
-  );
+/** The turn shown, 0 before the game. */
+const turnNow = async (page: Page) => Number(await shownTurn(page));
 
-// The turn a "later turn" check was first met on (the Lab's turn numbers count from seat 1's
-// first turn; here either seat may have begun, so "later" is counted from that call).
+// The turn a "later turn" check was first met on: "later" is counted from that call.
 const firstSeen = new WeakMap<Step, number>();
 
 const expect: StepHandler = async (ctx, step) => {
@@ -141,30 +127,16 @@ const castWith: StepHandler = async (ctx, step) => {
 };
 
 const controlled: StepHandler = async (ctx) => {
-  const turn = async () =>
-    (await ctx.pages[1]
-      .locator(".gs-turn, [data-turn]")
-      .first()
-      .textContent()
-      .catch(() => "")) ?? "";
   if (ctx.mark["controlledFrom"] === undefined) {
-    ctx.mark["controlledFrom"] = await turn();
+    ctx.mark["controlledFrom"] = await shownTurn(ctx.pages[1]);
     return false;
   }
-  return (await turn()) !== ctx.mark["controlledFrom"] && (await isAsked(ctx.pages[1]));
+  return (
+    (await shownTurn(ctx.pages[1])) !== ctx.mark["controlledFrom"] && (await isAsked(ctx.pages[1]))
+  );
 };
 
 const playFirst: StepHandler = () => Promise.resolve(true);
-
-const answerButton: StepHandler = async (ctx, step) => {
-  const s = step as BatchStep;
-  const page = ctx.pages[s.seat ?? 1];
-  const button = page
-    .locator(".gs-win button")
-    .filter({ hasText: new RegExp(`^\\s*${s.label ?? ""}\\s*$`, "i") });
-  if ((await button.count()) === 0) return false;
-  return realClick(page, button.first());
-};
 
 const answerPlayer: StepHandler = async (ctx, step) => {
   const s = step as BatchStep;
@@ -179,7 +151,7 @@ const answerPlayer: StepHandler = async (ctx, step) => {
   return i >= 0 && answer(options.nth(i));
 };
 
-// Gate 9 (BG-109): the pointer rests on the row, and its note opens beside the plate.
+// The pointer rests on the row, and its note opens beside the plate.
 const pointSigil: StepHandler = async (ctx, step) => {
   const s = step as BatchStep;
   const page = ctx.pages[s.seat ?? 1];
@@ -194,7 +166,6 @@ const pointSigil: StepHandler = async (ctx, step) => {
 };
 
 export const STEPS: Record<string, StepHandler> = {
-  answerButton,
   answerPlayer,
   expect,
   castWith,

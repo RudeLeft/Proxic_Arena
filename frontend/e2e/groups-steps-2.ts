@@ -24,15 +24,15 @@
 //       otherwise answer before the shot that follows), or a button of that name (any case);
 //       with "contains", only once its window says those words.
 //   {"custom": "bid", "n": N}
-//       Pain's Reward's starting bid -- the window reads "Your starting bid", opens at 0 with
-//       "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done (the
+//       Pain's Reward's starting bid -- the window reads "Your Starting Bid", opens at 0 with
+//       "Bid 0 Life" and has no Pass; "+" clicked N times, then "Bid N Life". Not done (the
 //       recipe stalls and fails) while any of that is not so.
 //   {"custom": "extra", "n": N}
-//       an optional extra cost paid N times -- the window reads "Pay the extra cost how many
-//       times?", opens at 0 with "Cast <card>" and keeps its Pass; "+" clicked N times, then
-//       "Pay it once" / "Pay it twice". Not done while any of that is not so.
+//       an optional extra cost paid N times -- the window reads "Pay the Extra Cost How Many
+//       Times?", opens at 0 with "Cast <card>" and keeps its Pass; "+" clicked N times, then
+//       "Pay It Once" / "Pay It Twice". Not done while any of that is not so.
 //   {"custom": "clash"[, "seat": N]}
-//       a clash's tray reads "Clash: top or bottom?" and "both players saw these cards", never
+//       a clash's tray reads "Clash: Top or Bottom?" and "both players saw these cards", never
 //       "Scry" or "only you can see"; Done (the card stays on top).
 //   {"custom": "noHeadings", "kind": "<question kind>", "name": "<card>"}
 //       the source chooser's window (Harm's Way) has no button starting "--" (the engine's list
@@ -71,7 +71,7 @@ async function onStack(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   }, 4_000);
 }
 
-async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean | string> {
   const page = ctx.pages[step.seat ?? 1];
   // The rest of the cost paid here, one source at a time, all inside this step: were the
   // routine to pay the last source, it would pass the opponent's priority in the same round
@@ -87,11 +87,14 @@ async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   // step ends here (the routine would pass next), once the spell shows on the stack.
   const entry = page.locator('[data-zone="stack"]');
   const spell = step.name === undefined ? entry : stackCard(page, step.name, '[data-zone="stack"]');
-  await spell
+  const shown = await spell
     .first()
     .waitFor({ timeout: 5_000 })
-    .catch(() => undefined);
-  return true;
+    .then(
+      () => true,
+      () => false,
+    );
+  return shown || `${step.name ?? "the spell"} never showed on the stack`;
 }
 
 async function castWith(ctx: Ctx, step: Batch2Step): Promise<boolean> {
@@ -167,7 +170,7 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   const shown = (await win.locator(".gs-dial-n").textContent())?.trim();
   if (shown !== "0") return `the dial starts at ${shown}, not 0`;
   const first = (await go.textContent())?.trim();
-  if (first !== "Bid 0 Life") return `the button says "${first}", not "Bid 0 life"`;
+  if (first !== "Bid 0 Life") return `the button says "${first}", not "Bid 0 Life"`;
   // No pass on the bid: no Pass or Cancel, in the window or on the act button.
   const pass = matchPanel(page)
     .locator("button.gs-act:not(.gs-act-discard)")
@@ -176,7 +179,7 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   const more = win.getByRole("button", { name: "+", exact: true });
   for (let i = 0; i < n; i++) await realClick(page, more);
   const said = (await go.textContent())?.trim();
-  if (said !== `Bid ${n} life`) return `the button says "${said}", not "Bid ${n} life"`;
+  if (said !== `Bid ${n} Life`) return `the button says "${said}", not "Bid ${n} Life"`;
   return answer(go);
 }
 

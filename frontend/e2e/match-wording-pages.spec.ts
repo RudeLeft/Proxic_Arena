@@ -51,6 +51,7 @@ import {
   seatOf,
 } from "./match-helpers";
 import { shooter } from "./game-kit";
+import { container, sql } from "./stack-database";
 
 test.describe.configure({ timeout: 600_000 });
 
@@ -60,7 +61,6 @@ const badPicture = join(decks, "pages-bad-picture-deck.zip");
 const oldPictures = join(decks, "pages-old-pictures-deck.zip");
 const guestDeck = join(decks, "ci-deck.zip");
 const STILLS = process.env.PROXIC_E2E_STILLS;
-const container = process.env.PROXIC_E2E_CONTAINER;
 
 /** The new words. */
 const WORDS = {
@@ -90,16 +90,6 @@ async function ownDeck(page: Page, pkg: string, name: string): Promise<string> {
   }
   await expect.poll(async () => (await find()) !== undefined, { timeout: 120_000 }).toBe(true);
   return (await find())!.deckId;
-}
-
-/** psql in the stack's database container. */
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    ["exec", db, "sh", "-c", `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement}"`],
-    { encoding: "utf-8" },
-  ).trim();
 }
 
 test("deck import: a card Arena doesn't know and a picture that isn't one, in plain words", async ({

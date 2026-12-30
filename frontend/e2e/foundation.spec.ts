@@ -1,9 +1,6 @@
 // Browser end-to-end: the app's foundation.
 //
-// These assert against the real deployment. Everything here was
-// previously verified by me looking at a screenshot, which is
-// evidence for one person on one afternoon; this is evidence anyone
-// can re-run.
+// These assert against the real deployment.
 
 import { test, expect, type ConsoleMessage, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
@@ -58,8 +55,15 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
   await expect(indicator(page, "Server")).toContainText("Ready");
   await expect(indicator(page, "Database")).toContainText("Ready");
   await expect(indicator(page, "Live connection")).toContainText("Ready");
-  // The board-drawing check went with the unused drawing engine.
-  await expect(indicator(page, "Board drawing")).toHaveCount(0);
+  // Every check there is, and no other.
+  await expect(page.locator(".pa-admin-check dt")).toHaveText([
+    "Version",
+    "Server",
+    "Database",
+    "Live connection",
+    "Rules engine",
+    "Game records kept",
+  ]);
 
   // The rules engine status must reflect the ACTUAL state, which is not the
   // same as "Ready". So the UI is compared against what the API reports, rather
@@ -162,9 +166,8 @@ test("an unknown address goes to Sign in for a stranger, and to the Lobby when s
   const response = await page.goto("/no/such/page");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveURL(/\/login$/);
-  await expect(
-    page.getByText(/Not implemented|Not found|Foundation Build|Rules engine/i),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
+  await expect(page.getByText(/Not found|Rules engine/i)).toHaveCount(0);
 
   await signIn(page);
   await page.goto("/accounts");

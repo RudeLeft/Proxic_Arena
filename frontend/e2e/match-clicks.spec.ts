@@ -91,7 +91,6 @@ test("wrong click, take-back, Enter / Esc, the may once, Cancel's words, Done at
       snap.state["battlefield"] = table;
       snap.state["phase"] = "MAIN1";
       snap.state["activeSeat"] = g.seat;
-      snap.state["priority"] = g.seat;
       r.send(snap);
     };
     board(g);

@@ -18,8 +18,8 @@
 // Chromium's lifecycle "frozen" state does nothing to a visible page, and a
 // headless page is always visible), and asks the other player's screen
 // whether the held player stayed online. Both run in every engine (CI's
-// engines job, PROXIC_E2E_ENGINES). Each brand's own savers are F2's hand
-// check.
+// engines job, PROXIC_E2E_ENGINES). Each brand's own savers are
+// checked by hand.
 
 import { expect, test, type BrowserContext, type Page, type WebSocket } from "@playwright/test";
 import { section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
@@ -124,6 +124,7 @@ test("a page that runs no script for 40 s stays connected, and online to the oth
         /* frozen */
       }
     });
+    // still: online for as long as the page is held
     await watcher.waitForTimeout(36_000);
     await expect(badge(/online/)).toBeVisible({ timeout: 2_000 });
     await held;
@@ -131,6 +132,7 @@ test("a page that runs no script for 40 s stays connected, and online to the oth
 
     // Awake: its first beat is late, so it asks again rather than judging.
     await expect(connected(frozen)).toBeVisible();
+    // still: the same connection, not dropped a moment after waking
     await frozen.waitForTimeout(6_000);
     expect(sockets.said, "awake, the same connection").toEqual(["open 1"]);
     await expect(badge(/online/)).toBeVisible();

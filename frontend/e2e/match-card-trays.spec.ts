@@ -81,7 +81,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (P11 test sweep, habit 2). Undealt, all five trays
+    // Dealt. Undealt, all five trays
     // had to come from whatever the bots drew inside 13 minutes. Each seat
     // opens with lands of both colours, Ponder, Preordain, Demonic Tutor and
     // Brainstorm, and draws lands, Fact or Fiction (the split and the piles)
@@ -109,7 +109,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
 
         const tray = panel.locator(TRAY).first();
         if ((await tray.count()) > 0) {
-          // Bounded (P11 test sweep, habit 4): the tray can close after its count.
+          // Bounded: the tray can close after its count.
           const kind = (await tray.getAttribute("data-kind", SOON).catch(() => null)) ?? "";
           const title = ((await tray.locator(".gs-win-title").allTextContents())[0] ?? "").trim();
           const tiles = tray.locator("button.gs-win-tile");

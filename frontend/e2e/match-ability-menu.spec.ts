@@ -11,8 +11,8 @@
 
 import { expect, test, type WebSocketRoute } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { WholeBoards } from "../src/testing/test-boards";
+import { deckZip } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   clearEverything,
@@ -25,7 +25,7 @@ import {
   discardIfAsked,
 } from "./match-helpers";
 
-const pkg = join(process.cwd(), "..", "Test Deck", "loyalty-deck.zip");
+const pkg = deckZip("loyalty-deck.zip");
 const ROW = {
   label: "Plains · -7: Create five 3/3 white Angel tokens.",
   why: "Needs 7 loyalty (it has 4).",
@@ -108,7 +108,6 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
         );
         if (page === host && priority && myTurn && (await onTable.count()) > 0 && !greyed) {
           await onTable.first().evaluate((e) => (e as HTMLElement).click());
-          await page.waitForTimeout(500);
           const no = page.locator(".gs-popup .gs-ab-no");
           await expect(no).toBeVisible({ timeout: 5_000 });
           await expect(no.locator(".gs-ab-down")).toHaveText("−7");
@@ -132,8 +131,9 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
             await land.evaluate((e) => (e as HTMLElement).click());
             const why = page.locator(".gs-popup .gs-popup-why");
             await expect(why).toContainText("Not now.", { timeout: 5_000 });
+            if (myTurn) await expect(why).toContainText("You've already played a land this turn.");
             await page.screenshot({ path: "test-results/seen/ability-menu-why.png" });
-            // It stays until closed.
+            // still: it stays until closed
             await page.waitForTimeout(4_000);
             await expect(why).toBeVisible();
             await page

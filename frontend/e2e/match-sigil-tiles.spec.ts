@@ -197,7 +197,6 @@ test("sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles large"
       snap.state["battlefield"] = table;
       snap.state["phase"] = "COMBAT_DECLARE_BLOCKERS";
       snap.state["activeSeat"] = you;
-      snap.state["priority"] = you;
       snap.state["combat"] = {
         attackers: [{ id: NIGHTHAWK, target: { player: them } }],
         blocks: [{ blocker: BLOCKER, attacker: NIGHTHAWK }],

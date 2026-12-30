@@ -1,6 +1,4 @@
-// The Belt's rule as players see it (three days since spec
-// 0142; it was seven), and the Admin Belt and records tab
-// .
+// The Belt's rule as players see it, and the Admin Belt and Records tab.
 //
 // What the server works out (who holds the Belt, when it is due, what a
 // purge deletes) is proved by HallTest and AdminPurgeTest on a real
@@ -9,17 +7,10 @@
 // the word is typed. The shared test stack is never purged: the delete
 // and reset calls are answered here, and the page's request is checked.
 
-import { expect, test, type Page } from "@playwright/test";
-import { signIn } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { myId, signIn } from "./helpers";
 
 const DAY = 86_400_000;
-
-async function myId(page: Page): Promise<string> {
-  const me = (await (await page.request.get("/api/auth/me")).json()) as {
-    user: { userId: string };
-  };
-  return me.user.userId;
-}
 
 test("the Hall says when the holder must defend the Belt, and the rule; after a reset, who takes it", async ({
   page,
@@ -78,7 +69,6 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
 }) => {
   await signIn(page);
   const me = await myId(page);
-  // One day before (it was two).
   let dueIn = 0.5 * DAY;
   // The server's STANDINGS, with this player holding the Belt and due soon.
   await page.routeWebSocket("**/ws/user", (client) => {
@@ -95,7 +85,7 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
     });
   });
 
-  await page.goto("/lobby");
+  await page.goto("/play");
   const reminder = page.getByTestId("belt-remind");
   await expect(reminder).toHaveText(
     // "Sun, Nov 22", the American order.

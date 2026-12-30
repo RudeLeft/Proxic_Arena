@@ -23,6 +23,7 @@
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { deckZip } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { gameRunning, sharedDeck, startAMatch } from "./match-helpers";
 import {
@@ -43,7 +44,7 @@ import {
 // batch's deck with real pictures, local only); else the CI-built package.
 const pkg = process.env.PROXIC_GROUP_DECKS
   ? join(process.env.PROXIC_GROUP_DECKS, "groups-4-pictures.zip")
-  : join(process.cwd(), "..", "Test Deck", "groups-4-deck.zip");
+  : deckZip("groups-4-deck.zip");
 
 /** One frame's pips of one kind: their rows, and where they are against their card. */
 type Seen = {

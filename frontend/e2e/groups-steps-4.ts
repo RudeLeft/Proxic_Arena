@@ -52,7 +52,7 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
     );
     // "without acting" includes not passing: until the card is seen on the
     // stack, the driver's routine may pay but never pass for either seat (its settle
-    // marks). CI 51325885694, SPELL-SERRA: the last mana paid put Serra Angel on the
+    // marks). Otherwise the last mana paid put Serra Angel on the
     // stack, the host's page passed by itself (nothing left to play), the routine passed
     // for the guest 0.3 s later, and Serra resolved before this wait looked again.
     const last = seen ? Date.now() : Date.now() + 60_000;
@@ -106,17 +106,6 @@ const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
     if (!(await until(async () => (await stack.count()) === 0, 2_500))) return false;
   }
   return answer(options.nth(i));
-};
-
-/** A cost asked as a yes/no in its window ("Pay 2 life?"): the button holding the words. */
-const payWith: StepHandler = async (ctx: Ctx, step: Step) => {
-  const s = step as Batch4Step;
-  const page = ctx.pages[s.seat ?? 1];
-  const button = page
-    .locator(".gs-win button")
-    .filter({ hasText: new RegExp(s.contains!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") });
-  if ((await button.count()) === 0) return false;
-  return realClick(page, button.first());
 };
 
 const WINDOW = ".gs-win";
@@ -317,7 +306,8 @@ export const STEPS: Record<string, StepHandler> = {
   mustTarget,
   wrongClick,
   settled: settledStep,
-  payWith,
+  // A cost asked as a yes/no in its window ("Pay 2 life?").
+  payWith: say,
   castWith,
   castOnTurn,
   asked,

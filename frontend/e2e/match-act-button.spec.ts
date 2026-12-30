@@ -24,6 +24,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { deckZip } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   attackWithAll,
@@ -43,7 +44,7 @@ import {
 
 test.describe.configure({ timeout: 900_000 });
 
-const pkg = join(process.cwd(), "..", "Test Deck", "interaction-deck.zip");
+const pkg = deckZip("interaction-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS;
 
 /** What one page saw, frame by frame. */

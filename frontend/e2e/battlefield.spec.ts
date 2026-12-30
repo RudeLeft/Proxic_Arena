@@ -40,7 +40,6 @@ import {
   handReadBox,
   handRiseBox,
 } from "../src/battlefield/motion/motion";
-import { STACK_READ_SCALE, stackSpotBoxes, studY } from "../src/battlefield/motion/stackPlaces";
 import { TIP_GAP } from "../src/battlefield/motion/arcs";
 
 type Point = [number, number];
@@ -134,7 +133,7 @@ function readBoard(page: Page): Promise<Seen> {
         'button[data-object-id]:not([data-zone="stack"]):not(.bf-fan-face)',
       ),
     ].map((el) => {
-      // A flyer's hover-sway (owner item 3) is decoration on top of its
+      // A flyer's hover-sway is decoration on top of its
       // place: measure the place, with the sway held still for the read.
       // The sway is its wrapper's (.bf-flight), tabs and all.
       const still = el.closest<HTMLElement>(".bf-flight");
@@ -157,8 +156,8 @@ function readBoard(page: Page): Promise<Seen> {
       nameFont: name ? parseFloat(getComputedStyle(name).fontSize) : null,
       cardH: slot ? parseFloat(getComputedStyle(slot).height) : null,
       ghosts: board.querySelectorAll("[data-ghost-of]").length,
-      // Not what plays forever on a settled card (a flyer's sway, the z's;
-      // owner item 3): only motion that ends counts as moving.
+      // Not what plays forever on a settled card (a flyer's sway, the
+      // z's): only motion that ends counts as moving.
       moving: document
         .getAnimations()
         .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity)
@@ -188,7 +187,7 @@ const TOLERANCE = 0.1; // px: sub-pixel rounding, nothing more
 let badgesSeen = 0;
 /** How many land cards the sweep measured against the anchor. */
 let landsSeen = 0;
-/** , 4 A: how many gained-ability squares and held tabs the sweep measured. */
+/** How many gained-ability squares and held tabs the sweep measured. */
 let kwMarksSeen = 0;
 let heldTabsSeen = 0;
 
@@ -318,8 +317,7 @@ async function differences(
           // Each box's own translate on the way up: the mana pill is centred
           // by one, and the middle strip by translateY(-50%) on its box, not on
           // its sigils. Read from the sigil alone, the strip was half a sigil
-          // lower than drawn (CI run 48819142537: "a badge covers
-          // bf-mark-strip" where the two stood clear).
+          // lower than drawn.
           const m = new DOMMatrix(getComputedStyle(e).transform);
           x += m.e;
           y += m.f;
@@ -382,7 +380,7 @@ async function differences(
 
     // The protection and gained-ability squares are measured with
     // the badges above (never on the name, the P/T, the state word or each
-    // other); count them, and the held cards' picture tabs (4 A), which
+    // other); count them, and the held cards' picture tabs, which
     // stand on their holder's edge and never on another card.
     const held = await page.evaluate(() => {
       const out: string[] = [];
@@ -856,7 +854,7 @@ test("lines and combat effects follow the game", async ({ page }) => {
 
   for (let n = 1; n < COMBAT_SCRIPT_LENGTH; n++) {
     const scene = combatScript(n);
-    // Laid out as the board does: with combat's piles and riders (0037).
+    // Laid out as the board does: with combat's piles and riders.
     const laid = (s: ReturnType<typeof combatScript>) =>
       s.combat ? { ...s.board, battlefield: inCombat(s.board.battlefield, s.combat) } : s.board;
     const expected = layout(laid(scene), viewport);
@@ -992,10 +990,8 @@ test("lines and combat effects follow the game", async ({ page }) => {
       // (they wear the pointer, checked below), and no thread back to an ability's
       // permanent.
     ];
-    // A spell's target line is drawn once its stack card has landed, which
-    // can be a moment after the last movement stops (CI run 46801173685, step
-    // 7: Lightning Bolt's line not yet there on a one-shot read). Wait for
-    // the lines to match, then read them once for the checks below.
+    // A line can be drawn a moment after the last movement stops. Wait for the
+    // lines to match, then read them once for the checks below.
     await expect
       .poll(async () => (await readLines()).map((l) => `${l.kind} ${l.from}>${l.to}`).sort(), {
         timeout: 10_000,
@@ -1020,38 +1016,11 @@ test("lines and combat effects follow the game", async ({ page }) => {
       expect(line.shown, `${what}: ${line.kind} ${line.from} is not visible`).toBe(true);
       const start = { x: line.start[0], y: line.start[1] };
       const end = { x: line.end[0], y: line.end[1] };
-      if (line.from.startsWith("stack:")) {
-        // Owner 2026-10-21: from the spell's own card on the stack, drawn
-        // at the right edge of the play area. From its stud, on
-        // its left edge at the picture. Nothing is asked on the dev board,
-        // so the stack is readable.
-        const spot = stackSpotBoxes(expected.geometry, scene.stack.length, STACK_READ_SCALE);
-        const index = scene.stack.findIndex((s) => s.id === line.from);
-        const at = index >= 0 && index < spot.length ? index : spot.length - 1;
-        const box = spot[at]!;
-        expect(
-          Math.abs(start.x - (box.x - box.h * 0.02)) < 1 &&
-            Math.abs(start.y - studY(spot, at, expected.geometry.cardH)) < 1,
-          `${what}: ${line.from} starts at its stud on the stack`,
-        ).toBe(true);
-      } else {
-        expect(
-          line.from.split(" ").some((id) => inside(start, outlineOf(id))),
-          `${what}: ${line.kind} starts in ${line.from}`,
-        ).toBe(true);
-      }
-      if (line.to.startsWith("stack:")) {
-        // An ability's line ends on its own card in the cascade.
-        const spot = stackSpotBoxes(expected.geometry, scene.stack.length, STACK_READ_SCALE);
-        const box = spot[scene.stack.findIndex((s) => s.id === line.to)]!;
-        expect(
-          end.x >= box.x - tipGap - 1 &&
-            end.x <= box.x + box.w + 1 &&
-            end.y >= box.y - 1 &&
-            end.y <= box.y + box.h + 1,
-          `${what}: ${line.kind} ends on ${line.to}'s card`,
-        ).toBe(true);
-      } else if (line.to.startsWith("player:")) {
+      expect(
+        line.from.split(" ").some((id) => inside(start, outlineOf(id))),
+        `${what}: ${line.kind} starts in ${line.from}`,
+      ).toBe(true);
+      if (line.to.startsWith("player:")) {
         // A hair off the life circle's edge, never over the total.
         const life = where["viewer:life"];
         const fromCentre = Math.hypot(end.x - life.x, end.y - life.y);

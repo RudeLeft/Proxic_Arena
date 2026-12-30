@@ -1,36 +1,25 @@
-// The bounded game loop.
+// The bounded game loop: every spec that plays a real game until the moment it tests
+// comes plays it with this.
 //
-// About forty game specs play a real game until the moment they test comes,
-// inside a whole-game budget of 10-22 minutes. When the moment never came
-// (a heading that changed, a card that stopped being offered) while the game
-// itself played on, healthy, they waited the whole budget out: a CI machine
-// lost 11-16 minutes, and the failure said only "expected true". watchGame
-// (match-helpers.ts) already fails fast on a game that ended or stopped
-// moving; match-loyalty's step bound (CI 50113861484) failed fast on one
-// moment that did not follow its trigger in 90 s. This is that bound for
-// every spec:
-//
-//   const watch = driveGame([host, guest], { budgetMs: 800_000, stepMs: 240_000, seen: () => st });
+//   const watch = driveGame([host, guest], { budgetMs: 240_000, stepMs: 90_000, seen: () => st });
 //   while (!st.done && watch.running()) {
 //     await watch.check();
 //     ...
 //   }
 //
-// - running(): the old whole-game budget, unchanged (`Date.now() < deadline`).
-// - check(): watchGame's check (ended, or not moved for stuckMs), and then the
-//   step bound: what the spec has seen (`seen`) must change within stepMs of its last change -- its
-//   trigger -- or of the loop's start. A spec with nothing to report is one
-//   step: its moment must come within stepMs. It throws naming the step's
-//   length, what was seen so far and the table, never later than stepMs.
+// - running(): the whole game's budget is not used up.
+// - check(): watchGame's check (match-helpers.ts: the game ended, or has not moved for
+//   stuckMs), and then the step bound: what the spec has seen (`seen`) must change within
+//   stepMs of its last change, or of the loop's start. A spec with nothing to report is one
+//   step: its moment must come within stepMs. It throws naming the step's length, what was
+//   seen so far and the table. Without it a game that plays on, healthy, while its moment
+//   never comes waits the whole budget out, and the failure says only "expected true".
 //
-// Each spec's stepMs is about three times the longest step measured in a real
-// game on a local stack, and at least 90 s (match-loyalty's bound); in a game that is not dealt,
-// where the next moment may wait on a random draw, at least half the budget and five minutes (a
-// first run with 3 min failed match-sacrifice, waiting on a second creature; another had a 199 s
-// step where its first run had 90 s). PROXIC_E2E_CPU (ci/speed/ci-speed.mjs's slowed pages)
-// stretches every bound by the same factor. The longest step a run took is written to the test's
-// annotations ("longest step"), so the headroom is visible in any report. It never clicks anything:
-// a passing run is unchanged.
+// The limits are docs/build-and-test/TESTING.md's (T3): 300 s a game, 120 s a step, and the
+// cards a test needs are dealt (T4). PROXIC_E2E_CPU (ci/speed/ci-speed.mjs's slowed pages)
+// stretches every bound by the same factor. The longest step a run took is written to the
+// test's annotations ("longest step"), so the headroom is visible in any report. It never
+// clicks anything.
 
 import { setTimeout as beat } from "node:timers/promises";
 import { test, type Page } from "@playwright/test";
@@ -114,7 +103,7 @@ export function driveGame(pages: Page[], options: DriveOptions): GameDriver {
         throw new Error(
           `the test's next moment did not come within ${Math.round(stepMs / 1000)} s ` +
             `(it last moved ${Math.round((since - started) / 1000)} s into the game)${await sofar()}` +
-            // What each page showed then (CI 50581552713's stall said only "0 s in").
+            // What each page showed then: the seconds alone do not say where it stopped.
             `; the table: ${watch.table()}`,
         );
       }

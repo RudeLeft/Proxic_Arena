@@ -6,15 +6,22 @@
 // CI's stack holds no card list, so the four printings it needs go in for the
 // run (psql in the stack's database) and come out afterwards.
 
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { shot } from "./game-kit";
-import { deckRow, emailOf, signIn, testUser } from "./helpers";
+import { deckRow, signIn } from "./helpers";
+import {
+  addPrinting,
+  closeCardList,
+  container,
+  newSearchFile,
+  openCardList,
+  sql,
+  userId,
+} from "./stack-database";
 import { until } from "./waits";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-looks";
 
@@ -22,34 +29,25 @@ test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    ["exec", db, "sh", "-c", `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement}"`],
-    { encoding: "utf-8" },
-  ).trim();
-}
-
 const TWIN = "Zzyzx Twin";
 const LONG = "Zzyzx, Guardian of the Long and Winding Northern Fields";
-const OWNER = () => sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(testUser)}'`);
 
 /** One printing of a creature, in the live card list. */
 const printing = (name: string, set: string, number: number, rarity: string) =>
-  sql(
-    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
-      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, power, toughness, rarity, set_code, ` +
-      `set_name, set_type, collector_number, lang, released_at, paper, games, promo, promo_types, frame_effects, ` +
-      `finishes, artist, reserved, full_art, game_changer, image_png, legalities, keywords, related_parts, card_faces, ` +
-      `layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, ` +
-      `pips_g, pips_c, back_mana_cost) ` +
-      `SELECT live_slot, gen_random_uuid(), '${name}', lower('${name}'), '{1}{W}', 2, 'Creature — Human Soldier', ` +
-      `'Creature — Human Soldier', '', '', 'W', 'W', '', '', '2', '2', '${rarity}', '${set}', 'Test Set', 'expansion', ` +
-      `'${number}', 'en', '2030-01-01', true, 'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, ` +
-      `'https://cards.invalid/${set}.png', '{}', '[]', '[]', '[]', 'normal', 'card', 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, '' ` +
-      `FROM card_list_state WHERE id = 1`,
-  );
+  addPrinting({
+    name,
+    set,
+    number: `${number}`,
+    artist: MARK,
+    cost: "{1}{W}",
+    cmc: 2,
+    type: "Creature — Human Soldier",
+    stats: ["2", "2"],
+    colors: 1,
+    whitePips: 1,
+    rarity,
+    released: "2030-01-01",
+  });
 
 /** A deck of [lines]; with [depot], Deck Depot has the same one. */
 function made(name: string, lines: [number, string][], depot = false): string {
@@ -58,11 +56,11 @@ function made(name: string, lines: [number, string][], depot = false): string {
   if (origin)
     sql(
       `INSERT INTO imported_deck (deck_id, display_name, source_filename, total_cards, distinct_cards, ` +
-        `import_schema_version, owner_user_id) VALUES ('${origin}', '${name}', 'looks', 60, 1, 1, '${OWNER()}')`,
+        `import_schema_version, owner_user_id) VALUES ('${origin}', '${name}', 'looks', 60, 1, 1, '${userId()}')`,
     );
   sql(
     `INSERT INTO working_deck (working_deck_id, owner_user_id, display_name, origin_deck_id, origin_version) ` +
-      `VALUES ('${id}', '${OWNER()}', '${name}', ${origin ? `'${origin}', 1` : "NULL, NULL"})`,
+      `VALUES ('${id}', '${userId()}', '${name}', ${origin ? `'${origin}', 1` : "NULL, NULL"})`,
   );
   lines.forEach(([quantity, card], i) => {
     sql(
@@ -83,13 +81,9 @@ const clean = () => {
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
 };
 
-let slotWasEmpty = false;
-let switchedAt = "";
-
 test.beforeAll(() => {
   clean();
-  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  openCardList();
   printing(TWIN, "e98a", 1, "uncommon");
   printing(TWIN, "e98b", 2, "uncommon");
   printing(LONG, "e98a", 3, "uncommon");
@@ -99,17 +93,13 @@ test.beforeAll(() => {
       `FROM card_list_state WHERE id = 1 AND NOT EXISTS (SELECT 1 FROM card_catalog WHERE catalog = 'card-types' ` +
       `AND value = 'Creature' AND slot = live_slot)`,
   );
-  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
-  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  newSearchFile();
 });
 
 test.afterAll(() => {
   clean();
   sql("DELETE FROM card_catalog WHERE catalog = 'card-types' AND position = 2980000");
-  sql(
-    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
-  );
-  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  closeCardList();
 });
 
 test.beforeEach(async ({ page }) => signIn(page));
@@ -225,7 +215,7 @@ test("every text box and pick-list is one shape, on every page", async ({ page }
         ),
       ]);
   made("Looks Shared", [[60, "Mountain"]], true);
-  for (const path of ["/deck-builder", "/account", "/decks", "/lobby", "/admin"]) {
+  for (const path of ["/deck-builder", "/account", "/decks", "/play", "/admin"]) {
     await page.goto(path);
     // Deck Depot: a deck's name being changed, beside its Share With pick-list.
     if (path === "/decks") {

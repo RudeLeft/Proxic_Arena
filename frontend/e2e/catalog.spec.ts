@@ -88,7 +88,7 @@ test.describe("the component catalog", () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await signIn(page);
     await openCatalog(page, "#target-pointer");
-    // It stays there while the pieces above it draw (the page holds it 3 s).
+    // still: it stays there while the pieces above it draw (the page holds it 3 s)
     await page.waitForTimeout(3500);
     await expect(page.locator("#target-pointer")).toBeInViewport();
     await expect(page.locator('#target-pointer .ct-entry-live [data-drawn="true"]')).toHaveCount(1);

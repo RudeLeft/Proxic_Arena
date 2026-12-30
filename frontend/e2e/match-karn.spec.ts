@@ -82,7 +82,7 @@ async function theWindowHolds(guest: Page, host: Page) {
     "game 1's table moved under the window",
   ).toBeLessThan(8);
   expect(await told(host)).toBe(false);
-  // Bounded (P11 test sweep, habit 4): the window holds the table at most 4 s
+  // Bounded: the window holds the table at most 4 s
   // and then closes itself; on a slow runner the checks above can use that
   // up, and an unbounded click on a close button that has gone waits out the
   // test. Either way the sweep below must follow.
@@ -96,7 +96,7 @@ async function theWindowHolds(guest: Page, host: Page) {
       intervals: [30],
     })
     .toBeGreaterThan(0);
-  // Game 2's deal (0089): the "−7" rising off the libraries, then the seven in hand.
+  // Game 2's deal: the "−7" rising off the libraries, then the seven in hand.
   // (The mulligan window waits for the host, who is asked first.)
   await expect
     .poll(() => panel.locator('[data-fight="number"]', { hasText: "−7" }).count(), {

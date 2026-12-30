@@ -12,10 +12,10 @@
 // so PROXIC_E2E_CONTAINER is needed) and puts them back afterwards.
 
 import { test, expect, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import {
   deckRow,
+  myId,
   uploadPackage,
   noticeCard,
   section,
@@ -35,19 +35,9 @@ import {
   seatOf,
   sharedDeck,
 } from "./match-helpers";
+import { container, sql } from "./stack-database";
 
-const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
-
-/** psql in the stack's database container. */
-function sql(statement: string): string {
-  const db = container!.replace("arena-server", "postgres");
-  return execFileSync(
-    "docker",
-    ["exec", db, "sh", "-c", `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement}"`],
-    { encoding: "utf-8" },
-  ).trim();
-}
 
 /** The element that has the keyboard, described by what it shows. */
 const focused = (page: Page) =>
@@ -65,9 +55,7 @@ test("item 1: Account's 25 badges are one Tab stop; the arrow keys step through 
   page,
 }) => {
   await signIn(page);
-  const me = (
-    (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
-  ).user.userId;
+  const me = await myId(page);
   // 25 of the Hall's badges (not the Belt or Season Champion, which the
   // season's own facts carry).
   const keys = [

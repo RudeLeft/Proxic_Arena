@@ -98,8 +98,8 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
           (await page.locator(".gs-turn-value").first().allTextContents())[0] ?? ""
         ).trim();
 
-        // A card read on the pass it first shows can still be landing (P11
-        // test sweep, habit 3): its look is polled by id, a few seconds,
+        // A card read on the pass it first shows can still be landing:
+        // its look is polled by id, a few seconds,
         // before it is checked. Gone or tapped meanwhile counts as settled.
         const again = async (id: string) => (await creatures(page)).find((n) => n.id === id);
         for (const first of await creatures(page)) {
@@ -152,7 +152,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
         // Two turns later (its controller's next), the z's are gone.
         for (const [id, at] of sickOn) {
           if (at.page !== page || !turn || !at.turn || Number(turn) < Number(at.turn) + 2) continue;
-          // The z's fading out, waited for (habit 3).
+          // The z's fading out, waited for.
           await expect
             .poll(async () => (await creatures(page)).find((c) => c.id === id)?.zz ?? 0, {
               timeout: 5_000,

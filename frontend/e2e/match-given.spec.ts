@@ -177,7 +177,6 @@ test("the + corner, pointing lights the source, 7/5 in orange and its cleanup, w
       snap.state["battlefield"] = table(damage);
       snap.state["phase"] = phase;
       snap.state["activeSeat"] = you;
-      snap.state["priority"] = you;
       r.send(snap);
     };
     board(g, 2, "MAIN2");

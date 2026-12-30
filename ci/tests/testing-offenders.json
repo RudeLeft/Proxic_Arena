@@ -1,11 +1,6 @@
 {
  "T1copies": {
-  "deck-builder-saving.spec.ts": 2,
-  "deck-builder-page.spec.ts": 1,
-  "deck-builder-column.spec.ts": 1,
-  "deck-builder-stats.spec.ts": 1,
-  "deck-builder-decklists.spec.ts": 1,
-  "deck-builder-print.spec.ts": 3
+  "deck-builder-print.spec.ts": 1
  },
  "T1loops": [
   "match-ability-menu.spec.ts",
@@ -22,20 +17,16 @@
   "match-webp-pictures.spec.ts"
  ],
  "T2pauses": {
-  "auth.spec.ts": 3,
   "battlefield.spec.ts": 5,
   "bench-scenes.spec.ts": 8,
   "benchmark.spec.ts": 3,
-  "catalog.spec.ts": 4,
+  "catalog.spec.ts": 3,
   "chat-kept.spec.ts": 1,
   "deck-builder-page.spec.ts": 2,
   "game-screen-places.spec.ts": 4,
-  "frozen-tab.spec.ts": 1,
   "groups-driver.ts": 1,
-  "hidden-tab.spec.ts": 2,
-  "kept-data.spec.ts": 4,
   "lobby.spec.ts": 1,
-  "match-ability-menu.spec.ts": 3,
+  "match-ability-menu.spec.ts": 1,
   "match-act-button.spec.ts": 3,
   "match-always-choose.spec.ts": 1,
   "match-art-crop.spec.ts": 3,

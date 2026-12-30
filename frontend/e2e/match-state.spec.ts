@@ -154,7 +154,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
           .locator(
             '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
           )
-          .filter({ hasNotText: "tapped" });
+          .and(live.locator('[data-tapped="false"]'));
         const forests = await cardCount(lands.filter({ hasText: "Forest" }));
         const plains = await cardCount(lands.filter({ hasText: "Plains" }));
         const hubs = await cardCount(lands.filter({ hasText: "Aether Hub" }));

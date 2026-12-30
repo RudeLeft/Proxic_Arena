@@ -102,7 +102,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
         if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
         if (pick < 0 && live === host) {
           const mine = boardCards(host, "viewer").filter({ hasText: "Mountain" });
-          const untapped = await cardCount(mine.filter({ hasNotText: "tapped" }));
+          const untapped = await cardCount(mine.and(host.locator('[data-tapped="false"]')));
           const theirs = await cardCount(
             boardCards(host, "opponent").filter({ hasText: CREATURE }),
           );

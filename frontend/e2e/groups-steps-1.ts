@@ -55,9 +55,18 @@ import {
   PRIORITY,
   PRIORITY_KIND,
   realClick,
+  wordsOf,
 } from "./match-helpers";
 import { until } from "./waits";
-import { labelsOf, shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
+import {
+  ROUTINE,
+  shoot,
+  shownTurn,
+  tableCard,
+  type Ctx,
+  type Step,
+  type StepHandler,
+} from "./groups-driver";
 
 type Custom = Step & {
   what?: string;
@@ -73,7 +82,7 @@ const castFrom: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
   const page = ctx.pages[s.seat ?? 1];
   const options = await choices(page);
-  const labels = await labelsOf(options);
+  const labels = await wordsOf(options);
   const i = labels.findIndex((l) =>
     s.contains ? l.includes(s.contains) : l.startsWith(s.what ?? ""),
   );
@@ -147,18 +156,6 @@ async function steady(page: Page): Promise<string> {
   return last;
 }
 
-/** The kinds the driver's routine answers by itself (groups-driver.ts ROUTINE). */
-const ROUTINE_KINDS = new Set([
-  "mulliganKeepHand",
-  "chooseStartingPlayer",
-  "applyManaToCost",
-  "confirmPayment",
-  "chooseManaAbility",
-  "chooseSpellAbilityToPlay",
-  "declareAttackers",
-  "declareBlockers",
-]);
-
 /**
  * Answer the [kind] question open on [page]. A yes/no window (a bubble with a main button
  * and a Cancel, "Pay 7 life? You have 20.") by its own buttons: "first" or a part of its
@@ -183,7 +180,7 @@ async function pickAnswer(page: Page, kind: string, pick: string): Promise<boole
     return answer((takeYes ? yes : no).first());
   }
   const options = await choices(page);
-  const labels = await labelsOf(options);
+  const labels = await wordsOf(options);
   if (labels.length === 0) return false;
   if (pick === "none") return answer(passButton(page).first());
   const i =
@@ -198,7 +195,7 @@ async function pickAnswer(page: Page, kind: string, pick: string): Promise<boole
 const answerAny: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
   const page = ctx.pages[s.seat ?? 1];
-  const kind = (await steady(page)).split(",").find((k) => k !== "" && !ROUTINE_KINDS.has(k));
+  const kind = (await steady(page)).split(",").find((k) => k !== "" && !ROUTINE.has(k));
   // [what]: the answer's card already on the table means the question came and went before
   // the steps began (a Leyline's opening-hand question is asked as the game starts).
   if (!kind) return s.what !== undefined && (await tableCard(page, s.what).count()) > 0;
@@ -313,14 +310,7 @@ const turnOver: StepHandler = async (ctx: Ctx) => {
     );
     if ((await decline.count()) > 0) await answer(decline.first());
   }
-  // The rail's "Turn N": not any "[data-turn]", which a card leaving the
-  // table carries too, so it reads as a new turn at every ghost.
-  const now =
-    (await ctx.pages[1]
-      .locator(".gs-turn[data-turn]")
-      .first()
-      .getAttribute("data-turn")
-      .catch(() => null)) ?? "";
+  const now = await shownTurn(ctx.pages[1]);
   const key = "turn-over";
   if (ctx.mark[key] === undefined) {
     ctx.mark[key] = now;

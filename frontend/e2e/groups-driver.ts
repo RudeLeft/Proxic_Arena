@@ -31,7 +31,6 @@ import {
   choices,
   clearEverything,
   clickNow,
-  csrfOf,
   discardIfAsked,
   doing,
   gameRunning,
@@ -50,6 +49,7 @@ import {
   relay as socketRelay,
   settle,
 } from "./match-helpers";
+import { csrfOf } from "./helpers";
 import { motionOver, until } from "./waits";
 
 export type SeatRecipe = {
@@ -141,7 +141,7 @@ export type StepHandler = (ctx: Ctx, step: Step) => Promise<boolean | string>;
 export const SHOTS =
   process.env.PROXIC_GROUP_SHOTS ?? join(process.cwd(), "test-results", "gate-9-groups");
 /** Where the Lab's recorded boards are (the traces folder check-groups.py wrote). */
-export const MOMENTS = process.env.PROXIC_GROUP_MOMENTS ?? "";
+const MOMENTS = process.env.PROXIC_GROUP_MOMENTS ?? "";
 
 const RECIPES = join(process.cwd(), "..", "scripts", "card-groups", "recipes");
 export const ROUTINE = new Set([
@@ -156,7 +156,7 @@ export const ROUTINE = new Set([
   "chooseCardsToDiscardToMaximumHandSize",
 ]);
 /** A window the page draws with no data-kind ("weren't blocked", optional costs): never routine. */
-export const UNKINDED = "window";
+const UNKINDED = "window";
 /** Discarding to hand size: the act button, its group carrying the kind. */
 const DISCARDING = "chooseCardsToDiscardToMaximumHandSize";
 const TARGETS =
@@ -183,7 +183,7 @@ export async function loadSteps(batch: string): Promise<Record<string, StepHandl
  * {"custom": "answerButton", "label": "No"}: a yes/no question answered by its button's
  * word -- a confirm the routine would answer the first way, or a window only the real
  * client opens ("browser": true, the order of two triggers, a "Pay 2 life?" offer, which
- * the Lab's worker answers by itself). Made standard from Batch 3's own step; the Lab half
+ * the Lab's worker answers by itself). The Lab half
  * is scripts/lab/lab_groups.py's answer_button.
  */
 const answerButton: StepHandler = async (ctx, step) => {
@@ -290,7 +290,7 @@ export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
   return { host: seat(recipe.seat1), guest: seat(recipe.seat2) };
 }
 
-/** A card on the table (not in a hand, not on the stack: Batch 3), by name. */
+/** A card on the table (not in a hand, not on the stack), by name. */
 export const tableCard = (page: Page, name: string): Locator => tableCards(page, name).first();
 
 /** The page still: its pictures fetched and drawn, nothing moving. */
@@ -447,7 +447,7 @@ async function trayMore(page: Page): Promise<boolean> {
 }
 
 /**
- * Batches 1-2: the combat button was clicked before the page had counted the attackers
+ * The combat button was once clicked before the page had counted the attackers
  * ("No attacks" still on it), and the attack went through empty. It is clicked once it
  * says "Attack with one" / "Block with one" and is not waiting for a target.
  */
@@ -455,12 +455,6 @@ async function counted(combat: Locator, words: RegExp) {
   await expect(combat.first()).toHaveText(words, { timeout: 10_000 });
   await expect(combat.first()).toBeEnabled({ timeout: 10_000 });
 }
-
-/**
- * The words of each listed choice ([wordsOf]): a colour choice is a mana symbol with no
- * text, named by its hover note ("white"), as Specialize's colour is.
- */
-export const labelsOf = (options: Locator): Promise<string[]> => wordsOf(options);
 
 /** The step for this seat's page, if the page shows its moment; true when it was done. */
 async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
@@ -509,7 +503,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
       return answer(((await own.count()) > 0 ? own : passButton(page)).first());
     }
     const options = await choices(page);
-    const labels = await labelsOf(options);
+    const labels = await wordsOf(options);
     const i =
       step.answer === "first"
         ? 0
@@ -546,11 +540,6 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
 }
 
 /**
- * What nobody's step is about: no attack or block, discard to hand size (the first cards),
- * pay the first way and say yes to a payment's confirmation, the first answer to any other
- * question (as the Lab's DEFAULT gives a mandatory one), else pass.
- */
-/**
  * An optional cost (buyback, kicker, bargain) no step is about is not paid, as the
  * Lab's DEFAULT does: its window's "No" casts the spell without it. Paying the
  * first one instead can make the spell unaffordable (Capsize's buyback with three Islands).
@@ -567,6 +556,11 @@ async function declineOptionalCost(page: Page, kinded = false): Promise<boolean>
   return kinded && answer(passButton(page).first());
 }
 
+/**
+ * What nobody's step is about: no attack or block, discard to hand size (the first cards),
+ * pay the first way and say yes to a payment's confirmation, the first answer to any other
+ * question (as the Lab's DEFAULT gives a mandatory one), else pass.
+ */
 export async function routine(page: Page, mayPass = true): Promise<"answered" | "passed" | ""> {
   const panel = matchPanel(page);
   if ((await panel.locator("button.gs-act-combat").count()) > 0) {
@@ -597,7 +591,7 @@ export async function routine(page: Page, mayPass = true): Promise<"answered" | 
 }
 
 /**
- * Batches 1-2: after the last mana is paid or a trigger's target answered, the page still
+ * After the last mana is paid or a trigger's target answered, the page still
  * shows the Pass of a moment ago, and the next round passed it -- the spell or trigger not
  * yet on the stack, the seat's priority gone with it. A seat that has just answered is not
  * passed until its page has had [SETTLE_MS] to catch up.
@@ -610,7 +604,7 @@ const answered = (ctx: Ctx, seat: 1 | 2) => {
 };
 
 /**
- * Batches 1-2: a match that fails at startup (LAB_DEAL_REFUSED, GAME_START_FAILED) shows
+ * A match that fails at startup (LAB_DEAL_REFUSED, GAME_START_FAILED) shows
  * no pregame at all, and the test sat until the 15-minute kill. The host's current match
  * is read every few seconds: gone (a failed match is no longer current) for [goneMs], or
  * FAILED_*, and it is thrown at once, saying so ("startup:" -- not worth a retry).
@@ -639,8 +633,8 @@ async function failedAtStartup(host: Page, since: { gone: number | null }, goneM
     throw new Error("startup: no match is running (it failed at startup: see the server log)");
 }
 
-/** Batches 1-2: a call that flakes under load (clearEverything's JSON, rooms/current), again with backoff. */
-export async function withRetry<T>(what: string, fn: () => Promise<T>, tries = 4): Promise<T> {
+/** A call that flakes under load (clearEverything's JSON, rooms/current), again with backoff. */
+async function withRetry<T>(what: string, fn: () => Promise<T>, tries = 4): Promise<T> {
   let last: unknown = null;
   for (let n = 0; n < tries; n++) {
     try {
@@ -658,7 +652,7 @@ export async function withRetry<T>(what: string, fn: () => Promise<T>, tries = 4
 export const clearAll = (page: Page) => withRetry("clearEverything", () => clearEverything(page));
 
 /**
- * Batches 1-2: sharedDeck reuses the host's deck of the package's name, so a fixture that
+ * sharedDeck reuses the host's deck of the package's name, so a fixture that
  * changed was never imported again. The package's sha256 is kept per stack in
  * test-results/gate-9-decks/; when it differs (or on a run's first use, test-results being
  * cleared), the host's decks of that name are deleted first, and sharedDeck imports anew.
@@ -712,6 +706,17 @@ export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms
 }
 
 /**
+ * The turn [page]'s turn bar shows, "" when it shows none ("Before the game"). Read from the
+ * bar's own mark: the rolling number's text holds the old digits while it rolls, and a card
+ * leaving the table carries a [data-turn] too.
+ */
+export const shownTurn = async (page: Page): Promise<string> =>
+  (await page
+    .locator(".gs-turn[data-turn]")
+    .evaluateAll((bars) => bars[0]?.getAttribute("data-turn"))
+    .catch(() => null)) ?? "";
+
+/**
  * Play a live recipe: every step by real clicks, the routine answered plainly, the shots
  * taken at each "shoot". Fails (with the step it stopped at) when the deadline passes.
  */
@@ -728,14 +733,6 @@ export async function playLive(
   let seenStack = false;
   let passed = false;
   let turnAt: string | null = null;
-  // Batches 1-2: the rolling number's text holds the old digits while it rolls, and a
-  // [data-turn] elsewhere can be stale; the header's own data-turn is the turn now.
-  const turnOf = async () =>
-    (await pages[1]
-      .locator(".gs-turn[data-turn]")
-      .first()
-      .getAttribute("data-turn")
-      .catch(() => null)) ?? "";
   while (i < recipe.steps.length) {
     expect(
       Date.now() < deadline,
@@ -770,7 +767,7 @@ export async function playLive(
         continue;
       }
       if (step.pass === "turn") {
-        const now = await turnOf();
+        const now = await shownTurn(pages[1]);
         if (turnAt === null) turnAt = now;
         else if (now !== turnAt) {
           i += 1;
@@ -786,8 +783,8 @@ export async function playLive(
       if (typeof done === "string")
         throw new Error(`${recipe.group}: step ${i + 1} (${step.custom}) failed: ${done}`);
       if (done) {
-        // The numbers the batch's step does not read (Batch 3: hand count, life, power).
-        // (Not on Step: a batch's own step types its "check" its own way, Batch 3's Check.)
+        // The numbers the batch's step does not read (hand count, life, power).
+        // (Not on Step: a batch's own step types its "check" its own way, as groups-steps-3.ts does.)
         const checks = (step as { check?: LiveCheck[] }).check;
         if (checks) await liveChecks(pages, checks);
         i += 1;
@@ -798,7 +795,7 @@ export async function playLive(
     for (const seat of [1, 2] as const) {
       const page = pages[seat];
       // The trigger-order tray ("Which resolves first?") is neither a question nor has a
-      // Pass: it was never answered (Palace Jailer, Batches 1-2). It counts as asked, and the
+      // Pass: it was once never answered (Palace Jailer). It counts as asked, and the
       // routine's answerCardTray takes the suggested order.
       const asking =
         (await isAsked(page)) ||
@@ -811,7 +808,7 @@ export async function playLive(
         moved = true;
         break;
       }
-      // Gate 9 closure (MECH:Assimilate): "resolved" stops once the stack it saw is resolved.
+      // "resolved" stops once the stack it saw is resolved.
       // The page's stack card is still leaving while Forge has already given the active seat
       // priority again on an empty stack; passing that priority went on into combat and the
       // next turn, so "this turn" was over (Assimilate the Wounded then had no legal target and
@@ -866,7 +863,7 @@ export async function playLive(
 }
 
 /**
- * Batch 3 (EF-COMBAT-CHANGE): a step that acts right after its seat's attack (Reconnaissance
+ * A step that acts right after its seat's attack (Reconnaissance
  * on an attacker) is done in the declare-attackers step, where that seat gets priority once
  * the attackers are declared. The routine would pass that priority at once, before the
  * action's line is in "List choices"; so the seat is not passed for up to 10 s while it is
@@ -940,8 +937,8 @@ export function momentsOf(
  * page keeps what it knows of a card by its id, so a Lab card that shared an id with a
  * real one was drawn with the real card's picture (Blood Moon as Raise the Alarm).
  */
-export const LAB_ID_OFFSET = 900_000;
-export function labIds<T>(lab: T): T {
+const LAB_ID_OFFSET = 900_000;
+function labIds<T>(lab: T): T {
   return JSON.parse(
     JSON.stringify(lab).replace(
       /"card:(\d+)"/g,

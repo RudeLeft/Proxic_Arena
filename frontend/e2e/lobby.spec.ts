@@ -16,6 +16,8 @@
 
 import { test, expect, type Locator, type Page, type WebSocket } from "@playwright/test";
 import {
+  csrfOf,
+  myId,
   noticeCard,
   section,
   secondPassword,
@@ -25,6 +27,7 @@ import {
   testUser,
 } from "./helpers";
 import { chooseDeck, invitationCard, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
+import { ownDecks } from "./game-kit";
 import { BADGES } from "../src/hall/hallBadges";
 import { expectOneLine } from "./oneLine";
 
@@ -37,7 +40,7 @@ import { expectOneLine } from "./oneLine";
  * fixture.
  */
 async function leaveAnyRoom(page: Page) {
-  const csrf = (await page.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value;
+  const csrf = await csrfOf(page);
   if (!csrf) return;
   const current = (await (await page.request.get("/api/rooms/current")).json()) as {
     room: { roomId: string; hostUserId: string } | null;
@@ -200,7 +203,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     const message = (page: Page, text: string) =>
       chat(page).locator(".pa-chat-msg", { hasText: text });
 
-    // C3 -- an emoji from the panel goes into the line at the cursor.
+    // An emoji from the panel goes into the line at the cursor.
     await say(one, `gl hf ${stamp} `);
     await one.getByRole("button", { name: "Emoji", exact: true }).click();
     await chat(one).locator(".pa-emoji-panel").getByRole("button", { name: "🔥" }).click();
@@ -209,7 +212,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(message(two, line)).toBeVisible();
     await expect(chat(one).locator(".pa-emoji-panel")).toHaveCount(0);
 
-    // C1 and C2 -- the time beside the name; your own line is marked, theirs is not.
+    // The time beside the name; your own line is marked, theirs is not.
     const run = (page: Page) =>
       chat(page)
         .locator(".pa-chat-line")
@@ -218,7 +221,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(run(one)).toHaveClass(/pa-chat-mine/);
     await expect(run(two)).not.toHaveClass(/pa-chat-mine/);
 
-    // C4 -- pointing at the line brings up its toolbar, and its 😊
+    // Pointing at the line brings up its toolbar, and its 😊
     // the six; a reaction reaches both, and comes back off.
     await message(two, line).hover();
     await message(two, line).getByTitle("React", { exact: true }).click();
@@ -229,13 +232,13 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await laugh(two).click();
     await expect(laugh(one)).toHaveCount(0);
 
-    // C5 -- no lobby news in the chat: opening a room says nothing there.
+    // No lobby news in the chat: opening a room says nothing there.
     await openRoom(one, `C ${stamp}`);
     // The other player's room list has it, so any news would have come by now.
     await expect(two.getByText(`C ${stamp}`).first()).toBeVisible();
     await expect(chat(two)).not.toContainText(`C ${stamp}`);
 
-    // C7 -- a line that comes in while the tab is in the background is
+    // A line that comes in while the tab is in the background is
     // counted in the title, and sits under "New" when you come back.
     const background = (page: Page, hidden: boolean) =>
       page.evaluate((value) => {
@@ -479,7 +482,7 @@ test("leaving a room gives the lobby back without a refresh", async ({ browser }
 });
 
 /**
- * Owner 2026-10-22: Remove sits with the host's buttons and asks first --
+ * The owner's choice: Remove sits with the host's buttons and asks first --
  * a misclick would otherwise throw a friend out of the room.
  */
 test("removing a player asks first; keeping them changes nothing", async ({ browser }) => {
@@ -547,7 +550,6 @@ test("Open a room sits in the Open Rooms title row, on one line, and Enter opens
     const head = rooms.locator(":scope > .pa-panel-head");
     const button = head.getByRole("button", { name: "Open a Room" });
     const name = head.getByPlaceholder("Room name (optional)");
-    await expect(name).toHaveAttribute("placeholder", "Room name (optional)");
     await expect(name).toHaveAttribute("maxlength", "17");
     // One line, uncut, inside the panel -- and still so 20% wider (CI's Linux fonts).
     await expectOneLine(button);
@@ -557,7 +559,7 @@ test("Open a room sits in the Open Rooms title row, on one line, and Enter opens
     // which holds the other panel-head button (Open Hall of Champions).
     const around = section(page, "Around the Arena", true);
     await expect(around).toBeVisible();
-    const geometry = await page.evaluate(() => {
+    const { aroundRowHeight, ...geometry } = await page.evaluate(() => {
       const box = (el: Element | null) => el!.getBoundingClientRect();
       const region = document.querySelector("section.pa-other-rooms")!;
       const headEl = region.querySelector(":scope > .pa-panel-head")!;
@@ -593,8 +595,7 @@ test("Open a room sits in the Open Rooms title row, on one line, and Enter opens
       };
     });
     expect(geometry).toEqual({
-      rowHeight: geometry.aroundRowHeight,
-      aroundRowHeight: geometry.aroundRowHeight,
+      rowHeight: aroundRowHeight,
       inputHeight: 40,
       buttonHeight: 32,
       sameRow: true,
@@ -655,7 +656,7 @@ test("a signed-in player can find the lobby by clicking", async ({ browser }) =>
 test("an anonymous visitor is sent to sign in rather than shown a broken lobby", async ({
   browser,
 }) => {
-  // Carry-forward C4: every room endpoint requires a session.
+  // Every room endpoint requires a session.
   const context = await browser.newContext();
   const page = await context.newPage();
   try {
@@ -670,20 +671,18 @@ test("an anonymous visitor is sent to sign in rather than shown a broken lobby",
 test("every room is listed for everybody, with seats, no decks and no way in unasked", async ({
   browser,
 }) => {
+  // limit: importing a deck on a cold server reads the whole card list first
+  test.setTimeout(180_000);
   // The owner's choice: rooms are visible to every signed-in player, and a seat
   // still needs an invitation -- or the host's yes to a request. The room list
   // shows seats, never decks.
   await twoPlayers(browser, async (host, other) => {
+    // The host has a deck, and chooses it, so there is a name to leak.
+    const deck = (await ownDecks(host))[0]!;
+    await host.reload();
+    await openLobby(host);
     await openRoom(host, "Seen Not Entered");
-
-    // If the host has a deck, choose it, so there is a name to leak.
-    const mine = (
-      (await (await host.request.get("/api/decks")).json()) as {
-        mine: { displayName: string }[];
-      }
-    ).mine;
-    const deck = mine[0]?.displayName ?? null;
-    if (deck) await chooseDeck(host, deck);
+    await chooseDeck(host, deck);
 
     const card = roomCard(other, "Seen Not Entered");
     await expect(card).toBeVisible();
@@ -695,62 +694,105 @@ test("every room is listed for everybody, with seats, no decks and no way in una
     await expect(card.getByRole("button")).toHaveCount(1);
     await expect(card.getByRole("button", { name: "Ask to Join" })).toBeVisible();
     await expect(other.getByRole("button", { name: "Accept" })).toHaveCount(0);
-    if (deck) await expect(card).not.toContainText(deck);
+    await expect(card).not.toContainText(deck);
   });
 });
+
+type HallAnswer = {
+  season: { number: number; places: { place: number; userId: string; rating: number }[] };
+  board: { userId: string; badges: { key: string }[] }[];
+  badges: { key: string; holders: { userId: string; at: string }[] }[];
+  records: unknown[];
+  rivalries: unknown[];
+  latest: unknown[];
+  past: unknown[];
+};
+
+/** Serves [page] the server's own Hall with [change] made to it; what it was served last. */
+async function serveHall(page: Page, change: (hall: HallAnswer) => void) {
+  let served: HallAnswer | null = null;
+  await page.route("**/api/hall", async (route) => {
+    const response = await route.fetch();
+    const hall = (await response.json()) as HallAnswer;
+    change(hall);
+    served = hall;
+    await route.fulfill({ response, json: hall });
+  });
+  return () => {
+    expect(served, "the page asked for the Hall").not.toBeNull();
+    return served!;
+  };
+}
 
 test("the Hall of Champions has its own page, fits one screen, and the season leader's ring follows them", async ({
   page,
 }) => {
-  // Whatever games this database holds: the page shows the server's season by
-  // name, the lobby shows no trophies, the desktop page never scrolls, and the
-  // season leader's gold ring is on their picture in the Players list (or
-  // beside your chat line).
+  // The page shows the server's season by name, the lobby shows no trophies, the
+  // desktop page never scrolls, and the season leader's gold ring is on their
+  // picture in the Players list. The leader is made up (the other player, in the
+  // Hall and in the lobby's STANDINGS), so there is one whatever games were played.
+  let leader = "";
+  await page.routeWebSocket(/\/ws\/user/, (socket) => {
+    const server = socket.connectToServer();
+    server.onMessage((message) => {
+      const said = JSON.parse(String(message)) as { type: string };
+      if (leader === "" || said.type !== "STANDINGS") return socket.send(message);
+      socket.send(
+        JSON.stringify({ ...said, podium: [{ userId: leader, wins: 4, games: 6 }], last: null }),
+      );
+    });
+  });
   await signIn(page);
+  await leaveAnyRoom(page);
+  const accounts = (await (await page.request.get("/api/admin/accounts")).json()) as {
+    accounts: { userId: string; displayName: string }[];
+  };
+  leader = accounts.accounts.find((a) => a.displayName === secondUser)!.userId;
+  const hallNow = await serveHall(page, (served) => {
+    served.season.places = [{ place: 1, userId: leader, rating: 1100 }];
+  });
+  // Loaded again, so the lobby is told this leader from the start.
+  await page.goto("/play");
   await openLobby(page);
-  await expect(section(page, "This Season")).toHaveCount(0);
+  // The lobby's own parts, and no other (Voice Chat only where Discord is set up).
+  await expect
+    .poll(async () =>
+      (await page.locator(".pa-lobby .pa-panel-title").allTextContents())
+        .map((title) => title.trim())
+        .filter((title) => title !== "Voice Chat"),
+    )
+    .toEqual(["Players", "Open Rooms", "Games Being Played", "Around the Arena", "Chat"]);
+  await expect(players(page).locator(CHAMPION)).toHaveCount(1);
+  await expect(playerRow(page, secondUser).locator(CHAMPION)).toBeVisible();
 
   await page.getByRole("link", { name: "Hall of Champions", exact: true }).click();
   await expect(page).toHaveURL(/\/hall$/);
-  const hall = (await (await page.request.get("/api/hall")).json()) as {
-    season: { number: number; places: { place: number; userId: string }[] };
-  };
   // The places in the podium. The season's countdown
   // is the line under the podium (the title row has no sub-line now).
-  const band = page.getByRole("main");
+  const podium = page.locator(".pa-hp-places > li");
+  await expect(podium).toHaveCount(4);
+  await expect(podium.filter({ hasText: "First" })).toContainText(secondUser);
+  await expect(podium.filter({ hasText: "Nobody yet" })).toHaveCount(3);
   // The standings title names the season by its number.
   await expect(
-    page.getByRole("heading", { name: `Season ${hall.season.number} Standings` }),
+    page.getByRole("heading", { name: `Season ${hallNow().season.number} Standings` }),
   ).toBeVisible();
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
   await expect(section(page, "Leaderboard", true)).toBeVisible();
   await expect(page.locator(".pa-hp-belt-art")).toBeVisible();
   await page.screenshot({ path: "test-results/seen/hall-of-champions.png" });
-  // H6 — the window itself has no scroll bar: the page scrolls inside it.
+  // The window itself has no scroll bar: the page scrolls inside it.
   expect(
     await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight),
   ).toBe(true);
 
-  const leader = hall.season.places.find((p) => p.place === 1);
-  if (!leader) {
-    await expect(band).toContainText("Nobody yet");
-    return;
-  }
-  const me = (await (await page.request.get("/api/auth/me")).json()) as {
-    user: { userId: string; displayName: string };
-  };
+  // Leading yourself, the medal is beside your own chat line.
+  leader = await myId(page);
+  await page.goto("/play");
   await openLobby(page);
-  if (me.user.userId === leader.userId) {
-    await say(page, `crowned ${Date.now()}`);
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect(chat(page).locator(CHAMPION).first()).toBeVisible();
-    return;
-  }
-  // The Offline group is always open, so a leader who signed out
-  // a moment ago (another test's player) is still in the list.
-  await expect(players(page).locator(CHAMPION).first()).toBeVisible({
-    timeout: 20_000,
-  });
+  await say(page, `crowned ${Date.now()}`);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(chat(page).locator(CHAMPION).first()).toBeVisible();
 });
 
 test("the Hall: Belt hero, podium with First centred and tallest, one screen", async ({ page }) => {
@@ -854,14 +896,29 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen", a
 test("the Hall's badge wall: below the first screen, every medallion drawn in the page, filters and earn dates", async ({
   page,
 }) => {
-  // (browser) and (no picture requests from the
-  // medallions). Whatever games this database holds: the first screen is
-  // still the window (H6), the wall is under it and the page scrolls to it,
+  // Whatever games this database holds (one badge is given two holders, so there
+  // is always a face to point at): the first screen is
+  // still the window, the wall is under it and the page scrolls to it,
   // every badge is there, in the server's order of what the viewer has, and
   // the only pictures the Hall asks for are the faces and the pictures it
   // already had (trophies, Belt).
   await signIn(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
+  const me = await myId(page);
+  const HELD = "flawless";
+  const hallNow = await serveHall(page, (served) => {
+    const at = new Date().toISOString();
+    served.badges = [
+      ...served.badges.filter((b) => b.key !== HELD),
+      {
+        key: HELD,
+        holders: [
+          { userId: me, at },
+          { userId: "u-former", at },
+        ],
+      },
+    ];
+  });
   // The Lobby is left first: its faces, asked for late, would count as the Hall's.
   await page.goto("about:blank");
   const pictures: string[] = [];
@@ -879,18 +936,12 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   expect(first.wallTop).toBeGreaterThanOrEqual(1080 - 30);
   await wall.scrollIntoViewIfNeeded();
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length);
-  const hall = (await (await page.request.get("/api/hall")).json()) as {
-    badges: { key: string; holders: { userId: string }[] }[];
-  };
-  const me = (await (await page.request.get("/api/auth/me")).json()) as {
-    user: { userId: string };
-  };
-  const mine = hall.badges.filter((b) => b.holders.some((h) => h.userId === me.user.userId));
+  const mine = hallNow().badges.filter((b) => b.holders.some((h) => h.userId === me));
   // No count beside the wall's title; the filters below still count.
   await expect(wall.locator(".pa-panel-note")).toHaveCount(0);
   // Mine: exactly the badges the server says the viewer has; Still to earn: the others.
   await wall.getByRole("button", { name: "Mine" }).click();
-  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(mine.length || 0);
+  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(mine.length);
   await wall.getByRole("button", { name: "Still to Earn" }).click();
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length - mine.length);
   await expect(wall.locator(".pa-hp-medal-card:not(.pa-hp-locked)")).toHaveCount(0);
@@ -903,13 +954,11 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     .first()
     .locator(".pa-hp-face")
     .last();
-  if ((await face.count()) > 0) {
-    await face.hover();
-    await expect(face.locator(".pa-hp-face-tip")).toBeVisible();
-    await expect(face.locator(".pa-hp-face-tip")).toHaveText(
-      /(earned it on|since) [A-Z][a-z]{2} \d+(, \d{4})?$/i,
-    );
-  }
+  await face.hover();
+  await expect(face.locator(".pa-hp-face-tip")).toBeVisible();
+  await expect(face.locator(".pa-hp-face-tip")).toHaveText(
+    /(earned it on|since) [A-Z][a-z]{2} \d+(, \d{4})?$/i,
+  );
   // No picture comes from a medallion: they are <use> of the page's symbols.
   expect(await wall.locator(".pa-hp-medal img, .pa-hp-chip img").count()).toBe(0);
   // Every picture fetched is one the page shows outside a medallion (faces,
@@ -924,24 +973,35 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   await page.screenshot({ path: "test-results/seen/hall-badge-wall.png" });
 });
 
-test("the Hall, round two: four tier sections of 12, every badge on the leaderboard, the tabs as cards", async ({
+test("the Hall: four tier sections of 12, every badge on the leaderboard, the tabs as cards", async ({
   page,
 }) => {
-  // (browser), on whatever games this database holds.
+  // On whatever games this database holds, the viewer given a row with three
+  // badges, so there is always a badge on the leaderboard to point at.
   await signIn(page);
+  const me = await myId(page);
+  const hallNow = await serveHall(page, (served) => {
+    const row = {
+      userId: me,
+      rank: 1,
+      move: null,
+      rating: 1100,
+      change: 0,
+      wins: 9,
+      losses: 3,
+      draws: 0,
+      form: "WWLWL",
+      badges: BADGES.slice(0, 3).map((b) => ({ key: b.key })),
+      deck: null,
+    };
+    served.board = [row, ...served.board.filter((r) => r.userId !== me)];
+  });
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/hall");
-  const hall = (await (await page.request.get("/api/hall")).json()) as {
-    board: { userId: string; badges: { key: string }[] }[];
-    allTime: { userId: string; badges: { key: string }[] }[];
-    records: unknown[];
-    rivalries: unknown[];
-    latest: unknown[];
-    past: unknown[];
-  };
-  // C: Legendary, Epic, Rare, Common; 12 each, each card's ring its section's.
+  // Legendary, Epic, Rare, Common; 12 each, each card's ring its section's.
   const wall = section(page, "Badges", true);
   await wall.locator(".pa-hp-medal-card").first().waitFor();
+  const hall = hallNow();
   const sections = wall.locator(".pa-hp-tier-sec");
   await expect(sections).toHaveCount(4);
   for (const [i, tier] of ["legendary", "epic", "rare", "common"].entries()) {
@@ -972,18 +1032,15 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
   );
   expect(overflow).toBe(0);
   await expect(wall.getByText(/^\+\d+$/)).toHaveCount(0);
-  // D: each ranked row shows every badge the server gives it, and no "+N".
+  // Each ranked row shows every badge the server gives it, and no "+N".
   const shownChips = await page.locator('[data-testid="row-badges"] .pa-hp-chip').count();
   expect(shownChips).toBe(hall.board.reduce((n, r) => n + r.badges.length, 0));
   const chip = page.locator('[data-testid="row-badges"] .pa-hp-chip').first();
-  if ((await chip.count()) > 0) {
-    await chip.focus();
-    await expect(chip.locator(".pa-hp-chip-tip")).toBeVisible();
-  }
-  // E: every record a card in the panel, which scrolls; no "Show all".
+  await chip.focus();
+  await expect(chip.locator(".pa-hp-chip-tip")).toBeVisible();
+  // Every record a card in the panel, which scrolls.
   const body = page.getByTestId("hall-tab-body");
   await expect(body.locator(".pa-hp-rec-card")).toHaveCount(hall.records.length);
-  await expect(page.getByRole("button", { name: /Show all/i })).toHaveCount(0);
   const scroll = await body.evaluate((el) => getComputedStyle(el).overflowY);
   expect(scroll).toBe("auto");
   const tabs = page.locator(".pa-hp-tabs");
@@ -1005,9 +1062,7 @@ test("the leaderboard the whole width, five rows showing; the Records box below 
   // spec has something to show whatever games were played.
   await signIn(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
-  const me = (
-    (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
-  ).user.userId;
+  const me = await myId(page);
   const WHOLE = "Basic_Mono_Red_65_Card_Deck";
   const LONG = "An_Extremely_Long_Deck_Name_That_Goes_On_And_On_And_On_Forever";
   let season = 0;
@@ -1062,7 +1117,7 @@ test("the leaderboard the whole width, five rows showing; the Records box below 
   expect(order.board.width).toBeGreaterThanOrEqual(1800);
   expect(Math.abs(order.side.width - order.board.width)).toBeLessThanOrEqual(1);
 
-  // (4) Five rows showing, the rest a scroll away; the header stays put.
+  // Five rows showing, the rest a scroll away; the header stays put.
   const rows = await list.evaluate(async (wrap) => {
     const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
     const top = wrap.getBoundingClientRect().top;
@@ -1078,17 +1133,17 @@ test("the leaderboard the whole width, five rows showing; the Records box below 
     await frame();
     const head = wrap.querySelector("thead th")!.getBoundingClientRect().top;
     wrap.scrollTop = 0;
-    return { ...seen, headMoved: Math.abs(head - top), scrolled: wrap.scrollHeight };
+    return { ...seen, headMoved: Math.abs(head - top) };
   });
   expect(Math.abs(rows.height - rows.fifthFoot), JSON.stringify(rows)).toBeLessThanOrEqual(2);
   expect(rows.sixthTop).toBeGreaterThanOrEqual(rows.height - 13);
   expect(rows.scrolls).toBe(true);
   expect(rows.headMoved).toBeLessThanOrEqual(1);
 
-  // (5) The columns size to their content: every deck name whole but the very
+  // The columns size to their content: every deck name whole but the very
   // long one, which ends in "..."; the table never wider than its box, even
   // with 12-letter names and the row with every badge.
-  const fit = await list.evaluate(async (wrap, long) => {
+  const fit = await list.evaluate(async (wrap) => {
     const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
     for (const b of wrap.querySelectorAll<HTMLElement>(".pa-hp-player b")) {
       b.textContent = "MightyWombat";
@@ -1103,14 +1158,13 @@ test("the leaderboard the whole width, five rows showing; the Records box below 
       table: wrap.querySelector("table")!.getBoundingClientRect().width,
       room: wrap.clientWidth,
       across: wrap.scrollWidth <= wrap.clientWidth,
-      long,
     };
-  }, LONG);
+  });
   expect(fit.cut).toEqual([LONG]);
   expect(fit.playerCut).toBe(0);
   expect(fit.across, `table ${fit.table} in ${fit.room}`).toBe(true);
 
-  // (2) The Records box: a fixed height, six narrow cards to a row, the rest
+  // The Records box: a fixed height, six narrow cards to a row, the rest
   // scrolling inside it.
   const side = page.locator(".pa-hp-side");
   await side.scrollIntoViewIfNeeded();
@@ -1133,7 +1187,7 @@ test("the leaderboard the whole width, five rows showing; the Records box below 
   expect(box.width).toBeLessThanOrEqual(320);
   expect(box.scrolls).toBe(true);
 
-  // (3) Your rival: one compact pill, centred in the box with its label.
+  // Your rival: one compact pill, centred in the box with its label.
   const rival = await side.evaluate((el) => {
     const strip = el.querySelector(".pa-hp-rival")!.getBoundingClientRect();
     const label = el.querySelector(".pa-hp-rival-label")!.getBoundingClientRect();
@@ -1166,8 +1220,7 @@ test("a 12-letter name and its away line fit the players column, which grows wit
   // room at 1920) still end in "...", as before.
   const longName = "MightyWombat";
   await twoPlayers(browser, async (host, guest) => {
-    const csrf =
-      (await guest.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value ?? "";
+    const csrf = await csrfOf(guest);
     const me = (await (await guest.request.get("/api/auth/me")).json()) as {
       user: { displayName: string };
     };
@@ -1190,7 +1243,7 @@ test("a 12-letter name and its away line fit the players column, which grows wit
       ] as const) {
         await host.setViewportSize({ width, height });
         const at = `${width}x${height}`;
-        // TEST-007: the column really is the size this screen should give.
+        // The column really is the size this screen should give.
         const box = await players(host).boundingBox();
         expect(Math.abs(box!.width - column), `${at} column ${box!.width}`).toBeLessThanOrEqual(2);
         seen[at] = Math.round(box!.width);

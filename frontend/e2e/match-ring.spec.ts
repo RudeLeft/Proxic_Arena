@@ -130,7 +130,7 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         const mine = panel.locator(
           '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
         );
-        const untapped = mine.filter({ hasNotText: "tapped" });
+        const untapped = mine.and(live.locator('[data-tapped="false"]'));
         const swamps = await cardCount(untapped.filter({ hasText: "Swamp" }));
         const plains = await cardCount(untapped.filter({ hasText: "Plains" }));
         const swampsOut = await cardCount(mine.filter({ hasText: "Swamp" }));

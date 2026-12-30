@@ -8,7 +8,15 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import {
+  myId,
+  noticeCard,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+} from "./helpers";
 import {
   chatButton,
   clearEverything,
@@ -45,9 +53,7 @@ interface HallNow {
 
 /** The Hall as [page]'s player reads it, and their wins this season. */
 async function hallOf(page: Page): Promise<{ hall: HallNow; wins: number }> {
-  const me = (
-    (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
-  ).user.userId;
+  const me = await myId(page);
   const hall = (await (await page.request.get("/api/hall")).json()) as HallNow;
   const line = [...hall.board, ...hall.qualifying].find((r) => r.userId === me);
   return { hall, wins: line?.wins ?? 0 };

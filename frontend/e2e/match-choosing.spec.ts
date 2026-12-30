@@ -92,7 +92,6 @@ test("the gold gem, one click for one pick, Done for several, take-back; the oth
       snap.state["battlefield"] = table;
       snap.state["phase"] = "MAIN1";
       snap.state["activeSeat"] = g.seat;
-      snap.state["priority"] = g.seat;
       r.send(snap);
     };
     board(g);

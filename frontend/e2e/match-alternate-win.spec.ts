@@ -13,12 +13,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { deckZip, untapped } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import { container, sql } from "./stack-database";
 import {
   answer,
   askedWords,
-  cardCount,
   choices,
   clearEverything,
   gameResult,
@@ -31,7 +31,7 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-const maniacPackage = join(process.cwd(), "..", "Test Deck", "maniac-deck.zip");
+const maniacPackage = deckZip("maniac-deck.zip");
 const MANIAC = "Laboratory Maniac";
 
 // What each spell costs in Islands, so nothing unaffordable is
@@ -51,22 +51,28 @@ const MILLS: [RegExp, number][] = [
  * null without it; the server test `a finished match stops its worker
  * and leaves nothing behind` holds the rows to the same rule in CI.
  */
-const container = process.env.PROXIC_E2E_CONTAINER;
 function deckStorage(): string | null {
   if (!container) return null;
-  const sh = (name: string, script: string) =>
-    execFileSync("docker", ["exec", name, "sh", "-c", script], { encoding: "utf-8" }).trim();
-  const rows = sh(
-    container.replace("arena-server", "postgres"),
-    'psql -U "$POSTGRES_USER" -d proxic -Atc "SELECT md5(string_agg(t, \'|\' ORDER BY t)) FROM (' +
+  const rows = sql(
+    "SELECT md5(string_agg(t, '|' ORDER BY t)) FROM (" +
       "SELECT 'd'||row(d.*)::text t FROM imported_deck d UNION ALL " +
       "SELECT 'e'||row(e.*)::text FROM deck_entry e UNION ALL " +
       "SELECT 's'||row(s.*)::text FROM deck_share s UNION ALL " +
       // Not the picture clean-up's own mark (unused_since): it is set again ten minutes after
       // every server start, whatever game is on.
-      "SELECT 'a'||row(a.content_sha256, a.byte_size, a.created_at)::text FROM art_asset a) x\"",
+      "SELECT 'a'||row(a.content_sha256, a.byte_size, a.created_at)::text FROM art_asset a) x",
   );
-  const art = sh(container, "cd /data/art && find . -type f | sort | xargs sha256sum | sha256sum");
+  const art = execFileSync(
+    "docker",
+    [
+      "exec",
+      container,
+      "sh",
+      "-c",
+      "cd /data/art && find . -type f | sort | xargs sha256sum | sha256sum",
+    ],
+    { encoding: "utf-8" },
+  ).trim();
   return `${rows} ${art}`;
 }
 
@@ -130,20 +136,18 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
           '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
         );
         const maniacOut = (await mine.filter({ hasText: MANIAC }).count()) > 0;
-        // Basic lands pile: count the cards, not the piles.
-        const untapped = await cardCount(
-          mine.filter({ hasText: "Island" }).filter({ hasNotText: "tapped" }),
-        );
+        // Basic lands pile: the cards are counted, not the piles.
+        const islands = await untapped(live, "viewer", /Island/);
         // Every mill targets the host itself.
         pick = find(new RegExp(`^${testUser}`));
         if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
         if (pick < 0 && maniacOut) {
           for (const [cast, cost] of MILLS) {
-            if (pick < 0 && untapped >= cost) pick = find(cast);
+            if (pick < 0 && islands >= cost) pick = find(cast);
           }
         }
         if (pick < 0) pick = find(/Play land/i);
-        if (pick < 0 && !maniacOut && untapped >= 3) pick = find(/^Laboratory Maniac · \{2\}\{U\}/);
+        if (pick < 0 && !maniacOut && islands >= 3) pick = find(/^Laboratory Maniac · \{2\}\{U\}/);
       } else {
         // The guest plays lands and nothing else.
         pick = find(/Play land/i);
@@ -162,7 +166,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
 
     // The result, as each player sees it: Forge's winner, and Forge's
     // reason ("won because of Laboratory Maniac").
-    const why = "won because of Laboratory Maniac.";
+    const why = "won because of Laboratory Maniac";
     // What the page said, so a failure names how the game DID end.
     const said = async () =>
       (await matchPanel(host).locator(".gs-seat, .gs-over").allTextContents())
@@ -179,7 +183,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       /^You won because of Laboratory Maniac\. Turn \d+\.$/, // Whole sentences
     );
     await expect(gameResult(guest)).toHaveText(`${testUser} Won`, { timeout: 30_000 });
-    await expect(guest.locator(".gs-over .gs-over-why")).toContainText(why.slice(0, -1));
+    await expect(guest.locator(".gs-over .gs-over-why")).toContainText(why);
     // Life never moved, so it could not have decided anything; the
     // host's library is empty, which is the Maniac's condition.
     for (const page of [host, guest]) {

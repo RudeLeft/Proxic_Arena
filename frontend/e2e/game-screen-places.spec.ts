@@ -3,17 +3,19 @@
 // TEST-011): the boards are said to the page as the worker says them (the
 // harness of match-ordering.spec.ts), and what the page draws is measured.
 //
-//  - item 24: two of four lands tap: the untapped ones keep their places, the
+//  - two of four lands tap: the untapped ones keep their places, the
 //    tapped ones stand at the row's left;
-//  - item 1: Tab walks the table's cards in screen order;
-//  - item 6: Reanimate aiming at a card in a graveyard: it stands by the spell
+//  - Tab walks the table's cards in screen order;
+//  - Reanimate aiming at a card in a graveyard: it stands by the spell
 //    at a table card's size, saying whose graveyard;
-//  - item 15: at 1280x720 at 150%, the first hand card clear of Chat & Log.
-// Pictures go to PROXIC_SHOTS (local/notes/phase-12/shots-0258 for the report).
+//  - an attacker that can be clicked keeps its orange ring;
+//  - at 1280x720 at 150%, the first hand card clear of Chat & Log.
+// Pictures go to PROXIC_SHOTS, else to test-results/seen/0258.
 
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { ciFixture } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
 
@@ -36,7 +38,7 @@ async function game(browser: Browser, size: { width: number; height: number }, s
   await clearEverything(guest);
   const h = await relay(host);
   const g = await relay(guest);
-  const deck = await sharedDeck(host, guest, join(process.cwd(), "..", "Test Deck", "ci-deck.zip"));
+  const deck = await sharedDeck(host, guest, ciFixture);
   // luck: the boards are faked over the socket; any basics in hand will do
   await startAMatch(host, guest, deck);
   await expect
@@ -50,7 +52,6 @@ async function game(browser: Browser, size: { width: number; height: number }, s
     snap.state["stateRevision"] = ++revision;
     snap.state["phase"] = "MAIN1";
     snap.state["activeSeat"] = g.seat;
-    snap.state["priority"] = g.seat;
     Object.assign(snap.state, over);
     g.send(snap);
   };
@@ -104,7 +105,7 @@ test("lands on a tap, the Tab order and graveyard targets, at 1920x1080", async 
     ];
     const theirs = [creature("card:980", h.seat, "Craw Wurm")];
 
-    // Item 24: two of four lands tap.
+    // Two of four lands tap.
     say({ battlefield: [...lands([]), ...bears, ...theirs] });
     await expect(guest.locator('button.bf-card[data-object-id="card:963"]')).toBeVisible(QUICK);
     await guest.waitForTimeout(1_200);
@@ -121,7 +122,7 @@ test("lands on a tap, the Tab order and graveyard targets, at 1920x1080", async 
       expect.soft(after[i]!.x, `${names[i]} tapped, at the left`).toBeLessThan(leftmost);
     await guest.screenshot({ path: join(SHOTS, "24-two-of-four-tapped-1920.png") });
 
-    // Item 1: Tab walks the cards as they stand: top row (theirs) first, then left to right.
+    // Tab walks the cards as they stand: top row (theirs) first, then left to right.
     await guest.locator('button.bf-card[data-object-id="card:980"]').focus();
     const order: string[] = [];
     for (let i = 0; i < 7; i++) {
@@ -144,7 +145,7 @@ test("lands on a tap, the Tab order and graveyard targets, at 1920x1080", async 
     }
     expect.soft(seen.length, "every card reached").toBe(7);
 
-    // Item 6: Reanimate aiming at a card in the guest's graveyard.
+    // Reanimate aiming at a card in the guest's graveyard.
     const dead = { ...creature("card:990", me, "Llanowar Elves"), power: 1, toughness: 1 };
     say({
       battlefield: [...lands([2, 3]), ...bears, ...theirs],
@@ -174,7 +175,7 @@ test("lands on a tap, the Tab order and graveyard targets, at 1920x1080", async 
       expect.soft(meets(peekBox, (await boxOf(guest, id))!), `over ${id}`).toBe(false);
     await guest.screenshot({ path: join(SHOTS, "06-graveyard-target-with-spell-1920.png") });
 
-    // Item 14: an attacker you can click keeps its orange ring under the gold breath.
+    // An attacker you can click keeps its orange ring under the gold breath.
     say({
       battlefield: [
         ...lands([2, 3]),
