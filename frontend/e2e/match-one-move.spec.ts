@@ -261,7 +261,7 @@ test("whose vote it is, and how many extra", async ({ browser }) => {
     await clickOn(host, lit(host, /^Plea for Power/));
     await onTo(pages, asked(host, /How many extra votes/i));
     await expect(win(host)).toContainText(
-      "Your two Ballot Brokers let you vote up to two additional times.",
+      "Your 2 Ballot Brokers let you vote up to 2 additional times.",
     );
     await snap(host, "s7-two-brokers");
     await press(host, "Vote Twice More");

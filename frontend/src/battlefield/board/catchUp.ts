@@ -13,7 +13,7 @@
 //    drawn in turn, from where the table stopped, each held max(its moment,
 //    MOMENT_FLOOR_MS) / CATCH_UP_RATE, every animation meanwhile at
 //    CATCH_UP_RATE (the screen quickens them). The act button shows
-//    "Catching up… / Tap to skip" with a gold bar; a click anywhere
+//    "Catching up… / Click to Skip" with a gold bar; a click anywhere
 //    skips to now (the Board already hurries what is moving on a click).
 //  - Past the limit (more than CATCH_UP_LIMIT_BOARDS updates, or a replay
 //    estimated or running over CATCH_UP_LIMIT_MS), with motion turned down,

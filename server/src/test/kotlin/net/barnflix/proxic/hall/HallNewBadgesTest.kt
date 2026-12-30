@@ -172,7 +172,7 @@ class HallNewBadgesTest {
     }
 
     @Test
-    fun `Hat-trick -- three wins in one day, the server's zone`() {
+    fun `Hat-Trick -- three wins in one day, the server's zone`() {
         val day = Instant.parse("2026-11-10T08:00:00Z")
         val sameDay = listOf(0L, 5L, 10L).map { game(at = day.plusSeconds(it * HOUR)) }
         val acrossMidnight = listOf(0L, 5L, 17L).map { game(at = day.plusSeconds(it * HOUR)) }

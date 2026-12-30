@@ -81,9 +81,9 @@ class CostAsOneMoveTest {
     @Test
     void extraVotesNameWhatGivesThem() {
         assertEquals("Ballot Broker lets you vote an additional time.", VoteWords.extra(from("Ballot Broker", 1), 1));
-        assertEquals("Your two Ballot Brokers let you vote up to two additional times.",
+        assertEquals("Your 2 Ballot Brokers let you vote up to 2 additional times.",
                 VoteWords.extra(from("Ballot Broker", 2), 2));
-        assertEquals("Ballot Broker and The Valeyard let you vote up to two additional times.",
+        assertEquals("Ballot Broker and The Valeyard let you vote up to 2 additional times.",
                 VoteWords.extra(from("Ballot Broker", 1, "The Valeyard", 1), 2));
         assertEquals("You may vote an additional time.", VoteWords.extra(Map.of(), 1));
     }

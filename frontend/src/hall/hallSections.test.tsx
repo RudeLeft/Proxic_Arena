@@ -160,7 +160,7 @@ const CANVAS: readonly (readonly [string, string, string, string])[] = [
   ["peacemaker", "Peacemaker", "Drew a game. It's rarer than you think.", "rare"],
   ["venomous", "Venomous", "Won with poison counters.", "rare"],
   ["domain", "Domain", "Had all 5 basic land types on the battlefield at once.", "rare"],
-  ["hat-trick", "Hat-trick", "Won 3 games in one day.", "rare"],
+  ["hat-trick", "Hat-Trick", "Won 3 games in one day.", "rare"],
   ["old-rivals", "Old Rivals", "Played 25 games against the same player.", "rare"],
   ["blackjack", "Blackjack", "Dealt exactly 21 damage in a game.", "rare"],
   ["first-blood", "First Blood", "Won a first game.", "common"],

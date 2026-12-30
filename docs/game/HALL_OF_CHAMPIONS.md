@@ -116,7 +116,7 @@ Epic, silver for Rare, bronze for Common, and the tier is also written in words 
 | Peacemaker | drew a game |
 | Venomous | won with poison counters |
 | Domain | all 5 basic land types on the battlefield at once |
-| Hat-trick | 3 wins in one day |
+| Hat-Trick | 3 wins in one day |
 | Old Rivals | 25 games against the same player |
 | Blackjack | exactly 21 damage dealt in a game |
 

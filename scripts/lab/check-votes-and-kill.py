@@ -97,13 +97,13 @@ game("one-extra", plea("Ballot Broker"), FOREST,
       hand(1, 6), turn(2), wc.active(1)])
 game("one-extra-no", plea("Ballot Broker"), FOREST,
      [CAST, ("ask", 1, MAYBE, "No", once(BROKER)), vote(1, "Time"), vote(2, "Knowledge"), DONE, hand(1, 9)])
-TWO = "Your two Ballot Brokers let you vote up to two additional times."
+TWO = "Your 2 Ballot Brokers let you vote up to 2 additional times."
 for n in (0, 1, 2):
     game(f"two-extra-{n}", plea("Ballot Broker", "Ballot Broker"), FOREST,
          [CAST, ("ask", 1, NUMBER, str(n), times(TWO, "0", "1", "2")), *[vote(1, "Knowledge")] * (n + 1), vote(2, "Time"),
           DONE, hand(1, 9)])
 game("mixed-extra", plea("Ballot Broker", "Ballot Broker", "The Valeyard"), FOREST,
-     [CAST, ("ask", 1, NUMBER, "3", times("Your two Ballot Brokers and The Valeyard let you vote up to three additional times.",
+     [CAST, ("ask", 1, NUMBER, "3", times("Your 2 Ballot Brokers and The Valeyard let you vote up to 3 additional times.",
                                           "0", "1", "2", "3")),
       *[vote(1, "Time")] * 4, vote(2, "Knowledge"), DONE, hand(1, 6)])
 # Alice chooses Bob's vote and his extra one; whether he takes it stays his.

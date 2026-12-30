@@ -374,7 +374,7 @@ password into the tab again.
 ## Your time zone (optional, but choose it before the first game)
 
 `TZ` decides whose midnight the server uses. It sets when a Hall of
-Champions season ends, which day a game counts for (Hat-trick, Iron Man,
+Champions season ends, which day a game counts for (Hat-Trick, Iron Man,
 Night Owl), and where a day starts when Admin deletes the games before a
 date. Without it the server uses UTC, so a season ends in the late
 afternoon or evening in America. To set it, add it to the compose file's

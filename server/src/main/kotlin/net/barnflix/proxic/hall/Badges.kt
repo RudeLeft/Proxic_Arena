@@ -72,7 +72,7 @@ enum class BadgeKind(
     CLEAN_SWEEP("clean-sweep", "Clean Sweep", Tier.LEGENDARY),
     INFINITE("infinite", "Infinite", Tier.LEGENDARY),
     BY_A_THREAD("by-a-thread", "By a Thread", Tier.EPIC),
-    HAT_TRICK("hat-trick", "Hat-trick", Tier.RARE),
+    HAT_TRICK("hat-trick", "Hat-Trick", Tier.RARE),
     OLD_RIVALS("old-rivals", "Old Rivals", Tier.RARE),
     BLACKJACK("blackjack", "Blackjack", Tier.RARE),
     MONO_MAGE("mono-mage", "Mono Mage", Tier.COMMON),

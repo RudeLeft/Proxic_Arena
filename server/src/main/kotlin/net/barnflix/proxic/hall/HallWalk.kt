@@ -213,7 +213,7 @@ class PlayerCounts(
     /** Each player's most played-out games with one opponent (Old Rivals' progress). */
     val mostWithOne: Map<UUID, Int> get() = rivals.most
 
-    /** (Hat-trick) the day of the last played-out win, and wins that day. */
+    /** (Hat-Trick) the day of the last played-out win, and wins that day. */
     private val winDay = HashMap<UUID, Pair<java.time.LocalDate, Int>>()
 
     /** (Grand Slam) the colours of the one-colour decks each player has won with. */
@@ -304,7 +304,7 @@ class PlayerCounts(
         decks[winner.deck.key] = withDeck
         if (withDeck == LOYAL) ledger.earn(who, BadgeKind.LOYAL, at)
         if (decks.size == Highlights.DECK_MASTER && withDeck == 1) ledger.earn(who, BadgeKind.DECK_MASTER, at)
-        // Hat-trick: three wins in one day (the seasons' zone).
+        // Hat-Trick: three wins in one day (the seasons' zone).
         val date = at.atZone(zone).toLocalDate()
         val wins = winDay[who]?.takeIf { it.first == date }?.second?.plus(1) ?: 1
         winDay[who] = date to wins

@@ -13,7 +13,7 @@
 //  1. A short stall (3 s): the boards arrive late, in a burst; the guest's
 //     table replays them at 3x from where it stopped, "Catching up… / Tap to
 //     skip" in the act button, then is live on the server's newest board.
-//  2. Tap to skip (TEST-012, a real click): another stall; while the replay
+//  2. Click to skip (TEST-012, a real click): another stall; while the replay
 //     plays, the act button is clicked: the sign goes at once, the table is
 //     at the newest board.
 //  3. A long stall (18 s): 5 s of silence shows "Reconnecting to the game…"
@@ -210,7 +210,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
       .toBeGreaterThan(0);
     const first = (await seenOn(guest)).signs[0]!;
     expect(first.text).toContain("Catching up…");
-    expect(first.text).toContain("Tap to Skip");
+    expect(first.text).toContain("Click to Skip");
     await expect
       .poll(async () => (await seenOn(guest)).signs[0]!.off !== null, { timeout: 10_000 })
       .toBe(true);
@@ -225,7 +225,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
     expect.soft((await seenOn(guest)).windows, "no window under the limit").toHaveLength(0);
     await exact("after the replay", guest, links, link().url);
 
-    // 2. Tap to skip, a real click on the act button during the replay. A
+    // 2. Click to skip, a real click on the act button during the replay. A
     // replay of a few boards lasts about half a second, less than a locator's
     // click may take on a busy machine: the mouse waits at the sign's place (the
     // act button's, which never moves) and presses as the sign shows. A round

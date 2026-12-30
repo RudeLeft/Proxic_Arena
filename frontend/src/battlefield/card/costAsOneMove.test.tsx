@@ -96,7 +96,7 @@ describe("whose vote it is (S7 A)", () => {
   });
 
   it("two or more extra votes: the counter says why and the button says what", () => {
-    const says = "Your two Ballot Brokers let you vote up to two additional times.";
+    const says = "Your 2 Ballot Brokers let you vote up to 2 additional times.";
     const d = ask({
       kind: "chooseNumber",
       prompt: "How many extra votes?",

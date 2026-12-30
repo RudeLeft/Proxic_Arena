@@ -287,7 +287,7 @@ export const BADGES: readonly BadgeInfo[] = [
   },
   {
     key: "hat-trick",
-    name: "Hat-trick",
+    name: "Hat-Trick",
     how: "Won 3 games in one day.",
     tier: "rare",
     symbol: "hat",

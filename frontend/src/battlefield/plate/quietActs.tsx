@@ -12,7 +12,7 @@ import { Coin } from "./plateIcons";
 
 /**
  * The owner's choice: the act button while the table
- * catches up: "Catching up… / Tap to skip", a fast-forward sign with a gold
+ * catches up: "Catching up… / Click to Skip", a fast-forward sign with a gold
  * ring turning round it, a thin gold bar filling. The button itself skips, as a click on the table does.
  */
 export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void }) {
@@ -22,7 +22,7 @@ export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () 
       className="gs-waiting gs-catchup"
       data-catching-up="true"
       onClick={onSkip}
-      {...noteAttrs("Catching up…", "The table is playing what it missed; this skips to now.")}
+      {...noteAttrs("Catching up…", "The battlefield is playing what you missed. This skips to now.")}
     >
       <span className="gs-coin">
         <CoinPicture name="fastforward" />
@@ -32,7 +32,7 @@ export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () 
       </span>
       <span className="gs-act-text">
         <span className="gs-waiting-name">Catching up…</span>
-        <span className="gs-waiting-sub">Tap to Skip</span>
+        <span className="gs-waiting-sub">Click to Skip</span>
       </span>
       <span className="gs-catchup-bar">
         <i style={{ width: `${Math.round(progress * 100)}%` }} />

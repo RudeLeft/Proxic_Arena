@@ -253,7 +253,7 @@ describe("the leaderboard's medallions", () => {
     const shown = rowBadges([
       { key: "first-blood", label: "First Blood" },
       { key: "belt", label: "Belt Holder" },
-      { key: "hat-trick", label: "Hat-trick" },
+      { key: "hat-trick", label: "Hat-Trick" },
       { key: "nemesis", label: "Nemesis" },
       { key: "night-owl", label: "Night Owl" },
     ]);

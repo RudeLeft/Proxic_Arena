@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 191; Canvas 107 (`docs/decisions/CANVAS_INDEX.md`); spec 0310.
+**Next free numbers:** Decision 192; Canvas 108 (`docs/decisions/CANVAS_INDEX.md`); spec 0310.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1010,3 +1010,15 @@ that it will need to be installed and configured." Built under spec 0309.
 - **Windows, port 8765 in use:** the install file takes the next free port by itself and keeps it for updates.
 - **An administrator's change of an email address** still takes effect at once, with no confirmation email. The owner was reminded of it
   before accepting the phase.
+
+## Decision 191 — Three wordings follow the word rules, and the rest of the tidy-up may be fixed
+
+**Owner, 2026-12-29, by prompt** (Canvas 107). The tidy-up of the documents, code and tests not checked before found no fault in how the
+app works.
+
+- **The act button while the game catches up (B):** "Click to Skip", and its note "The battlefield is playing what you missed. This skips
+  to now." `docs/game/PLAYER_WORDS.md` names this use of "click".
+- **The badge for 3 wins in one day (A):** "Hat-Trick".
+- **Extra votes (A):** digits, "Your 2 Ballot Brokers let you vote up to 2 additional times."
+- **Everything else on the canvas's list:** "Yes, fix them all": tests that never ran or could not fail, two self-tests CI did not run,
+  code written more than once, and leftovers. Nothing a player sees changes with these.

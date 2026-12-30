@@ -51,7 +51,7 @@ A new word for an idea that has one needs the owner.
 | Idea | The word | Never |
 |---|---|---|
 | A game | "game", for players and administrators, on every page, in every message, email and title ("Start Game", "Abandon Game", "No games yet.") | "match" as a noun. The verb stays ("Doesn't match yet" under a password), and so do code names, addresses and stored values |
-| Any decision | "Choose" | "Pick", "select", "tick". "Click" only for how to take a pick back or for a click that itself pays |
+| Any decision | "Choose" | "Pick", "select", "tick". "Click" only for how to take a pick back, for a click that itself pays, and for "Click to Skip" while the game catches up |
 | Turning a card | "Tap" is only the Magic tap | "Tap to skip" |
 | The zone | "the battlefield" | "the board", "the table", "in play". "Table" is only the people's (voice, room) |
 | The other player | their name; with no name, "your opponent" | "Seat 2" |
