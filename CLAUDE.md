@@ -34,7 +34,7 @@ This session is scoped to `Proxic_Arena` (this folder) only.
 
 - The previous implementation, `Proxic_Arena_OLD`, was deleted by the
   owner on 2026-12-02 (AGENTS.md ISO-001, retired).
-- The Windows Deck Builder, `../Proxic_Deck_Builder`, was retired by the
-  owner on 2026-12-26 (AGENTS.md ISO-002, retired): decks are made on
-  Arena's own Deck Builder page. Never write into its folder or delete it;
-  archiving it is the owner's.
+- The Windows Deck Builder was retired by the owner on 2026-12-26 (AGENTS.md
+  ISO-002, retired): decks are made on Arena's own Deck Builder page. Its code
+  is kept in `RudeLeft/Retired-Proxic-Deck-Builder` on GitHub, which is the
+  owner's: never write into it or delete it.

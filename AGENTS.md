@@ -26,7 +26,7 @@ CURRENT PROJECT  (build here)
 C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Arena
 
 RETIRED  (the Windows Deck Builder: read only, never written into)
-C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Deck_Builder
+https://github.com/RudeLeft/Retired-Proxic-Deck-Builder
 ```
 
 The old implementation (`Proxic_Arena_OLD`) was deleted by the owner on
@@ -195,10 +195,11 @@ you were asked to do, stop and say so.
   Builder (`Proxic_Deck_Builder`) is retired: the owner signed the check
   of its 366 rules against Arena's Deck Builder page ("Signed: nothing is
   missing", Decision 171). Decks are
-  made on the page. Its folder and its own repository are the owner's to
-  archive: never write into them or delete them. Arena's builds and tests
-  need nothing from it; only `scripts/upkeep/search-windows-expected.py`, which
-  made a test's stored answers, reads it. _REVIEW._
+  made on the page. Its code is kept in `RudeLeft/Retired-Proxic-Deck-Builder`
+  (owner, 2026-12-29); that repository, the older one and any folder left on the
+  PC are the owner's: never write into them or delete them. Arena's builds and
+  tests need nothing from it; only `scripts/upkeep/search-windows-expected.py`,
+  which made a test's stored answers, reads a copy of it. _REVIEW._
 - **ISO-003 — MUST NOT:** Treat copied code as correct because it worked
   before. Ask whether it still matches current Forge, still matches the
   new architecture, carries a workaround no longer needed, or carries a

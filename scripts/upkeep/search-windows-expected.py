@@ -1,6 +1,7 @@
 """The Windows Deck Builder's own answers to a fixed set of searches.
 
-Runs the Windows app's search code (``../Proxic_Deck_Builder/mtgdb``; read and
+Runs the Windows app's search code (a copy of
+github.com/RudeLeft/Retired-Proxic-Deck-Builder, its ``mtgdb``; read and
 run, never written into; retired 2026-12-26, AGENTS ISO-002) over Arena's test card file
 (``server/src/test/resources/cards/``: the 2,081 printings, the catalogs and the
 rules' supertypes) and writes, for every search, what the Windows app answers:
@@ -16,7 +17,7 @@ never sent what the screen sends.
 Run from a scratch folder so no Python cache or database lands anywhere else:
 
     cd Proxic_Arena/local/tmp/<scratch>
-    python -I -B -X utf8 -X pycache_prefix=pyc <repo>/scripts/upkeep/search-windows-expected.py <repo>
+    python -I -B -X utf8 -X pycache_prefix=pyc <repo>/scripts/upkeep/search-windows-expected.py <repo> <copy>
 
 It writes ``frontend/src/search/testdata/windows-expected.json.gz`` in <repo>
 and leaves its database in the current folder (delete it afterwards).
@@ -30,11 +31,9 @@ import random
 import sys
 from pathlib import Path
 
-REPO = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent.parent
-WINDOWS = REPO.parent / "Proxic_Deck_Builder"
-if not (WINDOWS / "mtgdb").is_dir():
-    # A worktree sits two folders deeper than the main checkout.
-    WINDOWS = REPO.parent.parent.parent / "Proxic_Deck_Builder"
+if len(sys.argv) != 3:
+    sys.exit("Usage: search-windows-expected.py <repo> <copy of Retired-Proxic-Deck-Builder>")
+REPO, WINDOWS = (Path(arg).resolve() for arg in sys.argv[1:])
 sys.path.insert(0, str(WINDOWS))
 
 from mtgdb.database.db import CardDB  # noqa: E402
