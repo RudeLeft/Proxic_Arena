@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
-// The owner's choice: deep dive 8's fixes, the game screen's half.
+// The marks of costs and targets, each the owner's choice:
 //
-// item 1: a stack strip -- the part of it that shows (its band), its note level with it and
-//           clear of its badges, Tab down the strips in one run.
-// item 5: Fireball's window -- what each extra target costs, and whose each chosen one is.
-// item 18 (the owner's choice): a row leaves out a bracketed reminder (List choices, the pop-up).
-// item 19 (the owner's choice): picks all made -- Done alone, no "Choose them one at a time.".
-// item 20 (the owner's choice): a pop-up row with no cost of its own keeps no empty cost space.
-// The ring round the band and the hovered gold (item 2) are browser checks: e2e/button-hover.spec.ts
-// and the real game (e2e/match-deep-dive-8.spec.ts).
+// - a stack strip: the part of it that shows (its band), its note level with it
+//   and clear of its badges, Tab down the strips in one run;
+// - Fireball's window: what each extra target costs, and whose each chosen one is;
+// - a row leaves out a bracketed reminder (List choices, the pop-up);
+// - picks all made: Done alone, no "Choose them one at a time.";
+// - a pop-up row with no cost of its own keeps no empty cost space.
+// The ring round the band and the hovered gold are browser checks:
+// e2e/button-hover.spec.ts and the real game (e2e/match-deep-dive-8.spec.ts).
 
 import { fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -145,7 +145,7 @@ describe("a stack strip goes by the part of it that shows", () => {
     at(holder, 0, 0, 1920, 1080);
     // Strip 8 of twelve: 52 px of its 409 show.
     const card = strip(document.body, "Lightning Bolt", 316, 52 / 409);
-    const { container } = render(
+    render(
       <CardNote
         anchor={card}
         text={{ name: "Your Lightning Bolt", seat: 1 }}
@@ -153,7 +153,6 @@ describe("a stack strip goes by the part of it that shows", () => {
         holder={holder}
       />,
     );
-    void container;
     const note = holder.querySelector<HTMLElement>(".gs-card-note")!;
     const scale = 1080 / 900;
     const top = parseFloat(note.style.top);
@@ -169,7 +168,7 @@ describe("a stack strip goes by the part of it that shows", () => {
     const board = document.createElement("div");
     document.body.appendChild(board);
     // The page order: the stack (front card first), then the lands.
-    const one = strip(board, "Strip 1", 105 + 9 * 52 + 40, 1);
+    strip(board, "Strip 1", 105 + 9 * 52 + 40, 1);
     const strips = Array.from({ length: 9 }, (_, i) =>
       strip(board, `Strip ${i + 4}`, 105 + (8 - i) * 52, 52 / 409),
     );
@@ -194,7 +193,6 @@ describe("a stack strip goes by the part of it that shows", () => {
       fireEvent.keyDown(document.activeElement ?? document.body, { key: "Tab" });
       seen.push(document.activeElement?.textContent);
     }
-    void one;
     expect(seen).toEqual([
       "Strip 12",
       "Strip 11",
@@ -506,9 +504,7 @@ describe("every pick made, Done is the only button", () => {
       picking: picking(n),
     });
   const buttons = (c: HTMLElement) =>
-    [...c.querySelectorAll(".gs-win-actions button, .gs-tray-actions button")].map(
-      (b) => b.textContent,
-    );
+    [...c.querySelectorAll(".gs-win-actions button")].map((b) => b.textContent);
 
   it("Brainstorm with both picked: no 'Choose them one at a time.', no Pass, Done alone", () => {
     const d = brainstorm(2, [option("picks:done", { label: "Done" })]);

@@ -2,13 +2,12 @@
 
 // Catch-up after a stall on the real game screen, its socket replaced and
 // handed the boards as connectMatch hands them (`arrive`): late boards replay
-// in order at 3x from where the table stopped, with "Catching up… / Tap to
-// skip" in the act button; past the limit the table goes straight to now and
-// the play log opens at its own lines, marked "While you were away"
-// (the owner's choice: no window any more); a click skips; the
-// question waits until the table is live; reports open once it is live;
-// motion turned down always jumps; CAUGHT_UP once live. (Harness as
-// gameRestart's.)
+// in order at 3x from where the table stopped, with "Catching up… / Click to
+// Skip" in the act button; past the limit the table goes straight to now and
+// the play log opens at its own lines, marked "While you were away" (the
+// owner's choice: no window any more); a click skips; the question waits until
+// the table is live; motion turned down always jumps; CAUGHT_UP once live.
+// (Harness as gameRestart's.)
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +19,6 @@ import { holdOf } from "./catchUp";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
-  closed: [] as number[],
   caughtUp: 0,
 }));
 vi.mock("../../match/connection", async (original) => ({
@@ -32,7 +30,7 @@ vi.mock("../../match/connection", async (original) => ({
       search: () => {},
       concede: () => {},
       endForAway: () => {},
-      reportsClosed: (upTo: number) => socket.closed.push(upTo),
+      reportsClosed: () => {},
       caughtUp: () => {
         socket.caughtUp += 1;
       },
@@ -44,19 +42,10 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-// The other player's hold is derived from the flight it covers.
 const { GameScreen } = await import("../GameScreen");
 
-type Recorded = {
-  element: Element;
-  frames: Keyframe[];
-  options: KeyframeAnimationOptions;
-};
-let animations: Recorded[] = [];
 let reduce = false;
 beforeEach(() => {
-  animations = [];
-  socket.closed = [];
   socket.caughtUp = 0;
   reduce = false;
   endLifeSteps();
@@ -77,12 +66,7 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  Element.prototype.animate = function (this: Element, frames: Keyframe[], options: unknown) {
-    animations.push({
-      element: this,
-      frames,
-      options: (typeof options === "number" ? { duration: options } : options) as never,
-    });
+  Element.prototype.animate = function () {
     return {
       cancel() {},
       finish() {},
@@ -207,12 +191,11 @@ const line = (rev: number, words: string, kind = "play", turn = 12) => ({
   parts: [{ player: 2 }, ` ${words}`],
 });
 /** Bob plays his n-th Forest: one card more on his side, its move, its play log line. */
-function bobPlays(n: number, upTo: number, how: Arrival = { late: true }) {
+function bobPlays(n: number, how: Arrival = { late: true }) {
   const lands = Array.from({ length: n }, (_, i) => forest(i + 1));
   const s = state({ battlefield: lands, moves: [played(n)] });
   forestAt.set(`card:${100 + n}`, s["stateRevision"] as number);
   s["playLog"] = [line(s["stateRevision"] as number, `played Forest ${n}.`)];
-  void upTo;
   send(s, how);
   return s;
 }
@@ -253,9 +236,9 @@ describe("catch-up after a stall, on the game screen", () => {
     const c = view.container;
     send(state({}));
     expect(sign(c)).toBeNull();
-    bobPlays(1, 0);
-    bobPlays(2, 0);
-    bobPlays(3, 0);
+    bobPlays(1);
+    bobPlays(2);
+    bobPlays(3);
     // The table steps from where it stopped: the first missed board, the sign in the act button.
     expect(onTable(c, "card:101")).toBe(true);
     expect(onTable(c, "card:102")).toBe(false);
@@ -283,12 +266,12 @@ describe("catch-up after a stall, on the game screen", () => {
     const c = view.container;
     send(state({}));
     message({ type: "MATCH_CATCHUP", from: { gameEpoch: 1, stateRevision: revision }, count: 2 });
-    bobPlays(1, 0, {});
+    bobPlays(1, {});
     choose();
     // Asked during the replay: not shown yet.
     expect(sign(c)).not.toBeNull();
     expect(asked(c)).toBe(false);
-    bobPlays(2, 0, {});
+    bobPlays(2, {});
     tick(2_000);
     expect(onTable(c, "card:102")).toBe(true);
     expect(sign(c)).toBeNull();
@@ -299,9 +282,9 @@ describe("catch-up after a stall, on the game screen", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));
-    bobPlays(1, 0);
-    bobPlays(2, 0);
-    bobPlays(3, 0);
+    bobPlays(1);
+    bobPlays(2);
+    bobPlays(3);
     expect(onTable(c, "card:103")).toBe(false);
     fireEvent.pointerDown(c.querySelector(".gs-screen")!);
     expect(sign(c)).toBeNull();
@@ -314,8 +297,8 @@ describe("catch-up after a stall, on the game screen", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));
-    bobPlays(1, 0);
-    bobPlays(2, 0);
+    bobPlays(1);
+    bobPlays(2);
     fireEvent.click(sign(c)!);
     expect(sign(c)).toBeNull();
     expect(onTable(c, "card:102")).toBe(true);
@@ -328,11 +311,11 @@ describe("catch-up after a stall, on the game screen", () => {
     first["playLog"] = [line(first["stateRevision"] as number, "said hello.")];
     send(first);
     message({ type: "MATCH_CATCHUP", from: { gameEpoch: 1, stateRevision: revision }, count: 21 });
-    for (let n = 1; n <= 20; n++) bobPlays(n, 0, {});
+    for (let n = 1; n <= 20; n++) bobPlays(n, {});
     // Still coming: the table stays where it stopped (one glide later, not twenty).
     expect(onTable(c, "card:101")).toBe(false);
     expect(sign(c)).toBeNull();
-    bobPlays(21, 0, {});
+    bobPlays(21, {});
     expect(onTable(c, "card:121")).toBe(true);
     const w = missed(c)!;
     expect(w).not.toBeNull();
@@ -366,7 +349,7 @@ describe("catch-up after a stall, on the game screen", () => {
     expect(missed(c)?.textContent).toContain("You missed 3 moves. The battlefield is up to date.");
   });
 
-  it("past 6 s of replay (estimated), even under 20 boards: the jump and the window", () => {
+  it("past 6 s of replay (estimated), even under 20 boards: the jump and the play log", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));
@@ -397,14 +380,14 @@ describe("catch-up after a stall, on the game screen", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));
-    bobPlays(1, 0);
-    bobPlays(2, 0);
+    bobPlays(1);
+    bobPlays(2);
     expect(sign(c)).toBeNull();
     expect(onTable(c, "card:102")).toBe(true);
     expect(missed(c)).toBeNull();
   });
 
-  it("a returning page sent today's whole board (its own not kept): straight to now and the window", () => {
+  it("a returning page sent today's whole board (its own not kept): straight to now and the play log", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));
@@ -421,7 +404,7 @@ describe("catch-up after a stall, on the game screen", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));
-    bobPlays(1, 0, {});
+    bobPlays(1, {});
     expect(sign(c)).toBeNull();
     expect(onTable(c, "card:101")).toBe(true);
     expect(socket.caughtUp).toBe(0);

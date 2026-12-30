@@ -9,6 +9,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import DeckBuilderPage from "./DeckBuilderPage";
 
 // The page's search runs in a worker the test browser does not
@@ -21,15 +22,6 @@ vi.mock("../search/client", () => ({
   },
 }));
 import { changedLine, type WorkingDeck } from "./workingDecks";
-
-const reply = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
 
 const deck = (more: Partial<WorkingDeck> = {}): WorkingDeck => ({
   workingDeckId: "w1",
@@ -64,7 +56,7 @@ beforeEach(() => {
   saveRefused = false;
   checked = NOTHING;
   putAnswer = () =>
-    reply({
+    json({
       deckId: "d9",
       displayName: "Red Burn",
       updated: false,
@@ -73,31 +65,31 @@ beforeEach(() => {
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
       if (url === "/api/working-decks")
-        return reply({
+        return json({
           decks: [{ workingDeckId: "w1", displayName: shown.displayName, cards: 4, updatedAt: "" }],
         });
       if (url.endsWith("/lines")) {
-        if (saveRefused) return reply({ errorCode: "INVALID_REQUEST", detail: "no" }, 400);
+        if (saveRefused) return json({ errorCode: "INVALID_REQUEST", detail: "no" }, 400);
         if (saveFails > 0) {
           saveFails--;
           return Promise.reject(new TypeError("offline"));
         }
         const body = JSON.parse(init?.body as string) as { revision: number; lines: unknown[] };
         saves.push(body);
-        return reply({ revision: body.revision + 1, changed: shown.changed, waits: shown.waits });
+        return json({ revision: body.revision + 1, changed: shown.changed, waits: shown.waits });
       }
       if (url.endsWith("/put")) return putAnswer();
       // The deck column's check.
       if (url.endsWith("/check")) {
         asked.push(JSON.parse(init?.body as string) as { tokens: unknown[] });
-        return reply(checked);
+        return json(checked);
       }
       if (url.endsWith("/token")) {
         saves.push(JSON.parse(init?.body as string) as { revision: number; lines: unknown[] });
-        return reply({}, tokenFails ? 500 : 200);
+        return json({}, tokenFails ? 500 : 200);
       }
-      if (url.startsWith("/api/cards/printings")) return reply(tokenPrintings(url));
-      return reply(shown);
+      if (url.startsWith("/api/cards/printings")) return json(tokenPrintings(url));
+      return json(shown);
     }),
   );
 });
@@ -221,7 +213,7 @@ describe("changed since, waiting and refusals", () => {
 
   it("puts each reason it was refused on its own line under the button", async () => {
     putAnswer = () =>
-      reply(
+      json(
         {
           errorCode: "DECK_NOT_LEGAL",
           detail: "This deck can't be played in Open Format.",
@@ -253,7 +245,7 @@ describe("the Update window", () => {
   it("shows both choices and the record's note, then says what Update did", async () => {
     shown = deck({ origin: fromDepot, changed: 2 });
     putAnswer = () =>
-      reply({
+      json({
         deckId: "d1",
         displayName: "Red Burn",
         updated: true,

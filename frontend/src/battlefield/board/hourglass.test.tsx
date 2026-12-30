@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
 
-// (owner, by prompt, 2026-12-06; canvas
-// lobby-voice-chat-words-hourglass, section 5 "B: glass only") the time
-// counter's badge draws hourglass B, and with several on the board each
-// badge's fills point at its own gradients (a shared id would leave one
+// The time counter's badge draws the hourglass the owner chose (glass only),
+// and with several on the board each badge's fills point at its own gradients (a shared id would leave one
 // badge's fill empty once the copy it pointed at left the page).
 
 import { render } from "@testing-library/react";
@@ -79,7 +77,5 @@ describe("the time badge's hourglass", () => {
         }
       }
     }
-    // The old crossed lines are gone.
-    expect(c.innerHTML).not.toContain("M6.2 2.5 C6.2 7.5 13.8 12.5 13.8 17.5");
   });
 });

@@ -11,6 +11,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "./test-page";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 import { wordsOf } from "./test-screen";
@@ -64,15 +65,6 @@ import { NoticeStack } from "../shell/NoticeStack";
 import { PageNoticesProvider, usePageNotices } from "../shell/PageNotices";
 import { resultWords } from "../lobby/lobbyView";
 import { peopleOf } from "../base/people";
-
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  });
 
 /** Where the page went. */
 function Where() {

@@ -2,9 +2,9 @@ package net.barnflix.proxic.worker.game.ask;
 
 import forge.game.GameRules;
 import forge.game.player.PlayerController;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.io.ByteArrayOutputStream;
@@ -42,36 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class UnreachableQuestionsTest {
 
-    /**
-     * Forge's GameType reads its names through the Localizer, as the
-     * worker initialises it (ForgeRuntime). The resources are where the
-     * worker build has them: here, or /forge in the Docker build. Not
-     * found is a FAILURE, never a skip: a proof that does not run is the
-     * bypass this test exists to close.
-     */
-    @BeforeAll
-    static void forgeLanguages() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("languages"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        forge.util.Localizer.getInstance().initialize("en-US", res.toAbsolutePath() + "/languages");
-        cardsFolder = res.resolve("cardsfolder");
-    }
-
-    private static Path cardsFolder;
-
-    // noCardPaysTheChooseAColourCost was here and proved the
-    // wrong thing: it searched the card scripts for "ChooseColor<", found
-    // none, and called the cost unreachable, while Forge builds that cost in
-    // Java from the Specialize keyword (CardFactoryUtil) for 19 cards. The
-    // cost is now asked; SpecializeTest finds Specialize as its source.
+    private static final Path CARDS_FOLDER = ForgeFiles.res().resolve("cardsfolder");
 
     /** A search that finds nothing proves nothing: the same search finds a cost that is used. */
     @Test
@@ -81,7 +52,7 @@ class UnreachableQuestionsTest {
     }
 
     private static List<String> cardsUsing(String text) throws Exception {
-        try (Stream<Path> files = Files.walk(cardsFolder)) {
+        try (Stream<Path> files = Files.walk(CARDS_FOLDER)) {
             List<String> found = new ArrayList<>();
             for (Path file : files.filter(f -> f.toString().endsWith(".txt")).collect(Collectors.toList())) {
                 if (Files.readString(file).contains(text)) {

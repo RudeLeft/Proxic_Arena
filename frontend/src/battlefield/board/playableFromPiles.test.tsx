@@ -744,7 +744,7 @@ describe("suspend: dimmed, a time badge ticking down with a rising −1", () => 
   });
 });
 
-// --- A-00: a click hurries it; reduce motion skips it --------------------------------------------
+// --- a click hurries it; reduce motion skips it --------------------------------------------
 
 describe("a click hurries every part; reduce motion skips it", () => {
   it("a click hurries the rise", () => {

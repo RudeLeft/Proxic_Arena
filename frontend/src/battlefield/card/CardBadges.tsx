@@ -1,9 +1,9 @@
 // Counters and the Ring-bearer as pictures (the owner's choice). A round badge
 // with a picture and a number is something you count (one per kind of counter,
-// the number always shown, "1" too); a gold-rimmed square is something the card
-// is (the Ring-bearer: a gold ring, no number). They stack upward from the
+// the number always shown, "1" too); a bone-rimmed mark is something the card
+// is (the Ring-bearer: the ring picture, no number). They stack upward from the
 // card's lower-left corner, the strip a crowded row still shows. Four or more
-// kinds: the first three, then a grey "··· N" for the rest. Pointing says what
+// kinds: the first three, then a "…" mark for the rest. Pointing says what
 // each is; the close-up says it too. Colour always comes with a picture.
 
 import { sameProps } from "../board/sameProps";
@@ -114,7 +114,7 @@ export const COUNTER_KIND: Record<string, { colour: string; glyph: string; pt?: 
 /** Any other kind: grey, with a plain counter picture (its word before). */
 export const OTHER_COLOUR = COLOUR.grey43;
 
-/** Past this many kinds, the rest fold into "··· N". */
+/** Past this many kinds, the rest fold into a "…" mark. */
 const SHOWN_KINDS = 3;
 
 function Glyph({ name }: { name: string }) {

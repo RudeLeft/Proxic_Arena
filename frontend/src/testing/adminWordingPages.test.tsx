@@ -5,9 +5,10 @@
 // rendered from what the Admin API answers and the words are read off it.
 // The plain functions are in adminWording.test.ts.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "./test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 import { forgetKept } from "../early/kept";
@@ -23,13 +24,8 @@ const held: { auth: AuthState; lobby: LobbyState; setLobby: () => void; send: ()
 vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(0),
-    sessionExpired: () => {},
     setUser: () => {},
   }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
 }));
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: held.setLobby, send: held.send }),
@@ -39,11 +35,6 @@ import AdminPage from "../admin/AdminPage";
 
 const NOW = Date.now();
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
-
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
 
 const account = (over: Record<string, unknown>) => ({
   userId: "u-x",
@@ -145,11 +136,6 @@ const page = (path: string) =>
       <AdminPage />
     </MemoryRouter>,
   );
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  });
 
 beforeEach(() => {
   forgetKept();

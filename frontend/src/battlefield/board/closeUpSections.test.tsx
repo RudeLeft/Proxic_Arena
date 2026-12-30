@@ -243,7 +243,7 @@ describe("given abilities, with source and how long", () => {
     );
   });
 
-  it("a resolved effect: its maker and its duration (P-05's protection, plural)", () => {
+  it("a resolved effect: its maker and its duration (protection, plural)", () => {
     const c = card({
       gained: ["Protection from creature"],
       pt: {

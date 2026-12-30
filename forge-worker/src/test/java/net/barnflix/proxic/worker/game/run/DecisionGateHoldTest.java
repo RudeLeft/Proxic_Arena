@@ -3,6 +3,7 @@ package net.barnflix.proxic.worker.game.run;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -171,23 +172,20 @@ class DecisionGateHoldTest {
     @Test
     void anOpenQuestionIsUntouchedByHoldAndGo() throws Exception {
         DecisionGate gate = new DecisionGate();
-        AtomicReference<DecisionGate.Pending> asked = new AtomicReference<>();
+        CompletableFuture<DecisionGate.Pending> asked = new CompletableFuture<>();
         AtomicReference<String> answer = new AtomicReference<>();
         Thread t = new Thread(() -> {
             try {
-                answer.set(gate.ask(1, 1, "priority", List.of("a"), asked::set));
+                answer.set(gate.ask(1, 1, "priority", List.of("a"), asked::complete));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         });
         t.start();
-        while (asked.get() == null) {
-            Thread.sleep(5);
-        }
+        DecisionGate.Pending q = asked.get(5, TimeUnit.SECONDS);
         gate.hold();
         Thread.sleep(100);
         gate.go();
-        DecisionGate.Pending q = asked.get();
         assertNull(gate.submit(new DecisionGate.Response(q.decisionId(), 1, q.stateVersion(), "a")));
         t.join(1_000);
         assertEquals("a", answer.get());
@@ -195,7 +193,7 @@ class DecisionGateHoldTest {
 
     @Test
     void theHoldTakesEffectBeforeTheNextPiece() {
-        // 's measure: from HOLD to the wait stopping. A wait looks
+        // Measured from HOLD to the wait stopping. A wait looks
         // between pieces of at most HOLD_LOOK_MS (20 ms), so a hold bites
         // when the piece under way ends.
         Clock clock = new Clock();

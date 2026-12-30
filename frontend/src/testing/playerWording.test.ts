@@ -1,5 +1,4 @@
-// The player pages' words, row by row
-//. The words built in plain
+// The player pages' words, row by row. The words built in plain
 // functions are asserted here; the words drawn by a page are asserted by
 // rendering it, in playerWordingPages.test.tsx.
 
@@ -344,6 +343,10 @@ describe("the Hall's words", () => {
       "Played 10 games and never conceded one.",
     );
     expect(badgeTip({ key: "deck-master", label: "" })).toBe("Won with 5 different decks.");
+    expect(badgeTip({ key: "giant-slayer", label: "Giant Slayer" })).toBe(
+      "Beat the season's leader, this season.",
+    );
+    expect(badgeTip({ key: "belt", label: "" })).toBe("Holds the Champion's Belt right now.");
   });
 
   it("the American date order", () => {

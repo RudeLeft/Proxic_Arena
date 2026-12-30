@@ -6,8 +6,9 @@
 // keeps the saved one), Turn Discord off asks first, and a refusal is shown
 // in the server's words. Drawn from what a stand-in Admin API answers.
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { DiscordPanel } from "./AdminDiscord";
 import type { DiscordSettingsView } from "./discordSettings";
 
@@ -30,15 +31,6 @@ const ON: DiscordSettingsView = {
 let current: DiscordSettingsView = OFF;
 let refuse: string | null = null;
 const sent: { method: string; body: unknown }[] = [];
-
-function json(body: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
 
 beforeEach(() => {
   current = OFF;
@@ -66,10 +58,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function settle() {
-  for (let i = 0; i < 5; i += 1) await act(async () => Promise.resolve());
-}
-
 async function box(start: DiscordSettingsView) {
   current = start;
   render(<DiscordPanel />);
@@ -92,7 +80,7 @@ describe("the Discord box", () => {
     expect(screen.getByLabelText("Server ID")).toBeTruthy();
     expect(screen.getByLabelText("Invite Link (Optional)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Turn Discord off" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Turn Discord Off" })).toBeNull();
   });
 
   it("connected: Saved ✓ (hidden), never the key, and the settings shown", async () => {
@@ -180,6 +168,6 @@ describe("the Discord box", () => {
     expect(state().textContent).toBe("Not set up");
     expect(keyBox().placeholder).toBe("Paste the bot's key");
     expect(screen.getByLabelText<HTMLInputElement>("Server ID").value).toBe("");
-    expect(screen.queryByRole("button", { name: "Turn Discord off" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Turn Discord Off" })).toBeNull();
   });
 });

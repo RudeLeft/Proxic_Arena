@@ -12,9 +12,10 @@
 // Client Secret (blank keeps it) and the redirect address.
 // The browser spec (e2e/match-voice.spec.ts) drives the same for real.
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { AccountDiscord } from "../account/AccountDiscord";
 import { DiscordPanel } from "../admin/AdminDiscord";
 import { EMPTY_LOBBY, type LobbyState, type VoiceYou } from "./state";
@@ -49,17 +50,8 @@ const linked = (where: VoiceYou["where"], roomId: string | null = null): VoiceYo
   roomId,
 });
 
-let calls: { url: string; method: string; body?: unknown }[] = [];
+let calls: { url: string; method: string }[] = [];
 let moveAnswer = "MOVED";
-
-function json(body: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
 
 beforeEach(() => {
   calls = [];
@@ -79,10 +71,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-
-async function settle() {
-  for (let i = 0; i < 5; i += 1) await act(async () => Promise.resolve());
-}
 
 function Room({ lobby }: { lobby: LobbyState }) {
   const voice = useOwnVoice(lobby, ROOM, "Table 3");

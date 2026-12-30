@@ -10,7 +10,7 @@ export interface SignInEvent {
   email: string;
   known: boolean;
   address: string | null;
-  /** (review #19) the account's own name when the name matched one. */
+  /** The account's own name when the name matched one. */
   displayName?: string | null;
 }
 

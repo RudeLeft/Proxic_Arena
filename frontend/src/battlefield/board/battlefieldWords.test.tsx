@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the battlefield's
-// words: the report column, the copies window with no tick box
-// , the failed game's words. The target windows'
-// words are targetWords.test.ts, the yes/no roles
-// triggers.test.ts and cardPlans.test.ts, the word list's gate
-// ci/look/check-words.mjs --self-test.
+// The owner's choice: the battlefield's words: the report column, no tick box
+// in any window, the failed game's words. The target windows' words are
+// targetWords.test.ts, the yes/no roles triggers.test.ts and cardPlans.test.ts,
+// the word list's gate ci/look/check-words.mjs --self-test.
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { geometry } from "./geometry";
@@ -13,7 +11,7 @@ import { openReports, saidWithoutWho } from "./reports";
 import { RevealTray } from "../windows/RevealTray";
 import { FAILED_WORDS, resultText } from "../../match/resultWords";
 import type { SnapshotReveal } from "../../match/board";
-import { gameText } from "../../testing/gameFiles";
+import { gameFiles } from "../../testing/gameFiles";
 
 const g = geometry({ width: 1920, height: 1080 });
 
@@ -117,20 +115,10 @@ describe("the report column", () => {
 });
 
 describe("no tick boxes in the battlefield's playing windows", () => {
-  it("no checkbox in any game window's source", () => {
-    for (const f of [
-      "TriggerWindows.tsx",
-      "questionParts.tsx",
-      "ChoiceWindow.tsx",
-      "NumberWindow.tsx",
-      "NameWindow.tsx",
-      "TableQuestionWindow.tsx",
-      "LookingWindow.tsx",
-      "CardTrays.tsx",
-      "DiceWindows.tsx",
-    ]) {
-      expect(gameText(f), f).not.toMatch(/type="checkbox"/);
-    }
+  it("no checkbox in the source of any game file", () => {
+    const files = gameFiles(/\.tsx$/);
+    expect(files.map((f) => f.name)).toContain("ChoiceWindow.tsx");
+    for (const f of files) expect(f.text, f.name).not.toMatch(/type="checkbox"/);
   });
 });
 

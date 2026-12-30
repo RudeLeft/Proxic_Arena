@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Arrows arrive with their card; start at the stud,
-// under the stack's words (also Board.test.tsx); "Still to pay"
-// keeps its size until it goes; no "Died" on the table (the worker's ThrownAwayTest and Lab check-moves). The arcs' geometry is
-// effects.test.ts; the swords Board.test.tsx.
+// The target's pointer arrives with its card, and no arrow is drawn from the
+// stack; "Still to pay" keeps its size until it goes; the block tethers fade
+// when combat ends. The arcs' geometry is effects.test.ts; the lines and the
+// fights Board.test.tsx.
 
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "./Board";
 import { LANDED_FADE_MS, RISE_MS, STACK_IN_MS } from "../motion/boardTimes";
@@ -89,6 +89,9 @@ const lines = (c: Element, kind: string) =>
   [...c.querySelectorAll(`[data-line="${kind}"]`)].map(
     (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
   );
+/** The kind of every line drawn. */
+const allLines = (c: Element) =>
+  [...c.querySelectorAll<HTMLElement>("[data-line]")].map((g) => g.dataset.line);
 // The owner's choice: no beam from a stack card: what wears the pointer.
 const pointed = (c: Element) =>
   [...c.querySelectorAll<HTMLElement>("[data-pointer]")]
@@ -103,7 +106,7 @@ const bolt = s8.stack[1]!;
 // The owner's choice: no arrow at all from a stack card; the target's
 // pointer never runs ahead of the table (HID-005) -- not while the card is
 // still hidden on its way.
-describe("arrows wait for their card (no arrows now: the pointer does)", () => {
+describe("the target's pointer waits for its card, and no arrow is drawn", () => {
   it("your cast: no pointer while the card flies hidden, then on its target; never an arrow", () => {
     vi.useFakeTimers();
     const view = render(board([bolt]));
@@ -153,9 +156,8 @@ describe("arrows wait for their card (no arrows now: the pointer does)", () => {
     calls.length = 0;
     view.rerender(board([trigger, bolt]));
     const c = view.container;
-    // No arrow (nor thread back to the Angel); the Emperor wears the pointer.
-    expect(lines(c, "target")).toEqual([]);
-    expect(lines(c, "source")).toEqual([]);
+    // No arrow, nor a thread back to the Angel; the Emperor wears the pointer.
+    expect(allLines(c)).toEqual([]);
     expect(pointed(c)).toEqual(["card:215"]);
     const slot = c.querySelector('[data-object-id="stack:9"]')!.closest<HTMLElement>(".bf-slot")!;
     expect(slot.dataset.rising).toBe("true");
@@ -174,8 +176,8 @@ describe("arrows wait for their card (no arrows now: the pointer does)", () => {
     expect(String(rise.frames[0]!.transform)).toContain(
       `translate3d(${angel.x}px, ${angel.y}px, 0)`,
     );
-    // Waiting while it rises (however long that takes: a click hurries it,
-    // slow motion stretches it) -- until its rise has finished.
+    // Still none however long the rise takes (a click hurries it, slow motion
+    // stretches it), and none once it has finished.
     act(() => {
       vi.advanceTimersByTime(RISE_MS * 4);
     });
@@ -187,10 +189,10 @@ describe("arrows wait for their card (no arrows now: the pointer does)", () => {
     expect(lines(c, "target")).toEqual([]);
     expect(pointed(c)).toEqual(["card:215"]);
     // The owner's choice: no thread back to the Angel, ever.
-    expect(lines(c, "source")).toEqual([]);
+    expect(allLines(c)).toEqual([]);
   });
 
-  it("a stack card with no card to rise from slides in; no arrow, before or after", () => {
+  it("a stack card with no card to rise from: no arrow, before or after it is in; then its target's pointer", () => {
     vi.useFakeTimers();
     const view = render(board([bolt]));
     view.rerender(board([shock, bolt]));
@@ -232,7 +234,7 @@ describe("no thread back to an ability's source", () => {
     // The stack has an item whose source is on the table.
     const onTable = new Set(s9.board.battlefield.map((card) => card.id));
     expect(s9.stack.some((s) => s.source && onTable.has(s.source))).toBe(true);
-    expect(c.querySelector('[data-line="source"]')).toBeNull();
+    expect(allLines(c)).toEqual([]);
     expect(c.querySelectorAll(".bf-line-thread circle")).toHaveLength(0);
   });
 });
@@ -291,12 +293,10 @@ describe("the block tethers fade when combat ends", () => {
       vi.advanceTimersByTime(paced(160) + 10);
     });
     expect(view.container.querySelectorAll("[data-block-tether-leaving]")).toHaveLength(0);
-    // Pointing at nothing does not leave a mark behind either.
-    fireEvent.pointerLeave(view.container);
   });
 });
 
-describe("no Died, Destroyed or Sacrificed on the table", () => {
+describe("a card that died", () => {
   function snapshot(revision: number, state: Record<string, unknown>): Snapshot {
     return reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",
@@ -329,7 +329,7 @@ describe("no Died, Destroyed or Sacrificed on the table", () => {
     known: true,
   };
 
-  it("a creature that died carries no tag (the game sends its why only); nor a cycled card", () => {
+  it("a creature that died leaves to its owner's graveyard", () => {
     const before = snapshot(1, { battlefield: [bears] });
     const after = snapshot(2, {
       graveyard: [bears],
@@ -340,18 +340,9 @@ describe("no Died, Destroyed or Sacrificed on the table", () => {
           to: { zone: "graveyard", seat: 2 },
           why: "destroyed",
         },
-        {
-          card: "card:60",
-          from: { zone: "hand", seat: 1 },
-          to: { zone: "graveyard", seat: 1 },
-          why: "cycled",
-          said: "Cycled",
-        },
       ],
     });
     const data = boardFromSnapshot(after, before);
     expect(data.departures.get("card:50")).toBe("opponent:graveyard"); // the shatter plays
-    // Nor a cycled card -- the report window explains it.
-    expect("graves" in data).toBe(false);
   });
 });

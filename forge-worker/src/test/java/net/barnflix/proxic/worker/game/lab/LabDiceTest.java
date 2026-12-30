@@ -20,13 +20,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,17 +40,7 @@ class LabDiceTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     @AfterEach

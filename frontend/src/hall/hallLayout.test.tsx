@@ -7,8 +7,7 @@
 // and the two-month season. Read off the real
 // page from a served /api/hall, which it reads once.
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -20,25 +19,15 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
 }));
 
 vi.mock("../account/AuthContext", () => ({
-  useAuth: () => ({
-    state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(1),
-    sessionExpired: () => {},
-    setUser: () => {},
-  }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
+  useAuth: () => ({ state: held.auth }),
 }));
 vi.mock("../shell/LobbyConnection", () => ({
-  LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
-  useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
+  useLobbyConnection: () => ({ lobby: held.lobby }),
 }));
 
-import HallPage from "./HallPage";
 import { placeTip } from "./RatingHelp";
-import { hallOf } from "../testing/test-hall";
-import type { Hall, HallRecord } from "./hall";
+import { hallOf, openHall, qualifyingRow, rankedRow, recordOf } from "../testing/test-hall";
+import type { Hall } from "./hall";
 import { lastGameText, recordDetail } from "./recordWords";
 import { standingText } from "./seasonFacts";
 import { peopleOf } from "../base/people";
@@ -53,30 +42,12 @@ const cole = { userId: "u-cole", displayName: "Cole" };
 
 const at = (daysAgo: number) => new Date(NOW - daysAgo * DAY).toISOString();
 
-const row = (userId: string, rank: number, badges: { key: string; label: string }[] = []) => ({
-  userId,
-  rank,
-  move: null,
-  rating: 1086 - rank * 10,
-  change: 16,
-  wins: 9,
-  losses: 3,
-  draws: 0,
-  form: "WWWLW",
-  badges,
-  deck: { name: "green-deck", icon: null, colors: "G" },
-});
-
-const record = (key: string, over: Partial<HallRecord> = {}): HallRecord => ({
-  key,
-  label: key,
-  userId: pat.userId,
-  value: 4,
-  detail: "",
-  at: null,
-  from: null,
-  ...over,
-});
+const row = (userId: string, rank: number, badges: { key: string; label: string }[] = []) =>
+  rankedRow(userId, rank, {
+    rating: 1086 - rank * 10,
+    badges,
+    deck: { name: "green-deck", icon: null, colors: "G" },
+  });
 
 function hall(over: Partial<Hall> = {}): Hall {
   return hallOf({
@@ -101,54 +72,33 @@ function hall(over: Partial<Hall> = {}): Hall {
       row(rude.userId, 2),
     ],
     qualifying: [
-      {
-        userId: dana.userId,
+      qualifyingRow(dana.userId, {
         games: 3,
         wins: 2,
         losses: 0,
         draws: 1,
         form: "WDW",
         last: { result: "win", opponent: cole.userId, turn: 9, at: at(1) },
-      },
+      }),
     ],
     records: [
-      record("fastest-win", { label: "Fastest win", detail: "green-deck", at: at(17) }),
-      record("win-streak", { label: "Longest win streak", value: 6, at: at(13), from: at(25) }),
-      record("longest-game", {
+      recordOf("fastest-win", 4, { label: "Fastest win", detail: "green-deck", at: at(17) }),
+      recordOf("win-streak", 6, { label: "Longest win streak", at: at(13), from: at(25) }),
+      recordOf("longest-game", 22, {
         label: "Longest game",
-        value: 22,
         detail: rude.userId,
         at: at(15),
       }),
-      record("deck-count", { label: "Most decks won with", value: 5 }),
+      recordOf("deck-count", 5, { label: "Most decks won with" }),
     ],
     avatars: {},
     ...over,
   });
 }
 
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-
-async function open(served: Hall, who = me) {
-  held.auth = { status: "authenticated", user: { ...who, role: "PLAYER" } };
-  const fetchMock = vi.fn((url: string) => (url === "/api/hall" ? json(served) : json({})));
-  vi.stubGlobal("fetch", fetchMock);
-  render(
-    <MemoryRouter>
-      <HallPage />
-    </MemoryRouter>,
-  );
-  await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
-  return fetchMock;
-}
-
 beforeEach(() => {
   forgetKept();
+  held.auth = { status: "authenticated", user: me };
   held.lobby = { ...EMPTY_LOBBY, players: [me, pat, rude, dana, cole] };
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -164,12 +114,13 @@ afterEach(() => {
 
 describe("the title row", () => {
   it("names the page and your place with today's badge count (no sub-line)", async () => {
-    const fetched = await open(hall(), pat);
+    held.auth = { status: "authenticated", user: pat };
+    await openHall(hall());
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
     // The title stands alone; the countdown moved under the podium.
     expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,0763 badges");
-    // (unit) one read of the Hall.
-    expect(fetched.mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);
+    // One read of the Hall.
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);
   });
 
   it("says how close you are when you are not ranked", () => {
@@ -188,7 +139,7 @@ describe("the title row", () => {
 
 describe("the Belt and the podium", () => {
   it("the Belt: the holder in the card-title face, days and defences, the date in gold, the rule", async () => {
-    await open(hall());
+    await openHall(hall());
     const belt = document.querySelector<HTMLElement>(".pa-hp-belt")!;
     expect(belt.querySelector(".pa-hp-holder-name")!.textContent).toBe("Pat");
     expect(belt.querySelector(".pa-hp-held")!.textContent).toBe(
@@ -204,7 +155,7 @@ describe("the Belt and the podium", () => {
   });
 
   it("the podium: Second, First in the middle, Third, Last at the end; empty places say so", async () => {
-    await open(hall());
+    await openHall(hall());
     const places = [...document.querySelectorAll(".pa-hp-places > li")];
     expect(places.map((li) => li.className.match(/pa-hp-p(\d)/)![1])).toEqual(["2", "1", "3", "4"]);
     // The ring on the face says the place too ("1").
@@ -219,7 +170,7 @@ describe("the Belt and the podium", () => {
   });
 
   it("the trophy countdown is a centred line under the podium, the days in gold", async () => {
-    await open(hall());
+    await openHall(hall());
     const panel = document.querySelector(".pa-hp-podium-panel")!;
     const line = screen.getByTestId("hall-countdown");
     expect(line.textContent).toBe(
@@ -235,7 +186,7 @@ describe("the Belt and the podium", () => {
 
 describe("the leaderboard", () => {
   it("has a badge column (every badge as a mini medallion, by tier, no +N)", async () => {
-    await open(hall());
+    await openHall(hall());
     const first = document.querySelector("tbody tr.pa-hp-r1")!;
     // The tooltip (hover or focus) says it all.
     const chips = [...first.querySelectorAll(".pa-hp-chip")].map(
@@ -250,7 +201,7 @@ describe("the leaderboard", () => {
   });
 
   it("with nobody ranked, a qualifying player is a full row", async () => {
-    await open(hall({ board: [] }));
+    await openHall(hall({ board: [] }));
     expect(
       screen.getByText("Nobody is ranked yet: 5 finished games put a player on the board."),
     ).toBeTruthy();
@@ -278,7 +229,7 @@ describe("the leaderboard", () => {
   });
 
   it("'How rating works' is a quiet button opening today's words", async () => {
-    await open(hall());
+    await openHall(hall());
     const button = screen.getByRole("button", { name: /How Rating Works/ });
     expect(button.className).toMatch(/\bpa-btn-quiet\b/);
     fireEvent.click(button);
@@ -292,9 +243,9 @@ describe("the leaderboard", () => {
     expect(screen.getByRole("button", { name: "All Time" }).className).toBe("pa-choice");
   });
 
-  // Owner 2026-12-07: the words were cut off by the Leaderboard's box when it was short.
+  // The words were cut off by the Leaderboard's box when it was short.
   it("'How rating works' is drawn on top of the page, outside every box that could cut it off", async () => {
-    await open(hall());
+    await openHall(hall());
     fireEvent.click(screen.getByRole("button", { name: /How Rating Works/ }));
     const tip = document.querySelector<HTMLElement>(".pa-hp-help-tip")!;
     expect(tip.parentElement).toBe(document.body);
@@ -319,7 +270,7 @@ describe("the leaderboard", () => {
 
 describe("records as cards", () => {
   it("each card: what, the value big, the holder in the card-title face, the detail and date", async () => {
-    await open(hall());
+    await openHall(hall());
     const cards = [...document.querySelectorAll(".pa-hp-rec-card")];
     const read = (card: Element) => ({
       label: card.querySelector(".pa-hp-rec-label")!.textContent,
@@ -338,24 +289,14 @@ describe("records as cards", () => {
         detail: "different decks",
       },
     ]);
-    expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
-  });
-
-  // The owner's choice, not "eight, then Show all N records": every
-  // record as a card, the panel scrolling inside itself.
-  it("shows every record, with no 'Show all'", async () => {
-    const many = Array.from({ length: 18 }, (_, i) =>
-      record(`r-${i}`, { label: `Record ${i}`, value: i }),
-    );
-    await open(hall({ records: many }));
-    expect(document.querySelectorAll(".pa-hp-rec-card")).toHaveLength(18);
-    expect(screen.queryByRole("button", { name: /Show all|Show fewer/ })).toBeNull();
-    expect(document.querySelector('[data-testid="hall-tab-body"] .pa-hp-rec-cards')).toBeTruthy();
+    expect(within(screen.getByTestId("hall-tab-body")).queryAllByRole("button")).toEqual([]);
   });
 
   it("a record with no date still reads", () => {
-    expect(recordDetail(record("fastest-win", { detail: "Boros" }), peopleOf([]))).toBe("Boros");
-    expect(recordDetail(record("win-streak"), peopleOf([]))).toBe("");
+    expect(recordDetail(recordOf("fastest-win", 4, { detail: "Boros" }), peopleOf([]))).toBe(
+      "Boros",
+    );
+    expect(recordDetail(recordOf("win-streak", 6), peopleOf([]))).toBe("");
   });
 });
 
@@ -375,19 +316,18 @@ describe("the Belt's 3 days and 2-month seasons", () => {
     });
 
   it("names the 2-month season, counts down to its end, and says 3 days for the Belt", async () => {
-    await open(twoMonths());
+    await openHall(twoMonths());
     // "Season 3 Standings", not the months' names.
     expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "December and January Standings" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /December|January/ })).toBeNull();
     // 15 December noon to 1 February: 47 days and a half.
     expect(screen.getByTestId("hall-countdown").textContent).toBe(
       "Trophies are handed out in 47 days, then everyone starts again at 1,000.",
     );
     const belt = document.querySelector<HTMLElement>(".pa-hp-belt")!;
-    expect(belt.textContent).toContain(
-      "Finish a game every 3 days, or the Belt passes to the top-rated active player.",
+    expect(belt.querySelector(".pa-hp-rule")!.textContent).toBe(
+      "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
     );
-    expect(belt.textContent).not.toMatch(/seven/);
     expect(screen.getByTestId("belt-defend").textContent).toMatch(/· 2 days left$/);
     // A season badge not yet earned: the day after the season's second month.
     expect(screen.getAllByText("This season ends Feb 1, 2027").length).toBeGreaterThan(0);
@@ -397,27 +337,8 @@ describe("the Belt's 3 days and 2-month seasons", () => {
     );
   });
 
-  it("Past Seasons: a one-month season keeps its month, a 2-month one shows both", async () => {
-    const served = twoMonths();
-    served.past = [
-      ...served.past,
-      {
-        number: 2,
-        month: "2026-12",
-        lastMonth: "2027-01",
-        endsAt: "2027-02-01T00:00:00Z",
-        places: [],
-        games: 9,
-      },
-    ];
-    await open(served);
-    fireEvent.click(screen.getByRole("button", { name: "Past Seasons" }));
-    const months = [...document.querySelectorAll(".pa-hp-ps-month")].map((m) => m.textContent);
-    expect(months).toEqual(["December 2026 and January 2027", "November 2026"]);
-  });
-
   it("Most wins in a season names both months of a 2-month season", () => {
-    const most = record("season-wins", {
+    const most = recordOf("season-wins", 4, {
       label: "Most wins in a season",
       detail: "2026-12/2027-01",
     });

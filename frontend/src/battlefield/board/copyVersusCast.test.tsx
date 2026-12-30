@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
-// Copies versus cast copies (owner: C · copy versus
-// cast-a-copy, following Magic's own rule), . The real game
-// screen, its socket replaced, is handed the boards the worker sends:
+// Copies versus cast copies, following Magic's own rule (the owner's choice).
+// The real game screen, its socket replaced, is handed the boards the worker sends:
 //
 // - a copy put straight onto the stack (storm, Fork, a Strionic Resonator's
 //   copy of a trigger) is on its way in `copying` -- never in `casting` --
@@ -17,7 +16,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot } from "../../match/board";
-import { reduceMatch, type MatchState } from "../../match/state";
+import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { BESIDE, copyKey, preparedMarkBox } from "./copies";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { exilePile } from "./handCards";
@@ -288,7 +287,7 @@ const isGlow = (a: Recorded) => String(a.frames[1]?.filter ?? "").includes("drop
 describe("Grapeshot storm 4: copies peel off and wait beside it, ×N counts up, one card to the end", () => {
   it("the game's boards: copies on their way are one card counting up, then the same card on the stack", () => {
     const boards = stormBoards(1, [BOB, BOB, BOB, BOB]).map(
-      (s) => reduceMatch({ ...EMPTY_STATE }, { type: "MATCH_SNAPSHOT", state: s }).board!,
+      (s) => reduceMatch({ ...EMPTY_MATCH }, { type: "MATCH_SNAPSHOT", state: s }).board!,
     );
     let previous: Snapshot | null = null;
     const counts: number[] = [];
@@ -329,7 +328,7 @@ describe("Grapeshot storm 4: copies peel off and wait beside it, ×N counts up, 
     const at = placed(first!);
     expect(at.s).toBeCloseTo(original.s * BESIDE.scale, 3);
     expect(at.x).toBeLessThan(original.x);
-    // It peels off the original's stack card (0079's peel), the gold mark on it.
+    // It peels off the original's stack card (its peel), the gold mark on it.
     const peel = runsOn(first!).find((a) => String(a.frames[0]?.transform).includes("translate"))!;
     const [px, py] = numbers(String(peel.frames[0]!.transform));
     expect(px).toBeCloseTo(original.x, 0);
@@ -590,7 +589,7 @@ describe("Studious First-Year enters prepared; its Rampant Growth is cast out of
 
   it("the link is the game's, by id: the exile pile leaves out only the spell its creature names", () => {
     const b = reduceMatch(
-      { ...EMPTY_STATE },
+      { ...EMPTY_MATCH },
       {
         type: "MATCH_SNAPSHOT",
         state: state(1, {
@@ -649,7 +648,7 @@ describe("Fork: a copy straight onto the stack still peels off the Bolt", () => 
     expect(copy.querySelector(".bf-mark-copy")).toBeTruthy();
     const peel = runsOn(copy).find((a) => String(a.frames[0]?.transform).includes("translate"))!;
     const [px, py] = numbers(String(peel.frames[0]!.transform));
-    // From the Bolt's stack card (0079: where it is drawn now, behind the copy).
+    // From the Bolt's stack card (where it is drawn now, behind the copy).
     const boltNow = placed(slotOf(c, "stack:2")!);
     expect(boltNow.y).toBeLessThan(boltAt.y);
     expect(px).toBeCloseTo(boltNow.x, 0);
@@ -781,5 +780,3 @@ describe("a click hurries it; reduce motion shows the marks and counts", () => {
     expect(c.querySelector(`[data-ghost-of="${copyCard(1)}"]`)).toBeNull();
   });
 });
-
-const EMPTY_STATE = (await import("../../match/state")).EMPTY_MATCH;

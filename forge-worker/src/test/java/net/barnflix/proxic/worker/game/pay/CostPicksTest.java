@@ -8,6 +8,8 @@ import net.barnflix.proxic.worker.game.run.DecisionGate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -91,26 +93,22 @@ class CostPicksTest {
     @Test
     void theGateTakesOnlyATakeBackItOffered() throws Exception {
         DecisionGate gate = new DecisionGate();
-        java.util.concurrent.atomic.AtomicReference<DecisionGate.Pending> asked =
-                new java.util.concurrent.atomic.AtomicReference<>();
-        java.util.concurrent.CompletableFuture<String> answer = java.util.concurrent.CompletableFuture.supplyAsync(
+        CompletableFuture<DecisionGate.Pending> asked = new CompletableFuture<>();
+        CompletableFuture<String> answer = CompletableFuture.supplyAsync(
                 () -> {
                     try {
                         return gate.ask(1, 1, "CostTapType",
                                 CostPicks.answers(List.of("cost:card:4"), List.of("card:12")), false, "Tap",
-                                asked::set);
+                                asked::complete);
                     } catch (InterruptedException e) {
                         throw new IllegalStateException(e);
                     }
                 });
-        while (asked.get() == null) {
-            Thread.sleep(5);
-        }
-        DecisionGate.Pending q = asked.get();
+        DecisionGate.Pending q = asked.get(5, TimeUnit.SECONDS);
         assertEquals(DecisionGate.Reject.STALE_DECISION,
                 gate.submit(new DecisionGate.Response(q.decisionId(), 1, q.stateVersion(), "unpick:card:4")));
         assertNull(gate.submit(new DecisionGate.Response(q.decisionId(), 1, q.stateVersion(), "unpick:card:12")));
-        assertEquals("unpick:card:12", answer.get());
+        assertEquals("unpick:card:12", answer.get(5, TimeUnit.SECONDS));
     }
 
     /** A window's picks are signed with where the cards go; a plain dot where there is no sign. */
@@ -139,7 +137,6 @@ class CostPicksTest {
         // The windows that lay their picks out themselves.
         assertFalse(CostPicks.takesBack(5, true, "split"));
         // Brainstorm's put-back: gems, a take-back and Done.
-        assertTrue(CostPicks.takesBack(2, true, "to"));
         assertTrue(CostPicks.takesBack(2, true, "to"));
     }
 

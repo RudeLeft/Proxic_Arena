@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 
-// The Deck Depot's close-up and its quick-click rule, in a
-// browser-like page without a server: fetch answers as the server would.
+// The Deck Depot's close-up, the deck clicked last, a library that could not
+// be read and Edit pressed twice, in a browser-like page without a server:
+// fetch answers as the server would.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { json } from "../testing/test-page";
 import DecksPage from "./DecksPage";
 import { CardZoom } from "../cards/CardZoom";
 import type { DeckDetail, DeckEntryView } from "./decks";
@@ -50,18 +52,13 @@ const detail = (deckId: string, displayName: string, entries: DeckEntryView[]): 
   entries,
 });
 
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-
 afterEach(() => {
   forgetKept();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
 });
 
-describe("the close-up (Z1)", () => {
+describe("the close-up", () => {
   const cards: DeckEntryView[] = [
     entry(1, "Mountain", "LAND"),
     entry(2, "Delver of Secrets", "CREATURE", {
@@ -97,7 +94,7 @@ describe("the close-up (Z1)", () => {
 
   it("offers Turn over only for a card with a back face, and shows that face", () => {
     const view = render(<CardZoom cards={cards} index={0} onIndex={() => {}} onClose={() => {}} />);
-    expect(screen.queryByRole("button", { name: "Turn over" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Turn Over" })).toBeNull();
 
     view.rerender(<CardZoom cards={cards} index={1} onIndex={() => {}} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Turn Over" }));
@@ -108,7 +105,7 @@ describe("the close-up (Z1)", () => {
   });
 });
 
-describe("the page (C1)", () => {
+describe("the page", () => {
   it("shows the deck clicked last, however the answers arrive", async () => {
     let releaseFirst: (value: Response) => void = () => {};
     const library = {
@@ -156,9 +153,7 @@ describe("the page (C1)", () => {
 
     // Burn's answer comes last: it must not replace the deck asked for last.
     await act(async () => {
-      releaseFirst(
-        new Response(JSON.stringify(detail("burn", "Burn", [entry(1, "Lightning Bolt", "SPELL")]))),
-      );
+      releaseFirst(await json(detail("burn", "Burn", [entry(1, "Lightning Bolt", "SPELL")])));
       await Promise.resolve();
     });
     expect(screen.queryByRole("heading", { name: "Burn" })).toBeNull();

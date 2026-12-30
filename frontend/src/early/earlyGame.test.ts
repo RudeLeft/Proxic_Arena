@@ -19,80 +19,10 @@ import { EARLY_GAME_MARK, endEarlyGame, takeEarlyGame } from "./gameSocket";
 import { TAKE_WITHIN_MS } from "./replay";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { LATE_MS, SILENCE_MS, connectMatch } from "../match/connection";
-
-/** A socket that tells both its listeners and its `on*` handlers, as a browser's does. */
-class FakeSocket extends EventTarget {
-  static made: FakeSocket[] = [];
-  static readonly CONNECTING = 0;
-  static readonly OPEN = 1;
-  static readonly CLOSING = 2;
-  static readonly CLOSED = 3;
-  readyState = 0;
-  closed = false;
-  sent: string[] = [];
-  onopen: ((event: Event) => void) | null = null;
-  onmessage: ((event: MessageEvent) => void) | null = null;
-  onclose: ((event: CloseEvent) => void) | null = null;
-  constructor(readonly url: string) {
-    super();
-    FakeSocket.made.push(this);
-  }
-  send(data: string) {
-    this.sent.push(data);
-  }
-  close() {
-    this.closed = true;
-    this.dropped(1000);
-  }
-  private tell(event: Event) {
-    this.dispatchEvent(event);
-    const handler = this[`on${event.type}` as "onopen"];
-    handler?.(event);
-  }
-  opened() {
-    this.readyState = 1;
-    this.tell(new Event("open"));
-  }
-  says(message: Record<string, unknown>) {
-    this.tell(new MessageEvent("message", { data: JSON.stringify(message) }));
-  }
-  dropped(code = 1006) {
-    if (this.readyState === 3) return;
-    this.readyState = 3;
-    this.tell(new CloseEvent("close", { code }));
-  }
-}
-
-const hint = (on: boolean) => {
-  document.cookie = on
-    ? "proxicarena_csrf=token; path=/"
-    : "proxicarena_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
-};
+import { FakeSocket, boardAt, hint } from "../testing/test-socket";
 
 let rev = 0;
-function board(over: Record<string, unknown> = {}) {
-  rev += 1;
-  return {
-    stateRevision: rev,
-    gameEpoch: 1,
-    turn: 3,
-    phase: "MAIN1",
-    activeSeat: 2,
-    seat: 1,
-    players: [
-      { seat: 1, name: "Alice", life: 20, handCount: 0, libraryCount: 40, graveyardCount: 0 },
-      { seat: 2, name: "Bob", life: 20, handCount: 0, libraryCount: 40, graveyardCount: 0 },
-    ],
-    battlefield: [],
-    hand: [],
-    otherHands: [],
-    graveyard: [],
-    exile: [],
-    stack: [],
-    casting: [],
-    ...over,
-  };
-}
+const board = (over?: Record<string, unknown>) => boardAt(++rev, over);
 
 const PAGE_URL = "ws://x/ws/matches/m-1?deltas=1";
 
@@ -111,6 +41,8 @@ function game(matchId = "m-1", watching = false) {
   return { socket, state: () => state };
 }
 
+/** The connection the page opened early. */
+const early = () => FakeSocket.made.find((s) => s.url.includes("/ws/matches/"))!;
 const flush = () => Promise.resolve();
 
 beforeEach(() => {
@@ -158,8 +90,6 @@ describe("opened beside who am I", () => {
 });
 
 describe("taken by the game screen", () => {
-  const early = () => FakeSocket.made.find((s) => s.url.includes("/ws/matches/"))!;
-
   it("replays what was kept, in order, then passes the rest on: one connection, the early one", async () => {
     hint(true);
     startEarly("/game");
@@ -291,7 +221,7 @@ describe("taken by the game screen", () => {
     startEarly("/game");
     const asked: string[] = [];
     const take = (code: number) => {
-      FakeSocket.made.find((s) => s.url.includes("/ws/matches/"))!.dropped(code);
+      early().dropped(code);
       return takeEarlyGame({
         matchId: "m-1",
         watching: false,
@@ -334,8 +264,6 @@ describe("taken by the game screen", () => {
 });
 
 describe("nobody takes it", () => {
-  const early = () => FakeSocket.made.find((s) => s.url.includes("/ws/matches/"))!;
-
   it("is closed at once when the page leaves the game (endEarlyGame), and is then nobody's", () => {
     hint(true);
     startEarly("/game");

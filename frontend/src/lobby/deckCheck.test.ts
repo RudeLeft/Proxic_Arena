@@ -1,8 +1,6 @@
-// The deck check both players see, the Belt holder, and what
-// each Hall of Champions badge means.
+// The deck check both players see, and the Belt holder.
 
 import { describe, expect, it } from "vitest";
-import { badgeTip } from "../hall/hallBadges";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./state";
 import { reduceLobby } from "./reduce";
 import { holdsBelt } from "./lobbyView";
@@ -22,25 +20,11 @@ describe("the deck check", () => {
   });
 });
 
-describe("the Belt holder (F1)", () => {
+describe("the Belt holder", () => {
   it("comes with the standings", () => {
     const state = reduceLobby(EMPTY_LOBBY, { type: "STANDINGS", podium: [], belt: "u-pat" });
     expect(holdsBelt(state, "u-pat")).toBe(true);
     expect(holdsBelt(state, "u-ash")).toBe(false);
     expect(holdsBelt(EMPTY_LOBBY, "u-pat")).toBe(false);
-  });
-});
-
-describe("badge tooltips (9)", () => {
-  it("say how each badge was earned", () => {
-    expect(badgeTip({ key: "on-fire", label: "On Fire · 4" })).toBe(
-      "4 wins in a row (a loss or a draw ends the run).",
-    );
-    expect(badgeTip({ key: "giant-slayer", label: "Giant Slayer" })).toBe(
-      "Beat the season's leader, this season.",
-    );
-    for (const key of ["belt", "speed-demon", "never-conceded", "deck-master"]) {
-      expect(badgeTip({ key, label: "x" })).not.toBe("x");
-    }
   });
 });

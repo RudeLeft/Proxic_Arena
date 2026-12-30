@@ -2,8 +2,9 @@
 
 // The Hall of Champions' words and numbers, as its page shows them.
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import type { Hall } from "./hall";
 import { forgetKept } from "../early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -29,12 +30,10 @@ const GONE = "u-gone";
 async function open(served: Hall) {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => Promise.resolve(new Response(JSON.stringify(served)))),
+    vi.fn(() => json(served)),
   );
   const { rerender } = render(<HallPage />);
-  await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
+  await settle();
   return () => rerender(<HallPage key="again" />);
 }
 const tab = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
@@ -59,7 +58,7 @@ it("Latest says who the Belt passed on to, and why", async () => {
   tab("Latest");
   const card = document.querySelector(".pa-hp-lt")!;
   expect(card.querySelector("b")!.textContent).toBe("Pat took over the Belt");
-  expect(card.querySelector("small")!.textContent).toContain("ig mike hadn't played for 3 days");
+  expect(card.querySelector("small")!.textContent).toContain("big mike hadn't played for 3 days");
   // No game was won: no W or D, and no rating beside it.
   expect(card.querySelector(".pa-hp-lt-change")).toBeNull();
 });

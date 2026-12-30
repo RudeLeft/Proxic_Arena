@@ -7,32 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
-import forge.LobbyPlayer;
-import forge.StaticData;
-import forge.deck.Deck;
-import forge.game.Game;
-import forge.game.Match;
 import forge.game.ability.AbilityFactory;
 import forge.game.card.Card;
-import forge.game.card.CardFactory;
-import forge.game.player.IGameEntitiesFactory;
-import forge.game.player.Player;
-import forge.game.player.PlayerController;
-import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
-import forge.item.PaperCard;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -49,83 +32,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * after both top cards were revealed to both players) is marked `clash`, a
  * scry of one card is not.
  */
-class ExtraCostTest {
-
-    @BeforeAll
-    static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
-    }
-
-    private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
-        TestSeat(String name) {
-            super(name);
-        }
-
-        @Override
-        public void hear(LobbyPlayer player, String message) {
-        }
-
-        @Override
-        public PlayerController createMindSlaveController(Player master, Player slave) {
-            return null;
-        }
-
-        @Override
-        public Player createIngamePlayer(Game game, int id) {
-            return new Player(getName(), game, id);
-        }
-    }
-
-    private Game game;
-    private Player alice;
-    private Player bob;
-    private GameHost host;
-
-    private void newGame() {
-        TestSeat aliceSeat = new TestSeat("Alice");
-        TestSeat bobSeat = new TestSeat("Bob");
-        List<RegisteredPlayer> regs = List.of(
-                new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
-                new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "test");
-        game = new Game(regs, GameHost.matchRules(), match);
-        alice = game.getPlayers().get(0);
-        bob = game.getPlayers().get(1);
-        host = new GameHost();
-        // Each seat answers its own decisions, as WorkerLobbyPlayer makes them.
-        alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
-        bob.setFirstController(new MatchController(game, bob, bobSeat, host, 2, 2));
-    }
-
-    private Card put(String name, Player owner, ZoneType zone) {
-        PaperCard paper = StaticData.instance().getCommonCards().getCard(name);
-        assertNotNull(paper, name + " is not in Forge's cards");
-        Card card = CardFactory.getCard(paper, owner, game);
-        card.setGameTimestamp(game.getNextTimestamp());
-        game.getAction().moveTo(owner.getZone(zone), card, null, null);
-        return game.findById(card.getId());
-    }
-
-    private DecisionGate.Pending nextQuestion(long after) throws InterruptedException {
-        for (int i = 0; i < 500; i++) {
-            DecisionGate.Pending p = host.gate().pending();
-            if (p != null && p.decisionId() != after) {
-                return p;
-            }
-            Thread.sleep(10);
-        }
-        return null;
-    }
+class ExtraCostTest extends RealCardsTest {
 
     private static String option(DecisionGate.Pending q, String label, Map<String, String> labels) {
         return q.options().stream().filter(o -> label.equalsIgnoreCase(labels.get(o))).findFirst()
@@ -140,7 +47,7 @@ class ExtraCostTest {
     private Asked ask(SpellAbility sa, int min, int max, String announce, AtomicReference<Integer> answer)
             throws Exception {
         AtomicReference<Asked> seen = new AtomicReference<>();
-        host.onDecision((pending, l) -> {
+        whenAsked((pending, l) -> {
             Map<String, String> costs = new java.util.HashMap<>();
             java.util.Set<String> unpayable = new java.util.HashSet<>();
             for (String id : pending.options()) {
@@ -154,37 +61,27 @@ class ExtraCostTest {
             seen.set(new Asked(pending, l, host.questionFacts.arrange(), costs, unpayable));
         });
         MatchController controller = (MatchController) alice.getController();
-        Thread run = new Thread(() -> answer.set(controller.announceRequirements(sa, min, max, announce)),
-                "spec-0204-announce");
-        run.setDaemon(true);
-        run.start();
-        DecisionGate.Pending q = nextQuestion(-1);
+        onItsOwnThread(() -> answer.set(controller.announceRequirements(sa, min, max, announce)));
+        DecisionGate.Pending q = nextQuestion();
         assertNotNull(q, "the number is asked");
-        for (int i = 0; i < 200 && seen.get() == null; i++) {
-            Thread.sleep(10);
-        }
-        assertNotNull(seen.get());
+        assertEquals(1, q.authorisedSeat(), "Alice's to answer");
         return seen.get();
-    }
-
-    private void answer(DecisionGate.Pending q, String id) throws Exception {
-        assertNull(host.gate().submit(new DecisionGate.Response(q.decisionId(), 1, q.stateVersion(), id)));
     }
 
     /**
      * Taste of Paradise being cast: counts "extra", the card's own
-     * sentence, "None" / "Pay it once" / "Pay it twice" / "Pay it three times",
+     * sentence, "None" / "Pay it once" / "Pay it twice" / "Pay it 3 times",
      * each count priced as the card's {3}{G} plus {1}{G} that many times,
      * what six Forests can't make marked, and the Pass kept (it unwinds the
      * cast). The answer reaches the engine as the number.
      */
     @Test
     void tasteOfParadiseSaysItCountsTheExtraCost() throws Exception {
-        newGame();
+        newGameWithControllers();
         for (int i = 0; i < 6; i++) {
-            put("Forest", alice, ZoneType.Battlefield);
+            put(alice, "Forest", ZoneType.Battlefield);
         }
-        Card taste = put("Taste of Paradise", alice, ZoneType.Hand);
+        Card taste = put(alice, "Taste of Paradise", ZoneType.Hand);
         SpellAbility sa = taste.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
@@ -216,8 +113,8 @@ class ExtraCostTest {
     /** The pass: it still reaches the engine as nothing, unwinding the cast. */
     @Test
     void theExtraCostKeepsItsPass() throws Exception {
-        newGame();
-        Card taste = put("Taste of Paradise", alice, ZoneType.Hand);
+        newGameWithControllers();
+        Card taste = put(alice, "Taste of Paradise", ZoneType.Hand);
         SpellAbility sa = taste.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
@@ -236,8 +133,8 @@ class ExtraCostTest {
      */
     @Test
     void otherExtraCostsArePricedFromTheEngine() throws Exception {
-        newGame();
-        Card adversary = put("Intrepid Adversary", alice, ZoneType.Battlefield);
+        newGameWithControllers();
+        Card adversary = put(alice, "Intrepid Adversary", ZoneType.Battlefield);
         SpellAbility pay = AbilityFactory.getAbility(adversary.getSVar("TrigPay"), adversary);
         pay.setActivatingPlayer(alice);
         assertTrue(Numbers.isExtraCost("NumTimes"));
@@ -251,8 +148,8 @@ class ExtraCostTest {
                 a.arrange().getAsJsonObject("number").get("says").getAsString());
         answer(a.q(), "number:0");
 
-        newGame();
-        Card justice = put("Primitive Justice", alice, ZoneType.Hand);
+        newGameWithControllers();
+        Card justice = put(alice, "Primitive Justice", ZoneType.Hand);
         SpellAbility destroy = justice.getFirstSpellAbility();
         destroy.setActivatingPlayer(alice);
         destroy.setSVar("AdditionalCostPayTimesR", "1");
@@ -269,8 +166,8 @@ class ExtraCostTest {
         assertFalse(Numbers.isExtraCost("Exiled"));
         assertFalse(Numbers.isExtraCost("TgtNum"));
         assertFalse(Numbers.isExtraCost(null));
-        newGame();
-        Card fireball = put("Fireball", alice, ZoneType.Hand);
+        newGameWithControllers();
+        Card fireball = put(alice, "Fireball", ZoneType.Hand);
         SpellAbility sa = fireball.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
@@ -288,38 +185,28 @@ class ExtraCostTest {
      */
     @Test
     void aClashIsMarkedAndAScryOfOneIsNot() throws Exception {
-        newGame();
-        Card top = put("Grizzly Bears", alice, ZoneType.Library);
+        newGameWithControllers();
+        Card top = put(alice, "Grizzly Bears", ZoneType.Library);
         MatchController controller = (MatchController) alice.getController();
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
-        host.onDecision((pending, l) -> arranged.set(host.questionFacts.arrange()));
+        whenAsked((pending, l) -> arranged.set(host.questionFacts.arrange()));
 
-        Thread clash = new Thread(() -> controller.willPutCardOnTop(top), "spec-0204-clash");
-        clash.setDaemon(true);
-        clash.start();
-        DecisionGate.Pending q = nextQuestion(-1);
+        Thread clash = onItsOwnThread(() -> controller.willPutCardOnTop(top));
+        DecisionGate.Pending q = nextQuestion();
         assertNotNull(q);
         assertEquals("willPutCardOnTop", q.kind());
         assertEquals("Put Grizzly Bears on the top or the bottom of your library?", q.prompt());
-        for (int i = 0; i < 200 && arranged.get() == null; i++) {
-            Thread.sleep(10);
-        }
         assertTrue(arranged.get().has("clash") && arranged.get().get("clash").getAsBoolean(), "a clash says so");
         assertEquals("bottom", arranged.get().get("to").getAsString());
         assertNull(host.gate().submit(new DecisionGate.Response(q.decisionId(), 1, q.stateVersion(), q.options().get(0))));
         clash.join(5000);
 
         arranged.set(null);
-        Thread scry = new Thread(() -> controller.arrangeForScry(new forge.game.card.CardCollection(List.of(top))),
-                "spec-0204-scry");
-        scry.setDaemon(true);
-        scry.start();
+        Thread scry = onItsOwnThread(
+                () -> controller.arrangeForScry(new forge.game.card.CardCollection(List.of(top))));
         DecisionGate.Pending s = nextQuestion(q.decisionId());
         assertNotNull(s);
         assertEquals("willPutCardOnTop", s.kind());
-        for (int i = 0; i < 200 && arranged.get() == null; i++) {
-            Thread.sleep(10);
-        }
         assertFalse(arranged.get().has("clash"), "a scry of one is not a clash");
         assertNull(host.gate().submit(new DecisionGate.Response(s.decisionId(), 1, s.stateVersion(), s.options().get(0))));
         scry.join(5000);

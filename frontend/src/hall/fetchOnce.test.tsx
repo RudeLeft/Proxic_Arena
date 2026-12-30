@@ -6,11 +6,12 @@
 // which the page had just read). It still reads again when a finished game
 // moves the standings.
 
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Hall } from "./hall";
+import { hallOf } from "../testing/test-hall";
+import { json, settle } from "../testing/test-page";
 import { EMPTY_LOBBY, type LobbyState, type Standings } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 
@@ -27,36 +28,18 @@ vi.mock("../shell/LobbyConnection", () => ({
 
 import HallPage from "./HallPage";
 
-const hall = (season: number): Hall => ({
-  season: {
-    number: season,
-    // The standings' title names the season by its number, so it
-    // tells the reads apart ("Season 1 Standings", then "Season 2 Standings").
-    month: season === 1 ? "2026-11" : "2026-12",
-    endsAt: new Date(Date.now() + 86_400_000).toISOString(),
-    places: [],
-    games: 0,
-  },
-  belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
-  board: [],
-  allTime: [],
-  qualifying: [],
-  records: [],
-  rivalries: [],
-  rival: null,
-  latest: [],
-  past: [],
-  avatars: {},
-  badges: [],
-  progress: [],
-});
+// The standings' title names the season by its number, so it tells the reads
+// apart ("Season 1 Standings", then "Season 2 Standings").
+const hall = (season: number) =>
+  hallOf({
+    season: {
+      ...hallOf().season,
+      number: season,
+      endsAt: new Date(Date.now() + 86_400_000).toISOString(),
+    },
+  });
 
 const standings = (belt: string | null): Standings => ({ podium: [], last: null, belt });
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
 
 let answers: (() => void)[] = [];
 let reads = 0;
@@ -74,13 +57,7 @@ beforeEach(() => {
       const season = reads;
       // Each answer waits until the test lets it go, so the socket's list can arrive first.
       return new Promise<Response>((resolve) => {
-        answers.push(() =>
-          resolve(
-            new Response(JSON.stringify(hall(season)), {
-              headers: { "Content-Type": "application/json" },
-            }),
-          ),
-        );
+        answers.push(() => resolve(json(hall(season))));
       });
     }),
   );

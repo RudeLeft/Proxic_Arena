@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// The remaining card-action words move into the report window
-// (B, C, D). The real game screen, its socket replaced (the test
-// hands it the server's messages itself), for the report window and its
-// pictures; the real Board, handed one board and then the next, for the word
-// pills that are gone. Who is sent which window is the worker's
+// The report window tells what a card action did. The real game screen, its
+// socket replaced (the test hands it the server's messages itself), for the
+// report window and its pictures. That the table itself says no words is
+// Board.test.tsx's. Who is sent which window is the worker's
 // (ActionReportsTest) and the Mechanics Lab's (scripts/lab/check-card-actions.py).
 
 import { act, render } from "@testing-library/react";
@@ -12,12 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { SnapshotCard } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { Board } from "./Board";
-import { type BoardCard } from "./boardTypes";
-import { syntheticBoard } from "../dev/fixture";
 import { RollsOverlay, ROLL_LINGER_MS } from "../windows/DiceWindows";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { layout } from "./layout";
 import { wentWords } from "../windows/RevealTray";
 
 const socket = vi.hoisted(() => ({
@@ -43,9 +38,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
 const { GameScreen } = await import("../GameScreen");
 
 const size = { width: 1920, height: 1080 };
-const calls: { element: Element; frames: Keyframe[]; options: KeyframeAnimationOptions }[] = [];
 beforeEach(() => {
-  calls.length = 0;
   vi.stubGlobal("matchMedia", () => ({
     matches: false,
     addEventListener: () => {},
@@ -59,12 +52,7 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  Element.prototype.animate = function (
-    this: Element,
-    frames: Keyframe[],
-    options: KeyframeAnimationOptions,
-  ) {
-    calls.push({ element: this, frames, options: options ?? {} });
+  Element.prototype.animate = function () {
     return {
       cancel() {},
       finish() {},
@@ -287,7 +275,7 @@ describe("the report window tells what the other player did", () => {
   });
 });
 
-describe("no word pills for these card actions", () => {
+describe("a card going back", () => {
   const snap = (moves: unknown[]) =>
     ({
       stateRevision: 2,
@@ -310,23 +298,7 @@ describe("no word pills for these card actions", () => {
       moves,
     }) as never;
 
-  it("Bob cycles Forgotten Cave: no Cycled tag rides with it", () => {
-    const data = boardFromSnapshot(
-      snap([
-        {
-          card: "card:64",
-          from: { zone: "hand", seat: 2 },
-          to: { zone: "graveyard", seat: 2 },
-          why: "cycled",
-          said: "Cycled",
-        },
-      ]),
-      null,
-    );
-    expect("graves" in data).toBe(false);
-  });
-
-  it("a bounce still flies (the return is kept), only its words are gone", () => {
+  it("a bounce still flies: the return is kept", () => {
     const data = boardFromSnapshot(
       snap([
         {
@@ -338,81 +310,6 @@ describe("no word pills for these card actions", () => {
       null,
     );
     expect(data.returns.get("card:7")).toMatchObject({ zone: "hand", side: "viewer" });
-  });
-
-  const start = syntheticBoard(24, 30, 2);
-  const viewer = start.viewerSeat;
-  const alone = (seat: number) => {
-    const out = layout(start, size);
-    const slot = out.slots.find((s) => {
-      const c = start.battlefield.find((x) => x.id === s.ids[0]);
-      return s.ids.length === 1 && c?.kind === "creature" && c.seat === seat && !s.attached.length;
-    });
-    return start.battlefield.find((x) => x.id === slot!.ids[0])!;
-  };
-  const mine = alone(viewer);
-  const theirs = alone(viewer === 1 ? 2 : 1);
-  const draw = (
-    battlefield: readonly BoardCard[],
-    hand = start.hand,
-    returns = new Map(),
-    opponentHand = [{ id: `hidden-hand:${theirs.seat}:0`, shown: null }],
-  ) => (
-    <Board
-      battlefield={battlefield}
-      hand={hand}
-      opponentHand={opponentHand}
-      opponentName="Bob"
-      viewerSeat={viewer}
-      artUrl={(art) => art}
-      arrivals={new Map()}
-      departures={new Map()}
-      returns={returns}
-      stack={[]}
-    />
-  );
-
-  it("Bob's Unsummon on your creature: it glides to your hand, no 'Back to your hand'", () => {
-    const view = render(draw(start.battlefield));
-    calls.length = 0;
-    view.rerender(
-      draw(
-        start.battlefield.filter((x) => x.id !== mine.id),
-        [...start.hand, { ...mine, art: mine.art }],
-        new Map([[mine.id, { zone: "hand", side: "viewer", where: null, hidden: false }]]),
-      ),
-    );
-    const slot = view.container
-      .querySelector(`[data-zone="viewer:hand"][data-object-id="${mine.id}"]`)!
-      .closest(".bf-slot")!;
-    expect(calls.filter((x) => x.element === slot)).toHaveLength(1); // the flight is unchanged
-    expect(view.container.textContent).not.toContain("Back to");
-  });
-
-  it("your Griptide on Bob's creature: on top of his library, no 'On top of Bob's library'", () => {
-    const view = render(draw(start.battlefield));
-    view.rerender(
-      draw(
-        start.battlefield.filter((x) => x.id !== theirs.id),
-        start.hand,
-        new Map([[theirs.id, { zone: "library", side: "opponent", where: "top", hidden: true }]]),
-      ),
-    );
-    expect(view.container.querySelector(`[data-ghost-of="${theirs.id}"]`)).not.toBeNull();
-    expect(view.container.textContent).not.toContain("On top of");
-  });
-
-  it("Chaos Warp: shuffled in, the riffle still plays, with no words", () => {
-    const view = render(draw(start.battlefield));
-    view.rerender(
-      draw(
-        start.battlefield.filter((x) => x.id !== mine.id),
-        start.hand,
-        new Map([[mine.id, { zone: "library", side: "viewer", where: "shuffled", hidden: true }]]),
-      ),
-    );
-    expect(view.container.querySelectorAll("[data-riffle]")).toHaveLength(6);
-    expect(view.container.textContent).not.toContain("Shuffled into");
   });
 });
 

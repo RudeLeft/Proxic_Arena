@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
-// Discards, mills, countered spells, and cards out of a
-// graveyard or exile (B, C, D, F). The real Board, handed one board
-// and then the next, as the game screen hands them (the round's tile moves
+// Discards, mills, countered spells, and cards out of a graveyard or exile.
+// The real Board, handed one board and then the next, as the game screen hands them (the round's tile moves
 // and countered spells from the game's moves; the other player's hand as
 // backs only; the plate's tiles in the rail, as the game screen draws them).
 
@@ -335,7 +334,6 @@ describe("discarded: lifted out of the hand, dropped face up into the graveyard"
     // No back slides off to his graveyard as a back (today's last-back slide).
     expect(ghostsOf(view.container, "hidden-hand:2:4")).toHaveLength(0);
     expect(ghostsOf(view.container, "hidden-hand:2:5")).toHaveLength(0);
-    // No word pill -- the report window explains it.
     // The tile ticks as each lands: 0, 1, 2.
     expect(tileAt(view.container, "opponent:graveyard", 0)).toEqual(["0"]);
     expect(tileAt(view.container, "opponent:graveyard", RESOLVE_MS + DISCARD_MS)).toEqual(["1"]);
@@ -376,7 +374,6 @@ describe("discarded: lifted out of the hand, dropped face up into the graveyard"
     expect(lifted.s).toBeCloseTo(wasAt.s * 1.05, 3);
     const last = centre(String(run.frames.at(-1)!.transform), ghost!.style.transformOrigin);
     expect(near(last, where["viewer:graveyard"])).toBe(true);
-    // No word pill rides with it.
   });
 });
 
@@ -588,7 +585,7 @@ describe("countered: struck by the beam, grey ash, to the graveyard", () => {
     expect(String(frameAt(run, STRIKE_MS + 400).filter)).toMatch(/grayscale\(1\)/);
     const last = centre(String(run.frames.at(-1)!.transform), ghost.style.transformOrigin);
     expect(near(last, where["viewer:graveyard"])).toBe(true);
-    // It sets off only once the countering spell has resolved; no word pill.
+    // It sets off only once the countering spell has resolved.
     expect(asTransform(frameAt(run, COUNTER_GO_MS - 1).transform)).toBe(
       asTransform(String(frameAt(run, COUNTER_GO_MS - 100).transform)),
     );
@@ -705,7 +702,6 @@ describe("out of a graveyard or exile: risen, shown, then where it goes", () => 
     }
     // No id for the card in his hand: the card is never named there.
     expect(view.container.querySelector('[data-object-id="card:70"]')).toBeNull();
-    // No word pill -- the report window says it.
   });
 
   it("Unearth: from your graveyard onto the table, landing as that card", () => {
@@ -823,7 +819,7 @@ describe("hurry and reduce motion", () => {
     for (const c of moving) expect(c.rate.length).toBe(1);
   });
 
-  it("reduce motion: nothing moves -- no ghosts, no beam, the numbers simply change", () => {
+  it("reduce motion: nothing moves -- no ghosts, the numbers simply change", () => {
     still = true;
     const view = render(draw([], { tiles: { "viewer:library": 30, "viewer:graveyard": 0 } }));
     calls.length = 0;

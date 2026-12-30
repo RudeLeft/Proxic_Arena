@@ -85,7 +85,7 @@ const overTheStack = (c: Element) => {
     vi.spyOn(el, "getBoundingClientRect").mockReturnValue(new DOMRect(1300, 100, 300, 420));
 };
 const wheel = (c: Element, deltaY: number, at = { clientX: 1400, clientY: 200 }) =>
-  fireEvent.wheel(c.querySelector(".bf-root") ?? c.firstElementChild!, { deltaY, ...at });
+  fireEvent.wheel(c.firstElementChild!, { deltaY, ...at });
 const slot = (c: Element, id: string) =>
   c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-stack-slot")!;
 const seen = (c: Element) =>
@@ -219,7 +219,7 @@ describe("a long stack rolls", () => {
     expect(marks(c).below).toBeUndefined();
   });
 
-  it("every entry stays on the board, so nothing has to appear: the covered ones take no click", () => {
+  it("every entry stays on the board, so nothing has to appear: the covered ones stand right behind the last strip", () => {
     const c = render(table(stack)).container;
     expect(c.querySelectorAll(".bf-stack-slot")).toHaveLength(18);
     const covered = [...c.querySelectorAll<HTMLElement>(".bf-stack-slot[data-rolled]")];

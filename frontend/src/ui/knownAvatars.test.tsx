@@ -6,9 +6,10 @@
 // carries their avatar's name, every name learned is kept for the tab, and
 // the socket's list still wins once it lands.
 
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { fetchAccounts } from "../admin/accounts";
 import { fetchAuthState } from "../account/auth";
 import { avatarUrl } from "./avatars";
@@ -31,11 +32,6 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 import HallPage from "../hall/HallPage";
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
 
 const player = (userId: string, avatar?: string) => ({
   userId,
@@ -161,9 +157,7 @@ describe("an avatar's name, before the lobby says", () => {
         <HallPage />
       </MemoryRouter>,
     );
-    await act(async () => {
-      for (let i = 0; i < 6; i++) await Promise.resolve();
-    });
+    await settle();
     expect(screen.getByText("Season 1 Standings")).toBeTruthy();
     const faces = [...document.querySelectorAll<HTMLImageElement>("img.pa-avatar")].map((img) =>
       img.getAttribute("src"),

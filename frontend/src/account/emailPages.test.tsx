@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 
 // Sign in with an email address; usernames removed. The pages
-// as the owner approved them (local/canvases/email-sign-in-v3.html), read
+// as the owner approved them, read
 // off the rendered page: the Email box, "Confirm password" wherever a
 // password is typed a second time, the sign-in error and the taken-name
 // words, the reset page's email above its boxes, the Account page's Email
 // line, the confirmation link's page, and on Admin the invitation hint.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 import { forgetKept } from "../early/kept";
@@ -26,12 +27,9 @@ vi.mock("./AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: held.signIn,
-    signOut: () => Promise.resolve(),
     signOutEverywhere: () => Promise.resolve(0),
-    sessionExpired: () => {},
     setUser: () => {},
   }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
 }));
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
@@ -44,11 +42,6 @@ import { JoinPage } from "./JoinPage";
 import { LoginPage } from "./LoginPage";
 import { ResetPage } from "./ResetPage";
 
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-
 /** A fetch answering by address; anything else is a 404. */
 function serve(routes: Record<string, () => Promise<Response>>) {
   vi.stubGlobal(
@@ -60,10 +53,8 @@ function serve(routes: Record<string, () => Promise<Response>>) {
 const page = (element: React.ReactElement, path = "/") =>
   render(<MemoryRouter initialEntries={[path]}>{element}</MemoryRouter>);
 
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
+/** The words over the boxes, in order. */
+const labels = () => [...document.querySelectorAll("label.pa-label")].map((l) => l.textContent);
 
 beforeEach(() => {
   forgetKept();
@@ -121,7 +112,7 @@ describe("the pages", () => {
     expect(email.readOnly).toBe(true);
     expect(screen.queryByLabelText("Username")).toBeNull();
     expect(screen.getByLabelText("Confirm Password")).toBeTruthy();
-    expect(screen.queryByLabelText("Password again")).toBeNull();
+    expect(labels()).toEqual(["Email", "Display Name", "Password", "Confirm Password"]);
     // The button's reminder says "confirm password".
     expect(screen.getByText("confirm password")).toBeTruthy();
 
@@ -151,7 +142,7 @@ describe("the pages", () => {
     expect(await screen.findByText("aerri@example.com")).toBeTruthy();
     expect(screen.getByLabelText("New Password")).toBeTruthy();
     expect(screen.getByLabelText("Confirm Password")).toBeTruthy();
-    expect(screen.queryByText(/New password again/)).toBeNull();
+    expect(labels()).toEqual(["New Password", "Confirm Password"]);
   });
 
   it("the Account page: Email where the username was; Change sends a link and changes nothing yet", async () => {

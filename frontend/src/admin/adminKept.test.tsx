@@ -6,9 +6,10 @@
 // nothing while its browser tab is hidden, and after an admin action reads
 // the open list again before saying how it went (and forgets the others).
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept, keptFor } from "../early/kept";
@@ -106,17 +107,6 @@ let asked: string[] = [];
 let hold: ((url: string) => boolean) | null = null;
 let heldBack: (() => void)[] = [];
 
-const json = (body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status: body === null ? 404 : 200,
-    headers: { "Content-Type": "application/json" },
-  });
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
-
 const draw = (path = "/admin") =>
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -140,9 +130,10 @@ beforeEach(() => {
     vi.fn((input: string) => {
       asked.push(input);
       const body = answer(input);
+      const reply = () => json(body, body === null ? 404 : 200);
       if (hold?.(input))
-        return new Promise<Response>((resolve) => heldBack.push(() => resolve(json(body))));
-      return Promise.resolve(json(body));
+        return new Promise<Response>((resolve) => heldBack.push(() => resolve(reply())));
+      return reply();
     }),
   );
 });

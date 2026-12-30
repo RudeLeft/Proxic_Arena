@@ -7,33 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
-import forge.LobbyPlayer;
-import forge.StaticData;
-import forge.deck.Deck;
-import forge.game.Game;
-import forge.game.Match;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
-import forge.game.card.CardFactory;
-import forge.game.player.IGameEntitiesFactory;
-import forge.game.player.Player;
-import forge.game.player.PlayerController;
-import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
-import forge.item.PaperCard;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -47,86 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * The question is mandatory, worded as a bid;
  * topping the bid stays an optional yes/no for each player.
  */
-class StartingBidTest {
-
-    @BeforeAll
-    static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
-    }
-
-    private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
-        TestSeat(String name) {
-            super(name);
-        }
-
-        @Override
-        public void hear(LobbyPlayer player, String message) {
-        }
-
-        @Override
-        public PlayerController createMindSlaveController(Player master, Player slave) {
-            return null;
-        }
-
-        @Override
-        public Player createIngamePlayer(Game game, int id) {
-            return new Player(getName(), game, id);
-        }
-    }
-
-    private Game game;
-    private Player alice;
-    private Player bob;
-    private GameHost host;
-
-    private void newGame() {
-        TestSeat aliceSeat = new TestSeat("Alice");
-        TestSeat bobSeat = new TestSeat("Bob");
-        List<RegisteredPlayer> regs = List.of(
-                new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
-                new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "test");
-        game = new Game(regs, GameHost.matchRules(), match);
-        alice = game.getPlayers().get(0);
-        bob = game.getPlayers().get(1);
-        host = new GameHost();
-        // Each seat answers its own decisions, as WorkerLobbyPlayer makes them.
-        alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
-        bob.setFirstController(new MatchController(game, bob, bobSeat, host, 2, 2));
-    }
-
-    private Card put(String name, Player owner, ZoneType zone) {
-        PaperCard paper = StaticData.instance().getCommonCards().getCard(name);
-        assertNotNull(paper, name + " is not in Forge's cards");
-        Card card = CardFactory.getCard(paper, owner, game);
-        card.setGameTimestamp(game.getNextTimestamp());
-        game.getAction().moveTo(owner.getZone(zone), card, null, null);
-        return game.findById(card.getId());
-    }
-
-    /** The question last told, its labels with it: on a busy machine they come a moment after the question. */
-    private volatile long told = -1;
-
-    private DecisionGate.Pending nextQuestion(long after) throws InterruptedException {
-        for (int i = 0; i < 500; i++) {
-            DecisionGate.Pending p = host.gate().pending();
-            if (p != null && p.decisionId() != after && p.decisionId() == told) {
-                return p;
-            }
-            Thread.sleep(10);
-        }
-        return null;
-    }
+class StartingBidTest extends RealCardsTest {
 
     private static String option(DecisionGate.Pending q, String label, Map<String, String> labels) {
         return q.options().stream().filter(o -> label.equalsIgnoreCase(labels.get(o))).findFirst()
@@ -143,29 +46,28 @@ class StartingBidTest {
      */
     @Test
     void theStartingBidHasNoPassAndTheGameGoesOn() throws Exception {
-        newGame();
+        newGameWithControllers();
         for (int i = 0; i < 6; i++) {
-            put("Swamp", alice, ZoneType.Library);
+            put(alice, "Swamp", ZoneType.Library);
         }
-        Card reward = put("Pain's Reward", alice, ZoneType.Hand);
+        Card reward = put(alice, "Pain's Reward", ZoneType.Hand);
         SpellAbility sa = reward.getFirstSpellAbility();
         assertEquals(ApiType.BidLife, sa.getApi());
         sa.setActivatingPlayer(alice);
 
         AtomicReference<Map<String, String>> labels = new AtomicReference<>();
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
-        host.onDecision((pending, l) -> {
+        whenAsked((pending, l) -> {
             labels.set(l);
             arranged.set(host.questionFacts.arrange());
-            told = pending.decisionId();
         });
         AtomicReference<Throwable> failed = new AtomicReference<>();
-        Thread run = new Thread(() -> sa.getApi().getSpellEffect().resolve(sa), "spec-0201-resolve");
+        Thread run = new Thread(() -> sa.getApi().getSpellEffect().resolve(sa));
         run.setDaemon(true);
         run.setUncaughtExceptionHandler((t, e) -> failed.set(e));
         run.start();
 
-        DecisionGate.Pending q = nextQuestion(-1);
+        DecisionGate.Pending q = nextQuestion();
         assertNotNull(q, "the starting bid is asked");
         assertEquals("announceRequirements", q.kind());
         assertEquals(1, q.authorisedSeat());
@@ -220,24 +122,21 @@ class StartingBidTest {
      */
     @Test
     void anXBeingCastKeepsItsPass() throws Exception {
-        newGame();
-        Card fireball = put("Fireball", alice, ZoneType.Hand);
+        newGameWithControllers();
+        Card fireball = put(alice, "Fireball", ZoneType.Hand);
         SpellAbility sa = fireball.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
         assertFalse(Numbers.isStartingBid(sa));
         AtomicReference<Map<String, String>> labels = new AtomicReference<>();
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
-        host.onDecision((pending, l) -> {
+        whenAsked((pending, l) -> {
             labels.set(l);
             arranged.set(host.questionFacts.arrange());
-            told = pending.decisionId();
         });
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
         MatchController controller = (MatchController) alice.getController();
-        Thread run = new Thread(() -> answer.set(controller.announceRequirements(sa, 0, 5, "X")), "spec-0201-x");
-        run.setDaemon(true);
-        run.start();
-        DecisionGate.Pending q = nextQuestion(-1);
+        Thread run = onItsOwnThread(() -> answer.set(controller.announceRequirements(sa, 0, 5, "X")));
+        DecisionGate.Pending q = nextQuestion();
         assertNotNull(q);
         assertFalse(q.mandatory(), "an X being cast can be backed out of");
         assertEquals("X = 2", labels.get().get("number:2"));
@@ -247,7 +146,7 @@ class StartingBidTest {
         assertNull(answer.get(), "the pass reaches Forge as null: the cast is unwound");
     }
 
-    /** 's words: the card's own sentences, whichever it has. */
+    /** The bid's words: the card's own sentences, whichever it has. */
     @Test
     void theBidSentenceIsTheCardsOwn() {
         String oracle = "Each player may bid life. You start the bidding with a bid of any number. In turn order, "

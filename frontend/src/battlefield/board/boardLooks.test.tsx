@@ -16,12 +16,7 @@ import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./geometry";
 
 const size = { width: 1920, height: 1080 };
-type Clock = { element: Element; options: KeyframeAnimationOptions; animation: Animation };
-let clocks: Clock[] = [];
-let still = false;
 beforeEach(() => {
-  clocks = [];
-  still = false;
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
   vi.stubGlobal(
@@ -31,19 +26,16 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("reduce") ? still : false,
-  }));
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
   vi.stubGlobal("PointerEvent", class extends MouseEvent {});
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", () => {});
   (Element.prototype as unknown as { animate: unknown }).animate = function (
-    this: Element,
     _frames: Keyframe[],
     options: KeyframeAnimationOptions,
   ) {
-    const animation = {
-      onfinish: null as null | (() => void),
+    return {
+      onfinish: null,
       oncancel: null,
       cancel() {},
       finish() {},
@@ -56,8 +48,6 @@ beforeEach(() => {
       },
       updatePlaybackRate() {},
     } as unknown as Animation;
-    clocks.push({ element: this, options, animation });
-    return animation;
   };
 });
 afterEach(() => {

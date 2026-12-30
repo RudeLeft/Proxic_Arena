@@ -244,9 +244,8 @@ describe("while you choose, and divided damage", () => {
   });
 });
 
-// Gate 9: the guard "never while the other player's cast is
-// hidden, never their targets before they are sent" (HID-005; the owner's choice)
-// had no test of its own (HID-004, TEST-004). The game screen's half (their
+// Never while the other player's cast is hidden, never their targets before
+// they are sent (HID-005, HID-004, TEST-004; the owner's choice). The game screen's half (their
 // card still turning over and flying in) is in oneCardJourney.
 describe("never ahead of the table (HID-005)", () => {
   it("their Shock while its card is still hidden on its way: no pointer on its target; landed: there", () => {

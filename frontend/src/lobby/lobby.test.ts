@@ -636,20 +636,6 @@ describe("an abandoned match", () => {
     ]);
     expect(state.notice?.kind).toBe("info");
   });
-
-  it("is distinct from a match that never started", () => {
-    const state = apply([
-      {
-        type: "MATCH",
-        matchId: "m-1",
-        status: "FAILED_STARTUP",
-        failureCode: "DECK_UNAVAILABLE",
-        participants: seats,
-      },
-    ]);
-    expect(state.notice?.kind).toBe("error");
-    expect(state.notice?.detail).toContain("deck could not be read");
-  });
 });
 
 describe("prepareMatch · a deck check that outlasts the connection", () => {

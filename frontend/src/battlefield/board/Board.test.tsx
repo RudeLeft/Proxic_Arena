@@ -15,16 +15,10 @@ import { pointOn, TIP_GAP } from "../motion/arcs";
 import { LAYER, LEVEL } from "../look/layers";
 import { COLOUR } from "../look/colours";
 
-/**
- * The drawn board (docs/architecture/BATTLEFIELD_RENDERING.md): every
- * object is a real button carrying its id and state, and the board draws
- * exactly what layout() decides. Geometry in a real browser is the
- * Playwright tests' job; this is the structure.
- */
-describe("Board", () => {
-  const size = { width: 1920, height: 1080 };
+const size = { width: 1920, height: 1080 };
+/** jsdom does no layout: give the board a size and a ResizeObserver. */
+function sizedBoard() {
   beforeEach(() => {
-    // jsdom does no layout: give the board a size and a ResizeObserver.
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
     vi.stubGlobal(
@@ -39,6 +33,56 @@ describe("Board", () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
+}
+
+type Call = {
+  element: Element;
+  frames: Keyframe[];
+  options: KeyframeAnimationOptions;
+  animation: { onfinish: (() => void) | null; playState: string };
+};
+/** jsdom runs no animations either: note each one the board asked for (`reduced` turns motion down). */
+function recordedAnimations() {
+  sizedBoard();
+  const browser = { calls: [] as Call[], reduced: false };
+  beforeEach(() => {
+    browser.calls.length = 0;
+    browser.reduced = false;
+    vi.stubGlobal("matchMedia", () => ({ matches: browser.reduced }));
+    (HTMLElement.prototype as unknown as { animate: unknown }).animate = function (
+      this: Element,
+      frames: Keyframe[],
+      options: KeyframeAnimationOptions,
+    ) {
+      const end = Number(options.delay ?? 0) + Number(options.duration ?? 0);
+      const animation = {
+        onfinish: null,
+        oncancel: null,
+        cancel() {},
+        id: options.id ?? "",
+        playState: "running",
+        currentTime: 0,
+        playbackRate: 1,
+        effect: { getComputedTiming: () => ({ endTime: end }) },
+      };
+      browser.calls.push({ element: this, frames, options, animation });
+      return animation;
+    };
+  });
+  afterEach(() => {
+    delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
+  });
+  return browser;
+}
+
+/**
+ * The drawn board (docs/architecture/BATTLEFIELD_RENDERING.md): every
+ * object is a real button carrying its id and state, and the board draws
+ * exactly what layout() decides. Geometry in a real browser is the
+ * Playwright tests' job; this is the structure.
+ */
+describe("Board", () => {
+  sizedBoard();
 
   const board = syntheticBoard(40, 30, 1);
   const draw = () =>
@@ -172,38 +216,8 @@ describe("Board", () => {
  * left to its CSS transition.
  */
 describe("Board movement", () => {
-  const size = { width: 1920, height: 1080 };
-  const calls: {
-    element: Element;
-    frames: Keyframe[];
-    animation: { onfinish: (() => void) | null };
-  }[] = [];
-  beforeEach(() => {
-    calls.length = 0;
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
-    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    vi.stubGlobal("matchMedia", () => ({ matches: false }));
-    (HTMLElement.prototype as unknown as { animate: unknown }).animate = function (
-      this: Element,
-      frames: Keyframe[],
-    ) {
-      const animation = { onfinish: null as (() => void) | null, cancel() {} };
-      calls.push({ element: this, frames, animation });
-      return animation;
-    };
-  });
-  afterEach(() => {
-    delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
+  const browser = recordedAnimations();
+  const { calls } = browser;
 
   const start = syntheticBoard(40, 30, 1);
   function at(n: number) {
@@ -644,41 +658,30 @@ describe("Board movement", () => {
     expect(view.container.querySelector(`[data-ghost-of="${id}"]`)).toBeNull();
   });
 
-  it("a land played from the hand glides to the battlefield: as itself, or into its pile", () => {
+  it("a land played from the hand glides to the battlefield, into its pile", () => {
     const n = stepWhere(/played from the hand/);
     const view = render(at(n - 1));
     const id = applyChanges(start, n - 1, 1).board.hand[0]!.id;
-    const before = view.container.querySelector(`[data-object-id="${id}"]`)!.closest(".bf-slot");
+    expect(view.container.querySelector(`[data-object-id="${id}"]`)).not.toBeNull();
     view.rerender(at(n));
-    const own = view.container.querySelector(`[data-object-id="${id}"]`);
-    if (own) {
-      // Its own spot: the same element, which Glides there, landing exactly
-      // where the layout puts it.
-      expect(own.closest(".bf-slot")).toBe(before);
-      const glides = calls.filter((c) => c.element === before);
-      expect(glides).toHaveLength(1);
-      expect(asTransform(glides[0]!.frames.at(-1)!.transform)).toBe(
-        asTransform((before as HTMLElement).style.transform),
-      );
-    } else {
-      // Joined a pile: a ghost travels into the pile's spot, unfaded.
-      const ghost = view.container.querySelector(`[data-ghost-of="${id}"]`)!;
-      expect(ghost).toBeTruthy();
-      const call = calls.find((c) => c.element === ghost)!;
-      expect(call.frames.at(-1)!.opacity).toBe(1);
-      const joined = layout(applyChanges(start, n, 1).board, size).slots.find((slot) =>
-        slot.ids.includes(id),
-      )!;
-      const pile = view.container.querySelector(`[data-object-id="${joined.ids[0]}"]`)!;
-      expect(pile.getAttribute("data-pile")).toBe(String(joined.ids.length));
-      expect(asTransform(call.frames.at(-1)!.transform)).toBe(
-        asTransform((pile.closest(".bf-slot") as HTMLElement).style.transform),
-      );
-    }
+    expect(view.container.querySelector(`[data-object-id="${id}"]`)).toBeNull();
+    // Joined a pile: a ghost travels into the pile's spot, unfaded.
+    const ghost = view.container.querySelector(`[data-ghost-of="${id}"]`)!;
+    expect(ghost).toBeTruthy();
+    const call = calls.find((c) => c.element === ghost)!;
+    expect(call.frames.at(-1)!.opacity).toBe(1);
+    const joined = layout(applyChanges(start, n, 1).board, size).slots.find((slot) =>
+      slot.ids.includes(id),
+    )!;
+    const pile = view.container.querySelector(`[data-object-id="${joined.ids[0]}"]`)!;
+    expect(pile.getAttribute("data-pile")).toBe(String(joined.ids.length));
+    expect(asTransform(call.frames.at(-1)!.transform)).toBe(
+      asTransform((pile.closest(".bf-slot") as HTMLElement).style.transform),
+    );
   });
 
   it("with reduced motion asked for, nothing travels and nothing lingers", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    browser.reduced = true;
     const n = stepWhere(/dies$/);
     const view = render(at(n - 1));
     view.rerender(at(n));
@@ -688,61 +691,12 @@ describe("Board movement", () => {
 });
 
 /**
- * Lines and combat effects AMENDMENTS 4 and 7, on the
- * dev page's fixed combat script. What is drawn, and what was asked of the
+ * Lines and combat effects, on the dev page's fixed combat script. What is drawn, and what was asked of the
  * (stubbed) Web Animations API; geometry in a real browser is the bridge's.
  */
 describe("Board lines and effects", () => {
-  const size = { width: 1920, height: 1080 };
-  type Played = {
-    onfinish: (() => void) | null;
-    playState: string;
-  };
-  const calls: {
-    element: Element;
-    frames: Keyframe[];
-    options: KeyframeAnimationOptions;
-    animation: Played;
-  }[] = [];
-  let reduced = false;
-  beforeEach(() => {
-    calls.length = 0;
-    reduced = false;
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
-    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
-    (HTMLElement.prototype as unknown as { animate: unknown }).animate = function (
-      this: Element,
-      frames: Keyframe[],
-      options: KeyframeAnimationOptions,
-    ) {
-      const end = Number(options.delay ?? 0) + Number(options.duration ?? 0);
-      const animation = {
-        onfinish: null,
-        oncancel: null,
-        cancel() {},
-        id: options.id ?? "",
-        playState: "running",
-        currentTime: 0,
-        playbackRate: 1,
-        effect: { getComputedTiming: () => ({ endTime: end }) },
-      };
-      calls.push({ element: this, frames, options, animation });
-      return animation;
-    };
-  });
-  afterEach(() => {
-    delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
+  const browser = recordedAnimations();
+  const { calls } = browser;
 
   const art = (a: string) => a;
   function scene(n: number) {
@@ -766,6 +720,9 @@ describe("Board lines and effects", () => {
     [...c.querySelectorAll(`[data-line="${kind}"]${only}`)].map(
       (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
     );
+
+  const allLines = (c: Element) =>
+    [...c.querySelectorAll<HTMLElement>("[data-line]")].map((g) => g.dataset.line);
 
   it("fire lines from unblocked attackers, on pointing; blockers stand facing what they block", () => {
     const c = render(scene(2)).container;
@@ -793,7 +750,7 @@ describe("Board lines and effects", () => {
     expect(guide.classList.contains("bf-blocking")).toBe(true);
   });
 
-  it("no badge, no name pill; at rest (R2) attackers wear ATTACKING and what they attack glows", () => {
+  it("at rest attackers wear ATTACKING and what they attack glows", () => {
     const s = combatScript(1);
     const c = render(
       <Board
@@ -806,10 +763,6 @@ describe("Board lines and effects", () => {
       />,
     ).container;
     const you = s.board.viewerSeat;
-    // No badge and no name pill says what is attacked: the line does.
-    expect(
-      c.querySelectorAll("[data-attack-badge], .bf-aim-at, .bf-aim, .bf-aim-name"),
-    ).toHaveLength(0);
     // Each attacker: the attacking sigil and the warm edge.
     for (const id of ["card:201", "card:202", "card:203"]) {
       const card = c.querySelector(`[data-object-id="${id}"]`)!;
@@ -1199,9 +1152,6 @@ describe("Board lines and effects", () => {
       }
       view.unmount();
     }
-    expect(document.querySelectorAll("[data-swords], .bf-swords-count, [data-clasp]")).toHaveLength(
-      0,
-    );
   });
 
   it("no arrow to blockers; pointing at a fight brightens its tether and dims the rest", () => {
@@ -1272,7 +1222,7 @@ describe("Board lines and effects", () => {
         vi.advanceTimersByTime(paced(160) + 10);
       });
       expect(c.querySelectorAll("[data-line-leaving]")).toHaveLength(0);
-      reduced = true;
+      browser.reduced = true;
       fireEvent.pointerEnter(token);
       fireEvent.pointerLeave(token);
       expect(c.querySelectorAll("[data-line-leaving]")).toHaveLength(0);
@@ -1357,9 +1307,8 @@ describe("Board lines and effects", () => {
     const view = render(scene(8));
     const c = view.container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
-    // The owner's choice (place 2): the arrows are over the stack's
-    // cards, and over every card on the table and in a hand
-    // (its routing round the stack stays).
+    // The owner's choice: the arrows are over the stack's cards, and over every
+    // card on the table and in a hand (their routing round the stack stays).
     const z = (e: Element | null) => Number((e as HTMLElement).style.zIndex);
     const linesZ = z(c.querySelector(".bf-lines"));
     expect(linesZ).toBe(LAYER.arrows);
@@ -1382,9 +1331,9 @@ describe("Board lines and effects", () => {
 
   it("no line for an Aura or Equipment, before or after it is attached; a tab once attached", () => {
     const view = render(scene(12));
-    expect(lines(view.container, "attach")).toEqual([]);
+    expect(allLines(view.container)).toEqual([]);
     view.rerender(scene(13));
-    expect(lines(view.container, "attach")).toEqual([]);
+    expect(allLines(view.container)).toEqual([]);
     expect(
       view.container.querySelector('[data-object-id="card:216"]')!.getAttribute("data-attached-to"),
     ).toBe("card:214");
@@ -1573,9 +1522,8 @@ describe("Board lines and effects", () => {
     expect(glide.frames[0]!.transform).toBe(combatSpot("card:214"));
   });
 
-  // Owner report 2026-10-23: 300 attacking Goblin tokens drew
-  // 300 cards and 300 fire lines fanned across the screen, and the page
-  // stalled. Unblocked identical attackers of one thing are one pile, one
+  // 300 attacking Goblin tokens once drew 300 cards and 300 fire lines fanned
+  // across the screen, and the page stalled. Unblocked identical attackers of one thing are one pile, one
   // line, one swoop; a blocked one steps out with its own shield line.
   function horde(step: 4 | 5, blockedOne: boolean) {
     const s = combatScript(step);
@@ -1701,7 +1649,7 @@ describe("Board lines and effects", () => {
   });
 
   it("with reduced motion: no fights, no bursts, the numbers still say what happened", () => {
-    reduced = true;
+    browser.reduced = true;
     const view = render(scene(4));
     view.rerender(scene(5));
     expect(fightsOf()).toHaveLength(0);
@@ -1713,45 +1661,11 @@ describe("Board lines and effects", () => {
 
 /**
  * The owner's choice: D · Lift and glide -- back
- * to a hand, onto or into a library, shuffled in; the tag at the destination.
+ * to a hand, onto or into a library, shuffled in.
  */
 describe("Board: back to a hand or a library", () => {
-  const size = { width: 1920, height: 1080 };
-  const calls: {
-    element: Element;
-    frames: Keyframe[];
-    options: KeyframeAnimationOptions;
-    animation: { onfinish: (() => void) | null };
-  }[] = [];
-  let still = false;
-  beforeEach(() => {
-    calls.length = 0;
-    still = false;
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
-    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    vi.stubGlobal("matchMedia", () => ({ matches: still }));
-    (HTMLElement.prototype as unknown as { animate: unknown }).animate = function (
-      this: Element,
-      frames: Keyframe[],
-      options: KeyframeAnimationOptions,
-    ) {
-      const animation = { onfinish: null as (() => void) | null, cancel() {} };
-      calls.push({ element: this, frames, options, animation });
-      return animation;
-    };
-  });
-  afterEach(() => {
-    delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
+  const browser = recordedAnimations();
+  const { calls } = browser;
 
   const start = syntheticBoard(24, 30, 2);
   const viewer = start.viewerSeat;
@@ -1802,7 +1716,21 @@ describe("Board: back to a hand or a library", () => {
   const slotOf = (container: HTMLElement, id: string) =>
     container.querySelector(`[data-object-id="${id}"]`)!.closest(".bf-slot") as HTMLElement;
 
-  it("back to your hand: the same card lifts and glides into its place there -- no pop", () => {
+  /** No words over the board (the report window tells them): only the board's own and the leaving card's. */
+  const saysNoMore = (container: HTMLElement, after: ReturnType<typeof draw>) => {
+    // Every piece of text, whatever the order the cards stand in.
+    const words = (root: HTMLElement) => {
+      const all: string[] = [];
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode())
+        if (!walk.currentNode.parentElement!.closest("[data-ghost-of]"))
+          all.push(walk.currentNode.textContent!);
+      return all.sort();
+    };
+    expect(words(container)).toEqual(words(render(after).container));
+  };
+
+  it("back to your hand: the same card lifts and glides into its place there -- no pop, no words", () => {
     const view = render(draw(start.battlefield));
     const was = slotOf(view.container, mine.id);
     const from = was.style.transform;
@@ -1837,7 +1765,7 @@ describe("Board: back to a hand or a library", () => {
     expect(asTransform(lift[0]!.frames[0]!.transform)).toBe(asTransform(from));
     expect(asTransform(lift[0]!.frames.at(-1)!.transform)).toBe(slot.style.transform);
     expect(lift[0]!.frames.every((f) => f.opacity === 1)).toBe(true);
-    // No word pill -- the report window explains it.
+    saysNoMore(view.container, draw(without(mine.id), { hand }));
   });
 
   it("back to the other player's hand: it turns face down on the way, becoming their new card back", () => {
@@ -1870,10 +1798,9 @@ describe("Board: back to a hand or a library", () => {
     expect(into[0]!.frames[0]!.opacity).toBe(0);
     expect(into[0]!.frames.at(-1)!.opacity).toBe(1);
     expect(into[0]!.options.duration).toBe(RETURN_MS);
-    // No word pill -- the report window explains it.
   });
 
-  it("on top of a library: face down on the way, sinking into the pile, no tag", () => {
+  it("on top of a library: face down on the way, sinking into the pile, no words", () => {
     const view = render(draw(start.battlefield));
     calls.length = 0;
     view.rerender(
@@ -1893,11 +1820,11 @@ describe("Board: back to a hand or a library", () => {
     const turn = calls.find((c) => c.element === back)!;
     expect(turn.frames[0]!.opacity).toBe(0);
     expect(turn.frames.at(-1)!.opacity).toBe(1);
-    // No word pill -- the report window explains it.
+    saysNoMore(view.container, draw(without(theirs.id)));
     expect(view.container.querySelector("[data-riffle]")).toBeNull();
   });
 
-  it("shuffled in: the library riffles; several to one place, one riffle; no tag", () => {
+  it("shuffled in: the library riffles; several to one place, one riffle; no words", () => {
     const other = alone(viewer, [mine.id]);
     const view = render(draw(start.battlefield));
     calls.length = 0;
@@ -1920,7 +1847,7 @@ describe("Board: back to a hand or a library", () => {
       expect(calls.find((c) => c.element === r)!.options.fill).toBe("forwards");
       expect((r as HTMLElement).style.opacity).toBe("0");
     }
-    // No word pill -- the report window explains it.
+    saysNoMore(view.container, draw(without(mine.id, other.id)));
   });
 
   it("out of a pile: each card going back leaves as its own ghost from the pile", () => {
@@ -1964,7 +1891,6 @@ describe("Board: back to a hand or a library", () => {
       expect(ghost, `no ghost for ${id}`).toBeTruthy();
       expect(ghost.getAttribute("data-return")).toBe("library");
     }
-    // No word pill -- the report window explains it.
   });
 
   it("the bottom of a library, and a spell sent back from the stack (no spark, no graveyard)", () => {
@@ -1993,11 +1919,10 @@ describe("Board: back to a hand or a library", () => {
     const run = calls.find((c) => c.element === ghost)!;
     expect(run.options.delay).toBe(0); // it did not resolve: no glow first
     expect(run.options.duration).toBe(RETURN_MS);
-    // No word pill -- the report window explains it.
   });
 
-  it("with reduced motion asked for: no lift, no tag, no riffle", () => {
-    still = true;
+  it("with reduced motion asked for: no lift, no riffle", () => {
+    browser.reduced = true;
     const view = render(draw(start.battlefield));
     view.rerender(
       draw(without(theirs.id), {

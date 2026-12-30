@@ -26,37 +26,9 @@ import { connectLobby } from "../lobby/connection";
 import { reduceLobby } from "../lobby/reduce";
 import { avatarOf } from "../lobby/lobbyView";
 import type { AuthUser } from "../account/auth";
-
-class FakeSocket extends EventTarget {
-  static made: FakeSocket[] = [];
-  readyState = 0;
-  closed = false;
-  sent: string[] = [];
-  constructor(readonly url: string) {
-    super();
-    FakeSocket.made.push(this);
-  }
-  send(data: string) {
-    this.sent.push(data);
-  }
-  close() {
-    this.closed = true;
-  }
-  opened() {
-    this.readyState = 1;
-    this.dispatchEvent(new Event("open"));
-  }
-  says(message: Record<string, unknown>) {
-    this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(message) }));
-  }
-}
+import { FakeSocket, hint } from "../testing/test-socket";
 
 const asked: string[] = [];
-const hint = (on: boolean) => {
-  document.cookie = on
-    ? "proxicarena_csrf=token; path=/"
-    : "proxicarena_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
-};
 const user = (role: string): AuthUser => ({
   userId: "u-1",
   displayName: "Pat",

@@ -27,7 +27,7 @@ const react = (lineId: string, emoji: string, who = sam, on = true) => ({
   from: who,
 });
 
-describe("reactions (C4)", () => {
+describe("reactions", () => {
   it("puts a reaction on the line, by who, and takes it back", () => {
     let state = apply([say("m1"), react("m1", "😂"), react("m1", "😂", pat)]);
     expect(state.chat[0]?.reactions).toEqual({ "😂": ["u-sam", "u-pat"] });
@@ -49,7 +49,7 @@ describe("reactions (C4)", () => {
   });
 });
 
-describe("the log (C1, C6, C7)", () => {
+describe("the log", () => {
   const line = (id: string, who = pat): ChatLine => ({
     id,
     fromUserId: who.userId,

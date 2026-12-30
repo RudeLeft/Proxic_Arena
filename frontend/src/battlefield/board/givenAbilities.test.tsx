@@ -250,7 +250,6 @@ describe("the size it has now; damage takes the toughness down, orange", () => {
     expect(pt.querySelectorAll("span")).toHaveLength(1);
     expect(pt.dataset.damaged).toBe("true");
     expect(pt.dataset["hoverNoteLine"]).toBe("7/7 with 2 damage");
-    expect(pt.dataset["hoverNoteLine"]).not.toContain("printed");
   });
 
   it("cleanup: the damage gone, 7/7, nothing coloured (bigger than printed is not green)", () => {

@@ -43,7 +43,7 @@ describe("Email new reports", () => {
         refresh={() => Promise.resolve()}
       />,
     );
-    expect(screen.queryByRole("checkbox", { name: "Email new reports" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Email New Reports" })).toBeNull();
   });
 
   it("says what it does", () => {

@@ -9,36 +9,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import forge.LobbyPlayer;
-import forge.StaticData;
-import forge.deck.Deck;
-import forge.game.Game;
-import forge.game.Match;
 import forge.game.card.Card;
-import forge.game.card.CardFactory;
 import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
 import forge.game.cost.Cost;
-import forge.game.player.IGameEntitiesFactory;
-import forge.game.player.Player;
 import forge.game.player.PlayerCollection;
-import forge.game.player.PlayerController;
-import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
-import forge.item.PaperCard;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.ForgeRuntime;
-import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -54,89 +36,15 @@ import java.util.function.BooleanSupplier;
  * the controller's real payCostToPreventEffect: the asking spell's sentence,
  * what is protected and what passing does, with `cancel` "decline".
  */
-class PayingForTest {
-
-    @BeforeAll
-    static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
-    }
-
-    private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
-        TestSeat(String name) {
-            super(name);
-        }
-
-        @Override
-        public void hear(LobbyPlayer player, String message) {
-        }
-
-        @Override
-        public PlayerController createMindSlaveController(Player master, Player slave) {
-            return null;
-        }
-
-        @Override
-        public Player createIngamePlayer(Game game, int id) {
-            return new Player(getName(), game, id);
-        }
-    }
-
-    private Game game;
-    private Player alice;
-    private Player bob;
-    private GameHost host;
-
-    /** Alice (seat 1) answers her own questions through the real MatchController. */
-    private void newGame() {
-        TestSeat aliceSeat = new TestSeat("Alice");
-        TestSeat bobSeat = new TestSeat("Bob");
-        List<RegisteredPlayer> regs = List.of(
-                new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
-                new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "test");
-        game = new Game(regs, GameHost.matchRules(), match);
-        alice = game.getPlayers().get(0);
-        bob = game.getPlayers().get(1);
-        host = new GameHost();
-        alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
-        bob.setFirstController(new MatchController(game, bob, bobSeat, host, 2, 2));
-    }
-
-    private Card put(Player owner, String name, ZoneType zone) {
-        PaperCard paper = StaticData.instance().getCommonCards().getCard(name);
-        assertNotNull(paper, name + " is not in Forge's cards");
-        Card card = CardFactory.getCard(paper, owner, game);
-        card.setGameTimestamp(game.getNextTimestamp());
-        game.getAction().moveTo(owner.getZone(zone), card, null, null);
-        return game.findById(card.getId());
-    }
+class PayingForTest extends RealCardsTest {
 
     /** What the asked seat was shown: the question, its subject, its labels. */
     private record Asked(DecisionGate.Pending pending, JsonObject about) {
     }
 
     private Asked waitForQuestion(AtomicReference<JsonObject> subject) throws InterruptedException {
-        for (int i = 0; i < 500; i++) {
-            DecisionGate.Pending p = host.gate().pending();
-            // The question and what it is about arrive from Forge's thread one
-            // after the other: wait for both, or a slow machine reads a null subject.
-            JsonObject about = subject.get();
-            if (p != null && about != null) {
-                return new Asked(p, about);
-            }
-            Thread.sleep(10);
-        }
-        return null;
+        DecisionGate.Pending p = nextQuestion();
+        return p == null ? null : new Asked(p, subject.get());
     }
 
     private static String str(JsonObject about, String key) {
@@ -145,11 +53,8 @@ class PayingForTest {
     }
 
     /** Run [paying] on its own thread, as Forge's game thread pays; the test answers. */
-    private static Thread run(BooleanSupplier paying, AtomicBoolean result) {
-        Thread t = new Thread(() -> result.set(paying.getAsBoolean()), "spec-0203-payment");
-        t.setDaemon(true);
-        t.start();
-        return t;
+    private static Thread pay(BooleanSupplier paying, AtomicBoolean result) {
+        return onItsOwnThread(() -> result.set(paying.getAsBoolean()));
     }
 
     private void pass(DecisionGate.Pending q) {
@@ -165,7 +70,7 @@ class PayingForTest {
      */
     @Test
     void propagandaNamesItselfAndTheAttack() throws Exception {
-        newGame();
+        newGameWithControllers();
         Card propaganda = put(bob, "Propaganda", ZoneType.Battlefield);
         Card bears = put(alice, "Grizzly Bears", ZoneType.Battlefield);
         Card forest = put(alice, "Forest", ZoneType.Battlefield);
@@ -177,9 +82,9 @@ class PayingForTest {
         assertEquals(List.of(propaganda), PayingFor.taxSources(bears, false), "Forge's own loop finds Propaganda");
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
-        host.onDecision((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
+        whenAsked((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
         AtomicBoolean paid = new AtomicBoolean(true);
-        Thread t = run(() -> CombatUtil.checkPropagandaEffects(game, bears, combat, List.of()), paid);
+        Thread t = pay(() -> CombatUtil.checkPropagandaEffects(game, bears, combat, List.of()), paid);
         Asked q = waitForQuestion(subject);
         assertNotNull(q, "the tax is asked");
         assertEquals("applyManaToCost", q.pending().kind());
@@ -201,14 +106,7 @@ class PayingForTest {
         assertTrue(q.pending().options().contains(tap), q.pending().options().toString());
         assertNull(host.gate().submit(new DecisionGate.Response(q.pending().decisionId(), 1,
                 q.pending().stateVersion(), tap)));
-        DecisionGate.Pending next = null;
-        for (int i = 0; i < 500 && next == null; i++) {
-            DecisionGate.Pending p = host.gate().pending();
-            if (p != null && p.decisionId() != q.pending().decisionId()) {
-                next = p;
-            }
-            Thread.sleep(10);
-        }
+        DecisionGate.Pending next = nextQuestion(q.pending().decisionId());
         assertNotNull(next, "the second {1} is asked");
         JsonArray payments = host.payments().forViewer(2);
         assertTrue(payments.size() > 0, "the other seat is told the step");
@@ -225,7 +123,7 @@ class PayingForTest {
     /** Two taxes at once: both named, the first's picture, both lit, {4} owed. */
     @Test
     void twoTaxesAreBothNamed() throws Exception {
-        newGame();
+        newGameWithControllers();
         Card propaganda = put(bob, "Propaganda", ZoneType.Battlefield);
         Card prison = put(bob, "Ghostly Prison", ZoneType.Battlefield);
         Card bears = put(alice, "Grizzly Bears", ZoneType.Battlefield);
@@ -238,12 +136,12 @@ class PayingForTest {
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
         AtomicReference<String> owing = new AtomicReference<>();
-        host.onDecision((pending, labels) -> {
+        whenAsked((pending, labels) -> {
             subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy());
             owing.set(host.questionFacts.owing());
         });
         AtomicBoolean paid = new AtomicBoolean(true);
-        Thread t = run(() -> CombatUtil.checkPropagandaEffects(game, bears, combat, List.of()), paid);
+        Thread t = pay(() -> CombatUtil.checkPropagandaEffects(game, bears, combat, List.of()), paid);
         Asked q = waitForQuestion(subject);
         assertNotNull(q);
         assertEquals("Propaganda and Ghostly Prison", str(q.about(), "name"));
@@ -264,7 +162,7 @@ class PayingForTest {
      */
     @Test
     void aBlockTaxSaysToBlock() throws Exception {
-        newGame();
+        newGameWithControllers();
         Card archangel = put(bob, "Archangel of Tithes", ZoneType.Battlefield);
         Card wall = put(alice, "Wall of Wood", ZoneType.Battlefield);
         put(alice, "Forest", ZoneType.Battlefield);
@@ -275,9 +173,9 @@ class PayingForTest {
         assertEquals(List.of(archangel), PayingFor.taxSources(wall, true));
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
-        host.onDecision((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
+        whenAsked((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
         AtomicBoolean paid = new AtomicBoolean(true);
-        Thread t = run(() -> CombatUtil.payRequiredBlockCosts(game, wall, archangel), paid);
+        Thread t = pay(() -> CombatUtil.payRequiredBlockCosts(game, wall, archangel), paid);
         Asked q = waitForQuestion(subject);
         assertNotNull(q);
         assertEquals("Archangel of Tithes: pay it, or pass and Wall of Wood doesn't block.", q.pending().prompt());
@@ -300,7 +198,7 @@ class PayingForTest {
      */
     @Test
     void anUnlessSaysWhatPassingDoes() throws Exception {
-        newGame();
+        newGameWithControllers();
         Card growth = put(alice, "Giant Growth", ZoneType.Hand);
         SpellAbility growthSpell = growth.getFirstSpellAbility();
         growthSpell.setActivatingPlayer(alice);
@@ -326,9 +224,9 @@ class PayingForTest {
         assertEquals("Giant Growth is countered.", str(unless.facts(), "decline"));
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
-        host.onDecision((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
+        whenAsked((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
         AtomicBoolean paid = new AtomicBoolean(true);
-        Thread t = run(() -> alice.getController().payCostToPreventEffect(cost, counter, false,
+        Thread t = pay(() -> alice.getController().payCostToPreventEffect(cost, counter, false,
                 new PlayerCollection(alice)), paid);
         Asked q = waitForQuestion(subject);
         assertNotNull(q, "the payment is asked");
@@ -356,7 +254,7 @@ class PayingForTest {
      */
     @Test
     void anotherUnlessSaysItsEffect() {
-        newGame();
+        newGameWithControllers();
         Card study = put(bob, "Rhystic Study", ZoneType.Battlefield);
         SpellAbility draw = study.getTriggers().iterator().next().ensureAbility();
         draw.setActivatingPlayer(bob);

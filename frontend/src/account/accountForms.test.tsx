@@ -4,9 +4,10 @@
 // shows once its link has been opened. The link's own page shows the address
 // of whoever is signed in here, never another player's.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { endEarly } from "../early/early";
 import { EMPTY_LOBBY } from "../lobby/state";
@@ -18,19 +19,13 @@ vi.mock("../shell/LobbyConnection", () => ({
 import { AccountPage } from "./AccountPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const soon = () => new Date(Date.now() + 3_600_000).toISOString();
 
 let pat = { userId: "u-pat", email: "pat@example.com", displayName: "Pat", role: "PLAYER" };
 let emailAnswer: object;
 /** Every change sent, and how to answer it. */
-let posts: { url: string; answer: (response: Response) => void }[];
+let posts: { url: string; answer: (response: Promise<Response>) => void }[];
 
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 15; i++) await Promise.resolve();
-  });
 const open = async (element: React.ReactElement) => {
   render(
     <MemoryRouter>
@@ -56,9 +51,9 @@ beforeEach(() => {
     vi.fn((url: string, init?: RequestInit) => {
       if ((init?.method ?? "GET") !== "GET")
         return new Promise<Response>((answer) => posts.push({ url, answer }));
-      if (url === "/api/auth/me") return Promise.resolve(json({ authenticated: true, user: pat }));
-      if (url === "/api/auth/email") return Promise.resolve(json(emailAnswer));
-      return Promise.resolve(json({}, 404));
+      if (url === "/api/auth/me") return json({ authenticated: true, user: pat });
+      if (url === "/api/auth/email") return json(emailAnswer);
+      return json({}, 404);
     }),
   );
 });

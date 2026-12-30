@@ -82,7 +82,7 @@ class AlwaysChooseTest {
 
     @Test
     void aFreeCastOfAnAdventureCardAsksForTheHalfEvenWithOne() {
-        // Owner 2026-11-19, "Ask her too": cascade (DigUntil, then Play) into Brazen Borrower.
+        // The owner's choice: she is asked too. Cascade (DigUntil, then Play) into Brazen Borrower.
         java.util.List<forge.game.ability.ApiType> cascade =
                 List.of(forge.game.ability.ApiType.DigUntil, forge.game.ability.ApiType.Play);
         assertTrue(Playing.asksForTheHalf(true, cascade));

@@ -33,15 +33,15 @@ describe("sign-in activity", () => {
   });
 });
 
-describe("the overview", () => {
-  it("groups sign-ins by person, trouble first", () => {
+describe("sign-ins by person", () => {
+  it("trouble first, one person however the email was typed", () => {
     const people = signInsByPerson([
-      event({ kind: "SIGNED_IN", email: "rudeleft", at: "2026-10-24T21:42:00Z" }),
-      event({ kind: "SIGNED_IN", email: "RudeLeft", at: "2026-10-24T21:40:00Z" }),
+      event({ kind: "SIGNED_IN", email: "rude@example.com", at: "2026-10-24T21:42:00Z" }),
+      event({ kind: "SIGNED_IN", email: "Rude@example.com", at: "2026-10-24T21:40:00Z" }),
       event({ kind: "FAILED", email: "admin", known: false, at: "2026-10-24T21:30:00Z" }),
       event({ kind: "FAILED", email: "admin", known: false, at: "2026-10-24T21:29:00Z" }),
     ]);
-    expect(people.map((p) => p.email)).toEqual(["admin", "rudeleft"]);
+    expect(people.map((p) => p.email)).toEqual(["admin", "rude@example.com"]);
     expect(people[0]).toMatchObject({ failed: 2, signedIn: 0, known: false });
     expect(people[1]).toMatchObject({ signedIn: 2, failed: 0, last: "2026-10-24T21:42:00Z" });
   });

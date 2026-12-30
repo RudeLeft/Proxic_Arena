@@ -482,7 +482,7 @@ describe("two tokens of a pile die in combat: they peel off together and shatter
       expect(g.dataset.fate).toBe("defeated");
       expect(g.dataset.peel).toBe("true");
       expect(g.style.opacity).toBe("0"); // the pile fights as itself first
-      // Above the fights' dimming and the fighters (A-13's LEVEL.fight), not under its neighbours.
+      // Above the fights' dimming and the fighters (LEVEL.fight), not under its neighbours.
       expect(Number(g.style.zIndex)).toBeGreaterThan(LEVEL.fight);
     }
     // Together: the same moment, the same length, fanning off to two places.

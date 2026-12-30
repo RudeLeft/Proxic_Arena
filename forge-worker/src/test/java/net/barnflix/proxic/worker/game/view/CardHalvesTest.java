@@ -7,35 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import forge.LobbyPlayer;
-import forge.StaticData;
 import forge.card.CardStateName;
-import forge.deck.Deck;
-import forge.game.Game;
-import forge.game.Match;
 import forge.game.card.Card;
-import forge.game.card.CardFactory;
-import forge.game.player.IGameEntitiesFactory;
 import forge.game.player.Player;
-import forge.game.player.PlayerController;
-import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
-import forge.item.IPaperCard;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.ForgeRuntime;
-import net.barnflix.proxic.worker.game.ask.MatchController;
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The owner's choice: a card half (an adventure's spell, a
@@ -45,74 +26,7 @@ import java.util.Map;
  * words ({@code rulesText}) as any card does. A transformed back face, a
  * whole card and a face-down card carry neither (HID-003: both seats).
  */
-class CardHalvesTest {
-
-    @BeforeAll
-    static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
-    }
-
-    private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
-        TestSeat(String name) {
-            super(name);
-        }
-
-        @Override
-        public void hear(LobbyPlayer player, String message) {
-        }
-
-        @Override
-        public PlayerController createMindSlaveController(Player master, Player slave) {
-            return null;
-        }
-
-        @Override
-        public Player createIngamePlayer(Game game, int id) {
-            return new Player(getName(), game, id);
-        }
-    }
-
-    private Game game;
-    private Player alice;
-    private Player bob;
-    private Map<Player, Integer> seats;
-
-    private void newGame() {
-        TestSeat aliceSeat = new TestSeat("Alice");
-        TestSeat bobSeat = new TestSeat("Bob");
-        List<RegisteredPlayer> regs = List.of(
-                new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
-                new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "test");
-        game = new Game(regs, GameHost.matchRules(), match);
-        alice = game.getPlayers().get(0);
-        bob = game.getPlayers().get(1);
-        GameHost host = new GameHost();
-        alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
-        bob.setFirstController(new MatchController(game, bob, bobSeat, host, 2, 2));
-        seats = new LinkedHashMap<>();
-        seats.put(alice, 1);
-        seats.put(bob, 2);
-    }
-
-    private Card put(Player owner, String name, ZoneType zone) {
-        IPaperCard paper = StaticData.instance().getCommonCards().getCard(name);
-        assertNotNull(paper, name + " is not in Forge's cards");
-        Card card = CardFactory.getCard(paper, owner, game);
-        card.setGameTimestamp(game.getNextTimestamp());
-        game.getAction().moveTo(owner.getZone(zone), card, null, null);
-        return game.findById(card.getId());
-    }
+class CardHalvesTest extends RealCardsTest {
 
     /** Both seats' view of [card]: Alice's, then Bob's. */
     private List<JsonObject> bothSeats(Card card) {
@@ -148,7 +62,7 @@ class CardHalvesTest {
     /** An adventure's spell and a split card's right half name their whole card, to both seats. */
     @Test
     void aCardHalfNamesItsWholeCard() {
-        newGame();
+        newGameWithControllers();
         Card giant = put(alice, "Bonecrusher Giant", ZoneType.Exile);
         giant.setState(CardStateName.Secondary, true);
         for (JsonObject seen : bothSeats(giant)) {
@@ -172,13 +86,13 @@ class CardHalvesTest {
     /** On the stack: Stomp and Ice name their whole card and carry their words. */
     @Test
     void aHalfOnTheStackNamesItsWholeCard() {
-        newGame();
+        newGameWithControllers();
         JsonObject stomp = castOntoStack("Bonecrusher Giant", CardStateName.Secondary, bob);
         assertEquals("Stomp", stomp.get("name").getAsString(), stomp + "");
         assertEquals("Bonecrusher Giant", stomp.get("whole").getAsString(), stomp + "");
         assertTrue(stomp.get("rulesText").getAsString().contains("Damage can't be prevented this turn."),
                 stomp + "");
-        newGame();
+        newGameWithControllers();
         JsonObject ice = castOntoStack("Fire // Ice", CardStateName.RightSplit, alice);
         assertEquals("Ice", ice.get("name").getAsString(), ice + "");
         assertEquals("Fire // Ice", ice.get("whole").getAsString(), ice + "");
@@ -188,7 +102,7 @@ class CardHalvesTest {
     /** A flipped card: its own card's name and `flipped`, public to both seats (CR 710.2). */
     @Test
     void aFlippedCardIsItsOwnCardUpsideDown() {
-        newGame();
+        newGameWithControllers();
         Card akki = put(alice, "Akki Lavarunner", ZoneType.Battlefield);
         for (JsonObject seen : bothSeats(akki)) {
             assertFalse(seen.has("whole"), "not flipped yet: " + seen);
@@ -206,7 +120,7 @@ class CardHalvesTest {
     /** A transformed back face is a face of its own: never its front's picture. */
     @Test
     void aTransformedBackFaceIsNotAHalf() {
-        newGame();
+        newGameWithControllers();
         Card delver = put(alice, "Delver of Secrets", ZoneType.Battlefield);
         delver.setState(CardStateName.Backside, true);
         delver.setBackSide(true);
@@ -220,7 +134,7 @@ class CardHalvesTest {
     /** HID-003: a face-down card names no whole card to either seat. */
     @Test
     void aFaceDownCardNamesNoWholeCard() {
-        newGame();
+        newGameWithControllers();
         Card giant = put(alice, "Bonecrusher Giant", ZoneType.Battlefield);
         assertTrue(giant.turnFaceDown(true));
         for (JsonObject seen : bothSeats(giant)) {

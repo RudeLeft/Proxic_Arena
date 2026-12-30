@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Profiler, useLayoutEffect } from "react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "./test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
@@ -65,15 +66,6 @@ import WatchPage from "../match/WatchPage";
 
 const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
 const pat = { userId: "u-pat", displayName: "Pat" };
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
 
 beforeEach(() => {
   forgetKept();

@@ -29,10 +29,9 @@ describe("fetchAuthState", () => {
   });
 
   it("reports anonymous without erroring", async () => {
-    // The server answered 200 with authenticated:false (since
-    // 2026-10-24 it answers an empty 204; both read as signed out). A
-    // page that treated this as an error would show "broken"
-    // instead of a login form.
+    // An empty 204 and a 200 with authenticated:false both mean signed out.
+    // A page that treated either as an error would show "broken" instead of
+    // a login form.
     const state = await fetchAuthState(respondWith(200, { authenticated: false }));
     expect(state.status).toBe("anonymous");
   });
@@ -46,7 +45,7 @@ describe("fetchAuthState", () => {
 describe("login", () => {
   it("returns the user on success", async () => {
     const result = await login(
-      "RudeLeft",
+      "eric@example.com",
       "a passphrase",
       respondWith(200, {
         authenticated: true,
@@ -61,7 +60,7 @@ describe("login", () => {
     // must not add it. A helpful-looking client-side message would
     // reintroduce the enumeration oracle the server avoids.
     const result = await login(
-      "nobody",
+      "nobody@example.com",
       "wrong",
       respondWith(401, {
         errorCode: "INVALID_CREDENTIALS",
@@ -69,15 +68,13 @@ describe("login", () => {
       }),
     );
     expect(result.ok).toBe(false);
-    if (!result.ok) {
+    if (!result.ok)
       expect(result.failure.detail).toBe("The email or password you entered is incorrect.");
-      expect(result.failure.detail).not.toMatch(/no such user|unknown user|does not exist/i);
-    }
   });
 
   it("reports an unreachable server as a failure, not a crash", async () => {
     const dead = vi.fn(() => Promise.reject(new Error("down"))) as unknown as typeof fetch;
-    const result = await login("RudeLeft", "x", dead);
+    const result = await login("eric@example.com", "x", dead);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.failure.errorCode).toBe("NETWORK");
   });

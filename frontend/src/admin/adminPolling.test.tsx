@@ -6,6 +6,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settle } from "../testing/test-page";
 import { CardsPanel, PicturesPanel } from "./AdminCards";
 import { DiscordPanel } from "./AdminDiscord";
 import { UpdateWaitingPanel } from "./AdminUpdate";
@@ -40,10 +41,6 @@ let get: unknown;
 let press: unknown;
 let hidden = false;
 
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
 const wait = async (ms: number) => {
   act(() => {
     vi.advanceTimersByTime(ms);

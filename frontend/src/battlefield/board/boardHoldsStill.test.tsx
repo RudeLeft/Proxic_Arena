@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // The battlefield holds still, on the real Board. The places
-// themselves (items 2, 7, 11, 13) are in layout.test.ts; what the browser
+// themselves are in layout.test.ts; what the browser
 // paints is e2e/match-battlefield-steady.spec.ts.
 
 import { act, fireEvent, render } from "@testing-library/react";

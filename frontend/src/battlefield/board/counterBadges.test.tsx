@@ -3,7 +3,7 @@
 // Counters and the Ring-bearer as picture badges (the owner's choice): one
 // round badge per kind, picture + colour + number ("1" too), stacked up from
 // the lower-left corner; four or more kinds fold past the third into
-// "··· N"; the Ring-bearer is a gold ring in a gold-rimmed square, no word;
+// a "…" mark; the Ring-bearer is the ring picture with a bone rim, no word;
 // the words stay in pointing and the close-up. The real geometry at every
 // card size is the browser sweep's (battlefield.spec.ts).
 
@@ -118,9 +118,8 @@ describe("counters and the Ring-bearer as pictures", () => {
     expect(badge.textContent).toBe("1");
   });
 
-  // The fold is "+N" (a dark round with the count), and pointing
-  // at each piece of the column says its own words (the one tooltip is gone).
-  it("4 or more kinds -- 3 badges, then '+N'; pointing says each", () => {
+  // The fold is a "…" mark with no count, and pointing at each piece of the column says its own words (the one tooltip is gone).
+  it("4 or more kinds -- 3 badges, then the '…' mark; pointing says each", () => {
     const angel = permanent({
       name: "Serra Angel",
       counters: [
@@ -293,7 +292,7 @@ describe("counters and the Ring-bearer as pictures", () => {
     };
     // The coordinator's case: an attacking card with four kinds -- every
     // badge whole, the strip clear. One column, so one counter
-    // below the strip and the "+N" above it.
+    // below the strip and the "…" mark above it.
     const corpse = permanent({
       name: "Walking Corpse",
       seat: 2,
@@ -334,7 +333,7 @@ describe("counters and the Ring-bearer as pictures", () => {
     clear(lead, [], BADGE_FLOOR, BADGE_ROOF_PILE);
     clear(land, [], BADGE_FLOOR_MANA, BADGE_ROOF);
     // No room for everything (a tapped pile that came in this turn, with
-    // four kinds): fewer shown, the rest in "··· N", still nothing covered.
+    // four kinds): fewer shown, the rest in the "…" mark, still nothing covered.
     const crowd = () =>
       permanent({
         name: "Soldier",

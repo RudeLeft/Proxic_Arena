@@ -5,9 +5,10 @@
 // closing time; windows and tabs answer the keyboard; the Hall counts in
 // digits. Failures are made by the page's own requests failing.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "./test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
@@ -46,20 +47,12 @@ const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
 const NOW = Date.now();
 const inMinutes = (n: number) => new Date(NOW + n * 60_000).toISOString();
 
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
 const offline = () => Promise.reject(new TypeError("Failed to fetch"));
 
 type Routes = Record<string, () => Promise<Response>>;
 let routes: Routes = {};
 let otherwise: () => Promise<Response> = offline;
 
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 12; i++) await Promise.resolve();
-  });
 const page = async (element: React.ReactElement, path = "/") => {
   const view = render(<MemoryRouter initialEntries={[path]}>{element}</MemoryRouter>);
   await settle();

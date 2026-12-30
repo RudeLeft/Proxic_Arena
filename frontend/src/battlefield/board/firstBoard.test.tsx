@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the board's own faults found by reading
-// the code: what a first board replays (G11), a chain of attachments (G7), the
-// small movement faults (G18), and what a screen reader and the keyboard get
-// (G22). The real Board, handed one board and then the next.
+// What a first board replays, a chain of attachments, the small movement
+// faults, and the ring the keyboard draws. The real Board, handed one board and then the next.
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,17 +17,14 @@ type Call = {
   element: Element;
   frames: Keyframe[];
   options: KeyframeAnimationOptions;
-  rate: number[];
   animation: Animation & { currentTime: number };
 };
 const calls: Call[] = [];
-let still = false;
 let clock = 0;
 beforeEach(() => {
   clock = 1_000;
   vi.spyOn(performance, "now").mockImplementation(() => clock);
   calls.length = 0;
-  still = false;
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
   // Where things are on the screen (jsdom has no layout): a 24-pixel box.
@@ -43,15 +38,13 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("reduce") ? still : false,
-  }));
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
   (Element.prototype as unknown as { animate: unknown }).animate = function (
     this: Element,
     frames: Keyframe[],
     options: KeyframeAnimationOptions,
   ) {
-    const call = { element: this, frames, options, rate: [] as number[] } as unknown as Call;
+    const call = { element: this, frames, options } as unknown as Call;
     const animation = {
       onfinish: null,
       oncancel: null,
@@ -66,7 +59,7 @@ beforeEach(() => {
           iterations: options.iterations ?? 1,
         }),
       },
-      updatePlaybackRate: (rate: number) => call.rate.push(rate),
+      updatePlaybackRate: () => {},
     } as unknown as Call["animation"];
     call.animation = animation;
     calls.push(call);
@@ -140,7 +133,7 @@ const draw = (over: Partial<Props> = {}) => (
 );
 const fights = (c: HTMLElement) => [...c.querySelectorAll("[data-fight]")];
 
-describe("G11: a first board replays nothing that has already been seen", () => {
+describe("a first board replays nothing that has already been seen", () => {
   const bears = creature("card:9", 2);
   const played: [string, Partial<Props>][] = [
     [
@@ -198,7 +191,7 @@ describe("G11: a first board replays nothing that has already been seen", () => 
   }
 });
 
-describe("G7: a chain of attachments is all on the table", () => {
+describe("a chain of attachments is all on the table", () => {
   const table = (c: BoardCard) => ({ ...c, enteredAt: 0 }) as unknown as LayoutCard;
   const viewport = { width: 1920, height: 1080 };
   const run = (cards: BoardCard[]) =>
@@ -223,7 +216,7 @@ describe("G7: a chain of attachments is all on the table", () => {
   });
 });
 
-describe("G18: small movement faults", () => {
+describe("small movement faults", () => {
   const trigger = (id: string): StackView => ({
     id,
     name: "Apex Devastator",
@@ -274,7 +267,7 @@ describe("G18: small movement faults", () => {
   });
 });
 
-describe("G18: two leaving pictures of one card", () => {
+describe("two leaving pictures of one card", () => {
   it("each is its own picture: React never mixes them up", () => {
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
     const bears = creature("card:9", 2);
@@ -290,7 +283,7 @@ describe("G18: two leaving pictures of one card", () => {
   });
 });
 
-describe("G22: what the keyboard gets", () => {
+describe("what the keyboard gets", () => {
   it("a card picked to attack, block or discard keeps the white keyboard ring", () => {
     const css = gameText("game.css");
     // Stronger than `.bf-card.bf-choosable.bf-marked` (and -picked), their own look.

@@ -1,7 +1,6 @@
-// An update waits for games to finish: the lobby's reason
-// , the notice in a game, the admin's "safe to update"
-// and a game the server stopped under, said as the update and
-// never as a result.
+// An update waits for games to finish: the lobby's reason, the notice in a
+// game, the admin's "safe to update", and a game the server stopped under, said
+// as the update and never as a result.
 
 import { describe, expect, it } from "vitest";
 import { EMPTY_LOBBY, type MatchView, type RoomView } from "../lobby/state";
@@ -90,7 +89,7 @@ describe("the Admin page's running games", () => {
     expect(runningGameText({ matchId: "m", players: "RudeLeft vs Pat", turn: null })).toBe(
       "RudeLeft vs Pat",
     );
-    // (review #13) "Safe to update" leads.
+    // "Safe to update" leads.
     // No games AND no rooms.
     expect(SAFE_TO_UPDATE).toBe("Safe to update now: no games, no rooms");
   });

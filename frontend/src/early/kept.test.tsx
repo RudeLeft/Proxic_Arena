@@ -8,6 +8,7 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import { settle } from "../testing/test-page";
 import { forgetKept, keptFor, readAhead, supersede, useKept } from "./kept";
 
 /** A read the test answers by hand, in any order. */
@@ -16,11 +17,6 @@ function reads<T>() {
   const read = () => new Promise<T | null>((resolve) => pending.push(resolve));
   return { read, pending };
 }
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
 
 beforeEach(() => forgetKept());
 

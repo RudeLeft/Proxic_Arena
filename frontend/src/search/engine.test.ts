@@ -199,6 +199,7 @@ describe("the traps the Windows search keeps", () => {
     const urza = new Set(
       names({ subtypes: ["Urza"], contentTypes: ["card", "token", "emblem", "art"], lang: "" }),
     );
+    expect(urza.size).toBeGreaterThan(0);
     for (const name of urza) expect(name).not.toMatch(/Urza's/);
   });
 

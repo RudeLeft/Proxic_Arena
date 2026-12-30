@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the board's own items, on a
-// real Board at 1920 x 1080 (jsdom: what is drawn where, by its layer and
-// box). The browser gates are e2e/game-screen-places.spec.ts.
+// The owner's choice, on a real Board at 1920 x 1080 (jsdom: what is drawn
+// where, by its layer and box). The browser gates are e2e/game-screen-places.spec.ts.
 //
-// item 5: a picked attacker stands over the steal tether.
+// A picked attacker stands over the steal tether.
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

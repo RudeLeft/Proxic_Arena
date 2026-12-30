@@ -24,15 +24,12 @@ import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,17 +44,7 @@ class ChoosingTargetsTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
@@ -124,8 +111,11 @@ class ChoosingTargetsTest {
         assertTrue(Targets.optionalTrigger(boggart), "Boggart Shenanigans' trigger is a may");
         assertFalse(Targets.targetsCancellable(boggart), "its targets are chosen, its may asked later");
         WrappedAbility kavu = triggered(card(game, alice, "Flametongue Kavu"), alice);
-        assertFalse(Targets.targetsCancellable(kavu));
+        assertTrue(kavu.isTrigger());
+        assertFalse(Targets.optionalTrigger(kavu));
+        assertFalse(Targets.targetsCancellable(kavu), "Flametongue Kavu's trigger must happen");
         SpellAbility shock = card(game, alice, "Shock").getFirstSpellAbility();
+        assertFalse(Targets.optionalTrigger(shock), "a spell is never a may trigger");
         assertTrue(Targets.targetsCancellable(shock), "a spell you started can still be cancelled");
         assertTrue(Targets.targetsCancellable(null));
     }

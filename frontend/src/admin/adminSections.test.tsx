@@ -5,9 +5,10 @@
 // from what the Admin API answers (as adminWordingPages.test.tsx does); the
 // plain functions are tested beside it.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 import { forgetKept } from "../early/kept";
@@ -27,13 +28,8 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
 vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(0),
-    sessionExpired: () => {},
     setUser: () => {},
   }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
 }));
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
@@ -56,11 +52,6 @@ const menuItem = (words: string) => screen.getByText(words).closest("button")!;
 const NOW = Date.now();
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
-
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
 
 const match = (over: Partial<AdminMatch>): AdminMatch => ({
   matchId: "m",
@@ -203,11 +194,6 @@ const page = (path: string) =>
     </MemoryRouter>,
   );
 
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
-
 beforeEach(() => {
   forgetKept();
   asked.length = 0;
@@ -273,7 +259,7 @@ describe("the words", () => {
     expect(upText(12 * 60)).toBe("up 12 min");
   });
 
-  it("sign-ins carry the account's own name (review #19)", () => {
+  it("sign-ins carry the account's own name", () => {
     const people = signInsByPerson([
       {
         at: ago(0),
@@ -291,7 +277,7 @@ describe("the words", () => {
     ]);
   });
 
-  it("Hold new games says Safe to update first (review #13)", () => {
+  it("Hold new games says Safe to update first", () => {
     expect(SAFE_TO_UPDATE.startsWith("Safe to update")).toBe(true);
   });
 });
@@ -380,10 +366,10 @@ describe("the page", () => {
     const signIns = panel("Sign-Ins");
     expect(within(signIns).getByText("Pat")).toBeTruthy();
     expect(signIns.textContent).toContain("typed “patt” · no such account");
-    expect(signIns.textContent).not.toContain("typed “pat”");
+    expect(signIns.textContent).not.toContain("typed “pat@example.com”");
   });
 
-  it("server and checks: Status's rows, read once, and no Board drawing row", async () => {
+  it("server and checks: Status's rows, read once, and nothing more", async () => {
     page("/admin?tab=server");
     await settle();
     const server = panel("Server and Checks");
@@ -391,14 +377,21 @@ describe("the page", () => {
     expect(server.textContent).toContain("PostgreSQL 18.7");
     expect(server.textContent).toContain("Java 25.0.5.1");
     expect(server.textContent).toContain("Lobby and games");
-    // The one-time "Card pictures" line is not shown,
+    // Exactly these rows: the one-time "Card pictures" line is not shown,
     // even when the server still sends its field.
+    expect([...server.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([
+      "Version",
+      "Server",
+      "Database",
+      "Live connection",
+      "Rules engine",
+      "Game records kept",
+    ]);
     expect(server.textContent).not.toContain("Card pictures");
     expect(server.textContent).not.toContain("WebP");
     expect(asked.filter((a) => a === "/api/version")).toHaveLength(1);
     expect(asked.filter((a) => a === "/api/system/status")).toHaveLength(1);
-    expect(server.textContent).not.toContain("Board drawing");
-    expect(within(server).queryByRole("button", { name: "Run check" })).toBeNull();
+    expect(within(server).queryAllByRole("button")).toEqual([]);
     const hold = panel("Before an Update");
     expect(within(hold).getByText("Hold New Games")).toBeTruthy();
     expect(within(hold).getByRole("checkbox")).toBeTruthy();
@@ -419,7 +412,7 @@ describe("Admin's accounts and health", () => {
     return () => (ROUTES["/api/admin/accounts"] = was);
   };
 
-  it("(9) Sessions is its own column", async () => {
+  it("Sessions is its own column", async () => {
     const restore = withAccounts([
       account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
       account({ userId: "u-pat", displayName: "Pat", sessions: 1 }),
@@ -444,7 +437,7 @@ describe("Admin's accounts and health", () => {
     }
   });
 
-  it("(10) the Manage menu: Profile, Sign-in and Role, with icons and no dots", async () => {
+  it("the Manage menu: Profile, Sign-in and Role, with icons and no dots", async () => {
     const restore = withAccounts([
       account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
       account({ userId: "u-pat", displayName: "Pat" }),
@@ -483,7 +476,7 @@ describe("Admin's accounts and health", () => {
     }
   });
 
-  it("(10) a disabled player is offered Enable", async () => {
+  it("a disabled player is offered Enable", async () => {
     page("/admin");
     await settle();
     fireEvent.click(manage("Old Test"));
@@ -491,7 +484,7 @@ describe("Admin's accounts and health", () => {
     expect(enable.className).toBe("pa-admin-menu-item");
   });
 
-  it("(11) not healthy: the same words, amber while the rules engine is not checked, else red", async () => {
+  it("not healthy: the same words, amber while the rules engine is not checked, else red", async () => {
     const health = async (server: Record<string, unknown>) => {
       vi.stubGlobal(
         "fetch",

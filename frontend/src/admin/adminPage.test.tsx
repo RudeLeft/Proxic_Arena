@@ -2,9 +2,10 @@
 
 // What each section of the Admin page shows after an action, and beside a list.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settle } from "../testing/test-page";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept, keptFor } from "../early/kept";
 
@@ -85,11 +86,6 @@ const json = (body: unknown) =>
     : new Response(typeof body === "string" ? body : JSON.stringify(body), {
         status: body === undefined ? 404 : 200,
       });
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 12; i++) await Promise.resolve();
-  });
 
 async function open(path: string) {
   const view = render(
@@ -195,7 +191,7 @@ describe("Delete Records", () => {
     expect(purgeOff()).toBe(true);
   });
 
-  it("after a purge the Belt is read again, and every other section's list", async () => {
+  it("after a purge the Belt is read again, and every other section's list is forgotten", async () => {
     await open("/admin?tab=records");
     expect(screen.getByTestId("admin-belt").textContent).toContain("Ash holds it");
     expect(keptFor("u-me", "admin/matches")).toBeDefined();
@@ -203,13 +199,12 @@ describe("Delete Records", () => {
     await settle();
     typePurge();
     answers["GET /api/admin/belt"] = { holder: null, since: null, defences: 0, defendBy: null };
-    // Read ahead again once the open section is in, so what is kept is new.
-    answers["GET /api/admin/matches"] = { matches: [], keepDays: 31 };
     fireEvent.click(button("Delete"));
     await settle();
     expect(screen.getByText(/^Done\. Deleted 3 games/)).toBeTruthy();
     expect(screen.getByTestId("admin-belt").textContent).toContain("Nobody holds it");
-    expect(keptFor<{ keepDays: number }>("u-me", "admin/matches")?.keepDays).not.toBe(30);
+    // It is read afresh when its section is opened.
+    expect(keptFor("u-me", "admin/matches")).toBeUndefined();
   });
 });
 
@@ -272,8 +267,8 @@ describe("invitations", () => {
   });
 });
 
-describe("what stands beside each list", () => {
-  it("closing a room with one player says one was told", async () => {
+describe("closing a room", () => {
+  it("with one player in it says one was told", async () => {
     answers["GET /api/admin/rooms"] = {
       rooms: [
         {

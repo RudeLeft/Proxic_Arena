@@ -8,123 +8,41 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import forge.LobbyPlayer;
-import forge.StaticData;
-import forge.deck.Deck;
-import forge.game.Game;
-import forge.game.Match;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
-import forge.game.card.CardFactory;
 import forge.game.combat.AttackRestrictionType;
 import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
 import forge.game.phase.PhaseType;
-import forge.game.player.IGameEntitiesFactory;
-import forge.game.player.Player;
-import forge.game.player.PlayerController;
-import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
-import forge.item.PaperCard;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.combat.Attacks;
-import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.report.MoveLines;
 import net.barnflix.proxic.worker.game.report.PlayLog;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * The owner's choice: the later words
- * work, the worker's half, in a real Forge game with Forge 2.0.16's own cards:
- * Mogg Flunkies' refusal names the card and the rule broken (F-WIN-16), the
- * play log in the active voice with the player who did it (F-WIN-25, "Shock
- * went to Bob's graveyard."), and a yes-or-no in our sentence for its kind
- * (F-WIN-03, F-WIN-04). .. .
+ * The owner's choice of words, in a real Forge game with Forge's own cards:
+ * Mogg Flunkies' refusal names the card and the rule broken, the play log is in
+ * the active voice with the player who did it ("Shock went to Bob's
+ * graveyard."), and a yes-or-no is asked in our sentence for its kind.
  */
-class RefusalWordsTest {
+class RefusalWordsTest extends RealCardsTest {
 
-    @BeforeAll
-    static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
-    }
-
-    private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
-        TestSeat(String name) {
-            super(name);
-        }
-
-        @Override
-        public void hear(LobbyPlayer player, String message) {
-        }
-
-        @Override
-        public PlayerController createMindSlaveController(Player master, Player slave) {
-            return null;
-        }
-
-        @Override
-        public Player createIngamePlayer(Game game, int id) {
-            return new Player(getName(), game, id);
-        }
-    }
-
-    private Game game;
-    private Player alice;
-    private Player bob;
     private PlayLog log;
-    private GameHost host;
 
-    private void newGame() {
-        TestSeat aliceSeat = new TestSeat("Alice");
-        TestSeat bobSeat = new TestSeat("Bob");
-        List<RegisteredPlayer> regs = List.of(
-                new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
-                new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "test");
-        game = new Game(regs, GameHost.matchRules(), match);
-        alice = game.getPlayers().get(0);
-        bob = game.getPlayers().get(1);
-        host = new GameHost();
-        alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
-        bob.setFirstController(new MatchController(game, bob, bobSeat, host, 2, 2));
+    private void newLoggedGame() {
+        newGameWithControllers();
         log = new PlayLog(game, p -> p == alice ? 1 : p == bob ? 2 : null);
         game.subscribeToEvents(log.new Listener());
-    }
-
-    private Card make(Player owner, String name) {
-        PaperCard paper = StaticData.instance().getCommonCards().getCard(name);
-        assertNotNull(paper, name + " is not in Forge's cards");
-        Card card = CardFactory.getCard(paper, owner, game);
-        card.setGameTimestamp(game.getNextTimestamp());
-        return card;
-    }
-
-    private Card in(Player owner, ZoneType zone, String name) {
-        Card card = make(owner, name);
-        game.getAction().moveTo(owner.getZone(zone), card, null, null);
-        return game.findById(card.getId());
     }
 
     private static SpellAbility spellOf(Card card) {
@@ -178,10 +96,10 @@ class RefusalWordsTest {
     /** Mogg Flunkies alone: Forge refuses, and the words say why, naming it; with another attacker, no refusal. */
     @Test
     void moggFlunkiesCantAttackAlone() {
-        newGame();
-        Card flunkies = in(alice, ZoneType.Battlefield, "Mogg Flunkies");
+        newLoggedGame();
+        Card flunkies = put(alice, "Mogg Flunkies", ZoneType.Battlefield);
         flunkies.setSickness(false);
-        Card bears = in(alice, ZoneType.Battlefield, "Grizzly Bears");
+        Card bears = put(alice, "Grizzly Bears", ZoneType.Battlefield);
         bears.setSickness(false);
         game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_ATTACKERS, alice);
         Combat combat = new Combat(alice);
@@ -200,10 +118,10 @@ class RefusalWordsTest {
     /** Silent Arbiter: one attacker at most, said as the rule. */
     @Test
     void silentArbiterAllowsOneAttacker() {
-        newGame();
-        in(bob, ZoneType.Battlefield, "Silent Arbiter");
-        Card a = in(alice, ZoneType.Battlefield, "Grizzly Bears");
-        Card b = in(alice, ZoneType.Battlefield, "Grizzly Bears");
+        newLoggedGame();
+        put(bob, "Silent Arbiter", ZoneType.Battlefield);
+        Card a = put(alice, "Grizzly Bears", ZoneType.Battlefield);
+        Card b = put(alice, "Grizzly Bears", ZoneType.Battlefield);
         a.setSickness(false);
         b.setSickness(false);
         game.getAction().checkStaticAbilities();
@@ -241,9 +159,9 @@ class RefusalWordsTest {
     /** Swords to Plowshares resolving: Alice exiled the Bears; the same exile with nothing resolving stays passive. */
     @Test
     void anExileNamesWhoDidIt() {
-        newGame();
-        Card bears = in(bob, ZoneType.Battlefield, "Grizzly Bears");
-        Card swords = in(alice, ZoneType.Hand, "Swords to Plowshares");
+        newLoggedGame();
+        Card bears = put(bob, "Grizzly Bears", ZoneType.Battlefield);
+        Card swords = put(alice, "Swords to Plowshares", ZoneType.Hand);
         said(1);
         cast(swords, bears);
         game.getStack().resolveStack();
@@ -251,7 +169,7 @@ class RefusalWordsTest {
         assertTrue(lines.contains("Alice exiled Grizzly Bears"), "active, with Alice: " + lines);
         assertFalse(lines.toString().contains("was exiled"), "no passive with an actor: " + lines);
 
-        Card other = in(bob, ZoneType.Battlefield, "Grizzly Bears");
+        Card other = put(bob, "Grizzly Bears", ZoneType.Battlefield);
         said(3);
         game.getAction().exile(other, null, null);
         assertTrue(said(4).contains("Grizzly Bears was exiled"), "nothing resolving: passive, no actor");
@@ -260,9 +178,9 @@ class RefusalWordsTest {
     /** Cancel resolving: Alice countered Bob's Shock (the counter's player did it). */
     @Test
     void aCounterNamesWhoDidIt() {
-        newGame();
-        Card shock = in(bob, ZoneType.Hand, "Shock");
-        Card cancel = in(alice, ZoneType.Hand, "Cancel");
+        newLoggedGame();
+        Card shock = put(bob, "Shock", ZoneType.Hand);
+        Card cancel = put(alice, "Cancel", ZoneType.Hand);
         said(1);
         SpellAbility shocking = cast(shock, alice);
         cast(cancel, shocking);
@@ -274,12 +192,12 @@ class RefusalWordsTest {
     /** "Shock went to Bob's graveyard." -- a card put into a graveyard, not a death. */
     @Test
     void aCardWentToTheGraveyard() {
-        newGame();
-        Card pacifism = in(bob, ZoneType.Battlefield, "Pacifism");
+        newLoggedGame();
+        Card pacifism = put(bob, "Pacifism", ZoneType.Battlefield);
         said(1);
         game.getAction().moveToGraveyard(pacifism, null, null);
         List<String> lines = said(2);
-        assertTrue(lines.contains("Pacifism went to Bob's graveyard"), "the canvas's words: " + lines);
+        assertTrue(lines.contains("Pacifism went to Bob's graveyard"), "a card put there, no death: " + lines);
         assertFalse(lines.toString().contains("was put into"), "never the passive: " + lines);
     }
 
@@ -321,27 +239,18 @@ class RefusalWordsTest {
      */
     @Test
     void theQuestionGoesOutInOurWords() throws Exception {
-        newGame();
+        newLoggedGame();
         Card card = make(alice, "Divination");
         SpellAbility sa = spellOf(card);
         sa.setActivatingPlayer(alice);
-        java.util.concurrent.atomic.AtomicReference<Map<String, String>> labels =
-                new java.util.concurrent.atomic.AtomicReference<>();
-        host.onDecision((pending, l) -> labels.set(l));
+        AtomicReference<Map<String, String>> labels = new AtomicReference<>();
+        whenAsked((pending, l) -> labels.set(l));
         MatchController controller = (MatchController) alice.getController();
-        java.util.concurrent.atomic.AtomicReference<Boolean> answer = new java.util.concurrent.atomic.AtomicReference<>();
-        Thread run = new Thread(() -> answer.set(controller.confirmAction(sa, null,
-                "Do you want to draw 2 cards?", null)), "spec-0221-confirm");
-        run.setDaemon(true);
-        run.start();
-        DecisionGate.Pending q = null;
-        for (int i = 0; i < 500 && (q = host.gate().pending()) == null; i++) {
-            Thread.sleep(10);
-        }
+        AtomicReference<Boolean> answer = new AtomicReference<>();
+        Thread run = onItsOwnThread(() -> answer.set(controller.confirmAction(sa, null,
+                "Do you want to draw 2 cards?", null)));
+        DecisionGate.Pending q = nextQuestion();
         assertNotNull(q, "the yes-or-no is asked");
-        for (int i = 0; i < 200 && labels.get() == null; i++) {
-            Thread.sleep(10);
-        }
         assertEquals("confirmAction", q.kind());
         assertEquals("Draw 2 cards?", q.prompt(), "our sentence for a draw, as the title");
         assertEquals("Draw 2 cards", labels.get().get("confirm:yes"));
@@ -354,7 +263,7 @@ class RefusalWordsTest {
     /** A real card's "you may draw": its count read from the ability, as its own effect reads it. */
     @Test
     void aRealCardsMayDraw() {
-        newGame();
+        newLoggedGame();
         Card card = make(alice, "Divination");
         SpellAbility sa = spellOf(card);
         sa.setActivatingPlayer(alice);

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the Gate 9 closure layout
-// fixes.
+// The owner's choice, where the board's marks stand:
 //
 // the target pointer on a table card stands inside it, just under
 //           its name bar, within its outline: never above its top edge (the

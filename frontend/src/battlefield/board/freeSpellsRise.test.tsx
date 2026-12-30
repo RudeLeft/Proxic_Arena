@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { AT_ZONE_SCALE, MOVE_MS, anchors, paced } from "../motion/motion";
+import { AT_ZONE_SCALE, MOVE_MS, anchors } from "../motion/motion";
 import { geometry as layoutGeometry } from "./geometry";
 import { Board } from "./Board";
 import { type BoardHandCard } from "./boardTypes";
@@ -267,9 +267,6 @@ const expectNear = (
   expect(a.y).toBeCloseTo(b.y, 1);
   expect(a.w).toBeCloseTo(b.w, 1);
 };
-const stackSlot = (c: ParentNode, id: string) =>
-  c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)?.closest<HTMLElement>(".bf-slot") ??
-  null;
 
 describe("a free spell rises from where it was cast", () => {
   it("Bob's Memnite (no payment step): a back rises from the middle of his fan, then turns and flies to the stack", () => {
@@ -283,17 +280,15 @@ describe("a free spell rises from where it was cast", () => {
     const card = castCard(c)!;
     expect(card, "it rises as a cast spell, not faded in at the stack").not.toBeNull();
     expect(card.dataset["objectId"]).toBe("card:75");
-    // A back (which of his cards it was is never known), with who is casting.
+    // A back (which of his cards it was is never known), and not a word.
     expect(card.querySelector(".gs-cast-back")).not.toBeNull();
-    // No caption under the back.
-    expect(card.textContent).not.toContain("is casting a spell");
-    expect(card.textContent).not.toContain("Memnite");
+    expect(card.textContent).toBe("");
     // A cast card's Glide: 450 ms, from exactly where the middle back was.
     const [rise] = glidesOf(card);
     expect(rise!.options.duration).toBe(MOVE_MS);
     expectNear(castDrawn(card, rise!.frames[0]!), middle);
     // Its stack card waits for it (not a second Memnite fading in there).
-    expect(stackSlot(c, "stack:1")!.style.opacity).toBe("0");
+    expect(slotOf(c, "stack:1").style.opacity).toBe("0");
     // His fan closes on the gap; no back leaves for a pile; no hidden id used.
     expect(c.querySelector('[data-object-id="hidden-hand:2:5"]')).toBeNull();
     expect(c.querySelector('[data-ghost-of^="hidden-hand"]')).toBeNull();
@@ -306,7 +301,7 @@ describe("a free spell rises from where it was cast", () => {
     expect(leaving.dataset["card"]).toBe("card:75");
     expect(leaving.querySelector(".gs-cast-turn")).not.toBeNull();
     // Still hidden on the stack while it flies there.
-    expect(stackSlot(c, "stack:1")!.style.opacity).toBe("0");
+    expect(slotOf(c, "stack:1").style.opacity).toBe("0");
   });
 
   it("a cascade's free cast from his exile rises from the exile pile, face up the whole way", () => {
@@ -394,7 +389,7 @@ describe("a free spell rises from where it was cast", () => {
     board(6);
     board(5, { stack: [memniteOn(2)], moves: [toStack("card:75", "hand", 2)] });
     expect(castCard(c)).toBeNull();
-    expect(stackSlot(c, "stack:1")!.style.opacity).not.toBe("0");
+    expect(slotOf(c, "stack:1").style.opacity).not.toBe("0");
   });
 
   it("a click hurries the rise", () => {
@@ -430,7 +425,6 @@ describe("a free spell rises from where it was cast", () => {
 
 const g2 = layoutGeometry(size);
 const where = anchors(g2);
-const RESOLVE_MS = paced(380);
 const backs = (n: number) =>
   Array.from({ length: n }, (_, i) => ({ id: `hidden-hand:2:${i}`, shown: null }));
 const face = (name: string, faceDown = false) => ({
@@ -671,6 +665,26 @@ describe("exiled from a hand: lifted out, dropped into the exile pile", () => {
     const last = centre(String(run.frames.at(-1)!.transform), ghost!.style.transformOrigin);
     expect(near(last, where["viewer:exile"])).toBe(true);
   });
+
+  it("several exiled from his hand go one after another", () => {
+    const view = render(draw({ opponentHand: backs(6) }));
+    animations = [];
+    view.rerender(
+      draw({
+        opponentHand: backs(4),
+        tileMoves: [
+          exiled("card:61", "hand", "opponent", "Karn Liberated"),
+          exiled("card:67", "hand", "opponent", "Karn Liberated"),
+        ],
+      }),
+    );
+    const delays = ["card:61", "card:67"].map((id) =>
+      Number(
+        runOf(ghostsOf(view.container, id).find((x) => x.dataset.turn !== "back")!)!.options.delay,
+      ),
+    );
+    expect(delays[1]! - delays[0]!).toBe(DISCARD_BEAT_MS);
+  });
 });
 
 describe("exiled from a library: a stream off the library into exile", () => {
@@ -730,8 +744,8 @@ describe("exiled from a library: a stream off the library into exile", () => {
   });
 });
 
-describe("hurry and reduce motion", () => {
-  it("reduce motion: nothing moves to exile, only the numbers change", () => {
+describe("reduce motion", () => {
+  it("nothing moves to exile", () => {
     reduce = true;
     const view = render(draw({ opponentHand: backs(4) }));
     animations = [];
@@ -743,26 +757,4 @@ describe("hurry and reduce motion", () => {
     );
     expect(ghostsOf(view.container, "card:48")).toHaveLength(0);
   });
-
-  it("several exiled from his hand go one after another", () => {
-    const view = render(draw({ opponentHand: backs(6) }));
-    animations = [];
-    view.rerender(
-      draw({
-        opponentHand: backs(4),
-        tileMoves: [
-          exiled("card:61", "hand", "opponent", "Karn Liberated"),
-          exiled("card:67", "hand", "opponent", "Karn Liberated"),
-        ],
-      }),
-    );
-    const delays = ["card:61", "card:67"].map((id) =>
-      Number(
-        runOf(ghostsOf(view.container, id).find((x) => x.dataset.turn !== "back")!)!.options.delay,
-      ),
-    );
-    expect(delays[1]! - delays[0]!).toBe(DISCARD_BEAT_MS);
-  });
 });
-
-void RESOLVE_MS;

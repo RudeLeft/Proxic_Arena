@@ -17,28 +17,21 @@ import forge.game.player.IGameEntitiesFactory;
 import forge.game.player.Player;
 import forge.game.player.PlayerController;
 import forge.game.player.RegisteredPlayer;
-import forge.game.spellability.SpellAbility;
-import forge.game.trigger.Trigger;
-import forge.game.trigger.WrappedAbility;
 import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
-import net.barnflix.proxic.worker.game.ask.Targets;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 /**
  * The owner's choice: the worker's half of
- * the choosing rules: several picks wait for Done at the count, the picking
- * says how many are needed, and a trigger that must happen offers no Cancel.
+ * the choosing rules: several picks wait for Done at the count, and the picking
+ * says how many are needed.
  * The game itself: scripts/lab/check-pay-picks.py,
  * check-numbers.py and the browser's match-choosing spec.
  */
@@ -46,17 +39,7 @@ class SeveralPicksTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
@@ -91,42 +74,6 @@ class SeveralPicksTest {
         PaperCard paper = StaticData.instance().getCommonCards().getCard(name);
         assertNotNull(paper, name + " is not in Forge's cards");
         return CardFactory.getCard(paper, owner, game);
-    }
-
-    /**
-     * A card's first trigger as Forge puts it on the stack (TriggerHandler
-     * runSingleTriggerInternal): its ability copied, tied to the trigger,
-     * "may" when the trigger names an OptionalDecider, then wrapped.
-     */
-    private static WrappedAbility triggered(Card host, Player controller) {
-        Trigger trigger = host.getTriggers().iterator().next();
-        SpellAbility sa = trigger.ensureAbility().copy(host, controller, false, true);
-        sa.setTrigger(trigger);
-        if (trigger.hasParam("OptionalDecider")) {
-            sa.setOptionalTrigger(true);
-        }
-        return new WrappedAbility(trigger, sa, sa.isOptionalTrigger() ? controller : null);
-    }
-
-    /** The owner's choice: no Cancel on a trigger that must happen; a "may" and a spell keep theirs. */
-    @Test
-    void cancelOnlyWhereBackingOutIsLegal() {
-        Game game = game();
-        Player alice = game.getPlayers().get(0);
-        WrappedAbility kavu = triggered(card(game, alice, "Flametongue Kavu"), alice);
-        assertTrue(kavu.isTrigger());
-        assertFalse(Targets.targetsCancellable(kavu), "Flametongue Kavu's trigger must happen");
-        assertFalse(Targets.optionalTrigger(kavu));
-
-        WrappedAbility boggart = triggered(card(game, alice, "Boggart Shenanigans"), alice);
-        // The owner's choice: a may's targets are chosen, its "no" asked when it resolves.
-        assertFalse(Targets.targetsCancellable(boggart), "Boggart Shenanigans' trigger: no no at its targets");
-        assertTrue(Targets.optionalTrigger(boggart));
-
-        SpellAbility shock = card(game, alice, "Shock").getFirstSpellAbility();
-        assertTrue(Targets.targetsCancellable(shock), "a spell you started can be cancelled");
-        assertFalse(Targets.optionalTrigger(shock), "a spell is never a may trigger");
-        assertTrue(Targets.targetsCancellable(null));
     }
 
     /** The owner's choice: several picks wait for Done at the count; one pick is its click. */

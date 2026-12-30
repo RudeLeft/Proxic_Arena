@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { endEarly } from "../early/early";
 import { forgetKept } from "../early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "./state";
@@ -56,7 +57,6 @@ const room = (
       : [{ ...pat, seatNumber: 2, isHost: false, ready: !!over.pat, deckSelected: true }]),
   ],
 });
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 let state: LobbyState;
 let says: (message: Record<string, unknown>) => void;
@@ -69,10 +69,6 @@ function Page({ from }: { from: LobbyState }) {
   held.use = () => ({ lobby, setLobby, send: () => {} });
   return <LobbyPage />;
 }
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 15; i++) await Promise.resolve();
-  });
 const open = async (over: Partial<LobbyState> = {}) => {
   render(
     <MemoryRouter>
@@ -87,8 +83,8 @@ const press = async (name: string) => {
   fireEvent.click(screen.getByRole("button", { name }));
   await settle();
 };
-const answer = async (response: Response) => {
-  sent.shift()!.answer(response);
+const answer = async (response: Promise<Response>) => {
+  sent.shift()!.answer(await response);
   await settle();
 };
 
@@ -101,8 +97,8 @@ beforeEach(() => {
     vi.fn((url: string, init?: RequestInit) => {
       if ((init?.method ?? "GET") !== "GET")
         return new Promise<Response>((done) => sent.push({ url, answer: done }));
-      if (url === "/api/decks") return Promise.resolve(json({ mine: [], sharedWithMe: [] }));
-      return Promise.resolve(json({}, 503));
+      if (url === "/api/decks") return json({ mine: [], sharedWithMe: [] });
+      return json({}, 503);
     }),
   );
 });

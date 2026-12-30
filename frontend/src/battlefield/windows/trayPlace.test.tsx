@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// (Gate 9 G9-B2-D04) a lifted tray never runs off the screen,
+// A lifted tray never runs off the screen,
 // and "Choose a type" lists its types A to Z.
 //
-// every tray (each is GameWindow's Tray), lifted above the corner
+// Every tray (each is GameWindow's Tray), lifted above the corner
 //           buttons at 1920x1080, keeps its top TRAY_EDGE inside the table
 //           however tall its contents: its tallest is cut by the lift.
 // the real Tray, rendered under the corner buttons, takes that

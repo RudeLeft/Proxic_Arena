@@ -28,14 +28,11 @@ import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -50,17 +47,7 @@ class CancelFirstChoiceTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
@@ -191,7 +178,7 @@ class CancelFirstChoiceTest {
     }
 
     /**
-     * (the research's open check) a modal spell on a card's other
+     * A modal spell on a card's other
      * half (an adventure, an omen, a split half, a modal double-faced back)
      * would be cast with the card's state switched first, and a Cancel would
      * have to switch it back. Forge has none: every modal spell is a main

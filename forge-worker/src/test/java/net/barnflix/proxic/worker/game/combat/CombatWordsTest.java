@@ -20,7 +20,7 @@ class CombatWordsTest {
 
     @Test
     void yesAndNoAreRolesNotWords() {
-        // Proposal 3d rule 2.
+        // The page knows a button by its role, whatever its words say.
         assertEquals("yes", QuestionFacts.roleOf("confirm:yes"));
         assertEquals("no", QuestionFacts.roleOf("confirm:no"));
         assertNull(QuestionFacts.roleOf("choice:0"));
@@ -29,7 +29,6 @@ class CombatWordsTest {
 
     @Test
     void combatSaysItsLineOnce() {
-        // Proposal 3c row 13.
         assertEquals("Choose attackers, then what they attack.", Attacks.ATTACK_PROMPT);
         assertEquals("Choose blockers, then what they block.", CombatChoices.BLOCK_PROMPT);
         assertEquals("That block isn't allowed: Grizzly Bears can't block alone.",
@@ -41,7 +40,6 @@ class CombatWordsTest {
 
     @Test
     void engineWordsAreRecordedOnce() {
-        // Proposal 3d rule 4.
         String text = "Test words " + System.nanoTime();
         String line = EngineWords.recordFallback("confirmAction", "Mogg Flunkies", text);
         assertEquals("proxic: engine words: kind=confirmAction, card=Mogg Flunkies, text=" + text, line);

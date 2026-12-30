@@ -62,7 +62,7 @@ const question = (frames: Rec[], id: number) =>
 // Alice's two Walking Corpses, in the order she picked them; Bob's Grizzly Bears.
 const ALICE_PICKS = ["card:60", "card:55"];
 const BOB_BEARS = ["card:75", "card:63"];
-// The server's words (AskingWords), a no-break space before the dot.
+// The server's words (AskingWords).
 const NEXT = "Choosing what to sacrifice. You choose next.";
 
 beforeEach(() => {

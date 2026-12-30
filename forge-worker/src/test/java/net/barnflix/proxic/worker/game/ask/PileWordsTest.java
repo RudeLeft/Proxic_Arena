@@ -3,9 +3,10 @@ package net.barnflix.proxic.worker.game.ask;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.ForgeFiles;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -72,10 +73,8 @@ class PileWordsTest {
 
     @Test
     void everyCardThatSplitsPilesIsReadForTheOtherPlayer() throws IOException {
-        String res = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        assumeTrue(res != null && Files.isDirectory(Path.of(res, "cardsfolder")));
         Map<String, String> got = new TreeMap<>();
-        try (Stream<Path> files = Files.walk(Path.of(res, "cardsfolder"))) {
+        try (Stream<Path> files = Files.walk(ForgeFiles.res().resolve("cardsfolder"))) {
             for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".txt"))::iterator) {
                 String text = Files.readString(file);
                 if (!text.contains("DB$ TwoPiles") && !text.contains("SP$ TwoPiles") && !text.contains("AB$ TwoPiles")) {

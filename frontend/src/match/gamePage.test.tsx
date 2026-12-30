@@ -6,6 +6,7 @@ import { act, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { json } from "../testing/test-page";
 import { endEarly } from "../early/early";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 
@@ -21,8 +22,6 @@ vi.mock("../battlefield/GameScreen", () => ({
 import GamePage from "./GamePage";
 
 let answer: () => Promise<Response>;
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(new Response(JSON.stringify(body), { status }));
 
 function Pages() {
   const [lobby, setLobby] = useState<LobbyState>(EMPTY_LOBBY);

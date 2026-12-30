@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the game's
-// connection: reconnecting never shows an older table, a missing full board
+// The game's connection: reconnecting never shows an older table, a missing full board
 // is always got, a catch-up can't stick, and a drop after a link was handed
 // to another app (Discord) is seen and mended.
 
@@ -11,71 +10,10 @@ import { endEarlyGame, takeEarlyGame } from "./gameSocket";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { MATCH_RESYNC_WAIT_MS, connectMatch } from "../match/connection";
 import { STAYED_MS, pageIsLeaving } from "../shell/pageLife";
-
-class FakeSocket extends EventTarget {
-  static made: FakeSocket[] = [];
-  static readonly CONNECTING = 0;
-  static readonly OPEN = 1;
-  static readonly CLOSING = 2;
-  static readonly CLOSED = 3;
-  sent: string[] = [];
-  readyState = 0;
-  onopen: ((event: Event) => void) | null = null;
-  onmessage: ((event: MessageEvent) => void) | null = null;
-  onclose: ((event: CloseEvent) => void) | null = null;
-  constructor(readonly url: string) {
-    super();
-    FakeSocket.made.push(this);
-  }
-  send(data: string) {
-    this.sent.push(data);
-  }
-  close(code = 1000) {
-    this.dropped(code);
-  }
-  private tell(event: Event) {
-    this.dispatchEvent(event);
-    const handler = this[`on${event.type}` as "onopen"];
-    handler?.(event);
-  }
-  opened() {
-    this.readyState = 1;
-    this.tell(new Event("open"));
-  }
-  says(message: Record<string, unknown>) {
-    this.tell(new MessageEvent("message", { data: JSON.stringify(message) }));
-  }
-  dropped(code = 1006) {
-    if (this.readyState === 3) return;
-    this.readyState = 3;
-    this.tell(new CloseEvent("close", { code }));
-  }
-}
+import { FakeSocket, boardAt, hint } from "../testing/test-socket";
 
 let rev = 0;
-function board(over: Record<string, unknown> = {}) {
-  rev += 1;
-  return {
-    stateRevision: rev,
-    gameEpoch: 1,
-    turn: 3,
-    phase: "MAIN1",
-    activeSeat: 2,
-    seat: 1,
-    players: [
-      { seat: 1, name: "Alice", life: 20, handCount: 0, libraryCount: 40, graveyardCount: 0 },
-      { seat: 2, name: "Bob", life: 20, handCount: 0, libraryCount: 40, graveyardCount: 0 },
-    ],
-    battlefield: [],
-    hand: [],
-    otherHands: [],
-    graveyard: [],
-    exile: [],
-    stack: [],
-    casting: [],
-    ...over,
-  };
-}
+const board = () => boardAt(++rev);
 const step = (phase: string) => ({
   type: "MATCH_STEP",
   state: { gameEpoch: 1, turn: 3, phase },
@@ -119,11 +57,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   endEarlyGame();
+  hint(false);
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-describe("G9: a catch-up ends, and never from an older table", () => {
+describe("a catch-up ends, and never from an older table", () => {
   it("only steps missed: over at once, the page says it is ready, and the next one starts from the table as it is", () => {
     const g = returned();
     g.now().says({ type: "MATCH_CATCHUP", from: { gameEpoch: 1, stateRevision: 1 }, count: 2 });
@@ -168,14 +107,14 @@ describe("G9: a catch-up ends, and never from an older table", () => {
   });
 });
 
-describe("G9: a missing full board is got after a refresh too", () => {
+describe("a missing full board is got after a refresh too", () => {
   it("the page's first (early) connection: no full board in time, a new connection brings one", async () => {
     vi.stubGlobal("WebSocket", FakeSocket);
     vi.stubGlobal(
       "fetch",
       vi.fn(() => new Promise(() => {})),
     );
-    document.cookie = "proxicarena_csrf=token; path=/";
+    hint(true);
     startEarly("/game");
     const early = FakeSocket.made.find((s) => s.url.includes("/ws/"))!;
     expect(early).toBeTruthy();
@@ -196,7 +135,7 @@ describe("G9: a missing full board is got after a refresh too", () => {
   });
 });
 
-describe("G9: a page that seemed to leave and did not", () => {
+describe("a page that seemed to leave and did not", () => {
   it("a drop while a link went to another app is mended; a question on screen waits for the server", () => {
     const g = game();
     g.now().opened();

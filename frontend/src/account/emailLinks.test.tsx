@@ -4,9 +4,10 @@
 // answer the page cannot read says the link was not checked, and offers to
 // try again.
 
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
+import { settle } from "../testing/test-page";
 
 vi.mock("./AuthContext", () => ({
   useAuth: () => ({ state: { status: "anonymous" }, signedIn: () => {} }),
@@ -34,9 +35,7 @@ it.each([
       <Page />
     </MemoryRouter>,
   );
-  await act(async () => {
-    for (let i = 0; i < 12; i++) await Promise.resolve();
-  });
+  await settle();
   expect(screen.queryByRole("heading", { name: form })).toBeNull();
   expect(screen.getByRole("heading", { name: "That Did Not Work" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();

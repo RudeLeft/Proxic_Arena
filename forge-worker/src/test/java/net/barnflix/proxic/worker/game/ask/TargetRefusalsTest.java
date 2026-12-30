@@ -24,22 +24,18 @@ import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.report.PlayLog;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The owner's choice: the first bug batch's
- * worker halves, on Forge's own cards and stack (the scripts are real, read
- * from the pinned resources): B2 the play log's countered check over an empty
- * stack, B3 a spell's cost is its mana cost, B5 the attach effect's second
- * ask answered by the target click. The games themselves are
+ * The owner's choice, on Forge's own cards and stack (the scripts are real, read
+ * from the pinned resources): the play log's countered check over an empty
+ * stack, a spell's cost is its mana cost, and the attach effect's second
+ * ask is answered by the target click. The games themselves are
  * scripts/engine/play-a-game.py and the browser's match-attachments spec,
  * on the local stack.
  */
@@ -47,17 +43,7 @@ class TargetRefusalsTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     /** A seat with no controller: enough for a stack, a zone and a card's abilities. */
@@ -109,7 +95,7 @@ class TargetRefusalsTest {
         throw new AssertionError(card.getName() + " has no spell");
     }
 
-    // --- B2 -------------------------------------------------------------------------------------
+    // --- countered over an empty stack -------------------------------------------------------------------------------------
 
     /** An empty stack while something resolves is "not countered", not a thrown peek. */
     @Test
@@ -124,7 +110,7 @@ class TargetRefusalsTest {
         assertFalse(log.moveLines.countered(7), "nothing resolving: nothing countered");
     }
 
-    // --- B3 -------------------------------------------------------------------------------------
+    // --- what a spell or ability costs -------------------------------------------------------------------------------------
 
     /** A spell with an additional cost shows its mana cost; the extra cost stays in the words. */
     @Test
@@ -152,8 +138,7 @@ class TargetRefusalsTest {
     }
 
     /**
-     * A flashback cast and an escape cast show their own cost (checked
-     * before the change went in, as the canvas asked): Forge builds the
+     * A flashback cast and an escape cast show their own cost: Forge builds the
      * alternative cast with that cost as its pay costs.
      */
     @Test
@@ -179,7 +164,7 @@ class TargetRefusalsTest {
         return alternatives.get(0);
     }
 
-    // --- B5 -------------------------------------------------------------------------------------
+    // --- the attach effect's second ask -------------------------------------------------------------------------------------
 
     private static SpellAbility equipOf(Card equipment) {
         for (SpellAbility sa : equipment.getSpellAbilities()) {

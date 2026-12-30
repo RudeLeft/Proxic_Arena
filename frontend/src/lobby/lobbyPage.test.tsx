@@ -12,6 +12,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settle } from "../testing/test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState } from "./state";
 import { reduceLobby } from "./reduce";
@@ -36,13 +37,9 @@ const setLobby = () => {};
 vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
-    signIn: () => Promise.resolve(null),
     signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(1),
-    sessionExpired: () => {},
     setUser: () => {},
   }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
 }));
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby, send }),
@@ -113,7 +110,7 @@ function patsLobby(over: Partial<LobbyState> = {}): LobbyState {
       podium: [],
       belt: me.userId,
       // Five days from now, never a fixed date: a fixed one made the "defend by
-      // tomorrow" reminder appear the day before it, and test 6 failed.
+      // tomorrow" reminder appear the day before it.
       beltDefendBy: new Date(NOW + 5 * 86_400_000).toISOString(),
       beltDefences: 2,
       results: [
@@ -151,11 +148,6 @@ const serve = () =>
       ),
     ),
   );
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
 
 const lobbyPage = async () => {
   serve();
@@ -212,17 +204,14 @@ const panel = (title: string) =>
   screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
 
 describe("the Lobby page", () => {
-  it("1: one title row; no 'Play a game' panel (no count line; Open a room in Open Rooms)", async () => {
+  it("one title row, with Open a Room in Open Rooms and no panel of its own", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
     expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
-    // The title stands alone.
-    expect(
-      screen.queryByText("Five players online · two rooms open · one game being played"),
-    ).toBeNull();
     // "Lobby" stands alone; the room-name box and Open a room are
     // in the Open Rooms panel's title row, on the right of its title.
     const head = document.querySelector(".pa-page-head") as HTMLElement;
+    expect(head.textContent).toBe("Lobby");
     expect(head.querySelector("form, input, button")).toBeNull();
     const rooms = panel("Open Rooms");
     const roomsHead = rooms.querySelector(":scope > .pa-panel-head") as HTMLElement;
@@ -234,7 +223,13 @@ describe("the Lobby page", () => {
     const name = within(form).getByPlaceholderText<HTMLInputElement>("Room name (optional)");
     expect(name.maxLength).toBe(17);
     expect(screen.getAllByRole("button", { name: "Open a Room" })).toHaveLength(1);
-    expect(screen.queryByText("Play a game")).toBeNull();
+    expect([...document.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      "Players",
+      "Open Rooms",
+      "Games Being Played",
+      "Around the Arena",
+      "Chat",
+    ]);
   });
 
   it("the form in the Open Rooms title row opens a room with its name, then empties", async () => {
@@ -348,14 +343,14 @@ describe("the Lobby page", () => {
     expect(asked.filter((url) => url.startsWith("/api/hall"))).toEqual([]);
   });
 
-  it("7: the chat's title is a panel title, and an empty chat says so", async () => {
+  it("the chat's title is a panel title, and an empty chat says so", async () => {
     await lobbyPage();
     const chat = panel("Chat");
     expect(chat.querySelector("h2")!.className).toContain("pa-panel-title");
     expect(within(chat).getByText("No messages posted.")).toBeTruthy();
   });
 
-  it("6: your own room is the hero at the top of the middle column, and Open a room goes", async () => {
+  it("your own room is the hero at the top of the middle column, and Open a room goes", async () => {
     held.lobby = patsLobby({
       invitation: null,
       room: {
@@ -386,7 +381,7 @@ describe("the Lobby page", () => {
     expect(hero.className).toContain("pa-room-mine");
     expect(within(hero as HTMLElement).getByText("Your Room")).toBeTruthy();
     expect(within(hero as HTMLElement).getByRole("heading", { name: "Pat's room" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Open a room" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open a Room" })).toBeNull();
     expect(hero.querySelector("ol.pa-steps")).toBeTruthy();
   });
 });
@@ -442,7 +437,7 @@ describe("the Lobby page while an update is coming", () => {
     expect(open.disabled).toBe(true);
     // The reason is the page's Update notice, not a line here.
     expect(head.querySelector(".pa-room-warning")).toBeNull();
-    expect(head.textContent).not.toContain("An update is coming");
+    expect(head.textContent).not.toMatch(/an update is coming/i);
 
     held.lobby = patsLobby({ invitation: null, updateWaiting: false });
     view.rerender(

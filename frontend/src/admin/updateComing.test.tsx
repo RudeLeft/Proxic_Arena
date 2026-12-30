@@ -5,8 +5,9 @@
 // by hand), the rooms it waits for, the lobby's words (no room opens, a room
 // with no game closes for the update), and the notice (on every page).
 
-import { act, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { UpdateWaitingPanel } from "./AdminUpdate";
 import {
   SAFE_TO_UPDATE,
@@ -93,19 +94,10 @@ describe("the panel on the page", () => {
   const show = async (body: Record<string, unknown>) => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          new Response(JSON.stringify(body), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          }),
-        ),
-      ),
+      vi.fn(() => json(body)),
     );
     render(<UpdateWaitingPanel />);
-    await act(async () => {
-      for (let i = 0; i < 10; i++) await Promise.resolve();
-    });
+    await settle();
     return screen.getByRole("heading", { name: "Before an Update" }).closest("section")!;
   };
 

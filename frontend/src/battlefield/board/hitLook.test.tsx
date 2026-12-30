@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
 // The owner's choices of look: one hit look everywhere, the wash and
-// medallion, the door that swings open, the "-N" pill, drop / report window,
-// the squares and the stack lock. The real Board, handed one board and then
+// medallion, the door that swings open, the "-N" pill, the squares and the stack lock. The real Board, handed one board and then
 // the next, as the game screen hands them; fromSnapshot and the page's own
 // parser, from the snapshots the worker sends.
 
@@ -275,7 +274,7 @@ describe("Lightning Bolt: a crack, never the old starburst; combat still slashes
     expect(cracks[0]!.dataset["impact"]).toBeUndefined();
   });
 
-  it("combat is not cracked: claw slashes, as A-13", () => {
+  it("combat is not cracked: claw slashes", () => {
     const giant = card("card:31", 1, "Hill Giant", { attacking: true, power: 3, toughness: 3 });
     const angel = card("card:30", 2, "Serra Angel", { blocking: true });
     const view = render(draw([giant, angel]));
@@ -407,7 +406,7 @@ describe("unlocking a Room's second door: only that half opens", () => {
     view.rerender(draw([{ ...room, name: "Bottomless Pool // Locker Room", lockedHalves: [] }]));
     expect(half("bottom").dataset["doorState"]).toBe("opening");
     expect(half("top").dataset["doorState"]).toBe("open");
-    // A-09's whole-card flip is not used: no old face turning away.
+    // The whole-card flip is not used: no old face turning away.
     expect(c.querySelector('[data-flip="true"]')).toBeNull();
     // The door's swing ends: the half is open, the door gone.
     act(() => {
@@ -495,7 +494,7 @@ describe("Leeches: the number steps down with a rising −N, then the row goes",
 // --- no grey notice; the sources pulse gold -------------------------------------------
 
 describe("two Leylines: no words, both pulse gold", () => {
-  it("the worker's pulse reaches the board, once per key", () => {
+  it("the page reads the worker's pulse, and none when there is none", () => {
     const board = snap(1, 1, { pulse: { key: "pulse:3", cards: ["card:11", "card:22"] } });
     expect(board.pulse).toEqual({ key: "pulse:3", cards: ["card:11", "card:22"] });
     expect(snap(1, 2, {}).pulse).toBeNull();
@@ -599,8 +598,8 @@ describe("Sudden Shock locks the stack; Abrupt Decay wears the seal only", () =>
 
 // --- the jump check's leftovers --------------------------------------------------------
 
-describe("L1 merges fade, L2 an xN trigger card keeps its element", () => {
-  it("L1: the old face and the mutating spell fade into the merge, never gone at full strength", () => {
+describe("merges fade, an xN trigger card keeps its element", () => {
+  it("the old face and the mutating spell fade into the merge, never gone at full strength", () => {
     const host = { x: 400, y: 300, w: 110, h: 154, scale: 1, rotation: 0, z: 0 };
     const from = { ...host, x: 900, y: 120 };
     for (const part of ["partner", "old"] as const) {
@@ -611,7 +610,7 @@ describe("L1 merges fade, L2 an xN trigger card keeps its element", () => {
     }
   });
 
-  it("L2: the trigger leading an xN card resolves; the next takes over the same element", () => {
+  it("the trigger leading an xN card resolves; the next takes over the same element", () => {
     const slasher = card("card:52", 1, "Storm-Charged Slasher");
     const trig = (id: string, extra: Partial<StackView> = {}) =>
       spell(id, 1, "Storm-Charged Slasher", { kind: "trigger", source: "card:52", ...extra });

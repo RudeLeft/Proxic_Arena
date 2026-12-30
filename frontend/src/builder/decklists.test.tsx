@@ -10,6 +10,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { BuilderFromList } from "./BuilderFromList";
 import {
   counts,
@@ -275,14 +276,6 @@ describe("what a read list makes", () => {
 
 // -- the window ---------------------------------------------------------------------
 
-const reply = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
 const wait = async (ms: number) => {
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -298,7 +291,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   reads = [];
   calls = [];
-  renameAnswer = () => reply({ displayName: "Rakdos Goblins" });
+  renameAnswer = () => json({ displayName: "Rakdos Goblins" });
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
@@ -308,10 +301,10 @@ beforeEach(() => {
       if (url === "/api/cards/lines") {
         const text = (body as { text: string }).text;
         reads.push(text);
-        return reply(readOf(text));
+        return json(readOf(text));
       }
       if (url === "/api/working-decks" && method === "POST")
-        return reply({
+        return json({
           workingDeckId: "w9",
           displayName: "New deck",
           revision: 0,
@@ -321,9 +314,9 @@ beforeEach(() => {
           waits: [],
         });
       if (url.endsWith("/name")) return renameAnswer();
-      if (url.endsWith("/lines")) return reply({ revision: 1, changed: 0, waits: [] });
+      if (url.endsWith("/lines")) return json({ revision: 1, changed: 0, waits: [] });
       if (method === "DELETE") return Promise.resolve(new Response(null, { status: 204 }));
-      return reply({}, 404);
+      return json({}, 404);
     }),
   );
 });
@@ -413,7 +406,7 @@ describe("the From a list window", () => {
 
   it("says a taken name in the window and leaves no deck behind", async () => {
     renameAnswer = () =>
-      reply(
+      json(
         { detail: "You already have a deck called Pasted Deck.", suggestion: "Pasted Deck 2" },
         409,
       );
@@ -473,9 +466,15 @@ describe("the From a list window", () => {
   it("takes the name from a // Name first line until Pat types one", async () => {
     render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
     const named = vi.mocked(fetch);
-    named.mockImplementationOnce(() => reply({ ...readOf(LIST), name: "Rakdos Goblins" }));
+    named.mockImplementationOnce(() => json({ ...readOf(LIST), name: "Rakdos Goblins" }));
     await paste(`// Rakdos Goblins\n${LIST}`);
-    expect(screen.getByLabelText<HTMLInputElement>("Deck Name").value).toBe("Rakdos Goblins");
+    const name = screen.getByLabelText<HTMLInputElement>("Deck Name");
+    expect(name.value).toBe("Rakdos Goblins");
+
+    fireEvent.change(name, { target: { value: "Pat's Goblins" } });
+    named.mockImplementationOnce(() => json({ ...readOf(LIST), name: "Jund Goblins" }));
+    await paste(`// Jund Goblins\n${LIST}`);
+    expect(name.value).toBe("Pat's Goblins");
   });
 
   const makeButton = () =>
@@ -496,7 +495,7 @@ describe("the From a list window", () => {
     const closed = vi.fn();
     let answer = () => {};
     const named = new Promise<void>((done) => (answer = done));
-    renameAnswer = () => named.then(() => reply({ displayName: "Pasted Deck" }));
+    renameAnswer = () => named.then(() => json({ displayName: "Pasted Deck" }));
     render(<BuilderFromList onMade={() => {}} onClose={closed} />);
     await paste("4 Goblin Guide (ZEN) 126");
     fireEvent.click(makeButton());

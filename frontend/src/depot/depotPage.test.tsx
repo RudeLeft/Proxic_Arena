@@ -7,13 +7,14 @@
 //           opens none, and no card picture or deck is asked for.
 // Delete is only in the open deck's header, apart from the other
 //           buttons, and still asks first.
-// (page half) the record the deck list brings is the one drawn.
+// The record the deck list brings is the one drawn.
 // The empty library leads to the Deck Builder.
 // And: "Find a deck" past eight decks; the colors as words and symbols.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import DecksPage, { FIND_FROM } from "./DecksPage";
 import { shownBands } from "./DeckCards";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
@@ -70,11 +71,6 @@ const greenDetail: DeckDetail = {
   ],
 };
 
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-
 let asked: string[] = [];
 function serve(routes: Record<string, () => Promise<Response>>) {
   asked = [];
@@ -90,11 +86,6 @@ function serve(routes: Record<string, () => Promise<Response>>) {
     }),
   );
 }
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  });
 
 const Builder = () => <p>Deck Builder at {useLocation().search}</p>;
 const page = () =>
@@ -113,6 +104,11 @@ const deckRow = async (name: string) =>
 /** A panel, found by its title. */
 const panel = (title: string | RegExp) =>
   screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
+/** The line under each deck's name in a list. */
+const under = (list: HTMLElement) =>
+  [...list.querySelectorAll(".pa-deck-meta")].map((line) => line.textContent);
+/** The words at the top of the open deck. */
+const headWords = () => document.querySelector(".pa-deck-head-text")!.textContent;
 /** The mana symbols a row or header draws. */
 const pips = (where: Element) =>
   [...where.querySelectorAll(".pa-pips img")].map((i) => i.getAttribute("src"));
@@ -159,16 +155,14 @@ describe("arriving", () => {
     expect(await deckRow("green-deck")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Deck Depot", level: 1 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Library" })).toBeTruthy();
-    expect(screen.queryByText("2 decks of yours · one shared with you")).toBeNull();
+    expect(document.querySelector(".pa-page-head")!.textContent).toBe("Deck Depot");
     const mine = panel(/^My Decks/);
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
     // The count only on yours (the deck is shared, but the row
     // no longer says so); the count first, then whose, on one shared with you.
-    expect(within(mine).getAllByText("60 cards")).toHaveLength(2);
-    expect(within(mine).queryByText(/shared with/)).toBeNull();
+    expect(under(mine)).toEqual(["60 cards", "60 cards"]);
     const shared = panel(/^Shared with Me/);
-    expect(within(shared).getByText("60 cards · shared by Ash")).toBeTruthy();
-    expect(within(shared).queryByText(/^from /)).toBeNull();
+    expect(under(shared)).toEqual(["60 cards · shared by Ash"]);
     // The colors as the board's symbols.
     expect(pips(await deckRow("green-deck"))).toEqual([symbolUrl("G")]);
     expect(pips(await deckRow("Boros Rush"))).toEqual([symbolUrl("W"), symbolUrl("R")]);
@@ -192,7 +186,7 @@ describe("the Choose a deck view and Build a New Deck", () => {
     // Only the picture: no deck icon in the view, and no line under the title.
     expect(pick.querySelectorAll("img")).toHaveLength(1);
     expect(pick.querySelector(".pa-depot-empty-lead")).toBeNull();
-    expect(screen.queryByText(/will show here/)).toBeNull();
+    expect(pick.textContent).toBe("Choose a Deck from Your Library");
     // Not preloaded.
     expect(document.querySelector('link[rel="preload"][href*="deck-default"]')).toBeNull();
   });
@@ -272,14 +266,12 @@ describe("opening a deck", () => {
     const hero = panel("green-deck");
     // The mana symbols only.
     expect(within(hero).queryByText(/Open Format/)).toBeNull();
-    expect(within(hero).queryByText("Mono-green")).toBeNull();
     expect(pips(hero.querySelector(".pa-deck-head-colors")!)).toEqual([symbolUrl("G")]);
-    // "Your deck" is gone; the date stays.
-    expect(within(hero).getByText("Added Nov 28")).toBeTruthy();
-    expect(within(hero).queryByText(/Your deck/)).toBeNull();
+    // The date and the name, and no more words.
+    expect(headWords()).toBe("Added Nov 28green-deck");
     expect(within(hero).getByText("Lands 24 · Creatures 24 · Spells 12")).toBeTruthy();
     expect(within(hero).getByText("Different")).toBeTruthy();
-    // The page's half: the record the list brought.
+    // The record the list brought.
     expect(hero.querySelector(".pa-deck-record")!.textContent).toBe("72");
     // Sharing on one line, under the header.
     expect(await within(hero).findByRole("heading", { name: "Shared with" })).toBeTruthy();
@@ -332,7 +324,7 @@ describe("Delete moves into the open deck's header", () => {
     // Last of the header's buttons, apart from Rename and Change icon.
     const actions = remove.parentElement!;
     const labels = [...actions.querySelectorAll("button")].map((b) => b.textContent);
-    // Edit and Print proxies first: every player's since Gate A.
+    // Edit and Print proxies first: every player has them.
     expect(labels).toEqual(["Edit", "Print Proxies", "Rename", "Change Icon", "Delete Deck"]);
     expect(remove.className).toContain("pa-btn-danger");
     expect(remove.className).toContain("pa-deck-delete");
@@ -370,23 +362,24 @@ describe("Delete moves into the open deck's header", () => {
     page();
     fireEvent.click(await deckRow("Boros Rush"));
     await screen.findByRole("heading", { name: "Boros Rush", level: 2 });
-    // No "From Ash" beside the title (the row still says it).
-    expect(screen.getByText("Added Nov 28")).toBeTruthy();
-    expect(screen.queryByText(/^From Ash/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Delete|Rename|Change icon/ })).toBeNull();
+    // Whose it is stands on its row, not beside the title.
+    expect(headWords()).toBe("Added Nov 28Boros Rush");
+    expect(screen.queryByRole("button", { name: /Delete|Rename|Change Icon/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Shared with" })).toBeNull();
     expect(asked).not.toContain("GET /api/decks/boros/shares");
   });
 });
 
 describe("an empty library, and many decks", () => {
-  it("no decks at all: Build a New Deck, and nothing about the Windows app", async () => {
+  it("no decks at all: Build a New Deck, and nothing else to press", async () => {
     serve({ "/api/decks": () => json({ mine: [], sharedWithMe: [] }) });
     page();
     expect(await screen.findByRole("heading", { name: "Your Library Is Empty" })).toBeTruthy();
     expect(screen.getByText("Build your first deck and put it in Deck Depot.")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Build a New Deck" })).toHaveLength(1);
-    expect(screen.queryByText(/Link a computer|Get the newest Deck Builder/)).toBeNull();
+    expect(document.querySelector(".pa-depot-main")!.textContent).toBe(
+      "Your Library Is EmptyBuild your first deck and put it in Deck Depot.Build a New Deck",
+    );
     expect(screen.getByText("Nobody has shared a deck with you.")).toBeTruthy();
   });
 

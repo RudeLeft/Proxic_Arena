@@ -7,6 +7,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { endEarly } from "../early/early";
 import { JoinPage } from "./JoinPage";
@@ -15,8 +16,6 @@ import { LoginPage } from "./LoginPage";
 import { clearLog, logLine, recentLines } from "../report/reportLog";
 import { ResetPage } from "./ResetPage";
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const user = (userId: string, displayName: string) => ({ userId, displayName, role: "PLAYER" });
 
 let answers: Record<string, () => Promise<Response>>;
@@ -26,10 +25,6 @@ function Seen() {
   return null;
 }
 
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 15; i++) await Promise.resolve();
-  });
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label, { exact: true }), { target: { value } });
 
@@ -39,7 +34,7 @@ beforeEach(() => {
   answers = { "/api/auth/me": () => Promise.resolve(new Response(null, { status: 204 })) };
   vi.stubGlobal(
     "fetch",
-    vi.fn((url: string) => (answers[url] ?? (() => Promise.resolve(json({}, 404))))()),
+    vi.fn((url: string) => (answers[url] ?? (() => json({}, 404)))()),
   );
 });
 afterEach(() => {
@@ -52,8 +47,8 @@ describe("every way of signing in", () => {
   const ash =
     (status = 200) =>
     () =>
-      Promise.resolve(json({ user: user("u-ash", "Ash") }, status));
-  const peek = () => Promise.resolve(json({ email: "ash@example.com", invitedBy: "Pat" }));
+      json({ user: user("u-ash", "Ash") }, status);
+  const peek = () => json({ email: "ash@example.com", invitedBy: "Pat" });
   it.each([
     [
       "Sign In",
@@ -120,8 +115,7 @@ describe("every way of signing in", () => {
 
 describe("signing out", () => {
   const start = async () => {
-    answers["/api/auth/me"] = () =>
-      Promise.resolve(json({ authenticated: true, user: user("u-pat", "Pat") }));
+    answers["/api/auth/me"] = () => json({ authenticated: true, user: user("u-pat", "Pat") });
     render(
       <AuthProvider>
         <Seen />
@@ -141,8 +135,8 @@ describe("signing out", () => {
 
   it.each([
     ["no answer", () => Promise.reject(new TypeError("Failed to fetch"))],
-    ["a refusal", () => Promise.resolve(json({}, 403))],
-    ["a fault on the server", () => Promise.resolve(json({}, 500))],
+    ["a refusal", () => json({}, 403)],
+    ["a fault on the server", () => json({}, 500)],
   ])("%s: still signed in, with everything kept, and the next try works", async (_, answer) => {
     await start();
     answers["/api/auth/logout"] = answer;

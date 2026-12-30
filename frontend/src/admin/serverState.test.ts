@@ -14,8 +14,8 @@ describe("the words the page shows", () => {
   });
 });
 
-describe("the overview", () => {
-  it("shows the version, and the build id short", () => {
+describe("the version's parts", () => {
+  it("are its number, and the build id short", () => {
     expect(versionParts("1.2.0 (512116e5405fb9c0b49ada0854cfc9d1bdce399c)")).toEqual({
       number: "1.2.0",
       build: "512116e",

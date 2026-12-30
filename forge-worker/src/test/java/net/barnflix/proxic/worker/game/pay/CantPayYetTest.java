@@ -27,6 +27,7 @@ import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.ask.MatchController;
@@ -34,10 +35,6 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -61,17 +58,7 @@ class CantPayYetTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
@@ -180,7 +167,7 @@ class CantPayYetTest {
     }
 
     /**
-     * the same cost asked of an effect (isEffect) still fails
+     * The same cost asked of an effect (isEffect) still fails
      * loudly: there is no activation to take back, so guessing would play a
      * different game (STUB-002). Nobody is told; the match is failed.
      */
@@ -198,7 +185,7 @@ class CantPayYetTest {
     }
 
     /**
-     * who gets the net: the player's own spell or activation
+     * Who gets the net: the player's own spell or activation
      * only. A trigger, an effect, or an ability someone else activated does not.
      */
     @Test

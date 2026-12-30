@@ -56,7 +56,7 @@ class ThrownAwayTest {
         assertEquals("discarded", reason("hand", true, false, true, null, false, false, true));
         assertEquals("countered", reason("stack", false, false, false, "Counterspell", false, false, false));
         // A creature Forge destroyed (Murder; lethal damage
-        // is "died", DestroyWatch): the shatter shows it, and A-00's why stays.
+        // is "died", DestroyWatch): the shatter shows it, and its why stays.
         assertEquals("destroyed", reason("battlefield", false, false, false, null, false, true, true));
     }
 

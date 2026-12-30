@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the report window: 440
-// wide at 1920 x 1080, no × and no small corner picture
-// , the sentences in the 16 px reading text, the cards
+// The owner's choice, the report window: 440 wide at 1920 x 1080, no × and no
+// small corner picture, the sentences in the 16 px reading text, the cards
 // centred (measured in a real browser by e2e/report-window.spec.ts).
 import { readFileSync } from "node:fs";
 import { withLookTokens } from "../look/lookTokens";

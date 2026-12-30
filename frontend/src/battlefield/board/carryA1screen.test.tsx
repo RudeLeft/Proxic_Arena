@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-// Moves lost while a spell is held up to be
-// shown. Bob's spell is held on Alice's table (THEIR_SPELL_HOLD_MS); boards
+// The moves of boards that arrive while a spell is held up to be shown. Bob's spell is held on Alice's table (THEIR_SPELL_HOLD_MS); boards
 // that arrive meanwhile are never drawn, and the board drawn after the hold
 // now carries their moves (carry.ts movesCarried): a creature that died
 // leaves with its death, a discarded card streams into its graveyard tile,
@@ -19,7 +18,6 @@ import { carryMoments } from "./carry";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
-  closed: [] as number[],
 }));
 vi.mock("../../match/connection", async (original) => ({
   ...(await original<typeof import("../../match/connection")>()),
@@ -30,7 +28,7 @@ vi.mock("../../match/connection", async (original) => ({
       search: () => {},
       concede: () => {},
       endForAway: () => {},
-      reportsClosed: (upTo: number) => socket.closed.push(upTo),
+      reportsClosed: () => {},
       close: () => {},
     };
   },
@@ -48,16 +46,13 @@ type Recorded = {
   options: KeyframeAnimationOptions;
 };
 let animations: Recorded[] = [];
-let reduce = false;
 beforeEach(() => {
   animations = [];
-  socket.closed = [];
-  reduce = false;
   endLifeSteps();
   window.sessionStorage.clear();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  vi.stubGlobal("matchMedia", (q: string) => ({
-    matches: reduce && q.includes("reduce"),
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
     addEventListener: () => {},
     removeEventListener: () => {},
   }));

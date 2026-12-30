@@ -12,7 +12,7 @@ class QuestionWordsTest {
 
     @Test
     void aModeTheRulesLeaveOutSaysWhyInTheCardsWords() {
-        // Item 2: Cryptic Command with nothing on the stack.
+        // Cryptic Command with nothing on the stack.
         assertEquals("No spell to counter", Modes.cantChooseWhy("Counter target spell.", true));
         assertEquals("No permanent to return",
                 Modes.cantChooseWhy("Return target permanent to its owner's hand.", true));
@@ -25,7 +25,7 @@ class QuestionWordsTest {
 
     @Test
     void aForetellIsPaidToForetell() {
-        // Item 19: "Pay {2} to foretell Saw It Coming", never "for Saw It Coming's ability".
+        // "Pay {2} to foretell Saw It Coming", never "for Saw It Coming's ability".
         String[] words = CostSentences.payFor("foretell", "Saw It Coming", "Counter target spell.");
         assertEquals("to foretell Saw It Coming", words[0]);
         assertEquals(null, words[1]);
@@ -33,7 +33,7 @@ class QuestionWordsTest {
 
     @Test
     void castingFaceDownIsSaidAsAChoice() {
-        // Item 20: Exalted Angel's morph, never the reminder in brackets.
+        // Exalted Angel's morph, never the reminder in brackets.
         assertEquals("Cast face down · 3 mana", PlayLines.faceDownTitle(3));
         assertEquals("A hidden 2/2. Turn it face up later for its morph cost.",
                 PlayLines.faceDownLine("morph"));
@@ -41,7 +41,7 @@ class QuestionWordsTest {
 
     @Test
     void anEarlierReportIsNamedByItsCard() {
-        // Item 23: the footer names each older report by its card, else its heading.
+        // The footer names each older report by its card, else its heading.
         com.google.gson.JsonObject ponder = new com.google.gson.JsonObject();
         ponder.addProperty("title", "Ponder:");
         ponder.addProperty("source", "Ponder");

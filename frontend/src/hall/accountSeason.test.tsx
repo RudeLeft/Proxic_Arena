@@ -2,9 +2,10 @@
 
 // Account's "Your Season" after a game, and before the fifth game of a season.
 
-import { act, cleanup, render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import type { Hall } from "./hall";
 import { forgetKept } from "../early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -28,10 +29,6 @@ import HallPage from "./HallPage";
 
 let hall: Hall;
 let reads = 0;
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  });
 /** Opens [page]; returns how to draw it again with the lobby as it now is. */
 async function open(Page: typeof AccountPage | typeof HallPage) {
   const at = () => (
@@ -67,7 +64,7 @@ beforeEach(() => {
     vi.fn((url: string) => {
       if (url !== "/api/hall") return Promise.resolve(new Response(null, { status: 404 }));
       reads += 1;
-      return Promise.resolve(new Response(JSON.stringify(hall)));
+      return json(hall);
     }),
   );
 });

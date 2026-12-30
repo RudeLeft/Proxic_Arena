@@ -7,8 +7,7 @@
 // itself (heights, widths, scrolling) is measured in the browser:
 // e2e/lobby.spec.ts.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -20,69 +19,26 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
 }));
 
 vi.mock("../account/AuthContext", () => ({
-  useAuth: () => ({
-    state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(1),
-    sessionExpired: () => {},
-    setUser: () => {},
-  }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
+  useAuth: () => ({ state: held.auth }),
 }));
 vi.mock("../shell/LobbyConnection", () => ({
-  LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
-  useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
+  useLobbyConnection: () => ({ lobby: held.lobby }),
 }));
 
-import HallPage from "./HallPage";
 import { BOARD_PLAYERS } from "./Leaderboard";
-import { hallOf, qualifyingRow, rankedRow } from "../testing/test-hall";
-import type { Hall, HallRow } from "./hall";
+import { hallOf, openHall, qualifyingRow, rankedRow } from "../testing/test-hall";
+import type { Hall } from "./hall";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
 const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
 const pat = { userId: "u-pat", displayName: "Pat" };
 
-const row = (rank: number): HallRow => ({
-  userId: rank === 1 ? pat.userId : `u-${rank}`,
-  rank,
-  move: null,
-  rating: 1100 - rank * 10,
-  change: 0,
-  wins: 6,
-  losses: 3,
-  draws: 0,
-  form: "WWLWL",
-  badges: [],
-  deck: { name: "Basic_Mono_Red_65_Card_Deck", icon: null, colors: "R" },
-});
+const row = (rank: number) => rankedRow(rank === 1 ? pat.userId : `u-${rank}`, rank);
 
 function hall(over: Partial<Hall> = {}): Hall {
   return hallOf({
     avatars: { [pat.userId]: "avatar-03", [me.userId]: null },
     ...over,
-  });
-}
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-
-async function open(served: Hall) {
-  held.auth = { status: "authenticated", user: me };
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: string) => (url === "/api/hall" ? json(served) : json({}))),
-  );
-  render(
-    <MemoryRouter>
-      <HallPage />
-    </MemoryRouter>,
-  );
-  await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
   });
 }
 
@@ -107,6 +63,7 @@ function drawRows(top = 100) {
 
 beforeEach(() => {
   forgetKept();
+  held.auth = { status: "authenticated", user: me };
   held.lobby = { ...EMPTY_LOBBY, players: [me, pat] };
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -120,7 +77,7 @@ afterEach(() => {
 
 describe("the order: leaderboard, Records box, Badges", () => {
   it("the leaderboard closes the first screen; the Records box follows it, then the wall", async () => {
-    await open(hall({ board: [row(1)] }));
+    await openHall(hall({ board: [row(1)] }));
     const screenEl = document.querySelector(".pa-hp-screen")!;
     const board = screen.getByRole("heading", { name: "Leaderboard" }).closest("section");
     const side = document.querySelector(".pa-hp-side")!;
@@ -133,14 +90,8 @@ describe("the order: leaderboard, Records box, Badges", () => {
 });
 
 describe("the standings by the season's number", () => {
-  it("a two-month season: Season 3 Standings", async () => {
-    await open(hall());
-    expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: /December/ })).toBeNull();
-  });
-
   it("the number is the server's, whatever the month", async () => {
-    await open(
+    await openHall(
       hall({
         season: {
           number: 12,
@@ -157,7 +108,7 @@ describe("the standings by the season's number", () => {
 
 describe("All Time", () => {
   it("shows every season's players in their own order, and none still playing their way in", async () => {
-    await open(
+    await openHall(
       hall({
         board: [rankedRow("u-me", 1)],
         allTime: [rankedRow("u-pat", 1), rankedRow("u-me", 2)],
@@ -179,7 +130,7 @@ describe("All Time", () => {
 describe("the leaderboard shows five players, the rest scroll", () => {
   it("eight players: the list ends at the fifth row's foot", async () => {
     drawRows();
-    await open(hall({ board: [1, 2, 3, 4, 5, 6, 7, 8].map(row) }));
+    await openHall(hall({ board: [1, 2, 3, 4, 5, 6, 7, 8].map(row) }));
     const list = screen.getByTestId("hall-board-rows");
     expect(list.querySelectorAll("tbody tr")).toHaveLength(8);
     expect(BOARD_PLAYERS).toBe(5);
@@ -189,24 +140,16 @@ describe("the leaderboard shows five players, the rest scroll", () => {
 
   it("five players or fewer: no limit", async () => {
     drawRows();
-    await open(hall({ board: [1, 2, 3, 4, 5].map(row) }));
+    await openHall(hall({ board: [1, 2, 3, 4, 5].map(row) }));
     expect(screen.getByTestId("hall-board-rows").style.maxHeight).toBe("");
   });
 
   it("counts players only: a heading row among them is one row more", async () => {
     drawRows();
-    await open(
+    await openHall(
       hall({
         board: [1, 2, 3].map(row),
-        qualifying: ["u-q1", "u-q2", "u-q3"].map((userId) => ({
-          userId,
-          games: 2,
-          wins: 1,
-          losses: 1,
-          draws: 0,
-          form: "WL",
-          last: null,
-        })),
+        qualifying: ["u-q1", "u-q2", "u-q3"].map((userId) => qualifyingRow(userId)),
       }),
     );
     // Three ranked, the "Playing Their Way In" heading row, then three: seven rows.
@@ -218,17 +161,9 @@ describe("the leaderboard shows five players, the rest scroll", () => {
 
   it("nobody ranked: the empty line and the heading are not counted as players either", async () => {
     drawRows();
-    await open(
+    await openHall(
       hall({
-        qualifying: [1, 2, 3, 4, 5, 6].map((n) => ({
-          userId: `u-q${n}`,
-          games: 2,
-          wins: 1,
-          losses: 1,
-          draws: 0,
-          form: "WL",
-          last: null,
-        })),
+        qualifying: [1, 2, 3, 4, 5, 6].map((n) => qualifyingRow(`u-q${n}`)),
       }),
     );
     // The line, the heading, then five players: header 40, seven rows of 60.
@@ -238,7 +173,7 @@ describe("the leaderboard shows five players, the rest scroll", () => {
 
 describe("Your rival, one compact pill", () => {
   it("the label beside one pill: You, the score, the rival", async () => {
-    await open(
+    await openHall(
       hall({
         rival: {
           a: me.userId,

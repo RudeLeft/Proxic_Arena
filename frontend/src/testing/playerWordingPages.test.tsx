@@ -6,9 +6,10 @@
 // in a hover note -- are read off it.
 // The words built in plain functions are in playerWording.test.ts.
 
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "./test-page";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
@@ -38,10 +39,8 @@ vi.mock("../account/AuthContext", () => ({
     signIn: held.signIn,
     signOut: () => Promise.resolve(),
     signOutEverywhere: held.signOutEverywhere,
-    sessionExpired: () => {},
     setUser: () => {},
   }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
 }));
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: held.setLobby, send: held.send }),
@@ -69,11 +68,6 @@ const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
 const pat = { userId: "u-pat", displayName: "Pat" };
 const sam = { userId: "u-sam", displayName: "Sam" };
 
-const json = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-
 /** A fetch answering by address; anything else is a 404. */
 function serve(routes: Record<string, () => Promise<Response>>) {
   vi.stubGlobal(
@@ -84,12 +78,6 @@ function serve(routes: Record<string, () => Promise<Response>>) {
 
 const page = (element: React.ReactElement, path = "/") =>
   render(<MemoryRouter initialEntries={[path]}>{element}</MemoryRouter>);
-
-/** Lets the page's fetches answer and React draw what they brought. */
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
 
 beforeEach(() => {
   forgetKept();
@@ -115,7 +103,7 @@ describe("the account pages", () => {
   it("the Account page", async () => {
     serve({});
     page(<AccountPage />);
-    // (review #10) the hint replaced "Needed, up to 12 characters".
+    // The hint replaced "Needed, up to 12 characters".
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     expect(screen.queryByText("Needed, up to 12 characters")).toBeNull();
     expect(screen.getByRole("button", { name: /^Change Avatar/ })).toBeTruthy();

@@ -5,11 +5,12 @@
 // words and is greyed a little. Read off the real page, with its
 // own style sheets, as a player sees it (TEST-014).
 
-import { act, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 import { appCss } from "../testing/test-css";
@@ -27,15 +28,6 @@ vi.mock("../account/AuthContext", () => ({
 }));
 
 import DecksPage from "./DecksPage";
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  });
 
 /** The page's own colours and sheet, as the browser has them. */
 const sheet = (file: string) => readFileSync(join(__dirname, "..", file), "utf8");

@@ -22,8 +22,8 @@ const match = (overrides: Partial<AdminMatch>): AdminMatch => ({
   ...overrides,
 });
 
-describe("the overview", () => {
-  it("says how a game ended in plain words, keeping the code for the tooltip", () => {
+describe("how a game ended", () => {
+  it("is said in plain words, keeping the code for the tooltip", () => {
     expect(outcomeText(match({ status: "ENDED", ending: "RudeLeft won" })).text).toBe(
       "Finished · RudeLeft won",
     );

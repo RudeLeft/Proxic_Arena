@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The board, the plates, the close-ups and the trays, in plain words. One
-// exact-string assertion for each row of wording (its W1 id).
+// The board, the plates, the close-ups and the trays, in plain words and
+// pictures.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -154,10 +154,10 @@ function snap(over: Partial<Snapshot> = {}): Snapshot {
 
 const box = { x: 500, y: 600, w: 100, h: 140, scale: 1, rotation: 0, z: 0 };
 
-// --- Mana (List 2 2a) --------------------------------------------------------------------
+// --- Mana --------------------------------------------------------------------
 
 describe("mana said in words", () => {
-  it("the helpers page2 added to words.ts (manaTextParts, pictureSymbol)", () => {
+  it("text cut at its mana symbols, and a symbol's picture name (manaTextParts, pictureSymbol)", () => {
     expect(manaTextParts("{T}: Add {R}.")).toEqual([
       { shown: "{T}", mana: true },
       { shown: ": Add ", mana: false },

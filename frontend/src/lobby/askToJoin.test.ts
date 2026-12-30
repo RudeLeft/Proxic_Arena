@@ -1,5 +1,5 @@
-// The room list as everybody reads it (R1-R4), and the
-// messages of Ask to join (R3) and of a declined invitation (16).
+// The room list as everybody reads it, and the
+// messages of Ask to join and of a declined invitation.
 
 import { describe, expect, it } from "vitest";
 import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState } from "./state";
@@ -34,7 +34,7 @@ const lobby = (overrides: Partial<LobbyState> = {}): LobbyState => ({
   ...overrides,
 });
 
-describe("roomLine (R1, R2)", () => {
+describe("roomLine", () => {
   it("says where a room stands, held seats included", () => {
     expect(roomLine(room())).toEqual({ text: "One seat open", tone: "open" });
     expect(roomLine(room({ held: { userId: "u-pat", displayName: "Pat", asked: false } }))).toEqual(
@@ -56,7 +56,7 @@ describe("roomLine (R1, R2)", () => {
   });
 });
 
-describe("roomAction (R3)", () => {
+describe("roomAction", () => {
   it("offers Ask to join only for a free seat, to somebody free", () => {
     expect(roomAction(room(), lobby(), "u-pat").kind).toBe("ask");
     // Not your own room, nor a held seat, a full room or a room in a game.
@@ -94,7 +94,7 @@ describe("roomAction (R3)", () => {
   });
 });
 
-describe("sortRooms (R4)", () => {
+describe("sortRooms", () => {
   it("puts your invitation first, then open seats, then full rooms, then games", () => {
     const playing = room({
       roomId: "playing",
@@ -181,7 +181,7 @@ describe("Ask to join messages", () => {
     expect(state.askedBy).toBeNull();
   });
 
-  it("tells the host when the invited player declines (16)", () => {
+  it("tells the host when the invited player declines", () => {
     const state = reduceLobby(EMPTY_LOBBY, {
       type: "INVITATION_ENDED",
       roomId: "r-1",

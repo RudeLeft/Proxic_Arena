@@ -91,6 +91,22 @@ public final class PlayLines {
         return labels;
     }
 
+    /** Forge's own words for [sa], without the card's [name] in front. */
+    static String wordsWithoutName(SpellAbility sa, String name) {
+        // The owner's choice: a trigger's words without the engine's note after them.
+        String what = PlainWords.withoutNote(String.valueOf(sa)).trim();
+
+        // Forge's own description often repeats the card name
+        // ("Hellspark Elemental - Creature 3 / 1"). Seen
+        // on screen, the line read "Hellspark Elemental — {1}{R}
+        // — Hellspark Elemental - Creature 3 / 1", which buries
+        // the only part that differs between two options.
+        if (what.startsWith(name)) {
+            what = what.substring(name.length()).replaceFirst("^\s*[-–—:]\s*", "").trim();
+        }
+        return what;
+    }
+
     /**
      * One action, with WHAT IT COSTS.
      *
@@ -126,18 +142,8 @@ public final class PlayLines {
             return name + " · " + instead;
         }
         String cost = costOf(sa);
-        // The owner's choice: a trigger's words without the engine's note after them.
-        String what = PlainWords.withoutNote(String.valueOf(sa)).trim();
-
-        // Forge's own description often repeats the card name
-        // ("Hellspark Elemental - Creature 3 / 1") and, for a
-        // mana ability, the cost as well ("{T}: Add {R}"). Seen
-        // on screen, the line read "Hellspark Elemental — {1}{R}
-        // — Hellspark Elemental - Creature 3 / 1", which buries
-        // the only part that differs between two options.
-        if (what.startsWith(name)) {
-            what = what.substring(name.length()).replaceFirst("^\s*[-–—:]\s*", "").trim();
-        }
+        String what = wordsWithoutName(sa, name);
+        // For a mana ability Forge's words hold the cost as well ("{T}: Add {R}").
         if (!cost.isEmpty() && what.startsWith(cost)) {
             cost = "";
         }

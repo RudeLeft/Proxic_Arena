@@ -517,7 +517,7 @@ describe("the other player's back turns face up in place, and that same card goe
 
 // --- (HID-005; the owner's choice) -------------------------------------------------
 
-// Gate 9: the target pointer never runs ahead of the table. While
+// The target pointer never runs ahead of the table. While
 // Bob's Shock is still a back turning over and flying in, Alice sees no pointer
 // on the Bears it aims at, nor above her life shield; once his card has landed
 // she does. Before he sends his target there is nothing to draw: the casting

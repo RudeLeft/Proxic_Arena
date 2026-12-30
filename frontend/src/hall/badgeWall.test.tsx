@@ -4,11 +4,10 @@
 // medallions, read off the real page from a served /api/hall:
 // the order (earned newest first, then closest, then the rest),
 // the three filters, the progress counts and the earn dates on a face's
-// hover. 's unit half: the medallions are drawn in the page (no
-// <img>), and a face only for a player the Hall's avatars already name.
+// hover. The medallions are drawn in the page (no <img>), and a player the
+// Hall's avatars do not name has the default face.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -20,24 +19,13 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
 }));
 
 vi.mock("../account/AuthContext", () => ({
-  useAuth: () => ({
-    state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(1),
-    sessionExpired: () => {},
-    setUser: () => {},
-  }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
+  useAuth: () => ({ state: held.auth }),
 }));
 vi.mock("../shell/LobbyConnection", () => ({
-  LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
-  useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
+  useLobbyConnection: () => ({ lobby: held.lobby }),
 }));
 
-import HallPage from "./HallPage";
-import { hallOf } from "../testing/test-hall";
-import type { Hall } from "./hall";
+import { badgeHall, openHall, rankedRow, recordOf } from "../testing/test-hall";
 import { recordDetail, recordValue } from "./recordWords";
 import { BADGES, rowBadges } from "./hallBadges";
 import { avatarUrl } from "../ui/avatars";
@@ -48,61 +36,16 @@ const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
 const ash = { userId: "u-ash", displayName: "Ash" };
 const old = { userId: "u-old", displayName: "Old" };
 
-function hall(over: Partial<Hall> = {}): Hall {
-  return hallOf({
-    // Old is on the wall but named nowhere else: no avatar, so no face.
-    avatars: { [pat.userId]: "avatar-03", [ash.userId]: null },
-    badges: [
-      {
-        key: "first-blood",
-        holders: [
-          { userId: ash.userId, at: "2026-12-10T10:00:00Z" },
-          { userId: pat.userId, at: "2026-11-03T10:00:00Z" },
-          { userId: old.userId, at: "2026-10-03T10:00:00Z" },
-        ],
-      },
-      { key: "night-owl", holders: [{ userId: pat.userId, at: "2026-12-01T02:00:00Z" }] },
-      { key: "games", holders: [{ userId: pat.userId, at: "2026-11-20T10:00:00Z", level: 2 }] },
-    ],
-    progress: [
-      { key: "games", have: 31, need: 100 },
-      { key: "iron-man", have: 4, need: 5 },
-      { key: "loyal", have: 3, need: 10 },
-      { key: "nemesis", have: 0, need: 5 },
-    ],
-    ...over,
-  });
-}
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-
-async function open(served: Hall) {
-  held.auth = { status: "authenticated", user: pat };
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: string) => (url === "/api/hall" ? json(served) : json({}))),
-  );
-  render(
-    <MemoryRouter>
-      <HallPage />
-    </MemoryRouter>,
-  );
-  await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
-}
-
 const cards = () =>
   [...document.querySelectorAll<HTMLElement>(".pa-hp-wall-grid > li")].map(
     (li) => li.dataset["badge"],
   );
+const drawn = (selector: string) => [...document.querySelectorAll(selector)];
 const card = (key: string) => document.querySelector<HTMLElement>(`[data-badge="${key}"]`)!;
 
 beforeEach(() => {
   forgetKept();
+  held.auth = { status: "authenticated", user: pat };
   held.lobby = { ...EMPTY_LOBBY, players: [pat, ash, old] };
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -115,7 +58,7 @@ afterEach(() => {
 
 describe("the badge wall", () => {
   it("earned first (newest first), then closest, then the rest", async () => {
-    await open(hall());
+    await openHall(badgeHall());
     // Three of 48 earned.
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(45);
     // The order holds inside each tier's section.
@@ -135,7 +78,7 @@ describe("the badge wall", () => {
   });
 
   it("Everyone's, Mine and Still to earn", async () => {
-    await open(hall());
+    await openHall(badgeHall());
     fireEvent.click(screen.getByRole("button", { name: "Mine" }));
     expect(cards()).toEqual(["night-owl", "games", "first-blood"]);
     expect(screen.getByRole("button", { name: "Mine" }).className).toContain("pa-choice-on");
@@ -147,7 +90,7 @@ describe("the badge wall", () => {
   });
 
   it("progress counts, greyed when not earned, tier in words", async () => {
-    await open(hall());
+    await openHall(badgeHall());
     expect(card("iron-man").classList.contains("pa-hp-locked")).toBe(true);
     expect(card("iron-man").querySelector(".pa-hp-medal-prog")!.textContent).toBe("4 of 5");
     expect(card("iron-man").querySelector(".pa-hp-tier")!.textContent).toBe("Common");
@@ -168,7 +111,7 @@ describe("the badge wall", () => {
 
   it("a face's hover says when that player earned it; only faces the Hall already names", async () => {
     held.lobby = { ...EMPTY_LOBBY, players: [pat, ash, { ...old, avatar: "avatar-09" }] };
-    await open(hall());
+    await openHall(badgeHall());
     const faces = [...card("first-blood").querySelectorAll(".pa-hp-face")];
     // Every holder, no "+N".
     expect(faces.map((f) => f.querySelector(".pa-hp-face-tip")!.textContent)).toEqual([
@@ -186,7 +129,7 @@ describe("the badge wall", () => {
   });
 
   it("the medallions are drawn in the page, from one set of symbols", async () => {
-    await open(hall());
+    await openHall(badgeHall());
     const wall = document.querySelector(".pa-hp-wall")!;
     for (const medal of wall.querySelectorAll(".pa-hp-medal")) {
       expect(medal.querySelector("img")).toBeNull();
@@ -205,8 +148,8 @@ describe("the badge wall", () => {
   });
 
   it("the first screen's faces are asked for ahead of the fonts and trophies; the wall's are not", async () => {
-    await open(
-      hall({
+    await openHall(
+      badgeHall({
         belt: {
           holder: pat.userId,
           since: "2026-12-10T10:00:00Z",
@@ -225,12 +168,16 @@ describe("the badge wall", () => {
       }),
     );
     // The Belt holder and the podium: high, and not lazy (always at the top).
-    for (const img of document.querySelectorAll(".pa-hp-holder img, .pa-hp-who img")) {
+    const first = [".pa-hp-holder img", ".pa-hp-who img"].map(drawn);
+    expect(first.map((list) => list.length)).toEqual([1, 1]);
+    for (const img of first.flat()) {
       expect(img.getAttribute("fetchpriority")).toBe("high");
       expect(img.getAttribute("loading")).toBe("eager");
     }
     // The trophies and the Belt picture wait their turn.
-    for (const img of document.querySelectorAll(".pa-hp-cup, .pa-hp-belt-art")) {
+    const later = [".pa-hp-cup", ".pa-hp-belt-art"].map(drawn);
+    expect(later.map((list) => list.length)).toEqual([4, 1]);
+    for (const img of later.flat()) {
       expect(img.getAttribute("fetchpriority")).toBe("low");
     }
     // The wall's faces stay lazy, at the usual priority.
@@ -242,7 +189,7 @@ describe("the badge wall", () => {
   });
 
   it("nobody has a badge: the wall is still drawn, every badge locked", async () => {
-    await open(hall({ badges: [], progress: [] }));
+    await openHall(badgeHall({ badges: [], progress: [] }));
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(48);
   });
 });
@@ -273,23 +220,9 @@ describe("the leaderboard's medallions", () => {
       { key: "marathon", label: "Marathon" },
       { key: "night-owl", label: "Night Owl" },
     ];
-    await open(
-      hall({
-        board: [
-          {
-            userId: pat.userId,
-            rank: 1,
-            move: null,
-            rating: 1086,
-            change: 16,
-            wins: 9,
-            losses: 3,
-            draws: 0,
-            form: "WWWLW",
-            badges,
-            deck: null,
-          },
-        ],
+    await openHall(
+      badgeHall({
+        board: [rankedRow(pat.userId, 1, { badges })],
       }),
     );
     const row = document.querySelector("tbody tr.pa-hp-r1")!;
@@ -305,33 +238,27 @@ describe("the leaderboard's medallions", () => {
 
 describe("the 7 new records as cards", () => {
   const people = peopleOf([ash]);
-  const rec = (key: string, value: number, over: Record<string, string> = {}) => ({
-    key,
-    label: key,
-    userId: "u-pat",
-    value,
-    detail: "",
-    at: null,
-    from: null,
-    ...over,
-  });
   it.each([
-    [rec("most-games", 31, { at: "2026-11-29T21:00:00Z" }), "31", "games played out · Nov 29"],
-    [rec("season-wins", 14, { detail: "2026-11" }), "14", "November 2026"],
-    [rec("peak-rating", 1140, { at: "2026-11-22T20:00:00Z" }), "1,140", "reached Nov 22"],
+    [recordOf("most-games", 31, { at: "2026-11-29T21:00:00Z" }), "31", "games played out · Nov 29"],
+    [recordOf("season-wins", 14, { detail: "2026-11" }), "14", "November 2026"],
+    [recordOf("peak-rating", 1140, { at: "2026-11-22T20:00:00Z" }), "1,140", "reached Nov 22"],
     [
-      rec("biggest-upset", 220, { detail: "u-ash", at: "2026-11-29T21:00:00Z" }),
+      recordOf("biggest-upset", 220, { detail: "u-ash", at: "2026-11-29T21:00:00Z" }),
       "220 points",
       "beat Ash · Nov 29",
     ],
     [
-      rec("belt-reign", 9, { detail: "now", from: "2026-11-22T20:00:00Z" }),
+      recordOf("belt-reign", 9, { detail: "now", from: "2026-11-22T20:00:00Z" }),
       "9 days",
       "since Nov 22, and holding",
     ],
-    [rec("belt-defences", 4, { from: "2026-11-03T20:00:00Z" }), "4", "in the reign from Nov 3"],
     [
-      rec("longest-time", 95, { detail: "u-ash", at: "2026-11-12T20:00:00Z" }),
+      recordOf("belt-defences", 4, { from: "2026-11-03T20:00:00Z" }),
+      "4",
+      "in the reign from Nov 3",
+    ],
+    [
+      recordOf("longest-time", 95, { detail: "u-ash", at: "2026-11-12T20:00:00Z" }),
       "95 minutes",
       "beat Ash · Nov 12",
     ],

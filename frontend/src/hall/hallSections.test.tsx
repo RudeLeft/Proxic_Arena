@@ -2,13 +2,12 @@
 
 // The Hall, round two, read off the real page from a served
 // /api/hall. The wall's four sections, 12 badges each in the
-// canvas's tiers and words, the filters within the sections. A row
+// owner's tiers and words, the filters within the sections. A row
 // with 13 badges shows every one, by tier, with no "+N"; a badge with many
 // holders shows every face, overlapped to fit. The four tabs as
 // cards, every record shown.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -20,24 +19,13 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
 }));
 
 vi.mock("../account/AuthContext", () => ({
-  useAuth: () => ({
-    state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(1),
-    sessionExpired: () => {},
-    setUser: () => {},
-  }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
+  useAuth: () => ({ state: held.auth }),
 }));
 vi.mock("../shell/LobbyConnection", () => ({
-  LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
-  useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
+  useLobbyConnection: () => ({ lobby: held.lobby }),
 }));
 
-import HallPage from "./HallPage";
-import { hallOf } from "../testing/test-hall";
-import type { Hall } from "./hall";
+import { badgeHall, openHall, rankedRow, recordOf } from "../testing/test-hall";
 import { BADGES } from "./hallBadges";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
@@ -45,55 +33,9 @@ const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
 const ash = { userId: "u-ash", displayName: "Ash" };
 const old = { userId: "u-old", displayName: "Old" };
 
-function hall(over: Partial<Hall> = {}): Hall {
-  return hallOf({
-    // Old is on the wall but named nowhere else: no avatar, so no face.
-    avatars: { [pat.userId]: "avatar-03", [ash.userId]: null },
-    badges: [
-      {
-        key: "first-blood",
-        holders: [
-          { userId: ash.userId, at: "2026-12-10T10:00:00Z" },
-          { userId: pat.userId, at: "2026-11-03T10:00:00Z" },
-          { userId: old.userId, at: "2026-10-03T10:00:00Z" },
-        ],
-      },
-      { key: "night-owl", holders: [{ userId: pat.userId, at: "2026-12-01T02:00:00Z" }] },
-      { key: "games", holders: [{ userId: pat.userId, at: "2026-11-20T10:00:00Z", level: 2 }] },
-    ],
-    progress: [
-      { key: "games", have: 31, need: 100 },
-      { key: "iron-man", have: 4, need: 5 },
-      { key: "loyal", have: 3, need: 10 },
-      { key: "nemesis", have: 0, need: 5 },
-    ],
-    ...over,
-  });
-}
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-
-async function open(served: Hall) {
-  held.auth = { status: "authenticated", user: pat };
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: string) => (url === "/api/hall" ? json(served) : json({}))),
-  );
-  render(
-    <MemoryRouter>
-      <HallPage />
-    </MemoryRouter>,
-  );
-  await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
-}
-
 beforeEach(() => {
   forgetKept();
+  held.auth = { status: "authenticated", user: pat };
   held.lobby = { ...EMPTY_LOBBY, players: [pat, ash, old] };
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -104,9 +46,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-// The canvas's 48 (redesign-1203-8-badges48): key, name, words, tier; in its
-// order. Two departures, as PLAYER_WORDS asks: "color", not "colour".
-const CANVAS: readonly (readonly [string, string, string, string])[] = [
+// The owner's 48 badges: key, name, words, tier, in order.
+const OWNERS: readonly (readonly [string, string, string, string])[] = [
   ["belt", "Belt Holder", "Holds the Champion's Belt right now.", "legendary"],
   ["season-champion", "Season Champion", "Finished a season in first place.", "legendary"],
   ["flawless", "Flawless", "Won without losing a single life.", "legendary"],
@@ -183,8 +124,8 @@ const sectionCards = (tier: string) =>
   );
 
 describe("the wall in 4 tier sections", () => {
-  it("the catalogue is the canvas's 48, 12 per tier", () => {
-    expect(BADGES.map((b) => [b.key, b.name, b.how, b.tier])).toEqual(CANVAS.map((c) => [...c]));
+  it("the catalogue is the owner's 48 badges, 12 per tier", () => {
+    expect(BADGES.map((b) => [b.key, b.name, b.how, b.tier])).toEqual(OWNERS.map((c) => [...c]));
     for (const tier of ["legendary", "epic", "rare", "common"]) {
       expect(
         BADGES.filter((b) => b.tier === tier),
@@ -194,7 +135,7 @@ describe("the wall in 4 tier sections", () => {
   });
 
   it("draws Legendary, Epic, Rare and Common, each a title and its count (no line), then its 12", async () => {
-    await open(hall());
+    await openHall(badgeHall());
     const sections = [...document.querySelectorAll<HTMLElement>(".pa-hp-tier-sec")];
     expect(sections.map((s) => s.dataset["tier"])).toEqual(["legendary", "epic", "rare", "common"]);
     expect(sections.map((s) => s.querySelector("h3")!.textContent)).toEqual([
@@ -219,14 +160,14 @@ describe("the wall in 4 tier sections", () => {
       for (const c of cards) {
         expect(c.className).toContain(`pa-tier-${tier}`);
         expect(c.querySelector(".pa-hp-tier")!.textContent.toLowerCase()).toBe(tier);
-        const words = CANVAS.find(([key]) => key === c.dataset["badge"])!;
+        const words = OWNERS.find(([key]) => key === c.dataset["badge"])!;
         expect(c.querySelector(".pa-hp-medal-how")!.textContent).toBe(words[2]);
       }
     }
   });
 
   it("the filters work within each section; a section they empty is not drawn", async () => {
-    await open(hall());
+    await openHall(badgeHall());
     fireEvent.click(screen.getByRole("button", { name: "Mine" }));
     // Pat's three are all Common.
     expect(
@@ -259,25 +200,15 @@ describe("every badge, every face", () => {
   ];
 
   it("a row with 13 badges shows all 13 as mini medallions, Legendary first, no +N", async () => {
-    await open(
-      hall({
+    await openHall(
+      badgeHall({
         board: [
-          {
-            userId: pat.userId,
-            rank: 1,
-            move: null,
-            rating: 1086,
-            change: 16,
-            wins: 9,
-            losses: 3,
-            draws: 0,
-            form: "WWWLW",
+          rankedRow(pat.userId, 1, {
             // As the server sends them now: the key, and a label only where it is not the name.
             badges: thirteen.map((key) =>
               key === "on-fire" ? { key, label: "On Fire: 4 wins in a row" } : { key },
             ),
-            deck: null,
-          },
+          }),
         ],
       }),
     );
@@ -314,7 +245,7 @@ describe("every badge, every face", () => {
         ...many.slice(1).map((h, i) => ({ userId: h.userId, displayName: `P${i}` })),
       ],
     };
-    await open(hall({ badges: [{ key: "night-owl", holders: many }] }));
+    await openHall(badgeHall({ badges: [{ key: "night-owl", holders: many }] }));
     const owl = document.querySelector<HTMLElement>('[data-badge="night-owl"]')!;
     expect(owl.querySelectorAll(".pa-hp-face")).toHaveLength(14);
     expect(owl.querySelector<HTMLElement>(".pa-hp-medal-by")!.style.getPropertyValue("--n")).toBe(
@@ -332,7 +263,7 @@ describe("every badge, every face", () => {
 describe("the side panel's tabs as cards", () => {
   const cole = { userId: "u-cole", displayName: "Cole" };
   const served = () =>
-    hall({
+    badgeHall({
       avatars: { [pat.userId]: "avatar-03", [ash.userId]: null, [cole.userId]: null },
       rivalries: [
         {
@@ -395,7 +326,7 @@ describe("the side panel's tabs as cards", () => {
   });
 
   it("Rivalries: both faces and names, the score, the games, and the last result", async () => {
-    await open(served());
+    await openHall(served());
     fireEvent.click(screen.getByRole("button", { name: "Rivalries" }));
     const cards = [...document.querySelectorAll<HTMLElement>(".pa-hp-rv")];
     expect(cards).toHaveLength(2);
@@ -411,7 +342,7 @@ describe("the side panel's tabs as cards", () => {
   });
 
   it("Latest: W or D, the winner's face, the line, turn, when, the Belt, the rating change", async () => {
-    await open(served());
+    await openHall(served());
     fireEvent.click(screen.getByRole("button", { name: "Latest" }));
     const cards = [...document.querySelectorAll<HTMLElement>(".pa-hp-lt")];
     expect(cards.map((c) => c.querySelector(".pa-hp-lt-mark")!.textContent)).toEqual(["W", "D"]);
@@ -426,7 +357,7 @@ describe("the side panel's tabs as cards", () => {
   });
 
   it("Past Seasons: the month, its games, and the 3 trophy holders with their trophies", async () => {
-    await open(served());
+    await openHall(served());
     fireEvent.click(screen.getByRole("button", { name: "Past Seasons" }));
     const card = document.querySelector<HTMLElement>(".pa-hp-ps")!;
     expect(card.querySelector(".pa-hp-ps-month")!.textContent).toBe("November 2026");
@@ -439,20 +370,11 @@ describe("the side panel's tabs as cards", () => {
     }
   });
 
-  it("Records: every card, in the panel that scrolls (no Show all)", async () => {
-    const records = Array.from({ length: 18 }, (_, i) => ({
-      key: `r-${i}`,
-      label: `Record ${i}`,
-      userId: pat.userId,
-      value: i,
-      detail: "",
-      at: null,
-      from: null,
-    }));
-    await open({ ...served(), records });
-    expect(document.querySelectorAll('[data-testid="hall-tab-body"] .pa-hp-rec-card')).toHaveLength(
-      18,
-    );
-    expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
+  it("Records: every card, in the panel that scrolls, with no button to show more", async () => {
+    const records = Array.from({ length: 18 }, (_, i) => recordOf(`r-${i}`, i));
+    await openHall({ ...served(), records });
+    const body = screen.getByTestId("hall-tab-body");
+    expect(body.querySelectorAll(".pa-hp-rec-cards .pa-hp-rec-card")).toHaveLength(18);
+    expect(within(body).queryAllByRole("button")).toEqual([]);
   });
 });

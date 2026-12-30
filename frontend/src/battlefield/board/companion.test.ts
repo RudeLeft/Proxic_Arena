@@ -5,9 +5,9 @@
 // at 1920x1080, 2560x1440 and 3840x2160 (laid out as drawn and at
 //           the screen's own size), with your bottom-right corner held (Leyline
 //           of Sanctity, creatures, artifacts, a full land row, tapped lands),
-//           with hands of 0-12 cards and pile fans
+//           with hands of 0-30 cards and pile fans
 //           of 0-7: neither side's companion meets a permanent, a land, a hand
-//           card (resting or risen to be read), a pile-fan card or its "+N",
+//           card (resting or risen to be read), a pile-fan card or its "Open Pile",
 //           the stack's cards and number badges, or the casting card's
 //           place with its pay row; and it stands on the table beside its
 //           plate, never under the rail.
@@ -211,7 +211,7 @@ function clearOf(
     out.push({ what: `their hand ${h.id} read`, r: drawn(read, OPPONENT_HAND_ORIGIN) });
   }
   for (const [id, b] of fanBoxes(fans, g)) out.push({ what: `fan ${id}`, r: b });
-  for (const m of fanMore(fans, g)) out.push({ what: `fan +N ${m.side}`, r: m.box });
+  for (const m of fanMore(fans, g)) out.push({ what: `fan Open Pile ${m.side}`, r: m.box });
   for (const scale of [STACK_SCALE, STACK_READ_SCALE])
     for (let count = 1; count <= 8; count++) {
       const spots = stackSpotBoxes(g, count, scale);

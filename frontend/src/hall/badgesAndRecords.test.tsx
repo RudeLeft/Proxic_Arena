@@ -4,10 +4,8 @@
 // the real page from a served /api/hall: the ten medallions are on the wall,
 // each drawn from the page's own symbols, "Nobody yet" until somebody earns
 // one (games from before have no numbers: they start empty), and each new
-// record's card says its figure and line as the canvas does.
+// record's card says its figure and its line.
 
-import { act, render } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
@@ -19,23 +17,13 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
 }));
 
 vi.mock("../account/AuthContext", () => ({
-  useAuth: () => ({
-    state: held.auth,
-    signIn: () => Promise.resolve(null),
-    signOut: () => Promise.resolve(),
-    signOutEverywhere: () => Promise.resolve(1),
-    sessionExpired: () => {},
-    setUser: () => {},
-  }),
-  RequireAuth: ({ children }: { children: unknown }) => children,
+  useAuth: () => ({ state: held.auth }),
 }));
 vi.mock("../shell/LobbyConnection", () => ({
-  LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
-  useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
+  useLobbyConnection: () => ({ lobby: held.lobby }),
 }));
 
-import HallPage from "./HallPage";
-import { hallOf } from "../testing/test-hall";
+import { hallOf, openHall, recordOf } from "../testing/test-hall";
 import type { Hall } from "./hall";
 import { recordDetail, recordValue } from "./recordWords";
 import { BADGES } from "./hallBadges";
@@ -66,31 +54,11 @@ function hall(over: Partial<Hall> = {}): Hall {
   });
 }
 
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
-  );
-
-async function open(served: Hall) {
-  held.auth = { status: "authenticated", user: pat };
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: string) => (url === "/api/hall" ? json(served) : json({}))),
-  );
-  render(
-    <MemoryRouter>
-      <HallPage />
-    </MemoryRouter>,
-  );
-  await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
-  });
-}
-
 const card = (key: string) => document.querySelector<HTMLElement>(`[data-badge="${key}"]`)!;
 
 beforeEach(() => {
   forgetKept();
+  held.auth = { status: "authenticated", user: pat };
   held.lobby = { ...EMPTY_LOBBY, players: [pat, ash] };
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -103,7 +71,7 @@ afterEach(() => {
 
 describe("the ten badges from each game's numbers", () => {
   it("all ten are on the wall, with their tier in words and their own drawn symbol", async () => {
-    await open(hall());
+    await openHall(hall());
     for (const [key, name, tier, symbol] of NEW) {
       const medal = card(key);
       expect(medal, key).not.toBeNull();
@@ -122,7 +90,7 @@ describe("the ten badges from each game's numbers", () => {
   });
 
   it("nobody has one yet -- the wall says so; a holder shows with the date", async () => {
-    await open(hall());
+    await openHall(hall());
     expect(card("flawless").textContent).toContain("Nobody yet");
     expect(card("flawless").classList.contains("pa-hp-locked")).toBe(true);
     expect(card("haymaker").textContent).not.toContain("Nobody yet");
@@ -135,15 +103,7 @@ describe("the ten badges from each game's numbers", () => {
 describe("the seven records from each game's numbers", () => {
   const people = peopleOf([ash, { userId: "u-dana", displayName: "Dana" }]);
   const at = "2026-12-12T21:00:00Z";
-  const rec = (key: string, value: number, detail = "") => ({
-    key,
-    label: key,
-    userId: "u-pat",
-    value,
-    detail,
-    at,
-    from: null,
-  });
+  const rec = (key: string, value: number, detail = "") => recordOf(key, value, { detail, at });
   it.each([
     [rec("damage-game", 47, "u-ash"), "47", "vs Ash · Dec 12"],
     [rec("damage-turn", 17, "u-ash"), "17", "vs Ash · Dec 12"],
@@ -169,7 +129,7 @@ describe("the seven records from each game's numbers", () => {
     ].map((key) =>
       rec(key, 3, key.startsWith("damage") || key === "closest-call" ? "u-ash" : "A deck"),
     );
-    await open(hall({ records }));
+    await openHall(hall({ records }));
     const marks = [...document.querySelectorAll(".pa-hp-rec-card .pa-hp-rec-mark use")].map((u) =>
       u.getAttribute("href"),
     );

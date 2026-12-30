@@ -7,8 +7,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -38,17 +36,7 @@ class CardPoolTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        runtime = new ForgeRuntime(new File(res.toAbsolutePath().toString()));
+        runtime = new ForgeRuntime(ForgeFiles.res().toFile());
         pool = CardPool.describe(runtime);
         for (JsonElement card : pool.getAsJsonArray("cards")) {
             BY_NAME.put(card.getAsJsonObject().get("name").getAsString(), card.getAsJsonObject());
@@ -95,10 +83,9 @@ class CardPoolTest {
     }
 
     /**
-     * And a printing it leaves out is refused. Until forge-2.0.15 this was
-     * one of the 2026-10-23 refusals, Island MDD 294; forge-2.0.16 added the
-     * MDD set and lists it now, so the unlisted printing is one
-     * no set has: Island M21 999.
+     * And a printing it leaves out is refused. The one asked for is a number
+     * its set does not have, Island M21 999: a Forge update can add a set, so
+     * a set it lacks today would not stay unlisted.
      */
     @Test
     void anUnlistedPrintingIsRefused() {
@@ -204,7 +191,7 @@ class CardPoolTest {
      * Each edition has the type its own file gives
      * it. Forge was once handed the editions folder a second time as custom
      * editions, and every edition read as a custom set (682 of 682), so
-     * 's order had nothing to sort on. Only Forge's own bucket for
+     * the printings' order had nothing to sort on. Only Forge's own bucket for
      * custom cards, USER, is a custom set.
      */
     @Test
@@ -225,13 +212,11 @@ class CardPoolTest {
     }
 
     /**
-     * (worker half) the cards whose printing changes
-     * what they do are marked, and only those: 24 at forge-2.0.15. A
-     * printing that only shows another name (Adeline's Godzilla-style
-     * flavour name) plays the same and is not marked.
-     *
-     * Forge-2.0.16 marks 25 -- Costume Shop is new.
-     * Costume Shop uses stickers, which play now, so it is in the pool too.
+     * The cards whose printing changes what they do are marked, and only
+     * those: 25 in the pinned Forge, Costume Shop among them (it uses
+     * stickers, which play, so it is in the pool too). A printing that only
+     * shows another name (Adeline's Godzilla-style flavour name) plays the
+     * same and is not marked.
      */
     @Test
     void cardsWhosePrintingMattersAreMarked() {
@@ -353,8 +338,8 @@ class CardPoolTest {
     }
 
     /**
-     * compares the list with Forge, which
-     * read the same wrong types, so it passed either way. This asks what the
+     * {@link #printingsComeInForgesOrder} compares the list with Forge, which
+     * once read the same wrong types, so it passed either way. This asks what the
      * first printing IS: a core, expansion or reprint set, not the newest
      * special printing (Lightning Bolt was SLZ 184, a collector edition).
      */

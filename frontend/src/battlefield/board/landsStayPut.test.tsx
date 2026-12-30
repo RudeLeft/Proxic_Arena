@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 
-// Lands that stay put when tapped, nearer the hand (canvas sections 2 C and 4 L-1). The real game
-// screen, its
-// socket replaced, handed the boards and questions the worker sends; the
-// lands are clicked as a player clicks them (TEST-003: nothing is handed
-// the board as props). ; layout.test.ts "lands that stay put"
-// has the geometry.
+// Lands that stay put when tapped, nearer the hand. The real game screen, its
+// socket replaced, handed the boards and questions the worker sends; the lands
+// are clicked as a player clicks them (nothing is handed the board as props).
+// layout.test.ts "lands that stay put" has the geometry.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -100,7 +98,7 @@ const land = (id: number, name: string, seat = 1): Land => ({
   known: true,
   enteredAt: id,
 });
-/** The spec's row, in the order played: Swamp, Island, Swamp, Backwater, Plains, Swamp, Island. */
+/** The row, in the order played: Swamp, Island, Swamp, Backwater, Plains, Swamp, Island. */
 const ROW = ["Swamp", "Island", "Swamp", "Dismal Backwater", "Plains", "Swamp", "Island"].map(
   (name, i) => land(i + 1, name),
 );
@@ -226,13 +224,10 @@ describe("three Swamps tapped by clicking the same spot", () => {
       askMana(ROW.filter((r) => !tapped.has(r.id)).map((r) => r.id));
       // Every untapped land is exactly where it was.
       const now = places(c);
-      for (const [id, p] of now) {
-        if (p.tapped) continue;
-        expect({ x: p.x, y: p.y }, `${id} after click ${k + 1}`).toEqual({
-          x: start.get(id)?.x ?? p.x,
-          y: start.get(id)?.y ?? p.y,
-        });
-      }
+      // (By spot: a pile's lead is its next card once the first is tapped.)
+      const spots = [...start.values()].map((p) => `${p.x},${p.y}`);
+      for (const [id, p] of now)
+        if (!p.tapped) expect(spots, `${id} after click ${k + 1}`).toContain(`${p.x},${p.y}`);
       // The tapped Swamps lean, further left than every untapped land.
       const leaning = [...now.values()].filter((p) => p.tapped);
       expect(leaning.length).toBe(1);

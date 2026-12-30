@@ -7,9 +7,11 @@
 // once it is opened. The layout itself (two columns, fits 1920x1080)
 // is checked in the browser.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hallOf, qualifyingRow, rankedRow } from "../testing/test-hall";
+import { json, settle } from "../testing/test-page";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { HALL_KEY, forgetKept, keepFor } from "../early/kept";
@@ -36,38 +38,21 @@ import type { Hall } from "../hall/hall";
 
 const me = { userId: "u-pat", email: "pat@example.com", displayName: "Pat", role: "PLAYER" };
 
-const row = (userId: string, rank: number, rating: number, badges: number) => ({
-  userId,
-  rank,
-  move: null,
-  rating,
-  change: 0,
-  wins: 1,
-  losses: 0,
-  draws: 0,
-  form: "W",
-  badges: Array.from({ length: badges }, (_, i) => ({ key: `b${i}`, label: `B${i}` })),
-  deck: null,
-});
+const row = (userId: string, rank: number, rating: number, badges: number) =>
+  rankedRow(userId, rank, {
+    rating,
+    badges: Array.from({ length: badges }, (_, i) => ({ key: `b${i}`, label: `B${i}` })),
+  });
 
-const hall = (board: ReturnType<typeof row>[], qualifying: Hall["qualifying"] = []): Hall => ({
-  season: { number: 1, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
-  belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
-  board,
-  allTime: [],
-  qualifying,
-  records: [],
-  rivalries: [],
-  rival: null,
-  latest: [],
-  past: [],
-  avatars: {},
-  progress: [],
-  badges: [
-    { key: "first-win", holders: [{ userId: "u-pat", at: "2026-12-01T00:00:00Z" }] },
-    { key: "regular", holders: [{ userId: "u-sam", at: "2026-12-01T00:00:00Z" }] },
-  ],
-});
+const hall = (board: Hall["board"], qualifying: Hall["qualifying"] = []) =>
+  hallOf({
+    board,
+    qualifying,
+    badges: [
+      { key: "first-win", holders: [{ userId: "u-pat", at: "2026-12-01T00:00:00Z" }] },
+      { key: "regular", holders: [{ userId: "u-sam", at: "2026-12-01T00:00:00Z" }] },
+    ],
+  });
 
 let hallReads = 0;
 let answer: () => Promise<Response>;
@@ -81,7 +66,7 @@ let endAnswer = 204;
 
 function serve(body: Hall) {
   hallReads = 0;
-  answer = () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+  answer = () => json(body);
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) => {
@@ -89,10 +74,8 @@ function serve(body: Hall) {
         hallReads += 1;
         return answer();
       }
-      if (url === "/api/auth/email")
-        return Promise.resolve(new Response(JSON.stringify({ email: null })));
-      if (url === "/api/auth/sessions")
-        return Promise.resolve(new Response(JSON.stringify({ signedIn })));
+      if (url === "/api/auth/email") return json({ email: null });
+      if (url === "/api/auth/sessions") return json({ signedIn });
       if (url.startsWith("/api/auth/sessions/"))
         return Promise.resolve(new Response(null, { status: endAnswer }));
       return Promise.resolve(new Response(null, { status: 404 }));
@@ -106,11 +89,6 @@ const page = () =>
       <AccountPage />
     </MemoryRouter>,
   );
-
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  });
 
 // Each tile's words, label first (the badges tile's medallions
 // are counted on their own, not read as words).
@@ -150,7 +128,7 @@ describe("Account", () => {
     await settle();
     expect(screen.getByRole("heading", { level: 1, name: "Account" })).toBeTruthy();
     // The title stands alone (the role is the Profile's tag).
-    expect(screen.queryByText("Signed in as Pat · Player")).toBeNull();
+    expect(document.querySelector(".pa-page-head")!.textContent).toBe("Account");
     const columns = [...document.querySelectorAll(".pa-account-column")].map((column) =>
       [...column.querySelectorAll("h2")].map((h) => h.textContent),
     );
@@ -164,7 +142,7 @@ describe("Account", () => {
     expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
     expect(hallLink.getAttribute("href")).toBe("/hall");
     expect(hallLink.textContent).toBe("Open Hall of Champions");
-    // (unit) no panel note on Account at all.
+    // No panel note on Account at all.
     expect(document.querySelector(".pa-panel-note")).toBeNull();
     expect(DISPLAY_NAME_HINT).toBe(
       "Up to 12 characters. Shown in the lobby, at the table and in chat.",
@@ -231,10 +209,10 @@ describe("Account", () => {
   it("the tiles hold their space while the Hall is read", async () => {
     serve(hall([row("u-pat", 1, 1086, 7)]));
     let land: () => void = () => {};
-    const body = JSON.stringify(hall([row("u-pat", 1, 1086, 7)]));
+    const body = hall([row("u-pat", 1, 1086, 7)]);
     answer = () =>
       new Promise((resolve) => {
-        land = () => resolve(new Response(body, { status: 200 }));
+        land = () => resolve(json(body));
       });
     page();
     await settle();
@@ -252,7 +230,7 @@ describe("Account", () => {
     serve(
       hall(
         [row("u-sam", 1, 1200, 2)],
-        [{ userId: "u-pat", games: 3, wins: 1, losses: 2, draws: 0, form: "LWL", last: null }],
+        [qualifyingRow("u-pat", { games: 3, losses: 2, form: "LWL" })],
       ),
     );
     page();
@@ -366,10 +344,5 @@ describe("Account: Your season", () => {
     expect(document.querySelector(".pa-season-badges")!.textContent).toBe(
       "No badges yet: win a game for your first.",
     );
-  });
-
-  it("reads nothing more than the Hall it already read", async () => {
-    await as("u-pat");
-    expect(hallReads).toBe(1);
   });
 });

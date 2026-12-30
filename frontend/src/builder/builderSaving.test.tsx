@@ -8,6 +8,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json } from "../testing/test-page";
 import DeckBuilderPage from "./DeckBuilderPage";
 import { DEFAULT_CRITERIA } from "../search/types";
 import type { WorkingDeck, WorkingLine } from "./workingDecks";
@@ -56,26 +57,21 @@ let noNewDecks: boolean;
 const held: (() => void)[] = [];
 
 const copies = (lines: WorkingLine[]) => lines.map((l) => `${l.quantity} ${l.cardName}`);
-const reply = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
 const changedOf = (deck: WorkingDeck) => {
   const was = deck.origin && depot.get(deck.origin.deckId);
   return was && JSON.stringify(was) !== JSON.stringify(deck.lines) ? 1 : 0;
 };
 
-const handle = (url: string, init?: RequestInit): Response => {
+const handle = (url: string, init?: RequestInit): Promise<Response> => {
   const sent = init?.body ? (JSON.parse(init.body as string) as Record<string, unknown>) : {};
   if (url === "/api/working-decks" && init?.method === "POST") {
-    if (noNewDecks) return reply({}, 500);
+    if (noNewDecks) return json({}, 500);
     const made = deckOf(`new${decks.size}`, "New Deck", []);
     decks.set(made.workingDeckId, made);
-    return reply(made);
+    return json(made);
   }
   if (url === "/api/working-decks")
-    return reply({
+    return json({
       decks: [...decks.values()].map((d) => ({
         workingDeckId: d.workingDeckId,
         displayName: d.displayName,
@@ -85,24 +81,24 @@ const handle = (url: string, init?: RequestInit): Response => {
       })),
     });
   if (url.startsWith("/api/cards/printings"))
-    return reply({
+    return json({
       name: GUIDE.name,
       printings: [{ ...GUIDE, released: "2009-10-02", hasPicture: true, paper: true, lang: "en" }],
     });
   if (url.endsWith("/check"))
-    return reply({ checked: true, reasons: [], cards: [], sideboardLeftOut: false, brought: [] });
+    return json({ checked: true, reasons: [], cards: [], sideboardLeftOut: false, brought: [] });
   const [, id, what] = /^\/api\/working-decks\/([^/]+)\/?(.*)$/.exec(url) ?? [];
   const deck = decks.get(id ?? "");
-  if (!deck) return reply({ errorCode: "DECK_NOT_FOUND" }, 404);
+  if (!deck) return json({ errorCode: "DECK_NOT_FOUND" }, 404);
   if (what === "lines") {
-    if (sent.revision !== deck.revision) return reply({ errorCode: "DECK_CHANGED" }, 409);
+    if (sent.revision !== deck.revision) return json({ errorCode: "DECK_CHANGED" }, 409);
     deck.revision += 1;
     deck.lines = sent.lines as WorkingLine[];
-    return reply({ revision: deck.revision, changed: changedOf(deck), waits: [] });
+    return json({ revision: deck.revision, changed: changedOf(deck), waits: [] });
   }
   if (what === "name") {
     deck.displayName = sent.displayName as string;
-    return reply({ displayName: deck.displayName });
+    return json({ displayName: deck.displayName });
   }
   if (what === "put") {
     const deckId = sent.update ? deck.origin!.deckId : "d9";
@@ -115,9 +111,9 @@ const handle = (url: string, init?: RequestInit): Response => {
       losses: 0,
       ...(sent.update && same ? { wins: deck.origin!.wins, losses: deck.origin!.losses } : {}),
     };
-    return reply({ deckId, displayName: deck.displayName, updated: Boolean(sent.update) });
+    return json({ deckId, displayName: deck.displayName, updated: Boolean(sent.update) });
   }
-  return reply({ ...deck, changed: changedOf(deck) });
+  return json({ ...deck, changed: changedOf(deck) });
 };
 
 const deckOf = (id: string, displayName: string, lines: WorkingLine[]): WorkingDeck => ({
@@ -150,7 +146,7 @@ beforeEach(() => {
       const call = `${init?.method ?? "GET"} ${url.replace("/api/working-decks", "")}`;
       calls.push(call);
       await there(call);
-      const answer = handle(url, init);
+      const answer = await handle(url, init);
       await back(call);
       return answer;
     }),
@@ -443,9 +439,18 @@ describe("a card goes only to the deck it was added to", () => {
 
   it("New Deck and Make a Copy say so too", async () => {
     noNewDecks = true;
-    await open();
+    const first = await open();
     await plusMenu();
     await press("New Deck");
+    expect(text()).toContain("A new deck could not be started. Try again.");
+    first.unmount();
+
+    await open();
+    expect(text()).not.toContain("A new deck could not be started.");
+    lose("there", "POST /w1/copy");
+    fireEvent.click(document.querySelector(".pa-db-tab-more")!);
+    await press("Make a Copy");
+    expect(calls).toContain("POST /w1/copy");
     expect(text()).toContain("A new deck could not be started. Try again.");
   });
 });

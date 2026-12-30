@@ -192,7 +192,7 @@ describe("one button family outside the game screen", () => {
 
 describe("the shared pieces", () => {
   const base = read("shell/base.css");
-  it("notices start with a symbol drawn in CSS: x, ! and a tick (review #17)", () => {
+  it("notices start with a symbol drawn in CSS: x, ! and a tick", () => {
     expect(base).toMatch(/\.pa-notice-bad \.pa-notice-mark::before \{\s*content: "\\00d7";/);
     expect(base).toMatch(/\.pa-notice-mark::before \{\s*content: "!";/);
     expect(base).toMatch(/\.pa-notice-ok \.pa-notice-mark::before \{\s*content: "\\2713";/);

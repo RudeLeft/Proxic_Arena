@@ -21,33 +21,19 @@ import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
-import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.view.SpellChoices;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
-/** The owner's choice: the worker's half of the taste notes. */
+/** The owner's choice: the words of a cast offer, a spell's mode and an Aura's target window. */
 class QuestionLooksTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
@@ -93,13 +79,11 @@ class QuestionLooksTest {
         return sa;
     }
 
-    /** The words describe() puts after a cast offer's name and cost, as it builds them. */
+    /** The words describe() puts after a cast offer's name and cost. */
     private static String castWords(Game game, Player owner, String name) {
         Card card = inHand(game, owner, name);
         SpellAbility sa = spell(card, owner);
-        String what = PlainWords.withoutNote(String.valueOf(sa)).trim();
-        what = what.startsWith(name) ? what.substring(name.length()).replaceFirst("^\\s*[-\u2013\u2014:]\\s*", "").trim() : what;
-        return PlayLines.castLine(sa, what);
+        return PlayLines.castLine(sa, PlayLines.wordsWithoutName(sa, name));
     }
 
     /** A permanent spell's List choices row says what the card does. */
@@ -117,9 +101,9 @@ class QuestionLooksTest {
         assertNull(castWords(game, alice, "Lightning Bolt"));
     }
 
-    /** Every mode of Collective Brutality, as the stack sends it to both seats. */
+    /** Collective Brutality's first mode, as the stack sends it to both seats. */
     @Test
-    void collectiveBrutalitysModesSayAnInstant() {
+    void collectiveBrutalitysFirstModeSaysAnInstant() {
         Game game = game();
         Player alice = game.getPlayers().get(0);
         SpellAbility sa = spell(inHand(game, alice, "Collective Brutality"), alice);

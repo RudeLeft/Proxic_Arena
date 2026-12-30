@@ -191,7 +191,7 @@ class HiddenIdsTest {
     }
 
     /**
-     * The loyalty deck, 2026-11-16 (check-hidden-tops): Alice's Sensei's
+     * A real game (scripts/traces/check-hidden-tops.py): Alice's Sensei's
      * Divining Top (card:30) drew her a card and went on top of her library,
      * under two of its own "look at the top three" still on the stack.
      */

@@ -16,6 +16,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json } from "../testing/test-page";
 import { failedPictures, forgetFailures } from "../battlefield/card/artFailures";
 import { CardPicture, CardWords } from "./cardPicture";
 import { CardZoom } from "./CardZoom";
@@ -172,14 +173,6 @@ const detail: DeckDetail = {
   ],
   tokens: [{ quantity: 1, name: "Goblin", artUrl: picture(9) }],
 };
-
-const json = (body: unknown) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
 
 async function openGiants() {
   vi.stubGlobal(

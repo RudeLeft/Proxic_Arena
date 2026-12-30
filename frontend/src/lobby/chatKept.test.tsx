@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // The owner's choice: the chat is kept, and you can
-// edit or delete your own messages, in look A (compact rows).
+// edit or delete your own messages, in compact rows.
 //
 // The kept history a page is sent on connect fills the lobby's or
 // the game's chat, and none of it is "new" after a refresh; a reconnect's
@@ -166,7 +166,7 @@ describe("the toolbar, editing and deleting", () => {
     expect(theirs.queryByTitle("Delete")).toBeNull();
     expect(mine.getByTitle("Edit")).toBeTruthy();
     expect(mine.getByTitle("Delete")).toBeTruthy();
-    // Look A: your own run is marked (the gold edge), theirs is not.
+    // Your own run is marked (the gold edge), theirs is not.
     expect(row("words 2").closest(".pa-chat-line")!.classList.contains("pa-chat-mine")).toBe(true);
     expect(row("words 1").closest(".pa-chat-line")!.classList.contains("pa-chat-mine")).toBe(false);
   });
@@ -182,7 +182,6 @@ describe("the toolbar, editing and deleting", () => {
     const { calls, row } = panel();
     fireEvent.click(within(row("words 2")).getByTitle("Edit"));
     const box = screen.getByDisplayValue("words 2");
-    expect((box as HTMLInputElement).value).toBe("words 2");
     expect(screen.getByText("to save", { exact: false }).textContent).toContain("Enter");
     fireEvent.change(box, { target: { value: "  better words  " } });
     fireEvent.keyDown(box, { key: "Enter" });

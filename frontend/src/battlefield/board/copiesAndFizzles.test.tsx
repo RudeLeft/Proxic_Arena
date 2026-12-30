@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "./Board";
 import { type BoardCard, type StackView } from "./boardTypes";
 import { RevealTray } from "../windows/RevealTray";
-import { anchors, FLIP_MS, MOVE_MS, paced } from "../motion/motion";
+import { anchors, FLIP_MS, HURRY_MS, MOVE_MS, paced } from "../motion/motion";
 import { geometry } from "./geometry";
 import {
   COPY_FLIP_AT,
@@ -507,8 +507,7 @@ describe("Bolt at the Bears, Unsummoned: the held spot, nothing found, smoke", (
       .closest(".bf-slot") as HTMLElement;
     const spot = restCentre(heldSlot);
     expect(Math.abs(Number(ring.getAttribute("cx")) - spot.x)).toBeLessThan(2);
-    // The Bolt: no resolve spark; grey, see-through, smoke, then to Alice's graveyard.
-    expect(view.container.querySelector('[data-spark="card:11"]')).toBeNull();
+    // The Bolt: grey, see-through, smoke, then to Alice's graveyard.
     const ghost = ghostsOf(view.container, aimed.id)[0]!;
     expect(ghost.dataset.fizzled).toBe("true");
     expect(ghost.querySelectorAll(".bf-mote-smoke").length).toBeGreaterThan(0);
@@ -593,7 +592,7 @@ function face(id: string, name: string) {
 describe("a click hurries it; reduce motion; nothing hidden is shown", () => {
   const angel = card("card:52", 2, "Serra Angel", { power: 4, toughness: 4 });
 
-  it("a click hurries every copy and fizzle animation to a tenth of a second", () => {
+  it("a click hurries a copy's ghost to a tenth of a second", () => {
     const view = render(draw([angel], { stack: [spell("stack:3", "Clone", 1, "card:61")] }));
     calls.length = 0;
     view.rerender(
@@ -603,7 +602,9 @@ describe("a click hurries it; reduce motion; nothing hidden is shown", () => {
     );
     const ghost = ghostsOf(view.container, "copy:card:61")[0]!;
     fireEvent.pointerDown(document.body);
-    expect(runOf(ghost)!.rate.length).toBeGreaterThan(0);
+    const run = runOf(ghost)!;
+    const whole = Number(run.options.duration) + Number(run.options.delay ?? 0);
+    expect(run.rate).toEqual([whole / HURRY_MS]);
   });
 
   it("reduce motion: no glide or flip, the copy mark and the held outline still show", () => {

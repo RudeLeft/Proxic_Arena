@@ -4,6 +4,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settle } from "../testing/test-page";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { apiFetch, type AuthState } from "./auth";
 import { endEarly } from "../early/early";
@@ -29,10 +30,6 @@ const nobody = () => new Response(null, { status: 204 });
 const cookie = (there: boolean) => {
   document.cookie = `proxicarena_csrf=${there ? "t" : "; max-age=0"}`;
 };
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 12; i++) await Promise.resolve();
-  });
 
 beforeEach(async () => {
   endEarly();

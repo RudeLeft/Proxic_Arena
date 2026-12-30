@@ -218,7 +218,7 @@ describe("a player's Prevent damage row", () => {
     const c = open(1).container;
     send(shielded(1));
     send(bolted(1));
-    // All of it stopped: the pale shield over his life shield, as before (0101).
+    // All of it stopped: the pale shield over his life shield.
     expect(c.querySelector('[data-fight="ward"][data-of="player:2"]')).not.toBeNull();
     expect(leftOn(c, 2)).toBe("3");
     later(PREVENT_TICK_AT_MS - 1);

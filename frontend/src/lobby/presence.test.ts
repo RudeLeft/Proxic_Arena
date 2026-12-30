@@ -22,7 +22,7 @@ afterEach(() => {
   holdActive(false);
 });
 
-describe("away after 5 minutes (A2)", () => {
+describe("away after 5 minutes", () => {
   it("is active until 5 minutes without a move, and never while the game is asking", () => {
     expect(isAway({ lastMove: 0, held: false }, IDLE_MS - 1)).toBe(false);
     expect(isAway({ lastMove: 0, held: false }, IDLE_MS)).toBe(true);
@@ -105,7 +105,7 @@ describe("a hidden tab", () => {
   });
 });
 
-describe("the words (A1)", () => {
+describe("the words", () => {
   it("says how long ago, roughly", () => {
     expect(agoText(minutesAgo(0), NOW)).toBe("just now");
     expect(agoText(minutesAgo(5), NOW)).toBe("5 minutes ago");
@@ -148,7 +148,7 @@ describe("the words (A1)", () => {
   });
 });
 
-describe("what the page believes (A3)", () => {
+describe("what the page believes", () => {
   it("marks a player away and back, and starts last seen when they leave", () => {
     let lobby = apply([
       { type: "PRESENCE", users: [pat] },

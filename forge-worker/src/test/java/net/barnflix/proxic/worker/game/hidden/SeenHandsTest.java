@@ -173,7 +173,7 @@ class SeenHandsTest {
     }
 
     @Test
-    void theCanvasesLaterLine() {
+    void aFaceDownCardTurnedUpSinceIsNamed() {
         look();
         move(20, "hand", "battlefield", true);
         move(22, "hand", "stack", false);

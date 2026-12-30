@@ -11,6 +11,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { json, settle } from "../testing/test-page";
 import { PrintProxies } from "./PrintProxies";
 import type { PrintJob, PrintPlan, SheetLayout } from "./proxyPrint";
 
@@ -72,14 +73,6 @@ const job = (stage: PrintJob["stage"], done: number, total: number, current: str
   problem: null,
 });
 
-const reply = (body: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-  });
 const wait = async (ms: number) => {
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -109,10 +102,10 @@ beforeEach(() => {
       const method = init?.method ?? "GET";
       const body = init?.body ? (JSON.parse(init.body as string) as unknown) : null;
       calls.push({ url, method, body });
-      if (url === "/api/print/plan") return reply(plan);
-      if (url.startsWith("/api/cards/printings") && noPrintings) return reply({}, 500);
+      if (url === "/api/print/plan") return json(plan);
+      if (url.startsWith("/api/cards/printings") && noPrintings) return json({}, 500);
       if (url.startsWith("/api/cards/printings"))
-        return reply({
+        return json({
           name: "Mogg Fanatic",
           printings: [
             { id: "p1", set: "pmei", number: "1", hasPicture: false, released: "2025-01-01" },
@@ -129,12 +122,12 @@ beforeEach(() => {
           })),
         });
       if (url === "/api/print/jobs" && method === "POST")
-        return starting.then(() => reply(jobs.shift(), 202));
+        return starting.then(() => json(jobs.shift(), 202));
       if (url === "/api/print/jobs/j1" && method === "GET")
-        return jobs.length > 0 ? reply(jobs.shift()) : reply({}, 404);
-      if (url.endsWith("/printing")) return reply({}, reprintStatus);
+        return jobs.length > 0 ? json(jobs.shift()) : json({}, 404);
+      if (url.endsWith("/printing")) return json({}, reprintStatus);
       if (method === "DELETE") return Promise.resolve(new Response(null, { status: 204 }));
-      return reply({}, 404);
+      return json({}, 404);
     }),
   );
 });

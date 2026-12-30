@@ -309,7 +309,7 @@ describe("Karn's restart: the window holds the table; the sweep to the owners' l
     ).toBeGreaterThan(Math.max(...delays));
     // The libraries count up as the cards land, to the game's numbers.
     expect(c.querySelector('[data-zone-tile="viewer:library"] .gs-zone-n')!.textContent).toBe("60");
-    // Then game 2's board and 0089's deal: "−7" off each library.
+    // Then game 2's board and its deal: "−7" off each library.
     act(() => {
       vi.advanceTimersByTime(4000);
     });
@@ -375,6 +375,7 @@ describe("Karn's restart: the window holds the table; the sweep to the owners' l
     expect(endY(ghostOf(c, "card:20")!)).toBeLessThan(400);
     // Alice's hidden hand: backs, never a face.
     const backs = [...c.querySelectorAll<HTMLElement>('[data-ghost-of^="hidden-hand:"]')];
+    expect(backs).toHaveLength(1);
     for (const b of backs) expect(b.dataset.turn).toBe("back");
     // The sweep ends; game 2's board comes on the empty table: its deal
     // plays at once -- the same restart's second step, not a second sweep.
@@ -492,7 +493,19 @@ describe("Mindslaver: 'Playing for Alice'; the chain round the controlled plate"
 
   it("no chain once control has ended", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
-    send(state({ turn: 10 }));
+    const alice = { seat: 1, name: "Alice", life: 20, handCount: 3, libraryCount: 40 };
+    const bob = { seat: 2, name: "Bob", life: 20, handCount: 3, libraryCount: 40 };
+    send(
+      state({
+        turn: 9,
+        players: [{ ...alice, controlledBy: 2, controlledFrom: "card:60" }, bob],
+        graveyard: [
+          card("card:60", 2, "Mindslaver", { kind: "artifact", types: "Legendary Artifact" }),
+        ],
+      }),
+    );
+    expect(view.container.querySelectorAll(".gs-control")).toHaveLength(1);
+    send(state({ turn: 10, players: [alice, bob] }));
     expect(view.container.querySelector(".gs-control")).toBeNull();
   });
 

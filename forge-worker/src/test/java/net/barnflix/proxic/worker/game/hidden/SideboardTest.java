@@ -12,7 +12,6 @@ import forge.StaticData;
 import forge.deck.Deck;
 import forge.game.Game;
 import forge.game.Match;
-import forge.game.ability.AbilityFactory;
 import forge.game.card.Card;
 import forge.game.card.CardCollection;
 import forge.game.card.CardFactory;
@@ -26,6 +25,7 @@ import forge.item.PaperCard;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.ForgeFiles;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.report.ActionReports;
@@ -33,10 +33,6 @@ import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.view.CardFacts;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 import java.util.List;
@@ -60,17 +56,7 @@ class SideboardTest {
 
     @BeforeAll
     static void loadForge() {
-        List<Path> candidates = new ArrayList<>();
-        String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
-        if (given != null) {
-            candidates.add(Path.of(given));
-        }
-        candidates.add(Path.of("..", "spikes", "forge-phase0a", "forge-upstream", "forge-gui", "res"));
-        candidates.add(Path.of("/forge/forge-gui/res"));
-        Path res = candidates.stream().filter(p -> Files.isDirectory(p.resolve("cardsfolder"))).findFirst()
-                .orElseThrow(() -> new AssertionError("Forge's resources not found in " + candidates
-                        + " -- set -Dforge.res=<forge-gui/res>"));
-        new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
+        new ForgeRuntime(ForgeFiles.res().toFile()).ensureLoaded();
     }
 
     private static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
@@ -129,7 +115,6 @@ class SideboardTest {
         sa.setActivatingPlayer(alice);
         return sa;
     }
-
 
     private static JsonObject named(Card c) {
         JsonObject o = new JsonObject();
@@ -196,14 +181,19 @@ class SideboardTest {
                 "Alice chose it; she is told nothing: " + forAlice);
     }
 
-    /** A deck with a sideboard but no companion chosen is not told "no sideboard". */
+    /**
+     * A deck with a sideboard but no companion chosen is not told "no sideboard".
+     * The one in the library is what the check for companions finds; it never
+     * looks in a sideboard.
+     */
     @Test
     void aCompanionLeftInTheSideboardIsNotToldNoSideboard() {
         newGame();
         ActionReports reports = new ActionReports(game, new AtomicLong());
+        put(alice, "Lurrus of the Dream-Den", ZoneType.Library);
         put(alice, "Lurrus of the Dream-Den", ZoneType.Sideboard);
         reports.turnReports.releaseAnte();
         JsonObject forAlice = reports.reportReader.reportFor(alice, SideboardTest::named, p -> p == alice ? 1 : 2);
-        assertTrue(forAlice == null || !forAlice.toString().contains("no sideboard"), String.valueOf(forAlice));
+        assertNull(forAlice, "Alice is told nothing");
     }
 }

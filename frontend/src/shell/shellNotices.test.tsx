@@ -2,10 +2,11 @@
 
 // The header's Sign Out: one that did not work says so and can be pressed again.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { settle } from "../testing/test-page";
 import { endEarly } from "../early/early";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 
@@ -36,10 +37,6 @@ function Page() {
     </AuthProvider>
   );
 }
-const settle = () =>
-  act(async () => {
-    for (let i = 0; i < 15; i++) await Promise.resolve();
-  });
 const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
 
 beforeEach(async () => {
