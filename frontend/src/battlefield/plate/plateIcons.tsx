@@ -6,7 +6,7 @@ import graveyardArt from "../../assets/zones/graveyard.webp";
 import exileArt from "../../assets/zones/exile.webp";
 import { noteAttrs } from "../sigils/ControlNote";
 import type { Snapshot, SnapshotCard } from "../../match/board";
-import type { CompanionSides } from "../board/companion";
+import type { Beside, CompanionSides } from "../board/companion";
 import { ManaText } from "../card/ManaCost";
 import { T } from "../look/lookValues";
 import { type ActPicture, CoinPicture } from "./actPictures";
@@ -74,7 +74,7 @@ export function CompanionCard({
 }
 
 /**
- * What stands beside each plate, a companion waiting or the commander's box:
+ * What stands beside each plate, a companion waiting, the commander's box or both:
  * the board keeps that side's column clear (companion.ts).
  */
 export function companionSides(
@@ -85,7 +85,9 @@ export function companionSides(
     out[(card.owner ?? card.seat) === board.seat ? "viewer" : "opponent"] = "companion";
   for (const { seat } of board.commanders ?? []) {
     const side = seat === board.seat ? "viewer" : "opponent";
-    out[side] = out[side] === "commander" ? "partners" : "commander";
+    const waits = out[side]?.endsWith("companion") ? " companion" : "";
+    const box = out[side]?.startsWith("commander") ? "partners" : "commander";
+    out[side] = `${box}${waits}` as Beside;
   }
   return out;
 }

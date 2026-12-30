@@ -568,10 +568,11 @@ public final class CardFacts {
     /**
      * A real card in the command zone with the companion keyword:
      * the companion the engine moved there at the game's start (it puts no
-     * other companion there). Never one of the engine's own effect pieces.
+     * other companion there). Never one of the engine's own effect pieces, nor
+     * a commander that has the keyword.
      */
     public static boolean isCompanion(Card card) {
-        return card != null && !card.isImmutable()
+        return card != null && !card.isImmutable() && !card.isCommander()
                 && !card.getKeywords(forge.game.keyword.Keyword.COMPANION).isEmpty();
     }
 

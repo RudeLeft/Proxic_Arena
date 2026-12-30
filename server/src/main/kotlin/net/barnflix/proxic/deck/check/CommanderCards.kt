@@ -20,14 +20,18 @@ data class CommanderCard(
     val colors: Set<Char>,
     /** The front face has a power printed on it. */
     val hasPower: Boolean,
+    /** Its mana value, both halves of a split card counted. */
+    val manaValue: Int,
+    /** Its mana cost: the front face's, or both halves of a split card. */
+    val manaCost: String,
     /** What Scryfall says of it in Commander, over its printings: "legal", "banned", "not_legal". */
     val statuses: Set<String>,
 ) {
     /** The front face's words before the dash and after it. */
     private val types = typeLine.substringBefore(" // ").split(Regex("\\s+[—–-]\\s+"), limit = 2)
-    private val cardTypes = types[0].split(' ').toSet()
-    private val subtypes = types.getOrElse(1) { "" }.trim()
-    private val abilities = rules.lines().map { it.substringBefore(" (").trim() }
+    val cardTypes = types[0].split(' ').toSet()
+    val subtypes = types.getOrElse(1) { "" }.trim()
+    val abilities = rules.lines().map { it.substringBefore(" (").trim() }
 
     val legendary get() = "Legendary" in cardTypes
 
@@ -43,6 +47,9 @@ data class CommanderCard(
 
     /** A legendary Background, which leads only beside Choose a Background (CR 702.124k). */
     val background get() = legendary && "Background" in subtypes
+
+    /** "A deck with this commander has no maximum deck size." */
+    val anySize get() = "has no maximum deck size" in rules
 
     val companion get() = abilities.any { COMPANION.containsMatchIn(it) }
 
@@ -121,7 +128,9 @@ class CommanderCards(
                                     foldedRules = r.getString(4),
                                     colors = r.getString(5).filter { it.isLetter() }.toSet(),
                                     hasPower = r.getBoolean(6),
-                                    statuses = setOfNotNull(r.getString(7)),
+                                    manaValue = r.getDouble(7).toInt(),
+                                    manaCost = r.getString(8),
+                                    statuses = setOfNotNull(r.getString(9)),
                                 ),
                             )
                         }
@@ -135,6 +144,10 @@ class CommanderCards(
             SELECT DISTINCT p.name, p.type_line,
                    coalesce(nullif(p.oracle_text, ''), p.card_faces->0->>'oracle_text', ''), p.oracle_text_search,
                    p.color_identity, coalesce(p.power, p.card_faces->0->>'power') IS NOT NULL,
+                   p.cmc,
+                   CASE WHEN p.layout = 'split' THEN coalesce(p.mana_cost, '')
+                        ELSE split_part(coalesce(nullif(p.mana_cost, ''), p.card_faces->0->>'mana_cost', ''), ' // ', 1)
+                   END,
                    p.legalities->>'commander'
               FROM card_printing p
              WHERE p.slot = (SELECT live_slot FROM card_list_state WHERE id = 1) AND p.content_kind = 'card'

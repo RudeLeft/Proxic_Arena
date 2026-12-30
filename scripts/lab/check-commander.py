@@ -19,6 +19,10 @@ Plays, against the real worker, each a game of its own:
   copied   Seat 1's Clone of seat 2's Isamaru hits seat 2: 38 life, and no commander damage.
   merged   Gemrazer mutates over seat 1's Isamaru: the box follows the merged creature, its 4 damage is
            Isamaru's, and when it dies Isamaru goes back to the command zone and Gemrazer to the graveyard.
+  countered Remand sends seat 1's Lurrus back from the stack: its owner chooses the command zone, and pays 2
+           more. It has the companion ability, and is never shown as a companion.
+  color    The Prismatic Piper's owner chooses its color before the game begins.
+  melded   Bruna melds with Gisela: the box follows the melded pair.
 
 Exit 0 when every game holds, 1 when one is WRONG, 2 when one never reached its moment
 (INCONCLUSIVE).
@@ -33,6 +37,9 @@ from lab_groups import boards, frames  # noqa: E402
 ISAMARU = "Isamaru, Hound of Konda"
 GHALTA = "Ghalta, Primal Hunger"
 PARTNERS = ["Tymna the Weaver", "Thrasios, Triton Hero"]
+LURRUS = "Lurrus of the Dream-Den"
+PIPER, KRARK = "The Prismatic Piper", "Krark, the Thumbless"
+BRUNA, GISELA = "Bruna, the Fading Light", "Gisela, the Broken Blade"
 ASKED = f"Where does {ISAMARU} go?"
 
 
@@ -46,6 +53,32 @@ def again():
                       {"cast": "Unsummon"}, {"target": ISAMARU}, {"answer": "Your Hand"}, {"pass": "resolved"},
                       {"shoot": "after"}],
             "witness": {"move": "Command>Stack", "moved": ISAMARU}, "maxTurn": 4}
+
+
+def countered():
+    return {"group": "COMMANDER-COUNTERED", "card": LURRUS,
+            "seat1": {"commanders": [LURRUS], "hand": ["Remand"], "fill": "Plains",
+                      "battlefield": ["Plains"] * 8 + ["Island"] * 3},
+            "seat2": {"commanders": [GHALTA], "fill": "Forest"},
+            "steps": [{"cast": LURRUS}, {"cast": "Remand"}, {"target": LURRUS}, {"answer": "Command Zone"},
+                      {"pass": "resolved"}, {"cast": LURRUS}, {"pass": "resolved"}, {"shoot": "after"}],
+            "witness": {"move": "Command>Stack", "moved": LURRUS}, "maxTurn": 4}
+
+
+def color():
+    return {"group": "COMMANDER-COLOR", "card": PIPER,
+            "seat1": {"commanders": [PIPER, KRARK], "fill": "Island", "battlefield": ["Island"] * 6},
+            "seat2": {"commanders": [GHALTA], "fill": "Forest"},
+            "steps": [{"cast": PIPER}, {"pass": "resolved"}, {"shoot": "after"}],
+            "witness": {"move": "Command>Stack", "moved": PIPER}, "maxTurn": 4}
+
+
+def melded():
+    return {"group": "COMMANDER-MELDED", "card": BRUNA,
+            "seat1": {"commanders": [BRUNA], "fill": "Plains", "battlefield": ["Plains"] * 7 + [GISELA]},
+            "seat2": {"commanders": [GHALTA], "fill": "Forest"},
+            "steps": [{"cast": BRUNA}, {"pass": "resolved"}, {"pass": "turn"}, {"shoot": "after"}],
+            "witness": {"move": "Command>Stack", "moved": BRUNA}, "maxTurn": 4}
 
 
 def damage():
@@ -251,8 +284,39 @@ def check_merged(trace):
     return out
 
 
+def check_countered(trace):
+    out = ended_as(trace, {LURRUS: {"place": "battlefield", "casts": 2}})
+    if asked_where(trace) != [(1, f"Where does {LURRUS} go?")]:
+        out.append(f"asked {asked_where(trace)}")
+    if mana_paid(trace) != [3, 2, 5]:
+        out.append(f"Lurrus, Remand and Lurrus again cost {mana_paid(trace)} mana, not 3, 2 and 5")
+    if any(b.get("companions") for _, b in boards(trace)):
+        out.append("a commander with the companion ability waits as a companion too")
+    return out
+
+
+def check_color(trace):
+    asked = [(f.get("authorisedSeat"), f.get("prompt")) for f in frames(trace) if f.get("kind") == "chooseColor"]
+    out = ended_as(trace, {PIPER: {"place": "battlefield", "casts": 1}, KRARK: {"place": "command", "casts": 0}})
+    return out + ([] if asked == [(1, f"Choose a color for {PIPER}")] else [f"asked {asked}"])
+
+
+def check_melded(trace):
+    """The pair is 1 card on the board, and both seats' boxes point at it."""
+    for viewer in (1, 2):
+        for s, b in boards(trace):
+            box, ids = commander(b, 1), [c.get("id") for c in b.get("battlefield") or []
+                                         if str(c.get("name")).startswith("Brisela")]
+            if s == viewer and ids and (box.get("place"), box.get("id")) != ("battlefield", ids[0]):
+                return [f"seat {viewer} has the melded pair as {ids[0]}, and the box says {box}"]
+        if not any(s == viewer and "Brisela" in str(b.get("battlefield")) for s, b in boards(trace)):
+            return [f"seat {viewer} never saw the pair meld"]
+    return []
+
+
 GAMES = [("again", again, check_again), ("damage", damage, check_damage), ("partners", partners, check_partners),
-         ("stolen", stolen, check_stolen), ("copied", copied, check_copied), ("merged", merged, check_merged)]
+         ("stolen", stolen, check_stolen), ("copied", copied, check_copied), ("merged", merged, check_merged),
+         ("countered", countered, check_countered), ("color", color, check_color), ("melded", melded, check_melded)]
 
 
 def self_test():
@@ -316,6 +380,15 @@ def self_test():
     under = both(one(1, ISAMARU, "battlefield", 1), battlefield=[creature("Gemrazer", 1)])
     back = both(one(1, ISAMARU, casts=1, dealt=4), life=36, graveyard=[creature("Gemrazer", 1, "card:9")])
     real = one(2, ISAMARU, "battlefield", 1)
+    sent_back = [f for n in (3, 2, 5) for f in [play] + [pay] * n]
+    sent_back += [dict(hers(1), prompt=f"Where does {LURRUS} go?"), *both(one(1, LURRUS, "battlefield", 2))]
+    pipers = both(one(1, PIPER, "battlefield", 1), one(1, KRARK))
+    asks_color = ask("chooseColor", "red", prompt=f"Choose a color for {PIPER}")
+    brisela = [creature("Brisela, Voice of Nightmares", 1)]
+
+    def snap_with(frame, **more):
+        return dict(frame, state=dict(frame["state"], **more))
+
     cases += [
         ("partners holds", check_partners, costs + both(tymna, thrasios, life=37), True),
         ("one count for both", check_partners, costs + both(dict(tymna, casts=2), thrasios, life=37), False),
@@ -326,6 +399,12 @@ def self_test():
         ("the copy counts", check_copied, both(dict(real, damage=hit(2)), life=38, battlefield=pair), False),
         ("merged holds", check_merged, under + back, True),
         ("lost under the pile", check_merged, both(one(1, ISAMARU, "exile", 1)) + back, False),
+        ("countered holds", check_countered, sent_back, True),
+        ("a companion too", check_countered, sent_back[:-1] + [snap_with(sent_back[-1], companions=[{}])], False),
+        ("color holds", check_color, [asks_color, *pipers], True),
+        ("no color asked", check_color, pipers, False),
+        ("melded holds", check_melded, both(one(1, BRUNA, "battlefield", 1), battlefield=brisela), True),
+        ("still on the stack", check_melded, both(one(1, BRUNA, "stack", 1, id="card:7"), battlefield=brisela), False),
     ]
     failed = 0
     for name, check, fs, want in cases:
@@ -371,7 +450,8 @@ def main(argv):
         print("INCONCLUSIVE")
         return 2
     print("OK: a commander is cast, sent back, cast for 2 more and hidden in a hand, wins by its damage, and is right "
-          "as partners, stolen, copied and merged")
+          "as partners, stolen, copied, merged, countered and "
+          "melded")
     return 0
 
 

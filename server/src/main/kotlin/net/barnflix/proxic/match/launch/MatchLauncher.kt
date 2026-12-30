@@ -121,9 +121,9 @@ class MatchLauncher(
         // supports. Not trusted from the setup either: it was
         // recorded when the room was prepared, and a server upgrade
         // between then and now could have withdrawn it.
-        if (RoomFormat.of(setup.presetId) == null) {
-            return LaunchError.RevalidationFailed("That game type is no longer offered.")
-        }
+        val format =
+            RoomFormat.of(setup.presetId)
+                ?: return LaunchError.RevalidationFailed("That game type is no longer offered.")
 
         if (setup.seats.isEmpty()) {
             return LaunchError.RevalidationFailed("Something changed. Press Start Game again.")
@@ -147,6 +147,12 @@ class MatchLauncher(
                 return LaunchError.RevalidationFailed(
                     "${seat.displayName} can no longer use their deck. " +
                         "Press Start Game again.",
+                )
+            }
+            // Its owner may have put a deck for the other format in its place since.
+            if (!format.takes(connection, seat.deckId)) {
+                return LaunchError.RevalidationFailed(
+                    "${seat.displayName}'s deck has changed. Press Start Game again.",
                 )
             }
         }

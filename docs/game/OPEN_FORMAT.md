@@ -25,7 +25,9 @@ here. Two-Headed Giant is on the ROADMAP, not built and not offered. How far eit
 **Commander's deck rules** (CR 903.5; checked by `deck/check/CommanderFormat.kt` wherever Open Format's are): a deck with a
 commander, or a working deck built for Commander, has exactly 100 cards with its 1 or 2 commanders; 1 copy of a card, but
 for basic lands and cards that say otherwise; every card legal in Commander and inside the commanders' colors, by Arena's
-card list; and no sideboard, except for 1 companion. A card the list says nothing about is refused.
+card list; and no sideboard, except for 1 companion whose condition every card meets, the commanders too (the engine looks at
+the library alone); Lutri is banned as one. A card the list says nothing about is refused. What a commander's own words change
+counts: a color its player chooses before the game (The Prismatic Piper) and the Rulebreaker ability.
 
 ## 3. How this maps onto Forge
 

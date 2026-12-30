@@ -35,9 +35,11 @@ export const COMPANION_TOP = 8;
  * What stands beside a plate. The commander's box (the owner's choice: a red
  * banner beside each player's plate, always there) keeps its room the same
  * way: its heading, its card, its cost and the damage it dealt; two partners
- * share one wider box (commander.css draws the same numbers).
+ * share one wider box (commander.css draws the same numbers). A companion of a
+ * deck with a commander waits left of the box.
  */
-export type Beside = "companion" | "commander" | "partners";
+type CommandBox = "commander" | "partners";
+export type Beside = "companion" | CommandBox | `${CommandBox} companion`;
 export const COMMAND_CARD_W = 81;
 export const COMMAND_CARD_H = 113;
 export const COMMAND_CARD_TOP = 27;
@@ -46,6 +48,8 @@ export const BESIDE: Record<Beside, { w: number; h: number; gap: number; end: nu
   companion: { w: COMPANION_W, h: COMPANION_H, gap: COMPANION_GAP, end: COMPANION_TOP },
   commander: { w: 147, h: 223, gap: 18, end: 4 },
   partners: { w: 230, h: 223, gap: 18, end: 4 },
+  "commander companion": { w: 147 + COMPANION_GAP + COMPANION_W, h: 223, gap: 18, end: 4 },
+  "partners companion": { w: 230 + COMPANION_GAP + COMPANION_W, h: 223, gap: 18, end: 4 },
 };
 
 interface CompanionRect {
@@ -70,14 +74,18 @@ export function companionRect(g: Geometry, side: Side, what: Beside = "companion
 /** The sides with a companion waiting, or a commander's box. */
 export type CompanionSides = Partial<Record<Side, Beside>>;
 
-/** The geometry with each waiting companion's box (the table keeps it clear). */
+/** The geometry with what stands beside each plate (the table keeps it clear), and each commander's box. */
 export function withCompanions(g: Geometry, sides: CompanionSides | undefined): Geometry {
   const boxes: Partial<Record<Side, Rect>> = {};
+  const commandBoxes: Partial<Record<Side, Rect>> = {};
   for (const side of ["viewer", "opponent"] as const) {
     const what = sides?.[side];
-    if (what) boxes[side] = companionRect(g, side, what);
+    if (!what) continue;
+    boxes[side] = companionRect(g, side, what);
+    if (what !== "companion")
+      commandBoxes[side] = companionRect(g, side, what.split(" ")[0] as CommandBox);
   }
-  return Object.keys(boxes).length > 0 ? { ...g, companions: boxes } : g;
+  return Object.keys(boxes).length > 0 ? { ...g, companions: boxes, commandBoxes } : g;
 }
 
 /** A commander's place in its owner's box: the first, or its partner beside it. */
@@ -96,7 +104,7 @@ export function commandSpot(
 
 /** A commander's picture in the box, where a cast rises from and a commander goes back to. */
 export function commandCardBox(g: Geometry, side: Side, spot: CommandSpot): Box | null {
-  const c = g.companions?.[side];
+  const c = g.commandBoxes?.[side];
   if (!c) return null;
   const k = g.height / 900;
   const w = COMMAND_CARD_W * k;
@@ -132,10 +140,13 @@ export function handKeep(g: Geometry, side: Side, fanReach = 0): number {
   return Math.max(handRightKeep(g, side, fanReach), handCornerKeep(g, side));
 }
 
+/** How far the end card of a large hand leans out past its place, in card widths. */
+const HAND_LEAN = 0.4;
+
 /** handKeep's right side alone: the pile fan's reach and the companion. */
 export function handRightKeep(g: Geometry, side: Side, fanReach = 0): number {
   const c = g.companions?.[side];
-  return Math.max(fanReach, c ? g.play.x + g.play.w - c.x + g.inset : 0);
+  return Math.max(fanReach, c ? g.play.x + g.play.w - c.x + HAND_LEAN * g.cardW : 0);
 }
 
 /** handKeep's left side alone: your corner buttons. */

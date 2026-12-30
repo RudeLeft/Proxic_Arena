@@ -185,7 +185,7 @@
    "standard": "Standard 4 item 2; Standard 6 item 7",
    "decisions": "Decisions 50, 60",
    "spec": "specs 0185, 0189",
-   "note": "13 of 13 entries meet their standard."
+   "note": "14 of 14 entries meet their standard."
   },
   {
    "id": "buttons",
@@ -3384,6 +3384,19 @@
   },
   {
    "id": "plate-command-partners",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-30",
+   "tests": [
+    "frontend/src/battlefield/plate/commanderBox.test.tsx",
+    "frontend/src/battlefield/board/companion.test.ts"
+   ],
+   "standard": "Standard 2 item 4; Standard 6 item 7",
+   "decisions": "Decision 193",
+   "spec": "spec 0310"
+  },
+  {
+   "id": "plate-command-companion",
    "family": "player-plate",
    "meets": "yes",
    "checked": "2026-12-30",

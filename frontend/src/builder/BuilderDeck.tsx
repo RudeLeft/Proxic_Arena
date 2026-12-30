@@ -115,6 +115,8 @@ export function DeckColumn({
   const { move, remove, reprint, lead, unlead } = changes;
   const format = deck?.format ?? null;
   const formatKey = format?.key ?? null;
+  const formatNow = useRef(formatKey);
+  formatNow.current = formatKey;
   const tokens = deck?.tokens;
   const commander = formatKey === COMMANDER || !!deck?.lines.some((l) => l.commander);
 
@@ -126,12 +128,15 @@ export function DeckColumn({
     const next = oneMore(newest(), line);
     const at = next.findIndex((l) => sameLine(l, line));
     const result = await checkDeck(next, COMMANDER, tokens);
-    const stop = result?.reasons.find((r) => r.stops && r.lines.includes(at));
+    // The format may have been changed since.
+    if (formatNow.current !== COMMANDER && !newest().some((l) => l.commander))
+      return changes.add(line);
+    if (!result?.checked)
+      return setRefused({ name: line.cardName, why: "It could not be checked. Try again." });
+    const stop = result.reasons.find((r) => r.stops && r.lines.includes(at));
     if (stop) return setRefused(refusalOf(line.cardName, stop.text));
     const leads =
-      !line.sideboard &&
-      !!result?.cards[at]?.commander?.leads &&
-      !newest().some((l) => l.commander);
+      !line.sideboard && !!result.cards[at]?.commander?.leads && !newest().some((l) => l.commander);
     changes.add({ ...line, commander: leads });
   };
   const add = (line: WorkingLine) => {
@@ -207,7 +212,7 @@ export function DeckColumn({
     setDeck((d) => d && { ...d, format: next });
     if (await saveFormat(id, next?.key ?? null)) {
       // Out of Commander, a commander is a card like any other.
-      if (next?.key !== COMMANDER && newest().some((l) => l.commander)) unlead();
+      if (formatNow.current !== COMMANDER && newest().some((l) => l.commander)) unlead();
       return;
     }
     setDeck((d) => d && { ...d, format });

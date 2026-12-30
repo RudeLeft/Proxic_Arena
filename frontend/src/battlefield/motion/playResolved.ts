@@ -11,11 +11,10 @@ import {
 import type { Item } from "../board/tableCard";
 import type { Drawn } from "./drawn";
 import type { Box } from "../board/layoutTypes";
-import { type AnchorId, boxAt, type Point, TETHER_MS } from "./motion";
+import { type AnchorId, boxAt, inCommandBox, type Point, TETHER_MS } from "./motion";
 import type { Side } from "../board/sizes";
 import { COUNTER_MS, counterFrames, type Pose, poseOf, type TileChange } from "./graves";
 import { LEVEL } from "../look/layers";
-import type { TileZone } from "../board/boardData";
 import { stackBeam, studAtOf } from "../casting/stackBeam";
 import { centreOf, pathOf, routeAt, TIP_GAP } from "./arcs";
 import { effectSizes } from "./effects";
@@ -143,10 +142,10 @@ export function playResolved(
     // (exile for flashback, an Adventure, rebound), its graveyard if not said.
     const sentTo = s.card ? departures?.get(s.card) : undefined;
     const pile: AnchorId =
-      sentTo && (sentTo.endsWith(":graveyard") || sentTo.endsWith(":exile"))
+      sentTo && (sentTo.endsWith(":graveyard") || sentTo.endsWith(":exile") || inCommandBox(sentTo))
         ? sentTo
         : `${side}:graveyard`;
-    const [pileSide, pileZone] = pile.split(":") as [Side, TileZone];
+    const [pileSide, pileZone] = pile.split(":") as [Side, string];
     // (F · Struck by the beam) a countered spell never shows a
     // resolve glow or spark; the countering spell's beam strikes it, and
     // it crumbles to grey ash where it is, then goes to its graveyard.

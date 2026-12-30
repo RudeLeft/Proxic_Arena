@@ -144,7 +144,7 @@ export function MainList({
   );
 }
 
-/** A deck line: number, name and cost; pointing shows its six buttons in the cost's place. */
+/** A deck line: number, name and cost; pointing shows its buttons in the cost's place. */
 export function LineRow({
   shown,
   pointed,
@@ -157,7 +157,10 @@ export function LineRow({
   actions: LineActions;
 }) {
   const { line, card, mark } = shown;
-  const leads = card?.commander;
+  const leads = line.sideboard ? undefined : card?.commander;
+  const crowned = leads?.leads || leads?.beside;
+  // A card with the companion ability may lead the deck or wait in its sideboard.
+  const moves = !crowned || card?.foldedRules?.startsWith("companion");
   return (
     <div
       className={`pa-builder-line${pointed ? " pa-builder-pointed" : ""}${mark === "stop" ? " pa-builder-line-bad" : ""}`}
@@ -176,14 +179,15 @@ export function LineRow({
           <LineButton name="One more" onClick={() => actions.step(line, 1)}>
             +
           </LineButton>
-          {(leads?.leads || leads?.beside) && !line.sideboard ? (
+          {crowned && (
             <LineButton
               name={leads.beside ? "Make it the second commander" : "Make it the commander"}
               onClick={() => actions.lead(line, leads.beside)}
             >
               <Crown size={20} />
             </LineButton>
-          ) : (
+          )}
+          {moves && (
             <LineButton
               name={line.sideboard ? "Move to main deck" : "Move to sideboard"}
               onClick={() => actions.move(line)}

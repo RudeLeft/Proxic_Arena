@@ -3387,6 +3387,19 @@
       "spec": "spec 0310"
     },
     {
+      "id": "plate-command-companion",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-30",
+      "tests": [
+        "frontend/src/battlefield/plate/commanderBox.test.tsx",
+        "frontend/src/battlefield/board/companion.test.ts"
+      ],
+      "standard": "Standard 2 item 4; Standard 6 item 7",
+      "decisions": "Decision 193",
+      "spec": "spec 0310"
+    },
+    {
       "id": "act-pass",
       "family": "buttons",
       "meets": "yes",

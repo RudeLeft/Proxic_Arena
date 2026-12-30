@@ -374,6 +374,7 @@ function SeatBlockView({
         <CommanderBox
           commanders={facts.commanders}
           who={facts.marks.who}
+          side={mine ? "viewer" : "opponent"}
           castable={castable}
           busy={busy}
           onPick={onPick}

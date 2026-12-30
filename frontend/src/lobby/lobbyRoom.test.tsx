@@ -208,6 +208,21 @@ describe("what the room plays", () => {
     expect(names()).toEqual(["Krenko (100 cards)"]);
   });
 
+  it("a player with decks for the other format only is told so", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        const mine = [deck("d-2", "Krenko", ["Krenko, Mob Boss"])];
+        return json(url === "/api/decks" ? { mine, sharedWithMe: [] } : {});
+      }),
+    );
+    const open = room(4);
+    open.members[0] = { ...open.members[0]!, selectedDeckId: "", selectedDeckName: "" };
+    await inRoom(open);
+    expect(document.body.textContent).toContain("No Open Format Decks Yet");
+    expect(screen.getByRole("link", { name: "Go to the Deck Depot to add an Open Format deck" }));
+  });
+
   it("a guest reads it", async () => {
     await inRoom({ ...room(4), hostUserId: pat.userId, presetId: "COMMANDER_1V1" });
     expect(screen.getByText("Commander").tagName).toBe("STRONG");

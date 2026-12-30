@@ -3705,6 +3705,28 @@ const PLATE: EntryDef[] = [
       />
     ),
   },
+  {
+    id: "plate-command-companion",
+    name: "The commander's box, and a companion",
+    what: "A companion waits on the left of the box, never under it: the table keeps clear of both.",
+    file: "battlefield/plate/SeatBlock.tsx, battlefield/windows/stickers.css",
+    component: "<CompanionCard>, <CommanderBox> (SeatBlock)",
+    example: "Tymna and Thrasios, with Lurrus waiting",
+    draw: () => (
+      <PlateTable
+        focus=".gs-companion"
+        extra={{
+          companions: [
+            snapCard("card:62", "Lurrus of the Dream-Den", { kind: "creature", owner: 1 }),
+          ],
+          commanders: [
+            leader("Tymna the Weaver", { manaCost: "{1}{W}{B}", dealt: 6 }),
+            leader("Thrasios, Triton Hero", { manaCost: "{G}{U}", casts: 1 }),
+          ],
+        }}
+      />
+    ),
+  },
 ];
 
 // ------------------------------------------------------- 9. buttons and act bar

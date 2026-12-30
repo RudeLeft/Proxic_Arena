@@ -10,6 +10,7 @@ import type { CommanderPlace, SnapshotCommander } from "../../match/board";
 import { counted } from "../../base/words";
 import { ManaCost } from "../card/ManaCost";
 import { useDealt } from "../motion/lifeTicks";
+import type { Side } from "../board/sizes";
 import { CompanionContext } from "./plateIcons";
 import type { Who } from "./plateMarks";
 
@@ -47,12 +48,15 @@ function Damage({ of, who }: { of: SnapshotCommander; who: Pick<Who, "names" | "
 export function CommanderBox({
   commanders,
   who,
+  side,
   castable,
   busy,
   onPick,
 }: {
   commanders: readonly SnapshotCommander[];
   who: Pick<Who, "names" | "viewer">;
+  /** Whose plate it stands beside: a spectator has a bottom player too. */
+  side: Side;
   /** The ids of those that can be cast now. */
   castable: string;
   busy: boolean;
@@ -79,7 +83,7 @@ export function CommanderBox({
             <button
               type="button"
               className={`gs-companion-card gs-command-card${cast ? " gs-castable" : ""}${away ? " gs-command-away" : ""}`}
-              data-box-spot={`${c.seat === who.viewer ? "viewer" : "opponent"}:${spot}`}
+              data-box-spot={`${side}:${spot}`}
               // Away, the card itself is drawn where it is; that one has the id.
               data-object-id={away ? undefined : id}
               data-choosable={cast ? "true" : undefined}

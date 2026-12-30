@@ -319,14 +319,15 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     // Adventure): that pile, as the game says, for its ghost to fly to.
     for (const move of moves) {
       if (!move.card || move.from.zone !== "stack" || typeof move.to.seat !== "number") continue;
+      const box = toCommanderBox(snapshot, move);
       const now =
         move.to.zone === "graveyard"
           ? inGraveyard.has(move.card)
           : move.to.zone === "exile"
             ? inExile.has(move.card)
-            : toCommanderBox(snapshot, move);
+            : box;
       if (!now) continue;
-      departures.set(move.card, `${side(move.to.seat)}:${move.to.zone}` as AnchorId);
+      departures.set(move.card, `${side(move.to.seat)}:${box ?? move.to.zone}` as AnchorId);
     }
     // ... and without the move: a board drawn after a held one (the other
     // player's spell, held on the stack THEIR_SPELL_HOLD_MS) carries a later round's

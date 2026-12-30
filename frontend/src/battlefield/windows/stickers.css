@@ -23,6 +23,13 @@
   top: auto;
   bottom: 8px;
 }
+/* Left of the commander's box, when its deck has one. */
+.gs-companion:has(~ .gs-command) {
+  right: calc(100% + 175px);
+}
+.gs-companion:has(~ .gs-command-two) {
+  right: calc(100% + 258px);
+}
 .gs-companion-card {
   position: relative;
   --card-h: 88px;

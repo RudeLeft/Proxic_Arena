@@ -23,7 +23,12 @@ class DeckLegality(
         commander: Boolean = deck.commanders.isNotEmpty(),
     ): List<DeckViolation> =
         if (commander) {
-            CommanderFormat.validate(deck, cards.named(deck.allEntries.map { it.name }), sections, names)
+            // A line may write a card by its back face: the engine's name for it is on the list.
+            val full = names.mapKeys { it.key.lowercase() }
+            val asked = deck.allEntries.map { it.name }.distinct()
+            val found = cards.named(asked + full.values)
+            val known = asked.mapNotNull { name -> (found[name] ?: found[full[name.lowercase()]])?.let { name to it } }
+            CommanderFormat.validate(deck, known.toMap(), sections, names)
         } else {
             OpenFormat.validate(deck, sections, names)
         }

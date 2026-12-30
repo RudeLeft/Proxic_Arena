@@ -27,7 +27,8 @@ fun CardLookup.read(text: String): ReadList =
             when {
                 // A list with a Commander heading often has none over the rest, only a space between.
                 line.isEmpty() -> {
-                    if (board == COMMANDER && lines.any { it.board == COMMANDER }) board = "main"
+                    val led = lines.any { it.board == COMMANDER } || notFound.any { it.board == COMMANDER }
+                    if (board == COMMANDER && led) board = "main"
                 }
 
                 line.startsWith("#") -> {}

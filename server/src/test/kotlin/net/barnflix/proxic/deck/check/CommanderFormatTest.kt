@@ -16,11 +16,13 @@ class CommanderFormatTest {
         rules: String = "",
         power: Boolean = "Creature" in type,
         status: String? = "legal",
-    ) = CommanderCard(name, type, rules, rules.lowercase(), colors.toSet(), power, setOfNotNull(status))
+        cost: String = "",
+        value: Int = 0,
+    ) = CommanderCard(name, type, rules, rules.lowercase(), colors.toSet(), power, value, cost, setOfNotNull(status))
 
     private val cards =
         listOf(
-            card("Raffine, Scheming Seer", "Legendary Creature — Sphinx Demon", "WUB"),
+            card("Raffine, Scheming Seer", "Legendary Creature — Sphinx Demon", "WUB", value = 3),
             card("Krenko, Mob Boss", "Legendary Creature — Goblin Warrior", "R"),
             card("Thrasios, Triton Hero", "Legendary Creature — Merfolk Wizard", "GU", "Partner (You can have two.)"),
             card(
@@ -61,7 +63,7 @@ class CommanderFormatTest {
             card("Jace", "Legendary Planeswalker — Jace", "U"),
             card("Valki // Tibalt", "Legendary Creature — God // Legendary Planeswalker — Tibalt", "BR"),
             card("Akki // Tok-Tok", "Creature — Goblin // Legendary Creature — Goblin", "R"),
-            card("Lurrus", "Legendary Creature — Cat Nightmare", "WB", "Companion — Each permanent card\nLifelink"),
+            card("Lurrus", "Legendary Creature — Cat Nightmare", "WB", COMPANION_OF_2),
             card("Mountain", "Basic Land — Mountain", "R"),
             card("Island", "Basic Land — Island", "U"),
             card(
@@ -75,6 +77,28 @@ class CommanderFormatTest {
             card("Lightning Bolt", "Instant", "R"),
             card("Fire // Ice", "Instant // Instant", "UR"),
             card("Black Lotus", "Artifact", status = "banned"),
+            card("Cid", "Legendary Creature — Human", rules = "A deck can have any number of cards named Cid."),
+            card("Piper", "Legendary Creature", rules = "If this is your commander, $CHOOSES\nPartner (Two)"),
+            card(
+                "Seluma",
+                "Legendary Creature — Angel",
+                "W",
+                "Rulebreaker — A deck with this commander can have Angel cards of any color identity " +
+                    "and any basic land cards.",
+            ),
+            card("Red Angel", "Creature — Angel", "R"),
+            card(
+                "Whtz",
+                "Legendary Creature",
+                "U",
+                "Rulebreaker — A deck with this commander has no maximum deck size.",
+            ),
+            card("Lutri, the Spellchaser", "Legendary Creature — Elemental Otter", rules = "Companion — Each nonland"),
+            card(
+                "Yorion",
+                "Legendary Creature",
+                rules = "Companion — Your deck contains at least twenty cards more than",
+            ),
             card("Chaos Goblin", "Creature — Goblin", status = "not_legal"),
             card("Preview Card", "Creature — Goblin", status = null),
         ).associateBy { it.name }
@@ -215,12 +239,88 @@ class CommanderFormatTest {
 
     @Test
     fun `a sideboard is 1 companion, inside the colors, or nothing`() {
-        assertEquals(emptyList(), said(raffine, "Island" to 99, sideboard = listOf("Lurrus")))
+        val partners = listOf("Thrasios, Triton Hero", "Tymna the Weaver")
+        assertEquals(emptyList(), said(partners, "Relentless Rats" to 98, sideboard = listOf("Lurrus")))
         val none = "A Commander deck has no sideboard, except for 1 companion."
         assertEquals(listOf(none), said(raffine, "Island" to 99, sideboard = listOf("Sol Ring")))
         assertEquals(
             listOf("Lurrus has white and black in it, which are not your commander's colors."),
             said(listOf("Krenko, Mob Boss"), "Mountain" to 99, sideboard = listOf("Lurrus")),
         )
+    }
+
+    @Test
+    fun `a companion's condition holds for the commander too`() {
+        assertEquals(
+            listOf("Lurrus can't be your companion: Raffine, Scheming Seer breaks its condition."),
+            said(raffine, "Island" to 99, sideboard = listOf("Lurrus")),
+        )
+        assertEquals(
+            listOf("Lutri, the Spellchaser can't be your companion: it is banned as one in Commander."),
+            said(raffine, "Island" to 99, sideboard = listOf("Lutri, the Spellchaser")),
+        )
+        assertEquals(emptyList(), said(listOf("Lutri, the Spellchaser"), "Sol Ring" to 1).filter { "Lutri" in it })
+        assertEquals(
+            listOf("Yorion can't be your companion: your deck needs 120 cards."),
+            said(raffine, "Island" to 99, sideboard = listOf("Yorion")),
+        )
+        assertEquals(emptyList(), said(listOf("Whtz"), "Island" to 119, sideboard = listOf("Yorion")))
+    }
+
+    @Test
+    fun `each companion's own condition`() {
+        fun breaks(
+            condition: String,
+            vararg deck: CommanderCard,
+        ): List<String> {
+            val companion = card("Pet", "Legendary Creature", rules = "Companion — $condition")
+            val all = (deck.toList() + companion).associateBy { it.name }
+            val lines = deck.mapIndexed { i, c -> DeckEntry(1, c.name, null, null, c.name, i + 1, false, false) }
+            val pet = DeckEntry(1, "Pet", null, null, "Pet", 99, true, false)
+            return CommanderCompanion.violations(pet, companion, lines, all).map { lines[it.line - 1].name }
+        }
+        val land = card("Land", "Basic Land — Island")
+        val one = card("One", "Creature — Cat", cost = "{G}", value = 1)
+        val two = card("Two", "Instant", cost = "{G}{G}", value = 2)
+        val three = card("Three", "Artifact Creature — Golem", cost = "{3}", value = 3, rules = "Flying\nEquip {2}")
+        val said =
+            card("Said", "Enchantment", cost = "{2}{G}", value = 3, rules = "It has \"{T}: Draw a card.\" (0: No)")
+        val all = arrayOf(land, one, two, three, said)
+        assertEquals(listOf("Three", "Said"), breaks("Each permanent card has mana value 2 or less.", *all))
+        assertEquals(listOf("One", "Two"), breaks("only cards with mana value 3 or greater and land cards.", *all))
+        assertEquals(listOf("One", "Three", "Said"), breaks("only cards with even mana value.", *all))
+        assertEquals(listOf("Two"), breaks("only cards with odd mana value and land cards.", *all))
+        assertEquals(listOf("Two"), breaks("more than one of the same mana symbol in its mana cost.", *all))
+        assertEquals(listOf("Three"), breaks("Each creature card in your starting deck is a Cat", *all))
+        assertEquals(listOf("One", "Said"), breaks("Each permanent card has an activated ability.", *all))
+        assertEquals(listOf("Two"), breaks("Each nonland card shares a card type.", *all))
+        assertEquals(emptyList(), breaks("Each nonland card shares a card type.", land, one, three))
+    }
+
+    @Test
+    fun `2 of one commander can't lead, even one a deck may have any number of`() {
+        val twice = ParsedDeck(null, listOf(DeckEntry(2, "Cid", null, null, "Cid", 1, false, true)))
+        assertTrue(
+            CommanderFormat.validate(twice, cards).any { it.detail == "Cid and Cid can't lead a deck together." },
+        )
+    }
+
+    @Test
+    fun `a commander that brings a color or breaks the color rule`() {
+        val piper = listOf("Piper", "Thrasios, Triton Hero")
+        assertEquals(emptyList(), said(piper, "Island" to 97, "Lightning Bolt" to 1))
+        assertEquals(
+            listOf("Relentless Rats has black in it, which is not one of your commanders' colors."),
+            said(piper, "Lightning Bolt" to 1, "Krenko, Mob Boss" to 1, "Island" to 95, "Relentless Rats" to 1),
+        )
+        assertEquals(
+            listOf("Lightning Bolt has red in it, which is not one of your commander's colors."),
+            said(listOf("Seluma"), "Red Angel" to 1, "Island" to 97, "Lightning Bolt" to 1),
+        )
+    }
+
+    private companion object {
+        const val COMPANION_OF_2 = "Companion — Each permanent card has mana value 2 or less.\nLifelink"
+        const val CHOOSES = "choose a color before the game begins."
     }
 }

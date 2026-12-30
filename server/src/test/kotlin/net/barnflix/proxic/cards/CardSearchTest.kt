@@ -557,6 +557,12 @@ class CardSearchTest {
                 readLines(led),
             )
 
+            // One Arena does not know still ends at the space: the rest is the deck.
+            assertEquals(
+                listOf("3 4 main Island eld 255"),
+                readLines(readList(ada, "Commander\n1 Krenko, Mob Bos\n\n4 Island\n")),
+            )
+
             // Tolerant: "0 Island" asks for none and stops nothing. Bare: a bare line is one copy; a bare
             // line that reads as a heading is not a card; every other line that names nothing is named.
             assertEquals(

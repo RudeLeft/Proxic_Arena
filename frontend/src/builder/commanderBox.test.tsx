@@ -13,8 +13,9 @@ import { deckLines, deckToText, type ReadList } from "./decklists";
 import type { WorkingLine } from "./workingDecks";
 
 /** What the server knows of a card: its colors, and who it can lead with. */
-const LEADERS: Record<string, { colors: string; beside?: string }> = {
+const LEADERS: Record<string, { colors: string; beside?: string; rules?: string }> = {
   "Krenko, Mob Boss": { colors: "R" },
+  "Lurrus of the Dream-Den": { colors: "WB", rules: "companion — each permanent card" },
   "Tymna the Weaver": { colors: "WB", beside: "Thrasios, Triton Hero" },
   "Thrasios, Triton Hero": { colors: "UG", beside: "Tymna the Weaver" },
 };
@@ -31,6 +32,7 @@ const line = (quantity: number, cardName: string, commander = false): WorkingLin
 
 let lines: WorkingLine[];
 let format: string | null;
+let checked: boolean;
 let adder: Adder;
 
 const reasonsOf = (sent: WorkingLine[]) =>
@@ -50,7 +52,7 @@ const reasonsOf = (sent: WorkingLine[]) =>
 const check = (sent: WorkingLine[]) => {
   const first = sent.filter((l) => l.commander);
   return {
-    checked: true,
+    checked,
     reasons: reasonsOf(sent),
     format: format && {
       ...{ name: "Commander", notes: [], gameChangers: [] },
@@ -60,7 +62,7 @@ const check = (sent: WorkingLine[]) => {
       const lead = LEADERS[l.cardName];
       return {
         ...{ printingId: "p", manaCost: "", cmc: 1, category: "SPELL", typeLine: "", layout: null },
-        ...{ foldedRules: "", section: null },
+        ...{ foldedRules: lead?.rules ?? "", section: null },
         commander: {
           colors: lead?.colors ?? "",
           leads: !!lead,
@@ -115,6 +117,7 @@ const crown = async (cardName: string) => {
 beforeEach(() => {
   lines = [];
   format = "commander";
+  checked = true;
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
@@ -171,6 +174,34 @@ describe("the commander's box", () => {
     await add("Mountain");
     expect(box()).toContain("4 of 100 cards");
     expect(list()).toEqual(["2 Mountain", "1 Sol Ring"]);
+  });
+
+  it("a card that could not be checked is not added", async () => {
+    lines = [line(1, "Krenko, Mob Boss", true)];
+    checked = false;
+    await open();
+    await add("Mountain");
+    expect(box()).toBe("Mountain was not addedIt could not be checked. Try again.");
+    expect(list()).toEqual([]);
+  });
+
+  it("a card with the companion ability may lead, or wait in the sideboard", async () => {
+    lines = [
+      line(1, "Krenko, Mob Boss", true),
+      line(1, "Lurrus of the Dream-Den"),
+      line(1, "Tymna the Weaver"),
+    ];
+    await open();
+    const offered = (cardName: string) => {
+      fireEvent.mouseEnter(
+        screen.getByText(cardName, { selector: ".pa-builder-card" }).closest(".pa-builder-line")!,
+      );
+      return [...document.querySelectorAll(".pa-builder-tip")].map((t) => t.textContent);
+    };
+    expect(offered("Tymna the Weaver")).not.toContain("Move to sideboard");
+    expect(offered("Lurrus of the Dream-Den")).toEqual(
+      expect.arrayContaining(["Make it the commander", "Move to sideboard"]),
+    );
   });
 
   it("what is wrong is listed once, in Commander Check, which a refused deck opens", async () => {

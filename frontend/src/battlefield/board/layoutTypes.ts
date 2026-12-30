@@ -248,6 +248,8 @@ export interface Geometry {
    * none waits.
    */
   companions?: Partial<Record<Side, Rect>>;
+  /** Each commander's box, a part of the above. */
+  commandBoxes?: Partial<Record<Side, Rect>>;
   /** Your plate's row of piles has the Sideboard as its fourth (motion.ts anchors). */
   sideboard?: boolean;
 }

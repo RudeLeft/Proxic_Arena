@@ -43,6 +43,12 @@ final class Commanders {
         if (now.getMergedToCard() != null) {
             now = now.getMergedToCard();
         }
+        // The second half of a melded pair is in no zone: the pair is what is seen.
+        for (Card pair : game.getCardsIn(ZoneType.Battlefield)) {
+            if (commander.equals(pair.getMeldedWith())) {
+                now = pair;
+            }
+        }
         JsonObject entry = new JsonObject();
         entry.addProperty("seat", seatOf.getOrDefault(owner, 0));
         String place = place(now, owner, viewer);

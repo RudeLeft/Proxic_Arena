@@ -234,7 +234,10 @@ function clearOf(
 
 describe("the companion's column is kept clear", () => {
   const CASES = SCREENS.flatMap((screen) =>
-    (["companion", "commander", "partners"] as const).map((what) => ({ screen, what })),
+    (["companion", "commander", "partners", "partners companion"] as const).map((what) => ({
+      screen,
+      what,
+    })),
   );
   for (const { screen, what } of CASES)
     it(`${screen.width}x${screen.height}, ${what}: neither block meets a card, a hand, a fan, the stack or the pay row`, () => {
@@ -328,6 +331,14 @@ describe("the commander's box, as commander.css draws it", () => {
       expect(box).toContain(line);
     expect(rule(".gs-command-two")).toContain(`width: ${BESIDE.partners.w}px;`);
     expect(rule(".gs-command-card")).toContain(`width: ${COMMAND_CARD_W}px;`);
+    // A companion waits left of the box.
+    for (const [box, of] of [
+      ["commander", ".gs-command"],
+      ["partners", ".gs-command-two"],
+    ] as const)
+      expect(rule(`.gs-companion:has(~ ${of})`)).toContain(
+        `right: calc(100% + ${gap + BESIDE[box].w + COMPANION_GAP}px);`,
+      );
     expect(rule(".gs-command-card")).toContain(`--card-h: ${COMMAND_CARD_H}px;`);
   });
 });
@@ -339,6 +350,11 @@ describe("the sides the board keeps clear", () => {
     expect(companionSides({ seat: 1, commanders })).toEqual({
       viewer: "commander",
       opponent: "partners",
+    });
+    const companions = [cardOf({ id: "c1", seat: 1 }), cardOf({ id: "c2", seat: 2 })];
+    expect(companionSides({ seat: 1, commanders, companions })).toEqual({
+      viewer: "commander companion",
+      opponent: "partners companion",
     });
   });
   it("a companion's owner's side", () => {

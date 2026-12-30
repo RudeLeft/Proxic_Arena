@@ -123,6 +123,7 @@ export function YourRoom({
     ...library.sharedWithMe.map((deck) => ({ deck, shared: true })),
     // Only decks for what the room plays.
   ].filter(({ deck }) => !!deck.commanders?.length === commander);
+  const otherDecks = library.mine.length + library.sharedWithMe.length > decks.length;
   const chosen = decks.find(({ deck }) => deck.deckId === myMember?.selectedDeckId)?.deck ?? null;
   const invited = lobby.outgoing?.roomId === room.roomId ? lobby.outgoing.to : null;
   const askedBy = iHost && lobby.askedBy?.roomId === room.roomId ? lobby.askedBy.from : null;
@@ -329,7 +330,9 @@ export function YourRoom({
                     {decksRead.value && decks.length === 0
                       ? commander
                         ? "No Commander Decks Yet"
-                        : "No Decks Yet"
+                        : otherDecks
+                          ? "No Open Format Decks Yet"
+                          : "No Decks Yet"
                       : "Choose a Deck"}
                   </option>
                   {decks.map(({ deck, shared }) => (
@@ -356,7 +359,9 @@ export function YourRoom({
                   {commander ? (
                     <Link to="/deck-builder">Make a Commander deck in the Deck Builder</Link>
                   ) : (
-                    <Link to="/decks">Go to the Deck Depot to add a deck</Link>
+                    <Link to="/decks">
+                      Go to the Deck Depot to add {otherDecks ? "an Open Format deck" : "a deck"}
+                    </Link>
                   )}
                 </span>
               )}

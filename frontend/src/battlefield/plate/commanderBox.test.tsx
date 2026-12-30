@@ -43,7 +43,7 @@ const one = (over: Record<string, unknown> = {}): SnapshotCommander =>
 
 const onPick = vi.fn();
 const onInspect = vi.fn();
-const draw = (commanders: SnapshotCommander[], castable = "") => {
+const draw = (commanders: SnapshotCommander[], castable = "", viewer: number | null = 1) => {
   cleanup();
   onPick.mockClear();
   onInspect.mockClear();
@@ -51,7 +51,8 @@ const draw = (commanders: SnapshotCommander[], castable = "") => {
     <CompanionContext.Provider value={{ artUrl: (art) => art, onInspect }}>
       <CommanderBox
         commanders={commanders}
-        who={{ names: { 1: "RudeLeft", 2: "Pat" }, viewer: 1 }}
+        who={{ names: { 1: "RudeLeft", 2: "Pat" }, viewer }}
+        side={commanders[0]!.seat === 1 ? "viewer" : "opponent"}
         castable={castable}
         busy={false}
         onPick={onPick}
@@ -62,6 +63,13 @@ const draw = (commanders: SnapshotCommander[], castable = "") => {
 };
 
 describe("what the box says", () => {
+  it("is on its player's side of the table for a spectator too", () => {
+    draw([one({ seat: 1 })], "", null);
+    expect(document.querySelector("[data-box-spot]")!.getAttribute("data-box-spot")).toBe(
+      "viewer:command",
+    );
+  });
+
   it("counts a blow when it lands, not while it flies, and only its own", () => {
     let t = 0;
     const text = () => document.querySelector(".gs-command")!.textContent;
@@ -186,6 +194,12 @@ describe("where the card flies", () => {
       board([sent({ place: "graveyard" })], { graveyard: [there] }),
     );
     expect(back.tileMoves.map((m) => [m.from.zone, m.to.zone])).toEqual([["graveyard", "command"]]);
+    // Countered, from the stack too.
+    const remanded = boardFromSnapshot(
+      board([sent()], { moves: [move("stack")] }),
+      board([sent({ place: "stack" })]),
+    );
+    expect(remanded.departures.get(ID)).toBe("opponent:command");
     // To the middle of the picture in the box.
     const box = commandCardBox(g, "opponent", "command")!;
     const at = anchors(g)["opponent:command"];
@@ -213,6 +227,11 @@ describe("where the card flies", () => {
       commandCardBox(wide, "opponent", spot)!,
     );
     const box = wide.companions!.opponent!;
+    // A companion beside it moves nothing in the box.
+    const beside = withCompanions(geometry({ width: 1920, height: 1080 }), {
+      opponent: "partners companion",
+    });
+    expect(commandCardBox(beside, "opponent", "command")).toEqual(left);
     expect(left!.x + left!.w).toBeLessThan(box.x + box.w / 2);
     expect(right!.x).toBeGreaterThan(box.x + box.w / 2);
     expect(right!.x + right!.w).toBeLessThan(box.x + box.w);

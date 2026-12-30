@@ -256,6 +256,7 @@ internal fun valid(lines: List<WorkingLine>): Boolean =
     lines.size <= WorkingDecks.MAX_LINES &&
         lines.all { line ->
             line.quantity in 1..WorkingDecks.MAX_QUANTITY &&
+                !(line.sideboard && line.commander) &&
                 line.cardName.isNotBlank() &&
                 line.cardName.length <= MAX_NAME &&
                 listOfNotNull(line.cardName, line.setCode, line.collectorNumber).none { CONTROL.containsMatchIn(it) } &&

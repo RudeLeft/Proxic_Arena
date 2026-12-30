@@ -14,7 +14,8 @@ import net.barnflix.proxic.deck.builder.FormatCheck
  * 1 copy of a card, but for basic lands and cards that say otherwise
  * every card inside the commanders' colors
  * every card legal in Commander; one nobody can say that of is refused
- * no sideboard, but for 1 companion (CR 702.139, outside the 100)
+ * no sideboard, but for 1 companion whose condition every card of the deck,
+ * the commanders too, meets (CR 702.139, outside the 100)
  * ```
  *
  * Every violation is reported, as Open Format's are. A card the engine cannot
@@ -33,24 +34,27 @@ object CommanderFormat {
     ): List<DeckViolation> {
         val lines = DeckNaming(sections, names)
         val (side, main) = deck.entries.partition { lines.sectionOf(it) != null }
-        return size(main.sumOf { it.quantity }) +
+        val leading = deck.commanders.mapNotNull { cards[it.name] }
+        return size(main.sumOf { it.quantity }, leading.any { it.anySize }) +
             leaders(deck.commanders, cards) +
             OpenFormat.sideDecks(side, lines) +
-            sideboard(deck, cards) +
+            sideboard(deck, main, cards) +
             copies(main + deck.sideboard, cards, lines) +
             (deck.entries + deck.sideboard).distinctBy(lines::cardOf).flatMap { legality(it, cards[it.name]) } +
             colors(deck, cards, lines)
     }
 
-    private fun size(total: Int) =
-        listOfNotNull(
-            DeckViolation(
-                "COMMANDER_DECK_SIZE",
-                "A Commander deck has exactly $CARDS cards, its commander included. " +
-                    "This one has $total.",
-                limit = CARDS,
-            ).takeIf { total != CARDS },
-        )
+    private fun size(
+        total: Int,
+        anySize: Boolean,
+    ) = listOfNotNull(
+        DeckViolation(
+            "COMMANDER_DECK_SIZE",
+            "A Commander deck has exactly $CARDS cards, its commander included. " +
+                "This one has $total.",
+            limit = CARDS,
+        ).takeIf { total < CARDS || (total > CARDS && !anySize) },
+    )
 
     private fun leaders(
         commanders: List<DeckEntry>,
@@ -63,7 +67,11 @@ object CommanderFormat {
             return listOf(DeckViolation("TOO_MANY_COMMANDERS", words))
         }
         // A card the list does not know is refused for that alone.
-        val known = commanders.mapNotNull { line -> cards[line.name]?.let { line to it } }
+        val known =
+            commanders
+                .mapNotNull { line ->
+                    cards[line.name]?.let { line to it }
+                }.flatMap { p -> List(p.first.quantity) { p } }
         val cannot = known.filter { (_, card) -> !card.leads && !card.background }
         if (cannot.isNotEmpty()) {
             return cannot.map { (line, _) ->
@@ -71,7 +79,7 @@ object CommanderFormat {
             }
         }
         val (first, card) = known.firstOrNull() ?: return emptyList()
-        if (commanders.size == 1) {
+        if (count == 1) {
             val alone = "${first.name} can be a commander only beside one with Choose a Background."
             return listOfNotNull(DeckViolation("CANNOT_LEAD", alone, first.lineNumber).takeIf { !card.leads })
         }
@@ -84,10 +92,12 @@ object CommanderFormat {
 
     private fun sideboard(
         deck: ParsedDeck,
+        main: List<DeckEntry>,
         cards: Map<String, CommanderCard>,
     ): List<DeckViolation> {
-        val companion = deck.sideboardCards == 1 && cards[deck.sideboard.single().name]?.companion == true
-        if (deck.sideboard.isEmpty() || companion) return emptyList()
+        val line = deck.sideboard.firstOrNull() ?: return emptyList()
+        val companion = cards[line.name]?.takeIf { it.companion && deck.sideboardCards == 1 }
+        if (companion != null) return CommanderCompanion.violations(line, companion, main, cards)
         return listOf(
             DeckViolation(
                 "COMMANDER_SIDEBOARD",
@@ -140,10 +150,11 @@ object CommanderFormat {
         // Without a commander Arena knows, there are no colors to be inside.
         val leaders = deck.commanders.map { cards[it.name] ?: return emptyList() }
         if (leaders.isEmpty()) return emptyList()
-        val allowed = leaders.flatMap { it.colors }.toSet()
         val whose = if (leaders.size == 1) "commander's" else "commanders'"
-        return (deck.entries.filter { !it.commander } + deck.sideboard).distinctBy(lines::cardOf).mapNotNull { line ->
-            val outside = COLORS.filterKeys { it in cards[line.name]?.colors.orEmpty() - allowed }.values.toList()
+        val others = (deck.entries.filter { !it.commander } + deck.sideboard).distinctBy(lines::cardOf)
+        val beyond = CommanderColors(leaders).outside(others.mapNotNull { cards[it.name] })
+        return others.mapNotNull { line ->
+            val outside = COLORS.filterKeys { it in beyond[cards[line.name]?.name].orEmpty() }.values.toList()
             if (outside.isEmpty()) return@mapNotNull null
             val said = listOf(outside.dropLast(1).joinToString(", "), outside.last()).filter { it.isNotEmpty() }
             val not = if (outside.size == 1) "which is not one of" else "which are not"
