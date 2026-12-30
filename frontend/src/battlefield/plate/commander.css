@@ -98,6 +98,15 @@
   align-self: stretch;
   column-gap: var(--space-6);
 }
+/* A partner's half is too narrow for a name and its count on one line; there is
+   room below for two, unless it dealt damage to both players. */
+.gs-command-two .gs-command-hit:nth-child(3):last-child {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.gs-command-two .gs-command-hit .gs-command-bar {
+  width: 100%;
+}
 .gs-command-who {
   overflow: hidden;
   text-overflow: ellipsis;
