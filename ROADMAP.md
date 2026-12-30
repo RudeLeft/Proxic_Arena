@@ -24,6 +24,7 @@ history under the Git tag `with-old-papers`.
 |---|---|
 | **Phase 15: the full audit, refactor and security review** (`PHASE_15_FULL_AUDIT_LOCKED.md`). It also takes the owner's play-through and the jump check by hand | **Locked and active** since 2026-12-26 (Decision 175) |
 | Phase 15, the scripts, GitHub checks and documents (`docs/features/0308-scripts-and-documents.md`, Decision 184) | Built (1.145.0 and 1.146.0); it closes with Phase 15 |
+| Installing Arena in a few clicks, and a README that says only how (`docs/features/0309-easy-install.md`, Decision 189) | Building; Phase 15 closes after it |
 | **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | After Phase 15 (Decision 174) |
 | Commander | Planned (owner, 2026-10-17; not scoped) |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |

@@ -120,7 +120,7 @@ reached", or "an unexpected error".
 
 **Flyway reports a checksum mismatch** — a migration that already ran
 has been edited. Never edit an applied migration; add a new one. In
-development, reset the volume (README, *Database reset*).
+development, reset the volume (`docs/development/DEVELOPER_SETUP.md`, *Database reset*).
 
 ## The frontend cannot reach the API
 
@@ -243,7 +243,7 @@ months ago against another checkout is otherwise indistinguishable
 from a current one, and would quietly become the production build.
 
 Rebuild the worker from a checkout at the pinned commit. Do **not**
-"fix" this by editing the pin — see the README's Forge update warning.
+"fix" this by editing the pin — see `docs/development/DEVELOPER_SETUP.md`'s Forge update warning.
 
 ## Missing Forge resources
 

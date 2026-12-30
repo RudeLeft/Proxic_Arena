@@ -1,6 +1,50 @@
 # Where code goes
 
-README's folder layout names the folders. These are the rules for putting something new in them.
+The folders are listed first, then the rules for putting something new in them. How to build and run it all:
+`DEVELOPER_SETUP.md` beside this file.
+
+```text
+AGENTS.md                  operating contract: read first
+ROADMAP.md                 what is next, what was left over, how work happens
+CHANGELOG.md               plain-English notes per release
+VERSION                    the release number; the server build reads it
+forge-pin.properties       the pinned Forge commit (no app version: a release leaves it alone)
+
+server/                    Kotlin/Ktor: HTTP, WS, sessions
+forge-worker/              Java/Maven: Forge, one JVM per match
+frontend/                  React + Vite; the board is DOM + SVG
+  e2e/                     Playwright, against a running stack
+protocol/                  the wire (README.md) and the shared fixtures: test decks, delta boards,
+                           recorded Lab games
+database/                  see its README; migrations are NOT here
+config/                    detekt configuration
+install/                   what a new server is installed from: README.md's Windows, Linux and Unraid files
+docs/
+  game/                    the rules and screens: Open Format, who sees what, the words, Deck Depot, the Hall
+  architecture/            how the app is built
+  development/             binding standards: screen, capitals, fonts; where new code goes; building and running it
+  build-and-test/          testing standard, preflight (PREFLIGHT.md), Mechanics Lab ledger and evidence
+  features/                the specs being worked on, and their template
+  decisions/               the owner's decisions and the canvas index
+  operations/              Unraid install, updating, rollback, backup and restore, Discord setup, the PostgreSQL 18 move, software index
+    troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION, DECK_DEPOT, LOBBY, MATCH_RUNTIME
+  register/                rules fidelity and discrepancies, card register, compliance matrix
+  assets/                  logo, icon, brand images
+forge_patches/             owner-approved Forge fixes; see its README
+scripts/lab/               Mechanics Lab scenarios (check-*.py) and what they share
+scripts/card-groups/       proof that each behaviour group works
+scripts/traces/            checks that read the Lab's recorded games
+scripts/records/           checks that the documents match the code
+scripts/engine/            tools for a new Forge version
+scripts/upkeep/            releases, version and Scryfall watches, Unraid setup
+scripts/decks/             test deck makers
+Test Deck/                 Mechanics Lab corpus (read-only input)
+spikes/                    Forge's list of questions, read by a script; home of the local Forge copy
+ci/tests/                  which test runs where, skip lists, decks, flake report
+ci/look/                   the checks of the owner's standards (AGENTS UI rules)
+ci/run/                    preflight, test-first, test stacks, release promotion
+ci/speed/                  the measuring kit and the daily speed run's judge
+```
 
 - Each page has its own folder in `frontend/src` (Deck Depot is `depot`, the Deck Builder `builder`, the Hall `hall`; a
   game is `battlefield` for the screen and `match` for the connection); pieces several pages share go in `ui`, and code without a screen in

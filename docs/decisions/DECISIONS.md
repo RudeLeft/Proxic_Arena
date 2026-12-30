@@ -8,7 +8,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 189; Canvas 106 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
+**Next free numbers:** Decision 190; Canvas 107 (`docs/decisions/CANVAS_INDEX.md`); spec 0310 (`ROADMAP.md`).
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -981,3 +981,18 @@ to 1.149.0; written down here on 2026-12-29, when a documentation check found it
 - **"Pick" becomes "Choose"** in the messages of the Deck Builder, printing, Deck Depot and the password rule: "No picture: choose one
   that has one", "Choose a printing for Mogg Fanatic first."
 - **A sentence names a button as the button does:** "Press Start Game again.", "Abandon Game ends it with no winner."
+
+## Decision 189 — The README is only how to install Arena, and installing takes almost no commands
+
+**Owner, 2026-12-29, in chat and by prompt** (Canvas 106, v2): "i want you to purge everything out of the github readme [...] I only
+want it to have instructions on how to install the docker on Windows, Linux and Unraid. I want you to make whatever changes needed to
+make that install as easy as possible, minimum to no command prompts. dont include the install of the cloud flare tunnel just make note
+that it will need to be installed and configured." Built under spec 0309.
+
+- **The page:** the text on Canvas 106 v2. What it said before and is still needed moved to `docs/development/DEVELOPER_SETUP.md` and
+  `CODE_MAP.md`.
+- **Windows (Q2, A):** a file to double-click, which also updates Arena.
+- **The first account (Q3, A):** made on a setup page with a code from the server's own log.
+- **Before the tunnel (Q4, A):** people at home can sign in over plain http. Once an administrator has entered an https web address in
+  Admin, sign-in works only there.
+- **Only a server started from the files in `install/`** has any of this. The owner's own server keeps its settings and works as before.

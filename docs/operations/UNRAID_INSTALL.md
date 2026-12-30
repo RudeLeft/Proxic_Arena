@@ -1,4 +1,7 @@
-# Installing Proxic Arena on Unraid
+# Installing Proxic Arena on Unraid by hand
+
+This is how the owner's own server was set up, with its secrets in a file and its address in the settings. **For a new
+server use `README.md`**, which needs no commands.
 
 Three commands, then the GUI. The project makes the directories, fixes their
 ownership and generates the secrets itself.
@@ -22,6 +25,7 @@ Unraid ships Docker but not the compose plugin.
 
 1. Unraid web UI → **Apps** (Community Applications).
 2. Search **Docker Compose Manager** (author: dcflachs) → **Install**.
+   Its replacement, **Compose Manager Plus**, does the same (December 2026).
 3. A **Compose** section appears at the bottom of the **Docker** tab.
 
 Check it took:

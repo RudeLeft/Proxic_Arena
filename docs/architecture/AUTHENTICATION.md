@@ -278,6 +278,8 @@ POST /api/auth/join/peek      open: is this invitation still live
 POST /api/auth/join           open: an invitation -> an account and a session
 POST /api/auth/reset/peek     open: is this reset link still live, and whose email
 POST /api/auth/reset          open: a reset link -> a new password and a session
+POST /api/setup               open, only on a new install: the setup code -> the first account and a session
+POST /api/setup/address-check open, only on such a server: its answer to the address check
 ```
 
 `/api/auth/me` answers an anonymous caller with 204 and nothing else, rather than 401: "nobody is signed in" is a normal answer to that question, the
@@ -323,6 +325,7 @@ enable  <email>
 set-password <email>
 set-email <email> <new email>
 revoke-sessions <email>
+forget-web-address
 ```
 
 Each command that needs a password prompts for it, twice; two that differ are refused as "The two passwords don't match." `--password-stdin` reads it
@@ -339,7 +342,28 @@ are kept as signing in keeps them (`AdminTool.firstLine`).
 - The **last active administrator cannot be disabled**. Locking everyone out of account management would otherwise require a database session to undo.
 - The tool returns a result value rather than calling `exitProcess`, so its behaviour is testable in-process.
 
-The first administrator is created this way; see Step 5 of `docs/operations/UNRAID_INSTALL.md`.
+- `forget-web-address` is for a new install whose saved address no longer works ("A new install", below).
+
+On a server set up by hand the first administrator is created this way (Step 5 of `docs/operations/UNRAID_INSTALL.md`).
+
+### A new install
+
+A server started from the files in `install/` (`README.md`) has `PROXIC_HOME_INSTALL=true`. No other server has any of this: without the setting the
+routes are not mounted, and the address and the cookies are what the settings say. The code is `server/.../setup` and `start/SetupWiring.kt`.
+
+- **Secrets.** `install/first-start.sh` runs once at each start, with no network, and makes what is missing: the database's password, the session
+  secret and the setup code. Each is in a folder that only the program needing it can read, and reaches it as a file (`POSTGRES_PASSWORD_FILE`,
+  `PROXIC_SESSION_SECRET_FILE`, `PROXIC_SETUP_CODE_FILE`), never as a setting `docker inspect` would show.
+- **The first account.** While there is no account, every page leads to `/setup`. `POST /api/setup` makes an administrator, given the code (12 random
+  letters and numbers, shown only in the setup container's log). Wrong codes count against the sign-in throttle. The account table is locked while it
+  is made, so two people pressing at once make one account. Then the code's file is deleted and the page is closed for good.
+- **At home, before a web address.** Sign-in works over plain http, with cookies that are not `Secure` (a browser would drop them), and links name the
+  address an administrator last used, never one a stranger's request named. Anybody on that network could read the traffic (owner's choice, Decision 189).
+- **The web address.** `PUT /api/admin/web-address` takes an https name. The server first asks that address a question over https that only it can
+  answer (`AddressCheck`), so a mistyped address, another server or a tunnel that changes the name is refused. Saving ends every sign-in, since each
+  had crossed the network unencrypted. From then on cookies are `Secure` and `__Host-`, requests from any other origin are refused, and pages opened
+  at the old address lead to the new one.
+- **If the address is lost** (the tunnel is gone), `arena-admin forget-web-address` and a restart let people sign in at home again.
 
 ---
 

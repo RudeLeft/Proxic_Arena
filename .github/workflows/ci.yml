@@ -521,6 +521,10 @@ jobs:
       - name: The image carries Alpine's newest fixes
         if: matrix.timings
         run: sh ci/run/check-os-fixes.sh "$IMAGE:$CANDIDATE_TAG"
+      # What people install Arena from (install/), with this image.
+      - name: A new install works
+        if: matrix.timings
+        run: sh ci/run/check-install.sh "$IMAGE:$CANDIDATE_TAG"
       - name: Mechanics Lab timings
         if: matrix.timings
         env:

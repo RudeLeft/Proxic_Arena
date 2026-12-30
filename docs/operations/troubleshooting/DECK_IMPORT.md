@@ -132,7 +132,7 @@ import a partial deck and does not substitute another card: a deck
 you cannot actually play is worse than a clear refusal.
 
 If the card is real and current, the pinned Forge commit may predate
-it. Updating Forge is not a routine bump — see the README's Forge
+it. Updating Forge is not a routine bump — see `docs/development/DEVELOPER_SETUP.md`'s Forge
 update warning.
 
 ### Printing mismatches

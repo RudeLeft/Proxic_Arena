@@ -241,7 +241,7 @@ Use the repository's conventions where possible. Split long subjects into focuse
 
 | Proposed home | Contents |
 |---|---|
-| `README.md` | Purpose, supported scope, quick start, reading order and links |
+| `README.md` | Purpose, supported scope, quick start, reading order and links (since Decision 189: only how to install Arena) |
 | `docs/game/` | Current rules, supported formats, screen behavior, visibility, reconnects and known limitations |
 | `docs/architecture/` | Component map, dependencies, boundaries, game state, engine integration, data flow, storage and lasting design decisions |
 | `docs/development/` | Folder ownership, coding conventions, approved visual standards and rules for future changes |

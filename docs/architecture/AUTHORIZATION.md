@@ -122,6 +122,7 @@ The Admin page also has:
   activity** with each attempt's address (`sign_in_event`);
 - its tile and tab counts, from one small read, `GET /api/admin/overview?since=<the viewer's midnight>` (`AdminOverview.kt`);
 - invitations, the email account, the Discord settings, the Belt reset and purge, the update hold;
+- a new install's web address (`PUT /api/admin/web-address`; `AUTHENTICATION.md`, "A new install");
 - the card list's state and Check Now (`GET /api/admin/card-list`, `POST /api/admin/card-list/check`);
 - the picture copy's state, Stop and Resume (`/api/admin/pictures`, `/stop`, `/resume`);
 - the finished and running games and each one's record to download (`GET /api/admin/matches`, `/matches/{matchId}/record`);

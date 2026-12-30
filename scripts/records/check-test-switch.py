@@ -91,7 +91,8 @@ if SELF_TEST:
     assert not dice_problems(dict(good, **{"x/Other.java": "// MyRandom.setRandom( in a comment"}))
     print(f"check-test-switch self-test passed: {len(bites)} planted faults caught")
     sys.exit(0)
-PRODUCTION = ("docker-compose.yml", "docker-compose.unraid.yml", "Dockerfile")
+PRODUCTION = ("docker-compose.yml", "docker-compose.unraid.yml", "Dockerfile",
+              "install/compose.yaml", "install/compose-unraid.yaml", "install/Install-Proxic-Arena.cmd", "install/first-start.sh")
 # Each switch: the test overrides that must name it, and how.
 # (the owner's choice) docker-compose.ci.yml is every test stack's file, GitHub's and
 # this PC's lettered stacks (ci/run/test-stack.sh); docker-compose.local.yml is the

@@ -1,5 +1,7 @@
 # Updating the server
 
+This is about the owner's server. How to update one installed from `README.md` is in `README.md`.
+
 **Two clicks. No terminal, no git, no build.**
 
 ```text
@@ -378,7 +380,8 @@ python3 -I scripts/upkeep/release.py 1.44.0 --publish   # creates the release
 It finds the "Version 1.44.0" commit on main and refuses unless a CI
 run on exactly that commit finished with the full suite green ("Promote
 to main" succeeded). Then it creates
-the GitHub release at that commit with the notes from `CHANGELOG.md`.
+the GitHub release at that commit with the notes from `CHANGELOG.md`, and
+attaches the install files (`install/`) `README.md` links to.
 Publishing it is what moves `:latest` (`release.yml`), and every running
 server holds new rooms and games for it within about 10 minutes. Pushes made
 since do not matter.

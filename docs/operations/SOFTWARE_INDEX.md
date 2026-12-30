@@ -49,7 +49,7 @@ the `Dockerfile`'s `runtime` stage.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| PostgreSQL (image) | `18.7-alpine` @ `8b91ad9fee48` | `docker-compose.yml`, `docker-compose.dev.yml` and `server/src/test/kotlin/net/barnflix/proxic/TestPostgres.kt`: `postgres` image | Yes (it holds the players' data) | Held on 18 (owner's choice: "the most recent version that is stable and supported"; 19.0 came out 2026-11-23 and has no bug-fix release yet). Lifts when PostgreSQL 19.1 is out; a major move is a runbook, `POSTGRES_18_UPGRADE.md`. |
+| PostgreSQL (image) | `18.7-alpine` @ `8b91ad9fee48` | `docker-compose.yml`, `docker-compose.dev.yml`, `install/compose.yaml`, `install/compose-unraid.yaml` and `server/src/test/kotlin/net/barnflix/proxic/TestPostgres.kt`: `postgres` image | Yes (it holds the players' data) | Held on 18 (owner's choice: "the most recent version that is stable and supported"; 19.0 came out 2026-11-23 and has no bug-fix release yet). Lifts when PostgreSQL 19.1 is out; a major move is a runbook, `POSTGRES_18_UPGRADE.md`. |
 | Alpine's packages in the database image (53) | as Docker built them on 2026-12-17, on Alpine 3.25.1 | comes with the image | Yes | Current with Docker's rebuild (moved 2026-12-25): OpenSSL 3.5.10-r0, libxml2 2.13.9-r5, zstd 1.6.0, BusyBox 1.38.0, apk-tools 3.0.12, libffi 3.8.3, which carry the fixes the build before lacked. We use the image as published (no `apk upgrade`). |
 | gosu (inside the database image) | 1.20, built with Go 1.24.6 | comes with the image | Yes | **Waiting** on Docker. It only switches the database to its own user at start. Go 1.24 is no longer supported by the Go team (1.26 and 1.27 are), so an image scanner will list Go library CVEs against it. Nothing we can change. |
 | Live Unraid database | 18.7 | the host's compose files | Yes | Current (moved 2026-12-02). |
@@ -218,7 +218,7 @@ Actions are pinned by exact tag, not by commit.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
+| Our app image | `latest` | `docker-compose.yml`, `install/compose.yaml`, `install/compose-unraid.yaml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
 | Folder-owner helper (`init-data`, Unraid only) | `3.25.1` @ `deacde40308b` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
 | Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/run/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
@@ -275,7 +275,7 @@ owner's call. Nothing here ships.
 **Every week, by itself:** `.github/workflows/version-watch.yml`
 (`scripts/upkeep/version-watch.py`, Mondays) does part of steps 1 and 5 below
 and opens one GitHub issue per new thing it finds: an image pinned by
-digest (the `Dockerfile`, every `docker-compose*.yml`) whose tag now
+digest (the `Dockerfile`, every `docker-compose*.yml`, `install/*.yaml`) whose tag now
 points at a new build; a newer tag of the same variant and major version
 for those images (Temurin 25.0.x, Node 24.x, PostgreSQL 18.x and the
 rest); and an `@playwright/test` newer than our pin and the last one

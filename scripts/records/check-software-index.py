@@ -17,7 +17,7 @@ What is read from the code (each value with the name of its setting):
                                 distributionSha256Sum
   frontend/package.json         dependencies, devDependencies, engines
   .nvmrc                        Node
-  Dockerfile, docker-compose*.yml, TestPostgres.kt
+  Dockerfile, docker-compose*.yml, install/*.yaml, TestPostgres.kt
                                 every image: its tag and its digest;
                                 the Dockerfile's pinned `apk add` packages
   forge-worker/pom.xml          every literal <version>, maven.compiler.release
@@ -108,6 +108,7 @@ def code_versions(root):
         add(found, ".nvmrc", nvmrc.lstrip("v"), ".nvmrc")
 
     image_files = ["Dockerfile"] + sorted(p.name for p in root.glob("docker-compose*.yml")) + \
+        sorted(f"install/{p.name}" for p in root.glob("install/*.yaml")) + \
         [str(p.relative_to(root)).replace("\\", "/") for p in root.glob("server/src/test/**/TestPostgres.kt")]
     for rel in image_files:
         for line in read(root, rel).splitlines():
@@ -118,7 +119,7 @@ def code_versions(root):
                 if m.group(2):
                     add(found, name, m.group(2), rel)
                 add(found, name, short(m.group(3)), rel)
-            if rel.startswith("docker-compose"):
+            if rel.startswith(("docker-compose", "install/")):
                 m = re.match(r"\s*image:\s*(?:\$\{\w+:-)?([^\s@}$]+):([\w.\-]+)\}?\s*$", line)
                 if m:  # tag only (ours: :latest); a ${VAR} with no default is skipped
                     add(found, m.group(1), m.group(2), rel)

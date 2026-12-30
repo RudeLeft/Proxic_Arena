@@ -209,7 +209,7 @@ internal fun Route.databaseRoutes(
         intercept(io.ktor.server.application.ApplicationCallPipeline.Plugins) {
             val path = call.routedPath().orEmpty()
             // /api/match-presets is in here too: everything but health,
-            // version and status needs a session, as the README says, even
+            // version and status needs a session (AUTHENTICATION.md), even
             // where nothing sensitive would leak -- a claim in a document
             // and the behaviour of the server must not disagree. A new
             // address that shares no prefix with anything here is open to

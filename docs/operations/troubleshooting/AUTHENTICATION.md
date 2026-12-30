@@ -46,7 +46,11 @@ browser reaches `/decks`.
 
 ## Cannot create the first administrator
 
-There is no self-registration, so the first account is made with
+**Installed from `README.md`:** every page leads to the setup page, which asks for the code in the log of the container with `setup` in its
+name. "That setup code isn't right." means it is not that code; after several wrong ones the page asks you to wait. If the log says "Proxic
+Arena is already set up." and nobody has an account, make one with `arena-admin`, as below.
+
+**Set up by hand:** there is no self-registration, so the first account is made with
 `arena-admin` inside the container.
 
 ```bash

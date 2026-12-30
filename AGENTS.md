@@ -77,6 +77,7 @@ you were asked to do, stop and say so.
 | `docs/build-and-test/TESTING.md` | The testing standard: rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
 | `docs/development/CAPITALS.md` | The capitals standard: what has its main words capitalized, what only its first (UI-022). |
 | `docs/development/CODE_MAP.md` | Where new code goes, the few traps in moving it, and the list to read before a change is finished (PHASE-005). |
+| `docs/development/DEVELOPER_SETUP.md` | Building, running and testing Arena from its source; the containers; changing a base image. `README.md` says only how to install it. |
 | `docs/development/FONTS.md` | The font standard: two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `DECISIONS_1_TO_129.md` beside it, which is closed and not edited) and every canvas, Canvas 1 on. |

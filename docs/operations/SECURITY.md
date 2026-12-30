@@ -34,7 +34,8 @@ same: keep it as you keep the server (`BACKUP_AND_RESTORE.md`).
 
 Passwords have no key: each hash has its own random salt, and its cost can be raised later (a password is hashed again at the next sign-in).
 
-The secrets stand in `.env` on the server's disk. Nobody but the administrator of the machine should be able to read it (`UNRAID_INSTALL.md` has the
+On a server started from `install/` the first two are made by the install itself and kept in files only the program that needs each can read
+(`AUTHENTICATION.md`, "A new install"). Otherwise the secrets stand in `.env` on the server's disk. Nobody but the administrator of the machine should be able to read it (`UNRAID_INSTALL.md` has the
 check). The programs the server starts (the rules engine, the picture tools) are not given them.
 
 **Accepted risk (owner's choice, December 2026):** the link between the server and the database is not encrypted, and the secrets are in a file and not a

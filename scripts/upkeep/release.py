@@ -9,6 +9,9 @@ to main" ("Promote to latest" on older commits) succeeded, which only happens wh
 every job passed and the image was tested (a documentation-only run skips it). Then it tags that
 commit, whatever has been pushed since, with the notes from CHANGELOG.md.
 
+The files people install Arena from (install/) are attached, as they are in
+that commit: README.md's links lead to the newest release's.
+
 Only publishing the release is what moves the
 image Unraid pulls. .github/workflows/release.yml, on the release, retags
 that commit's tested image (:<sha>) as :latest and :<version>; every green
@@ -36,6 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 # ci.yml's last job, which succeeds only when every job passed and the image
 # was tested. The second is its name on older commits, when it moved :latest.
 PROMOTE_JOBS = ("Promote to main", "Promote to latest")
+
+INSTALL_FILES = ("compose.yaml", "compose-unraid.yaml", "Install-Proxic-Arena.cmd")
 
 
 def run(*args, tries=3):
@@ -85,6 +90,19 @@ def notes(version):
     return m.group(1).strip() + "\n"
 
 
+def install_files(sha):
+    """install/'s files as they are in [sha], in a folder of their own: a release's file is named as its file is."""
+    folder = Path(tempfile.mkdtemp())
+    for name in INSTALL_FILES:
+        done = subprocess.run(["git", "show", f"{sha}:install/{name}"], capture_output=True, cwd=ROOT)
+        if done.returncode != 0:
+            refuse(f"install/{name} is not in {sha[:12]}")
+        text = done.stdout.replace(b"\r\n", b"\n")
+        # Windows reads a .cmd wrong without its own line ends, which git leaves out.
+        (folder / name).write_bytes(text.replace(b"\n", b"\r\n") if name.endswith(".cmd") else text)
+    return [str(folder / name) for name in INSTALL_FILES]
+
+
 def main():
     args = sys.argv[1:]
     if not args or not re.fullmatch(r"\d+\.\d+\.\d+", args[0]):
@@ -97,14 +115,15 @@ def main():
     sha = version_commit(version)
     ci = green_full_run(sha)
     body = notes(version)
+    files = install_files(sha)
     print(f"{tag}: commit {sha[:12]}, CI run {ci} green with the full suite")
-    print(f"notes: {len(body.splitlines())} lines from CHANGELOG.md")
+    print(f"notes: {len(body.splitlines())} lines from CHANGELOG.md; attached: {', '.join(INSTALL_FILES)}")
     if not publish:
         print("dry run: add --publish to create the release")
         return
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
         f.write(body)
-    run("gh", "release", "create", tag, "--target", sha, "--title", f"Proxic Arena {version}", "--notes-file", f.name)
+    run("gh", "release", "create", tag, *files, "--target", sha, "--title", f"Proxic Arena {version}", "--notes-file", f.name)
     print(f"released {tag} at {sha[:12]}")
 
 
