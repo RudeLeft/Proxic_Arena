@@ -65,7 +65,7 @@ sealed interface LinkStart {
 class DiscordLinking(
     private val links: DiscordLinks,
     /** The address Discord sends the player back to (Admin's box shows it for the Developer Portal). */
-    val redirectUrl: String,
+    val redirectUrl: () -> String,
     private val client: HttpClient = DiscordRest.defaultClient(),
     private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -113,7 +113,7 @@ class DiscordLinking(
                 "client_id" to id,
                 "scope" to "identify",
                 "state" to state,
-                "redirect_uri" to redirectUrl,
+                "redirect_uri" to redirectUrl(),
             ).joinToString("&") { (k, v) -> "$k=${enc(v)}" }
         return LinkStart.Go("${config.authorizeUrl}?$query")
     }
@@ -153,7 +153,7 @@ class DiscordLinking(
                 mapOf(
                     "grant_type" to "authorization_code",
                     "code" to code,
-                    "redirect_uri" to redirectUrl,
+                    "redirect_uri" to redirectUrl(),
                     "client_id" to clientId,
                     "client_secret" to secret,
                 ),

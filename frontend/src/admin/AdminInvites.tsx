@@ -8,6 +8,7 @@
 // person is in Accounts now); only Waiting and Expired are shown. The
 // database keeps every invitation.
 
+import { copyText } from "../base/copyText";
 import { gameDay, gameTime } from "../base/dates";
 import { shortTime } from "../base/words";
 import {
@@ -331,10 +332,7 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
   const field = useRef<HTMLInputElement | null>(null);
   const copyButton = useRef<HTMLButtonElement | null>(null);
   const copy = () => {
-    navigator.clipboard.writeText(sent.link).then(
-      () => setCopied(true),
-      () => field.current?.select(),
-    );
+    void copyText(sent.link).then((ok) => (ok ? setCopied(true) : field.current?.select()));
   };
   return (
     <InPlace

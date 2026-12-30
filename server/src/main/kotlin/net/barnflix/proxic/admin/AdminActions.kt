@@ -58,6 +58,9 @@ enum class AdminAction {
     DISCORD_SETTINGS_SAVED,
     DISCORD_TURNED_OFF,
 
+    // A new install's web address (the Web Address box).
+    WEB_ADDRESS_SAVED,
+
     // An administrator deleted somebody else's chat line. Never its words.
     CHAT_MESSAGE_DELETED,
 }

@@ -55,6 +55,14 @@ data class ServerConfig(
      * HTTPS and would otherwise drop every cookie.
      */
     val secureCookies: Boolean = true,
+    /**
+     * PROXIC_HOME_INSTALL, set only by the files in install/: a new server
+     * with no web address yet and a setup page for its first account
+     * ([address] and SetupRoutes). Anywhere else the two settings above hold.
+     */
+    val homeInstall: Boolean = false,
+    /** PROXIC_SETUP_CODE_FILE: the code the setup page asks for; install/'s setup container writes it. */
+    val setupCodeFile: String? = null,
     private val sessionSecretValue: String? = null,
     private val databasePasswordValue: String? = null,
     val databaseUserValue: String? = null,
@@ -166,6 +174,11 @@ data class ServerConfig(
     /** PROXIC_PICTURE_FLOOR_GB: the copy stops itself below this much free space (the owner's choice). */
     val pictureFloorGb: Long = net.barnflix.proxic.cards.PictureCopy.FLOOR_GB,
 ) {
+    /** The address this server goes by: its settings', or what an administrator saved. */
+    val address =
+        net.barnflix.proxic.setup
+            .WebAddress(publicOrigin, secureCookies, homeInstall)
+
     /** Where match game records live. */
     fun gameRecords(): GameRecords = GameRecords(dataRoot, java.time.Duration.ofDays(matchRecordDays))
 
@@ -209,7 +222,7 @@ data class ServerConfig(
         "ServerConfig(host=$host, port=$port, appEnv=$appEnv, " +
             "databaseUrl=${redactUrl(databaseUrl)}, " +
             "forgeWorkerJar=$forgeWorkerJar, dataRoot=$dataRoot, " +
-            "staticRoot=$staticRoot, testDeals=$testDeals, testMailDir=$testMailDir, " +
+            "staticRoot=$staticRoot, homeInstall=$homeInstall, testDeals=$testDeals, testMailDir=$testMailDir, " +
             "matchDeltas=$matchDeltas, spectatorDeltas=$spectatorDeltas, testDeltaCheck=$testDeltaCheck, " +
             "spectatorCatchup=$spectatorCatchup, " +
             "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, discord=$discord, " +
@@ -221,6 +234,21 @@ data class ServerConfig(
 
     companion object {
         private val PLACEHOLDERS = setOf("changeme", "replace-me", "example", "secret")
+
+        /** [name]'s value, or what the file [name]_FILE names holds (install/ keeps its secrets in files). */
+        private fun secret(
+            getenv: (String) -> String?,
+            name: String,
+        ): String? =
+            getenv(name)
+                ?: getenv("${name}_FILE")?.let { path ->
+                    runCatching {
+                        java.io
+                            .File(path)
+                            .readText()
+                            .trim()
+                    }.getOrNull()
+                }
 
         fun fromEnvironment(getenv: (String) -> String? = System::getenv): ServerConfig =
             ServerConfig(
@@ -239,8 +267,10 @@ data class ServerConfig(
                 publicOrigin = getenv("PUBLIC_BASE_URL") ?: "https://proxic.barnflix.net",
                 secureCookies =
                     getenv("PROXIC_SECURE_COOKIES")?.toBooleanStrictOrNull() ?: true,
-                sessionSecretValue = getenv("PROXIC_SESSION_SECRET"),
-                databasePasswordValue = getenv("POSTGRES_PASSWORD"),
+                homeInstall = getenv("PROXIC_HOME_INSTALL")?.toBooleanStrictOrNull() ?: false,
+                setupCodeFile = getenv("PROXIC_SETUP_CODE_FILE")?.takeIf { it.isNotBlank() },
+                sessionSecretValue = secret(getenv, "PROXIC_SESSION_SECRET"),
+                databasePasswordValue = secret(getenv, "POSTGRES_PASSWORD"),
                 databaseUserValue = getenv("POSTGRES_USER"),
                 testDeals = getenv("PROXIC_TEST_DEALS")?.toBooleanStrictOrNull() ?: false,
                 testMailDir = getenv("PROXIC_TEST_MAIL_DIR")?.takeIf { it.isNotBlank() },

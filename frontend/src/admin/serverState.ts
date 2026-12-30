@@ -3,6 +3,12 @@
 import { counted } from "../base/words";
 import type { DiscordStatus } from "./discordSettings";
 
+/** The Web Address box: the address links name now, and whether it is a saved https one. */
+export interface WebAddress {
+  origin: string;
+  saved: boolean;
+}
+
 export interface ServerState {
   version: string;
   database: string;
@@ -11,6 +17,8 @@ export interface ServerState {
   uptimeSeconds: number;
   /** The Discord line; absent from an older server. */
   discord?: DiscordStatus;
+  /** Only a server started from install/ has the box. */
+  webAddress?: WebAddress | null;
 }
 
 /** "up 3 days", "up 5 hours", "up 12 min": the title row's health line. */

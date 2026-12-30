@@ -75,6 +75,7 @@ fun Route.adminRoutes(admin: AdminServices) {
         adminEmailRoutes(admin)
         // The Discord box.
         adminDiscordRoutes(admin)
+        adminWebAddressRoutes(admin)
         // The Reports tab.
         adminReportRoutes(admin)
         // The Belt and records tab.

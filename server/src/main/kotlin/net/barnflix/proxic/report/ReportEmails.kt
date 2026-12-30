@@ -62,7 +62,7 @@ class ReportMail(
     private val addresses: () -> List<String>,
     private val mailer: Mailer,
     /** The Arena's public address, for the link to the report. */
-    private val origin: String,
+    private val origin: () -> String,
     private val clock: () -> Instant = Instant::now,
     private val later: Later = Later.background(),
 ) {
@@ -102,7 +102,7 @@ class ReportMail(
         }
         sentThisHour++
         val picture = found.picture?.takeIf { it.isFile && it.length() in 1..MAX_PICTURE }
-        val email = ReportEmail.of(found.report, picture?.readBytes(), picture?.name, origin)
+        val email = ReportEmail.of(found.report, picture?.readBytes(), picture?.name, origin())
         deliver(to, email, "report #$number")
     }
 
@@ -116,7 +116,7 @@ class ReportMail(
         heldThisHour = 0
         if (more == 0) return
         val to = recipients("the hour's summary") ?: return
-        deliver(to, ReportEmail.more(more, origin), "the summary of $more more")
+        deliver(to, ReportEmail.more(more, origin()), "the summary of $more more")
     }
 
     /** Who to email, or null (and why, in the log) when nothing is to be sent. */

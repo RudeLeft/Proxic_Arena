@@ -141,7 +141,7 @@ class ReportMailTest {
                         val one = Sent(to, subject, text, html, images)
                         mailer(one).also { if (it == Delivery.Sent) sent += one }
                     },
-                origin = "https://arena.example.net/",
+                origin = { "https://arena.example.net/" },
                 clock = { now },
                 later = later,
             )

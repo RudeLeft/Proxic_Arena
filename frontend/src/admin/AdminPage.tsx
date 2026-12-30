@@ -38,6 +38,7 @@ import { CardsPanel, PicturesPanel } from "./AdminCards";
 import { alertWords, usePictureAlert } from "./pictureCopy";
 import { useCardListAlert } from "./cardList";
 import { DiscordPanel } from "./AdminDiscord";
+import { WebAddressPanel } from "./AdminWebAddress";
 import { EmailPanel } from "./AdminEmail";
 import { BeltRecordsPanel } from "./AdminRecords";
 import { UpdateWaitingPanel } from "./AdminUpdate";
@@ -431,6 +432,7 @@ export default function AdminPage() {
                     keepDays={overview?.keepDays ?? null}
                     live={lobby.connection}
                   />
+                  {server?.webAddress && <WebAddressPanel address={server.webAddress} />}
                   {/* The Discord box; its badge is the Discord line. */}
                   <DiscordPanel />
                 </div>

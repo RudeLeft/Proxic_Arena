@@ -52,7 +52,7 @@ class LoggedReasonsTest {
             UUID.randomUUID(),
         )
 
-    private fun linking() = DiscordLinking(DiscordLinks(PGSimpleDataSource()), "http://127.0.0.1/back")
+    private fun linking() = DiscordLinking(DiscordLinks(PGSimpleDataSource()), { "http://127.0.0.1/back" })
 
     private fun config(apiBase: String) =
         DiscordConfig(
@@ -87,7 +87,7 @@ class LoggedReasonsTest {
                     serverNames = arrayOf("127.0.0.1")
                     portNumbers = intArrayOf(1)
                 }
-            val linking = DiscordLinking(DiscordLinks(away), "http://127.0.0.1/back")
+            val linking = DiscordLinking(DiscordLinks(away), { "http://127.0.0.1/back" })
             val go = assertIs<LinkStart.Go>(linking.start(who, config("${discord.base}/api/v10")))
             discord.codes["code"] = StandInDiscord.OAuthUser("300000000000000001", "pat_plays")
             val state = go.url.substringAfter("state=").substringBefore('&')

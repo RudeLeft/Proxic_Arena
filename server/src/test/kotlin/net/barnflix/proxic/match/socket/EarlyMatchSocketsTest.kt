@@ -185,7 +185,7 @@ class EarlyMatchSocketsTest {
         val server =
             embeddedServer(Netty, port = 0, host = "127.0.0.1") {
                 install(WebSockets)
-                useCookies(secure = false)
+                useCookies { false }
                 routing { matchSocket(sessions, MatchStore(source()), runtime, hub, config, rooms, 1.seconds) }
             }.start(wait = false)
         try {

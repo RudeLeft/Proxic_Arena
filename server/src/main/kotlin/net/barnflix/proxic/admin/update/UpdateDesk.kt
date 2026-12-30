@@ -40,7 +40,7 @@ class UpdateDesk(
     /** Whether the release check runs at all (for the Admin page). */
     val releaseCheck: Boolean = false,
     /** The server's own address, at the foot of the email. */
-    private val publicOrigin: String = "",
+    private val publicOrigin: () -> String = { "" },
 ) {
     private val log = LoggerFactory.getLogger(UpdateDesk::class.java)
 
@@ -92,7 +92,7 @@ class UpdateDesk(
         if (!hold.on || hold.cancelled || version in told) return false
         if (!safe() || !mailReady()) return false
         val addresses = adminAddresses()
-        val email = AccountEmails.updateReady(version, publicOrigin)
+        val email = AccountEmails.updateReady(version, publicOrigin())
         var sent = 0
         for (address in addresses) {
             val delivery = mailer.send(address, email.subject, email.text, email.html, email.images)

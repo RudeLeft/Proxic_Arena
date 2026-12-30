@@ -47,7 +47,7 @@ class ResetDesk(
     private val mailer: Mailer,
     /** Whether an email account is set up now. */
     private val emailReady: () -> Boolean,
-    private val publicOrigin: String,
+    private val publicOrigin: () -> String,
     private val clock: () -> Instant = Instant::now,
     /** The owner's choice: a player's own email change, confirmed from the new address. */
     val changes: EmailChanges = EmailChanges(resets.dataSource, resets.clock),
@@ -56,10 +56,10 @@ class ResetDesk(
     private val emailAsks = PlayerLimit(burst = 10, refillEvery = Duration.ofMinutes(5), clock = clock)
 
     /** The code goes after "#": a browser never sends it to the server or to Cloudflare's logs. */
-    fun linkFor(token: String): String = "${publicOrigin.trimEnd('/')}/reset#$token"
+    fun linkFor(token: String): String = "${publicOrigin().trimEnd('/')}/reset#$token"
 
     /** The confirmation link, the same way. */
-    fun confirmLinkFor(token: String): String = "${publicOrigin.trimEnd('/')}/confirm-email#$token"
+    fun confirmLinkFor(token: String): String = "${publicOrigin().trimEnd('/')}/confirm-email#$token"
 
     /** "Send password reset" on the Admin page. Blocking: call it off the request thread. */
     fun send(
@@ -93,7 +93,7 @@ class ResetDesk(
         val (token, expiresAt) =
             resets.create(userId, by, email)
                 ?: return ResetSend.Refused("EMAIL_CHANGED", "Their email address has just changed. Try again.")
-        val message = AccountEmails.passwordReset(linkFor(token), expiresAt, publicOrigin)
+        val message = AccountEmails.passwordReset(linkFor(token), expiresAt, publicOrigin())
         val delivery = mailer.send(email, message.subject, message.text, message.html, message.images)
         // A link nobody received is no use to anyone, and must not count against the limit.
         if (delivery != Delivery.Sent) resets.discard(token)
@@ -115,7 +115,7 @@ class ResetDesk(
     /** After every password change. Best effort: a notice that fails is logged, not shown. */
     fun passwordChanged(user: User) {
         val to = addresses.of(user.userId) ?: return
-        notify(to, AccountEmails.passwordChanged(clock(), publicOrigin))
+        notify(to, AccountEmails.passwordChanged(clock(), publicOrigin()))
     }
 
     /** To the address that was replaced: it says what it became. */
@@ -124,7 +124,7 @@ class ResetDesk(
         newEmail: String,
     ) {
         if (NoEmailYet.isOne(oldEmail)) return
-        notify(oldEmail, AccountEmails.emailChanged(newEmail, clock(), publicOrigin))
+        notify(oldEmail, AccountEmails.emailChanged(newEmail, clock(), publicOrigin()))
     }
 
     /**
@@ -163,7 +163,7 @@ class ResetDesk(
         val token =
             changes.create(user.userId, newEmail, session)
                 ?: return EmailChangeSend.Refused("NOT_SENT", "That didn't go through. Try again in a minute.")
-        val message = AccountEmails.confirmEmail(newEmail, confirmLinkFor(token), publicOrigin)
+        val message = AccountEmails.confirmEmail(newEmail, confirmLinkFor(token), publicOrigin())
         val delivery = mailer.send(newEmail, message.subject, message.text, message.html, message.images)
         if (delivery != Delivery.Sent) changes.discard(token)
         return when (delivery) {

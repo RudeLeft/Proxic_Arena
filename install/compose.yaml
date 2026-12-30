@@ -1,0 +1,113 @@
+# Proxic Arena, ready to run: nothing in this file needs changing.
+#
+# Windows and Linux. On Unraid use compose-unraid.yaml beside it.
+#
+# The first start makes its own passwords and a setup code. The code is in
+# the log of the "setup" container; the setup page asks for it once, to make
+# the first account. Then only the people you invite can sign in.
+
+name: proxic-arena
+
+services:
+  # Runs for a second at each start: makes the passwords and the setup code
+  # if there are none yet, says the code in its log, and stops.
+  setup:
+    image: ghcr.io/rudeleft/proxic_arena:latest
+    pull_policy: always
+    user: root
+    entrypoint: ["/bin/sh", "/app/install/first-start.sh"]
+    healthcheck:
+      disable: true
+    restart: "no"
+    network_mode: none
+    volumes:
+      - app-data:/data
+      - arena-secrets:/secrets/arena
+      - postgres-secrets:/secrets/postgres
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: proxic_arena
+      POSTGRES_USER: proxic_arena
+      POSTGRES_PASSWORD_FILE: /secrets/postgres/database-password
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - postgres-secrets:/secrets/postgres:ro
+    # No ports: only Arena can reach the database.
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proxic_arena -d proxic_arena"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  arena-server:
+    image: ghcr.io/rudeleft/proxic_arena:latest
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8765:8080" # 8765 is the port you open in the browser
+    environment:
+      PROXIC_HOME_INSTALL: "true"
+      PROXIC_SETUP_CODE_FILE: /secrets/arena/setup-code
+      PROXIC_SESSION_SECRET_FILE: /secrets/arena/session-secret
+      PROXIC_DATABASE_URL: jdbc:postgresql://postgres:5432/proxic_arena
+      POSTGRES_USER: proxic_arena
+      POSTGRES_PASSWORD_FILE: /secrets/arena/database-password
+    volumes:
+      - app-data:/data
+      - arena-secrets:/secrets/arena
+    networks:
+      - internal
+      - edge
+    # An update waits up to 2 hours for games being played to end.
+    stop_grace_period: 2h5m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  app-data:
+  arena-secrets:
+  postgres-data:
+  postgres-secrets:
+
+networks:
+  # The database is only here, with no way out.
+  internal:
+    internal: true
+  # Arena's way out: card pictures, email, Discord and new versions.
+  edge:

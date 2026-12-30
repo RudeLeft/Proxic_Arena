@@ -9,10 +9,10 @@ import io.ktor.util.AttributeKey
 const val SESSION_COOKIE = "proxicarena_session"
 const val CSRF_COOKIE = "proxicarena_csrf"
 
-private val SECURE_COOKIES = AttributeKey<Boolean>("proxic.secure-cookies")
+private val SECURE_COOKIES = AttributeKey<() -> Boolean>("proxic.secure-cookies")
 
-/** Called once, at startup: whether this server's cookies are Secure. */
-internal fun Application.useCookies(secure: Boolean) = attributes.put(SECURE_COOKIES, secure)
+/** Called once, at startup: whether this server's cookies are Secure, asked each time (WebAddress). */
+internal fun Application.useCookies(secure: () -> Boolean) = attributes.put(SECURE_COOKIES, secure)
 
 /**
  * The name a browser holds the cookie under. `__Host-` is the browser's own
@@ -27,4 +27,4 @@ internal fun cookieName(
 
 /** The cookie's value. A secure server reads only the `__Host-` name, never the plain one. */
 internal fun ApplicationCall.authCookie(name: String): String? =
-    request.cookies[cookieName(name, application.attributes.getOrNull(SECURE_COOKIES) ?: true)]
+    request.cookies[cookieName(name, application.attributes.getOrNull(SECURE_COOKIES)?.invoke() ?: true)]

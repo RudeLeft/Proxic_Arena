@@ -12,6 +12,7 @@ let page: string | null = null;
 /** Each page's name, as its header link or its title says it. */
 const PAGES: Record<string, string> = {
   "/login": "Sign In",
+  "/setup": "Set Up",
   "/join": "Create Your Account",
   "/reset": "Choose a New Password",
   "/confirm-email": "Confirm Your Email",

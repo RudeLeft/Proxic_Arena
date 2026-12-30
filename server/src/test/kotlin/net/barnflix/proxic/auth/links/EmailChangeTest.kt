@@ -112,7 +112,7 @@ class EmailChangeTest {
                     EmailAddresses(source),
                     mailer,
                     { true },
-                    "https://arena.example.org",
+                    { "https://arena.example.org" },
                     clock = { now },
                 )
             block(desk, accounts, desk.addresses)

@@ -125,6 +125,7 @@ class AdminTool(
             "set-password" -> setPassword(args.drop(1))
             "set-email" -> setEmail(args.drop(1))
             "revoke-sessions" -> revokeSessions(args.drop(1))
+            "forget-web-address" -> dataSource.forgetWebAddress()
             else -> AdminResult.failure(USAGE)
         }
     }
@@ -371,6 +372,7 @@ class AdminTool(
               set-password <email>
               set-email <email> <new email>
               revoke-sessions <email>
+              forget-web-address
 
             Passwords are typed when asked for, and are never
             accepted as arguments.
@@ -379,6 +381,21 @@ class AdminTool(
             from a pipe. An argument is visible in `ps` and in shell
             history; a pipe is not.
             """.trimIndent()
+    }
+}
+
+/** The way back when a new install's saved address no longer works: sign-in on the home network again. */
+private fun DataSource.forgetWebAddress(): AdminResult {
+    val gone =
+        connection.use { connection ->
+            connection
+                .prepareStatement("UPDATE web_address SET origin = NULL WHERE origin IS NOT NULL")
+                .use { it.executeUpdate() }
+        }
+    return if (gone == 0) {
+        AdminResult.ok("No web address is saved in Arena.")
+    } else {
+        AdminResult.ok("The web address is forgotten. Restart Arena, then sign in on the home network.")
     }
 }
 
@@ -431,6 +448,7 @@ fun main(args: Array<String>) {
         exitProcess(78)
     }
     database.use {
+        config.address.load(it.dataSource())
         val sessions = Sessions(it.dataSource())
         val accounts = Accounts(it.dataSource(), sessions)
         // The same email account the server sends with; without one (or

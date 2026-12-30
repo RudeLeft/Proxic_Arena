@@ -94,7 +94,7 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnvironment()) {
     // PROXIC_TEST_TIMING=true (the local override only).
     MatchTiming
         .enable(config.testTiming)
-    useCookies(config.secureCookies)
+    useCookies { config.address.secure }
     val dependencies = installPluginsAndDependencies(config)
     installRoutes(config, dependencies)
 }

@@ -164,6 +164,9 @@ COPY --from=frontend /src/dist/ /app/frontend/dist/
 COPY --from=worker /build/forge-worker/target/forge-worker-0.1.0.jar /app/forge/forge-worker.jar
 COPY --from=worker /forge/forge-gui/res/ /app/forge/res/
 
+# What install/'s "setup" container runs, from this same image.
+COPY install/first-start.sh /app/install/first-start.sh
+
 # Owned by root, readable by proxic: the application cannot rewrite
 # its own binaries.
 RUN mkdir -p /data && chown proxic:proxic /data

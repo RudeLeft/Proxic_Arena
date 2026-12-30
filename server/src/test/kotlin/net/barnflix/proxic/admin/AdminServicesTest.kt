@@ -117,7 +117,7 @@ class AdminServicesTest {
         val answers = createApplicationPlugin("Answers") { onCallRespond { _, _ -> order += "answered" } }
         testApplication {
             application {
-                useCookies(secure = false)
+                useCookies { false }
                 install(ContentNegotiation) { json() }
                 install(answers)
                 routing { adminRoutes(services) }

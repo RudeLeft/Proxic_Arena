@@ -92,8 +92,10 @@ private val OPEN_POSTS =
     )
 
 /** "Who am I" (which tells a stranger nothing), and the [OPEN_POSTS]. */
-private fun ApplicationCall.isOpenAccountRoute(path: String): Boolean =
-    path == "/api/auth/me" || (path in OPEN_POSTS && request.httpMethod == HttpMethod.Post)
+private fun ApplicationCall.isOpenAccountRoute(
+    path: String,
+    posts: Set<String>,
+): Boolean = path == "/api/auth/me" || (path in posts && request.httpMethod == HttpMethod.Post)
 
 /**
  * This machine's own addresses, as a socket writes them: IPv4, and IPv6
@@ -123,7 +125,10 @@ val SIGNED_IN: AttributeKey<Principal> = AttributeKey("proxic.signed-in")
 fun Application.installSignedInGate(
     sessions: Sessions,
     staticRoot: File,
+    /** More POSTs a stranger may make here: a new install's setup page. */
+    alsoOpen: Set<String> = emptySet(),
 ) {
+    val openPosts = OPEN_POSTS + alsoOpen
     val publicFiles = signInFiles(staticRoot)
     if (publicFiles == null) {
         log.warnCoded(
@@ -157,7 +162,7 @@ fun Application.installSignedInGate(
                 }
             }
 
-            call.isOpenAccountRoute(path) -> {
+            call.isOpenAccountRoute(path, openPosts) -> {
                 Unit
             }
 

@@ -17,6 +17,7 @@ import java.util.UUID
 internal suspend fun ApplicationCall.asAdmin(admin: AdminServices): Principal? {
     val principal = requireAdmin(admin.sessions) ?: return null
     if (!csrfOk(admin.config)) return null
+    admin.config.address.usedAt(this)
     return principal
 }
 

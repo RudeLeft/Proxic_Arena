@@ -1,5 +1,6 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.admin.view
 import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.match.records.MatchStore
@@ -92,6 +93,7 @@ internal fun adminServices(
                         .getRuntimeMXBean()
                         .uptime / 1000,
                 // Connected / not set up / the last error.
+                webAddress = config.address.view(),
                 discord =
                     parts.discord?.status()
                         ?: net.barnflix.proxic.discord

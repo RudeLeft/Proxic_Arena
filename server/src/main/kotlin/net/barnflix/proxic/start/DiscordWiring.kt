@@ -37,7 +37,7 @@ internal fun Route.startDiscord(
 ): DiscordSwitch {
     // Linked Discord accounts, and the Link Discord round trip.
     val links = DiscordLinks(database.dataSource())
-    val linking = DiscordLinking(links, config.publicOrigin.trimEnd('/') + LINK_BACK_PATH)
+    val linking = DiscordLinking(links, { config.address.origin.trimEnd('/') + LINK_BACK_PATH })
     val switch =
         DiscordSwitch(
             DiscordSettings(database.dataSource(), config.sessionSecret(), config.discord),

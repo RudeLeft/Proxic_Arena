@@ -41,6 +41,8 @@ data class ServerStateView(
     val discord: net.barnflix.proxic.discord.DiscordStatusView =
         net.barnflix.proxic.discord
             .DiscordStatusView("NOT_SET_UP"),
+    /** The Web Address box; null (no box) when the address is in the settings. */
+    val webAddress: WebAddressView? = null,
 )
 
 /** What a force close came to. */

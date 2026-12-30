@@ -12,6 +12,8 @@ import { LoginPage } from "../account/LoginPage";
 // Loaded with Sign in: a stranger with an invitation link must
 // be able to open it, and the build serves strangers only Sign in's files.
 import { JoinPage } from "../account/JoinPage";
+// And for whoever makes a new install's first account.
+import { SetupPage } from "../account/SetupPage";
 // The same, for a password reset link.
 import { ResetPage } from "../account/ResetPage";
 import { ConfirmEmailPage } from "../account/ConfirmEmailPage";
@@ -64,6 +66,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/setup" element={<SetupPage />} />
       <Route path="/join" element={<JoinPage />} />
       <Route path="/reset" element={<ResetPage />} />
       {/* The link that confirms a player's new email. */}

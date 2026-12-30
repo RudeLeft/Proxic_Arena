@@ -26,7 +26,7 @@ class DiscordSwitch(
     /** One player's pages are told where they are in voice (theirs alone). */
     private val tellYou: (UUID, VoiceYou) -> Unit = { _, _ -> },
     /** The address Discord sends a linking player back to (the Admin box shows it). */
-    private val redirectUrl: String = "",
+    private val redirectUrl: () -> String = { "" },
 ) {
     /** The running Discord; null when not set up or turned off. */
     @Volatile
@@ -50,7 +50,7 @@ class DiscordSwitch(
     /** The Discord line. */
     fun status(): DiscordStatusView = current?.status() ?: DiscordStatusView("NOT_SET_UP")
 
-    fun settingsView(): DiscordSettingsView = settings.view(status()).copy(redirectUrl = redirectUrl)
+    fun settingsView(): DiscordSettingsView = settings.view(status()).copy(redirectUrl = redirectUrl())
 
     /** Link Discord and the moves, through whichever Discord runs now. */
     val players = DiscordPlayers(this)

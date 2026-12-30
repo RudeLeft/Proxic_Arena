@@ -327,7 +327,7 @@ internal fun ApplicationCall.issueSession(
 
 /** The plain names a secure server used before `__Host-`: nothing reads them, so they are taken away. */
 private fun ApplicationCall.dropOldCookies(config: ServerConfig) {
-    if (!config.secureCookies) return
+    if (!config.address.secure) return
     for (name in listOf(SESSION_COOKIE, CSRF_COOKIE)) {
         response.cookies.append(name = name, value = "", maxAge = 0L, path = "/", secure = true)
     }
@@ -337,11 +337,11 @@ internal fun ApplicationCall.clearSession(config: ServerConfig) {
     dropOldCookies(config)
     for (name in listOf(SESSION_COOKIE, CSRF_COOKIE)) {
         response.cookies.append(
-            name = cookieName(name, config.secureCookies),
+            name = cookieName(name, config.address.secure),
             value = "",
             maxAge = 0L,
             path = "/",
-            secure = config.secureCookies,
+            secure = config.address.secure,
             httpOnly = name == SESSION_COOKIE,
         )
     }
@@ -354,7 +354,7 @@ private fun ApplicationCall.setSessionCookie(
     httpOnly: Boolean,
 ) {
     response.cookies.append(
-        name = cookieName(name, config.secureCookies),
+        name = cookieName(name, config.address.secure),
         value = value,
         maxAge = SessionPolicy.ABSOLUTE.seconds,
         path = "/",
@@ -362,7 +362,7 @@ private fun ApplicationCall.setSessionCookie(
         // HTTP. Dropping it because the ORIGIN is plain would send
         // the cookie in clear text on any future deployment that
         // is not behind a tunnel.
-        secure = config.secureCookies,
+        secure = config.address.secure,
         httpOnly = httpOnly,
         extensions = mapOf("SameSite" to "Lax"),
         // The DEFAULT encoding, not RAW.

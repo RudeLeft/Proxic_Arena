@@ -124,7 +124,7 @@ class PasswordResetTest {
             EmailAddresses(database.dataSource()),
             mailer,
             { ready },
-            "https://arena.example.org",
+            { "https://arena.example.org" },
             clock = { now },
         )
     }

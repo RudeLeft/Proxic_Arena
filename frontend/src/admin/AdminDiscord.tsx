@@ -10,6 +10,7 @@
 // which this box carries instead of a row of its own in the checks above.
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { copyText } from "../base/copyText";
 import { Ask } from "../ui/Ask";
 import { NotLoaded, usePolled } from "../ui/LoadState";
 import { Notice } from "../ui/Notice";
@@ -218,10 +219,7 @@ export function DiscordPanel() {
                     type="button"
                     className="pa-btn pa-btn-sm"
                     onClick={() => {
-                      void navigator.clipboard
-                        ?.writeText(view.redirectUrl ?? "")
-                        .then(() => setCopied(true))
-                        .catch(() => setCopied(false));
+                      void copyText(view.redirectUrl ?? "").then(setCopied);
                     }}
                   >
                     {copied ? "Copied ✓" : "Copy"}

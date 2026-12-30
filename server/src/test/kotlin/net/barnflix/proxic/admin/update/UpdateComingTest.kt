@@ -309,7 +309,7 @@ class UpdateComingTest {
                     adminAddresses = { listOf("owner@example.com", "second@example.com") },
                     mailer = outbox,
                     mailReady = { mailReady },
-                    publicOrigin = "https://arena.example",
+                    publicOrigin = { "https://arena.example" },
                 )
             hold.releaseFound("1.83.0")
 

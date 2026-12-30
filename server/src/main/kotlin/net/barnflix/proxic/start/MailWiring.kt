@@ -28,7 +28,7 @@ internal fun inviteDesk(
         mailer =
             mailerFor(config.testMailDir, settings::current, log),
         emailReady = { settings.current().configured },
-        publicOrigin = config.publicOrigin,
+        publicOrigin = config.address::origin,
     )
 }
 
@@ -50,7 +50,7 @@ internal fun accountReach(
             mailer =
                 mailerFor(config.testMailDir, settings::current, log),
             emailReady = { settings.current().configured },
-            publicOrigin = config.publicOrigin,
+            publicOrigin = config.address::origin,
         )
     return AccountReach(settings, desk)
 }
@@ -81,7 +81,7 @@ internal fun reportMail(
             EmailAddresses(database.dataSource())::administrators,
         mailer =
             mailerFor(config.testMailDir, settings::current, log),
-        origin = config.publicOrigin,
+        origin = config.address::origin,
     )
 }
 

@@ -254,7 +254,7 @@ private data class LoginRow(
 internal const val UNIQUE_VIOLATION = "23505"
 
 /** A new account's display name or password, refused in words; null when both are fine. */
-private fun newAccountRefusal(
+internal fun newAccountRefusal(
     name: String,
     address: String,
     password: String,

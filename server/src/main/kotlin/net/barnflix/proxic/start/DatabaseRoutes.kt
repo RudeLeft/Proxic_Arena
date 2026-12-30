@@ -17,7 +17,6 @@ import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.auth.signin.authRoutes
 import net.barnflix.proxic.auth.signin.csrfOk
-import net.barnflix.proxic.auth.signin.installSignedInGate
 import net.barnflix.proxic.auth.signin.requireAuth
 import net.barnflix.proxic.auth.signin.userSocket
 import net.barnflix.proxic.base.Database
@@ -134,7 +133,7 @@ internal fun Route.databaseRoutes(
     val signIns = SignInLog(database.dataSource())
     startSessionMaintenance(sessions, throttle, signIns, OldLinks(database.dataSource()))
     // Owner 2026-10-24: a stranger gets the sign-in screen and nothing else.
-    application.installSignedInGate(sessions, File(config.staticRoot))
+    openTheDoor(config, accounts, sessions, throttle, signIns)
     val accountChanges = AccountChanges()
 
     val reach = accountReach(config, database, accounts, sessions)

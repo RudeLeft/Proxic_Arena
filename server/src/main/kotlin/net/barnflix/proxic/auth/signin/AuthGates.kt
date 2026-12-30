@@ -196,11 +196,11 @@ private val MUTATING_METHODS =
  */
 internal fun ApplicationCall.originAcceptable(config: ServerConfig): Boolean {
     val origin = request.header(HttpHeaders.Origin) ?: return true
-    if (origin == config.publicOrigin) return true
+    if (origin == config.address.origin) return true
 
     val host = request.header(HttpHeaders.Host) ?: return false
     // A browser's Origin carries no port when it is the default for
     // the scheme, so both forms are compared.
     // Where cookies need https, a page read over http is somebody else's.
-    return origin == "https://$host" || (!config.secureCookies && origin == "http://$host")
+    return origin == "https://$host" || (!config.address.secure && origin == "http://$host")
 }
