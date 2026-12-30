@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 194; Canvas 111 (`docs/decisions/CANVAS_INDEX.md`); spec 0311.
+**Next free numbers:** Decision 196; Canvas 113 (`docs/decisions/CANVAS_INDEX.md`); spec 0311.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1060,3 +1060,14 @@ and Phase 14 waits for the owner's word.
 - **2 badges are as far above the start in both:** Fountain of Youth at 40 life, or 60 in Commander; Life to Spare at 30, or
   50 in Commander. The other 46 are earned the same way.
 - The rating, seasons and the Belt count a Commander game like any other, as Decision 193 says.
+
+## Decision 195 — A computer opponent
+
+**Owner, 2026-12-30, by message.** It undoes "a computer opponent: never" (2026-10-23): "Remove any rules that says AI is not
+allowed or not part of the roadmap it is now".
+
+- **Why:** "this will make testing deck real world much easier". It comes before Commander for 3 and 4 players.
+- **What:** the rules engine's own computer player, which the worker already carries.
+- **Where:** "the forge ai should have its own folder and it needs its own patch folder incase we need to patch it outside of
+  forges updates". The rules engine's own code and `forge_patches/` stay as they are.
+- **Next:** nothing is built until the owner has approved a canvas (Canvas 112) and its spec.

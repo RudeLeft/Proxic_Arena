@@ -23,7 +23,8 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 | What | Status |
 |---|---|
 | **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | Next; the owner approves its plan first |
-| Commander for 3 and 4 players (2 players: 1.155.0, `docs/features/0310-commander-two-players.md`) | Next for Commander (owner, 2026-12-30, Decision 193), with a canvas and a spec of its own |
+| A computer opponent: the rules engine's own computer player in a seat, for testing decks. In a folder of its own, with a folder for its patches | Next (owner, 2026-12-30, Decision 195): the owner approves its canvas first, and then its spec |
+| Commander for 3 and 4 players (2 players: 1.155.0, `docs/features/0310-commander-two-players.md`) | After the computer opponent (owner, 2026-12-30, Decision 193), with a canvas and a spec of its own |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
 | Ante: an optional "play for ante" table setting so the about 9 ante cards (Jeweled Bird, Contract from Below) do something. What happens to a lost card of an uploaded deck is decided when it is scoped | Planned (owner, 2026-12-17, Decision 93; a possible later option, not scoped) |
@@ -38,7 +39,7 @@ a normal game; a draft mode, which would wake the "as you draft" bonuses of abou
 
 **Dropped by the owner** (2026-11-19, unless it says otherwise): a match that survives a server restart; offering a
 draw; undo and replays; best of three; offering our engine patches upstream; a new tag for a card that comes back from
-a hidden zone. A computer opponent: never (2026-10-23).
+a hidden zone.
 
 Commander for 3 and 4 and Two-Headed Giant are not built and nothing offers them, but the runtime is designed so they stay
 reachable without rework. AGENTS FMT-001 and FMT-005 draw that line — a seat model that can hold four is in scope; a

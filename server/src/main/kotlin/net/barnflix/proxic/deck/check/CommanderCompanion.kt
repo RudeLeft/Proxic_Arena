@@ -12,6 +12,9 @@ object CommanderCompanion {
     private const val BANNED = "Lutri, the Spellchaser"
     private const val LARGER = CommanderFormat.CARDS + 20
 
+    /** Yorion's condition, in the card's own words. */
+    private val LARGER_DECK = Regex("twenty cards more")
+
     fun violations(
         line: DeckEntry,
         companion: CommanderCard,
@@ -24,7 +27,7 @@ object CommanderCompanion {
         ) = DeckViolation("COMPANION", "${line.name} can't be your companion: $why", at.lineNumber)
         if (companion.name == BANNED) return listOf(not("it is banned as one in Commander.", line))
         val words = companion.abilities.first { it.startsWith("Companion") }
-        if ("twenty cards more" in words) {
+        if (LARGER_DECK in words) {
             return listOfNotNull(
                 not("your deck needs $LARGER cards.", line).takeIf { deck.sumOf { it.quantity } < LARGER },
             )

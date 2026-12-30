@@ -25,7 +25,7 @@ when a card uses it), unrestricted card pool, 2 players.
 
 **Commander for 2 players** (owner, 2026-12-30, Decision 193), as
 `docs/features/0310-commander-two-players.md` says; 3 and 4 players come
-next, with their own canvas and spec. Two-Headed Giant is **not built and not offered**.
+later, with their own canvas and spec. Two-Headed Giant is **not built and not offered**.
 AGENTS.md FMT-005 draws the
 line: a seat model that can hold four is in scope; a game that seats
 four is not. See `docs/game/OPEN_FORMAT.md`, FMT-001 and

@@ -142,4 +142,4 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 112. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 113. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
