@@ -46,6 +46,8 @@ class RoomMaintenance(
      * sweep that already runs is a line.
      */
     private val alsoSweep: () -> Unit = {},
+    /** What else is looked at every minute: the games left to the computer. */
+    private val everyMinute: () -> Unit = {},
     /**
      * While an update is coming, when this room (with no game)
      * closes: 10 minutes after the hold first saw it. Null: no such close.
@@ -90,6 +92,7 @@ class RoomMaintenance(
                     log.warnCoded("SWEEP_FAILED", "room ${room.roomId} could not be looked at; will retry", it)
                 }
         }
+        runCatching { everyMinute() }.onFailure { log.warnCoded("SWEEP_FAILED", "games left alone not ended", it) }
         if (ticks++ % HOURLY_TICKS == 0L) {
             // Never allowed to fail the room sweep: this is
             // housekeeping riding along, and the rooms matter more.

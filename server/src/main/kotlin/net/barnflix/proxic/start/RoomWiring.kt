@@ -7,6 +7,8 @@ import io.ktor.server.routing.application
 import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.live.MatchRuntime
+import net.barnflix.proxic.match.live.endLeftToTheComputer
 import net.barnflix.proxic.match.records.GameRecords
 
 // Wiring for the idle-room sweep. Split from Application.kt, to keep that
@@ -24,8 +26,8 @@ internal fun Route.startRoomMaintenance(
     presence: net.barnflix.proxic.room.Presence,
     /** Rooms with no game close 10 minutes into an update hold. */
     hold: UpdateWaiting? = null,
-    /** Whether a game is being played on this server now: its files stay. */
-    played: (java.util.UUID) -> Boolean,
+    /** The games played on this server now: their files stay, and one left to the computer ends. */
+    games: MatchRuntime,
 ) {
     net.barnflix.proxic.room.RoomTimeouts.active = config.roomTimeouts
     val roomMaintenance =
@@ -42,8 +44,10 @@ internal fun Route.startRoomMaintenance(
                 lobby.sweep()
                 // Game records are kept for a bounded time;
                 // and each game's engine log as long, after them.
-                sweepGameFiles(config.gameRecords(), application.log, played)
+                sweepGameFiles(config.gameRecords(), application.log, games::isLive)
             },
+            // As long as a room with one person in it may sit idle.
+            everyMinute = { games.endLeftToTheComputer(config.roomTimeouts.alone) },
             updateCloses = { roomId, now -> hold?.roomClosesAt(roomId, now) },
         )
     roomMaintenance.start()

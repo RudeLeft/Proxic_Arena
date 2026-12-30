@@ -112,8 +112,11 @@ function useNewVersion(): boolean {
 const NOT_PLAYABLE_YET = "NOT_PLAYABLE_YET";
 
 /** The deck you chose in your room, if any: only your own seat carries one. */
-function myDeckId(room: LobbyState["room"]): string | null {
-  return room?.members.find((member) => member.selectedDeckId)?.selectedDeckId ?? null;
+function deckIdOf(room: LobbyState["room"], computer: boolean): string | null {
+  const seat = room?.members.find(
+    (member) => member.selectedDeckId && (member.computer != null) === computer,
+  );
+  return seat?.selectedDeckId ?? null;
 }
 
 const PageNoticesContext = createContext<Notice[]>([]);
@@ -282,13 +285,14 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       // About YOUR deck, sent only to you; goes when the room changes.
       // Cards that can't be played yet are marked in Deck
       // Depot, and the button opens it on your deck.
-      const deckId = myDeckId(lobby.room);
+      const { computer } = lobby.setupProblem;
+      const deckId = deckIdOf(lobby.room, computer);
       const marked = lobby.setupProblem.errorCode === NOT_PLAYABLE_YET && deckId !== null;
       list.push({
         key: "setup",
         tone: "red",
-        label: "Your Deck",
-        title: "Your Deck Needs Attention",
+        label: computer ? "The Computer's Deck" : "Your Deck",
+        title: computer ? "The Computer's Deck Needs Attention" : "Your Deck Needs Attention",
         line: setupProblemLine(lobby.setupProblem),
         actions: marked
           ? [

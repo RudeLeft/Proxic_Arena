@@ -5,7 +5,9 @@
   easy     Seat 1 does nothing. The computer plays lands, casts, attacks and wins. Each card that
            leaves its hand is a board of its own, about a second after the last, and each spell it
            casts shows the coins that paid for it.
-  hard     Commander: it casts its commander and hits with it. No card of its hand is named to seat 1.
+  hard     Commander: it casts its commander and hits with it.
+  taxed    With seat 1's Sphere of Resistance out, a spell shows the cost the computer really paid, once raised.
+           Seat 1 concedes as that board comes, and the game ends at once, not after the computer's pause.
   slaved   Seat 1 takes its turn with Mindslaver: that turn's questions go to seat 1, and the next
            one it plays itself again.
   slaver   It casts Emrakul and plays seat 1's next turn, and seat 1 is asked nothing in it. Its deck also has
@@ -41,7 +43,7 @@ class Seen(Watch):
 
     def __init__(self, g):
         super().__init__(g)
-        self.hand, self.left, self.named = None, [], set()
+        self.hand, self.left = None, []
 
     def see(self):
         super().see()
@@ -65,6 +67,8 @@ class Seen(Watch):
 
 SLAVERS = [(SLAVER, 4)]
 EMRAKUL = "Emrakul, the Promised End"
+# What Grizzly Bears and Centaur Courser cost under one Sphere of Resistance.
+MANA_VALUE = {"{2}{G}": 3, "{3}{G}": 4}
 
 
 def game(name, seat2, deal, seat1=IDLE, level="HARD", **more):
@@ -101,6 +105,35 @@ def hard():
                   None if hit(None) else "its commander never hit")
 
 
+def taxed():
+    g, w = game("taxed", GREEN, {1: {"hand": [], "battlefield": ["Sphere of Resistance"]}, 2: KEPT},
+                seat1=IDLE + [("Sphere of Resistance", 1)])
+    said, seen = [], []
+
+    def see(_):
+        w.see()
+        paid = [p for p in w.listed(2, "payments") if p.get("mana")]
+        if paid and not said:
+            seen.append(paid[0])
+            said.append(time.monotonic())
+            g.concede(1)
+        return False
+
+    g.run(lambda *_: None, until=see, max_turn=12)
+    took = round(time.monotonic() - said[0], 2) if said else None
+    found = {"payment": seen, "took": took, "end": g.ended}
+    problems = w.problems()
+    coins, cost = (len(seen[0]["mana"]), seen[0]["cost"]) if seen else (0, None)
+    if seen and (coins != MANA_VALUE.get(cost) or seen[0].get("owing") != "0"):
+        problems.append(f"{coins} coins shown against {cost}")
+    if said and (not g.ended or g.ended.get("concededSeat") != 1):
+        problems.append("the concession did not end the game")
+    if said and took > BEAT_S / 2:
+        problems.append(f"the concession waited {took} s")
+    return settle(problems, f"{cost} paid with {coins} coins; conceded in {took} s", found,
+                  None if said else "it never cast a spell")
+
+
 def slaved():
     g, w = game("slaved", GREEN, {1: {"hand": [], "battlefield": [SLAVER] + ["Island"] * 4}, 2: KEPT}, seat1=IDLE + SLAVERS)
     turns = {}
@@ -133,8 +166,9 @@ def slaved():
 
 
 def slaver():
-    g, w = game("slaver", GREEN + SLAVERS + [(EMRAKUL, 1)],
-                {2: {"hand": [EMRAKUL], "battlefield": ["Forest"] * 14}}, seat1=[("Mountain", 40), ("Raging Goblin", 20)])
+    # A hand it keeps, with nothing in it that it would rather cast.
+    g, w = game("slaver", [("Forest", 60)] + SLAVERS + [(EMRAKUL, 1)],
+                {2: {"hand": [EMRAKUL, SLAVER, SLAVER] + ["Forest"] * 4, "battlefield": ["Forest"] * 14}}, seat1=[("Mountain", 40), ("Raging Goblin", 20)])
     taken, asked = [], []
 
     def see(_):
@@ -158,7 +192,7 @@ def slaver():
                   None if taken else f"it never cast {EMRAKUL}")
 
 
-SCENARIOS = {"easy": easy, "hard": hard, "slaved": slaved, "slaver": slaver}
+SCENARIOS = {"easy": easy, "hard": hard, "taxed": taxed, "slaved": slaved, "slaver": slaver}
 
 if __name__ == "__main__":
     play_scenarios(SCENARIOS, ONLY)

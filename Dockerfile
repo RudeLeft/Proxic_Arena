@@ -117,7 +117,9 @@ COPY computer-player/ /build/computer-player/
 RUN set -eu; cd /forge; \
     for patch in /build/computer-player/patches/*.patch; do \
         [ -e "$patch" ] || continue; \
-        if git apply --numstat "$patch" | cut -f3 | grep -v '^forge-ai/'; then \
+        if { git apply --numstat "$patch" | cut -f3; \
+             sed -nE 's#^(---|\+\+\+) [ab]/##p; s#^(rename|copy) (from|to) ##p' "$patch"; \
+           } | grep -v '^forge-ai/'; then \
             echo "$patch changes more than forge-ai" >&2; exit 1; \
         fi; \
         echo "applying $patch"; git apply --whitespace=nowarn "$patch"; \

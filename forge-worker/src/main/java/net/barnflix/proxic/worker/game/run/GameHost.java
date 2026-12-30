@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 
 /**
  * One Forge game, inside one worker
@@ -1062,15 +1063,9 @@ public final class GameHost {
      */
     public void stepPause(long ms) {
         Game current = game;
-        gate.waitOut(ms, ms, () -> gate.closed() || current == null || current.isGameOver(), piece -> {
-            try {
-                Thread.sleep(piece);
-                return true;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        });
+        BooleanSupplier over = () -> gate.closed() || current == null || current.isGameOver();
+        // A concession doesn't wait for it, nor for the computer's next move.
+        gate.waitOut(ms, ms, over, piece -> rests.piece(piece, gate::interjectionsNow, over));
     }
 
     /** A seat as the server hands it over. */

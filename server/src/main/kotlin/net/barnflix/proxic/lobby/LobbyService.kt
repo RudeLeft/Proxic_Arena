@@ -320,8 +320,9 @@ class LobbyService(
         roomId: UUID,
         code: String,
         detail: String,
+        computers: Boolean,
     ) {
-        hub.sendTo(userId, setupProblemMessage(roomId, code, detail))
+        hub.sendTo(userId, setupProblemMessage(roomId, code, detail, computers))
     }
 
     override suspend fun roomChecking(

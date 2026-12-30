@@ -250,7 +250,10 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const errorCode = asFilled(message["errorCode"]);
       const detail = asFilled(message["detail"]);
       if (!roomId || !errorCode || !detail) return state;
-      return { ...state, setupProblem: { roomId, errorCode, detail } };
+      return {
+        ...state,
+        setupProblem: { roomId, errorCode, detail, computer: message["computer"] === true },
+      };
     }
 
     case "MATCH": {

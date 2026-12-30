@@ -119,6 +119,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
         roomId: "r1",
         errorCode: "NOT_PLAYABLE_YET",
         detail: "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
+        computer: false,
       },
     };
     render(
@@ -140,12 +141,41 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     expect(screen.queryByText("Your Deck Needs Attention")).toBeNull();
   });
 
+  it("the computer's deck is named as such, and the button opens that deck", () => {
+    const [me] = room.members;
+    store.lobby = {
+      ...EMPTY_LOBBY,
+      connection: "open",
+      room: {
+        ...room,
+        members: [me!, { ...me!, userId: "c", computer: "EASY", selectedDeckId: "d-its" }],
+      },
+      setupProblem: { roomId: "r1", errorCode: "NOT_PLAYABLE_YET", detail: "x", computer: true },
+    };
+    render(
+      <MemoryRouter initialEntries={["/play"]}>
+        <PageNoticesProvider>
+          <Notices />
+          <Where />
+        </PageNoticesProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("The Computer's Deck Needs Attention")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open in Deck Depot" }));
+    expect(screen.getByTestId("where").textContent).toBe("/decks?deck=d-its");
+  });
+
   it("any other deck problem has no button", () => {
     store.lobby = {
       ...EMPTY_LOBBY,
       connection: "open",
       room,
-      setupProblem: { roomId: "r1", errorCode: "DECK_REQUIRED", detail: "Choose a deck." },
+      setupProblem: {
+        roomId: "r1",
+        errorCode: "DECK_REQUIRED",
+        detail: "Choose a deck.",
+        computer: false,
+      },
     };
     render(
       <MemoryRouter>

@@ -276,12 +276,13 @@ How long a room with no game in it may sit (owner's choice; server settings, `Se
 
 | | Default | Setting |
 | --- | --- | --- |
-| nothing happening, the host alone: the room closes | 30 minutes | `PROXIC_ROOM_ALONE_MINUTES` |
+| nothing happening, the host alone (the computer is no company): the room closes | 30 minutes | `PROXIC_ROOM_ALONE_MINUTES` |
 | nothing happening, a second player in it: the room closes | 2 hours | `PROXIC_ROOM_TOGETHER_MINUTES` |
 | the host offline: the room closes. A guest offline: they are taken out | 10 minutes | `PROXIC_AWAY_MINUTES` |
 | how long before an idle close its members are warned | 5 minutes | `PROXIC_ROOM_WARNING_MINUTES` |
 
-A room with a game in it is never closed this way.
+A room with a game in it is never closed this way. One case of its own: a game against the computer whose player has been gone as long as a room with one person may sit (30 minutes) is ended with no result (`endLeftToTheComputer`,
+looked at each minute), since nobody else is there to end it and it holds a worker and an update back.
 
 **What counts as activity:** joining, leaving, configuring, selecting a deck, readying, a host action, "Keep It Open", and (at most once a minute) sending an invitation or a lobby chat line from one of
 the room's members. A reaction does not count. A game starting and a game ending count too, so a room back from a game starts a fresh clock, as do a seat losing access to its deck, a chosen deck's cards being changed, a failed preflight

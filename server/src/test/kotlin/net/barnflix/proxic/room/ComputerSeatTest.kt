@@ -5,6 +5,7 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.admin.AdminAccounts
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.AdminTool
 import net.barnflix.proxic.auth.accounts.LoginResult
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.Sessions
@@ -140,6 +141,25 @@ class ComputerSeatTest {
         val steps =
             idleSteps(first, first.lastActivityAt, { if (it == TheComputer.userId) long else null }, RoomTimeouts())
         assertEquals(emptyList(), steps)
+
+        // The computer is no company: the room closes as one with only its host in it.
+        val times = RoomTimeouts()
+        assertEquals(first.lastActivityAt.plus(times.alone), first.closesAt(times))
+        val idle = idleSteps(first, first.lastActivityAt.plus(times.alone), { null }, times)
+        assertEquals(listOf(IdleStep.Idle(times.alone)), idle)
+    }
+
+    @Test
+    fun `it finds a name of its own when a player already has it`() {
+        Accounts(source()).createUser("p@example.test", PASSWORD, Role.PLAYER, "the computer")
+        assertEquals("Arena's Computer", seated().members.single { it.computer != null }.displayName)
+    }
+
+    @Test
+    fun `the host's tool does not say it disabled it`() {
+        seated()
+        val answer = AdminTool(Accounts(source()), Sessions(source()), source()).run(listOf("disable", "the-computer"))
+        assertEquals(1 to "The Computer isn't a player's account.", answer.exitCode to answer.message)
     }
 
     @Test

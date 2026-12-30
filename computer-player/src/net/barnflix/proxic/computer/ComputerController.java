@@ -22,6 +22,7 @@ import forge.game.phase.PhaseHandler;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
+import forge.game.zone.CostPaymentStack;
 import forge.game.zone.ZoneType;
 import forge.item.PaperCard;
 
@@ -115,8 +116,10 @@ final class ComputerController extends PlayerControllerAi {
     @Override
     public boolean payManaCost(ManaCost toPay, CostPartMana part, SpellAbility sa, String prompt,
             ManaConversionMatrix matrix, boolean effect) {
-        ManaCostBeingPaid due =
-                ComputerUtilMana.calculateManaCost(new Cost(toPay, effect), sa, player, true, 0, effect);
+        // The cost as written: the engine's sum adds the raises (Commander's too) that [toPay] already has.
+        CostPaymentStack.Entry paying = player.getGame().costPaymentStack.peek();
+        Cost written = paying == null ? new Cost(toPay, effect) : paying.payment().getCost();
+        ManaCostBeingPaid due = ComputerUtilMana.calculateManaCost(written, sa, player, true, 0, effect);
         List<Mana> all = sa.getPayingMana();
         int already = all.size();
         boolean paid = super.payManaCost(toPay, part, sa, prompt, matrix, effect);

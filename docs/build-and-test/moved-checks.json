@@ -1,10 +1,1 @@
-[
-  {
-    "was": "expect(bar).toHaveText(/Commander Check\\s*3 to fix/i)",
-    "now": "the same check with 6: a Commander deck is now held to all of Commander's rules, so a missing commander and 2 cards Arena does not know count too"
-  },
-  {
-    "was": "expect(deck(page).locator(\".pa-builder-drawer li\")).toContainText([ \"The deck has 3 cards. Commander needs exactly 100, your commander included.\", \"Zzyzx Goblin Chieftain: 2 copies. Commander allows 1.\", \"Zzyzx Spark is banned in Commander.\", \"1 Game Changer: Zzyzx Goblin Chieftain.\" ])",
-    "now": "the same check with the size in its new words and the 3 faults more"
-  }
-]
+[]

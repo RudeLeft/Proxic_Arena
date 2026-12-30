@@ -25,11 +25,12 @@ object TheComputer {
                 """
                 INSERT INTO app_user (user_id, email, display_name, password_hash, role, status)
                 SELECT ?, 'the-computer',
-                       -- Somebody may have taken the name before the computer had it.
+                       -- Somebody may have taken the name before the computer had it; the other is longer than theirs can be.
                        CASE WHEN EXISTS (SELECT 1 FROM app_user WHERE lower(trim(display_name)) = lower(?))
                             THEN 'Arena''s Computer' ELSE ? END,
                        '', 'PLAYER', '$STATUS'
-                ON CONFLICT (user_id) DO NOTHING
+                -- Any conflict: two rooms may seat it for the first time at once.
+                ON CONFLICT DO NOTHING
                 """.trimIndent(),
             ).use {
                 it.setObject(1, userId)

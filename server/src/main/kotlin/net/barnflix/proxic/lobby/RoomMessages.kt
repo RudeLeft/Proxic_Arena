@@ -93,11 +93,13 @@ fun setupProblemMessage(
     roomId: UUID,
     code: String,
     detail: String,
+    computers: Boolean = false,
 ): JsonObject =
     envelope("SETUP_PROBLEM") {
         put("roomId", roomId.toString())
         put("errorCode", code)
         put("detail", detail)
+        if (computers) put("computer", true)
     }
 
 /**

@@ -72,6 +72,6 @@ fun idleSteps(
     // Taking a guest out is something happening: the clock starts again,
     // as a host-alone room, from the removal.
     if (guests.isNotEmpty()) return guests.map { IdleStep.GuestAway(it.userId) }
-    val limit = timeouts.idleLimit(room.members.size)
+    val limit = timeouts.idleLimit(room.people)
     return if (!room.lastActivityAt.plus(limit).isAfter(now)) listOf(IdleStep.Idle(limit)) else emptyList()
 }

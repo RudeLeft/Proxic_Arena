@@ -13,6 +13,7 @@ import net.barnflix.proxic.match.worker.DecisionOption
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import net.barnflix.proxic.match.worker.DecisionRequest
 import net.barnflix.proxic.match.worker.MatchWorker
+import net.barnflix.proxic.room.ComputerLevel
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -266,6 +267,41 @@ class SeatLinksTest {
             assertEquals(DecisionRefusal.PAUSED, live.answer(ALICE, round.toLong(), "action:0"))
             assertTrue(forwarded.get() <= 1)
         }
+    }
+
+    @Test
+    fun `a game against the computer is left once its only player has been gone long enough`() {
+        val alone =
+            MATCH.copy(
+                participants =
+                    MATCH.participants.map {
+                        if (it.userId == BOB) it.copy(computer = ComputerLevel.EASY) else it
+                    },
+            )
+        val limit = 30 * 60_000L
+
+        fun left(
+            links: SeatLinks,
+            match: Match = alone,
+        ) = match.leftToTheComputer(links, now - limit)
+
+        val links = links()
+        links.opened(1, "a")
+        now += limit
+        assertFalse(left(links), "still there")
+        links.closed(1, "a")
+        now += limit - 1
+        assertFalse(left(links))
+        now += 1
+        assertTrue(left(links))
+        assertFalse(left(links, MATCH), "a game between two players is theirs to end")
+        links.opened(1, "b")
+        assertFalse(left(links), "back in time")
+
+        val never = links()
+        assertFalse(left(never))
+        now += limit
+        assertTrue(left(never), "nobody ever came")
     }
 
     // ---- What the pages and the worker are told (MatchPauses)

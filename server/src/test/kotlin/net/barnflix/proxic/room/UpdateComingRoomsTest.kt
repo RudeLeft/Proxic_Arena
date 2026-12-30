@@ -130,6 +130,7 @@ class UpdateComingRoomsTest {
             roomId: UUID,
             code: String,
             detail: String,
+            computers: Boolean,
         ) = Unit
 
         override suspend fun roomClosed(

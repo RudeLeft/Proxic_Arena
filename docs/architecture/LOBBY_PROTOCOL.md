@@ -445,6 +445,9 @@ One answer, split in two:
 
 // to EACH affected player, over their own socket
 { "type": "SETUP_PROBLEM", "roomId": "…", "errorCode": "DECK_REQUIRED", "detail": "Choose a deck." }
+
+// about the computer's deck: to the host, who chose it
+{ "type": "SETUP_PROBLEM", "roomId": "…", "errorCode": "NOT_PLAYABLE_YET", "detail": "…", "computer": true }
 ```
 
 Every member appears in `seats`, so the answer does not reveal the roster by omission. A host who could read the other player's reason would be reading something about a deck shared with that player, not with the table.

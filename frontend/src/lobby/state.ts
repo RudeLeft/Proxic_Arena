@@ -185,6 +185,8 @@ interface SetupProblem {
   roomId: string;
   errorCode: string;
   detail: string;
+  /** About the computer's deck, told to the host who chose it. */
+  computer: boolean;
 }
 
 export interface Notice {

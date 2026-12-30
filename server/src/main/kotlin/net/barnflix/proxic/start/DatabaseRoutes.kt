@@ -248,7 +248,7 @@ internal fun Route.databaseRoutes(
         startCategoryFill(config, database, lobby.hall)
         lobby.watchStandings()
 
-        startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting, matchRuntime::isLive)
+        startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting, matchRuntime)
         val discord = startDiscord(roomService, lobby, config, database)
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay }
         val cardList = startDataKeeping(config, database)

@@ -97,8 +97,11 @@ fun Route.matchSetupRoutes(
                 room?.let { announcer.roomChanged(it) }
                 // Each player's own detail goes to that
                 // player, over the socket they already hold.
-                for (problem in result.problems) {
-                    announcer.setupProblem(problem.userId, roomId, problem.code, problem.detail)
+                // The computer's deck is the host's to change; their own comes last, so it is the one shown.
+                for (problem in result.problems.sortedBy { it.userId != TheComputer.userId }) {
+                    val computers = problem.userId == TheComputer.userId
+                    val to = if (computers) callerId() else problem.userId
+                    announcer.setupProblem(to, roomId, problem.code, problem.detail, computers)
                 }
 
                 // And the host gets a checklist, not a

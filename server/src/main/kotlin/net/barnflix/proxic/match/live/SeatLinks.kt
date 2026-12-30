@@ -58,7 +58,14 @@ class SeatLinks(
     private class Link(
         val openedAt: Long,
         var caughtUpAt: Long? = null,
-    )
+    ) {
+        fun steady(now: Long): Boolean {
+            val age = now - openedAt
+            if (age < STEADY_MS) return false
+            val caught = caughtUpAt
+            return age >= RESUME_CAP_MS || (caught != null && now - caught >= STEADY_MS)
+        }
+    }
 
     private class Seat {
         val links = LinkedHashMap<String, Link>()
@@ -77,6 +84,7 @@ class SeatLinks(
     }
 
     private val seats = HashMap<Int, Seat>()
+    private val madeAt = clock()
 
     @Volatile
     private var pausedNow = false
@@ -140,22 +148,12 @@ class SeatLinks(
         if (dropped.isEmpty()) return emptyList()
         val now = clock()
         dropped.values.forEach { s ->
-            if (s.steadySince == null && s.links.values.any { ready(it, now) }) s.steadySince = now
+            if (s.steadySince == null && s.links.values.any { it.steady(now) }) s.steadySince = now
         }
         if (dropped.values.any { it.steadySince == null }) return emptyList()
         dropped.values.forEach { s -> s.endDrop(s.steadySince!!) }
         pausedNow = false
         return listOf(LinkEvent.Resumed(dropped.keys.toSet()))
-    }
-
-    private fun ready(
-        link: Link,
-        now: Long,
-    ): Boolean {
-        val age = now - link.openedAt
-        if (age < STEADY_MS) return false
-        val caught = link.caughtUpAt
-        return age >= RESUME_CAP_MS || (caught != null && now - caught >= STEADY_MS)
     }
 
     /** Every dropped seat's pause now, for a connection that just opened. */
@@ -169,6 +167,13 @@ class SeatLinks(
     @Synchronized
     fun awayAt(seat: Int): Long? =
         seats[seat]?.takeIf { it.links.isEmpty() }?.let { s -> s.droppedSince?.let { awayAt(s, it) } }
+
+    /** Since when nobody has been at [seat] (ms), the game's start when nobody ever was. Null: somebody is there. */
+    @Synchronized
+    fun goneSince(seat: Int): Long? {
+        val s = seats[seat] ?: return madeAt
+        return if (s.links.isEmpty()) s.droppedSince ?: madeAt else null
+    }
 
     /** [seat]'s paused time this game so far (ms), the pause under way included. */
     @Synchronized

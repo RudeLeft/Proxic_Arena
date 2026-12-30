@@ -39,12 +39,14 @@ interface RoomAnnouncer {
      * that somebody needs attention, never what is wrong with their deck.
      * Routing it here rather than returning it to the host is what makes
      * that true by construction instead of by everyone remembering.
+     * [computers]: it is about the computer's deck, and goes to the host, who chose it.
      */
     suspend fun setupProblem(
         userId: UUID,
         roomId: UUID,
         code: String,
         detail: String,
+        computers: Boolean = false,
     )
 
     /**
@@ -83,6 +85,7 @@ object SilentAnnouncer : RoomAnnouncer {
         roomId: UUID,
         code: String,
         detail: String,
+        computers: Boolean,
     ) = Unit
 
     override suspend fun roomClosed(

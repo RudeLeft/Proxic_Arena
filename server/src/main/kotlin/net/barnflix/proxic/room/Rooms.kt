@@ -103,6 +103,9 @@ data class Room(
     /** The next free seat, not a chosen one. */
     fun freeSeat(): Int = (1..desiredPlayerCount).first { seat -> members.none { it.seatNumber == seat } }
 
+    /** The people in it: the computer is no company. */
+    val people: Int get() = members.count { it.computer == null }
+
     /** Every configured seat is taken. */
     fun isFull(): Boolean = members.size >= desiredPlayerCount
 

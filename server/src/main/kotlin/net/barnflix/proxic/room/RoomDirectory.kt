@@ -121,6 +121,6 @@ fun Room.directoryEntry(): DirectoryRoom =
 
 /** When this room closes if nothing happens; null in a game. */
 fun Room.closesAt(timeouts: RoomTimeouts = RoomTimeouts.active): java.time.Instant? =
-    lastActivityAt.plus(timeouts.idleLimit(members.size)).takeIf {
+    lastActivityAt.plus(timeouts.idleLimit(people)).takeIf {
         status == RoomStatus.OPEN || status == RoomStatus.READY_FOR_MATCH
     }

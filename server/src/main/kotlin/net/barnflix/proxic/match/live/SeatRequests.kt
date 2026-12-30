@@ -1,7 +1,9 @@
 package net.barnflix.proxic.match.live
 
+import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.worker.concede
 import net.barnflix.proxic.match.worker.reportsClosed
+import java.time.Duration
 import java.util.UUID
 
 // What a seated player asks of a running game: to concede, to end it for an away player, to close a report.
@@ -20,6 +22,27 @@ fun LiveMatch.concede(
     // Their own concession now: its refusal is theirs.
     awayEnds.remove(seat)
     return if (send(seat)) null else "UNREACHABLE"
+}
+
+/**
+ * End the games against the computer whose player has been gone for [limit]: nobody is left to end them,
+ * and each holds a worker and an update back. No result: a dropped connection never loses a game.
+ */
+fun MatchRuntime.endLeftToTheComputer(
+    limit: Duration,
+    now: Long = System.currentTimeMillis(),
+) = games
+    .filter { it.match.leftToTheComputer(it.links, now - limit.toMillis()) }
+    .forEach { abandon(it.match) }
+
+/** Whether this is a game against the computer whose every player has been gone since [before] (ms). */
+internal fun Match.leftToTheComputer(
+    links: SeatLinks,
+    before: Long,
+): Boolean {
+    val players = participants.filter { it.computer == null }
+    return players.size < participants.size &&
+        players.all { player -> links.goneSince(player.seatNumber)?.let { it <= before } ?: false }
 }
 
 /**

@@ -633,9 +633,10 @@ class MatchSetupServiceTest {
         }
     }
 
-    /** What both pages are told, in order: a room's revision, or a problem's code. */
+    /** What the pages are told, in order: a room's revision or a problem's code. [problems]: whose page, whose deck. */
     private class Pages : RoomAnnouncer by SilentAnnouncer {
         val told = mutableListOf<String>()
+        val problems = mutableListOf<Pair<UUID, Boolean>>()
 
         override suspend fun roomChanged(room: Room) {
             told += "room ${room.revision}"
@@ -646,8 +647,10 @@ class MatchSetupServiceTest {
             roomId: UUID,
             code: String,
             detail: String,
+            computers: Boolean,
         ) {
             told += code
+            problems += userId to computers
         }
     }
 
@@ -671,6 +674,25 @@ class MatchSetupServiceTest {
             assertTrue(now > room.revision, "the seats were un-readied")
             assertEquals("room $now", announcer.told.first())
             assertEquals(List(2) { DeckVerdict.INVALID_FOR_PRESET.name }, announcer.told.drop(1))
+        }
+
+    /** The computer has no page: the host, who chose its deck, hears of it, and of their own last. */
+    @Test
+    fun `the host is told what is wrong with the computer's deck`() =
+        testApplication {
+            val room = readyRoom()
+            val host = room.hostUserId
+            val guest = room.members.single { !it.isHost }.userId
+            check(rooms().leave(room.roomId, guest) is RoomResult.Ok)
+            val deck = insertDeck(host, "for the computer")
+            check(rooms().setComputer(room.roomId, host, ComputerLevel.EASY, deck) is RoomResult.Ok)
+            check(rooms().setReady(room.roomId, host, true) is RoomResult.Ok)
+            val announcer = Pages()
+            asHost {
+                matchSetupRoutes(setups({ DeckCheck(DeckVerdict.INVALID_FOR_PRESET, "No.") }), rooms(), announcer)
+            }
+            assertEquals(HttpStatusCode.Conflict, client.post("/rooms/${room.roomId}/prepare-match").status)
+            assertEquals(listOf(host to true, host to false), announcer.problems)
         }
 
     /** Readying with a deck that is no longer shared clears the choice, so the room is sent. */

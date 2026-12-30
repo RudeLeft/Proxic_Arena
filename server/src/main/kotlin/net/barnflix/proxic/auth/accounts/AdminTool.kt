@@ -206,11 +206,22 @@ class AdminTool(
         // administrator. An operator who locks themselves out has no
         // second tool to recover with: this IS the recovery tool.
         // The Admin page's own rule, so the two at once cannot leave none.
-        if (AdminAccounts(dataSource, accounts, sessions).setStatus(user.userId, status) is AdminChange.Refused) {
-            return AdminResult.failure(
-                "Refusing: ${user.displayName} is the only active administrator.\n" +
-                    "Create another admin first, or this installation would have none.",
-            )
+        when (AdminAccounts(dataSource, accounts, sessions).setStatus(user.userId, status)) {
+            is AdminChange.Done -> {
+                Unit
+            }
+
+            // The computer's account is nobody's to disable.
+            is AdminChange.NotFound -> {
+                return AdminResult.failure("${user.displayName} isn't a player's account.")
+            }
+
+            is AdminChange.Refused -> {
+                return AdminResult.failure(
+                    "Refusing: ${user.displayName} is the only active administrator.\n" +
+                        "Create another admin first, or this installation would have none.",
+                )
+            }
         }
         // Words, not the enum; disabling signs them out everywhere.
         return AdminResult.ok(
