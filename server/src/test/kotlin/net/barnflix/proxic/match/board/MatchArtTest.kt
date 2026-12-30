@@ -1,10 +1,13 @@
 package net.barnflix.proxic.match.board
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -313,6 +316,25 @@ class MatchArtTest {
             state["battlefield"]!!.jsonArray[0].jsonObject.keys,
             seen["battlefield"]!!.jsonArray[0].jsonObject.keys,
         )
+    }
+
+    /** Each commander's box wears its owner's picture; the rest of its entry is untouched. */
+    @Test
+    fun `a commander's box wears its owner's picture`() {
+        val art = art()
+        val leader =
+            buildJsonObject {
+                put("seat", bob)
+                put("casts", 2)
+                put("card", Json.parseToJsonElement(card("card:9", bob, "Plains")))
+            }
+        val state = JsonObject(snapshot() + ("commanders" to JsonArray(listOf(leader))))
+
+        val seen = art.annotate(state, alice)["commanders"]!!.jsonArray[0].jsonObject
+
+        assertEquals(plains, (seen["card"] as JsonObject)["art"]?.jsonPrimitive?.content)
+        assertEquals(leader["casts"], seen["casts"])
+        assertTrue(art.mayFetch(alice, plains))
     }
 
     /** Everything else in the snapshot survives the rewrite. */

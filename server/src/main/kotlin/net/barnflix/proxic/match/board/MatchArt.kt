@@ -148,7 +148,9 @@ class MatchArt(
 
                         // Each commander's box wears its picture, wherever the card is.
                         "commanders" -> {
-                            (value as? JsonArray)?.let { all -> JsonArray(all.map { commander(it.jsonObject, allowed) }) }
+                            (value as? JsonArray)?.let { all ->
+                                JsonArray(all.map { commander(it.jsonObject, allowed) })
+                            }
                         }
 
                         // A copy on its way onto the stack wears its picture as it will there.
