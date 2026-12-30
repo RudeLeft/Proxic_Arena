@@ -61,7 +61,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (P11 test sweep, habit 2). Undealt, each of the four
+    // DEALT. Undealt, each of the four
     // windows needed two burn spells in hand and three untapped Mountains by
     // luck, and once the opponent died on turn 37 before the next step (the
     // note below). The host opens with four Mountains and three Shocks and
@@ -93,7 +93,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     let clicked = false;
     // The circle pauses; nothing resolves until asked.
     let paused = false;
-    // Owner 2026-11-04: only the tab in front counts down.
+    // The owner's choice: only the tab in front counts down.
     let hiddenTab = false;
     // The opponent may still pass after us before the spell resolves, so the
     // life total is checked as the game goes on.
@@ -119,7 +119,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
         if (page === host && (await windowButton.count()) > 0) {
           if (!ranOut && ranOutFrom === null) {
             // "Still counting after 2.5 s" is 2.5 s after the window was seen,
-            // measured (P11 test sweep, habit 1): the life read, the checks
+            // measured: the life read, the checks
             // and the picture before it took part of a fixed 2.5 s wait on a
             // slow runner, and the window could run out under the test.
             const seenAt = Date.now();
@@ -142,7 +142,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
           } else if (ranOut && !clicked && clickedFrom === null) {
             // A click on the countdown resolves it now -- an ordinary Pass.
             clickedFrom = await opponentLife(page);
-            // The time it had left, read off the window itself (habit 1): "in
+            // The time it had left, read off the window itself: "in
             // N" is more than N - 1 seconds, so going within N - 1 s of the
             // click is before it would have run out. Was a fixed 3.5 s.
             const left = Number(
@@ -174,7 +174,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             await expect(windowButton, "resolved when asked").toHaveCount(0, { timeout: 3_000 });
             paused = true;
           } else if (ranOut && clicked && paused && !hiddenTab) {
-            // Owner 2026-11-04: a tab that is not in front never resolves
+            // The owner's choice: a tab that is not in front never resolves
             // anything; back in front, it counts again from 5.
             await expect(windowButton).toContainText(/Resolves in [45]/);
             await setHidden(page, true);
@@ -272,7 +272,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     expect(paused, "a paused response window waited, then resolved when asked").toBe(true);
     expect(hiddenTab, "a hidden tab's window waited, and counted again in front").toBe(true);
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     // Closed, or a page left signed in follows the player into the next

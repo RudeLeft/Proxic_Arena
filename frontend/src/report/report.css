@@ -138,7 +138,7 @@
 .pa-report-cards input:focus-visible {
   outline: none;
 }
-/* (review #16) an example, plainly not typed text: dim, in
+/* An example, plainly not typed text: dim, in
    italics, and it starts "For example:". */
 .pa-report-field textarea::placeholder,
 .pa-report-field input::placeholder {

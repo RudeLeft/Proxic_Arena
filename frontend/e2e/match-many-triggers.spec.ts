@@ -209,7 +209,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
   await clearEverything(guest);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (P11 test sweep, habit 2). Undealt, the host had to
+    // DEALT. Undealt, the host had to
     // draw Boggart Shenanigans, three Goblins and a wipe (4 of 60 each) by
     // luck inside 13 minutes. The host opens with the lands, Boggart
     // Shenanigans, two Goblin makers and Pyroclasm, and draws more lands, a

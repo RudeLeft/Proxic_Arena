@@ -72,7 +72,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
       let mulliganed = false;
       await until(async () => {
         if ((await gameRunning(host).count()) > 0) return true;
-        // Bounded (P11 test sweep, habit 4, as afde9d61): the window can close
+        // Bounded: the window can close
         // or move to its next question between its count and these reads and
         // clicks; a timed-out one looks again instead of waiting out the test.
         await orLookAgain(async () => {

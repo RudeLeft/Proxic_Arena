@@ -65,7 +65,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
 
   try {
     const deckName = await sharedDeck(host, guest, statePackage);
-    // DEALT (P11 test sweep, habit 2). Undealt, an infect
+    // DEALT. Undealt, an infect
     // creature, an energy card and a Palace card had to be drawn by luck,
     // and nobody blocks, so the game could end on poison before the monarch
     // showed. Each seat opens with Glistener Elf, Servant of the Conduit and

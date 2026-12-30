@@ -236,7 +236,7 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
             await page.mouse.move(p.x, p.y, { steps: 12 });
             await page.waitForTimeout(450);
             // And until it is pointed at, with its whole picture loaded and
-            // the reading card at its size (P11 test sweep, habit 3): on a slow
+            // the reading card at its size: on a slow
             // runner the scan is still on its way after 450 ms. All checked below.
             await expect
               .poll(

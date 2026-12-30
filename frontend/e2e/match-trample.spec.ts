@@ -140,7 +140,7 @@ test("trample: Change split keeps it all on the blocker and the defender is told
       const now = combats[combats.length - 1];
       if (now && now.lifeAfter === undefined && blocked && !atStop) {
         const stepNow = await stepOf(host);
-        // The guest's own page past combat too (P11 test sweep, habit 3): its
+        // The guest's own page past combat too: its
         // life is read there, and it can draw the damage board after the host.
         const guestStep = (
           (await guest

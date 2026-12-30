@@ -420,7 +420,7 @@ final class Ordering {
     }
 
     /**
-     * The ordering question, in words. Owner 2026-10-21: "Which goes
+     * The ordering question, in words. The owner's choice: "Which goes
      * closest to the top?" left a player guessing, so back on top of
      * your own library it is asked as what it means -- which card you
      * draw first.

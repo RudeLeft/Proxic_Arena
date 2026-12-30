@@ -148,8 +148,7 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
             mark("tidied", page, { lands: now.length });
             // The tidy-up glides; then the Swamps are one pile again, at the
             // spot that was clicked (the row's first place).
-            // Waited for, not read after a fixed 1.5 s (P11 test sweep, habit
-            // 3): the glide can overrun it on a slow runner. Checked below.
+            // Waited for, not read after a fixed 1.5 s: the glide can overrun it on a slow runner. Checked below.
             await expect
               .poll(
                 async () => {
@@ -178,7 +177,7 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
         const k = await kind(page);
         if (k === "applyManaToCost" && payer === page && paidAt === 0) {
           // A payment step: click the spot the Swamp pile stood at.
-          await cardsAtRest(page); // the step's own pictures settle (habit 3: waited for)
+          await cardsAtRest(page); // the step's own pictures settle (waited for)
           if (!paying) {
             const pile = (await lands(page)).find((l) => !l.tapped);
             expect(pile, "an untapped Swamp pile to click").toBeTruthy();
@@ -200,7 +199,7 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
           clicks += 1;
           // The game taps it: one untapped Swamp fewer than before.
           await expect.poll(() => untappedSwamps(page), { timeout: 15_000 }).toBe(swampsBefore - 1);
-          // The glide to the tapped group, waited for (habit 3), not 700 ms:
+          // The glide to the tapped group, waited for, not 700 ms:
           // until the tapped group is left of every untapped pile in its row,
           // and nothing moves. Checked below, as before.
           const leftOfAll = (now: Awaited<ReturnType<typeof lands>>) =>

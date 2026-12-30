@@ -25,7 +25,7 @@ type InviteControl =
   /** Your one invitation is out to this player. */
   | { kind: "invited" }
   /**
-   * Not now, with the reason for anybody who asks. (review #3) a
+   * Not now, with the reason for anybody who asks. A
    * player in a room or a game shows that [word] instead of a faded button;
    * a reason of your own (no free seat...) shows nothing.
    */
@@ -280,7 +280,7 @@ export function statusOf(
     return {
       kind: "away",
       label: `Away for ${minutes < 60 ? minutesWords(minutes) : hoursWords(Math.floor(minutes / 60))}`,
-      // Owner 2026-11-21: the row with an Invite button keeps the short form.
+      // The owner's choice: the row with an Invite button keeps the short form.
       short: `Away ${shortTime(minutes)}`,
     };
   }

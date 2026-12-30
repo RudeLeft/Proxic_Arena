@@ -296,8 +296,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             );
             const ogreTo = pointers.find((m) => m.on.startsWith("card:"))?.on;
             hostOgre = ogreTo ?? "";
-            // The pointed-at target lifts on its own render (P11 test sweep,
-            // habit 3): waited for before the one read below, which checks it.
+            // The pointed-at target lifts on its own render: waited for before the one read below, which checks it.
             await expect
               .poll(() => page.locator('[data-lifted="true"]').count(), { timeout: 5_000 })
               .toBeGreaterThan(0)
@@ -347,8 +346,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           // spell can resolve at the end of its rest, and a screenshot can
           // stall on CI (CI 2026-11-20 saw the peek gone by the time it was
           // counted).
-          // Waited for until the peek has risen and stopped (P11 test sweep,
-          // habit 3), not a fixed 700 ms: short enough to read it before the
+          // Waited for until the peek has risen and stopped, not a fixed 700 ms: short enough to read it before the
           // spell resolves, long enough on a slow runner.
           await page
             .waitForFunction(
@@ -682,7 +680,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
       "the Ogre stands by the spell",
     ).toBeLessThan(spell!.height * 1.5);
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await host.context().close();

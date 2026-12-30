@@ -1782,7 +1782,7 @@ export async function shootWithPointer(page: Page, file: string, points: [number
 }
 
 /**
- * The table's cards have stopped moving (P11 test sweep, habit 3): no
+ * The table's cards have stopped moving: no
  * animation that ends (a glide, a tap, a tidy-up) still running on anything
  * under `.bf-cards`; endless ones (a breath, a sway) do not count. Waited for
  * instead of a glide's length, which a slow runner overruns. True when they

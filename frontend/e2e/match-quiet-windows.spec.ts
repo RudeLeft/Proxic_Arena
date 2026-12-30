@@ -280,8 +280,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
               timeout: 5_000,
             });
             await page.screenshot({ path: join(SHOTS, "0109-report-picture-dim-guest.png") });
-            // The lit tile can come a render after the dim (P11 test sweep,
-            // habit 3): waited for, then read; the test still checks which.
+            // The lit tile can come a render after the dim: waited for, then read; the test still checks which.
             await expect(page.locator(".gs-lit").first())
               .toBeAttached({ timeout: 5_000 })
               .catch(() => undefined);
@@ -310,7 +309,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
               timeout: 5_000,
             });
             await page.screenshot({ path: join(SHOTS, "0109-report-undimmed-guest.png") });
-            // And the lit tile can linger a render after the dim goes (habit 3).
+            // And the lit tile can linger a render after the dim goes.
             await expect(page.locator(".gs-lit, .gs-screen.gs-report-pointing"))
               .toHaveCount(0, { timeout: 5_000 })
               .catch(() => undefined);

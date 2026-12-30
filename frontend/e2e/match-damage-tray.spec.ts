@@ -53,7 +53,7 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    // DEALT (P11 test sweep, habit 2). Undealt, the double block
+    // DEALT. Undealt, the double block
     // needed the host's big attacker and the guest's two creatures out
     // together by luck. The host opens with Forests, an Elf, Centaur Courser
     // and Craw Wurm; the guest with Forests and three Grizzly Bears, so two

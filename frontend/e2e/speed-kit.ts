@@ -281,7 +281,7 @@ export async function attackers(host: Page) {
     );
 }
 
-// Bounded (P11 test sweep, habit 4): read in match-speed's game loop, where
+// Bounded: read in match-speed's game loop, where
 // the plate can be gone (the end screen); NaN then, and the loop goes round.
 export const theirLife = async (host: Page) =>
   Number(

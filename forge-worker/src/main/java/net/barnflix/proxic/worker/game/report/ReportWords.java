@@ -394,7 +394,7 @@ public final class ReportWords {
      * or flipped, and your own coin flips (your own choice: nothing).
      */
     static <P> boolean showsValue(P reader, P who, String mark) {
-        // Owner 2026-11-12: a coin flip is luck, not a choice -- the flipper
+        // The owner's choice: a coin flip is luck, not a choice -- the flipper
         // is shown their own flip too.
         return reader != who || "coin".equals(mark);
     }

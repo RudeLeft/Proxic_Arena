@@ -242,7 +242,7 @@ final class Playing {
         }
         seat.host.questionFacts.offerUnpayable(unpayable);
 
-        // Owner 2026-10-21 — what each spell costs RIGHT NOW: Forge's own
+        // The owner's choice: what each spell costs RIGHT NOW: Forge's own
         // reckoning (the AI's, in test mode -- what payable() above
         // already relies on), so a cost reduction (Goblin Electromancer)
         // or an increase (Thalia) shows on the card before it is cast.

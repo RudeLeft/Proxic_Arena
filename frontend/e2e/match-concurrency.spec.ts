@@ -320,7 +320,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     // until somebody looked at this screenshot.
     for (const pair of all.slice(1)) {
       const hand = matchPanel(pair.host).locator('[data-zone="viewer:hand"]');
-      // Waited for (P11 test sweep, habit 3): the hand can draw after "running".
+      // Waited for: the hand can draw after "running".
       await expect(hand.first(), `${pair.label}: a hand was dealt`).toBeVisible();
       const blank = await hand
         .filter({ hasNot: pair.host.locator("img.bf-art") })

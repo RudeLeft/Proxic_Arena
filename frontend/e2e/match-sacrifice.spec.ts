@@ -108,7 +108,7 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
 
         if ((await page.locator(SACRIFICE).count()) > 0) {
           // The window has only just opened: its words and its lit creatures
-          // waited for (P11 test sweep, habit 3); each is still checked below.
+          // waited for; each is still checked below.
           await expect
             .poll(async () => (await question(page)).prompt, { timeout: 5_000 })
             .toContain("Innocent Blood")
@@ -292,7 +292,7 @@ function barterContexts(browser: Browser) {
 /** Really click one of this page's lit creatures; then wait until that card is no longer offered. */
 async function sacrificeOne(page: Page): Promise<{ id: string; name: string } | null> {
   const card = litCreature(page).first();
-  // Bounded (P11 test sweep, habit 4): `.catch` alone waits out the test when
+  // Bounded: `.catch` alone waits out the test when
   // the lit creature goes between the loop's count and these reads.
   const id = (await card.getAttribute("data-object-id", SOON).catch(() => null)) ?? "";
   const name = ((await card.textContent(SOON).catch(() => "")) ?? "").trim();

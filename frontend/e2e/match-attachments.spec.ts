@@ -47,7 +47,7 @@ test("attachments are drawn with what they modify, on either side of the table",
 
   try {
     const deckName = await sharedDeck(host, guest, attachmentPackage);
-    // DEALT (P11 test sweep, habit 2). Undealt, the host needed
+    // DEALT. Undealt, the host needed
     // Raging Goblin, Bonesplitter, Rabbit Battery and Pacifism and both
     // colours of land, and the guest Grizzly Bears and Forests, all by luck.
     // Each now opens with them.

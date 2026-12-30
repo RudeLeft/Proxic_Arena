@@ -15,7 +15,7 @@ export interface AdminMatch {
   recordBytes: number | null;
   /** How it ended: Forge's result, or why it stopped. */
   ending: string | null;
-  /** (review #14) the turns a finished game lasted; absent or null when unknown. */
+  /** The turns a finished game lasted; absent or null when unknown. */
   turns?: number | null;
   /**
    * The owner's choice: for a game that stopped while it was played,
@@ -139,7 +139,7 @@ export function outcomeText(match: AdminMatch): {
 }
 
 /**
- * (review #14) a game's result for the Games list: who won, and a
+ * a game's result for the Games list: who won, and a
  * concession ("Ash won · Cole conceded", "Draw"); the turn moves to the
  * Lasted column, so "on turn N" leaves the words. Every other state reads as
  * `outcomeText` says it.
@@ -151,7 +151,7 @@ export function gameResult(match: AdminMatch): ReturnType<typeof outcomeText> {
   return { ...said, text, tone: text.startsWith("Draw") ? "plain" : "ok" };
 }
 
-/** (review #14) "12 turns · 18 min", "1 turn · less than 1 minute", "1 hour 5 min"; "" when not known. */
+/** "12 turns · 18 min", "1 turn · less than 1 minute", "1 hour 5 min"; "" when not known. */
 export function lastedText(match: AdminMatch): string {
   const turns =
     typeof match.turns === "number" && match.turns > 0 ? counted(match.turns, "turn") : null;

@@ -102,7 +102,7 @@ async function readLog(log: Locator) {
 
 const rect = async (l: Locator) => (await l.boundingBox())!;
 /**
- * Where a window is once it has stopped moving (P11 test sweep, habit 3): it
+ * Where a window is once it has stopped moving: it
  * slides clear on release and is placed again after a reload, so a box read
  * at once can be mid-slide. Two reads 100 ms apart that agree (the first look
  * only starts the count).
@@ -197,8 +197,7 @@ test("each player's play log, the floating window and the window of its own", as
       ["guest", guest],
     ] as const) {
       const log = opened[who]!;
-      // The log read once it holds what is checked below (P11 test sweep,
-      // habit 3): its later lines can draw after the first one shows.
+      // The log read once it holds what is checked below: its later lines can draw after the first one shows.
       const names = [me.host, me.guest];
       await expect
         .poll(

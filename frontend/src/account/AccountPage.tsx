@@ -49,7 +49,7 @@ const NOT_REACHED = `${NETWORK_FAILURE.detail} Try again.`;
 /** The role in words, never the server's enum. */
 const roleWords = (role: string) => (role === "ADMIN" ? "Administrator" : "Player");
 
-/** The display name's hint (review #10), replacing "Needed, up to 12 characters". */
+/** The display name's hint, replacing "Needed, up to 12 characters". */
 export const DISPLAY_NAME_HINT = `Up to ${MAX_DISPLAY_NAME} characters. Shown in the lobby, at the table and in chat.`;
 
 export function AccountPage() {

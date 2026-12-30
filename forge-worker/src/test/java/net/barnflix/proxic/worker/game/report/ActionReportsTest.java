@@ -140,7 +140,7 @@ class ActionReportsTest {
         assertTrue(ReportWords.showsValue(ALICE, BOB, "color"));
         assertFalse(ReportWords.showsValue(BOB, BOB, "color"));
         assertFalse(ReportWords.showsValue(BOB, BOB, null));
-        // Owner 2026-11-12: a flip is luck -- the flipper sees their own too.
+        // The owner's choice: a flip is luck -- the flipper sees their own too.
         assertTrue(ReportWords.showsValue(BOB, BOB, "coin"));
         assertTrue(ReportWords.showsValue(ALICE, BOB, "coin"));
         // The empty look is made for its one reader (ActionReports#emptyLook), never by kind.

@@ -448,7 +448,7 @@ export function ReportDialog({
         data-window=""
         onPaste={(event) => addPicture(event.clipboardData.files[0])}
       >
-        {/* (review #16) the window's title in the card-title face,
+        {/* The window's title in the card-title face,
             on the panel top every page uses; the tabs below choose which. */}
         <div className="pa-panel-head pa-report-head">
           <h2 className="pa-panel-title">
@@ -508,7 +508,7 @@ export function ReportDialog({
                   </Field>
                 )}
               </div>
-              {/* (review #16) asked only about a game. */}
+              {/* Asked only about a game. */}
               {where === "In a Game" && (
                 <div className="pa-report-field">
                   <span>

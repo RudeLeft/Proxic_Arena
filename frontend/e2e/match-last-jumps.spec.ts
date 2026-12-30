@@ -337,7 +337,7 @@ function checkQ2(name: string, samples: Sample[], tile: 0 | 1) {
       `${name}: the number at ${s.t.toFixed(0)} ms, Village Rites still on its way`,
     ).toBeLessThanOrEqual(n0 + 1);
   // And the catching up after a landing: 300 ms, or two of the page's frames
-  // there if those are longer (habit 1).
+  // there if those are longer.
   const catchUp = Math.max(300, 2 * graceAt(samples, lastGhost), 2 * graceAt(samples, lastSpell));
   const later = samples.filter((s) => s.t > samples[lastGhost]!.t + catchUp);
   expect(

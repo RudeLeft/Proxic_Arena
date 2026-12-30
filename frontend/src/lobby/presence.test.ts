@@ -141,7 +141,7 @@ describe("the words", () => {
     expect(statusOf(lobby, "u-kit", NOW)).toEqual({ kind: "offline", label: "Offline" });
 
     const rows = playerRows(lobby, "u-me", NOW);
-    // Owner 2026-11-21: a row with an Invite button keeps the short form.
+    // The owner's choice: a row with an Invite button keeps the short form.
     expect(rows.find((r) => r.user.userId === "u-dana")?.control.kind).toBe("invite");
     expect(rows.find((r) => r.user.userId === "u-dana")?.where).toBe("Away 7 min · in the lobby");
     expect(rows.find((r) => r.user.userId === "u-ash")?.where).toBe("Last seen 2 hours ago");

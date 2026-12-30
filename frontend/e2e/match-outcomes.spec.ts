@@ -850,7 +850,7 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
         if (axed && salves >= 2 && !partial) {
           const used = await seenA6(guest);
           if (used.used.length >= 2) {
-            // The host's second tick waited for, not a fixed 2 s (habit 3).
+            // The host's second tick waited for, not a fixed 2 s.
             await expect
               .poll(async () => (await seenA6(host)).used.length, { timeout: 15_000 })
               .toBeGreaterThanOrEqual(2)

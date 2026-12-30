@@ -35,7 +35,7 @@ describe("ErrorBoundary", () => {
     );
 
     expect(screen.getByText(/something went wrong/i)).toBeDefined();
-    // Owner 2026-11-06: general words only -- never the error itself, nor
+    // The owner's choice: general words only -- never the error itself, nor
     // how the server is run.
     expect(screen.queryByText(/component exploded/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/docker|console|arena-server/i);

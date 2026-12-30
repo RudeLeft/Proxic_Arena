@@ -122,8 +122,7 @@ export class Link {
   }
 
   /**
-   * The page has gone (closed, or its context): stop for good (P11 test sweep,
-   * habit 5). Without this the relay kept its server socket open and went on
+   * The page has gone (closed, or its context): stop for good. Without this the relay kept its server socket open and went on
    * handing messages to a page that was gone ("Target page closed", on into
    * the next spec's trace), and the server went on hearing a live
    * connection for a player whose tab had closed.
@@ -391,7 +390,7 @@ export function newestSent(
  */
 export async function slowLink(page: Page, options: LinkOptions): Promise<Link[]> {
   const links: Link[] = [];
-  // Every link of this page stops when the page goes (habit 5): see shutDown.
+  // Every link of this page stops when the page goes: see shutDown.
   let closed = false;
   page.once("close", () => {
     closed = true;

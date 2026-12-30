@@ -249,7 +249,7 @@ test("a slow link and a page that stops reading hold up nobody", async ({ browse
     );
     await tab.close();
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await hostContext.close();

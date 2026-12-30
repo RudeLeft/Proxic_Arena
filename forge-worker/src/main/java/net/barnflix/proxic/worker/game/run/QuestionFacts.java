@@ -36,7 +36,7 @@ public final class QuestionFacts {
         return !unpayable.contains(actionId);
     }
 
-    /** Owner 2026-10-21 — what each offered spell costs right now, as Forge works it out. */
+    /** The owner's choice: what each offered spell costs right now, as Forge works it out. */
     volatile java.util.Map<String, String> costs = java.util.Map.of();
 
     public void offerCosts(java.util.Map<String, String> byId) {
@@ -163,7 +163,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Owner 2026-10-22 -- what a question that can be backed out of is
+     * The owner's choice: what a question that can be backed out of is
      * ABOUT: the spell or ability being cast, paid for or targeted, so the
      * page's Cancel says what backing out undoes ("Cancel Lightning Bolt --
      * back to your hand"). The asking player's own spell, sent to that

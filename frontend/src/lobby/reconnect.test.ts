@@ -236,7 +236,7 @@ describe("the lobby connection", () => {
   });
 
   /**
-   * Owner 2026-10-24: a refresh closes the connection on its way out,
+   * The owner's choice: a refresh closes the connection on its way out,
    * and for an instant the page said "Reconnecting…". A page that is
    * leaving says nothing and does not reconnect; one the browser brings
    * back from its back/forward cache connects again.

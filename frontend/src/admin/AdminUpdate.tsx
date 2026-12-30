@@ -60,7 +60,7 @@ export function UpdateWaitingPanel() {
   const games = state?.games ?? [];
   const rooms = state?.rooms ?? [];
   const headline = state ? updateHeadline(state) : null;
-  // (review #13) "Hold new games", a switch with its explanation.
+  // "Hold new games", a switch with its explanation.
   // The hold also comes on by itself for a new release, and waits
   // for rooms as well as games.
   return (

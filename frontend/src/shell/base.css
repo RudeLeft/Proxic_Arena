@@ -704,7 +704,7 @@ html:has(main.pa-frame) {
   font-variant-numeric: tabular-nums;
 }
 
-/* A state: a dot and a word, never in a box (review #12). */
+/* A state: a dot and a word, never in a box. */
 .pa-status-word {
   display: inline-flex;
   align-items: center;
@@ -791,7 +791,7 @@ html:has(main.pa-frame) {
 .pa-signin-form .pa-input:last-of-type {
   margin-bottom: var(--space-22);
 }
-/* (review #18) Sign in: the title in the card-title face, the
+/* Sign in: the title in the card-title face, the
    notice in a slot that keeps its space, so a wrong password moves nothing;
    the column is held from the top, not centred, so a taller notice (the
    short wait) cannot move the form either. */

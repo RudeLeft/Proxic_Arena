@@ -55,7 +55,7 @@ test("news fades after 8 s, waits while pointed at, and past three the waiting o
     "Dee declined your invitation",
   );
   await expect(stack.locator(".pa-notes-more")).toHaveText("Waiting: Ash declined your invitation");
-  // Pointed at from here (P11 test sweep, habit 1): the cards fade 8 s after
+  // Pointed at from here: the cards fade 8 s after
   // they came, and the picture and the close below took part of those 8 s
   // before the pointer arrived on a slow runner. The pointer stays on the
   // stack through the close (its button is in the stack).

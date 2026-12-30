@@ -64,7 +64,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
   let revealed = false;
   const landTurn = new Map<Page, string>();
   try {
-    // DEALT (P11 test sweep, habit 2). Undealt, Soul Warden,
+    // DEALT. Undealt, Soul Warden,
     // Pridemate and Ringleader (4 of 60 each) had to come by luck inside 12
     // minutes. Each seat opens with the lands for both colours, Soul Warden
     // and two Pridemates, and draws Goblin Ringleader at its fourth land.
@@ -140,7 +140,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             .locator(".gs-inspect")
             .filter({ has: page.locator(".gs-inspect-name", { hasText: "Ajani's Pridemate" }) })
             .filter({ has: page.locator(".gs-inspect-types", { hasText: /on the stack$/ }) });
-          // Its opening waited for, a little (P11 test sweep, habit 3): one
+          // Its opening waited for, a little: one
           // read at once missed a close-up that opened a frame later.
           if (
             await dialog.waitFor({ state: "visible", timeout: 2_000 }).then(

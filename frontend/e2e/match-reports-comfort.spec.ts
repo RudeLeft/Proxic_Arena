@@ -478,7 +478,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await page.screenshot({ path: join(SHOTS, "reports-comfort-known-top.png") });
             const numbers = await page.locator(".gs-known-n").allTextContents();
             await page.mouse.move(0, 0);
-            // Waited for, not read once after 300 ms (P11 test sweep, habit 3):
+            // Waited for, not read once after 300 ms:
             // the cards' slide back can take longer on a slow runner. The count
             // is still checked after the game.
             await expect(page.locator(".gs-known"))

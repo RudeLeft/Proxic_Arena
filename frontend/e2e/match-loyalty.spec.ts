@@ -394,7 +394,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         // true is that the game MOVED -- this question is gone, or
         // it is a shorter one.
         const before = await (await choices(on)).count();
-        // Bounded (P11 test sweep, habit 4, as afde9d61): the question can be
+        // Bounded: the question can be
         // answered or gone between the heading's count and this click, and an
         // unbounded click then waits for the rest of the test. Look again.
         const clicked = await (

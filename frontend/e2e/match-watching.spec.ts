@@ -537,7 +537,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     // board's number at once (a hurry settles).
     await viewer.keyboard.press("Shift");
     await lifeSettled(viewer);
-    // Polled, not read once after 2 s (P11 test sweep, habit 3): the plate can
+    // Polled, not read once after 2 s: the plate can
     // still be stepping on a slow runner.
     await expect
       .poll(async () => Number((await guestLife.textContent()) ?? "1"), { timeout: 15_000 })

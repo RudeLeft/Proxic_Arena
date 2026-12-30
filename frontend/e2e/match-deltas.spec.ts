@@ -233,7 +233,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
         .getAttribute("data-kind", { timeout: 200 })
         .catch(() => null);
       if (kind === "declareAttackers" && !done.has("combat") && (await attackWithAll(host))) {
-        // Bounded (P11 test sweep, habit 4): the attack button or the card can
+        // Bounded: the attack button or the card can
         // go between the look and the click; a click that timed out looks again.
         if (
           await matchPanel(host)
@@ -418,7 +418,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
         `switches ${JSON.stringify(switches)}`,
     );
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await host.context().close();

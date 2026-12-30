@@ -152,7 +152,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
               page.locator(".gs-seat-opponent .gs-life.gs-choosable"),
               "the opponent is a target",
             ).toHaveCount(1, { timeout: 15_000 });
-            // Owner 2026-10-22: backing out is the act button, "Cancel".
+            // The owner's choice: backing out is the act button, "Cancel".
             await expect(panel.locator("button.gs-act-cancel")).toContainText("Cancel");
             await click(panel.locator("button.gs-act-cancel"));
             // The target question is gone. (Priority may come back, or -- when
@@ -223,7 +223,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
 
     await clearEverything(host);
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await host.context().close();

@@ -29,13 +29,6 @@ net.barnflix.proxic.deck.pack.DeckImportTest 16
 net.barnflix.proxic.deck.check.CardResolverTest 1
 net.barnflix.proxic.deck.pack.PackageInspectorTest 1
 
-# Added after the first gate run named it. I had counted the
-# export-dependent classes by hand and got 18; the real number is 19,
-# and `parses the real Deck Builder export` is exactly what it sounds
-# like. The checker finding a class I had missed is the checker
-# working -- a hand-counted allowlist would have been wrong quietly.
-net.barnflix.proxic.deck.DeckListTest 1
-
 # The Mechanics Lab's 275 images are Wizards artwork (AGENTS
 # GIT-001); its TXT and CSV are versioned and MechanicsLabCorpusTest
 # runs on CI. Only the artwork half needs the images.

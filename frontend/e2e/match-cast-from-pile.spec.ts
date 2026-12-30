@@ -67,7 +67,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    // DEALT (P11 test sweep, habit 2). Undealt, Think Twice had to
+    // DEALT. Undealt, Think Twice had to
     // be drawn, cast and its flashback paid for by luck, and twice on CI the
     // game stood or ended first ("the game has not moved for 120 s", "the
     // game ended before the test was done: ... turn 94"; ROADMAP's flakes).
@@ -147,7 +147,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
             "its breath",
           ).toHaveCount(1);
           await host.screenshot({ path: "test-results/seen/cast-from-pile-before.png" });
-          // Bounded (P11 test sweep, habit 4): the card can stop being castable
+          // Bounded: the card can stop being castable
           // (the move passed, the mana went) between the look and these; one
           // that timed out looks again instead of waiting out the test.
           const id = await castable

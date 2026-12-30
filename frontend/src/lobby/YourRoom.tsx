@@ -96,7 +96,7 @@ export function YourRoom({
   // guest leaving puts the question away.
   const [closing, setClosing] = useState<string | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
-  // Owner 2026-10-22: removing a player asks first -- a misclick otherwise throws a
+  // The owner's choice: removing a player asks first -- a misclick otherwise throws a
   // friend out of the room. Asked in place, as Close room is.
   const [removing, setRemoving] = useState<string | null>(null);
   const removeButton = useRef<HTMLButtonElement | null>(null);

@@ -332,7 +332,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
           }, 1_500);
         });
       });
-      // The page's own clock for the fallback (P11 test sweep, habit 1): when
+      // The page's own clock for the fallback: when
       // each game connection was made and when one heard its close, in the
       // page. The test's own clock adds the trip from the route to the page
       // and back as a Playwright event, which a slow runner stretches.
@@ -373,7 +373,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
       );
       // At once, not after a reconnect's wait (MATCH_RECONNECT_DELAYS starts at
       // 500 ms): judged on the page's own clock, from the early connection's
-      // close to the game's own connection being made (habit 1).
+      // close to the game's own connection being made.
       const inPage = await page.evaluate(() => {
         const log = (
           window as unknown as {

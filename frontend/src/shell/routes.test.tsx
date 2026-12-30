@@ -53,7 +53,7 @@ describe("routes", () => {
 
   // The Server check page (/status) is gone, so its address is one of these.
   it.each(["/no/such/page", "/status"])("sends the unknown address %s home", async (path) => {
-    // Owner 2026-10-24: no "Not found" placeholder for a stranger to read.
+    // The owner's choice: no "Not found" placeholder for a stranger to read.
     at(path);
     expect(await screen.findByRole("button", { name: "Sign In" })).toBeDefined();
     expect(

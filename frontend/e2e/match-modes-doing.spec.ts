@@ -168,7 +168,7 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
     );
     await guest.screenshot({ path: "test-results/seen/spell-choices-cryptic-modes.png" });
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await hostContext.close();

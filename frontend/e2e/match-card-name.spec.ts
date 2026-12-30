@@ -65,7 +65,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
 
   try {
     const deckName = await sharedDeck(host, guest, namingPackage);
-    // DEALT (P11 test sweep, habit 2). Undealt, both naming cards
+    // DEALT. Undealt, both naming cards
     // (4 of 60 each) had to be drawn by luck; CI once missed the Needle (the
     // note below). Each seat opens with lands, a Pithing Needle and a
     // Phyrexian Revoker, so both naming questions come on the first turns.

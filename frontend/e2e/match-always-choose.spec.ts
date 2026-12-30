@@ -188,13 +188,13 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
             .poll(waitingNote, { timeout: 10_000 })
             .toContain("Choosing from your hand")
             .then(() => "Choosing from your hand", waitingNote);
-          // Owner 2026-11-19: the words fit the act button (not cut off).
+          // The owner's choice: the words fit the act button (not cut off).
           const guestLineFits = await matchPanel(guest)
             .locator(".gs-waiting-sub")
             .first()
             .evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
             .catch(() => false);
-          // Owner 2026-11-19: a seven-card hand sits in one row.
+          // The owner's choice: a seven-card hand sits in one row.
           const rows = await tiles.evaluateAll(
             (els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size,
           );

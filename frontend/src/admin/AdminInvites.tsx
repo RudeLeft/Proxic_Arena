@@ -176,7 +176,7 @@ function InvitationList({
                 </span>
               </span>
               <span className="pa-admin-invite-status">
-                {/* (review #12) a dot and a word. */}
+                {/* A dot and a word. */}
                 <span
                   className={`pa-status-word${invite.state === "WAITING" ? " pa-status-word-warn" : ""}`}
                 >

@@ -85,7 +85,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
             await expect(panel.getByText(/They aren't cast and cost nothing/i)).toBeVisible();
             await page.screenshot({ path: "test-results/seen/leyline-offer.png", fullPage: true });
 
-            // Bounded (P11 test sweep, habit 4): the offer can go between the
+            // Bounded: the offer can go between the
             // look and the click; a click that timed out looks again.
             if (
               await options

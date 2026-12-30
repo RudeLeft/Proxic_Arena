@@ -19,7 +19,7 @@ const clock = (at: string) => gameTime(at);
 
 /**
  * Grouped by the name tried; a click shows that name's attempts.
- * (review #19) the account's own name; what was typed, in grey,
+ * the account's own name; what was typed, in grey,
  * only when no account matches.
  */
 export function SignInsPanel({

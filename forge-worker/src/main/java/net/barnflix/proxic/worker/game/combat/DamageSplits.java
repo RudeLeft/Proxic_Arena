@@ -122,7 +122,7 @@ public final class DamageSplits {
     }
 
     /**
-     * Owner 2026-11-01 (item 5) -- the whole fight, for the page's one
+     * The owner's choice: the whole fight, for the page's one
      * window: how much there is, each blocker in Forge's order with
      * what it still needs to die (Forge's own reading, allLethal), and
      * whether the player can take some (trample, or a creature that

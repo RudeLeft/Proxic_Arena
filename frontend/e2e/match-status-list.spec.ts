@@ -343,7 +343,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await chooser!.screenshot({ path: "test-results/seen/w21-tray-peek.png" });
     await peeks(chooser!, every);
   } finally {
-    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    // The game ended here, not left running for the next spec.
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await hostContext.close();

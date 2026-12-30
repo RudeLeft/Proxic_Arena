@@ -436,7 +436,7 @@ export default function AdminPage() {
                   {/* The Discord box; its badge is the Discord line. */}
                   <DiscordPanel />
                 </div>
-                {/* (review #13) hold new games before an update. */}
+                {/* Hold new games before an update. */}
                 <UpdateWaitingPanel />
               </div>
             )}

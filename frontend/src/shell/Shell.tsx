@@ -43,7 +43,7 @@ const GAME_AHEAD_AFTER_MS = 3_000;
 
 function ConnectionState() {
   const { lobby } = useLobbyConnection();
-  // Owner 2026-10-24: "Connecting…" for the moment a refresh takes, or
+  // The owner's choice: "Connecting…" for the moment a refresh takes, or
   // "Reconnecting…" for a blip, flashed too fast to read. A state that
   // lasts a second is shown; until then the pill keeps its last word
   // (and on a fresh page holds its place, empty).

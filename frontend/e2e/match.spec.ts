@@ -154,7 +154,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
       // board rather than to what it has to say.
       // Two players means two sets of totals, which is what
       // makes it a table rather than a list.
-      // Waited for (P11 test sweep, habit 3): the second plate can draw after the first.
+      // Waited for: the second plate can draw after the first.
       await expect(page.locator(".gs-life-n")).toHaveText(["20", "20"]);
       await expect(page.locator('[data-zone-tile$=":library"] .gs-zone-n')).toHaveText([
         /^[1-9]\d*$/,

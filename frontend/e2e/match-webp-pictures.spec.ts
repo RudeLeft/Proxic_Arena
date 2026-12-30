@@ -143,7 +143,7 @@ async function expectWebp(
   expect(pictures.length, `${where}: pictures shown`).toBeGreaterThan(0);
   for (const picture of pictures) {
     expect(picture.natural, `${where}: ${picture.src} drew`).toBeGreaterThan(0);
-    // Polled (P11 test sweep, habit 3): the page can draw a picture before the
+    // Polled: the page can draw a picture before the
     // test's own "response" handler has recorded its answer.
     await expect
       .poll(() => answers.has(picture.src), { timeout: 5_000 })

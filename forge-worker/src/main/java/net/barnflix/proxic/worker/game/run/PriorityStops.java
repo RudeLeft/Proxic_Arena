@@ -257,7 +257,7 @@ public final class PriorityStops {
             return clear(seat); // something to play now: "Passing" goes
         }
         if (Integer.valueOf(turn).equals(declinedTurn.get(seat))) {
-            // Owner 2026-11-28 ("Ordinary button"): she passed up something
+            // The owner's choice: she passed up something
             // she could play this turn; "Passing" stays away until it ends.
             return clear(seat);
         }

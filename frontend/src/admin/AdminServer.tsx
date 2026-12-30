@@ -1,4 +1,4 @@
-// The Admin page's Server and Checks panel (review #7).
+// The Admin page's Server and Checks panel.
 
 import { useEffect, useState } from "react";
 import { counted } from "../base/words";

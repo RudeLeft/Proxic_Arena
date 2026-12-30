@@ -194,7 +194,7 @@ function InviteButton({
         </button>
       );
     case "blocked":
-      // (review #3) a word, not a faded button: "In a room",
+      // a word, not a faded button: "In a room",
       // "In a game". A reason of your own (no free seat) shows nothing here;
       // the row's tooltip says it.
       return row.control.word ? (

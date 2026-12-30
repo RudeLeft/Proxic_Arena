@@ -323,7 +323,7 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
           Math.abs(sc.y - (attackerBelow ? a.y : a.y + a.height)),
           `${who}: ${attacker}'s shield at its edge facing the blockers`,
         ).toBeLessThan(rad + 10);
-        // Owner 2026-12-11: while blocks are set the gap is wide (28 px),
+        // The owner's choice: while blocks are set the gap is wide (28 px),
         // measured down the shield's line between the two cards.
         for (const b of blockers)
           expect(

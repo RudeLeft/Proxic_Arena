@@ -62,7 +62,7 @@ export function RoomsPanel({
               <span className="pa-admin-room-who">
                 {room.seats.map((seat) => seat.displayName).join(" vs ") || "Nobody seated"}
               </span>
-              {/* (review #12) a dot and a word, never boxed like a button. */}
+              {/* A dot and a word, never boxed like a button. */}
               <span className={`pa-admin-room-state ${toneClass(roomTone(room))}`}>
                 {roomStatus(room)}
               </span>

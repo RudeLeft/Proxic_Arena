@@ -38,7 +38,7 @@ public final class StackRests {
 
     /** The owner's choice: the least any seat sees an unanswered object rest. */
     public static final long REST_MS = 2500;
-    /** Owner 2026-11-19, Q2 B ("several in a row") -- each rest after the first in a run. */
+    /** The owner's choice: each rest after the first in a run. */
     public static final long REST_NEXT_MS = 800;
     /**
      * The time a cast spell takes to reach the stack on the slowest seat: on

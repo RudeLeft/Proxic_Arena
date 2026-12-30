@@ -265,7 +265,7 @@ function AccountRow({
         </span>
         {/* A table cell each on a wide screen; one wrapped line on a phone. */}
         <span className="pa-admin-account-facts">
-          {/* (review #12) the role a flat tag, the state a dot and a word. */}
+          {/* The role a flat tag, the state a dot and a word. */}
           <span>
             <span className={`pa-tag${admin ? " pa-tag-gold" : ""}`}>
               {admin ? "Admin" : "Player"}

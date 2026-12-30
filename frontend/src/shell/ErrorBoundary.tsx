@@ -45,7 +45,7 @@ export class ErrorBoundary extends Component<Props, State> {
     const { error } = this.state;
     if (error === null) return this.props.children;
 
-    // Owner 2026-11-06: a player is told what happened in general words,
+    // The owner's choice: a player is told what happened in general words,
     // never the error itself or how the server is run (the page had shown
     // the raw message and "check ... docker compose logs arena-server").
     // The details are in the browser console (above) for whoever runs it.

@@ -327,7 +327,7 @@ describe("the board", () => {
   });
 
   /**
-   * Owner 2026-10-22 — a spell the other player cast, that nobody could
+   * The owner's choice: a spell the other player cast, that nobody could
    * answer, is followed by the next board within milliseconds; the page
    * must still have it to show.
    */
@@ -1029,7 +1029,7 @@ describe("the cards a question shows", () => {
 });
 
 /**
- * Owner 2026-10-22 — Cancel says what it backs out of: the whole cast,
+ * The owner's choice: Cancel says what it backs out of: the whole cast,
  * with any mana refunded, so nothing is spent.
  */
 describe("what Cancel says", () => {

@@ -264,7 +264,7 @@
   opacity: 0.5;
 }
 
-/* Server and checks (review #7): Status's rows, then the check. */
+/* Server and checks: Status's rows, then the check. */
 .pa-admin-checks {
   margin: 0;
 }
@@ -295,7 +295,7 @@
   white-space: nowrap;
 }
 
-/* Hold new games (review #13). */
+/* Hold new games. */
 .pa-admin-update-body {
   padding: var(--space-16) var(--space-20) var(--space-18);
 }

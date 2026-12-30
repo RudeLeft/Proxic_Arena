@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Owner 2026-11-06: a page open across an update reloads itself, once.
+// The owner's choice: a page open across an update reloads itself, once.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RELOAD_WINDOW_MS, looksLikeUpdate, reloadForUpdate } from "./updateReload";
 

@@ -22,7 +22,10 @@ export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () 
       className="gs-waiting gs-catchup"
       data-catching-up="true"
       onClick={onSkip}
-      {...noteAttrs("Catching up…", "The battlefield is playing what you missed. This skips to now.")}
+      {...noteAttrs(
+        "Catching up…",
+        "The battlefield is playing what you missed. This skips to now.",
+      )}
     >
       <span className="gs-coin">
         <CoinPicture name="fastforward" />

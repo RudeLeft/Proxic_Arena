@@ -9,7 +9,7 @@ import logo from "../assets/logo-840.webp";
 import "../shell/base.css";
 
 /**
- * The notice, in its own slot inside the form, above Sign in (review #18): the slot keeps its space when empty, so a wrong password
+ * The notice, in its own slot inside the form, above Sign in: the slot keeps its space when empty, so a wrong password
  * moves nothing.
  */
 function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFailure | null }) {

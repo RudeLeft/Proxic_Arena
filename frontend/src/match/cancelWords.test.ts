@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cancelWords } from "./cancelWords";
 
 /**
- * Owner 2026-10-22 — Cancel says what it backs out of: the whole cast,
+ * The owner's choice: Cancel says what it backs out of: the whole cast,
  * with any mana refunded, so nothing is spent.
  */
 describe("what Cancel says", () => {

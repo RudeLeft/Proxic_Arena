@@ -138,7 +138,7 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
           );
           const listed = panel.locator(".gs-win li button");
           if ((await mana.count()) > 0) {
-            // Bounded (P11 test sweep, habit 4): the payment can end after the count.
+            // Bounded: the payment can end after the count.
             const land = LANDS.test(
               await mana
                 .first()

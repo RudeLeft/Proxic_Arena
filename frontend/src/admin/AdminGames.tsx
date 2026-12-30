@@ -16,7 +16,7 @@ const when = (at: string) => gameDateTime(at);
 /**
  * Each recent match's game record, to download. It holds
  * both players' hidden cards, which is why only this page offers it.
- * (review #14) games that never started are hidden by default (the
+ * games that never started are hidden by default (the
  * list already read is filtered; nothing is read again), a Lasted column, and
  * a concession in the result.
  */

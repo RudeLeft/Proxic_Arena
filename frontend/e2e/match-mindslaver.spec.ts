@@ -58,7 +58,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
 
   try {
     const deckName = await sharedDeck(host, guest, slaverPackage);
-    // DEALT (P11 test sweep, habit 2): the host opens with
+    // DEALT: the host opens with
     // Mindslaver (undealt, 4 of 60, kept only after up to two mulligans).
     // The mulligan rule below stays as a fallback.
     await startAMatch(host, guest, deckName, {
