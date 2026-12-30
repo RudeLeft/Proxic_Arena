@@ -655,7 +655,7 @@ jobs:
               spell-choices survive-rows didnt-happen turn-ends known-top hidden-places \
               always-choose stack-rests no-target quiet-reports soulbond card-owner \
               semantic-choices moments trample-walkers player-sigils states battlefield-deal \
-              rooms-and-words cost-forms \
+              rooms-and-words cost-forms commander \
               groups-1 groups-2 groups-3 groups-4 groups-5 groups-5b worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
             | python3 -I ci/tests/lab-shard.py "$shard" 6 \

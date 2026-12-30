@@ -160,7 +160,6 @@ test.afterAll(() => {
 test("a Commander game: the room, the box, casting from it, its return and its damage", async ({
   browser,
 }) => {
-  test.setTimeout(900_000);
   const screen = { viewport: { width: 1920, height: 1080 } };
   const host = await (await browser.newContext(screen)).newPage();
   const guest = await (await browser.newContext(screen)).newPage();

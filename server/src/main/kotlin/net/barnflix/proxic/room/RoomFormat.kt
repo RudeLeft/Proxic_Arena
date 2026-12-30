@@ -88,7 +88,7 @@ fun RoomService.setFormat(
                 store.clearReadiness(connection, roomId)
                 for (member in room.members) {
                     if (member.selectedDeckId?.let { format.takes(connection, it) } == false) {
-                        store.clearDeck(connection, roomId, member.userId)
+                        clearDeck(connection, roomId, member.userId)
                     }
                 }
                 store.touch(connection, roomId)

@@ -80,7 +80,7 @@ player's deck cannot be expressed, let alone attempted.
 
 ## Presets
 
-There are 2, held by the server (`room/RoomFormats.kt`): `OPEN_FORMAT_1V1`, which every new room starts with, and `COMMANDER_1V1`
+There are 2, held by the server (`room/RoomFormat.kt`): `OPEN_FORMAT_1V1`, which every new room starts with, and `COMMANDER_1V1`
 (AGENTS FMT-001).
 
 The host changes it with `PUT /api/rooms/{id}/format`; an id the server does not hold is refused. A deck with a commander fits a

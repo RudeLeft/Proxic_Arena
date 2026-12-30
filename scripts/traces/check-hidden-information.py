@@ -165,7 +165,19 @@ def board_problems(seat, state):
             if required not in player:
                 problems.append(f"seat {seat}'s entry for seat {player.get('seat')} is missing {required}")
 
+    # Which card leads a deck is public; where it is in a hand or a library is its owner's alone, and
+    # in a library or out of sight it has no id, or it could be followed when it is drawn.
+    for c in state.get("commanders") or []:
+        place, has_id = c.get("place"), "id" in c
+        if place in ("hand", "library") and c.get("seat") != seat:
+            problems.append(f"seat {seat} was told that seat {c.get('seat')}'s commander is in its {place}")
+        if place in ("hidden", "library") and (has_id or "id" in (c.get("card") or {})):
+            problems.append(f"seat {seat} was sent the id of a commander whose place is {place}")
+        if place not in ("hidden", "library") and not str(c.get("id")).startswith("card:"):
+            problems.append(f"seat {seat}: untyped id in commanders: {c.get('id')!r}")
     for key, cards in card_lists(state):
+        if key == "commanders":
+            continue
         prefix = ID_PREFIX.get(key, "card:")
         for card in cards:
             if not str(card.get("id", "")).startswith(prefix):
@@ -250,6 +262,20 @@ def self_test():
         "a card id on the stack fails": fails(1, stack=[{"id": "card:3"}]),
         "another seat's board fails": fails(1, seat=2),
     }
+
+    def leads(place, seat=2, **more):
+        return [dict({"seat": seat, "place": place, "name": "Isamaru, Hound of Konda"}, **more)]
+
+    results.update({
+        "a commander in its zone passes": not fails(1, commanders=leads("command", id="card:9")),
+        "a commander out of sight passes": not fails(1, commanders=leads("hidden")),
+        "my own commander in my hand passes": not fails(1, commanders=leads("hand", 1, id="card:1")),
+        "a commander out of sight with an id fails": fails(1, commanders=leads("hidden", id="card:9")),
+        "one with its card's id fails": fails(1, commanders=leads("hidden", card={"id": "card:9"})),
+        "their commander in their hand fails": fails(1, commanders=leads("hand", id="card:9")),
+        "a hand's commander in the public view fails": fails(0, commanders=leads("library")),
+        "a commander on the battlefield without an id fails": fails(1, commanders=leads("battlefield")),
+    })
     # The face-down branch (HID-004): a disguised 2/2 under Pacifism,
     # goaded, borrowed and leaving at end of turn, with its ward -- all public.
     disguised = dict(morph, keywords=["Ward {2}", "Trample"], states={

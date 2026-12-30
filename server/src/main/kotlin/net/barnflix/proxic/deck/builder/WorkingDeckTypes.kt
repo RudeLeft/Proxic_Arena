@@ -5,7 +5,7 @@ import java.util.UUID
 
 // A working deck, its lines, and how a save or a rename ends.
 
-/** One line of a working deck: a card, in one printing, so many copies, in the main deck, the sideboard or as commander. */
+/** One line of a working deck: a card in one printing, how many, and whether it is in the sideboard or leads. */
 @Serializable
 data class WorkingLine(
     val quantity: Int,

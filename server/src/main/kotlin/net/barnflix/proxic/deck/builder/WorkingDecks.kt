@@ -201,9 +201,6 @@ class WorkingDecks(
             insert(c, owner, WorkingHead(name, depot.icon, format = formatOf(lines), tokens = tokens), lines)
         }
 
-    /** A Depot deck with a commander is edited as the Commander deck it is. */
-    private fun formatOf(lines: List<WorkingLine>) = Formats.COMMANDER.takeIf { lines.any { it.commander } }
-
     private class Depot(
         val owner: UUID,
         val name: String,
@@ -444,3 +441,6 @@ class WorkingDecks(
                 }.mapValues { (_, same) -> same.sumOf { it.quantity } }
     }
 }
+
+/** A Depot deck with a commander is edited as the Commander deck it is. */
+private fun formatOf(lines: List<WorkingLine>) = Formats.COMMANDER.takeIf { lines.any { it.commander } }

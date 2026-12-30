@@ -121,36 +121,17 @@ class MatchArt(
                             (value as? JsonArray)?.let { seenHands(it, ::cards) }
                         }
 
-                        // An emblem's tile wears the picture of the
-                        // card that made it (its planeswalker), from that card's
-                        // owner's deck; the worker names it as it names any card.
-                        "emblems" -> {
-                            zone(key)
-                        }
-
-                        // A library's top card, sent only to a
-                        // viewer the game lets see it: its picture, as any card shown.
-                        "libraryTop" -> {
-                            zone(key)
-                        }
-
-                        // The cards this viewer put on top of
-                        // its own library (sent to the owner alone): their pictures.
-                        "knownTop" -> {
-                            zone(key)
-                        }
-
-                        // Your own sideboard (sent to its owner alone) and
-                        // each chosen companion beside its plate (public): their pictures.
-                        "sideboard", "companions" -> {
+                        // An emblem's tile wears the picture of the card that
+                        // made it. A library's top card is sent only to a viewer
+                        // the game lets see it, and the cards a viewer put on top
+                        // of its library, and its sideboard, to their owner alone.
+                        "emblems", "libraryTop", "knownTop", "sideboard", "companions" -> {
                             zone(key)
                         }
 
                         // Each commander's box wears its picture, wherever the card is.
                         "commanders" -> {
-                            (value as? JsonArray)?.let { all ->
-                                JsonArray(all.map { commander(it.jsonObject, allowed) })
-                            }
+                            (value as? JsonArray)?.let { all -> commanders(all) { card(it, allowed) } }
                         }
 
                         // A copy on its way onto the stack wears its picture as it will there.
@@ -180,15 +161,6 @@ class MatchArt(
                 put(key, rewritten ?: value)
             }
         }
-    }
-
-    /** A commander's entry with its `card` pictured. */
-    private fun commander(
-        entry: JsonObject,
-        allowed: MutableSet<String>,
-    ): JsonObject {
-        val sent = entry["card"] as? JsonObject ?: return entry
-        return JsonObject(entry + ("card" to card(sent, allowed)))
     }
 
     /**
@@ -547,5 +519,17 @@ private fun seenHands(
         hands.map { hand ->
             val shown = cards(hand.jsonObject["cards"]) ?: JsonArray(emptyList())
             JsonObject(hand.jsonObject + ("cards" to shown))
+        },
+    )
+
+/** Each commander's entry with its `card` pictured. */
+private fun commanders(
+    entries: JsonArray,
+    picture: (JsonObject) -> JsonObject,
+): JsonArray =
+    JsonArray(
+        entries.map { entry ->
+            val sent = (entry as? JsonObject)?.get("card") as? JsonObject
+            if (sent == null) entry else JsonObject(entry.jsonObject + ("card" to picture(sent)))
         },
     )

@@ -12,6 +12,13 @@ Plays, against the real worker, each a game of its own:
            hidden, with no id.
   damage   Ghalta, Primal Hunger (12/12) hits seat 2 twice: 12, then 24. Seat 2 loses at 16 life,
            and the reason is commander damage. Seat 2 brings 2 partners, and both are on the board.
+  partners Of seat 1's 2 partners, Thrasios is sent back and costs 2 more; Tymna's count does not move.
+           They attack together: 2 damage is Tymna's, 1 is Thrasios's.
+  stolen   Seat 1 takes seat 2's Isamaru and hits seat 2 with it: seat 2's own commander has dealt it 2.
+           When it dies, seat 2 is asked where it goes, never seat 1.
+  copied   Seat 1's Clone of seat 2's Isamaru hits seat 2: 38 life, and no commander damage.
+  merged   Gemrazer mutates over seat 1's Isamaru: the box follows the merged creature, its 4 damage is
+           Isamaru's, and when it dies Isamaru goes back to the command zone and Gemrazer to the graveyard.
 
 Exit 0 when every game holds, 1 when one is WRONG, 2 when one never reached its moment
 (INCONCLUSIVE).
@@ -48,6 +55,52 @@ def damage():
             "steps": [{"cast": GHALTA}, {"pass": "resolved"}, {"attack": [GHALTA]}, {"pass": "turn"},
                       {"attack": [GHALTA]}, {"pass": "turn"}],
             "witness": {"move": "Command>Stack", "moved": GHALTA}, "maxTurn": 8}
+
+
+def partners():
+    return {"group": "COMMANDER-PARTNERS", "card": PARTNERS[0],
+            "seat1": {"commanders": PARTNERS, "hand": ["Unsummon"], "fill": "Island",
+                      "battlefield": ["Plains"] * 3 + ["Swamp"] * 3 + ["Forest"] * 4 + ["Island"] * 4},
+            "seat2": {"commanders": [GHALTA], "fill": "Forest"},
+            "steps": [{"cast": PARTNERS[0]}, {"pass": "resolved"}, {"cast": PARTNERS[1]}, {"pass": "resolved"},
+                      {"cast": "Unsummon"}, {"target": PARTNERS[1]}, {"answer": "Command Zone"},
+                      {"pass": "resolved"}, {"cast": PARTNERS[1]}, {"pass": "resolved"},
+                      {"pass": "turn"}, {"pass": "turn"}, {"attack": PARTNERS}, {"pass": "turn"}, {"shoot": "after"}],
+            "witness": {"move": "Command>Stack", "moved": PARTNERS[1]}, "maxTurn": 8}
+
+
+def stolen():
+    return {"group": "COMMANDER-STOLEN", "card": ISAMARU,
+            "seat1": {"commanders": [GHALTA], "hand": ["Control Magic", "Assassinate"], "fill": "Island",
+                      "battlefield": ["Island"] * 4 + ["Swamp"] * 3},
+            "seat2": {"commanders": [ISAMARU], "fill": "Plains", "battlefield": ["Plains"]},
+            "steps": [{"pass": "turn"}, {"cast": ISAMARU, "seat": 2}, {"pass": "resolved"}, {"pass": "turn"},
+                      {"cast": "Control Magic"}, {"target": ISAMARU}, {"pass": "resolved"}, {"pass": "turn"},
+                      {"pass": "turn"}, {"attack": [ISAMARU]}, {"cast": "Assassinate"}, {"target": ISAMARU},
+                      {"answer": "Command Zone", "seat": 2}, {"pass": "resolved"}, {"shoot": "after"}],
+            "witness": {"move": "Graveyard>Command", "moved": ISAMARU}, "maxTurn": 8}
+
+
+def copied():
+    return {"group": "COMMANDER-COPIED", "card": "Clone",
+            "seat1": {"commanders": [GHALTA], "hand": ["Clone"], "fill": "Island", "battlefield": ["Island"] * 4},
+            "seat2": {"commanders": [ISAMARU], "fill": "Plains", "battlefield": ["Plains"]},
+            "steps": [{"pass": "turn"}, {"cast": ISAMARU, "seat": 2}, {"pass": "resolved"}, {"pass": "turn"},
+                      {"cast": "Clone"}, {"answer": "Yes"}, {"target": ISAMARU}, {"pass": "resolved"},
+                      {"pass": "turn"}, {"pass": "turn"}, {"attack": [ISAMARU]}, {"pass": "turn"}, {"shoot": "after"}],
+            "witness": {"move": "Command>Stack", "moved": ISAMARU}, "maxTurn": 8}
+
+
+def merged():
+    return {"group": "COMMANDER-MERGED", "card": "Gemrazer",
+            "seat1": {"commanders": [ISAMARU], "hand": ["Gemrazer", "Assassinate"], "fill": "Forest",
+                      "battlefield": ["Plains"] * 2 + ["Forest"] * 6 + ["Swamp"] * 3},
+            "seat2": {"commanders": [GHALTA], "fill": "Forest"},
+            "steps": [{"cast": ISAMARU}, {"pass": "resolved"}, {"pass": "turn"}, {"pass": "turn"},
+                      {"cast": "Gemrazer", "contains": "utate"}, {"target": ISAMARU}, {"pass": "resolved"},
+                      {"attack": ["Gemrazer"]}, {"cast": "Assassinate"}, {"target": "Gemrazer"},
+                      {"answer": "Command Zone"}, {"pass": "resolved"}, {"shoot": "after"}],
+            "witness": {"move": "Graveyard>Command", "moved": ISAMARU}, "maxTurn": 8}
 
 
 def commander(board, seat):
@@ -134,7 +187,72 @@ def check_damage(trace):
     return out
 
 
-GAMES = [("again", again, check_again), ("damage", damage, check_damage)]
+def named(board, name):
+    return next((c for c in board.get("commanders") or [] if c.get("name") == name), {})
+
+
+def ended_as(trace, wants, life=None):
+    """What both seats' last boards say of each commander in [wants], {name: {field: value}}."""
+    out = []
+    for viewer in (1, 2):
+        last = [b for s, b in boards(trace) if s == viewer][-1]
+        for name, want in wants.items():
+            got = {k: named(last, name).get(k) for k in want}
+            if got != want:
+                out.append(f"seat {viewer}'s last board has {name} as {got}, not {want}")
+        if life is not None and lives(last).get(2) != life:
+            out.append(f"seat {viewer} has seat 2 at {lives(last).get(2)} life, not {life}")
+    return out
+
+
+def asked_where(trace):
+    return [(f.get("authorisedSeat"), f.get("prompt")) for f in frames(trace)
+            if f.get("type") == "DECISION_REQUEST" and str(f.get("prompt")).startswith("Where does ")]
+
+
+def hit(dealt):
+    return [{"seat": 2, "dealt": dealt}]
+
+
+def check_partners(trace):
+    out = ended_as(trace, {PARTNERS[0]: {"casts": 1, "damage": hit(2)},
+                           PARTNERS[1]: {"casts": 2, "damage": hit(1)}}, 37)
+    paid = mana_paid(trace)
+    if paid[:4] != [3, 2, 1, 4]:
+        out.append(f"Tymna, Thrasios, Unsummon and Thrasios again cost {paid} mana, not 3, 2, 1 and 4")
+    return out
+
+
+def check_stolen(trace):
+    out = ended_as(trace, {ISAMARU: {"seat": 2, "place": "command", "damage": hit(2)}}, 38)
+    if asked_where(trace) != [(2, ASKED)]:
+        out.append(f"asked {asked_where(trace)}, not seat 2 alone")
+    return out
+
+
+def check_copied(trace):
+    out = ended_as(trace, {ISAMARU: {"seat": 2, "place": "battlefield", "damage": []}}, 38)
+    last = [b for s, b in boards(trace) if s == 2][-1]
+    if sorted(c.get("seat") for c in last.get("battlefield") or [] if c.get("name") == ISAMARU) != [1, 2]:
+        out.append("the two seats do not have an Isamaru each")
+    return out
+
+
+def check_merged(trace):
+    out = ended_as(trace, {ISAMARU: {"place": "command", "damage": hit(4)}}, 36)
+    on_top = [b for _, b in boards(trace) if named(b, ISAMARU).get("place") == "battlefield"
+              and any(c.get("name") == "Gemrazer" and c.get("id") == named(b, ISAMARU).get("id")
+                      for c in b.get("battlefield") or [])]
+    if not on_top:
+        out.append("the box never followed Isamaru under Gemrazer")
+    last = [b for s, b in boards(trace) if s == 2][-1]
+    if "Gemrazer" not in [c.get("name") for c in last.get("graveyard") or []]:
+        out.append("Gemrazer is not in the graveyard")
+    return out
+
+
+GAMES = [("again", again, check_again), ("damage", damage, check_damage), ("partners", partners, check_partners),
+         ("stolen", stolen, check_stolen), ("copied", copied, check_copied), ("merged", merged, check_merged)]
 
 
 def self_test():
@@ -176,6 +294,38 @@ def self_test():
         ("lost its life instead", check_damage, won[:-1] + [dict(over, lossReason="LifeReachedZero")], False),
         ("one partner", check_damage, [snap(2, one(1, GHALTA, dealt=d), two[0], life=(40, 40 - d))
                                        for d in (0, 12, 24)] + [over], False),
+    ]
+
+    def both(*commanders, life=40, **zones):
+        """One moment, the same on both seats' boards."""
+        out = [snap(s, *commanders, life=(40, life)) for s in (1, 2)]
+        for f in out:
+            f["state"].update(zones)
+        return out
+
+    def hers(seat, prompt=ASKED):
+        return dict(ask("confirmAction", "Command Zone", "Graveyard", prompt=prompt), authorisedSeat=seat)
+
+    def creature(name, seat, card="card:1"):
+        return {"id": card, "name": name, "seat": seat}
+
+    costs = [f for n in (3, 2, 1, 4) for f in [play] + [pay] * n]
+    tymna, thrasios = one(1, PARTNERS[0], casts=1, dealt=2), one(1, PARTNERS[1], casts=2, dealt=1)
+    taken = one(2, ISAMARU, casts=1, dealt=2)
+    pair = [creature(ISAMARU, 1), creature(ISAMARU, 2, "card:2")]
+    under = both(one(1, ISAMARU, "battlefield", 1), battlefield=[creature("Gemrazer", 1)])
+    back = both(one(1, ISAMARU, casts=1, dealt=4), life=36, graveyard=[creature("Gemrazer", 1, "card:9")])
+    real = one(2, ISAMARU, "battlefield", 1)
+    cases += [
+        ("partners holds", check_partners, costs + both(tymna, thrasios, life=37), True),
+        ("one count for both", check_partners, costs + both(dict(tymna, casts=2), thrasios, life=37), False),
+        ("both costs go up", check_partners, costs[:4] + costs[-5:] + both(tymna, thrasios, life=37), False),
+        ("stolen holds", check_stolen, [hers(2)] + both(taken, life=38), True),
+        ("the thief is asked", check_stolen, [hers(1)] + both(taken, life=38), False),
+        ("copied holds", check_copied, both(real, life=38, battlefield=pair), True),
+        ("the copy counts", check_copied, both(dict(real, damage=hit(2)), life=38, battlefield=pair), False),
+        ("merged holds", check_merged, under + back, True),
+        ("lost under the pile", check_merged, both(one(1, ISAMARU, "exile", 1)) + back, False),
     ]
     failed = 0
     for name, check, fs, want in cases:
@@ -220,7 +370,8 @@ def main(argv):
     if "INCONCLUSIVE" in statuses:
         print("INCONCLUSIVE")
         return 2
-    print("OK: a commander is cast, sent back, cast for 2 more, hidden in a hand, and wins by its damage")
+    print("OK: a commander is cast, sent back, cast for 2 more and hidden in a hand, wins by its damage, and is right "
+          "as partners, stolen, copied and merged")
     return 0
 
 

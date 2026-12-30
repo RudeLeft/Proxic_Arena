@@ -87,7 +87,7 @@ data class CommanderCard(
 class CommanderCards(
     private val dataSource: DataSource,
 ) {
-    /** Each of [names] (as a deck writes it: both faces, or the front one) to its card; a card not listed is left out. */
+    /** Each of [names] (as a deck writes it: both faces, or the front one) to its card; one not listed is left out. */
     fun named(names: Collection<String>): Map<String, CommanderCard> {
         val fronts = names.map { frontFaceOf(it).lowercase(Locale.ROOT) }.distinct()
         val rows = if (fronts.isEmpty()) emptyList() else read(fronts)

@@ -161,22 +161,6 @@ internal class RoomStore(
             }
     }
 
-    /** A member's deck let go, and so their ready tick. */
-    fun clearDeck(
-        connection: Connection,
-        roomId: UUID,
-        userId: UUID,
-    ) {
-        connection
-            .prepareStatement(
-                "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE WHERE room_id = ? AND user_id = ?",
-            ).use {
-                it.setObject(1, roomId)
-                it.setObject(2, userId)
-                it.executeUpdate()
-            }
-    }
-
     /**
      * Record activity and bump the revision.
      *

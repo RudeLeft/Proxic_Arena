@@ -1,5 +1,6 @@
 package net.barnflix.proxic.room
 
+import java.sql.Connection
 import java.util.UUID
 
 // A member's own deck and ready tick. As in
@@ -116,7 +117,7 @@ fun RoomService.setReady(
             if (refused != null) {
                 // Clear the selection rather than leaving a seat pointing
                 // at a deck they may not use.
-                store.clearDeck(connection, roomId, userId)
+                clearDeck(connection, roomId, userId)
                 store.touch(connection, roomId)
                 return@inTransaction RoomResult.Refused(refused)
             }
@@ -134,3 +135,19 @@ fun RoomService.setReady(
         store.touch(connection, roomId)
         RoomResult.Ok(store.load(connection, roomId)!!)
     }
+
+/** A member's deck let go, and so their ready tick. */
+internal fun clearDeck(
+    connection: Connection,
+    roomId: UUID,
+    userId: UUID,
+) {
+    connection
+        .prepareStatement(
+            "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE WHERE room_id = ? AND user_id = ?",
+        ).use {
+            it.setObject(1, roomId)
+            it.setObject(2, userId)
+            it.executeUpdate()
+        }
+}
