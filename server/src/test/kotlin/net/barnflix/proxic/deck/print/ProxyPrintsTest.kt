@@ -214,8 +214,8 @@ class ProxyPrintsTest {
         gate = CountDownLatch(1)
         // Two at once for the whole server: these hold both places.
         val busy =
-            listOf(pat, UUID.randomUUID()).map { player ->
-                player to prints.start(player, "Deck", listOf(face("Slow")), layoutOf(1))!!
+            listOf(pat to "Slow", UUID.randomUUID() to "Slower").map { (player, card) ->
+                player to prints.start(player, "Deck", listOf(face(card)), layoutOf(1))!!
             }
         val waiting = prints.start(rude, "Deck", listOf(face("Next")), layoutOf(1))!!
         assertTrue(prints.cancel(rude, UUID.fromString(waiting.jobId)))
