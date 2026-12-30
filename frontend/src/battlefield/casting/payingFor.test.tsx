@@ -21,7 +21,7 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Decision, DecisionAbout } from "../../match/decision";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { cancelWords } from "../../match/cancelWords";
-import { endLifeSteps } from "./lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 import { payTitle } from "../windows/questionWords";
 
 const socket = vi.hoisted(() => ({

@@ -21,7 +21,7 @@
    "checked": "2026-12-13",
    "tests": [
     "ci/look/check-layers.mjs",
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx",
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx"
    ],
    "standard": "Standard 1",
@@ -69,7 +69,7 @@
     "frontend/src/battlefield/pilesGlow.test.tsx",
     "frontend/src/battlefield/dev/benchScenes.test.tsx",
     "frontend/src/battlefield/board/menaceRefusal.test.tsx",
-    "frontend/src/battlefield/motion/choosingLook.test.tsx",
+    "frontend/src/battlefield/casting/choosingLook.test.tsx",
     "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
     "frontend/src/battlefield/board/givenAbilities.test.tsx",
     "frontend/src/battlefield/casting/tapMark.test.tsx",
@@ -117,7 +117,7 @@
     "frontend/src/battlefield/casting/orderingClicks.test.tsx",
     "frontend/src/battlefield/windows/windowsByCard.test.tsx",
     "frontend/src/battlefield/casting/costsAndPips.test.tsx",
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx",
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx",
     "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
     "frontend/src/battlefield/plate/plateRows.test.tsx",
     "frontend/src/battlefield/board/closeUpSections.test.tsx",
@@ -127,7 +127,7 @@
     "frontend/src/battlefield/sigils/lastingEffects.test.tsx",
     "frontend/src/battlefield/board/stickers.test.tsx",
     "frontend/src/battlefield/sigils/plateFindings.test.tsx",
-    "frontend/src/battlefield/motion/noQuestionBar.test.tsx",
+    "frontend/src/battlefield/windows/noQuestionBar.test.tsx",
     "frontend/src/battlefield/sigils/hoverNotes.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/casting/pointing.test.ts",
@@ -171,8 +171,8 @@
     "frontend/src/battlefield/motion/lifeShieldHits.test.tsx",
     "frontend/src/battlefield/board/playerCounts.test.tsx",
     "frontend/src/battlefield/motion/gameEnd.test.tsx",
-    "frontend/src/battlefield/motion/preventNext.test.tsx",
-    "frontend/src/battlefield/motion/choosingLook.test.tsx",
+    "frontend/src/battlefield/plate/preventNext.test.tsx",
+    "frontend/src/battlefield/casting/choosingLook.test.tsx",
     "frontend/src/battlefield/plate/plateRows.test.tsx",
     "frontend/src/battlefield/casting/waitingRing.test.tsx",
     "frontend/src/battlefield/sigils/lastingEffects.test.tsx",
@@ -199,7 +199,7 @@
     "frontend/src/battlefield/board/leavingReasons.test.tsx",
     "frontend/src/battlefield/boardFrames.test.tsx",
     "frontend/src/battlefield/casting/castingScreen.test.tsx",
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx",
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx",
     "frontend/src/battlefield/casting/waitingRing.test.tsx",
     "frontend/src/battlefield/board/solidCards.test.tsx",
     "frontend/src/battlefield/sigils/hoverNotes.test.tsx",
@@ -730,7 +730,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/look/layers.test.tsx",
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx"
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx"
    ],
    "standard": "Standard 1",
    "decisions": "Decisions 18-22",
@@ -2183,7 +2183,7 @@
    "checked": "2026-12-15",
    "tests": [
     "frontend/src/battlefield/casting/tapMark.test.tsx",
-    "frontend/src/battlefield/motion/takeBackManaScreen.test.tsx"
+    "frontend/src/battlefield/casting/takeBackManaScreen.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 51, 85",
@@ -2248,7 +2248,7 @@
    "tests": [
     "frontend/src/battlefield/board/counterBadges.test.tsx",
     "frontend/src/battlefield/board/givenAbilities.test.tsx",
-    "frontend/src/battlefield/motion/noWordsOnMarks.test.tsx"
+    "frontend/src/battlefield/card/noWordsOnMarks.test.tsx"
    ],
    "standard": "Standard 6 item 5",
    "decisions": "Decisions 36, 38, 50, 132",
@@ -2286,7 +2286,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/motion/choosingLook.test.tsx"
+    "frontend/src/battlefield/casting/choosingLook.test.tsx"
    ],
    "standard": "Standard 4 item 2",
    "decisions": "Decision 36",
@@ -2311,7 +2311,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/motion/choosingLook.test.tsx",
+    "frontend/src/battlefield/casting/choosingLook.test.tsx",
     "frontend/e2e/match-choosing.spec.ts"
    ],
    "standard": "Standard 4 item 2",
@@ -2898,7 +2898,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/casting/choosingRules.test.ts",
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx",
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx",
     "frontend/e2e/match-clicks.spec.ts"
    ],
    "standard": "Standard 4 item 6",
@@ -2924,7 +2924,7 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/motion/noQuestionBar.test.tsx"
+    "frontend/src/battlefield/windows/noQuestionBar.test.tsx"
    ],
    "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 2-3",
    "decisions": "Decisions 24, 29, 36-37, 95",
@@ -3208,7 +3208,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/motion/gameEnd.test.tsx",
-    "frontend/src/battlefield/motion/choosingLook.test.tsx"
+    "frontend/src/battlefield/casting/choosingLook.test.tsx"
    ],
    "standard": "Standard 4 item 2",
    "decisions": "Decisions 50, 60",
@@ -3336,7 +3336,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/casting/castingScreen.test.tsx",
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx"
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx"
    ],
    "standard": "Standard 4 item 7",
    "decisions": "Decision 41",
@@ -3387,7 +3387,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/motion/choosingScreen.test.tsx"
+    "frontend/src/battlefield/casting/choosingScreen.test.tsx"
    ],
    "standard": "Standard 4 item 7",
    "decisions": "Decision 41",

@@ -15,8 +15,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { MatchState } from "../../match/state";
 import { arrive, type Arrival } from "../../match/catchUpQueue";
-import { endLifeSteps } from "./lifeTicks";
-import { holdOf } from "../board/catchUp";
+import { endLifeSteps } from "../motion/lifeTicks";
+import { holdOf } from "./catchUp";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

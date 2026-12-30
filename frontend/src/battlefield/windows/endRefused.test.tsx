@@ -1,23 +1,24 @@
 // @vitest-environment jsdom
 
-// (Option B, and the part common to both
-// options) "End the game" before the first turn. Alice is waiting at the
-// opening hands and Bob has been gone the away time. The real game screen,
-// its socket replaced and handed the server's messages as connectMatch hands
-// them (harness as endRefused's): the away window's words before
-// turn 1 ("End the game", nobody wins) and from turn 1 on (unchanged), and
-// the away window in front of Alice's own opening question, End the game
-// pressable without answering it, Keep waiting putting it away.
+// The owner's choice: "End the game" refused by the
+// game. Alice pressed it while Bob was away; the server said AWAY_END_ACCEPTED,
+// then the game refused Bob's concession (the game was over, or the seat or
+// game was gone; not while the opening hands are chosen:
+// that ends the game (MatchDecisions.concedeRefused, endBeforeStart))
+// and the server sent AWAY_END_REFUSED with the
+// game's reason to Alice. The real game screen, its socket replaced and handed
+// the server's messages as connectMatch hands them (harness as pauseScreen's):
+// the standard report window with the game's shield and the words, End the
+// game back, and Close puts the window away. The server's own refusals
+// (NOT_AWAY) stay in the away window, and a refused concession of your own
+// stays in the menu.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
-import { awayEndText } from "../../match/words";
 import type { MatchState } from "../../match/state";
 import { arrive, type Arrival } from "../../match/catchUpQueue";
-import { endLifeSteps } from "./lifeTicks";
-import { LAYER } from "../look/layers";
-import { gameText } from "../../testing/gameFiles";
+import { endLifeSteps } from "../motion/lifeTicks";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -129,7 +130,7 @@ Object.defineProperty(HTMLElement.prototype, "clientHeight", {
 });
 
 const match = {
-  matchId: "m-away-pregame",
+  matchId: "m-end-refused",
   status: "RUNNING",
   failureCode: null,
   participants: [
@@ -173,29 +174,11 @@ function state(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-function open(turn = 12) {
+function open() {
   const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
   message({ type: "MATCH_HELLO", seat: 1 });
-  send(state(turn === 0 ? { turn: 0, phase: "" } : { turn }));
+  send(state());
   return view.container;
-}
-
-let asked = 0;
-/** Alice's own opening question: keep this hand or mulligan. */
-function keepOrMulligan() {
-  message({
-    type: "DECISION_REQUEST",
-    decisionId: ++asked,
-    actedForSeat: 1,
-    stateVersion: revision,
-    kind: "mulliganKeepHand",
-    options: [
-      { objectId: null, actionId: "mulligan:keep", label: "Keep" },
-      { objectId: null, actionId: "mulligan:again", label: "Mulligan" },
-    ],
-    prompt: "Keep?",
-    mandatory: true,
-  });
 }
 
 /** Bob's away window, open at once (the budget spent). */
@@ -215,74 +198,36 @@ function bobAway(c: HTMLElement) {
   expect(away).not.toBeNull();
   return away!;
 }
-const buttons = (away: HTMLElement) =>
-  [...away.querySelectorAll<HTMLButtonElement>("button")].map((b) => b.textContent);
-const button = (away: HTMLElement, name: string) =>
-  [...away.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === name)!;
-const prompt = (away: HTMLElement) =>
-  away.querySelector(".gs-win-prompt:not(.gs-win-notice)")?.textContent;
-/** A rule's z-index in game.css (jsdom does not load the sheet): a layer name
- * from layers.ts, with a sibling offset where one is written. */
-const css = gameText("game.css").replace(/\r\n/g, "\n");
-const zOf = (selector: string) => {
-  const at = css.indexOf(`\n${selector} {`);
-  expect(at, selector).toBeGreaterThanOrEqual(0);
-  const rule = css.slice(at, css.indexOf("}", at));
-  const m = /z-index:\s*(?:calc\()?var\(--layer-([a-z]+)\)(?:\s*\+\s*(\d+))?/.exec(rule);
-  expect(m, `${selector} names a layer`).not.toBeNull();
-  return LAYER[m![1] as keyof typeof LAYER] + Number(m![2] ?? 0);
-};
+const endButton = (away: HTMLElement) =>
+  [...away.querySelectorAll<HTMLButtonElement>("button")].find(
+    (b) => b.textContent === "End the game. You win.",
+  )!;
+const reportWindow = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-reveal");
 
-describe("End the game before the first turn", () => {
-  it("before turn 1: End the game (no 'You win'), and nobody wins", () => {
-    const c = open(0);
+describe("End the game refused by the game", () => {
+  it("GAME_OVER: the game is already over", () => {
+    const c = open();
     const away = bobAway(c);
-    expect(prompt(away)).toBe("The game hasn't started, so ending it now means nobody wins.");
-    expect(buttons(away)).toContain("End the Game");
-    expect(buttons(away)).not.toContain("End the game. You win.");
-    fireEvent.click(button(away, "End the Game"));
-    expect(socket.ended).toBe(1);
+    fireEvent.click(endButton(away));
     message({ type: "AWAY_END_ACCEPTED" });
-    expect(button(away, "End the Game").disabled).toBe(true);
-    expect(away.querySelector(".gs-win-notice")?.textContent).toBe("Ending the game.");
+    message({ type: "AWAY_END_REFUSED", reason: "GAME_OVER" });
+    const win = reportWindow(c)!;
+    expect(win.textContent).toContain("The game is already over.");
+    expect(win.querySelector(".gs-reveal-why")).toBeNull();
   });
 
-  it("from turn 1 on, unchanged: Bob conceding, you win", () => {
-    const c = open(1);
+  it("the server's own refusal (NOT_AWAY) stays in the away window: no report window", () => {
+    const c = open();
     const away = bobAway(c);
-    expect(prompt(away)).toBe("Ending the game counts as Bob conceding: you win.");
-    fireEvent.click(button(away, "End the game. You win."));
-    message({ type: "AWAY_END_ACCEPTED" });
-    expect(away.querySelector(".gs-win-notice")?.textContent).toBe(
-      "Ending the game: Bob concedes.",
-    );
-    expect(awayEndText("SENT", "Bob")).toBe("Ending the game: Bob concedes.");
+    fireEvent.click(endButton(away));
+    message({ type: "AWAY_END_REFUSED", reason: "NOT_AWAY" });
+    expect(reportWindow(c)).toBeNull();
+    expect(away.querySelector(".gs-win-notice")?.textContent).toMatch(/^Bob is back/);
   });
 
-  it("the away window is in front of your own opening question; Keep waiting puts it away", () => {
-    const c = open(0);
-    keepOrMulligan();
-    const opening = c.querySelector<HTMLElement>(".gs-opening");
-    expect(opening).not.toBeNull();
-    const away = bobAway(c);
-    // Its own layer, after the game windows in the same layer, and above them.
-    const front = away.closest<HTMLElement>(".gs-away-front");
-    expect(front).not.toBeNull();
-    expect(front!.parentElement).toBe(opening!.parentElement);
-    expect(
-      opening!.compareDocumentPosition(front!) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(away.closest(".bf-top")).toBeNull();
-    expect(zOf(".gs-away-front")).toBeGreaterThan(zOf(".gs-win"));
-    expect(zOf(".gs-away-front")).toBeGreaterThan(zOf(".gs-opening"));
-    // End the game is pressable at once, the question unanswered.
-    fireEvent.click(button(away, "End the Game"));
-    expect(socket.ended).toBe(1);
-    expect(socket.answers).toEqual([]);
-
-    // Keep waiting: the away window goes, and the question is there to answer.
-    fireEvent.click(button(away, "Keep Waiting"));
-    expect(c.querySelector(".gs-away-win:not(.gs-pause-win)")).toBeNull();
-    expect(c.querySelector(".gs-opening")).not.toBeNull();
+  it("a refused concession of your own is not this window", () => {
+    const c = open();
+    message({ type: "CONCEDE_REFUSED", reason: "NOT_STARTED" });
+    expect(reportWindow(c)).toBeNull();
   });
 });

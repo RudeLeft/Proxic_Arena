@@ -21,9 +21,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { endLifeSteps } from "./lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 import { BigCard } from "../windows/windowParts";
-import { failedPictures, failedSha, forgetFailures, withoutFailed } from "../card/artFailures";
+import { failedPictures, failedSha, forgetFailures, withoutFailed } from "./artFailures";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
