@@ -84,7 +84,7 @@ Swing, its event thread, `GuiBase` and `FModel`. A browser cannot speak it.
 Proxic's own: JSON lines between server and worker (`FORGE_WORKER_RUNTIME.md`), JSON over WebSocket to the browser
 (`MATCH_PROTOCOL.md`). Binding constraints:
 
-- **Object ids MUST be typed** (`card:51`, `stack:3`, `ability:266`). Card ids and stack ids share a number space, so a bare
+- **Object ids MUST be typed** (`card:51`, `stack:3`). Card ids and stack ids share a number space, so a bare
   integer is ambiguous.
 - `state_version` must be **server-authoritative and monotonic**.
 - A response must be rejected **before** it reaches the waiting game thread: ownership, decision id, duplicate ledger, state version.
