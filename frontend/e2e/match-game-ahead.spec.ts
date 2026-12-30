@@ -53,7 +53,9 @@ async function gameOnlyScripts(page: Page): Promise<string[]> {
       pages?: Record<string, number[]>;
     };
     const of = (path: string) => (early.pages?.[path] ?? []).map((i) => `/${early.files![i]!}`);
-    const others = new Set(["/play", "/hall", "/decks", "/account", "/admin"].flatMap(of));
+    const others = new Set(
+      ["/play", "/hall", "/decks", "/deck-builder", "/account", "/admin"].flatMap(of),
+    );
     return of("/game").filter((f) => f.endsWith(".js") && !others.has(f));
   });
 }
