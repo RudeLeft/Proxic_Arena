@@ -4,6 +4,14 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.154.0 — 2026-12-29
+
+- **Installing Arena:** the project's page on GitHub now says only how to install Arena on Windows, Linux and Unraid. On Windows you double-click one file; the same file updates it.
+- **A new Arena opens a setup page** for its first account, with a code from its own log.
+- **Playing at home works at once.** To play over the internet, enter your web address in Admin, Server and Checks.
+- **Messages say "Choose"**, and name a button the way the button does.
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.153.1 — 2026-12-29
 
 - **Cards returned to a hand:** when their owner then shuffles some of them away unseen (Worldpurge), the other player's report says only that they went back to the hand.
