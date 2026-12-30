@@ -4,6 +4,14 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.154.2 — 2026-12-30
+
+- **Less work for your computer:** typing in the chat, a paused game and a phased-out creature redraw far less.
+- **The LIVE dot and the Chat & Log button** still pulse for a game being played and an unread message, but their glow now fades, which costs your computer almost nothing.
+- **The Deck Builder opens faster** the first time you click it.
+- **Three wordings put right:** Click to Skip, Hat-Trick, and digits in the line about extra votes.
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.154.1 — 2026-12-29
 
 - **Installing on Windows:** if port 8765 is already in use, the install file takes the next free port by itself, opens Arena there and keeps that port for updates.
