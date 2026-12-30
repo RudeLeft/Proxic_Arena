@@ -4,6 +4,14 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.153.1 — 2026-12-29
+
+- **Cards returned to a hand:** when their owner then shuffles some of them away unseen (Worldpurge), the other player's report says only that they went back to the hand.
+- **Twinning Glass and The Face of Boe** offer only cards from your own hand. They could also show, and let you play, cards from the other player's hand.
+- **A room stays locked for the game being played in it**, even when the game before it was ended by both its result and Abandon Game at the same moment.
+- **Abandon Game:** while you are asked whether to end the game, Escape means Keep Playing. It could also answer a question of the game's behind the window.
+- **For whoever runs the server:** no setting changes. **Back up with the command in the backup guide**, which now has `--no-privileges`: a backup made with the old command since 1.150.0 needs one more step before it can be restored, and the guide gives it. `arena-admin set-password` says why it refuses a password that holds the player's name, where it stopped with an error. A visitor who leaves in the middle of a download is no longer written to the log as a server error. The server's own database account, which can only read and write rows, now has connections of its own from the start.
+
 ## 1.153.0 — 2026-12-29
 
 - **Hidden costs stay hidden:** while the cost of a face-down or unrevealed card is being paid, the other player isn't shown a colour that would give the card away.
