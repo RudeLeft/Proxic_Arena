@@ -38,7 +38,8 @@ git-ignored `local/notes/`.
 ## Current work
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
-2026-12-29 (Decision 190), version 1.154.1. **Phase 14 (sound effects) is next**, once the owner approves its plan.
+2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) is
+being built. **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 
@@ -118,12 +119,12 @@ you were asked to do, stop and say so.
 
 - **FMT-001 — MUST NOT:** Implement or offer any play mode other than
   **Open Format**: 60 to 100 cards in a deck, no more than 4 copies of a
-  specific card, unrestricted card pool, 2 players. Commander and
-  Two-Headed Giant are intended for later (ROADMAP.md), so the runtime
-  is designed so they stay reachable, and FMT-005 says exactly how far
-  that goes. Nothing offers, exposes or enables either mode today. The preset catalogue has one
-  entry, the player count is bounded at 2, and no UI presents a
-  choice. _USER to change._
+  specific card, unrestricted card pool, 2 players. **Commander for 2
+  players is being built** (owner, 2026-12-30, Decision 193) on
+  `docs/features/0310-commander-two-players.md`, and only as that spec
+  says; until it is released, no player is offered it. Two-Headed Giant
+  is intended for later (ROADMAP.md); nothing offers, exposes or enables
+  it. The player count is bounded at 2. _USER to change._
   The Deck Builder page's
   format filter, Commander Game Changer filter and other-format checks
   help a player build a deck to play **elsewhere**. They offer no game, no
@@ -137,11 +138,12 @@ you were asked to do, stop and say so.
   take decision sequencing from Forge, never from Ktor; keep the
   preset catalogue a server-side list rather than a constant; keep
   player-count bounds configuration rather than an assumption.
-  **MUST NOT**, until the phase that owns that format: add a command
-  zone, shared life totals, singleton or colour-identity deck rules,
-  mulligan variants, or any runtime player count above 2. A seat
+  **MUST NOT**, until an approved spec owns that format: add shared life
+  totals, mulligan variants, or any runtime player count above 2. A seat
   model that can hold four is in scope; a game that seats four is
-  not. _USER to change._
+  not. A commander, its zone and Commander's deck rules are in scope only
+  as spec 0310 says, and never touch an Open Format deck or game.
+  _USER to change._
   The one-copy rule
   for Contraption and Attraction decks (FMT-002) is those Un-set side
   decks' own rule, not a singleton rule for the deck.

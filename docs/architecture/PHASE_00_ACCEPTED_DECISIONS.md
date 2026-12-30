@@ -180,7 +180,7 @@ therefore carries both identities.
 **Open Format is the only supported mode**: 60 to 100 cards, at most 4 copies of a card, basic lands unlimited, an optional
 sideboard, 2 players, unrestricted card pool. The full rules are `docs/game/OPEN_FORMAT.md`.
 
-Commander and Two-Headed Giant are **planned, not built** (AGENTS FMT-001, FMT-005): nothing offers them, and the runtime is kept so
+Commander is **being built** (spec 0310) and Two-Headed Giant is **planned, not built** (AGENTS FMT-001, FMT-005): nothing offers them, and the runtime is kept so
 that they stay reachable. Forge does not support Two-Headed Giant at this pin: no game type, no shared turns, no shared life.
 
 Deck legality is **Proxic's**, not Forge's: `DeckFormat.Constructed` is at least 60 cards with no maximum. Do **not** use

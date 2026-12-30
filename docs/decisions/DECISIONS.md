@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 192; Canvas 108 (`docs/decisions/CANVAS_INDEX.md`); spec 0310.
+**Next free numbers:** Decision 194; Canvas 111 (`docs/decisions/CANVAS_INDEX.md`); spec 0311.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1034,8 +1034,8 @@ second for as long as they were on the page.
 
 ## Decision 193 — How Commander will look and play
 
-**Owner, 2026-12-30, by prompt** (Canvases 109 and 110). The design only: nothing is built until the owner says to start, and
-until then AGENTS FMT-001 and FMT-005 stand as they are.
+**Owner, 2026-12-30, by prompt** (Canvases 109 and 110). "Start commander ill tell you when we do phase 14": built as spec 0310,
+and Phase 14 waits for the owner's word.
 
 - **Players:** 2 first, on today's table, then 3 and 4 in a second release. With 4, yours is along the bottom as today and
   the others are across the top, a third each; that table gets its own canvas before it is built.

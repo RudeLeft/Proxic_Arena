@@ -19,8 +19,8 @@ There is no other preset, no command zone, no teams and no shared life.
 
 ## 2. Modes that are planned, not built
 
-Commander and Two-Headed Giant are on the ROADMAP. They are not built and not offered. The runtime keeps them reachable; how
-far that may go is AGENTS FMT-005. Forge can't play Two-Headed Giant without a patch upstream.
+Commander for 2 players is being built (`docs/features/0310-commander-two-players.md`) and not offered yet; it changes nothing
+here. Two-Headed Giant is on the ROADMAP, not built and not offered. How far either may go is AGENTS FMT-005. Forge can't play Two-Headed Giant without a patch upstream.
 
 ## 3. How this maps onto Forge
 

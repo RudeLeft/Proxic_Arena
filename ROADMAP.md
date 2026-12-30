@@ -23,7 +23,7 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 | What | Status |
 |---|---|
 | **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | Next; the owner approves its plan first |
-| Commander: 2 players first, then 3 and 4 | Designed (owner, 2026-12-30, Decision 193); starts when the owner says so |
+| Commander: 2 players first, then 3 and 4 | 2 players: being built, `docs/features/0310-commander-two-players.md` (owner, 2026-12-30, Decision 193). 3 and 4: after it, with a canvas and a spec of its own |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
 | Ante: an optional "play for ante" table setting so the about 9 ante cards (Jeweled Bird, Contract from Below) do something. What happens to a lost card of an uploaded deck is decided when it is scoped | Planned (owner, 2026-12-17, Decision 93; a possible later option, not scoped) |
