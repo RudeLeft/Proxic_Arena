@@ -1,4 +1,4 @@
-"""The "nothing jumps" check, kept from A-01's audit.
+"""The "nothing jumps" check.
 
     python -I scripts/upkeep/check-jumps.py <Lab traces dir> <recordings dir>
 
@@ -239,7 +239,7 @@ def analyse(file, trace, seat):
                     else:
                         vanished[th] = (t, p)
             prev = now
-        # A mark that grew in on its card (0076's grow: drawn from
+        # A mark that grew in on its card (drawn from
         # nearly nothing to its size) arrived; it did not pop in.
         widths = defaultdict(list)
         for r in rs:

@@ -1,5 +1,5 @@
 {
- "what": "Behaviour groups for the Phase 12 coverage register: groups by what the game screen has to do. Made by scripts/card-groups/groups.py; do not edit by hand.",
+ "what": "Behaviour groups for the coverage register: groups by what the game screen has to do. Made by scripts/card-groups/groups.py; do not edit by hand.",
  "labels": "Card-to-group mapping: RUN (program over every script). Screen pieces: SOURCE where they name a worker question or snapshot field, THINK as to whether that piece is what a player needs; nothing here was seen on screen.",
  "groupCount": 400,
  "groupsWithCards": 399,
@@ -131,7 +131,7 @@
    "name": "Battle: defense counters, a protector, can be attacked",
    "screen": {
     "questionOrWindow": "chooseSingleEntityForEffect (protector)",
-    "marksOrState": "counters (defense); protector sigil (spec 0197)",
+    "marksOrState": "counters (defense); protector sigil",
     "report": "",
     "arrow": "combat arrow to the battle"
    },
@@ -200,7 +200,7 @@
    "name": "Vehicle or Mount: tap creatures to crew or saddle it",
    "screen": {
     "questionOrWindow": "chooseCardsForCost (tap creatures by power)",
-    "marksOrState": "tapped; saddled sigil (spec 0186); crewed not sent",
+    "marksOrState": "tapped; saddled sigil; crewed not sent",
     "report": "",
     "arrow": ""
    },
@@ -246,7 +246,7 @@
    "name": "Class: level-up ability, level 2 and 3 text switches on",
    "screen": {
     "questionOrWindow": "chooseSpellAbilityToPlay (level up)",
-    "marksOrState": "Class level sigil with its number (spec 0186)",
+    "marksOrState": "Class level sigil with its number",
     "report": "",
     "arrow": ""
    },
@@ -269,7 +269,7 @@
    "name": "Case: 'to solve' condition and a solved state",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "Case solved sigil (spec 0197)",
+    "marksOrState": "Case solved sigil",
     "report": "",
     "arrow": ""
    },
@@ -1104,7 +1104,7 @@
    "name": "Choose a colour",
    "screen": {
     "questionOrWindow": "chooseColor / chooseColors",
-    "marksOrState": "chosen colour sigil, 'Chosen: ...' (spec 0186)",
+    "marksOrState": "chosen colour sigil, 'Chosen: ...'",
     "report": "CHOICE",
     "arrow": ""
    },
@@ -1128,7 +1128,7 @@
    "name": "Choose a card type or creature type",
    "screen": {
     "questionOrWindow": "chooseSomeType",
-    "marksOrState": "chosen type sigil, 'Chosen: ...' (spec 0186)",
+    "marksOrState": "chosen type sigil, 'Chosen: ...'",
     "report": "CHOICE",
     "arrow": ""
    },
@@ -1152,7 +1152,7 @@
    "name": "Name a card",
    "screen": {
     "questionOrWindow": "chooseCardName",
-    "marksOrState": "chosen name on the card, 'Named: ...' (spec 0196)",
+    "marksOrState": "chosen name on the card, 'Named: ...'",
     "report": "CHOICE",
     "arrow": ""
    },
@@ -1507,18 +1507,18 @@
     "report": "",
     "arrow": ""
    },
-   "cardScripts": 176,
+   "cardScripts": 186,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 167,
+    "accounted": 177,
     "excluded": 9
    },
    "examples": [
     "Abstract Performance",
-    "Devastating Mastery",
-    "Horizon Spellbomb",
-    "Oath of Mages",
-    "Solemn Simulacrum"
+    "Debt to the Kami",
+    "Hoarding Dragon",
+    "Oath of Ghouls",
+    "Snowfall"
    ]
   },
   {
@@ -2000,7 +2000,7 @@
    "name": "Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only)",
    "screen": {
     "questionOrWindow": "why-not text when not offered",
-    "marksOrState": "playable, why; exhaust / power-up battery, used or not (spec 0197)",
+    "marksOrState": "playable, why; exhaust / power-up battery, used or not",
     "report": "",
     "arrow": ""
    },
@@ -4019,7 +4019,7 @@
    "name": "Goad: must attack, and not its goader",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "goaded sigil, 'Goaded by ...' (spec 0186)",
+    "marksOrState": "goaded sigil, 'Goaded by ...'",
     "report": "",
     "arrow": ""
    },
@@ -4043,7 +4043,7 @@
    "name": "Detain: can't attack, block or use abilities until your next turn",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "detained sigil (spec 0186)",
+    "marksOrState": "detained sigil",
     "report": "",
     "arrow": ""
    },
@@ -4067,7 +4067,7 @@
    "name": "Suspect a creature (menace, can't block)",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "suspected sigil (spec 0186)",
+    "marksOrState": "suspected sigil",
     "report": "",
     "arrow": ""
    },
@@ -4090,7 +4090,7 @@
    "name": "Solve a Case",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "Case solved sigil (spec 0197)",
+    "marksOrState": "Case solved sigil",
     "report": "",
     "arrow": ""
    },
@@ -4136,7 +4136,7 @@
    "name": "A Mount becomes saddled by an effect",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "saddled sigil (spec 0186)",
+    "marksOrState": "saddled sigil",
     "report": "",
     "arrow": ""
    },
@@ -4159,7 +4159,7 @@
    "name": "A permanent becomes harnessed",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "harnessed sigil (spec 0197)",
+    "marksOrState": "harnessed sigil",
     "report": "",
     "arrow": ""
    },
@@ -4222,7 +4222,7 @@
    "name": "Monstrosity / adapt / renown style one-time growth with a lasting status",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "counters; monstrous and renowned sigils (spec 0186)",
+    "marksOrState": "counters; monstrous and renowned sigils",
     "report": "",
     "arrow": ""
    },
@@ -4246,7 +4246,7 @@
    "name": "Exert: tapped now, won't untap next untap step",
    "screen": {
     "questionOrWindow": "exertAttackers",
-    "marksOrState": "exerted sigil (spec 0186)",
+    "marksOrState": "exerted sigil",
     "report": "",
     "arrow": ""
    },
@@ -4269,7 +4269,7 @@
    "name": "Doesn't untap during its controller's untap step",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "doesn't-untap sigil while tapped, 'next' or 'always' (spec 0186)",
+    "marksOrState": "doesn't-untap sigil while tapped, 'next' or 'always'",
     "report": "",
     "arrow": ""
    },
@@ -4292,7 +4292,7 @@
    "name": "Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step')",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "leaves-at-end-of-turn sigil for unearth, dash, blitz, warp and its own end-step trigger (spec 0186); another card's delayed exile not marked",
+    "marksOrState": "leaves-at-end-of-turn sigil for unearth, dash, blitz, warp and its own end-step trigger; another card's delayed exile not marked",
     "report": "",
     "arrow": ""
    },
@@ -5148,7 +5148,7 @@
    "name": "Must attack or must block",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "must-attack and must-be-blocked (lure) sigils (spec 0186); must block not marked",
+    "marksOrState": "must-attack and must-be-blocked (lure) sigils; must block not marked",
     "report": "",
     "arrow": ""
    },
@@ -5338,7 +5338,7 @@
    "name": "Rules about targeting (can't be the target, must target, ignore hexproof)",
    "screen": {
     "questionOrWindow": "selectTargets candidates",
-    "marksOrState": "player hexproof / shroud / protection sigils on the plate (spec 0185)",
+    "marksOrState": "player hexproof / shroud / protection sigils on the plate",
     "report": "",
     "arrow": ""
    },
@@ -5361,7 +5361,7 @@
    "name": "A player's life total can't change, or they can't gain, lose or pay life",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "life-can't-change player sigil on the plate (spec 0185); can't gain / can't pay not marked",
+    "marksOrState": "life-can't-change player sigil on the plate; can't gain / can't pay not marked",
     "report": "",
     "arrow": ""
    },
@@ -5647,7 +5647,7 @@
    "name": "A player can't lose or can't win the game",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "can't-lose player sigil on the plate (spec 0185)",
+    "marksOrState": "can't-lose player sigil on the plate",
     "report": "",
     "arrow": ""
    },

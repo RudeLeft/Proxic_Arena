@@ -159,7 +159,7 @@ test accounts.
 each with its own database and test accounts.
 
 ```bash
-bash ci/run/local-stack-b.sh
+bash ci/run/test-stack.sh b
 ```
 
 It builds the stack, waits for it, and creates the same test accounts CI does;

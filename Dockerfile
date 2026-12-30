@@ -33,7 +33,8 @@ RUN npm run build
 # inside a Java 25 JVM (gradle.properties).
 FROM eclipse-temurin:25.0.5.1_2-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS server
 COPY --from=eclipse-temurin:17.0.21.1_2-jdk-alpine@sha256:c4ca466f9ff25bdb4d28ff87199655c027d37b00226469e61d53f5fa11aae873 /opt/java/openjdk /opt/gradle-jdk
-ENV JAVA_HOME=/opt/gradle-jdk     JAVA_HOME_25_X64=/opt/java/openjdk
+ENV JAVA_HOME=/opt/gradle-jdk \
+    JAVA_HOME_25_X64=/opt/java/openjdk
 WORKDIR /src
 # Wrapper and build scripts first: dependency resolution is the slow
 # part and must not be invalidated by a source edit.
@@ -195,7 +196,9 @@ ENV PROXIC_BUILD_ID=${PROXIC_BUILD_ID}
 # OCI labels, so `docker inspect` answers the same question without
 # the server running at all. (PROXIC_REVISION is declared above, at the
 # `apk upgrade`.)
-LABEL org.opencontainers.image.title="Proxic Arena"       org.opencontainers.image.source="https://github.com/RudeLeft/Proxic_Arena"       org.opencontainers.image.revision="${PROXIC_REVISION}"
+LABEL org.opencontainers.image.title="Proxic Arena" \
+      org.opencontainers.image.source="https://github.com/RudeLeft/Proxic_Arena" \
+      org.opencontainers.image.revision="${PROXIC_REVISION}"
 
 # Unraid's Docker tab, from the IMAGE rather than the compose file.
 #
@@ -209,7 +212,8 @@ LABEL org.opencontainers.image.title="Proxic Arena"       org.opencontainers.ima
 # postgres and init-data run third-party images and cannot carry
 # these, so the compose files still set them there. Those entries
 # rarely change; this one is the one that will.
-LABEL net.unraid.docker.icon="https://raw.githubusercontent.com/RudeLeft/Proxic_Arena/main/docs/assets/proxic-arena-icon.png"       net.unraid.docker.webui="https://proxic.barnflix.net"
+LABEL net.unraid.docker.icon="https://raw.githubusercontent.com/RudeLeft/Proxic_Arena/main/docs/assets/proxic-arena-icon.png" \
+      net.unraid.docker.webui="https://proxic.barnflix.net"
 
 USER proxic
 EXPOSE 8080

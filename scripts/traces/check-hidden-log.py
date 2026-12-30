@@ -181,7 +181,7 @@ def check(path, totals, problems):
 def main():
     totals, problems = Counter(), []
     for path in sys.argv[1:]:
-        # Each game's own rounds, not the first game's for all of them (0245).
+        # Each game's own rounds, not the first game's for all of them.
         totals["_done"] = set()
         check(path, totals, problems)
     totals.pop("_done", None)

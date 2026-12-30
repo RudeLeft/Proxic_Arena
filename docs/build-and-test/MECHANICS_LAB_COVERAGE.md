@@ -7,12 +7,12 @@ The implementation-facing ledger for the Mechanics Lab corpus in
 `Test Deck/Testing Deck/`: what each card is there to test (from the CSV), and what
 Proxic has actually done with it (from `mechanics-lab-status.json`).
 
-> **Passing P6-AS does not mean all mechanics in the corpus are supported.** It proves
+> **Passing the whole-corpus check does not mean all mechanics in the corpus are supported.** It proves
 > the corpus is read as written, every card resolves to the printing asked for, Forge
 > builds it, its art maps, and a real game starts with it. Whether any one card PLAYS
 > correctly is the per-card result below, and most of those have no result here.
 
-## The whole corpus (Layer A, P6-AS)
+## The whole corpus
 
 - **275 entries, 390 cards**, 14 of them multiface.
 - **Forge resolves all of them** to the printing the TXT names, against the pinned Forge

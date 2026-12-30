@@ -11,7 +11,7 @@
 # picture is a WebP, and without it the deck tests fail, not skip. Google's
 # Windows build of libwebp works for `dwebp`, but its `cwebp` reads only
 # what Windows' own picture reader (WIC) knows, not the PPM the server
-# hands it, so leave its `cwebp` off the PATH (2026-12-22).
+# hands it, so leave its `cwebp` off the PATH.
 #
 # One class per line. Anything else is a comment.
 

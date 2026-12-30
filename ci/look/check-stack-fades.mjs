@@ -48,16 +48,13 @@
 //   node ci/look/check-stack-fades.mjs --root <dir> over another checkout (the bite check)
 //   node ci/look/check-stack-fades.mjs --self-test  planted faults are caught, the clean text passes
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLookTokens } from "./check-look-tokens.mjs";
-import { gameFile, gameFiles } from "./game-scope.mjs";
+import { gameFile, gameFiles, rootOf, ts } from "./game-scope.mjs";
 
-const here = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const atRoot = process.argv.indexOf("--root");
-const root = atRoot > 0 ? process.argv[atRoot + 1] : here;
-const ts = createRequire(join(here, "frontend", "package.json"))("typescript");
+const here = rootOf([]);
+const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
 
 /** Where the names' list is read: this checkout's own. */

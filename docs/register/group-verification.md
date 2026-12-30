@@ -1,4 +1,4 @@
-# Gate 9: behaviour groups checked (generated)
+# Behaviour groups checked (generated)
 
 Made by `scripts/card-groups/evidence.py` from `docs/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 

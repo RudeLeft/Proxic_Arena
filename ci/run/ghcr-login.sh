@@ -8,10 +8,9 @@
 #       GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 #     run: sh ci/run/ghcr-login.sh
 #
-# Replaces docker/login-action, which tries once: in the 1.79.0 release
-# run (CI 46936177219) jobs died signing in with `Error
-# response from daemon: Get "https://ghcr.io/v2/": EOF` while ghcr.io
-# was dropping connections (ROADMAP Flakes).
+# Replaces docker/login-action, which tries once: jobs died
+# signing in with `Error response from daemon: Get "https://ghcr.io/v2/": EOF`
+# while ghcr.io was dropping connections (ROADMAP Flakes).
 #
 # The token reaches docker on stdin, written again on every try (a pipe
 # is read once). It is never on a command line or in a log: retry.sh

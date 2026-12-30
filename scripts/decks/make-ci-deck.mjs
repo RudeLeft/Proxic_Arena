@@ -41,6 +41,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
+import { crc32, zipOf } from "./zip.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -69,31 +70,6 @@ for (let i = 0; i < args.length; i++) {
 const out = args[0] ?? join(here, "..", "..", "frontend", "build", "ci-deck.zip");
 const fixtureDir =
   args[1] ?? join(here, "..", "..", "protocol", "fixtures", "ci-deck");
-
-// CRC-32, because a zip entry carries one and readers check it.
-const table = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(buffer) {
-  let c = 0xffffffff;
-  for (const byte of buffer) c = table[(c ^ byte) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function u16(value) {
-  const b = Buffer.alloc(2);
-  b.writeUInt16LE(value);
-  return b;
-}
-
-function u32(value) {
-  const b = Buffer.alloc(4);
-  b.writeUInt32LE(value >>> 0);
-  return b;
-}
 
 /**
  * A solid-colour PNG, generated rather than shipped.
@@ -417,74 +393,7 @@ if (withCrops) {
   );
 }
 
-
-const locals = [];
-const central = [];
-let offset = 0;
-
-for (const member of members) {
-  const nameBytes = Buffer.from(member.name, "utf8");
-  const crc = crc32(member.data);
-  const size = member.data.length;
-
-  const local = Buffer.concat([
-    u32(0x04034b50),
-    u16(20), // version needed
-    u16(0x0800), // UTF-8 names
-    u16(0), // stored
-    u16(0),
-    u16(0), // time, date
-    u32(crc),
-    u32(size),
-    u32(size),
-    u16(nameBytes.length),
-    u16(0),
-    nameBytes,
-    member.data,
-  ]);
-  locals.push(local);
-
-  central.push(
-    Buffer.concat([
-      u32(0x02014b50),
-      u16(20),
-      u16(20),
-      u16(0x0800),
-      u16(0),
-      u16(0),
-      u16(0),
-      u32(crc),
-      u32(size),
-      u32(size),
-      u16(nameBytes.length),
-      u16(0),
-      u16(0),
-      u16(0),
-      u16(0),
-      u32(0),
-      u32(offset),
-      nameBytes,
-    ]),
-  );
-  offset += local.length;
-}
-
-const centralBuffer = Buffer.concat(central);
-const zip = Buffer.concat([
-  ...locals,
-  centralBuffer,
-  Buffer.concat([
-    u32(0x06054b50),
-    u16(0),
-    u16(0),
-    u16(central.length),
-    u16(central.length),
-    u32(centralBuffer.length),
-    u32(offset),
-    u16(0),
-  ]),
-]);
-
+const zip = zipOf(members);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, zip);
 console.log(`${out}  ${zip.length} bytes  ${members.length} members`);

@@ -270,7 +270,7 @@ export function listFaults(tokens, sheets, codeTexts = []) {
             faults.push(`${name}: not a look token name`);
         // One value, one name -- within a family: an 8px gap and an 8px
         // corner are two meanings. The rest (times, curves, the three shadow kinds) are one family here.
-        const family = /^--(space|radius|o|weight|lh|border)-/.exec(name)?.[1] ?? "0223";
+        const family = /^--(space|radius|o|weight|lh|border)-/.exec(name)?.[1] ?? "rest";
         const key = family + " " + value.replace(/\s*([(),/])\s*/g, "$1");
         if (seen.has(key))
             faults.push(`${name} holds the same value as ${seen.get(key)}: use that name`);

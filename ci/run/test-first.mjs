@@ -40,6 +40,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { DOCS, NEVER_DOCS, isDocs } from "../tests/touch.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const gh = (args) => execFileSync("gh", args, { cwd: root, encoding: "utf8" }).trim();
@@ -56,10 +57,7 @@ const isAncestor = (a, b) => {
   }
 };
 
-// ci/run/changes.py's documentation rule, the same two patterns.
-const DOCS = /\.md$|^docs\//;
-const NEVER_DOCS = /^(docs\/build-and-test\/|Test Deck\/|ci\/|\.github\/)/;
-export const docsOnly = (files) => files.length > 0 && files.every((f) => DOCS.test(f) && !NEVER_DOCS.test(f));
+export const docsOnly = (files) => files.length > 0 && files.every(isDocs);
 const RELEASE = /^Version \d+\.\d+\.\d+$/;
 
 /** ci/run/tested.py's verdict over a run's jobs, in its own words. */

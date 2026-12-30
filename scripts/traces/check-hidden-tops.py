@@ -36,7 +36,8 @@ round (one stateRevision), what each seat was sent:
   table link (the owner's choice) a report card
              may carry `table`, the id of that card on the table -- only when
              the same snapshot's own board lists (battlefield, hand,
-             otherHands, casting, graveyard, exile, command, libraryTop) hold
+             otherHands, casting, graveyard, exile, command, libraryTop,
+             sideboard, companions) hold
              that card, and never on a card hidden from the reader; any other
              card id in a report's cards is still a leak
   reasons    a question's `arrange.why` (why each card shown with

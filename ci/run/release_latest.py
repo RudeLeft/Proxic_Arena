@@ -1,6 +1,6 @@
 """Put a release on Unraid's tag: retag a release's tested image as :latest.
 
-("Releases only", owner 2026-12-04) Unraid pulls
+The owner's choice, releases only: Unraid pulls
 ghcr.io/rudeleft/proxic_arena:latest, and that tag moves ONLY when a
 version is released. Every green push to main moves :main and :<sha>
 (ci.yml, "Promote to main"); this moves :latest and :<version> to the

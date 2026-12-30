@@ -8,8 +8,9 @@
 player page's strings (frontend/src, through scripts/upkeep/page-strings.mjs and
 the frontend's own TypeScript, so frontend/node_modules must be installed),
 every server string (server/src/main/kotlin) and the worker's deck-check
-words (ForgeRuntime.Resolution), and fails on a dash (the type line's
-excepted), "(s)", "colour" and "Forge". Admin pages, logs, exceptions,
+words (ForgeRuntime.Resolution), and fails on what source_rules lists: a dash
+(the type line's excepted), "(s)", "colour", "Forge", a number written as a
+word, "match", "cannot" and a curly apostrophe. Admin pages, logs, exceptions,
 comments and code (class names, SQL, CSS, imports) are left out; see
 check_source.
 

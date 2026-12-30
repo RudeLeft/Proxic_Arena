@@ -287,7 +287,7 @@ input (a fake old digest or version).
 
 Run these from the repository folder. None of them installs or changes
 anything; the image ones need an image built on a local stack
-(`bash ci/run/local-stack-b.sh`, port 8081).
+(`bash ci/run/test-stack.sh b`, port 8081).
 
 1. **Base images.** For each image in the `Dockerfile` and the compose
    files, compare our digest with what the tag points at now:

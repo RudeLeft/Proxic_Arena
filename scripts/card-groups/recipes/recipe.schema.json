@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "proxic/phase12/gate9/group-recipe",
- "title": "Gate 9 group recipe (GROUP_VERIFICATION_PLAN.md): one per behaviour group, read by both drivers",
+ "title": "Group recipe: one per behaviour group, read by both drivers",
  "description": "The Lab half (scripts/lab/lab_groups.py, run by scripts/lab/check-groups.py <batch>) plays it against the worker and checks the witness in the trace; the browser half (frontend/e2e/groups-driver.ts, match-groups.spec.ts with PROXIC_GROUP_BATCH) plays it in a real game with real clicks and takes the shots. A batch's recipes are scripts/card-groups/recipes/groups-N.json: {\"recipes\": [recipe, ...]}. Validated by scripts/lab/lab_groups.py (validate) and its --self-test.",
  "type": "object",
  "required": ["group", "card", "steps", "witness"],

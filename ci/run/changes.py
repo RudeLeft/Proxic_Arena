@@ -1,7 +1,7 @@
 """Does this push change anything the image or the slow suites could see?
 
-Prints ``code=true`` or ``code=false`` (for $GITHUB_OUTPUT). Owner's
-"Faster CI Plan", 2026-11-05: a push that changes only documentation runs
+Prints ``code=true`` or ``code=false`` (for $GITHUB_OUTPUT). The
+owner's choice: a push that changes only documentation runs
 the checks alone -- docs are not in the image, so there is nothing new to
 test, and the checks job still runs the ledger check that reads
 docs/build-and-test/.
@@ -57,8 +57,8 @@ def release_commit():
     """True when HEAD is a "Version X.Y.Z" commit: scripts/upkeep/release.py publishes
     only one with a full-suite green run, and its image must exist, so a release
     commit is never treated as documentation, even when it changes only the notes
-    (2026-12-06: the second "Version 1.88.1" commit changed only CHANGELOG and
-    README, ran the checks alone, and could not be released)."""
+    (one that changed only CHANGELOG and README once ran the checks alone, and
+    could not be released)."""
     subject = run("git", "log", "-1", "--format=%s", "HEAD").strip()
     return re.fullmatch(r"Version \d+\.\d+\.\d+", subject) is not None
 

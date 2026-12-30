@@ -110,7 +110,6 @@ def frames():
 
 
 decisions = 0
-first_land = False
 kinds = {}
 most_permanents = 0
 for frame in frames():
@@ -165,20 +164,14 @@ for frame in frames():
                 action = casts[0]["actionId"]
             else:
                 action = None
-            if options:
-                first_land = True
         elif STRATEGY == "land":
             # Play lands only, pass on everything else: lands need
             # no targets, so this isolates whether PLAYING works
             # from whether TARGETING does.
             lands = [o for o in options if "Mountain" in (o.get("label") or "")]
             action = lands[0]["actionId"] if lands else None
-            if lands:
-                first_land = True
         else:
             action = options[0]["actionId"] if options else None
-            if options:
-                first_land = True
         send({
             "protocolVersion": 1,
             "type": "DECISION_RESPONSE",

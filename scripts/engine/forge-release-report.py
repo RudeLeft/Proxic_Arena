@@ -255,7 +255,7 @@ def report(old, new, old_tag, new_tag, patches_dir):
     return "\n".join(lines) + "\n"
 
 
-# --- ----------------------------------------------------------------------
+# --- self-test -----------------------------------------------------------
 
 
 def write(tree, rel, text):

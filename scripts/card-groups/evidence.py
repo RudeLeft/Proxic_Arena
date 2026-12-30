@@ -343,13 +343,13 @@ def build(groups, batches, root=ROOT, committed_rollup=None):
         f["machinePass"] += r["machine"] == "PASS"
         f["seen"] += r["screen"] == "SEEN"
         f["verified"] += r["state"] == "verified"
-    doc = {"what": "Phase 12 Gate 9: each behaviour group's machine check and on-screen check (Decisions 8, 66, 67). "
+    doc = {"what": "Each behaviour group's machine check and on-screen check (Decisions 8, 66, 67). "
                    "Made by scripts/card-groups/evidence.py from register/group-evidence/batch-N.json; do not edit by hand.",
            "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
            "totals": totals, "byBatch": by_batch, "byFamily": dict(sorted(by_family.items())),
            "cards": rollup, "groups": rows}
     text_json = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
-    md = ["# Gate 9: behaviour groups checked (generated)", "",
+    md = ["# Behaviour groups checked (generated)", "",
           "Made by `scripts/card-groups/evidence.py` from `docs/register/group-evidence/batch-N.json` "
           "(Phase 12 Decisions 8, 66 and 67). Do not edit by hand.", "",
           f"**{totals['groups']} groups:** {totals['verified']} verified, {totals['defect']} defects, "
@@ -393,7 +393,7 @@ def init():
         if path.exists():
             raise SystemExit(f"{path.relative_to(ROOT)} exists: not overwritten")
         doc = {"batch": n, "families": list(BATCHES[n]), "stack": STACKS[n],
-               "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's "
+               "what": "Evidence, one entry per behaviour group of these families. Hand-kept (the batch's "
                        "builder and its tools write it); scripts/card-groups/evidence.py --check guards it.",
                "groups": {g["code"]: empty_entry(g) for g in groups if batch_of(g["code"]) == n}}
         write_json(path, doc)

@@ -31,13 +31,11 @@
 //   node ci/look/check-motion.mjs --root <dir> over another checkout (the bite check)
 //   node ci/look/check-motion.mjs --self-test  planted faults are caught, clean text passes
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gameCss, gameFiles } from "./game-scope.mjs";
+import { gameCss, gameFiles, rootOf, ts } from "./game-scope.mjs";
 
-const here = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const ts = createRequire(join(here, "frontend", "package.json"))("typescript");
+const here = rootOf([]);
 
 /** The properties that move a piece, or draw a line along. */
 const MOVES =
@@ -485,10 +483,9 @@ function selfTest() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-    const at = process.argv.indexOf("--root");
     if (process.argv.includes("--self-test")) selfTest();
     else {
-        const faults = checkRepo(at > 0 ? process.argv[at + 1] : here);
+        const faults = checkRepo(rootOf());
         for (const f of faults) console.error(`${f.file}:${f.line}: ${f.why}`);
         if (faults.length) {
             console.error(`\ncheck-motion: ${faults.length} fault(s). Every movement on the game screen obeys reduced motion (AGENTS UI-018).`);

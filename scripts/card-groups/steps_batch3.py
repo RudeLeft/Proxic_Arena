@@ -217,7 +217,7 @@ def answer_player(runner, game, frame, step):
 
 
 def point_sigil(runner, game, frame, step):
-    """Gate 9 (BG-109): the browser points at a plate sigil for its note; the Lab has no pointer."""
+    """The browser points at a plate sigil for its note; the Lab has no pointer."""
     runner.done(step)
     return NOT_MINE
 

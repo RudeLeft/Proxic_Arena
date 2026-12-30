@@ -1,4 +1,4 @@
-"""Read-only: card counts for the nine rule-book keywords with no
+"""Read-only: card counts for the ten rule-book keywords with no
 entry of the same name in Forge's keyword list, and for the status backlog.
 
 Kept as evidence: the counts the coverage work was planned on came from this run,
@@ -14,7 +14,7 @@ Writes <out-dir>/status-and-keyword-counts.json and prints it.
 import collections, json, os, re, sys
 
 M = re.M
-NINE = {
+TEN = {
     "Boast": r"Boast\$ True",
     "Cleave": r"PrecostDesc\$ Cleave",
     "Daybound": r"^K:Daybound",
@@ -59,7 +59,7 @@ STATUS = {
 def main():
     src, out = sys.argv[1], sys.argv[2]
     root = os.path.join(src, "forge-gui", "res", "cardsfolder")
-    nine = {k: re.compile(v, M) for k, v in NINE.items()}
+    ten = {k: re.compile(v, M) for k, v in TEN.items()}
     status = {k: re.compile(v, M) for k, v in STATUS.items()}
     counts, examples, total = collections.Counter(), collections.defaultdict(list), 0
     for folder, dirs, files in os.walk(root):
@@ -70,20 +70,20 @@ def main():
             total += 1
             text = open(os.path.join(folder, name), encoding="utf-8", errors="replace").read()
             card = text.split("\n", 1)[0].replace("Name:", "")
-            for table, tag in ((nine, "nine"), (status, "status")):
+            for table, tag in ((ten, "ten"), (status, "status")):
                 for key, rx in table.items():
                     if rx.search(text):
                         counts[(tag, key)] += 1
                         if len(examples[(tag, key)]) < 4:
                             examples[(tag, key)].append(card)
     doc = {"cardScriptsRead": total,
-           "nineKeywords": {k: {"cardScripts": counts[("nine", k)], "pattern": NINE[k], "examples": examples[("nine", k)]} for k in NINE},
+           "tenKeywords": {k: {"cardScripts": counts[("ten", k)], "pattern": TEN[k], "examples": examples[("ten", k)]} for k in TEN},
            "statusBacklog": {k: {"cardScripts": counts[("status", k)], "pattern": STATUS[k], "examples": examples[("status", k)]} for k in STATUS}}
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "status-and-keyword-counts.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1, ensure_ascii=False)
         fh.write("\n")
-    for tag in ("nineKeywords", "statusBacklog"):
+    for tag in ("tenKeywords", "statusBacklog"):
         for k, v in doc[tag].items():
             print(tag, "|", k, "|", v["cardScripts"], "|", ", ".join(v["examples"]))
 

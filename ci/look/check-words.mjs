@@ -256,6 +256,12 @@ export const ALLOW = [
         /^Couldn't move you\. Click again to open Discord\.$/,
         "a link to press again, not a decision in the game",
     ],
+    [
+        "frontend/src/battlefield/plate/quietActs.tsx",
+        "click",
+        /^Click to Skip$/,
+        "the catching-up button's second line, in the owner's words",
+    ],
     // The owner's picture (the owner's choice): the click itself pays.
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/pay/CostWords.java",
@@ -652,8 +658,8 @@ function selfTest() {
 function run() {
     const used = new Set();
     const found = faults([...pageStrings(), ...workerStrings()], used);
-    ALLOW.forEach(([file, rule, text, why], i) => {
-        if (!used.has(i) && !/never matches/.test(why)) {
+    ALLOW.forEach(([file, rule, text], i) => {
+        if (!used.has(i)) {
             found.push({
                 file,
                 line: 0,

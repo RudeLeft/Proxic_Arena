@@ -271,7 +271,7 @@
     },
     {
       "why": "the deck builder the browser tests' decks come from",
-      "paths": ["scripts/decks/make-ci-deck.mjs", "scripts/decks/make-zip.mjs", "ci/tests/decks.json"],
+      "paths": ["scripts/decks/make-ci-deck.mjs", "scripts/decks/make-zip.mjs", "scripts/decks/zip.mjs", "ci/tests/decks.json"],
       "specs": ["@game"],
       "measures": []
     },

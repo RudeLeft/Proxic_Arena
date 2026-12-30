@@ -29,7 +29,7 @@ KEEP = ("ValidTgts", "TgtPrompt", "TargetMin", "TargetMax", "TgtZone", "TargetTy
         "Defined", "Choices", "CharmNum", "MinCharmNum", "Optional", "OptionalDecider", "UnlessCost", "UnlessPayer",
         "Announce", "DividedAsYouChoose", "ChoiceZone", "Hidden", "Origin", "Destination", "ChangeType",
         "ChangeNum", "Duration", "KW", "Keywords", "AddKeyword", "RemoveKeyword", "CounterType", "CounterNum",
-        "TokenScript", "Cost", "Mode", "Event", "Execute", "SubAbility", "Chooser", "Phase", "Attributes",
+        "TokenScript", "Cost", "Mode", "Event", "Execute", "SubAbility", "Chooser", "Choser", "Phase", "Attributes",
         "AddAbility", "AddTrigger", "AddStaticAbility", "AddReplacementEffect", "AddType", "AddPower",
         "AddToughness", "Affected", "Condition", "Boast", "Exhaust", "PowerUp", "Forecast", "Planeswalker",
         "ValidCard", "ReplaceWith", "Layer", "Produced", "Amount", "NumCards", "NumDmg", "AILogic",

@@ -17,7 +17,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { labScripts } from "./lab-scripts.mjs";
+import { labNames } from "./lab-scripts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -73,9 +73,7 @@ function check() {
     for (const line of luckyCalls(text)) problems.push(`frontend/e2e/${f}:${line}: startAMatch with no deal and no // luck: reason`);
   }
   const ci = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
-  const job = ci.slice(ci.indexOf("\n  mechanics-lab:\n"));
-  const list = job.match(/printf '%s\\n' \\\n([\s\S]*?)\n\s*\| python3 -I ci\/tests\/lab-shard\.py/)[1];
-  const names = list.replace(/\\\n/g, " ").split(/\s+/).filter((n) => n && n !== "\\");
+  const names = labNames(ci);
   const read = (name) => {
     try {
       return readFileSync(join(root, "scripts", "lab", name), "utf8");
@@ -87,7 +85,6 @@ function check() {
     const why = labProblem(read(`check-${n}.py`) ?? "", read);
     if (why) problems.push(`scripts/lab/check-${n}.py: ${why}`);
   }
-  if (labScripts(ci).length < names.length) problems.push("the Lab script list (ci/tests/lab-scripts.mjs) is shorter than the Lab job's");
   return { problems, calls, scenarios: names.length };
 }
 

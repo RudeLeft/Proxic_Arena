@@ -72,7 +72,7 @@ export const otherSpecs = () =>
     .filter((name) => /\.spec\.ts$/.test(name) && !MATCH_SPEC.test(name))
     .sort();
 
-const deal = (n, specs = matchSpecs()) => dealFiles(specs, n);
+export const deal = (n, specs = matchSpecs()) => dealFiles(specs, n);
 /** The page specs: the last machine runs server tests as well (ci.yml browser-tests). */
 const dealPages = (n) => dealFiles(otherSpecs(), n, weightOf, durations.serverTestSeconds);
 

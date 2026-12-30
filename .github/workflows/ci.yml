@@ -104,7 +104,9 @@ jobs:
         id: classify
         run: |
           python3 -I ci/run/changes.py | tee -a "$GITHUB_OUTPUT"
-          grep -q 'code=true' "$GITHUB_OUTPUT"             && echo '### Full suite' >> "$GITHUB_STEP_SUMMARY"             || echo '### Documentation only: the checks alone' >> "$GITHUB_STEP_SUMMARY"
+          grep -q 'code=true' "$GITHUB_OUTPUT" \
+            && echo '### Full suite' >> "$GITHUB_STEP_SUMMARY" \
+            || echo '### Documentation only: the checks alone' >> "$GITHUB_STEP_SUMMARY"
       # A push to main whose exact commit passed every part on its test
       # branch is not tested twice; anything uncertain runs everything.
       - name: Already tested on its test branch?
@@ -215,6 +217,7 @@ jobs:
       # The behaviour groups' tools: the recipe runner refuses bad recipes (and every committed
       # one is valid), the witness gate refuses a wrong witness, the picker its rules.
       - run: python3 -I -X utf8 scripts/lab/check-groups.py --self-test
+      - run: python3 -I scripts/card-groups/steps_batch3.py --self-test
       - run: python3 -I -X utf8 scripts/traces/check-group-witness.py --self-test
       - run: python3 -I -X utf8 scripts/card-groups/pick-representatives.py --self-test
       # The owner's choice: the compliance matrix has a row
@@ -260,6 +263,9 @@ jobs:
       # Word, window and mark fixes: each of the Lab games'
       # trace checks passes a planted good trace and fails a planted bad one.
       - run: python3 -I -X utf8 scripts/lab/check-rooms-and-words.py --self-test
+      # A search that found nothing, and what a card in a hidden place may tell: each planted fault caught.
+      - run: python3 -I scripts/lab/check-found-nothing.py --self-test
+      - run: python3 -I scripts/lab/check-hidden-places.py --self-test
       # The optional sideboard's Lab check, its planted faults caught.
       - run: python3 -I scripts/lab/check-sideboard.py --self-test
       # The sticker Lab check, its planted faults caught.
@@ -642,7 +648,13 @@ jobs:
               attachments printings face-down costs results \
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
-              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top hidden-places always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal rooms-and-words cost-forms \
+              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls \
+              play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies \
+              survivors wipes polish spent marks players piles anywhere game-flow top-goes-home \
+              spell-choices survive-rows didnt-happen turn-ends known-top hidden-places \
+              always-choose stack-rests no-target quiet-reports soulbond card-owner \
+              semantic-choices moments trample-walkers player-sigils states battlefield-deal \
+              rooms-and-words cost-forms \
               groups-1 groups-2 groups-3 groups-4 groups-5 groups-5b worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
             | python3 -I ci/tests/lab-shard.py "$shard" 6 \
@@ -726,7 +738,8 @@ jobs:
           same scripts/traces/check-wording.py --res "$res"
           # Every question these games asked, for the job below,
           # which reads every part of the Lab together.
-          python3 -I scripts/traces/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
+          python3 -I scripts/traces/check-questions-asked.py --summarise "$traces"/*.jsonl \
+            > "$RUNNER_TEMP/questions-asked-$shard.txt"
           # What each behaviour group showed in these games, for
           # the witness job below (every credited group still witnessed).
           python3 -I -X utf8 scripts/traces/check-group-witness.py --summarise "$traces"/*.jsonl \

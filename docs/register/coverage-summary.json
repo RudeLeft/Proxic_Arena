@@ -159,10 +159,9 @@
  "mechanicsLabStatusEntries": {
   "note": "cards with their own entry in docs/build-and-test/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group",
   "byResult": {
-   "PASSED": 53,
+   "PASSED": 54,
    "BLOCKED_BY_UNSUPPORTED_PRESET": 6,
-   "NOT_YET_TESTED": 2,
-   "CLASSIFIED": 1
+   "NOT_YET_TESTED": 2
   }
  },
  "parametersTheMapperDoesNotRead": {

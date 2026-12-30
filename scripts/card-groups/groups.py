@@ -356,7 +356,7 @@ KW_EXTRA = {"Equip": ["BASE-EQUIPMENT"], "Fortify": ["BASE-EQUIPMENT"], "Crew": 
             "Bestow": ["BASE-AURA"], "Reconfigure": ["BASE-EQUIPMENT"], "Living Weapon": ["EF-TOKEN"], "For Mirrodin": ["EF-TOKEN"],
             "Job select": ["EF-TOKEN"], "Mobilize": ["EF-TOKEN"], "Afterlife": ["EF-TOKEN"], "Fabricate": ["EF-TOKEN"],
             "Squad": ["EF-COPY-PERM"], "Offspring": ["EF-COPY-PERM"], "Myriad": ["EF-COPY-PERM"], "Embalm": ["EF-COPY-PERM"],
-            "Eternalize": ["EF-COPY-PERM"], "Encore_": [], "Plot": ["ST-ATTR-PLOTTED"], "Mutate": ["FACE-MELD"]}
+            "Eternalize": ["EF-COPY-PERM"], "Plot": ["ST-ATTR-PLOTTED"], "Mutate": ["FACE-MELD"]}
 
 API = {
  "EF-DRAW": "Draw", "EF-MILL": "Mill", "EF-LOOK-TOP": "Dig DigMultiple PeekAndReveal LookAt", "EF-DIG-UNTIL": "DigUntil",
@@ -548,8 +548,6 @@ def target_groups(p, keys, out, api=None):
             out.add("TGT-VARIABLE")
         elif mx is not None and mx.isdigit() and int(mx) > 1 and mn != "0":
             out.add("TGT-PERM-N")
-        elif mn == "1" and mx in (None, "1"):
-            pass
     if "DividedAsYouChoose" in p:
         out.add("TGT-DIVIDE")
     if any(k in keys for k in ("TargetUnique", "TargetsWithDefinedController", "TargetsForEachPlayer", "TargetsWithDifferentControllers",
@@ -727,20 +725,18 @@ def line_groups(line, face_types, unknown):
             out.add("EF-SEARCH" if "Library" in p["ChoiceZone"] else "CH-CARD")
         return out
     if cls == "trigger":
-        modes = [key]
-        for m in modes:
-            if m in ("ChangesZone", "ChangesZoneAll"):
-                dest, origin = p.get("Destination", "Any"), p.get("Origin", "Any")
-                if dest == "Battlefield":
-                    out.add("TR-ETB")
-                elif origin == "Battlefield":
-                    out.add("TR-LEAVES")
-                else:
-                    out.add("TR-ZONE-OTHER")
-            elif m in TRIG_OF:
-                out.add(TRIG_OF[m])
+        if key in ("ChangesZone", "ChangesZoneAll"):
+            dest, origin = p.get("Destination", "Any"), p.get("Origin", "Any")
+            if dest == "Battlefield":
+                out.add("TR-ETB")
+            elif origin == "Battlefield":
+                out.add("TR-LEAVES")
             else:
-                unknown.append("trigger kind " + m)
+                out.add("TR-ZONE-OTHER")
+        elif key in TRIG_OF:
+            out.add(TRIG_OF[key])
+        else:
+            unknown.append("trigger kind " + key)
         if "OptionalDecider" in p:
             out.add("CH-OPT-TRIGGER")
             if p["OptionalDecider"] not in ("You", "True"):
@@ -899,7 +895,6 @@ def main():
     lab = json.load(open(lab_path, encoding="utf-8"))["cards"] if os.path.exists(lab_path) else {}
     lab_seen = collections.Counter()
     mine = open(os.path.abspath(__file__), encoding="utf-8").read()
-    pop_src = os.path.join(here, "population.py")
     read_names = {"AB", "SP", "DB", "ST", "Cost", "UnlessCost", "Mode", "Event"} | set(re.findall(r'"([A-Za-z]\w*)"', mine))
     not_read = collections.defaultdict(collections.Counter)
     printed = edition_names(src)
@@ -921,120 +916,119 @@ def main():
         for face in rec["faces"]:
             if face["name"] and "copyFaceFrom" not in face:
                 by_name.setdefault(face["name"], face)
-    if True:
-        for rec in records:
-            for i, face in enumerate(rec["faces"]):
-                source = by_name.get(face.get("copyFaceFrom"))
-                if source is not None:
-                    rec["faces"][i] = dict(source, section=face["section"], copiedFrom=face["copyFaceFrom"])
-            kinds[rec["kind"]] += 1
-            card_groups, card_unknown, faces_out = set(), [], []
-            types_all = set()
-            for face in rec["faces"]:
-                types = set((face["types"] or "").split())
-                types_all |= types
-                fgroups = set()
-                if rec["kind"] == "token":
-                    fgroups.add("BASE-TOKEN")
-                placed = False
-                for t, code in TYPE_BASE:
-                    if t in types:
-                        fgroups.add(code)
-                        placed = True
-                if not placed and not (types & set(EXCLUDED_TYPES)) and "Stickers" not in types:
-                    card_unknown.append("card type line: " + str(face["types"]))
-                lines_out = []
-                for line in face["lines"]:
-                    if line["cls"] == "value":
-                        continue
-                    for k in line.get("keys", "").split():
-                        if k not in read_names:
-                            not_read[line["cls"]][k] += 1
-                    lu = []
-                    codes = line_groups(line, types, lu)
-                    if rec["kind"] == "card" and not types & set(EXCLUDED_TYPES):
-                        # On a card a deck may hold, with no planar deck, these do nothing (played in
-                        # scripts/lab/check-worked-cards.py); the same effects on planes stay with the Planechase groups.
-                        idle = {c for c in codes if c in IDLE_OF} | ({"RP-UNSET-PLANAR"} & codes if line["key"] == "Planeswalk" else set())
-                        if idle:
-                            planar_on_deck_cards.append(face["name"])
-                            codes = (codes - idle) | {"MECH-PLANAR-IDLE"}
-                    behaviours += 1
-                    p = line.get("p", {})
-                    for field in ("KW", "Keywords", "AddKeyword"):
-                        if field in p:
-                            for k in p[field].split("&"):
-                                granted_kw[k.strip().split(":")[0]] += 1
-                    if "CounterType" in p:
-                        counter_kinds[p["CounterType"]] += 1
-                    if lu:
-                        for u in lu:
-                            unknown_patterns[u.split(":")[0] if u.startswith("unclassified") else u] += 1
-                            unk.write(json.dumps({"script": rec["script"], "face": face["name"], "line": line["src"] + ":" + line["key"],
-                                                  "why": u}, ensure_ascii=False) + "\n")
-                        card_unknown += lu
-                    fgroups |= codes
-                    lines_out.append({"line": (line["src"] if line["src"] != "SVar" else "SVar " + str(line.get("name"))) + ":" + line["cls"] + ":" + line["key"],
-                                      "groups": sorted(codes)})
-                faces_out.append({"name": face["name"], "types": face["types"], "section": face["section"], "groups": sorted(fgroups),
-                                  "behaviours": lines_out})
-                card_groups |= fgroups
-            if rec.get("altMode"):
-                code = ALT.get(rec["altMode"])
-                if code:
-                    card_groups.add(code)
-                else:
-                    card_unknown.append("alternate mode " + rec["altMode"])
-            if rec.get("variants"):
-                card_groups.add("FACE-VARIANT")
-            name = rec["faces"][0]["name"] or rec["script"]
-            reason, status = None, "accounted"
-            ex = [EXCLUDED_TYPES[t] for t in EXCLUDED_TYPES if t in types_all]
-            if ex:
-                status, reason = "excluded", ex[0] + ": Forge files it as a variant card; Arena's pool and lookup take only Contraptions and Attractions from those, so it cannot be in an Open Format deck"
-                excluded[ex[0]].append(name)
-            elif "Stickers" in types_all:
-                # The owner's choice: a sheet is never a deck line (ForgeRuntime.lookup); Arena brings ten to a deck
-                # with a card that uses stickers (ForgeRuntime.giveStickerSheets). Those cards play: they are placed below.
-                status, reason = "excluded", "sticker sheet: Forge files it as a variant card, never a deck line; Arena brings ten of them to a deck with a card that uses stickers (spec 0218, Decision 92)"
-                excluded["Unfinity sticker sheet"].append(name)
-            elif card_unknown:
-                status, reason = "unknown", "; ".join(sorted(set(card_unknown)))[:400]
-                unknown_cards.append({"name": name, "why": sorted(set(card_unknown))})
-                for u in set(card_unknown):
-                    if u.startswith(("card type line", "alternate mode")):
-                        unknown_patterns[u.split(":")[0]] += 1
-            flags = []
-            if rec["kind"] == "card":
-                names = [f["name"] for f in rec["faces"] if f["name"]]
-                joined = " // ".join(names[:2]).lower()
-                if not any(n.lower() in printed for n in names) and joined not in printed:
-                    flags.append("noPrintingFound")
-                    no_printing.append(name)
-                if status == "accounted" and any(c.startswith("MECH:") and c[5:] in PLANAR_APIS or c == "TR-PLANAR" for c in card_groups):
-                    status = "unknown"
-                    reason = "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-                    unknown_cards.append({"name": name, "why": [reason]})
-                    unknown_patterns["Planechase or Archenemy effect on a deck card"] += 1
-                if "MECH-PLANAR-IDLE" in card_groups:
-                    flags.append("planechaseOnlyEffectOnDeckCard")
-                if rec["folder"] == "rebalanced":
-                    flags.append("digitalRebalanced")
-            status_count[(rec["kind"], status)] += 1
-            status_faces[(rec["kind"], status)] += len(rec["faces"])
-            for code in card_groups:
-                members[code].append((rec["kind"], status, name))
-            row = {"script": rec["script"], "kind": rec["kind"], "name": name, "altMode": rec.get("altMode"), "status": status,
-                   "groups": sorted(card_groups), "faces": faces_out, "machineChecked": False, "seenOnScreen": False}
-            if reason:
-                row["reason"] = reason
-            for f in rec["faces"]:
-                if f["name"] in lab:
-                    row["mechanicsLab"] = lab[f["name"]].get("result")
-                    lab_seen[row["mechanicsLab"]] += 1
-            if flags:
-                row["flags"] = flags
-            reg.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+    for rec in records:
+        for i, face in enumerate(rec["faces"]):
+            source = by_name.get(face.get("copyFaceFrom"))
+            if source is not None:
+                rec["faces"][i] = dict(source, section=face["section"], copiedFrom=face["copyFaceFrom"])
+        kinds[rec["kind"]] += 1
+        card_groups, card_unknown, faces_out = set(), [], []
+        types_all = set()
+        for face in rec["faces"]:
+            types = set((face["types"] or "").split())
+            types_all |= types
+            fgroups = set()
+            if rec["kind"] == "token":
+                fgroups.add("BASE-TOKEN")
+            placed = False
+            for t, code in TYPE_BASE:
+                if t in types:
+                    fgroups.add(code)
+                    placed = True
+            if not placed and not (types & set(EXCLUDED_TYPES)) and "Stickers" not in types:
+                card_unknown.append("card type line: " + str(face["types"]))
+            lines_out = []
+            for line in face["lines"]:
+                if line["cls"] == "value":
+                    continue
+                for k in line.get("keys", "").split():
+                    if k not in read_names:
+                        not_read[line["cls"]][k] += 1
+                lu = []
+                codes = line_groups(line, types, lu)
+                if rec["kind"] == "card" and not types & set(EXCLUDED_TYPES):
+                    # On a card a deck may hold, with no planar deck, these do nothing (played in
+                    # scripts/lab/check-worked-cards.py); the same effects on planes stay with the Planechase groups.
+                    idle = {c for c in codes if c in IDLE_OF} | ({"RP-UNSET-PLANAR"} & codes if line["key"] == "Planeswalk" else set())
+                    if idle:
+                        planar_on_deck_cards.append(face["name"])
+                        codes = (codes - idle) | {"MECH-PLANAR-IDLE"}
+                behaviours += 1
+                p = line.get("p", {})
+                for field in ("KW", "Keywords", "AddKeyword"):
+                    if field in p:
+                        for k in p[field].split("&"):
+                            granted_kw[k.strip().split(":")[0]] += 1
+                if "CounterType" in p:
+                    counter_kinds[p["CounterType"]] += 1
+                if lu:
+                    for u in lu:
+                        unknown_patterns[u.split(":")[0] if u.startswith("unclassified") else u] += 1
+                        unk.write(json.dumps({"script": rec["script"], "face": face["name"], "line": line["src"] + ":" + line["key"],
+                                              "why": u}, ensure_ascii=False) + "\n")
+                    card_unknown += lu
+                fgroups |= codes
+                lines_out.append({"line": (line["src"] if line["src"] != "SVar" else "SVar " + str(line.get("name"))) + ":" + line["cls"] + ":" + line["key"],
+                                  "groups": sorted(codes)})
+            faces_out.append({"name": face["name"], "types": face["types"], "section": face["section"], "groups": sorted(fgroups),
+                              "behaviours": lines_out})
+            card_groups |= fgroups
+        if rec.get("altMode"):
+            code = ALT.get(rec["altMode"])
+            if code:
+                card_groups.add(code)
+            else:
+                card_unknown.append("alternate mode " + rec["altMode"])
+        if rec.get("variants"):
+            card_groups.add("FACE-VARIANT")
+        name = rec["faces"][0]["name"] or rec["script"]
+        reason, status = None, "accounted"
+        ex = [EXCLUDED_TYPES[t] for t in EXCLUDED_TYPES if t in types_all]
+        if ex:
+            status, reason = "excluded", ex[0] + ": Forge files it as a variant card; Arena's pool and lookup take only Contraptions and Attractions from those, so it cannot be in an Open Format deck"
+            excluded[ex[0]].append(name)
+        elif "Stickers" in types_all:
+            # The owner's choice: a sheet is never a deck line (ForgeRuntime.lookup); Arena brings ten to a deck
+            # with a card that uses stickers (ForgeRuntime.giveStickerSheets). Those cards play: they are placed below.
+            status, reason = "excluded", "sticker sheet: Forge files it as a variant card, never a deck line; Arena brings ten of them to a deck with a card that uses stickers (spec 0218, Decision 92)"
+            excluded["Unfinity sticker sheet"].append(name)
+        elif card_unknown:
+            status, reason = "unknown", "; ".join(sorted(set(card_unknown)))[:400]
+            unknown_cards.append({"name": name, "why": sorted(set(card_unknown))})
+            for u in set(card_unknown):
+                if u.startswith(("card type line", "alternate mode")):
+                    unknown_patterns[u.split(":")[0]] += 1
+        flags = []
+        if rec["kind"] == "card":
+            names = [f["name"] for f in rec["faces"] if f["name"]]
+            joined = " // ".join(names[:2]).lower()
+            if not any(n.lower() in printed for n in names) and joined not in printed:
+                flags.append("noPrintingFound")
+                no_printing.append(name)
+            if status == "accounted" and any(c.startswith("MECH:") and c[5:] in PLANAR_APIS or c == "TR-PLANAR" for c in card_groups):
+                status = "unknown"
+                reason = "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+                unknown_cards.append({"name": name, "why": [reason]})
+                unknown_patterns["Planechase or Archenemy effect on a deck card"] += 1
+            if "MECH-PLANAR-IDLE" in card_groups:
+                flags.append("planechaseOnlyEffectOnDeckCard")
+            if rec["folder"] == "rebalanced":
+                flags.append("digitalRebalanced")
+        status_count[(rec["kind"], status)] += 1
+        status_faces[(rec["kind"], status)] += len(rec["faces"])
+        for code in card_groups:
+            members[code].append((rec["kind"], status, name))
+        row = {"script": rec["script"], "kind": rec["kind"], "name": name, "altMode": rec.get("altMode"), "status": status,
+               "groups": sorted(card_groups), "faces": faces_out, "machineChecked": False, "seenOnScreen": False}
+        if reason:
+            row["reason"] = reason
+        for f in rec["faces"]:
+            if f["name"] in lab:
+                row["mechanicsLab"] = lab[f["name"]].get("result")
+                lab_seen[row["mechanicsLab"]] += 1
+        if flags:
+            row["flags"] = flags
+        reg.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
     reg.close()
     unk.close()
 
@@ -1065,7 +1059,7 @@ def main():
     for r in rows:
         if "note" not in r and r["code"] in NOTES:
             r["note"] = NOTES[r["code"]]
-    groups_doc = {"what": "Behaviour groups for the Phase 12 coverage register: groups by what the game screen has to do. Made by scripts/card-groups/groups.py; do not edit by hand.",
+    groups_doc = {"what": "Behaviour groups for the coverage register: groups by what the game screen has to do. Made by scripts/card-groups/groups.py; do not edit by hand.",
                   "labels": "Card-to-group mapping: RUN (program over every script). Screen pieces: SOURCE where they name a worker question or snapshot field, THINK as to whether that piece is what a player needs; nothing here was seen on screen.",
                   "groupCount": len(rows), "groupsWithCards": len(used), "emptyGroups": [r["id"] + " " + r["name"] for r in rows if r not in used],
                   "groups": rows}

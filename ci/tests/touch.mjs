@@ -26,8 +26,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const e2e = join(root, "frontend", "e2e");
 
 // ci/run/changes.py's DOCS and NEVER_DOCS, word for word: one meaning of "documentation".
-const DOCS = /\.md$|^docs\//;
-const NEVER_DOCS = /^(docs\/build-and-test\/|Test Deck\/|ci\/|\.github\/)/;
+export const DOCS = /\.md$|^docs\//;
+export const NEVER_DOCS = /^(docs\/build-and-test\/|Test Deck\/|ci\/|\.github\/)/;
 export const isDocs = (file) => DOCS.test(file) && !NEVER_DOCS.test(file);
 
 export const loadMap = () => JSON.parse(readFileSync(join(root, "ci", "tests", "touch-map.json"), "utf8"));

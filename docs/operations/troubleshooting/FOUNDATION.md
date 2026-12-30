@@ -324,7 +324,7 @@ On a **local** stack the same message means its named volume still
 holds a 16 database. The runbook's order holds there (dump from 16, a new
 empty volume, restore into 18), but its folders and commands are Unraid's;
 for a stack holding only test data, `docker compose -p <project> down -v` and recreating its
-test accounts (`ci/run/local-stack-b.sh` for stack B) is quicker.
+test accounts (`ci/run/test-stack.sh b` for stack B) is quicker.
 
 ## Starting the dev stack broke the production stack
 

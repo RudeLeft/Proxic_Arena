@@ -7,7 +7,7 @@
 // `title` tooltip -- drawn by the operating system, in its own font, outside
 // the game's size and look, and on no touch screen at all.
 //
-// Fails the build when a game-screen file (SCOPE below; tests, the Dev*Page
+// Fails the build when a game-screen file (DIRS below and the pages' pieces it draws; tests, the Dev*Page
 // files and catalog/ aside):
 //
 //   - gives an element a `title` attribute: `title=` on a lowercase JSX tag
@@ -44,11 +44,8 @@ import { scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** The game screen's own code, and the page components it draws (relative to frontend/src). */
-export const SCOPE = Object.freeze({
-    dirs: ["battlefield"],
-    files: ["match/cancelWords.ts", "match/questionWords.ts", "match/resultWords.ts", "match/targetWords.ts", "lobby/LobbyChat.tsx", "ui/FitName.tsx", "hall/BeltMark.tsx", "ui/avatars.tsx", "ui/Hourglass.tsx"],
-});
+/** The game screen's own code (relative to frontend/src); the pieces it draws from the pages are sharedPieces(). */
+export const DIRS = Object.freeze(["battlefield"]);
 
 /** Components that pass `title` on to their own element. */
 export const FORWARDS = Object.freeze(["WindowButton"]);
@@ -276,8 +273,8 @@ function filesIn(dir, base) {
 export function checkRepo(root = here) {
     const src = join(root, "frontend", "src");
     const files = [
-        ...SCOPE.dirs.flatMap((d) => filesIn(join(src, d), root)),
-        ...[...new Set([...SCOPE.files, ...sharedPieces(src)])].map((f) => `frontend/src/${f}`).filter((f) => existsSync(join(root, f))),
+        ...DIRS.flatMap((d) => filesIn(join(src, d), root)),
+        ...sharedPieces(src).map((f) => `frontend/src/${f}`).filter((f) => existsSync(join(root, f))),
     ];
     const faults = [];
     const used = new Set();
