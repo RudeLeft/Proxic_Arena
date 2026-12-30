@@ -8,8 +8,8 @@ import kotlinx.serialization.json.contentOrNull
 import java.util.Locale
 
 // The owner's choice: the formats Scryfall keeps a list for, as the Deck
-// Builder names and orders them. They help a player build a deck to play
-// elsewhere: every Arena game is Open Format (FMT-001).
+// Builder names and orders them. Arena plays Commander; the others help a
+// player build a deck to play elsewhere (FMT-001).
 
 /** A format by Scryfall's key, with the name players use. */
 @Serializable

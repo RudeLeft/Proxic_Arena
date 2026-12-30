@@ -9,7 +9,7 @@ export const FILTER_NOTES = {
   playable: "Leaves out the cards Arena can't play yet.",
   name: "Any part of the name. Choose a name from the list to find just that card.",
   format:
-    "Cards allowed in one format, for a deck you play elsewhere. In Arena every game is Open Format.",
+    "Cards allowed in one format. In Arena you can play Commander or Open Format, which takes any card.",
   gameChangers: "Commander's list of its strongest cards.",
   supertype: "The word before the card type: Legendary, Basic, Snow. Either face of a card counts.",
   cardType: "Creature, Instant, Land and so on. Either face of a card counts.",

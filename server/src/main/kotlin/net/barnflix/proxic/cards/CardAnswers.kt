@@ -53,7 +53,7 @@ data class ListLine(
     /** Its place in the list, counted from 0 (the page marks it in the box). */
     val line: Int,
     val quantity: Int,
-    /** "main" or "side". */
+    /** "main", "side" or "commander". */
     val board: String,
     val printing: FoundPrinting,
     /** The printing the line named had no picture: that one (and [printing] is the swap). */

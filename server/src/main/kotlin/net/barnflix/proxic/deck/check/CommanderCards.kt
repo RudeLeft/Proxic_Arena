@@ -58,6 +58,11 @@ data class CommanderCard(
             else -> partnerKind != null && partnerKind == other.partnerKind
         }
 
+    /** It has words that let a second commander lead beside it, or is one. */
+    val pairs get() =
+        background || doctor || has("Choose a Background") || has("Doctor's companion") ||
+            abilities.any { it.startsWith("Partner", ignoreCase = true) }
+
     private fun has(ability: String) = abilities.any { it.replace('’', '\'').equals(ability, ignoreCase = true) }
 
     /** "Partner—Survivors": both cards have the same words after the dash. */

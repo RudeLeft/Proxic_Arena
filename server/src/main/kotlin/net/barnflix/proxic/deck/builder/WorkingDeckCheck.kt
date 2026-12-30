@@ -51,6 +51,21 @@ data class LineCard(
     val foldedRules: String = "",
     /** CONTRAPTIONS or ATTRACTIONS when the engine sends it to a side deck. */
     val section: String? = null,
+    /** In a Commander deck. */
+    val commander: CommanderSide? = null,
+)
+
+/** A card as the box of a Commander deck needs it. */
+@Serializable
+data class CommanderSide(
+    /** The letters of its color identity. */
+    val colors: String,
+    /** It can be this deck's commander. */
+    val leads: Boolean,
+    /** It can lead beside the 1 commander the deck has. */
+    val beside: Boolean,
+    /** It can have a second commander beside it. */
+    val pairs: Boolean,
 )
 
 @Serializable
@@ -103,10 +118,11 @@ class WorkingDeckCheck(
         val kept = lines.indices.filter { stops?.sideboardLeftOut != true || !lines[it].sideboard }
         val brought = BroughtCards.of(kept.mapNotNull { rows[it] }, cards, tokens)
         val sections = lines.map { pool?.card(it.cardName)?.section }
+        val sides = if (Formats.isCommander(format) || lines.any { it.commander }) sides(lines) else emptyMap()
         return DeckCheckView(
             checked = stops != null,
             reasons = stops?.reasons.orEmpty() + legendary(lines, rows),
-            cards = rows.mapIndexed { i, row -> row?.let { lineCard(it, sections[i]) } },
+            cards = rows.mapIndexed { i, row -> row?.let { lineCard(it, sections[i], sides[lines[i].cardName]) } },
             sideboardLeftOut = stops?.sideboardLeftOut == true,
             brought =
                 brought.map {
@@ -122,10 +138,28 @@ class WorkingDeckCheck(
                             it,
                             own.map { i -> lines[i].run { FormatLine(cardName, quantity, sideboard, rows[i]) } },
                         )
-                    // Commander's rules stop the deck: they are among the reasons already.
-                    if (Formats.isCommander(it)) seen.copy(problems = emptyList(), notes = emptyList()) else seen
+                    // Commander's rules stop the deck: what is wrong is what the reasons say.
+                    if (Formats.isCommander(it)) {
+                        seen.copy(problems = stops?.reasons.orEmpty().map { r -> r.text }, notes = emptyList())
+                    } else {
+                        seen
+                    }
                 },
         )
+    }
+
+    private fun sides(lines: List<WorkingLine>): Map<String, CommanderSide> {
+        val cards = legality.commanderCards(lines.map { it.cardName })
+        val alone = lines.filter { it.commander }.singleOrNull()?.takeIf { it.quantity == 1 }
+        val first = alone?.let { cards[it.cardName] }
+        return cards.mapValues { (name, card) ->
+            CommanderSide(
+                "WUBRG".filter { it in card.colors },
+                card.leads,
+                first != null && name != alone.cardName && card.leadsWith(first),
+                card.pairs,
+            )
+        }
     }
 
     /** Each line's card in full, for the .json download. */
@@ -243,6 +277,7 @@ class WorkingDeckCheck(
         private fun lineCard(
             row: CheckRow,
             section: String?,
+            commander: CommanderSide?,
         ): LineCard {
             val front = row.typeLine.substringBefore(" // ")
             val words = front.split(Regex("[\\s—–-]+")).toSet()
@@ -261,6 +296,7 @@ class WorkingDeckCheck(
                 row.layout,
                 row.foldedRules,
                 section,
+                commander,
             )
         }
     }

@@ -10,8 +10,10 @@ const keyOf = (l: WorkingLine) =>
     l.cardName.toLowerCase(),
     (l.setCode ?? "").toLowerCase(),
     l.collectorNumber ?? "",
-    l.sideboard ? "s" : "m",
+    l.commander ? "c" : l.sideboard ? "s" : "m",
   ].join("|");
+/** Laid over a line to compare cards whatever part of the deck they are in. */
+export const ANY_PART = { sideboard: false, commander: false };
 export const sameLine = (a: WorkingLine, b: WorkingLine) => keyOf(a) === keyOf(b);
 export const sameList = (a: WorkingLine[], b: WorkingLine[]) =>
   a.length === b.length && a.every((l, i) => sameLine(l, b[i]!) && l.quantity === b[i]!.quantity);
@@ -27,6 +29,12 @@ export const merged = (next: WorkingLine[]) =>
     return out;
   }, []);
 
+/** [lines] with one copy more of [line]. */
+export const oneMore = (lines: WorkingLine[], line: WorkingLine): WorkingLine[] =>
+  lines.some((l) => sameLine(l, line))
+    ? lines.map((l) => (sameLine(l, line) ? { ...l, quantity: l.quantity + 1 } : l))
+    : [...lines, { ...line, quantity: 1, sideboard: Boolean(line.sideboard) }];
+
 /** The changes a player makes to a line, each one made through [change]. */
 export function lineChanges(change: (edit: Edit) => void) {
   const step = (line: WorkingLine, by: number) =>
@@ -36,12 +44,7 @@ export function lineChanges(change: (edit: Edit) => void) {
         .filter((l) => l.quantity > 0),
     );
 
-  const add = (line: WorkingLine) =>
-    change((now) =>
-      now.some((l) => sameLine(l, line))
-        ? now.map((l) => (sameLine(l, line) ? { ...l, quantity: l.quantity + 1 } : l))
-        : [...now, { ...line, quantity: 1, sideboard: Boolean(line.sideboard) }],
-    );
+  const add = (line: WorkingLine) => change((now) => oneMore(now, line));
 
   // Move a line to the other part of the deck, change its printing, take it out.
   const move = (line: WorkingLine) =>
@@ -63,10 +66,21 @@ export function lineChanges(change: (edit: Edit) => void) {
         ),
       ),
     );
-  return { step, add, move, remove, reprint };
+  /** [line] leads the deck: beside the commander there is, or in the place of those there are. */
+  const lead = (line: WorkingLine, beside: boolean) =>
+    change((now) =>
+      merged(
+        now.map((l) =>
+          sameLine(l, line) ? { ...l, commander: true } : beside ? l : { ...l, commander: false },
+        ),
+      ),
+    );
+  /** The commanders go back to the list. */
+  const unlead = () => change((now) => merged(now.map((l) => ({ ...l, commander: false }))));
+  return { step, add, move, remove, reprint, lead, unlead };
 }
 
-/** The main deck: not the sideboard, not a side deck. */
+/** The main deck, its commanders among them: not the sideboard, not a side deck. */
 export const mainOf = (view: Shown[]) => view.filter((s) => !s.line.sideboard && !s.card?.section);
 
 /**
@@ -81,7 +95,7 @@ export function shownOf(
   const marks = new Map<string, Shown["mark"]>();
   if (check) {
     check.sent.forEach((l, i) =>
-      cards.set(keyOf({ ...l, sideboard: false }), check.result.cards[i] ?? null),
+      cards.set(keyOf({ ...l, ...ANY_PART }), check.result.cards[i] ?? null),
     );
     for (const r of check.result.reasons)
       for (const i of r.lines) {
@@ -94,7 +108,7 @@ export function shownOf(
   return lines.map((line) => ({
     key: keyOf(line),
     line,
-    card: cards.get(keyOf({ ...line, sideboard: false })) ?? null,
+    card: cards.get(keyOf({ ...line, ...ANY_PART })) ?? null,
     mark: marks.get(keyOf(line)) ?? null,
   }));
 }

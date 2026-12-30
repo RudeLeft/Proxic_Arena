@@ -3276,3 +3276,58 @@ main.pa-main.pa-db {
 .pa-db-hand .pa-db-stats-note {
   margin-top: var(--space-14);
 }
+
+/* The commander's box above a Commander deck's list. */
+.pa-builder-command {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-14);
+  margin: var(--space-14) var(--space-22) 0;
+  padding: var(--space-10) var(--space-12);
+}
+.pa-builder-command > .pa-btn {
+  align-self: flex-end;
+}
+.pa-builder-command-card,
+.pa-builder-command-none {
+  flex: none;
+  width: 72px;
+  height: 101px;
+}
+.pa-builder-command-card {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+}
+.pa-builder-command-none {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--c-main-bottom);
+  border-radius: var(--radius-4);
+}
+.pa-builder-command-words {
+  flex: 1;
+  min-width: 0;
+}
+.pa-builder-command-words p:not(.pa-command-title) {
+  margin: var(--space-6) 0 0;
+  font-size: var(--pa-size-md);
+}
+.pa-builder-command-words .pa-command-title span {
+  display: block;
+}
+.pa-builder-command-colors {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.pa-command-no {
+  border-color: var(--c-red-56);
+}
+.pa-command-no .pa-command-title {
+  color: var(--c-red-85);
+}

@@ -26,12 +26,14 @@ import {
   type Shown,
 } from "./BuilderDeckLines";
 import { DeckName } from "./BuilderDeckName";
+import { CommanderBox, refusalOf, type Refused } from "./CommanderBox";
 import { PutChoice, type Sent } from "./PutInDepot";
 import { useDeckSaving, type SaveState } from "./useDeckSaving";
 import {
   cardDetails,
   changedLine,
   checkDeck,
+  COMMANDER,
   saveFormat,
   saveToken,
   type BroughtCard,
@@ -41,7 +43,7 @@ import {
   type WorkingDeck,
   type WorkingLine,
 } from "./workingDecks";
-import { lineChanges, mainOf, merged, sameLine, shownOf } from "./workingLines";
+import { ANY_PART, lineChanges, mainOf, merged, oneMore, sameLine, shownOf } from "./workingLines";
 
 const NOT_CHECKED = "The deck could not be checked just now. Try again.";
 
@@ -96,14 +98,46 @@ export function DeckColumn({
 }) {
   const [put, setPut] = useState<PutShown>({ kind: "idle" });
   const [choosing, setChoosing] = useState(false);
+  const [refused, setRefused] = useState<Refused | null>(null);
 
-  const { deck, setDeck, missing, unread, save, read, load, flush, change } = useDeckSaving(
+  const { deck, setDeck, missing, unread, save, read, load, flush, change, newest } = useDeckSaving(
     id,
     onChanged,
     // A deck being checked goes on being checked.
-    () => setPut((now) => (now.kind === "checking" ? now : { kind: "idle" })),
+    () => {
+      setPut((now) => (now.kind === "checking" ? now : { kind: "idle" }));
+      setRefused(null);
+    },
   );
-  const { step, add, move, remove, reprint } = lineChanges(change);
+  const changes = lineChanges(change);
+  const { move, remove, reprint, lead, unlead } = changes;
+  const format = deck?.format ?? null;
+  const formatKey = format?.key ?? null;
+  const tokens = deck?.tokens;
+  const commander = formatKey === COMMANDER || !!deck?.lines.some((l) => l.commander);
+
+  // A Commander deck takes only cards that may be in it: each is checked before
+  // it goes in, one at a time. The first that can lead the deck leads it.
+  const adding = useRef(Promise.resolve());
+  const addChecked = async (asked: WorkingLine) => {
+    const line = { ...asked, commander: false };
+    const next = oneMore(newest(), line);
+    const at = next.findIndex((l) => sameLine(l, line));
+    const result = await checkDeck(next, COMMANDER, tokens);
+    const stop = result?.reasons.find((r) => r.stops && r.lines.includes(at));
+    if (stop) return setRefused(refusalOf(line.cardName, stop.text));
+    const leads =
+      !line.sideboard &&
+      !!result?.cards[at]?.commander?.leads &&
+      !newest().some((l) => l.commander);
+    changes.add({ ...line, commander: leads });
+  };
+  const add = (line: WorkingLine) => {
+    if (commander) adding.current = adding.current.then(() => addChecked(line));
+    else changes.add(line);
+  };
+  const step = (line: WorkingLine, by: number) =>
+    commander && by > 0 ? add(line) : changes.step(line, by);
 
   // The results and the printings window add through this deck's own save.
   useEffect(() => {
@@ -120,6 +154,7 @@ export function DeckColumn({
   const actions: LineActions = {
     step,
     move,
+    lead,
     change: (shown) => setChanging(shown),
     remove,
     compare: ({ line, card }) =>
@@ -137,9 +172,6 @@ export function DeckColumn({
   const [check, setCheck] = useState<{ sent: WorkingLine[]; result: DeckCheck } | null>(null);
   const asked = useRef(0);
   const shownLines = deck?.lines;
-  const format = deck?.format ?? null;
-  const formatKey = format?.key ?? null;
-  const tokens = deck?.tokens;
   useEffect(() => {
     if (!shownLines) return;
     const ask = ++asked.current;
@@ -171,7 +203,11 @@ export function DeckColumn({
   const pickFormat = async (next: DeckFormat | null) => {
     setProblem(null);
     setDeck((d) => d && { ...d, format: next });
-    if (await saveFormat(id, next?.key ?? null)) return;
+    if (await saveFormat(id, next?.key ?? null)) {
+      // Out of Commander, a commander is a card like any other.
+      if (next?.key !== COMMANDER && newest().some((l) => l.commander)) unlead();
+      return;
+    }
     setDeck((d) => d && { ...d, format });
     setProblem("The format could not be saved. Try again.");
   };
@@ -201,6 +237,7 @@ export function DeckColumn({
 
   /** The newest list saved, and the deck read again; or the words when either failed. */
   const settled = async (): Promise<WorkingDeck | string> => {
+    await adding.current;
     if (!(await flush())) return NOT_CHECKED;
     const found = await read();
     return found === null || found === "gone" ? NOT_CHECKED : found;
@@ -265,8 +302,9 @@ export function DeckColumn({
   // A refusal's reasons the column does not list already (a picture it waits for, the engine's own answer).
   const others = put.kind === "refused" ? put.problems.filter((p) => !said.has(p)) : [];
   const missed = reasons.find((r) => r.limit != null)?.limit;
-  const short =
-    missed != null ? `${main.reduce((n, s) => n + s.line.quantity, 0)} of ${missed}` : null;
+  const cards = main.reduce((n, s) => n + s.line.quantity, 0);
+  const short = missed != null ? `${cards} of ${missed}` : null;
+  const leaders = main.filter((s) => s.line.commander);
   const pointedShown = pointed ? view.find((s) => s.key === pointed.key) : undefined;
 
   return (
@@ -357,9 +395,19 @@ export function DeckColumn({
         </div>
       </div>
       <div className="pa-builder-lower">
+        {commander && (
+          <CommanderBox
+            leaders={leaders}
+            cards={cards}
+            refused={refused}
+            onPrinting={setChanging}
+            onChange={unlead}
+          />
+        )}
         <div className="pa-builder-scroll">
           <MainList
-            shown={main}
+            shown={main.filter((s) => !s.line.commander)}
+            cards={cards}
             short={short}
             pointed={pointed?.key ?? null}
             onPoint={setPointed}
@@ -430,7 +478,7 @@ export function DeckColumn({
             change((now) =>
               merged(
                 now.map((l) =>
-                  sameLine({ ...l, sideboard: false }, { ...card, quantity: 0, sideboard: false })
+                  sameLine({ ...l, ...ANY_PART }, { ...card, quantity: 0, ...ANY_PART })
                     ? { ...l, ...picked }
                     : l,
                 ),

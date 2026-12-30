@@ -550,6 +550,13 @@ class CardSearchTest {
             assertEquals(listOf("1 Missing Card [TST:999]"), missing(sectioned))
             assertEquals(listOf("Maybeboard 2"), skipped(sectioned))
 
+            // A Commander heading: who leads the deck, up to the next heading or the space after it.
+            val led = readList(ada, "Commander\n1 Akki Lavarunner\n\n4 Island\n")
+            assertEquals(
+                listOf("1 1 commander Akki Lavarunner // Tok-Tok, Volcano Born chk 153", "3 4 main Island eld 255"),
+                readLines(led),
+            )
+
             // Tolerant: "0 Island" asks for none and stops nothing. Bare: a bare line is one copy; a bare
             // line that reads as a heading is not a card; every other line that names nothing is named.
             assertEquals(

@@ -74,6 +74,7 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-db-heading-more": "a List heading's arrow: its filter",
   "pa-builder-deck-name": "a whole row that opens a deck",
   "pa-builder-deck-x": "a deck row's x: deletes it, asking first",
+  "pa-builder-command-card": "the commander's own picture in its box",
   "pa-builder-line-btn": "a deck line's 28-pixel button, shown on pointing",
   "pa-db-compare-out": "a picked card's x in the comparison bar",
   "pa-db-step": "− or + beside a compared card's copies",

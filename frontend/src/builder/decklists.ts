@@ -18,11 +18,13 @@ export interface FoundPrinting {
   hasPicture: boolean;
 }
 
+type Board = "main" | "side" | "commander";
+
 /** A line that named a card; [line] is its place in the list, from 0. */
 export interface ListLine {
   line: number;
   quantity: number;
-  board: "main" | "side";
+  board: Board;
   printing: FoundPrinting;
   /** The printing the line named had no picture: that one ([printing] is the swap). */
   swappedFrom?: FoundPrinting | null;
@@ -33,7 +35,7 @@ export interface MissingLine {
   line: number;
   text: string;
   quantity: number;
-  board: "main" | "side";
+  board: Board;
 }
 
 /** A section not read (Maybeboard and the like). */
@@ -86,17 +88,17 @@ export async function readList(text: string, fetchFn: typeof fetch = fetch): Pro
 /** "Lightning Bolt (PLST) CLB-187". */
 export const printingName = (p: FoundPrinting) => `${p.name} (${p.set.toUpperCase()}) ${p.number}`;
 
-/** The cards found and asked for, in the main deck and the sideboard. */
+/** The cards found and asked for, in the main deck (its commanders too) and the sideboard. */
 export function counts(list: ReadList) {
-  const sum = (items: { quantity: number; board: string }[], board: string) =>
-    items.filter((i) => i.board === board).reduce((n, i) => n + i.quantity, 0);
-  const main = sum(list.lines, "main");
-  const side = sum(list.lines, "side");
+  const sum = (items: { quantity: number; board: Board }[], side: boolean) =>
+    items.filter((i) => (i.board === "side") === side).reduce((n, i) => n + i.quantity, 0);
+  const main = sum(list.lines, false);
+  const side = sum(list.lines, true);
   return {
     main,
-    mainAsked: main + sum(list.notFound, "main"),
+    mainAsked: main + sum(list.notFound, false),
     side,
-    sideAsked: side + sum(list.notFound, "side"),
+    sideAsked: side + sum(list.notFound, true),
   };
 }
 
@@ -110,6 +112,7 @@ export function deckLines(list: ReadList): WorkingLine[] {
       setCode: l.printing.set.toUpperCase(),
       collectorNumber: l.printing.number,
       sideboard: l.board === "side",
+      ...(l.board === "commander" ? { commander: true } : {}),
     };
     const key = [line.cardName, line.setCode, line.collectorNumber, l.board].join("|");
     const had = made.get(key);
@@ -160,13 +163,14 @@ export interface PlacedLine {
 
 /**
  * The downloaded file (the owner's choice): a "// Name" line, with the deck's
- * format in brackets as the Windows app wrote it, then Deck and
+ * format in brackets as the Windows app wrote it, then Commander when one leads it, Deck and
  * each line's printing, then Sideboard, Attractions and Contraptions when the
  * deck has them. Cards brought with the deck are not lines, so not written.
  */
 export function deckToText(name: string, format: string | null, lines: PlacedLine[]): string {
   const parts: [string, PlacedLine[]][] = [
-    ["Deck", lines.filter((l) => !l.line.sideboard && !l.section)],
+    ["Commander", lines.filter((l) => l.line.commander)],
+    ["Deck", lines.filter((l) => !l.line.sideboard && !l.section && !l.line.commander)],
     ["Sideboard", lines.filter((l) => l.line.sideboard)],
     ["Attractions", lines.filter((l) => !l.line.sideboard && l.section === "ATTRACTIONS")],
     ["Contraptions", lines.filter((l) => !l.line.sideboard && l.section === "CONTRAPTIONS")],
@@ -194,7 +198,7 @@ export function deckToJson(
 ): string {
   const entry = (line: WorkingLine, card: CardDetails | null) => ({
     quantity: line.quantity,
-    board: line.sideboard ? "side" : "main",
+    board: line.sideboard ? "side" : line.commander ? "commander" : "main",
     name: card?.name ?? line.cardName,
     mana_cost: card?.mana_cost ?? null,
     mana_value: card?.cmc ?? null,

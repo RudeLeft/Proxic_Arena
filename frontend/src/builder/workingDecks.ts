@@ -13,6 +13,8 @@ export interface WorkingLine {
   setCode?: string | null;
   collectorNumber?: string | null;
   sideboard?: boolean;
+  /** It leads the deck, which makes the deck a Commander deck. */
+  commander?: boolean;
 }
 
 export interface WorkingSummary {
@@ -278,7 +280,19 @@ export interface LineCard {
   foldedRules: string;
   /** CONTRAPTIONS or ATTRACTIONS: the line goes to that side deck. */
   section: string | null;
+  /** In a Commander deck: its colors ("WUB"), and whether it can lead this deck. */
+  commander?: {
+    colors: string;
+    leads: boolean;
+    /** It can lead beside the 1 commander the deck has. */
+    beside: boolean;
+    /** It can have a second commander beside it. */
+    pairs: boolean;
+  } | null;
 }
+
+/** Commander's key among the formats. */
+export const COMMANDER = "commander";
 
 export interface BroughtCard {
   name: string;

@@ -89,7 +89,11 @@ object CommanderFormat {
         val companion = deck.sideboardCards == 1 && cards[deck.sideboard.single().name]?.companion == true
         if (deck.sideboard.isEmpty() || companion) return emptyList()
         return listOf(
-            DeckViolation("COMMANDER_SIDEBOARD", "A Commander deck has no sideboard, except for 1 companion."),
+            DeckViolation(
+                "COMMANDER_SIDEBOARD",
+                "A Commander deck has no sideboard, except for 1 companion.",
+                deck.sideboard.last().lineNumber,
+            ),
         )
     }
 

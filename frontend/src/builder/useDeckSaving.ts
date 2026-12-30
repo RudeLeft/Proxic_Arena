@@ -173,5 +173,8 @@ export function useDeckSaving(id: string, onChanged: () => Promise<void>, onEdit
     timer.current = window.setTimeout(() => void flush(), SAVE_AFTER_MS);
   };
 
-  return { deck, setDeck, missing, unread, save, read, load, flush, change };
+  /** The lines as they are at this moment, for a change that waited for an answer. */
+  const newest = () => lines.current;
+
+  return { deck, setDeck, missing, unread, save, read, load, flush, change, newest };
 }

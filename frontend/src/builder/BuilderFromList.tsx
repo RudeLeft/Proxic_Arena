@@ -21,6 +21,7 @@ import {
 } from "./decklists";
 import {
   deleteWorkingDeck,
+  COMMANDER,
   newWorkingDeck,
   renameWorkingDeck,
   saveFormat,
@@ -117,6 +118,10 @@ export function BuilderFromList({
 
   const make = async () => {
     if (!current) return;
+    // A list that names a commander is a Commander deck, whatever else it says.
+    const format = current.lines.some((l) => l.board === "commander")
+      ? COMMANDER
+      : current.format?.key;
     setMaking(true);
     setSaid(null);
     const made = await newWorkingDeck();
@@ -130,10 +135,7 @@ export function BuilderFromList({
       named.kind === "named"
         ? await saveLines(made.workingDeckId, made.revision, deckLines(current))
         : null;
-    if (
-      saved?.kind === "saved" &&
-      (!current.format || (await saveFormat(made.workingDeckId, current.format.key)))
-    ) {
+    if (saved?.kind === "saved" && (!format || (await saveFormat(made.workingDeckId, format)))) {
       await onMade(made.workingDeckId);
       return;
     }
@@ -148,6 +150,7 @@ export function BuilderFromList({
   const red = new Set(list?.notFound.map((m) => m.line) ?? []);
   const gold = new Set(list?.lines.filter((l) => l.swappedFrom).map((l) => l.line) ?? []);
   const swaps = list?.lines.filter((l) => l.swappedFrom) ?? [];
+  const leaders = list?.lines.filter((l) => l.board === "commander") ?? [];
   const rows = text.split("\n");
 
   return (
@@ -254,7 +257,12 @@ export function BuilderFromList({
                     of {found.sideAsked} sideboard cards found
                   </span>
                 )}
-                {list.format && (
+                {leaders.length > 0 && (
+                  <span>
+                    Commander: <b>{leaders.map((l) => l.printing.name).join(" and ")}</b>
+                  </span>
+                )}
+                {list.format && leaders.length === 0 && (
                   <span>
                     Format: <b>{list.format.name}</b>
                   </span>

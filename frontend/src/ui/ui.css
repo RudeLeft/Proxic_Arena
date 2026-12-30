@@ -279,3 +279,24 @@
   object-fit: contain;
   filter: drop-shadow(0 1px 2px rgb(var(--c-black-rgb) / 60%));
 }
+
+/* --- the commander's box ------------------------------------------------ */
+
+/* Red velvet and gold, on the game's table and in the Deck Builder (the owner's choice). */
+.pa-command-box {
+  border: 3px solid var(--c-main-bottom);
+  border-radius: var(--radius-4) var(--radius-4) var(--radius-12) var(--radius-12);
+  background: linear-gradient(var(--c-velvet-top), var(--c-velvet-bottom));
+  color: var(--c-sand-91);
+}
+.pa-command-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-lg);
+  line-height: 1.2;
+  color: var(--c-gold-88b);
+}
+.pa-crown {
+  border-radius: var(--radius-round);
+}

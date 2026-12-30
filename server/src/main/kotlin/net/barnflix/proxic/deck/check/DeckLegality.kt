@@ -28,6 +28,9 @@ class DeckLegality(
             OpenFormat.validate(deck, sections, names)
         }
 
+    /** What Commander's rules know of each named card. */
+    fun commanderCards(names: Collection<String>): Map<String, CommanderCard> = cards.named(names)
+
     companion object {
         /** The format's name, for "The deck is not legal in ...". */
         fun formatOf(commander: Boolean) = if (commander) "Commander" else "Open Format"

@@ -25,7 +25,12 @@ fun CardLookup.read(text: String): ReadList =
         rows.forEachIndexed { index, raw ->
             val line = raw.trim().trim(BOM).trim()
             when {
-                line.isEmpty() || line.startsWith("#") -> {}
+                // A list with a Commander heading often has none over the rest, only a space between.
+                line.isEmpty() -> {
+                    if (board == COMMANDER && lines.any { it.board == COMMANDER }) board = "main"
+                }
+
+                line.startsWith("#") -> {}
 
                 line.startsWith("//") -> {
                     if (index == first && line.length <= MAX_LINE) {
@@ -107,7 +112,7 @@ private fun Connection.deckFormat(line: String): DeckFormat? {
         }.firstOrNull { said.equals(it.key, ignoreCase = true) || said.equals(it.name, ignoreCase = true) }
 }
 
-/** A section heading: Deck / Sideboard start a board, Maybeboard and the like are skipped. */
+/** A section heading: Deck / Sideboard / Commander start a board, Maybeboard and the like are skipped. */
 private class Section(
     val board: String?,
 )
@@ -115,6 +120,7 @@ private class Section(
 private fun section(line: String): Section? =
     when (line.lowercase().trimEnd(':').trim()) {
         in MAIN_HEADERS -> Section("main")
+        in LEADER_HEADERS -> Section(COMMANDER)
         in SIDE_HEADERS -> Section("side")
         in SKIP_HEADERS -> Section(null)
         else -> null
@@ -138,7 +144,11 @@ private val SIDE_HEADERS = setOf("sideboard", "side", "sb")
 // The owner's choice: Attractions and Contraptions are read into the deck, where each card's
 // own type puts it in its side deck; the Windows app skipped Attractions.
 private val MAIN_HEADERS =
-    setOf("deck", "main", "maindeck", "mainboard", "commander", "companion", "attractions", "contraptions")
+    setOf("deck", "main", "maindeck", "mainboard", "companion", "attractions", "contraptions")
+
+/** Who leads the deck; "Commander (1)" too. */
+private const val COMMANDER = "commander"
+private val LEADER_HEADERS = setOf(COMMANDER, "commanders", "commander (1)", "commanders (2)")
 private val SKIP_HEADERS = setOf("maybeboard", "maybe", "considering", "tokens", "stickers", "about")
 
 /** A bare line that reads as a heading: ends in a count in brackets or a colon. */

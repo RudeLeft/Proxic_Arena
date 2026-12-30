@@ -6,8 +6,8 @@ import net.barnflix.proxic.cards.normalizeRulesText
 
 // The owner's choice: the check of a working deck against the format it is
 // built for, ported from the Windows Deck Builder's mtgdb/deck/legality.py
-// (read only). For playing elsewhere: it stops nothing in Arena, where every
-// game is Open Format (FMT-001).
+// (read only). For playing elsewhere: it stops nothing in Arena. Commander,
+// which Arena plays, has rules of its own (CommanderFormat, FMT-001).
 
 @Serializable
 data class FormatCheckView(

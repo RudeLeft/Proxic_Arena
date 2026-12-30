@@ -13,6 +13,7 @@ import { useState, type ReactNode } from "react";
 import { ManaCost } from "../battlefield/card/ManaCost";
 import { CloseMark } from "../battlefield/windows/CloseMark";
 import { CompareMark } from "./CompareMark";
+import { Crown } from "./CommanderBox";
 import { CardPicture } from "../cards/cardPicture";
 import { bandsOf, type DeckEntryView } from "../depot/decks";
 import { pictureOf } from "./printingPick";
@@ -32,6 +33,8 @@ export interface Shown {
 export interface LineActions {
   step: (line: WorkingLine, by: number) => void;
   move: (line: WorkingLine) => void;
+  /** It leads the deck: beside the commander there is, or in its place. */
+  lead: (line: WorkingLine, beside: boolean) => void;
   change: (shown: Shown) => void;
   remove: (line: WorkingLine) => void;
   /** Pick the line's printing for comparing, or take it out; [compared] are the picked ones. */
@@ -99,12 +102,14 @@ export const mainOrder = (shown: Shown[]): Shown[] =>
 /** The main deck in its groups, the group in view staying at the top. */
 export function MainList({
   shown,
+  cards,
   short,
   pointed,
   onPoint,
   actions,
 }: {
   shown: Shown[];
+  cards: number;
   /** "58 of 60" in red while the size stops the deck. */
   short: string | null;
   pointed: string | null;
@@ -116,7 +121,7 @@ export function MainList({
     <>
       <h3 className="pa-builder-head">
         <span>Main Deck</span>
-        <b className={short ? "pa-builder-bad" : undefined}>{short ?? count(shown)}</b>
+        <b className={short ? "pa-builder-bad" : undefined}>{short ?? cards}</b>
       </h3>
       {bands.map((band) => (
         <div key={band.label} className="pa-builder-group">
@@ -152,6 +157,7 @@ export function LineRow({
   actions: LineActions;
 }) {
   const { line, card, mark } = shown;
+  const leads = card?.commander;
   return (
     <div
       className={`pa-builder-line${pointed ? " pa-builder-pointed" : ""}${mark === "stop" ? " pa-builder-line-bad" : ""}`}
@@ -170,12 +176,21 @@ export function LineRow({
           <LineButton name="One more" onClick={() => actions.step(line, 1)}>
             +
           </LineButton>
-          <LineButton
-            name={line.sideboard ? "Move to main deck" : "Move to sideboard"}
-            onClick={() => actions.move(line)}
-          >
-            <Sign of="swap" />
-          </LineButton>
+          {(leads?.leads || leads?.beside) && !line.sideboard ? (
+            <LineButton
+              name={leads.beside ? "Make it the second commander" : "Make it the commander"}
+              onClick={() => actions.lead(line, leads.beside)}
+            >
+              <Crown size={20} />
+            </LineButton>
+          ) : (
+            <LineButton
+              name={line.sideboard ? "Move to main deck" : "Move to sideboard"}
+              onClick={() => actions.move(line)}
+            >
+              <Sign of="swap" />
+            </LineButton>
+          )}
           <LineButton name="Change printing" onClick={() => actions.change(shown)}>
             <span className="pa-builder-printings-icon" />
           </LineButton>

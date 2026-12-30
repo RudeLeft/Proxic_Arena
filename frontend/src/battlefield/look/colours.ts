@@ -38,6 +38,9 @@ export const COLOUR = Object.freeze({
    *  waiting button's second line, the play log's steps (the owner's choice). The
    *  smallest lift that reads: at least 4.5:1 on the lightest ground behind them (look.test.ts). */
   quiet: "#7d8aa0",
+  /** The commander's box: red velvet under its gold edge, top to bottom (the owner's choice). */
+  velvetTop: "#5d1420",
+  velvetBottom: "#3a0c15",
   /** The act button's edge. */
   goldEdge: "#e0a44a",
   /** The main button: a gold gradient, top to bottom, dark figures. */

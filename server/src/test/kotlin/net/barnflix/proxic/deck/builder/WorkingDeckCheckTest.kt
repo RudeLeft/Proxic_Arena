@@ -461,11 +461,19 @@ class WorkingDeckCheckTest {
             seen.reasons.filter { it.stops }.map { it.text },
         )
         assertEquals(listOf(emptyList(), listOf(1), listOf(2), listOf(2), listOf(3)), seen.reasons.map { it.lines })
-        assertEquals(FormatCheckView("Commander", emptyList(), emptyList(), listOf("Rhystic Study")), seen.format)
+        assertEquals(seen.reasons.map { it.text }, seen.format!!.problems)
+        assertEquals(listOf("Rhystic Study"), seen.format.gameChangers)
         val put = WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check(wrong))
         assertEquals(seen.reasons.map { it.text }, putProblems(wrong, put, "commander"))
 
         assertEquals(emptyList(), reasons(krenko, named(1, "Sol Ring"), named(98, "Mountain")))
+        assertEquals(
+            listOf(
+                CommanderSide("R", leads = true, beside = false, pairs = false),
+                CommanderSide("", false, false, false),
+            ),
+            seen.cards.take(2).map { it!!.commander },
+        )
         val none = listOf("Choose a commander for this deck.")
         assertEquals(none, reasons(krenko.copy(commander = false), named(99, "Mountain")))
         // Any number of a card that says so, nine of one that says nine.
