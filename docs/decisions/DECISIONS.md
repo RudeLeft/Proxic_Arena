@@ -1022,3 +1022,12 @@ app works.
 - **Extra votes (A):** digits, "Your 2 Ballot Brokers let you vote up to 2 additional times."
 - **Everything else on the canvas's list:** "Yes, fix them all": tests that never ran or could not fail, two self-tests CI did not run,
   code written more than once, and leftovers. Nothing a player sees changes with these.
+
+## Decision 192 — Two pulses fade instead of growing, so the browser paints almost nothing for them
+
+**Owner, 2026-12-30, by prompt** (Canvas 108). The performance audit of 2026-12-30 found two marks that made the browser paint 60 times a
+second for as long as they were on the page.
+
+- **The LIVE dot in the lobby (B):** its glow fades as it shrinks. Colour, size and timing are as they were.
+- **The Chat & Log button with an unread message (B):** the gold ring fades in and out at its full size.
+- **1.154.2:** "Release when green".

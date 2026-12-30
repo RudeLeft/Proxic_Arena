@@ -1,6 +1,1 @@
-[
-  {
-    "was": "expect(again.locator(\".pa-builder-picture-cap\")).toHaveText(\"M10 230 · Mountain\")",
-    "now": "the same check in deck-builder-saving.spec.ts, with the land's new number, M10 280"
-  }
-]
+[]

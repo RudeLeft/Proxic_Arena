@@ -52,27 +52,49 @@
   border-radius: var(--radius-round);
 }
 /* Somebody said something while the chat was closed: its button pulses
-    and says how many. */
+    and says how many. The owner's choice: the darker gold and the ring fade in
+    and out at their full size. Each is a layer of its own that only fades: a
+    shadow that grows is painted again on every frame. The words stand over them. */
 .gs-win-btn.gs-chat-button-unread {
+  position: relative;
   border-color: var(--c-gold-edge);
   color: var(--c-gold-88b);
+}
+.gs-chat-button-unread > span {
+  position: relative;
+}
+.gs-chat-button-unread::before,
+.gs-chat-button-unread::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
   animation: gs-chat-flash var(--t-1100) ease-in-out infinite;
+}
+.gs-chat-button-unread::before {
+  inset: 0;
+  border-radius: var(--radius-8);
+  background: rgb(var(--c-gold-29-rgb) / 95%);
+}
+.gs-chat-button-unread::after {
+  inset: -1px;
+  border-radius: var(--radius-8);
+  box-shadow: var(--shadow-chat-flash);
 }
 @keyframes gs-chat-flash {
   0%,
   100% {
-    box-shadow: var(--shadow-chat-flash-0);
-    background: rgb(var(--c-window-rgb) / 90%);
+    opacity: 0;
   }
   50% {
-    box-shadow: var(--shadow-chat-flash-50);
-    background: rgb(var(--c-gold-29-rgb) / 95%);
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gs-win-btn.gs-chat-button-unread {
+  .gs-chat-button-unread::before {
     animation: none;
-    background: rgb(var(--c-gold-29-rgb) / 95%);
+  }
+  .gs-chat-button-unread::after {
+    display: none;
   }
 }
 .gs-dock-menu {

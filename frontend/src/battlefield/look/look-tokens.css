@@ -144,8 +144,7 @@
     0 0 0 3px var(--c-moss-8b), 0 0 0 5px var(--c-gold-81), 0 0 18px rgb(var(--c-gold-rgb) / 66.7%),
     0 4px 10px rgb(var(--c-black-rgb) / 80%);
   --shadow-catchup-bar-i: 0 0 6px var(--c-gold-83);
-  --shadow-chat-flash-0: 0 0 0 0 rgb(var(--c-gold-edge-rgb) / 0%);
-  --shadow-chat-flash-50: 0 0 0 6px rgb(var(--c-gold-edge-rgb) / 45%);
+  --shadow-chat-flash: 0 0 0 6px rgb(var(--c-gold-edge-rgb) / 45%);
   --shadow-clink-76:
     0 0 0 2px rgb(var(--c-gold-rgb) / 95%), 0 0 18px 4px rgb(var(--c-gold-rgb) / 85%);
   --shadow-coin:

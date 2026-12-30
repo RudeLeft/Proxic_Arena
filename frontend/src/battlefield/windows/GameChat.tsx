@@ -443,7 +443,7 @@ export function GameChat({
               : {})}
             onClick={() => (mode === "popped" ? comeBack() : onToggle(true))}
           >
-            {logOnly ? "Play Log" : "Chat & Log"}
+            <span>{logOnly ? "Play Log" : "Chat & Log"}</span>
             {unread > 0 && <span className="gs-cw-cnt">{unread}</span>}
           </WindowButton>,
           slot,

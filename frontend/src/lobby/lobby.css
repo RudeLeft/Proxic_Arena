@@ -568,23 +568,48 @@
   border-radius: var(--radius-4);
   font-variant-numeric: tabular-nums;
 }
+/* The owner's choice: the dot fades, and its glow fades and shrinks with it.
+   The glow is a layer of its own: a shadow that shrinks is painted again on
+   every frame, for as long as anybody plays. */
 .pa-live i {
+  position: relative;
   border-radius: var(--radius-round);
   animation: pa-live-pulse 1.4s ease-in-out infinite;
+}
+.pa-live i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 6px 1px var(--c-red-58);
+  animation: pa-live-glow 1.4s ease-in-out infinite;
 }
 @keyframes pa-live-pulse {
   0%,
   100% {
-    box-shadow: 0 0 6px 1px var(--c-red-58);
+    opacity: 1;
   }
   50% {
     opacity: 0.25;
-    box-shadow: 0 0 0 0 var(--c-red-58);
+  }
+}
+@keyframes pa-live-glow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(0.7);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .pa-live i {
     animation: none;
+  }
+  .pa-live i::after {
+    display: none;
   }
 }
 .pa-lobby .pa-other-rooms .pa-group-empty {
