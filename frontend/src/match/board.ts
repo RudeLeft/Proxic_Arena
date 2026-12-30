@@ -871,11 +871,32 @@ export interface Snapshot {
    * that player's plate. Its {3} ability is an ordinary action on its id.
    */
   companions?: SnapshotCard[];
+  /** Each player's commanders, wherever the cards are; none outside a Commander game. */
+  commanders?: SnapshotCommander[];
   /**
    * The PUBLIC view, sent to spectators: no hand, nothing
    * face down. `seat` is then the side it is drawn from, not the viewer's.
    */
   spectator?: boolean;
+}
+
+/** Where a commander is; "hidden" when this viewer may not know. */
+export type CommanderPlace =
+  "command" | "stack" | "battlefield" | "graveyard" | "exile" | "hand" | "library" | "hidden";
+
+/** One commander: who leads whose deck, and what everybody may know of it. */
+export interface SnapshotCommander {
+  /** Its owner. */
+  seat: number;
+  place: CommanderPlace;
+  /** The card as its deck brought it. Its id is the card's own while this viewer may see it. */
+  card: SnapshotCard;
+  /** The cost printed on it. */
+  manaCost: string;
+  /** How often it was cast from the command zone: each time adds 2 to its cost. */
+  casts: number;
+  /** The combat damage it dealt each player: at 21 that player loses. */
+  damage: { seat: number; dealt: number }[];
 }
 
 /** A step skipped this turn: Forge's phase name ("UPKEEP"), and the card that did it when said. */

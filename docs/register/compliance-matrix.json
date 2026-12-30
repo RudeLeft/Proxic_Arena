@@ -245,6 +245,19 @@
       "spec": "spec 0171"
     },
     {
+      "id": "colour-velvet",
+      "family": "colours",
+      "meets": "yes",
+      "checked": "2026-12-30",
+      "tests": [
+        "frontend/src/battlefield/look/look.test.ts",
+        "ci/look/check-colours.mjs"
+      ],
+      "standard": "Standard 2 items 4-6",
+      "decisions": "Decision 193",
+      "spec": "spec 0310"
+    },
+    {
       "id": "colour-attack",
       "family": "colours",
       "meets": "yes",
@@ -3319,6 +3332,45 @@
       "standard": "Standard 2 item 4; Standard 6 item 7",
       "decisions": "Decisions 26, 90",
       "spec": "spec 0215"
+    },
+    {
+      "id": "plate-command",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-30",
+      "tests": [
+        "frontend/src/battlefield/plate/commanderBox.test.tsx",
+        "frontend/src/battlefield/board/companion.test.ts"
+      ],
+      "standard": "Standard 2 item 4; Standard 6 item 7",
+      "decisions": "Decision 193",
+      "spec": "spec 0310"
+    },
+    {
+      "id": "plate-command-away",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-30",
+      "tests": [
+        "frontend/src/battlefield/plate/commanderBox.test.tsx",
+        "frontend/src/battlefield/board/companion.test.ts"
+      ],
+      "standard": "Standard 2 item 4; Standard 6 item 7",
+      "decisions": "Decision 193",
+      "spec": "spec 0310"
+    },
+    {
+      "id": "plate-command-partners",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-30",
+      "tests": [
+        "frontend/src/battlefield/plate/commanderBox.test.tsx",
+        "frontend/src/battlefield/board/companion.test.ts"
+      ],
+      "standard": "Standard 2 item 4; Standard 6 item 7",
+      "decisions": "Decision 193",
+      "spec": "spec 0310"
     },
     {
       "id": "act-pass",

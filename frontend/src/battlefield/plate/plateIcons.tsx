@@ -74,13 +74,19 @@ export function CompanionCard({
 }
 
 /**
- * The owner's choice: the sides with a companion waiting beside
- * their plate: the board keeps that side's column clear (companion.ts).
+ * What stands beside each plate, a companion waiting or the commander's box:
+ * the board keeps that side's column clear (companion.ts).
  */
-export function companionSides(board: Pick<Snapshot, "seat" | "companions">): CompanionSides {
+export function companionSides(
+  board: Pick<Snapshot, "seat" | "companions" | "commanders">,
+): CompanionSides {
   const out: CompanionSides = {};
   for (const card of board.companions ?? [])
-    out[(card.owner ?? card.seat) === board.seat ? "viewer" : "opponent"] = true;
+    out[(card.owner ?? card.seat) === board.seat ? "viewer" : "opponent"] = "companion";
+  for (const { seat } of board.commanders ?? []) {
+    const side = seat === board.seat ? "viewer" : "opponent";
+    out[side] = out[side] === "commander" ? "partners" : "commander";
+  }
   return out;
 }
 

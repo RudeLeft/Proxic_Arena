@@ -12,7 +12,7 @@
 import type { Snapshot, SnapshotCard, StackEntry } from "../../match/board";
 import type { Side } from "../board/sizes";
 
-type CastZone = "hand" | "graveyard" | "exile" | "library" | "prepared";
+type CastZone = "hand" | "graveyard" | "exile" | "library" | "command" | "prepared";
 
 export interface CastOrigin {
   zone: CastZone;
@@ -28,7 +28,7 @@ export interface CastOrigin {
   on?: string;
 }
 
-const ZONES: readonly string[] = ["hand", "graveyard", "exile", "library"];
+const ZONES: readonly string[] = ["hand", "graveyard", "exile", "library", "command"];
 
 /** Their hidden cards in hand: the hand count less the cards shown to this viewer. */
 export function hiddenInHand(snapshot: Snapshot, seat: number): number {
@@ -77,6 +77,8 @@ export function castOrigin(
   if (move && ZONES.includes(move.from.zone)) zone = move.from.zone as CastZone;
   else if (was(previous?.graveyard)) zone = "graveyard";
   else if (was(previous?.exile)) zone = "exile";
+  else if (previous?.commanders?.some((c) => c.place === "command" && c.card.id === card.id))
+    zone = "command";
   else zone = "hand";
   const seenNow = card.known && !card.faceDown;
   if (zone === "hand") {
@@ -91,7 +93,7 @@ export function castOrigin(
     };
   }
   let faceUp: boolean;
-  if (zone === "graveyard") faceUp = true;
+  if (zone === "graveyard" || zone === "command") faceUp = true;
   else if (zone === "exile") {
     const there = was(previous?.exile);
     // On its way (in no list the board before): face up when it is now.
@@ -147,7 +149,7 @@ export function freeCast(now: Snapshot, previous: Snapshot | null): SnapshotCard
         ? previous.graveyard
         : move.from.zone === "exile"
           ? previous.exile
-          : [];
+          : (previous.commanders ?? []).map((c) => c.card);
     return entryCard(
       entry,
       id,
@@ -221,6 +223,8 @@ export function castCancelled(
       return now.graveyard.some((other) => other.id === card.id);
     case "exile":
       return now.exile.some((other) => other.id === card.id);
+    case "command":
+      return !!now.commanders?.some((c) => c.place === "command" && c.card.id === card.id);
     case "prepared":
       // Back on its creature, prepared again.
       return now.battlefield.some((other) => other.prepared === card.id);

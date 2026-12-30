@@ -1,5 +1,6 @@
 // What the game screen draws over the table: the card being cast, mana, rolls and the windows.
 
+import { commandCardBox } from "./companion";
 import { ManaBalls } from "../casting/manaBalls";
 import { TurnSweep } from "../motion/turnStart";
 import { PlayerFlights } from "../motion/flights";
@@ -72,6 +73,9 @@ function placeOf(
     const stood = at(card);
     if (stood) return { box: stood, origin: { x: 0, y: 0 } };
   }
+  // Out of the commander's box.
+  const command = origin.zone === "command" ? commandCardBox(g, origin.side) : null;
+  if (command) return { box: command, origin: { x: 0, y: 0 } };
   // Out of the prepared mark on its creature.
   if (origin.zone === "prepared") {
     const creature = origin.on && at ? at(origin.on) : null;

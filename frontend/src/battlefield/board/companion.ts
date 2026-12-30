@@ -18,7 +18,7 @@
 // (companion.test.ts reads game.css).
 
 import { cornerButtons } from "../plate/cornerButtons";
-import type { Geometry, Rect } from "./layoutTypes";
+import type { Box, Geometry, Rect } from "./layoutTypes";
 import type { Side } from "./sizes";
 import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "../plate/plate";
 
@@ -30,6 +30,23 @@ export const COMPANION_H = COMPANION_CARD_H + 4 + 2 * COMPANION_LINE_H;
 export const COMPANION_GAP = 10;
 export const COMPANION_TOP = 8;
 
+/**
+ * What stands beside a plate. The commander's box (the owner's choice: a red
+ * banner beside each player's plate, always there) keeps its room the same
+ * way: its heading, its card, its cost and the damage it dealt; two partners
+ * share one wider box (commander.css draws the same numbers).
+ */
+export type Beside = "companion" | "commander" | "partners";
+export const COMMAND_CARD_W = 81;
+export const COMMAND_CARD_H = 113;
+export const COMMAND_CARD_TOP = 27;
+/** Each block: its size, how far left of the plate it stands, and how far in from the plate's end. */
+export const BESIDE: Record<Beside, { w: number; h: number; gap: number; end: number }> = {
+  companion: { w: COMPANION_W, h: COMPANION_H, gap: COMPANION_GAP, end: COMPANION_TOP },
+  commander: { w: 147, h: 223, gap: 18, end: 4 },
+  partners: { w: 230, h: 223, gap: 18, end: 4 },
+};
+
 interface CompanionRect {
   x: number;
   y: number;
@@ -37,31 +54,46 @@ interface CompanionRect {
   h: number;
 }
 
-/** Where a side's companion block stands on the screen, in the board's pixels. */
-export function companionRect(g: Geometry, side: Side): CompanionRect {
+/** Where a side's block stands on the screen, in the board's pixels. */
+export function companionRect(g: Geometry, side: Side, what: Beside = "companion"): CompanionRect {
   const at = (v: number) => (v / 900) * g.height;
+  const { w, h, gap, end } = BESIDE[what];
   return {
-    x: g.rail.x + at(PLATE_LEFT + 1 - COMPANION_GAP - COMPANION_W),
-    y: at(
-      side === "opponent"
-        ? PLATE_TOP + 2 + COMPANION_TOP
-        : PLATE_BOTTOM - 1 - COMPANION_TOP - COMPANION_H,
-    ),
-    w: at(COMPANION_W),
-    h: at(COMPANION_H),
+    x: g.rail.x + at(PLATE_LEFT + 1 - gap - w),
+    y: at(side === "opponent" ? PLATE_TOP + 2 + end : PLATE_BOTTOM - 1 - end - h),
+    w: at(w),
+    h: at(h),
   };
 }
 
-/** The sides with a companion waiting. */
-export type CompanionSides = Partial<Record<Side, true>>;
+/** The sides with a companion waiting, or a commander's box. */
+export type CompanionSides = Partial<Record<Side, Beside>>;
 
 /** The geometry with each waiting companion's box (the table keeps it clear). */
 export function withCompanions(g: Geometry, sides: CompanionSides | undefined): Geometry {
   const boxes: Partial<Record<Side, Rect>> = {};
   for (const side of ["viewer", "opponent"] as const) {
-    if (sides?.[side]) boxes[side] = companionRect(g, side);
+    const what = sides?.[side];
+    if (what) boxes[side] = companionRect(g, side, what);
   }
   return Object.keys(boxes).length > 0 ? { ...g, companions: boxes } : g;
+}
+
+/** The commander's picture in its box, where a cast rises from and a commander goes back to. */
+export function commandCardBox(g: Geometry, side: Side): Box | null {
+  const c = g.companions?.[side];
+  if (!c) return null;
+  const k = g.height / 900;
+  const w = COMMAND_CARD_W * k;
+  return {
+    x: c.x + (c.w - w) / 2,
+    y: c.y + COMMAND_CARD_TOP * k,
+    w,
+    h: COMMAND_CARD_H * k,
+    scale: 1,
+    rotation: 0,
+    z: 0,
+  };
 }
 
 /**

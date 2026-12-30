@@ -20,7 +20,7 @@ export const NO_LABEL = "This choice";
 /**
  * A card the screen can show, by id: on the battlefield, in your hand, in another
  * player's hand where the game shows it to you (Telepathy, Mindslaver), in a
- * graveyard or exile, a companion beside a plate or your own sideboard.
+ * graveyard or exile, a companion or a commander beside a plate, or your own sideboard.
  * The one lookup: the windows' copy and the dice windows' copy searched
  * fewer piles than the game screen's, so a window could name a card the screen showed
  * as "a card". A board built by hand (a test's, the catalog's) may leave out the other
@@ -37,6 +37,8 @@ export function cardOf(board: Snapshot, id: string | null | undefined): Snapshot
       ...board.exile,
       ...(board.companions ?? []),
       ...(board.sideboard ?? []),
+      // A commander in its box, or gone where only its box still shows it.
+      ...(board.commanders ?? []).map((c) => c.card),
       // A hand as this viewer saw it, opened from the list.
       ...(board.seenHands ?? []).flatMap((hand) => hand.cards),
     ].find((c) => c.id === id) ?? null

@@ -1104,8 +1104,9 @@ The rules of a Commander deck and game are in `docs/game/OPEN_FORMAT.md` and `do
 
 - **Worker `RESOLVE_CARDS`** and **`START_GAME`** — a deck card with `section: "COMMANDER"` is dealt to Forge's Commander section.
   Every seat brings one or none does; when they do, the game is Forge's Commander (40 life, the tax, the damage rule).
-- **`snapshot.commanders`** — `[{seat, place, id?, name, printing, manaCost, casts, damage}]`, for every viewer. `seat` is its owner,
-  `manaCost` the cost printed on it, `casts` how often it was cast from the command zone (each adds {2}), `damage`
+- **`snapshot.commanders`** — `[{seat, place, id?, card, name, printing, manaCost, casts, damage}]`, for every viewer. `seat` is its owner,
+  `card` the card as its deck brought it, described as any card but with no `id`, `manaCost` the cost printed on it, `casts` how
+  often it was cast from the command zone (each adds {2}), `damage`
   `[{seat, dealt}]` the combat damage it dealt each player. `place` is `command`, `stack`, `battlefield`, `graveyard`, `exile`, and
   to its owner alone `hand` or `library`; to anyone who may not see where it is, `hidden`, the same for a hand, a library and a
   face-down card, with no `id`. A commander is left out of `command`.

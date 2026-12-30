@@ -146,6 +146,11 @@ class MatchArt(
                             zone(key)
                         }
 
+                        // Each commander's box wears its picture, wherever the card is.
+                        "commanders" -> {
+                            (value as? JsonArray)?.let { all -> JsonArray(all.map { commander(it.jsonObject, allowed) }) }
+                        }
+
                         // A copy on its way onto the stack wears its picture as it will there.
                         "stack", "copying" -> {
                             (value as? JsonArray)?.map { stackArt(it.jsonObject, allowed) }?.let(::JsonArray)
@@ -173,6 +178,15 @@ class MatchArt(
                 put(key, rewritten ?: value)
             }
         }
+    }
+
+    /** A commander's entry with its `card` pictured. */
+    private fun commander(
+        entry: JsonObject,
+        allowed: MutableSet<String>,
+    ): JsonObject {
+        val sent = entry["card"] as? JsonObject ?: return entry
+        return JsonObject(entry + ("card" to card(sent, allowed)))
     }
 
     /**

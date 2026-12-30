@@ -647,14 +647,14 @@ export function Board({
   // Each side's hand keeps clear of the fan beside its plate.
   const fanViewer = fans.filter((card) => card.side === "viewer").length;
   const fanOpponent = fans.length - fanViewer;
-  // The sides with a companion waiting, as a stable value.
+  // What stands beside each plate, as a stable value.
   const companionViewer = companions?.viewer;
   const companionOpponent = companions?.opponent;
   const companionSides = useMemo<CompanionSides | undefined>(() => {
     if (!companionViewer && !companionOpponent) return undefined;
     const out: CompanionSides = {};
-    if (companionViewer) out.viewer = true;
-    if (companionOpponent) out.opponent = true;
+    if (companionViewer) out.viewer = companionViewer;
+    if (companionOpponent) out.opponent = companionOpponent;
     return out;
   }, [companionViewer, companionOpponent]);
   const keepRight = useMemo(

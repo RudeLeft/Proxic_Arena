@@ -10,6 +10,7 @@ import {
   type StackRest,
   type SkippedStep,
   type Snapshot,
+  type SnapshotCommander,
   type Survivor,
   type SnapshotReveal,
   type ReportMark,
@@ -177,7 +178,45 @@ export function asSnapshot(value: unknown): Snapshot | null {
     knownTop: asCards(row["knownTop"]),
     sideboard: asCards(row["sideboard"]),
     companions: asCards(row["companions"]),
+    commanders: asCommanders(row["commanders"]),
   };
+}
+
+const PLACES = [
+  "command",
+  "stack",
+  "battlefield",
+  "graveyard",
+  "exile",
+  "hand",
+  "library",
+] as const;
+
+/** Each player's commanders; one without a card id gets a stand-in, so its card can still be read. */
+function asCommanders(value: unknown): SnapshotCommander[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry, at) => {
+    const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
+    const seat = asNumber(e["seat"]);
+    const id = asText(e["id"]) ?? `commander:${at}`;
+    const [card] = asCards([{ ...(e["card"] as object | undefined), id }]);
+    if (seat === null || !card) return [];
+    const damage = Array.isArray(e["damage"]) ? (e["damage"] as Record<string, unknown>[]) : [];
+    return [
+      {
+        seat,
+        place: PLACES.find((p) => p === e["place"]) ?? "hidden",
+        card,
+        manaCost: asText(e["manaCost"]) ?? "",
+        casts: asNumber(e["casts"]) ?? 0,
+        damage: damage.flatMap((d) => {
+          const hit = asNumber(d["seat"]);
+          const dealt = asNumber(d["dealt"]);
+          return hit !== null && dealt !== null ? [{ seat: hit, dealt }] : [];
+        }),
+      },
+    ];
+  });
 }
 
 /** The permanents to pulse gold, once per key; null when absent or malformed. */

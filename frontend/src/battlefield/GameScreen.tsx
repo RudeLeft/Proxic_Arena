@@ -121,6 +121,7 @@ import { closeUpOf, fetchAhead, pictureUrl } from "../cards/closeUp";
 import { manaSymbols } from "./card/ManaCost";
 import { usePictureFailures, withoutFailed } from "./card/artFailures";
 import { STEPS } from "./plate/stops";
+import { commandCardBox } from "./board/companion";
 import type { ZoneName } from "./board/zoneTray";
 import { OPENING_KINDS, optionFor } from "./windows/OpeningHand";
 import { KEEP_MS } from "./windows/opening";
@@ -757,6 +758,8 @@ export function GameScreen({
     // The owner's choice: a companion beside its plate is clicked as
     // a card: paying {3} for it opens no "Your move" window.
     for (const card of board.companions ?? []) ids.add(card.id);
+    // And a commander waiting in its box: a click there casts it.
+    for (const c of board.commanders ?? []) if (c.place === "command") ids.add(c.card.id);
     return keptSet(visibleBefore, ids);
   }, [board]);
 
@@ -864,7 +867,7 @@ export function GameScreen({
     if (inspecting?.startsWith("stack:") && board && !board.stack.some((e) => e.id === inspecting))
       setInspecting(null);
   }, [inspecting, board]);
-  // A companion beside a plate draws its picture and opens its close-up.
+  // A companion or a commander beside a plate draws its picture and opens its close-up.
   const companionTools = useMemo(() => ({ artUrl: pictureUrl, onInspect: setInspecting }), []);
   const [viewer, setViewer] = useState<{
     seat: number;
@@ -1483,6 +1486,7 @@ export function GameScreen({
       return (frames.current.previous?.libraryTop ?? []).some((c) => c.id === card.id)
         ? libraryTopBox(geometry, "viewer")
         : boxAt(anchors(geometry)["viewer:library"], geometry);
+    if (zone === "command") return commandCardBox(geometry, "viewer");
     if (zone !== "graveyard" && zone !== "exile") return null;
     return atRef.current?.(card.id) ?? boxAt(anchors(geometry)[`viewer:${zone}`], geometry);
   };

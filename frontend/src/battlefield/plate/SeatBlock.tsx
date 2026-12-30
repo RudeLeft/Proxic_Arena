@@ -6,7 +6,7 @@ import { useLobbyConnection } from "../../shell/LobbyConnection";
 import { FitName, useFit } from "../../ui/FitName";
 import { TargetPointer } from "../casting/TargetPointer";
 import { countNote, noteAttrs } from "../sigils/ControlNote";
-import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
+import type { Snapshot, SnapshotCard, SnapshotCommander, SnapshotPlayer } from "../../match/board";
 import { exilePile } from "../board/handCards";
 import { fanCards, pileGlows } from "../board/pileFan";
 import { sameProps } from "../board/sameProps";
@@ -27,6 +27,7 @@ import { KnownTop } from "../board/knownTop";
 import { COLOUR } from "../look/colours";
 import { SeatsContext } from "./seats";
 import { type PlateEnd, usePlateEnd } from "./plateEnd";
+import { CommanderBox } from "./CommanderBox";
 import { CompanionCard, ZoneIcon } from "./plateIcons";
 import { libraryWarning, libraryWords, pileNote } from "../board/pileWords";
 import {
@@ -81,6 +82,8 @@ interface PlateFacts {
   sideboard: readonly SnapshotCard[] | null;
   /** This player's companion waiting beside the plate, seen by both. */
   companion: SnapshotCard | null;
+  /** This player's commanders, in their box beside the plate. */
+  commanders: readonly SnapshotCommander[];
 }
 
 export function plateFacts(
@@ -148,6 +151,7 @@ export function plateFacts(
     preventSoaked: soakedOn(board, seat),
     sideboard: mine && !board.spectator && board.sideboard ? board.sideboard : null,
     companion: (board.companions ?? []).find((c) => (c.owner ?? c.seat) === seat) ?? null,
+    commanders: (board.commanders ?? []).filter((c) => c.seat === seat),
   };
 }
 
@@ -175,6 +179,7 @@ export function plateChoice(
   chosenGem: number | null;
   libTopChoosable: boolean;
   companionChoosable: boolean;
+  castable: string;
 } {
   const id = `player:${seat}`;
   const libTop = (board.libraryTop ?? []).find((c) => c.seat === seat);
@@ -189,6 +194,12 @@ export function plateChoice(
     libTopChoosable: !!libTop && Boolean(question?.onBoard.has(libTop.id)),
     // The companion's {3} is an option on its card.
     companionChoosable: !!companion && Boolean(question?.onBoard.has(companion.id)),
+    // The commanders in their box that can be cast now; one there is no mana for is only read.
+    castable: (board.commanders ?? [])
+      .filter((c) => c.seat === seat && c.place === "command")
+      .filter((c) => question?.onBoard.get(c.card.id)?.some((o) => o.payable !== false))
+      .map((c) => c.card.id)
+      .join(" "),
   };
 }
 
@@ -218,6 +229,7 @@ function SeatBlockView({
   chosenGem = null,
   libTopChoosable,
   companionChoosable = false,
+  castable = "",
   busy,
   sideboardPile = false,
   open = null,
@@ -244,6 +256,8 @@ function SeatBlockView({
   libTopChoosable: boolean;
   /** The companion beside the plate can be paid for now. */
   companionChoosable?: boolean;
+  /** The ids of the commanders that can be cast from their box now. */
+  castable?: string;
   busy: boolean;
   /** Your Sideboard, the fourth pile in the row. */
   sideboardPile?: boolean;
@@ -352,6 +366,15 @@ function SeatBlockView({
           mine={mine && !spectator}
           owner={player.name}
           choosable={companionChoosable}
+          busy={busy}
+          onPick={onPick}
+        />
+      )}
+      {facts.commanders.length > 0 && (
+        <CommanderBox
+          commanders={facts.commanders}
+          who={facts.marks.who}
+          castable={castable}
           busy={busy}
           onPick={onPick}
         />

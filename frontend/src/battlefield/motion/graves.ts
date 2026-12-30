@@ -484,7 +484,7 @@ export function besideTile(railX: number, height: number, tileY: number): Point 
 }
 
 /** Where it goes, as the canvas bows each: up, down to the other player's fan, a little into exile. */
-export type ShowTo = "table" | "hand" | "theirHand" | "library" | "exile" | "graveyard";
+export type ShowTo = "table" | "hand" | "theirHand" | "library" | "exile" | "graveyard" | "command";
 const SHOW_BOW: Record<ShowTo, number> = {
   table: 1,
   hand: 1,
@@ -492,6 +492,7 @@ const SHOW_BOW: Record<ShowTo, number> = {
   library: 1,
   exile: 0.6,
   graveyard: 1,
+  command: 1,
 };
 
 const goldGlow = (g: number) =>
@@ -543,7 +544,8 @@ function showPose(
   const p = S(ms, SHOW_RISE_MS + SHOW_HOLD_MS, SHOW_MS);
   const e = ease(p);
   const k = SHOW_BOW[where];
-  const sinks = where === "library" || where === "exile" || where === "graveyard";
+  const sinks =
+    where === "library" || where === "exile" || where === "graveyard" || where === "command";
   const turn = half ? turning(S(p, SHOW_TURN[0], SHOW_TURN[1]), half) : null;
   return {
     x: lerp(show.x, to.x, e),

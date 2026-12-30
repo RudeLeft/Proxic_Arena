@@ -21,7 +21,14 @@ import { copyKey } from "./copies";
 import { fanCards, onTheirWay } from "./pileFan";
 import { isBetweenGames, isRestart } from "../windows/restart";
 import type { BoardData, Moments, ShowFrom, Survive } from "./boardData";
-import { faceOf, openingOf, restartLife, restartOf, tileMovesOf } from "./gameMoments";
+import {
+  faceOf,
+  openingOf,
+  restartLife,
+  restartOf,
+  tileMovesOf,
+  toCommanderBox,
+} from "./gameMoments";
 import { sameRefs, tableCards, withPartners } from "./tableCards";
 import { keptHandCard, opponentHandOf } from "./handCards";
 import { stackGroups, withLeavers } from "./stackGroups";
@@ -204,7 +211,9 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       if (from) cameFrom.set(move.card, from);
     }
     if (move.from.zone === "battlefield") {
-      const to = anchorOf(move.to);
+      const to = toCommanderBox(snapshot, move)
+        ? (`${side(move.to.seat ?? 0)}:command` as AnchorId)
+        : anchorOf(move.to);
       if (to) wentTo.set(move.card, to);
     }
   }
@@ -314,7 +323,9 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       const now =
         move.to.zone === "graveyard"
           ? inGraveyard.has(move.card)
-          : move.to.zone === "exile" && inExile.has(move.card);
+          : move.to.zone === "exile"
+            ? inExile.has(move.card)
+            : toCommanderBox(snapshot, move);
       if (!now) continue;
       departures.set(move.card, `${side(move.to.seat)}:${move.to.zone}` as AnchorId);
     }

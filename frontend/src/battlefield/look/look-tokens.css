@@ -149,6 +149,12 @@
     0 0 0 2px rgb(var(--c-gold-rgb) / 95%), 0 0 18px 4px rgb(var(--c-gold-rgb) / 85%);
   --shadow-coin:
     inset 0 1px 0 rgb(var(--c-white-rgb) / 45%), inset 0 -2px 0 rgb(var(--c-black-rgb) / 30%);
+  --shadow-command:
+    inset 0 0 18px rgb(var(--c-black-rgb) / 50%), 0 4px 14px rgb(var(--c-black-rgb) / 66.7%);
+  --shadow-command-lit:
+    inset 0 0 18px rgb(var(--c-black-rgb) / 50%), 0 0 0 2px var(--c-gold),
+    0 0 20px 6px rgb(var(--c-gold-edge-rgb) / 70%);
+  --shadow-command-extra: 0 0 0 2px var(--c-gold);
   --shadow-control-sign:
     0 0 12px rgb(var(--c-gold-81-rgb) / 60%), 0 2px 5px rgb(var(--c-black-rgb) / 80%);
   --shadow-cost-up: 0 0 0 2px var(--c-red-64b), 0 0 8px rgb(var(--c-red-64b-rgb) / 70%);

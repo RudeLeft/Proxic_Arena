@@ -1,0 +1,121 @@
+/* The commander's box beside a plate: its red banner is ui/ui.css's
+   .pa-command-box. Its sizes are companion.ts's BESIDE and COMMAND_CARD
+   (the board keeps that room clear): change one, change both
+   (companion.test.ts). */
+.gs-command {
+  position: absolute;
+  right: calc(100% + 18px);
+  top: 4px;
+  z-index: var(--inside-top);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: 24px 1fr;
+  width: 147px;
+  height: 223px;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-command);
+}
+.gs-command-two {
+  width: 230px;
+}
+.gs-seat-viewer .gs-command {
+  top: auto;
+  bottom: 4px;
+}
+.gs-command-lit {
+  border-color: var(--c-gold);
+  box-shadow: var(--shadow-command-lit);
+}
+.gs-command-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1);
+  color: var(--c-gold-88b);
+}
+.gs-command-head .pa-crown {
+  width: 16px;
+  height: 16px;
+}
+.gs-command-one {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--space-8);
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-14px);
+}
+.gs-command-card {
+  --card-h: 113px;
+  flex: none;
+  width: 81px;
+}
+.gs-command-away img {
+  filter: grayscale(0.8) brightness(0.5);
+}
+.gs-command-where {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-xs);
+  text-align: center;
+  color: var(--c-white);
+  text-shadow: var(--text-shadow-mode);
+}
+.gs-command-cost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 20px;
+  margin: var(--space-4) 0;
+  white-space: nowrap;
+}
+.gs-command-extra {
+  display: flex;
+  border-radius: var(--radius-999);
+  box-shadow: var(--shadow-command-extra);
+}
+.gs-command-none {
+  color: var(--c-sand-91);
+}
+.gs-command-hit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-self: stretch;
+  column-gap: var(--space-6);
+}
+.gs-command-who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-command-bar {
+  grid-column: 1 / -1;
+  height: 5px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-4);
+  background: rgb(var(--c-black-rgb) / 55%);
+  overflow: hidden;
+}
+.gs-command-bar i {
+  display: block;
+  height: 100%;
+  background: var(--c-gold-line);
+}
+.gs-command-danger .gs-command-bar i {
+  background: var(--c-red-58);
+}

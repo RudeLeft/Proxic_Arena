@@ -50,6 +50,10 @@ final class Commanders {
         if (!"hidden".equals(place) && !"library".equals(place)) {
             entry.addProperty("id", "card:" + now.getId());
         }
+        // The card as its owner registered it, never as it is now: a close-up reads it wherever it went.
+        JsonObject card = CardFacts.describe(commander, viewer == null ? null : viewer.getView(), seatOf, true);
+        card.remove("id");
+        entry.add("card", card);
         IPaperCard paper = commander.getPaperCard();
         entry.addProperty("name", paper.getName());
         entry.addProperty("printing", paper.getEdition() + "/" + paper.getCollectorNumber());

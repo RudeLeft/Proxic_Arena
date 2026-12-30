@@ -17,6 +17,10 @@
 import { withLookTokens } from "../look/lookTokens";
 import { describe, expect, it } from "vitest";
 import {
+  BESIDE,
+  COMMAND_CARD_H,
+  COMMAND_CARD_TOP,
+  COMMAND_CARD_W,
   COMPANION_CARD_H,
   COMPANION_CARD_W,
   COMPANION_GAP,
@@ -229,18 +233,21 @@ function clearOf(
 }
 
 describe("the companion's column is kept clear", () => {
-  for (const screen of SCREENS)
-    it(`${screen.width}x${screen.height}: neither companion meets a card, a hand, a fan, the stack or the pay row`, () => {
+  const CASES = SCREENS.flatMap((screen) =>
+    (["companion", "commander", "partners"] as const).map((what) => ({ screen, what })),
+  );
+  for (const { screen, what } of CASES)
+    it(`${screen.width}x${screen.height}, ${what}: neither block meets a card, a hand, a fan, the stack or the pay row`, () => {
       const s = uiScaleFor(screen.height);
       for (const v of [{ width: screen.width / s, height: screen.height / s }, screen]) {
         const g = geometry(v);
-        const both: CompanionSides = { viewer: true, opponent: true };
+        const both: CompanionSides = { viewer: what, opponent: what };
         for (const t of TABLES)
           for (const handN of [0, 7, 12, 30])
             for (const fanN of [0, 3, 7]) {
               const things = clearOf(v, both, t, handN, fanN);
               for (const side of ["viewer", "opponent"] as const) {
-                const c = companionRect(g, side);
+                const c = companionRect(g, side, what);
                 const where = `${v.width}x${v.height} ${side}, ${t.lands} lands, hand ${handN}, fan ${fanN}`;
                 // On the table beside its plate: never under the rail's plate.
                 expect(c.x, where).toBeGreaterThan(g.play.x);
@@ -300,18 +307,50 @@ describe("game.css draws the block companion.ts measures", () => {
   });
 });
 
+describe("the commander's box, as commander.css draws it", () => {
+  const css = withLookTokens(gameText("game.css"));
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf("}", at));
+  };
+  it("its size, its place and its card's", () => {
+    const { w, h, gap, end } = BESIDE.commander;
+    const box = rule(".gs-command");
+    for (const line of [
+      `width: ${w}px;`,
+      `height: ${h}px;`,
+      `right: calc(100% + ${gap}px);`,
+      `top: ${end}px;`,
+      // Under the 3px edge and the heading's row stands the card.
+      `grid-template-rows: ${COMMAND_CARD_TOP - 3}px 1fr;`,
+    ])
+      expect(box).toContain(line);
+    expect(rule(".gs-command-two")).toContain(`width: ${BESIDE.partners.w}px;`);
+    expect(rule(".gs-command-card")).toContain(`width: ${COMMAND_CARD_W}px;`);
+    expect(rule(".gs-command-card")).toContain(`--card-h: ${COMMAND_CARD_H}px;`);
+  });
+});
+
 describe("the sides the board keeps clear", () => {
   const cardOf = (over: Record<string, unknown>) => over as never;
+  it("a commander's owner's side, wider for two partners", () => {
+    const commanders = [cardOf({ seat: 2 }), cardOf({ seat: 1 }), cardOf({ seat: 2 })];
+    expect(companionSides({ seat: 1, commanders })).toEqual({
+      viewer: "commander",
+      opponent: "partners",
+    });
+  });
   it("a companion's owner's side", () => {
     expect(companionSides({ seat: 1, companions: [] })).toEqual({});
     expect(
       companionSides({ seat: 1, companions: [cardOf({ id: "c1", seat: 2, owner: 2 })] }),
-    ).toEqual({ opponent: true });
+    ).toEqual({ opponent: "companion" });
     expect(
       companionSides({
         seat: 1,
         companions: [cardOf({ id: "c1", seat: 1 }), cardOf({ id: "c2", seat: 2 })],
       }),
-    ).toEqual({ viewer: true, opponent: true });
+    ).toEqual({ viewer: "companion", opponent: "companion" });
   });
 });

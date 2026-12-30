@@ -113,6 +113,13 @@ export function faceOf(card: SnapshotCard): TileFace {
   };
 }
 
+/** A commander going back to its box; nothing else that goes to the command zone is drawn there. */
+export const toCommanderBox = (
+  board: Pick<Snapshot, "commanders">,
+  move: NonNullable<Snapshot["moves"]>[number],
+): boolean =>
+  move.to.zone === "command" && !!board.commanders?.some((c) => c.card.id === move.card);
+
 const TILE_ZONES: readonly string[] = ["library", "graveyard", "exile"];
 
 /**
@@ -140,6 +147,7 @@ export function tileMovesOf(
       ...snapshot.graveyard,
       ...snapshot.exile,
       ...snapshot.casting,
+      ...(snapshot.commanders ?? []).map((c) => c.card),
     ].map((c) => c.id),
   );
   for (const e of snapshot.stack) if (e.source) seenNow.add(e.source);
@@ -174,8 +182,12 @@ export function tileMovesOf(
       continue;
     }
     if (!fromTile || from.zone === "library") continue;
-    if (!["hand", "battlefield", ...TILE_ZONES].includes(to.zone) || to.zone === from.zone)
+    if (
+      !["hand", "battlefield", ...TILE_ZONES].includes(to.zone) &&
+      !toCommanderBox(snapshot, move)
+    )
       continue;
+    if (to.zone === from.zone) continue;
     let card = move.card;
     let was = card ? pile(previous, from.zone).find((c) => c.id === card) : undefined;
     if (!card) {
@@ -189,9 +201,13 @@ export function tileMovesOf(
     }
     const there =
       was ??
-      [...snapshot.battlefield, ...snapshot.hand, ...snapshot.exile, ...snapshot.graveyard].find(
-        (c) => c.id === card,
-      );
+      [
+        ...snapshot.battlefield,
+        ...snapshot.hand,
+        ...snapshot.exile,
+        ...snapshot.graveyard,
+        ...(snapshot.commanders ?? []).map((c) => c.card),
+      ].find((c) => c.id === card);
     if (!there) continue;
     const hidden =
       to.zone === "library" ||

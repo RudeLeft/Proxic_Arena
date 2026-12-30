@@ -97,7 +97,7 @@ import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
 import { NO_LABEL } from "../windows/noLabel";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../board/boardTypes";
-import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
+import type { Snapshot, SnapshotCard, SnapshotCommander, SnapshotPlayer } from "../../match/board";
 import {
   BoardStage,
   Felt,
@@ -230,6 +230,13 @@ const COLOURS: EntryDef[] = [
     "The main button",
     "The one gold button set: top, bottom, edge, ink.",
     starts("main"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-velvet",
+    "Red velvet: the commander's box",
+    "The box beside a plate and in the Deck Builder: top and bottom, under its gold edge.",
+    starts("velvet"),
     MEANING_NAMES,
   ),
   colourEntry(
@@ -382,7 +389,7 @@ const COLOURS: EntryDef[] = [
   ),
 ];
 // Written out for the matrix script (the ids above are built from these):
-// id: "colour-gold" id: "colour-main-button" id: "colour-attack" id: "colour-block"
+// id: "colour-gold" id: "colour-main-button" id: "colour-velvet" id: "colour-attack" id: "colour-block"
 // id: "colour-theirs" id: "colour-lose" id: "colour-gain" id: "colour-ice" id: "colour-bone"
 // id: "colour-sigil" id: "colour-focus" id: "colour-bubble" id: "colour-hover"
 // id: "colour-window" id: "colour-off" id: "colour-quiet" id: "colour-pay-hand"
@@ -3236,6 +3243,7 @@ function PlateTable({
   combat = null,
   battlefield = [],
   extra = {},
+  castable,
 }: {
   focus: string;
   me?: Partial<SnapshotPlayer>;
@@ -3244,6 +3252,8 @@ function PlateTable({
   battlefield?: BoardCard[];
   /** More of the board the plate reads (a companion, your sideboard). */
   extra?: Partial<Snapshot>;
+  /** Your commander's id, when it can be cast now. */
+  castable?: string;
 }) {
   const ctx = useCtx();
   const board = snapshot({
@@ -3259,11 +3269,50 @@ function PlateTable({
         battlefield={[...lands(), ...battlefield]}
         combat={combat}
         companions={companionSides(board)}
-        rail={<RailOf board={board} />}
+        rail={
+          <RailOf
+            board={board}
+            question={
+              castable
+                ? {
+                    ...PRIORITY,
+                    onBoard: new Map([
+                      [
+                        castable,
+                        [
+                          {
+                            actionId: "cast",
+                            label: "Cast",
+                            objectId: castable,
+                            payable: true,
+                            cost: null,
+                          },
+                        ],
+                      ],
+                    ]),
+                  }
+                : null
+            }
+          />
+        }
       />
     </NoLobby>
   );
 }
+
+/** One of your commanders. */
+const leader = (
+  name: string,
+  over: Partial<SnapshotCommander> & { dealt?: number } = {},
+): SnapshotCommander => ({
+  seat: 1,
+  place: "command",
+  card: snapCard(name.startsWith("Raffine") ? "card:61" : `card:${name}`, name),
+  manaCost: "{W}{U}{B}",
+  casts: 0,
+  damage: over.dealt ? [{ seat: 2, dealt: over.dealt }] : [],
+  ...over,
+});
 
 /** The other player's name and the line under it, at their plainest and their fullest. */
 const FULL_PLATE: Partial<SnapshotPlayer> = {
@@ -3598,6 +3647,58 @@ const PLATE: EntryDef[] = [
         extra={{
           companions: [
             snapCard("card:61", "Lurrus of the Dream-Den", { kind: "creature", owner: 1 }),
+          ],
+        }}
+      />
+    ),
+  },
+  {
+    id: "plate-command",
+    name: "The commander's box, ready to cast",
+    what: "A red banner beside the plate, always there: who leads the deck, the cost to cast it with the 2 extra mana of each cast before ringed in gold, and the combat damage it dealt each player. Gold while it can be cast.",
+    file: "battlefield/plate/CommanderBox.tsx, battlefield/plate/commander.css",
+    component: "<CommanderBox> (SeatBlock)",
+    example: "Raffine, cast once before, has dealt 9 to Pat",
+    draw: () => (
+      <PlateTable
+        focus=".gs-command"
+        castable="card:61"
+        extra={{ commanders: [leader("Raffine, Scheming Seer", { casts: 1, dealt: 9 })] }}
+      />
+    ),
+  },
+  {
+    id: "plate-command-away",
+    name: "The commander's box, its card away",
+    what: "The box stays when the card goes: dimmed, with where it is and how often it was cast. The bar turns red from 16 damage.",
+    file: "battlefield/plate/CommanderBox.tsx, battlefield/plate/commander.css",
+    component: "<CommanderBox> (SeatBlock)",
+    example: "Raffine on the battlefield, has dealt 18 to Pat",
+    draw: () => (
+      <PlateTable
+        focus=".gs-command"
+        extra={{
+          commanders: [
+            leader("Raffine, Scheming Seer", { place: "battlefield", casts: 2, dealt: 18 }),
+          ],
+        }}
+      />
+    ),
+  },
+  {
+    id: "plate-command-partners",
+    name: "The commander's box, two partners",
+    what: "Two partners share one wider box, each with its own cost and its own damage.",
+    file: "battlefield/plate/CommanderBox.tsx, battlefield/plate/commander.css",
+    component: "<CommanderBox> (SeatBlock)",
+    example: "Tymna the Weaver and Thrasios, Triton Hero",
+    draw: () => (
+      <PlateTable
+        focus=".gs-command"
+        extra={{
+          commanders: [
+            leader("Tymna the Weaver", { manaCost: "{1}{W}{B}", dealt: 6 }),
+            leader("Thrasios, Triton Hero", { manaCost: "{G}{U}", casts: 1 }),
           ],
         }}
       />

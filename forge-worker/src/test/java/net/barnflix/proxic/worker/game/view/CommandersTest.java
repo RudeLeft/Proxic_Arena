@@ -113,6 +113,8 @@ class CommandersTest {
         JsonObject inHand = told(bob);
         assertEquals("hidden", inHand.get("place").getAsString());
         assertFalse(inHand.has("id"), "no id: " + inHand);
+        assertEquals(RAFFINE, inHand.getAsJsonObject("card").get("name").getAsString(), "still readable");
+        assertFalse(inHand.getAsJsonObject("card").has("id"), "no id inside either: " + inHand);
         move(ZoneType.Library);
         assertEquals(inHand, told(bob), "a hand and a library read the same");
     }
