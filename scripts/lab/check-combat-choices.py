@@ -22,7 +22,7 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                   Bears (the player offered only once it has lethal, CR
                   702.19c): asked at declare blockers, never at damage; the
                   player loses nothing and seat 2 alone is told "Alice put all
-                  six on your Grizzly Bears; none trampled over."
+                  6 on your Grizzly Bears; none trampled over."
   trample-unblocked  the Dreadmaw unblocked: no "Change split", no question, 6
   trample-two-blockers  the Dreadmaw blocked by a Bears and a Llanowar Elves:
                   2 and 1, 3 to the player, no question
@@ -65,21 +65,18 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
 Only the attacking player is asked; the cross-game checks read these
 traces in CI.
 
-A scenario whose game never reached its moment is played once more, on a
-fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 WALLS = [("Forest", 30), ("Wall of Wood", 30)]
 
@@ -95,22 +92,13 @@ def curve(deck):
     left to the shuffle; a scenario that needs one names it."""
     land = next(n for n, *_ in deck if n in LANDS)
     spells = [n for n, *_ in deck if n not in LANDS]
-    return {"hand": [land] * 4 + [spells[0]] * 3, "top": [land] * 3 + [spells[0], land] * 3} if spells         else {"hand": [land] * 7, "top": [land] * 4}
+    return {"hand": [land] * 4 + [spells[0]] * 3, "top": [land] * 3 + [spells[0], land] * 3} if spells \
+        else {"hand": [land] * 7, "top": [land] * 4}
 
 
-def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"combat-{name}.jsonl")
+def game(name, seat1, seat2=BEARS, deal=None, stops=None):
     deal = deal or {1: curve(seat1), 2: curve(seat2)}
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("combat", name), deal=deal, stops=stops)
 
 
 def cast(g, f, name):
@@ -118,12 +106,6 @@ def cast(g, f, name):
     if o and any(x["actionId"] == o and x.get("payable") is False for x in f["options"]):
         return None
     return o
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 class Waves:
@@ -195,7 +177,6 @@ def attack(g, f, st, name, blockers_needed):
     if o:
         st["attacked"] = True
         st["life"] = (g.player(1, 2) or {}).get("life")
-        st["bears_before"] = sorted(c["id"] for c in g.mine(2, name="Grizzly Bears"))
     return o
 
 
@@ -214,8 +195,7 @@ def block(g, f, st, count):
 def double_block():
     g = game("double-block", [("Mountain", 30), ("Hill Giant", 30)])
     w = Waves(g)
-    st = {"attacked": False, "blockers": [], "asked": [], "picked": None, "after": None, "life": None,
-          "bears_before": None}
+    st = {"attacked": False, "blockers": [], "asked": [], "picked": None, "after": None, "life": None}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -255,7 +235,8 @@ def double_block():
     fight = (st.get("fights") or [None])[0] or {}
     want = sorted(st["blockers"])
     got = sorted(b.get("card") for b in fight.get("blockers", []))
-    if fight.get("damage") != 3 or got != want or any(b.get("lethal") != 2 for b in fight.get("blockers", []))             or fight.get("trample") or any(f != fight for f in st.get("fights", [])):
+    if fight.get("damage") != 3 or got != want or any(b.get("lethal") != 2 for b in fight.get("blockers", [])) \
+            or fight.get("trample") or any(f != fight for f in st.get("fights", [])):
         problems.append(f"every question carries the fight: 3 damage, the two Bears needing 2 each: {st.get('fights')}")
     spared = [b for b in st["blockers"] if b != st["picked"]]
     after = st["after"] or {}
@@ -277,8 +258,8 @@ def double_block():
         want = sorted([(giant, to_card(st["picked"]), 3)] + [(b, to_card(giant), 2) for b in st["blockers"]])
         if hits_of(wave) != want:
             problems.append(f"the wave's hits: 3 to the Bears picked, 2 from each Bears to the Giant: {wave}")
-    return outcome(problems, "the Hill Giant's player put every point on the Bears picked: that one died, the "
-                             "other is untouched; the wave tells the one fight, both Bears in it", found)
+    return settle(problems, "the Hill Giant's player put every point on the Bears picked: that one died, the "
+                            "other is untouched; the wave tells the one fight, both Bears in it", found)
 
 
 class Trample:
@@ -345,27 +326,19 @@ def first_fight(t):
     return (t.stops[0][2][0].get("fight") or {}) if t.stops else {}
 
 
-def trample_game(name, seat1, seat2=BEARS, deal=None, stops=None):
-    g = game(name, seat1, seat2, deal=deal)
-    if stops:
-        g.stops = stops
-    return g
-
-
 def trample(change):
-    """(change=False) and (change=True): a Colossal
-    Dreadmaw (6/6 trample) blocked by a Grizzly Bears. Seat 1 follows the
+    """A Colossal Dreadmaw (6/6 trample) blocked by a Grizzly Bears. Seat 1 follows the
     stops rule, so it is asked at declare blockers only because "Change
     split" is there. Passed: no damage question, 2 to the Bears and 4 to the
     player, and no report. Changed (every point on the Bears): the damage
     questions come at declare blockers (the player offered only once the
     Bears has lethal, CR 702.19c), none at damage; the player loses nothing
     and seat 2 alone is told why."""
-    g = trample_game("trample-kept" if change else "trample-auto", [("Forest", 30), ("Colossal Dreadmaw", 30)],
-                     stops={1: True})
+    g = game("trample-kept" if change else "trample-auto", [("Forest", 30), ("Colossal Dreadmaw", 30)],
+             stops={1: True})
     w = Waves(g)
     t = Trample(g)
-    st = {"attacked": False, "blockers": [], "after": None, "life": None, "bears_before": None, "changed": False}
+    st = {"attacked": False, "blockers": [], "after": None, "life": None, "changed": False}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -442,16 +415,16 @@ def trample(change):
         wave = waves[0] if len(waves) == 1 else {}
         if hits_of(wave) != sorted([(maw, to_card(bears), 2), (maw, to_player(2), 4), (bears, to_card(maw), 2)]):
             problems.append(f"the wave's hits: 2 to the Bears, 4 trampling over to player 2, 2 back: {wave}")
-    return outcome(problems, ("Change split: all six on the Bears, asked at declare blockers; none trampled "
-                              "over, and only seat 2 was told") if change else
-                   ("passed at the trample stop: no question, the split made for the player, 2 to the Bears "
-                    "and 4 trampled over"), found)
+    return settle(problems, ("Change split: all six on the Bears, asked at declare blockers; none trampled "
+                             "over, and only seat 2 was told") if change else
+                  ("passed at the trample stop: no question, the split made for the player, 2 to the Bears "
+                   "and 4 trampled over"), found)
 
 
 def trample_unblocked():
     """A Colossal Dreadmaw nobody blocks: no "Change split", no
     damage question, all 6 to the player."""
-    g = trample_game("trample-unblocked", [("Forest", 30), ("Colossal Dreadmaw", 30)])
+    g = game("trample-unblocked", [("Forest", 30), ("Colossal Dreadmaw", 30)])
     t = Trample(g)
     st = {"attacked": False, "after": None, "life": None, "turn": None}
 
@@ -492,7 +465,7 @@ def trample_unblocked():
         problems.append(f"an unblocked trampler: no damage question: {t.questions}")
     if st["life"] - st["after"] != 6:
         problems.append(f"unblocked: all 6 to the player, lost {st['life'] - st['after']}")
-    return outcome(problems, "an unblocked trampler: no stop, no question, 6 to the player", found)
+    return settle(problems, "an unblocked trampler: no stop, no question, 6 to the player", found)
 
 
 def trample_two_blockers():
@@ -500,10 +473,10 @@ def trample_two_blockers():
     Llanowar Elves: the usual split is 2 and 1, the rest 3 to the player,
     no question."""
     seat2 = [("Forest", 30), ("Grizzly Bears", 15), ("Llanowar Elves", 15)]
-    g = trample_game("trample-two-blockers", [("Forest", 30), ("Colossal Dreadmaw", 30)], seat2,
-                     deal={1: curve([("Forest", 30), ("Colossal Dreadmaw", 30)]),
-                           2: {"hand": ["Forest"] * 4 + ["Grizzly Bears", "Llanowar Elves", "Grizzly Bears"],
-                               "top": ["Forest", "Llanowar Elves"] * 3}})
+    g = game("trample-two-blockers", [("Forest", 30), ("Colossal Dreadmaw", 30)], seat2,
+             deal={1: curve([("Forest", 30), ("Colossal Dreadmaw", 30)]),
+                   2: {"hand": ["Forest"] * 4 + ["Grizzly Bears", "Llanowar Elves", "Grizzly Bears"],
+                       "top": ["Forest", "Llanowar Elves"] * 3}})
     w = Waves(g)
     t = Trample(g)
     st = {"attacked": False, "blockers": [], "names": {}, "after": None, "life": None}
@@ -586,7 +559,7 @@ def trample_two_blockers():
                 if h.get("source") == maw)
     if on != sorted([("Grizzly Bears", 2), ("Llanowar Elves", 1), ("player", 3)]):
         problems.append(f"the Dreadmaw's hits: 2 to the Bears, 1 to the Elves, 3 to the player: {on}")
-    return outcome(problems, "two blockers: the split made for the player, 2 and 1, and 3 trampled over", found)
+    return settle(problems, "two blockers: the split made for the player, 2 and 1, and 3 trampled over", found)
 
 
 def trample_elf(plan):
@@ -603,7 +576,7 @@ def trample_elf(plan):
                 "top": ["Forest", "Llanowar Elves", "Forest", "Llanowar Elves", "Forest", "Heedless One"]},
             2: {"hand": ["Plains"] * 3 + ["Forest"] * 2 + ["White Knight", "Grizzly Bears"],
                 "top": ["Plains", "Forest", "White Knight", "Grizzly Bears", "Plains"]}}
-    g = trample_game("trample-elf-plan" if plan else "trample-elf-dies", seat1, seat2, deal=deal)
+    g = game("trample-elf-plan" if plan else "trample-elf-dies", seat1, seat2, deal=deal)
     w = Waves(g)
     t = Trample(g)
     st = {"attackers": [], "blocks": {}, "pending": None, "after": None, "life": None, "changed": False,
@@ -716,8 +689,8 @@ def trample_elf(plan):
                         f"{st['life']} -> {st['after']['life']}")
     if bears not in st["after"]["grave"]:
         problems.append(f"the Bears had lethal damage, but it is not in the graveyard: {st['after']}")
-    return outcome(problems, ("a plan made at 5 no longer fit at 4: asked again at damage, filled in from 4"
-                              if plan else "the Elf died first: the split made at 4, 2 and 2, no question"), found)
+    return settle(problems, ("a plan made at 5 no longer fit at 4: asked again at damage, filled in from 4"
+                             if plan else "the Elf died first: the split made at 4, 2 and 2, no question"), found)
 
 
 def trample_deathtouch():
@@ -728,10 +701,10 @@ def trample_deathtouch():
     seat1 = [("Swamp", 15), ("Forest", 15), ("Typhoid Rats", 15), ("Rancor", 15)]
     deal = {1: {"hand": ["Swamp", "Forest", "Swamp", "Forest", "Typhoid Rats", "Rancor", "Typhoid Rats"],
                 "top": ["Swamp", "Forest", "Rancor", "Swamp"]}, 2: curve(WALLS)}
-    g = trample_game("trample-deathtouch", seat1, WALLS, deal=deal)
+    g = game("trample-deathtouch", seat1, WALLS, deal=deal)
     w = Waves(g)
     t = Trample(g)
-    st = {"attacked": False, "blockers": [], "after": None, "life": None, "bears_before": None}
+    st = {"attacked": False, "blockers": [], "after": None, "life": None}
 
     def rats():
         return g.mine(1, name="Typhoid Rats")
@@ -793,12 +766,12 @@ def trample_deathtouch():
         problems.append(f"1 to the Wall, 2 trampled over: {st['life']} -> {st['after']['life']}")
     if bears not in st["after"]["grave"]:
         problems.append(f"deathtouch: the Wall should be in the graveyard: {st['after']}")
-    return outcome(problems, "deathtouch and trample: 1 to the Wall, 2 to the player, no question", found)
+    return settle(problems, "deathtouch and trample: 1 to the Wall, 2 to the player, no question", found)
 
 
 def wolf(yes):
     g = game(f"wolf-{'yes' if yes else 'no'}", [("Forest", 30), ("Lone Wolf", 30)])
-    st = {"attacked": False, "blockers": [], "asked": [], "after": None, "life": None, "bears_before": None}
+    st = {"attacked": False, "blockers": [], "asked": [], "after": None, "life": None}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -840,8 +813,8 @@ def wolf(yes):
             problems.append(f"said No: the defender should lose nothing, went {st['life']} -> {after.get('life')}")
         if blocker in after.get("bears", []):
             problems.append(f"said No: the blocking Bears {blocker} should take 2 and die")
-    return outcome(problems, "Lone Wolf: Yes, and its damage went to the player past the blocker" if yes
-                   else "Lone Wolf: No, and its damage went to the blocker", found)
+    return settle(problems, "Lone Wolf: Yes, and its damage went to the player past the blocker" if yes
+                  else "Lone Wolf: No, and its damage went to the blocker", found)
 
 
 def exert(pick):
@@ -870,11 +843,10 @@ def exert(pick):
         if k == "declareAttackers" and seat == 1:
             if st["turn"] is not None and g.turn != st["turn"]:
                 return None
-            ready = [c["id"] for c in g.mine(1, name="Glory-Bound Initiate")
-                     if not c.get("sick") and not c.get("tapped")]
-            if len(ready) < 2 and not st["attackers"]:
+            rested = [c["id"] for c in ready(g, 1, "Glory-Bound Initiate")]
+            if len(rested) < 2 and not st["attackers"]:
                 return None
-            o = next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) in ready
+            o = next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) in rested
                       and card_of(o["actionId"]) not in st["attackers"]), None)
             if o and len(st["attackers"]) < 2:
                 st["attackers"].append(card_of(o))
@@ -935,8 +907,8 @@ def exert(pick):
             problems.append(f"none exerted, so both untap: {st['after']}")
         if any(d.get("gains") for d in w.combat(1)):
             problems.append(f"none exerted: no lifelink, so no life gained in the waves: {w.combat(1)}")
-    return outcome(problems, "exerted the Initiate picked: 7 damage, 4 life, and it stayed tapped" if pick
-                   else "exerted none: 6 damage, both untapped", found)
+    return settle(problems, "exerted the Initiate picked: 7 damage, 4 life, and it stayed tapped" if pick
+                  else "exerted none: 6 damage, both untapped", found)
 
 
 def prison(pay):
@@ -954,14 +926,14 @@ def prison(pay):
             st["prompts"].append(prompt)
             return DEFAULT if pay else None
         if k == "declareAttackers" and seat == 1:
-            ready = [c["id"] for c in g.mine(1, name="Grizzly Bears") if not c.get("sick") and not c.get("tapped")]
+            rested = [c["id"] for c in ready(g, 1, "Grizzly Bears")]
             lands = [c for c in g.mine(1, name="Forest") if not c.get("tapped")]
             prison_out = g.zone(1, "battlefield", owner=2, name="Ghostly Prison")
-            if st["attacked"] or not ready or len(lands) < 2 or not prison_out:
+            if st["attacked"] or not rested or len(lands) < 2 or not prison_out:
                 return None
-            o = next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) == ready[0]), None)
+            o = next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) == rested[0]), None)
             if o:
-                st["attacked"], st["turn"] = ready[0], g.turn
+                st["attacked"], st["turn"] = rested[0], g.turn
                 st["life"] = (g.player(1, 2) or {}).get("life")
             return o
         if seat == 1 and k == "chooseSpellAbilityToPlay" and stack_empty(g):
@@ -990,8 +962,8 @@ def prison(pay):
     lost = st["life"] - st["after"]
     if lost != (2 if pay else 0):
         problems.append(f"{'paid: 2' if pay else 'passed: no'} damage, got {lost}")
-    return outcome(problems, "Ghostly Prison: paid, and the Bears hit for 2" if pay
-                   else "Ghostly Prison: passed, and the Bears did not attack", found)
+    return settle(problems, "Ghostly Prison: paid, and the Bears hit for 2" if pay
+                  else "Ghostly Prison: passed, and the Bears did not attack", found)
 
 
 def enlist(pick):
@@ -1077,8 +1049,8 @@ def enlist(pick):
                             f"alone tapped, got {lost} and {st['after']['tapped']}")
     elif lost != 1 or st["after"]["tapped"] or any(a[1] == "CostEnlist" for a in st["asked"]):
         problems.append(f"none enlisted: 1 damage, nothing else tapped, got {lost} and {st['after']['tapped']}")
-    return outcome(problems, "enlisted the creature picked: its power added, and it alone tapped" if pick
-                   else "enlisted none: 1 damage, nothing else tapped", found)
+    return settle(problems, "enlisted the creature picked: its power added, and it alone tapped" if pick
+                  else "enlisted none: 1 damage, nothing else tapped", found)
 
 
 def first_strike():
@@ -1088,7 +1060,7 @@ def first_strike():
     deals nothing in the regular step."""
     g = game("first-strike", [("Plains", 30), ("White Knight", 30)])
     w = Waves(g)
-    st = {"attacked": False, "blockers": [], "after": None, "life": None, "bears_before": None}
+    st = {"attacked": False, "blockers": [], "after": None, "life": None}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -1126,8 +1098,8 @@ def first_strike():
         problems.append(f"the Bears died to first strike and must deal nothing: {w.combat(1)}")
     if bears not in st["after"]["grave"]:
         problems.append(f"the Bears took 2 first-strike damage, but is not in the graveyard: {st['after']}")
-    return outcome(problems, "first strike: its own wave, the Knight's 2 to the Bears in the one fight; the "
-                             "Bears dealt nothing", found)
+    return settle(problems, "first strike: its own wave, the Knight's 2 to the Bears in the one fight; the "
+                            "Bears dealt nothing", found)
 
 
 def planeswalker():
@@ -1181,8 +1153,8 @@ def planeswalker():
         problems.append(f"one fight: the Bears at Liliana, unblocked: {w.combat(1)}")
     if hits_of(wave) != [(st["attacked"], to_card(st["walker"]), 2)]:
         problems.append(f"the Bears' 2 to Liliana is a hit in the wave: {wave}")
-    return outcome(problems, "the Bears attacked Liliana: one fight at her, her 2 damage told from Forge's "
-                             "damage record", found)
+    return settle(problems, "the Bears attacked Liliana: one fight at her, her 2 damage told from Forge's "
+                            "damage record", found)
 
 
 def deathtouch():
@@ -1192,7 +1164,7 @@ def deathtouch():
     Spider dies and the Nighthawk lives."""
     g = game("deathtouch", [("Swamp", 30), ("Vampire Nighthawk", 30)], [("Forest", 30), ("Giant Spider", 30)])
     w = Waves(g)
-    st = {"attacked": False, "blockers": [], "after": None, "life": None, "bears_before": None}
+    st = {"attacked": False, "blockers": [], "after": None, "life": None}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -1242,8 +1214,8 @@ def deathtouch():
             problems.append(f"the 2 gained, named as the Nighthawk's lifelink: {wave.get('gains')}")
     if spider not in st["after"]["grave"]:
         problems.append(f"deathtouch: the Spider should be in the graveyard: {st['after']}")
-    return outcome(problems, "deathtouch marked on the Nighthawk's hit, its lifelink named, the Spider dead",
-                   found)
+    return settle(problems, "deathtouch marked on the Nighthawk's hit, its lifelink named, the Spider dead",
+                  found)
 
 
 SCENARIOS = {"double-block": double_block, "trample-auto": lambda: trample(False),
@@ -1257,6 +1229,4 @@ SCENARIOS = {"double-block": double_block, "trample-auto": lambda: trample(False
              "first-strike": first_strike, "deathtouch": deathtouch, "planeswalker": planeswalker}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

@@ -45,23 +45,18 @@ question; these games read it off the protocol and check the board after:
            -- and Bob's only his 3 life lost; at Bob's turn hers
            are back to nothing.
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 OGRES = [("Mountain", 30), ("Gray Ogre", 30)]
 # The Lab's deal (protocol/README.md): seat 2's Ogre comes out on its
 # third land.
@@ -70,18 +65,12 @@ OGRES_DEAL = {"hand": ["Mountain", "Mountain", "Mountain", "Gray Ogre", "Gray Og
 
 
 def game(name, seat1, seat2=OGRES, hand=None, top=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"numbers-{name}.jsonl")
     # The Lab's deal: the opening hand and draws each scenario's moment
     # needs, so the shuffle cannot leave it inconclusive.
     deal = {1: {"hand": hand or [], "top": top or []}}
     if seat2 is OGRES:
         deal[2] = OGRES_DEAL
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("numbers", name), deal=deal)
 
 
 def mana_value(cost):
@@ -96,12 +85,6 @@ def cast(g, f, name):
     if o and any(x["actionId"] == o and x.get("payable") is False for x in f["options"]):
         return None
     return o
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def watch(g, st, name):
@@ -212,8 +195,8 @@ def fireball():
             before, after = (st.get("life_before") or {}).get(v), life_after.get(v)
             if before is None or after != before - x:
                 problems.append(f"X = {x}, but seat {v} saw Bob's life go {before} -> {after}")
-    return outcome(problems, f"Fireball: X = {x} at {st['owing']}, {x} dealt to Bob, "
-                             f"can make {layout.get('canMake')}", found)
+    return settle(problems, f"Fireball: X = {x} at {st['owing']}, {x} dealt to Bob, "
+                            f"can make {layout.get('canMake')}", found)
 
 
 def chalice():
@@ -259,7 +242,7 @@ def chalice():
     charge = sum(x.get("count", 0) for c in chalices for x in c.get("counters") or [] if x.get("name") == "CHARGE")
     if charge != 1:
         problems.append(f"kicked once, one charge counter: {charge}")
-    return outcome(problems, f"Everflowing Chalice: kicked once at {costs[1]}, one charge counter", found)
+    return settle(problems, f"Everflowing Chalice: kicked once at {costs[1]}, one charge counter", found)
 
 
 def arc_lightning():
@@ -329,7 +312,7 @@ def arc_lightning():
     want = sorted(map(str, [{"player": 2, "amount": 1}, {"object": st["ogre"], "amount": 2}]))
     if set(seen) != {1, 2} or any(sorted(map(str, e.get("targets") or [])) != want for e in seen.values()):
         problems.append(f"Arc Lightning's targets carry their shares (Bob 1, the Ogre 2) for both seats: {seen}")
-    return outcome(problems, "Arc Lightning: both targets, then one split question; Bob -1, the Ogre died", found)
+    return settle(problems, "Arc Lightning: both targets, then one split question; Bob -1, the Ogre died", found)
 
 
 def targets():
@@ -406,8 +389,8 @@ def targets():
         problems.append(f"cast 2: Bob, then Done: {second}")
     if before["bob"] is not None and found["bob_end"] != before["bob"] - 3:
         problems.append(f"Done went on: Bob takes all 3 ({before['bob']} -> {found['bob_end']})")
-    return outcome(problems, "Arc Lightning: chosen/enough/more/cancel each step; cancel at two backed out; "
-                   "Done at one, Bob -3", found)
+    return settle(problems, "Arc Lightning: chosen/enough/more/cancel each step; cancel at two backed out; "
+                  "Done at one, Bob -3", found)
 
 
 def harnessed():
@@ -456,7 +439,7 @@ def harnessed():
         problems.append(f"values are the options' numbers: {layout.get('values')}")
     if not found["ogre_gone"]:
         problems.append("3 energy paid: the Ogre should have died")
-    return outcome(problems, "Harnessed Lightning: named, its sentence, 3 energy paid, the Ogre died", found)
+    return settle(problems, "Harnessed Lightning: named, its sentence, 3 energy paid, the Ogre died", found)
 
 
 def gempalm():
@@ -517,8 +500,8 @@ def gempalm():
         problems.append(f"the target window says the damage: {st['prompt']!r} (want {want_prompt!r})")
     if st["ogre"] is None or not until(g):
         problems.append("the Ogre should have died")
-    return outcome(problems, f"Gempalm Incinerator with {n} Goblins: 'deal {n} damage ... ({n} Goblins)' in the "
-                   "cycle option and the target window; the Ogre died", found)
+    return settle(problems, f"Gempalm Incinerator with {n} Goblins: 'deal {n} damage ... ({n} Goblins)' in the "
+                  "cycle option and the target window; the Ogre died", found)
 
 
 def this_turn():
@@ -594,14 +577,12 @@ def this_turn():
             problems.append(f"seat {viewer} sees Bob's thisTurn {st['after'][viewer].get(2)}, want {bobs}")
         if st["next"][viewer].get(1) != none:
             problems.append(f"at Bob's turn seat {viewer} still sees Alice's {st['next'][viewer].get(1)}")
-    return outcome(problems, "Opt, Bolt and Salve with the Wilds cracked: 3 spells, +3 life, a permanent left -- "
-                   "for both seats; back to nothing at Bob's turn", found)
+    return settle(problems, "Opt, Bolt and Salve with the Wilds cracked: 3 spells, +3 life, a permanent left -- "
+                  "for both seats; back to nothing at Bob's turn", found)
 
 
 SCENARIOS = {"x": fireball, "kicker": chalice, "split": arc_lightning, "targets": targets,
              "energy": harnessed, "gempalm": gempalm, "thisturn": this_turn}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

@@ -48,12 +48,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 # The moments the rule stops at with an empty stack, by whose
 # turn it is (a card that works only in one step adds that step).
@@ -62,14 +60,6 @@ THEIR_STOPS = {"COMBAT_BEGIN", "COMBAT_DECLARE_ATTACKERS", "COMBAT_DECLARE_BLOCK
 RED = [("Mountain", 24), ("Raging Goblin", 12), ("Lightning Bolt", 12), ("Shock", 12)]
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BOLTS = [("Mountain", 30), ("Lightning Bolt", 30)]
-
-
-def trace_for(name):
-    if not TRACES:
-        return ""
-    if TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES, f"stops-{name}.jsonl")
 
 
 # The Lab's deal (lab.py), by deck: each scenario's moment on the first
@@ -96,12 +86,8 @@ def deal_for(deck):
 
 def game(name, seat1, seat2, stops=True):
     deal = {seat: d for seat, d in ((1, deal_for(seat1)), (2, deal_for(seat2))) if d}
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_for(name),
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("stops", name),
                 stops={1: True, 2: True} if stops else None, deal=deal)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def where(g, f):
@@ -184,14 +170,13 @@ def quiet():
         problems.append(f"asked outside the rule's moments: {dict(bad)}")
     if not len(prio) < len(prio_all):
         problems.append(f"the rule should ask fewer priority questions: {len(prio)} vs {len(prio_all)}")
-    # Not a fixed count: a shuffle can deal few Mountains (CI once saw
-    # 5 in 8 turns). What stops must not do is skip a drop that was owed.
+    # Not a fixed count: a shuffle can deal few Mountains. What stops must not do is skip a drop that was owed.
     if found["land drops missed (seat, turn)"] or found["lands"] < 3:
         problems.append(f"the land drops should still happen: {found['lands']} Mountains in play, "
                         f"missed {found['land drops missed (seat, turn)']}")
     if not kinds.get("declareAttackers"):
         problems.append("the attack question should still be asked")
-    return result(problems, f"{len(prio)} priority questions instead of {len(prio_all)} in {g.turn} turns; none "
+    return settle(problems, f"{len(prio)} priority questions instead of {len(prio_all)} in {g.turn} turns; none "
                             f"outside the rule's moments; lands played and attacks asked", found)
 
 
@@ -214,7 +199,7 @@ def bolt_game(name, seat2, wait_for_answer=False):
                 return land
             # Only once seat 2 really could answer: a Bolt in hand and an
             # untapped Mountain. A shuffle that leaves it without either is
-            # correctly not stopped for -- CI once failed on exactly that.
+            # correctly not stopped for.
             hand2 = (g.state.get(2) or {}).get("hand", [])
             can_answer = not wait_for_answer or (
                 any(c.get("name") == "Lightning Bolt" for c in hand2) and bool(g.untapped_lands(2)))
@@ -249,7 +234,7 @@ def respond():
         problems.append("seat 2, holding a Bolt, was not asked while the Bolt was on the stack")
     if any(st.get("seat2_window", [])):
         problems.append("the opponent's Bolt was marked as a response window (only your own is one)")
-    return result(problems, "seat 2 was asked with the Bolt on the stack, holding a Bolt of its own", found)
+    return settle(problems, "seat 2 was asked with the Bolt on the stack, holding a Bolt of its own", found)
 
 
 def nothing():
@@ -264,7 +249,7 @@ def nothing():
     # Bob's life says so.
     if None in (st.get("life"), st["life_after"]) or st["life"] - st["life_after"] != 3:
         problems.append(f"the Bolt should have resolved, 3 damage to Bob: {st.get('life')} -> {st['life_after']}")
-    return result(problems, "seat 2, holding only creatures and lands, was passed for while the Bolt resolved", found)
+    return settle(problems, "seat 2, holding only creatures and lands, was passed for while the Bolt resolved", found)
 
 
 def window(spare):
@@ -324,7 +309,7 @@ def window(spare):
         problems.append("seat 2 has nothing to respond with: it should not be asked")
     if st.get("life") is not None and st["after"] != st["life"] - 3:
         problems.append(f"passing should resolve the Bolt: life {st.get('life')} -> {st['after']}")
-    return result(problems, "own Bolt on top, a Bolt to spare: one question, marked as a response window; "
+    return settle(problems, "own Bolt on top, a Bolt to spare: one question, marked as a response window; "
                   "passing resolved it" if spare else
                   "own Bolt on top, nothing to respond with: passed for, no window", found)
 
@@ -365,7 +350,7 @@ def end_step():
         problems.append(f"seat 1 holds only lands: asked {st['seat1_on_their_turn']} time(s) on seat 2's turn")
     if not found["Vipers in play"]:
         problems.append("the Viper cast at the end step did not arrive")
-    return result(problems, "asked at the opponent's end step, and only there; the flash creature arrived", found)
+    return settle(problems, "asked at the opponent's end step, and only there; the flash creature arrived", found)
 
 
 def before_attack():
@@ -410,7 +395,7 @@ def before_attack():
         problems.append(f"asked before combat {st['asked_with_nothing_able']} time(s) when nothing could attack")
     if found["bears_after"] != st["bears_before"] - 1:
         problems.append(f"the Bolt before combat should kill a Bear: {st['bears_before']} -> {found['bears_after']}")
-    return result(problems, "asked before the attack only while a Bear could attack; the Bolt there killed one", found)
+    return settle(problems, "asked before the attack only while a Bear could attack; the Bolt there killed one", found)
 
 
 def upkeep_only():
@@ -457,7 +442,7 @@ def upkeep_only():
         problems.append(f"asked in its upkeep {st['upkeep_asks_without']} time(s) with no Augur in play")
     if not found["augur_in_graveyard"]:
         problems.append("the Augur's upkeep ability should have been used (Augur sacrificed)")
-    return result(problems, "Augur of Skulls' upkeep-only ability was offered in the upkeep and used; "
+    return settle(problems, "Augur of Skulls' upkeep-only ability was offered in the upkeep and used; "
                             "no upkeep stop before there was one", found)
 
 
@@ -502,8 +487,7 @@ def stack_answer(name, seat2, offered, needs=()):
                 return bolt
         return None
 
-    # 20 turns: CI 2026-11-06 twice ran out at 14 before seat 2 had cast
-    # its Ashnod's Altar (one game never drew any of the ten).
+    # 20 turns: room for seat 2 to draw and cast its Ashnod's Altar.
     g.run(policy, until=lambda g: st["cast"] is not None and g.turn > st["cast"], max_turn=20)
     found = {"Bolt cast on turn": st["cast"], "seat 2 asked with the Bolt on the stack": st["asked"],
              "stopped": g.stopped_badly()}
@@ -512,7 +496,7 @@ def stack_answer(name, seat2, offered, needs=()):
     problems = [found["stopped"]] if found["stopped"] else []
     if not any(any(offered in label for label in labels) for labels in st["asked"]):
         problems.append(f"seat 2 should be asked while the Bolt is on the stack, {offered} among its options")
-    return result(problems, f"seat 2 was asked with the Bolt on the stack, {offered} among its options", found)
+    return settle(problems, f"seat 2 was asked with the Bolt on the stack, {offered} among its options", found)
 
 
 def ninjutsu():
@@ -532,10 +516,7 @@ def ninjutsu():
                           if (o.get("label") or "").startswith("Ninja")), None)
             # Attack only when Ninjutsu ({1}{U}) could be paid from the hand:
             # with nothing to cast the rule rightly passes for seat 1 (the
-            # 'nothing' scenario), which is not this check's question. CI
-            # 41860617095 attacked holding only Islands -- the second Ninja
-            # came from the attacker's own combat-damage draw -- and called
-            # the right pass WRONG.
+            # 'nothing' scenario), which is not this check's question.
             if ninja and not (g.zone(1, "hand", name="Ninja of the Deep Hours")
                               and len(g.untapped_lands(1)) >= 2):
                 st["held_back"].append(turn)
@@ -564,7 +545,7 @@ def ninjutsu():
     problems = [found["stopped"]] if found["stopped"] else []
     if not st["offered"]:
         problems.append("after blocks, with a Ninja unblocked and another in hand, Ninjutsu should be offered")
-    return result(problems, "asked after blocks with an unblocked Ninja, Ninjutsu among the options", found)
+    return settle(problems, "asked after blocks with an unblocked Ninja, Ninjutsu among the options", found)
 
 
 SCENARIOS = {"quiet": quiet, "respond": respond, "nothing": nothing,

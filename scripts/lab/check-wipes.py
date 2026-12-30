@@ -30,12 +30,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 # Bob: free creatures at once, then a Bears or a Courser as his Forests come.
 BOB_DECK = [("Forest", 20), ("Memnite", 12), ("Ornithopter", 12), ("Grizzly Bears", 8), ("Centaur Courser", 8)]
@@ -45,17 +43,7 @@ BOB_CASTS = ["Memnite", "Ornithopter", "Centaur Courser", "Grizzly Bears"]
 
 
 def game(name, seat1, seat2, deal):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"wipes-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("wipes", name), deal=deal)
 
 
 class Watch:
@@ -204,7 +192,7 @@ def wrath():
             problems.append(f"seat {seat}: the indestructible Myr should stay: {names_on(g, seat)}")
         if any(c.get("kind") == "creature" and c.get("name") != "Darksteel Myr" for c in g.zone(seat, "battlefield")):
             problems.append(f"seat {seat}: a creature survived Wrath: {names_on(g, seat)}")
-    return result(problems, f"Wrath of God: {n} creatures (tokens among them) left in one round, the Myr stayed",
+    return settle(problems, f"Wrath of God: {n} creatures (tokens among them) left in one round, the Myr stayed",
                   found)
 
 
@@ -228,7 +216,7 @@ def pyroclasm():
         for big in ("Hill Giant", "Centaur Courser"):
             if big not in left:
                 problems.append(f"seat {seat}: {big} (3/3) should live: {left}")
-    return result(problems, f"Pyroclasm: {small} small creatures died together; the 3/3s lived", found)
+    return settle(problems, f"Pyroclasm: {small} small creatures died together; the 3/3s lived", found)
 
 
 def pestilence():
@@ -249,7 +237,7 @@ def pestilence():
     for seat in (1, 2):
         if not any(life and all(x is not None and x <= 18 for x in life) for life in lives[seat]):
             problems.append(f"seat {seat}: both players should have taken 2: {lives[seat][-1]}")
-    return result(problems, "Pestilence twice: the creatures died together, both players took 2", found)
+    return settle(problems, "Pestilence twice: the creatures died together, both players took 2", found)
 
 
 def judgment():
@@ -287,7 +275,7 @@ def judgment():
             problems.append(f"seat {seat}: Bonesplitter should stay, attached to nothing: {split}")
         if any(c.get("kind") == "creature" for c in g.zone(seat, "battlefield")):
             problems.append(f"seat {seat}: a creature survived: {names_on(g, seat)}")
-    return result(problems, "Day of Judgment: creatures and the Aura went together; the Equipment stayed, unattached",
+    return settle(problems, "Day of Judgment: creatures and the Aura went together; the Equipment stayed, unattached",
                   found)
 
 
@@ -305,7 +293,7 @@ def infest():
         return "inconclusive", "never cast Infest with creatures a side", found
     n = sum(1 for s in (1, 2) for c in st["before"][s] if c.get("name") != "Centaur Courser")
     told_both(w, problems, n, why="died", to="graveyard")
-    return result(problems, f"Infest: {n} creatures died together at -2/-2", found)
+    return settle(problems, f"Infest: {n} creatures died together at -2/-2", found)
 
 
 def evacuation():
@@ -329,7 +317,7 @@ def evacuation():
             problems.append(f"seat {seat}: every card creature should go to its owner's hand: {got[seat]}")
         if any(c.get("kind") == "creature" for c in g.zone(seat, "battlefield")):
             problems.append(f"seat {seat}: a creature stayed: {names_on(g, seat)}")
-    return result(problems, f"Evacuation: {n} creatures, tokens too, back to hands in one round", found)
+    return settle(problems, f"Evacuation: {n} creatures, tokens too, back to hands in one round", found)
 
 
 SCENARIOS = {"wrath": wrath, "pyroclasm": pyroclasm, "pestilence": pestilence, "judgment": judgment,

@@ -1,4 +1,4 @@
-"""Who did it, and what they did (owner 2026-11-03).
+"""Who did it, and what they did (the owner's choice).
 
     python -I scripts/lab/check-who-did-it.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -35,12 +35,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, chosen, verdict  # noqa: E402
+from lab import DEFAULT, Game, chosen, scenario_names, trace_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BOB = [("Plains", 30), ("Savannah Lions", 15), ("Raging Goblin", 15)]
 
 # name: (Alice's deck, the card, lands it needs, {seat: the sentence}, seats whose cards must all be backs,
@@ -68,14 +66,6 @@ SCENARIOS = {
 }
 
 
-def trace_of(name):
-    if not TRACES:
-        return ""
-    if TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES, f"who-did-it-{name}.jsonl")
-
-
 def run(name):
     deck, card, lands, expected, backs_for, chooser = SCENARIOS[name]
     # The Lab's deal (lab.py): Alice's lands and the card in her opening
@@ -83,7 +73,7 @@ def run(name):
     land = deck[0][0]
     deal = {1: {"hand": [land] * 4 + [card] * 3, "top": [land] * 4},
             2: {"hand": ["Plains"] * 3 + ["Savannah Lions"] * 2 + ["Raging Goblin"] * 2, "top": ["Plains"] * 3}}
-    g = Game(seat1=deck, seat2=BOB, jar=JAR, res=RES, trace=trace_of(name), deal=deal)
+    g = Game(seat1=deck, seat2=BOB, jar=JAR, res=RES, trace=trace_of("who-did-it", name), deal=deal)
     cast = {"turn": None}
     seen = {1: [], 2: []}
 

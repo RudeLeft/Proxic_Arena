@@ -1,4 +1,4 @@
-"""Blocks the rules forbid are refused, with Forge's reason. Owner 2026-10-21.
+"""Blocks the rules forbid are refused, with Forge's reason (the owner's choice).
 
     python -I scripts/lab/check-blocks.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -10,16 +10,16 @@ with menace.
 
   menace    Boggart Brute (menace) attacks; the defender blocks with one
             Grizzly Bears and says "done". Forge's reason reaches the
-            defender ("... cannot be blocked with 1 creatures ..."), they
-            are asked again, take the Bear back out and are done; the
-            lone block never stands, and the Brute's damage reaches the
-            player. The board after the refusal tells
+            defender ("Boggart Brute has menace: block it with 2 or more
+            creatures."), they are asked again, take the Bear back out and
+            are done; the lone block never stands, and the Brute's damage
+            reaches the player. The board after the refusal tells
             BOTH seats, once, `blockRefused [{attacker: the Brute, blockers:
             [the Bear], why: "menace"}]`, with the lone block still in
             `combat.blocks` (the defender takes it back herself); no other
             board carries it.
 
-  reasons   B7: why a card cannot act, as the player is told when they
+  reasons   why a card cannot act, as the player is told when they
             click it -- a second Mountain after the land drop ("already
             played a land"), a Goblin Piker cast this turn at the attack
             ("came in this turn"), a creature card in hand on the
@@ -32,23 +32,15 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BRUTE = "Boggart Brute"
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"blocks-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("blocks", name), deal=deal)
 
 
 def cast(g, frame, name):
@@ -130,7 +122,6 @@ def menace():
         return st["life_after"] is not None
 
     g.run(policy, until=until, max_turn=24)
-    st["notes"] += list(g.notices.get(2, []))
     found = {k: st[k] for k in ("blocked", "asked_again", "took_back", "notes", "blocks_seen", "life_before", "life_after",
                                 "refusals")}
     found["stopped"] = g.stopped_badly()
@@ -182,17 +173,18 @@ def reasons():
     def note(f):
         why = f.get("unavailable") or {}
         s1 = g.state.get(1) or {}
-        hand = {f"card:{c['id']}" if not str(c.get("id", "")).startswith("card:") else c["id"]: c.get("name")
-                for c in s1.get("hand", [])}
+        hand = {c["id"]: c.get("name") for c in s1.get("hand", [])}
         active = s1.get("activeSeat")
         for obj, text in why.items():
             name = hand.get(obj)
             # In a main phase with nothing on the stack: anywhere else "main
-            # phase only" is the right reason (a CI run caught it in upkeep).
+            # phase only" is the right reason (an upkeep, for one).
             main = s1.get("phase") in ("MAIN1", "MAIN2") and not s1.get("stack")
-            if f.get("kind") == "chooseSpellAbilityToPlay" and name == "Mountain" and active == 1 and main                     and seen["land"] is None:
+            if f.get("kind") == "chooseSpellAbilityToPlay" and name == "Mountain" and active == 1 and main \
+                    and seen["land"] is None:
                 seen["land"] = text
-            if f.get("kind") == "chooseSpellAbilityToPlay" and name == "Goblin Piker" and active == 2                     and seen["timing"] is None:
+            if f.get("kind") == "chooseSpellAbilityToPlay" and name == "Goblin Piker" and active == 2 \
+                    and seen["timing"] is None:
                 seen["timing"] = text
             if f.get("kind") == "declareAttackers" and seen["sick"] is None:
                 seen["sick"] = text

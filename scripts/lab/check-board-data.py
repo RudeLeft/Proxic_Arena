@@ -1,5 +1,4 @@
-"""What the board is told, decided by Forge B1-B4, B6,
-B11-B13 (Mechanics Lab, Layer B).
+"""What the board is told, decided by Forge (Mechanics Lab, Layer B).
 
     python -I scripts/lab/check-board-data.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -21,11 +20,11 @@ read from the snapshots both seats were sent, never inferred.
   facedown   a morph cast face down: on the stack the opponent is shown
              "Face-down", never its name -- in the entry's name or its
              description -- while its controller is shown the card.
-  afford     B8: Shivan Dragon is offered `payable: false` below six
+  afford     Shivan Dragon is offered `payable: false` below six
              Mountains, Fling without two Mountains AND a creature to
              sacrifice -- exactly, on every offer.
-  options    B5 over every question above: each option's `objectId` is
-             the card, stack entry or player (by seat) it is about; B1's
+  options    over every question above: each option's `objectId` is
+             the card, stack entry or player (by seat) it is about; and
              prioritySeat again, summed. It reads the games the scenarios
              before it played, so named alone it is inconclusive (fewer
              than 100 options).
@@ -38,35 +37,23 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 BEARS_DEAL = {"hand": ["Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]}
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"board-{name}.jsonl")
     # The Lab's deal (protocol/README.md): each scenario names the hands and
     # draws its moment needs, so the shuffle cannot leave it inconclusive.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("board", name), deal=deal)
 
 
 def cast(g, frame, name, contains=None):
     return g.option(frame, name=name, zone="hand", contains=contains, land=False)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 WATCHES = []
@@ -100,7 +87,7 @@ class Watch:
         return next((s for s in self.snaps[2] if s.get("stateRevision") == rev), None)
 
     def asked(self, frame):
-        # B5, on every question: each option names what it is about --
+        # On every question: each option names what it is about --
         # the card, stack entry or player in its id, a player by SEAT.
         for o in frame.get("options", []):
             want = None
@@ -118,7 +105,7 @@ class Watch:
             self.objects_checked += 1
             if not ok:
                 self.objects_wrong.append((frame.get("kind"), o["actionId"], o.get("label"), got))
-        # B1: a priority question goes to the seat the snapshot says holds
+        # A priority question goes to the seat the snapshot says holds
         # priority (other questions -- targets, blocks -- need not).
         if frame.get("kind") != "chooseSpellAbilityToPlay":
             return
@@ -127,10 +114,6 @@ class Watch:
         self.priority_checked += 1
         if s.get("prioritySeat") != frame.get("actedForSeat"):
             self.priority_wrong.append((s.get("turn"), s.get("phase"), s.get("prioritySeat"), seat))
-
-
-def card_named(snap, name):
-    return [c for c in snap.get("battlefield", []) if c.get("name") == name]
 
 
 # --- combat ---------------------------------------------------------------------
@@ -213,9 +196,8 @@ def combat():
              "waves": [(seat, d, phase) for seat, d, phase in st["waves"]][:6],
              "priority_checked": w.priority_checked, "priority_wrong": w.priority_wrong[:5],
              "stopped": g.stopped_badly()}
-    # Which card is which, for a failure report (CI 2026-10-21: one run
-    # showed a single merged wave, and ids alone could not say whether the
-    # Knight had attacked at all).
+    # Which card is which, for a failure report: ids alone
+    # cannot say whether the Knight attacked at all.
     found["names"] = {c["id"]: c.get("name") for seat in (1, 2)
                       for zone in ("battlefield", "graveyard", "exile")
                       for c in (g.state.get(seat) or {}).get(zone, []) or [] if c.get("id")}
@@ -246,7 +228,7 @@ def combat():
     # Two waves, seen by seat 1: first strike -- EVERY attacking White
     # Knight (the blocked one into the Bear, any other into player 2) --
     # then regular: the Lions into player 2. More than one Knight can
-    # attack (CI 2026-10-21 saw two, and Forge rightly dealt both first).
+    # attack, and Forge rightly deals both first.
     mine = [d for seat, d, _ in st["waves"] if seat == 1]
     knight = block[0]["attacker"]
     bear_blocker = block[0]["blocker"]
@@ -268,7 +250,7 @@ def combat():
     theirs = [d for seat, d, _ in st["waves"] if seat == 2]
     if [d["key"] for d in theirs] != [d["key"] for d in mine]:
         problems.append(f"both seats are sent the same waves: {[d['key'] for d in mine]} vs {[d['key'] for d in theirs]}")
-    return result(problems, f"combat and the block from Forge's own record; first strike then regular damage "
+    return settle(problems, f"combat and the block from Forge's own record; first strike then regular damage "
                             f"as two waves; prioritySeat right on {w.priority_checked} questions", found)
 
 
@@ -359,7 +341,7 @@ def stack():
         problems.append(f"both seats should be shown the same stack: {st['both']['seat2']}")
     if st["pool"]["seat1"] != {"R": 1} or st["pool"]["seat2"] != {"R": 1}:
         problems.append(f"one floating red mana, shown to both players: {st['pool']}")
-    return result(problems, "the Bolt targets player 2, the Counterspell targets the Bolt on the stack; names, "
+    return settle(problems, "the Bolt targets player 2, the Counterspell targets the Bolt on the stack; names, "
                             "controllers and kinds from Forge; floating {R} shown to both", found)
 
 
@@ -412,7 +394,7 @@ def tokens():
              "stopped": g.stopped_badly()}
     if len(soldiers) < 4:
         return "inconclusive", "never made four Soldier tokens", found
-    # Out of turns first (CI 40428482876: four Plains in 21 cards): the
+    # Out of turns first: the
     # turn limit stops on seat 1's snapshot, before seat 2's of that round.
     if not st.get("reached") and not found["stopped"]:
         return "inconclusive", "the turn limit came before a fifth Plains", found
@@ -451,7 +433,7 @@ def tokens():
         problems.append("seat 2 was sent the last round seat 1 was")
     if differ:
         problems.append(f"seat 2 is shown the same enteredAt: {differ[:3]}")
-    return result(problems, f"{len(soldiers)} Soldier tokens flagged token, no Plains; enteredAt follows the order "
+    return settle(problems, f"{len(soldiers)} Soldier tokens flagged token, no Plains; enteredAt follows the order "
                             f"{len(first_seen)} permanents arrived in, the same for both seats on all {rounds} "
                             f"rounds", found)
 
@@ -503,11 +485,11 @@ def facedown():
         problems.append(f"its controller is shown the card: {mine}")
     if theirs.get("id") != mine.get("id") or theirs.get("controller") != 1:
         problems.append("the same stack entry, controller 1, for both")
-    return result(problems, "on the stack, seat 2 sees \"Face-down\" (name and description); seat 1 sees Willbender",
+    return settle(problems, "on the stack, seat 2 sees \"Face-down\" (name and description); seat 1 sees Willbender",
                   found)
 
 
-# --- what can be paid (B8) -----------------------------------------------------------
+# --- what can be paid ----------------------------------------------------------------
 
 
 def afford():
@@ -539,7 +521,7 @@ def afford():
                 # The spell in hand, by card id: once a Dragon is on the
                 # battlefield its firebreathing ("Shivan Dragon -- {R}: ...")
                 # is offered too, payable with one Mountain, and a label
-                # match judged it by the spell's six (CI).
+                # match would judge it by the spell's six.
                 hand = {c.get("id"): c.get("name") for c in g.mine(1, "hand")}
                 for o in f["options"]:
                     label = o.get("label") or ""
@@ -551,8 +533,8 @@ def afford():
                         if shown != can:
                             st["wrong"].append((s.get("turn"), name, mountains, len(creatures), shown))
             # No seventh Mountain before the Dragon: casting it must tap
-            # out, or Fling (needing two) was never seen unaffordable with
-            # a creature to sacrifice -- inconclusive in CI, 2026-10-21.
+            # out, or Fling (needing two) is never seen unaffordable with
+            # a creature to sacrifice.
             land = g.play_land(f) if st["cast"] or len(g.mine(1, name="Mountain")) < 6 else None
             if land:
                 return land
@@ -579,12 +561,12 @@ def afford():
         problems.append(f"payable should be exactly what the costs allow: {st['wrong'][:4]}")
     if not all(c[name][0] >= 1 and c[name][1] >= 1 for name in c):
         return settle(problems, "", found, "never saw each card both affordable and not")
-    return result(problems, f"Shivan Dragon dimmed below six Mountains, Fling dimmed without a creature to "
+    return settle(problems, f"Shivan Dragon dimmed below six Mountains, Fling dimmed without a creature to "
                             f"sacrifice or two Mountains -- exactly, on {sum(sum(v) for v in c.values())} offers", found)
 
 
 def options_everywhere():
-    """B5 and B1 over every question every scenario above was asked."""
+    """objectId and prioritySeat over every question every scenario above was asked."""
     checked = sum(w.objects_checked for w in WATCHES)
     wrong = [x for w in WATCHES for x in w.objects_wrong]
     prio = [x for w in WATCHES for x in w.priority_wrong]
@@ -596,7 +578,7 @@ def options_everywhere():
         problems.append(f"prioritySeat is the seat asked: {prio[:4]}")
     if checked < 100:
         return settle(problems, "", found, f"too few options checked: {checked}")
-    return result(problems, f"objectId right on {checked} options in every scenario", found)
+    return settle(problems, f"objectId right on {checked} options in every scenario", found)
 
 
 SCENARIOS = {"combat": combat, "stack": stack, "tokens": tokens, "facedown": facedown,

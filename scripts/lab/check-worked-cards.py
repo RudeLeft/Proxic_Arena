@@ -23,7 +23,6 @@ them. --defects plays them and says which are still wrong: when one passes, take
 
 Exit 0 all right, 1 something is wrong. (--defects: 0 when every one still fails, 1 when one passes or crashes.)
 """
-import json
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

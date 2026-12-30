@@ -18,8 +18,9 @@ opponent's to enchant and to steal:
   Rabbit Battery   reconfigured onto a creature: it stops being a
                    creature and becomes Equipment attached to one
 
-Read from BOTH seats' snapshots, because each seat's board is its own
-view: every attachedTo must name a card on that seat's battlefield.
+Where each one sits is read from seat 2's view, the opponent's. In BOTH
+seats' snapshots, because each seat's board is its own view, every
+attachedTo must name a card on that seat's battlefield.
 Mutate has its own game (Gemrazer, scripts/lab/check-shapes.py's "mutate") and is
 not repeated here.
 
@@ -28,20 +29,19 @@ never got as far as its attachment.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
 SEAT1 = [("Island", 14), ("Plains", 10), ("Mountain", 14), ("Raging Goblin", 6),
          ("Rabbit Battery", 6), ("Bonesplitter", 6), ("Pacifism", 6), ("Control Magic", 6)]
 SEAT2 = [("Forest", 30), ("Grizzly Bears", 30)]
-MAX_TURN = 60  # draw-dependent: 40 left about one run in three short of the battery
+MAX_TURN = 60
 
 # The deal (test-only labDeal, protocol/README.md "the Lab's deal"): the
 # opening hand and the draws after it, so the scenario reaches its moment on
@@ -63,11 +63,6 @@ def send(obj):
         trace.write(json.dumps({"dir": "out", "frame": obj}) + "\n")
     proc.stdin.write(json.dumps(obj) + "\n")
     proc.stdin.flush()
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}
@@ -279,5 +274,5 @@ bat = found["battery"]
 if bat and (bat["kind"] == "creature" or "Equipment" not in str(bat["types"])):
     problems.append(f"a reconfigured Rabbit Battery is still shown as a creature: {bat}")
 verdict(found, problems, "equipment moved, Auras sit across the table and on a stolen creature, and a reconfigured "
-      "creature became Equipment -- each from Forge's own state, in both seats' views",
+      "creature became Equipment -- in the opponent's view; no attachment names a missing card in either",
         "never got as far as " + ", ".join(missing) if missing else None)

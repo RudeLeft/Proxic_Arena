@@ -22,46 +22,20 @@ the snapshots both seats were sent -- a player's `states` -- never inferred:
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BOB = {2: {"hand": ["Forest", "Forest", "Grizzly Bears", "Grizzly Bears", "Forest", "Forest", "Forest"]}}
 
 
 def game(name, seat1, deal):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"player-sigils-{name}.jsonl")
-    return Game(seat1, BEARS, jar=JAR, res=RES, trace=trace, deal={**BOB, **deal})
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = json.loads(json.dumps(s))
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
+    return Game(seat1, BEARS, jar=JAR, res=RES, trace=trace_of("player-sigils", name), deal={**BOB, **deal})
 
 
 def states(board, seat):
@@ -71,10 +45,6 @@ def states(board, seat):
 
 def has(board, seat, kind):
     return [s for s in states(board, seat) if s.get("kind") == kind]
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def caster(name, lands_needed):
@@ -126,7 +96,7 @@ def leyline():
             problems.append(f"seat {seat} was sent {hp}")
         if any(states(b, 2) for b in w.boards(seat)):
             problems.append(f"seat {seat} saw a state on Bob, who has none")
-    return result(problems, "Leyline's hexproof, its card and 'while', both seats", found)
+    return settle(problems, "Leyline's hexproof, its card and 'while', both seats", found)
 
 
 # --- grace -----------------------------------------------------------------------------------
@@ -172,7 +142,7 @@ def lasts_then_goes(short, name, deck, deal, kinds, lands, ok):
         stale = [b.get("turn") for b in later if any(has(b, 1, k) for k in kinds)]
         if stale:
             problems.append(f"seat {seat} still showed it at turn {stale[0]}")
-    return result(problems, ok, found)
+    return settle(problems, ok, found)
 
 
 def grace():

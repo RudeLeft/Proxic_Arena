@@ -1,8 +1,7 @@
-"""A batch's group recipes, each a Mechanics Lab game
-(local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, the owner's git-ignored notes).
+"""A batch's group recipes, each a Mechanics Lab game.
 
     python -I scripts/lab/check-groups.py <batch> <worker.jar> <res> [trace.jsonl]
-    python -I scripts/lab/check-groups-<batch>.py <worker.jar> <res> [trace.jsonl]     (CI's Lab list: groups-1..5)
+    python -I scripts/lab/check-groups-<batch>.py <worker.jar> <res> [trace.jsonl]     (CI's Lab list: groups-1..5, 5b)
     python -I scripts/lab/check-groups.py --record <batch> <results.json>             machine PASS into the evidence
     python -I scripts/lab/check-groups.py --self-test
 

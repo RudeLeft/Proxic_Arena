@@ -53,59 +53,16 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import (  # noqa: E402
+    DEFAULT, Game, Watch, card_of, named, play_scenarios, scenario_names, settle, stack_of, trace_of,
+)
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"marks-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-    def listed(self, seat, key):
-        return [e for s in self.boards(seat) for e in (s.get(key) or [])]
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("marks", name), deal=deal)
 
 
 def ability(g, f, name):
@@ -118,10 +75,6 @@ def ability(g, f, name):
         if card_of(o.get("actionId")) in ids and "Add {" not in (o.get("label") or ""):
             return o["actionId"]
     return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def target(f, card_id):
@@ -218,7 +171,7 @@ def heroic():
                 and ("hexproof" in lower(c.get("gained")) or c.get("indestructible"))]
         if left:
             problems.append(f"seat {seat}: after the turn nothing is still hexproof or indestructible: {left}")
-    return result(problems, "Heroic Intervention: hexproof gained and indestructible on all three at once, "
+    return settle(problems, "Heroic Intervention: hexproof gained and indestructible on all three at once, "
                             "both seats; gone after the turn", found)
 
 
@@ -290,7 +243,7 @@ def mom():
             problems.append(f"seat {seat}: the Bears have protection from red, gained")
         elif "Protection from red" not in (bears[-1].get("keywords") or []):
             problems.append(f"seat {seat}: a gained keyword is one it has")
-    return result(problems, "Mother of Runes: protection from red gained on the Bears, both seats; Bob's Bolt "
+    return settle(problems, "Mother of Runes: protection from red gained on the Bears, both seats; Bob's Bolt "
                             "fizzles", found)
 
 
@@ -352,7 +305,7 @@ def pumped(name, spell, deck_land, test, attack, what):
             continue
         if any(test(c) for c in cards_named(boards[-1], "Grizzly Bears")):
             problems.append(f"seat {seat}: after the turn the Bears are no longer {what}")
-    return result(problems, f"{spell}: the Bears {what}, both seats; gone after the turn", found)
+    return settle(problems, f"{spell}: the Bears {what}, both seats; gone after the turn", found)
 
 
 # --- lost abilities: turn to frog, humility -------------------------------------------------------
@@ -412,7 +365,7 @@ def frog():
         end = cards_named(boards[-1], "Kor Firewalker")
         if not end or end[0].get("lostAbilities") or "Protection from red" not in (end[0].get("keywords") or []):
             problems.append(f"seat {seat}: after the turn it has its protection again: {end}")
-    return result(problems, "Turn to Frog: Kor Firewalker lostAbilities, its protection gone; back after the turn,"
+    return settle(problems, "Turn to Frog: Kor Firewalker lostAbilities, its protection gone; back after the turn,"
                             " both seats", found)
 
 
@@ -462,7 +415,7 @@ def humility():
         found[f"set{seat}"] = pt_set
         if pt_set != {"power": 1, "toughness": 1, "from": "Humility"}:
             problems.append(f"seat {seat}: pt.set is 1/1 from Humility: {pt_set}")
-    return result(problems, "Humility: Kor Firewalker lostAbilities, no protection, pt.set 1/1 from Humility, "
+    return settle(problems, "Humility: Kor Firewalker lostAbilities, no protection, pt.set 1/1 from Humility, "
                             "both seats", found)
 
 
@@ -547,7 +500,7 @@ def returns(name, holder, holder_cost_lands, killer, bob_lands):
             problems.append(f"seat {seat}: the same Bears came back to the table: {back}")
         if any(c.get("holds") for c in boards[-1].get("battlefield") or []):
             problems.append(f"seat {seat}: nothing holds anything afterwards")
-    return result(problems, f"{holder} holds Bob's Bears (both seats); {killer}: they come back", found)
+    return settle(problems, f"{holder} holds Bob's Bears (both seats); {killer}: they come back", found)
 
 
 def mox():
@@ -611,7 +564,7 @@ def mox():
             continue
         if not any(c.get("id") == held[0] for c in boards[-1].get("exile") or []):
             problems.append(f"seat {seat}: the imprinted card stays in exile")
-    return result(problems, "Chrome Mox holds the imprinted card (both seats); Shatter: it stays in exile", found)
+    return settle(problems, "Chrome Mox holds the imprinted card (both seats); Shatter: it stays in exile", found)
 
 
 def hideaway():
@@ -653,7 +606,7 @@ def hideaway():
             problems.append("seat 2: Bob is not told what the hidden card is")
         if seat == 1 and not exiled[0].get("known"):
             problems.append("seat 1: Alice may look at the card she hid")
-    return result(problems, "Mosswort Bridge holds the hidden card (both seats): face down and unnamed for Bob",
+    return settle(problems, "Mosswort Bridge holds the hidden card (both seats): face down and unnamed for Bob",
                   found)
 
 
@@ -744,7 +697,7 @@ def given():
             problems.append(f"seat {seat}: the Goblin names Goblin King: mountainwalk, +1/+1: {lord}")
         if any(e.get("id") == ids["Goblin King"] for e in king.get("givenBy") or []):
             problems.append(f"seat {seat}: Goblin King names no source on itself")
-    return result(problems, "givenBy: the Bears name Rancor (attached, trample, +2/+0) and Bonesplitter (attached, "
+    return settle(problems, "givenBy: the Bears name Rancor (attached, trample, +2/+0) and Bonesplitter (attached, "
                             "+2/+0), the Goblin names Goblin King (mountainwalk, +1/+1), both seats", found)
 
 
@@ -818,7 +771,7 @@ def closeup():
         after = cards_named(boards[-1], "Grizzly Bears")
         if not after or "pt" in after[0]:
             problems.append(f"seat {seat}: after the turn the Bears have no pt parts: {after[:1]}")
-    return result(problems, "Giant Growth: pt.pumps +3/+3 from Giant Growth until end of turn, Bonesplitter in "
+    return settle(problems, "Giant Growth: pt.pumps +3/+3 from Giant Growth until end of turn, Bonesplitter in "
                             "givenBy, 7/5; gone after the turn; both seats", found)
 
 

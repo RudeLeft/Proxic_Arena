@@ -31,8 +31,7 @@ after five orderings were each followed by a single draw.
 
 It plays through the Lab harness (lab.Game) and writes its trace to the
 path given, as the Mechanics Lab job passes one, so the whole-game checks
-over the Lab's traces read this game too (2026-12-06; until then it drove
-the worker itself and wrote none).
+over the Lab's traces read this game too.
 
 Exit 0 when every draw was the card put on top, 1 when one was not, 2
 when no ordering was followed by a single draw.

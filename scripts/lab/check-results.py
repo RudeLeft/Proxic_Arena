@@ -23,25 +23,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"results-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("results", name), deal=deal)
 
 
 def cast(g, frame, name):
@@ -59,10 +51,6 @@ def life(g, seat, viewer=1):
 def ended(g):
     e = g.ended or {}
     return {k: e.get(k) for k in ("outcome", "winningSeat", "turn", "reason")} if e else None
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 # --- the scenarios ----------------------------------------------------------
@@ -107,7 +95,7 @@ def felidar():
         problems.append(f"the win should come in the upkeep, the board says {found['phase']!r}")
     if (found["life"][1] or 0) <= 0:
         problems.append(f"the opponent should still be alive: {found['life']}")
-    return result(problems, f"won in the upkeep on {found['life'][0]} life, the opponent on "
+    return settle(problems, f"won in the upkeep on {found['life'][0]} life, the opponent on "
                             f"{found['life'][1]}, and Forge's reason names Felidar Sovereign", found)
 
 
@@ -172,7 +160,7 @@ def platinum():
                         f"on turn {st['low_turn']} with the Angel out")
     if e.get("outcome") != "WINNER" or e.get("winningSeat") != 2:
         problems.append(f"with the Angel destroyed, seat 2 should have won: {e}")
-    return result(problems, f"on {st['low_life']} life with Platinum Angel out from turn {st['low_turn']}, "
+    return settle(problems, f"on {st['low_life']} life with Platinum Angel out from turn {st['low_turn']}, "
                             f"seat 1 played on; once Doom Blade destroyed it, Forge ended the game "
                             f"on turn {e.get('turn')}", found)
 
@@ -180,10 +168,8 @@ def platinum():
 def grace():
     # Bob is the burn: he Bolts Alice to 3 or less, one at a time, and
     # Bolts her again once her Angel's Grace has resolved. Alice only
-    # needs a Plains and a Grace, so the scenario no longer waits on a
-    # lucky draw: when Alice burned herself (and needed a Mountain, six
-    # Bolts and then Grace together) it ran past turn 40 in about one CI
-    # run in three.
+    # needs a Plains and a Grace: burning herself would take a Mountain,
+    # six Bolts and then Grace together, past turn 40 about one game in three.
     g = game("grace", [("Plains", 20), ("Angel's Grace", 40)],
              [("Mountain", 30), ("Lightning Bolt", 30)],
              deal={1: {"hand": ["Plains"] * 3 + ["Angel's Grace"] * 4, "top": ["Plains", "Angel's Grace"] * 3},
@@ -281,7 +267,7 @@ def grace():
         problems.append(f"lethal damage under Angel's Grace should leave 1 life: {st['lethal']} -> {st['after']}")
     if g.ended:
         problems.append(f"the game ended: {found['ended']}")
-    return result(problems, f"split second held (nothing castable while it was on the stack); "
+    return settle(problems, f"split second held (nothing castable while it was on the stack); "
                             f"a Bolt at {st['lethal']} life left its caster on 1, still playing two turns on",
                   found)
 

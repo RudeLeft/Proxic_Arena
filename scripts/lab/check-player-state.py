@@ -29,19 +29,18 @@ never produced them all.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
 # Ten Aether Hubs, not four: energy is seen only once a Hub is drawn, and
-# with four about one game in ten ended (the Elf's poison) before one was
-# -- inconclusive in CI, 2026-10-21. Seven of each basic still cast all three.
+# with four about one game in ten ended (the Elf's poison) before one was.
+# Seven of each basic still cast all three.
 DECK = [("Forest", 7), ("Plains", 8), ("Mountain", 7), ("Aether Hub", 10),
         ("Glistener Elf", 8), ("Palace Jailer", 8), ("Reckless Stormseeker", 8)]
 CASTS = ["Glistener Elf", "Palace Jailer", "Reckless Stormseeker"]
@@ -66,11 +65,6 @@ def send(obj):
         trace.write(json.dumps({"dir": "out", "frame": obj}) + "\n")
     proc.stdin.write(json.dumps(obj) + "\n")
     proc.stdin.flush()
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}
@@ -181,8 +175,8 @@ for line in Frames(proc):
     elif dkind in ("declareAttackers", "declareBlockers"):
         pick = None
     # chooseManaAbility too: Aether Hub asks which of its two abilities,
-    # and "no" cancels the spell -- which this script then cast again, for
-    # ever (1.1 million questions in one CI run).
+    # and "no" cancels the spell -- which this script would cast again, for
+    # ever.
     elif dkind in ("applyManaToCost", "mulliganKeepHand", "chooseStartingPlayer", "confirmPayment",
                    "chooseCardsToDiscardToMaximumHandSize", "chooseManaAbility"):
         pick = options[0] if options else None

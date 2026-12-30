@@ -1,9 +1,8 @@
 """A face-down creature, really played.
 
-"Controller/opponent receive the correct asymmetric
-view. Unauthorized opponent does not receive true identity or
-front-face art." Checked by playing a
-real morph, not only by breaking the hidden-card checks on purpose.
+Its controller sees which card it is; the opponent gets neither its name
+nor its art. Checked by playing a real morph, not only by breaking the
+hidden-card checks on purpose.
 
     python -I scripts/lab/check-face-down.py <worker.jar> <res-root> [trace.jsonl]
 
@@ -42,7 +41,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -72,11 +71,6 @@ def send(obj):
         trace.write(json.dumps({"dir": "out", "frame": obj}) + "\n")
     proc.stdin.write(json.dumps(obj) + "\n")
     proc.stdin.flush()
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}

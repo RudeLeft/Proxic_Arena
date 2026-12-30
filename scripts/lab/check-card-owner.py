@@ -23,13 +23,12 @@ ever stolen.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 DECK = [("Mountain", 24), ("Raging Goblin", 16), ("Act of Treason", 20)]
 GOBLIN, TREASON = "Raging Goblin", "Act of Treason"
@@ -126,11 +125,6 @@ def respond(frame, action_id):
           "messageId": str(uuid.uuid4()), "decisionId": frame["decisionId"],
           "seat": frame["authorisedSeat"], "stateVersion": frame["stateVersion"],
           "actionId": action_id})
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}

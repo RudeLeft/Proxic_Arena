@@ -39,8 +39,8 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  different names): a Clue, then the other Clue refused with
                  the reason, a Blood and a Food pay; the second Clue stays
   same-name      Sphinx of the Chimes (discard two nonland cards with the
-                 same name): an Opt, then Duress refused with the reason, the
-                 other Opt pays; four cards drawn
+                 same name): Duress, with no namesake in hand, is not offered;
+                 the two Opts pay; four cards drawn
   cumulative     Jotun Grunt's cumulative upkeep (two cards from a single
                  graveyard on the bottom of their owner's library): paid from
                  the other player's graveyard -- two cards fewer there, the
@@ -55,7 +55,7 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  choice): Propaganda, Mogg Flunkies (can't attack alone)
                  and Grizzly Bears attack; the Flunkies' tax paid, the Bears'
                  declined, so the attack is illegal and starts over -- the
-                 {2} paid for the Flunkies is given back: both Mountains
+                 {2} paid for the Flunkies is given back: all four Mountains
                  untapped when the declaration is asked again, no mana left
                  floating, and still untapped when nobody attacks. Without
                  the patch the two Mountains stay tapped (WRONG).
@@ -69,29 +69,28 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  Without the patch it stays tapped (WRONG).
 
 Only the paying player is asked; the cross-game checks read these traces
-in CI. A scenario whose game never reached its moment is played once more, on a
-fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+in CI.
+
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 P, I, S, M, F = "Plains", "Island", "Swamp", "Mountain", "Forest"
 BEARS = "Grizzly Bears"
 
 
 def deal(hand=(), top=(), battlefield=(), cant=()):
-    # An Opt leads the dealt top: seat 1 on the draw draws it, on the play
-    # mills it (Glimpse mills ten) -- either way the cards a scenario needs
-    # reach the graveyard. Every deck that deals a top holds Opts.
+    # An Opt leads the dealt top: seat 1 always plays first, so it is milled
+    # with the cards a scenario needs in the graveyard (Glimpse mills ten).
+    # Every deck that deals a top holds Opts.
     top = ["Opt"] + list(top) if top else []
     out = {"hand": list(hand), "top": top, "battlefield": list(battlefield)}
     if cant:
@@ -100,35 +99,7 @@ def deal(hand=(), top=(), battlefield=(), cant=()):
 
 
 def game(name, seat1, seat2, deal1, deal2):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"cost-forms-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal={1: deal1, 2: deal2})
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    if found.get("failed"):
-        problems = problems + [f"the match failed: {found['failed']}"]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def failed(g):
-    """The game ended as a failure (a refused cost stops the match), or None."""
-    end = g.ended or {}
-    if end.get("result") in ("FAILED", "FAILED_RUNTIME") or end.get("failure") or end.get("error"):
-        return end
-    if g.error:
-        return g.error
-    return None
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("cost-forms", name), deal={1: deal1, 2: deal2})
 
 
 def names(g, seat, zone, owner=None):
@@ -147,17 +118,8 @@ def life(g, seat):
     return (g.player(seat, seat) or {}).get("life")
 
 
-def option_named(f, text):
-    return next((o["actionId"] for o in f.get("options", []) if text in (o.get("label") or "")), None)
-
-
-def offered_names(g, f):
-    out = []
-    for o in f.get("options", []):
-        cid = card_of(o.get("actionId"))
-        if cid:
-            out.append(o.get("label"))
-    return out
+def offered_names(f):
+    return [o.get("label") for o in f.get("options", []) if card_of(o.get("actionId"))]
 
 
 def me(f):
@@ -203,8 +165,7 @@ def top_library():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"asked": st["asked"], "before": st["before"], "after": st["after"], "stopped": g.stopped_badly(),
-             "failed": failed(g)}
+    found = {"asked": st["asked"], "before": st["before"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["asked"]:
         return "inconclusive", "Arc-Slogger's cost was never asked", found
     problems = []
@@ -220,8 +181,8 @@ def top_library():
             problems.append(f"ten cards should leave the library for exile: before {b}, after {a}")
         if a["bears_grave"] != 1:
             problems.append(f"2 damage should kill the Bears: {a}")
-    return outcome(problems, "Arc-Slogger: asked 'Exile the top 10 cards of your library?', ten cards exiled, "
-                             "the Bears dealt 2 and died, the game went on", found)
+    return settle(problems, "Arc-Slogger: asked 'Exile the top 10 cards of your library?', ten cards exiled, "
+                            "the Bears dealt 2 and died, the game went on", found)
 
 
 GLIMPSE = "Glimpse the Unthinkable"
@@ -244,7 +205,7 @@ def same_grave():
             if any(i.startswith("player:") for i in ids):
                 st["whose"].append((f.get("prompt"), [o.get("label") for o in f["options"]]))
                 return next(o["actionId"] for o in f["options"] if o.get("label") == "Alice")
-            st["picks"].append((f.get("prompt"), offered_names(g, f)))
+            st["picks"].append((f.get("prompt"), offered_names(f)))
             return next((o["actionId"] for o in f["options"] if card_of(o["actionId"])), None)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
             if not stack_empty(g):
@@ -268,8 +229,7 @@ def same_grave():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"whose": st["whose"], "picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(),
-             "failed": failed(g)}
+    found = {"whose": st["whose"], "picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["whose"]:
         return "inconclusive", "Night Soil's cost was never asked", found
     problems = []
@@ -280,8 +240,8 @@ def same_grave():
         problems.append("no Saproling was made")
     elif a["grave_bears"] != 0 or a["exile"].count(BEARS) != 2 or a["saprolings"] != 1:
         problems.append(f"both creature cards should be exiled and one Saproling made: {a}")
-    return outcome(problems, "Night Soil: whose graveyard, then two creature cards from it, exiled; a Saproling",
-                   found)
+    return settle(problems, "Night Soil: whose graveyard, then two creature cards from it, exiled; a Saproling",
+                  found)
 
 
 def top_grave():
@@ -326,10 +286,12 @@ def top_grave():
 
     g.run(policy, until=until, max_turn=6)
     found = {"cast": st["cast"], "asked": st["asked"], "life_before": st["life"], "after": st["after"],
-             "stopped": g.stopped_badly(), "failed": failed(g)}
+             "stopped": g.stopped_badly()}
     if not st["cast"]:
         return "inconclusive", "Spinning Darkness's alternative cost was never offered", found
     problems = []
+    if st["asked"]:
+        problems.append(f"the top three cards are no choice, so nothing is asked: {st['asked']}")
     a = st["after"]
     if not a:
         problems.append("the Bears never died")
@@ -341,9 +303,9 @@ def top_grave():
                             f"the two bottom Duress kept: {a}")
         if a["life"] != st["life"] + 3:
             problems.append(f"3 life should be gained: {st['life']} -> {a['life']}")
-    return outcome(problems, "Spinning Darkness: the top three black cards of the graveyard exiled (nothing asked: "
-                             "Glimpse and the two Duress milled last), the two bottom Duress kept; 3 damage, 3 life",
-                   found)
+    return settle(problems, "Spinning Darkness: the top three black cards of the graveyard exiled (nothing asked: "
+                            "Glimpse and the two Duress milled last), the two bottom Duress kept; 3 damage, 3 life",
+                  found)
 
 
 def total_eq():
@@ -366,7 +328,7 @@ def total_eq():
             st["x"].append((k, f.get("prompt"), [o.get("label") for o in f["options"]]))
             return next((o["actionId"] for o in f["options"] if (o.get("label") or "") == "X = 3"), None) or DEFAULT
         if seat == 1 and k == "CostExile" and st["used"]:
-            offered = offered_names(g, f)
+            offered = offered_names(f)
             st["picks"].append({"prompt": f.get("prompt"), "offered": offered,
                                 "unavailable": f.get("unavailable") or {},
                                 "done": any(o["actionId"] == "cost:done" for o in f["options"])})
@@ -397,9 +359,7 @@ def total_eq():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    g.press_done = True
-    found = {"x": st["x"], "picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(),
-             "failed": failed(g)}
+    found = {"x": st["x"], "picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "Fabrication Foundry's cost was never asked", found
     problems = []
@@ -420,8 +380,8 @@ def total_eq():
     elif sorted(x for x in a["exile"] if x in ("Millstone", "Bonesplitter")) != ["Bonesplitter", "Millstone"] \
             or not a["angel"]:
         problems.append(f"Millstone and Bonesplitter should be exiled, the Angel kept: {a}")
-    return outcome(problems, "Fabrication Foundry X=3: the count kept, Platinum Angel refused with its reason, "
-                             "Millstone + Bonesplitter paid exactly 3; the Ornithopter returned", found)
+    return settle(problems, "Fabrication Foundry X=3: the count kept, Platinum Angel refused with its reason, "
+                            "Millstone + Bonesplitter paid exactly 3; the Ornithopter returned", found)
 
 
 def total_ge():
@@ -439,7 +399,7 @@ def total_ge():
             return me(f) or DEFAULT
         if seat == 1 and k == "CostExile" and st["used"]:
             done = any(o["actionId"] == "cost:done" for o in f["options"])
-            st["picks"].append({"prompt": f.get("prompt"), "done": done, "offered": len(offered_names(g, f))})
+            st["picks"].append({"prompt": f.get("prompt"), "done": done, "offered": len(offered_names(f))})
             if done:
                 return "cost:done"
             return next((o["actionId"] for o in f["options"] if (o.get("label") or "") == angel), None)
@@ -464,7 +424,7 @@ def total_ge():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(), "failed": failed(g)}
+    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "The Capitoline Triad's cost was never asked", found
     problems = []
@@ -478,14 +438,14 @@ def total_ge():
     a = st["after"]
     if not a or a["exile_angels"] != 5 or a["grave_angels"] != 0:
         problems.append(f"the five Angels should be exiled: {a}")
-    return outcome(problems, "The Capitoline Triad: no Done at 28, Done at 35, the five Angels exiled", found)
+    return settle(problems, "The Capitoline Triad: no Done at 28, Done at 35, the five Angels exiled", found)
 
 
 def symbols():
     ob = "Phyrexian Obliterator"
     zemo = "Baron Helmut Zemo"
     # A second Opt ahead: Glimpse is a black spell, so Zemo connives (draws
-    # one) before the mill, as well as seat 1 perhaps drawing for the turn.
+    # one) before the mill.
     milled = ["Opt"] + [ob] * 4 + ["Opt"] * 5
     g = game("symbols", [(I, 10), (S, 10), (zemo, 1), (GLIMPSE, 2), (ob, 6), ("Opt", 21)], [(F, 30), (BEARS, 30)],
              deal(hand=[GLIMPSE], top=milled, battlefield=[zemo, I, S]), deal())
@@ -529,13 +489,13 @@ def symbols():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(), "failed": failed(g)}
+    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "Baron Helmut Zemo's cost was never asked", found
     problems = []
     dones = [p["done"] for p in st["picks"]]
     # 0, 4, 8, 12 -> no Done; at 16 Done (alone, which the Lab presses
-    # itself, or beside a fifth Obliterator when seat 1 drew none).
+    # itself, or beside a fifth Obliterator that Zemo's connive discarded).
     if dones[:4] != [False] * 4 or dones[4:] not in ([], [True]):
         problems.append(f"no Done below 15 black symbols, four picked one at a time: {dones}")
     if "so far" not in (st["picks"][0]["prompt"] or ""):
@@ -543,7 +503,7 @@ def symbols():
     a = st["after"]
     if not a or a["grave"] != 0 or a["exile"] != 4:
         problems.append(f"the four Obliterators should leave the graveyard: {a}")
-    return outcome(problems, "Baron Helmut Zemo: no Done at 12 black symbols, Done at 16, the four exiled", found)
+    return settle(problems, "Baron Helmut Zemo: no Done at 12 black symbols, Done at 16, the four exiled", found)
 
 
 def types():
@@ -587,7 +547,7 @@ def types():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(), "failed": failed(g)}
+    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "Nethergoyf's escape cost was never asked", found
     problems = []
@@ -598,8 +558,8 @@ def types():
     a = st["after"]
     if not a or sorted(x for x in a["exile"] if x in order) != sorted(order):
         problems.append(f"the three chosen cards should be exiled and Nethergoyf on the battlefield: {a}")
-    return outcome(problems, "Nethergoyf's escape: no Done at three types, Done at four; cast from the graveyard",
-                   found)
+    return settle(problems, "Nethergoyf's escape: no Done at three types, Done at four; cast from the graveyard",
+                  found)
 
 
 def shared_type():
@@ -612,7 +572,7 @@ def shared_type():
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if seat == 1 and k == "CostExile" and st["used"]:
-            st["picks"].append({"prompt": f.get("prompt"), "offered": offered_names(g, f),
+            st["picks"].append({"prompt": f.get("prompt"), "offered": offered_names(f),
                                 "unavailable": f.get("unavailable") or {}})
             for name in (BEARS, lions):
                 o = next((o["actionId"] for o in f["options"] if (o.get("label") or "") == name), None)
@@ -636,7 +596,7 @@ def shared_type():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(), "failed": failed(g)}
+    found = {"picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "Eye of Ojer Taq's craft was never asked", found
     problems = []
@@ -648,8 +608,8 @@ def shared_type():
     a = st["after"]
     if not a or BEARS not in a["exile"] or lions not in a["exile"]:
         problems.append(f"Grizzly Bears and Savannah Lions should be exiled and the Eye crafted: {a}")
-    return outcome(problems, "Eye of Ojer Taq's craft: after Grizzly Bears the lands refused with the reason, "
-                             "Savannah Lions paid; the Eye turned over", found)
+    return settle(problems, "Eye of Ojer Taq's craft: after Grizzly Bears the lands refused with the reason, "
+                            "Savannah Lions paid; the Eye turned over", found)
 
 
 def different_names():
@@ -669,7 +629,7 @@ def different_names():
             if o:
                 return o
         if seat == 1 and k == "CostSacrifice" and st["used"]:
-            st["picks"].append({"prompt": f.get("prompt"), "offered": offered_names(g, f),
+            st["picks"].append({"prompt": f.get("prompt"), "offered": offered_names(f),
                                 "unavailable": f.get("unavailable") or {}})
             for name in ("Clue", "Blood", "Food"):
                 o = next((o["actionId"] for o in f["options"] if (o.get("label") or "").startswith(name)), None)
@@ -700,8 +660,7 @@ def different_names():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=12)
-    found = {"made": st["made"], "picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly(),
-             "failed": failed(g)}
+    found = {"made": st["made"], "picks": st["picks"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "Transmutation Font's sacrifice was never asked", found
     problems = []
@@ -714,8 +673,8 @@ def different_names():
     kinds = [t.split(" ")[0] for t in (a or {}).get("tokens", [])]
     if not a or kinds.count("Clue") != 1 or "Blood" in kinds or "Food" in kinds:
         problems.append(f"a Clue, the Blood and the Food sacrificed, one Clue left: {a}")
-    return outcome(problems, "Transmutation Font: the second Clue refused with the reason; a Clue, the Blood and "
-                             "the Food sacrificed", found)
+    return settle(problems, "Transmutation Font: the second Clue refused with the reason; a Clue, the Blood and "
+                            "the Food sacrificed", found)
 
 
 def same_name():
@@ -727,7 +686,7 @@ def same_name():
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if seat == 1 and k == "CostDiscard" and st["used"]:
-            st["picks"].append({"prompt": f.get("prompt"), "offered": offered_names(g, f),
+            st["picks"].append({"prompt": f.get("prompt"), "offered": offered_names(f),
                                 "unavailable": f.get("unavailable") or {}})
             o = next((o["actionId"] for o in f["options"] if (o.get("label") or "") == "Opt"), None)
             return o
@@ -747,19 +706,17 @@ def same_name():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=6)
-    found = {"picks": st["picks"], "hand_before": st["hand"], "after": st["after"], "stopped": g.stopped_badly(),
-             "failed": failed(g)}
+    found = {"picks": st["picks"], "hand_before": st["hand"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["picks"]:
         return "inconclusive", "Sphinx of the Chimes' discard was never asked", found
     problems = []
     first = st["picks"][0]
     if "Duress" in first.get("offered", []):
         problems.append(f"Duress has no namesake in hand and should not be offered: {first}")
-    second = st["picks"][1] if len(st["picks"]) > 1 else {}
     a = st["after"]
     if not a or a["grave_opt"] != 2 or a["hand"] != st["hand"] - 2 + 4:
         problems.append(f"both Opts discarded and four drawn: before {st['hand']}, after {a}")
-    return outcome(problems, "Sphinx of the Chimes: only the Opts offered, both discarded, four cards drawn", found)
+    return settle(problems, "Sphinx of the Chimes: only the Opts offered, both discarded, four cards drawn", found)
 
 
 def cumulative():
@@ -771,9 +728,6 @@ def cumulative():
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
-        if k == "chooseStartingPlayer":
-            # Seat 1 first, whoever won the toss: the Grunt's first upkeep is turn 2, after the mill.
-            return g.option(f, contains="Play first" if seat == 1 else "Draw first")
         if seat == 1 and k == "chooseTargetsFor":
             return me(f) or DEFAULT
         if seat == 2 and g.turn == 2 and k not in ("chooseSpellAbilityToPlay", "declareAttackers", "declareBlockers"):
@@ -799,8 +753,7 @@ def cumulative():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=4)
-    found = {"asked": st["asked"], "grave_before": st["grave"], "after": st["after"], "stopped": g.stopped_badly(),
-             "failed": failed(g)}
+    found = {"asked": st["asked"], "grave_before": st["grave"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["asked"]:
         return "inconclusive", "Jotun Grunt's upkeep was never asked", found
     problems = []
@@ -813,8 +766,8 @@ def cumulative():
     if not a or not a["grunt"] or a["grave"] != st["grave"] - 2:
         problems.append(f"two cards from seat 1's graveyard should pay, the Grunt stays: before {st['grave']}, "
                         f"after {a}")
-    return outcome(problems, "Jotun Grunt's cumulative upkeep: paid with two cards from the other player's "
-                             "graveyard; it stays", found)
+    return settle(problems, "Jotun Grunt's cumulative upkeep: paid with two cards from the other player's "
+                            "graveyard; it stays", found)
 
 
 def cant_pay_yet():
@@ -849,7 +802,7 @@ def cant_pay_yet():
         return st["after"] is not None and g.turn > st["turn"]
 
     g.run(policy, until=until, max_turn=4)
-    found = {"before": st["before"], "after": st["after"], "stopped": g.stopped_badly(), "failed": failed(g),
+    found = {"before": st["before"], "after": st["after"], "stopped": g.stopped_badly(),
              "turn": g.turn}
     if not st["used"]:
         return "inconclusive", "Royal Herbalist's ability was never offered", found
@@ -871,8 +824,8 @@ def cant_pay_yet():
             problems.append(f"the other player is told nothing: {a['seat2']!r}")
     if g.turn <= (st["turn"] or 0):
         problems.append("the game should go on to the next turn")
-    return outcome(problems, "the safety net: Royal Herbalist's ability taken back before any mana, nothing exiled, "
-                             "the report to seat 1 alone, the game went on", found)
+    return settle(problems, "the safety net: Royal Herbalist's ability taken back before any mana, nothing exiled, "
+                            "the report to seat 1 alone, the game went on", found)
 
 
 def rd_001():
@@ -883,7 +836,7 @@ def rd_001():
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
-        # Seat 1's first attack, on turn 1 or (seat 2 played first) turn 2.
+        # Seat 1's first attack, on turn 1.
         if seat == 1 and k == "declareAttackers" and g.turn == st.setdefault("turn", g.turn):
             st["declared"] += 1
             if st["taxes"]:
@@ -920,15 +873,9 @@ def rd_001():
             creature = (f.get("about") or {}).get("creature")
             st["taxes"].append({"creature": creature, "prompt": f.get("prompt"),
                                 "tapped": sum(1 for c in g.mine(1, name=M) if c.get("tapped"))})
-            paid_for = [t for t in st["taxes"] if t.get("paid")]
-            if creature == flunk and not paid_for:
-                st["taxes"][-1]["paid"] = True
-                return DEFAULT
-            if st["taxes"][-1]["creature"] != flunk and any(t["creature"] == flunk and t.get("paid")
-                                                            for t in st["taxes"][:-1]):
-                return None
-            # Mid-payment of the Flunkies' {2}: keep paying.
+            # The Flunkies' {2}, a mana at a time; the Bears' tax is declined.
             if creature == flunk:
+                st["taxes"][-1]["paid"] = True
                 return DEFAULT
             return None
         return DEFAULT
@@ -949,7 +896,7 @@ def rd_001():
     found = {"declared": st["declared"], "labels": st.get("labels"), "chosen": st.get("chosen"),
              "taxes": st["taxes"], "restarted": st["restarted"], "at_restart": st.get("at_restart"), "looped": st.get("looped"),
              "after": st["after"],
-             "stopped": g.stopped_badly(), "failed": failed(g)}
+             "stopped": g.stopped_badly()}
     flunk_paid = any(t["creature"] == flunk and t.get("paid") for t in st["taxes"])
     if not st["taxes"] or not flunk_paid or not st["restarted"]:
         return "inconclusive", "the restart case was not reached (the Flunkies' tax first, then the Bears')", found
@@ -962,8 +909,8 @@ def rd_001():
     if a.get("tapped") != 0 or a.get("attacking") or a.get("pool"):
         problems.append(f"after attacking with nobody: {a} (expected no Mountain tapped, nothing attacking, "
                         f"no mana floating)")
-    return outcome(problems, "RD-001 fixed: the attack started over and the {2} paid for the Flunkies came back "
-                             "(both Mountains untapped, no mana floating); nobody attacked", found)
+    return settle(problems, "RD-001 fixed: the attack started over and the {2} paid for the Flunkies came back "
+                            "(all four Mountains untapped, no mana floating); nobody attacked", found)
 
 
 def rd_001_block():
@@ -1010,8 +957,7 @@ def rd_001_block():
         if seat == 1 and st.get("choosing") and k != "applyManaToCost" and f.get("options"):
             bear2 = next((c["id"] for c in g.zone(2, "battlefield", owner=2) if c.get("name") == BEARS
                           and c.get("attacking")), None)
-            o = next((o["actionId"] for o in f["options"] if bear2 and o["actionId"].endswith(bear2)
-                      and not o["actionId"].endswith(bear2 + "0")), None)
+            o = next((o["actionId"] for o in f["options"] if bear2 and o["actionId"].endswith(bear2)), None)
             st.setdefault("asked", []).append({"kind": k, "ids": [o_["actionId"] for o_ in f["options"]][:8]})
             if o:
                 st["choosing"] = False
@@ -1044,7 +990,7 @@ def rd_001_block():
     g.run(policy, until=until, max_turn=6)
     found = {"blocks": st["blocks"], "asked": st.get("asked"), "taxes": st["taxes"],
              "combat": st.get("combat_seen"), "after": st["after"],
-             "stopped": g.stopped_badly(), "failed": failed(g)}
+             "stopped": g.stopped_badly()}
     # The Bear's {1} is declined, or not asked at all once the one Mountain
     # is tapped (Forge does not ask a cost that cannot be paid).
     paid = [t for t in st["taxes"] if t.get("paid")]
@@ -1057,8 +1003,8 @@ def rd_001_block():
     if a.get("tapped") != 0 or a.get("pool"):
         problems.append(f"RD-001 blocks: the {{1}} paid for the Flunkies was not given back when they left the block "
                         f"({a.get('tapped')} Mountain tapped, pool {a.get('pool')}) -- is forge_patches/0003 applied?")
-    return outcome(problems, "RD-001 blocks fixed: the Flunkies left the block and their {1} came back (the Mountain "
-                             "untapped, no mana floating)", found)
+    return settle(problems, "RD-001 blocks fixed: the Flunkies left the block and their {1} came back (the Mountain "
+                            "untapped, no mana floating)", found)
 
 
 SCENARIOS = {
@@ -1080,6 +1026,4 @@ SCENARIOS = {
 
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=4000)

@@ -31,25 +31,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"tracked-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("tracked", name), deal=deal)
 
 
 def seat2_bears(g, frame):
@@ -86,10 +78,6 @@ def counter(g, seat, name, viewer=1):
         if c.get("name") == name:
             return c.get("count")
     return 0
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 # --- the scenarios ----------------------------------------------------------
@@ -182,7 +170,7 @@ def marvel():
         problems.append(f"cast without paying its mana cost, yet mana was asked for {st['mana_asked_after']} times")
     if found["library_after"] != a["library"] - 1:
         problems.append(f"one card leaves the library, five go to the bottom: {a['library']} -> {found['library_after']}")
-    return result(problems, f"energy shown to both players ({a['energy']}); six paid; Shivan Dragon cast from "
+    return settle(problems, f"energy shown to both players ({a['energy']}); six paid; Shivan Dragon cast from "
                             f"the top six with no mana asked; the rest went back", found)
 
 
@@ -258,7 +246,7 @@ def ring():
     # once, declined once.
     if [p["life"] for p in st["pay"][:2]] != [20, 18] or me.get("life") != 18:
         problems.append(f"2 life paid once and not again: {[p['life'] for p in st['pay']]} -> {me.get('life')}")
-    return result(problems, f"tempted {counts[:2]}; the chosen Ring-bearer marked for both players; "
+    return settle(problems, f"tempted {counts[:2]}; the chosen Ring-bearer marked for both players; "
                             f"paying 2 life to draw asked each time, taken then declined", found)
 
 
@@ -338,11 +326,11 @@ def meren():
     if found["experience_seen_by_opponent"] != found["experience"]:
         problems.append(f"experience is public: the opponent sees {found['experience_seen_by_opponent']}")
     # The target Meren returns is the one picked: with two Elves in the
-    # graveyard the bot may pick the other one (CI 2026-11-08) -- that Elf
+    # graveyard the bot may pick the other one -- that Elf
     # must be back, whichever it is.
     if st["meren_target"] not in found["elves_on_battlefield"]:
         problems.append("Llanowar Elves (mana value 1 <= 1 experience) should return to the battlefield")
-    return result(problems, "an Elf sacrificed: one experience counter, shown to both players; at the end step "
+    return settle(problems, "an Elf sacrificed: one experience counter, shown to both players; at the end step "
                             "Meren returned it (mana value 1) to the battlefield", found)
 
 
@@ -421,7 +409,7 @@ def initiative():
         problems.append("the last room leads nowhere")
     if seen_by_2.get("commandWords") != me.get("commandWords"):
         problems.append("the dungeon's words are public: the opponent should see the same")
-    return result(problems, f"the initiative and the dungeon shown to both players; rooms {st['rooms']}; "
+    return settle(problems, f"the initiative and the dungeon shown to both players; rooms {st['rooms']}; "
                             f"the next room chosen by the player; Lost Well's scry asked; "
                             f"every room's words, where it leads and the marker sent to both", found)
 
@@ -485,7 +473,7 @@ def emblem():
         problems.append("an emblem is public: seat 2 should see seat 1's words")
     if len(g.player(1, 1).get("command") or []) != len(g.player(1, 1).get("commandWords") or []):
         problems.append("one entry of words for each thing in the command zone")
-    return result(problems, f"emblem words sent to both players: {crossbow.get('says')!r} / "
+    return settle(problems, f"emblem words sent to both players: {crossbow.get('says')!r} / "
                             f"{chandra.get('says')!r}", found)
 
 

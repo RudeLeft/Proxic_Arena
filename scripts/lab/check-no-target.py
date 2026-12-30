@@ -44,12 +44,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 NO_ATTACKER = "There's no attacking creature to target."
 NO_TARGET_WORDS = ("There's no ", "There's nothing it can target right now.")
@@ -57,34 +55,16 @@ FORGE_NOTES = ("Targeting:", "[[", "([")
 
 
 def game(name, seat1, seat2, deal=None, stops=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"no-target-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal, stops=stops)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("no-target", name), deal=deal, stops=stops)
 
 
-class Watch:
-    """Every snapshot and question each seat was sent, once each, in order."""
-
+class Seen(Watch):
     def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
+        super().__init__(g)
         self.questions = []
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
 
     def ask(self, f):
         self.questions.append(f)
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
 
 
 def notes(w):
@@ -112,10 +92,6 @@ def result(problems, ok, found, w=None):
         if bad:
             problems = problems + [f"Forge's note reached a seat: {bad[:4]}"]
     return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def offered(g, f, name):
@@ -162,7 +138,7 @@ def rebuke_none():
     g = game("rebuke-none", [("Plains", 40), ("Rebuke", 20)], [("Forest", 40), ("Grizzly Bears", 20)],
              deal={1: {"hand": plains(3) + ["Rebuke"] * 3 + ["Plains"], "top": plains(10)},
                    2: {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest"] * 10}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), st["checked"] >= 3)[1], max_turn=10)
     w.see()
     found = {"stopped": g.stopped_badly(), "checked": st["checked"], "reasons": st["reasons"][:6],
@@ -232,7 +208,7 @@ def rebuke_attacker():
     g = game("rebuke-attacker", [("Plains", 40), ("Rebuke", 20)], [("Forest", 40), ("Grizzly Bears", 20)],
              deal={1: {"hand": plains(3) + ["Rebuke"] * 3 + ["Plains"], "top": plains(10)},
                    2: {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest"] * 10}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=until, max_turn=12)
     w.see()
     found = {"stopped": g.stopped_badly(), "cast": st["cast"], "target": st["target"], "early": st["early"][:4]}
@@ -284,7 +260,7 @@ def stays_offered(name, label, seat1, deal1, card, seat2, deal2, lands_needed, t
             not to_grave or any(c.get("name") == card for c in g.mine(1, "graveyard")))
 
     g = game(name, seat1, seat2, deal={1: deal1, 2: deal2})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=until, max_turn=10)
     w.see()
     found = {"stopped": g.stopped_badly(), "offered": st["offered"], "cast": st["cast"], "why": st["why"][:3]}
@@ -323,7 +299,7 @@ def aura_none():
     g = game("aura-none", [("Plains", 40), ("Pacifism", 20)], [("Island", 60)],
              deal={1: {"hand": plains(3) + ["Pacifism"] * 4, "top": plains(10)},
                    2: {"hand": ["Island"] * 7, "top": ["Island"] * 10}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), len(st["why"]) >= 8)[1], max_turn=8)
     w.see()
     found = {"stopped": g.stopped_badly(), "offered": st["offered"], "why": sorted(set(map(str, st["why"])))}
@@ -376,7 +352,7 @@ def rebuke_stops():
              deal={1: {"hand": plains(3) + ["Rebuke"] * 4, "top": plains(10)},
                    2: {"hand": ["Forest"] * 7, "top": ["Forest"] * 10}},
              stops={1: True, 2: True})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), False)[1], max_turn=8)
     w.see()
     found = {"stopped": g.stopped_badly(), "asked": st["asked"], "theirs": st["theirs"][:6],
@@ -474,7 +450,7 @@ def slayer():
                        "top": plains(12)},
                    2: {"hand": ["Swamp", "Island", "Swamp", "Butcher Ghoul", "Stifle", "Stifle", "Swamp"],
                        "top": ["Island", "Swamp"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=until, max_turn=16)
     w.see()
     plates = {}

@@ -31,13 +31,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from lab_groups import boards, frames  # noqa: E402
 
 COMPANION = "Alice's companion is Lurrus of the Dream-Den."
 WISH_SIDEBOARD = ["Lava Axe", "Flame Slash", "Lightning Bolt", "Swords to Plowshares"]
 
 
 def wish():
-    return {"group": "SPEC-0215-WISH", "card": "Burning Wish",
+    return {"group": "OUTSIDE-WISH", "card": "Burning Wish",
             "seat1": {"hand": ["Burning Wish"], "battlefield": ["Mountain", "Mountain"], "fill": "Mountain",
                       "sideboard": WISH_SIDEBOARD},
             "steps": [{"cast": "Burning Wish"}, {"answer": "Lava Axe"}, {"pass": "resolved"}, {"shoot": "after"},
@@ -46,7 +47,7 @@ def wish():
 
 
 def companion():
-    return {"group": "SPEC-0215-COMPANION", "card": "Lurrus of the Dream-Den",
+    return {"group": "OUTSIDE-COMPANION", "card": "Lurrus of the Dream-Den",
             "seat1": {"hand": [], "battlefield": ["Plains", "Plains", "Swamp"], "fill": "Plains",
                       "sideboard": ["Lurrus of the Dream-Den", "Lava Axe"]},
             "steps": [{"answer": "Lurrus"}, {"activate": "Lurrus of the Dream-Den"}, {"pass": "resolved"},
@@ -55,31 +56,12 @@ def companion():
 
 
 def arbiter():
-    return {"group": "SPEC-0215-ARBITER", "card": "Wizened Arbiter",
+    return {"group": "OUTSIDE-ARBITER", "card": "Wizened Arbiter",
             "seat1": {"hand": ["Wizened Arbiter", "Grizzly Bears"], "battlefield": ["Plains", "Plains"],
                       "fill": "Plains", "sideboard": ["Swords to Plowshares", "Lava Axe"]},
             "steps": [{"cast": "Wizened Arbiter"}, {"answer": "Swords to Plowshares"}, {"answer": "Grizzly Bears"},
                       {"pass": "resolved"}, {"shoot": "after"}],
             "witness": {"move": "Hand>Sideboard", "moved": "Grizzly Bears", "hidden": "seat2"}, "maxTurn": 4}
-
-
-def frames(trace):
-    with open(trace, encoding="utf-8") as fh:
-        for line in fh:
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            frame = entry.get("frame")
-            if isinstance(frame, dict) and entry.get("dir", "in") == "in":
-                yield frame
-
-
-def boards(trace):
-    for f in frames(trace):
-        if f.get("type") == "MATCH_SNAPSHOT":
-            state = f.get("state") or {}
-            yield f.get("seat") or state.get("seat"), state
 
 
 def questions(trace):

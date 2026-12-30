@@ -56,43 +56,19 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import (  # noqa: E402
+    DEFAULT, HOLD, Game, Watch, card_of, named, play_scenarios, scenario_names, settle, stack_of, trace_of,
+)
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"flow-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("flow", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-    def listed(self, seat, key):
-        return [e for s in self.boards(seat) for e in (s.get(key) or [])]
-
+class Seen(Watch):
     def actions(self, seat):
         out = []
         for s in self.boards(seat):
@@ -114,27 +90,6 @@ def poison(p):
     return next((c.get("count", 0) for c in p.get("counters") or [] if (c.get("name") or "").upper() == "POISON"), 0)
 
 
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
 def attack_all(g, f):
     """Every attacker not yet declared, one at a time; then done."""
     attacking = {c["id"] for c in g.mine(1) if c.get("attacking")}
@@ -146,8 +101,6 @@ def ended(g):
     e = g.ended or {}
     return {k: e.get(k) for k in ("outcome", "winningSeat", "concededSeat", "lossReason")}
 
-
-# --- -------------------------------------------------------------------------------
 
 def bolt():
     def policy(g, f):
@@ -167,7 +120,7 @@ def bolt():
              deal={1: {"hand": ["Mountain", "Lightning Bolt", "Lightning Bolt", "Lightning Bolt", "Lightning Bolt",
                                 "Lightning Bolt", "Lightning Bolt"],
                        "top": ["Mountain", "Lightning Bolt", "Mountain", "Lightning Bolt", "Mountain"]}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), False)[1], max_turn=30)
     w.see()
     found = {"ended": ended(g), "stopped": g.stopped_badly()}
@@ -186,7 +139,7 @@ def bolt():
         blow = [c for c in (last.get("life") or {}).get("changes") or [] if c.get("player") == 2]
         if not blow or blow[-1].get("kind") != "damage" or blow[-1].get("amount") != 3:
             problems.append(f"seat {seat}: the last board's round holds the Bolt's 3 to Bob: {blow}")
-    return result(problems, "lethal Bolt: both seats sent the killing board (life <= 0, the Bolt's 3 in its "
+    return settle(problems, "lethal Bolt: both seats sent the killing board (life <= 0, the Bolt's 3 in its "
                             "round), then GAME_ENDED LifeReachedZero", found)
 
 
@@ -208,7 +161,7 @@ def poison_():
              deal={1: {"hand": ["Forest", "Glistener Elf", "Glistener Elf", "Glistener Elf", "Glistener Elf", "Forest",
                                 "Forest"],
                        "top": ["Forest", "Glistener Elf", "Glistener Elf", "Forest"]}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), False)[1], max_turn=30)
     w.see()
     found = {"ended": ended(g), "stopped": g.stopped_badly()}
@@ -229,7 +182,7 @@ def poison_():
         blow = [c for c in (last.get("life") or {}).get("changes") or [] if c.get("player") == 2]
         if not blow or blow[-1].get("kind") != "poison":
             problems.append(f"seat {seat}: the last board's round holds the poison that killed him: {blow}")
-    return result(problems, "tenth poison counter: both seats sent the board with 10 and the round's poison, then "
+    return settle(problems, "tenth poison counter: both seats sent the board with 10 and the round's poison, then "
                             "GAME_ENDED Poisoned", found)
 
 
@@ -248,7 +201,7 @@ def concede():
         return DEFAULT
 
     g = game("concede", [("Mountain", 60)], [("Island", 60)])
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), False)[1], max_turn=6)
     w.see()
     found = {"ended": ended(g), "sent": st["sent"], "stopped": g.stopped_badly()}
@@ -262,10 +215,8 @@ def concede():
         lives = [player(w.boards(seat)[-1], p).get("life") for p in (1, 2)]
         if changed or lives != [20, 20]:
             problems.append(f"seat {seat}: nobody's life changed (no hit to play): {changed} {lives}")
-    return result(problems, "a concession: GAME_ENDED names Bob, no life changed", found)
+    return settle(problems, "a concession: GAME_ENDED names Bob, no life changed", found)
 
-
-# --- -------------------------------------------------------------------------------
 
 def mulligan():
     st = {"mulliganed": False, "kept": False, "tucked": None}
@@ -286,7 +237,7 @@ def mulligan():
 
     deck = [("Island", 24), ("Grizzly Bears", 18), ("Lightning Bolt", 18)]
     g = game("mulligan", deck, deck)
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), False)[1] or (st["kept"] and g.turn >= 1), max_turn=2)
     w.see()
     found = {"tucked": st["tucked"], "kept": st["kept"], "stopped": g.stopped_badly()}
@@ -331,11 +282,9 @@ def mulligan():
         if s.get("otherHands"):
             problems.append(f"Bob is shown Alice's hand: {s['otherHands']}")
             break
-    return result(problems, "a mulligan: dealt, swept back (shuffled) and dealt again in one round, one to the "
+    return settle(problems, "a mulligan: dealt, swept back (shuffled) and dealt again in one round, one to the "
                             "bottom; Bob told every move as a back", found)
 
-
-# --- -------------------------------------------------------------------------------
 
 def extra(name, deck, deal, card, cast_main2=None):
     st = {"attacks": 0, "cast": False}
@@ -364,7 +313,7 @@ def extra(name, deck, deal, card, cast_main2=None):
         return DEFAULT
 
     g = game(name, deck, [("Island", 60)], deal={1: deal})
-    w = Watch(g)
+    w = Seen(g)
 
     def second_combat(seat):
         """The board a combat begins on, after one already this turn (the game's own phases), or None."""
@@ -422,7 +371,7 @@ def extra(name, deck, deal, card, cast_main2=None):
         found[f"phase{seat}"] = first.get("phase")
         if not (first.get("phase") or "").startswith("COMBAT"):
             problems.append(f"seat {seat}: told when the extra combat begins: {first.get('phase')}")
-    return result(problems, f"{card}: an extra combat, told at its start to Bob only, with the card",
+    return settle(problems, f"{card}: an extra combat, told at its start to Bob only, with the card",
                   found)
 
 
@@ -438,8 +387,6 @@ def relentless():
                            "Raging Goblin"], "top": ["Mountain"] * 6},
                  "Relentless Assault", cast_main2="Relentless Assault")
 
-
-# --- -------------------------------------------------------------------------------
 
 def umbra():
     st = {"wrath": False, "umbra": False}
@@ -482,7 +429,7 @@ def umbra():
                                 "Hyena Umbra"], "top": ["Plains", "Forest"] * 3},
                    2: {"hand": ["Plains"] * 4 + ["Savannah Lions", "Wrath of God", "Wrath of God"],
                        "top": ["Plains"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def resolved(seat):
         """The Wrath has resolved: it lies in Bob's graveyard (the game's own board)."""
@@ -531,11 +478,9 @@ def umbra():
         found[f"reports{seat}"] = reports
         if reports:
             problems.append(f"seat {seat}: no report window for the umbra: {reports}")
-    return result(problems, "Hyena Umbra: survived 'umbra' by the Umbra, the Bears stay, the Umbra destroyed; "
+    return settle(problems, "Hyena Umbra: survived 'umbra' by the Umbra, the Bears stay, the Umbra destroyed; "
                             "no report window for either seat", found)
 
-
-# --- -------------------------------------------------------------------------------
 
 def made(w, seat, name):
     """Each round's tokens of [name] this seat was told arrived (nowhere -> battlefield)."""
@@ -571,7 +516,7 @@ def krenko():
 
     g = game("krenko", [("Mountain", 30), ("Krenko, Mob Boss", 30)], [("Island", 60)],
              deal={1: {"hand": ["Mountain"] * 4 + ["Krenko, Mob Boss"] * 3, "top": ["Mountain"] * 8}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -593,7 +538,7 @@ def krenko():
                 problems.append(f"seat {seat}: each Goblin its own id: {r}")
     if sizes[1] != sizes[2]:
         problems.append(f"both seats told the same Goblins each round: {sizes}")
-    return result(problems, f"Krenko: {max(sizes[1])} Goblins in one round, each told to both seats (waves of 8)",
+    return settle(problems, f"Krenko: {max(sizes[1])} Goblins in one round, each told to both seats (waves of 8)",
                   found)
 
 
@@ -617,7 +562,7 @@ def scute():
 
     g = game("scute", [("Forest", 40), ("Scute Swarm", 20)], [("Island", 60)],
              deal={1: {"hand": ["Forest"] * 6 + ["Scute Swarm"], "top": ["Forest"] * 14}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -635,7 +580,7 @@ def scute():
             return "inconclusive", f"seat {seat} saw only {sum(sizes[seat])} Scute Swarm copies", found
     if sizes[1] != sizes[2]:
         problems.append(f"both seats told the same copies each round: {sizes}")
-    return result(problems, f"Scute Swarm: {sum(sizes[1])} copies, at most {max(sizes[1])} in one round (one per "
+    return settle(problems, f"Scute Swarm: {sum(sizes[1])} copies, at most {max(sizes[1])} in one round (one per "
                             f"trigger), each told to both seats", found)
 
 

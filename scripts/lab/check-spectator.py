@@ -21,11 +21,8 @@
 The cross-game check-hidden-hands.py reads these recordings too, and
 compares seat 0's frames with each player's hand round by round.
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import json
 import os
@@ -33,22 +30,17 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 DECK = [("Island", 24), ("Willbender", 18), ("Opt", 18)]
 
 
 def public():
-    trace = "" if not TRACES else (
-        TRACES[: -len(".jsonl")] + "-public.jsonl" if TRACES.endswith(".jsonl")
-        else os.path.join(TRACES, "spectator-public.jsonl"))
     # The deal: three Islands and a Willbender to cast face down, each seat.
     hand = {"hand": ["Island"] * 4 + ["Willbender", "Willbender", "Opt"]}
-    g = Game(DECK, DECK, jar=JAR, res=RES, trace=trace, deal={1: hand, 2: hand})
+    g = Game(DECK, DECK, jar=JAR, res=RES, trace=trace_of("spectator", "public"), deal={1: hand, 2: hand})
     st = {"watched": False, "early": 0, "frames": 0, "problems": [], "morph": False,
           "lines": {}, "first": None, "drew": 0, "downCast": 0, "shown": set()}
 
@@ -141,12 +133,10 @@ def public():
     ok = (f"{st['frames']} public frames: no hand, no hand card, face-down cards unnamed; "
           f"{len(st['lines'])} public log lines from line 1 ({st['drew']} draws as 'a card', "
           f"{st['downCast']} face-down casts unnamed)")
-    return ("wrong", "; ".join(problems[:6]), found) if problems else ("ok", ok, found)
+    return settle(problems[:6], ok, found)
 
 
 SCENARIOS = {"public": public}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

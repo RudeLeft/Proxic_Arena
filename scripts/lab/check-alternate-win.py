@@ -28,13 +28,12 @@ never got there.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 # luck: seat 1's deck is ten cards, so every order empties its library within a few turns
 JAR, RES = sys.argv[1], sys.argv[2]
@@ -55,11 +54,6 @@ def send(obj):
         trace.write(json.dumps({"dir": "out", "frame": obj}) + "\n")
     proc.stdin.write(json.dumps(obj) + "\n")
     proc.stdin.flush()
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}

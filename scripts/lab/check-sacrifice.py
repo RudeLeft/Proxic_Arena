@@ -41,26 +41,18 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 SAC, DESTROY = "choosePermanentsToSacrifice", "choosePermanentsToDestroy"
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"sacrifice-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("sacrifice", name), deal=deal)
 
 
 def creatures(g, seat):
@@ -70,10 +62,6 @@ def creatures(g, seat):
 
 def graveyard_ids(g, seat):
     return {c["id"] for c in g.zone(seat, "graveyard", owner=seat)}
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
 
 
 def cast(g, frame, name):

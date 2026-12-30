@@ -39,13 +39,12 @@ never reached the scenario.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -78,16 +77,11 @@ def send(obj):
     proc.stdin.flush()
 
 
-def respond(frame, action_id, decision_id=None):
+def respond(frame, action_id):
     send({"protocolVersion": 1, "type": "DECISION_RESPONSE",
-          "messageId": str(uuid.uuid4()), "decisionId": decision_id or frame["decisionId"],
+          "messageId": str(uuid.uuid4()), "decisionId": frame["decisionId"],
           "seat": frame["authorisedSeat"], "stateVersion": frame["stateVersion"],
           "actionId": action_id})
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}
@@ -98,7 +92,7 @@ found = {
     "after": None,           # game 2's first board, as seat 1 sees it
     "restart_told": {},      # Each seat's game-2 report sentences
     "epochs_seen": [],       # every distinct epoch on snapshots
-    "question_epochs": [],   # every distinct epoch on questions
+    "question_epochs": [],   # the questions' epochs, one entry each time it changed
     "stale_answer": None,    # the gate's verdict on game 1's last answer
     "stale_action": None,    # ... on a game 1 action id, against a game 2 question
     "game1_reports": [],     # Report keys game 1's boards carried (either seat)
@@ -144,12 +138,12 @@ for line in Frames(proc):
         epoch = s.get("gameEpoch")
         if epoch == 2 and s.get("seat") == 1:
             # Any game-2 board, not just the first: Forge returns the
-            # exiled cards one at a time, and the first version judged
-            # at the instant between the two. (Two Karns under one
+            # exiled cards one at a time, so one board shows only the
+            # first of them. (Two Karns under one
             # player then meet the legend rule, so "both at once" would
             # be the wrong test anyway.)
             returned.update(c["id"] for c in s.get("battlefield", []) if c.get("seat") == 1)
-        if epoch not in found["epochs_seen"]:
+        if found["epochs_seen"][-1:] != [epoch]:
             found["epochs_seen"].append(epoch)
         # Game 1's reports, and anything but the
         # restart's in game 2's windows (nothing may gather into it).
@@ -158,17 +152,14 @@ for line in Frames(proc):
             said = one.get("said") or ""
             if epoch == 1 and one.get("key") not in found["game1_reports"]:
                 found["game1_reports"].append(one.get("key"))
-            if epoch == 2 and "restarted the game" not in said and said not in found["game2_others"]:
+            # The restart's report window, by seat.
+            if epoch == 2 and "restarted the game" in said:
+                found["restart_told"].setdefault(str(s.get("seat")), said)
+            elif epoch == 2 and said not in found["game2_others"]:
                 found["game2_others"].append(said)
-            if epoch == 2 and report.get("gathered"):
-                found.setdefault("game2_gathered", True)
-        # The restart's report window, by seat.
         if epoch == 2:
-            report = s.get("action") or {}
-            for one in [report] + list(report.get("gathered") or []):
-                said = one.get("said") or ""
-                if "restarted the game" in said:
-                    found["restart_told"].setdefault(str(s.get("seat")), said)
+            if report.get("gathered"):
+                found["game2_gathered"] = True
             for n in s.get("notices") or []:
                 if "restarted" in n:
                     found.setdefault("restart_notices", []).append(n)
@@ -212,7 +203,7 @@ for line in Frames(proc):
     options = frame.get("options", [])
     labels = [o.get("label") or "" for o in options]
     epoch = frame.get("gameEpoch")
-    if epoch not in found["question_epochs"]:
+    if found["question_epochs"][-1:] != [epoch]:
         found["question_epochs"].append(epoch)
     pick = None
 
@@ -247,7 +238,7 @@ for line in Frames(proc):
             pick = land[0] if land else (cast[0] if cast and not karns else None)
     elif dkind == "chooseSpellAbilityToPlay" and seat == 2:
         # One land is all the Tutor needs; the rest stay in hand for Karn's
-        # +4s (CI flake 12872d7: Bob had played them all, exiled a Tutor).
+        # +4s: with every land played he would exile a Tutor.
         lands_out = [c for c in state.get(2, {}).get("battlefield", [])
                      if c.get("seat") == 2 and c.get("name") == "Plains"]
         land = [o for o, label in zip(options, labels) if "Play land" in label] if not lands_out else []
@@ -314,8 +305,7 @@ else:
         problems.append(f"a non-permanent card exiled with Karn came onto the battlefield: {wrong}")
     # The owner's choice: seat 1 played Karn -- the other player is
     # told in a report window, seat 1 is not; nobody gets a grey line.
-    if found["restart_told"].get("2") != "Alice restarted the game. This is game 2." and \
-            not (found["restart_told"].get("2") or "").endswith("restarted the game. This is game 2."):
+    if found["restart_told"].get("2") != "Alice restarted the game. This is game 2.":
         problems.append(f"seat 2 was not told the game restarted: {found['restart_told']}")
     if "1" in found["restart_told"]:
         problems.append(f"seat 1, who restarted it, got a window: {found['restart_told']}")
@@ -326,10 +316,10 @@ else:
         problems.append("game 1 left no report open (Bob's Tutor), so the clear was not tested")
     if found["game2_others"] or found.get("game2_gathered"):
         problems.append(f"game 1's reports gathered into game 2's window: {found['game2_others']}")
-if found["epochs_seen"][:1] != [1] or 2 not in found["epochs_seen"]:
+if found["epochs_seen"] != [1, 2]:
     problems.append(f"snapshots did not go from game 1 to game 2: {found['epochs_seen']}")
-if 2 not in found["question_epochs"]:
-    problems.append(f"no question was marked game 2: {found['question_epochs']}")
+if found["question_epochs"] != [1, 2]:
+    problems.append(f"questions did not go from game 1 to game 2: {found['question_epochs']}")
 if found["stale_answer"] in (None, "ACCEPTED"):
     problems.append(f"game 1's last answer was accepted in game 2: {found['stale_answer']}")
 if found["stale_action"] in (None, "ACCEPTED"):

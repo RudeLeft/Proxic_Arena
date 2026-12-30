@@ -10,37 +10,27 @@
               Wastes are unchanged -- read from the abilities the lands have
               now, not from their names
 
-Each scenario that never reaches its moment is played once more, on a
-fresh shuffle (two games in all); a wrong answer is final.
-Exit 0 when every scenario held, 1 when one did not or never reached its
-moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 LANDS = ["Plains", "Hallowed Fountain", "Wastes", "Evolving Wilds"]
 BEFORE = {"Plains": ["W"], "Hallowed Fountain": ["W", "U"], "Wastes": ["C"], "Evolving Wilds": []}
 AFTER = {"Plains": ["W"], "Hallowed Fountain": ["R"], "Wastes": ["C"], "Evolving Wilds": ["R"]}
 
 
 def game(name):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"land-mana-{name}.jsonl")
     # The deal: one of each land, and Blood Moon with the Mountains to cast it.
     deal = {1: {"hand": LANDS + ["Plains", "Wastes", "Plains"]},
             2: {"hand": ["Mountain"] * 5 + ["Blood Moon"] * 2}}
-    return Game([(n, 15) for n in LANDS], [("Mountain", 40), ("Blood Moon", 20)], jar=JAR, res=RES, trace=trace,
+    return Game([(n, 15) for n in LANDS], [("Mountain", 40), ("Blood Moon", 20)], jar=JAR, res=RES, trace=trace_of("land-mana", name),
                 deal=deal)
 
 
@@ -110,6 +100,4 @@ def run(name):
 SCENARIOS = {"lands": lambda: run("lands"), "blood-moon": lambda: run("blood-moon")}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

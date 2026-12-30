@@ -29,12 +29,11 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, doing, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, doing, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
+SCRATCH = tempfile.TemporaryDirectory(prefix="seen-worlds-", ignore_cleanup_errors=True)
 PLAY = "chooseSpellAbilityToPlay"
 I, M, U = "Island", "Mountain", "Unsummon"
 CRAG, CLOUD = "Battering Craghorn", "Krosan Cloudscraper"
@@ -42,11 +41,8 @@ FIRST_WIRE = 1_000_001
 
 
 def trace_path(name):
-    if not TRACES:
-        return tempfile.mktemp(suffix=f"-worlds-{name}.jsonl")
-    if TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES, f"worlds-{name}.jsonl")
+    """Always a trace: the leak check reads it."""
+    return trace_of("worlds", name) or os.path.join(SCRATCH.name, f"{name}.jsonl")
 
 
 def deck(deal, fill):

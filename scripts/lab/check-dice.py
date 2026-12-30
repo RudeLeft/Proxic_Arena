@@ -22,9 +22,7 @@ Each brings one Un-set card that changes rolls
   ignore      Bamboozling Beeble on seat 1 itself: two dice, one ignored
               (chooseRollToIgnore) -- the LAST offered; the Fly is the other.
               The Lab's deal sets the two dice to 2 then 5:
-              two equal dice show nothing about which was ignored, and
-              on a fair roll that came up 1 in 6, so the check failed CI
-              about 1 run in 36 (ROADMAP's flake list)
+              two equal dice show nothing about which was ignored
 
 Each roll question also carries what its
 window draws (`arrange.dice`: how, the die's sides, the rolls offered, the
@@ -34,34 +32,23 @@ cards letting the player change the roll and the price), the nudge's
 (`rolls`: who, with which card, the sides, the final result) so each page
 tumbles the same die.
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 LANDS_ONLY = [("Forest", 60)]
 ROLL = re.compile(r"Roll: (\d+)")
 
 
 def game(name, seat1, hand=None, top=None, dice=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"dice-{name}.jsonl")
     # The Lab's deal (protocol/README.md): the opening hand and the draws
     # after it, so the shuffle cannot leave a scenario short of its cards.
     # The dice are Forge's to roll, unless `dice` names the next results
@@ -69,23 +56,13 @@ def game(name, seat1, hand=None, top=None, dice=None):
     deal = {"hand": hand or [], "top": top or []}
     if dice:
         deal["dice"] = list(dice)
-    return Game(seat1, LANDS_ONLY, jar=JAR, res=RES, trace=trace, deal={1: deal})
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return Game(seat1, LANDS_ONLY, jar=JAR, res=RES, trace=trace_of("dice", name), deal={1: deal})
 
 
 def cast(g, f, name):
     in_hand = {c["id"] for c in g.zone(1, "hand") if c.get("name") == name}
     return next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) in in_hand
                  and o.get("payable") is not False and "Play land" not in (o.get("label") or "")), None)
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def sources(g):
@@ -131,7 +108,7 @@ def rolls_in(f):
     return [int(m.group(1)) for o in f["options"] for m in [ROLL.match(o.get("label") or "")] if m]
 
 
-def fly_game(name, extra_cards, ready, answer, lands_needed=4, max_turn=24, dice=None):
+def fly_game(name, extra_cards, ready, answer, lands_needed=4, dice=None):
     """Seat 1 casts [extra_cards] then Ebony Fly, and once [ready](g) and
     [lands_needed] lands are untapped, rolls with the Fly. [answer](g, f, st)
     answers the dice questions (None: not one of them). Returns g, st with
@@ -189,7 +166,7 @@ def fly_game(name, extra_cards, ready, answer, lands_needed=4, max_turn=24, dice
                                      for c in g.mine(1) if c.get("kind") == "creature"}}
         return st["after"] is not None
 
-    g.run(policy, until=until, max_turn=max_turn)
+    g.run(policy, until=until, max_turn=24)
     return g, st
 
 
@@ -215,7 +192,7 @@ def reroll():
     if not 1 <= (st["after"]["power"] or 0) <= 6:
         problems.append(f"the Fly is the new roll, 1 to 6: {st['after']['power']}")
     problems += dice_facts(g, st, "reroll", "chooseDiceToReroll", by="Monitor Monitor", price="{1}")
-    return outcome(problems, f"Monitor Monitor: the die rerolled for {{1}}, the Fly is a {st['after']['power']}", found)
+    return settle(problems, f"Monitor Monitor: the die rerolled for {{1}}, the Fly is a {st['after']['power']}", found)
 
 
 def nudge():
@@ -248,7 +225,7 @@ def nudge():
     binary = (st.get("arrange") or {}).get("chooseBinary") or {}
     if binary.get("binary") != "IncreaseOrDecrease":
         problems.append(f"Increase or decrease is that kind of choice, not a coin call: {binary}")
-    return outcome(problems, f"Xenosquirrels: the {roll} became {roll + 1}, one counter spent", found)
+    return settle(problems, f"Xenosquirrels: the {roll} became {roll + 1}, one counter spent", found)
 
 
 def swap():
@@ -300,8 +277,8 @@ def swap():
     value = ((st.get("arrange") or {}).get("chooseRollSwapValue") or {}).get("dice") or {}
     if value.get("how") != "swapValue" or value.get("rolls") != [roll] or value.get("power") is None:
         problems.append(f"the power-or-toughness window is told the roll and the creature's numbers: {value}")
-    return outcome(problems, f"Squirrel-Whacker: the {roll} exchanged with its {side}, the Fly took the old {old}",
-                   found)
+    return settle(problems, f"Squirrel-Whacker: the {roll} exchanged with its {side}, the Fly took the old {old}",
+                  found)
 
 
 # The two dice of "ignore" (Lab deal): different, so which one was
@@ -355,9 +332,7 @@ def ignore():
     if st["after"]["power"] != st["kept"]:
         problems.append(f"the last roll ignored, so the Fly is {st['kept']}, got {st['after']['power']}")
     problems += dice_facts(g, st, "ignore", "chooseRollToIgnore")
-    return settle(problems, f"Bamboozling Beeble: rolled {rolls}, the last ignored -- the Fly is {st['kept']}", found,
-                  f"both dice came up {rolls[0]}: which one was ignored shows nothing"
-                  if len(rolls) == 2 and rolls[0] == rolls[1] else None)
+    return settle(problems, f"Bamboozling Beeble: rolled {rolls}, the last ignored -- the Fly is {st['kept']}", found)
 
 
 def planar():
@@ -408,13 +383,11 @@ def planar():
     problems = []
     if st["asked"]:
         problems.append(f"outside Planechase the planar die is not rolled, so nothing is asked: {st['asked']}")
-    return outcome(problems, "Fractured Powerstone with Ichor Elixir: nothing rolled, nothing asked, the game "
-                             "went on (Planechase is not played)", found)
+    return settle(problems, "Fractured Powerstone with Ichor Elixir: nothing rolled, nothing asked, the game "
+                            "went on (Planechase is not played)", found)
 
 
 SCENARIOS = {"reroll": reroll, "nudge": nudge, "swap": swap, "ignore": ignore, "planar": planar}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

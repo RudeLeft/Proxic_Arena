@@ -42,8 +42,8 @@ copy of the battlefield, and refreshes that copy when a player DOES
 something -- plays a land, casts, resolves. Placing the opening-hand
 Leylines did not refresh it, so if nobody acted before the first
 discard, the Leylines were skipped and the card reached the graveyard
-(found 2026-10-20; Forge's desktop client takes the same path).
-The owner approved a Forge patch for it the same day:
+(Forge's desktop client takes the same path).
+The owner approved a Forge patch for it:
 forge_patches/0001-leyline-last-known-state.patch (AGENTS VEND-002).
 So nobody here plays anything: seat 2's first discard comes before
 any action at all, and it must be exiled. This is the patch's

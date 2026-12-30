@@ -28,59 +28,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, Watch, named, play_scenarios, scenario_names, settle, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"turn-ends-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("turn-ends", name), deal=deal)
 
 
 def said(board):
@@ -149,7 +104,7 @@ def time_stop():
     if not st["stop"]:
         return "inconclusive", f"Time Stop was never cast (bolt {st['bolt']})", found
     if not report:
-        return result(problems + ["seat 1: no 'ended the turn' window at all"], "", found)
+        return settle(problems + ["seat 1: no 'ended the turn' window at all"], "", found)
     want = "Bob ended the turn: the spells on the stack were exiled."
     found["said1"] = report.get("said")
     found["cards1"] = [(c.get("name"), c.get("to")) for c in report.get("cards") or []]
@@ -167,7 +122,7 @@ def time_stop():
     b2, r2 = first_with(w, 2, "ended the turn")
     if r2:
         problems.append(f"seat 2: Bob ended it: no window for him: {r2.get('said')!r}")
-    return result(problems, "Time Stop: Alice's window at once, the Bolt and Time Stop to exile; none for Bob",
+    return settle(problems, "Time Stop: Alice's window at once, the Bolt and Time Stop to exile; none for Bob",
                   found)
 
 
@@ -219,7 +174,7 @@ def meditate():
         return "inconclusive", "Meditate was never cast", found
     board, report = first_with(w, 1, "skips their next turn")
     if not report:
-        return result(problems + ["seat 1: no skip window at all"], "", found)
+        return settle(problems + ["seat 1: no skip window at all"], "", found)
     want = "Bob's Meditate: Bob skips their next turn."
     found["said1"] = report.get("said")
     if report.get("said") != want:
@@ -244,7 +199,7 @@ def meditate():
         return settle(problems, "", found, f"the game ended before two turns after it: {turns}")
     if turns[0][1] != 1 or turns[1][1] != 1:
         problems.append(f"Bob's next turn was skipped: Alice plays two in a row: {turns[:3]}")
-    return result(problems, "Meditate: Alice told as it resolved, in Bob's turn; none for Bob; Bob's next "
+    return settle(problems, "Meditate: Alice told as it resolved, in Bob's turn; none for Bob; Bob's next "
                             "turn skipped", found)
 
 
@@ -293,7 +248,7 @@ def fatespinner():
         return "inconclusive", f"Alice was never asked Fatespinner's choice (cast {st['cast']})", found
     board, report = first_with(w, 1, "skip your")
     if not report:
-        return result(problems + ["seat 1: no skip window at all"], "", found)
+        return settle(problems + ["seat 1: no skip window at all"], "", found)
     want = "Bob's Fatespinner: you skip your next combat."
     found["said1"] = report.get("said")
     if report.get("said") != want:
@@ -305,7 +260,7 @@ def fatespinner():
     b2, r2 = first_with(w, 2, "skip")
     if r2:
         problems.append(f"seat 2: Bob's Fatespinner: no skip window for him: {r2.get('said')!r}")
-    return result(problems, "Fatespinner: Alice chose combat and was told as it resolved; none for Bob", found)
+    return settle(problems, "Fatespinner: Alice chose combat and was told as it resolved; none for Bob", found)
 
 
 SCENARIOS = {"time-stop": time_stop, "meditate": meditate, "fatespinner": fatespinner}

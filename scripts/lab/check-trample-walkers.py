@@ -40,21 +40,18 @@ when there is something to do there.
 Only the attacking player is asked; the cross-game checks read these traces
 in CI.
 
-A scenario whose game never reached its moment is played once more, on a
-fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 THRASTA = "Thrasta, Tempest's Roar"
 WURM = "Pelakka Wurm"
@@ -77,19 +74,9 @@ CHANDRA_DEAL = {"hand": ["Mountain"] * 4 + [CHANDRA, GIANT, GIANT], "top": ["Mou
 
 
 def game(name, seat1, seat2, deal):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"trample-walkers-{name}.jsonl")
-    g = Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    g = Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("trample-walkers", name), deal=deal)
     g.stops = {1: True}
     return g
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
 
 
 def cast(g, f, name):
@@ -97,12 +84,6 @@ def cast(g, f, name):
     if o and any(x["actionId"] == o and x.get("payable") is False for x in f["options"]):
         return None
     return o
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def hits_of(wave, source):
@@ -329,8 +310,8 @@ def walker_usual():
         problems.append(f"the usual split: no report: {s.reports}")
     problems += s.same_waves()
     problems += wave_problems(s, st["attacked"], [(to_card(st["walker"]), 3), (to_player(2), 4)])
-    return outcome(problems, "unblocked Thrasta at Liliana: 'Change split' offered, passed; no question, 3 to "
-                             "Liliana (dead) and 4 to seat 2", found)
+    return settle(problems, "unblocked Thrasta at Liliana: 'Change split' offered, passed; no question, 3 to "
+                            "Liliana (dead) and 4 to seat 2", found)
 
 
 def walker_all():
@@ -359,8 +340,8 @@ def walker_all():
         problems.append(f"the attacker's own seat is never told: {s.reports[1]}")
     problems += s.same_waves()
     problems += wave_problems(s, st["attacked"], [(to_card(st["walker"]), 7)])
-    return outcome(problems, "Change split on an unblocked Thrasta: all 7 on Liliana, asked at declare blockers "
-                             "only; seat 2 lost nothing and alone was told why", found)
+    return settle(problems, "Change split on an unblocked Thrasta: all 7 on Liliana, asked at declare blockers "
+                            "only; seat 2 lost nothing and alone was told why", found)
 
 
 def walker_blocked():
@@ -390,8 +371,8 @@ def walker_blocked():
     problems += s.same_waves()
     problems += wave_problems(s, st["attacked"],
                               [(to_card(st["blocker"]), 3), (to_card(st["walker"]), 2), (to_player(2), 2)])
-    return outcome(problems, "blocked Thrasta at Tibalt: the window held the Giant and Tibalt, answered once at "
-                             "declare blockers; 3 / 2 / 2, both dead, seat 2 lost 2", found)
+    return settle(problems, "blocked Thrasta at Tibalt: the window held the Giant and Tibalt, answered once at "
+                            "declare blockers; 3 / 2 / 2, both dead, seat 2 lost 2", found)
 
 
 def walker_short():
@@ -420,8 +401,8 @@ def walker_short():
         problems.append(f"Chandra took 4 of her 6 and should still be on the battlefield: {st['after']}")
     problems += s.same_waves()
     problems += wave_problems(s, st["attacked"], [(to_card(st["blocker"]), 3), (to_card(st["walker"]), 4)])
-    return outcome(problems, "blocked Thrasta at Chandra Nalaar: passed at the stop; no question, 3 to the Giant "
-                             "(dead) and 4 to Chandra, nothing to seat 2", found)
+    return settle(problems, "blocked Thrasta at Chandra Nalaar: passed at the stop; no question, 3 to the Giant "
+                            "(dead) and 4 to Chandra, nothing to seat 2", found)
 
 
 def walker_no_over():
@@ -441,14 +422,12 @@ def walker_no_over():
         problems.append(f"Liliana took 7 and should be in the graveyard: {st['after']}")
     problems += s.same_waves()
     problems += wave_problems(s, st["attacked"], [(to_card(st["walker"]), 7)])
-    return outcome(problems, "Pelakka Wurm (plain trample) at Liliana: no stop, no question, all 7 to her, "
-                             "0 to seat 2", found)
+    return settle(problems, "Pelakka Wurm (plain trample) at Liliana: no stop, no question, all 7 to her, "
+                            "0 to seat 2", found)
 
 
 SCENARIOS = {"walker-usual": walker_usual, "walker-all": walker_all, "walker-blocked": walker_blocked,
              "walker-short": walker_short, "walker-no-over": walker_no_over}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

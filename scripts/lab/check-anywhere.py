@@ -51,46 +51,17 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest", "Grizzly Bears"] * 4}
 CARD = re.compile(r"card:\d+")
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"anywhere-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = json.loads(json.dumps(s))
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("anywhere", name), deal=deal)
 
 
 def calm(g, seat=1):
@@ -217,7 +188,7 @@ def solemn():
     problems = [found["stopped"]] if found["stopped"] else []
     found["boards"] = risen(w, st["solemn"], ("trigger",), lambda z, b: z == "graveyard", problems,
                             "Solemn's trigger while Solemn lies in the graveyard")
-    return result(problems, "Solemn's death trigger sourced from Solemn, in Alice's graveyard, both seats", found)
+    return settle(problems, "Solemn's death trigger sourced from Solemn, in Alice's graveyard, both seats", found)
 
 
 def cascade():
@@ -256,7 +227,7 @@ def cascade():
     problems = [found["stopped"]] if found["stopped"] else []
     found["boards"] = risen(w, st["elf"], ("trigger",), lambda z, b: z == "stack", problems,
                             "the cascade trigger while the Elf is the spell under it")
-    return result(problems, "cascade's trigger sourced from the Elf on the stack, both seats", found)
+    return settle(problems, "cascade's trigger sourced from the Elf on the stack, both seats", found)
 
 
 def cycling():
@@ -275,8 +246,7 @@ def cycling():
             if st["gem"] is None and calm(g) and bears and len(g.untapped_lands(1)) >= 2:
                 for c in g.mine(1, zone="hand", name="Gempalm Incinerator"):
                     # The row the game marks as cycling: the cast row's card text says
-                    # "When you cycle" too, and comes first in a main phase (when Bob
-                    # went first, his Bears were out by then; CI run 51446523194).
+                    # "When you cycle" too, and comes first in a main phase.
                     o = next((o["actionId"] for o in f.get("options", [])
                               if o.get("objectId") == c["id"] and (o.get("use") or {}).get("kind") == "cycling"), None)
                     if o:
@@ -312,7 +282,7 @@ def cycling():
                 and m.get("to", {}).get("zone") == "graveyard" for b in w.boards(2) for m in b.get("moves") or [])
     if not named:
         problems.append("seat 2: never told Gempalm went from Alice's hand to her graveyard")
-    return result(problems, "cycling: Bob told the card left Alice's hand; its ability and trigger sourced from it", found)
+    return settle(problems, "cycling: Bob told the card left Alice's hand; its ability and trigger sourced from it", found)
 
 
 def unearth():
@@ -366,7 +336,7 @@ def unearth():
         return zone == "graveyard" and e is not None and any(u.get("seat") == 1 for u in e.get("uses") or [])
 
     found["boards"] = risen(w, z, ("ability",), in_fan, problems, "Unearth while the Zombie stands in the fan")
-    return result(problems, "Unearth sourced from the Zombie, usable in Alice's graveyard, both seats", found)
+    return settle(problems, "Unearth sourced from the Zombie, usable in Alice's graveyard, both seats", found)
 
 
 # --- a report from the end of a turn stays --------------------------------------------------
@@ -433,7 +403,7 @@ def opt():
     a = w.boards(1)
     first = next((i for i, b in enumerate(a) if any("scried" in (r.get("said") or "") for r in all_reports(b))), None)
     if first is None:
-        return result(problems + ["Alice was never sent the Opt report"], "", found)
+        return settle(problems + ["Alice was never sent the Opt report"], "", found)
     key = next(r["key"] for r in all_reports(a[first]) if "scried" in (r.get("said") or ""))
     found["report"] = key
     next_turn = [b for b in a if b.get("turn") == t0 + 1]
@@ -454,7 +424,7 @@ def opt():
             problems.append(f"after Alice closed it the report was still sent ({len(still)} boards)")
     if any("scried" in (r.get("said") or "") for b in w.boards(2) for r in all_reports(b)):
         problems.append("Bob was sent a report of his own Opt")
-    return result(problems, "Opt's report stayed through the turn line until Alice closed it; Bob never sent it", found)
+    return settle(problems, "Opt's report stayed through the turn line until Alice closed it; Bob never sent it", found)
 
 
 # --- several reports gather in one window ---------------------------------------------------
@@ -496,7 +466,7 @@ def fetch():
         if kind in ("declareAttackers", "declareBlockers"):
             return None
         # The searches (an Island, then a Swamp), the surveil (into the graveyard): the first offered.
-        if f.get("options") and kind not in ("chooseSpellAbilityToPlay",):
+        if f.get("options"):
             return first_option(f) if kind != "mulliganKeepHand" else DEFAULT
         return DEFAULT
 
@@ -521,7 +491,7 @@ def fetch():
     last = next((b for b in w.boards(1) if any("surveil" in (r.get("said") or "")
                                                for r in all_reports(b))), None)
     if last is None:
-        return result(problems + ["Alice was never sent the surveil report"], "", found)
+        return settle(problems + ["Alice was never sent the surveil report"], "", found)
     a = action_of(last)
     rows = a.get("gathered") or []
     found["window"] = [(r.get("source"), r.get("said")) for r in rows] + [(a.get("source"), a.get("said"))]
@@ -569,7 +539,7 @@ def fetch():
         problems.append(f"five reports: all five should be in the window, oldest first: {found['final window']}")
     if final.get("earlierCards"):
         problems.append(f"five reports: none is older than the last 10, but some were named: {final.get('earlierCards')}")
-    return result(problems, "one window: Consider's surveil in full over the two searches; with five reports, "
+    return settle(problems, "one window: Consider's surveil in full over the two searches; with five reports, "
                             "all five kept (the last 10), none named as earlier", found)
 
 
@@ -659,7 +629,7 @@ def courser():
             if not any(m.get("card") == st["played"] and m.get("from", {}).get("zone") == "library"
                        and m.get("to", {}).get("zone") == "battlefield" for b in w.boards(seat) for m in b.get("moves") or []):
                 problems.append(f"seat {seat}: never told the land went from the library to the battlefield")
-    return result(problems, "Courser: the same public top card to both seats, a land usable; played from the top", found)
+    return settle(problems, "Courser: the same public top card to both seats, a land usable; played from the top", found)
 
 
 def citadel():
@@ -729,7 +699,7 @@ def citadel():
             if not any(m.get("card") == st["cast"] and m.get("from", {}).get("zone") == "library"
                        and m.get("to", {}).get("zone") == "stack" for b in w.boards(seat) for m in b.get("moves") or []):
                 problems.append(f"seat {seat}: never told the Bolt went from the library to the stack")
-    return result(problems, "Citadel: Alice alone sent her top card, usable; cast from there; Bob sent nothing", found)
+    return settle(problems, "Citadel: Alice alone sent her top card, usable; cast from there; Bob sent nothing", found)
 
 
 SCENARIOS = {"solemn": solemn, "cascade": cascade, "cycling": cycling, "unearth": unearth, "opt": opt,

@@ -35,12 +35,11 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
+SCRATCH = tempfile.TemporaryDirectory(prefix="pay-picks-", ignore_cleanup_errors=True)
 F, M, I = "Forest", "Mountain", "Island"
 ELVES = {"Llanowar Elves", "Elvish Mystic", "Fyndhorn Elves", "Voice of the Woods"}
 
@@ -61,15 +60,8 @@ class LandKeeper(Game):
 
 
 def trace_path(name):
-    if not TRACES:
-        return tempfile.mktemp(suffix=f"-pay-{name}.jsonl")
-    if TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES, f"pay-{name}.jsonl")
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    """Always a trace: the leak check reads it."""
+    return trace_of("pay", name) or os.path.join(SCRATCH.name, f"{name}.jsonl")
 
 
 def cast(g, f, name):

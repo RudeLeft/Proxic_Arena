@@ -50,44 +50,15 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"players-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = json.loads(json.dumps(s))
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("players", name), deal=deal)
 
 
 def player(board, seat):
@@ -107,10 +78,6 @@ def pick(f, text):
 
 def cast(g, f, name):
     return g.option(f, name=name, zone="hand", land=False)
-
-
-def stack_of(g, seat=1):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def changes(values):
@@ -218,7 +185,7 @@ def energy():
                 problems.append(f"seat {seat}: the energy was paid for Harnessed Lightning on the stack: {names}")
     if 4 not in found["energy seat 1"]:
         problems.append(f"Alice should see the 3 gained before paying (4): {found['energy seat 1']}")
-    return result(problems, "energy +1, +3, -3 sent to both seats; paid while Harnessed Lightning was on the stack", found)
+    return settle(problems, "energy +1, +3, -3 sent to both seats; paid while Harnessed Lightning was on the stack", found)
 
 
 def two_kinds():
@@ -254,7 +221,7 @@ def two_kinds():
         if not both:
             problems.append(f"seat {seat}: 2 energy and 1 experience together were never sent: "
                             f"{player(w.boards(seat)[-1], 1).get('counters')}")
-    return result(problems, "2 energy and 1 experience, both seats", found)
+    return settle(problems, "2 energy and 1 experience, both seats", found)
 
 
 # --- the monarch and the initiative -----------------------------------------------------------
@@ -305,7 +272,7 @@ def monarch():
         if not any(s for b in boards for s in b.get("stack") or []
                    if s.get("from") == "monarch" and s.get("controller") == 1 and b.get("phase") == "END_OF_TURN"):
             problems.append(f"seat {seat}: Alice's end-step draw should be a trigger from the monarch: {draws}")
-    return result(problems, "the monarch passed from Bob to Alice for both seats; her end-step draw is the monarch's", found)
+    return settle(problems, "the monarch passed from Bob to Alice for both seats; her end-step draw is the monarch's", found)
 
 
 def initiative():
@@ -349,7 +316,7 @@ def initiative():
         ids, cmd = last.get("commandIds") or [], last.get("command") or []
         if len(ids) != len(cmd) or not all(i.startswith("card:") for i in ids):
             problems.append(f"seat {seat}: one id per command piece: {cmd} {ids}")
-    return result(problems, "the initiative passed from Bob to Alice; her venture is the initiative's, both seats", found)
+    return settle(problems, "the initiative passed from Bob to Alice; her venture is the initiative's, both seats", found)
 
 
 # --- the dungeon ---------------------------------------------------------------------------------
@@ -423,7 +390,7 @@ def dungeon():
                 problems.append(f"Bob's report: {reports[0]}")
         elif reports:
             problems.append(f"Alice completed it herself: no report for her, got {reports[0].get('said')}")
-    return result(problems, "the dungeon stepped room by room, its rooms' triggers name its card; "
+    return settle(problems, "the dungeon stepped room by room, its rooms' triggers name its card; "
                             "completing it was told to Bob alone", found)
 
 
@@ -491,7 +458,7 @@ def emblem():
                 and not any(s.get("source") == st["sorin"] for b in boards[max(0, first - 3):first]
                             for s in b.get("stack") or []):
             problems.append(f"seat {seat}: the emblem should follow Sorin's ability on the stack")
-    return result(problems, "Sorin's -2 on the stack from Sorin; the emblem sent with its maker, both seats", found)
+    return settle(problems, "Sorin's -2 on the stack from Sorin; the emblem sent with its maker, both seats", found)
 
 
 # --- turns ---------------------------------------------------------------------------------------
@@ -555,7 +522,7 @@ def extra_turn():
                             f"reports {sorted({r.get('key') for r in reports})}")
         elif [c.get("name") for c in reports[0].get("cards") or []] != ["Time Warp"]:
             problems.append(f"seat {seat}: the report shows Time Warp: {reports[0].get('cards')}")
-    return result(problems, "Time Warp's extra turn is Alice's again, told at its start to Bob only",
+    return settle(problems, "Time Warp's extra turn is Alice's again, told at its start to Bob only",
                   found)
 
 
@@ -627,7 +594,7 @@ def mana():
             problems.append(f"seat {seat}: the Swamp's black should come from the Swamp: {runs}")
         if not ritual_run:
             problems.append(f"seat {seat}: Dark Ritual's three should come from Dark Ritual ({rituals}): {runs}")
-    return result(problems, "each floating mana names the card that made it (Swamp, Dark Ritual x3), both seats", found)
+    return settle(problems, "each floating mana names the card that made it (Swamp, Dark Ritual x3), both seats", found)
 
 
 def pool_lost():
@@ -671,7 +638,7 @@ def pool_lost():
                                                                default=0)
                  for p in after.get("payments") or []):
             problems.append(f"seat {seat}: nothing paid with it; it was lost")
-    return result(problems, "the floating black was lost at the end of the step, with no payment, both seats", found)
+    return settle(problems, "the floating black was lost at the end of the step, with no payment, both seats", found)
 
 
 SCENARIOS = {"energy": energy, "two-kinds": two_kinds, "monarch": monarch, "initiative": initiative,

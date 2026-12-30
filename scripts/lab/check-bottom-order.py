@@ -1,7 +1,5 @@
 """Cards put on the bottom "in any order" go where the window said.
 
-Maintenance, owner 2026-12-07 ("Test and fix"). AGENTS TEST-011.
-
     python -I scripts/lab/check-bottom-order.py <worker.jar> <res-root> [trace.jsonl]
 
 Erratic Explosion reveals cards from the top of your library until a
@@ -27,9 +25,8 @@ the very bottom", anything else "1 ends up nearest the top". The check:
             window said her first pick ends nearest the top
   Forge's   the first pick goes to the very bottom (Forge's own human
   end       controller, and the question's "closest to the bottom"),
-            so the card placed last is the next one drawn. Until
-            2026-12-07 the first pick ended highest and the tray said
-            "1 ends up nearest the top"; the question said the bottom
+            so the card placed last is the next one drawn. (It once ended
+            highest, and the tray and the question disagreed)
 
 Exit 0 when both held, 1 when one did not, 2 when the moment was never
 reached.

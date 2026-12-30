@@ -2,7 +2,7 @@
 
     python -I scripts/lab/check-top-goes-home.py <worker.jar> <res-root> [trace.jsonl]
 
-Found 2026-11-16 by check-hidden-tops on the loyalty deck: Sensei's
+The fault it holds off: Sensei's
 Divining Top's "{T}: Draw a card, then put Sensei's Divining Top on top
 of its owner's library" resolved under two of its own "{1}: Look at the
 top three cards of your library", and the opponent's board still carried

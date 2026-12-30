@@ -24,6 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from lab_groups import boards, frames  # noqa: E402
 
 
 def shuffled():
@@ -68,21 +69,6 @@ def own_hand():
             "steps": [{"cast": "Memnite"}, {"pass": "resolved"}, {"activate": "Twinning Glass"},
                       {"target": "Memnite"}, {"pass": "resolved"}, {"shoot": "after"}, {"pass": "turn"}],
             "witness": {"question": "chooseSingleEntityForEffect"}, "maxTurn": 3}
-
-
-def frames(trace, kind):
-    with open(trace, encoding="utf-8") as fh:
-        for line in fh:
-            entry = json.loads(line)
-            frame = entry.get("frame")
-            if isinstance(frame, dict) and entry.get("dir") == "in" and frame.get("type") == kind:
-                yield frame
-
-
-def boards(trace):
-    for frame in frames(trace, "MATCH_SNAPSHOT"):
-        state = frame.get("state") or {}
-        yield frame.get("seat") or state.get("seat"), state
 
 
 def reports(trace, source):
@@ -162,7 +148,7 @@ def check_own_hand(trace):
     for seat, b in boards(trace):
         if seat in hands:
             hands[seat] |= {c.get("id") for c in b.get("hand") or []}
-    asked = [{o["actionId"] for o in f.get("options") or []} for f in frames(trace, "DECISION_REQUEST")
+    asked = [{o["actionId"] for o in f.get("options") or []} for f in frames(trace) if f.get("type") == "DECISION_REQUEST"
              if f.get("kind") == "chooseSingleEntityForEffect" and f.get("authorisedSeat") == 1]
     if not asked:
         return ["Twinning Glass asked nothing"]

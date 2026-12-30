@@ -15,15 +15,15 @@ never inferred: a concession is a real loss, and only Forge says who won.
              with the target question open: still Forge's result, not
              a failed match
   discard    seat 1 concedes while asked to discard down to its hand
-             size at cleanup (CI 2026-11-09: a spectator's game never
-             ended): Forge's result all the same
+             size at cleanup (a spectator's game once never ended there):
+             Forge's result all the same
   mulligan   a concession before the game proper starts is refused
              (NOT_STARTED); Abandon is the way out of a game that has
              not begun, as in Forge's own client
   mindslaver-master, mindslaver-controlled
              during Bob's Mindslaver turn (Alice answering for him),
              Alice concedes / Bob concedes: the one who pressed it
-             loses (owner 2026-12-07). Unfixed, Alice's concession
+             loses (the owner's choice). Unfixed, Alice's concession
              conceded Bob and Bob's was refused NO_SEAT: seats were
              matched by the CURRENT controller's lobby player
 
@@ -34,26 +34,18 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, HOLD, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BOLTS = [("Mountain", 30), ("Lightning Bolt", 30)]
 # The Lab's deal (lab.py): Alice holds lands and Bolts, so she is asked on
 # turn 3 with a Bolt to cast -- never waiting on the shuffle.
 ALICE = {1: {"hand": ["Mountain"] * 4 + ["Lightning Bolt"] * 3}}
 
 
-def game(name, seat1=BOLTS, seat2=BOLTS):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"concede-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=ALICE)
+def game(name, seat1=BOLTS, seat2=BOLTS, deal=ALICE):
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("concede", name), deal=deal)
 
 
 def ended(g):
@@ -78,10 +70,6 @@ def won_by_concession(g, loser, found):
     return problems
 
 
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
 # --- the scenarios ----------------------------------------------------------
 
 
@@ -102,7 +90,7 @@ def own_move():
     found = {"ended": ended(g), "sent": st["sent"], "turn": g.turn}
     if not st["sent"]:
         return "inconclusive", "seat 1 was never asked on turn 3 or later", found
-    return result(won_by_concession(g, 1, found), "seat 1 conceded on its move; Forge declared seat 2", found)
+    return settle(won_by_concession(g, 1, found), "seat 1 conceded on its move; Forge declared seat 2", found)
 
 
 def waiting():
@@ -125,7 +113,7 @@ def waiting():
     found = {"ended": ended(g), "sent": st["sent"], "openQuestion": st["asked"]}
     if not st["sent"]:
         return "inconclusive", "seat 1 was never asked on turn 3 or later", found
-    return result(won_by_concession(g, 2, found),
+    return settle(won_by_concession(g, 2, found),
                   "seat 2 conceded while seat 1 was being asked; the question was withdrawn and seat 1 won",
                   found)
 
@@ -160,7 +148,7 @@ def targeting():
     problems = won_by_concession(g, 1, found)
     if found["ended"] and found["ended"]["outcome"] == "FAILED":
         problems.append("a concession mid-cast reported a failed match instead of Forge's result")
-    return result(problems, "seat 1 conceded mid-cast; still Forge's result, seat 2 won", found)
+    return settle(problems, "seat 1 conceded mid-cast; still Forge's result, seat 2 won", found)
 
 
 def discard():
@@ -184,7 +172,7 @@ def discard():
     found = {"ended": ended(g), "sent": st["sent"], "kind": st["kind"]}
     if not st["sent"]:
         return "inconclusive", "seat 1 was never asked to discard to hand size", found
-    return result(won_by_concession(g, 1, found),
+    return settle(won_by_concession(g, 1, found),
                   "seat 1 conceded while discarding to hand size; Forge declared seat 2", found)
 
 
@@ -211,7 +199,7 @@ def mulligan():
         problems.append(f"a concession during the mulligan should be refused NOT_STARTED: {g.error}")
     if found["ended"]:
         problems.append(f"the game ended: {found['ended']}")
-    return result(problems, "refused before the game proper started (NOT_STARTED)", found)
+    return settle(problems, "refused before the game proper started (NOT_STARTED)", found)
 
 
 SLAVERS = [("Mountain", 40), ("Mindslaver", 20)]
@@ -221,17 +209,11 @@ SLAVER_DEAL = {1: {"hand": ["Mindslaver"] + ["Mountain"] * 6, "top": ["Mountain"
 
 
 def controlled(name, who):
-    """Owner 2026-12-07: a concession counts for the player who pressed it,
+    """The owner's choice: a concession counts for the player who pressed it,
     whoever is playing whose turn. During Bob's Mindslaver turn Forge files
     Bob under Alice's controller (Player.getLobbyPlayer() is the CURRENT
     controller's), so a seat looked up that way conceded the wrong player."""
-    if TRACES and TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    elif TRACES:
-        trace = os.path.join(TRACES, f"concede-{name}.jsonl")
-    else:
-        trace = ""
-    g = Game(SLAVERS, SLAVERS, jar=JAR, res=RES, trace=trace, deal=SLAVER_DEAL)
+    g = game(name, SLAVERS, SLAVERS, deal=SLAVER_DEAL)
     st = {"used": None, "sent": False, "controlledTurn": None}
 
     def policy(g, f):
@@ -272,7 +254,7 @@ def controlled(name, who):
     if not st["sent"]:
         return "inconclusive", "Alice never played Bob's turn", found
     other = 2 if who == 1 else 1
-    return result(won_by_concession(g, who, found),
+    return settle(won_by_concession(g, who, found),
                   f"seat {who} conceded during Bob's Mindslaver turn; seat {who} lost, seat {other} won", found)
 
 

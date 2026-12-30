@@ -31,15 +31,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-# A trace DIRECTORY, or a trace FILE path as CI passes every check one
-# (each scenario then writes <file stem>-<scenario>.jsonl beside it).
-# Anything else is a scenario name to run alone.
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 # The Lab's deal (lab.py, protocol/README.md): seat 2 has two lands and a
 # Bear on its second turn, every game -- something to aim at.
@@ -48,20 +43,14 @@ BEARS_DEAL = {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest", 
 
 def game(name, seat1, seat2=BEARS, hand=None, top=None):
     """`hand` / `top`: seat 1's deal -- the scenario's moment on the first
-    game, not when the shuffle allows (CI 2026-11-08). The INCONCLUSIVE
+    game, not when the shuffle allows. The INCONCLUSIVE
     branches stay as the safety net."""
     deal = {}
     if hand or top:
         deal[1] = {"hand": hand or [], "top": top or []}
     if seat2 is BEARS:
         deal[2] = BEARS_DEAL
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"costs-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("costs", name), deal=deal)
 
 
 def seat2_bears(g, frame):
@@ -85,9 +74,8 @@ class Asks:
 
     Forge asks them while only checking a cost too (can it be paid? what
     does it cost now?); the worker must answer those itself (CHECKING),
-    and count what the cards could pay. Before that fix Venerated
-    Loxodon in hand asked "tap a creature for Convoke" twice before every
-    priority, and Treasure Cruise about ten delve questions (2026-11-08).
+    and count what the cards could pay. Otherwise Venerated Loxodon in
+    hand asks "tap a creature for Convoke" before every priority.
 
     `casting` is set by the policy when it casts the card and cleared when
     the card's questions are done; a question outside that is a stray.
@@ -119,8 +107,7 @@ class Asks:
 
     def both_seen(self):
         """Both kinds of offer seen -- or the dimming was not tested. Not
-        seeing both is the shuffle's doing (CI 2026-11-08: improvise only
-        ever affordable), so it is inconclusive (one more game), never
+        seeing both is the shuffle's doing, so it is inconclusive (one more game), never
         WRONG."""
         return any(o["could"] for o in self.offers) and not all(o["could"] for o in self.offers)
 
@@ -130,8 +117,7 @@ def until_both(base, asks):
     been offered both payable and not (a copy offered right after the cast,
     the lands tapped, is the usual unaffordable one). The board is measured
     as it was when [base] first held: `frozen` keeps that snapshot, put
-    back after the game (CI 2026-11-08: Reverse Engineer drawn only once
-    already affordable, so its dimming was never seen)."""
+    back after the game."""
     frozen = {}
 
     def until(g):
@@ -214,8 +200,7 @@ def dismember():
         problems.append(f"one Swamp should have paid the {{1}}: tapped {found['swamps_tapped']}")
     if found["life_before"] - found["life_after"] != 4:
         problems.append(f"4 life should have paid {{B/P}}{{B/P}}: {found['life_before']} -> {found['life_after']}")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "{1}{B/P}{B/P} paid with one Swamp and 4 life; the creature died", found)
+    return settle(problems, "{1}{B/P}{B/P} paid with one Swamp and 4 life; the creature died", found)
 
 
 def force_of_will():
@@ -280,8 +265,7 @@ def force_of_will():
         problems.append(f"with no lands the mana cost cannot be paid, so it is dimmed: {found['mana_payable']}")
     if found["exiled"] < 1:
         problems.append("no blue card was exiled to pay")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "cast with no mana: a blue card exiled and 1 life paid, and the spell was countered", found)
+    return settle(problems, "cast with no mana: a blue card exiled and 1 life paid, and the spell was countered", found)
 
 
 def delve():
@@ -351,8 +335,8 @@ def delve():
     # Hand: -1 (Cruise cast) +3 drawn.
     if a["hand"] - b["hand"] != 2:
         problems.append(f"Treasure Cruise draws three: hand {b['hand']} -> {a['hand']}")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "four graveyard cards exiled for {4} of {7}{U}, four Islands paid the rest, three drawn; no delve question while not casting, dimmed only when unaffordable", found)
+    return settle(problems, "four graveyard cards exiled for {4} of {7}{U}, four Islands paid the rest, three "
+                            "drawn; no delve question while not casting, dimmed only when unaffordable", found)
 
 
 def discard_spare(f, spare):
@@ -437,8 +421,8 @@ def convoke():
             problems.append(f"{cid} convoked but is untapped")
         if "P1P1" not in str(lion.get("counters")) and "+1/+1" not in str(lion.get("counters")):
             problems.append(f"{cid} convoked but got no +1/+1 counter: {lion.get('counters')}")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "three creatures tapped to convoke {4}{W}, each then got its +1/+1 counter; no convoke question while not casting, dimmed only when unaffordable", found)
+    return settle(problems, "three creatures tapped to convoke {4}{W}, each then got its +1/+1 counter; no "
+                            "convoke question while not casting, dimmed only when unaffordable", found)
 
 
 def improvise():
@@ -512,13 +496,12 @@ def improvise():
         problems.append(f"three artifacts should have been tapped to improvise: {found}")
     if found["hand"][1] - found["hand"][0] != 2:
         problems.append(f"Reverse Engineer draws three: hand {found['hand']}")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "three artifacts tapped for {3}, two Islands for {U}{U}, three cards drawn; no improvise question while not casting, dimmed only when unaffordable", found)
+    return settle(problems, "three artifacts tapped for {3}, two Islands for {U}{U}, three cards drawn; no "
+                            "improvise question while not casting, dimmed only when unaffordable", found)
 
 
 def affinity():
-    # Half Ornithopters: four of them is the whole setup, and at a third
-    # of the deck a CI run once drew only three in eighteen turns.
+    # Half Ornithopters: four of them is the whole setup.
     g = game("affinity", [("Island", 15), ("Ornithopter", 30), ("Thoughtcast", 15)],
              hand=["Island", "Island"] + ["Ornithopter"] * 4 + ["Thoughtcast"], top=["Island"] * 4)
     done = {"card": None, "hand_before": None}
@@ -566,15 +549,14 @@ def affinity():
         problems.append(f"Thoughtcast draws two: hand {found['hand']}")
     if any(found["thopters_tapped"]):
         problems.append("affinity tapped artifacts; it only counts them")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "{4}{U} cost {U} with four artifacts out, none tapped; two cards drawn", found)
+    return settle(problems, "{4}{U} cost {U} with four artifacts out, none tapped; two cards drawn", found)
 
 
 def warchief():
     """A reduced cost rides on every snapshot of the owner's hand."""
     g = game("warchief", [("Mountain", 24), ("Goblin Warchief", 18), ("Goblin Piker", 18)],
              hand=["Mountain"] * 4 + ["Goblin Warchief", "Goblin Piker", "Goblin Piker"], top=["Mountain"] * 4)
-    st = {"before": None, "mine": None, "theirs_turn": None, "leak": False, "cast": None}
+    st = {"before": None, "mine": None, "theirs_turn": None, "leak": False, "cast": None, "lands": None}
 
     def pikers(seat=1):
         return [c for c in g.zone(1, "hand") if c.get("name") == "Goblin Piker"] if seat == 1 else []
@@ -605,7 +587,7 @@ def warchief():
         if chiefs and st["theirs_turn"] is not None and st["cast"] is None:
             o = cast(g, f, "Goblin Piker")
             if o and len(g.untapped_lands(1)) >= 1:
-                st["cast"] = card_of(o)
+                st["cast"], st["lands"] = card_of(o), len(g.untapped_lands(1))
                 return o
         return None
 
@@ -626,9 +608,10 @@ def warchief():
     elif st["before"].get("costNow"):
         problems.append(f"before the Warchief the Piker costs what it says: {st['before']}")
     if st["cast"] is None or not until(g):
-        problems.append("the Piker was not cast for {R}")
-    return ("wrong", "; ".join(problems), found) if problems else \
-        ("ok", "Goblin Piker: costNow {R}, 'Costs {1} less (Goblin Warchief)' on both turns; cast for {R}", found)
+        problems.append("the Piker was not cast")
+    elif st["lands"] - len(g.untapped_lands(1)) != 1:
+        problems.append(f"{{R}} is one land: {st['lands']} untapped before the cast, {len(g.untapped_lands(1))} after")
+    return settle(problems, "Goblin Piker: costNow {R}, 'Costs {1} less (Goblin Warchief)' on both turns; cast for {R}", found)
 
 
 SCENARIOS = {"dismember": dismember, "force-of-will": force_of_will, "delve": delve,

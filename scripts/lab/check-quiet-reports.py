@@ -1,4 +1,4 @@
-"""No report window for what the animation showed (owner 2026-11-20, canvas "7" A).
+"""No report window for what the animation showed (the owner's choice).
 
     python -I scripts/lab/check-quiet-reports.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -52,43 +52,20 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, named, play_scenarios, scenario_names, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3, "top": ["Forest"] * 4}
 
 
 def game(name, seat1, seat2, deal):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"quiet-reports-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("quiet-reports", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def moves(self, seat):
         return [m for s in self.boards(seat) for m in (s.get("moves") or [])]
 
@@ -113,23 +90,6 @@ class Watch:
                 lines.append("".join(p if isinstance(p, str) else p.get("name") or f"<{p.get('player')}>"
                                      for p in line.get("parts") or []))
         return lines
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def lands(g, seat, name):
@@ -305,7 +265,7 @@ def run(name):
     sc = SCENARIOS[name]
     d1, d2 = sc["decks"]
     g = game(name, d1, d2, sc["deal"])
-    w = Watch(g)
+    w = Seen(g)
     st = {"card": None, "done": None, "control": set()}
     frm = sc.get("from", "battlefield")
 

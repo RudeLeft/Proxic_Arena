@@ -41,60 +41,16 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, card_of, play_scenarios  # noqa: E402
+from lab import (  # noqa: E402
+    DEFAULT, HOLD, Game, Watch, card_of, named, play_scenarios, scenario_names, settle, stack_of, trace_of,
+)
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"states-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("states", name), deal=deal)
 
 
 def target(f, card_id):
@@ -199,7 +155,7 @@ def pacifism():
     if isinstance(out[0], str):
         return out
     problems, found = out
-    return result(problems, "Pacifism: the Bears can't attack and can't block, both seats", found)
+    return settle(problems, "Pacifism: the Bears can't attack and can't block, both seats", found)
 
 
 def treason():
@@ -220,7 +176,7 @@ def treason():
     if isinstance(out[0], str):
         return out
     problems, found = out
-    return result(problems, "Act of Treason: Bob's Bears borrowed by Alice until end of turn, named, both seats; "
+    return settle(problems, "Act of Treason: Bob's Bears borrowed by Alice until end of turn, named, both seats; "
                             "back and not borrowed after", found)
 
 
@@ -239,7 +195,7 @@ def goad():
     want = "Grizzly Bears is goaded: it must attack this combat. Change your attackers."
     if want not in found["refused"]:
         problems.append(f"Bob, leaving the goaded Bears home, is told: {want!r}")
-    return result(problems, "Disrupt Decorum: Bob's Bears goaded by Alice, both seats; the refusal names them; "
+    return settle(problems, "Disrupt Decorum: Bob's Bears goaded by Alice, both seats; the refusal names them; "
                             "gone two turns later", found)
 
 
@@ -253,7 +209,7 @@ def lightning():
     if isinstance(out[0], str):
         return out
     problems, found = out
-    return result(problems, "Ball Lightning: leaves at the end step, sacrificed, both seats", found)
+    return settle(problems, "Ball Lightning: leaves at the end step, sacrificed, both seats", found)
 
 
 def needle():
@@ -319,7 +275,7 @@ def needle():
         found[f"seen{seat}"] = names[-3:]
         if [want] not in names:
             problems.append(f"seat {seat}: the Needle's chosenNames is never [{want!r}]: {names[-3:]}")
-    return result(problems, f"Pithing Needle named {want}: chosenNames on both seats", found)
+    return settle(problems, f"Pithing Needle named {want}: chosenNames on both seats", found)
 
 
 def own_card(g, seat, name):
@@ -412,7 +368,7 @@ def as_result(out, ok):
     if isinstance(out[0], str):
         return out
     problems, found = out
-    return result(problems, ok, found)
+    return settle(problems, ok, found)
 
 
 def hothouse():

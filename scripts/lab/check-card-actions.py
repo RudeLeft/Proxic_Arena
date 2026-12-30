@@ -1,4 +1,4 @@
-"""Card actions told in the report window (owner 2026-11-12).
+"""Card actions told in the report window (the owner's choice).
 
     python -I scripts/lab/check-card-actions.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -22,8 +22,8 @@ that no grey notice repeats it (no "Cycled: ...", no "Bob chose white", no
             with the colour as a picture (marks: color); Bob nothing
   coin      Bob's Stitch in Time: Alice reads "Bob flipped a coin
             and won." or "... and lost." with a coin picture (marks: coin) and Stitch in Time face up;
-            Bob reads "You flipped a coin and ..." (owner 2026-11-12: a flip is
-            luck, not a choice, so the flipper is told too)
+            Bob reads "You flipped a coin and ..." (a flip is
+            luck, not a choice, so the flipper is told too: the owner's choice)
   die       Bob's Goblin Tutor rolls a die: both boards carry the
             roll (the tumbling die); no grey line repeats it, and no report
             window is made of the roll
@@ -47,7 +47,7 @@ grey notices made windows:
             on Bob's Grizzly Bears: the arrow and the spell to his
             graveyard told it, so neither seat is sent a window
   mill      Alice's Thought Scour on Bob: Bob reads "You milled
-            two cards."; Alice is sent nothing
+            2 cards."; Alice is sent nothing
   unpaid    Bob's Lightning Rift triggers when he cycles with his
             last land: he can't pay {1}. Both read the fizzle window --
             Alice "Bob's Lightning Rift did nothing: they couldn't pay {1}.",
@@ -70,12 +70,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, chosen, verdict  # noqa: E402
+from lab import DEFAULT, Game, chosen, scenario_names, trace_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3, "top": ["Forest"] * 3}
@@ -96,14 +94,12 @@ SCENARIOS = {
                   decks={1: BEARS, 2: [("Island", 30), ("Unsummon", 30)]},
                   deal={1: BEARS_DEAL, 2: {"hand": ["Island"] * 4 + ["Unsummon"] * 3, "top": ["Island"] * 3}},
                   ready=lambda g: bool(g.mine(1, name="Grizzly Bears")), target="Grizzly Bears",
-                  # No window (was seat 1's "Bob returned your ...").
-                  said={}, silent=[1, 2]),
+                  said={}, silent=[1, 2], moved=("battlefield", "hand")),
     "bounce": S(actor=1, card="Unsummon", lands=1,
                 decks={2: BEARS, 1: [("Island", 30), ("Unsummon", 30)]},
                 deal={2: BEARS_DEAL, 1: {"hand": ["Island"] * 4 + ["Unsummon"] * 3, "top": ["Island"] * 3}},
                 ready=lambda g: bool(g.mine(2, name="Grizzly Bears")), target="Grizzly Bears",
-                # No window (was seat 2's "Alice returned your ...").
-                said={}, silent=[1, 2]),
+                said={}, silent=[1, 2], moved=("battlefield", "hand")),
     "cycle": S(actor=2, card="Forgotten Cave", lands=1, cycle=True,
                decks={1: BEARS, 2: [("Mountain", 30), ("Forgotten Cave", 30)]},
                deal={1: BEARS_DEAL, 2: {"hand": ["Mountain"] * 3 + ["Forgotten Cave"] * 4, "top": ["Mountain"] * 3}},
@@ -118,7 +114,7 @@ SCENARIOS = {
               decks={1: BEARS, 2: [("Volcanic Island", 30), ("Stitch in Time", 30)]},
               deal={1: BEARS_DEAL,
                     2: {"hand": ["Volcanic Island"] * 4 + ["Stitch in Time"] * 3, "top": ["Volcanic Island"] * 4}},
-              # Owner 2026-11-12: a flip is luck, not a choice -- the flipper is told too.
+              # A flip is luck, not a choice: the flipper is told too (the owner's choice).
               said={1: r"^Bob flipped a coin and (won|lost)\.$", 2: r"^You flipped a coin and (won|lost)\.$"},
               silent=[], marks={1: "coin", 2: "coin"},
               # The spell, face up, as it was on the stack (no "-> stack" under it).
@@ -152,8 +148,7 @@ SCENARIOS = {
                  ready=lambda g: any(e.get("name") == "Grizzly Bears"
                                      for e in (g.state.get(1) or {}).get("stack") or []),
                  target="Grizzly Bears",
-                 # No window (was seat 2's "Alice countered your Grizzly Bears.").
-                 said={}, silent=[1, 2]),
+                 said={}, silent=[1, 2], moved=("stack", "graveyard")),
     "mill": S(actor=1, card="Thought Scour", lands=1,
               decks={2: BEARS, 1: [("Island", 30), ("Thought Scour", 30)]},
               deal={2: BEARS_DEAL, 1: {"hand": ["Island"] * 4 + ["Thought Scour"] * 3, "top": ["Island"] * 3}},
@@ -174,19 +169,11 @@ SCENARIOS = {
 }
 
 
-def trace_of(name):
-    if not TRACES:
-        return ""
-    if TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES, f"card-actions-{name}.jsonl")
-
-
 def run(name):
     sc = SCENARIOS[name]
     actor, other = sc["actor"], 3 - sc["actor"]
-    g = Game(seat1=sc["decks"][1], seat2=sc["decks"][2], jar=JAR, res=RES, trace=trace_of(name), deal=sc["deal"])
-    st = {"turn": None, "rolls": {1: [], 2: []}, "trays": {1: [], 2: []}}
+    g = Game(seat1=sc["decks"][1], seat2=sc["decks"][2], jar=JAR, res=RES, trace=trace_of("card-actions", name), deal=sc["deal"])
+    st = {"turn": None, "rolls": {1: [], 2: []}, "trays": {1: [], 2: []}, "moves": {1: [], 2: []}}
     seen = {1: [], 2: []}
     ready = sc.get("ready") or (lambda g: True)
 
@@ -265,6 +252,9 @@ def run(name):
             for r in s.get("rolls") or []:
                 if r not in st["rolls"][seat]:
                     st["rolls"][seat].append(r)
+            for m in s.get("moves") or []:
+                if m not in st["moves"][seat]:
+                    st["moves"][seat].append(m)
             # The reveal tray each seat was shown.
             t = s.get("reveal")
             if t and t.get("key") not in st["trays"][seat]:
@@ -320,9 +310,18 @@ def main():
                         problems.append(f"{name}: the card Bob drew was named to seat {seat}: {c.get('name')}")
         if sc.get("resolved") and not g.mine(sc["actor"], name=sc["resolved"]):
             problems.append(f"{name}: {sc['resolved']} never reached the battlefield: nothing was paid for")
+        # With no window for anyone, the board itself must tell what became of the other player's Bears.
+        if sc.get("moved"):
+            frm, to = sc["moved"]
+            other = 3 - sc["actor"]
+            for seat in (1, 2):
+                if not any((m.get("from") or {}).get("zone") == frm and m.get("to") == {"zone": to, "seat": other}
+                           for m in st["moves"][seat]):
+                    problems.append(f"{name}: seat {seat}'s board should show the Bears go {frm} -> {to}: "
+                                    f"{st['moves'][seat]}")
         # A plain reveal: the other player's tray only.
         for seat, want in (sc.get("tray") or {}).items():
-            got = bool(st["trays"][seat]) or (want and any(a.get("said") for a in seen[seat]))
+            got = bool(st["trays"][seat])
             if got != want:
                 problems.append(f"{name}: seat {seat} should {'' if want else 'not '}be shown the reveal: "
                                 f"trays {st['trays'][seat]}, windows {found[name]['told'][seat]}")

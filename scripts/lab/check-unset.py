@@ -18,52 +18,31 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
 
 The dice questions Un-set cards reach are in check-dice.py.
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import re
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 LANDS_ONLY = [("Forest", 60)]
 
 
 def game(name, seat1, seat2=LANDS_ONLY, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"unset-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("unset", name), deal=deal)
 
 
 def cast(g, f, name):
     in_hand = {c["id"] for c in g.zone(1, "hand") if c.get("name") == name}
     return next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) in in_hand
                  and o.get("payable") is not False and "Play land" not in (o.get("label") or "")), None)
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def sector():
@@ -143,7 +122,7 @@ def sector():
             problems.append(f"{cid} is in Gamma: one +1/+1 counter, got {st['after'].get(cid)}")
         if where != "Gamma" and got:
             problems.append(f"{cid} is in {where}: no counter, got {st['after'].get(cid)}")
-    return outcome(problems, "Space Beleren: the Lions in Gamma got the counter, the one in Alpha did not", found)
+    return settle(problems, "Space Beleren: the Lions in Gamma got the counter, the one in Alpha did not", found)
 
 
 def contraption(crank):
@@ -220,13 +199,11 @@ def contraption(crank):
         problems.append(f"cranked Goblin Slingshot: +2/+0, got {st['before']} -> {st['after']}")
     if not crank and gained:
         problems.append(f"not cranked: no bonus, got {st['before']} -> {st['after']}")
-    return outcome(problems, "Goblin Slingshot on sprocket 3, cranked when sprocket 3 came: +2/+0" if crank
-                   else "Goblin Slingshot on sprocket 3, not cranked: no bonus", found)
+    return settle(problems, "Goblin Slingshot on sprocket 3, cranked when sprocket 3 came: +2/+0" if crank
+                  else "Goblin Slingshot on sprocket 3, not cranked: no bonus", found)
 
 
 SCENARIOS = {"sector": sector, "crank-yes": lambda: contraption(True), "crank-no": lambda: contraption(False)}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

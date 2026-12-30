@@ -16,8 +16,10 @@ found-nothing.jsonl -> found-nothing-wish.jsonl ...):
              once, its picture by printing (never the card's own id).
 
 Research, Mountain Mover and Wizened Arbiter would take the same report; groups-5
-plays them with a sideboard (check-sideboard.py the wish, the companion and the Arbiter). Exit 0 when every game holds, 1 when one is WRONG, 2 when one never
-reached its moment (INCONCLUSIVE).
+plays them with a sideboard (check-sideboard.py the wish, the companion and the Arbiter).
+
+Exit 0 when every game holds, 1 when one is WRONG, 2 when one never reached its moment
+(INCONCLUSIVE).
 """
 import json
 import os
@@ -25,37 +27,25 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from lab_groups import boards  # noqa: E402
 
 WISH = "Burning Wish found nothing: this deck has no sideboard."
 LURRUS = "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard."
 
 
 def wish():
-    """Burning Wish with no sideboard (deck groups-5c's cards)."""
-    return {"group": "SPEC-0214-WISH", "card": "Burning Wish",
+    """Burning Wish with no sideboard."""
+    return {"group": "NOTHING-OUTSIDE-WISH", "card": "Burning Wish",
             "seat1": {"hand": ["Burning Wish"], "battlefield": ["Mountain", "Mountain"], "fill": "Mountain"},
             "steps": [{"cast": "Burning Wish"}, {"pass": "resolved"}, {"shoot": "after"}, {"pass": "turn"}],
             "witness": {"report": "FOUND_NOTHING", "hidden": "seat2"}, "maxTurn": 4}
 
 
 def companion():
-    return {"group": "SPEC-0214-COMPANION", "card": "Lurrus of the Dream-Den",
+    return {"group": "NOTHING-OUTSIDE-COMPANION", "card": "Lurrus of the Dream-Den",
             "seat1": {"hand": ["Grizzly Bears"], "top": ["Lurrus of the Dream-Den"], "fill": "Forest"},
             "steps": [{"pass": "turn"}, {"shoot": "after"}], "witness": {"report": "NO_COMPANION"},
             "maxTurn": 3}
-
-
-def boards(trace):
-    with open(trace, encoding="utf-8") as fh:
-        for line in fh:
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            frame = entry.get("frame")
-            if isinstance(frame, dict) and entry.get("dir") == "in" and frame.get("type") == "MATCH_SNAPSHOT":
-                state = frame.get("state") or {}
-                yield frame.get("seat") or state.get("seat"), state
 
 
 def said_by_seat(trace, sentence):

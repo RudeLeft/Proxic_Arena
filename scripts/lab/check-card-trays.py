@@ -2,7 +2,7 @@
 
     python -I scripts/lab/check-card-trays.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
-The owner chose (2026-11-01) trays of card pictures for putting cards in
+The owner chose trays of card pictures for putting cards in
 order, scry and surveil, choosing from a hidden zone and Fact or
 Fiction's piles. The page can only draw them from what the question
 carries: its cards (`looking`, each named as this player may see it)
@@ -30,21 +30,18 @@ Each scenario is a small game that reaches the question and checks it:
               the opponent's split shows the five cards
               ("split"); the caster's choice carries both piles by card
 
-A scenario whose game never reached its question is played once
-more, on a fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
-1 when one was wrong or never reached its question.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BASICS = {"Plains", "Island", "Swamp", "Mountain", "Forest"}
 NUMBERED = re.compile(r"\(\d+\)")
@@ -63,12 +60,6 @@ class LandKeeper(Game):
 
 
 def game(name, seat1, seat2=BEARS):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"card-trays-{name}.jsonl")
     # The Lab's deal (protocol/README.md): every deck here is a land and the
     # spell; four lands and three of the spell in hand, lands drawn after,
     # so the spell is cast on time. Seat 2 holds nonland cards (Thoughtseize
@@ -77,11 +68,7 @@ def game(name, seat1, seat2=BEARS):
     deal = {1: {"hand": [land] * 4 + [spell] * 3, "top": [land] * 4},
             2: {"hand": ["Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears",
                          "Grizzly Bears"]}}
-    return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace_of("card-trays", name), deal=deal)
 
 
 def caster(spell, wanted):
@@ -117,12 +104,6 @@ def shown(f):
 
 def options_cards(f):
     return [card_of(o["actionId"]) for o in f.get("options", []) if card_of(o["actionId"])]
-
-
-def outcome(problems, ok, found):
-    if problems:
-        return "wrong", "; ".join(problems), found
-    return "ok", ok, found
 
 
 def seen(asked, kind, seat=1):
@@ -174,7 +155,7 @@ def ponder():
     if not any(f["kind"] == "confirmAction" and "shuffle" in ((f.get("prompt") or "") + " " + " ".join(
             Game.labels(f))).lower() for f in asked):
         problems.append("the shuffle question follows the order")
-    return outcome(problems, "Ponder: three named cards to the top, the shuffle flagged and asked", found)
+    return settle(problems, "Ponder: three named cards to the top, the shuffle flagged and asked", found)
 
 
 def impulse():
@@ -202,8 +183,8 @@ def impulse():
         problems.append(f"asked as the very bottom, never 'draw first': {o.get('prompt')}")
     if len(shown(o)[0]) != 3:
         problems.append(f"the three left as pictures: {shown(o)[0]}")
-    return outcome(problems, "Impulse: four named pictures from the library; the rest to the bottom, "
-                             "asked as the bottom", found)
+    return settle(problems, "Impulse: four named pictures from the library; the rest to the bottom, "
+                            "asked as the bottom", found)
 
 
 def brainstorm():
@@ -223,7 +204,7 @@ def brainstorm():
         problems.append("the hand's cards are clicked in the hand, not shown again")
     if order[0].get("arrange", {}).get("to") != "top" or len(shown(order[0])[0]) != 2:
         problems.append(f"then the two, to the top, as pictures: {order[0].get('arrange')} {shown(order[0])[0]}")
-    return outcome(problems, "Brainstorm: picks marked 'to the top', then the two in order", found)
+    return settle(problems, "Brainstorm: picks marked 'to the top', then the two in order", found)
 
 
 def tutor():
@@ -243,7 +224,7 @@ def tutor():
         problems.append(f"from the library: {f.get('arrange')}")
     if any(NUMBERED.search(label) for label in Game.labels(f)):
         problems.append(f"names without Forge's numbers: {Game.labels(f)[:6]}")
-    return outcome(problems, f"Demonic Tutor: {len(ids)} named pictures from the library, no numbers", found)
+    return settle(problems, f"Demonic Tutor: {len(ids)} named pictures from the library, no numbers", found)
 
 
 def seize():
@@ -279,7 +260,7 @@ def seize():
         problems.append(f"from the opponent's hand: {f.get('arrange')}")
     if any((c.get("name") or "") in BASICS for c in f.get("looking") or []):
         problems.append("only nonland cards are choices")
-    return outcome(problems, "Thoughtseize: the opponent's nonland cards as named pictures", found)
+    return settle(problems, "Thoughtseize: the opponent's nonland cards as named pictures", found)
 
 
 def scry(name, deck, spell, kinds, to, size):
@@ -296,7 +277,7 @@ def scry(name, deck, spell, kinds, to, size):
         problems.append(f"the {size} card(s), named: {ids}")
     if (f.get("arrange") or {}).get("to") != to:
         problems.append(f"the other row {to}: {f.get('arrange')}")
-    return outcome(problems, f"{spell}: {size} named card(s), the other row {to}", found)
+    return settle(problems, f"{spell}: {size} named card(s), the other row {to}", found)
 
 
 def piles():
@@ -328,8 +309,8 @@ def piles():
     chooser = [f.get("prompt") for f in seen(asked, "chooseSingleEntityForEffect", seat=1)]
     if chooser:
         problems.append(f"the caster was asked who splits: {chooser}")
-    return outcome(problems, "Fact or Fiction: nobody asked who splits; the split shows the five; "
-                   "the choice carries both piles", found)
+    return settle(problems, "Fact or Fiction: nobody asked who splits; the split shows the five; "
+                  "the choice carries both piles", found)
 
 
 SCENARIOS = {
@@ -343,6 +324,4 @@ SCENARIOS = {
 }
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY)

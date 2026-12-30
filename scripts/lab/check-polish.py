@@ -29,45 +29,16 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest", "Grizzly Bears"] * 4}
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"polish-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("polish", name), deal=deal)
 
 
 def player(s, seat):
@@ -158,7 +129,7 @@ def hit():
         problems.append(f"a spell's damage wave is not combat's: {found['combat']}")
     if not giant(g):
         problems.append("the Hill Giant should have survived the Shock")
-    return result(problems, "Shock at the Hill Giant and Bolt at Bob: both a spell's hit, told to both seats", found)
+    return settle(problems, "Shock at the Hill Giant and Bolt at Bob: both a spell's hit, told to both seats", found)
 
 
 def leeches():
@@ -219,7 +190,7 @@ def leeches():
             problems.append(f"seat {seat}: Bob still has poison {after[seat]['poison']}")
         if after[seat]["life"] != st["before"]["life"] - n:
             problems.append(f"seat {seat}: Bob's life should be {st['before']['life'] - n}: {after[seat]['life']}")
-    return result(problems, f"Leeches: Bob's {n} poison counters removed, {n} damage dealt, in both seats' boards", found)
+    return settle(problems, f"Leeches: Bob's {n} poison counters removed, {n} damage dealt, in both seats' boards", found)
 
 
 def chancellor():
@@ -267,7 +238,7 @@ def chancellor():
             problems.append(f"the report should say who (Bob), what (the Chancellor) and one sentence: {r}")
     if any(any((c.get("name") or "") == "Chancellor of the Annex" for c in r.get("cards", [])) for r in reveals[2]):
         problems.append("Bob was shown his own reveal")
-    return result(problems, "the Chancellor's opening-hand reveal reaches Alice's report window, no grey notice", found)
+    return settle(problems, "the Chancellor's opening-hand reveal reaches Alice's report window, no grey notice", found)
 
 
 def stack_marks(name, seat1, deal, card):
@@ -329,7 +300,7 @@ def split_second():
             problems.append(f"seat {seat}: Sudden Shock can be countered: {entries[seat][:1]}")
         if any(e.get("splitSecond") or e.get("cantBeCountered") for e in others[seat]):
             problems.append(f"seat {seat}: another stack entry is marked: {others[seat][:2]}")
-    return result(problems, "Sudden Shock on the stack: splitSecond, to both seats", found)
+    return settle(problems, "Sudden Shock on the stack: splitSecond, to both seats", found)
 
 
 def uncounterable():
@@ -348,7 +319,7 @@ def uncounterable():
             problems.append(f"seat {seat}: Abrupt Decay has no split second: {entries[seat][:1]}")
         if any(e.get("splitSecond") or e.get("cantBeCountered") for e in others[seat]):
             problems.append(f"seat {seat}: another stack entry is marked: {others[seat][:2]}")
-    return result(problems, "Abrupt Decay on the stack: cantBeCountered, to both seats", found)
+    return settle(problems, "Abrupt Decay on the stack: cantBeCountered, to both seats", found)
 
 
 SCENARIOS = {"hit": hit, "leeches": leeches, "chancellor": chancellor, "split-second": split_second,

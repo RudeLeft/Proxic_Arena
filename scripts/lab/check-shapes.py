@@ -58,12 +58,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 # The Lab's deal (lab.py): seat 2's Bears, out from turn 2, for every
 # scenario that aims at one -- the shuffle once left it creature-less.
@@ -80,13 +78,7 @@ def deal(hand, top=(), seat2=BEARS_DEAL):
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"shapes-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("shapes", name), deal=deal)
 
 
 def seat2_plays(*names):
@@ -108,10 +100,6 @@ def seat2_plays(*names):
 def starts(frame, prefix):
     """The option whose label begins with `prefix` (a face name and cost)."""
     return next((o["actionId"] for o in frame.get("options", []) if (o.get("label") or "").startswith(prefix)), None)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def calm(g, seat=1):
@@ -171,7 +159,7 @@ def adventure():
         problems.append("the Giant never showed up in exile, on its adventure")
     elif st["card"] not in found["giant_on_battlefield"]:
         problems.append(f"the Giant cast from exile is not on the battlefield: {found}")
-    return result(problems, "Stomp ({1}{R}) killed the creature; the Giant waited in exile and was cast from there", found)
+    return settle(problems, "Stomp ({1}{R}) killed the creature; the Giant waited in exile and was cast from there", found)
 
 
 def split():
@@ -244,7 +232,7 @@ def split():
         problems.append(f"one of Fire's two damage should have hit the player: {found['their_life']}")
     if found["hand"][1] != found["hand"][0]:  # -1 Ice, +1 drawn
         problems.append(f"Ice draws a card: {found['hand']}")
-    return result(problems, "Fire's 2 damage divided (1 to the player, 1 to a creature); Ice tapped and drew", found)
+    return settle(problems, "Fire's 2 damage divided (1 to the player, 1 to a creature); Ice tapped and drew", found)
 
 
 def aftermath():
@@ -294,7 +282,7 @@ def aftermath():
         problems.append(f"Memory: each player draws seven: hands {found['hands']}")
     if found["exiled"] <= b.get("exile", 0):
         problems.append("after Memory the card was not exiled")
-    return result(problems, "Commit from hand; Memory from the graveyard (each player to seven), then exiled", found)
+    return settle(problems, "Commit from hand; Memory from the graveyard (each player to seven), then exiled", found)
 
 
 def fuse():
@@ -362,7 +350,7 @@ def fuse():
         problems.append(f"Wear, Tear and both fused should each be offered for the one card: {offered}")
     if sorted(n or "" for n in found["destroyed"]) != ["Glorious Anthem", "Ornithopter"]:
         problems.append(f"one cast should destroy the targeted artifact AND enchantment: {found['destroyed']}")
-    return result(problems, "fused for {1}{R}{W}: an artifact and an enchantment destroyed by one cast", found)
+    return settle(problems, "fused for {1}{R}{W}: an artifact and an enchantment destroyed by one cast", found)
 
 
 def rooms():
@@ -448,7 +436,7 @@ def rooms():
                 problems.append(f"{room}, seat {seat}: never seen with both doors open")
             elif seen[room] != ():
                 problems.append(f"{room}, seat {seat}: both doors open, nothing is locked: {seen.get(room)}")
-    return result(problems, "each Room cast by one door at its own cost, and the other unlocked for its own cost", found)
+    return settle(problems, "each Room cast by one door at its own cost, and the other unlocked for its own cost", found)
 
 
 def merges_seen(g, st):
@@ -546,9 +534,9 @@ def mutate(under=False):
         if parts != want_parts:
             problems.append(f"seat {seat}: the creature's cards, top first, should be {want_parts}: {parts}")
     if under:
-        return result(problems, "mutated UNDER the Bears: one creature, still Grizzly Bears; both seats told "
+        return settle(problems, "mutated UNDER the Bears: one creature, still Grizzly Bears; both seats told "
                       "Gemrazer went stack -> merged into it", found)
-    return result(problems, "mutated onto a creature: still one creature, now Gemrazer's 4/4; both seats told "
+    return settle(problems, "mutated onto a creature: still one creature, now Gemrazer's 4/4; both seats told "
                   "Gemrazer went stack -> merged into it", found)
 
 
@@ -628,7 +616,7 @@ def mutate_two():
     parts = [p.get("name") for p in (pile or {}).get("merged") or []]
     if parts != ["Trumpeting Gnarr", "Glowstone Recluse", "Grizzly Bears"]:
         problems.append(f"item 8: the creature's cards, top first: {parts}")
-    return result(problems, "Trumpeting Gnarr mutated onto Glowstone Recluse over Grizzly Bears: paid "
+    return settle(problems, "Trumpeting Gnarr mutated onto Glowstone Recluse over Grizzly Bears: paid "
                   "{3}{G/U}{G/U}; the order window names Gnarr (top) and the Recluse (underneath), each "
                   "with its words; the creature lists its three cards", found)
 
@@ -683,7 +671,7 @@ def meld():
     others = [e for seat in (1, 2) for e in st["into"].get(seat, []) if e[0] != st["scav"]]
     if others:
         problems.append(f"only the Scavengers merged into anything (not the Rats' own out-and-back): {others}")
-    return result(problems, "melded: the Rats' card is Chittering Host; both seats told the Scavengers went "
+    return settle(problems, "melded: the Rats' card is Chittering Host; both seats told the Scavengers went "
                   "battlefield -> exile into it", found)
 
 
@@ -765,7 +753,7 @@ def battle():
     if not any("DEFENSE" in str(k.get("name")).upper() and k.get("count") == 3
                for k in entered.get("counters") or []) or entered.get("protector") != 2:
         problems.append(f"the battle entered with 3 defense counters, Bob its protector: {entered}")
-    return result(problems, "a Siege entered with 3 defense counters and its protector, its two effects not "
+    return settle(problems, "a Siege entered with 3 defense counters and its protector, its two effects not "
                   "asked; attacked to defeat, it came back as Awakened Skyclave", found)
 
 
@@ -786,7 +774,7 @@ def prepare():
                 return land
             # {1}{G}: a Forest among them. Forge offers a spell it cannot
             # pay for and then undoes it, so two Islands looked castable,
-            # the copy never resolved, and no land arrived (one CI run).
+            # the copy never resolved, and no land arrived.
             if g.mine(1, name="Studious First-Year") and not st["growth"] \
                     and len(g.untapped_lands(1)) >= 2 and g.untapped_lands(1, "Forest"):
                 o = starts(f, "Rampant Growth · {1}{G}")
@@ -833,8 +821,8 @@ def prepare():
             if board and board.get("stateRevision") not in seen[s_]:
                 seen[s_][board.get("stateRevision")] = board
         # Both copies RESOLVED, not just cast: with Recall already done, the
-        # board right after Rampant Growth was chosen was calm, and the
-        # check stopped before the land arrived (one CI run). A copy that
+        # board right after Rampant Growth was chosen is calm, before the
+        # land arrives. A copy that
         # never delivers runs to the turn limit and is reported.
         lands = len([c for c in g.mine(1) if c.get("kind") == "land"])
         # And both seats have seen both copies end.
@@ -864,7 +852,7 @@ def prepare():
             problems.append(f"{name} should still be on the battlefield after casting its copy")
     for seat in (1, 2):
         problems += prepared_seen(list(seen[seat].values()), seat, found)
-    return result(problems, "both creatures entered prepared; each cast a copy of its spell (a land, three drawn); "
+    return settle(problems, "both creatures entered prepared; each cast a copy of its spell (a land, three drawn); "
                             "each creature names its prepared spell, the spell is a copy of it "
                             "(in exile, being cast, on the stack) and ends nowhere, to both seats", found)
 
@@ -917,11 +905,9 @@ def daybound():
                 return land
             # The first by day; at night two in ONE turn, which is what
             # brings day back. Night casts wait until two can be paid for
-            # (two in hand, six untapped lands): casting each one as it was
-            # drawn never held two, so day never returned, the game ran to
-            # its turn limit with a growing pile of combat triggers, and on
-            # CI that last game ran shapes past its time limit (TEST-013
-            # flake, CI 1e08c7d and b6fb6b0) -- and it was still judged OK.
+            # (two in hand, six untapped lands): casting each one as it is
+            # drawn never holds two, so day never returns and the game runs to
+            # its turn limit with a growing pile of combat triggers.
             night = g.state.get(1, {}).get("dayTime") == "night"
             o = starts(f, "Reckless Stormseeker · {2}{R}")
             if o and not st["cast"] and len(g.untapped_lands(1)) >= 3:
@@ -968,7 +954,7 @@ def daybound():
                         f"(stopped on turn {g.turn}): {st['sides']}")
     elif not any("Reckless Stormseeker" in s[1] for s in later if s[0] == "day"):
         problems.append(f"when day returned the card stayed on its night face: {st['sides']}")
-    return result(problems, "day became night and the card turned to Storm-Charged Slasher; day returned and it turned back", found)
+    return settle(problems, "day became night and the card turned to Storm-Charged Slasher; day returned and it turned back", found)
 
 
 SCENARIOS = {"adventure": adventure, "split": split, "aftermath": aftermath, "fuse": fuse, "rooms": rooms,

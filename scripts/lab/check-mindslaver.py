@@ -37,7 +37,6 @@ was never taken.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
@@ -77,11 +76,6 @@ def respond(frame, action_id, seat=None):
           "messageId": str(uuid.uuid4()), "decisionId": frame["decisionId"],
           "seat": seat or frame["authorisedSeat"], "stateVersion": frame["stateVersion"],
           "actionId": action_id})
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}

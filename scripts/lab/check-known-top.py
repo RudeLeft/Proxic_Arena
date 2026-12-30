@@ -5,7 +5,7 @@
 Forge does not remember what a player knows of its own library once a look
 ends; the worker does, from the player's own answers (KnownTops, like
 SeenHands), and sends it as `knownTop` in that player's own snapshot alone
-(the HID-002 exception the owner approved 2026-11-17).
+(the owner's choice, an exception to HID-002).
 
 A focused deck (Layer B). Alice holds Brainstorm, Lightning Bolt, Forest,
 Evolving Wilds and Opt; the only Bolt and the only Forest in her deck, so a

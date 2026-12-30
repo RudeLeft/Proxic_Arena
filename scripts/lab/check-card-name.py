@@ -37,13 +37,12 @@ never reached the scenario.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -72,11 +71,6 @@ def send(obj):
     proc.stdin.flush()
 
 
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
-
-
 state = {}
 found = {
     "wilds_ability_before": False,   # offered before anything was named
@@ -84,10 +78,9 @@ found = {
     "searches": {},                  # query -> (total, first labels)
     "bogus_refused": None,           # the gate's verdict on a made-up id
     "named": None,                   # the id and label chosen
-    "wilds_ability_after": None,     # trying the ability after naming it
+    "wilds_ability_after": None,     # the questions after naming it, and what they offered
 }
 naming = None                        # the pending chooseCardName frame
-attempt = None                       # trying the named card's ability
 queries = ["evolv", "mjolnir", "oin the", "zzzzzz"]
 
 
@@ -221,16 +214,6 @@ for line in Frames(proc):
             pick = mountain_play[0]
         elif found["question"] is None and found["wilds_ability_before"] and needle:
             pick = needle[0]
-    elif dkind == "confirmPayment" and attempt is not None and WILDS in (frame.get("prompt") or ""):
-        # Forge asking to sacrifice the Wilds would mean it let the
-        # named ability through. Answer no either way.
-        attempt["sacrifice_asked"] = True
-        pick = None
-    elif (attempt is not None and seat == attempt["seat"]
-          and dkind in ("chooseSingleEntityForEffect", "chooseEntitiesForEffect")):
-        # A library search for a land: the ability resolved.
-        attempt["searched"] = True
-        pick = None
     elif dkind in ("declareAttackers", "declareBlockers"):
         pick = None
     elif dkind in ("applyManaToCost", "mulliganKeepHand", "chooseStartingPlayer",

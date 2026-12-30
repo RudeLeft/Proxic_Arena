@@ -1,4 +1,4 @@
-"""A creature type chosen from Forge's own list (2026-11-22).
+"""A creature type chosen from Forge's own list.
 
     python -I scripts/lab/check-semantic-choices.py <worker.jar> <res-root> [trace.jsonl]
     python -I scripts/lab/check-semantic-choices.py --self-test

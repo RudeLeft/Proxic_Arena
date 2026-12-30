@@ -47,22 +47,18 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
-SCRATCH = tempfile.mkdtemp(prefix="stack-rests-")
+ONLY = scenario_names()
+SCRATCH = tempfile.TemporaryDirectory(prefix="stack-rests-", ignore_cleanup_errors=True)
 
 REST_MS, REST_NEXT_MS, ARRIVE_SPELL_MS, ARRIVE_ABILITY_MS = 2500, 800, 3400, 700
 
 
 def trace_for(name):
     """Always a trace: the timings are measured on it."""
-    if TRACES and TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES or SCRATCH, f"stack-rests-{name}.jsonl")
+    return trace_of("stack-rests", name) or os.path.join(SCRATCH.name, f"{name}.jsonl")
 
 
 def game(name, seat1, seat2, deal=None, stops=True):
@@ -71,10 +67,6 @@ def game(name, seat1, seat2, deal=None, stops=True):
              stops={1: True, 2: True} if stops else None, deal=deal or {})
     g.path = path
     return g
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def where(g, f):
@@ -214,7 +206,7 @@ def victim_unanswered():
     problems = [found["stopped"]] if found["stopped"] else []
     if victim is None:
         problems.append("Victim of Night never rested on the stack")
-        return result(problems, "", found)
+        return settle(problems, "", found)
     problems += rest_problems(victim, ARRIVE_SPELL_MS + REST_MS, ARRIVE_SPELL_MS)
     gone = gone_after(g.path, victim["id"], victim["t"])
     found["ms from the rest board to the board without it"] = None if gone is None else gone - victim["t"]
@@ -224,7 +216,7 @@ def victim_unanswered():
     found["Bears left on Bob's battlefield"] = len(g.zone(1, "battlefield", owner=2, name="Grizzly Bears"))
     if found["Bears left on Bob's battlefield"]:
         problems.append("the Bears should be destroyed")
-    return result(problems, f"Victim of Night rested {victim['rest']} on both boards and resolved "
+    return settle(problems, f"Victim of Night rested {victim['rest']} on both boards and resolved "
                             f"{found['ms from the rest board to the board without it']} ms later", found)
 
 
@@ -242,7 +234,7 @@ def victim_stops_off():
         problems.append(f"no seat follows the stops rule: nothing should rest ({len(all_rests)} did)")
     if found["ms on the stack"] is None or found["ms on the stack"] >= 1500:
         problems.append(f"with no rest it should resolve at once, not {found['ms on the stack']} ms later")
-    return result(problems, f"stops off: no rest, gone {found['ms on the stack']} ms after it showed", found)
+    return settle(problems, f"stops off: no rest, gone {found['ms on the stack']} ms after it showed", found)
 
 
 def answerable():
@@ -287,7 +279,7 @@ def answerable():
         problems.append("Bob was asked: the Bears should not rest afterwards (it showed)")
     if not found["Bears in play"]:
         problems.append("the Bears should resolve")
-    return result(problems, "Bob was asked about the Bears, passed, and it resolved with no rest", found)
+    return settle(problems, "Bob was asked about the Bears, passed, and it resolved with no rest", found)
 
 
 def own_window():
@@ -338,7 +330,7 @@ def own_window():
         problems.append("her response window ran out: the Bolt should not rest afterwards")
     if st["life"] is not None and st["after"] != st["life"] - 3:
         problems.append(f"the Bolt should resolve: life {st['life']} -> {st['after']}")
-    return result(problems, "a response window on her own Bolt, passed: it resolved with no rest", found)
+    return settle(problems, "a response window on her own Bolt, passed: it resolved with no rest", found)
 
 
 ENCHANTMENTS = ["Bitterblossom", "Sulfuric Vortex", "Phyrexian Arena"]
@@ -410,7 +402,7 @@ def three_triggers():
         if b["t"] - a["t"] < a["rest"]["ms"]:
             problems.append(f"{b['name']} rested {b['t'] - a['t']} ms after {a['name']}, sooner than {a['rest']['ms']}")
     found["ms between the rests"] = [b["t"] - a["t"] for a, b in zip(upkeep, upkeep[1:])]
-    return result(problems, f"three triggers: rests {[r['rest']['ms'] for r in upkeep]} ms, "
+    return settle(problems, f"three triggers: rests {[r['rest']['ms'] for r in upkeep]} ms, "
                             f"{found['ms between the rests']} ms apart", found)
 
 
@@ -427,7 +419,7 @@ def let_it_all_resolve():
         problems.append(f"holding a Bolt, Alice should be asked about each trigger: {st['asked']}")
     if upkeep:
         problems.append(f"answered by passing ('Let it all resolve'): nothing should rest: {found['upkeep rests']}")
-    return result(problems, f"asked about each trigger ({len(st['asked'])}), passed each: no rests", found)
+    return settle(problems, f"asked about each trigger ({len(st['asked'])}), passed each: no rests", found)
 
 
 def no_stack():
@@ -460,7 +452,7 @@ def no_stack():
     problems = [found["stopped"]] if found["stopped"] else []
     if all_rests:
         problems.append("a land drop and a mana ability never use the stack: nothing should rest")
-    return result(problems, f"{st['lands']} land drops and {st['tapped']} mana abilities: no rest", found)
+    return settle(problems, f"{st['lands']} land drops and {st['tapped']} mana abilities: no rest", found)
 
 
 HOLD_AFTER_MS, HELD_MS = 1000, 3000
@@ -512,7 +504,7 @@ def victim_held():
                         f"sooner than a whole rest ({REST_MS})")
     elif gone - sent["go"] > REST_MS + 1500:
         problems.append(f"it resolved {gone - sent['go']} ms after GO: far longer than a whole rest")
-    return result(problems, f"held {HELD_MS} ms mid-rest; resolved {found['ms from GO to the board without it']} "
+    return settle(problems, f"held {HELD_MS} ms mid-rest; resolved {found['ms from GO to the board without it']} "
                             f"ms after GO (a whole {REST_MS} ms rest again)", found)
 
 

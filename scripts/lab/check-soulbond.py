@@ -1,4 +1,4 @@
-"""Soulbond pairs on the board (owner 2026-11-19b, canvas "1" A).
+"""Soulbond pairs on the board (the owner's choice).
 
     python -I scripts/lab/check-soulbond.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -50,12 +50,10 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 # What each card costs: {land name: coloured pips}, and its total.
 COSTS = {
@@ -74,13 +72,7 @@ DEBUG = bool(os.environ.get("SOULBOND_DEBUG"))
 
 
 def game(name, seat1, seat2, deal):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"soulbond-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("soulbond", name), deal=deal)
 
 
 class Watch:
@@ -121,10 +113,6 @@ def from_hand(g, f, name, face_down=False):
         if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
             return o["actionId"]
     return None
-
-
-def on_table(g, viewer, name, owner=1):
-    return g.zone(viewer, "battlefield", owner=owner, name=name)
 
 
 def pair_of(board, card_id):

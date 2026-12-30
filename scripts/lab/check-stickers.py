@@ -41,6 +41,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from lab_groups import boards, frames  # noqa: E402
 
 SHEETS = ["Ancestral Hot Dog Minotaur", "Spooky Clown Mox", "Weird Angel Flame"]
 GOBLIN_SAID = "Alice put a name sticker on _____ Goblin. It's now Minotaur Goblin."
@@ -48,7 +49,7 @@ YES = {"custom": "answerButton", "label": "yes"}
 
 
 def goblin():
-    return {"group": "SPEC-0218-GOBLIN", "card": "Minotaur Goblin",
+    return {"group": "STICKERS-GOBLIN", "card": "Minotaur Goblin",
             "seat1": {"hand": ["_____ Goblin"], "battlefield": ["Mountain", "Mountain", "Mountain"],
                       "fill": "Mountain", "stickerSheets": SHEETS},
             "steps": [{"cast": "_____ Goblin"}, YES, {"answer": "Minotaur (name)"}, {"pass": "resolved"},
@@ -57,7 +58,7 @@ def goblin():
 
 
 def prancers():
-    return {"group": "SPEC-0218-PRANCERS", "card": "Lineprancers",
+    return {"group": "STICKERS-PRANCERS", "card": "Lineprancers",
             "seat1": {"hand": ["Lineprancers"], "battlefield": ["Forest", "Forest"], "fill": "Forest",
                       "stickerSheets": SHEETS},
             "steps": [{"cast": "Lineprancers"}, {"target": "Lineprancers"}, {"answer": "(size), 2 tickets"},
@@ -66,7 +67,7 @@ def prancers():
 
 
 def elephant():
-    return {"group": "SPEC-0218-ELEPHANT", "card": "Hot Dog Aerialephant",
+    return {"group": "STICKERS-ELEPHANT", "card": "Hot Dog Aerialephant",
             "seat1": {"hand": ["Aerialephant"], "battlefield": ["Plains", "Plains", "Plains", "Plains"],
                       "fill": "Plains", "stickerSheets": SHEETS},
             "steps": [{"cast": "Aerialephant"}, {"target": "Aerialephant"}, {"answer": "Hot Dog (name)"},
@@ -76,7 +77,7 @@ def elephant():
 
 
 def pin():
-    return {"group": "SPEC-0218-PIN", "card": "Pin Collection",
+    return {"group": "STICKERS-PIN", "card": "Pin Collection",
             "seat1": {"hand": ["Pin Collection"], "battlefield": ["Plains", "Plains", "Plains"], "fill": "Plains",
                       "stickerSheets": SHEETS},
             "steps": [{"cast": "Pin Collection"}, {"answer": "2"}, {"answer": "(ability)"}, {"pass": "resolved"},
@@ -85,7 +86,7 @@ def pin():
 
 
 def mutate():
-    return {"group": "SPEC-0218-MUTATE", "card": "Gemrazer",
+    return {"group": "STICKERS-MUTATE", "card": "Gemrazer",
             "seat1": {"hand": ["_____ Goblin", "Gemrazer", "Swords to Plowshares"],
                       "battlefield": ["Mountain", "Mountain", "Mountain", "Forest", "Forest", "Forest", "Plains"],
                       "fill": "Mountain", "stickerSheets": SHEETS},
@@ -95,25 +96,6 @@ def mutate():
                       {"cast": "Swords to Plowshares"}, {"target": "Minotaur Gemrazer"},
                       {"answer": "first"}, {"target": "Gemrazer"}, {"pass": "resolved"}, {"shoot": "after"}],
             "witness": {"question": "chooseSingleEntityForEffect", "card": "Gemrazer"}, "maxTurn": 4}
-
-
-def frames(trace):
-    with open(trace, encoding="utf-8") as fh:
-        for line in fh:
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            frame = entry.get("frame")
-            if isinstance(frame, dict) and entry.get("dir", "in") == "in":
-                yield frame
-
-
-def boards(trace):
-    for f in frames(trace):
-        if f.get("type") == "MATCH_SNAPSHOT":
-            state = f.get("state") or {}
-            yield f.get("seat") or state.get("seat"), state
 
 
 def questions(trace, kind=None):

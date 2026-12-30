@@ -617,4 +617,4 @@ if __name__ == "__main__":
     if part and not ONLY:
         at, of = map(int, part.split("/"))
         SCENARIOS = dict(list(SCENARIOS.items())[at - 1::of])
-    play_scenarios(SCENARIOS, ONLY, tries=1, show=40000, evidence=bool(os.environ.get("LAB_EVIDENCE")))
+    play_scenarios(SCENARIOS, ONLY, show=40000, evidence=bool(os.environ.get("LAB_EVIDENCE")))

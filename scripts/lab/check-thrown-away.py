@@ -57,28 +57,16 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, stops=None, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"thrown-away-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, stops=stops, deal=deal)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("thrown-away", name), stops=stops, deal=deal)
 
 
 class Watch:
@@ -180,7 +168,7 @@ def cave():
     for seat in (1, 2):
         if any(n.startswith("Cycled") for n in g.notices.get(seat) or []):
             problems.append(f"seat {seat} should be told no line for a cycle: {g.notices.get(seat)}")
-    return result(problems, "Forgotten Cave after the land drop: cycling alone offered, its play greyed with "
+    return settle(problems, "Forgotten Cave after the land drop: cycling alone offered, its play greyed with "
                             "why; 'Pay {R} to cycle Forgotten Cave'; moved as cycled, no top-of-table line", found)
 
 
@@ -228,7 +216,7 @@ def handsize():
     for seat in (1, 2):
         if any(n.startswith("Discarded") for n in g.notices.get(seat) or []):
             problems.append(f"seat {seat} should be told no line for a discard: {g.notices.get(seat)}")
-    return result(problems, "the hand-size discard says how many; the card moves as 'Discarded: too many "
+    return settle(problems, "the hand-size discard says how many; the card moves as 'Discarded: too many "
                             "cards', no top-of-table line", found)
 
 
@@ -291,7 +279,7 @@ def countered():
     for seat in (1, 2):
         if any(n.startswith("Countered") for n in g.notices.get(seat) or []):
             problems.append(f"seat {seat} should be told no line for a counter: {g.notices.get(seat)}")
-    return result(problems, "a countered Bears moves as 'countered' with no word tag, no top-of-table line; "
+    return settle(problems, "a countered Bears moves as 'countered' with no word tag, no top-of-table line; "
                             "the Counterspell that resolved has no tag", found)
 
 
@@ -336,8 +324,8 @@ def passed():
                     break
         if st["at"] is not None:
             # To the turn's END step or later: a board in between proves
-            # nothing (a combat step sends one with nothing to fight -- CI
-            # 2026-11-08 timed only Main 1's pause that way, on turn 1).
+            # nothing (a combat step sends one with nothing to fight,
+            # and would time only Main 1's pause).
             # Main 1 and Main 2 at least are passed for, 0.4 s each.
             turn = snaps[st["at"]].get("turn")
             for i in range(st["at"] + 1, len(snaps)):
@@ -385,7 +373,7 @@ def passed():
         problems.append(f"Bob must not be told Alice's turn was passed: {found['bob_told']} {found['bob_passing']}")
     if st["gap"] < 0.8:
         problems.append(f"the passed turn's steps should take visible time (>= 0.8 s), took {st['gap']:.2f} s")
-    return result(problems, f"Alice's board says it from her Main 1 ('Nothing to play · {why}'), Bob's not; "
+    return settle(problems, f"Alice's board says it from her Main 1 ('Nothing to play · {why}'), Bob's not; "
                             f"gone at the turn line; the rest of the "
                             f"turn took {st['gap']:.2f} s", found)
 
@@ -471,7 +459,7 @@ def drew():
         problems.append(f"once played, passing should come back with the reason as it is now: {st['after']!r}")
     if bob:
         problems.append(f"Bob's boards must never say Alice's turn is passing: turns {bob}")
-    return result(problems, f"passing from Main 1 ({st['main1']!r}); gone when asked at Main 2 after the "
+    return settle(problems, f"passing from Main 1 ({st['main1']!r}); gone when asked at Main 2 after the "
                             f"Thief's draw; back with {st['after']!r}; Bob never told", found)
 
 
@@ -544,7 +532,7 @@ def declined():
         problems.append(f"she passed up Air Elemental on turn {turn}; 'Passing' must not come back that turn: {after}")
     if gap >= 0.3:
         problems.append(f"the End step after she passed it up should be at full speed (< 0.3 s), took {gap:.2f} s")
-    return result(problems, f"turn {turn}: {st['lands']} lands, Air Elemental passed up {st['passes']} time(s); "
+    return settle(problems, f"turn {turn}: {st['lands']} lands, Air Elemental passed up {st['passes']} time(s); "
                             f"no 'Passing' for the rest of the turn; Main 2 to the next turn {gap:.2f} s", found)
 
 

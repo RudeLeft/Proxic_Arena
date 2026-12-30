@@ -38,49 +38,32 @@ exactly ONE option for it, "Lightning Bolt on the stack" (target:stack:),
 and no target question offers a card that is on the stack (target:card: of
 a stack entry's source) -- that card entry did nothing when picked.
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import (  # noqa: E402
+    DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, stack_of, trace_of,
+)
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly Bears"], "top": ["Forest"] * 3}
 
 
 def game(name, seat1, seat2=BEARS, hand=None, top=None, deal2=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"spell-choices-{name}.jsonl")
     deal = {1: {"hand": hand or [], "top": top or []}}
     if deal2 is not None:
         deal[2] = deal2
     elif seat2 is BEARS:
         deal[2] = BEARS_DEAL
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def stack(g, seat):
-    return g.state.get(seat, {}).get("stack") or []
-
-
-def stack_empty(g):
-    return not stack(g, 1) and not stack(g, 2)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("spell-choices", name), deal=deal)
 
 
 def cast(g, f, name, contains=None):
@@ -90,19 +73,13 @@ def cast(g, f, name, contains=None):
     return o
 
 
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
 FIELDS = ("x", "modes", "extra", "kicks", "hits", "targets")
 
 
 def watch(g, st, name):
     """Keep each seat's first sight of `name`'s spell on the stack."""
     for seat in (1, 2):
-        for e in stack(g, seat):
+        for e in stack_of(g, seat):
             if e.get("name") == name and e.get("kind") == "spell" and seat not in st["seen"]:
                 st["seen"][seat] = {k: e.get(k) for k in FIELDS} | {"id": e.get("id")}
 
@@ -115,11 +92,6 @@ def same(st, problems):
     if st["seen"][1] != st["seen"][2]:
         problems.append(f"both seats get identical fields: {st['seen'][1]} / {st['seen'][2]}")
     return st["seen"][1]
-
-
-def hold(g, f):
-    """Seat 2 holds priority while a spell waits (so each seat gets a snapshot of it)."""
-    return None
 
 
 # --- the scenarios ----------------------------------------------------------
@@ -169,7 +141,7 @@ def kicked():
         problems.append(f"its target, the Bears {st['bears']}: {e.get('targets')}")
     if e.get("x") is not None or e.get("modes") is not None or e.get("hits") is not None:
         problems.append(f"no X, modes or hits on a plain kicked spell: {e}")
-    return outcome(problems, "Burst Lightning kicked: extra [kicked] for both seats", found)
+    return settle(problems, "Burst Lightning kicked: extra [kicked] for both seats", found)
 
 
 def overload():
@@ -213,8 +185,8 @@ def overload():
         problems.append(f"overloaded, it targets nothing: {e.get('targets')}")
     if sorted(e.get("hits") or []) != st["theirs"]:
         problems.append(f"hits should be Bob's nonland permanents {st['theirs']}: {e.get('hits')}")
-    return outcome(problems, f"Cyclonic Rift overloaded: extra [overloaded], hits {len(st['theirs'] or [])} "
-                             "nonland permanents, no targets", found)
+    return settle(problems, f"Cyclonic Rift overloaded: extra [overloaded], hits {len(st['theirs'] or [])} "
+                            "nonland permanents, no targets", found)
 
 
 def evoke():
@@ -251,7 +223,7 @@ def evoke():
     e = same(st, problems) or {}
     if e.get("extra") != ["evoked"]:
         problems.append(f"extra should be [evoked]: {e.get('extra')}")
-    return outcome(problems, "Mulldrifter evoked: extra [evoked] for both seats", found)
+    return settle(problems, "Mulldrifter evoked: extra [evoked] for both seats", found)
 
 
 def curse():
@@ -288,7 +260,7 @@ def curse():
             for c in g.zone(seat, "battlefield", name="Curse of the Pierced Heart"):
                 st["card"].setdefault(seat, {"id": c.get("id"), "attachedToPlayer": c.get("attachedToPlayer"),
                                              "attachedTo": c.get("attachedTo"), "seat": c.get("seat")})
-            for e in stack(g, seat):
+            for e in stack_of(g, seat):
                 if e.get("kind") == "trigger" and e.get("name") == "Curse of the Pierced Heart":
                     st["trigger"].setdefault(seat, {"source": e.get("source"), "targets": e.get("targets")})
         return len(st["card"]) == 3 and len(st["trigger"]) == 2
@@ -312,8 +284,8 @@ def curse():
         problems.append(f"its upkeep trigger, on both seats: {st['trigger']}")
     elif any(t["source"] != st["card"][1]["id"] for t in st["trigger"].values()):
         problems.append(f"the trigger's source is the Curse's card: {st['trigger']}")
-    return outcome(problems, "Curse of the Pierced Heart on Alice: attachedToPlayer 1 for both seats and the public view; "
-                             "its upkeep trigger comes from that card", found)
+    return settle(problems, "Curse of the Pierced Heart on Alice: attachedToPlayer 1 for both seats and the public view; "
+                            "its upkeep trigger comes from that card", found)
 
 
 def actions(g, seat):
@@ -329,7 +301,7 @@ ANSWERS = ("Counterspell", "Remand", "Unsubstantiate")
 def offers(g, f, seat):
     """One target question: its options, and the cards on the stack then."""
     return {"seat": seat, "options": [(o["actionId"], o.get("label")) for o in f["options"]],
-            "stackCards": [e.get("source") for e in stack(g, seat) if e.get("source")]}
+            "stackCards": [e.get("source") for e in stack_of(g, seat) if e.get("source")]}
 
 
 def once(found, problems):
@@ -379,8 +351,8 @@ def redirect(name, by, aim_self=False):
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "chooseSpellAbilityToPlay":
-            bolt_up = any(e.get("name") == "Lightning Bolt" and e.get("kind") == "spell" for e in stack(g, seat))
-            if seat == actor and st["bolt"] and not st["changed"] and bolt_up and len(stack(g, seat)) == 1:
+            bolt_up = any(e.get("name") == "Lightning Bolt" and e.get("kind") == "spell" for e in stack_of(g, seat))
+            if seat == actor and st["bolt"] and not st["changed"] and bolt_up and len(stack_of(g, seat)) == 1:
                 o = (cast(g, f, by) if answer else g.option(f, name="Spellskite", zone="battlefield") if not swat
                      else cast(g, f, "Deflecting Swat"))
                 if o:
@@ -433,9 +405,9 @@ def redirect(name, by, aim_self=False):
 
     def until(g):
         for seat in (1, 2):
-            for e in stack(g, seat):
+            for e in stack_of(g, seat):
                 if e.get("name") == "Lightning Bolt" and e.get("kind") == "spell" and st["changed"] \
-                        and len(stack(g, seat)) == 1:
+                        and len(stack_of(g, seat)) == 1:
                     st["after"][seat] = e.get("targets")
             for a in actions(g, seat):
                 seen = [r.get("key") for r in st["reports"][seat]]
@@ -481,9 +453,9 @@ def spellskite():
     if r2:
         problems.append(f"Bob, who did it, gets no report: {[r.get('said') for r in r2]}")
     once(found, problems)
-    return outcome(problems, f"Spellskite: the Bolt's target became Spellskite; Alice told {want!r}; Bob not told; "
-                             "the Bolt offered once, on the stack",
-                   found)
+    return settle(problems, f"Spellskite: the Bolt's target became Spellskite; Alice told {want!r}; Bob not told; "
+                            "the Bolt offered once, on the stack",
+                  found)
 
 
 def swat():
@@ -501,8 +473,8 @@ def swat():
     if r2:
         problems.append(f"Bob, who did it, gets no report: {[r.get('said') for r in r2]}")
     once(found, problems)
-    return outcome(problems, f"Deflecting Swat: the Bolt turned on Alice; Alice told {want!r}; Bob not told; "
-                             "the Bolt offered once, on the stack", found)
+    return settle(problems, f"Deflecting Swat: the Bolt turned on Alice; Alice told {want!r}; Bob not told; "
+                            "the Bolt offered once, on the stack", found)
 
 
 def own_swat():
@@ -515,7 +487,7 @@ def own_swat():
             problems.append(f"seat {seat}: Alice's own Swat turned her Bolt on Bob: {found['after'].get(seat)}")
     if found["reports"][1] or found["reports"][2]:
         problems.append(f"your own spell redirected: no report for anyone: {found['reports']}")
-    return outcome(problems, "Alice's own Deflecting Swat on her own Bolt: the target changed, no report", found)
+    return settle(problems, "Alice's own Deflecting Swat on her own Bolt: the target changed, no report", found)
 
 
 def answered(name, by, returned):
@@ -542,8 +514,8 @@ def counter():
     if len(got) == 3:
         return got
     problems, found = got
-    return outcome(problems, "Counterspell at 'Lightning Bolt on the stack' (its one option): the Bolt is countered, "
-                             "the Bears live", found)
+    return settle(problems, "Counterspell at 'Lightning Bolt on the stack' (its one option): the Bolt is countered, "
+                            "the Bears live", found)
 
 
 def remand():
@@ -551,8 +523,8 @@ def remand():
     if len(got) == 3:
         return got
     problems, found = got
-    return outcome(problems, "Remand at 'Lightning Bolt on the stack' (its one option): the Bolt goes back to "
-                             "Alice's hand, the Bears live", found)
+    return settle(problems, "Remand at 'Lightning Bolt on the stack' (its one option): the Bolt goes back to "
+                            "Alice's hand, the Bears live", found)
 
 
 def unsubstantiate():
@@ -566,8 +538,8 @@ def unsubstantiate():
     want = sorted([f"target:{found['bears']}"] + bolt)
     if len(bolt) != 1 or offered != want:
         problems.append(f"offered: Bob's Bears and the Bolt on the stack, nothing else: {asked}")
-    return outcome(problems, "Unsubstantiate: offered the Bears and 'Lightning Bolt on the stack', no Bolt card; "
-                             "the Bolt goes back to Alice's hand, the Bears live", found)
+    return settle(problems, "Unsubstantiate: offered the Bears and 'Lightning Bolt on the stack', no Bolt card; "
+                            "the Bolt goes back to Alice's hand, the Bears live", found)
 
 
 SCENARIOS = {"kicked": kicked, "overload": overload, "evoke": evoke, "curse": curse,
@@ -575,6 +547,4 @@ SCENARIOS = {"kicked": kicked, "overload": overload, "evoke": evoke, "curse": cu
              "counter": counter, "remand": remand, "unsubstantiate": unsubstantiate}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=2500)

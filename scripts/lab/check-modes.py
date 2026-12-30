@@ -50,15 +50,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import CANCEL, DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import CANCEL, DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-# A trace DIRECTORY, or a trace FILE path as CI passes every check one
-# (each scenario then writes <file stem>-<scenario>.jsonl beside it).
-# Anything else is a scenario name to run alone.
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 # The Lab's deal (protocol/README.md): seat 2 has its Bears out on its
 # second turn, so a scenario that needs a creature to aim at has one.
@@ -66,18 +61,12 @@ BEARS_DEAL = {"hand": ["Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly B
 
 
 def game(name, seat1, seat2=BEARS, hand=None, top=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"modes-{name}.jsonl")
     # The Lab's deal: each scenario names the opening hand and draws its
     # moment needs, so the shuffle cannot leave it inconclusive.
     deal = {1: {"hand": hand or [], "top": top or []}}
     if seat2 is BEARS:
         deal[2] = BEARS_DEAL
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("modes", name), deal=deal)
 
 
 def seat2_bears(g, frame):
@@ -128,10 +117,6 @@ def choices(st, count, chosen, extra):
     if (seen[1].get("extra") or []) != extra:
         problems.append(f"extra should be {extra}: {seen[1].get('extra')}")
     return problems
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 # --- the scenarios ----------------------------------------------------------
@@ -217,7 +202,7 @@ def escalate():
     # -1 the spell, -1 the escalate discard.
     if b.get("hand") is not None and b["hand"] - a["hand"] != 2:
         problems.append(f"escalate's discard did not happen: hand {b['hand']}->{a['hand']}")
-    return result(problems, "two modes, one card discarded for escalate; the creature died and 2 life moved", found)
+    return settle(problems, "two modes, one card discarded for escalate; the creature died and 2 life moved", found)
 
 
 def cryptic():
@@ -277,7 +262,7 @@ def cryptic():
         problems.append(f"the creature was not returned to its owner's hand: {b} -> {a}")
     if a["hand"] != b["hand"]:  # -1 the spell, +1 drawn
         problems.append(f"Cryptic Command's draw did not happen: hand {b['hand']}->{a['hand']}")
-    return result(problems, "choose two: the creature returned to its owner's hand, and a card drawn", found)
+    return settle(problems, "choose two: the creature returned to its owner's hand, and a card drawn", found)
 
 
 def entwine():
@@ -326,7 +311,7 @@ def entwine():
     problems += choices(st, 2, ["Search", "Put"], ["entwined"])
     if found["after_bears"] - b.get("bears", 0) != 2:
         problems.append(f"two creatures should have entered from hand: {b.get('bears')} -> {found['after_bears']}")
-    return result(problems, "entwine paid: creatures searched for, and two put onto the battlefield", found)
+    return settle(problems, "entwine paid: creatures searched for, and two put onto the battlefield", found)
 
 
 def spree():
@@ -381,7 +366,7 @@ def spree():
         problems.append(f"the copy mode made no token: {b['thopters']} -> {a['thopters']}")
     if a["hand"] - b["hand"] != 0:  # -1 spell, +2 drawn, -1 discarded
         problems.append(f"draw two then discard one: hand {b['hand']}->{a['hand']}")
-    return result(problems, "two spree modes, each cost paid: a token copy, two drawn and one discarded", found)
+    return settle(problems, "two spree modes, each cost paid: a token copy, two drawn and one discarded", found)
 
 
 def pawprint():
@@ -430,7 +415,7 @@ def pawprint():
         problems.append(f"a mode was offered with the budget spent: {st['offered_after_budget']}")
     if found["after_hand"] - b.get("hand", 0) != 4:  # -1 spell, +5 drawn
         problems.append(f"five draws: hand {b.get('hand')}->{found['after_hand']}")
-    return result(problems, "five one-pawprint modes chosen, nothing offered past the budget, five drawn", found)
+    return settle(problems, "five one-pawprint modes chosen, nothing offered past the budget, five drawn", found)
 
 
 # --- Cancel at a spell's first "Choose one" (the owner's choice) -----------
@@ -562,7 +547,7 @@ def cancel_abrade():
         return "inconclusive", "never cast Abrade with the Bears out", found
     if not g.zone(1, "graveyard", owner=2, name="Grizzly Bears"):
         problems.append("the recast Abrade dealt 3 damage to the Bears")
-    return result(problems, "Abrade: Cancel at Choose one -- back in hand, lands untapped, no prowess, no cast "
+    return settle(problems, "Abrade: Cancel at Choose one -- back in hand, lands untapped, no prowess, no cast "
                             "counted, still offered; cast again it killed the Bears", found)
 
 
@@ -574,7 +559,7 @@ def cancel_charm():
     if problems == ["inconclusive"]:
         return "inconclusive", "never cast Izzet Charm", found
     problems += drew(found, 2)
-    return result(problems, "Izzet Charm: Cancel at Choose one changed nothing; cast again it drew two", found)
+    return settle(problems, "Izzet Charm: Cancel at Choose one changed nothing; cast again it drew two", found)
 
 
 def cancel_escalate():
@@ -596,7 +581,7 @@ def cancel_escalate():
     before, after = found["hand"]
     if None in (before, after) or after != before - 1:  # the spell alone: no escalate discard
         problems.append(f"no escalate discard with one mode: hand {before} -> {after}")
-    return result(problems, "Collective Brutality: Cancel at the first pick changed nothing; cast again, one mode "
+    return settle(problems, "Collective Brutality: Cancel at the first pick changed nothing; cast again, one mode "
                             "then Pass -- no Cancel there, no escalate cost", found)
 
 
@@ -608,7 +593,7 @@ def cancel_spree():
     if problems == ["inconclusive"]:
         return "inconclusive", "never cast Three Steps Ahead", found
     problems += drew(found, 2)
-    return result(problems, "Three Steps Ahead: Cancel at the first mode changed nothing, no mode cost charged; "
+    return settle(problems, "Three Steps Ahead: Cancel at the first mode changed nothing, no mode cost charged; "
                             "cast again with one mode, it drew two", found)
 
 
@@ -666,7 +651,7 @@ def prince():
         return "inconclusive", "Charming Prince's trigger was never asked", found
     if g.player(1, 1).get("life") != 23:
         problems.append(f"the trigger's mode happened (gain 3): life {g.player(1, 1).get('life')}")
-    return result(problems, "Charming Prince's enter trigger: modes required, no Cancel; 3 life gained", found)
+    return settle(problems, "Charming Prince's enter trigger: modes required, no Cancel; 3 life gained", found)
 
 
 def gandalf():
@@ -679,7 +664,7 @@ def gandalf():
         return "inconclusive", "Gandalf's cast trigger was never asked", found
     if g.player(1, 2).get("life", 20) > 17:
         problems.append(f"Gandalf's mode happened (3 to each opponent): {g.player(1, 2).get('life')}")
-    return result(problems, "Gandalf the Grey's cast trigger, asked while a spell is cast: required, no Cancel", found)
+    return settle(problems, "Gandalf the Grey's cast trigger, asked while a spell is cast: required, no Cancel", found)
 
 
 def depth_defiler():
@@ -693,15 +678,13 @@ def depth_defiler():
         cast_first="Depth Defiler", lands=5, trigger_of="Depth Defiler",
         pick_text="draws two cards", max_turn=36,
         # The Defiler on the battlefield is waited for in the SAME run: a
-        # second g.run() on this game read the killed worker's last queued
-        # frames into the closed trace (CI run 48840692181, "I/O operation
-        # on closed file"; locally the queue was empty, so it passed).
+        # a Game plays once (lab.py).
         also=lambda g: g.mine(1, name="Depth Defiler"))
     if problems is None:
         return "inconclusive", "Depth Defiler's cast trigger was never asked", found
     if not g.mine(1, name="Depth Defiler"):
         problems.append("Depth Defiler is on the battlefield (its cast went on)")
-    return result(problems, "Depth Defiler's own cast trigger, asked inside its cast: required, no Cancel", found)
+    return settle(problems, "Depth Defiler's own cast trigger, asked inside its cast: required, no Cancel", found)
 
 
 def lat_nam():
@@ -714,7 +697,7 @@ def lat_nam():
     q = found["asked"][0]
     if q["seat"] != 2:
         problems.append(f"the opponent chooses the mode: asked seat {q['seat']}")
-    return result(problems, "Library of Lat-Nam: the opponent's choice of mode is required, no Cancel for anyone",
+    return settle(problems, "Library of Lat-Nam: the opponent's choice of mode is required, no Cancel for anyone",
                   found)
 
 
@@ -754,7 +737,7 @@ def up_to():
         problems.append("the spell was cast with no mode and went to the graveyard")
     if st["hand"] is not None and found["hand"][1] != st["hand"] - 1:
         problems.append(f"nothing drawn with no mode: hand {found['hand']}")
-    return result(problems, "Season of Weaving (choose up to): Pass at the first pick still casts it with no mode",
+    return settle(problems, "Season of Weaving (choose up to): Pass at the first pick still casts it with no mode",
                   found)
 
 

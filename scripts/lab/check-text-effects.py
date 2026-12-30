@@ -23,25 +23,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"text-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("text", name), deal=deal)
 
 
 def cast(g, frame, name):
@@ -60,10 +52,6 @@ def seen(g, card_id):
 
 def shape(c):
     return c and {k: c.get(k) for k in ("kind", "types", "power", "toughness", "keywords")}
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def march():
@@ -108,7 +96,7 @@ def march():
             continue
         if c["kind"] != "creature" or "Creature" not in str(c["types"]) or (c["power"], c["toughness"]) != (2, 2):
             problems.append(f"seat {seat}: Mind Stone should be a 2/2 artifact creature: {c}")
-    return result(problems, "Mind Stone (mana value 2) shown as a 2/2 artifact creature to both players", found)
+    return settle(problems, "Mind Stone (mana value 2) shown as a 2/2 artifact creature to both players", found)
 
 
 def mind_bend():
@@ -169,7 +157,7 @@ def mind_bend():
         kw = str((c or {}).get("keywords"))
         if "Islandwalk" not in kw or "Forestwalk" in kw:
             problems.append(f"seat {seat}: forestwalk should now read islandwalk: {c}")
-    return result(problems, "the player chose a land type, Forest -> Island; Shanodin Dryads shows "
+    return settle(problems, "the player chose a land type, Forest -> Island; Shanodin Dryads shows "
                             "islandwalk, not forestwalk, to both players", found)
 
 
@@ -234,7 +222,7 @@ def mind_bend_colour():
         protections = [k for k in (c or {}).get("keywords") or [] if k.startswith("Protection")]
         if protections != [want]:
             problems.append(f"seat {seat}: protection from black should now read {want!r}: {protections}")
-    return result(problems, f"the player changed black to {st['new']}; White Knight shows {want} to both "
+    return settle(problems, f"the player changed black to {st['new']}; White Knight shows {want} to both "
                             "players", found)
 
 

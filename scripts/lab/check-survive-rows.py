@@ -46,46 +46,20 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, named, play_scenarios, scenario_names, settle, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"survive-rows-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("survive-rows", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def cards(self, seat, name=None):
         return [c for s in self.boards(seat) for c in s.get("battlefield") or []
                 if name is None or c.get("name") == name]
-
-    def listed(self, seat, key):
-        return [e for s in self.boards(seat) for e in (s.get(key) or [])]
 
     def hits(self, seat):
         out, keys = [], set()
@@ -98,27 +72,6 @@ class Watch:
 
     def stacks(self, seat):
         return [e for s in self.boards(seat) for e in (s.get("stack") or [])]
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def target(f, card_id):
@@ -183,7 +136,7 @@ def shield(spell, land):
              [("Island", 40), ("Wingshield Agent", 20)],
              deal={1: {"hand": [land] * 4 + [spell] * 3, "top": [land] * 6},
                    2: {"hand": ["Island"] * 4 + ["Wingshield Agent"] * 3, "top": ["Island"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def done(seat):
         if spell == "Murder":
@@ -225,7 +178,7 @@ def shield(spell, land):
         if any(m.get("card") == agent and m.get("from", {}).get("zone") == "battlefield"
                for m in w.listed(seat, "moves")):
             problems.append(f"seat {seat}: the Agent never left the table")
-    return result(problems, f"{spell} on Wingshield Agent: the shield counter used (" +
+    return settle(problems, f"{spell} on Wingshield Agent: the shield counter used (" +
                   ("survived \"shield\"" if spell == "Murder" else "a prevented hit, by \"shield\"") +
                   "), the Agent stays, to both", found)
 
@@ -262,7 +215,7 @@ def prevent_next():
              deal={1: {"hand": ["Mountain"] * 4 + ["Lightning Bolt"] * 3, "top": ["Mountain"] * 6},
                    2: {"hand": ["Forest", "Plains", "Forest", "Plains", "Grizzly Bears", "Healing Salve",
                                 "Healing Salve"], "top": ["Forest", "Plains"] * 3}})
-    w = Watch(g)
+    w = Seen(g)
 
     def done(seat):
         return any(h.get("by") == "prevent-next" for h in w.hits(seat))
@@ -293,7 +246,7 @@ def prevent_next():
         found[f"bears{seat}"] = now
         if not now or now.get("preventNext"):
             problems.append(f"seat {seat}: the Bears stay, nothing left to prevent: {now}")
-    return result(problems, "Healing Salve's prevent the next 3: preventNext 3 while the Bolt waits, a prevented "
+    return settle(problems, "Healing Salve's prevent the next 3: preventNext 3 while the Bolt waits, a prevented "
                             "hit by \"prevent-next\", none left after, to both", found)
 
 
@@ -346,7 +299,7 @@ def prevent_next_player(spell, damage):
     g = game(name, [("Mountain", 30), (spell, 30)], [("Plains", 40), ("Healing Salve", 20)],
              deal={1: {"hand": ["Mountain"] * 4 + [spell] * 3, "top": ["Mountain"] * 6},
                    2: {"hand": ["Plains"] * 4 + ["Healing Salve"] * 3, "top": ["Plains"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def soaked(seat):
         return [h for h in w.hits(seat) if h.get("by") == "prevent-next" and h.get("target") == {"player": 2}]
@@ -388,7 +341,7 @@ def prevent_next_player(spell, damage):
             problems.append(f"seat {seat}: nothing left to prevent after: {last}")
         if last.get("life") != 20 - (damage - 3):
             problems.append(f"seat {seat}: Bob at {20 - (damage - 3)}: {last}")
-    return result(problems, f"Healing Salve on Bob, then {spell} ({damage}): Bob's preventNext 3 while it waits, "
+    return settle(problems, f"Healing Salve on Bob, then {spell} ({damage}): Bob's preventNext 3 while it waits, "
                             f"a prevented hit on him (prevented 3, by \"prevent-next\")"
                   + (f", {damage - 3} through" if damage > 3 else "") + ", none left after, to both", found)
 
@@ -415,7 +368,7 @@ def ward(pay):
     g = game(name, [("Mountain", 30), ("Lightning Bolt", 30)], [("Forest", 40), ("Tomakul Honor Guard", 20)],
              deal={1: {"hand": ["Mountain"] * 4 + ["Lightning Bolt"] * 3, "top": ["Mountain"] * 6},
                    2: {"hand": ["Forest"] * 4 + ["Tomakul Honor Guard"] * 3, "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def wards(seat):
         return [e for e in w.stacks(seat) if e.get("ward")]
@@ -459,7 +412,7 @@ def ward(pay):
             problems.append(f"seat {seat}: the Bolt's card move says countered")
         if not last_card(w, seat, guard):
             problems.append(f"seat {seat}: the Guard stays")
-    return result(problems, "Tomakul Honor Guard's ward: a ward-true trigger, " +
+    return settle(problems, "Tomakul Honor Guard's ward: a ward-true trigger, " +
                   ("paid: nothing left, the Bolt resolves" if pay else "the Bolt `left`, countered by the Guard") +
                   ", to both", found)
 
@@ -510,7 +463,7 @@ def blockers():
              deal={1: {"hand": ["Forest", "Plains", "Plains", "Llanowar Elves", "Benalish Knight", "Forest",
                                 "Plains"], "top": ["Plains", "Forest"] * 4},
                    2: {"hand": ["Forest"] * 5 + ["Grizzly Bears"] * 2, "top": ["Forest"] * 8}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -544,7 +497,7 @@ def blockers():
             problems.append(f"seat {seat}: in Alice's attack, Bob's creatures only: {found[f'aliceAttack{seat}']}")
         if not set(found[f"phases{seat}"]) <= {"COMBAT_DECLARE_ATTACKERS", "COMBAT_DECLARE_BLOCKERS"}:
             problems.append(f"seat {seat}: only from the attack until the blocks: {found[f'phases{seat}']}")
-    return result(problems, "Bob's attack: blockerCandidates names Alice's untapped Knight (not her tapped Elves) "
+    return settle(problems, "Bob's attack: blockerCandidates names Alice's untapped Knight (not her tapped Elves) "
                             "from the attack to the blocks, to both", found)
 
 

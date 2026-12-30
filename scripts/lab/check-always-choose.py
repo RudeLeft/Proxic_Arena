@@ -54,51 +54,18 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import (  # noqa: E402
+    DEFAULT, HOLD, Game, Watch, card_of, play_scenarios, scenario_names, settle, stack_of, trace_of,
+)
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 ENTITY = ("chooseSingleEntityForEffect", "chooseCardsForEffect")
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"always-choose-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("always-choose", name), deal=deal)
 
 
 def cast(g, f, name):
@@ -238,11 +205,11 @@ def appetite(which):
                 problems.append("the reveal is still sent after Alice closed it")
             if not later and not problems:
                 return "inconclusive", "no board after the close", found
-        return result(problems, "nothing to choose: no question; the reveal stays past the turn line until "
+        return settle(problems, "nothing to choose: no question; the reveal stays past the turn line until "
                                 "closed", found)
     want = 1 if which == "one" else 2
     if not hand:
-        return result(problems + [f"Alice was never asked (the shortcut): {st['asked']}"], "", found)
+        return settle(problems + [f"Alice was never asked (the shortcut): {st['asked']}"], "", found)
     q = hand[0]
     found["question"] = q
     if len(q["options"]) != want or any(label != "Hill Giant" for _, label in q["options"]):
@@ -296,7 +263,7 @@ def appetite(which):
     # Bob's boards carry no reasons, no question about his hand.
     if any("mana value 1" in json.dumps(b) for b in boards2):
         problems.append("Bob's boards carry the reasons")
-    return result(problems, f"{which}: Alice asked ({want} option{'s' if want > 1 else ''}), the whole hand "
+    return settle(problems, f"{which}: Alice asked ({want} option{'s' if want > 1 else ''}), the whole hand "
                             "shown with reasons; Bob's window kept past the turn line; none for Alice", found)
 
 
@@ -346,7 +313,7 @@ def one_option(st, what, ok, prompt=None, label=None):
         problems.append(f"the option is {label!r}: {q['options']}")
     if prompt and prompt not in (q["prompt"] or ""):
         problems.append(f"the prompt, in the card's words, has {prompt!r}: {q['prompt']!r}")
-    return result(problems, ok, found)
+    return settle(problems, ok, found)
 
 
 def when_lands(n, card):
@@ -470,8 +437,8 @@ def spellskite():
 def adventure():
     """Shardless Agent (mana value 3) cascades into Giant Killer: its creature
     (mana value 1) may be cast, Chop Down (mana value 3, not less than 3) may
-    not -- Forge offers the one half, and it is asked all the same (owner
-    2026-11-19, "Ask her too"). Forge offers a half whose target is missing,
+    not -- Forge offers the one half, and it is asked all the same (the
+    owner's choice). Forge offers a half whose target is missing,
     so the limit that removes one is cascade's mana value."""
     st = {"elf": False, "q": None, "halves": [], "cast": None}
 
@@ -515,13 +482,13 @@ def adventure():
     if not st["elf"]:
         return "inconclusive", "Shardless Agent was never cast", found
     if st["q"] is None:
-        return result([f"the half was not asked (cascade offered: {st['cast']})"], "", found)
+        return settle([f"the half was not asked (cascade offered: {st['cast']})"], "", found)
     problems = []
     if len(st["q"]["options"]) != 1:
         problems.append(f"one half can be cast (Chop Down is not less than 3): {st['q']['options']}")
     if not g.mine(1, name="Giant Killer"):
         problems.append("the clicked half, the creature, is on the battlefield")
-    return result(problems, "cascade into Giant Killer: the one castable half asked, then cast", found)
+    return settle(problems, "cascade into Giant Killer: the one castable half asked, then cast", found)
 
 
 def bladehold(walker):
@@ -555,19 +522,19 @@ def bladehold(walker):
     g.run(policy, until=until, max_turn=5)
     found = {"stopped": g.stopped_badly(), "asked": st["asked"], "soldiers": st["soldiers"]}
     if len(st["soldiers"]) != 2:
-        return result([], "", found) if found["stopped"] else ("inconclusive", "no two Soldiers attacked", found)
+        return settle([], "", found) if found["stopped"] else ("inconclusive", "no two Soldiers attacked", found)
     targets = sorted(json.dumps(t) for t in st["soldiers"].values())
     if not walker:
         problems = [f"asked, with one defender: {st['asked']}"] if st["asked"] else []
         if targets != ['{"player": 2}'] * 2:
             problems.append(f"both Soldiers attack Bob: {targets}")
-        return result(problems, "one defender: nobody asked, both Soldiers attack Bob", found)
+        return settle(problems, "one defender: nobody asked, both Soldiers attack Bob", found)
     problems = []
     if [(q["seat"], len(q["options"])) for q in st["asked"]] != [(1, 2)] * 2:
         problems.append(f"Alice is asked for each Soldier, two options: {st['asked']}")
     if len(set(targets)) != 2:
         problems.append(f"each Soldier attacks what Alice chose for it: {targets}")
-    return result(problems, "two defenders: Alice asked for each Soldier, each attacks what she chose", found)
+    return settle(problems, "two defenders: Alice asked for each Soldier, each attacks what she chose", found)
 
 
 SCENARIOS = {"appetite-one": lambda: appetite("one"), "appetite-two": lambda: appetite("two"),

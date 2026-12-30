@@ -1,7 +1,7 @@
 """Every card's move, as Forge made it (Mechanics Lab).
 
     python -I scripts/lab/check-moves.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
-    python -I scripts/lab/check-moves.py --self-test    (no game: the saved CI boards below)
+    python -I scripts/lab/check-moves.py --self-test    (no game: the saved boards below)
 
 The board used to guess where a card went by comparing two snapshots (a
 card put into a library was drawn going to exile). Now each snapshot round
@@ -15,8 +15,8 @@ carries `moves`: where from, where to, and why a card left the battlefield.
   bounce     Unsummon on Bob's Grizzly Bears: both seats told it went from
              his battlefield to his hand, with no `where`;
              Bob is told WHICH card (the one targeted), Alice is not: it is
-             in a hand she can't see (2026-11-08, no live id for a card in a
-             zone hidden from the viewer -- HiddenIds).
+             in a hand she can't see (no live id for a card in a zone
+             hidden from the viewer -- HiddenIds).
   top        Griptide on the Bears: to his library, `where` "top", both seats.
   bottom     Hallowed Burial with a Savannah Lions of Alice's and Bob's
              Bears out: each to its OWNER's library, `where` "bottom".
@@ -28,7 +28,7 @@ carries `moves`: where from, where to, and why a card left the battlefield.
              is hidden from its owner too): the place, never the card --
              unless the same snapshot's board shows it (Chaos Warp's
              reveal put the shuffled Bears itself back onto the
-             battlefield, about 1 game in 52; CI 3cde118).
+             battlefield, about 1 game in 52).
   hidden     over every snapshot of all the games: a move the seat can't see
              at either end (the other player drawing) never names the card;
              one whose card is now where the seat can see it always does --
@@ -46,13 +46,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 SELF_TEST = sys.argv[1:2] == ["--self-test"]
 JAR, RES = ("", "") if SELF_TEST else (sys.argv[1], sys.argv[2])
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 # The Lab's deal (lab.py): Bob's creatures in his opening hand.
@@ -60,19 +58,9 @@ BOB = {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3}
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"moves-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("moves", name), deal=deal)
 
 
 WATCHES = []
@@ -102,7 +90,7 @@ class Watch:
 # card in one of them is on view, so a move this round may name it even
 # though the move went into a library -- Chaos Warp shuffled the Bears in,
 # then revealed the top card, the Bears itself (about 1 in 52), and put it
-# back onto the battlefield (CI 3cde118). Not `stack`: an entry's `source`
+# back onto the battlefield. Not `stack`: an entry's `source`
 # there is a reference, not the card on view.
 BOARD = ("battlefield", "hand", "otherHands", "casting", "graveyard", "exile", "command", "libraryTop")
 
@@ -197,7 +185,7 @@ def destroy():
         died = [m for m in found[f"seat{seat}"] if m["from"]["zone"] == "battlefield"]
         if died != [want]:
             problems.append(f"seat {seat} should be told {want}: {died}")
-    return result(problems, "Murder: both seats told the Bears went from Bob's battlefield to his graveyard, "
+    return settle(problems, "Murder: both seats told the Bears went from Bob's battlefield to his graveyard, "
                             "destroyed", found)
 
 
@@ -205,8 +193,6 @@ def destroy():
 
 
 def sacrifice():
-    # Plenty of each: CI 2026-11-06 twice ran out of turns before both sides
-    # had a creature and seat 1 an Innocent Blood.
     g = game("sacrifice", [("Swamp", 22), ("Walking Corpse", 20), ("Innocent Blood", 18)],
              [("Forest", 24), ("Grizzly Bears", 36)],
              deal={1: {"hand": ["Swamp"] * 4 + ["Walking Corpse"] * 2 + ["Innocent Blood"],
@@ -229,8 +215,7 @@ def sacrifice():
             mine = [c for c in g.mine(1) if c.get("name") == "Walking Corpse"]
             theirs = [c for c in g.mine(2) if c.get("name") == "Grizzly Bears"]
             # Again until a sacrifice is seen: a cast with no Swamp left
-            # untapped is cancelled (CI 2026-11-06 cast it once, after the
-            # Corpse had used the mana, and never again).
+            # untapped (the Corpse used the mana) is cancelled.
             sacrificed = any(m.get("why") == "sacrificed" for m in w.moves(1))
             if not sacrificed and mine and theirs and g.untapped_lands(1, name="Swamp"):
                 o = g.option(f, name="Innocent Blood", zone="hand", land=False)
@@ -261,7 +246,7 @@ def sacrifice():
             problems.append(f"seat {seat}: a Corpse and a Bears, sacrificed, each to its owner's graveyard: {gone[seat]}")
         if any(m.get("why") == "destroyed" for m in gone[seat]):
             problems.append(f"seat {seat}: a sacrifice is not 'destroyed': {gone[seat]}")
-    return result(problems, "Innocent Blood: the Corpse and the Bears leave as 'sacrificed', to both seats", found)
+    return settle(problems, "Innocent Blood: the Corpse and the Bears leave as 'sacrificed', to both seats", found)
 
 
 # --- back to a hand, onto / into a library ---------------------
@@ -370,7 +355,7 @@ def sends_back(name, seat1, spell, mana, wants, mine=None, respond=False):
         from_zone = "stack" if respond else "battlefield"
         if any(m["from"]["zone"] != from_zone for m in found[f"seat{seat}"]):
             problems.append(f"seat {seat}: should move from the {from_zone}")
-    return result(problems, f"{spell}: both seats told {sorted(wants.items())}", found)
+    return settle(problems, f"{spell}: both seats told {sorted(wants.items())}", found)
 
 
 def bounce():
@@ -452,13 +437,13 @@ def hidden():
     problems = [f"{x[0]} (seat {x[1]}): {x[2]}" for x in wrong[:4]]
     if checked < 50 or not all(own_draws.values()) or not all(their_draws.values()):
         return settle(problems, "", found, f"too few moves seen: {found}")
-    return result(problems, f"{checked} moves: the other player's draws never named, every visible move named",
+    return settle(problems, f"{checked} moves: the other player's draws never named, every visible move named",
                   found)
 
 
 # --- self-test ----------------------------------------------------------------
 
-# CI run 44333352848 (3cde118), Lab `moves` shuffled, round 134 -- an excerpt
+# A real game of `shuffled`, round 134 -- an excerpt
 # of each seat's snapshot (the board lists' ids, names and seats; the moves
 # as sent). Chaos Warp put card:72, Bob's Bears, into his library; the
 # revealed top card was card:72 itself, put back onto the battlefield.

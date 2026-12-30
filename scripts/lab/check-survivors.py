@@ -52,46 +52,22 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import (  # noqa: E402
+    DEFAULT, Game, Watch, card_of, named, play_scenarios, scenario_names, settle, stack_of, trace_of,
+)
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"survivors-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("survivors", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def cards(self, seat, name=None):
         return [c for s in self.boards(seat) for c in s.get("battlefield") or []
                 if name is None or c.get("name") == name]
-
-    def listed(self, seat, key):
-        return [e for s in self.boards(seat) for e in (s.get(key) or [])]
 
     def hits(self, seat):
         out, keys = [], set()
@@ -111,33 +87,12 @@ class Watch:
         return out
 
 
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
 def labelled(f, *words):
     for o in f.get("options", []):
         label = o.get("label") or ""
         if any(w in label for w in words):
             return o["actionId"]
     return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def target(f, card_id):
@@ -179,7 +134,7 @@ def ephemerate():
              [("Swamp", 60)],
              deal={1: {"hand": ["Forest", "Plains", "Forest", "Grizzly Bears", "Ephemerate", "Ephemerate", "Plains"],
                        "top": ["Plains", "Forest"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -206,7 +161,7 @@ def ephemerate():
                  and "exile" in (x.get("from", {}).get("zone"), x.get("to", {}).get("zone"))]
         if other:
             problems.append(f"seat {seat}: never a second move through exile for the Bears: {other}")
-    return result(problems, "Ephemerate on the Bears: one move battlefield -> battlefield via Alice's exile, "
+    return settle(problems, "Ephemerate on the Bears: one move battlefield -> battlefield via Alice's exile, "
                             "the same id, to both", found)
 
 
@@ -238,7 +193,7 @@ def flickerwisp():
     g = game("flickerwisp", [("Plains", 30), ("Flickerwisp", 30)], [("Forest", 30), ("Grizzly Bears", 30)],
              deal={1: {"hand": ["Plains"] * 4 + ["Flickerwisp"] * 3, "top": ["Plains"] * 6},
                    2: {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3, "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def back(seat):
         return any(m.get("from", {}).get("zone") == "exile" and m.get("to", {}).get("zone") == "battlefield"
@@ -269,7 +224,7 @@ def flickerwisp():
                   if any(m in (s.get("moves") or []) for m in out[:1] + ret[:1])]
         if len(set(rounds)) < 2:
             problems.append(f"seat {seat}: exiled and returned in two different rounds: {rounds}")
-    return result(problems, "Flickerwisp: Bob's Bears to exile, back at the end step -- two moves, two rounds",
+    return settle(problems, "Flickerwisp: Bob's Bears to exile, back at the end step -- two moves, two rounds",
                   found)
 
 
@@ -303,7 +258,7 @@ def teferi():
              [("Plains", 20), ("Forest", 20), ("Grizzly Bears", 10), ("Teferi's Protection", 10)],
              deal={2: {"hand": ["Forest", "Plains", "Plains", "Grizzly Bears", "Teferi's Protection",
                                 "Teferi's Protection", "Plains"], "top": ["Plains", "Forest"] * 5}})
-    w = Watch(g)
+    w = Seen(g)
 
     def phased(seat, out):
         return any(p.get("out") is out for p in w.listed(seat, "phased"))
@@ -342,7 +297,7 @@ def teferi():
                 problems.append(f"seat 1: the window shows the Bears: {reports[0].get('cards')}")
         elif reports:
             problems.append(f"seat 2: Bob did it to himself: no window for him: {found['report2']}")
-    return result(problems, "Teferi's Protection: Bob's permanents phased out in place (phasedOut), Alice's "
+    return settle(problems, "Teferi's Protection: Bob's permanents phased out in place (phasedOut), Alice's "
                             "window, never exiled, phased in at his turn", found)
 
 
@@ -374,7 +329,7 @@ def slip():
              [("Island", 20), ("Forest", 20), ("Grizzly Bears", 10), ("Slip Out the Back", 10)],
              deal={2: {"hand": ["Forest", "Island", "Forest", "Grizzly Bears", "Slip Out the Back", "Island",
                                 "Forest"], "top": ["Island", "Forest"] * 5}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -391,7 +346,7 @@ def slip():
     want = "Bob's Grizzly Bears phased out until Bob's next turn."
     if said[0] != want:
         problems.append(f"seat 1: no life sentence without a life effect: {want!r}: {said}")
-    return result(problems, "Slip Out the Back: Bob's Bears phase out; Alice's window, no life sentence", found)
+    return settle(problems, "Slip Out the Back: Bob's Bears phase out; Alice's window, no life sentence", found)
 
 
 # --- regenerate --------------------------------------------------------------------------
@@ -431,7 +386,7 @@ def regenerate():
     g = game("regenerate", [("Swamp", 30), ("Murder", 30)], [("Forest", 40), ("River Boa", 20)],
              deal={1: {"hand": ["Swamp"] * 4 + ["Murder"] * 3, "top": ["Swamp"] * 6},
                    2: {"hand": ["Forest"] * 5 + ["River Boa"] * 2, "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -459,7 +414,7 @@ def regenerate():
         if any(m.get("card") == boa and m.get("from", {}).get("zone") == "battlefield"
                for m in w.listed(seat, "moves")):
             problems.append(f"seat {seat}: the Boa never left the table")
-    return result(problems, "River Boa regenerates against Murder: shields 1, survived \"regenerated\", stays "
+    return settle(problems, "River Boa regenerates against Murder: shields 1, survived \"regenerated\", stays "
                             "tapped with no shield, to both", found)
 
 
@@ -494,7 +449,7 @@ def wrath():
              deal={1: {"hand": ["Plains"] * 4 + ["Darksteel Myr", "Wrath of God", "Wrath of God"],
                        "top": ["Plains"] * 6},
                    2: {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3, "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -523,7 +478,7 @@ def wrath():
         dead = [m for m in w.listed(seat, "moves") if m.get("why") == "destroyed"]
         if not dead:
             problems.append(f"seat {seat}: the Bears' move says destroyed")
-    return result(problems, "Wrath of God: the Myr indestructible, survived \"indestructible\", stays; the Bears "
+    return settle(problems, "Wrath of God: the Myr indestructible, survived \"indestructible\", stays; the Bears "
                             "destroyed", found)
 
 
@@ -565,7 +520,7 @@ def myr_block():
     g = game("myr-block", [("Plains", 30), ("Darksteel Myr", 30)], [("Mountain", 30), ("Hill Giant", 30)],
              deal={1: {"hand": ["Plains"] * 4 + ["Darksteel Myr"] * 3, "top": ["Plains"] * 6},
                    2: {"hand": ["Mountain"] * 4 + ["Hill Giant"] * 3, "top": ["Mountain"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -589,7 +544,7 @@ def myr_block():
         last = w.boards(seat)[-1].get("battlefield") or []
         if not any(c.get("id") == myr for c in last):
             problems.append(f"seat {seat}: the Myr is still on the table")
-    return result(problems, "Darksteel Myr blocks the Hill Giant: takes 3, survived \"indestructible\", stays",
+    return settle(problems, "Darksteel Myr blocks the Hill Giant: takes 3, survived \"indestructible\", stays",
                   found)
 
 
@@ -636,7 +591,7 @@ def holy_day(spell="Holy Day", land="Plains"):
              [(land, 40), (spell, 20)],
              deal={1: {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3, "top": ["Forest"] * 6},
                    2: {"hand": [land] * 4 + [spell] * 3, "top": [land] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def prevented(seat):
         return [h for d in w.hits(seat) if d.get("combat") for h in d.get("hits", []) if h.get("prevented")]
@@ -665,7 +620,7 @@ def holy_day(spell="Holy Day", land="Plains"):
         bob = g.player(seat, 2)
         if bob.get("life") != 20:
             problems.append(f"seat {seat}: Bob stays at 20: {bob.get('life')}")
-    return result(problems, f"{spell}: the combat wave has a prevented hit per attacker (0, prevented 2, at Bob); "
+    return settle(problems, f"{spell}: the combat wave has a prevented hit per attacker (0, prevented 2, at Bob); "
                             "Bob at 20", found)
 
 
@@ -709,7 +664,7 @@ def pro_red():
              deal={1: {"hand": ["Forest", "Plains", "Forest", "Plains", "Grizzly Bears", "Gods Willing",
                                 "Gods Willing"], "top": ["Plains", "Forest"] * 3},
                    2: {"hand": ["Mountain"] * 4 + ["Lightning Bolt"] * 3, "top": ["Mountain"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -735,7 +690,7 @@ def pro_red():
         said = [a.get("said") for a in w.actions(seat) if "did nothing" in (a.get("said") or "")]
         if not any("could no longer be chosen" in s for s in said):
             problems.append(f"seat {seat}: the window says its target could no longer be chosen: {said}")
-    return result(problems, "Gods Willing (protection from red) against Bob's Bolt: it fizzles, the Bears stay "
+    return settle(problems, "Gods Willing (protection from red) against Bob's Bolt: it fizzles, the Bears stay "
                             "with protection from red", found)
 
 
@@ -773,7 +728,7 @@ def pyroclasm():
              deal={1: {"hand": ["Plains", "Plains", "Forest", "Forest", "Kor Firewalker", "Grizzly Bears", "Plains"],
                        "top": ["Plains", "Forest"] * 3},
                    2: {"hand": ["Mountain"] * 4 + ["Pyroclasm"] * 3, "top": ["Mountain"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def prevented(seat):
         return [h for d in w.hits(seat) for h in d.get("hits", []) if h.get("prevented")]
@@ -797,7 +752,7 @@ def pyroclasm():
         bears = [h for h in found[f"hits{seat}"] if h.get("amount") == 2 and not h.get("prevented")]
         if not bears:
             problems.append(f"seat {seat}: the Bears take 2: {found[f'hits{seat}']}")
-    return result(problems, "Pyroclasm: protection from red prevents the Firewalker's 2 (a prevented hit); the "
+    return settle(problems, "Pyroclasm: protection from red prevents the Firewalker's 2 (a prevented hit); the "
                             "Bears take 2", found)
 
 

@@ -26,43 +26,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, Watch, named, play_scenarios, scenario_names, settle, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"didnt-happen-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("didnt-happen", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-    def listed(self, seat, key):
-        return [e for s in self.boards(seat) for e in (s.get(key) or [])]
-
+class Seen(Watch):
     def stacks(self, seat):
         return [e for s in self.boards(seat) for e in (s.get("stack") or [])]
 
@@ -82,26 +56,6 @@ class Watch:
                 keys.add(d.get("key"))
                 out.extend(d.get("hits") or [])
         return out
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 def first_id(cards):
@@ -164,7 +118,7 @@ def stifle():
              deal={1: {"hand": ["Mountain"] * 4 + ["Prodigal Pyromancer"] * 3, "top": ["Mountain"] * 6},
                    2: {"hand": ["Forest", "Island", "Forest", "Island", "Llanowar Elves", "Stifle", "Stifle"],
                        "top": ["Island", "Forest"] * 3}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -200,7 +154,7 @@ def stifle():
                 problems.append(f"seat 1: the window shows the Pyromancer: {said[0].get('cards')}")
         elif said:
             problems.append(f"seat 2: Bob did it: no window for him: {found['said2']}")
-    return result(problems, "Stifle on the Pyromancer's ping: left (countered, by Stifle) to both, no damage; "
+    return settle(problems, "Stifle on the Pyromancer's ping: left (countered, by Stifle) to both, no damage; "
                             "Alice's window, none for Bob", found)
 
 
@@ -238,7 +192,7 @@ def time_stop():
     g = game("time-stop", [("Mountain", 30), ("Lightning Bolt", 30)], [("Island", 50), ("Time Stop", 10)],
              deal={1: {"hand": ["Mountain"] * 3 + ["Lightning Bolt"] * 4, "top": ["Mountain"] * 10},
                    2: {"hand": ["Island"] * 6 + ["Time Stop"], "top": ["Island"] * 10}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -266,7 +220,7 @@ def time_stop():
         bob = next((p for p in w.boards(seat)[-1].get("players") or [] if p.get("seat") == 2), {})
         if bob.get("life") != 20:
             problems.append(f"seat {seat}: Bob keeps his life: {bob.get('life')}")
-    return result(problems, "Time Stop: the waiting Bolt left (ended, by Time Stop) to both, into Alice's exile",
+    return settle(problems, "Time Stop: the waiting Bolt left (ended, by Time Stop) to both, into Alice's exile",
                   found)
 
 

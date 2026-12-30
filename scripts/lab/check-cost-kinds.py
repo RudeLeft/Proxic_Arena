@@ -94,21 +94,18 @@ with options no default would take, and checks the board:
 Only the paying player is asked; the cross-game checks read these traces
 in CI.
 
-A scenario whose game never reached its moment is played once more, on a
-fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BASICS = {"Plains", "Island", "Swamp", "Mountain", "Forest"}
 
@@ -130,7 +127,7 @@ def deal(hand, top=()):
 
 # The Lab's deal (protocol/README.md, test-only): each scenario's opening
 # hand and next draws, so it reaches its moment on the first game rather
-# than when the shuffle allows (CI 2026-11-08). Seat 1 plays first, and
+# than when the shuffle allows. Seat 1 plays first, and
 # draws first on turn 3. The INCONCLUSIVE branches stay as a safety net.
 P, I, S, M, F = "Plains", "Island", "Swamp", "Mountain", "Forest"
 LIONS = "Savannah Lions"
@@ -188,12 +185,6 @@ SEAT2_DEALS = {"charge": deal(["Plains"] * 4 + ["Indomitable Ancients"] * 3, ["P
 
 
 def game(name, seat1, seat2=BEARS):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"cost-{name}.jsonl")
     dealt = {}
     if name in DEALS:
         dealt[1] = DEALS[name]
@@ -201,11 +192,7 @@ def game(name, seat1, seat2=BEARS):
         dealt[2] = SEAT2_DEALS[name]
     elif seat2 is BEARS:
         dealt[2] = BEARS_DEAL
-    return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=dealt)
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace_of("cost", name), deal=dealt)
 
 
 def cast(g, f, name):
@@ -213,12 +200,6 @@ def cast(g, f, name):
     if o and any(x["actionId"] == o and x.get("payable") is False for x in f["options"]):
         return None
     return o
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def lions(g):
@@ -251,7 +232,7 @@ def tap_two():
             if not st["used"] and len(ready) >= 3 and bears and g.mine(1, name="Diversionary Tactics"):
                 o = g.option(f, name="Diversionary Tactics", zone="battlefield")
                 if o:
-                    st["used"], st["before"] = True, sorted(c["id"] for c in ready)
+                    st["used"] = True
                     return o
             land = g.play_land(f)
             if land:
@@ -292,8 +273,8 @@ def tap_two():
         problems.append("the Lion not picked should stay untapped")
     if not after["target_tapped"]:
         problems.append(f"the target Bears {st['target']} should be tapped")
-    return outcome(problems, "Diversionary Tactics: the two Lions picked paid the cost, the third stayed untapped, "
-                             "and the target was tapped", found)
+    return settle(problems, "Diversionary Tactics: the two Lions picked paid the cost, the third stayed untapped, "
+                            "and the target was tapped", found)
 
 
 def crew():
@@ -351,8 +332,8 @@ def crew():
         problems.append(f"crewed with {st['picked']}, but tapped are {st['after']['tapped']}")
     if st["after"]["copter"] != "creature":
         problems.append(f"the crewed Copter should be a creature: {st['after']['copter']}")
-    return outcome(problems, "Smuggler's Copter: crewed by the Lion picked, which alone is tapped; the Copter is a "
-                             "creature", found)
+    return settle(problems, "Smuggler's Copter: crewed by the Lion picked, which alone is tapped; the Copter is a "
+                            "creature", found)
 
 
 def atoll(pay):
@@ -409,8 +390,8 @@ def atoll(pay):
             problems.append(f"returned {st['picked']}: it should be in hand and the Atoll kept: {after}")
     elif after["atoll"] or not after["atoll_grave"]:
         problems.append(f"declined: Coral Atoll should be sacrificed: {after}")
-    return outcome(problems, "Coral Atoll: the Island picked went back to hand, and the Atoll stayed" if pay
-                   else "Coral Atoll: declined, and the Atoll was sacrificed", found)
+    return settle(problems, "Coral Atoll: the Island picked went back to hand, and the Atoll stayed" if pay
+                  else "Coral Atoll: declined, and the Atoll was sacrificed", found)
 
 
 def counters_of(c):
@@ -461,7 +442,7 @@ def chalice():
         problems.append(f"0 first, 2 among the counts: {ids}")
     if (st["after"] or {}).get("CHARGE") != 2:
         problems.append(f"kicked twice, so two charge counters: {st['after']}")
-    return outcome(problems, "Everflowing Chalice: kicked twice, and it entered with two charge counters", found)
+    return settle(problems, "Everflowing Chalice: kicked twice, and it entered with two charge counters", found)
 
 
 def offspring(yes):
@@ -508,8 +489,8 @@ def offspring(yes):
         problems.append(f"offspring paid: one 1/1 token copy, got {tokens}")
     if not yes and tokens:
         problems.append(f"offspring not paid: no token, got {tokens}")
-    return outcome(problems, "offspring paid, and a 1/1 token copy entered" if yes
-                   else "offspring not paid, and no token", found)
+    return settle(problems, "offspring paid, and a 1/1 token copy entered" if yes
+                  else "offspring not paid, and no token", found)
 
 
 def gush():
@@ -568,8 +549,8 @@ def gush():
     # Gush left the hand (-1), two Islands came back (+2), two cards drawn (+2).
     if len(after["hand"]) != st["hand"] - 1 + 2 + 2:
         problems.append(f"hand {st['hand']} -> {len(after['hand'])}: Gush, two Islands back, two drawn")
-    return outcome(problems, "Gush: the two Islands picked went back to hand, the third stayed, and two cards "
-                             "were drawn", found)
+    return settle(problems, "Gush: the two Islands picked went back to hand, the third stayed, and two cards "
+                            "were drawn", found)
 
 
 def manamorphose():
@@ -617,7 +598,7 @@ def manamorphose():
         problems.append(f"the five colours, blue not first: {st['asked'][0][1]}")
     if st["after"] != {"U": 1, "B": 1}:
         problems.append(f"blue then black picked, so the pool should be one of each: {st['after']}")
-    return outcome(problems, "Manamorphose: blue and black picked, and exactly those are floating", found)
+    return settle(problems, "Manamorphose: blue and black picked, and exactly those are floating", found)
 
 
 def charge():
@@ -692,8 +673,8 @@ def charge():
         problems.append(f"no 'Looking at ...' line repeats the window: {st['after']['lines']}")
     if st["after"]["damage"] != st["power"]:
         problems.append(f"revealed power {st['power']}, but the Ancients took {st['after']['damage']}")
-    return outcome(problems, f"Charge of the Forever-Beast: the creature revealed (power {st['power']}) dealt "
-                             "exactly that much", found)
+    return settle(problems, f"Charge of the Forever-Beast: the creature revealed (power {st['power']}) dealt "
+                            "exactly that much", found)
 
 
 def academy_wall(yes):
@@ -752,8 +733,8 @@ def academy_wall(yes):
     want = st["library"] - 1 if yes else st["library"]
     if st["after"] != want:
         problems.append(f"{'paid' if yes else 'declined'}: library {st['library']} -> {st['after']}, expected {want}")
-    return outcome(problems, "Academy Wall: paid, and a card was drawn" if yes
-                   else "Academy Wall: declined, and nothing was drawn", found)
+    return settle(problems, "Academy Wall: paid, and a card was drawn" if yes
+                  else "Academy Wall: declined, and nothing was drawn", found)
 
 
 def steward(yes):
@@ -810,8 +791,8 @@ def steward(yes):
     else:
         if st["made"]["tokens"] or st["made"]["tapped"]:
             problems.append(f"declined: no token and the Steward untapped, got {st['made']}")
-    return outcome(problems, "Steward of Solidarity: exerted, a Warrior made, and it stayed tapped" if yes
-                   else "Steward of Solidarity: declined, nothing made, nothing tapped", found)
+    return settle(problems, "Steward of Solidarity: exerted, a Warrior made, and it stayed tapped" if yes
+                  else "Steward of Solidarity: declined, nothing made, nothing tapped", found)
 
 
 def behold():
@@ -876,8 +857,8 @@ def behold():
     rest = [c for c in st["kithkin"] if c != st["picked"]]
     if any(c not in after["battlefield"] + after["hand"] for c in rest):
         problems.append(f"the others stay where they were: {rest} vs {after}")
-    return outcome(problems, "Champion of the Clachan: the Kithkin picked was beheld and exiled, the rest stayed",
-                   found)
+    return settle(problems, "Champion of the Clachan: the Kithkin picked was beheld and exiled, the rest stayed",
+                  found)
 
 
 def evidence():
@@ -953,8 +934,8 @@ def evidence():
         problems.append(f"the rest of the graveyard stays: {st['grave']} -> {after['grave']}")
     if not after["bears_tapped"]:
         problems.append("the ability resolved, so the Bears is tapped")
-    return outcome(problems, "Forensic Researcher: the three Opts picked were exiled, the rest stayed, the Bears "
-                             "was tapped", found)
+    return settle(problems, "Forensic Researcher: the three Opts picked were exiled, the rest stayed, the Bears "
+                            "was tapped", found)
 
 
 def blight():
@@ -1003,7 +984,7 @@ def blight():
         done = (st["life"] is not None and life is not None and life < st["life"]) or \
             (st["turn"] is not None and g.turn > st["turn"])
         if st["picked"] and done and stack_empty(g) and st["after"] is None:
-            st["after"] = {"life": life, "counters": {c["id"]: {k["name"]: k["count"] for k in c.get("counters", []) or []}
+            st["after"] = {"life": life, "counters": {c["id"]: counters_of(c)
                                                       for c in g.mine(1) if c.get("kind") == "creature"}}
         return st["after"] is not None
 
@@ -1025,8 +1006,8 @@ def blight():
         problems.append(f"exactly one -1/-1 counter, on {st['picked']}: {counted}")
     if st["life"] - st["after"]["life"] != 2:
         problems.append(f"the opponent loses 2: {st['life']} -> {st['after']['life']}")
-    return outcome(problems, "Sting-Slinger: the creature picked got the -1/-1 counter, and the opponent lost 2",
-                   found)
+    return settle(problems, "Sting-Slinger: the creature picked got the -1/-1 counter, and the opponent lost 2",
+                  found)
 
 
 def salvo(yes):
@@ -1084,8 +1065,8 @@ def salvo(yes):
         problems.append(f"took it: 5 life lost and the Bears lives, got {lost} and {st['after']}")
     if not yes and (lost != 0 or st["after"]["bears"]):
         problems.append(f"declined: no life lost and the Bears dies, got {lost} and {st['after']}")
-    return outcome(problems, "Blazing Salvo: took the 5, and the Bears lived" if yes
-                   else "Blazing Salvo: declined, and the Bears died", found)
+    return settle(problems, "Blazing Salvo: took the 5, and the Bears lived" if yes
+                  else "Blazing Salvo: declined, and the Bears died", found)
 
 
 def signaler():
@@ -1137,7 +1118,7 @@ def signaler():
     problems = []
     if len(st["after"]["tokens"]) != 1 or st["after"]["tapped"]:
         problems.append(f"the untap cost paid: one token, and the Signaler untapped: {st['after']}")
-    return outcome(problems, "Patrol Signaler: {Q} paid -- it untapped, and a Kithkin token was made", found)
+    return settle(problems, "Patrol Signaler: {Q} paid -- it untapped, and a Kithkin token was made", found)
 
 
 def concoction(yes):
@@ -1208,8 +1189,8 @@ def concoction(yes):
                     or after["hand"] != st["hand"]):
         problems.append(f"declined before the point of no return: nothing milled, the Bears alive, the Concoction "
                         f"kept, nothing discarded: hand {st['hand']} -> {after}")
-    return outcome(problems, "Sinister Concoction: milled, and the Bears was destroyed" if yes
-                   else "Sinister Concoction: declined -- nothing milled, nothing destroyed, nothing lost", found)
+    return settle(problems, "Sinister Concoction: milled, and the Bears was destroyed" if yes
+                  else "Sinister Concoction: declined -- nothing milled, nothing destroyed, nothing lost", found)
 
 
 def forage():
@@ -1258,7 +1239,7 @@ def forage():
         body = next((c for c in g.mine(1) if c["id"] == st["cast"]), None)
         if st["picked"] and body and stack_empty(g) and st["after"] is None:
             st["after"] = {"exile": sorted(c["id"] for c in g.zone(1, "exile", owner=1)),
-                           "counters": {k["name"]: k["count"] for k in body.get("counters", []) or []}}
+                           "counters": counters_of(body)}
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=24)
@@ -1277,7 +1258,7 @@ def forage():
         problems.append(f"exactly the three picked {st['picked']} exiled: {st['after']['exile']}")
     if st["after"]["counters"].get("P1P1") != 2:
         problems.append(f"foraged, so two +1/+1 counters: {st['after']['counters']}")
-    return outcome(problems, "Bushy Bodyguard: the three cards picked were exiled, and it got two counters", found)
+    return settle(problems, "Bushy Bodyguard: the three cards picked were exiled, and it got two counters", found)
 
 
 def invigorate():
@@ -1336,7 +1317,7 @@ def invigorate():
     after = st["after"]
     if after["life"] - st["life"] != 3 or after["lands"] != st["lands"] or after["pt"] != (6, 6):
         problems.append(f"the opponent gains 3, no land tapped, the Bears 6/6: {st['life']} {st['lands']} -> {after}")
-    return outcome(problems, "Invigorate: the opponent gained 3, nothing tapped, the Bears got +4/+4", found)
+    return settle(problems, "Invigorate: the opponent gained 3, nothing tapped, the Bears got +4/+4", found)
 
 
 def leashling():
@@ -1393,8 +1374,8 @@ def leashling():
         problems.append(f"the card picked leaves the hand and Leashling returns: {st['after']}")
     if not st["drawn"]:
         problems.append("the card picked was put on top, so it is the next card drawn")
-    return outcome(problems, "Leashling: the card picked went on top -- and was the next draw -- and Leashling "
-                             "returned", found)
+    return settle(problems, "Leashling: the card picked went on top -- and was the next draw -- and Leashling "
+                            "returned", found)
 
 
 def fountain():
@@ -1468,7 +1449,7 @@ def fountain():
     tapped = st["after"]["tapped"]
     if tapped.get(st["picked"]) is not False or any(tapped.get(a) is not True for a in other) or st["after"]["tokens"] != 1:
         problems.append(f"{st['picked']} untapped, {other} still tapped, one token: {st['after']}")
-    return outcome(problems, "Halo Fountain: the Lions picked untapped, the other stayed tapped, a Citizen made", found)
+    return settle(problems, "Halo Fountain: the Lions picked untapped, the other stayed tapped, a Citizen made", found)
 
 
 def urza_filter():
@@ -1483,8 +1464,6 @@ def urza_filter():
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "chooseNumberForCostReduction":
             st["asked"].append(seat)
-        if k in ("chooseModeForAbility", "chooseSpellAbilitiesForEffect"):
-            return DEFAULT
         if seat == 2 and k == "chooseSpellAbilityToPlay":
             return g.play_land(f)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
@@ -1518,8 +1497,8 @@ def urza_filter():
         problems.append(f"the whole {{2}} off: two lands tapped, got {st['lands'] - st['after']}")
     if st["asked"]:
         problems.append(f"no question, as Forge's own screen: {st['asked']}")
-    return outcome(problems, "Urza's Filter: the full {2} off -- Knight of Autumn tapped two lands, nothing asked",
-                   found)
+    return settle(problems, "Urza's Filter: the full {2} off -- Knight of Autumn tapped two lands, nothing asked",
+                  found)
 
 
 def gift(promise):
@@ -1585,8 +1564,8 @@ def gift(promise):
         problems.append(f"promised: the opponent gets a Treasure and loses 3, got {after['treasures']} and {lost}")
     if not promise and (after["treasures"] != 0 or lost != 0):
         problems.append(f"not promised: no Treasure, no damage, got {after['treasures']} and {lost}")
-    return outcome(problems, "Blooming Blast: gift promised -- a Treasure for the opponent, and 3 damage" if promise
-                   else "Blooming Blast: no gift -- no Treasure, no damage to the player", found)
+    return settle(problems, "Blooming Blast: gift promised -- a Treasure for the opponent, and 3 damage" if promise
+                  else "Blooming Blast: no gift -- no Treasure, no damage to the player", found)
 
 
 def lamenter(yes):
@@ -1627,7 +1606,7 @@ def lamenter(yes):
         if st.get("back") and stack_empty(g) and st["after"] is None:
             me = next((c for c in g.mine(1) if c["id"] == st["used"]), {})
             st["after"] = {"hand": len(g.zone(1, "hand")),
-                           "counters": {k["name"]: k["count"] for k in me.get("counters", []) or []}}
+                           "counters": counters_of(me)}
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=14)
@@ -1642,8 +1621,8 @@ def lamenter(yes):
         problems.append(f"removed: the counter gone and a card drawn: {st['hand']} -> {after}")
     if not yes and (after["counters"].get("M1M1") != 1 or after["hand"] != st["hand"]):
         problems.append(f"declined: the counter stays and nothing drawn: {st['hand']} -> {after}")
-    return outcome(problems, "Moonlit Lamenter: the counter removed and a card drawn" if yes
-                   else "Moonlit Lamenter: declined -- the counter stays, nothing drawn", found)
+    return settle(problems, "Moonlit Lamenter: the counter removed and a card drawn" if yes
+                  else "Moonlit Lamenter: declined -- the counter stays, nothing drawn", found)
 
 
 def fain():
@@ -1692,7 +1671,7 @@ def fain():
     def until(g):
         tokens = [c for c in g.mine(1) if c.get("token")]
         if st["picked"] and stack_empty(g) and st["after"] is None and (tokens or g.turn > st["turn"]):
-            st["after"] = {"counters": {c["id"]: {k["name"]: k["count"] for k in c.get("counters", []) or []}
+            st["after"] = {"counters": {c["id"]: counters_of(c)
                                         for c in g.mine(1, name="Moonlit Lamenter")},
                            "treasures": len(tokens)}
         return st["after"] is not None
@@ -1712,8 +1691,8 @@ def fain():
         problems.append(f"{st['picked']} loses its counter, the other keeps it: {counters}")
     if st["after"]["treasures"] != 1:
         problems.append(f"one Treasure: {st['after']['treasures']}")
-    return outcome(problems, "Fain: the counter came off the Lamenter picked, the other kept it, a Treasure made",
-                   found)
+    return settle(problems, "Fain: the counter came off the Lamenter picked, the other kept it, a Treasure made",
+                  found)
 
 
 def strangler():
@@ -1786,8 +1765,8 @@ def strangler():
         problems.append(f"the other exiled card stays in exile: {after}")
     if after["target_alive"]:
         problems.append("the cost was paid, so the targeted Bears gets -3/-3 and dies")
-    return outcome(problems, "Wasteland Strangler: the exiled Bears picked went to the graveyard, the other stayed",
-                   found)
+    return settle(problems, "Wasteland Strangler: the exiled Bears picked went to the graveyard, the other stayed",
+                  found)
 
 
 def bola(yes):
@@ -1855,8 +1834,8 @@ def bola(yes):
         problems.append(f"unattached: the Bears tapped, the Bola off: {after}")
     if not yes and (after["bears_tapped"] or not after["attached"]):
         problems.append(f"declined: nothing tapped, the Bola still on: {after}")
-    return outcome(problems, "Leonin Bola: unattached, and the Bears was tapped" if yes
-                   else "Leonin Bola: declined -- still attached, nothing tapped", found)
+    return settle(problems, "Leonin Bola: unattached, and the Bears was tapped" if yes
+                  else "Leonin Bola: declined -- still attached, nothing tapped", found)
 
 
 def nivmagus():
@@ -1866,7 +1845,7 @@ def nivmagus():
     deals nothing, and the Elemental gets its counters."""
     g = game("from-stack", [("Mountain", 18), ("Island", 12), ("Nivmagus Elemental", 12), ("Lightning Bolt", 18)],
              [("Forest", 60)])
-    st = {"bolt": None, "used": False, "asked": [], "life": None, "after": None, "niv": None}
+    st = {"bolt": None, "used": False, "asked": [], "life": None, "after": None}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -1884,7 +1863,6 @@ def nivmagus():
                 o = g.option(f, name="Nivmagus Elemental", zone="battlefield", contains="Exile")
                 if o:
                     st["used"] = True
-                    st["niv"] = card_of(o)
                     return o
                 return None
             if not stack_empty(g):
@@ -1910,7 +1888,7 @@ def nivmagus():
             niv = next((c for c in g.mine(1, name="Nivmagus Elemental")), {})
             st["after"] = {"life": (g.player(1, 2) or {}).get("life"),
                            "bolt_exiled": any(c["id"] == st["bolt"] for c in g.zone(1, "exile", owner=1)),
-                           "counters": {k["name"]: k["count"] for k in niv.get("counters", []) or []}}
+                           "counters": counters_of(niv)}
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=16)
@@ -1924,7 +1902,7 @@ def nivmagus():
     after = st["after"]
     if not after["bolt_exiled"] or after["life"] != st["life"] or after["counters"].get("P1P1") != 2:
         problems.append(f"the Bolt exiled, no damage, two counters: {st['life']} {after}")
-    return outcome(problems, "Nivmagus Elemental: the Bolt was exiled from the stack, and two counters landed", found)
+    return settle(problems, "Nivmagus Elemental: the Bolt was exiled from the stack, and two counters landed", found)
 
 
 def caller():
@@ -1978,14 +1956,14 @@ def caller():
     power, toughness, bears = st["after"]
     if (power, toughness) != (bears, bears):
         problems.append(f"Bear chosen with {bears} Bears out: a {bears}/{bears}, got {power}/{toughness}")
-    return outcome(problems, f"Caller of the Hunt: Bear chosen, and it is a {power}/{toughness}", found)
+    return settle(problems, f"Caller of the Hunt: Bear chosen, and it is a {power}/{toughness}", found)
 
 
-def upkeep_game(name, deck, card, answer, extra=None, seat2=None):
+def upkeep_game(name, deck, card, answer, extra=None):
     """Cast [card], then watch its first cumulative upkeep: [answer] the
     payment question (yes/no) and report whether [card] is still there
     once that upkeep has passed."""
-    g = game(name, deck, seat2 or [("Forest", 60)])
+    g = game(name, deck, [("Forest", 60)])
     st = {"cast": None, "turn": None, "asked": [], "after": None, "extra": {}}
 
     def policy(g, f):
@@ -2037,7 +2015,7 @@ def braid():
     if not st["asked"] or st["after"] is None:
         return "inconclusive", "Braid of Fire's upkeep was never asked", found
     problems = [] if st["after"] else ["paid: Braid of Fire stays"]
-    return outcome(problems, "Braid of Fire: its upkeep paid with {R}, and it stayed", found)
+    return settle(problems, "Braid of Fire: its upkeep paid with {R}, and it stayed", found)
 
 
 def minotaur(yes):
@@ -2053,8 +2031,8 @@ def minotaur(yes):
         problems.append(f"the question says what it costs: {st['asked'][0]}")
     if st["after"] != yes:
         problems.append(f"{'flipped: it stays' if yes else 'declined: it is sacrificed'}, stayed={st['after']}")
-    return outcome(problems, "Karplusan Minotaur: flipped, and it stayed" if yes
-                   else "Karplusan Minotaur: declined, and it was sacrificed", found)
+    return settle(problems, "Karplusan Minotaur: flipped, and it stayed" if yes
+                  else "Karplusan Minotaur: declined, and it was sacrificed", found)
 
 
 def herald():
@@ -2083,7 +2061,7 @@ def herald():
         problems.append(f"{x['picked']} should now be seat 1's")
     if not st["after"]:
         problems.append("paid: the Herald stays")
-    return outcome(problems, "Herald of Leshrac: the land picked became seat 1's, and the Herald stayed", found)
+    return settle(problems, "Herald of Leshrac: the land picked became seat 1's, and the Herald stayed", found)
 
 
 def golem():
@@ -2120,7 +2098,7 @@ def golem():
     def until(g):
         if st.get("back") and stack_empty(g) and st["after"] is None:
             me = next((c for c in g.mine(1) if c["id"] == st["golem"]), {})
-            st["after"] = {k["name"]: k["count"] for k in me.get("counters", []) or []}
+            st["after"] = counters_of(me)
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=30)
@@ -2132,7 +2110,7 @@ def golem():
         problems.append(f"the question says what it costs: {st['asked'][0]}")
     if not 1 <= (st["after"].get("P1P1") or 0) <= 8:
         problems.append(f"monstrous: 1 to 8 +1/+1 counters, got {st['after']}")
-    return outcome(problems, f"Clay Golem: rolled, and became monstrous with {st['after'].get('P1P1')} counters", found)
+    return settle(problems, f"Clay Golem: rolled, and became monstrous with {st['after'].get('P1P1')} counters", found)
 
 
 def pool_tie():
@@ -2144,7 +2122,8 @@ def pool_tie():
     failed payment check -- and Mind Stone is then cast from the pool."""
     # The Lab deletes a worker's log at the end unless LAB_STDERR is set:
     # kept set until the log has been read.
-    log = os.path.join(tempfile.mkdtemp(), "pool-tie.stderr.log")
+    folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    log = os.path.join(folder.name, "pool-tie.stderr.log")
     os.environ["LAB_STDERR"] = log
     g = game("pool-tie", [("Mountain", 18), ("Forest", 18), ("Manamorphose", 12), ("Mind Stone", 12)])
     st = {"morph": None, "stone": None, "asked": 0, "after": None}
@@ -2189,6 +2168,7 @@ def pool_tie():
         worker_log = None
     finally:
         del os.environ["LAB_STDERR"]
+        folder.cleanup()
     if worker_log is None:
         return "inconclusive", "the worker's log could not be read", {"log": log}
     found = {"morph": st["morph"], "stone": st["stone"], "stopped": g.stopped_badly(), "log_lines": len(worker_log.splitlines()),
@@ -2198,10 +2178,12 @@ def pool_tie():
     problems = []
     if "chooseManaFromPool" in worker_log:
         problems.append("Forge's pool payment reached the loud stub: chooseManaFromPool is not answered")
+    if any(kind == "chooseManaFromPool" for _, kind, _, _ in g.asked):
+        problems.append("the tie should be settled without a question")
     if "payment check failed" in worker_log:
         problems.append(f"an affordability check failed: {found['log']}")
-    return outcome(problems, "red and green floating: the tie was answered without a question, and Mind Stone "
-                             "was cast from the pool", found)
+    return settle(problems, "red and green floating: the tie was answered without a question, and Mind Stone "
+                            "was cast from the pool", found)
 
 
 def leonin():
@@ -2238,7 +2220,7 @@ def leonin():
             if attacking and not st["used"] and stack_empty(g):
                 o = g.option(f, name="Stalking Leonin", zone="battlefield", contains="attacking")
                 if o:
-                    st["used"] = True
+                    st["used"], st["asked"] = True, len(g.asked)
                 return o
             if not stack_empty(g):
                 return None
@@ -2261,13 +2243,18 @@ def leonin():
         return st["after"] is not None
 
     g.run(policy, until=until, max_turn=16)
-    found = {"leonin": st["leonin"], "attacked": st["attacked"], "used": st["used"], "exiled": st["after"],
+    # Everything asked from the ability's use on, but its target, its mana and the routine of the turn.
+    asked = [q for q in g.asked[st.get("asked", 0):] if q[1] not in
+             ("chooseTargetsFor", "applyManaToCost", "chooseSpellAbilityToPlay", "declareAttackers", "declareBlockers")]
+    found = {"leonin": st["leonin"], "attacked": st["attacked"], "used": st["used"], "exiled": st["after"], "asked": asked,
              "stopped": g.stopped_badly()}
     if not st["used"] or st["after"] is None:
         return "inconclusive", "the Bears never attacked into Stalking Leonin", found
     problems = [] if st["after"] else ["the chosen player revealed: the attacking Bears is exiled"]
-    return outcome(problems, "Stalking Leonin: the chosen opponent revealed, nothing asked, and the attacking "
-                             "Bears was exiled", found)
+    if asked:
+        problems.append(f"the choice was made already, so nothing is asked: {asked}")
+    return settle(problems, "Stalking Leonin: the chosen opponent revealed, nothing asked, and the attacking "
+                            "Bears was exiled", found)
 
 
 SCENARIOS = {"tap-two": tap_two, "crew": crew, "atoll-pay": lambda: atoll(True), "atoll-no": lambda: atoll(False),
@@ -2289,6 +2276,4 @@ SCENARIOS = {"tap-two": tap_two, "crew": crew, "atoll-pay": lambda: atoll(True),
              "reveal-chosen": leonin}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

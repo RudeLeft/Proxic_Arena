@@ -74,6 +74,30 @@ def doing(label):
     return label if i < 0 else label[:i + len(cast)]
 
 
+def _traces():
+    """The trace folder or trace.jsonl a script was given after its jar and res, or None."""
+    given = sys.argv[3] if len(sys.argv) > 3 else ""
+    return given if given and (os.path.isdir(given) or given.endswith(".jsonl")) else None
+
+
+def scenario_names():
+    """The scenarios a script was asked for:
+    check-x.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]"""
+    traces = _traces()
+    return [a for a in sys.argv[3:] if a != traces]
+
+
+def trace_of(script, name):
+    """Where scenario `name` writes its trace: <script>-<name>.jsonl in the
+    folder given, <trace>-<name>.jsonl beside the file given, "" for none."""
+    traces = _traces()
+    if not traces:
+        return ""
+    if traces.endswith(".jsonl"):
+        return traces[: -len(".jsonl")] + f"-{name}.jsonl"
+    return os.path.join(traces, f"{script}-{name}.jsonl")
+
+
 class Game:
     def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None,
                  sideboards=None):
@@ -276,7 +300,6 @@ class Game:
                 # ERROR: it died. Say so, so the scenario is not judged on
                 # a game that never finished and the worker log is kept
                 # (it is deleted only when there is no error).
-                # TEST-013.4 flake, 2026-11-16.
                 if not self.error and not self.ended:
                     try:
                         code = self.proc.wait(timeout=10)
@@ -294,10 +317,8 @@ class Game:
         question it searched for with Game.answer."""
         if self.stderr_file.closed:
             # A Game plays once: run() ends by killing the worker and closing
-            # the trace. A second run() read the dead worker's last queued
-            # frames into the closed trace and crashed ("I/O operation on
-            # closed file", check-modes trigger-depth-defiler, CI run
-            # 48840692181). Say so as the game's error instead, so the
+            # the trace. A second run() would read the dead worker's last queued
+            # frames into the closed trace and crash. Say so as the game's error instead, so the
             # scenario fails with a reason: put the whole wait in one `until`.
             self.error = {"errorCode": "RUN_AFTER_END",
                           "detail": "Game.run() called again after the game stopped; a Game plays once"}
@@ -412,6 +433,52 @@ class Game:
         if self.ended and self.ended.get("outcome") == "FAILED":
             return f"the match failed: {self.ended.get('detail')}"
         return None
+
+
+# --- what the boards showed ---------------------------------------
+
+class Watch:
+    """Every snapshot each seat was sent, once each, in order: call see() in
+    the game's `until`. A script that reads more out of them adds to it."""
+
+    def __init__(self, g):
+        self.g = g
+        self.seen = {1: {}, 2: {}}
+
+    def see(self):
+        for seat in (1, 2):
+            s = self.g.state.get(seat)
+            if s and s.get("stateRevision") not in self.seen[seat]:
+                self.seen[seat][s.get("stateRevision")] = s
+
+    def boards(self, seat):
+        return list(self.seen[seat].values())
+
+    def listed(self, seat, key):
+        """Every entry of the boards' list `key` ("moves", "stack" ...), in order."""
+        return [e for s in self.boards(seat) for e in s.get(key) or []]
+
+
+def stack_of(g, seat=1):
+    return (g.state.get(seat) or {}).get("stack") or []
+
+
+def stack_empty(g):
+    """Both seats' boards show an empty stack."""
+    return not stack_of(g, 1) and not stack_of(g, 2)
+
+
+def named(g, f, name):
+    """The option casting [name] from the asked player's hand, if it can be paid for."""
+    seat = f["authorisedSeat"]
+    for o in f["options"]:
+        label = o.get("label") or ""
+        if o.get("payable") is False or "Play land" in label:
+            continue
+        cid = card_of(o.get("actionId"))
+        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
+            return o["actionId"]
+    return None
 
 
 # --- the verdict -------------------------------------------------

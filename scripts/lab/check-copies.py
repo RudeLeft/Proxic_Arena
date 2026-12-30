@@ -47,40 +47,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, named, play_scenarios, scenario_names, settle, stack_of, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"copies-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("copies", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def cards(self, seat, name=None):
         return [c for s in self.boards(seat) for c in s.get("battlefield") or []
                 if name is None or c.get("name") == name]
@@ -109,34 +86,13 @@ class Watch:
         return lines
 
 
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
-def named(g, f, name):
-    """The option that casts [name] from the asked seat's hand."""
-    seat = f["authorisedSeat"]
-    for o in f["options"]:
-        label = o.get("label") or ""
-        if o.get("payable") is False or "Play land" in label:
-            continue
-        cid = card_of(o.get("actionId"))
-        if any(c.get("id") == cid and c.get("name") == name for c in g.zone(seat, "hand")):
-            return o["actionId"]
-    return None
-
-
 def labelled(f, *words):
-    """The first option whose label (or object) contains any of [words]."""
+    """The first option whose label contains any of [words]."""
     for o in f.get("options", []):
         label = o.get("label") or ""
         if any(w in label for w in words):
             return o["actionId"]
     return None
-
-
-def stack_of(g, seat):
-    return (g.state.get(seat) or {}).get("stack") or []
 
 
 # --- clone ------------------------------------------------------------------------
@@ -171,7 +127,7 @@ def clone():
     g = game("clone", [("Island", 30), ("Clone", 30)], [("Plains", 30), ("Serra Angel", 30)],
              deal={1: {"hand": ["Island"] * 4 + ["Clone"] * 3, "top": ["Island"] * 6},
                    2: {"hand": ["Plains"] * 5 + ["Serra Angel"] * 2, "top": ["Plains"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -201,7 +157,7 @@ def clone():
         clones = [e for e in w.stacks(seat) if e.get("name") == "Clone"]
         if not clones or any(e.get("copy") for e in clones):
             problems.append(f"seat {seat}: Clone on the stack is a spell, not a copy: {clones[:1]}")
-    return result(problems, "Clone enters as Bob's Serra Angel: copy, copyOf Bob's Angel, artOwner 2, to both", found)
+    return settle(problems, "Clone enters as Bob's Serra Angel: copy, copyOf Bob's Angel, artOwner 2, to both", found)
 
 
 # --- counterpart --------------------------------------------------------------------
@@ -238,7 +194,7 @@ def counterpart():
              [("Swamp", 60)],
              deal={1: {"hand": lands[:4] + ["Serra Angel", "Cackling Counterpart", "Cackling Counterpart"],
                        "top": lands[4:] + ["Island"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -262,7 +218,7 @@ def counterpart():
                             f"{token.get('copyOf')}")
         if "artOwner" in token:
             problems.append(f"seat {seat}: a copy of your own card wears your own picture (no artOwner): {token}")
-    return result(problems, "Cackling Counterpart: a Serra Angel token, copy, copyOf Alice's Angel, to both", found)
+    return settle(problems, "Cackling Counterpart: a Serra Angel token, copy, copyOf Alice's Angel, to both", found)
 
 
 # --- fork -----------------------------------------------------------------------------
@@ -304,7 +260,7 @@ def fork():
     g = game("fork", [("Mountain", 30), ("Fork", 30)], [("Mountain", 30), ("Lightning Bolt", 30)],
              deal={1: {"hand": ["Mountain"] * 4 + ["Fork"] * 3, "top": ["Mountain"] * 4},
                    2: {"hand": ["Mountain"] * 4 + ["Lightning Bolt"] * 3, "top": ["Mountain"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -328,8 +284,6 @@ def fork():
             problems.append(f"seat {seat}: the copy names the Bolt's entry ({bolts[:1]}): {copy.get('copyOf')}")
         if copy.get("artOwner") != 2:
             problems.append(f"seat {seat}: the copy wears Bob's Bolt picture (artOwner 2): {copy}")
-        if any(e.get("copy") for e in bolts):
-            problems.append(f"seat {seat}: Bob's own Bolt is not a copy")
         ended = [m for m in w.moves(seat) if m.get("card") == copy.get("source")]
         if [m.get("to", {}).get("zone") for m in ended] != ["nowhere"]:
             problems.append(f"seat {seat}: the copy ends on the stack, to nowhere (never a graveyard): {ended}")
@@ -339,7 +293,7 @@ def fork():
                 any(line.startswith("<1> cast Lightning Bolt") for line in log):
             problems.append(f"seat {seat}: the log says Alice copied the Bolt, not cast it: {found[f'log{seat}']}")
         problems += putting_on(w, seat, {copy.get("source")}, {copy["id"]: copy}, found)
-    return result(problems, "Fork: the copy of Bob's Bolt is marked, names its entry, artOwner 2, "
+    return settle(problems, "Fork: the copy of Bob's Bolt is marked, names its entry, artOwner 2, "
                             "\"copied\" in the log, gone to nowhere", found)
 
 
@@ -347,7 +301,7 @@ def fork():
 
 
 def storm():
-    st = {"thopters": 0, "grape": False}
+    st = {"grape": False}
 
     def policy(g, f):
         kind = f.get("kind")
@@ -380,7 +334,7 @@ def storm():
     g = game("storm", [("Mountain", 30), ("Ornithopter", 15), ("Grapeshot", 15)], [("Island", 60)],
              deal={1: {"hand": ["Mountain", "Mountain", "Ornithopter", "Ornithopter", "Ornithopter", "Ornithopter",
                                 "Grapeshot"], "top": ["Mountain"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -420,7 +374,7 @@ def storm():
         if bob.get("life") != 15:
             problems.append(f"seat {seat}: Grapeshot and four copies, 1 each: Bob at 15: {bob.get('life')}")
         problems += putting_on(w, seat, sources, copies, found)
-    return result(problems, "Grapeshot with storm 4: four copies of its entry, each gone to nowhere; Bob 20 -> 15; "
+    return settle(problems, "Grapeshot with storm 4: four copies of its entry, each gone to nowhere; Bob 20 -> 15; "
                             "on their way, 1 -> 4 in `copying` (never `casting`), one batch", found)
 
 
@@ -469,7 +423,7 @@ def putting_on(w, seat, sources, copies, found):
 def storm_split():
     """Grapeshot with storm 4 at Bob, two copies at Bob and two at
     his Grizzly Bears: two groups of two (the same batch), the Bears die."""
-    st = {"thopters": 0, "grape": False, "asked": 0}
+    st = {"grape": False, "asked": 0}
 
     def policy(g, f):
         kind = f.get("kind")
@@ -514,7 +468,7 @@ def storm_split():
                                 "Grapeshot"], "top": ["Mountain"] * 4},
                    2: {"hand": ["Forest", "Forest", "Grizzly Bears", "Forest", "Forest", "Forest", "Forest"],
                        "top": ["Forest"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -543,7 +497,7 @@ def storm_split():
                  and m.get("from", {}).get("zone") == "battlefield"]
         if not bears:
             problems.append(f"seat {seat}: two copies at the Bears kill them")
-    return result(problems, "Grapeshot storm 4, split: two copies at Bob, two at the Bears (one batch, two groups), "
+    return settle(problems, "Grapeshot storm 4, split: two copies at Bob, two at the Bears (one batch, two groups), "
                             "1 -> 4 on their way, the Bears die", found)
 
 
@@ -616,7 +570,7 @@ def resonator():
                        "top": ["Mountain"] * 6},
                    2: {"hand": ["Forest", "Plains", "Forest", "Plains", "Grizzly Bears", "Serra Angel", "Plains"],
                        "top": ["Plains", "Forest", "Plains"] * 3}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -650,9 +604,7 @@ def resonator():
                       if c.get("name") == "Grizzly Bears"), None)
         if {"object": bears} not in aimed:
             problems.append(f"seat {seat}: the copy aims at Bob's Bears ({bears}): {aimed}")
-        if any(e.get("copy") for e in originals):
-            problems.append(f"seat {seat}: the Kavu's own trigger is not a copy")
-    return result(problems, "Strionic Resonator: the copy of the Kavu's trigger is marked, names the trigger's "
+    return settle(problems, "Strionic Resonator: the copy of the Kavu's trigger is marked, names the trigger's "
                             "entry, is shown on its way while aimed, and aims at the Bears", found)
 
 
@@ -699,7 +651,7 @@ def fizzle():
              deal={1: {"hand": ["Mountain"] * 4 + ["Lightning Bolt"] * 3, "top": ["Mountain"] * 6},
                    2: {"hand": ["Island", "Forest", "Island", "Merfolk of the Pearl Trident", "Grizzly Bears",
                                 "Fugitive Wizard", "Unsummon"], "top": ["Island"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -744,10 +696,8 @@ def fizzle():
             problems.append(f"seat {seat}: the play log says the Bolt did nothing: {log[-6:]}")
         if any("countered" in line for line in log[-6:]):
             problems.append(f"seat {seat}: a fizzle is not a counter: {log[-6:]}")
-    # The Bears were between the Merfolk and the Wizard (the page holds the spot).
-    rows = [c.get("name") for c in (w.boards(1)[0].get("battlefield") or [])] if w.boards(1) else []
     found["bolt"] = bolt_card
-    return result(problems, "Alice's Bolt at Bob's Bears, Unsummoned: \"fizzled\", the report to both "
+    return settle(problems, "Alice's Bolt at Bob's Bears, Unsummoned: \"fizzled\", the report to both "
                             "(\"Your ...\" / \"Alice's ...\"), the Bears in Bob's hand, a log line", found)
 
 

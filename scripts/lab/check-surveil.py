@@ -39,32 +39,18 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 SURVEIL = "arrangeForSurveil"
 # Scry asks the same shape under its own name.
 LOOKING = {SURVEIL, "arrangeForScry", "willPutCardOnTop"}
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
-def trace_of(name):
-    if not TRACES:
-        return ""
-    if TRACES.endswith(".jsonl"):
-        return TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    return os.path.join(TRACES, f"surveil-{name}.jsonl")
-
-
 def hand_ids(g, seat=1):
     return [c["id"] for c in g.zone(seat, "hand")]
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
 
 
 class Watch:
@@ -135,7 +121,7 @@ def leaks(trace, looked):
 
 def run(name, seat1, answer, done, seat2=BEARS, max_turn=24):
     """Seat 1 casts the surveil card once; `answer(g, frame, watch)` answers its questions."""
-    trace = trace_of(name)
+    trace = trace_of("surveil", name)
     spell = seat1[1][0]
     # The Lab's deal (lab.py): lands and the spell in Alice's opening hand,
     # a creature for Price of Fame in Bob's, so the surveil is always cast.

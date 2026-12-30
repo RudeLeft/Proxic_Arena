@@ -35,40 +35,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"pt-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("pt", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def sizes(self, seat, name):
         """[(rev, turn, id, power, toughness, damage, P1P1, loyalty)] for each board showing [name]."""
         out = []
@@ -87,10 +64,6 @@ class Watch:
     def same_sizes(self, name):
         strip = lambda rows: sorted({r[2:] for r in rows})  # noqa: E731
         return strip(self.sizes(1, name)) == strip(self.sizes(2, name))
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def named(g, f, name, contains=None):
@@ -140,7 +113,7 @@ def growth():
 
     g = game("growth", [("Forest", 30), ("Grizzly Bears", 15), ("Giant Growth", 15)], [("Island", 60)],
              deal={1: {"hand": ["Forest", "Grizzly Bears", "Forest", "Giant Growth"], "top": ["Forest"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -165,7 +138,7 @@ def growth():
         problems.append(f"the 5/5 Bears should still say printed 2/2: {base[0]}")
     if not w.same_sizes("Grizzly Bears"):
         problems.append("both seats should be sent the same sizes")
-    return result(problems, "Giant Growth: Bears 2/2 -> 5/5 (printed 2/2) -> 2/2 at end of turn", found)
+    return settle(problems, "Giant Growth: Bears 2/2 -> 5/5 (printed 2/2) -> 2/2 at end of turn", found)
 
 
 def pridemate():
@@ -195,7 +168,7 @@ def pridemate():
              [("Island", 60)],
              deal={1: {"hand": ["Plains", "Soul Warden", "Plains", "Ajani's Pridemate", "Savannah Lions"],
                        "top": ["Plains", "Savannah Lions", "Plains"]}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), any(r[6] >= 1 for r in w.sizes(1, "Ajani's Pridemate"))
                                    and any(r[6] >= 1 for r in w.sizes(2, "Ajani's Pridemate")))[1], max_turn=12)
     w.see()
@@ -209,7 +182,7 @@ def pridemate():
         problems.append(f"the first counter and 3/3 arrive in one board: {first}")
     if not w.same_sizes("Ajani's Pridemate"):
         problems.append("both seats should be sent the same sizes and counters")
-    return result(problems, "Pridemate: a +1/+1 counter and 3/3 in the same board, to both seats", found)
+    return settle(problems, "Pridemate: a +1/+1 counter and 3/3 in the same board, to both seats", found)
 
 
 def grasp():
@@ -246,7 +219,7 @@ def grasp():
                        ("Grasp of Darkness", 10)], [("Island", 60)],
              deal={1: {"hand": ["Forest", "Swamp", "Grizzly Bears", "Giant Growth", "Grasp of Darkness", "Swamp"],
                        "top": ["Forest", "Forest", "Swamp"]}})
-    w = Watch(g)
+    w = Seen(g)
 
     def until(g):
         w.see()
@@ -271,7 +244,7 @@ def grasp():
         problems.append("the 1/1 Bears should live")
     if not w.same_sizes("Grizzly Bears"):
         problems.append("both seats should be sent the same sizes")
-    return result(problems, "Grasp on a 5/5: it lives as a 1/1, back to 2/2 at end of turn", found)
+    return settle(problems, "Grasp on a 5/5: it lives as a 1/1, back to 2/2 at end of turn", found)
 
 
 def dies():
@@ -303,7 +276,7 @@ def dies():
              [("Island", 60)],
              deal={1: {"hand": ["Forest", "Forest", "Swamp", "Rumbling Baloth", "Grasp of Darkness", "Swamp"],
                        "top": ["Forest", "Swamp", "Forest"]}})
-    w = Watch(g)
+    w = Seen(g)
 
     def died(seat):
         return [m for m in w.moves(seat) if m.get("to", {}).get("zone") == "graveyard"
@@ -323,7 +296,7 @@ def dies():
     last_board = [r for r in w.sizes(1, "Rumbling Baloth")]
     if not last_board or (last_board[-1][3], last_board[-1][4]) != (4, 4):
         problems.append(f"the last board with the Baloth should still say 4/4: {last_board[-1:]}")
-    return result(problems, "Grasp on a 4/4: it dies, its move says last 0/0 to both seats", found)
+    return settle(problems, "Grasp on a 4/4: it dies, its move says last 0/0 to both seats", found)
 
 
 def anthem():
@@ -344,7 +317,7 @@ def anthem():
     g = game("anthem", [("Plains", 30), ("Savannah Lions", 15), ("Glorious Anthem", 15)], [("Island", 60)],
              deal={1: {"hand": ["Plains", "Savannah Lions", "Plains", "Savannah Lions", "Glorious Anthem"],
                        "top": ["Plains", "Plains", "Plains"]}})
-    w = Watch(g)
+    w = Seen(g)
 
     def big(seat):
         return [s for s in w.boards(seat)
@@ -366,7 +339,7 @@ def anthem():
         problems.append(f"both Lions were 2/1 in the board before, and both 3/2 in the next: {was}")
     if not w.same_sizes("Savannah Lions"):
         problems.append("both seats should be sent the same sizes")
-    return result(problems, "Glorious Anthem: both Lions 2/1 -> 3/2 in the same board", found)
+    return settle(problems, "Glorious Anthem: both Lions 2/1 -> 3/2 in the same board", found)
 
 
 def damage():
@@ -402,7 +375,7 @@ def damage():
     g = game("damage", [("Forest", 30), ("Rumbling Baloth", 30)], [("Mountain", 30), ("Hill Giant", 30)],
              deal={1: {"hand": ["Forest"] * 4 + ["Rumbling Baloth"], "top": ["Forest"] * 4},
                    2: {"hand": ["Mountain"] * 4 + ["Hill Giant"], "top": ["Mountain"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
 
     def hurt(seat):
         return [r for r in w.sizes(seat, "Rumbling Baloth") if (r[5] or 0) > 0]
@@ -431,7 +404,7 @@ def damage():
             problems.append(f"seat {seat}: the Giant's death should say last 3/3: {gm}")
     if not w.same_sizes("Rumbling Baloth"):
         problems.append("both seats should be sent the same sizes and damage")
-    return result(problems, "Baloth blocked by Hill Giant: 4/4 with 3 damage, gone next turn; Giant last 3/3", found)
+    return settle(problems, "Baloth blocked by Hill Giant: 4/4 with 3 damage, gone next turn; Giant last 3/3", found)
 
 
 def walker():
@@ -466,7 +439,7 @@ def walker():
 
     g = game("walker", [("Island", 40), ("Jace Beleren", 20)], [("Island", 60)],
              deal={1: {"hand": ["Island", "Island", "Island", "Jace Beleren"], "top": ["Island"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), any(r[7] == 4 for r in w.sizes(1, "Jace Beleren"))
                                    and any(r[7] == 4 for r in w.sizes(2, "Jace Beleren")))[1], max_turn=14)
     w.see()
@@ -483,7 +456,7 @@ def walker():
         problems.append(f"loyalty should go 3 -> 5 -> 4: {seen}")
     if not w.same_sizes("Jace Beleren"):
         problems.append("both seats should be sent the same loyalty")
-    return result(problems, "Jace Beleren: loyalty 3 -> 5 (+2) -> 4 (-1), to both seats", found)
+    return settle(problems, "Jace Beleren: loyalty 3 -> 5 (+2) -> 4 (-1), to both seats", found)
 
 
 def counter():
@@ -511,7 +484,7 @@ def counter():
 
     g = game("counter", [("Forest", 40), ("Spike Feeder", 20)], [("Island", 60)],
              deal={1: {"hand": ["Forest", "Forest", "Forest", "Spike Feeder"], "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), any(r[6] == 1 for r in w.sizes(1, "Spike Feeder"))
                                    and any(r[6] == 1 for r in w.sizes(2, "Spike Feeder")))[1], max_turn=14)
     w.see()
@@ -528,7 +501,7 @@ def counter():
         problems.append(f"with one counter it is 1/1 in the same board: {one}")
     if not w.same_sizes("Spike Feeder"):
         problems.append("both seats should be sent the same sizes and counters")
-    return result(problems, "Spike Feeder: a +1/+1 counter off, 2/2 -> 1/1 with the badge 2 -> 1", found)
+    return settle(problems, "Spike Feeder: a +1/+1 counter off, 2/2 -> 1/1 with the badge 2 -> 1", found)
 
 
 SCENARIOS = {"growth": growth, "pridemate": pridemate, "grasp": grasp, "dies": dies, "anthem": anthem,

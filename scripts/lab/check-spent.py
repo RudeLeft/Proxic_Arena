@@ -43,46 +43,23 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest", "Grizzly Bears"] * 4}
 QUIET = [("Island", 60)]
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"spent-{name}.jsonl")
     deal = dict(deal or {})
     if seat2 is BEARS and 2 not in deal:
         deal[2] = BEARS_DEAL
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("spent", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def moves(self, seat):
         return [m for s in self.boards(seat) for m in (s.get("moves") or [])]
 
@@ -94,10 +71,6 @@ class Watch:
 
     def waves(self, seat):
         return [s["damage"] for s in self.boards(seat) if s.get("damage")]
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def stack_empty(g):
@@ -152,7 +125,7 @@ def treasures():
              deal={1: {"hand": ["Mountain", "Strike It Rich", "Mountain", "Strike It Rich", "Strike It Rich",
                                 "Hill Giant", "Shock"],
                        "top": ["Mountain", "Mountain", "Mountain", "Mountain"]}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"giant": None, "shock": None, "bear": None, "treasures": set(), "paying": False}
 
     def policy(g, f):
@@ -216,7 +189,7 @@ def treasures():
         bear = spent_moves(w, seat, {st["bear"]})
         if not bear or any(m.get("spent") for m in bear):
             problems.append(f"seat {seat}: the Bear the Shock killed is not spent: {bear}")
-    return result(problems, "three Treasures spent paying for Hill Giant; the Shocked Bear is not", found)
+    return settle(problems, "three Treasures spent paying for Hill Giant; the Shocked Bear is not", found)
 
 
 def wilds():
@@ -225,7 +198,7 @@ def wilds():
              QUIET,
              deal={1: {"hand": ["Evolving Wilds", "Windswept Heath", "Forest", "Grizzly Bears", "Forest",
                                 "Grizzly Bears", "Forest"], "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"fetch": {}}
 
     def policy(g, f):
@@ -282,7 +255,7 @@ def wilds():
     if len({c["id"] for c in forests}) < 2 or not found["fetched"]:
         problems.append(f"two Forests fetched, the Wilds' tapped: {sorted({c['id'] for c in forests})}, "
                         f"tapped {found['fetched']}")
-    return result(problems, "Evolving Wilds and Windswept Heath spent; two Forests in (the Wilds' tapped); Alice's library "
+    return settle(problems, "Evolving Wilds and Windswept Heath spent; two Forests in (the Wilds' tapped); Alice's library "
                             "shuffled, both seats told",
                   found)
 
@@ -292,7 +265,7 @@ def clue():
     g = game("clue", [("Plains", 30), ("Thraben Inspector", 30)], QUIET,
              deal={1: {"hand": ["Plains", "Thraben Inspector", "Plains", "Plains", "Plains", "Plains", "Plains"],
                        "top": ["Plains"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"clue": None, "ability": {1: [], 2: []}}
 
     def policy(g, f):
@@ -338,7 +311,7 @@ def clue():
             problems.append(f"seat {seat}: the Clue spent: {ms}")
         if not st["ability"][seat]:
             problems.append(f"seat {seat}: the Clue's ability on the stack names the Clue as its source")
-    return result(problems, "the Clue spent; its ability's source is the Clue, both seats", found)
+    return settle(problems, "the Clue spent; its ability's source is the Clue, both seats", found)
 
 
 def rampant():
@@ -346,7 +319,7 @@ def rampant():
     g = game("rampant", [("Forest", 30), ("Rampant Growth", 15), ("Sylvan Scrying", 15)], QUIET,
              deal={1: {"hand": ["Forest", "Forest", "Rampant Growth", "Sylvan Scrying", "Forest", "Forest", "Forest"],
                        "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"cast": []}
 
     def policy(g, f):
@@ -388,7 +361,7 @@ def rampant():
         later = [x for s in w.boards(seat) if (s.get("turn") or 0) >= 2 for x in (s.get("shuffles") or [])]
         if 2 in later:
             problems.append(f"seat {seat}: Bob's library was never shuffled in play: {w.shuffles(seat)}")
-    return result(problems, "Rampant Growth and Sylvan Scrying: `shuffles: [1]` each time, both seats", found)
+    return settle(problems, "Rampant Growth and Sylvan Scrying: `shuffles: [1]` each time, both seats", found)
 
 
 def copter():
@@ -396,7 +369,7 @@ def copter():
     g = game("copter", [("Forest", 30), ("Llanowar Elves", 15), ("Smuggler's Copter", 15)], QUIET,
              deal={1: {"hand": ["Forest", "Llanowar Elves", "Forest", "Smuggler's Copter", "Forest", "Forest",
                                 "Forest"], "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"crewed": None, "turn": None, "copter": None, "elves": None}
 
     def policy(g, f):
@@ -456,7 +429,7 @@ def copter():
             problems.append(f"seat {seat}: the Copter was never a 3/3: {sizes}")
         if alive(g, seat):
             problems.append(f"seat {seat}: the Copter is still a creature the next turn")
-    return result(problems, "the Elves crewed the Copter (`crewed`, both seats); a 3/3, then not", found)
+    return settle(problems, "the Elves crewed the Copter (`crewed`, both seats); a 3/3, then not", found)
 
 
 def mutavault():
@@ -464,7 +437,7 @@ def mutavault():
     g = game("mutavault", [("Mountain", 30), ("Mutavault", 30)], QUIET,
              deal={1: {"hand": ["Mutavault", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain"],
                        "top": ["Mountain"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"turn": None, "vault": None}
 
     def policy(g, f):
@@ -510,14 +483,14 @@ def mutavault():
     for seat in (1, 2):
         if 2 not in sizes[seat] or sizes[seat][-1] is not None:
             problems.append(f"seat {seat}: a 2/2, then a land again: {sizes[seat]}")
-    return result(problems, "Mutavault a 2/2 for the turn, a land again after, both seats", found)
+    return settle(problems, "Mutavault a 2/2 for the turn, a land again after, both seats", found)
 
 
 def fight_game(name, spell):
     g = game(name, [("Forest", 30), ("Centaur Courser", 15), (spell, 15)],
              deal={1: {"hand": ["Forest", "Forest", "Centaur Courser", "Forest", spell, "Forest", "Forest"],
                        "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"cast": False, "courser": None, "bear": None}
 
     def policy(g, f):
@@ -580,7 +553,7 @@ def check_fight(name, spell, blockers):
             problems.append(f"seat {seat}: fights {wv.get('fights')}, wanted {want}")
         if wv.get("combat"):
             problems.append(f"seat {seat}: a spell's fight is not combat's: {wv.get('combat')}")
-    return result(problems, f"{spell}: one {'fight, both striking' if blockers else 'bite, no blockers'}, "
+    return settle(problems, f"{spell}: one {'fight, both striking' if blockers else 'bite, no blockers'}, "
                             "told to both seats", found)
 
 
@@ -597,7 +570,7 @@ def edict():
     g = game("edict", [("Swamp", 30), ("Diabolic Edict", 30)],
              deal={1: {"hand": ["Swamp", "Swamp", "Diabolic Edict", "Swamp", "Swamp", "Swamp", "Diabolic Edict"],
                        "top": ["Swamp"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"cast": False, "bears": set()}
 
     def policy(g, f):
@@ -639,7 +612,7 @@ def edict():
         ms = [m for m in w.moves(seat) if m.get("why") == "sacrificed"]
         if not ms or any(m.get("spent") for m in ms):
             problems.append(f"seat {seat}: an edict's sacrifice is never spent: {ms}")
-    return result(problems, "Diabolic Edict: Bob's Bear sacrificed, not spent (keeps the defeated look)", found)
+    return settle(problems, "Diabolic Edict: Bob's Bear sacrificed, not spent (keeps the defeated look)", found)
 
 
 def rites():
@@ -647,7 +620,7 @@ def rites():
     g = game("rites", [("Swamp", 15), ("Forest", 15), ("Grizzly Bears", 15), ("Village Rites", 15)], QUIET,
              deal={1: {"hand": ["Forest", "Swamp", "Grizzly Bears", "Village Rites", "Forest", "Swamp", "Swamp"],
                        "top": ["Swamp", "Forest"] * 4}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"bears": None, "rites": None}
 
     def policy(g, f):
@@ -698,7 +671,7 @@ def rites():
             problems.append(f"seat {seat}: the Bears' move off the battlefield is `spent`")
         elif not any(any(c.get("id") == st["rites"] for c in (b.get("casting") or [])) for b in before):
             problems.append(f"seat {seat}: Village Rites was being cast on the board before the Bears go")
-    return result(problems, "the Bears spent as Village Rites is cast (it was being cast the board before), "
+    return settle(problems, "the Bears spent as Village Rites is cast (it was being cast the board before), "
                             "both seats", found)
 
 
@@ -707,7 +680,7 @@ def elfpay():
     g = game("elfpay", [("Forest", 30), ("Llanowar Elves", 15), ("Centaur Courser", 15)], QUIET,
              deal={1: {"hand": ["Forest", "Llanowar Elves", "Forest", "Centaur Courser", "Forest", "Forest",
                                 "Forest"], "top": ["Forest"] * 6}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"elves": None, "courser": None}
 
     def policy(g, f):
@@ -755,8 +728,7 @@ def elfpay():
                           for m in (p.get("mana") or []))]
         if not tapped:
             problems.append(f"seat {seat}: a board with the Elves tapped and paid from, Courser being cast")
-    return result(problems, "the Elves tapped for {G} while Centaur Courser is being cast, both seats", found)
-
+    return settle(problems, "the Elves tapped for {G} while Centaur Courser is being cast, both seats", found)
 
 
 SCENARIOS = {"treasures": treasures, "wilds": wilds, "clue": clue, "rampant": rampant, "copter": copter,

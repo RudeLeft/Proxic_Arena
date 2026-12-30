@@ -29,7 +29,6 @@ snapshots name); a leak it finds fails this check.
 Exit 0 when every property held, 1 when one did not, 2 when the game never
 reached its moments.
 """
-import json
 import os
 import subprocess
 import sys

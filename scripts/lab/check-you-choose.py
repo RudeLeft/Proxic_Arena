@@ -97,21 +97,18 @@ blackmail, piles, assist, contest. The cross-game checks that follow the
 Lab in CI (check-snapshot-first, check-hidden-hands and the rest of that
 step) read these traces.
 
-A scenario whose game never reached its moment is played once more, on a
-fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import re
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
@@ -132,21 +129,15 @@ class LandKeeper(Game):
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"you-choose-{name}.jsonl")
-    return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace_of("you-choose", name), deal=deal)
 
 
 def dealt(hand, top=(), hand2=None, top2=()):
     """The Lab's deal (lab.py, test-only): seat 1's opening hand and its
     next draws, and seat 2's when the scenario needs them -- so the
     scenario reaches its moment on the first game, not when the shuffle
-    allows (CI 2026-11-08: Blackmail cast late, after the opponent had
-    discarded to hand size, saw "an extra discard")."""
+    allows (Blackmail cast late, after the opponent had discarded to hand
+    size, sees "an extra discard")."""
     out = {1: {"hand": list(hand), "top": list(top)}}
     if hand2 is not None:
         out[2] = {"hand": list(hand2), "top": list(top2)}
@@ -155,10 +146,6 @@ def dealt(hand, top=(), hand2=None, top2=()):
 
 # Seat 2's BEARS deck, dealt: Forests to cast them, Bears to aim at.
 BEARS_HAND, BEARS_TOP = 3 * ["Forest"] + 4 * ["Grizzly Bears"], ["Forest", "Grizzly Bears", "Forest", "Forest"]
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
 
 
 def cast(g, f, name):
@@ -288,12 +275,6 @@ def pioneer(yes):
          else "Elvish Pioneer: No, and nothing entered", found)
 
 
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
-
-
 def theirs(g, name):
     """The opponent's `name` creatures, as seat 1 sees them."""
     return [c for c in g.zone(1, "battlefield", owner=2) if c.get("name") == name]
@@ -353,7 +334,7 @@ def clone(yes):
             problems.append(f"said Yes and picked the Bears, but seat 1's creatures are {st['after']['mine']}")
     elif st["clone"] in mine or st["clone"] not in st["after"]["grave"]:
         problems.append(f"said No: Clone should enter as a 0/0 and die, but {st['after']}")
-    return outcome(problems, "Clone: Yes, and it is a Grizzly Bears under its caster's control" if yes
+    return settle(problems, "Clone: Yes, and it is a Grizzly Bears under its caster's control" if yes
                   else "Clone: No, and it entered as a 0/0 and died", found)
 
 
@@ -407,7 +388,7 @@ def venture():
     for seat, command in (st["after"] or {}).items():
         if not any(st["picked"] in str(c) for c in command or []):
             problems.append(f"picked {st['picked']!r}, but seat {seat} sees {command}")
-    return outcome(problems, f"Nadaar: the dungeon picked, {st['picked']}, is in the command zone for both players",
+    return settle(problems, f"Nadaar: the dungeon picked, {st['picked']}, is in the command zone for both players",
                   found)
 
 
@@ -455,7 +436,7 @@ def blaze():
         problems.append("2 was the first value offered: picking it proves nothing")
     if st["before"] is None or st["after"] != st["before"] - 2:
         problems.append(f"X = 2, but the opponent's life went {st['before']} -> {st['after']}")
-    return outcome(problems, "Blaze: X = 2 chosen, and the opponent lost exactly 2 life", found)
+    return settle(problems, "Blaze: X = 2 chosen, and the opponent lost exactly 2 life", found)
 
 
 def axe(pay=False):
@@ -529,8 +510,8 @@ def axe(pay=False):
         problems.append(f"picked {st['discarded']} to discard, but {st['after']}")
     if st["target"] not in st["after"]["bears"]:
         problems.append(f"the Bears {st['target']} should have died to the Axe")
-    return outcome(problems, "Lightning Axe: paid {5}, nothing discarded, the Bears died" if pay
-                   else "Lightning Axe: discard chosen, the card picked was discarded, the Bears died", found)
+    return settle(problems, "Lightning Axe: paid {5}, nothing discarded, the Bears died" if pay
+                  else "Lightning Axe: discard chosen, the card picked was discarded, the Bears died", found)
 
 
 def reckoning():
@@ -583,7 +564,7 @@ def reckoning():
             problems.append(f"seat {q['seat']} picked {q['picked']}, but kept {st['after'][q['seat']]}")
     if sorted(q["seat"] for q in st["asked"]) != [1, 2]:
         problems.append(f"each player should be asked once: {[q['seat'] for q in st['asked']]}")
-    return outcome(problems, "Divine Reckoning: each player chose among their own creatures and kept exactly that one",
+    return settle(problems, "Divine Reckoning: each player chose among their own creatures and kept exactly that one",
                   found)
 
 
@@ -641,7 +622,7 @@ def sting():
             problems.append(f"the counter should be on {cid}, a 1/1 now: {counters} {power}/{toughness}")
         if cid != st["picked"] and has:
             problems.append(f"{cid} was not picked, but has {counters}")
-    return outcome(problems, "Lethal Sting: the -1/-1 counter went on the creature picked, and no other", found)
+    return settle(problems, "Lethal Sting: the -1/-1 counter went on the creature picked, and no other", found)
 
 
 def guildmage():
@@ -703,8 +684,8 @@ def guildmage():
         problems.append(f"a Servant not picked lost its counter: {after['servants']}")
     if after["hand"] != (st["hand"] or 0) + 1:
         problems.append(f"the Guildmage should have drawn a card: hand {st['hand']} -> {after['hand']}")
-    return outcome(problems, "Zameck Guildmage: the counter came off the Servant picked (which died), and a card "
-                            "was drawn", found)
+    return settle(problems, "Zameck Guildmage: the counter came off the Servant picked (which died), and a card "
+                           "was drawn", found)
 
 
 def elspeth():
@@ -770,7 +751,7 @@ def elspeth():
         problems.append(f"the Lions also have {others}, which were not picked")
     if after.get("pt") != (3, 2):
         problems.append(f"the +1/+1 counter should make the Lions 3/2: {after.get('pt')}")
-    return outcome(problems, f"Elspeth's +1: the counter picked, {st['picked']}, is the keyword the Lions gained", found)
+    return settle(problems, f"Elspeth's +1: the counter picked, {st['picked']}, is the keyword the Lions gained", found)
 
 
 def converge():
@@ -847,8 +828,8 @@ def converge():
     if after.get("life") != before["life"] - 2 or after.get("hand") != before["hand"] - 1 + 2:
         problems.append(f"blue makes X = 2 (lose 2, draw 2): life {before['life']} -> {after.get('life')}, "
                         f"hand {before['hand']} -> {after.get('hand')}")
-    return outcome(problems, "Reflecting Pool: blue picked over colourless, so converge counted two colours "
-                             "-- 2 life lost, 2 cards drawn", found)
+    return settle(problems, "Reflecting Pool: blue picked over colourless, so converge counted two colours "
+                            "-- 2 life lost, 2 cards drawn", found)
 
 
 def echo(pay):
@@ -892,7 +873,7 @@ def echo(pay):
     if st["buggy"] is None:
         return "inconclusive", "Goblin War Buggy was never cast", found
     if not st["prompts"]:
-        return outcome([f"its next upkeep went by and its echo was never asked: {st['after']}"], "", found)
+        return settle([f"its next upkeep went by and its echo was never asked: {st['after']}"], "", found)
     problems = []
     if any(seat != 1 for seat, _ in st["prompts"]):
         problems.append("the opponent was asked to pay seat 1's echo")
@@ -903,8 +884,8 @@ def echo(pay):
         problems.append(f"echo paid, but the Buggy is gone: {after}")
     if not pay and (after.get("on") or not after.get("grave")):
         problems.append(f"echo not paid, so the Buggy should be sacrificed: {after}")
-    return outcome(problems, "echo paid, and the Buggy stays" if pay else "echo not paid, and the Buggy was sacrificed",
-                   found)
+    return settle(problems, "echo paid, and the Buggy stays" if pay else "echo not paid, and the Buggy was sacrificed",
+                  found)
 
 
 def cascade(yes):
@@ -957,8 +938,8 @@ def cascade(yes):
         problems.append(f"said Yes: the revealed Bears should be cast, new Bears {new}")
     if not yes and new:
         problems.append(f"said No: no Bears should be cast, but {new} arrived")
-    return outcome(problems, "cascade: Yes, and the revealed Grizzly Bears was cast for free" if yes
-                   else "cascade: No, and nothing was cast", found)
+    return settle(problems, "cascade: Yes, and the revealed Grizzly Bears was cast for free" if yes
+                  else "cascade: No, and nothing was cast", found)
 
 
 def spellskite():
@@ -1047,7 +1028,7 @@ def spellskite():
         problems.append(f"the Lion picked, {spared}, should be spared: {after}")
     if any(t in after["creatures"] for t in other):
         problems.append(f"the Lion not picked, {other}, kept its damage and should have died: {after}")
-    return outcome(problems, "Spellskite: the target picked was changed to Spellskite, which took the damage", found)
+    return settle(problems, "Spellskite: the target picked was changed to Spellskite, which took the damage", found)
 
 
 def vote():
@@ -1107,7 +1088,7 @@ def vote():
         problems.append(f"both voted for {st['picked']}: it should be exiled: {st['after']}")
     if len(st["after"]["bears"]) < 1:
         problems.append(f"the Bears nobody voted for should stay: {st['after']}")
-    return outcome(problems, "Council's Judgment: both players voted, and the Bears they voted for was exiled", found)
+    return settle(problems, "Council's Judgment: both players voted, and the Bears they voted for was exiled", found)
 
 
 def blackmail():
@@ -1173,8 +1154,8 @@ def blackmail():
         problems.append(f"the caster should choose from exactly the revealed three: {st['chooser']}")
     if len(st["after"]) != 1 or st["after"][0] not in st["revealed"]:
         problems.append(f"one of the revealed cards should be discarded: {st['after']}")
-    return outcome(problems, "Blackmail: the opponent revealed the three picked, and one of those was discarded",
-                   found)
+    return settle(problems, "Blackmail: the opponent revealed the three picked, and one of those was discarded",
+                  found)
 
 
 def piles():
@@ -1239,8 +1220,8 @@ def piles():
         problems.append(f"pile 2 {pile2} should be exactly what reached the hand: {st['hand']} -> {st['after']['hand']}")
     if st["pile1"][0] not in st["after"]["grave"]:
         problems.append(f"pile 1 {st['pile1']} should be in the graveyard: {st['after']['grave']}")
-    return outcome(problems, "Fact or Fiction: pile 2 chosen, its four cards reached the hand, pile 1 went "
-                             "to the graveyard", found)
+    return settle(problems, "Fact or Fiction: pile 2 chosen, its four cards reached the hand, pile 1 went "
+                            "to the graveyard", found)
 
 
 def gift():
@@ -1303,7 +1284,7 @@ def gift():
     kws = st["after"]["keywords"]
     if "lifelink" not in kws or "deathtouch" in kws or st["after"]["pt"] != (3, 3):
         problems.append(f"chose Lifelink: a 3/3 with lifelink, no deathtouch: {st['after']}")
-    return outcome(problems, "Alchemist's Gift: Lifelink chosen, and the Bears gained exactly that", found)
+    return settle(problems, "Alchemist's Gift: Lifelink chosen, and the Bears gained exactly that", found)
 
 
 def splice():
@@ -1364,7 +1345,7 @@ def splice():
         problems.append(f"one Ray spliced: 3 + 2 = 5 damage, got {st['life'] - st['after']['life']}")
     if any(r not in st["after"]["hand"] for r in st["rays"]):
         problems.append(f"a spliced card stays in hand: {st['rays']} vs {st['after']['hand']}")
-    return outcome(problems, "Lava Spike with one Glacial Ray spliced: 5 damage, both Rays still in hand", found)
+    return settle(problems, "Lava Spike with one Glacial Ray spliced: 5 damage, both Rays still in hand", found)
 
 
 def door():
@@ -1438,7 +1419,7 @@ def door():
         problems.append(f"the question should name the card and say door: {prompt!r}")
     if [v.get("P1P1") for v in st["after"].values()] != [1]:
         problems.append(f"Elegant Rotunda unlocked: its trigger puts a +1/+1 counter on the Glimmer: {st['after']}")
-    return outcome(problems, "Keys to the House: Elegant Rotunda chosen, unlocked, and its counter landed", found)
+    return settle(problems, "Keys to the House: Elegant Rotunda chosen, unlocked, and its counter landed", found)
 
 
 def thirst(artifact):
@@ -1505,8 +1486,8 @@ def thirst(artifact):
         problems.append(f"{'an artifact ends it: one question' if artifact else 'two non-artifacts: two questions'}"
                         f", and exactly the cards picked {st['picked']} discarded: asked {len(st['asked'])}, "
                         f"discarded {discarded}")
-    return outcome(problems, "Thirst for Knowledge: the artifact picked was the only discard" if artifact
-                   else "Thirst for Knowledge: two non-artifacts picked, both discarded", found)
+    return settle(problems, "Thirst for Knowledge: the artifact picked was the only discard" if artifact
+                  else "Thirst for Knowledge: two non-artifacts picked, both discarded", found)
 
 
 def gargantuan():
@@ -1568,7 +1549,7 @@ def gargantuan():
     gained = [c for c in st["after"] if c not in st["hand"]]
     if gained != [st["picked"]]:
         problems.append(f"exactly the creature picked, {st['picked']}, reaches the hand: gained {gained}")
-    return outcome(problems, "Gift of the Gargantuan: the creature picked reached the hand, and no land", found)
+    return settle(problems, "Gift of the Gargantuan: the creature picked reached the hand, and no land", found)
 
 
 def assist():
@@ -1619,7 +1600,7 @@ def assist():
     found = {"asked": st["asked"], "lands": [st["lands"], st["after"]], "stopped": g.stopped_badly()}
     if len(st["asked"]) > 2:
         # Forge's affordability check reaches the assist step too; only
-        # the real cast may ask (found 2026-10-23: asked at every priority).
+        # the real cast may ask.
         return "wrong", (f"asked once each, when the spell is cast -- not while its cost is checked: "
                          f"{len(st['asked'])} questions"), found
     if len(st["asked"]) < 2 or not st["after"]:
@@ -1633,7 +1614,7 @@ def assist():
     spent = (st["lands"][0] - st["after"][0], st["lands"][1] - st["after"][1])
     if spent != (1, 2):
         problems.append(f"the caster pays {{U}} and the helper the 2: Islands and Forests tapped {spent}, want (1, 2)")
-    return outcome(problems, "Huddle Up with assist: the opponent paid the 2, the caster only the blue", found)
+    return settle(problems, "Huddle Up with assist: the opponent paid the 2, the caster only the blue", found)
 
 
 def contest():
@@ -1709,8 +1690,8 @@ def contest():
     if (me0 - me1, them0 - them1) != (4, 0) or not st["after"]["countered"]:
         problems.append(f"seat 1 wins at 4: loses 4, the opponent nothing, the Bears countered: "
                         f"{(me0 - me1, them0 - them1)} {st['after']}")
-    return outcome(problems, "Mages' Contest: the bidding went 1, 3, 4 -- seat 1 lost 4 and the Bears was countered",
-                   found)
+    return settle(problems, "Mages' Contest: the bidding went 1, 3, 4 -- seat 1 lost 4 and the Bears was countered",
+                  found)
 
 
 def thumb():
@@ -1770,8 +1751,8 @@ def thumb():
         problems.append(f"the flipper chooses which result counts, worded plainly: {st['asked'][0]}")
     if st["after"]["life"] != st["life"] or not st["after"]["died"]:
         problems.append(f"chose to lose: the Bangchuckers dies, the opponent takes nothing: {st['life']} {st['after']}")
-    return outcome(problems, "Krark's Thumb: Tails counted against a call of Heads -- the Bangchuckers hit itself",
-                   found)
+    return settle(problems, "Krark's Thumb: Tails counted against a call of Heads -- the Bangchuckers hit itself",
+                  found)
 
 
 def shield():
@@ -1856,8 +1837,8 @@ def shield():
         problems.append(f"all 2 prevented for one Lions: exactly one survives, got {st['after']['lions']}")
     if st["life"] - st["after"]["life"] != 2:
         problems.append(f"the 2 prevented is redirected to the opponent: {st['life']} -> {st['after']['life']}")
-    return outcome(problems, "Harm's Way: the shield went to one Lions, it lived, the other died, the opponent took 2",
-                   found)
+    return settle(problems, "Harm's Way: the shield went to one Lions, it lived, the other died, the opponent took 2",
+                  found)
 
 
 def serpent(pay):
@@ -1924,8 +1905,8 @@ def serpent(pay):
         problems.append(f"paid: five poison counters and 3 damage on the Serpent: {after}")
     if not pay and (after["poison"] or after["damage"]):
         problems.append(f"declined: the Bolt countered, no poison, no damage: {after}")
-    return outcome(problems, "The Serpent Society's ward paid: five poison, and the Bolt hit" if pay
-                   else "The Serpent Society's ward declined: the Bolt was countered", found)
+    return settle(problems, "The Serpent Society's ward paid: five poison, and the Bolt hit" if pay
+                  else "The Serpent Society's ward declined: the Bolt was countered", found)
 
 
 SCENARIOS = {"brave": lambda: protect("brave", "Brave the Elements", "chooseColors"),
@@ -1942,6 +1923,4 @@ SCENARIOS = {"brave": lambda: protect("brave", "Brave the Elements", "chooseColo
              "ward-pay": lambda: serpent(True), "ward-no": lambda: serpent(False)}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

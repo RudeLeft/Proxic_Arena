@@ -33,46 +33,23 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 CARD_ID = re.compile(r"card:\d+")
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest", "Grizzly Bears"] * 4}
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"moments-{name}.jsonl")
     deal = dict(deal or {})
     if seat2 is BEARS and 2 not in deal:
         deal[2] = BEARS_DEAL
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("moments", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
+class Seen(Watch):
     def moves(self, seat):
         return [m for s in self.boards(seat) for m in (s.get("moves") or [])]
 
@@ -83,10 +60,6 @@ class Watch:
             for e in s.get("stack") or []:
                 out.setdefault(e.get("id"), e)
         return list(out.values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def stack_empty(g):
@@ -105,10 +78,6 @@ def of_card(f, card_id):
     """Every option of this card, as (actionId, label, payable)."""
     return [(o["actionId"], o.get("label") or "", o.get("payable")) for o in f.get("options", [])
             if card_of(o.get("actionId")) == card_id]
-
-
-def player(board, seat):
-    return next((p for p in board.get("players") or [] if p.get("seat") == seat), {})
 
 
 def bob_casts_bears(g, f):
@@ -141,7 +110,7 @@ def ranger_class():
              deal={1: {"hand": ["Forest", "Forest", "Ranger Class", "Forest", "Forest", "Grizzly Bears",
                                 "Grizzly Bears"],
                        "top": ["Forest", "Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly Bears"]}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"class": None, "labels": [], "levels": [], "attacked": False, "from_top": None, "top_named": None}
 
     def policy(g, f):
@@ -262,7 +231,7 @@ def ranger_class():
             found["Bob's boards before the cast"] = len(before)
             if leaks or not before:
                 problems.append(f"seat 2: Bob was sent Alice's top card before it was cast: revisions {leaks[:5]}")
-    return result(problems, "Ranger Class cast, levelled to 2 (the Wolf's counter) and 3 (a Bears cast from the "
+    return settle(problems, "Ranger Class cast, levelled to 2 (the Wolf's counter) and 3 (a Bears cast from the "
                             "top, seen by Alice alone until cast), both seats", found)
 
 
@@ -275,7 +244,7 @@ def dispute():
              deal={1: {"hand": ["Swamp", "Swamp", "Typhoid Rats", "Deadly Dispute", "Swamp", "Typhoid Rats",
                                 "Swamp"],
                        "top": ["Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp"]}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"dispute": None, "rats": None, "second": None, "treasure": None, "paying": False}
 
     def policy(g, f):
@@ -362,7 +331,7 @@ def dispute():
             leaks = [b.get("stateRevision") for b in boards if drawn & ids_in(b)]
             if leaks:
                 problems.append(f"seat 2: Bob was sent the ids of the two cards Alice drew: revisions {leaks[:5]}")
-    return result(problems, "Deadly Dispute: the Rats sacrificed, two drawn (Bob not told which), a Treasure "
+    return settle(problems, "Deadly Dispute: the Rats sacrificed, two drawn (Bob not told which), a Treasure "
                             "made; the Treasure paid for a Rats and was spent, both seats", found)
 
 
@@ -374,7 +343,7 @@ def jailer():
     g = game("jailer", deck,
              deal={1: {"hand": ["Plains", "Plains", "Plains", "Plains", "Palace Jailer", "Palace Jailer", "Plains"],
                        "top": ["Plains", "Plains", "Plains", "Plains", "Plains", "Plains"]}})
-    w = Watch(g)
+    w = Seen(g)
     st = {"jailer": None, "exiled": None, "attacked": False}
 
     def monarch_of(g, viewer):
@@ -458,7 +427,7 @@ def jailer():
             if last_out is not None and here and mon != 2:
                 problems.append(f"seat {seat}: the Bears back before Bob became the monarch (revision {b.get('stateRevision')})")
                 break
-    return result(problems, "Palace Jailer: Alice the monarch, Bob's Bears exiled; Bob's attack makes him the "
+    return settle(problems, "Palace Jailer: Alice the monarch, Bob's Bears exiled; Bob's attack makes him the "
                             "monarch and the Bears comes back, both seats", found)
 
 

@@ -1,4 +1,4 @@
-"""The Lab half of a group recipe (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, "The recipe drivers"; the owner's git-ignored notes).
+"""The Lab half of a group recipe.
 
 A recipe (scripts/card-groups/recipes/recipe.schema.json) names a behaviour group, its
 representative card, each seat's deal (hand, top and -- battlefield), the
@@ -158,6 +158,27 @@ def die(text):
     if not m or int(m.group(1)) < 2 or not 1 <= int(m.group(2)) <= int(m.group(1)):
         return None
     return int(m.group(1)), int(m.group(2))
+
+
+def frames(trace):
+    """Every message the worker sent, from a saved trace; a line cut short is left out."""
+    with open(trace, encoding="utf-8") as fh:
+        for line in fh:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            frame = entry.get("frame")
+            if isinstance(frame, dict) and entry.get("dir", "in") == "in":
+                yield frame
+
+
+def boards(trace):
+    """(seat, board) for every board the worker sent."""
+    for f in frames(trace):
+        if f.get("type") == "MATCH_SNAPSHOT":
+            state = f.get("state") or {}
+            yield f.get("seat") or state.get("seat"), state
 
 
 def rolled(trace):
@@ -370,7 +391,7 @@ class Runner:
                 return answer
             # The roll is answered below, as for every other step: returned DEFAULT here,
             # it took "Play first" for whoever won it, so when seat 2 won, a recipe whose
-            # first step is a custom one had seat 2 play first (KW-FACE-DOWN's flake: seat 2
+            # first step is a custom one had seat 2 play first (KW-FACE-DOWN: seat 2
             # played a Plains and was then asked to play on).
             if kind != "chooseStartingPlayer":
                 return DEFAULT
@@ -750,7 +771,7 @@ def self_test():
     mf = {("s", "M", "Hand>Library", "Opt"): {0}, ("s", "M", "Library>Hand", "Brainstorm"): {0}}
     assert witness_of(moved, mf)["key"] == "Hand>Library", "Several> did not take the zone the card came from"
     assert move_key(mf, "Library>Hand", "Opt") is None, "another card's game was credited"
-    # KW-FACE-DOWN's flake: a custom first step still lets seat 1 play first.
+    # KW-FACE-DOWN: a custom first step still lets seat 1 play first.
     roll = {"kind": "chooseStartingPlayer", "authorisedSeat": 2,
             "options": [{"actionId": "start:play"}, {"actionId": "start:draw"}]}
     runner = Runner(dict(good, steps=[{"custom": "mine"}]), {"mine": lambda *a: NOT_MINE})

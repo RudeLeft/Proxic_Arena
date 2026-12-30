@@ -48,45 +48,16 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, doing, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, doing, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 BEARS_DEAL = {"hand": ["Forest"] * 3 + ["Grizzly Bears"] * 4, "top": ["Forest", "Grizzly Bears"] * 4}
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"piles-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = json.loads(json.dumps(s))
-
-    def boards(self, seat):
-        return list(self.seen[seat].values())
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("piles", name), deal=deal)
 
 
 def in_pile(board, card_id):
@@ -213,7 +184,7 @@ def stage():
             break
     found["exiled"] = exiled
     if len(exiled) < 2:
-        return result(problems + ["two cards in Alice's exile were never both usable by her"], "", found)
+        return settle(problems + ["two cards in Alice's exile were never both usable by her"], "", found)
     t0 = st["cast_turn"]
     for seat in (1, 2):
         boards = w.boards(seat)
@@ -226,7 +197,7 @@ def stage():
                 problems.append(f"seat {seat}: {card} left exile (the scenario never plays it)")
             elif uses(in_pile(after[0], card)[1]):
                 problems.append(f"seat {seat}: {card} still usable after the window ended: {in_pile(after[0], card)[1]}")
-    return result(problems, "two exiled cards usable by Alice through her next turn, then no longer, both seats", found)
+    return settle(problems, "two exiled cards usable by Alice through her next turn, then no longer, both seats", found)
 
 
 # --- Bonecrusher Giant and Think Twice ----------------------------------------------------
@@ -281,7 +252,7 @@ def giant():
             problems.append(f"seat {seat}: never told the Giant went from exile to the stack")
     if not any(c["id"] == st["giant"] for c in g.mine(1)):
         problems.append("the Giant is not on the battlefield")
-    return result(problems, "the Giant waited in exile usable by Alice (both seats) and was cast from there", found)
+    return settle(problems, "the Giant waited in exile usable by Alice (both seats) and was cast from there", found)
 
 
 def think_twice():
@@ -331,7 +302,7 @@ def think_twice():
         exiled = [in_pile(b, st["first"])[1] for b in w.boards(seat) if in_pile(b, st["first"])[0] == "exile"]
         if not exiled or any(uses(e) for e in exiled):
             problems.append(f"seat {seat}: after its flashback Think Twice should be in exile, unusable: {exiled[-1:]}")
-    return result(problems, "Think Twice usable from the graveyard (both seats), flashed back, then exiled and unusable", found)
+    return settle(problems, "Think Twice usable from the graveyard (both seats), flashed back, then exiled and unusable", found)
 
 
 # --- foretell --------------------------------------------------------------------------
@@ -387,7 +358,7 @@ def foretell():
     found["pay"] = pay
     if pay.get("keyword") != "Foretell" or pay.get("pay") != "to foretell Saw It Coming":
         problems.append(f"the payment says 'to foretell Saw It Coming', keyword Foretell: {pay}")
-    return result(problems, "foretold: paid 'to foretell'; Alice sees Saw It Coming, usable; Bob a face-down "
+    return settle(problems, "foretold: paid 'to foretell'; Alice sees Saw It Coming, usable; Bob a face-down "
                   "foretold card, never named", found)
 
 
@@ -477,7 +448,7 @@ def suspend():
         later = [p for b in a[went:] for p in b.get("payments") or [] if p.get("for") == card and p.get("n", 0) > before]
         if later:
             problems.append(f"it was paid for after leaving exile (it should be cast free): {later[:1]}")
-    return result(problems, "suspended: time 4, 3, 2, 1 at her upkeeps and 0 while it waits, then cast free from exile, both seats", found)
+    return settle(problems, "suspended: time 4, 3, 2, 1 at her upkeeps and 0 while it waits, then cast free from exile, both seats", found)
 
 
 # --- Abilities from the graveyard; the other player's piles; plot -------------------
@@ -541,7 +512,7 @@ def unearth():
         problems.append("Faithless Looting never reached the graveyard")
     if not any(c["id"] == st["zombie"] for c in g.mine(1)):
         problems.append("the Zombie is not on the battlefield")
-    return result(problems, "Looting usable by flashback, the Zombie by Unearth (an ability), both seats; unearthed", found)
+    return settle(problems, "Looting usable by flashback, the Zombie by Unearth (an ability), both seats; unearthed", found)
 
 
 def gonti():
@@ -610,7 +581,7 @@ def gonti():
         problems.append(f"Bob should see a face-down card in his exile usable by Alice: {theirs[-1:]}")
     if not any(c["id"] == card for c in g.mine(1)):
         problems.append("the card is not on Alice's battlefield")
-    return result(problems, "Gonti's card in Bob's exile usable by Alice (face down to Bob), cast by her from there", found)
+    return settle(problems, "Gonti's card in Bob's exile usable by Alice (face down to Bob), cast by her from there", found)
 
 
 def plot():
@@ -657,7 +628,7 @@ def plot():
             problems.append(f"seat {seat}: never told the card is plotted")
     if not any(c["id"] == st["card"] for c in g.mine(1)):
         problems.append("the plotted card is not on the battlefield")
-    return result(problems, "plotted: in exile, plotted, usable by Alice (both seats); cast from there later", found)
+    return settle(problems, "plotted: in exile, plotted, usable by Alice (both seats); cast from there later", found)
 
 
 def hideaway():
@@ -697,7 +668,7 @@ def hideaway():
             problems.append("seat 1: Alice may look at the card she hid (the look the list is made of)")
         if any(c.get("uses") for c in seen):
             problems.append(f"seat {seat}: the hidden card is marked usable: {[c.get('uses') for c in seen][-1]}")
-    return result(problems, "Mosswort Bridge's hidden card: Alice may look at it, nobody may use it there", found)
+    return settle(problems, "Mosswort Bridge's hidden card: Alice may look at it, nobody may use it there", found)
 
 
 SCENARIOS = {"stage": stage, "giant": giant, "think-twice": think_twice, "foretell": foretell, "suspend": suspend,

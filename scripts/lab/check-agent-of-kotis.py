@@ -13,7 +13,8 @@ the graveyard. What must hold:
     it is a creature object                     snapshot kind
     Renew is not invented from printed text     no action names it
     selecting it does not mean attacking        no priority action names it
-    attacking happens only in combat            a declareAttackers decision
+    attacking happens only in combat            a declareAttackers decision,
+                                                  asked in a combat phase
 
   IN THE GRAVEYARD, after getting there by real play
     it is still identifiable                    known, named, same id
@@ -40,7 +41,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -69,17 +70,14 @@ def send(obj):
     proc.stdin.flush()
 
 
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
-
-
 state = {}                 # seat -> latest snapshot state, that seat's view
 found = {
     "creature_on_battlefield": False,
     "battlefield_offers": [],      # labels offered naming an Agent on the battlefield
     "attack_decisions": 0,         # declareAttackers questions that offered an Agent
-    "in_graveyard": None,          # the graveyard entry, once seen
+    "attack_phases": [],           # the phases they were asked in
+    "sacrificed": [],              # the ids of the Agents given to Village Rites
+    "in_graveyard": None,          # the graveyard entry of one of those, once seen
     "renew_offered": None,         # the option, once seen
     "renew_chosen": None,          # (seat, card id, target id)
     "renewed": None,               # what happened after
@@ -139,7 +137,7 @@ for line in Frames(proc):
             if c.get("name") == AGENT and c.get("kind") == "creature":
                 found["creature_on_battlefield"] = True
         for c in s.get("graveyard", []):
-            if c.get("name") == AGENT and c.get("seat") == seat and found["in_graveyard"] is None:
+            if c.get("id") in found["sacrificed"] and found["in_graveyard"] is None:
                 found["in_graveyard"] = dict(c)
         chosen = found["renew_chosen"]
         if chosen and found["renewed"] is None and seat == chosen[0]:
@@ -222,6 +220,9 @@ for line in Frames(proc):
     elif dkind == "declareAttackers":
         if any(AGENT in label for label in labels):
             found["attack_decisions"] += 1
+            phase = state[seat].get("phase")
+            if phase not in found["attack_phases"]:
+                found["attack_phases"].append(phase)
         pick = None          # nobody attacks: the board stays the scenario's
 
     elif dkind == "declareBlockers":
@@ -244,6 +245,8 @@ for line in Frames(proc):
     elif dkind == "CostSacrifice":
         # Village Rites: sacrifice an Agent.
         pick = next((o for o, label in zip(options, labels) if AGENT in label), options[0] if options else None)
+        if pick and card_of(pick["actionId"]):
+            found["sacrificed"].append(card_of(pick["actionId"]))
 
     elif dkind in ("confirmPayment", "applyManaToCost", "mulliganKeepHand",
                    "chooseStartingPlayer", "chooseCardsToDiscardToMaximumHandSize"):
@@ -285,11 +288,17 @@ if not found["renew_offered"] and found["in_graveyard"] and any(
     problems.append("in the graveyard, but Renew was never offered")
 if named:
     problems.append(f"source names the card: {named}")
+if found["sacrificed"] and not found["in_graveyard"]:
+    problems.append(f"a sacrificed Agent is not in the graveyard under the same id: {found['sacrificed']}")
 
 if not found["in_graveyard"] or not found["renew_offered"]:
     verdict(found, problems, "", "no Agent of Kotis reached the graveyard with another one out")
 if not found["creature_on_battlefield"]:
     problems.append("never seen on the battlefield as a creature")
+if not found["attack_decisions"]:
+    problems.append("never asked to attack with an Agent")
+if any("COMBAT" not in (phase or "") for phase in found["attack_phases"]):
+    problems.append(f"asked to attack outside combat: {found['attack_phases']}")
 if not found["in_graveyard"].get("known") or found["in_graveyard"].get("name") != AGENT:
     problems.append("not identifiable in the graveyard")
 if found["renew_offered"]["actionId"] in found["renew_offered"]["cast_ids_seen_for_agents"]:

@@ -17,22 +17,19 @@ claim: the board shows what Forge says a card IS now. Printed text
 says Serra Angel flies; under Humility it does not.
 
 A focused deck per seat (Layer B, not legal): seat 1 white, seat 2
-red, each holding only what it casts. Nobody attacks. One shared
-list left it to the draw -- CI-length runs reached turn 30 with seat
-1 holding none of its Serra Angels, or seat 2 none of its Wilds.
+red, each holding only what it casts. Nobody attacks.
 
 Exit 0 when every property held, 1 when one did not, 2 when a card
 never reached the battlefield.
 """
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -60,11 +57,6 @@ def send(obj):
         trace.write(json.dumps({"dir": "out", "frame": obj}) + "\n")
     proc.stdin.write(json.dumps(obj) + "\n")
     proc.stdin.flush()
-
-
-def card_of(action_id):
-    m = re.search(r"card:(\d+)", action_id or "")
-    return f"card:{m.group(1)}" if m else None
 
 
 state = {}
@@ -158,7 +150,7 @@ for line in Frames(proc):
         plains = [c for c in untapped if c.get("name") == "Plains"]
         mountains = [c for c in untapped if c.get("name") == "Mountain"]
         if seat == 1:
-            pick = offered("Plains", True) or offered("Mountain", True)
+            pick = offered("Plains", True)
             if pick is None and not mine(1, "Serra Angel") and len(untapped) >= 5 and len(plains) >= 2:
                 pick = offered("Serra Angel", False)
             if pick is None and mine(1, "Serra Angel") and not mine(1, "Humility") \

@@ -29,6 +29,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from lab_groups import boards, frames  # noqa: E402
 
 RECIPES = os.path.join(os.path.dirname(HERE), "card-groups", "recipes")
 
@@ -47,24 +48,6 @@ def leaving(card, how, to):
             "steps": [{"custom": "castWith", "name": card, "contains": how}, {"pass": "resolved"},
                       {"custom": "expect", "on": card, "path": "states.leaves.to", "value": to}],
             "witness": {"field": "states:leaves"}, "maxTurn": 2}
-
-
-def frames(trace):
-    with open(trace, encoding="utf-8") as fh:
-        for line in fh:
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            frame = entry.get("frame")
-            if isinstance(frame, dict) and entry.get("dir") == "in" and frame.get("type") != "GAME_LOG":
-                yield frame
-
-
-def boards(trace):
-    for f in frames(trace):
-        if f.get("type") == "MATCH_SNAPSHOT":
-            yield f.get("seat"), f.get("state") or {}
 
 
 # --- each game's own check over its trace: a list of problems (empty: holds) -------------------

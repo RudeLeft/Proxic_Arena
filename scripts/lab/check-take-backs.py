@@ -34,11 +34,8 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                 again, nothing chosen), and the spell on the stack targets
                 the two others, not the one taken back.
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import json
 import os
@@ -46,29 +43,17 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, scenario_names, settle, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 BEARS = [("Forest", 30), ("Grizzly Bears", 30)]
 
 
 def game(name, seat1, seat2=BEARS, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"take-backs-{name}.jsonl")
     # The Lab's deal (lab.py): each scenario's cards in the opening hand,
     # so its moment never waits on the shuffle.
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("take-backs", name), deal=deal)
 
 
 def payable(f, o):
@@ -95,12 +80,6 @@ def private(st, problems, who, other, what):
         problems.append(f"seat {who} did not see its own {what} while choosing: {st['seen']}")
     if not st["seen_after"]:
         problems.append(f"seat {other} never saw the {what} once it was sent")
-
-
-def outcome(problems, ok, found):
-    if found.get("stopped"):
-        problems = problems + [found["stopped"]]
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def recast():
@@ -147,7 +126,7 @@ def recast():
         problems.append("the cancelled Hill Giant was not offered at the next question")
     elif not st["landed"]:
         problems.append("cast again after Cancel, the Hill Giant did not reach the battlefield")
-    return outcome(problems, "cancelled at its payment, the Hill Giant was offered at once and cast", found)
+    return settle(problems, "cancelled at its payment, the Hill Giant was offered at once and cast", found)
 
 
 def retarget():
@@ -209,8 +188,8 @@ def retarget():
         problems.append("the Shock cancelled at its target was not offered at the next question")
     elif st["after"] is None or st["life"] - st["after"] != 2:
         problems.append(f"cast again after Cancel, Shock did not hit Bob for 2: {st['life']} -> {st['after']}")
-    return outcome(problems, "cancelled at its target, the Shock was offered at once and cast again (Bob -2)",
-                   found)
+    return settle(problems, "cancelled at its target, the Shock was offered at once and cast again (Bob -2)",
+                  found)
 
 
 def attack_one():
@@ -274,7 +253,7 @@ def attack_one():
         pass
     elif st["after"] is None or st["life"] - st["after"] != 2:
         problems.append(f"the Bears attacked once confirmed, but seat 2 went {st['life']} -> {st['after']}")
-    return outcome(problems, "one Bears: attacked, taken back, attacked again; confirmed, 2 damage", found)
+    return settle(problems, "one Bears: attacked, taken back, attacked again; confirmed, 2 damage", found)
 
 
 def block_one():
@@ -345,7 +324,7 @@ def block_one():
         pass
     elif st["after"] != st["life"]:
         problems.append(f"the attack was blocked, but seat 2 went {st['life']} -> {st['after']}")
-    return outcome(problems, "one Bears: blocked, taken back, blocked again; confirmed, no damage", found)
+    return settle(problems, "one Bears: blocked, taken back, blocked again; confirmed, no damage", found)
 
 
 def untarget():
@@ -412,13 +391,11 @@ def untarget():
             return re.search(re.escape(cid) + r"(?!\d)", st["targets"]) is not None
         if named(st["first"]) or not all(named(c) for c in st["picked"]):
             problems.append(f"the stack's targets are not the two picked after the take-back: {st['targets']}")
-    return outcome(problems, "a land picked, taken back, two others picked: Flicker targets those two", found)
+    return settle(problems, "a land picked, taken back, two others picked: Flicker targets those two", found)
 
 
 SCENARIOS = {"recast": recast, "retarget": retarget, "attack-one": attack_one, "block-one": block_one,
              "untarget": untarget}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)

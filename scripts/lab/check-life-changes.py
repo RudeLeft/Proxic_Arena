@@ -29,37 +29,17 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, Watch, card_of, play_scenarios, scenario_names, settle, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 
 
 def game(name, seat1, seat2, deal=None):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"life-{name}.jsonl")
-    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
+    return Game(seat1, seat2, jar=JAR, res=RES, trace=trace_of("life", name), deal=deal)
 
 
-class Watch:
-    """Every snapshot each seat was sent, once each, in order."""
-
-    def __init__(self, g):
-        self.g = g
-        self.seen = {1: {}, 2: {}}
-
-    def see(self):
-        for seat in (1, 2):
-            s = self.g.state.get(seat)
-            if s and s.get("stateRevision") not in self.seen[seat]:
-                self.seen[seat][s.get("stateRevision")] = s
-
+class Seen(Watch):
     def rounds(self, seat):
         """Each round's `life` this seat was sent, in order."""
         return [s["life"] for s in self.seen[seat].values() if s.get("life")]
@@ -80,10 +60,6 @@ class Watch:
         a, b = self.rounds(1), self.rounds(2)
         strip = lambda rs: [(r["key"], [(c["player"], c["kind"], c["amount"]) for c in r["changes"]]) for r in rs]  # noqa: E731
         return strip(a) == strip(b)
-
-
-def result(problems, ok, found):
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
 def caster(order, target=None):
@@ -115,7 +91,7 @@ def caster(order, target=None):
 
 def run(name, seat1, deal, order, target, until, max_turn=30):
     g = game(name, seat1, [("Island", 60)], deal={1: deal})
-    w = Watch(g)
+    w = Seen(g)
 
     def done(g):
         w.see()
@@ -150,7 +126,7 @@ def bolt():
         problems.append(f"a spell's damage is not combat's: {c}")
     if not w.same():
         problems.append("both seats should be told the same changes")
-    return result(problems, "Bolt to Bob: damage 3 from the Bolt, told to both seats", found)
+    return settle(problems, "Bolt to Bob: damage 3 from the Bolt, told to both seats", found)
 
 
 def sign():
@@ -172,7 +148,7 @@ def sign():
         problems.append("a loss is not damage: no hit on Alice")
     if not w.same():
         problems.append("both seats should be told the same changes")
-    return result(problems, "Sign in Blood: a loss of 2, from the spell, no damage", found)
+    return settle(problems, "Sign in Blood: a loss of 2, from the spell, no damage", found)
 
 
 def warden():
@@ -196,7 +172,7 @@ def warden():
         problems.append(f"Alice's life should be 23: {w.life(1, 1)}")
     if not w.same():
         problems.append("both seats should be told the same changes")
-    return result(problems, "Soul Warden x3: three gains of 1, each from Soul Warden; life 23", found)
+    return settle(problems, "Soul Warden x3: three gains of 1, each from Soul Warden; life 23", found)
 
 
 def merchant():
@@ -221,7 +197,7 @@ def merchant():
         problems.append(f"lives should be 25 and 15: {found['lives']}")
     if not w.same():
         problems.append("both seats should be told the same changes")
-    return result(problems, "Gray Merchant (devotion 5): Bob loses 5, Alice gains 5, one round, one source", found)
+    return settle(problems, "Gray Merchant (devotion 5): Bob loses 5, Alice gains 5, one round, one source", found)
 
 
 def infect():
@@ -235,7 +211,7 @@ def infect():
     g = game("infect", [("Forest", 30), ("Glistener Elf", 30)], [("Island", 60)],
              deal={1: {"hand": ["Forest", "Glistener Elf", "Glistener Elf", "Glistener Elf", "Glistener Elf", "Forest", "Forest"],
                        "top": ["Forest", "Glistener Elf", "Glistener Elf", "Forest"]}})
-    w = Watch(g)
+    w = Seen(g)
     g.run(policy, until=lambda g: (w.see(), False)[1], max_turn=30)
     w.see()
     to_bob = [c for c in w.changes(1) if c["player"] == 2]
@@ -272,7 +248,7 @@ def infect():
         problems.append(f"the game should end with Alice the winner, Bob poisoned: {found['ended']}")
     if not w.same():
         problems.append("both seats should be told the same changes")
-    return result(problems, f"infect: {poison} poison to Bob from the Elves, life 20 throughout, the game over", found)
+    return settle(problems, f"infect: {poison} poison to Bob from the Elves, life 20 throughout, the game over", found)
 
 
 SCENARIOS = {"bolt": bolt, "sign": sign, "warden": warden, "merchant": merchant, "infect": infect}

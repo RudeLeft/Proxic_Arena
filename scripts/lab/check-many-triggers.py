@@ -18,8 +18,7 @@ Each target question also says which copy it is, of how many ("2 of 4"),
 so the page can offer one target for them all.
 
 Its game's trace goes to the path given (the Mechanics Lab job passes
-one), so the whole-game checks over the Lab's traces read it too
-(2026-12-06; until then it wrote none).
+one), so the whole-game checks over the Lab's traces read it too.
 
 Exit 0 when right, 1 when wrong, 2 when the game never got there.
 """

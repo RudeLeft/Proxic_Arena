@@ -13,41 +13,26 @@ out, sacrifices a Mogg Fanatic (a Goblin), and:
   broke   fewer than three Mountains untapped: no question at all, the
           library untouched (not paying is the only answer)
 
-Each scenario that never reaches its moment is played once
-more, on a fresh shuffle; a wrong answer is final.
-
-Exit 0 when every scenario held,
-1 when one did not or never reached its moment.
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment (CI plays it once more).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, play_scenarios  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, scenario_names, stack_empty, trace_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
-ARG = sys.argv[3] if len(sys.argv) > 3 else ""
-TRACES = ARG if ARG and (os.path.isdir(ARG) or ARG.endswith(".jsonl")) else None
-ONLY = [a for a in sys.argv[3:] if a != TRACES]
+ONLY = scenario_names()
 DECK = [("Mountain", 24), ("Skirk Drill Sergeant", 18), ("Mogg Fanatic", 18)]
 
 
 def game(name):
-    if not TRACES:
-        trace = ""
-    elif TRACES.endswith(".jsonl"):
-        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
-    else:
-        trace = os.path.join(TRACES, f"trigger-costs-{name}.jsonl")
     # The deal: a Drill Sergeant, a Mogg Fanatic, and a Mountain every turn
     # (three untapped to pay, or fewer for "broke").
     deal = {1: {"hand": ["Mountain"] * 4 + ["Skirk Drill Sergeant", "Mogg Fanatic", "Mountain"],
                 "top": ["Mountain"] * 4}}
-    return Game(DECK, [("Forest", 60)], jar=JAR, res=RES, trace=trace, deal=deal)
-
-
-def stack_empty(g):
-    return not g.state.get(1, {}).get("stack") and not g.state.get(2, {}).get("stack")
+    return Game(DECK, [("Forest", 60)], jar=JAR, res=RES, trace=trace_of("trigger-costs", name), deal=deal)
 
 
 def scenario(name):
@@ -146,6 +131,4 @@ def scenario(name):
 SCENARIOS = {"pay": lambda: scenario("pay"), "skip": lambda: scenario("skip"), "broke": lambda: scenario("broke")}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played once more, on a fresh shuffle;
-    # a wrong answer or a stopped game is final (lab.py).
     play_scenarios(SCENARIOS, ONLY, show=1200)
