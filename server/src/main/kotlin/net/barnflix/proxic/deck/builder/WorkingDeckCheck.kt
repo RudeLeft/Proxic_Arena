@@ -2,11 +2,12 @@ package net.barnflix.proxic.deck.builder
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.DeckLegality
 import net.barnflix.proxic.deck.check.DeckPool
 import net.barnflix.proxic.deck.check.DeckRules
-import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.deck.check.sideboardUnused
 import net.barnflix.proxic.deck.frontFaceOf
 import java.util.Locale
@@ -70,7 +71,7 @@ data class DeckCheckView(
     val cards: List<LineCard?>,
     val sideboardLeftOut: Boolean,
     val brought: List<BroughtView>,
-    /** The check of the format the deck is built for; null for any format. It stops nothing. */
+    /** The check of the format the deck is built for; null for any format. It stops nothing; Commander's rules do. */
     val format: FormatCheckView? = null,
 )
 
@@ -89,6 +90,7 @@ class WorkingDeckCheck(
     private val rules: () -> DeckRules.Document?,
 ) {
     private val cards = CheckCards(dataSource)
+    private val legality = DeckLegality(dataSource)
 
     fun check(
         lines: List<WorkingLine>,
@@ -97,7 +99,7 @@ class WorkingDeckCheck(
     ): DeckCheckView {
         val rows = cards.forLines(lines)
         val pool = rules()?.let { DeckPool.of(it) }
-        val stops = pool?.let { stops(lines, it) }
+        val stops = pool?.let { stops(lines, it, format) }
         val kept = lines.indices.filter { stops?.sideboardLeftOut != true || !lines[it].sideboard }
         val brought = BroughtCards.of(kept.mapNotNull { rows[it] }, cards, tokens)
         val sections = lines.map { pool?.card(it.cardName)?.section }
@@ -115,10 +117,13 @@ class WorkingDeckCheck(
                 format?.let {
                     // A side deck's cards (Attractions, Contraptions) are not of the deck's size.
                     val own = lines.indices.filter { i -> sections[i] == null }
-                    FormatCheck.of(
-                        it,
-                        own.map { i -> lines[i].run { FormatLine(cardName, quantity, sideboard, rows[i]) } },
-                    )
+                    val seen =
+                        FormatCheck.of(
+                            it,
+                            own.map { i -> lines[i].run { FormatLine(cardName, quantity, sideboard, rows[i]) } },
+                        )
+                    // Commander's rules stop the deck: they are among the reasons already.
+                    if (Formats.isCommander(it)) seen.copy(problems = emptyList(), notes = emptyList()) else seen
                 },
         )
     }
@@ -131,7 +136,48 @@ class WorkingDeckCheck(
     }
 
     /** The deck's stops from the engine's deck rules; null when they could not be read just now. */
-    fun stops(lines: List<WorkingLine>): DeckStops? = rules()?.let { stops(lines, DeckPool.of(it)) }
+    fun stops(
+        lines: List<WorkingLine>,
+        format: String?,
+    ): DeckStops? = rules()?.let { stops(lines, DeckPool.of(it), format) }
+
+    /** The reasons that stop the deck, in the import's words and order. */
+    private fun stops(
+        lines: List<WorkingLine>,
+        pool: DeckPool,
+        format: String?,
+    ): DeckStops {
+        val sent = WorkingDeckPut.parsed(lines)
+        val commander = Formats.isCommander(format) || sent.commanders.isNotEmpty()
+        val leftOut = sideboardUnused(sent, pool)
+        val deck = if (leftOut) sent.copy(sideboard = emptyList()) else sent
+        val sections = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.section?.let { e.name to it } }.toMap()
+        val names = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.let { e.name to it.name } }.toMap()
+        val violations =
+            legality.violations(deck, sections, names, commander).map { v ->
+                val about =
+                    if (v.line > 0) {
+                        val card = { name: String -> (names[name] ?: name).lowercase(Locale.ROOT) }
+                        val same = card(lines[v.line - 1].cardName)
+                        deck.allEntries.filter { card(it.name) == same }.map { it.lineNumber - 1 }
+                    } else {
+                        emptyList()
+                    }
+                CheckReason(v.detail, true, about, v.limit)
+            }
+        val refused =
+            deck.allEntries.mapNotNull { e ->
+                val card = pool.card(e.name)
+                val words =
+                    when {
+                        card == null -> CardResolution.wordsFor(CardResolution.Status.NOT_FOUND)
+                        !pool.hasPrinting(card, e.setCode, e.collectorNumber) -> PRINTING_MATTERS
+                        else -> return@mapNotNull null
+                    }
+                CheckReason("Line ${e.lineNumber}, ${e.name}: $words", true, listOf(e.lineNumber - 1))
+            }
+        return DeckStops(violations + refused, leftOut, violations.isNotEmpty())
+    }
 
     /**
      * What the deck's cards bring, for Put in Deck Depot: [lines] as kept (a
@@ -154,42 +200,6 @@ class WorkingDeckCheck(
             deck: ParsedDeck,
             pool: DeckPool,
         ) = sideboardUnused(deck) { pool.card(it.name)?.sideboard }
-
-        /** The reasons that stop the deck, in the import's words and order. */
-        fun stops(
-            lines: List<WorkingLine>,
-            pool: DeckPool,
-        ): DeckStops {
-            val sent = WorkingDeckPut.parsed(lines)
-            val leftOut = sideboardUnused(sent, pool)
-            val deck = if (leftOut) sent.copy(sideboard = emptyList()) else sent
-            val sections = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.section?.let { e.name to it } }.toMap()
-            val names = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.let { e.name to it.name } }.toMap()
-            val violations =
-                OpenFormat.validate(deck, sections, names).map { v ->
-                    val about =
-                        if (v.code == "TOO_MANY_COPIES" && v.line > 0) {
-                            val card = { name: String -> (names[name] ?: name).lowercase(Locale.ROOT) }
-                            val same = card(lines[v.line - 1].cardName)
-                            deck.allEntries.filter { card(it.name) == same }.map { it.lineNumber - 1 }
-                        } else {
-                            emptyList()
-                        }
-                    CheckReason(v.detail, true, about, v.limit)
-                }
-            val refused =
-                deck.allEntries.mapNotNull { e ->
-                    val card = pool.card(e.name)
-                    val words =
-                        when {
-                            card == null -> CardResolution.wordsFor(CardResolution.Status.NOT_FOUND)
-                            !pool.hasPrinting(card, e.setCode, e.collectorNumber) -> PRINTING_MATTERS
-                            else -> return@mapNotNull null
-                        }
-                    CheckReason("Line ${e.lineNumber}, ${e.name}: $words", true, listOf(e.lineNumber - 1))
-                }
-            return DeckStops(violations + refused, leftOut, violations.isNotEmpty())
-        }
 
         /** The words for a card whose printing changes what it does, in a printing the engine lacks. */
         const val PRINTING_MATTERS = "This card works differently in each printing, and Arena doesn't have this one."

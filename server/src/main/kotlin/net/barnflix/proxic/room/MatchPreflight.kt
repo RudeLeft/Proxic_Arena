@@ -4,9 +4,9 @@ import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.DeckLegality
 import net.barnflix.proxic.deck.check.DeckViolation
 import net.barnflix.proxic.deck.check.ForgeDeckBuild
-import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.deck.linesAsPlayed
 import org.slf4j.LoggerFactory
 import java.util.UUID
@@ -40,7 +40,7 @@ import javax.sql.DataSource
 enum class DeckVerdict {
     VALID,
 
-    /** Proxic's Open Format bounds. The detail says which one. */
+    /** The rules of the deck's format, Open Format or Commander. The detail says which one. */
     INVALID_FOR_PRESET,
 
     /** The deck could not be checked right now (no answer, even asked again). */
@@ -89,6 +89,7 @@ class MatchPreflight(
     private val resolver: CardResolver,
 ) : DeckPreflight {
     private val log = LoggerFactory.getLogger(MatchPreflight::class.java)
+    private val legality = DeckLegality(dataSource)
 
     /**
      * Check one player's deck, from stored state only.
@@ -106,7 +107,7 @@ class MatchPreflight(
         // does not need a JVM to be told so.
         // The stored lines split into the deck and its sideboard.
         val deck = ParsedDeck.of(entries)
-        OpenFormat.certainViolations(deck).takeIf { it.isNotEmpty() }?.let { certain ->
+        legality.certain(deck).takeIf { it.isNotEmpty() }?.let { certain ->
             return DeckCheck(DeckVerdict.INVALID_FOR_PRESET, sentences(certain))
         }
 
@@ -116,7 +117,7 @@ class MatchPreflight(
         // and traces are not forwarded.
         val built = buildWithOneRetry(deckId, entries) ?: return notChecked()
 
-        val violations = OpenFormat.validate(deck, built.sections, built.names)
+        val violations = legality.violations(deck, built.sections, built.names)
         if (violations.isNotEmpty()) {
             return DeckCheck(
                 DeckVerdict.INVALID_FOR_PRESET,

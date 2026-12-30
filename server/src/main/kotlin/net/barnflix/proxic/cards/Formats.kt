@@ -39,6 +39,11 @@ object Formats {
 
     private val KEY = Regex("[a-z0-9_]{1,40}")
 
+    const val COMMANDER = "commander"
+
+    /** A deck built for Commander is held to Commander's rules in Arena too (CommanderFormat). */
+    fun isCommander(format: String?) = format == COMMANDER
+
     fun isKey(value: String) = KEY.matches(value)
 
     /** A format Arena has never heard of is named from its key, never hidden. */

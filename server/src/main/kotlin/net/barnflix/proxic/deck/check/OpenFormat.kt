@@ -49,6 +49,25 @@ data class DeckViolation(
     val limit: Int? = null,
 )
 
+/**
+ * A deck's lines by the card each is, as the engine reads them: a card may be
+ * written by either face or "Name // anything", and one card is one card.
+ */
+internal class DeckNaming(
+    sections: Map<String, String>,
+    names: Map<String, String>,
+) {
+    private val cardNames = names.mapKeys { it.key.lowercase() }
+
+    // Keyed by the line's name or the card's own: both are looked for.
+    private val sections = sections.mapKeys { it.key.lowercase() }
+
+    fun cardOf(entry: DeckEntry) = (cardNames[entry.name.lowercase()] ?: entry.name).lowercase()
+
+    /** CONTRAPTIONS or ATTRACTIONS; null for a card of the deck itself. */
+    fun sectionOf(entry: DeckEntry) = sections[entry.name.lowercase()] ?: sections[cardOf(entry)]
+}
+
 object OpenFormat {
     const val MIN_CARDS = 60
     const val MAX_CARDS = 100
@@ -129,41 +148,9 @@ object OpenFormat {
          */
         names: Map<String, String> = emptyMap(),
     ): List<DeckViolation> {
-        val violations = mutableListOf<DeckViolation>()
-        val cardNames = names.mapKeys { it.key.lowercase() }
-        val cardOf = { entry: DeckEntry -> (cardNames[entry.name.lowercase()] ?: entry.name).lowercase() }
-        // Keyed by the line's name or the card's own: both are looked for.
-        val sideOf = sections.mapKeys { it.key.lowercase() }
-        val sectionOf = { entry: DeckEntry -> sideOf[entry.name.lowercase()] ?: sideOf[cardOf(entry)] }
-        val (sideEntries, mainEntries) = deck.entries.partition { sectionOf(it) != null }
-
-        SIDE_DECKS.forEach { (section, least) ->
-            val cards = sideEntries.filter { sectionOf(it) == section }
-            if (cards.isEmpty()) return@forEach
-            val word = if (section == "CONTRAPTIONS") "Contraption" else "Attraction"
-            val a = if (section == "CONTRAPTIONS") "A" else "An"
-            val total = cards.sumOf { it.quantity }
-            if (total < least) {
-                violations +=
-                    DeckViolation(
-                        "${section}_DECK_TOO_SMALL",
-                        "$a $word deck needs at least ${PlayerWords.number(least)} ${word}s, or none. " +
-                            "This deck has ${PlayerWords.number(total)}.",
-                    )
-            }
-            cards.groupBy(cardOf).forEach { (_, same) ->
-                val copies = same.sumOf { it.quantity }
-                if (copies > SIDE_DECK_MAX_COPIES) {
-                    violations +=
-                        DeckViolation(
-                            "TOO_MANY_COPIES",
-                            "$a $word deck can have only one copy of each card. This deck has " +
-                                "${PlayerWords.count(copies, "copy", "copies")} of \"${same.first().name}\".",
-                            same.first().lineNumber,
-                        )
-                }
-            }
-        }
+        val lines = DeckNaming(sections, names)
+        val (sideEntries, mainEntries) = deck.entries.partition { lines.sectionOf(it) != null }
+        val violations = sideDecks(sideEntries, lines).toMutableList()
 
         val total = mainEntries.sumOf { it.quantity }
         if (total < MIN_CARDS) {
@@ -194,7 +181,43 @@ object OpenFormat {
                 )
         }
 
-        violations += copyViolations(mainEntries + deck.sideboard, cardOf)
+        violations += copyViolations(mainEntries + deck.sideboard, lines::cardOf)
+        return violations
+    }
+
+    /** What is wrong with the Contraption and Attraction decks, in any format: [entries] are their cards. */
+    internal fun sideDecks(
+        entries: List<DeckEntry>,
+        lines: DeckNaming,
+    ): List<DeckViolation> {
+        val violations = mutableListOf<DeckViolation>()
+        SIDE_DECKS.forEach { (section, least) ->
+            val cards = entries.filter { lines.sectionOf(it) == section }
+            if (cards.isEmpty()) return@forEach
+            val word = if (section == "CONTRAPTIONS") "Contraption" else "Attraction"
+            val a = if (section == "CONTRAPTIONS") "A" else "An"
+            val total = cards.sumOf { it.quantity }
+            if (total < least) {
+                violations +=
+                    DeckViolation(
+                        "${section}_DECK_TOO_SMALL",
+                        "$a $word deck needs at least ${PlayerWords.number(least)} ${word}s, or none. " +
+                            "This deck has ${PlayerWords.number(total)}.",
+                    )
+            }
+            cards.groupBy(lines::cardOf).forEach { (_, same) ->
+                val copies = same.sumOf { it.quantity }
+                if (copies > SIDE_DECK_MAX_COPIES) {
+                    violations +=
+                        DeckViolation(
+                            "TOO_MANY_COPIES",
+                            "$a $word deck can have only one copy of each card. This deck has " +
+                                "${PlayerWords.count(copies, "copy", "copies")} of \"${same.first().name}\".",
+                            same.first().lineNumber,
+                        )
+                }
+            }
+        }
         return violations
     }
 

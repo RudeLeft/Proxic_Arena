@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.base.PlayerTurns
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.start.callerId
 import net.barnflix.proxic.web.respondError
@@ -19,8 +20,9 @@ import java.util.UUID
 import javax.sql.DataSource
 
 // The owner's choice: the format a working deck is built for
-// (V058__working_deck_format.sql), to play elsewhere: it never reaches Deck
-// Depot or a room (FMT-001). And the .json download's card facts.
+// (V058__working_deck_format.sql). Commander is played in Arena, and holds the
+// deck to its rules; any other is for playing elsewhere and stops nothing
+// (FMT-001). And the .json download's card facts.
 
 class DeckFormats(
     private val dataSource: DataSource,
@@ -31,17 +33,30 @@ class DeckFormats(
         id: UUID,
         format: String?,
     ): Boolean =
-        dataSource.connection.use { c ->
-            c
-                .prepareStatement(
-                    "UPDATE working_deck SET format = ? WHERE working_deck_id = ? AND owner_user_id = ?",
-                ).use { s ->
-                    s.setString(1, format)
-                    s.setObject(2, id)
-                    s.setObject(3, owner)
-                    s.executeUpdate() == 1
+        dataSource.inTransaction { c ->
+            val saved =
+                c
+                    .prepareStatement(
+                        "UPDATE working_deck SET format = ? WHERE working_deck_id = ? AND owner_user_id = ?",
+                    ).use { s ->
+                        s.setString(1, format)
+                        s.setObject(2, id)
+                        s.setObject(3, owner)
+                        s.executeUpdate() == 1
+                    }
+            // Out of Commander, a commander is a card of the deck like any other.
+            if (saved && !Formats.isCommander(format)) {
+                c.prepareStatement(NO_COMMANDER).use { s ->
+                    s.setObject(1, id)
+                    s.executeUpdate()
                 }
+            }
+            saved
         }
+
+    private companion object {
+        const val NO_COMMANDER = "UPDATE working_deck_line SET commander = FALSE WHERE working_deck_id = ?"
+    }
 }
 
 @Serializable

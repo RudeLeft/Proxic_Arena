@@ -36,9 +36,6 @@ private val STATUS_SUFFIX = Regex("""\s*\([A-Z_]+\)$""")
 /** The most of a card's type line or rules text kept (the longest printed text is ~1,000). */
 internal const val WORDS_MAX = 4000
 
-/** A deck line's section word for the worker: a sideboard card. */
-internal const val SIDEBOARD_SECTION = "SIDEBOARD"
-
 class CardResolver(
     private val config: ServerConfig,
     /**
@@ -132,8 +129,8 @@ class CardResolver(
                                     entry.setCode?.let { put("set", it) }
                                     entry.collectorNumber?.let { put("number", it) }
                                     put("quantity", entry.quantity)
-                                    // A sideboard card goes to Forge's sideboard.
-                                    if (entry.sideboard) put("section", SIDEBOARD_SECTION)
+                                    // A sideboard card goes to Forge's sideboard, a commander to its commanders.
+                                    if (entry.section != DeckEntry.MAIN) put("section", entry.section)
                                 },
                             )
                         }

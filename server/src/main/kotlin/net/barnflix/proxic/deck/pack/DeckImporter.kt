@@ -8,7 +8,7 @@ import net.barnflix.proxic.deck.DeckParseResult
 import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.check.CardResolution
 import net.barnflix.proxic.deck.check.CardResolver
-import net.barnflix.proxic.deck.check.OpenFormat
+import net.barnflix.proxic.deck.check.DeckLegality
 import net.barnflix.proxic.deck.check.SideboardUse
 import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.deck.pictures.StoredArt
@@ -97,6 +97,7 @@ class DeckImporter(
 
     private val dataRoot = File(config.dataRoot)
     internal val artStore = ArtStore(dataRoot)
+    private val legality = DeckLegality(dataSource)
 
     /**
      * @param ownerUserId the authenticated caller, resolved from their
@@ -196,12 +197,13 @@ class DeckImporter(
                 is DeckParseResult.Ok -> parsed.deck
             }
 
-        // Open Format legality, the part that needs no
+        // The deck's legality, the part that needs no
         // Forge: resolving 100 cards costs a worker; refusing a 40-card
         // deck costs nothing.
-        val certain = OpenFormat.certainViolations(sent)
+        val commander = sent.commanders.isNotEmpty()
+        val certain = legality.certain(sent, commander)
         if (certain.isNotEmpty()) {
-            return notLegal(certain.map { it.detail })
+            return notLegal(certain.map { it.detail }, commander)
         }
 
         // One of your names already? Asked here,
@@ -224,9 +226,9 @@ class DeckImporter(
         // checked: no lines, no pictures, and the sender is told.
         val sideboard = SideboardUse.of(sent, resolutions)
         val deck = sideboard.deck
-        val violations = legalityByForge(deck, resolutions.values)
+        val violations = legalityByForge(legality, deck, resolutions.values, commander)
         if (violations.isNotEmpty()) {
-            return notLegal(violations.map { it.detail })
+            return notLegal(violations.map { it.detail }, commander)
         }
         cardsRefused(deck, resolutions)?.let { return it }
 

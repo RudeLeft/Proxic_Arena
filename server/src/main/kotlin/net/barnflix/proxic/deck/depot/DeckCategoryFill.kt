@@ -116,7 +116,8 @@ class DeckCategoryFill(
                                             collectorNumber = rows.getString(5),
                                             sourceText = rows.getString(6),
                                             lineNumber = rows.getInt(1),
-                                            sideboard = rows.getString(7) == "SIDEBOARD",
+                                            sideboard = rows.getString(7) == DeckEntry.SIDEBOARD,
+                                            commander = rows.getString(7) == DeckEntry.COMMANDER,
                                         ),
                                     )
                                 }

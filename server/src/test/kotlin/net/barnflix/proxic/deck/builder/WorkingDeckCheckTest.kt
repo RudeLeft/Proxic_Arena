@@ -165,8 +165,12 @@ class WorkingDeckCheckTest {
         sideboard: Boolean = false,
     ) = cards[i].let { (name, set, number) -> WorkingLine(quantity, name, set.uppercase(), number, sideboard) }
 
-    private fun working(lines: List<WorkingLine>): UUID {
+    private fun working(
+        lines: List<WorkingLine>,
+        format: String? = null,
+    ): UUID {
         val id = decks.create(rude)
+        DeckFormats(dataSource).save(rude, id, format)
         assertIs<SaveResult.Saved>(decks.save(rude, id, 1, lines))
         return id
     }
@@ -175,8 +179,9 @@ class WorkingDeckCheckTest {
     private fun putProblems(
         lines: List<WorkingLine>,
         put: WorkingDeckPut,
+        format: String? = null,
     ): List<String> =
-        when (val result = runBlocking { put.put(rude, working(lines), update = false, name = null) }) {
+        when (val result = runBlocking { put.put(rude, working(lines, format), update = false, name = null) }) {
             is PutResult.Refused -> result.problems
             is PutResult.Put -> emptyList()
             else -> error("unexpected $result")
@@ -433,35 +438,73 @@ class WorkingDeckCheckTest {
         return seen.format!!
     }
 
+    /** A deck built for Commander is held to its rules in Arena: each reason stops it, and marks its card's lines. */
     @Test
-    fun `the format check says what to fix, by Scryfall's own lists`() {
-        val commander =
-            formatOf(
-                "commander",
-                named(2, "Sol Ring"),
-                named(1, "Mox Jet"),
-                named(1, "Rhystic Study"),
-                named(97, "Mountain"),
-            )
-        assertEquals("Commander", commander.name)
+    fun `Commander's rules stop a deck built for it, here and in Put in Deck Depot`() {
+        val krenko = named(1, "Krenko, Mob Boss").copy(commander = true)
+
+        fun check(lines: List<WorkingLine>) = WorkingDeckCheck(dataSource) { rules(lines.map { it.cardName }) }
+
+        fun reasons(vararg lines: WorkingLine) =
+            check(lines.toList()).check(lines.toList(), "commander").reasons.map { it.text }
+        val wrong =
+            listOf(krenko, named(2, "Sol Ring"), named(1, "Mox Jet"), named(1, "Rhystic Study"), named(96, "Mountain"))
+        val seen = check(wrong).check(wrong, "commander")
         assertEquals(
             listOf(
-                "The deck has 101 cards. Commander needs exactly 100, your commander included.",
+                "A Commander deck has exactly 100 cards, its commander included. This one has 101.",
                 "Sol Ring: 2 copies. Commander allows 1.",
                 "Mox Jet is banned in Commander.",
+                "Mox Jet has black in it, which is not one of your commander's colors.",
+                "Rhystic Study has blue in it, which is not one of your commander's colors.",
             ),
-            commander.problems,
+            seen.reasons.filter { it.stops }.map { it.text },
         )
-        assertEquals(listOf("Rhystic Study"), commander.gameChangers)
-        assertEquals(emptyList(), commander.notes)
+        assertEquals(listOf(emptyList(), listOf(1), listOf(2), listOf(2), listOf(3)), seen.reasons.map { it.lines })
+        assertEquals(FormatCheckView("Commander", emptyList(), emptyList(), listOf("Rhystic Study")), seen.format)
+        val put = WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check(wrong))
+        assertEquals(seen.reasons.map { it.text }, putProblems(wrong, put, "commander"))
 
-        // A right deck: any number of basic lands and of a card that says so, nine of one that says nine.
-        val right =
-            formatOf("commander", named(9, "Nazgûl"), named(40, "Shadowborn Apostle"), named(51, "Swamp"))
-        assertEquals(emptyList(), right.problems)
+        assertEquals(emptyList(), reasons(krenko, named(1, "Sol Ring"), named(98, "Mountain")))
+        val none = listOf("Choose a commander for this deck.")
+        assertEquals(none, reasons(krenko.copy(commander = false), named(99, "Mountain")))
+        // Any number of a card that says so, nine of one that says nine.
+        assertEquals(none, reasons(named(40, "Shadowborn Apostle"), named(9, "Nazgûl"), named(51, "Swamp")))
+    }
+
+    @Test
+    fun `a commander is kept with its deck, and is a card like any other out of Commander`() {
+        val lines =
+            listOf(named(1, "Krenko, Mob Boss").copy(commander = true), named(1, "Sol Ring"), named(98, "Mountain"))
+        lines.forEach { copied(it.setCode!!.lowercase(), it.collectorNumber!!) }
+        val check = WorkingDeckCheck(dataSource) { rules(lines.map { it.cardName }) }
+        val id = working(lines, "commander")
+        assertEquals(lines, decks.get(rude, id)!!.lines)
+        val put = WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check)
+        val made = assertIs<PutResult.Put>(runBlocking { put.put(rude, id, update = false, name = null) })
         assertEquals(
-            listOf("Nazgûl: 10 copies. Commander allows 9."),
-            formatOf("commander", named(10, "Nazgûl"), named(90, "Swamp")).problems,
+            listOf("Krenko, Mob Boss" to "COMMANDER", "Sol Ring" to "MAIN", "Mountain" to "MAIN"),
+            query(
+                "SELECT card_name, section FROM deck_entry ORDER BY line_number",
+            ) { it.getString(1) to it.getString(2) },
+        )
+        assertEquals(0, decks.getWithChanged(rude, id)!!.second)
+
+        // A copy of it is a Commander deck too.
+        val copy = decks.get(rude, decks.editCopy(rude, made.deckId)!!)!!
+        assertEquals("commander" to lines, copy.format to copy.lines)
+        assertTrue(DeckFormats(dataSource).save(rude, copy.id, "modern"))
+        assertEquals(lines.map { it.copy(commander = false) }, decks.get(rude, copy.id)!!.lines)
+    }
+
+    @Test
+    fun `the check of any other format says what to fix, by Scryfall's own lists`() {
+        val duel =
+            formatOf("duel", named(2, "Sol Ring"), named(1, "Rhystic Study"), named(98, "Mountain"))
+        assertEquals("Duel Commander", duel.name)
+        assertTrue(
+            "The deck has 101 cards. Duel Commander needs exactly 100, your commander included." in duel.problems,
+            "${duel.problems}",
         )
 
         // Restricted, four copies of others, and the sideboard counted with the deck.

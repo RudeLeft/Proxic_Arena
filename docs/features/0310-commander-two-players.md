@@ -25,7 +25,8 @@ the other formats (not asked for); Brackets and Game Changers as a rule (they ar
   tax, the damage, the moves and the loss are Forge's. No Forge source or patch changes.
 - **Arena checks the deck (FMT-002):** exactly 100 cards with the commander; one copy but for basic lands and cards that say
   otherwise; every card inside the commander's colors; every card legal in Commander in Arena's card list; a card that may
-  lead; 2 that may lead together; no sideboard. A card whose legality is not known is refused, never let through.
+  lead; 2 that may lead together; no sideboard, except for 1 companion (CR 702.139: outside the 100, inside the colors). A
+  card whose legality is not known is refused, never let through.
 - **Checked where decks are checked today,** on the server: Put in Deck Depot, import and match setup. The page is told; it
   never decides (hidden information and server authority rules stand).
 - **Hidden information:** a commander, its casts and its damage are open to everyone. Nothing else about the command zone or a

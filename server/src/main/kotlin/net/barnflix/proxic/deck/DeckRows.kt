@@ -96,8 +96,8 @@ internal fun saveDeckLines(
                 statement.setString(11, pictureFor(art, entry)?.sha256)
                 statement.setString(12, resolution?.category)
                 statement.setString(13, resolution?.backFace)
-                // The deck's own line, or its sideboard's.
-                statement.setString(14, if (entry.sideboard) "SIDEBOARD" else "MAIN")
+                // The deck's own line, its sideboard's or its commander's.
+                statement.setString(14, entry.section)
                 // Forge's words for the card, for the Deck Depot's
                 // words when its picture fails to load.
                 statement.setString(15, resolution?.typeLine)
@@ -243,7 +243,8 @@ internal fun linesAsPlayed(
                                 collectorNumber = rows.getString(4),
                                 sourceText = rows.getString(5),
                                 lineNumber = rows.getInt(6),
-                                sideboard = rows.getString(7) == "SIDEBOARD",
+                                sideboard = rows.getString(7) == DeckEntry.SIDEBOARD,
+                                commander = rows.getString(7) == DeckEntry.COMMANDER,
                             ),
                         )
                     }

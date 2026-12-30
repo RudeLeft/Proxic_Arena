@@ -1,7 +1,9 @@
 package net.barnflix.proxic.deck.builder
 
 import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.DeckNames
 import java.sql.Connection
 import java.util.Locale
@@ -166,14 +168,16 @@ class WorkingDecks(
             DeckNames.lockOwner(c, owner)
             val depot = depotDeck(c, deckId)?.takeIf { it.owner == owner } ?: return@inTransaction null
             workingOf(c, deckId)?.let { return@inTransaction it }
+            val lines = depotLines(c, deckId)
             val head =
                 WorkingHead(
                     depot.name,
                     depot.icon,
                     deckId to depot.version,
+                    formatOf(lines),
                     tokens = TokenPictures.ofDepot(c, deckId),
                 )
-            insert(c, owner, head, depotLines(c, deckId))
+            insert(c, owner, head, lines)
         }
 
     /**
@@ -192,9 +196,13 @@ class WorkingDecks(
             if (!DeckAuthorization(dataSource).canUseDeck(c, owner, deckId)) return@inTransaction null
             val depot = depotDeck(c, deckId) ?: return@inTransaction null
             val name = DeckNames.nextFree(c, owner, depot.name)
-            val head = WorkingHead(name, depot.icon, tokens = TokenPictures.ofDepot(c, deckId))
-            insert(c, owner, head, depotLines(c, deckId))
+            val lines = depotLines(c, deckId)
+            val tokens = TokenPictures.ofDepot(c, deckId)
+            insert(c, owner, WorkingHead(name, depot.icon, format = formatOf(lines), tokens = tokens), lines)
         }
+
+    /** A Depot deck with a commander is edited as the Commander deck it is. */
+    private fun formatOf(lines: List<WorkingLine>) = Formats.COMMANDER.takeIf { lines.any { it.commander } }
 
     private class Depot(
         val owner: UUID,
@@ -312,7 +320,7 @@ class WorkingDecks(
                 c
                     .prepareStatement(
                         """
-                        SELECT quantity, card_name, set_code, collector_number, sideboard
+                        SELECT quantity, card_name, set_code, collector_number, sideboard, commander
                           FROM working_deck_line WHERE working_deck_id = ? ORDER BY position
                         """.trimIndent(),
                     ).use { s ->
@@ -327,6 +335,7 @@ class WorkingDecks(
                                             r.getString(3),
                                             r.getString(4),
                                             r.getBoolean(5),
+                                            r.getBoolean(6),
                                         ),
                                     )
                                 }
@@ -358,7 +367,8 @@ class WorkingDecks(
                                         r.getString(2),
                                         r.getString(3),
                                         r.getString(4),
-                                        r.getString(5) == "SIDEBOARD",
+                                        r.getString(5) == DeckEntry.SIDEBOARD,
+                                        r.getString(5) == DeckEntry.COMMANDER,
                                     ),
                                 )
                             }
@@ -379,8 +389,8 @@ class WorkingDecks(
                 .prepareStatement(
                     """
                     INSERT INTO working_deck_line
-                      (working_deck_id, position, quantity, card_name, set_code, collector_number, sideboard)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                      (working_deck_id, position, quantity, card_name, set_code, collector_number, sideboard, commander)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """.trimIndent(),
                 ).use { s ->
                     lines.forEachIndexed { i, line ->
@@ -391,6 +401,7 @@ class WorkingDecks(
                         s.setString(5, line.setCode)
                         s.setString(6, line.collectorNumber)
                         s.setBoolean(7, line.sideboard)
+                        s.setBoolean(8, line.commander)
                         s.addBatch()
                     }
                     s.executeBatch()
@@ -400,7 +411,7 @@ class WorkingDecks(
         /**
          * The owner's choice: how many cards differ between a Depot deck's
          * lines and a working deck's: per card (name, set and number; main
-         * deck and sideboard apart), the copies taken out and the copies put
+         * deck, sideboard and commander apart), the copies taken out and the copies put
          * in, and the larger of the two, so each card swapped, added or taken
          * out counts once.
          */
@@ -427,6 +438,7 @@ class WorkingDecks(
                         it.setCode.orEmpty(),
                         it.collectorNumber.orEmpty(),
                         it.sideboard.toString(),
+                        it.commander.toString(),
                     ).joinToString("|")
                         .lowercase(Locale.ROOT)
                 }.mapValues { (_, same) -> same.sumOf { it.quantity } }

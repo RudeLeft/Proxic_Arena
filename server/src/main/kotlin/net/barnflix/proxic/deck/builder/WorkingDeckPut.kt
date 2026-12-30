@@ -2,6 +2,7 @@ package net.barnflix.proxic.deck.builder
 
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckEntry
@@ -9,7 +10,7 @@ import net.barnflix.proxic.deck.DeckIcons
 import net.barnflix.proxic.deck.DeckNames
 import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.check.CardResolver
-import net.barnflix.proxic.deck.check.OpenFormat
+import net.barnflix.proxic.deck.check.DeckLegality
 import net.barnflix.proxic.deck.check.SideboardUse
 import net.barnflix.proxic.deck.check.resolutionKey
 import net.barnflix.proxic.deck.frontFaceOf
@@ -82,6 +83,7 @@ class WorkingDeckPut(
 ) {
     private val log = LoggerFactory.getLogger(WorkingDeckPut::class.java)
     private val cards = BuilderCards(dataSource)
+    private val legality = DeckLegality(dataSource)
     private val checking = ConcurrentHashMap.newKeySet<UUID>()
 
     /**
@@ -135,24 +137,25 @@ class WorkingDeckPut(
         val displayName = name ?: working.displayName
         val sent = parsed(working.lines)
 
+        val commander = Formats.isCommander(working.format) || sent.commanders.isNotEmpty()
         val waiting = waits(working.lines)
         if (waiting.isNotEmpty()) {
             return PutResult.Refused("PICTURE_WAITING", "", waiting.map { "Waits for the picture of $it" })
         }
-        val stops = deckCheck?.stops(working.lines)
+        val stops = deckCheck?.stops(working.lines, working.format)
         if (stops != null) {
-            if (stops.reasons.isNotEmpty()) return refused(refusedBy(stops))
+            if (stops.reasons.isNotEmpty()) return refused(refusedBy(stops, commander))
         } else {
-            val certain = OpenFormat.certainViolations(sent)
-            if (certain.isNotEmpty()) return refused(notLegal(certain.map { it.detail }))
+            val certain = legality.certain(sent, commander)
+            if (certain.isNotEmpty()) return refused(notLegal(certain.map { it.detail }, commander))
         }
         nameTaken(owner, displayName, target, workingId)?.let { return it }
 
         val resolutions = resolver.resolve(sent.allEntries).associateBy { it.key }
         val sideboard = SideboardUse.of(sent, resolutions)
         val deck = sideboard.deck
-        val violations = legalityByForge(deck, resolutions.values)
-        if (violations.isNotEmpty()) return refused(notLegal(violations.map { it.detail }))
+        val violations = legalityByForge(legality, deck, resolutions.values, commander)
+        if (violations.isNotEmpty()) return refused(notLegal(violations.map { it.detail }, commander))
         cardsRefused(deck, resolutions)?.let { return refused(it) }
 
         val art = mutableMapOf<String, StoredArt>()
@@ -253,7 +256,7 @@ class WorkingDeckPut(
             }
             val kept =
                 prepared.deck.allEntries.map {
-                    WorkingLine(it.quantity, it.name, it.setCode, it.collectorNumber, it.sideboard)
+                    WorkingLine(it.quantity, it.name, it.setCode, it.collectorNumber, it.sideboard, it.commander)
                 }
             val cardChange = WorkingDecks.changed(WorkingDecks.depotLines(c, deckId), kept) > 0
             for (table in listOf("deck_entry", "deck_face_art", "deck_crop_art")) {
@@ -364,6 +367,7 @@ class WorkingDeckPut(
                         sourceText = listOfNotNull(line.quantity.toString(), line.cardName, printing).joinToString(" "),
                         lineNumber = i + 1,
                         sideboard = line.sideboard,
+                        commander = line.commander,
                     )
                 },
             )
@@ -371,9 +375,12 @@ class WorkingDeckPut(
 }
 
 /** The column's stops, as the import words a refusal of each kind. */
-private fun refusedBy(stops: DeckStops): ImportResult.Rejected {
+private fun refusedBy(
+    stops: DeckStops,
+    commander: Boolean,
+): ImportResult.Rejected {
     val reasons = stops.reasons.map { it.text }
-    return if (stops.notLegal) notLegal(reasons) else notSupported(reasons)
+    return if (stops.notLegal) notLegal(reasons, commander) else notSupported(reasons)
 }
 
 /** The working deck's name as it is now; null when it was deleted since it was read. */

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
@@ -226,8 +227,8 @@ private fun cardsOf(seat: WorkerSeat): JsonArray =
                     card.setCode?.let { put("set", it) }
                     card.collectorNumber?.let { put("number", it) }
                     put("quantity", card.quantity)
-                    // A sideboard card is dealt to the player's sideboard.
-                    if (card.sideboard) put("section", "SIDEBOARD")
+                    // A sideboard card is dealt to the player's sideboard, a commander to the command zone.
+                    if (card.section != DeckEntry.MAIN) put("section", card.section)
                 },
             )
         }

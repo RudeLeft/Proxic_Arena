@@ -4,8 +4,8 @@ import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.builder.WorkingDeckCheck
 import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.DeckLegality
 import net.barnflix.proxic.deck.check.DeckViolation
-import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.deck.check.resolutionKey
 
 // Why a deck is refused: the format's rules, and cards that cannot be played.
@@ -17,17 +17,25 @@ import net.barnflix.proxic.deck.check.resolutionKey
  * not checked -- never a deck with Contraptions as too large.
  */
 internal fun legalityByForge(
+    legality: DeckLegality,
     deck: ParsedDeck,
     resolutions: Collection<CardResolution>,
+    commander: Boolean,
 ): List<DeckViolation> {
     if (resolutions.any { it.status == CardResolution.Status.UNAVAILABLE }) return emptyList()
     val sections = resolutions.mapNotNull { r -> r.section?.let { r.name to it } }.toMap()
     val names = resolutions.mapNotNull { r -> r.cardName?.let { r.name to it } }.toMap()
-    return OpenFormat.validate(deck, sections, names)
+    return legality.violations(deck, sections, names, commander)
 }
 
-internal fun notLegal(reasons: List<String>) =
-    ImportResult.Rejected("DECK_NOT_LEGAL", "The deck is not legal in Open Format.", reasons)
+internal fun notLegal(
+    reasons: List<String>,
+    commander: Boolean,
+) = ImportResult.Rejected(
+    "DECK_NOT_LEGAL",
+    "The deck is not legal in ${DeckLegality.formatOf(commander)}.",
+    reasons,
+)
 
 internal fun notSupported(reasons: List<String>) =
     ImportResult.Rejected("CARDS_NOT_RESOLVED", "Some cards in this deck are not supported yet.", reasons)

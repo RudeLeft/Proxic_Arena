@@ -1,6 +1,7 @@
 package net.barnflix.proxic.deck.depot
 
 import net.barnflix.proxic.deck.DeckAccess
+import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
 import java.util.UUID
@@ -96,7 +97,8 @@ internal fun deckDetail(
                                         category = rows.getString(8),
                                         backFaceName = backArt?.let { rows.getString(9) },
                                         backArtUrl = backArt?.let { "/api/pictures/$it" },
-                                        sideboard = rows.getString(11) == "SIDEBOARD",
+                                        sideboard = rows.getString(11) == DeckEntry.SIDEBOARD,
+                                        commander = rows.getString(11) == DeckEntry.COMMANDER,
                                         typeLine = rows.getString(12),
                                         rulesText = rows.getString(13),
                                         notPlayable = rows.getBoolean(14),

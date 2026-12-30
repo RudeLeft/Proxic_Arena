@@ -316,7 +316,8 @@ Binding on all work.
   Showing and searching
   Scryfall's words (Oracle text, type lines, keywords, legalities) on the
   Deck Builder page is identity, not behaviour, and is allowed. Nothing a
-  game or a deck check decides reads them (CARD-001). _REVIEW._
+  game or a deck check decides reads them, but for Commander's deck check
+  (CARD-001). _REVIEW._
 - **ARCH-007 — MUST:** Keep every battlefield change faithful to the
   official Magic rules, and record any place where Forge, the worker or
   the page differs (owner's choice). The Comprehensive Rules are the
@@ -355,7 +356,10 @@ Binding on all work.
   `default_cards`, its catalogs, and the Comprehensive Rules supertypes)
   for **search and deck building only**. Nothing in a game, a deck check
   or a refusal reads it: the engine decides what is playable and what a
-  card does (ARCH-002, ARCH-006). A new card list replaces the old one in
+  card does (ARCH-002, ARCH-006). One exception (owner, Decision 193):
+  Commander's deck check reads from it which cards are legal in Commander,
+  their colors and which may lead (`deck/check/CommanderCards.kt`); the
+  engine still decides what Arena can play. A new card list replaces the old one in
   one step only after it is complete and checked; a failed or partial
   download leaves the old one in place, and a schema change upgrades the
   list in place, never by emptying it. **Gate:** (`cards/CardListUpdateTest`: a new date downloads and

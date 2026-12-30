@@ -121,6 +121,8 @@ data class DeckEntryView(
     val backArtUrl: String? = null,
     /** A line of the deck's sideboard (the owner's choice), not of the deck. */
     val sideboard: Boolean = false,
+    /** One of the deck's commanders. */
+    val commander: Boolean = false,
     /**
      * The printed card's type line and rules text, as Forge
      * answered them at import: the words the Deck Depot shows in a card's

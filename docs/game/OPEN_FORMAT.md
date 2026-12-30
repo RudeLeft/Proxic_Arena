@@ -22,6 +22,11 @@ There is no other preset, no command zone, no teams and no shared life.
 Commander for 2 players is being built (`docs/features/0310-commander-two-players.md`) and not offered yet; it changes nothing
 here. Two-Headed Giant is on the ROADMAP, not built and not offered. How far either may go is AGENTS FMT-005. Forge can't play Two-Headed Giant without a patch upstream.
 
+**Commander's deck rules** (CR 903.5; checked by `deck/check/CommanderFormat.kt` wherever Open Format's are): a deck with a
+commander, or a working deck built for Commander, has exactly 100 cards with its 1 or 2 commanders; 1 copy of a card, but
+for basic lands and cards that say otherwise; every card legal in Commander and inside the commanders' colors, by Arena's
+card list; and no sideboard, except for 1 companion. A card the list says nothing about is refused.
+
 ## 3. How this maps onto Forge
 
 A game runs as Forge's `GameType.Constructed`; nothing in Forge changes to play Open Format. Forge is started with its

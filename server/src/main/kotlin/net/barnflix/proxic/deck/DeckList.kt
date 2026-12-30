@@ -37,6 +37,10 @@ import net.barnflix.proxic.base.PlayerWords
 // 1 Lurrus of the Dream-Den [IKO:226]
 // ```
 //
+// A `// Commander` line starts the deck's commanders, 1 or 2 cards; a
+// `// Deck` line goes back to the deck's other cards. A deck with a commander
+// is a Commander deck, checked by CommanderFormat; with none, Open Format.
+//
 
 /** One parsed line. [sourceText] is kept verbatim. */
 data class DeckEntry(
@@ -48,7 +52,19 @@ data class DeckEntry(
     val lineNumber: Int,
     /** A card of the deck's sideboard (the owner's choice), not the deck itself. */
     val sideboard: Boolean = false,
+    /** One of the deck's commanders, a card of the deck itself. */
+    val commander: Boolean = false,
 ) {
+    /** The line's section, as stored and as the worker is told it. */
+    val section: String get() =
+        if (commander) {
+            COMMANDER
+        } else if (sideboard) {
+            SIDEBOARD
+        } else {
+            MAIN
+        }
+
     /**
      * The face the artwork is filed under.
      *
@@ -57,6 +73,12 @@ data class DeckEntry(
      * The face it turns over to has a picture of its own, by its own name.
      */
     val frontFaceName: String get() = frontFaceOf(name)
+
+    companion object {
+        const val MAIN = "MAIN"
+        const val SIDEBOARD = "SIDEBOARD"
+        const val COMMANDER = "COMMANDER"
+    }
 }
 
 /** A card's front face, or its whole name when it has one face. */
@@ -78,6 +100,9 @@ data class ParsedDeck(
      */
     val sideboard: List<DeckEntry> = emptyList(),
 ) {
+    /** The deck's commanders; a deck with one is a Commander deck. */
+    val commanders: List<DeckEntry> get() = entries.filter { it.commander }
+
     val totalCards: Int get() = entries.sumOf { it.quantity }
 
     /** How many cards the sideboard holds. */
@@ -121,6 +146,8 @@ object DeckListParser {
 
     private const val MAX_QUANTITY = 1000
 
+    private const val TOKENS = "TOKENS"
+
     /** The longest card name is 141; a line far past it was made to be slow to read. */
     private const val MAX_LINE = 400
 
@@ -129,6 +156,10 @@ object DeckListParser {
 
     /** The comment that starts the sideboard section. */
     const val SIDEBOARD_MARKER = "// Sideboard"
+
+    /** The comment that starts the commanders, and the one that goes back to the deck's other cards. */
+    const val COMMANDER_MARKER = "// Commander"
+    const val DECK_MARKER = "// Deck"
 
     /**
      * Parse decklist text. Never throws; a bad file is a result.
@@ -149,8 +180,7 @@ object DeckListParser {
         val entries = mutableListOf<DeckEntry>()
         val tokens = mutableListOf<DeckEntry>()
         val sideboard = mutableListOf<DeckEntry>()
-        var inTokens = false
-        var inSideboard = false
+        var section = DeckEntry.MAIN
 
         lines.forEachIndexed { index, raw ->
             val lineNumber = index + 1
@@ -163,14 +193,20 @@ object DeckListParser {
                 // Checked before the name, so a deck with no name line
                 // never takes "Tokens" as its name.
                 line.equals(TOKENS_MARKER, ignoreCase = true) -> {
-                    inTokens = true
-                    inSideboard = false
+                    section = TOKENS
                 }
 
                 // Likewise checked before the name.
                 line.equals(SIDEBOARD_MARKER, ignoreCase = true) -> {
-                    inSideboard = true
-                    inTokens = false
+                    section = DeckEntry.SIDEBOARD
+                }
+
+                line.equals(COMMANDER_MARKER, ignoreCase = true) -> {
+                    section = DeckEntry.COMMANDER
+                }
+
+                line.equals(DECK_MARKER, ignoreCase = true) && section == DeckEntry.COMMANDER -> {
+                    section = DeckEntry.MAIN
                 }
 
                 line.startsWith("//") -> {
@@ -218,9 +254,9 @@ object DeckListParser {
                         return DeckParseResult.Invalid("This line has no card name.", lineNumber)
                     }
                     val into =
-                        when {
-                            inTokens -> tokens
-                            inSideboard -> sideboard
+                        when (section) {
+                            TOKENS -> tokens
+                            DeckEntry.SIDEBOARD -> sideboard
                             else -> entries
                         }
                     into +=
@@ -231,7 +267,8 @@ object DeckListParser {
                             collectorNumber = match.groupValues[4].takeIf { it.isNotEmpty() },
                             sourceText = raw,
                             lineNumber = lineNumber,
-                            sideboard = inSideboard,
+                            sideboard = section == DeckEntry.SIDEBOARD,
+                            commander = section == DeckEntry.COMMANDER,
                         )
                 }
             }
