@@ -43,10 +43,10 @@ final class YesNoWords {
     /** Where a commander goes; null: a place the engine did not name. */
     static Words commander(String name, forge.game.zone.ZoneType zone) {
         String stay = zone == null ? "Leave It" : switch (zone) {
-            case Graveyard -> "Leave in Graveyard";
-            case Exile -> "Leave in Exile";
-            case Hand -> "To Your Hand";
-            case Library -> "To Your Library";
+            case Graveyard -> "Graveyard";
+            case Exile -> "Exile";
+            case Hand -> "Your Hand";
+            case Library -> "Your Library";
             default -> "Leave It";
         };
         return new Words("Where does " + name + " go?", "Command Zone", stay);

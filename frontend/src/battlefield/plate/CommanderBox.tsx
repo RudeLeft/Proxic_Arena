@@ -89,7 +89,7 @@ export function CommanderBox({
                 </>
               )}
             </span>
-            {c.damage.length === 0 && <span className="gs-command-none">No damage dealt</span>}
+            {c.damage.length === 0 && <span className="gs-command-none">No damage</span>}
             {c.damage.map(({ seat, dealt }) => (
               <span
                 key={seat}

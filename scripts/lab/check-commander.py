@@ -7,8 +7,8 @@ Plays, against the real worker, each a game of its own:
 
   again    Both seats start at 40 life with their commander in the command zone, on both boards.
            Seat 1 casts Isamaru for {W}, shoots it, and is asked "Where does Isamaru, Hound of Konda
-           go?" (Command Zone / Leave in Graveyard). From there it costs 3 mana, not 1. Unsummon asks the
-           same with "To Your Hand"; it goes to the hand, where seat 2 is told only that it is
+           go?" (Command Zone / Graveyard). From there it costs 3 mana, not 1. Unsummon asks the
+           same with "Your Hand"; it goes to the hand, where seat 2 is told only that it is
            hidden, with no id.
   damage   Ghalta, Primal Hunger (12/12) hits seat 2 twice: 12, then 24. Seat 2 loses at 16 life,
            and the reason is commander damage. Seat 2 brings 2 partners, and both are on the board.
@@ -36,7 +36,7 @@ def again():
             "seat2": {"commanders": [GHALTA], "fill": "Forest"},
             "steps": [{"cast": ISAMARU}, {"pass": "resolved"}, {"cast": "Lightning Bolt"}, {"target": ISAMARU},
                       {"pass": "resolved"}, {"answer": "Command Zone"}, {"cast": ISAMARU}, {"pass": "resolved"},
-                      {"cast": "Unsummon"}, {"target": ISAMARU}, {"answer": "To Your Hand"}, {"pass": "resolved"},
+                      {"cast": "Unsummon"}, {"target": ISAMARU}, {"answer": "Your Hand"}, {"pass": "resolved"},
                       {"shoot": "after"}],
             "witness": {"move": "Command>Stack", "moved": ISAMARU}, "maxTurn": 4}
 
@@ -99,7 +99,7 @@ def check_again(trace):
                 out.append(f"seat {s}'s first board has seat {owner}'s commander as {c}")
     asked = [(f.get("authorisedSeat"), f.get("prompt"), [o.get("label") for o in f.get("options") or []])
              for f in frames(trace) if f.get("type") == "DECISION_REQUEST" and f.get("prompt") == ASKED]
-    want = [(1, ASKED, ["Command Zone", "Leave in Graveyard"]), (1, ASKED, ["Command Zone", "To Your Hand"])]
+    want = [(1, ASKED, ["Command Zone", "Graveyard"]), (1, ASKED, ["Command Zone", "Your Hand"])]
     if asked != want:
         out.append(f"asked {asked}, not {want}")
     if [c for c, in seen(trace, 2, 1, "casts")] != [0, 1, 2]:
@@ -158,9 +158,9 @@ def self_test():
     pay, play = ask("applyManaToCost"), ask("chooseSpellAbilityToPlay")
     start = [snap(s, one(1, ISAMARU), one(2, GHALTA)) for s in (1, 2)]
     end = [snap(1, one(1, ISAMARU, "hand", 2)), snap(2, one(1, ISAMARU, "hidden", 2, id=None))]
-    good = [*start, pay, play, pay, ask("confirmAction", "Command Zone", "Leave in Graveyard", prompt=ASKED),
+    good = [*start, pay, play, pay, ask("confirmAction", "Command Zone", "Graveyard", prompt=ASKED),
             snap(2, one(1, ISAMARU, casts=1)), pay, pay, pay, play, pay,
-            ask("confirmReplacementEffect", "Command Zone", "To Your Hand", prompt=ASKED), *end]
+            ask("confirmReplacementEffect", "Command Zone", "Your Hand", prompt=ASKED), *end]
     two = [one(2, n) for n in PARTNERS]
     over = {"type": "GAME_ENDED", "winningSeat": 1, "lossReason": "CommanderDamage"}
     won = [snap(2, one(1, GHALTA, dealt=d), *two, life=(40, 40 - d)) for d in (0, 12, 24)] + [over]

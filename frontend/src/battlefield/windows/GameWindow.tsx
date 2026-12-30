@@ -516,7 +516,7 @@ export function WindowActions({ children }: { children?: ReactNode }) {
   return (
     <div className="gs-win-actions">
       <PeekHint />
-      {children}
+      <div className="gs-win-buttons">{children}</div>
     </div>
   );
 }

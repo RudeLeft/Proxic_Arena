@@ -96,7 +96,7 @@ test("Mogg Flunkies' refusal names it; a may-draw asks in our words", async ({ b
           has: page.locator(".gs-win-title", { hasText: /^Draw 2 Cards\?$/ }),
         });
         if (isHost && (await draw.count()) > 0) {
-          const buttons = await draw.first().locator(".gs-win-actions > button").allTextContents();
+          const buttons = await draw.first().locator(".gs-win-buttons > button").allTextContents();
           await page.waitForTimeout(400);
           await page.screenshot({ path: join(SHOTS, "yes-no-draw-two-cards.png") });
           expect(buttons).toContain("Draw 2 Cards");

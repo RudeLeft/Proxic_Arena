@@ -219,7 +219,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action", () => {
     expect(c.querySelector(".gs-cost-effect")!.textContent).toBe(
       "You gain 1 life for each Elf card in your graveyard.",
     );
-    const buttons = [...c.querySelectorAll(".gs-win-actions > button")].map((b) => b.textContent);
+    const buttons = [...c.querySelectorAll(".gs-win-buttons > button")].map((b) => b.textContent);
     expect(buttons).toEqual(["Cancel", "Sacrifice"]);
     fireEvent.click(c.querySelector(".gs-cost-act")!);
     expect(onAnswer).toHaveBeenCalledWith("confirm:yes");
@@ -257,7 +257,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action", () => {
         onSkipAll={vi.fn()}
       />,
     ).container;
-    const buttons = [...c.querySelectorAll(".gs-win-actions > button")].map((b) => b.textContent);
+    const buttons = [...c.querySelectorAll(".gs-win-buttons > button")].map((b) => b.textContent);
     expect(buttons).toEqual(["Don't Pay", "Pay"]);
   });
 });

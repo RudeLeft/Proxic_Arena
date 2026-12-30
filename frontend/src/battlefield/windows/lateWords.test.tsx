@@ -229,7 +229,7 @@ describe("a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
     return { c, onAnswer };
   };
   const buttons = (c: Element) =>
-    [...c.querySelectorAll(".gs-win-actions > button")].map((b) => b.textContent);
+    [...c.querySelectorAll(".gs-win-buttons > button")].map((b) => b.textContent);
 
   it("the title is the worker's question; the buttons say what happens; the roles answer", () => {
     const { c, onAnswer } = ask({

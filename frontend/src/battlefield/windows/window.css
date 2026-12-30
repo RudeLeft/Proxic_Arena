@@ -279,7 +279,18 @@
   justify-content: flex-end;
   gap: var(--space-8);
 }
-/* When the buttons need the row, "or hold Space" goes under Peek; the buttons stay side by side. */
+/* When the buttons need the row, "or hold Space" goes under Peek; then the
+   buttons go under both. They stay side by side. */
+.gs-win-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+.gs-win-buttons:empty {
+  display: none;
+}
 .gs-win-actions .gs-win-peek-hint {
   flex: 1 1 88px;
   min-width: 0;

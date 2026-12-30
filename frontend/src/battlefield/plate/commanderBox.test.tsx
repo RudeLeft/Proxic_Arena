@@ -62,7 +62,7 @@ const draw = (commanders: SnapshotCommander[], castable = "") => {
 
 describe("what the box says", () => {
   it("never cast: its printed cost alone, and no damage", () => {
-    expect(draw([one()])).toBe("CommanderKrenko, Mob BossNo damage dealt");
+    expect(draw([one()])).toBe("CommanderKrenko, Mob BossNo damage");
     expect(document.querySelectorAll(".gs-command-extra")).toHaveLength(0);
     expect(document.querySelectorAll(".gs-command-cost img")).toHaveLength(3);
   });

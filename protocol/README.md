@@ -1112,7 +1112,7 @@ The rules of a Commander deck and game are in `docs/game/OPEN_FORMAT.md` and `do
   face-down card, with no `id`. A commander is left out of `command`.
 - **A card's `commander: true`** — the card is a commander.
 - **"Where does X go?"** — a yes-or-no question to its owner when it would leave for the graveyard, exile, a hand or a library:
-  Command Zone, or Leave in Graveyard / Leave in Exile / To Your Hand / To Your Library.
+  Command Zone, or Graveyard / Exile / Your Hand / Your Library.
 
 ## The optional sideboard
 
