@@ -10,9 +10,10 @@
 // alike, so it leaves from the middle of his fan.
 
 import type { Snapshot, SnapshotCard, StackEntry } from "../../match/board";
+import { commandSpot, type CommandSpot } from "../board/companion";
 import type { Side } from "../board/sizes";
 
-type CastZone = "hand" | "graveyard" | "exile" | "library" | "command" | "prepared";
+type CastZone = "hand" | "graveyard" | "exile" | "library" | CommandSpot | "prepared";
 
 export interface CastOrigin {
   zone: CastZone;
@@ -80,6 +81,7 @@ export function castOrigin(
   else if (previous?.commanders?.some((c) => c.place === "command" && c.card.id === card.id))
     zone = "command";
   else zone = "hand";
+  if (zone === "command") zone = commandSpot(previous ?? now, card.id) ?? zone;
   const seenNow = card.known && !card.faceDown;
   if (zone === "hand") {
     const shown = was(previous?.otherHands) ? card.id : null;
@@ -93,7 +95,7 @@ export function castOrigin(
     };
   }
   let faceUp: boolean;
-  if (zone === "graveyard" || zone === "command") faceUp = true;
+  if (zone === "graveyard" || zone === "command" || zone === "partner") faceUp = true;
   else if (zone === "exile") {
     const there = was(previous?.exile);
     // On its way (in no list the board before): face up when it is now.
@@ -224,6 +226,7 @@ export function castCancelled(
     case "exile":
       return now.exile.some((other) => other.id === card.id);
     case "command":
+    case "partner":
       return !!now.commanders?.some((c) => c.place === "command" && c.card.id === card.id);
     case "prepared":
       // Back on its creature, prepared again.

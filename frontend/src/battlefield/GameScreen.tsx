@@ -1486,7 +1486,7 @@ export function GameScreen({
       return (frames.current.previous?.libraryTop ?? []).some((c) => c.id === card.id)
         ? libraryTopBox(geometry, "viewer")
         : boxAt(anchors(geometry)["viewer:library"], geometry);
-    if (zone === "command") return commandCardBox(geometry, "viewer");
+    if (zone === "command" || zone === "partner") return commandCardBox(geometry, "viewer", zone);
     if (zone !== "graveyard" && zone !== "exile") return null;
     return atRef.current?.(card.id) ?? boxAt(anchors(geometry)[`viewer:${zone}`], geometry);
   };

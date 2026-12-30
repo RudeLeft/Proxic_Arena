@@ -161,9 +161,34 @@ describe("where the card flies", () => {
     );
     expect(back.tileMoves.map((m) => [m.from.zone, m.to.zone])).toEqual([["graveyard", "command"]]);
     // To the middle of the picture in the box.
-    const box = commandCardBox(g, "opponent")!;
+    const box = commandCardBox(g, "opponent", "command")!;
     const at = anchors(g)["opponent:command"];
     expect(at.x).toBeCloseTo(box.x + box.w / 2);
     expect(at.y).toBeCloseTo(box.y + box.h / 2);
+  });
+
+  it("each partner goes to its own half of the box, whole", () => {
+    const first = sent({ id: "card:1" });
+    const both = [first, sent()];
+    const move = {
+      card: ID,
+      from: { zone: "graveyard", seat: 2 },
+      to: { zone: "command", seat: 2 },
+    };
+    const back = boardFromSnapshot(
+      board(both, { moves: [move] }),
+      board([first, sent({ place: "graveyard" })], { graveyard: [there] }),
+    );
+    expect(back.tileMoves.map((m) => m.to.zone)).toEqual(["partner"]);
+    const wide = withCompanions(geometry({ width: 1920, height: 1080 }), {
+      opponent: "partners",
+    });
+    const [left, right] = (["command", "partner"] as const).map((spot) =>
+      commandCardBox(wide, "opponent", spot)!,
+    );
+    const box = wide.companions!.opponent!;
+    expect(left!.x + left!.w).toBeLessThan(box.x + box.w / 2);
+    expect(right!.x).toBeGreaterThan(box.x + box.w / 2);
+    expect(right!.x + right!.w).toBeLessThan(box.x + box.w);
   });
 });

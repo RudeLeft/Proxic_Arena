@@ -211,9 +211,8 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       if (from) cameFrom.set(move.card, from);
     }
     if (move.from.zone === "battlefield") {
-      const to = toCommanderBox(snapshot, move)
-        ? (`${side(move.to.seat ?? 0)}:command` as AnchorId)
-        : anchorOf(move.to);
+      const box = toCommanderBox(snapshot, move);
+      const to = box ? (`${side(move.to.seat ?? 0)}:${box}` as AnchorId) : anchorOf(move.to);
       if (to) wentTo.set(move.card, to);
     }
   }

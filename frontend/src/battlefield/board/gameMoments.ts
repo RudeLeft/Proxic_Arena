@@ -2,6 +2,7 @@
 
 import type { LifeChanges, Snapshot, SnapshotCard } from "../../match/board";
 import { isBetweenGames } from "../windows/restart";
+import { commandSpot, type CommandSpot } from "./companion";
 import type { Opening, OpeningSide, RestartSweep, TileFace, TileMove, TileZone } from "./boardData";
 
 /** The restart's sweep, from [previous] (game 1's last board) to [snapshot] (the empty table). */
@@ -117,8 +118,7 @@ export function faceOf(card: SnapshotCard): TileFace {
 export const toCommanderBox = (
   board: Pick<Snapshot, "commanders">,
   move: NonNullable<Snapshot["moves"]>[number],
-): boolean =>
-  move.to.zone === "command" && !!board.commanders?.some((c) => c.card.id === move.card);
+): CommandSpot | null => (move.to.zone === "command" ? commandSpot(board, move.card) : null);
 
 const TILE_ZONES: readonly string[] = ["library", "graveyard", "exile"];
 
@@ -215,7 +215,10 @@ export function tileMovesOf(
     out.push({
       card,
       from: { zone: from.zone as TileZone, side: side(from.seat) },
-      to: { zone: to.zone as TileMove["to"]["zone"], side: side(to.seat) },
+      to: {
+        zone: toCommanderBox(snapshot, move) ?? (to.zone as TileMove["to"]["zone"]),
+        side: side(to.seat),
+      },
       face: faceOf(there),
       hidden,
       where: to.zone === "library" ? (move.where ?? null) : null,

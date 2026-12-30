@@ -2,6 +2,7 @@
 
 import type { TileChange } from "./graves";
 import { tickTile } from "./drawn";
+import { inCommandBox } from "./motion";
 import type { TableUpdate } from "./tableUpdate";
 
 /** Every pile's number ticks. */
@@ -9,6 +10,14 @@ export function playTicks(update: TableUpdate, { ticks }: { ticks: Map<string, T
   const { ref, tileRuns } = update;
 
   for (const [tile, changes] of ticks) {
+    // A commander's place in its box stays empty until the card lands in it.
+    if (inCommandBox(tile)) {
+      const lands = Math.max(...changes.map((c) => c.at));
+      ref.current
+        ?.querySelector(`[data-box-spot="${tile}"]`)
+        ?.animate([{ opacity: 0 }, { opacity: 0 }], { duration: lands });
+      continue;
+    }
     const n = ref.current?.querySelector<HTMLElement>(
       `[data-zone-tile="${tile}"] .gs-zone-n:not(.gs-zone-was)`,
     );

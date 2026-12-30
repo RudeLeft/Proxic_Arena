@@ -51,8 +51,9 @@ export function CommanderBox({
         <img className="pa-crown" src={crown} alt="" draggable={false} />
         {partners ? "Commanders" : "Commander"}
       </h3>
-      {commanders.map((c) => {
+      {commanders.map((c, at) => {
         const { id, name, art } = c.card;
+        const spot = at === 0 ? "command" : "partner";
         const cast = ready.includes(id);
         const away = c.place === "command" ? null : AWAY[c.place];
         return (
@@ -60,6 +61,7 @@ export function CommanderBox({
             <button
               type="button"
               className={`gs-companion-card gs-command-card${cast ? " gs-castable" : ""}${away ? " gs-command-away" : ""}`}
+              data-box-spot={`${c.seat === who.viewer ? "viewer" : "opponent"}:${spot}`}
               // Away, the card itself is drawn where it is; that one has the id.
               data-object-id={away ? undefined : id}
               data-choosable={cast ? "true" : undefined}

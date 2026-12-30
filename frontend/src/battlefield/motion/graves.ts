@@ -25,6 +25,7 @@
 // is 112 high), scaled to the real board by `k` (board height / 720) and to
 // the real card by its height.
 
+import type { CommandSpot } from "../board/companion";
 import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Box } from "../board/layoutTypes";
 import { paced, curveOf, MOVE_MS, placement, type Point } from "./motion";
@@ -484,7 +485,8 @@ export function besideTile(railX: number, height: number, tileY: number): Point 
 }
 
 /** Where it goes, as the canvas bows each: up, down to the other player's fan, a little into exile. */
-export type ShowTo = "table" | "hand" | "theirHand" | "library" | "exile" | "graveyard" | "command";
+export type ShowTo =
+  "table" | "hand" | "theirHand" | "library" | "exile" | "graveyard" | CommandSpot;
 const SHOW_BOW: Record<ShowTo, number> = {
   table: 1,
   hand: 1,
@@ -493,6 +495,7 @@ const SHOW_BOW: Record<ShowTo, number> = {
   exile: 0.6,
   graveyard: 1,
   command: 1,
+  partner: 1,
 };
 
 const goldGlow = (g: number) =>
@@ -544,8 +547,7 @@ function showPose(
   const p = S(ms, SHOW_RISE_MS + SHOW_HOLD_MS, SHOW_MS);
   const e = ease(p);
   const k = SHOW_BOW[where];
-  const sinks =
-    where === "library" || where === "exile" || where === "graveyard" || where === "command";
+  const sinks = where === "library" || where === "exile" || where === "graveyard";
   const turn = half ? turning(S(p, SHOW_TURN[0], SHOW_TURN[1]), half) : null;
   return {
     x: lerp(show.x, to.x, e),

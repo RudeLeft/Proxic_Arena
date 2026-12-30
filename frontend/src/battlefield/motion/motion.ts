@@ -6,7 +6,7 @@
 // card's corners: a 5-degree tilt fits its line.) The Board only applies
 // what these return; the timing is CSS's and the Web Animations API's.
 
-import { commandCardBox } from "../board/companion";
+import { commandCardBox, type CommandSpot } from "../board/companion";
 import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Box, Geometry } from "../board/layoutTypes";
 import type { Side } from "../board/sizes";
@@ -828,7 +828,7 @@ export function hurry(root: Element) {
 
 // --- the rail's zones (from the canvas) --------------------------
 
-export type ZoneName = "library" | "graveyard" | "exile" | "hand" | "life" | "command";
+export type ZoneName = "library" | "graveyard" | "exile" | "hand" | "life" | CommandSpot;
 export type AnchorId = `${Side}:${ZoneName}` | "stack";
 
 const PILE_ORDER = ["library", "graveyard", "exile"] as const;
@@ -864,10 +864,12 @@ export function anchors(g: Geometry): Record<AnchorId, Point> {
   for (const side of ["viewer", "opponent"] as const) {
     out[`${side}:life`] = { x: g.rail.x + at(LIFE_X), y: at(LIFE_Y[side]) };
     // The commander's box; no card goes there without one.
-    const box = commandCardBox(g, side);
-    out[`${side}:command`] = box
-      ? { x: box.x + box.w / 2, y: box.y + box.h / 2 }
-      : out[`${side}:life`];
+    for (const spot of ["command", "partner"] as const) {
+      const box = commandCardBox(g, side, spot);
+      out[`${side}:${spot}`] = box
+        ? { x: box.x + box.w / 2, y: box.y + box.h / 2 }
+        : out[`${side}:life`];
+    }
     // One row of piles; your Sideboard, when you have one, is its fourth.
     const piles = side === "viewer" && g.sideboard ? 4 : 3;
     PILE_ORDER.forEach((zone, i) => {
@@ -885,11 +887,15 @@ export function anchors(g: Geometry): Record<AnchorId, Point> {
   return out;
 }
 
-/** The box that puts a card's centre on `at`, small. */
-export function boxAt(at: Point, g: Geometry): Box {
-  const w = g.cardW * AT_ZONE_SCALE;
-  const h = g.cardH * AT_ZONE_SCALE;
-  return { x: at.x - w / 2, y: at.y - h / 2, w, h, scale: AT_ZONE_SCALE, rotation: 0, z: 0 };
+/** Whether [at] is a place in a commander's box: a card stands there whole, never sunk into a pile. */
+export const inCommandBox = (at: string): boolean =>
+  at.endsWith(":command") || at.endsWith(":partner");
+
+/** The box that puts a card's centre on `at`, small; whole at [scale] 1. */
+export function boxAt(at: Point, g: Geometry, scale = AT_ZONE_SCALE): Box {
+  const w = g.cardW * scale;
+  const h = g.cardH * scale;
+  return { x: at.x - w / 2, y: at.y - h / 2, w, h, scale, rotation: 0, z: 0 };
 }
 
 // --- the pointed-at hand card and its reading card ---------------

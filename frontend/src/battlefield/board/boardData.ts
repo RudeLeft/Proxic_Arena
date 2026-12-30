@@ -13,6 +13,7 @@ import type {
   StackView,
 } from "./boardTypes";
 import type { AnchorId, Fate } from "../motion/motion";
+import type { CommandSpot } from "./companion";
 import type { FanCard } from "./pileFan";
 
 export interface BoardData {
@@ -169,7 +170,7 @@ export interface TileFace {
 export interface TileMove {
   card: string;
   from: { zone: TileZone | "hand"; side: "viewer" | "opponent" };
-  to: { zone: TileZone | "hand" | "battlefield" | "command"; side: "viewer" | "opponent" };
+  to: { zone: TileZone | "hand" | "battlefield" | CommandSpot; side: "viewer" | "opponent" };
   face: TileFace;
   /** It went where this viewer cannot see it (a library, the other player's hidden hand). */
   hidden: boolean;

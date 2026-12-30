@@ -73,6 +73,10 @@ def where(s):
     for e in s.get("copying") or []:
         if e.get("kind") == "spell" and e.get("source"):
             at.setdefault(e["source"], {"zone": "copying", "seat": e.get("controller"), "name": e.get("name")})
+    # A commander waiting in its box.
+    for c in s.get("commanders") or []:
+        if c.get("place") == "command" and c.get("id"):
+            at.setdefault(c["id"], {"zone": "command", "seat": c.get("seat"), "name": c.get("name")})
     return at
 
 

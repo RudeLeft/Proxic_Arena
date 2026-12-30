@@ -74,7 +74,10 @@ function placeOf(
     if (stood) return { box: stood, origin: { x: 0, y: 0 } };
   }
   // Out of the commander's box.
-  const command = origin.zone === "command" ? commandCardBox(g, origin.side) : null;
+  const command =
+    origin.zone === "command" || origin.zone === "partner"
+      ? commandCardBox(g, origin.side, origin.zone)
+      : null;
   if (command) return { box: command, origin: { x: 0, y: 0 } };
   // Out of the prepared mark on its creature.
   if (origin.zone === "prepared") {

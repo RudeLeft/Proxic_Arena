@@ -17,6 +17,7 @@
 // never move). Change one, change both
 // (companion.test.ts reads game.css).
 
+import type { Snapshot } from "../../match/board";
 import { cornerButtons } from "../plate/cornerButtons";
 import type { Box, Geometry, Rect } from "./layoutTypes";
 import type { Side } from "./sizes";
@@ -79,14 +80,30 @@ export function withCompanions(g: Geometry, sides: CompanionSides | undefined): 
   return Object.keys(boxes).length > 0 ? { ...g, companions: boxes } : g;
 }
 
-/** The commander's picture in its box, where a cast rises from and a commander goes back to. */
-export function commandCardBox(g: Geometry, side: Side): Box | null {
+/** A commander's place in its owner's box: the first, or its partner beside it. */
+export type CommandSpot = "command" | "partner";
+
+/** Where [card] stands in its owner's box; null: it leads no deck. */
+export function commandSpot(
+  board: Pick<Snapshot, "commanders"> | null | undefined,
+  card: string | null | undefined,
+): CommandSpot | null {
+  const all = board?.commanders ?? [];
+  const mine = all.find((c) => c.card.id === card);
+  if (!mine) return null;
+  return all.find((c) => c.seat === mine.seat) === mine ? "command" : "partner";
+}
+
+/** A commander's picture in the box, where a cast rises from and a commander goes back to. */
+export function commandCardBox(g: Geometry, side: Side, spot: CommandSpot): Box | null {
   const c = g.companions?.[side];
   if (!c) return null;
   const k = g.height / 900;
   const w = COMMAND_CARD_W * k;
+  // Two partners share the box, half each.
+  const half = c.w > BESIDE.commander.w * k + 1 ? c.w / 2 : c.w;
   return {
-    x: c.x + (c.w - w) / 2,
+    x: c.x + (half - w) / 2 + (spot === "partner" ? half : 0),
     y: c.y + COMMAND_CARD_TOP * k,
     w,
     h: COMMAND_CARD_H * k,

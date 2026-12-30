@@ -14,6 +14,7 @@ import {
   type Point,
   SPENT_BEAT_MS,
   TETHER_MS,
+  inCommandBox,
 } from "./motion";
 import type { Side } from "../board/sizes";
 import {
@@ -398,9 +399,9 @@ export function playLeaving(
             ...shown,
             id,
             ...at,
-            to: boxAt(where[dest], g),
+            to: boxAt(where[dest], g, inCommandBox(dest) ? 1 : undefined),
             toOrigin: at.origin,
-            fade: true,
+            fade: !inCommandBox(dest),
             delay: breaks,
             fate,
             ...(fight ? { fight, zIndex: LEVEL.fightGhost } : {}),

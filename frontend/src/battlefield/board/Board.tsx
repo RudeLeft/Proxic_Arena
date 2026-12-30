@@ -76,6 +76,7 @@ import {
   SETTLE_MS,
   SWEEP_MS,
   TETHER_MS,
+  inCommandBox,
 } from "../motion/motion";
 import { fireArrow } from "../casting/fireArrow";
 import {
@@ -2141,7 +2142,7 @@ export function Board({
       const tileAt = (side: Side, zone: string): Pose => ({
         ...where[`${side}:${zone}` as AnchorId],
         r: 0,
-        s: AT_ZONE_SCALE,
+        s: inCommandBox(`${side}:${zone}`) ? 1 : AT_ZONE_SCALE,
         o: 1,
       });
       const faceLook = (m: TileMove): Drawn => ({
@@ -2469,10 +2470,12 @@ export function Board({
       // update too (the spell that did it, a creature that died), as each
       // lands -- never one number early.
       for (const ghost of [...leaving, ...gone]) {
-        if (!ghost.fade || ghost.returning || ghost.chained || ghost.own) continue;
+        if (ghost.returning || ghost.chained || ghost.own) continue;
         const tile = Object.entries(where).find(
           ([key, at]) =>
-            (key.endsWith(":graveyard") || key.endsWith(":exile")) &&
+            (ghost.fade
+              ? key.endsWith(":graveyard") || key.endsWith(":exile")
+              : inCommandBox(key) && departures?.get(ghost.id) === key) &&
             Math.abs(at.x - (ghost.to.x + ghost.to.w / 2)) < 1 &&
             Math.abs(at.y - (ghost.to.y + ghost.to.h / 2)) < 1,
         )?.[0];
@@ -2484,7 +2487,7 @@ export function Board({
         if (before.cards.get(ghost.id)?.token === true) continue;
         // A spell's ghost carries the stack's id;
         // it is counted by its card.
-        if (!ticks.has(tile) && !pileCards?.has(ghost.card ?? ghost.id)) continue;
+        if (ghost.fade && !ticks.has(tile) && !pileCards?.has(ghost.card ?? ghost.id)) continue;
         const lead = ghost.fate ? fateMs(ghost.fate) + (ghost.peel ? PEEL_MS : 0) : 0;
         tick(tile, ghost.delay + lead + MOVE_MS, 1);
       }
