@@ -1031,3 +1031,22 @@ second for as long as they were on the page.
 - **The LIVE dot in the lobby (B):** its glow fades as it shrinks. Colour, size and timing are as they were.
 - **The Chat & Log button with an unread message (B):** the gold ring fades in and out at its full size.
 - **1.154.2:** "Release when green".
+
+## Decision 193 — How Commander will look and play
+
+**Owner, 2026-12-30, by prompt** (Canvases 109 and 110). The design only: nothing is built until the owner says to start, and
+until then AGENTS FMT-001 and FMT-005 stand as they are.
+
+- **Players:** 2 first, on today's table, then 3 and 4 in a second release. With 4, yours is along the bottom as today and
+  the others are across the top, a third each; that table gets its own canvas before it is built.
+- **Life:** "whatever the magic rules say": 40, for any number of players.
+- **Decks:** "commander decks need strict rules following magics rules. if it cannot be played it cannot be allowed to be in a
+  commander deck": exactly 100 cards with the commander, one copy of each but basic lands and cards that say otherwise, the
+  commander's colors, and only cards legal in Commander.
+- **The commander's box:** "a dedicated place on the board like a graphical box it lives in to make it obvious its the
+  commander". Beside each player's plate, always there, red velvet and gold like the life shield. It shows the card, what it
+  costs now with the extra mana ringed, where the card is, and the damage it has dealt to each player, of 21. Partners share
+  one wider box. With 4 players an opponent's box is a smaller one in the corner of their area.
+- **The Deck Builder:** the same box, wide, above the list; it is where the commander is chosen.
+- **The Hall of Champions:** Commander games count like any other. "we will need to fix the records that cause conflicts":
+  how gets its own canvas.

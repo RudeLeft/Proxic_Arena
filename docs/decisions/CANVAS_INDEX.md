@@ -135,9 +135,10 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 106 | v2 | `canvas-106-easy-install/canvas-106-v2.html` | The install page, the Windows file, the first account and signing in at home (spec 0309) | v2 approved; A to the other three, Decision 189 |
 | Canvas 107 | v1 | `canvas-107-three-wordings/index.html` | Three wordings that broke the word rules, and the tidy-up's list of fixes | B; A; A; yes to the fixes, Decision 191 |
 | Canvas 108 | v1 | `canvas-108-two-pulses/index.html` | The LIVE dot in the lobby and the unread Chat & Log button: today's pulse beside one the browser draws for almost nothing | B; B, Decision 192 |
-| Canvas 109 | v1 | `canvas-109-commander/index.html` | Commander: what the rules ask for, 8 choices (players first, where a commander waits, commander damage, the 4-player table, starting life, the banned list, the Hall, naming the commander) and a plan of 27 tasks. Nothing is built | Open |
+| Canvas 109 | v1 | `canvas-109-commander/index.html` | Commander: what the rules ask for, 8 choices (players first, where a commander waits, commander damage, the 4-player table, starting life, the banned list, the Hall, naming the commander) and a plan of 27 tasks. Nothing is built | A; own canvas (110); own canvas (110); A; 40, as the rules; B, strict; B, fix what clashes; own canvas (110). Decision 193 |
+| Canvas 110 | v1 | `canvas-110-commander-box/index.html` | The commander's box on the table with 2 and 4 players: its place, its look, whose box shows the damage, and the same box in the Deck Builder | A, B (red banner), A, A. Decision 193 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 110. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 111. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
