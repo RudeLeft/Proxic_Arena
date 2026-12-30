@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.154.1 — 2026-12-29
+
+- **Installing on Windows:** if port 8765 is already in use, the install file takes the next free port by itself, opens Arena there and keeps that port for updates.
+- **Two question windows** no longer say "You have to choose" after telling you what to choose.
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.154.0 — 2026-12-29
 
 - **Installing Arena:** the project's page on GitHub now says only how to install Arena on Windows, Linux and Unraid. On Windows you double-click one file; the same file updates it.
