@@ -100,7 +100,7 @@ def trace_of(script, name):
 
 class Game:
     def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None,
-                 sideboards=None):
+                 sideboards=None, commanders=None):
         PLAYED.append(self)
         self.jar = jar or sys.argv[1]
         self.res = res or sys.argv[2]
@@ -132,6 +132,8 @@ class Game:
         # sideboard, sent with section SIDEBOARD (the engine deals it to the
         # Sideboard zone and offers a companion from it).
         self.sideboards = sideboards or {}
+        # {seat: [names]}: each seat's commanders. Both seats have some, or neither: it is a Commander game then.
+        self.commanders = commanders or {}
         self.state = {}            # seat -> latest snapshot, that seat's view
         self.ended = None          # the GAME_ENDED frame
         self.error = None          # an ERROR frame that stopped the game
@@ -350,6 +352,8 @@ class Game:
                     out = {"displayName": name, "seatNumber": n, "cards": cards(self.decks[n])}
                     for card in cards(self.sideboards.get(n) or []):
                         out["cards"].append(dict(card, section="SIDEBOARD"))
+                    for name in self.commanders.get(n) or []:
+                        out["cards"].append({"name": name, "quantity": 1, "section": "COMMANDER"})
                     if n in self.stops:
                         out["stops"] = self.stops[n]
                     if n in self.deal:

@@ -252,6 +252,10 @@ public final class ViewerSnapshot {
                 if (CardFacts.isCompanion(card)) {
                     continue;
                 }
+                // A commander has its own box (`commanders` below).
+                if (card.isCommander()) {
+                    continue;
+                }
                 // A dungeon with the room its venture marker is in:
                 // "Undercity" alone does not say what the next venture
                 // does (found by the White Plume Adventurer scenario,
@@ -416,6 +420,10 @@ public final class ViewerSnapshot {
         }
         if (companions.size() > 0) {
             snapshot.add("companions", companions);
+        }
+        JsonArray commanders = Commanders.of(game, viewer, seatOf);
+        if (commanders.size() > 0) {
+            snapshot.add("commanders", commanders);
         }
 
         // OTHER players' hand cards, only those Forge

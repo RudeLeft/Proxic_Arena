@@ -175,6 +175,23 @@ public final class GameHost {
         return rules;
     }
 
+    /** The same for a Commander game: the engine's own Commander rules on (CR 903), the damage rule among them. */
+    public static GameRules commanderRules() {
+        GameRules rules = new GameRules(GameType.Commander);
+        rules.addAppliedVariant(GameType.Commander);
+        rules.setGamesPerMatch(1);
+        return rules;
+    }
+
+    /** Every seat brings a commander, or none does. */
+    private static boolean isCommanderGame(List<Seat> seats) {
+        long with = seats.stream().filter(seat -> !seat.deck.getCommanders().isEmpty()).count();
+        if (with != 0 && with != seats.size()) {
+            throw new IllegalArgumentException("a Commander game needs a commander in every deck");
+        }
+        return with != 0;
+    }
+
     /**
      * Construct the game and start it on its own thread.
      *
@@ -189,6 +206,7 @@ public final class GameHost {
         // actually playing is the one that hears about it.
         GeneratedControllerBase.onStubReached(gameEnd::failUnsupported);
 
+        boolean commander = isCommanderGame(seats);
         List<RegisteredPlayer> registered = new ArrayList<>();
         for (Seat seat : seats) {
             LobbyPlayer lobby = new WorkerLobbyPlayer(seat.displayName, seat.seatNumber, this);
@@ -197,7 +215,8 @@ public final class GameHost {
             // on the name would collapse them into one seat, which is
             // how an answer reaches the wrong player.
             seatOf.put(lobby, seat.seatNumber);
-            registered.add(new RegisteredPlayer(seat.deck).setPlayer(lobby));
+            registered.add((commander ? RegisteredPlayer.forCommander(seat.deck) : new RegisteredPlayer(seat.deck))
+                    .setPlayer(lobby));
         }
 
         // Forge's own order: rules, match, game.
@@ -205,7 +224,7 @@ public final class GameHost {
         // as far as Forge is concerned — the bounds Open Format adds
         // are Proxic's and were already enforced at import and at
         // preparation (FMT-002).
-        Match match = new Match(matchRules(), registered, matchName);
+        Match match = new Match(commander ? commanderRules() : matchRules(), registered, matchName);
         Game created = match.createGame();
         this.game = created;
         // The game epoch, counted by FORGE's own event,

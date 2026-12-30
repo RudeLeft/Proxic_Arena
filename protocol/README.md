@@ -113,6 +113,7 @@ One per viewer, built by the worker from what Forge says that viewer may see. Th
 | `knownTop?` | the cards this viewer itself put on top of its library |
 | `sideboard?` | the viewer's own sideboard |
 | `companions?` | each chosen companion, waiting in the command zone; public |
+| `commanders?` | each player's commanders, wherever they are; see "Commander" |
 | `emblems?` | every emblem, with the card that made it |
 
 - **`otherHands`** has the hands Forge lets this viewer see: the controlled player's under Mindslaver, an opponent's under
@@ -1096,6 +1097,21 @@ no `--lab-deal` (`MatchRoutesTest` "a test deal is refused with the switch off",
 It is an endpoint of its own, not a field on `POST /api/matches`, because the browser supplies only the setup id when it starts a
 match, never Forge options. A field there would sit in the production request body, switch or not; an unmounted route is no surface
 at all. Hidden information is unchanged: what each seat is sent is still Forge's per-viewer answer.
+
+## Commander
+
+The rules of a Commander deck and game are in `docs/game/OPEN_FORMAT.md` and `docs/features/0310-commander-two-players.md`.
+
+- **Worker `RESOLVE_CARDS`** and **`START_GAME`** — a deck card with `section: "COMMANDER"` is dealt to Forge's Commander section.
+  Every seat brings one or none does; when they do, the game is Forge's Commander (40 life, the tax, the damage rule).
+- **`snapshot.commanders`** — `[{seat, place, id?, name, printing, manaCost, casts, damage}]`, for every viewer. `seat` is its owner,
+  `manaCost` the cost printed on it, `casts` how often it was cast from the command zone (each adds {2}), `damage`
+  `[{seat, dealt}]` the combat damage it dealt each player. `place` is `command`, `stack`, `battlefield`, `graveyard`, `exile`, and
+  to its owner alone `hand` or `library`; to anyone who may not see where it is, `hidden`, the same for a hand, a library and a
+  face-down card, with no `id`. A commander is left out of `command`.
+- **A card's `commander: true`** — the card is a commander.
+- **"Where does X go?"** — a yes-or-no question to its owner when it would leave for the graveyard, exile, a hand or a library:
+  Command Zone, or Leave in Graveyard / Leave in Exile / To Your Hand / To Your Library.
 
 ## The optional sideboard
 

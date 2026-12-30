@@ -268,6 +268,7 @@ jobs:
       - run: python3 -I scripts/lab/check-hidden-places.py --self-test
       # The optional sideboard's Lab check, its planted faults caught.
       - run: python3 -I scripts/lab/check-sideboard.py --self-test
+      - run: python3 -I scripts/lab/check-commander.py --self-test
       # The sticker Lab check, its planted faults caught.
       - run: python3 -I scripts/lab/check-stickers.py --self-test
       # The owner's choice: the 24 cards the register could not place, one strict

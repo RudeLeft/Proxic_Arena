@@ -490,6 +490,11 @@ public final class CardFacts {
         if (card.isRingBearer()) {
             entry.addProperty("ringBearer", true);
         }
+        // A commander, whoever controls it, and a permanent merged with one:
+        // its combat damage counts to 21 (CR 903.10a).
+        if (card.isCommander()) {
+            entry.addProperty("commander", true);
+        }
 
         // Un-sets (public): the sector a creature is
         // in (space sculptor) and the sprocket a Contraption is on.

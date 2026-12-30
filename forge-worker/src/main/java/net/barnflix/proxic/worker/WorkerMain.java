@@ -316,8 +316,8 @@ public final class WorkerMain {
                                         + LabDeal.FLAG;
                             } else {
                                 java.util.Map<String, Integer> counts = new java.util.HashMap<>();
-                                // Dealt from the deck, never the sideboard.
-                                entries.stream().filter(e -> !e.sideboard())
+                                // Dealt from the deck, never the sideboard or the command zone.
+                                entries.stream().filter(e -> !e.sideboard() && !e.commander())
                                         .forEach(e -> LabDeal.count(counts, e.name, e.quantity));
                                 String problem = deal.problem(counts, 7);
                                 if (problem != null) {
@@ -879,13 +879,13 @@ public final class WorkerMain {
 
     /**
      * One deck line of BUILD_DECK or START_GAME: name, printing, quantity and
-     * its section, "SIDEBOARD" for a sideboard card. Any other
-     * section word, or none, is the deck.
+     * its section, "SIDEBOARD" for a sideboard card, "COMMANDER" for a
+     * commander. Any other section word, or none, is the deck.
      */
     static ForgeRuntime.DeckRequest deckRequest(JsonObject one) {
-        String section = one.has("section") && !one.get("section").isJsonNull()
-                && ForgeRuntime.DeckRequest.SIDEBOARD.equals(one.get("section").getAsString())
-                ? ForgeRuntime.DeckRequest.SIDEBOARD : null;
+        String said = one.has("section") && !one.get("section").isJsonNull() ? one.get("section").getAsString() : null;
+        String section = ForgeRuntime.DeckRequest.SIDEBOARD.equals(said)
+                || ForgeRuntime.DeckRequest.COMMANDER.equals(said) ? said : null;
         return new ForgeRuntime.DeckRequest(
                 one.get("name").getAsString(),
                 one.has("set") && !one.get("set").isJsonNull() ? one.get("set").getAsString() : null,

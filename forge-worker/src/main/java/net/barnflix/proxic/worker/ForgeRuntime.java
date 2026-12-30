@@ -215,7 +215,10 @@ public final class ForgeRuntime {
             // Attraction goes to its own deck, by Forge's own test of the
             // card, and Forge deals those decks from these sections.
             String section = Resolution.sectionOf(card);
-            if (entry.sideboard()) {
+            if (entry.commander()) {
+                // It starts in the command zone, never in the library.
+                deck.getOrCreate(forge.deck.DeckSection.Commander).add(card, entry.quantity);
+            } else if (entry.sideboard()) {
                 // The owner's choice: the optional sideboard. The
                 // engine deals it to the player's Sideboard zone and offers a
                 // companion from it (Match#prepareAllZones, Player#assignCompanion).
@@ -310,7 +313,7 @@ public final class ForgeRuntime {
         public final String setCode;
         public final String collectorNumber;
         public final int quantity;
-        /** "SIDEBOARD" for a sideboard card; null for the deck. */
+        /** "SIDEBOARD" for a sideboard card, "COMMANDER" for a commander; null for the deck. */
         public final String section;
 
         public DeckRequest(String name, String setCode, String collectorNumber, int quantity) {
@@ -330,8 +333,16 @@ public final class ForgeRuntime {
             return SIDEBOARD.equals(section);
         }
 
+        /** One of a Commander deck's commanders. */
+        public boolean commander() {
+            return COMMANDER.equals(section);
+        }
+
         /** The request's section word for a sideboard card. */
         public static final String SIDEBOARD = "SIDEBOARD";
+
+        /** The request's section word for a commander. */
+        public static final String COMMANDER = "COMMANDER";
     }
 
     /** What Forge's own deck contains. */

@@ -273,6 +273,12 @@ final class YesOrNo {
                 return false;
             }
         }
+        // A commander that died or was exiled (CR 903.9a, the engine's own check).
+        if (mode == forge.game.player.PlayerActionConfirmMode.ChangeZoneToAltDestination
+                && sa != null && sa.getHostCard() != null && sa.getHostCard().isRealCommander()
+                && sa.getHostCard().getZone() != null) {
+            return askCommander("confirmAction", sa.getHostCard(), sa.getHostCard().getZone().getZoneType());
+        }
         // The owner's choice: our sentence for the ability's kind when there is one.
         YesNoWords.Words ours = YesNoWords.forAction(sa, mode);
         if (ours != null) {
@@ -287,9 +293,22 @@ final class YesOrNo {
             SpellAbility effect,
             forge.game.GameEntity affected,
             String question) {
+        // A commander on its way to a hand or a library (CR 903.9b).
+        if (replacement != null && replacement.hasParam("CommanderMoveReplacement")
+                && affected instanceof forge.game.card.Card commander && effect != null) {
+            Object move = effect.getReplacingObject(forge.game.ability.AbilityKey.OriginalParams);
+            Object to = move instanceof java.util.Map<?, ?> m ? m.get(forge.game.ability.AbilityKey.Destination) : null;
+            return askCommander("confirmReplacementEffect", commander,
+                    to instanceof forge.game.zone.ZoneType zone ? zone : null);
+        }
         return askYesNo("confirmReplacementEffect",
                 engineWords("confirmReplacementEffect", replacement == null ? null : replacement.getHostCard(), question),
                 false);
+    }
+
+    /** Where the owner's commander goes: the command zone, or on to [zone]. */
+    private boolean askCommander(String kind, forge.game.card.Card commander, forge.game.zone.ZoneType zone) {
+        return askYesNo(kind, YesNoWords.commander(CardNames.nameFor(commander, player.getView()), zone), false);
     }
 
     public boolean confirmStaticApplication(

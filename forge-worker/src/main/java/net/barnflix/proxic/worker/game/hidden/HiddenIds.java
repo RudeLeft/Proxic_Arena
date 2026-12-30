@@ -65,7 +65,9 @@ public final class HiddenIds {
             "libraryTop",
             // The viewer's own sideboard (sent to its owner alone) and
             // the chosen companions (public, in the command zone).
-            "sideboard", "companions");
+            "sideboard", "companions",
+            // Each commander, with an id only while this viewer can see the card.
+            "commanders");
 
     /** A move's fields that travel only with its card (Moves.forViewer). */
     private static final List<String> WITH_CARD = List.of("why", "into", "spent");

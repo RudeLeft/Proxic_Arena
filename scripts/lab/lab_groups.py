@@ -113,7 +113,7 @@ def validate(recipe, custom=()):
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
         out += [f"seat{n}: unknown field {k}" for k in seat
-                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard", "stickerSheets") + RANDOM]
+                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard", "commanders", "stickerSheets") + RANDOM]
         if len(seat.get("hand") or []) > 7:
             out.append(f"seat{n}: more than seven cards for the hand")
         out += [f"seat{n}: die {d!r} is not dN:R (d6:6)" for d in seat.get("dice") or [] if not die(d)]
@@ -599,7 +599,7 @@ def moved_in_play(trace, want, name):
         if frame.get("type") != "MATCH_SNAPSHOT":
             continue
         s = frame.get("state") or {}
-        for z in ("hand", "battlefield", "graveyard", "exile", "stack"):
+        for z in ("hand", "battlefield", "graveyard", "exile", "stack", "commanders"):
             for c in s.get(z) or []:
                 if c.get("id") and c.get("name"):
                     named[c["id"]] = c["name"]
@@ -657,7 +657,8 @@ def play(recipe, jar, res, trace=None, custom=None):
                 counts[name] = counts.get(name, 0) + 1
             sideboards[n] = list(counts.items())
     game = Game(deck_of(recipe.get("seat1") or {}), deck_of(seat2), jar=jar, res=res, trace=trace, deal=deal,
-                sideboards=sideboards)
+                sideboards=sideboards,
+                commanders={n: (recipe.get(f"seat{n}") or {}).get("commanders") or [] for n in (1, 2)})
     game.run(runner.policy, until=runner.on_board, max_turn=recipe.get("maxTurn", 8))
     result = {"group": recipe["group"], "card": recipe["card"], "trace": trace, "stepsDone": runner.i,
               "steps": len(runner.steps), "asked": len(game.asked), "pageSteps": runner.page_steps}
