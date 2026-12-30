@@ -11,8 +11,8 @@ Delver Test Deck.txt   32 Island
 ```
 
 Delver looks at the top card each upkeep and transforms if it reveals
-an instant or sorcery -- about two upkeeps in five with this deck.
-The instants are there to be on top; `match-cast-from-pile.spec.ts`
+an instant or sorcery; `match-multiface.spec.ts` deals two Opts on top,
+so its first look always finds one. `match-cast-from-pile.spec.ts`
 casts Think Twice and then flashes it back from the graveyard.
 
 Written as the export writes a two-faced card, "A // B", so the

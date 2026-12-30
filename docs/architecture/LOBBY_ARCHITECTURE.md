@@ -279,7 +279,7 @@ How long a room with no game in it may sit (owner's choice; server settings, `Se
 A room with a game in it is never closed this way.
 
 **What counts as activity:** joining, leaving, configuring, selecting a deck, readying, a host action, "Keep It Open", and (at most once a minute) sending an invitation or a lobby chat line from one of
-the room's members. A reaction does not count. A game starting and a game ending count too, so a room back from a game starts a fresh clock, as do a seat losing access to its deck, a failed preflight
+the room's members. A reaction does not count. A game starting and a game ending count too, so a room back from a game starts a fresh clock, as do a seat losing access to its deck, a chosen deck's cards being changed, a failed preflight
 clearing seats, and an away guest being taken out.
 
 **A browser holding a socket open is not activity**: `last_activity_at` is written by those operations and never by the heartbeat.

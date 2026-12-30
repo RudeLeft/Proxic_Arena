@@ -12,9 +12,8 @@ Leyline Test Deck.txt   40 Swamp
                         4 Leyline of Vitality
 ```
 
-Five different Leylines because Open Format allows four of each:
-twenty in sixty means an opening hand without one is about one in
-twenty, for each player. Their colours do not matter -- they are
+Five different Leylines because Open Format allows four of each.
+The tests deal the Leylines they need into the opening hands. Their colours do not matter -- they are
 never cast, which is the point: "If this is in your opening hand,
 you may begin the game with it on the battlefield." No mana, no
 stack.

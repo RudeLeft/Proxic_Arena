@@ -53,8 +53,9 @@ to `app_user` would silently give the new one.
 launching for a room that moved on is that each move is refused, ends the setup, or is caught at launch:
 
 - ordinary configuration is refused while the room is `READY_FOR_MATCH`;
-- a player leaving, being removed or being taken out for being away invalidates the setup and reopens the room (owner's choice);
-- a deck whose access was lost is cleared from its seat, and the launcher's own `canUseDeck` check refuses it.
+- a player leaving, being removed, being taken out for being away or unticking ready invalidates the setup and reopens the room (owner's choice);
+- a chosen deck that is deleted, has its cards changed or is no longer shared with its player does the same (`RoomDeckWatch`), and the
+  launcher's own `canUseDeck` check still refuses a deck whose access was lost.
 
 **Preparing twice** makes one setup. The first preparation moves the room's revision on. The same Start sent again (with the
 `expectedRoomRevision` the setup was taken at, or with none, since the field is optional) gets the existing setup back; any other old
@@ -146,8 +147,8 @@ A setup is `READY` until something ends it:
 finished room is removed seven days after it closes, and its setups (consumed ones too) with it. The history is the `match` row, which
 keeps the setup and room ids (not as database references) and its participants.
 
-While a room is `READY_FOR_MATCH`, ordinary configuration is blocked. Cancelling is the way back; a guest leaving, being removed or being
-taken out for being away is too.
+While a room is `READY_FOR_MATCH`, ordinary configuration is blocked. Cancelling is the way back; so is every other row above that
+leaves the room `OPEN`.
 
 ### At most one live setup per room
 

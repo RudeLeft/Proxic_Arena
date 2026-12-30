@@ -7,7 +7,7 @@ top or the battlefield -- must be in it: the deal takes the named cards from the
 
 ```text
 Groups 4 Deck.txt   97 cards: 18 basic lands (7 Forest, 4 Mountain, 3 Swamp, 2 Island, 2 Plains)
-                    and one of each of the 78 other cards the 65 recipes deal (two Bruvac)
+                    and one of each of 78 other cards (two Bruvac): the 77 the 65 recipes deal, and Mind Bend
 ```
 
 The batch's other recipes name their own decks (`"fixture"`). DUR-PERMANENT is one: it brings

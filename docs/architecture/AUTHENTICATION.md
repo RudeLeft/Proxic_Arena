@@ -5,8 +5,7 @@ How Proxic Arena decides who someone is, and what each decision is defended agai
 What an identity may then do is `AUTHORIZATION.md`. When something does not work, go to
 `docs/operations/troubleshooting/AUTHENTICATION.md`.
 
-No password, token or secret value appears in this document, in the logs, or in any API response. One exception: a new
-install's setup code is shown in its setup container's log, and is worth nothing once the first account is made.
+No password, token or secret value appears in this document, in the logs, or in any API response. Two exceptions: an invitation's link is in the answer to the administrator who made it, that once; and a new install's setup code is shown in its setup container's log, and is worth nothing once the first account is made.
 
 ---
 
@@ -439,7 +438,7 @@ their own password. The Admin page has no way to set a password, and never shows
   page sends that notice too, and so does `arena-admin set-password` when an email account is set up; a notice that cannot be sent never undoes the
   change.
 - When an administrator is made a player or disabled, the invitations they sent and nobody has used end with it (owner's choice).
-- TEST ONLY: with `PROXIC_TEST_MAIL_DIR` set (only `docker-compose.local.yml` names it, empty unless the shell sets it;
+- TEST ONLY: with `PROXIC_TEST_MAIL_DIR` set (only `docker-compose.local.yml` and `docker-compose.ci.yml` name it, empty unless the shell sets it;
   `scripts/records/check-test-switch.py` keeps it out of production), every email is written to that folder as a text file instead of being sent
   (`TestMailer`, `auth/mail/TestMailer.kt`), once an email account is set up, so a real-click run can follow a confirmation or reset link.
 

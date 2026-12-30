@@ -8,11 +8,12 @@ and the "Bigger Text" switch.
 ```text
 Reports Comfort Test Deck.txt   32 Island, 8 Swamp
                                 4 Flooded Strand, 4 Polluted Delta: the
-                                  guest cracks one; the host's window
-                                  reports it, and replays it
+                                  guest cracks one of each; the host's
+                                  window reports both, and replays the first
                                 4 Brainstorm: the host's, putting back
                                   Consider and then Swamp
-                                4 Consider, 4 Opt: the cards put back
+                                4 Consider: put back with Brainstorm
+                                4 Opt: never put back
 ```
 
 Both seats bring it; the test deal gives each the cards for its

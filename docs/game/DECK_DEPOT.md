@@ -135,7 +135,8 @@ How it works:
 - A deck from the builder has no package checksum (`package_sha256` NULL, source "Deck Builder"): the once-per-package rule is
   the import's.
 
-**The package route** (`POST /api/decks/import`, session and CSRF) remains for Arena's own tests; no page uses it. A failed
+**The package route** (`POST /api/decks/import`, session and CSRF) remains for Arena's own tests; no page uses it, and it is off
+unless `DECK_IMPORT_ENABLED=true`. A failed
 import creates no ownership and no rows. Each account may import a given package once: a re-import by the same owner is refused
 and names the existing deck, while another owner may import the same package, which adds no image bytes. Decks the retired
 Windows Deck Builder sent stay as they are.
@@ -221,12 +222,13 @@ signed-in player, from their own working deck or Depot deck or one shared with t
 Ownership and sharing are **database** concepts; no file belongs to a player.
 
 ```text
-/data/art/original/<aa>/<sha256>.webp       the picture, a WebP as sent; also the close-up
+/data/art/original/<aa>/<sha256>.webp       the picture, a WebP, as sent or as the picture copy made it; also the close-up
 /data/art/display/<aa>/<sha256>.webp        the table's copy, WebP 80
 /data/art/display/<aa>/<sha256>.nowebp      the copy was no lighter than the original: the original is served
 ```
 
-Every original is its own close-up, never squeezed again; only the table copy is made from it (`PictureCopies`). An old
+Every original is its own close-up, never squeezed again; only the table copy is made from it (`PictureCopies`; the
+picture copy makes both from Scryfall's PNG). An old
 `/data/art/zoom/` folder is not made or read; only the clean-ups still look in it.
 
 Pictures that neither a deck nor the picture copy (`card_picture`) holds are removed by a weekly sweep once unused for 30 days

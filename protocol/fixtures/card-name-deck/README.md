@@ -22,8 +22,8 @@ card instance, asking again if it fails. The Needle has no such
 restriction.
 
 Colourless and cheap so that either card is castable from turn one
-or two off Mountains alone; eight of them in sixty cards so that one
-is drawn early in most games, by one player or the other.
+or two off Mountains alone; the test deals each player one of each in
+the opening hand.
 
 Used by `frontend/e2e/match-card-name.spec.ts`. CI builds the
 package from this folder with `scripts/decks/make-ci-deck.mjs`, which

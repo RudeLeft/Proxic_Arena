@@ -31,7 +31,8 @@ workflow, with its tag (and "Only say what would move" off).
 **The server notices.** Every 10 minutes (`PROXIC_RELEASE_CHECK_MINUTES`;
 0 turns it off) the server asks GitHub for the newest published release
 (nothing about the server or its players is sent). When that is newer
-than itself, **Update coming** turns on by itself:
+than itself, **Hold New Games** (Admin, Server and Checks) turns on by
+itself:
 
 - no new room opens and no new game starts; every page shows the blue
   Update notice, top right, "An Update Is Coming", until the hold ends;

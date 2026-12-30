@@ -67,4 +67,4 @@ volumes:
 ## Playing over the internet
 
 > [!NOTE]
-> To play with people outside your home you also need a Cloudflare Tunnel, which you install and configure yourself. Point it at port `8765`, then enter your web address in Arena under **Admin**, **Server and Checks**.
+> To play with people outside your home you also need a Cloudflare Tunnel, which you install and configure yourself. Point it at the port you open Arena at (`8765`, unless it was changed), then enter your web address in Arena under **Admin**, **Server and Checks**.

@@ -11,9 +11,10 @@ State Test Deck.txt   20 Forest, 16 Plains
                       monarch  4 Palace Jailer, 4 Palace Sentinels
 ```
 
-Eight sources of each, and BOTH players play the same way, so a game
-without all three is rare, provided the test casts the cards: Blight
-Mamba's regeneration can eat a player's mana every turn. So the test casts
+Both seats are dealt Glistener Elf, Servant of the Conduit, Palace
+Jailer and the lands for them, and both play the same way. The test
+still has to cast them: Blight Mamba's regeneration can eat a player's
+mana every turn. So the test casts
 only "Name · {cost} · Type" options and tries the cards for whatever is
 still unseen first. Used by `frontend/e2e/match-state.spec.ts`;
 the worker-level check (`scripts/lab/check-player-state.py`) also covers

@@ -665,7 +665,8 @@ The pages around the game: the Lobby, Deck Depot, Account, the Hall, sign-in, wa
   closed (owner's choice).
 - A notice never takes the keyboard focus. On the table, one with nothing to click lets clicks through to the card under
   it.
-- The notice that a new version is ready waits until the player's game is over.
+- The notice that a new version is ready waits until the player's game is over, except when the server
+  speaks a newer protocol than the page: the game can't go on in that page, so it shows at once.
 - The only sound is a soft chime when a question arrives (an invitation or a request to join). The Sounds switch on the
   Account page turns it off for that browser.
 - A player's picture that fails to load shows a grey outline, never a broken-image sign, and tries again by itself: after

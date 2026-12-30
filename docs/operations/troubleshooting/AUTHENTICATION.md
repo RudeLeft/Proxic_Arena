@@ -290,7 +290,8 @@ or 300 sign-ins of any kind.
 Wait it out, or restart the server — the counter is in memory, not in
 the database, so a restart clears it.
 
-A **successful** login clears the counter immediately. The throttle
+A **successful** login clears that email's count from that source at
+once; the two counts for the whole source go on. The throttle
 is keyed on source *and* email, so nobody can lock you out by
 failing logins against your name from somewhere else. There is no
 account lockout; nothing needs to be unlocked.

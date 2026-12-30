@@ -30,11 +30,11 @@ Covered by `PictureCopyTest` and `PictureMakerTest`.
 
 ## 3. Sizes, and what is kept
 
-Every stored picture is a WebP, 745 x 1040 as a rule. There are two sizes, and no others:
+Every stored picture is a WebP. A card's picture is 745 x 1040 as a rule and has two sizes, and no others; an art crop is kept once, in its own size:
 
 | | What it is |
 | --- | --- |
-| the original | the WebP exactly as it came; it is the close-up (`ArtStore.fileFor`) |
+| the original | the WebP as it came in a package, or as the picture copy made it from Scryfall's PNG at quality 90; it is the close-up (`ArtStore.fileFor`) |
 | the table copy | 384 px wide, or the picture's own width when narrower, WebP at quality 80 (`PictureCopies`) (owner's choice) |
 
 **Why a table copy.** A card is drawn at 97.5 x 136.5 px at 1920x1080, and at 130 x 182 at 2560x1440. The original has 58 times more pixels than the

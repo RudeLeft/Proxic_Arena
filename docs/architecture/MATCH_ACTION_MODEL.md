@@ -97,7 +97,8 @@ graveyard, a suspended spell, a Leyline from the opening hand.
 
 A turn is a series of `DECISION_REQUEST`s. `chooseSpellAbilityToPlay` ("Your move") lists everything this player may do now plus Pass.
 Casting then asks, one question at a time and in Forge's order, the targets, modes, X, optional and additional costs, and mana, each
-with its own id. Passing a target or payment question cancels the cast, as in Forge.
+with its own id. Passing a payment question, or a target question with too few targets chosen, cancels the cast, as in Forge.
+With enough chosen, a pass goes on with them, and `target:cancel` backs out.
 
 - An action that was chosen and left the game unchanged is not offered again until the game changes; without this Forge offers it for
   ever. A choice the player backed out of (a pass, or Cancel while choosing targets) is not such an action and must stay on offer, so

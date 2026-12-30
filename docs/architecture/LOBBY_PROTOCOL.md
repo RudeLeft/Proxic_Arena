@@ -182,9 +182,9 @@ The rate limit is 5 at once, then one more every 2 seconds (`PlayerLimit`); over
 | `PRESENCE_JOINED` | a user's **first** connection | everyone else |
 | `PRESENCE_LEFT` | a user's **last** disconnection (`lastSeenAt`) | everyone else |
 | `PRESENCE_AWAY` | a player became away (`awaySince`) or came back (no `awaySince`); away only when every tab of theirs is | everybody |
-| `PLAYERS` | on connect; again when an account's name or picture changes, or an administrator creates, disables or enables one | every tab of that user; everybody when it changes |
+| `PLAYERS` | on connect; again when an account's name or picture changes, or an administrator creates, disables or enables one; within a minute when somebody joins by invitation or `arena-admin` changes an account | every tab of that user; everybody when it changes |
 | `ROOMS` | on connect, and on any room change | every tab of that user; everybody when it changes |
-| `ROOM` | any room change | each member, **individually**: each copy names only their own deck |
+| `ROOM` | on connect, when you are in a room; and on any room change | each member, **individually**: each copy names only their own deck |
 | `ROOM_CHECKING` | the host pressed Start and both decks are being checked (`roomId`, `checking: true`), or the check ended without a match (`false`) | the room's members |
 | `ROOM_CLOSED` | the room closed (`roomId`, `reason`) | former members |
 | `ROOM_REMOVED` | you were taken out (`roomId`, `reason`: `REMOVED_BY_HOST` or `AWAY`) | that user |
@@ -230,7 +230,7 @@ connection then is sent it on their next connect, once.
 
 A client that meets an unfamiliar reason should say something true and vague rather than show the code. A guest offline 10 minutes is taken out instead (`ROOM_REMOVED`, `AWAY`).
 
-What starts the idle clock again is in `LOBBY_ARCHITECTURE.md`, "Expiration". A lobby chat line or an invitation from a member counts at most once a minute and does not move the room's `revision`; nor does Keep Open. An Update that changes the cards
+What starts the idle clock again is in `LOBBY_ARCHITECTURE.md`, "Expiration". A lobby chat line or an invitation from a member counts at most once a minute and does not move the room's `revision`; nor does Keep It Open. An Update that changes the cards
 of a deck a member chose takes back that member's ready (and a prepared game), since ready was said of the deck as it was.
 
 ### `ROOMS`
@@ -419,7 +419,7 @@ Socket-only codes:
 | `CHAT_UNAVAILABLE` | the database failed; try again |
 | `UNKNOWN_TYPE` | not a message this socket takes |
 
-The socket sends `INVALID_REQUEST` too: a frame missing its player or room, a reaction missing its line, or a reaction that is not one of the six.
+The socket sends `INVALID_REQUEST` too: an `INVITE` missing its player, an `INVITE_ACCEPT` or `JOIN_ASK` missing its room, a reaction missing its line, or a reaction that is not one of the six.
 
 ### `SETUP_NOT_READY`, and who learns what
 

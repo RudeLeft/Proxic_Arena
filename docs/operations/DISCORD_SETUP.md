@@ -151,9 +151,10 @@ With this, players get a **Link Discord** button on their Account page.
 Once linked, a player who is in **Lobby** voice and clicks **Join Room
 Voice Chat** in their own room (or **Join Voice** in the game menu) is
 moved into the table's voice by the bot, with no Discord window. Leaving
-the room puts them back in Lobby. Nobody is ever moved without clicking
-one of those first, and nobody is pulled out of any
-other channel (a music channel, say).
+the room puts them back in Lobby. Nobody is ever moved into a table's
+voice without clicking one of those first, and nobody is pulled out of
+any other channel (a music channel, say). When a room closes, everyone
+still in its channel is moved to Lobby, linked or not.
 
 1. In the Arena: **Admin** → **Server and Checks** → the **Discord** box.
    Under the other boxes is **Redirect Address**: press **Copy** beside

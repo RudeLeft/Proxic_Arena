@@ -3,7 +3,7 @@
 How a deck comes to exist in Deck Depot, and where each step's code lives. There are two ways in:
 
 - **Put in Deck Depot**, from the Deck Builder page: how every player's deck arrives.
-- **A deck package**, `POST /api/decks/import`: no page uses it; Arena's own tests do. The package itself is `DECK_PACKAGE_FORMAT.md`.
+- **A deck package**, `POST /api/decks/import`: no page uses it; Arena's own tests do. It is off, and answers `503 IMPORT_DISABLED`, unless `DECK_IMPORT_ENABLED=true`. The package itself is `DECK_PACKAGE_FORMAT.md`.
 
 ---
 

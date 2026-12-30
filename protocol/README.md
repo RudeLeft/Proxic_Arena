@@ -160,8 +160,8 @@ What a card carries only when this viewer may identify it:
 
 - `name`; `kind` (`creature`, `land` or `other`; `unknown` for one that may not be identified); `types`, its type line.
 - `manaCost?` — the printed cost of the face that is up, `"{1}{R}"`. A land has none. A stack entry has its own.
-- `printing?` — `"SET/NUMBER"`, the printing Forge built it from, such as `"M10/242"`. A token has no real printing, so its
-  is a placeholder. Art is chosen by the printing first, then by name.
+- `printing?` — `"SET/NUMBER"`, the printing Forge built it from, such as `"M10/242"`. A token made from Forge's
+  token database has its token edition's code and number; a card with no edition has none. Art is chosen by the printing first, then by name.
 - `face?`, `faces?` — for a card with more than one face. `face` is Forge's state name: `Original`, `Backside`
   (transformed), `LeftSplit`, `RightSplit`, `Secondary` (an adventure), `Meld` ... `faces` is every face's name, front
   first: `["Delver of Secrets", "Insectile Aberration"]`. Never derive either from printed text.
@@ -436,7 +436,7 @@ via?, where?, last?}]`.
   to `nowhere`: it ceases to exist, never into a graveyard.
 - `card` is there only when the card is not now in a zone hidden from this viewer: never the other player's draw, nor a Bolt
   bounced back to its caster's hand. The page pairs such a move with the card gone from the board it drew.
-- `why`:
+- `why`, only with `card`:
   - `destroyed` or `sacrificed`: it left the battlefield that way.
   - `died`: a creature to a graveyard, neither destroyed nor sacrificed.
   - `cycled`, `discarded`: from a hand to a graveyard.
@@ -477,8 +477,8 @@ kind, amount, source?, combat?}]}`; a new key is a new round. Public.
 - `kind`: `damage`; `loss` (any other life lost: Sign in Blood, Gray Merchant, paying life); `gain`; `poison` (counters
   given: infect, toxic; a removal is not told). An infect hit is never `damage`.
 - `amount` is above 0.
-- `source` is the damage's source; a lifelink gain's; a combat step's poison when one card gave it all; otherwise the card
-  whose spell or ability was resolving. Absent when not known, and removed for a seat that cannot see that card now (HID-001).
+- `source` is the damage's source; a lifelink gain's; for poison, the one card whose damage gave it all, and absent otherwise; for any
+  other loss or gain, the card whose spell or ability was resolving. Absent when not known, and removed for a seat that cannot see that card now (HID-001).
 - `combat: true` for a combat damage step's change: the page plays those with the fights.
 
 **The rest**, each absent when there is none, and each public:
@@ -768,7 +768,7 @@ CostReveal, CostBehold, CostDiscard, CostExiledMoveToGrave, CostUnattach, `choos
 - `picked` is in the order picked. Each `actionId` (`unpick:card:N`) takes that card back. The question accepts it, but it is
   never listed in `options` (worker `CostPicks`; server `LiveMatch`).
 - `least`, `most` — how many the question needs, when the game says.
-- The other player and the spectators are told nothing until the cost is paid. Forge pays it at the end, and convoke's mana
+- Except for mana (below), the other player and the spectators are told nothing until the cost is paid. Forge pays it at the end, and convoke's mana
   balls are sent once the picking is over, for the same reason (`scripts/lab/check-pay-picks.py`).
 - It is also on `chooseEntitiesForEffect` when two or more CARDS may be picked one at a time (Escape, Delve, a search's "up to
   two", Brainstorm's "to the top"). `word` and `tone` then say where the cards go: EXILE/`exile`, TO HAND/`hand`, TO
@@ -776,6 +776,8 @@ CostReveal, CostBehold, CostDiscard, CostExiledMoveToGrave, CostUnattach, `choos
   and not on Fact or Fiction's split, whose window lays its picks out itself. Brainstorm's picks are gems on the hand's cards,
   then Done and the order window. Elsewhere the page keeps each picked card in the window, dimmed, with its sign, and a click
   sends its `actionId`.
+- It is also on `applyManaToCost`: the permanents tapped for this payment that can still be taken back. `word` is TAP, `tone`
+  `tap`, never `lean`, no `least` or `most`. These steps are not held back: each goes into `payments` at once.
 
 ### How a window lays a question out: `arrange`
 

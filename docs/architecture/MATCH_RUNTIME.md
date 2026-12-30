@@ -33,7 +33,8 @@ is made from).
 Starting Forge is **not** in the transaction. A game takes seconds to start (about 13 s measured, below). Holding a row lock across a
 process start would let the launch race be decided by whoever's Forge loaded faster, and an HTTP request that waited could be cut off by
 Cloudflare at 100 s. The route returns once the match exists; `MatchRuntime` starts the worker on its own thread, and both players are
-told over their lobby sockets. The server gives up on a start only after 180 s of silence with nobody being asked (a player's mulligan
+told over their lobby sockets. The server gives up on a start after 60 s without the worker's first message
+(`WORKER_UNREACHABLE`), and after that only on 180 s of silence with nobody being asked (a player's mulligan
 does not count, `FORGE_WORKER_RUNTIME.md`), so a start has no overall ceiling.
 
 ## Lifecycle

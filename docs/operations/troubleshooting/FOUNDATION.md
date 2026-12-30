@@ -85,9 +85,8 @@ characters of the SQL state say which family the failure is in:
 | `28xxx` | Sign-in refused: the user name or password in `.env` is wrong (`28P01`). |
 | `53xxx` | Out of resources: too many connections, or the disk or memory is full (`53300` too many connections). |
 
-A line that fails before the database answers at all, such as
-`SQLTransientConnectionException (caused by ConnectException)`, has no
-SQL state. The pool's own start-up line, `could not create the
+A line with no SQL state, such as `SQLTransientConnectionException`
+alone, means that no connection came in time and no code was given. The pool's own start-up line, `could not create the
 connection pool: ...`, uses the same words. For the reason itself, read
 the database's own log (`docker compose logs postgres`) and check
 `PROXIC_DATABASE_URL` and the credentials in `.env`.
@@ -329,12 +328,12 @@ test accounts (`ci/run/local-stack-b.sh` for stack B) is quicker.
 Symptom: `docker compose -f docker-compose.dev.yml up` succeeds, and
 the production server immediately reports `database: unreachable`.
 
-The two share one Compose project name. Both files define a service called
-`postgres`, so starting one **replaces** the other's container. Each file
-sets its own `name:` (`proxic-arena` and `proxic-arena-dev`) so they run
-side by side: keep those lines, and do not override them with `-p`. Without
-a `name:`, Compose takes the project name from the directory, the same for
-both.
+The two ran under one Compose project name. Both files define a service
+called `postgres`, so starting one then **replaces** the other's
+container. Each file sets its own `name:` (`proxic-arena` and
+`proxic-arena-dev`) so that they run side by side: this happens only if a
+`name:` was removed, or overridden with `-p`. Without a `name:`, Compose
+takes the project name from the directory, the same for both.
 
 No data is lost: the volumes are distinct (`postgres-data` and
 `postgres-dev-data`), so only the containers collide.

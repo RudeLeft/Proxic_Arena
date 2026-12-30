@@ -3,7 +3,8 @@
 A deck as one ZIP file: a decklist and its pictures. The retired Windows Deck Builder sent decks this way (AGENTS ISO-002). Arena's import still reads
 it, and **only Arena's own tests send one now**. The Deck Builder page makes no package (`DECK_IMPORT_PIPELINE.md`, "Put in Deck Depot").
 
-This describes what Arena accepts today. It is exercised by tests that import a real export (`Basic_Mono_Red_65_Card_Deck.zip`, 65 cards).
+This describes what Arena accepts where the route is on (`DECK_IMPORT_ENABLED=true`, the test and local stacks only); elsewhere it answers
+`503 IMPORT_DISABLED`. It is exercised by tests that import a real export (`Basic_Mono_Red_65_Card_Deck.zip`, 65 cards).
 
 ---
 
@@ -269,7 +270,7 @@ similar) are **not** exempt (owner's choice). The full rules are `docs/game/OPEN
   (Another printing of a card Forge has is kept, 4.2.)
 - **Problems are reported a stage at a time.** A structural problem is the first one found; a decklist line that does not parse stops at that line. Legality
   is checked in two passes, each reported on its own: first everything that needs no Forge (too few cards, too many copies), returned alone if anything is
-  wrong; then, after resolution, the deck size and the Contraption and Attraction side decks, which need Forge's reading of the cards. So a 101-card deck
+  wrong; then, after resolution, the most cards allowed, the sideboard's rules, and the Contraption and Attraction side decks, which need Forge's reading of the cards. So a 101-card deck
   with five copies of one card is refused for the copies, and the size is said only once that is fixed. When Forge cannot answer, the second pass says
   nothing and the cards are reported as not checked. Every card Forge can't play is listed together, but a deck that is not legal is refused before its
   unresolved cards are listed.

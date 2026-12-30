@@ -58,7 +58,7 @@ viewer, under any key: every library, and every hand and sideboard but the viewe
 `otherHands` or `libraryTop`. The board's lists never hold one; the history sent with them could (the round's `moves`, the
 last 24 `payments`, `rolls`, `action`, `damage`, the play log), so the worker strips it per viewer as the round is sent.
 
-- The name, the reason and the place stay: they were public. The id goes. A move loses `why`, `into` and `spent` with it; its
+- The name and the place stay: they were public. The id goes. A move loses `why`, `into` and `spent` with it; its
   `last` size stays, public from the board. A mana says it came from "unseen".
 - A card Forge revealed to the viewer (Goblin Ringleader's four) stays in the `reveal` tray under a stand-in id,
   `revealed:N:I`, as `action` cards do.
@@ -75,7 +75,8 @@ long as the card stays in sight. It does when:
 - the viewer may not know what it is (it arrived face down); or
 - it left a hand, and the viewer has been sent its id before: they looked at that hand, or had watched the card go there. So a
   spell bounced to a hand and cast again can't be told from another copy, and a face-down creature can't be matched with a
-  card shown in the hand before.
+  card shown in the hand before. A card shown in a look (`seen`) already goes by such a number, and keeps it when it leaves
+  in a way the viewer can be sure of.
 
 A card that leaves a hand the game is showing the viewer (Telepathy, Mindslaver) keeps its id: they watch it go. Any other
 card keeps its id too, so a card that comes out of a library face up has the number it had if it was in sight earlier.

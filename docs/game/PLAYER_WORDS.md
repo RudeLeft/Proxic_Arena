@@ -38,7 +38,7 @@ capitalized; notes, statuses and messages only their first word.
   - the type line keeps its dash: "Creature — Human Knight";
   - printed card text quoted in a label or window keeps its own dashes: ability words ("Landfall —"), "Choose one —",
     keyword costs ("Ward—{2}", "Suspend 4—{U}").
-- **" · "** stands only between separate facts on a button or label ("Lightning Bolt · {R}", "Away · 3 min"), never inside
+- **" · "** stands only between separate facts on a button or label ("Lightning Bolt · {R}", "Away 7 min · in the lobby"), never inside
   a sentence: "Nothing can attack. On to Main 2." On the game screen it is only for WHO · CARD and the exceptions
   `ci/look/check-words.mjs` lists.
 - **The straight apostrophe** ('), never the curly one, and "…" for an ellipsis, never three dots.

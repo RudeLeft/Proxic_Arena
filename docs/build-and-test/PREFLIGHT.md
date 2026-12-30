@@ -10,6 +10,9 @@ whichever chat sent it), rebases it on origin/main if main moved, pushes it
 to a test branch `test/<sha>`, runs the whole of `ci.yml` there, and
 fast-forwards main to that commit only when every part passed (TEST-013
 item 2). Main's own run of it then only promotes the image that passed.
+A change of documentation alone (`*.md` and `docs/`, but not
+`docs/build-and-test/`, `Test Deck/`, `ci/` or `.github/`) goes straight
+to main, and main's own run of it is the checks alone.
 
 While it waits, it says who is testing and how many are ahead. Its turn
 needs a clean tree and the same HEAD as when it joined, so leave that

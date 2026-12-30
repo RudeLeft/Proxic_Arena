@@ -38,7 +38,8 @@ So **Proxic checks the deck, never `DeckFormat.Constructed`:** at import, at Put
 does not break "Forge owns the rules": building a deck is format policy, and Forge is the only authority once the game
 starts.
 
-Every violation is reported, never just the first, and a deck is never quietly trimmed to fit.
+Every violation found in a pass is reported, never just the first (what needs no Forge is checked first, and answered alone
+when anything is wrong), and a deck is never quietly trimmed to fit.
 
 Card art and the deck package are in `docs/architecture/DECK_PACKAGE_AND_ART.md`.
 

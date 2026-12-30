@@ -160,7 +160,7 @@ It reaches only the player Forge is waiting on. `actedForSeat` says whose decisi
 | `owing?` | `"{1}{R}"`: mana still due on a payment |
 | `refused?` | why the game refused the last answer, on the question asked again |
 | `arrange?` | how a window lays the question out: a card tray, combat damage, a number, a split, naming a card |
-| `picking?` | `{word, tone, lean?, picked: [{objectId, actionId, label}], least?, most?}`: a cost paid card by card, or a window's one-at-a-time picks (Escape, Delve, a search's "up to two"). Each picked's `actionId` (`unpick:card:N`) takes it back: an answer accepted beside the options and never one of them. The asking seat only |
+| `picking?` | `{word, tone, lean?, picked: [{objectId, actionId, label}], least?, most?}`: a cost paid card by card, the permanents tapped for mana in a payment, or a window's one-at-a-time picks (Escape, Delve, a search's "up to two"). Each picked's `actionId` (`unpick:card:N`) takes it back: an answer accepted beside the options and never one of them. The asking seat only |
 | `earlier?` | `[{seat, cards}]`: what the seats before you sacrificed for this resolution |
 
 - **A new option field from the worker is silently dropped** until it is added to `DecisionOption` (read and write) on the server as well as to the page: the server rebuilds each option from the fields it knows.
@@ -237,7 +237,7 @@ What may appear is `docs/game/MATCH_STATE_VISIBILITY.md`. Every field, with who 
 | --- | --- |
 | the game | turn, phase, active seat, `dayTime`, `gameEpoch`, `stateRevision`, `extraCombats` |
 | `players` | public totals and Forge's state: counters, designations, command zone and emblems, floating mana and what made it, `thisTurn`, `states`, who controls them |
-| the zones | `hand` (own), `otherHands` (only what Forge reveals: a card revealed to this viewer stays there, `seen`, until it leaves that hand), `battlefield`, `graveyard`, `exile`, `stack`, `copying`, `libraryTop` (only to a viewer Forge lets see it), `knownTop` (what this viewer itself put on top of its own library, in its own snapshot only) |
+| the zones | `hand` (own), `otherHands` (only what Forge reveals: a card revealed to this viewer stays there, `seen`, until it leaves that hand or the look moves to `seenHands`), `battlefield`, `graveyard`, `exile`, `stack`, `copying`, `libraryTop` (only to a viewer Forge lets see it), `knownTop` (what this viewer itself put on top of its own library, in its own snapshot only) |
 | a card | size, counters, what it `gained`, who gives it what (`givenBy`), what it `holds`, its `states`, who may still use it from a pile (`uses`) |
 | a stack entry | targets, and what its caster chose: X, modes, kicker, each target's share |
 | the round | what happened since the last board: `moves`, `damage`, `life`, `survived`, `left`, `phased`, `shuffles`, `crewed`, `pulse`, `blockRefused`. Presentation hints: the totals stay the truth (AGENTS PROTO-007) |

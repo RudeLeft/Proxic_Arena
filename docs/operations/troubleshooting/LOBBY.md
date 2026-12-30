@@ -27,7 +27,7 @@ with two players (server settings).
 
 > **UPDATE_WAITING** — An update is coming. New games start again in a few minutes.
 
-"Update coming" is on: a newer release is published, an
+New games are on hold: a newer release is published, an
 administrator switched on **Hold New Games**, or the server is waiting
 for games to end before it stops. No room opens and no game starts
 until the update is done; games being played carry on. A room with no
@@ -104,10 +104,9 @@ They end, and both sides are told why, when:
 
 A user holds at most one invitation at a time.
 
-If the invitee was already in a room, the prompt is **suppressed on
-purpose**: they would have to leave their room to accept, and a
-dialog you cannot say yes to is one that should not appear. Ask them
-to leave their room first.
+A player who is already in a room can't be invited: their row says **In
+a room** or **In a game** instead of **Invite**, and the server refuses
+it (`PLAYER_IN_A_ROOM`). Ask them to leave their room first.
 
 ---
 
@@ -196,7 +195,6 @@ Somebody changed deck access underneath the room:
 | --- | --- |
 | the owner revoked the share | you may no longer use it |
 | the owner deleted the deck | it does not exist any more |
-| you changed your own deck | readiness follows the deck |
 
 This is the rule working, and it is better than the alternative: a
 match that cannot start, discovered at the moment the host presses
