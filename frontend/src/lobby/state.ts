@@ -77,6 +77,7 @@ export interface RoomView {
   /** The host's name for it, or "<host>'s room". */
   name: string;
   hostUserId: string;
+  /** What it plays (words.ts `ROOM_FORMATS`). */
   presetId: string;
   desiredPlayerCount: number;
   status: string;
@@ -109,6 +110,8 @@ export interface DirectoryRoom {
   /** OPEN, READY_FOR_MATCH (starting) or IN_MATCH. */
   status: string;
   desiredPlayerCount: number;
+  /** What it plays; absent from an older server. */
+  presetId?: string;
   seats: DirectorySeat[];
   /** When it closes if nothing happens; null during a match. */
   clearsAt: string | null;

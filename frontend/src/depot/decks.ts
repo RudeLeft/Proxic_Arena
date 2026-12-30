@@ -24,6 +24,8 @@ export interface DeckSummary {
    */
   wins?: number;
   losses?: number;
+  /** Who leads it, in a Commander deck; empty in any other. */
+  commanders?: string[];
 }
 
 /**

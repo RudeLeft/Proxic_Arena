@@ -172,22 +172,20 @@ data class MatchPresetsResponse(
 /**
  * The preset list the browser may offer.
  *
- * A fixed list of one, because Open Format is the only play mode
- * (FMT-001). For a later format; no page reads it yet
- * (the owner's choice: kept so the server, not the browser, says what is
- * supported once a second format arrives).
+ * The server, not the browser, says what is supported (FMT-001). No page
+ * reads it yet.
  */
 fun Route.matchPresetRoutes() {
     get("/match-presets") {
         call.respond(
             MatchPresetsResponse(
-                listOf(
+                RoomFormat.entries.map {
                     MatchPresetView(
-                        presetId = OPEN_FORMAT_PRESET,
-                        displayName = "Open Format",
+                        it.presetId,
+                        it.displayName,
                         allowedPlayerCounts = listOf(2),
-                    ),
-                ),
+                    )
+                },
             ),
         )
     }

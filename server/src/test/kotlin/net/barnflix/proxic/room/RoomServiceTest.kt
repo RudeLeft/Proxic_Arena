@@ -482,4 +482,58 @@ class RoomServiceTest {
         ok(rooms.setReady(created.roomId, guest, true))
         assertTrue(rooms.find(created.roomId)!!.everyoneReady())
     }
+
+    // --- Commander ----------------------------------------------------------
+
+    private fun lead(deckId: UUID) =
+        withConnection { connection ->
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status, section) VALUES (?, 1, 1, 'Krenko, Mob Boss', '', 'EXACT', 'COMMANDER')",
+                ).use {
+                    it.setObject(1, deckId)
+                    it.executeUpdate()
+                }
+        }
+
+    private fun refused(result: RoomResult) = assertIs<RoomResult.Refused>(result).error.detail
+
+    @Test
+    fun `a room plays Open Format or Commander, and takes only decks that fit`() {
+        val room = ok(rooms.create(host)).roomId
+        rooms.join(room, guest)
+        val commander = deck(guest).also(::lead)
+        assertEquals("OPEN_FORMAT_1V1", rooms.find(room)!!.presetId)
+        assertEquals(
+            "This room plays Open Format, so a Commander deck can't be used here.",
+            refused(rooms.selectDeck(room, guest, commander)),
+        )
+        ok(rooms.selectDeck(room, guest, guestDeck))
+        ok(rooms.selectDeck(room, host, hostDeck))
+        ok(rooms.setReady(room, host, true))
+
+        assertEquals("Only the host can do that.", refused(rooms.setFormat(room, guest, RoomFormat.COMMANDER)))
+        val changed = ok(rooms.setFormat(room, host, RoomFormat.COMMANDER))
+        assertEquals("COMMANDER_1V1", changed.presetId)
+        assertTrue(changed.members.all { it.selectedDeckId == null && !it.ready }, "decks that do not fit are let go")
+
+        val wrong = "This room plays Commander. Choose a Commander deck."
+        assertEquals(wrong, refused(rooms.selectDeck(room, guest, guestDeck)))
+        ok(rooms.selectDeck(room, guest, commander))
+        assertTrue(ok(rooms.setReady(room, guest, true)).member(guest)!!.ready)
+
+        // Its owner took the commander out since it was chosen.
+        rooms.setReady(room, guest, false)
+        withConnection { it.createStatement().use { s -> s.executeUpdate("UPDATE deck_entry SET section = 'MAIN'") } }
+        assertEquals(wrong, refused(rooms.setReady(room, guest, true)))
+        assertEquals(null, rooms.find(room)!!.member(guest)!!.selectedDeckId)
+    }
+
+    @Test
+    fun `the deck list says who leads a Commander deck`() {
+        val commander = deck(host).also(::lead)
+        val mine = DeckAuthorization(database.dataSource()).library(host).mine.associate { it.deckId to it.commanders }
+        assertEquals(mapOf("$hostDeck" to emptyList(), "$commander" to listOf("Krenko, Mob Boss")), mine)
+    }
 }

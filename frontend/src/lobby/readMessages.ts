@@ -238,6 +238,7 @@ export function asDirectory(value: unknown): DirectoryRoom[] {
       hostUserId,
       status: asFilled(v["status"]) ?? "OPEN",
       desiredPlayerCount: typeof v["desiredPlayerCount"] === "number" ? v["desiredPlayerCount"] : 2,
+      presetId: asFilled(v["presetId"]) ?? "",
       seats: seats.sort((a, b) => a.seatNumber - b.seatNumber),
       clearsAt: asFilled(v["clearsAt"]),
       warnsAt: asFilled(v["warnsAt"]),

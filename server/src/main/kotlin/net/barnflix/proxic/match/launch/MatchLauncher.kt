@@ -2,7 +2,7 @@ package net.barnflix.proxic.match.launch
 
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.room.OPEN_FORMAT_PRESET
+import net.barnflix.proxic.room.RoomFormat
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.start.BuildInfo
 import java.sql.Connection
@@ -121,7 +121,7 @@ class MatchLauncher(
         // supports. Not trusted from the setup either: it was
         // recorded when the room was prepared, and a server upgrade
         // between then and now could have withdrawn it.
-        if (setup.presetId != OPEN_FORMAT_PRESET) {
+        if (RoomFormat.of(setup.presetId) == null) {
             return LaunchError.RevalidationFailed("That game type is no longer offered.")
         }
 

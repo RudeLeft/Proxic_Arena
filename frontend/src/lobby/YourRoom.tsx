@@ -8,7 +8,7 @@ import { DropArrow } from "../ui/DropArrow";
 import { Link } from "react-router";
 import type { DeckLibrary } from "../depot/decks";
 import type { KeptData } from "../early/kept";
-import { updateReason, closesIn, updateClosesText } from "./words";
+import { updateReason, closesIn, updateClosesText, COMMANDER_ROOM, ROOM_FORMATS } from "./words";
 import type { RoomView, DirectoryRoom, LobbyState } from "./state";
 import {
   roomStatus,
@@ -38,6 +38,7 @@ export function asListed(room: RoomView): DirectoryRoom {
     hostUserId: room.hostUserId,
     status: room.status,
     desiredPlayerCount: room.desiredPlayerCount,
+    presetId: room.presetId,
     seats: room.members.map((m) => ({
       seatNumber: m.seatNumber,
       userId: m.userId,
@@ -61,6 +62,7 @@ export function YourRoom({
   decksRead,
   busy,
   starting,
+  onFormat,
   onSelectDeck,
   onReady,
   onStart,
@@ -81,6 +83,8 @@ export function YourRoom({
   decksRead: DecksRead;
   busy: boolean;
   starting: boolean;
+  /** The host changes what the room plays. */
+  onFormat: (presetId: string) => void;
   onSelectDeck: (deckId: string | null) => void;
   onReady: (ready: boolean) => void;
   onStart: () => void;
@@ -113,10 +117,12 @@ export function YourRoom({
   // Cancel, which opens it again.
   const updating = updateReason(lobby, room);
   const canStart = iHost && room.everyoneReady && !busy && !starting && !updating;
+  const commander = room.presetId === COMMANDER_ROOM;
   const decks = [
     ...library.mine.map((deck) => ({ deck, shared: false })),
     ...library.sharedWithMe.map((deck) => ({ deck, shared: true })),
-  ];
+    // Only decks for what the room plays.
+  ].filter(({ deck }) => !!deck.commanders?.length === commander);
   const chosen = decks.find(({ deck }) => deck.deckId === myMember?.selectedDeckId)?.deck ?? null;
   const invited = lobby.outgoing?.roomId === room.roomId ? lobby.outgoing.to : null;
   const askedBy = iHost && lobby.askedBy?.roomId === room.roomId ? lobby.askedBy.from : null;
@@ -279,6 +285,25 @@ export function YourRoom({
         )}
       </div>
 
+      <div className="pa-room-format">
+        <span className="pa-step-key">This room plays</span>
+        {iHost && room.status === "OPEN" && !starting ? (
+          ROOM_FORMATS.map(({ presetId, name }) => (
+            <button
+              key={presetId}
+              type="button"
+              className={`pa-choice${presetId === room.presetId ? " pa-choice-on" : ""}`}
+              disabled={busy}
+              onClick={() => presetId !== room.presetId && onFormat(presetId)}
+            >
+              {name}
+            </button>
+          ))
+        ) : (
+          <strong>{commander ? "Commander" : "Open Format"}</strong>
+        )}
+      </div>
+
       {playing ? (
         <p className="pa-your-room-note">
           The game is being played. Nothing here can change it. Closing a browser or leaving the
@@ -301,7 +326,11 @@ export function YourRoom({
                   {/* Shown until a deck is chosen, never offered in the
                       open list: the only choices are decks. */}
                   <option value="" disabled hidden>
-                    {decksRead.value && decks.length === 0 ? "No Decks Yet" : "Choose a Deck"}
+                    {decksRead.value && decks.length === 0
+                      ? commander
+                        ? "No Commander Decks Yet"
+                        : "No Decks Yet"
+                      : "Choose a Deck"}
                   </option>
                   {decks.map(({ deck, shared }) => (
                     <option key={deck.deckId} value={deck.deckId}>
@@ -324,7 +353,11 @@ export function YourRoom({
               )}
               {decksRead.value && decks.length === 0 && (
                 <span className="pa-step-note">
-                  <Link to="/decks">Go to the Deck Depot to add a deck</Link>
+                  {commander ? (
+                    <Link to="/deck-builder">Make a Commander deck in the Deck Builder</Link>
+                  ) : (
+                    <Link to="/decks">Go to the Deck Depot to add a deck</Link>
+                  )}
                 </span>
               )}
             </li>

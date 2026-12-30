@@ -38,6 +38,7 @@ const room = (
   roomId: "r-1",
   name: "Friday night",
   hostUserId: me.userId,
+  presetId: "OPEN_FORMAT_1V1",
   status: over.status ?? "OPEN",
   revision,
   desiredPlayerCount: 2,
@@ -178,4 +179,38 @@ it("the same player invited again: Withdraw waits again", async () => {
   expect(withdraws()).toBe(false);
   void act(() => vi.advanceTimersByTime(3_000));
   expect(withdraws()).toBe(true);
+});
+
+describe("what the room plays", () => {
+  const deck = (deckId: string, displayName: string, commanders: string[]) => ({
+    ...{ deckId, displayName, commanders, totalCards: 100, distinctCards: 90 },
+    ...{ importedAt: "2026-12-30T00:00:00Z", ownerDisplayName: me.displayName },
+  });
+  const names = () => screen.getAllByRole("option").map((option) => option.textContent);
+
+  it("offers only decks that fit, and the host changes it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        if ((init?.method ?? "GET") !== "GET")
+          return new Promise<Response>((done) => sent.push({ url, answer: done }));
+        const mine = [deck("d-1", "Goblins", []), deck("d-2", "Krenko", ["Krenko, Mob Boss"])];
+        return json(url === "/api/decks" ? { mine, sharedWithMe: [] } : {});
+      }),
+    );
+    await inRoom(room(4));
+    expect(names()).toEqual(["Goblins (100 cards)"]);
+    await press("Commander");
+    expect(sent[0]!.url).toBe("/api/rooms/r-1/format");
+    const changed = { ...room(5), presetId: "COMMANDER_1V1" };
+    changed.members[0] = { ...changed.members[0]!, selectedDeckId: "", selectedDeckName: "" };
+    await answer(json({ room: changed }));
+    expect(names()).toEqual(["Krenko (100 cards)"]);
+  });
+
+  it("a guest reads it", async () => {
+    await inRoom({ ...room(4), hostUserId: pat.userId, presetId: "COMMANDER_1V1" });
+    expect(screen.getByText("Commander").tagName).toBe("STRONG");
+    expect(screen.queryByRole("button", { name: "Open Format" })).toBeNull();
+  });
 });

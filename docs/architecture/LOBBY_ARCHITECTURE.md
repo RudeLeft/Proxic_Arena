@@ -80,10 +80,11 @@ player's deck cannot be expressed, let alone attempted.
 
 ## Presets
 
-There is exactly one, held by the server: `OPEN_FORMAT_1V1` (AGENTS FMT-001).
+There are 2, held by the server (`room/RoomFormats.kt`): `OPEN_FORMAT_1V1`, which every new room starts with, and `COMMANDER_1V1`
+(AGENTS FMT-001).
 
-No endpoint accepts a preset id. `GET /api/match-presets` says what exists, so a browser holding a stale list is corrected rather than believed, and an unsupported preset
-is refused because there is nowhere to submit one.
+The host changes it with `PUT /api/rooms/{id}/format`; an id the server does not hold is refused. A deck with a commander fits a
+Commander room only, and any other deck an Open Format room only: asked when a deck is chosen, at Ready, and again at Start.
 
 **Two-Headed Giant is unreachable.** It is not in the catalog, there is no way to ask for it, and the service holds the player count at 2. The schema's CHECK is wider,
 `BETWEEN 2 AND 8` (V006), so a seat model that holds more stays reachable (AGENTS FMT-005).

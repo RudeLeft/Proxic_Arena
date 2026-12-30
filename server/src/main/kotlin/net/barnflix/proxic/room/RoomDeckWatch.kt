@@ -133,15 +133,7 @@ class RoomDeckWatch(
                 val deckId = member.selectedDeckId ?: continue
                 if (deckAuthorization.canUseDeck(connection, member.userId, deckId)) continue
 
-                connection
-                    .prepareStatement(
-                        "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE " +
-                            "WHERE room_id = ? AND user_id = ?",
-                    ).use {
-                        it.setObject(1, roomId)
-                        it.setObject(2, member.userId)
-                        it.executeUpdate()
-                    }
+                store.clearDeck(connection, roomId, member.userId)
                 changed = true
             }
 

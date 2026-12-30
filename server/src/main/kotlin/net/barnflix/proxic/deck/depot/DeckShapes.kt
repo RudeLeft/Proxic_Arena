@@ -58,6 +58,8 @@ data class DeckSummary(
      */
     val wins: Int = 0,
     val losses: Int = 0,
+    /** Who leads it, in a Commander deck; a deck with none is for Open Format. */
+    val commanders: List<String> = emptyList(),
 )
 
 @Serializable

@@ -40,6 +40,10 @@ fun RoomService.selectDeck(
                 RoomResult.Refused(RoomError.DeckNotUsable)
             }
 
+            deckId != null && !room.takes(connection, deckId) -> {
+                RoomResult.Refused(RoomError.WrongFormat(room.wrongDeck))
+            }
+
             else -> {
                 connection
                     .prepareStatement(
@@ -102,21 +106,19 @@ fun RoomService.setReady(
             val deckId =
                 member.selectedDeckId
                     ?: return@inTransaction RoomResult.Refused(RoomError.DeckRequired)
-            if (!deckAuthorization.canUseDeck(connection, userId, deckId)) {
-                // Access went away under them. Clear the
-                // selection rather than leaving a seat pointing
+            val refused =
+                if (!deckAuthorization.canUseDeck(connection, userId, deckId)) {
+                    RoomError.DeckNotUsable
+                } else {
+                    // Its owner may have made it a Commander deck since, or no longer one.
+                    RoomError.WrongFormat(room.wrongDeck).takeUnless { room.takes(connection, deckId) }
+                }
+            if (refused != null) {
+                // Clear the selection rather than leaving a seat pointing
                 // at a deck they may not use.
-                connection
-                    .prepareStatement(
-                        "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE " +
-                            "WHERE room_id = ? AND user_id = ?",
-                    ).use {
-                        it.setObject(1, roomId)
-                        it.setObject(2, userId)
-                        it.executeUpdate()
-                    }
+                store.clearDeck(connection, roomId, userId)
                 store.touch(connection, roomId)
-                return@inTransaction RoomResult.Refused(RoomError.DeckNotUsable)
+                return@inTransaction RoomResult.Refused(refused)
             }
         }
 

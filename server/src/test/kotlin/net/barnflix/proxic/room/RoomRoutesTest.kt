@@ -697,7 +697,7 @@ class RoomRoutesTest {
 
     /** The server owns the preset list. */
     @Test
-    fun `the preset list is Open Format only`() =
+    fun `the preset list is Open Format and Commander`() =
         testApplication {
             application { module(config()) }
             val token = session("RudeLeft")
@@ -710,10 +710,9 @@ class RoomRoutesTest {
                     .parseToJsonElement(response.bodyAsText())
                     .jsonObject["presets"]!!
                     .jsonArray
-            assertEquals(1, presets.size)
             assertEquals(
-                "OPEN_FORMAT_1V1",
-                presets[0].jsonObject["presetId"]!!.jsonPrimitive.content,
+                listOf("OPEN_FORMAT_1V1", "COMMANDER_1V1"),
+                presets.map { it.jsonObject["presetId"]!!.jsonPrimitive.content },
             )
             assertEquals(
                 listOf(2),

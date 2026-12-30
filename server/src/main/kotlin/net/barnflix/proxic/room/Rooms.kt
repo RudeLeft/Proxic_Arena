@@ -1,15 +1,13 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.web.ErrorWords
+import java.sql.Connection
 import java.util.UUID
 
 // Room vocabulary.
 //
 // Types first, so the service below reads as rules rather than as
 // column juggling.
-
-/** The one game type offered (docs/game/OPEN_FORMAT.md), as rooms, setups and matches store it. */
-const val OPEN_FORMAT_PRESET = "OPEN_FORMAT_1V1"
 
 /** The room lifecycle, as the database CHECK enforces it. */
 enum class RoomStatus {
@@ -83,6 +81,16 @@ data class Room(
         val host = members.firstOrNull { it.isHost } ?: return name ?: "A room"
         return name ?: "${host.displayName}'s room"
     }
+
+    private val format: RoomFormat? get() = RoomFormat.of(presetId)
+
+    /** Whether a deck may be played here; never, in a game type this server no longer offers. */
+    fun takes(
+        connection: Connection,
+        deckId: UUID,
+    ): Boolean = format?.takes(connection, deckId) == true
+
+    val wrongDeck: String get() = format?.wrongDeck ?: "That game type is no longer offered."
 
     fun isHost(userId: UUID): Boolean = hostUserId == userId
 
@@ -169,6 +177,13 @@ sealed interface RoomError {
     data object DeckNotUsable : RoomError {
         override val code = "DECK_NOT_USABLE"
         override val detail = "You can't use that deck."
+    }
+
+    /** A Commander deck in an Open Format room, or the other way round. */
+    data class WrongFormat(
+        override val detail: String,
+    ) : RoomError {
+        override val code = "DECK_WRONG_FORMAT"
     }
 
     /** Ready needs a deck, and the database agrees. */

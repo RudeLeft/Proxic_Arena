@@ -26,6 +26,7 @@ export function RoomsColumn({
   onAsk,
   onCancelAsk,
   onAnswerAsk,
+  onFormat,
   onSelectDeck,
   onReady,
   onStart,
@@ -49,6 +50,7 @@ export function RoomsColumn({
   onAsk: (roomId: string) => void;
   onCancelAsk: () => void;
   onAnswerAsk: (yes: boolean) => void;
+  onFormat: (presetId: string) => void;
   onSelectDeck: (deckId: string | null) => void;
   onReady: (ready: boolean) => void;
   onStart: () => void;
@@ -104,6 +106,7 @@ export function RoomsColumn({
           decksRead={decksRead}
           busy={busy}
           starting={starting}
+          onFormat={onFormat}
           onSelectDeck={onSelectDeck}
           onReady={onReady}
           onStart={onStart}

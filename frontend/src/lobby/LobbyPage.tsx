@@ -31,6 +31,7 @@ import {
   leaveRoom,
   removeMember,
   selectDeck,
+  setFormat,
   setReady,
 } from "./roomRequests";
 import { currentMatchAnswer } from "./gameRequests";
@@ -191,6 +192,9 @@ export default function LobbyPage() {
                 userId: lobby.askedBy?.from.userId,
               })
             }
+            onFormat={(presetId) => {
+              if (room) void run(() => setFormat(room.roomId, presetId, room.revision));
+            }}
             onSelectDeck={(deckId) => {
               if (room) void run(() => selectDeck(room.roomId, deckId, room.revision));
             }}

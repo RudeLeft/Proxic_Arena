@@ -163,6 +163,7 @@ fun RoomError.httpStatus(): io.ktor.http.HttpStatusCode =
         // Understood, and cannot be carried out as asked.
         RoomError.DeckNotUsable,
         RoomError.DeckRequired,
+        is RoomError.WrongFormat,
         is RoomError.InvalidConfiguration,
         -> io.ktor.http.HttpStatusCode.UnprocessableEntity
     }

@@ -72,6 +72,13 @@ data class PlayerCountRequest(
     val expectedRoomRevision: Long? = null,
 )
 
+/** The game type the room plays, by its preset id. */
+@Serializable
+data class RoomFormatRequest(
+    val presetId: String = "",
+    val expectedRoomRevision: Long? = null,
+)
+
 fun Route.roomRoutes(
     rooms: RoomService,
     announcer: RoomAnnouncer = SilentAnnouncer,
@@ -211,9 +218,19 @@ private fun Route.lifecycleRoutes(
         }
     }
 
+    // The host chooses what the room plays: Open Format or Commander.
+    put("/{$ROOM_ID}/format") {
+        val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
+        val body = bodyOrNull<RoomFormatRequest>()
+        val format =
+            body?.let { RoomFormat.of(it.presetId) }
+                ?: return@put respondBadBody("Choose Open Format or Commander.")
+        respondRoom(rooms, rooms.setFormat(roomId, callerId(), format, body.expectedRoomRevision), announcer)
+    }
+
     // The host chooses the player count.
     //
-    // Open Format is two players (FMT-001), so the only accepted value
+    // Every game type is two players (FMT-001), so the only accepted value
     // today is 2 and this endpoint cannot change anything. It exists
     // because its rule — never shrink below the seats already taken — is
     // far easier to write now than to remember when a preset with a range

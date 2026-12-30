@@ -18,6 +18,12 @@ import { JoinVoice } from "./LobbyVoice";
 import { tableVoiceUrl } from "./voice";
 import { BeltMark } from "../hall/BeltMark";
 import { capital, lowerFirst } from "../base/words";
+import { COMMANDER_ROOM } from "./words";
+
+/** On a room or game that plays Commander; Open Format, the usual game, is not said. */
+function CommanderTag({ room }: { room: DirectoryRoom }) {
+  return room.presetId === COMMANDER_ROOM ? <span className="pa-tag">Commander</span> : null;
+}
 
 /** The gold top of an invitation's card, and its Accept and Decline (3). */
 function InvitationTop({
@@ -168,6 +174,7 @@ export function RoomCard({
         </>
       )}
       <div className="pa-room-seats">
+        <CommanderTag room={room} />
         {room.seats.map((seat) => (
           <span key={seat.userId} className="pa-room-seat">
             <Avatar
@@ -241,7 +248,9 @@ export function GameRow({
         ))}
       </span>
       <span className="pa-game-text">
-        <h3 className="pa-name pa-game-name">{room.name}</h3>
+        <h3 className="pa-name pa-game-name">
+          {room.name} <CommanderTag room={room} />
+        </h3>
         <span className="pa-game-who">
           {players.map((name, index) => (
             <span key={`${name}-${index}`}>

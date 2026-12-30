@@ -182,7 +182,7 @@ class MatchSetupService(
 
             // The preset must still be one this server
             // supports. Not trusted from the browser's list.
-            if (room.presetId != OPEN_FORMAT_PRESET) {
+            if (RoomFormat.of(room.presetId) == null) {
                 return@inTransaction refuse(
                     RoomError.InvalidConfiguration("That game type is no longer offered."),
                 )
@@ -245,6 +245,10 @@ class MatchSetupService(
                         DeckVerdict.ACCESS_REVOKED.name,
                         "That deck is no longer available to you. Choose another.",
                     )
+                }
+
+                !room.takes(connection, deckId) -> {
+                    SeatProblem(member.userId, DeckVerdict.INVALID_FOR_PRESET.name, room.wrongDeck)
                 }
 
                 !member.ready -> {

@@ -33,6 +33,8 @@ data class DirectoryRoom(
     /** OPEN, READY_FOR_MATCH (starting) or IN_MATCH. */
     val status: String,
     val desiredPlayerCount: Int,
+    /** What it plays ([RoomFormat.presetId]). */
+    val presetId: String,
     val seats: List<DirectorySeat>,
     /**
      * When the room closes if nothing happens (30 minutes
@@ -100,6 +102,7 @@ fun Room.directoryEntry(): DirectoryRoom =
         hostUserId = hostUserId.toString(),
         status = status.name,
         desiredPlayerCount = desiredPlayerCount,
+        presetId = presetId,
         seats =
             members.map {
                 DirectorySeat(

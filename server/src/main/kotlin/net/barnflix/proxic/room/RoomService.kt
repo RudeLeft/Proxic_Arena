@@ -17,7 +17,7 @@ import javax.sql.DataSource
 // outside a transaction and writing afterwards is how two people
 // clicking at once both get a seat.
 
-private const val OPEN_FORMAT_PLAYERS = 2
+private const val PLAYERS = 2
 
 /**
  * Has the room moved since the client looked?
@@ -137,8 +137,8 @@ class RoomService(
                         ).use {
                             it.setObject(1, roomId)
                             it.setObject(2, hostUserId)
-                            it.setString(3, OPEN_FORMAT_PRESET)
-                            it.setInt(4, OPEN_FORMAT_PLAYERS)
+                            it.setString(3, RoomFormat.OPEN_FORMAT.presetId)
+                            it.setInt(4, PLAYERS)
                             it.setString(5, name)
                             it.executeUpdate()
                         }
@@ -311,7 +311,7 @@ class RoomService(
     /**
      * The host changes the player count.
      *
-     * Open Format is two players, so today this can only ever be asked for
+     * Every game type is two players, so today this can only ever be asked for
      * as 2. The path exists because its rule — never shrink below the
      * occupied seats — is the kind of check that is much easier to write
      * now than to remember when a preset with a range arrives.
@@ -343,10 +343,10 @@ class RoomService(
                     RoomResult.Refused(RoomError.NotOpen)
                 }
 
-                count != OPEN_FORMAT_PLAYERS -> {
+                count != PLAYERS -> {
                     RoomResult.Refused(
                         RoomError.InvalidConfiguration(
-                            "Open Format is a 2-player game.",
+                            "A game has 2 players.",
                         ),
                     )
                 }

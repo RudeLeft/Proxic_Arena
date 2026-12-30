@@ -347,6 +347,15 @@
   font-weight: 600;
 }
 
+/* What the room plays: the host's two buttons, or its name. */
+.pa-room-format {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-10);
+  margin: var(--space-16) var(--space-24) 0;
+}
+
 /* The three steps */
 .pa-steps {
   list-style: none;

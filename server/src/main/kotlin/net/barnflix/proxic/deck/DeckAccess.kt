@@ -247,7 +247,7 @@ class DeckAuthorization(
                     SELECT d.deck_id, d.display_name, d.total_cards, d.distinct_cards,
                            d.imported_at, u.display_name,
                            (SELECT count(*) FROM deck_share s WHERE s.deck_id = d.deck_id),
-                           d.colors, d.icon
+                           d.colors, d.icon, $COMMANDERS
                       FROM imported_deck d
                       JOIN app_user u ON u.user_id = d.owner_user_id
                      WHERE d.owner_user_id = ?
@@ -259,7 +259,8 @@ class DeckAuthorization(
                 summaries(
                     """
                     SELECT d.deck_id, d.display_name, d.total_cards, d.distinct_cards,
-                           d.imported_at, u.display_name, 0, d.colors, d.icon
+                           d.imported_at, u.display_name, 0, d.colors, d.icon,
+                           $COMMANDERS
                       FROM imported_deck d
                       JOIN deck_share s ON s.deck_id = d.deck_id
                       JOIN app_user u ON u.user_id = d.owner_user_id
@@ -269,6 +270,12 @@ class DeckAuthorization(
                     userId,
                 ),
         )
+
+    private companion object {
+        const val COMMANDERS =
+            "(SELECT array_agg(e.card_name ORDER BY e.line_number) FROM deck_entry e " +
+                "WHERE e.deck_id = d.deck_id AND e.section = 'COMMANDER')"
+    }
 
     private fun summaries(
         sql: String,
@@ -291,6 +298,7 @@ class DeckAuthorization(
                                     shareCount = rows.getInt(7),
                                     colors = rows.getString(8),
                                     icon = rows.getString(9),
+                                    commanders = (rows.getArray(10)?.array as Array<*>?).orEmpty().map { "$it" },
                                 ),
                             )
                         }

@@ -135,3 +135,11 @@ export function idleWords(minutes: number): string {
   if (minutes % 60 === 0) return countWords(minutes / 60, "hour");
   return countWords(minutes, "minute");
 }
+
+export const COMMANDER_ROOM = "COMMANDER_1V1";
+
+/** What a room can play, by the server's ids. */
+export const ROOM_FORMATS = [
+  { presetId: "OPEN_FORMAT_1V1", name: "Open Format" },
+  { presetId: COMMANDER_ROOM, name: "Commander" },
+];

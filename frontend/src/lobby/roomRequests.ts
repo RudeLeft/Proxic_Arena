@@ -95,6 +95,24 @@ export function selectDeck(
   );
 }
 
+/** The host changes what the room plays. */
+export function setFormat(
+  roomId: string,
+  presetId: string,
+  revision: number,
+  fetchFn: typeof fetch = fetch,
+): Promise<RoomResult> {
+  return roomCall(
+    `/api/rooms/${roomId}/format`,
+    {
+      method: "PUT",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ presetId, expectedRoomRevision: revision }),
+    },
+    fetchFn,
+  );
+}
+
 export function setReady(
   roomId: string,
   ready: boolean,

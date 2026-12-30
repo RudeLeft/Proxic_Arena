@@ -39,6 +39,7 @@ All under `/api`. Every one requires a session.
 | `PUT` | `/rooms/{roomId}/my-deck` | members | `200` + room |
 | `PUT` | `/rooms/{roomId}/ready` | members | `200` + room |
 | `PUT` | `/rooms/{roomId}/player-count` | host | `200` + room |
+| `PUT` | `/rooms/{roomId}/format` | host | `200` + room |
 | `POST` | `/rooms/{roomId}/keep-open` | members | `200` + room; starts the idle clock again |
 
 - **A room name** is one line of at most 17 characters, what fits one line in every Players row (`422 INVALID_ROOM_NAME`). A room already open with a longer name keeps it.
@@ -63,6 +64,9 @@ All under `/api`. Every one requires a session.
 
 // PUT /rooms/{id}/ready
 { "ready": true, "expectedRoomRevision": 42 }
+
+// PUT /rooms/{id}/format      — lets go of a chosen deck that does not fit, and nobody is ready
+{ "presetId": "COMMANDER_1V1", "expectedRoomRevision": 7 }
 
 // PUT /rooms/{id}/player-count
 { "playerCount": 2, "expectedRoomRevision": 42 }
