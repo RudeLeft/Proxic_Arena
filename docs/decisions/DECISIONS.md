@@ -8,7 +8,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 188; Canvas 106 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
+**Next free numbers:** Decision 189; Canvas 106 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -40,6 +40,7 @@ needs an approved spec (AGENTS "Current work").
 | 140 Q15 | a printing with no picture prints as a plain card | 141 |
 | 140 Q18 | the Results Gallery | 142 Q2 |
 | 140 Q19 | linked computers stay until the Windows app retires | 168 |
+| 141 Q1, Q6, 155 Q4 | "pick" in the words about a printing with no picture | 188 |
 | 144 Q2, Q3, 147 Q4 | the Admin page's card list and picture words | 157 |
 | 144, 167 | the deck rebuild's panel; Deck Pictures | 170 |
 | 150 Q1, 151 | filters 480 and deck 380 wide | 172 |
@@ -972,3 +973,11 @@ to 1.149.0; written down here on 2026-12-29, when a documentation check found it
 - **The sign-in cookies** take the `__Host-` name; everybody signs in once more.
 - **A card that can only be revealed from the opening hand** asks "Use any of these from your opening hand?".
 - **A working deck that can't be saved** says "This deck list couldn't be saved. Your last saved version is kept."
+
+## Decision 188 — "Choose" and the buttons' own names on every page
+
+**Owner, 2026-12-29, by prompt** ("Fix them all"), after the documentation check found messages that did not follow the word list.
+
+- **"Pick" becomes "Choose"** in the messages of the Deck Builder, printing, Deck Depot and the password rule: "No picture: choose one
+  that has one", "Choose a printing for Mogg Fanatic first."
+- **A sentence names a button as the button does:** "Press Start Game again.", "Abandon Game ends it with no winner."

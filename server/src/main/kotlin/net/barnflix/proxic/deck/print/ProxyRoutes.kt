@@ -189,7 +189,7 @@ private fun Route.jobRoutes(
             return@post call.respondError(
                 HttpStatusCode.Conflict,
                 "PICK_PRINTINGS",
-                "Pick a printing with a picture for each card in red first.",
+                "Choose a printing with a picture for each card in red first.",
             )
         }
         val layout = plan.layout(request.main, request.side, request.brought)

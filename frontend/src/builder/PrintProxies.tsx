@@ -236,7 +236,7 @@ function Choose({
   const inBlocks = new Set(plan.noPicture.map((n) => n.cardName));
   const others = plan.leftOut.filter((l) => !inBlocks.has(l.name));
   const footer = blocked
-    ? `Pick a printing for ${andList(waiting.map((w) => w.cardName))} first.`
+    ? `Choose a printing for ${andList(waiting.map((w) => w.cardName))} first.`
     : nothing
       ? "Nothing is ticked to print."
       : problem;
@@ -458,7 +458,7 @@ function NoPictureBlock({
       <p className="pa-print-block-head">
         <Mark stops small />
         {card.canPick
-          ? `${card.cardName}${printing} has no picture: pick a printing that has one`
+          ? `${card.cardName}${printing} has no picture: choose a printing that has one`
           : `${card.cardName}${printing} has no picture, and no printing of it has a picture yet`}
       </p>
       <p className="pa-print-block-sub">

@@ -7,7 +7,7 @@ export const FADED = "It fits no card together with your other picks.";
 
 export const FILTER_NOTES = {
   playable: "Leaves out the cards Arena can't play yet.",
-  name: "Any part of the name. Pick a name from the list to find just that card.",
+  name: "Any part of the name. Choose a name from the list to find just that card.",
   format:
     "Cards allowed in one format, for a deck you play elsewhere. In Arena every game is Open Format.",
   gameChangers: "Commander's list of its strongest cards.",

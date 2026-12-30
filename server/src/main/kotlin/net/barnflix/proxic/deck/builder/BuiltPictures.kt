@@ -72,7 +72,7 @@ internal class BuiltPictures(
                 ?.let { set -> listOfNotNull(set.uppercase(Locale.ROOT), entry.collectorNumber).joinToString(" ") }
                 ?.let { " ($it)" }
                 .orEmpty()
-        return "${entry.frontFaceName}$at has no picture: pick a printing that has one"
+        return "${entry.frontFaceName}$at has no picture: choose a printing that has one"
     }
 
     /** The pictures a Depot deck's lines wear, by the key each line's picture is filed under. */

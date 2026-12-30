@@ -28,7 +28,7 @@ import { counted } from "../base/words";
 import type { WorkingLine } from "./workingDecks";
 
 /** The owner's words; a colon, because check-wording.py refuses a dash in player text. */
-export const NO_PICTURE_WORDS = "No picture: pick one that has one";
+export const NO_PICTURE_WORDS = "No picture: choose one that has one";
 
 export function BuilderPrintings({
   name,

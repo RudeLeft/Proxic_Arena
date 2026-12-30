@@ -320,7 +320,7 @@ class WorkingDecksTest {
         assertIs<PutResult.Refused>(result)
         assertEquals("PICTURE_MISSING", result.code)
         assertEquals(
-            listOf("$name (${set.uppercase()} $number) has no picture: pick a printing that has one"),
+            listOf("$name (${set.uppercase()} $number) has no picture: choose a printing that has one"),
             result.problems,
         )
     }
@@ -689,7 +689,7 @@ class WorkingDecksTest {
         val result = runBlocking { put().put(rude, working(lines), update = false, name = null) }
         assertIs<PutResult.Refused>(result, "$name asked for $other's picture")
         assertEquals(
-            listOf("$name (${set.uppercase()} $number) has no picture: pick a printing that has one"),
+            listOf("$name (${set.uppercase()} $number) has no picture: choose a printing that has one"),
             result.problems,
         )
     }

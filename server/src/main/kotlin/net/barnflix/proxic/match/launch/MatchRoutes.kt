@@ -57,10 +57,10 @@ fun Route.matchRoutes(
         post {
             val body =
                 runCatching { call.receive<LaunchRequest>() }.getOrNull()
-                    ?: return@post respondBadRequest("That game could not be started. Press Start game again.")
+                    ?: return@post respondBadRequest("That game could not be started. Press Start Game again.")
             val setupId =
                 runCatching { UUID.fromString(body.setupId) }.getOrNull()
-                    ?: return@post respondBadRequest("That game could not be started. Press Start game again.")
+                    ?: return@post respondBadRequest("That game could not be started. Press Start Game again.")
 
             when (val result = launcher.launch(setupId, callerId())) {
                 is LaunchResult.Refused -> {

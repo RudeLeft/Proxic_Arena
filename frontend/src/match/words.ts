@@ -67,7 +67,7 @@ export function awayEndText(
 const AWAY_END_GAME_REFUSALS = new Set(["GAME_OVER", "NO_SEAT", "NO_GAME"]);
 
 /** Where to leave a game that cannot be ended for the away player. */
-const LEAVE_FROM_MENU = "You can leave it from the game menu: Abandon game ends it with no winner.";
+const LEAVE_FROM_MENU = "You can leave it from the game menu: Abandon Game ends it with no winner.";
 
 /**
  * The owner's choice: the game refused the concession

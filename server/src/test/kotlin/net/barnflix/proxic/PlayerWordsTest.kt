@@ -68,9 +68,9 @@ class PlayerWordsTest {
     @Test
     fun `the launch refusals name the button`() {
         assertEquals("SETUP_NOT_FOUND", LaunchError.SetupNotFound.code)
-        assertEquals("That game is no longer being set up. Press Start game again.", LaunchError.SetupNotFound.detail)
+        assertEquals("That game is no longer being set up. Press Start Game again.", LaunchError.SetupNotFound.detail)
         assertEquals("SETUP_NOT_READY", LaunchError.SetupNotReady.code)
-        assertEquals("Something changed. Press Start game again.", LaunchError.SetupNotReady.detail)
+        assertEquals("Something changed. Press Start Game again.", LaunchError.SetupNotReady.detail)
     }
 
     @Test

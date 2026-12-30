@@ -126,18 +126,18 @@ class MatchLauncher(
         }
 
         if (setup.seats.isEmpty()) {
-            return LaunchError.RevalidationFailed("Something changed. Press Start game again.")
+            return LaunchError.RevalidationFailed("Something changed. Press Start Game again.")
         }
 
         for (seat in setup.seats) {
             if (!seat.accountActive) {
                 return LaunchError.RevalidationFailed(
-                    "${seat.displayName} can no longer play. Press Start game again.",
+                    "${seat.displayName} can no longer play. Press Start Game again.",
                 )
             }
             if (seat.deckId == null) {
                 return LaunchError.RevalidationFailed(
-                    "${seat.displayName}'s deck is gone. Press Start game again.",
+                    "${seat.displayName}'s deck is gone. Press Start Game again.",
                 )
             }
             // Asked again HERE, because a share revoked between preparation
@@ -146,7 +146,7 @@ class MatchLauncher(
             if (!deckAuthorization.canUseDeck(connection, seat.userId, seat.deckId)) {
                 return LaunchError.RevalidationFailed(
                     "${seat.displayName} can no longer use their deck. " +
-                        "Press Start game again.",
+                        "Press Start Game again.",
                 )
             }
         }

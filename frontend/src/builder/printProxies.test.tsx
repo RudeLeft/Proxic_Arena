@@ -163,7 +163,7 @@ describe("the print window", () => {
     await settle();
     expect(screen.getByText("Print Proxies: Rakdos Goblins")).toBeTruthy();
     expect(
-      screen.getByText("Mogg Fanatic (PMEI 1) has no picture: pick a printing that has one"),
+      screen.getByText("Mogg Fanatic (PMEI 1) has no picture: choose a printing that has one"),
     ).toBeTruthy();
     expect(
       screen.getByText(
@@ -176,7 +176,7 @@ describe("the print window", () => {
       "TMP 1901997",
     ]);
     expect(make().disabled).toBe(true);
-    expect(screen.getByText("Pick a printing for Mogg Fanatic first.")).toBeTruthy();
+    expect(screen.getByText("Choose a printing for Mogg Fanatic first.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /TPR 137/ }));
     expect(reprint).toHaveBeenCalledWith(MOGG, { setCode: "TPR", collectorNumber: "137" });

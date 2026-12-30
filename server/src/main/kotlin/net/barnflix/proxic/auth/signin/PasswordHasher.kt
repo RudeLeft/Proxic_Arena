@@ -121,7 +121,7 @@ object PasswordHasher {
             }
 
             CommonPasswords.has(password) -> {
-                "That password is too common. Pick something harder to guess."
+                "That password is too common. Choose something harder to guess."
             }
 
             password.contains("proxic", ignoreCase = true) -> {

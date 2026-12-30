@@ -82,7 +82,7 @@ settings."
   never "cast". Name who did it when the game knows ("Bob sacrificed ..."), and use the passive only when nobody is known.
 - **Each button word has one meaning:** "Cancel" backs out, "Don't ..." declines something optional, "Done" ends a choice
   of several, "Pass" gives priority away, and "No" stands only beside "Yes". A result is named where it says more ("Find
-  nothing", "Keep them"). A sentence never names a button that is not on the screen.
+  Nothing", "Keep Them"). A sentence never names a button that is not on the screen.
 - **A refusal names the card and the reason** ("Mogg Flunkies can't attack alone."); the engine's own reason is used only
   when no sentence of ours fits.
 - **Never talk about the screen** ("the line above"): point at the thing, not the layout.

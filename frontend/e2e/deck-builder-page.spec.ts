@@ -374,7 +374,9 @@ for (const [width, height] of [
     // At first the quick add's: the newest English paper one with a picture (not Test Set C's, which has none).
     await expect(win.locator(".pa-db-printing.pa-db-on")).toContainText(`${MARK} Artist A`);
     await win.locator(".pa-db-printing", { hasText: `${MARK} Artist C` }).click();
-    await expect(win.locator(".pa-db-window-said")).toHaveText("No picture: pick one that has one");
+    await expect(win.locator(".pa-db-window-said")).toHaveText(
+      "No picture: choose one that has one",
+    );
     await expect(win.locator(".pa-db-printing", { hasText: `${MARK} Artist C` })).toContainText(
       "No Picture",
     );
@@ -464,7 +466,7 @@ for (const [width, height] of [
     await expect(tile(page, "Zzyzx Goblin Scout 1")).toBeVisible();
     await expect(bar).toHaveCount(0);
     await pick("Zzyzx Goblin Scout 1");
-    await expect(count).toHaveText("1 of 7: pick one more");
+    await expect(count).toHaveText("1 of 7: choose one more");
     await expect(open).toBeDisabled();
     // A picked card keeps its gold mark when the pointer leaves.
     await count.hover();

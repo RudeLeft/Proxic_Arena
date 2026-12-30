@@ -52,7 +52,7 @@ export function CompareBar({
         </span>
       ))}
       <span className="pa-db-compare-count">
-        {refused ? COMPARE_FULL : picked.length < COMPARE_MIN ? `${count}: pick one more` : count}
+        {refused ? COMPARE_FULL : picked.length < COMPARE_MIN ? `${count}: choose one more` : count}
       </span>
       <span className="pa-db-compare-buttons">
         <button type="button" className="pa-btn pa-btn-sm" onClick={() => onAdd(false)}>

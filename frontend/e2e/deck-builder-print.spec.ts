@@ -362,12 +362,12 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
   // Zzyzx Fanatic's printing has no picture: the red block, Make the PDF off.
   const block = printWindow(page).locator(".pa-print-block");
   await expect(block).toContainText(
-    "Zzyzx Fanatic (E79A 12) has no picture: pick a printing that has one",
+    "Zzyzx Fanatic (E79A 12) has no picture: choose a printing that has one",
   );
   await expect(block.locator(".pa-print-tile-words")).toHaveText(["E79B 502030"]);
   await expect(make(page)).toBeDisabled();
   await expect(
-    printWindow(page).getByText("Pick a printing for Zzyzx Fanatic first."),
+    printWindow(page).getByText("Choose a printing for Zzyzx Fanatic first."),
   ).toBeVisible();
   expect(await onScreen(page)).toEqual([]);
   await shot(page, "p0279-no-picture-block");
@@ -458,7 +458,7 @@ test("from Deck Depot: the header's button, a pick that keeps the record, and Ca
   await head.getByRole("button", { name: "Print Proxies" }).click();
   await expect(printWindow(page).getByText(`Print Proxies: ${DEPOT}`)).toBeVisible();
   await expect(printWindow(page).locator(".pa-print-block")).toContainText(
-    "Forest (E79D 3) has no picture: pick a printing that has one",
+    "Forest (E79D 3) has no picture: choose a printing that has one",
   );
   expect(await onScreen(page)).toEqual([]);
   const version = sql(`SELECT version FROM imported_deck WHERE deck_id = '${depotId}'`);

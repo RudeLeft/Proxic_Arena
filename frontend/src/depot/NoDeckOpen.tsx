@@ -39,7 +39,7 @@ export function PickADeck({ failed }: { failed: boolean }) {
       </h2>
       {failed && (
         <p className="pa-depot-empty-lead pa-open-failed">
-          It may have been deleted, or the server did not answer. Pick it again to try once more.
+          It may have been deleted, or the server did not answer. Choose it again to try once more.
         </p>
       )}
     </section>

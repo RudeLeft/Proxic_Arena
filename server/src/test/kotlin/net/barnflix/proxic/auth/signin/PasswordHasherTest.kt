@@ -150,7 +150,7 @@ class PasswordHasherTest {
 
     @Test
     fun `a common password is refused whatever its capitals`() {
-        val words = "That password is too common. Pick something harder to guess."
+        val words = "That password is too common. Choose something harder to guess."
         for (common in listOf("password1234", "PassWord1234", "123456789012", "qwertyuiop123")) {
             assertEquals(words, PasswordHasher.rejectionReason(common), common)
         }
