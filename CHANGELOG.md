@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.155.0 — 2026-12-30
+
+- **Commander, for 2 players.** In your room, the host chooses Commander under "This room plays". You both start at 40 life with your commander in a red box beside your name.
+- **Your commander's box** shows what it costs to cast now, with the extra 2 mana for each time you cast it before, and the combat damage it has dealt. A player who takes 21 from one commander loses.
+- **When your commander leaves the battlefield,** you choose where it goes: back to the command zone, or where it was headed.
+- **Build a Commander deck in the Deck Builder:** choose Commander as the format and your commander gets its own box above the list. Partners, Backgrounds and a companion work too.
+- **Only legal decks:** exactly 100 cards, 1 of each except basic lands, in your commander's colors, and nothing banned. A card that can't be in the deck is not added, and you're told why.
+- **The Hall** keeps 5 records of its own for Commander games. Fountain of Youth asks for 60 life there, and Life to Spare for 50.
+- **Open Format plays exactly as before.**
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.154.2 — 2026-12-30
 
 - **Less work for your computer:** typing in the chat, a paused game and a phased-out creature redraw far less.
