@@ -49,6 +49,8 @@ interface LifeStep {
    * (seat -1: no plate's number), for its "prevent the next N" square.
    */
   object?: string;
+  /** The attacker's drawn card, for the count of damage in a commander's box. */
+  from?: string;
 }
 
 /** Whether [step] is a blow (see LifeStep.blow). */
@@ -90,14 +92,20 @@ export function lifeSteps(plan: FightPlan, hold = 0, changes?: readonly LifeChan
         out.push({ seat, at: hold + strike.at, amount: 0, prevented: strike.prevented! });
       if (!Number.isFinite(seat) || strike.amount <= 0) continue;
       if (strike.poison) {
-        out.push({ seat, at: hold + strike.at, amount: strike.amount, poison: true });
+        out.push({
+          seat,
+          at: hold + strike.at,
+          amount: strike.amount,
+          poison: true,
+          from: fight.attacker,
+        });
         infected.set(seat, (infected.get(seat) ?? 0) + strike.amount);
         continue;
       }
       const left = changes ? (lost.get(seat) ?? 0) : Infinity;
       const taken = Math.min(strike.amount, left);
       lost.set(seat, left - taken);
-      if (taken > 0) out.push({ seat, at: hold + strike.at, amount: -taken });
+      if (taken > 0) out.push({ seat, at: hold + strike.at, amount: -taken, from: fight.attacker });
     }
     const gains = [...fight.gains, ...(n === plan.fights.length - 1 ? plan.unsourced : [])];
     for (const gain of gains) {
@@ -348,6 +356,52 @@ export function useLifeLanded(watch: boolean): boolean {
     return () => window.cancelAnimationFrame(frame);
   }, [watch, landed]);
   return landed;
+}
+
+/** How much of the damage [from] dealt [seat] has still to land. */
+function blowsToCome(from: string, seat: number): number {
+  let sum = 0;
+  for (const run of runs.values()) {
+    const t = run.now();
+    for (const step of run.steps)
+      if (step.from === from && step.seat === seat && step.at > t) sum += Math.abs(step.amount);
+  }
+  return sum;
+}
+
+/**
+ * The damage [from] has dealt each player, counted as each blow lands: the
+ * board's number less what is still flying. Redrawn only when that changes.
+ */
+export function useDealt<D extends { seat: number; dealt: number }>(
+  from: string,
+  damage: readonly D[],
+): D[] {
+  const [, redraw] = useState(0);
+  const count = () => damage.map((d) => Math.max(0, d.dealt - blowsToCome(from, d.seat)));
+  const now = count();
+  const changed = useRef<() => boolean>(() => false);
+  changed.current = () => count().some((dealt, i) => dealt !== now[i]);
+  // Layout, as a plate's: told by the clock's start before the frame is painted.
+  useLayoutEffect(
+    () =>
+      onLifeClocks(() => {
+        if (changed.current()) redraw((n) => n + 1);
+      }),
+    [],
+  );
+  const pending = damage.some((d, i) => d.dealt !== now[i]);
+  useEffect(() => {
+    if (!pending) return undefined;
+    let frame = 0;
+    const tick = () => {
+      if (changed.current()) redraw((n) => n + 1);
+      else frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  });
+  return damage.map((d, i) => ({ ...d, dealt: now[i]! }));
 }
 
 /** What a plate shows now: its life and poison, the blows landed, and whether more is to come. */

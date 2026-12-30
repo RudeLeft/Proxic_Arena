@@ -9,6 +9,7 @@ import crown from "../../assets/deck-icons/crown.webp";
 import type { CommanderPlace, SnapshotCommander } from "../../match/board";
 import { counted } from "../../base/words";
 import { ManaCost } from "../card/ManaCost";
+import { useDealt } from "../motion/lifeTicks";
 import { CompanionContext } from "./plateIcons";
 import type { Who } from "./plateMarks";
 
@@ -25,6 +26,23 @@ const AWAY: Record<Exclude<CommanderPlace, "command">, string> = {
   library: "In your library",
   hidden: "Out of sight",
 };
+
+/** The combat damage it dealt each player, each blow counted as it lands. */
+function Damage({ of, who }: { of: SnapshotCommander; who: Pick<Who, "names" | "viewer"> }) {
+  const landed = useDealt(of.card.id, of.damage).filter((d) => d.dealt > 0);
+  if (landed.length === 0) return <span className="gs-command-none">No damage</span>;
+  return landed.map(({ seat, dealt }) => (
+    <span key={seat} className={`gs-command-hit${dealt >= DANGER ? " gs-command-danger" : ""}`}>
+      <span className="gs-command-who">{seat === who.viewer ? "You" : who.names[seat]}</span>
+      <span>
+        {dealt} of {LETHAL}
+      </span>
+      <span className="gs-command-bar">
+        <i style={{ width: `${Math.min(100, (100 * dealt) / LETHAL)}%` }} />
+      </span>
+    </span>
+  ));
+}
 
 export function CommanderBox({
   commanders,
@@ -91,23 +109,7 @@ export function CommanderBox({
                 </>
               )}
             </span>
-            {c.damage.length === 0 && <span className="gs-command-none">No damage</span>}
-            {c.damage.map(({ seat, dealt }) => (
-              <span
-                key={seat}
-                className={`gs-command-hit${dealt >= DANGER ? " gs-command-danger" : ""}`}
-              >
-                <span className="gs-command-who">
-                  {seat === who.viewer ? "You" : who.names[seat]}
-                </span>
-                <span>
-                  {dealt} of {LETHAL}
-                </span>
-                <span className="gs-command-bar">
-                  <i style={{ width: `${Math.min(100, (100 * dealt) / LETHAL)}%` }} />
-                </span>
-              </span>
-            ))}
+            <Damage of={c} who={who} />
           </div>
         );
       })}

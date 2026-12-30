@@ -3,7 +3,7 @@
 // The commander's box beside a plate: what a player reads on it, what a click
 // does, and where the card flies from and to.
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCommander } from "../../match/board";
 import { asSnapshot } from "../../match/readBoard";
@@ -13,6 +13,7 @@ import { geometry } from "../board/geometry";
 import { tableCards } from "../board/tableCards";
 import { cardSigils } from "../card/closeUpLines";
 import { castCancelled, castOrigin } from "../casting/theirCast";
+import { endLifeSteps, startLifeSteps } from "../motion/lifeTicks";
 import { anchors } from "../motion/motion";
 import { columnSigils } from "../sigils/marks";
 import { cardOf } from "../windows/windowParts";
@@ -61,6 +62,31 @@ const draw = (commanders: SnapshotCommander[], castable = "") => {
 };
 
 describe("what the box says", () => {
+  it("counts a blow when it lands, not while it flies, and only its own", () => {
+    let t = 0;
+    const text = () => document.querySelector(".gs-command")!.textContent;
+    draw([one({ damage: [{ seat: 1, dealt: 7 }] })]);
+    act(() =>
+      startLifeSteps(
+        () => t,
+        [
+          { seat: 1, at: 500, amount: -3, from: ID },
+          { seat: 1, at: 900, amount: -2, from: "card:9" },
+        ],
+      ),
+    );
+    expect(text()).toContain("You4 of 21");
+    t = 600;
+    act(() => endLifeSteps());
+    expect(text()).toContain("You7 of 21");
+    // Its first blow ever: no damage yet.
+    draw([one({ damage: [{ seat: 1, dealt: 3 }] })]);
+    t = 0;
+    act(() => startLifeSteps(() => t, [{ seat: 1, at: 500, amount: -3, from: ID }]));
+    expect(text()).toContain("No damage");
+    act(() => endLifeSteps());
+  });
+
   it("never cast: its printed cost alone, and no damage", () => {
     expect(draw([one()])).toBe("CommanderKrenko, Mob BossNo damage");
     expect(document.querySelectorAll(".gs-command-extra")).toHaveLength(0);
