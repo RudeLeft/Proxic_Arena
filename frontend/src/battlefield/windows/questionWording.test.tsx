@@ -184,9 +184,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
     expect(hintFor("assignCombatDamage", 2)).toBe(
       "Assign the damage one point at a time. The game assigns none of it for you.",
     );
-    expect(hintFor("chooseCounterType", 2)).toBe(
-      "Each kind of counter does something different. You have to choose one.",
-    );
+    expect(hintFor("chooseCounterType", 2)).toBe("Each kind of counter does something different.");
     // The owner's choice: no sentence for a choice that must
     // be made; the pass sentence, without "mode", when passing is possible.
     expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
@@ -207,7 +205,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
     expect(hintFor("divideAsYouChoose", 2)).toBe(
       "Each target gets at least one. What is left goes to the targets after this one.",
     );
-    expect(hintFor("chooseNumber", 2)).toBe("Choose one of these numbers. You have to choose.");
+    expect(hintFor("chooseNumber", 2)).toBe("Choose one of these numbers.");
     expect(hintFor("chooseNumberForKeywordCost", 2)).toBe(
       "Each extra time costs more and does more. You can also choose None.",
     );

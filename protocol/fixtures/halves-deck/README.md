@@ -1,7 +1,7 @@
 # The halves test deck
 
 A legal 60-card Open Format deck for a real game
-(`frontend/e2e/match-halves.spec.ts`).
+(`frontend/e2e/match-halves.spec.ts`; `picture-words.spec.ts` uses it too).
 
 ```text
 Halves Test Deck.txt   24 Mountain

@@ -2,7 +2,7 @@
   "_comment": "Every test deck CI builds, one list (before it 56 \"Build the X deck package\" steps of .github/workflows/ci.yml). Each deck: its zip in Test Deck/ and scripts/decks/make-ci-deck.mjs's arguments after it (its fixture folder, then any switches); each group says why its decks exist. node ci/tests/ci-decks.mjs builds them all, several at once (CI's browser machines, the preflight); --only a.zip,b.zip some (CI's engines job). A new deck: add it here, and the spec that plays it reads Test Deck/<zip>. Never --pictures (local only, GIT-001: ci/tests/ci-decks.mjs --self-test).",
   "groups": [
     {
-      "why": "The real Deck Builder export is gitignored because it carries Wizards of the Coast artwork, so CI builds a legal stand-in: 65 basic lands and five generated PNGs. Without it every import test would skip and the gate would pass having tested no deck at all.",
+      "why": "The real Deck Builder export is gitignored because it carries Wizards of the Coast artwork, so CI builds a legal stand-in: 65 basic lands and five generated WebP pictures. Without it every import test would skip and the gate would pass having tested no deck at all.",
       "decks": {
         "ci-deck.zip": []
       }

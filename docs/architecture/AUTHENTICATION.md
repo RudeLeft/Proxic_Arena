@@ -5,7 +5,8 @@ How Proxic Arena decides who someone is, and what each decision is defended agai
 What an identity may then do is `AUTHORIZATION.md`. When something does not work, go to
 `docs/operations/troubleshooting/AUTHENTICATION.md`.
 
-No password, token or secret value appears in this document, in the logs, or in any API response.
+No password, token or secret value appears in this document, in the logs, or in any API response. One exception: a new
+install's setup code is shown in its setup container's log, and is worth nothing once the first account is made.
 
 ---
 
@@ -26,10 +27,10 @@ status               ACTIVE | DISABLED   (CHECK constraint)
 ```
 
 There are **no usernames** (owner's choice). Other players only ever see an account's user id and display name. Its email goes only to the account
-itself (`UserView.email`: "who am I", signing in, joining, a reset link's answers, its own display-name change) and to administrators (the Admin
+itself (`UserView.email`: "who am I", signing in, joining, a reset link's answers, a new install's setup, its own display-name change) and to administrators (the Admin
 page's accounts list, `AdminAccountView`).
 
-There is **no self-registration** (owner's choice). An administrator creates an account, or **invites** a person: the Admin page emails a one-time
+There is **no self-registration** (owner's choice). A new install's first account is made on its setup page ("A new install", below). After that an administrator creates an account, or **invites** a person: the Admin page emails a one-time
 link, and shows it to the administrator once, to copy when it was not emailed (`AdminInviteRoutes`). The link lives 48 hours, only its SHA-256 is
 stored, and it is dead once used, cancelled or replaced. It opens `/join`, where the person chooses a display name and password and signs in with the
 invited address (`Invites.join`). An invitation to an address that is already an account's is refused (`Invites.hasAccount`).
@@ -157,7 +158,7 @@ A successful authentication updates `last_active_at`, which is what makes the id
 
 ### Which device
 
-Signing in, joining and a password reset each note what the browser says it is (`Device.kt`): a kind of device ("WINDOWS") and the browser's name. The
+Signing in, joining, a password reset and a new install's setup each note what the browser says it is (`Device.kt`): a kind of device ("WINDOWS") and the browser's name. The
 browser's own words are not kept, and no network address is. The Account page lists a player's own sign-ins with these ("Where You're Signed In") and
 ends any one of them; an open game or lobby of it closes within 30 seconds. An account has at most 50; past that the one unused longest is signed out.
 
@@ -169,8 +170,8 @@ ended.
 
 A session ends when: the user signs out (here, everywhere, or that one device on the Account page); the same browser signs in again; it is the one unused
 longest and a 51st begins; the password changes (on the Account page, by a reset link or by `arena-admin
-set-password`: every session, see below); an administrator disables the account or signs it out (Admin page or `arena-admin revoke-sessions`); or
-either lifetime runs out.
+set-password`: every session, see below); an administrator disables the account or signs it out (Admin page or `arena-admin revoke-sessions`); a new
+install's web address is saved (every session on the server); or either lifetime runs out.
 
 ---
 
@@ -181,8 +182,9 @@ proxicarena_session   HttpOnly, SameSite=Lax, Path=/, Max-Age=30d
 proxicarena_csrf      readable by JS, SameSite=Lax, Path=/, Max-Age=30d
 ```
 
-`Secure` is set from `PROXIC_SECURE_COOKIES`, default **true**. It is switched off only in `docker-compose.local.yml` and `docker-compose.ci.yml`
-(both plain HTTP on the machine itself), because a browser will not keep a `Secure` cookie delivered over plain HTTP: a local stack would otherwise
+`Secure` is set from `PROXIC_SECURE_COOKIES`, default **true**. The setting is false only in `docker-compose.local.yml` and
+`docker-compose.ci.yml` (both plain HTTP on the machine itself). A new install does not read it: its cookies are not `Secure` until its web address is
+saved ("A new install", below). Both are because a browser will not keep a `Secure` cookie delivered over plain HTTP: a local stack would otherwise
 appear to sign you in and then immediately not know you. In production, Cloudflare terminates TLS and the flag stays on.
 
 With `Secure` on, both names begin with `__Host-` (`__Host-proxicarena_session`). A browser keeps such a cookie only when it is `Secure`, for this host
@@ -208,11 +210,13 @@ Two independent gates on every mutating request (POST/PUT/PATCH/DELETE) made wit
 1. **Double submit.** The CSRF token is in a readable cookie and must be echoed in the `X-CSRF-Token` **header**. A cross-site attacker can cause the
    cookie to be sent but cannot read it to set the header.
 2. **Origin check.** The `Origin` header, when there is one, must be the configured origin **or the request's own Host over https** (over http too only where
-   `PROXIC_SECURE_COOKIES` is false, as on a PC). `Referer` is not read, and a
+   cookies are not `Secure`: `PROXIC_SECURE_COOKIES` is false, as on a PC, or a new install has no web address yet). On a new install the configured
+   origin is the saved web address, or before that the address used at home. `Referer` is not read, and a
    request with no `Origin` passes this gate (the double submit still holds it).
 
 The open POSTs (sign-in, joining by invitation, a password reset and confirming a new email) have no session and so no CSRF cookie yet; they get the
-origin check and a throttle only. Signing out (`/api/auth/logout`) is behind both gates when it carries a session, or a page elsewhere could sign a
+origin check and a throttle only. A new install has two more: `/api/setup` gets the origin check, and only its wrong codes are throttled;
+`/api/setup/address-check`, which the server asks itself, has neither and takes a short question only. Signing out (`/api/auth/logout`) is behind both gates when it carries a session, or a page elsewhere could sign a
 player out; without one it is a quiet success.
 
 The header, never a query parameter: a token in a URL ends up in logs, referrers and browser history.
@@ -243,9 +247,9 @@ In-process, keyed on `source + normalized email` (`LoginThrottle`):
 
 - A guess is counted before it is checked (`LoginThrottle.begin`), so guesses sent together count like guesses sent in turn. A success clears the
   counter, and a guess that could not be checked is given back.
-- The source is `CF-Connecting-IP`, else the TCP peer's address as written (`clientSource` in `AuthRoutes.kt`). Never the peer's name: a reverse DNS
+- The source is `CF-Connecting-IP` (not on a new install until its web address is saved), else the TCP peer's address as written (`clientSource` in `AuthRoutes.kt`). Never the peer's name: a reverse DNS
   lookup of Docker's bridge address makes every local sign-in take about 1.1 s.
-- The Account page's "current password" counts under the same key. The invitation, reset and email-confirmation routes use the same throttle under
+- The Account page's "current password" counts under the same key. The invitation, reset, email-confirmation and setup routes use the same throttle under
   keys of their own (a fixed name in place of the email).
 - Keyed on the pair, not on the email alone, so that one attacker cannot lock a legitimate user out by failing logins against their name from
   elsewhere.
@@ -355,15 +359,15 @@ routes are not mounted, and the address and the cookies are what the settings sa
   secret and the setup code. Each is in a folder that only the program needing it can read, and reaches it as a file (`POSTGRES_PASSWORD_FILE`,
   `PROXIC_SESSION_SECRET_FILE`, `PROXIC_SETUP_CODE_FILE`), never as a setting `docker inspect` would show.
 - **The first account.** While there is no account, every page leads to `/setup`. `POST /api/setup` makes an administrator, given the code (12 random
-  letters and numbers, shown only in the setup container's log). Wrong codes are slowed as wrong passwords are; the right one never is, so
+  letters and numbers, shown only in the setup container's log; the Windows file reads it there and opens `/setup#<code>`, so the page has it filled in). Wrong codes are slowed as wrong passwords are; the right one never is, so
   nobody's guesses keep the owner out. The account table is locked while it
   is made, so two people pressing at once make one account. Then the code's file is deleted and the page is closed for good.
 - **At home, before a web address.** Sign-in works over plain http, with cookies that are not `Secure` (a browser would drop them), and links name the
-  address an administrator last used, never one a stranger's request named. Anybody on that network could read the traffic (owner's choice, Decision 189).
+  address an administrator last used, never `localhost` (which only the machine itself can open) once another is known, and never one a stranger's request named. Anybody on that network could read the traffic (owner's choice, Decision 189).
   `CF-Connecting-IP` is not believed until then either: with no tunnel, anybody could send it to get around the limits on guessing.
 - **The web address.** `PUT /api/admin/web-address` takes an https name. The server first asks that address a question over https that only it can
   answer (`AddressCheck`), so a mistyped address, another server or a tunnel that changes the name is refused. Saving ends every sign-in, since each
-  had crossed the network unencrypted. From then on cookies are `Secure` and `__Host-`, requests from any other origin are refused, and pages opened
+  had crossed the network unencrypted. From then on cookies are `Secure` and `__Host-`, requests from a page read over plain http are refused, and pages opened
   at the old address lead to the new one.
 - **If the address is lost** (the tunnel is gone), `arena-admin forget-web-address` and a restart let people sign in at home again.
 
@@ -443,7 +447,7 @@ their own password. The Admin page has no way to set a password, and never shows
 
 ## What is deliberately not here
 
-- No open self-registration (only by invitation), no "Forgot your password?" (an administrator starts a reset), no "remember me", no signing in through
+- No open self-registration (only by invitation, or a new install's setup code for its first account), no "Forgot your password?" (an administrator starts a reset), no "remember me", no signing in through
   OAuth (Discord's OAuth only links a Discord account to a signed-in player), no second factor.
 - No device tokens.
 - No account lockout: a throttle, not a lock, so a user cannot be locked out by someone else failing logins at their name.

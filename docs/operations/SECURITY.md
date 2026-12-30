@@ -35,7 +35,8 @@ same: keep it as you keep the server (`BACKUP_AND_RESTORE.md`).
 Passwords have no key: each hash has its own random salt, and its cost can be raised later (a password is hashed again at the next sign-in).
 
 On a server started from `install/` the first two are made by the install itself and kept in files only the program that needs each can read
-(`AUTHENTICATION.md`, "A new install"). Otherwise the secrets stand in `.env` on the server's disk. Nobody but the administrator of the machine should be able to read it (`UNRAID_INSTALL.md` has the
+(`docs/architecture/AUTHENTICATION.md`, "A new install"): `/secrets/arena/session-secret` and `/secrets/postgres/database-password`, which the setup
+container copies to Arena's side at each start. That is where they are changed; it has no settings file. Otherwise the secrets stand in `.env` on the server's disk. Nobody but the administrator of the machine should be able to read it (`UNRAID_INSTALL.md` has the
 check). The programs the server starts (the rules engine, the picture tools) are not given them.
 
 **Accepted risk (owner's choice, December 2026):** the link between the server and the database is not encrypted, and the secrets are in a file and not a
@@ -50,9 +51,10 @@ another machine.
 | Wizards (`magic.wizards.com`, `media.wizards.com`) | With the card list | The same |
 | GitHub (`api.github.com`) | Every 10 minutes: is there a newer release | A fixed name |
 | Discord, when set up | Voice, and linking an account a player asks to link | The bot's key, and the open rooms' names (they name the voice channels); for linking, the code Discord gave and the app's Client Secret. Nothing about the Arena account |
+| The web address an administrator enters (only on a server started from `install/`) | When it is saved: does it reach this very server | A random question, over https. No redirect is followed |
 | The mail server in the settings | Invitations, resets and notices | The person's address and the message. Always encrypted |
 
-Nothing else is called, and a player's browser calls only the Arena. Addresses are fixed in the code; the three found in an answer are taken only
+Nothing else is called, and a player's browser calls only the Arena. Apart from the mail server and that web address, addresses are fixed in the code; the three found in an answer are taken only
 over https: a card list file and a picture from Scryfall's own hosts, the rules text from `media.wizards.com`. Discord's answers are never followed to another address.
 
 ## The logs

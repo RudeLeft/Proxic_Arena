@@ -11,9 +11,8 @@ are `docs/architecture/DECK_AUTHORIZATION.md`. Problems with a package itself
 
 ## The Decks page sends you to sign in
 
-Every Deck Depot route needs a session. If you are
-on `http://<unraid-ip>:8765`, signing in cannot work at all — a
-browser will not keep a `Secure` cookie over plain HTTP. Use
+Every Deck Depot route needs a session. On a server set up by hand,
+signing in at `http://<unraid-ip>:8765` is refused: it needs https. Use
 `https://proxic.barnflix.net`.
 
 That is the owner's choice and it catches everybody once;
@@ -66,8 +65,8 @@ changed: there is no transfer, and an administrator cannot reassign one.
 To check who owns what, from the host:
 
 ```bash
-docker compose exec postgres psql -U proxic -d proxic -c \
-  "select d.display_name, u.email from imported_deck d join app_user u on u.user_id = d.owner_user_id;"
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+  "select d.display_name, u.email from imported_deck d join app_user u on u.user_id = d.owner_user_id;"'
 ```
 
 If a deck genuinely belongs to the wrong account, the supported fix is:
@@ -174,7 +173,7 @@ guess an owner.
 
 ## The data directory is missing or unwritable
 
-Card art lives on the host, not in the image:
+Card art lives on the host, not in the image. On a server set up by hand:
 
 ```text
 /mnt/user/appdata/proxic_arena/v2/data
@@ -185,7 +184,9 @@ then exits — seeing it **stopped** is correct, and the stack reading
 "partial (2/3)" in the Unraid GUI is normal for this reason.
 
 If imports fail with a permission error, check that container's log
-first; it runs before the server starts.
+first; it runs before the server starts. A server installed from
+`README.md` has a `setup` container that does the same job; its data is in
+`/mnt/user/appdata/proxic_arena/data` on Unraid, and in a Docker volume elsewhere.
 
 ## Owner and database disagree
 

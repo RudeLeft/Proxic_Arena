@@ -203,7 +203,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
 21. **The game's answers are the standard note:** a refusal beside the act button, "This card can't do anything right now"
     and a wrong click's reason are drawn by one `MessageNote` (`ControlNote.tsx`) in item 12's note: a title, and the
     reason below it when there is one. A problem line inside a window or menu is the orange `orange-78`.
-22. **The act button** (AGENTS UI-020): one place, one size (216 x 58), one shape, always there. It says what pressing it
+22. **The act button** (AGENTS UI-020): one place, one size (216 x 58, 12 px corners), one shape, always there. It says what pressing it
     does, or whose move it is, and one short fact; no card names, no sentences: the details are in its hover note.
     - While a window holds the choice it reads "Your move" with what the window asks under it.
     - Its coin is dark, with a ring in the button's own colour (gold; attack orange, block blue, discard violet, cancel
@@ -538,8 +538,8 @@ Binding on every card on the battlefield, its close-up and the player plates, no
      which ability), harnessed (an infinity sign with an over-under crossing). A battle's protector is a knight's helm
      with a T-shaped slit, its note naming the protector.
    - **"Must block"** is a state sigil on the creature. **"Perpetual"** is a sigil on a card changed for the rest of the
-     game, the change named in its close-up. **A lasting text change** is a "Changed ... for the rest of the game" line in
-     the close-up. Speed, extra land plays and no maximum hand size are rows on the player plate (item 7). A skipped step
+     game, the change named in its close-up. **A lasting text change** is a line under "Changed"
+     in the close-up: what it says now, what it was, the card that did it and for how long. Speed, extra land plays and no maximum hand size are rows on the player plate (item 7). A skipped step
      is hatched on the turn bar, its note showing the card that skipped it.
    - **No mark for a specialized card's colour:** its name, picture and cost already say it. Its picture is its own.
 3. **The sigils:** rims by group (ice protection and survival, orange combat and evasion, violet can't / must, bone the

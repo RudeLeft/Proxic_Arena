@@ -1,7 +1,9 @@
 # Troubleshooting matches
 
 Symptoms, what they mean, and what to do. How it works
-is `docs/architecture/MATCH_RUNTIME.md`.
+is `docs/architecture/MATCH_RUNTIME.md`. The container's name and the address
+are those of a server set up by hand; for one installed from `README.md`, see the
+top of `FOUNDATION.md` beside this file.
 
 ## Where to look
 

@@ -17,6 +17,13 @@ history line afterwards.
 
 ## Read this first: sign in through the tunnel, not the LAN address
 
+**This section is about a server set up by hand** (`UNRAID_INSTALL.md`).
+One installed from `README.md` lets people sign in at
+`http://your-server:8765` until a web address is saved in Admin, **Server and
+Checks**; from then on sign-in works only at that address. If that address is
+lost, run `/app/bin/arena-admin forget-web-address` in the `arena-server`
+container and restart it.
+
 **Logging in at `http://<unraid-ip>:8765` will not work, and that is
 by design** (owner's choice).
 
@@ -88,7 +95,8 @@ you@example.com                  RudeLeft      ADMIN   ACTIVE    0
 
 The session count is useful on its own: a user who "cannot stay
 signed in" while that number climbs is making sessions successfully
-and losing the cookie, which is the first section of this document.
+and losing the cookie: see *The session expires immediately* and *The
+cookie is not being sent* below.
 
 ---
 
@@ -107,8 +115,8 @@ account that has none, see *An account without an email* below.)
 Work through it in this order:
 
 1. `arena-admin list` — does the account exist, and is it `ACTIVE`?
-2. Are you on the tunnel hostname rather than the LAN port? (See the
-   first section.)
+2. On a server set up by hand: are you on the tunnel hostname rather than
+   the LAN port? (See the first section.)
 3. Reset the password (below) and try the new one immediately.
 4. Only then look at the server log. A failed sign-in logs the
    email tried, hidden (`LOGIN_FAILURE ... account=p***@example.com`),
@@ -258,8 +266,8 @@ string would end up in logs, referrers and browser history.
 The `Origin` of a mutating request matched neither the configured
 origin nor the request's own `Host` over https.
 
-- Signing in at the LAN address over http: use the tunnel (the first
-  section of this document).
+- Signing in at the LAN address over http, on a server set up by hand: use
+  the tunnel (the first section of this document).
 - From the app itself: the proxy is rewriting `Host` or `Origin`.
   Compare the two headers in the Network tab; they should name the
   hostname you typed.

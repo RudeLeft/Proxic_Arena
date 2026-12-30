@@ -62,7 +62,7 @@ that doesn't is sent the same messages uncompressed. The code is `server/.../web
 - An object id is always **typed**, `card:51` or `stack:3`, because Forge's card and stack numbers overlap.
 - A client never reads an `actionId` for meaning, and never guesses one.
 - **No snapshot carries the id of a card now in a zone hidden from its viewer**, under any key: every library, and every
-  hand but the viewer's own (less what Forge shows in `otherHands`). This covers moves, payments, rolls, reports, damage
+  hand and sideboard but the viewer's own (less what Forge shows in `otherHands` and `libraryTop`). This covers moves, payments, rolls, reports, damage
   and the play log. The name and the place stay, since they were public. The id goes, because it is a handle on the card
   wherever it moves (worker `HiddenIds`; `scripts/traces/check-hidden-hands.py`).
 - A card that came out of a zone hidden from this viewer gets a made-up number for that viewer, from 1,000,001 up, when it
@@ -416,7 +416,8 @@ with the same `group`. A copy put onto the stack is never in `casting`, since it
 ### Combat
 
 - `combat?` — while there is one: `attackers` `[{id, target: {player: seat} | {object: "card:N"}}]` and `blocks`
-  `[{blocker, attacker}]`. Forge's record. Public.
+  `[{blocker, attacker}]`. Forge's record. Public, except that attackers and blockers still being chosen are only on the
+  chooser's own board until the declaration is done.
 - `blockerCandidates?` — from the attack until the blocks, the creatures the game offers the defending player as blockers, and
   those blocking: `["card:N"]`, by the blockers question's own test. Public.
 - `blockRefused?` — a lone block the game refused this round because the attacker has menace, when the defender says "done":
@@ -447,7 +448,8 @@ via?, where?, last?}]`.
 - `where` — on a move into a library: `top`, `bottom` or `shuffled` (Forge shuffled that library later in the same round,
   which replaces any place). Absent when it went elsewhere in it. Public, so sent with or without `card`.
 - `last` — `{power, toughness}`, a creature's size as it last stood on the battlefield. Grasp of Darkness on a 4/4 says
-  `{0, 0}`, though the card in the graveyard is a 4/4 again. Only with `card`, and only from the battlefield.
+  `{0, 0}`, though the card in the graveyard is a 4/4 again. Sent only for a move whose `card` was sent, and only from the battlefield;
+  it stays if the `card` id is withheld later.
 - `spent` — true on a sacrifice that used the card up and did not kill it: paid as a cost (a Treasure, a Clue, a fetch land,
   Village Rites' creature), by its own resolving ability (Ball Lightning), or by the rules ending a Saga. An edict (Diabolic
   Edict, Innocent Blood) is never `spent`. Only with `card`.
@@ -461,7 +463,7 @@ always separate waves. All public.
   prevented: N}`, where it would have landed in the wave. A wave is sent even when ALL of it was prevented. `by` is
   `"shield"` when a shield counter stopped it, `"prevent-next"` when a "prevent the next N" shield did.
 - A combat step's wave adds `combat` (`"first-strike"` or `"regular"`), `fights` `[{attacker, defender: {player} |
-  {object}, blockers: [...]}]` (Forge's combat as the step began, the dead included, blockers in damage order) and `gains`
+  {object}, blockers: [...]}]` (Forge's combat as the step began, the dead included, blockers in the order they were declared) and `gains`
   `[{player, amount, source?}]` (life gained as it was dealt; the source only when the gain is exactly what it dealt).
 - A fight or bite spell's wave (Prey Upon, Ram Through) adds `fight: true` and `fights` in the same shape: a fight has
   `blockers: [defender]` (both strike), a bite has none. Never with `combat`.
@@ -581,7 +583,8 @@ source, said, cards, marks?, gathered?, earlierCards?}`.
   report of its own, never with a `gathered`.
 - `earlierCards` — the names of the open reports older than those, for the column's footer ("Earlier: ...").
 
-A report stays until its reader closes it; a new turn does not clear it. `ReportBook` keeps at most 40 per reader. The page
+A report stays until its reader closes it; a new turn does not clear it. `ReportBook` keeps at most 40 in all, for every reader together, and the oldest
+goes first. The page
 sends `REPORTS_CLOSED {upTo}`, the server sends the worker `{seat, upTo}`, and the reports up to that stamp are gone for
 that seat only. The same message closes the seat's plain `reveal` when its stamp is not newer. At a restart every open report
 is forgotten for every seat before the restart's own report is made.
@@ -977,6 +980,7 @@ DECISION_REFUSED reason PAUSED
               server -> only the user who answered: the question stays and can be answered once the game goes on
 HOLD / GO     server -> worker (no seat named): the game is paused / goes on. Only Arena's own waits stop (the not-asked
               pass, the passed step's 400 ms, the stack's rest), and run again in full after GO
+              (a stack rest without its arrival allowance, so at most 2.5 s)
 ```
 
 - **A seat drops** when its user has no open player connection to the match: the last tab closed, a refresh, the ping timeout. Of
@@ -1044,7 +1048,7 @@ its moment in its first game instead of waiting on the shuffle. Every field is o
   fair again. The worker puts its `LabDice` behind Forge's `MyRandom.setRandom`, only for a game whose deal names a die. Each
   fixed roll is checked against Forge's `GameEventRollDie`, and one that is not the planned one stops the game. A result no die
   shows (`"d6:7"`) is refused before the game.
-- `cantPayYet` — at most 10 cards whose cost the safety net takes back as "can't pay yet" (`GameHost.labCantPayYet`).
+- `cantPayYet` — cards whose cost the safety net takes back as "can't pay yet" (`GameHost.labCantPayYet`).
 - `stickerSheets` — the sticker sheets, by name.
 
 Why a player cannot use it:
@@ -1129,7 +1133,7 @@ are in the pool as any card. The worker gives the deck its ten sheets at `START_
 - **`players[i].stickerSheets`** — the three sheets the game dealt that player, public (CR 123.2c): `[{name, stickers: [{slot, kind:
   "name" | "art" | "ability" | "pt", word | text | power and toughness, tickets (ability and pt), used: true}]}]`. The page shows them in
   the sticker window and, to look at only, from the Stickers row on that player's plate.
-- **`card.states.stickers`** — a KNOWN card's stickers in the order put on: `[{kind, word | text | power and toughness, sheet}]`. Never on
+- **`card.states.stickers`** — a KNOWN card's stickers in the order put on: `[{kind, word | text | power and toughness, tickets (when it has a cost), sheet}]`. Never on
   a face-down card or in a hidden zone, since a card going to a hidden zone loses them (CR 123.5).
 - **`chooseSticker`** — `arrange.stickers` is `{target: "card:N", targetName, tickets, free (no ticket cost), only (the one kind
   allowed), sheets}`. The sheets are as above, each sticker with `option: "chooseSticker:i"` when offered, `used: true`, or `why`, the

@@ -250,6 +250,8 @@ container                 host
                           (the database itself in its 18/docker folder)
 ```
 
+That is `docker-compose.unraid.yml`. A server installed from `install/compose-unraid.yaml` has the same two folders without `v2/`.
+
 Bind mounts under `appdata`, where Unraid's backup routines look. They survive `docker compose down`, container recreation and a host reboot. An older PostgreSQL 16 folder
 needs `docs/operations/POSTGRES_18_UPGRADE.md`.
 

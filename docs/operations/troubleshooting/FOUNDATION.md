@@ -4,6 +4,13 @@ Failures of starting, connecting and staying up. Each symptom is written
 as it appears, because the expensive part is never the fix, it is the hour
 spent looking in the wrong place.
 
+**The commands, paths and names here are for a server set up by hand**
+(`docs/operations/UNRAID_INSTALL.md`). On one installed from `README.md`, run
+`docker compose` in the folder that holds `compose.yaml`
+(`%LOCALAPPDATA%\ProxicArena` on Windows, `~/proxic-arena` for the Linux line),
+or use `docker exec` with the container that has `arena-server` in its name. It
+has no `.env`: its passwords are made by the install.
+
 **First question, always: what did it actually say?** This project's
 status endpoints are built not to lie. They answer only from inside
 the container: `docker compose exec arena-server wget -qO-

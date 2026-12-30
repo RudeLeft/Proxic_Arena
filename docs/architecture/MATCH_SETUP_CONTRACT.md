@@ -139,7 +139,7 @@ A setup is `READY` until something ends it:
 | the room closes idle or with its host away | `INVALIDATED` | `CLOSED` |
 | an administrator closes the room (Admin page) | `INVALIDATED` | `CLOSED` |
 | an update is coming and the room's 10 minutes are up | `INVALIDATED` | `CLOSED` |
-| the server restarts (`RoomRecovery`) | `INVALIDATED` | `OPEN` |
+| the server restarts (`RoomRecovery`) | `INVALIDATED` | `OPEN`, readiness reset |
 | **the match launches** | `CONSUMED` | `IN_MATCH` |
 
 `CONSUMED` is written by `MatchLauncher` only, and nothing in the lobby ever rewrites a `CONSUMED` row: that is a match that happened. A

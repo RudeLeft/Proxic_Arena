@@ -3,6 +3,11 @@
 What to keep, how to copy it, and how to put it back on the **same** PostgreSQL version. A new major version of
 PostgreSQL is a different job: `POSTGRES_18_UPGRADE.md`.
 
+**This is for a server set up by hand** (`UNRAID_INSTALL.md`). One installed from `README.md` has no `src`, `v2` or `.env`,
+so the commands below do not work there as written. What to keep there: on Unraid, `data`, `postgres` and `secrets` in
+`/mnt/user/appdata/proxic_arena`; elsewhere, the Docker volumes whose names end in `app-data`, `postgres-data`,
+`arena-secrets` and `postgres-secrets`.
+
 The database steps below were rehearsed with test servers' databases, restored into a new, empty PostgreSQL 18.7: on
 2026-12-28 (a 244 MB dump of 42 tables, every table identical) and on 2026-12-29 as they stand now (every table's row
 count the same). They have not been run on the live server.

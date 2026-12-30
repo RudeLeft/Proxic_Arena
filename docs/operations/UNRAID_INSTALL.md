@@ -199,9 +199,9 @@ administrator's sign-in, so open `https://proxic.barnflix.net/admin?tab=server` 
 Server, Database, Live connection and Rules engine should all have a green
 dot.
 
-> **Signing in will not work on the LAN address, by design.** A browser
-> will not keep a `Secure` cookie delivered over plain HTTP, so the
-> login silently bounces back to the form. Use
+> **Signing in will not work on the LAN address, by design.** The
+> server refuses a sign-in from an `http://` page ("That request could
+> not be verified. Reload the page and try again."). Use
 > `https://proxic.barnflix.net`. The LAN port is the tunnel's (owner's
 > choice); without a session it shows only the sign-in page.
 > `docs/operations/troubleshooting/AUTHENTICATION.md` leads with this.

@@ -94,7 +94,7 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
 | | `ERROR` | `errorCode`, `detail` |
 
 **A paused game (`HOLD`, `GO`).** No seat is named. Only Arena's own waits stop (`DecisionGate#waitOut`: the not-asked pass, the
-passed step's 400 ms, the stack's rest). After `GO` each runs again in full (a rest: `StackRests#again`). A concession still runs while
+passed step's 400 ms, the stack's rest). After `GO` each runs again in full (a stack rest without its arrival allowance, so at most 2.5 s: `StackRests#again`). A concession still runs while
 held, and an open question is untouched.
 
 - Any new timed wait that Arena itself adds on the game's thread must go through `DecisionGate.waitOut`, never a plain sleep, or it
@@ -146,8 +146,8 @@ cost methods reached (`asked`, `stubsReached`, `costsReached`; `WorkerMain.addCo
 ## The worker's own loop guards
 
 Forge's limit on repeated priority turns works only for its computer player, so for a real player a choice that never takes effect is
-offered again forever, at full CPU with no error. The worker therefore carries its own guards, and they must stay: 50,000 priority
-windows ends the match with an error, and a payment that has not moved after 8 answered choices stops.
+offered again forever, at full CPU with no error. The worker therefore carries its own guards, and they must stay: more than 50,000 priority
+windows in a row with no answer from a player ends the match with an error, and a payment that has not moved after 8 answered choices stops.
 
 ## Traps when reading Forge
 

@@ -8,7 +8,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 190; Canvas 107 (`docs/decisions/CANVAS_INDEX.md`); spec 0310 (`ROADMAP.md`).
+**Next free numbers:** Decision 190; Canvas 107 (`docs/decisions/CANVAS_INDEX.md`); spec 0310.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -33,6 +33,7 @@ needs an approved spec (AGENTS "Current work").
 | 125 item 24 | tapped lands always at the far left | 135, for a full row |
 | 130 | the history index lists Phase 12 | 185 |
 | 132 Q2 | a TRIGGER or ABILITY strip on the card | 133 |
+| 134 Q8, Q10 | tapped lands at the left end in every game; the Next label says what the spell does | 135 |
 | 136 | sound effects before the full audit | 174 |
 | 137 Q5, Q6 | "Save" and "Save as a copy"; drafts in Deck Depot | 140 |
 | 140 Q1 | only the owner sees the Deck Builder | 158 |

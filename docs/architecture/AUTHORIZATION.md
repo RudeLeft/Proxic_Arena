@@ -34,7 +34,7 @@ client cannot usefully follow. The browser turns the 401 into a trip to `/login`
 
 ## Route protection
 
-**A visitor who is not signed in sees the sign-in screen and nothing else** (owner's choice). One gate stands in front of every request,
+**A visitor who is not signed in sees the sign-in screen and nothing else** (owner's choice), or the setup page on a new install with no account yet. One gate stands in front of every request,
 before any route (`auth/signin/SignedInGate.kt`).
 
 Every check below reads the address as the router will: decoded once, doubled slashes dropped (`RoutedPath.kt`, `routedPath`). Read as it was
@@ -49,6 +49,7 @@ everyone. No other code may read the raw address to decide anything (`RoutedPath
 | `GET /api/health/live`, `/ready` | the server's own container only (a loopback peer: 127.0.0.1 or ::1), where Docker's check runs; 404 from anywhere else |
 | `POST /api/auth/login`, `/logout` | anyone; logout with a session needs the CSRF token and the origin check (403 otherwise), and is a quiet 204 without one |
 | `POST /api/auth/join`, `/join/peek`, `/reset`, `/reset/peek`, `/email/confirm` | anyone: each checks its own one-time link (`OPEN_POSTS`) |
+| `POST /api/setup`, `/api/setup/address-check` | anyone, on a new install only (`SETUP_POSTS`); no other server has them |
 | `GET /api/auth/me` | anyone (204, nothing, when not signed in) |
 | `GET /api/version`, `/api/system/status` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
 | any other `/api/…` address, real or not | the signed-in user: a stranger gets the same 401 for all |

@@ -244,7 +244,8 @@ different checkout is refused rather than used.
 
 Every base image is pinned by **digest**, not only by tag, in
 `Dockerfile`, `docker-compose.yml`, `docker-compose.unraid.yml`,
-`docker-compose.dev.yml`, and in the two files in `install/` (the app's own image is `:latest`, above). A tag is a moving
+`docker-compose.dev.yml`, and in `install/compose.yaml` and
+`install/compose-unraid.yaml` (the app's own image is `:latest`: "The containers", below). A tag is a moving
 pointer — `postgres:18.7-alpine` can be republished — so a tag-only
 pin means the build that worked yesterday is not necessarily the one
 that runs today.
@@ -304,10 +305,12 @@ The server container runs as non-root with every Linux capability
 dropped, `no-new-privileges` and a read-only root filesystem. PostgreSQL
 also drops every capability and has `no-new-privileges`, but adds back
 the five its entrypoint needs to step down from root to the postgres
-user (CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID). On Unraid a
-short-lived `init-data` container runs as root, with every capability
+user (CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID). With
+`docker-compose.unraid.yml` a short-lived `init-data` container runs as root, with every capability
 dropped but the three its chown needs (CHOWN, FOWNER, DAC_OVERRIDE) and
-`no-new-privileges`, only to set the data folder's owner.
+`no-new-privileges`, only to set the data folder's owner. A server installed
+from `install/` has a `setup` container instead, with the same three: it also
+makes the passwords and the setup code.
 
 Every library and base image version is pinned exactly, and listed in
 `docs/operations/SOFTWARE_INDEX.md`. The one

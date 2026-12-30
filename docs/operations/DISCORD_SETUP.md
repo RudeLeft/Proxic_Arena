@@ -179,7 +179,9 @@ linked; **Unlink** on their Account page deletes it.
 
 If the redirect address the box shows is not the address players use to
 reach the Arena, add `PUBLIC_BASE_URL` with that address to the compose
-file's `environment` list (as for the email links).
+file's `environment` list (as for the email links). On a server installed
+from `README.md`, save your web address in Admin, **Server and Checks**,
+instead.
 
 ---
 

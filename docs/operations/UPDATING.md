@@ -122,7 +122,7 @@ without taking another away, or a job waits.**
 
 | Machines | What they run |
 | --- | --- |
-| 1 | Server tests part 1, then the Lab's two timing benchmarks |
+| 1 | Server tests part 1, the image's Alpine and new-install checks, then the Lab's two timing benchmarks |
 | 6 | The Mechanics Lab, dealt by measured time (`ci/tests/lab-shard.py`, times in `ci/tests/lab-durations.json`) |
 | 9 | The browser game specs (`match*.spec.ts`), dealt by measured time (`ci/tests/browser-shard.mjs`, times in `ci/tests/browser-durations.json`) |
 | 2 | Every other browser spec; the second, "other 2/2", then runs server tests parts 2 and 3 |
@@ -331,8 +331,7 @@ All three containers carry the icon, so the stack reads as one application.
 
 The WebUI link points at the **tunnel**, not Unraid's usual
 `http://[IP]:[PORT]` (owner's choice). That address would open a page where
-signing in silently fails, because a browser will not keep a `Secure` cookie
-over plain HTTP.
+signing in is refused, because it needs https.
 
 Labels are applied when a container is **created**, so they appear
 after the next Update Stack rather than immediately.

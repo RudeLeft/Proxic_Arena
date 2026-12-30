@@ -1,6 +1,22 @@
 # Where code goes
 
-The folders are listed first, then the rules for putting something new in them. How to build and run it all:
+Proxic Arena is a Magic: The Gathering table played in a browser. Two players play a real game, and **Forge** is the only
+rules engine: Arena never decides a rule itself. Around the game are the Lobby, Deck Builder, Deck Depot, Hall of
+Champions, Account and Admin pages, all behind a sign-in.
+
+```text
+Browser (React)  ── /api and /ws, through the Cloudflare Tunnel or at home ──▶  arena-server (Kotlin / Ktor)
+                                                                                  │
+                             ┌────────────────────────────┬──────────────────────┴───┐
+                             ▼                            ▼                          ▼
+                  PostgreSQL (private net)     /data (decks, pictures)     forge-worker (one JVM per match)
+```
+
+Three rules shape all of it: the server is never a second rules engine (only the worker depends on Forge); Forge is pinned
+by commit and not edited in place (`forge_patches/README.md`); and a viewer is never sent what they may not see, since
+hiding it on the page is not hiding it.
+
+The folders are listed next, then the rules for putting something new in them. How to build and run it all:
 `DEVELOPER_SETUP.md` beside this file.
 
 ```text
@@ -26,7 +42,8 @@ docs/
   build-and-test/          testing standard, preflight (PREFLIGHT.md), Mechanics Lab ledger and evidence
   features/                the specs being worked on, and their template
   decisions/               the owner's decisions and the canvas index
-  operations/              Unraid install, updating, rollback, backup and restore, Discord setup, the PostgreSQL 18 move, software index
+  operations/              Unraid install, updating, rollback, backup and restore, Discord setup, what is held about people (SECURITY.md),
+                           the PostgreSQL 18 move, software index
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION, DECK_DEPOT, LOBBY, MATCH_RUNTIME
   register/                rules fidelity and discrepancies, card register, compliance matrix
   assets/                  logo, icon, brand images

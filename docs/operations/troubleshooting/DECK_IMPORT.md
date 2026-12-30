@@ -1,7 +1,9 @@
 # Troubleshooting — deck import
 
 Each entry names what the sender or operator sees,
-what it means, and what to do.
+what it means, and what to do. Commands and paths are for a server set up by
+hand; for one installed from `README.md`, see the top of `FOUNDATION.md` beside
+this file.
 
 **The import never asks anyone to read container logs for an ordinary
 package mistake.** Every rejection below comes with its reason. No page

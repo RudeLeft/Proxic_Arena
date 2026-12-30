@@ -11,7 +11,7 @@ it), inside the transaction that does the writing, because a rule enforced in a 
 
 A room is a `UUID`, and that is all it is.
 
-**There is no join code.** Codes exist so strangers can find each other. Arena has no self-registration: every account comes from an administrator's invitation or `arena-admin`, so there are no strangers. Codes
+**There is no join code.** Codes exist so strangers can find each other. Arena has no self-registration: every account comes from an administrator's invitation or `arena-admin`, or is a new install's first, made with its setup code, so there are no strangers. Codes
 would bring collisions, secure generation, attempt throttling and log redaction, all to solve problems the code itself creates.
 
 A room id is **not** a capability. The only ways into a room are an invitation the server recorded, or an Ask to Join the host accepts. A non-member who reads a room, or

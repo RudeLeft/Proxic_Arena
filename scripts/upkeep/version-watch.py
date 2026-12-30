@@ -9,7 +9,7 @@ release watch (forge-watch.yml). It reads the pins from the code and asks
 the registries, read-only, three things:
 
   1. Every image pinned by digest (`FROM`/`COPY --from=` in the Dockerfile,
-     `image:` in every docker-compose*.yml): does its tag still point at
+     `image:` in every docker-compose*.yml and install/*.yaml): does its tag still point at
      the digest we pin? If not, the publisher rebuilt it (usually the same
      version with newer operating-system packages). Docker Hub's tag API
      gives the tag's current digest (the multi-platform index, the same
@@ -72,12 +72,18 @@ def read(root, rel):
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
+def compose_files(root):
+    """Every docker-compose*.yml, and what a new server is installed from."""
+    return sorted(p.name for p in root.glob("docker-compose*.yml")) + \
+        sorted(f"install/{p.name}" for p in root.glob("install/*.yaml"))
+
+
 def pinned_images(root):
     """{(name, tag): {"digest": d, "files": [...]}} from the Dockerfile and
-    every docker-compose*.yml. Images pinned by tag only (ours, :latest) are
+    every compose file. Images pinned by tag only (ours, :latest) are
     not digests and are skipped."""
     found = {}
-    files = ["Dockerfile"] + sorted(p.name for p in root.glob("docker-compose*.yml"))
+    files = ["Dockerfile"] + compose_files(root)
     for rel in files:
         for line in read(root, rel).splitlines():
             stripped = line.strip()
@@ -103,7 +109,7 @@ def unread(root):
 def files_holding(root, digest):
     """Every file the software index check reads images from that holds this
     digest (TestPostgres.kt pins the database image by digest alone)."""
-    rels = ["Dockerfile"] + sorted(p.name for p in root.glob("docker-compose*.yml")) + \
+    rels = ["Dockerfile"] + compose_files(root) + \
         sorted(str(p.relative_to(root)).replace("\\", "/") for p in root.glob("server/src/test/**/TestPostgres.kt"))
     return [rel for rel in rels if digest in read(root, rel)]
 
@@ -375,6 +381,7 @@ def self_test():
         "docker-compose.yml": f"services:\n  db:\n    image: postgres:18.7-alpine@sha256:{d_pg}\n"
                               "  app:\n    image: ghcr.io/x/app:latest\n",
         "docker-compose.dev.yml": f"    image: postgres:18.7-alpine@sha256:{d_pg}\n",
+        "install/compose.yaml": f"    image: postgres:18.7-alpine@sha256:{d_pg}\n",
         "server/src/test/kotlin/TestPostgres.kt": f'.parse("postgres@sha256:{d_pg}")\n',
         "frontend/package.json": json.dumps({"devDependencies": {"@playwright/test": "1.64.1"}}),
     }
@@ -446,7 +453,7 @@ def self_test():
         issues, _, _ = watch(root, Fake({**today, ("library/postgres", "18.7-alpine"): "9" * 64}, tags_today, "1.65.2"),
                              log=lambda _line: None)
         body = issues[0][1]
-        ok = all(f"`{f}`" in body for f in ("docker-compose.yml", "docker-compose.dev.yml",
+        ok = all(f"`{f}`" in body for f in ("docker-compose.yml", "docker-compose.dev.yml", "install/compose.yaml",
                                              "server/src/test/kotlin/TestPostgres.kt")) and f"sha256:{d_pg}" in body
         failed += not ok
         print(("PASS " if ok else "FAIL ") + "the issue lists every file holding the old digest")

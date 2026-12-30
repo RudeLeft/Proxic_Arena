@@ -10,9 +10,8 @@ Mindslaver Test Deck.txt   56 Mountain
                                           their next turn
 ```
 
-The host mulligans (at most twice, then keeps and draws into it) until
-Mindslaver is in hand, casts it at six
-lands and uses it the next turn on the guest. During the guest's
+The test deals the host Mindslaver and six Mountains (a mulligan rule stays as
+a fallback). It casts Mindslaver at six lands and uses it the next turn on the guest. During the guest's
 next turn the HOST's page is asked the guest's questions ("Playing
 for" and the guest's name, never a seat number) and
 sees the guest's hand; the guest's page is asked nothing. The guest's page

@@ -10,9 +10,9 @@ Karn Test Deck.txt   56 Plains
 
 Karn costs seven, starts at six loyalty, and needs fourteen for the
 -14: cast, +4, +4, -14 -- three of the caster's turns once seven
-lands are out. The host mulligans (at most twice, then keeps and draws into it) until
-Karn is in hand; the guest
-plays lands and nothing else, so the board is only Karn's doing.
+lands are out. The test deals the host seven Plains on the
+battlefield and Karn in hand; the guest plays lands and
+nothing else, so the board is only Karn's doing.
 
 The e2e also checks the restart window on the
 guest's page: game 1's table holds still under it until the guest

@@ -10,9 +10,9 @@
 # Build once, test that image, promote it by retagging. A gate that
 # tests one build and publishes another is not a gate.
 #
-# The three tiers, and what each has caught here (105
-# frontend test files, 84 server test classes plus the worker's own
-# tests and the Mechanics Lab, 71 browser specs):
+# The three tiers, and what each has caught here (the frontend's
+# and the server's tests, the worker's own, the Mechanics Lab and the
+# browser specs):
 #
 #   checks   static analysis and the frontend unit tests
 #   server   authorization, migrations, sharing rules
@@ -214,10 +214,9 @@ jobs:
       - run: python3 -I -X utf8 scripts/card-groups/evidence.py --self-test && python3 -I -X utf8 scripts/card-groups/evidence.py --check
       # The behaviour groups' tools: the recipe runner refuses bad recipes (and every committed
       # one is valid), the witness gate refuses a wrong witness, the picker its rules.
-      - run: |
-          python3 -I -X utf8 scripts/lab/check-groups.py --self-test
-          python3 -I -X utf8 scripts/traces/check-group-witness.py --self-test
-          python3 -I -X utf8 scripts/card-groups/pick-representatives.py --self-test
+      - run: python3 -I -X utf8 scripts/lab/check-groups.py --self-test
+      - run: python3 -I -X utf8 scripts/traces/check-group-witness.py --self-test
+      - run: python3 -I -X utf8 scripts/card-groups/pick-representatives.py --self-test
       # The owner's choice: the compliance matrix has a row
       # for every entry of /dev/catalog, names only test files that exist, and
       # its .md and the page's copy are generated from the JSON, not stale.
@@ -288,13 +287,12 @@ jobs:
       - run: node ci/speed/speed-median.mjs --self-test
       # The local preflight and its parts: the touch map selects what 0150
       # needed (bench-scenes included), documentation selects no browser run, and an
-      # unmapped file every game spec; every deck is read from this file; a browser skip
+      # unmapped file every game spec; every deck is read from ci/tests/decks.json; a browser skip
       # CI does not make is caught; the preflight's gate covers this job's steps.
       - run: node ci/tests/touch.mjs --self-test
       - run: node ci/tests/ci-decks.mjs --self-test
       - run: node ci/tests/check-browser-skips.mjs --self-test
       - run: node ci/run/preflight.mjs --self-test
-      # Which changes run the Mechanics Lab on CI first, read from the Lab job below.
       # One path to main -- the test branch's run and its verdict.
       - run: node ci/run/test-first.mjs --self-test
       - run: python3 -I ci/run/tested.py --self-test

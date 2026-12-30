@@ -160,7 +160,7 @@ It reaches only the player Forge is waiting on. `actedForSeat` says whose decisi
 | `owing?` | `"{1}{R}"`: mana still due on a payment |
 | `refused?` | why the game refused the last answer, on the question asked again |
 | `arrange?` | how a window lays the question out: a card tray, combat damage, a number, a split, naming a card |
-| `picking?` | `{word, tone, lean?, picked: [{objectId, actionId, label}]}`: a cost paid card by card, or a window's one-at-a-time picks (Escape, Delve, a search's "up to two"). Each picked's `actionId` (`unpick:card:N`) takes it back: an answer accepted beside the options and never one of them. The asking seat only |
+| `picking?` | `{word, tone, lean?, picked: [{objectId, actionId, label}], least?, most?}`: a cost paid card by card, or a window's one-at-a-time picks (Escape, Delve, a search's "up to two"). Each picked's `actionId` (`unpick:card:N`) takes it back: an answer accepted beside the options and never one of them. The asking seat only |
 | `earlier?` | `[{seat, cards}]`: what the seats before you sacrificed for this resolution |
 
 - **A new option field from the worker is silently dropped** until it is added to `DecisionOption` (read and write) on the server as well as to the page: the server rebuilds each option from the fields it knows.
@@ -327,7 +327,7 @@ from any dropped connection.
   its connection is open.
 - When a seat has no player connection left, the server pauses the game at once: every answer is refused `PAUSED`, the worker is sent `HOLD` (its own waits stop: the not-asked pass, the passed step's pause, the stack's rest), and every page is
   told `MATCH_PAUSED`.
-- When every dropped seat is back with a connection whose page said `CAUGHT_UP` 2 s ago, or one 8 s old, the worker is sent `GO` (each wait runs again in full) and every page `MATCH_RESUMED`.
+- When every dropped seat is back with a connection whose page said `CAUGHT_UP` 2 s ago, or one 8 s old, the worker is sent `GO` (each wait runs again in full, a stack rest without its arrival allowance) and every page `MATCH_RESUMED`.
 - Each seat's paused time is added up for the game. The away window opens 10 minutes after the drop, or once that budget is spent.
 
 ## End and failure

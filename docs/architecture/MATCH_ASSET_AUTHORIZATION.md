@@ -27,7 +27,7 @@ Forge object → visible identity → stored picture → reference in the viewer
 ### Forge object → visible identity
 
 Decided by Forge and the worker (`docs/game/MATCH_STATE_VISIBILITY.md`). A card a viewer may not identify arrives with `known: false` and
-no name, so there is nothing to look up. Nothing in this chain re-decides visibility.
+the name "Face-down", never its own, so there is nothing to look up. Nothing in this chain re-decides visibility.
 
 ### Visible identity → stored picture
 

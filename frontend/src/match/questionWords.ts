@@ -247,7 +247,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // The prompt above already names the card, because Forge
       // wrote it. What this adds is that the kind MATTERS: these
       // are not interchangeable, and nothing will pick for you.
-      return "Each kind of counter does something different. You have to choose one.";
+      return "Each kind of counter does something different.";
     case "chooseModeForAbility":
       // A modal card does ONE of these. Passing, where it is
       // allowed at all, means "no more modes" rather than
@@ -349,7 +349,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "divideAsYouChoose":
       return "Each target gets at least one. What is left goes to the targets after this one.";
     case "chooseNumber":
-      return "Choose one of these numbers. You have to choose.";
+      return "Choose one of these numbers.";
     case "chooseNumberForKeywordCost":
       return "Each extra time costs more and does more. You can also choose None.";
     case "chooseCardsForCost":

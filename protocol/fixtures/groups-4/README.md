@@ -1,7 +1,7 @@
 # The card-group batch 4 deck
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with
-`PROXIC_GROUP_BATCH=4`.
+`PROXIC_GROUP_BATCH=4`; `match-ability-pips.spec.ts` uses it too.
 Every card a batch 4 recipe (`scripts/card-groups/recipes/groups-4.json`) deals -- to the hand, the
 top or the battlefield -- must be in it: the deal takes the named cards from the deck.
 
