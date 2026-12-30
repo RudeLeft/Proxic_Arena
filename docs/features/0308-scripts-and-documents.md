@@ -1,7 +1,7 @@
 # 0308 — The scripts, the GitHub checks and the documents
 
 **Status:** Approved by the owner 2026-12-28, by prompt ("Approve the layout", Canvas 102; Decision 184). Phase 15, area 8. All five steps built, in
-1.145.0 and 1.146.0 (the removals: Decision 185); it closes with Phase 15.
+1.145.0 and 1.146.0 (the removals: Decision 185); closed with Phase 15, 2026-12-29.
 
 **Rules:** Presentation only -- where scripts, checks and papers live; no Magic rule changes. The app, Forge's code, saved
 data and the standards stay as they are.

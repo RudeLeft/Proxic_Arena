@@ -37,10 +37,10 @@ git-ignored `local/notes/`.
 
 ## Current work
 
-**Phase 15 (the full audit, refactor and security review) is LOCKED and ACTIVE** since 2026-12-26 (Decision 175):
-`PHASE_15_FULL_AUDIT_LOCKED.md`. It also takes the owner's play-through and the jump check by hand (Decisions 96, 97,
-129 and 136). The automatic jump tests keep running on every change. Phase 14 (sound effects) follows it. Phases 0 to
-13 are finished (`ROADMAP.md` "Finished phases").
+**No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
+2026-12-29 (Decision 190), version 1.154.1. **Phase 14 (sound effects) is next**, once the owner approves its plan.
+Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
+change.
 
 **Work is one feature at a time** (owner, 2026-10-22): production work is authorized only on a feature spec the owner
 has approved (`docs/features/`, listed in `ROADMAP.md`) or under a locked phase. Maintenance that changes no behaviour
@@ -50,8 +50,8 @@ reported and verified as any change is.
 **When a spec or phase is finished,** what still applies goes into the guide for its subject, written as it stands
 today, with an owner's choice marked as the owner's. A guide never sends the reader to a finished paper.
 
-**The finished papers** (specs 0001 to 0307, Phases 0 to 13) are in the project's history under the Git tag `with-old-papers`, where any
-of them can be read. Numbers of theirs in the registers and in the decision record are labels of that time.
+**The finished papers** are in the project's history, where any of them can be read: specs 0001 to 0307 and Phases 0 to 13 under the Git tag
+`with-old-papers`, specs 0308 and 0309 and Phase 15 under `phase-15-papers`. Numbers of theirs in the registers and in the decision record are labels of that time.
 
 The approved standards are binding (`docs/development/SCREEN_STANDARDS.md`); the registers are `docs/register/`; the
 owner's decisions and the canvas index are in `docs/decisions/`.

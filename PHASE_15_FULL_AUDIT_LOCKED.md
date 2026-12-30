@@ -1,6 +1,6 @@
 # Proxic Arena · Phase 15 — The Full Audit
 
-**Status: LOCKED and ACTIVE, December 26, 2026** (owner, in chat: "i approve Draft 4, start the pilot"; Decision 175). Any change from here is a dated amendment (PHASE-002).
+**Status: COMPLETE. Accepted by the owner December 29, 2026 (Decision 190), version 1.154.1.** Locked December 26, 2026 (owner, in chat: "i approve Draft 4, start the pilot"; Decision 175). Any change from here is a dated amendment (PHASE-002).
 
 **Amended 2026-12-27 (Decisions 177 and 178):** clear faults are fixed without asking and listed for the owner after each area; standards and how the app works do not change; the private records stay on the owner's PC only, with no backup.
 

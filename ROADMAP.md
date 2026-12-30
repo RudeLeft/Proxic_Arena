@@ -15,17 +15,14 @@ optional sideboard of up to 15 kept only when something uses it, 2 players. See 
    `CHANGELOG.md`. What still applies afterwards goes into the guide for its subject in the same change.
 
 **Numbers.** The next free spec number stands in `docs/decisions/DECISIONS.md`, with the next Decision and Canvas. A
-number is never used twice: specs 0001 to 0307 and Phases 0 to 13 are finished, and their papers are in the project's
-history under the Git tag `with-old-papers`.
+number is never used twice: specs 0001 to 0309 and Phases 0 to 13 and 15 are finished, and their papers are in the project's
+history under the Git tags `with-old-papers` and `phase-15-papers`.
 
 ## Ahead
 
 | What | Status |
 |---|---|
-| **Phase 15: the full audit, refactor and security review** (`PHASE_15_FULL_AUDIT_LOCKED.md`). It also takes the owner's play-through and the jump check by hand | **Locked and active** since 2026-12-26 (Decision 175) |
-| Phase 15, the scripts, GitHub checks and documents (`docs/features/0308-scripts-and-documents.md`, Decision 184) | Built (1.145.0 and 1.146.0); it closes with Phase 15 |
-| Installing Arena in a few clicks, and a README that says only how (`docs/features/0309-easy-install.md`, Decision 189) | Built (1.154.0); the owner tries the Unraid steps, then Phase 15 closes |
-| **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | After Phase 15 (Decision 174) |
+| **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | Next; the owner approves its plan first |
 | Commander | Planned (owner, 2026-10-17; not scoped) |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
@@ -33,7 +30,7 @@ history under the Git tag `with-old-papers`.
 | A second step at sign-in | The owner decides later (2026-12-26) |
 | PostgreSQL 19, once it has its first bug-fix releases: a rehearsed backup and restore of the live data first. From 18's layout (`19/docker` beside `18/docker`) | Later (owner, 2026-12-01) |
 | Update watch for the libraries, GitHub's actions, Java and the images' packages. Pinned images and Playwright are watched already (`scripts/upkeep/version-watch.py`) | Planned (owner, 2026-12-02) |
-| The jump check without a visible window: a real window placed off-screen, kept only if it gives the same result as a visible run (`frontend/tools/jumps/jumps.spec.ts`) | Beside the owner's play-through (Decision 97) |
+| The jump check without a visible window: a real window placed off-screen, kept only if it gives the same result as a visible run (`frontend/tools/jumps/jumps.spec.ts`) | Later (Decision 97); the owner's play-through of 2026-12-29 found nothing that jumps |
 | Remove the weekly clean-up's sweep of retired pictures (`PictureCleanup.deleteRetired`) and the old picture kinds it still deletes. **Trigger:** the clean-up has run 30 days after 1.89.0 was installed on the live server (the week of 2027-01-06 at the earliest) and `art/retired/` there is empty | Later |
 
 **Noted, not planned** (owner, 2026-12-17, Decision 94): Archenemy (about 102 scheme cards); the 25 Conspiracy cards in
@@ -232,5 +229,6 @@ failing line, until it is fixed or quarantined with a reason.
 | 11 | Efficiency: net code, loading and redraw | 2026-11-29, 1.77.0 |
 | 12 | Battlefield Standardization | 2026-12-22, 1.119.0 |
 | 13 | The Deck Builder in Arena | 2026-12-26, 1.138.0 |
+| 15 | The full audit: code, folders and documents in order; the security review; the easy install | 2026-12-29, 1.154.1 |
 
 How the game works today is in the guides (AGENTS "Document map"); the owner's decisions are in `docs/decisions/`.

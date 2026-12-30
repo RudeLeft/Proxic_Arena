@@ -1,14 +1,14 @@
 # Owner decisions (after Phase 12)
 
 The owner's numbered decisions since Phase 12 closed on 2026-12-22. Specs 0001 to 0307 and the phase papers named here are
-under the Git tag `with-old-papers` (Decision 185; Phase 12's and 13's papers are there in `docs/history/phases/`). The numbers carry on from Phase 12's record:
+under the Git tag `with-old-papers`, and Phase 15's with specs 0308 and 0309 under `phase-15-papers` (Decision 185; Phase 12's and 13's papers are there in `docs/history/phases/`). The numbers carry on from Phase 12's record:
 Decisions 1-129 are in `DECISIONS_1_TO_129.md` beside this file (closed, never edited), and the code and
 specs cite them as "Phase 12 Decision N" or "Decision N". Each new decision is added at the end, never rewritten:
 its number and title, who decided, when and how (by prompt, in chat), the owner's own words, what it approves, and the
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 190; Canvas 107 (`docs/decisions/CANVAS_INDEX.md`); spec 0310.
+**Next free numbers:** Decision 191; Canvas 107 (`docs/decisions/CANVAS_INDEX.md`); spec 0310.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -997,3 +997,15 @@ that it will need to be installed and configured." Built under spec 0309.
 - **Before the tunnel (Q4, A):** people at home can sign in over plain http. Once an administrator has entered an https web address in
   Admin, sign-in works only there.
 - **Only a server started from the files in `install/`** has any of this. The owner's own server keeps its settings and works as before.
+
+## Decision 190 — Phase 15 is accepted, and three later answers
+
+**Owner, 2026-12-29, by prompt.**
+
+- **Phase 15 (the full audit) is accepted and closed** ("Yes, close it"), with 1.154.1. The owner's play-through that day found no
+  issues. Phase 14 (sound effects) is next.
+- **The Unraid steps of the new install** were not tried on a real Unraid server (in chat): "skip the install check". The owner was told
+  that a button's name on the page could therefore be wrong.
+- **Windows, port 8765 in use:** the install file takes the next free port by itself and keeps it for updates.
+- **An administrator's change of an email address** still takes effect at once, with no confirmation email. The owner was reminded of it
+  before accepting the phase.

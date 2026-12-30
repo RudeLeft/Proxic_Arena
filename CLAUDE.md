@@ -8,8 +8,9 @@ philosophy — and it maps the rest of the documents.
 
 **Work is one feature at a time**: only on a feature spec the owner has
 approved (`docs/features/`, listed in `ROADMAP.md`), or under a locked
-phase. **Phase 15 (the full audit) is LOCKED and ACTIVE** since 2026-12-26
-(Decision 175): `PHASE_15_FULL_AUDIT_LOCKED.md`. Phases 0 to 13 are
+phase. **No phase is active**: Phase 15 (the full audit) was accepted by the
+owner on 2026-12-29 (Decision 190), version 1.154.1, and Phase 14 (sound
+effects) is next, once the owner approves its plan. Phases 0 to 13 and 15 are
 finished. See AGENTS.md "Current work". Who applies each Magic rule, and
 the proof, is `docs/game/RULES_COVERAGE.md`.
 Before calling any change finished, read down "Before a change is

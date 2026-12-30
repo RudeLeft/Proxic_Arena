@@ -1,6 +1,6 @@
 # 0309 — Installing Arena in a few clicks
 
-**Status:** Approved by the owner 2026-12-29 (by prompt), Canvas 106 v2. Built in 1.154.0; the Unraid steps wait for the owner's try
+**Status:** Approved by the owner 2026-12-29 (by prompt), Canvas 106 v2. Built in 1.154.0 and 1.154.1; the owner skipped F-0309-E, 2026-12-29
 **Owner decisions:** Decision 189
 
 ## What the player sees
