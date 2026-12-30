@@ -145,6 +145,8 @@ data class RecordView(
     val at: String? = null,
     /** A run's first game. */
     val from: String? = null,
+    /** Commander's own, for a record Open Format keeps apart. */
+    val commander: Boolean = false,
 )
 
 @Serializable

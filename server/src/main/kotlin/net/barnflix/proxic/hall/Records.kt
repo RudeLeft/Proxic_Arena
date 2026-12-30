@@ -13,6 +13,11 @@ import java.util.UUID
 // equalled, and between players the earlier date wins. (Longest win streak
 // and Most decks won with keep their own tie rule, by player.) Only
 // played-out games set a record.
+//
+// Five records cannot be shared by both kinds of game (the owner's choice):
+// Commander starts at 40 life, so its games run longer, deal more damage and
+// begin above most of Open Format's highest lives. It keeps its own best for
+// those; every other record counts both.
 
 /** A player's best for one record. */
 class Best(
@@ -67,8 +72,8 @@ class RecordCounts {
         val beaten = game.loser!!.userId.toString()
         val at = game.endedAt
         game.turn?.let {
-            offer(FASTEST_WIN, winner, Best(it, at, game.winner!!.deck.name))
-            offer(LONGEST_GAME, winner, Best(it, at, beaten))
+            offer(game.own(FASTEST_WIN), winner, Best(it, at, game.winner!!.deck.name))
+            offer(game.own(LONGEST_GAME), winner, Best(it, at, beaten))
         }
         val wins = (seasonWins[winner] ?: 0) + 1
         seasonWins[winner] = wins
@@ -77,7 +82,7 @@ class RecordCounts {
         if (gap > 0) offer(BIGGEST_UPSET, winner, Best(gap, at, beaten))
         game.startedAt?.let { started ->
             val minutes = Duration.between(started, at).toMinutes().toInt()
-            if (minutes > 0) offer(LONGEST_TIME, winner, Best(minutes, at, beaten, started))
+            if (minutes > 0) offer(game.own(LONGEST_TIME), winner, Best(minutes, at, beaten, started))
         }
     }
 
@@ -103,9 +108,14 @@ class RecordCounts {
                     ?.toString() ?: ""
             }
             val deck = { seat.deck.name }
-            mine.most(DAMAGE_GAME_AT, n.damageDealt, game.endedAt, opponent)
+            mine.most(
+                if (game.commander) COMMANDER_DAMAGE_AT else DAMAGE_GAME_AT,
+                n.damageDealt,
+                game.endedAt,
+                opponent,
+            )
             mine.most(DAMAGE_TURN_AT, n.mostDamageInTurn, game.endedAt, opponent)
-            mine.most(HIGHEST_LIFE_AT, n.highestLife, game.endedAt, deck)
+            mine.most(if (game.commander) COMMANDER_LIFE_AT else HIGHEST_LIFE_AT, n.highestLife, game.endedAt, deck)
             mine.most(LIFE_GAINED_AT, n.lifeGained, game.endedAt, deck)
             mine.most(SPELLS_TURN_AT, n.mostSpellsInTurn, game.endedAt, deck)
             mine.most(ARMY_AT, n.tokensCreated, game.endedAt, deck)
@@ -177,8 +187,9 @@ class RecordCounts {
             fun add(
                 key: String,
                 label: String,
-            ) = holder(key, counted)?.let { (who, best) ->
-                add(HallRecord(key, label, who, best.value, best.detail, best.at, best.from))
+                commander: Boolean = false,
+            ) = holder(if (commander) COMMANDER + key else key, counted)?.let { (who, best) ->
+                add(HallRecord(key, label, who, best.value, best.detail, best.at, best.from, commander))
             }
             add(FASTEST_WIN, "Fastest win")
             counts.bestRun
@@ -222,6 +233,11 @@ class RecordCounts {
             add(LIFE_GAINED, "Most life gained in a game")
             add(SPELLS_TURN, "Most spells in one turn")
             add(ARMY, "Biggest army")
+            add(FASTEST_WIN, "Fastest win", commander = true)
+            add(LONGEST_GAME, "Longest game", commander = true)
+            add(LONGEST_TIME, "Longest game (time)", commander = true)
+            add(DAMAGE_GAME, "Most damage in one game", commander = true)
+            add(HIGHEST_LIFE, "Highest life total", commander = true)
         }
 
     companion object {
@@ -241,11 +257,18 @@ class RecordCounts {
         const val LIFE_GAINED = "life-gained"
         const val SPELLS_TURN = "spells-turn"
         const val ARMY = "biggest-army"
-        private val LOWEST = setOf(FASTEST_WIN, CLOSEST_CALL)
+
+        /** Before the key of a record Commander keeps apart. */
+        private const val COMMANDER = "commander:"
+
+        private fun HallGame.own(key: String) = if (commander) COMMANDER + key else key
+
+        private val LOWEST = setOf(FASTEST_WIN, COMMANDER + FASTEST_WIN, CLOSEST_CALL)
 
         /** The records from a game's numbers, in the order [numberBests] keeps them. */
         private val NUMBER_KEYS =
-            listOf(DAMAGE_GAME, DAMAGE_TURN, HIGHEST_LIFE, LIFE_GAINED, SPELLS_TURN, ARMY, CLOSEST_CALL)
+            listOf(DAMAGE_GAME, DAMAGE_TURN, HIGHEST_LIFE, LIFE_GAINED, SPELLS_TURN, ARMY, CLOSEST_CALL) +
+                listOf(COMMANDER + DAMAGE_GAME, COMMANDER + HIGHEST_LIFE)
         private const val DAMAGE_GAME_AT = 0
         private const val DAMAGE_TURN_AT = 1
         private const val HIGHEST_LIFE_AT = 2
@@ -253,5 +276,7 @@ class RecordCounts {
         private const val SPELLS_TURN_AT = 4
         private const val ARMY_AT = 5
         private const val CLOSEST_CALL_AT = 6
+        private const val COMMANDER_DAMAGE_AT = 7
+        private const val COMMANDER_LIFE_AT = 8
     }
 }

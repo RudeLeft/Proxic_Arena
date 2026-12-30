@@ -95,7 +95,7 @@ const OWNERS: readonly (readonly [string, string, string, string])[] = [
   ["on-fire", "On Fire", "3 wins in a row, and counting.", "rare"],
   ["podium", "Podium", "Finished a season in the top 3.", "rare"],
   ["upset", "Upset", "Beat a player rated 100 or more above you.", "rare"],
-  ["fountain-of-youth", "Fountain of Youth", "Reached 40 life in a game.", "rare"],
+  ["fountain-of-youth", "Fountain of Youth", "Reached 40 life, or 60 in Commander.", "rare"],
   ["overkill", "Overkill", "Won with your opponent at −10 life or below.", "rare"],
   ["usurper", "Usurper", "Took the Belt from its holder.", "rare"],
   ["peacemaker", "Peacemaker", "Drew a game. It's rarer than you think.", "rare"],
@@ -113,7 +113,7 @@ const OWNERS: readonly (readonly [string, string, string, string])[] = [
   ["marathon", "Marathon", "Won a game that reached turn 20.", "common"],
   ["swarm", "Swarm", "Made 10 or more tokens in one game.", "common"],
   ["mono-mage", "Mono Mage", "Won with a one-color deck.", "common"],
-  ["life-to-spare", "Life to Spare", "Won with 30 life or more.", "common"],
+  ["life-to-spare", "Life to Spare", "Won with 30 life or more, or 50 in Commander.", "common"],
   ["generous", "Generous", "Shared a deck with another player.", "common"],
   ["mana-flooded", "Mana Flooded", "Won with 12 or more lands on the battlefield.", "common"],
 ];
@@ -376,5 +376,20 @@ describe("the side panel's tabs as cards", () => {
     const body = screen.getByTestId("hall-tab-body");
     expect(body.querySelectorAll(".pa-hp-rec-cards .pa-hp-rec-card")).toHaveLength(18);
     expect(within(body).queryAllByRole("button")).toEqual([]);
+    expect(within(body).queryByRole("heading")).toBeNull();
+  });
+
+  it("Records: Commander's own stand under a heading of their own", async () => {
+    const records = [
+      recordOf("fastest-win", 4),
+      { ...recordOf("fastest-win", 7), commander: true },
+    ];
+    await openHall({ ...served(), records });
+    const body = screen.getByTestId("hall-tab-body");
+    expect(within(body).getByRole("heading").textContent).toBe("Commander");
+    const [shared, own] = [...body.querySelectorAll(".pa-hp-rec-cards")].map((list) =>
+      [...list.querySelectorAll(".pa-hp-rec-value")].map((value) => value.textContent),
+    );
+    expect([shared, own]).toEqual([["Turn 4"], ["Turn 7"]]);
   });
 });

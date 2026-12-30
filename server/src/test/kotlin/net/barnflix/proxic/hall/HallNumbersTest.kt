@@ -271,6 +271,47 @@ class HallNumbersTest {
         )
     }
 
+    // --- Commander -----------------------------------------------------------
+
+    private fun HallView.commanders(key: String) =
+        records.firstOrNull { it.key == key && it.commander }?.let { name(it.userId) to it.value }
+
+    @Test
+    fun `Commander keeps its own five records, and shares the others`() {
+        val open =
+            game(rude = plain(1).copy(damageDealt = 21, highestLife = 25))
+                .copy(turn = 6, startedAt = clock.minusSeconds(1200))
+        val commander =
+            game(won = "Ash", ash = plain(2).copy(damageDealt = 44, highestLife = 52, mostSpellsInTurn = 9))
+                .copy(turn = 14, startedAt = clock.minusSeconds(3000), commander = true)
+        val hall = view(open, commander)
+        val own =
+            listOf("fastest-win" to 14, "longest-game" to 14, "longest-time" to 50, "damage-game" to 44) +
+                ("highest-life" to 52)
+        for ((key, value) in own) assertEquals("Ash" to value, hall.commanders(key), key)
+        assertEquals(own.map { it.first }, hall.records.filter { it.commander }.map { it.key })
+        val shared = hall.records.filterNot { it.commander }.associate { it.key to (name(it.userId) to it.value) }
+        assertEquals("RudeLeft" to 6, shared["fastest-win"])
+        assertEquals("RudeLeft" to 6, shared["longest-game"])
+        assertEquals("RudeLeft" to 20, shared["longest-time"])
+        assertEquals("RudeLeft" to 21, shared["damage-game"])
+        assertEquals("RudeLeft" to 25, shared["highest-life"])
+        assertEquals("Ash" to 9, shared["spells-turn"])
+        assertEquals(emptyList(), view(open).records.filter { it.commander })
+    }
+
+    @Test
+    fun `the two life badges are as far above Commander's 40 as above 20`() {
+        fun won(
+            life: Int,
+            highest: Int,
+        ) = view(game(rude = plain(1, life = life).copy(highestLife = highest)).copy(commander = true))
+        assertTrue(won(50, 60).has("RudeLeft", "fountain-of-youth"))
+        assertTrue(won(50, 60).has("RudeLeft", "life-to-spare"))
+        assertFalse(won(49, 59).has("RudeLeft", "fountain-of-youth"))
+        assertFalse(won(49, 59).has("RudeLeft", "life-to-spare"))
+    }
+
     // --- concessions, and games from before ---------------------------------
 
     private val everything =

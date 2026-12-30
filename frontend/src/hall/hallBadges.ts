@@ -246,7 +246,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "fountain-of-youth",
     name: "Fountain of Youth",
-    how: "Reached 40 life in a game.",
+    how: "Reached 40 life, or 60 in Commander.",
     tier: "rare",
     symbol: "fountain",
   },
@@ -373,7 +373,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "life-to-spare",
     name: "Life to Spare",
-    how: "Won with 30 life or more.",
+    how: "Won with 30 life or more, or 50 in Commander.",
     tier: "common",
     symbol: "plus",
   },

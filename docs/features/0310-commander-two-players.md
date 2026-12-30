@@ -1,7 +1,7 @@
 # 0310 — Commander for 2 players
 
 **Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvases 109 and 110, Decision 193, "Start commander".
-**Owner decisions:** Decision 193. How the Hall's records count Commander games needs a canvas of its own (task 13).
+**Owner decisions:** Decisions 193 and 194.
 
 ## What the player sees
 You paste a Commander deck in the Deck Builder. Raffine goes into a red box above the list, and the box counts the deck to
@@ -48,7 +48,7 @@ the other formats (not asked for); Brackets and Game Changers as a rule (they ar
 | 10 | Cast from the box | Click, pay with the extra mana, and it flies to the stack |
 | 11 | Where a commander goes | 1 question with 2 buttons, in Arena's own words |
 | 12 | Commander damage | On the box that dealt it, red from 16, and in the words when it ends a game |
-| 13 | The Hall counts Commander games | On the canvas the owner approves |
+| 13 | The Hall counts Commander games | As Canvas 111: 5 records of its own, and 2 badges at 60 and 50 life |
 | 14 | Play it | Partners, stolen, copied and merged commanders, and a loss to 21 damage, in real games |
 
 ## Acceptance tests
@@ -66,4 +66,4 @@ the other formats (not asked for); Brackets and Game Changers as a rule (they ar
 | F-0310-J | The owner plays a full game on the live site | Owner |
 
 ## Decisions for the owner
-The Hall's records (task 13), on a canvas before it is built.
+None open.

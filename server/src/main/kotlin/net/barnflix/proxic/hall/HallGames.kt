@@ -1,5 +1,6 @@
 package net.barnflix.proxic.hall
 
+import net.barnflix.proxic.room.RoomFormat
 import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
@@ -55,6 +56,8 @@ data class HallGame(
     val altWinCard: String? = null,
     /** Why the loser lost, Forge's name ("Poisoned", "Milled"...); null when not kept. */
     val lossReason: String? = null,
+    /** A Commander game: 40 life to start with, so it has some records and lines of its own. */
+    val commander: Boolean = false,
 ) {
     val winner: HallSeat? get() = seats.firstOrNull { it.seat == winnerSeat }
     val loser: HallSeat? get() = winnerSeat?.let { w -> seats.firstOrNull { it.seat != w } }
@@ -98,6 +101,7 @@ private class Head(
     val summary: String?,
     val startedAt: Instant?,
     val lossReason: String?,
+    val commander: Boolean,
 )
 
 /** Every finished two-player game, oldest first; and who may appear on the boards. */
@@ -167,7 +171,7 @@ class HallGameSource(
                                      n.mulligans, n.life_at_end, n.opponent_life_at_end),
                            concat_ws(',', n.attack_turns, n.most_died_at_once, n.lands_at_end, n.most_basic_types),
                            d.version IS NULL OR d.version = p.deck_version,
-                           coalesce(p.played_colors, d.colors)
+                           coalesce(p.played_colors, d.colors), m.preset_id
                       FROM match m
                       JOIN match_participant p ON p.match_id = m.match_id
                       LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
@@ -187,6 +191,7 @@ class HallGameSource(
                                     rows.getString(3),
                                     rows.getTimestamp(4)?.toInstant(),
                                     rows.getString(11),
+                                    rows.getString(PRESET_AT) == RoomFormat.COMMANDER.presetId,
                                 )
                             val deckId = rows.getObject(7, UUID::class.java)
                             val name = rows.getString(8)
@@ -220,6 +225,7 @@ class HallGameSource(
                                 head.startedAt,
                                 HallGame.alternateWinCard(head.summary),
                                 head.lossReason,
+                                head.commander,
                             )
                         }
                     }
@@ -329,3 +335,6 @@ private const val CURRENT_DECK_AT = 14
 
 /** The deck's colors as played. */
 private const val PLAYED_COLORS_AT = 15
+
+/** The game type the match was played as. */
+private const val PRESET_AT = 16

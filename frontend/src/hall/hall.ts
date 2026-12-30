@@ -90,6 +90,8 @@ export interface HallRecord {
   detail: string;
   /** When it was set (a run: its last game). */
   at: string | null;
+  /** Commander's own, for a record Open Format keeps apart. */
+  commander?: boolean;
   /** A run's first game. */
   from: string | null;
 }

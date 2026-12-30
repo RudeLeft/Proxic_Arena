@@ -542,6 +542,25 @@
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: var(--space-12);
 }
+/* Commander's own records, under the others. */
+.pa-hp-rec-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0 var(--space-16);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--pa-line-soft);
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-xl);
+  line-height: 1;
+  color: var(--pa-ink-hi);
+}
+.pa-hp-rec-head svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--c-sand-39b);
+}
 .pa-hp-rec-card {
   position: relative;
   min-width: 0;

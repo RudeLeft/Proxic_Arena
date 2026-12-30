@@ -110,7 +110,7 @@ Epic, silver for Rare, bronze for Common, and the tier is also written in words 
 | On Fire | 3 wins in a row, now |
 | Podium | finished a season in the top 3 |
 | Upset | beat a player rated 100 or more above you at the time |
-| Fountain of Youth | reached 40 life |
+| Fountain of Youth | reached 40 life, or 60 in Commander |
 | Overkill | won with the opponent at -10 or below |
 | Usurper | took the Belt from its holder |
 | Peacemaker | drew a game |
@@ -131,7 +131,7 @@ Epic, silver for Rare, bronze for Common, and the tier is also written in words 
 | Marathon | won a game that reached turn 20 |
 | Swarm | 10 tokens in one game |
 | Mono Mage | won with a one-color deck, as it was played |
-| Life to Spare | won with 30 life or more |
+| Life to Spare | won with 30 life or more, or 50 in Commander |
 | Generous | shared a deck with another player |
 | Mana Flooded | won with 12 lands or more |
 
@@ -152,6 +152,10 @@ Belt defenses, most damage in a game, most damage in a turn, highest life, close
 one turn, biggest army. A tie stays with whoever set it first, except in Longest win streak and Most decks won with,
 where it is settled by account. A reign's length counts conceded games, as the Belt does.
 
+**Commander games count for everything, and keep their own best for 5 records (owner):** fastest win, longest game (turns
+and time), most damage in a game and highest life. Commander starts at 40 life, so neither kind of game could fairly hold
+the other's. Those 5 stand in a group of their own, headed Commander, once a Commander game has been played out.
+
 ## When it is worked out
 
 - The server reads the finished games once and keeps them until something they are counted from changes. `HallCache`
@@ -167,7 +171,7 @@ where it is settled by account. A reign's length counts conceded games, as the B
    fixed header **(owner)**. Players with under 5 games have full rows under "Playing Their Way In". Up and down marks
    compare with a day ago. "How Rating Works" explains it.
 3. **Records box**, short, scrolling inside **(owner)**: Records, Rivalries (the 5 most played), Latest (8), Past Seasons,
-   all as cards, every record shown **(owner)**. Below, Your Rival as one small pill.
+   all as cards, every record shown **(owner)**, Commander's own 5 under the others. Below, Your Rival as one small pill.
 4. **Badges** in four sections. Filters: Everyone's, Mine, Still to Earn. In a section: yours, newest first; then the
    closest to earned; then the rest.
 

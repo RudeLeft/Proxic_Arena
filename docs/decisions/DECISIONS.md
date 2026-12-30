@@ -1050,3 +1050,13 @@ and Phase 14 waits for the owner's word.
 - **The Deck Builder:** the same box, wide, above the list; it is where the commander is chosen.
 - **The Hall of Champions:** Commander games count like any other. "we will need to fix the records that cause conflicts":
   how gets its own canvas.
+
+## Decision 194 — Commander in the Hall of Champions
+
+**Owner, 2026-12-30, by prompt** (Canvas 111). Both answers A.
+
+- **5 records Commander keeps for itself:** fastest win, longest game (turns and time), most damage in one game and highest
+  life. They stand in a group of their own under the others, headed Commander. The other 13 count both kinds of game.
+- **2 badges are as far above the start in both:** Fountain of Youth at 40 life, or 60 in Commander; Life to Spare at 30, or
+  50 in Commander. The other 46 are earned the same way.
+- The rating, seasons and the Belt count a Commander game like any other, as Decision 193 says.

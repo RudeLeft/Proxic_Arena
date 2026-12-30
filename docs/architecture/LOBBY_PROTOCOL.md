@@ -337,7 +337,7 @@ Any signed-in player (`hall/HallView.kt`). What the numbers mean is `docs/game/H
 | `belt` | `holder`, `since`, `defences`, `defendBy`, `idleDays` (how many days the holder has) |
 | `board`, `allTime` | the leaderboards; each row's `badges` carry every badge the player has, best first |
 | `qualifying` | players not ranked yet: `games`, `wins`, `losses`, `draws`, `form` (the last five) and `last`, their last game this season (`result` win, loss or draw, `opponent`, null for a disabled account, `turn`, `at`). The opponent is always a player the answer already names, so `avatars` gains nobody |
-| `records` | `key`, `label`, `userId`, `value`, `detail`, `at` (when it was set) and, for a run, a Belt reign or the longest game by time, `from` |
+| `records` | `key`, `label`, `userId`, `value`, `detail`, `at` (when it was set) and, for a run, a Belt reign or the longest game by time, `from`; `commander` is true on Commander's own best for a record it keeps apart |
 | `rivalries`, `rival` | each with `lastWinner` (null: a draw), `lastTurn` and `lastAt`, its last game; `rival` is the viewer's own |
 | `latest` | the latest results |
 | `badges` | the badge wall: for each badge somebody on the boards has, its `key` and its `holders`, newest first: `userId`, `at` when it was earned, `level` 1 to 3 (Regular, Veteran, Centurion) for the `games` badge only, `run` (the wins in a row) for On Fire only |

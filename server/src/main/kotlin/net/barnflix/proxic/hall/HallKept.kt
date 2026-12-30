@@ -39,6 +39,7 @@ class Walked(
                 it.detail,
                 it.at?.toString(),
                 it.from?.toString(),
+                it.commander,
             )
         }
     val wall: List<BadgeWallView> = wallView(highlights, counted)

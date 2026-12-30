@@ -182,6 +182,7 @@ export const RecordsBox = memo(function RecordsBox({
   me: string | null;
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Records");
+  const commander = hall.records.filter((record) => record.commander);
   return (
     <section className="pa-panel pa-hp-side">
       <div className="pa-hp-tabs" onKeyDown={arrowKeys("across")}>
@@ -199,10 +200,25 @@ export const RecordsBox = memo(function RecordsBox({
       <div className="pa-hp-tab-body" data-testid="hall-tab-body">
         {tab === "Records" && (
           <Cards className="pa-hp-rec-cards" none="No records yet.">
-            {hall.records.map((record) => (
-              <RecordCard key={record.key} record={record} people={people} />
-            ))}
+            {hall.records
+              .filter((record) => !record.commander)
+              .map((record) => (
+                <RecordCard key={record.key} record={record} people={people} />
+              ))}
           </Cards>
+        )}
+        {tab === "Records" && commander.length > 0 && (
+          <>
+            <h3 className="pa-hp-rec-head">
+              <Glyph name="crown" />
+              Commander
+            </h3>
+            <Cards className="pa-hp-rec-cards" none="">
+              {commander.map((record) => (
+                <RecordCard key={record.key} record={record} people={people} />
+              ))}
+            </Cards>
+          </>
         )}
         {tab === "Rivalries" && (
           <Cards none="No games yet.">

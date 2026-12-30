@@ -137,8 +137,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 108 | v1 | `canvas-108-two-pulses/index.html` | The LIVE dot in the lobby and the unread Chat & Log button: today's pulse beside one the browser draws for almost nothing | B; B, Decision 192 |
 | Canvas 109 | v1 | `canvas-109-commander/index.html` | Commander: what the rules ask for, 8 choices (players first, where a commander waits, commander damage, the 4-player table, starting life, the banned list, the Hall, naming the commander) and a plan of 27 tasks. Nothing is built | A; own canvas (110); own canvas (110); A; 40, as the rules; B, strict; B, fix what clashes; own canvas (110). Decision 193 |
 | Canvas 110 | v1 | `canvas-110-commander-box/index.html` | The commander's box on the table with 2 and 4 players: its place, its look, whose box shows the damage, and the same box in the Deck Builder | A, B (red banner), A, A. Decision 193 |
+| Canvas 111 | v1 | `canvas-111-commander-hall/index.html` | Commander in the Hall: the 5 records and 2 badges that cannot be shared with Open Format | A, a group of their own; A, as far above the start. Decision 194 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 111. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 112. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

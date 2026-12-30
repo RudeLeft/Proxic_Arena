@@ -35,6 +35,8 @@ data class HallRecord(
     val at: Instant? = null,
     /** A run's first game (Longest win streak), a reign's first day. */
     val from: Instant? = null,
+    /** Commander's own, for a record Open Format keeps apart. */
+    val commander: Boolean = false,
 )
 
 /** Two players and their score; [a] has played more or is first by id. */

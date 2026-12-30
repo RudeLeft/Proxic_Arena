@@ -155,19 +155,21 @@ fun BadgeLedger.numbers(game: HallGame) {
     val at = game.endedAt
     for (seat in game.seats) {
         val n = seat.numbers ?: continue
-        anyone(n, seat.userId, at)
-        if (game.winnerSeat == seat.seat) winner(n, game.lossReason, seat.userId, at)
+        val above = if (game.commander) NumberLines.COMMANDER_EXTRA_LIFE else 0
+        anyone(n, above, seat.userId, at)
+        if (game.winnerSeat == seat.seat) winner(n, above, game.lossReason, seat.userId, at)
     }
 }
 
 /** The numbers badges anyone in the game can earn. */
 private fun BadgeLedger.anyone(
     n: HallNumbers,
+    above: Int,
     who: UUID,
     at: Instant,
 ) {
     if (n.mostDamageInTurn >= NumberLines.HAYMAKER) earn(who, BadgeKind.HAYMAKER, at)
-    if (n.highestLife >= NumberLines.FOUNTAIN) earn(who, BadgeKind.FOUNTAIN_OF_YOUTH, at)
+    if (n.highestLife >= NumberLines.FOUNTAIN + above) earn(who, BadgeKind.FOUNTAIN_OF_YOUTH, at)
     if (n.tokensCreated >= NumberLines.SWARM) earn(who, BadgeKind.SWARM, at)
     if (n.mostSpellsInTurn >= NumberLines.SPELLSLINGER) earn(who, BadgeKind.SPELLSLINGER, at)
     // The badges for an unusual game.
@@ -181,6 +183,7 @@ private fun BadgeLedger.anyone(
 /** The numbers badges only the winner earns. */
 private fun BadgeLedger.winner(
     n: HallNumbers,
+    above: Int,
     lossReason: String?,
     who: UUID,
     at: Instant,
@@ -188,7 +191,7 @@ private fun BadgeLedger.winner(
     // The owner's choice: "Won with your opponent at -10 life or below" -- the winner.
     if (n.opponentLifeAtEnd <= NumberLines.OVERKILL) earn(who, BadgeKind.OVERKILL, at)
     if (n.lifeAtEnd == NumberLines.BY_A_THREAD) earn(who, BadgeKind.BY_A_THREAD, at)
-    if (n.lifeAtEnd >= NumberLines.LIFE_TO_SPARE) earn(who, BadgeKind.LIFE_TO_SPARE, at)
+    if (n.lifeAtEnd >= NumberLines.LIFE_TO_SPARE + above) earn(who, BadgeKind.LIFE_TO_SPARE, at)
     n.board?.let { won(it, who, at) }
     if (n.lifeLost == 0) earn(who, BadgeKind.FLAWLESS, at)
     if (n.lowestLife <= NumberLines.BRINK) earn(who, BadgeKind.BACK_FROM_THE_BRINK, at)
@@ -214,6 +217,12 @@ object NumberLines {
     const val HAYMAKER = 15
     const val OVERKILL = -10
     const val FOUNTAIN = 40
+
+    /**
+     * Commander starts at 40 life, not 20: Fountain of Youth and Life to
+     * Spare are as far above the start in both (the owner's choice).
+     */
+    const val COMMANDER_EXTRA_LIFE = 20
     const val SWARM = 10
     const val SPELLSLINGER = 5
     const val BRINK = 3
