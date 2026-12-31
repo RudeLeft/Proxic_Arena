@@ -1,37 +1,5 @@
 [
   {
-    "was": "expect(windowButton).toContainText(/Resolves in [45]/)",
-    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
-  },
-  {
-    "was": "expect(windowButton).toContainText(/Resolves in [45]/)",
-    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
-  },
-  {
-    "was": "expect(windowButton, \"still counting after 2.5 s\").toHaveCount(1)",
-    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
-  },
-  {
-    "was": "expect(windowButton, \"still paused after the countdown's 5 s\").toContainText(\"Paused\")",
-    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
-  },
-  {
-    "was": "expect(windowButton, \"back in front, it counts from 5 again\").toContainText(/Resolves in [45]/)",
-    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
-  },
-  {
-    "was": "expect(left, \"clicked with time left on the countdown\").toBeGreaterThanOrEqual(2)",
-    "now": "match-window.spec.ts clicks only a countdown that still says 3"
-  },
-  {
-    "was": "expect(matchPanel(host).locator('.gs-win[data-kind=\"applyManaToCost\"]')).toBeVisible()",
-    "now": "The same check on the payment itself (PAYING): the act button's Cancel says it, as a payment has no window unless there is something to choose."
-  },
-  {
-    "was": "expect(h.ringTo! - h.ringFrom!, \"a whole 5 s countdown after landing\").toBeGreaterThan(4500)",
-    "now": "match-stack-hand-off: a whole 2.5 s countdown (toBeGreaterThan(2_250)): your own spell waits 2.5 seconds, the owner's choice."
-  },
-  {
     "was": "expect.soft(picture.locator(\".bf-bar-bottom\")).toHaveText(\"1/1\")",
     "now": "match-looks: expect.soft(picture.locator(\".bf-pt\")).toHaveText(\"1/1\"): the size is on the plaque at the end of the bar."
   }
