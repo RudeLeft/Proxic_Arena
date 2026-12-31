@@ -4,6 +4,15 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.158.0 — 2026-12-31
+
+- **Bigger cards while there's room.** With few cards on the battlefield they are up to 40% bigger. They change size only as a turn begins, never while you are choosing.
+- **A table with an edge.** The battlefield has a carved gold edge and soft light on the felt, and no card or window touches the edge.
+- **A clearer player box.** Your picture is at the left and your life at the right, and "Turn Details" opens what happened this turn.
+- **A real start and end.** The game opens with who goes first ("You Go First"), and ends with the winner's picture and the numbers of the game.
+- **Play Again.** 1 click starts the next game with the same 2 decks. A person is asked first; the computer is always ready.
+- **A land that makes several kinds of mana** now lists them in words, not its own picture 5 times.
+
 ## 1.157.0 — 2026-12-31
 
 - **Against the computer, your spells no longer keep you waiting.** A spell rests on the stack for about 3 seconds, not 6, and a click on the button at the right goes on at once.
