@@ -30,5 +30,9 @@
   {
     "was": "expect(h.ringTo! - h.ringFrom!, \"a whole 5 s countdown after landing\").toBeGreaterThan(4500)",
     "now": "match-stack-hand-off: a whole 2.5 s countdown (toBeGreaterThan(2_250)): your own spell waits 2.5 seconds, the owner's choice."
+  },
+  {
+    "was": "expect.soft(picture.locator(\".bf-bar-bottom\")).toHaveText(\"1/1\")",
+    "now": "match-looks: expect.soft(picture.locator(\".bf-pt\")).toHaveText(\"1/1\"): the size is on the plaque at the end of the bar."
   }
 ]

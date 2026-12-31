@@ -398,7 +398,7 @@ test("the taste notes, seen on the game page", async ({ browser }) => {
         (el) => el.scrollWidth <= el.clientWidth + 0.5 && el.getBoundingClientRect().height > 0,
       );
     expect.soft(fits, "the whole name fits its bar").toBe(true);
-    await expect.soft(picture.locator(".bf-bar-bottom")).toHaveText("1/1");
+    await expect.soft(picture.locator(".bf-pt")).toHaveText("1/1");
     clear();
 
     // Item 13 -- Tomb of Annihilation's rooms in full.
