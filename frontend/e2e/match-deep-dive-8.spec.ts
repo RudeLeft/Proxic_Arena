@@ -111,9 +111,10 @@ test("Fireball's chosen targets and what each extra one costs, by real clicks", 
           await clickNow(fresh.first());
           continue;
         }
-        await expect(targets.locator(".gs-cost-each")).toHaveText(
+        await expect(targets.locator(".gs-cost-each")).toHaveText([
+          /^You have mana for \d+ targets?\.$/,
           "Each target after the first costs 1 more mana.",
-        );
+        ]);
         await expect(targets.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/i);
         const lines = (await chosen.allTextContents()).map((t) => t.trim()).sort();
         expect(lines).toHaveLength(2);

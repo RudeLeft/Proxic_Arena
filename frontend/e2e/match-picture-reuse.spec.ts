@@ -60,7 +60,9 @@ async function pictureTraffic(page: Page) {
   return { fromServer, oldAddresses, onTheirWay: () => pictures.size };
 }
 
-async function playUntilAMountain(host: Page, guest: Page, onTheirWay: () => number) {
+type Traffic = Awaited<ReturnType<typeof pictureTraffic>>;
+
+async function playUntilAMountain(host: Page, guest: Page, traffic: Traffic) {
   const mine = boardCards(host, "viewer").filter({ hasText: "Mountain" });
   const theirs = boardCards(guest, "viewer").filter({ hasText: "Mountain" });
   const deadline = Date.now() + 300_000;
@@ -87,7 +89,7 @@ async function playUntilAMountain(host: Page, guest: Page, onTheirWay: () => num
   await expect(theirs.first().locator("img.bf-crop")).toBeVisible({ timeout: 60_000 });
   // The close-ups fetched ahead: a picture never made before takes the server a while.
   await host.waitForTimeout(1_000);
-  await expect.poll(onTheirWay, { timeout: 60_000 }).toBe(0);
+  await expect.poll(traffic.onTheirWay, { timeout: 60_000 }).toBe(0);
 }
 
 test("a second game against the same deck downloads no picture again", async ({ browser }) => {
@@ -106,19 +108,20 @@ test("a second game against the same deck downloads no picture again", async ({ 
     const first = await pictureTraffic(host);
     // luck: an all-Mountain deck: any land played is a Mountain, by either seat
     await startAMatch(host, guest, deckName, { settle: false });
-    await playUntilAMountain(host, guest, first.onTheirWay);
-    const firstGame = [...first.fromServer];
-    expect(firstGame.length, "the first game downloads the pictures").toBeGreaterThan(0);
-    expect(
-      firstGame.some((url) => url.endsWith("?size=full")),
-      "including a close-up fetched ahead",
-    ).toBe(true);
+    await playUntilAMountain(host, guest, first);
+    await expect
+      .poll(() => first.fromServer, {
+        message: "the first game downloads the pictures, a close-up fetched ahead included",
+        timeout: 60_000,
+      })
+      .toContainEqual(expect.stringMatching(/\?size=full$/));
+    await expect.poll(first.onTheirWay, { timeout: 60_000 }).toBe(0);
 
     await clearEverything(host);
     first.fromServer.length = 0;
     // luck: the same all-Mountain deck: any hand, either seat first
     await startAMatch(host, guest, deckName, { settle: false });
-    await playUntilAMountain(host, guest, first.onTheirWay);
+    await playUntilAMountain(host, guest, first);
     expect(first.fromServer, "the second game finds every picture in the browser's cache").toEqual(
       [],
     );

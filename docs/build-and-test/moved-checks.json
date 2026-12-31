@@ -46,5 +46,57 @@
   {
     "was": "expect(selected, \"a creature was clicked with nothing asked\").toBe(true)",
     "now": "expect(shown, \"a creature was clicked with nothing asked\").toBe(true) in the same test: the click shows the card instead of selecting it, the owner's choice"
+  },
+  {
+    "was": "expect(st.swampsClicked, \"two Swamps and one more really clicked\").toBeGreaterThanOrEqual(3)",
+    "now": "the same count at 2: 1 click on a pile of Swamps pays {B}{B} (the owner's choice), and 1 more pays the second spell"
+  },
+  {
+    "was": "expect(targets.locator(\".gs-cost-each\")).toHaveText(\"Each target after the first costs 1 more mana.\")",
+    "now": "the same sentence, now after \"You have mana for 3 targets.\""
+  },
+  {
+    "was": "expect(pile, \"an untapped Swamp pile to click\").toBeTruthy()",
+    "now": "match-lands-stay-put.spec.ts: the same check with Mountains and Gray Ogre, beside a Swamp: with 1 kind of land, 1 click would pay it all"
+  },
+  {
+    "was": "expect(hit!.label, `click ${clicks + 1}: a Swamp under the pointer`).toContain(\"Swamp\")",
+    "now": "match-lands-stay-put.spec.ts: the same check with Mountains and Gray Ogre, beside a Swamp: with 1 kind of land, 1 click would pay it all"
+  },
+  {
+    "was": "expect.poll(() => untappedSwamps(page), { timeout: 15000 }).toBe(swampsBefore - 1)",
+    "now": "match-lands-stay-put.spec.ts: the same check with Mountains and Gray Ogre, beside a Swamp: with 1 kind of land, 1 click would pay it all"
+  },
+  {
+    "was": "expect(clicks, \"three Swamps or more tapped at the same spot\").toBeGreaterThanOrEqual(3)",
+    "now": "match-lands-stay-put.spec.ts: the same check with Mountains and Gray Ogre, beside a Swamp: with 1 kind of land, 1 click would pay it all"
+  },
+  {
+    "was": "expect(clicks, \"Swamps tapped by clicking the same spot\").toBeGreaterThanOrEqual(3)",
+    "now": "match-lands-stay-put.spec.ts: the same check with Mountains and Gray Ogre, beside a Swamp: with 1 kind of land, 1 click would pay it all"
+  },
+  {
+    "was": "expect .poll(async () => { const h = await hitAt(page, paying!.x, paying!.y); return !!h && /Swamp/.test(h.label) && !h.tapped && (h.pile ?? 1) >= 3; }, { timeout: 10000 }) .toBe(true) .catch(() => undefined)",
+    "now": "match-lands-stay-put.spec.ts: the Mountains are 1 untapped pile again in the row they left (beside a Swamp, the 2 may change places)"
+  },
+  {
+    "was": "expect(hit?.label, \"the Swamp pile back at the clicked spot\").toContain(\"Swamp\")",
+    "now": "match-lands-stay-put.spec.ts: the Mountains are 1 untapped pile again in the row they left (beside a Swamp, the 2 may change places)"
+  },
+  {
+    "was": "expect(hit?.tapped).toBe(false)",
+    "now": "match-lands-stay-put.spec.ts: the Mountains are 1 untapped pile again in the row they left (beside a Swamp, the 2 may change places)"
+  },
+  {
+    "was": "expect(hit?.pile ?? 1, \"all the Swamps in it\").toBeGreaterThanOrEqual(3)",
+    "now": "match-lands-stay-put.spec.ts: the Mountains are 1 untapped pile again in the row they left (beside a Swamp, the 2 may change places)"
+  },
+  {
+    "was": "expect(firstGame.some((url) => url.endsWith(\"?size=full\")), \"including a close-up fetched ahead\").toBe(true)",
+    "now": "the same check, waited for: a close-up made for the first time can take a slow machine a while"
+  },
+  {
+    "was": "expect(firstGame.length, \"the first game downloads the pictures\").toBeGreaterThan(0)",
+    "now": "said by the check for a close-up in the same list"
   }
 ]

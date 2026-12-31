@@ -809,12 +809,20 @@ export async function noteOf(
     );
     if (!shown) continue;
     // A note about a card: its name line and its words (one line per mode).
-    const said = await note.evaluate((el) => ({
-      title: el.querySelector("b, .gs-card-note-name")?.textContent ?? "",
-      line:
-        el.querySelector(".bf-sigil-note-words > span")?.textContent ??
-        [...el.querySelectorAll(".gs-card-note-said")].map((w) => w.textContent).join("\n"),
-    }));
+    // Gone again before it was read: another try.
+    const said = await note
+      .evaluate(
+        (el) => ({
+          title: el.querySelector("b, .gs-card-note-name")?.textContent ?? "",
+          line:
+            el.querySelector(".bf-sigil-note-words > span")?.textContent ??
+            [...el.querySelectorAll(".gs-card-note-said")].map((w) => w.textContent).join("\n"),
+        }),
+        undefined,
+        SOON,
+      )
+      .catch(() => null);
+    if (!said) continue;
     if ((await underMouse(at)) || moved === 5) return said;
     // It went from under the mouse: that note is another control's. Pointed at again.
     moved += 1;
