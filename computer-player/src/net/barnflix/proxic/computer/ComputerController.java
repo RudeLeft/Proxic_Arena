@@ -4,6 +4,10 @@ import com.google.common.collect.Multimap;
 import forge.LobbyPlayer;
 import forge.ai.ComputerUtilMana;
 import forge.ai.PlayerControllerAi;
+import forge.ai.simulation.ConsultationWin;
+import forge.card.ColorSet;
+import forge.card.ICardFace;
+import forge.card.MagicColor;
 import forge.card.mana.ManaCost;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
@@ -32,8 +36,11 @@ import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.StackRests;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * The engine's computer player at our table. The engine decides everything;
@@ -54,12 +61,14 @@ final class ComputerController extends PlayerControllerAi {
     private final MatchController told;
     /** When the board was last sent by this seat (System.nanoTime), or 0 when a player has moved since. */
     private long shownAt;
+    private final SeenCards seen;
 
     /** [seat]: the seat it plays for, its own or the one whose turn it took. */
     ComputerController(Game game, Player player, LobbyPlayer lobbyPlayer, GameHost host, int seat) {
         super(game, player, lobbyPlayer);
         this.host = host;
         this.seat = seat;
+        this.seen = new SeenCards(player);
         this.told = new MatchController(game, player, lobbyPlayer, host, seat, seat);
     }
 
@@ -141,6 +150,30 @@ final class ComputerController extends PlayerControllerAi {
                     from == null ? "pool" : "card:" + from.getId()));
         }
         host.paid(seat, payment, sa, due.toString(), coins);
+    }
+
+    @Override
+    public String chooseCardName(SpellAbility sa, Predicate<ICardFace> allowed, String valid, String message) {
+        String own = ConsultationWin.nameOutsideLibrary(player, sa); // a play with its own library, not a guess
+        return own != null ? own : seen.name(sa, valid).orElseGet(() -> super.chooseCardName(sa, allowed, valid, message));
+    }
+
+    @Override
+    public String chooseSomeType(String kind, SpellAbility sa, Collection<String> valid, boolean optional) {
+        return (kind.equals("Creature") ? seen.creatureType(sa, valid) : Optional.<String>empty())
+                .orElseGet(() -> super.chooseSomeType(kind, sa, valid, optional));
+    }
+
+    @Override
+    public ColorSet chooseColors(String message, SpellAbility sa, int min, int max, ColorSet options) {
+        List<String> names = options.stream().map(MagicColor.Color::getName).toList();
+        return seen.color(sa, names).map(color -> ColorSet.fromNames(List.of(color)))
+                .orElseGet(() -> super.chooseColors(message, sa, min, max, options));
+    }
+
+    @Override
+    public String chooseProtectionType(SpellAbility sa, List<String> options) {
+        return seen.protection(sa, options).orElseGet(() -> super.chooseProtectionType(sa, options));
     }
 
     @Override

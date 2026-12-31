@@ -13,7 +13,10 @@ The computer player itself is the engine's `forge-ai`, at the commit in `forge-p
 
 - It runs inside the game's process, has no page and sends nothing, so nothing it knows reaches a player.
 - It plays from what a player could see, and thinks on copies of the game in which the unseen cards are dealt again at
-  random. The exception is the engine's own: when a card has it name a card, or choose the most common type, it reads the
-  other player's real library, as if it had been shown the deck list. That is how the engine ships it.
+  random.
+- It guesses fairly (`SeenCards`, the owner's choice). Asked for a card name, a creature type or a color, the engine's
+  own answer counts the other player's hidden cards; ours counts only what has been seen, then its own deck. Still the
+  engine's: 3 cards on their own (Cemetery Gatekeeper, Volrath's Shapeshifter and the vote for a color), and Hard's
+  planning, which knows which cards are in the other deck but not where they are.
 - The engine can let it arrange its own library. That stays off: `levels/` and the game's rules both say so.
 - Any wait it adds goes through `DecisionGate.waitOut`, so a paused game waits.

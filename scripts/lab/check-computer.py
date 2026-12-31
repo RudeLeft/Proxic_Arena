@@ -8,6 +8,8 @@
   hard     Commander: it casts its commander and hits with it.
   taxed    With seat 1's Sphere of Resistance out, a spell shows the cost the computer really paid, once raised.
            Seat 1 concedes as that board comes, and the game ends at once, not after the computer's pause.
+  guesses  It names a card, a creature type and a color against seat 1, who has shown nothing: it goes by its own
+           deck, never by seat 1's.
   slaved   Seat 1 takes its turn with Mindslaver: that turn's questions go to seat 1, and the next
            one it plays itself again.
   slaver   It casts Emrakul and plays seat 1's next turn, and seat 1 is asked nothing in it. Its deck also has
@@ -136,6 +138,27 @@ def taxed():
                   None if said else "it never cast a spell")
 
 
+def guesses():
+    traps = {"Booby Trap": ("chosenNames", ["Child of Night"]), "Curse of Wizardry": ("chosenColors", ["black"]),
+             "An-Zerrin Ruins": ("chosenType", "Vampire")}
+    # Lands for all three in one turn: Booby Trap makes seat 1 reveal what it draws, and then a Goblin has been seen.
+    lands = ["Swamp"] * 12 + ["Mountain"] * 12
+    g, w = game("guesses", [("Child of Night", 30), ("Swamp", 20), ("Mountain", 20)] + [(t, 1) for t in traps],
+                {2: {"hand": list(traps) + ["Swamp"] * 4, "battlefield": lands}}, seat1=[("Raging Goblin", 60)])
+
+    def chosen(_=None):
+        w.see()
+        return {c["name"]: c.get("states") or {} for c in g.zone(1, "battlefield") if c.get("name") in traps}
+
+    g.run(lambda *_: None if _[1]["kind"] == "chooseSpellAbilityToPlay" else DEFAULT,
+          until=lambda _: len(chosen()) == len(traps), max_turn=2)
+    said = {name: states.get(traps[name][0]) for name, states in chosen().items()}
+    wrong = [f"{name} chose {said[name]}, not its own deck's {traps[name][1]}" for name in said
+             if said[name] != traps[name][1]]
+    return settle(w.problems() + wrong, f"it chose {list(said.values())}", {"said": said},
+                  None if len(said) == len(traps) else "it did not cast all three in one turn")
+
+
 def slaved():
     g, w = game("slaved", GREEN, {1: {"hand": [], "battlefield": [SLAVER] + ["Island"] * 4}, 2: KEPT}, seat1=IDLE + SLAVERS)
     turns = {}
@@ -194,7 +217,7 @@ def slaver():
                   None if taken else f"it never cast {EMRAKUL}")
 
 
-SCENARIOS = {"easy": easy, "hard": hard, "taxed": taxed, "slaved": slaved, "slaver": slaver}
+SCENARIOS = {"easy": easy, "hard": hard, "taxed": taxed, "guesses": guesses, "slaved": slaved, "slaver": slaver}
 
 if __name__ == "__main__":
     play_scenarios(SCENARIOS, ONLY)

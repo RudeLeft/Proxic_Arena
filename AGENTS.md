@@ -39,7 +39,7 @@ git-ignored `local/notes/`.
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
 2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) came in
-1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; its fair guesses (ROADMAP) come next, then Commander for 3 and 4, with its own canvas and spec. **Phase 14 (sound effects)** starts when the owner says so.
+1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; next is Commander for 3 and 4, with its own canvas and spec. **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 

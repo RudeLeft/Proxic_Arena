@@ -27,8 +27,8 @@ owner's choice).
   copying. Our part lives in `computer-player/`: its code, its 2 levels, and `patches/` for its own patches (empty). A patch
   there needs the owner's yes (VEND-002), and a check stops the build when one changes a file outside `forge-ai`.
 - **Hidden information (HID).** The computer runs inside the game's own process and sends nothing. What it reveals is told as
-  a person's would be. Its thinking works on copies of the game in which the cards it can't see are dealt again at random; to
-  name a card or the most common type it reads the other player's library, as the engine ships it (`computer-player/README.md`). Its
+  a person's would be. Its thinking works on copies of the game in which the cards it can't see are dealt again at random. A
+  card name, a creature type or a color it guesses from what it has seen, then from its own deck (`SeenCards`). Its
   setting that lets it cheat stays off, and a test holds it off.
 - **Server authority.** The host asks for a computer seat, its deck and its level; the server decides. The deck must be one the
   host may use (`canUseDeck`), asked again at Start, as for a player.

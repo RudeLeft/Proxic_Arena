@@ -1076,4 +1076,5 @@ allowed or not part of the roadmap it is now".
   their own on the deck.
 - **Built** as spec 0311: "Approve, build it". Released in 1.156.0.
 - **It guesses fairly** (owner, by prompt, 2026-12-30: "Make it guess fairly"): a card that has it name a card, or choose the
-  most common type, must not make it read the other player's library. A patch of its own (VEND-002), in the release after.
+  most common type, must not make it read the other player's library. Built without a patch, in our own
+  `SeenCards`: the engine asks its controller for each of these, and ours answers.
