@@ -18,7 +18,7 @@ import { ZoneViewer } from "./ZoneViewer";
 import { Bubble } from "./GameWindow";
 import { placeWindow, subjectOf, tableFor } from "../casting/pointing";
 import { geometry as layoutGeometry } from "../board/geometry";
-import { type Box, type Geometry } from "../board/layoutTypes";
+import { type Box } from "../board/layoutTypes";
 import { RevealTray } from "./RevealTray";
 import { TestPlate, plainPlayer } from "../plate/testPlate";
 import { ConfirmWindow } from "./TriggerWindows";

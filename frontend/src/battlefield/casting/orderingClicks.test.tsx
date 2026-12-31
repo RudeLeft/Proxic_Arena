@@ -21,7 +21,6 @@ import {
   dealWhy,
   dealingOf,
 } from "./dealing";
-import type { Geometry } from "../board/layoutTypes";
 import { OrderTray } from "../windows/TriggerWindows";
 
 const geometry = {

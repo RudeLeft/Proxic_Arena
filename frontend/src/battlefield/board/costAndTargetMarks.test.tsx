@@ -21,7 +21,6 @@ import { stackPlaces, STACK_SCALE } from "../motion/stackPlaces";
 import { combatScript } from "../dev/fixture";
 import { useFocusBy } from "../windows/keys";
 import { geometry } from "./geometry";
-import { type Geometry } from "./layoutTypes";
 import type { Question } from "./interaction";
 import { ChoiceWindow, ListTray } from "../windows/ChoiceWindow";
 import { perTargetLine } from "../windows/questionWords";
@@ -298,14 +297,12 @@ describe("Fireball's target window", () => {
           } as unknown as Question
         }
         board={table}
-        geometry={
-          {
-            ...tableSizes({ width: 1920, height: 1080 }),
-            play: { x: 0, y: 0, w: 1600, h: 1000 },
-            inset: 12,
-            height: 1080,
-          }
-        }
+        geometry={{
+          ...tableSizes({ width: 1920, height: 1080 }),
+          play: { x: 0, y: 0, w: 1600, h: 1000 },
+          inset: 12,
+          height: 1080,
+        }}
         anchor={{ x: 1200, y: 300, w: 120, h: 168, scale: 1, rotation: 0, z: 0 }}
         busy={false}
         notice={null}

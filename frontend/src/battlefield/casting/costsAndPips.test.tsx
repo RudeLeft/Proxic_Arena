@@ -13,7 +13,7 @@ import { costPips, keepPaying } from "./costPips";
 import { Inspect } from "../windows/Inspect";
 import { NothingNote } from "../windows/ActionPopup";
 import { PLACING_QUIET_MS, STEADY_MS, placingTriggers, useSteadyAct } from "../plate/quietActs";
-import type { Box, Geometry } from "../board/layoutTypes";
+import type { Box } from "../board/layoutTypes";
 import { OrderTray } from "../windows/TriggerWindows";
 
 /** Where the card being cast is drawn (its place is not what these tests check). */

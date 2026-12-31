@@ -15,7 +15,7 @@ import type { PlayLogLine } from "../../match/playLog";
 import { askedTitle, headingFor, headingOf, hintFor, promptOf } from "../../match/questionWords";
 import { clearLog, recentLines } from "../../report/reportLog";
 import { PlayLogView, awayWords } from "./GameChat";
-import type { Box, Geometry } from "../board/layoutTypes";
+import type { Box } from "../board/layoutTypes";
 import { NO_LABEL, forgetLogged, labelOf } from "./noLabel";
 import { ConfirmWindow } from "./TriggerWindows";
 import { HiddenZoneTray } from "./CardTrays";
