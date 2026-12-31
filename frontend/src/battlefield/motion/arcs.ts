@@ -129,6 +129,8 @@ export function shownShare(slots: readonly Slot[], lead: string): number {
   for (const other of slots) {
     if (other.row === slot.row && other.box.x > x + 0.5) next = Math.min(next, other.box.x);
   }
+  // Nothing over it: 1 exactly, since x + w - x can round to a hair under w.
+  if (next === x + w) return 1;
   return Math.max(0.1, Math.min(1, (next - x) / w));
 }
 

@@ -566,3 +566,11 @@ describe("soft arcs", () => {
     expect(checked).toBeGreaterThan(500);
   }, 120_000);
 });
+
+it("a card with nothing over it is wholly shown, wherever it stands", () => {
+  // 15.17 + 113.4 - 15.17 rounds to under 113.4: the card's plaque went to its left.
+  const at = (id: string, x: number) =>
+    ({ ids: [id], row: "viewer:creatures", box: { x, y: 0, w: 113.4, h: 160 } }) as never;
+  expect(shownShare([at("a", 15.17)], "a")).toBe(1);
+  expect(shownShare([at("a", 15.17), at("b", 71.87)], "a")).toBeCloseTo(0.5);
+});
