@@ -200,7 +200,7 @@ for (const height of [1080, 1440])
       const journey = cancelled.filter((f) => !f.big && f.cards.length > 0);
       expect(journey.length, "the big card flies back").toBeGreaterThan(5);
 
-      // Raging Goblin, its land clicked once the box is there.
+      // Raging Goblin, its land clicked once its cost is asked: paying opens no box (the owner's choice).
       await still(host);
       await watch(host, "Raging Goblin");
       expect(await realClick(host, lit(host, /^Raging Goblin/))).toBe(true);
@@ -212,7 +212,7 @@ for (const height of [1080, 1440])
       await still(host);
       const paid = await stop(host);
       expect(twice(paid), "Raging Goblin is drawn once").toEqual([]);
-      boxAfterCard(paid);
+      expect(paid.filter((f) => f.box).length, "paying opens no box").toBe(0);
       orbFrom(paid, land);
 
       // The second one, its land clicked as soon as the game takes it: the
