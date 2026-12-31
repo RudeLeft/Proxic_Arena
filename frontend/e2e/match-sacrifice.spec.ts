@@ -189,12 +189,13 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
           await click(land);
           continue;
         }
-        // Innocent Blood once both players have a creature, so both are asked.
+        // Innocent Blood once both players have 2 creatures, so both are asked:
+        // a player's only creature is chosen for them.
         const blood = hand.filter({ hasText: "Innocent Blood" });
         if (
           (await blood.count()) > 0 &&
-          (await creatures(page, "viewer").count()) > 0 &&
-          (await creatures(page, "opponent").count()) > 0
+          (await creatures(page, "viewer").count()) > 1 &&
+          (await creatures(page, "opponent").count()) > 1
         ) {
           await click(blood);
           continue;
@@ -289,9 +290,12 @@ function barterContexts(browser: Browser) {
     });
 }
 
-/** Really click one of this page's lit creatures; then wait until that card is no longer offered. */
-async function sacrificeOne(page: Page): Promise<{ id: string; name: string } | null> {
-  const card = litCreature(page).first();
+/** Really click this page's lit [creature]; then wait until that card is no longer offered. */
+async function sacrificeOne(
+  page: Page,
+  creature: string,
+): Promise<{ id: string; name: string } | null> {
+  const card = litCreature(page).filter({ hasText: creature }).first();
   // Bounded: `.catch` alone waits out the test when
   // the lit creature goes between the loop's count and these reads.
   const id = (await card.getAttribute("data-object-id", SOON).catch(() => null)) ?? "";
@@ -337,12 +341,20 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
             "Walking Corpse",
             "Swamp",
             "Barter in Blood",
-            "Swamp",
+            "Typhoid Rats",
           ],
           top: swamps(6),
         },
         guest: {
-          hand: ["Swamp", "Typhoid Rats", "Swamp", "Walking Corpse", "Swamp", "Swamp", "Swamp"],
+          hand: [
+            "Swamp",
+            "Typhoid Rats",
+            "Swamp",
+            "Walking Corpse",
+            "Swamp",
+            "Typhoid Rats",
+            "Swamp",
+          ],
           top: swamps(6),
         },
       },
@@ -368,7 +380,13 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
     const creaturesOf = async (page: Page, side: "viewer" | "opponent") =>
       boardCards(page, side)
         .filter({ hasText: /Typhoid Rats|Walking Corpse/ })
-        .count();
+        // Two alike are one button, "×2".
+        .evaluateAll((all) =>
+          all.reduce((n, el) => n + Number(el.getAttribute("data-pile") ?? 1), 0),
+        );
+    // Each has 3 creatures and gives up 2, so both picks are a real choice.
+    // The Corpse first: a pile of 2 Rats stays lit after 1 of them is chosen.
+    const PICKS = ["Walking Corpse", "Typhoid Rats"];
 
     while (st.guestPicks.length < 2 && watch.running()) {
       await watch.check();
@@ -390,7 +408,7 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
               await host.screenshot({ path: join(SHOTS, "0112-1-host-chooses-host.png") });
               await guest.screenshot({ path: join(SHOTS, "0112-1-host-chooses-guest.png") });
             }
-            const one = await sacrificeOne(host);
+            const one = await sacrificeOne(host, PICKS[st.hostPicks.length]!);
             if (one) st.hostPicks.push(one);
             continue;
           }
@@ -403,7 +421,7 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
             await guest.screenshot({ path: join(SHOTS, "0112-2-guest-window-guest.png") });
             await host.screenshot({ path: join(SHOTS, "0112-2-guest-window-host.png") });
           }
-          const one = await sacrificeOne(guest);
+          const one = await sacrificeOne(guest, PICKS[st.guestPicks.length]!);
           if (one) st.guestPicks.push(one);
           if (st.guestPicks.length === 1)
             await guest.screenshot({ path: join(SHOTS, "0112-3-guest-second-pick-guest.png") });
@@ -450,15 +468,15 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
           const land = litInHand(page, /^Swamp/);
           if ((await land.count()) > 0 && (await realClick(page, land.first()))) continue;
           const mine = await creaturesOf(page, "viewer");
-          if (mine < 2) {
+          if (mine < 3) {
             const creature = litInHand(page, /Typhoid Rats|Walking Corpse/);
             if ((await creature.count()) > 0 && (await realClick(page, creature.first()))) continue;
           }
           if (
             isHost &&
             !st.barterClicked &&
-            mine >= 2 &&
-            (await creaturesOf(page, "opponent")) >= 2 &&
+            mine >= 3 &&
+            (await creaturesOf(page, "opponent")) >= 3 &&
             (await litInHand(page, /Barter in Blood/).count()) > 0
           ) {
             if (await realClick(page, litInHand(page, /Barter in Blood/).first()))
