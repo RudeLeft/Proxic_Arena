@@ -11,6 +11,7 @@
 
 import { orderKept, ordersKey } from "./windows/keptOrders";
 import { ONE_ANSWER_MS, oneAnswer } from "./casting/oneAnswer";
+import { useTokenLanding } from "./casting/tokenLanding";
 import type { TrayBeside } from "./windows/GameWindow";
 import { useFocusBy, useKeyOwner } from "./windows/keys";
 import { useGoneAfter } from "./motion/goneAfter";
@@ -792,7 +793,8 @@ export function GameScreen({
   // Set aside while the table catches up; shown (and
   // any countdown started) once it is live.
   // And a question's own cards (a scry's, a search's): their words too.
-  const decisionNow = finished || restarting || catching ? null : game.decision;
+  const landing = useTokenLanding(game.decision, board);
+  const decisionNow = finished || restarting || catching || landing ? null : game.decision;
   const decision = useMemo(
     () => (pictureFailures > 0 ? withoutFailed(decisionNow) : decisionNow),
     [decisionNow, pictureFailures],

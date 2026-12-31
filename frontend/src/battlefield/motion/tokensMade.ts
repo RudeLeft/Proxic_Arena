@@ -25,13 +25,14 @@ export function readTokensMade(update: TableUpdate, { hold }: { hold: number }) 
 
   // Tokens made this update spark out of what made them:
   // the stack object that resolved (the permanent whose ability it was,
-  // for an ability: Krenko), one after another. Two resolving at once,
-  // or none seen: the stack.
+  // for an ability: Krenko), one after another. Still resolving (amass asks which Army): the front
+  // of the stack. Two resolving at once, or none seen: the stack.
   const stackAfter = new Set((stack ?? []).map((s) => s.id));
   const resolved = before.stack.filter((e) => !stackAfter.has(e.s.id));
   const maker = resolved.length === 1 ? resolved[0]! : undefined;
+  const making = maker?.s ?? (resolved.length === 0 ? stack?.[0] : undefined);
   const makerCard =
-    maker && maker.s.kind !== "spell" && maker.s.source ? now.get(maker.s.source) : undefined;
+    making && making.kind !== "spell" && making.source ? now.get(making.source) : undefined;
   const sparkAt: Point = makerCard
     ? centreOf(makerCard.box, makerCard.origin)
     : maker

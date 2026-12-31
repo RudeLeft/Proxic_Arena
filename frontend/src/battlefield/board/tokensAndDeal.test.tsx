@@ -317,6 +317,17 @@ describe("many tokens at once: waves of 8, each with its +8", () => {
     expect(view.container.querySelectorAll('[data-fight="number"]').length).toBe(0);
   });
 
+  it("made while the ability still resolves (amass): the same spark, at its maker", () => {
+    const at = (after: StackView[]) => {
+      const view = render(draw([mountain, krenko], { stack: [ability] }));
+      view.rerender(draw([mountain, krenko, ...goblins(1)], { stack: after }));
+      const { left, top } = view.container.querySelector<HTMLElement>("[data-spark]")!.style;
+      view.unmount();
+      return [left, top];
+    };
+    expect(at([ability])).toEqual(at([]));
+  });
+
   it("reduce motion: they simply are there", () => {
     still = true;
     const view = render(draw([mountain, krenko], { stack: [ability] }));
