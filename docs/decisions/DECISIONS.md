@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 199; Canvas 116 (`docs/decisions/CANVAS_INDEX.md`); spec 0314.
+**Next free numbers:** Decision 200; Canvas 117 (`docs/decisions/CANVAS_INDEX.md`); spec 0314.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1127,3 +1127,34 @@ as spec 0313, in 2 releases: 1 to 8, then 9 to 12.
 11. **The player box (A):** the picture at the left, the number at the right, the name below, and "Turn Details".
 12. **Start and end (A):** a banner says who goes first; the winner's picture in gold (silver for a loss); "Play Again" with
     the same 2 decks, a person being asked first.
+
+## Decision 199 — 100 games: what to change in the pace, the windows, the words and the look
+
+**Owner, 2026-12-31, by prompt** (Canvas 116). "play 100 games of various deck types and provide a detailed canvas for
+improvements". Built before Commander for 3 and 4 (owner, by prompt), in 2 releases: first everything but 15 and 16, then the
+look of the cards, after a canvas of its own.
+
+1. **Attackers (A):** a chosen attacker steps forward where it stands. Nobody else moves until the attack is sent.
+2. **Your own spell (A)** waits 2.5 seconds, not 5, and never pauses by itself. This replaces Decision 33's 5 seconds.
+3. **A click while a spell resolves:** left as it is.
+4. **A card you can't pay for (the owner's idea):** no window. It is much darker, with its cost in red; a click shakes it and a small note
+   says how much mana is missing. A second click tries anyway.
+5. **"Pay the Mana":** no window and nothing in its place, "the mana payment orbs are really easy to understand we dont need to add
+   more explanation noise". A window opens only for a real choice.
+6. **1 possible answer (A):** a required choice with 1 answer is made by the game, "as long as it is obvious to the human player that
+   it picked that choice". What a player *may* do, and every target of a spell they cast, is still asked.
+7. **"Always This Order" (A)** for abilities that start together, for this game only.
+8. **Crewing (A)** ends when there is enough power.
+9. **The targeting window (B)** stands beside the card that asks, with its notch on that card, as the window standard says. Every
+   other question window is checked for the same.
+10. **Reports** all stay as they are. The window's gold border pulses 3 times for each new report, then stays gold until it is closed (A).
+11. **Mana of several colors (A):** big symbols, only the colors that help; with 1, no question.
+12. **Creature types (A):** those of your deck and of the creatures you control come first.
+13. **No picture:** the real card's picture from Arena's own copy (The Initiative, The Monarch, dungeons, tokens). The engraved
+    plate only where no real card exists.
+14. **A dungeon (A)** is a drawn map.
+15. **Loyalty:** a shield, but better drawn: its own canvas.
+16. **The line under a card:** its own canvas, "with more options and research".
+17. **Cards printed lying down (A)** are turned to be read while they are cast.
+18. **Words (A):** the 20 wordings of the canvas's table.
+19. **Faults (A):** the 19 of the canvas's list.

@@ -24,8 +24,9 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 |---|---|
 | **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | Next; the owner approves its plan first |
 | A computer opponent: the rules engine's own computer player in a seat, for testing decks. In a folder of its own, with a folder for its patches | Offered from 1.156.0 (`docs/features/0311-computer-opponent.md`; owner, 2026-12-30, Decision 195). |
-| Playing like a player: 12 improvements to the pace, the reading and the look of a game | The pace and the reading are out in 1.157.0; the look is built and waits for the owner's yes: `docs/features/0313-playing-like-a-player.md` (Decision 198, Canvas 115) |
-| A second round of play: 100 games with many deck types, looking into every mechanic built, then a detailed canvas of improvements | Asked for by the owner, 2026-12-30. Being played with the new look in it, on a test copy |
+| Playing like a player: 12 improvements to the pace, the reading and the look of a game | The pace and the reading are out in 1.157.0, the look in 1.158.0; the owner's own full game is left: `docs/features/0313-playing-like-a-player.md` (Decision 198, Canvas 115) |
+| A second round of play: 100 games with many deck types, looking into every mechanic built, then a detailed canvas of improvements | Played; the canvas is decided (Decision 199, Canvas 116). Its spec comes next: 2 releases, before Commander for 3 and 4 |
+| Cards that are not in your deck: what happens when a player picks or plays one (a taken creature, a named card, a creature type) | Asked for by the owner, 2026-12-31: a canvas later |
 | Commander for 3 and 4 players (2 players: 1.155.0, `docs/features/0310-commander-two-players.md`) | Approved; step 1 is written, and the rest follows spec 0313: `docs/features/0312-commander-four-players.md` (Decisions 196 and 197) |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
