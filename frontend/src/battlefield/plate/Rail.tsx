@@ -504,7 +504,6 @@ export function Rail({
         <button
           type="button"
           className={`gs-act-all gs-act-until${passHold ? " is-on" : ""}`}
-          data-over={board.stack.length > 1 ? "" : undefined}
           onClick={onPassHold}
           {...noteAttrs(
             (passHold ? PASSING_UNTIL : PASS_UNTIL).word,

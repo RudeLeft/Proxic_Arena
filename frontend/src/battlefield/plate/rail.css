@@ -772,16 +772,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   top: 444px;
   width: 216px;
 }
-/* "Pass Until My Turn", in the same place; one place higher while
-   "Let It All Resolve" has it. */
+/* "Pass Until My Turn", in the same place: "Let It All Resolve" has it first, and gives it up
+   while you are passing. Never higher: the step's name is there. */
 .gs-act-until {
   position: absolute;
   left: 9.7px;
   top: 444px;
   width: 216px;
 }
-.gs-act-until[data-over] {
-  top: 404px;
+.gs-rail:has(.gs-act-group > .gs-act-all) > .gs-act-until:not(.is-on),
+.gs-rail:has(> .gs-act-until.is-on) .gs-act-group > .gs-act-all {
+  display: none;
 }
 .gs-act-until.is-on {
   background: var(--c-gold);
