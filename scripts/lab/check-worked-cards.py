@@ -678,7 +678,8 @@ MAIN2 = ("until", lambda g: g.state[1]["phase"] == "MAIN2" and empty(g))
 game("tardis", ["TARDIS", "Susan Foreman"], dict(SPELLS, battlefield=["Susan Foreman", *SPELLS["battlefield"]]), BOB,
      [("do", 1, "TARDIS"), ("ask", 1, CREW, "Susan"), ("ask", 1, CREW, "Grizzly"),
       ("declareAttackers", 1, ["TARDIS"]), MAIN2, life(2, 18), ("do", 1, "Craw Wurm"),
-      ("ask", 1, ONE, "Llanowar Elves", offered("Llanowar Elves")), ("ask", 1, "confirmAction", "Yes"), DONE,
+      # The 1 card found is not asked about twice: only whether to cast it.
+      ("ask", 1, "confirmAction", "Yes"), DONE,
       count(1, "Llanowar Elves", 1), count(1, "Craw Wurm", 1), ("do", 1, "Grizzly Bears"), STACKED,
       is_("what waits on the stack (no second cascade)", 1, lambda g: len(g.state[1]["stack"])), DONE,
       count(1, "Grizzly Bears", 2), *goes_on()], 3)

@@ -26,7 +26,10 @@ import {
   yesNo,
 } from "./triggers";
 
-/** The card a question is about: on the stack by name, else on the battlefield, itself ([id]) before its namesakes. */
+/**
+ * The card a question is about: on the stack by name, else on the battlefield, itself ([id]) before
+ * its namesakes, else where everybody sees it (Dredge: the card is in your graveyard).
+ */
 function sourceOf(
   board: Snapshot,
   name: string,
@@ -36,7 +39,7 @@ function sourceOf(
   const card =
     (entry?.source ? board.battlefield.find((c) => c.id === entry.source) : undefined) ??
     board.battlefield.find((c) => c.id === id) ??
-    board.battlefield.find((c) => c.name === name) ??
+    [...board.battlefield, ...board.graveyard, ...board.exile].find((c) => c.name === name) ??
     null;
   return { card, art: entry?.art ?? card?.art ?? null };
 }
