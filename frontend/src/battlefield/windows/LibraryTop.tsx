@@ -37,18 +37,18 @@ export const TOP_SHOW_MS = TOP_RISE_MS + TOP_HOLD_MS + TOP_SETTLE_MS;
 export const TOP_LEAVE_MS = paced(T[250]);
 /**
  * The small card on its tile, in the rail's units: clear of the
- * count on the left, and standing above the tile so "Library" is read below
+ * count on the right, and standing above the tile so "Library" is read below
  * it. Smaller where your Sideboard makes the row four tiles.
  */
 const TOP_CARD = {
-  row3: { w: 28, h: 39, right: 3, top: -12 },
-  row4: { w: 20, h: 28, right: 1, top: -8 },
+  row3: { w: 28, h: 39, left: 3, top: -12 },
+  row4: { w: 20, h: 28, left: 1, top: -8 },
 } as const;
 const topCard = (four: boolean) => (four ? TOP_CARD.row4 : TOP_CARD.row3);
 /** The same, as the card's own style in the row of piles. */
 function topPlace(four: boolean): CSSProperties {
-  const { w, h, right, top } = topCard(four);
-  return { left: pileW(four ? 4 : 3) - right - w, top, width: w, ["--card-h" as string]: `${h}px` };
+  const { w, h, left, top } = topCard(four);
+  return { left, top, width: w, ["--card-h" as string]: `${h}px` };
 }
 
 /**
@@ -62,7 +62,7 @@ export function libraryTopBox(g: Geometry, side: "viewer" | "opponent"): Box {
   const four = side === "viewer" && !!g.sideboard;
   const card = topCard(four);
   return {
-    x: tile.x + (pileW(four ? 4 : 3) / 2 - card.right - card.w) * k,
+    x: tile.x + (card.left - pileW(four ? 4 : 3) / 2) * k,
     y: tile.y + (-PILE_H / 2 + card.top) * k,
     w: card.w * k,
     h: card.h * k,

@@ -746,7 +746,7 @@ describe("reports gather in one window", () => {
 // --- the top of the library (the pure pieces) ---------------------------------------------
 
 describe("the top card's place and its rise and show", () => {
-  it("stands on the right end of the Library tile, clear of its count and its word", () => {
+  it("stands on the left end of the Library tile, clear of its count and its word", () => {
     const k = 1080 / 900;
     for (const [side, sideboard, w, h] of [
       ["viewer", false, 28, 39],
@@ -758,9 +758,9 @@ describe("the top card's place and its rise and show", () => {
       const tile = anchors(on)[`${side}:library`];
       const half = pileW(side === "viewer" && sideboard ? 4 : 3) / 2;
       expect([box.w / k, box.h / k].map(Math.round)).toEqual([w, h]);
-      // Inside the tile's right edge, and right of a two-digit count (22 units).
-      expect(box.x + box.w).toBeLessThan(tile.x + half * k);
-      expect(box.x).toBeGreaterThan(tile.x + (22 - half) * k);
+      // Inside the tile's left edge, and left of a two-digit count (22 units).
+      expect(box.x).toBeGreaterThan(tile.x - half * k);
+      expect(box.x + box.w).toBeLessThan(tile.x + (half - 22) * k);
       // Standing above the tile, its foot above the word "Library".
       expect(box.y).toBeLessThan(tile.y - 22 * k);
       expect(box.y + box.h).toBeLessThan(tile.y + 8 * k);

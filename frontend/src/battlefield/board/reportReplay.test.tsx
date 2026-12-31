@@ -553,7 +553,7 @@ describe('"this turn" on both plates (one button), the list in words', () => {
     const mine = c.querySelector<HTMLElement>(".gs-seat-viewer .gs-thisturn")!;
     const theirs = c.querySelector<HTMLElement>(".gs-seat-opponent .gs-thisturn")!;
     // One "This turn" button on each plate; a click opens the list.
-    expect([mine.textContent, theirs.textContent]).toEqual(["This Turn", "This Turn"]);
+    expect([mine.textContent, theirs.textContent]).toEqual(["Turn Details", "Turn Details"]);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
     fireEvent.mouseEnter(mine);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull(); // pointing alone opens nothing

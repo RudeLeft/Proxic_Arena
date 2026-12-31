@@ -280,7 +280,7 @@
   grid-template-columns: 44fr 54fr 35fr 53fr;
 }
 /* The owner's choice: a library's top card the viewer may see
-   (Courser of Kruphix's, Bolas's Citadel's): small at the right of the
+   (Courser of Kruphix's, Bolas's Citadel's): small at the left of the
    Library tile, over its picture and clear of the count, standing a little
    above the tile. Its place is LibraryTop.tsx's TOP_CARD, set inline. It
    glows gold when it may be played from there; a click is a click on it. */
@@ -361,22 +361,22 @@ button.gs-zone:not(:disabled):hover {
 button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: 1;
 }
+/* The owner's choice: the picture at the left, its count at the right, the name below:
+   none of the three lies on another. */
 .gs-zone-art {
   position: absolute;
-  right: 0;
-  top: 0;
-  /* Clear of the count, in a row of four too. */
-  width: 62%;
-  height: 42px;
+  left: 3px;
+  top: 2px;
+  width: 28px;
+  height: 26px;
   object-fit: contain;
-  object-position: right center;
-  opacity: var(--o-75);
+  opacity: var(--o-90);
   pointer-events: none;
 }
 .gs-zone-n {
   position: absolute;
-  left: 5px;
-  top: 4px;
+  right: 6px;
+  top: 6px;
   font-family: var(--pa-text);
   font-weight: var(--weight-600);
   font-size: var(--pa-size-lg);
@@ -387,9 +387,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-zone-key {
   position: absolute;
-  left: 5px;
+  left: 0;
   right: 0;
-  bottom: 4px;
+  bottom: 3px;
+  text-align: center;
   white-space: nowrap;
   font-family: var(--pa-text);
   font-variant-numeric: tabular-nums;
@@ -400,8 +401,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-81);
   text-shadow: var(--text-shadow-mode);
 }
-.gs-zones:has([data-zone-tile$="sideboard"]) :is(.gs-zone-n, .gs-zone-key) {
-  left: 3px;
+.gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-art {
+  left: 1px;
+  width: 19px;
+}
+.gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-n {
+  right: 3px;
 }
 /* A library nearly empty is marked; empty, violet (something you
    lose), and says so. The owner's choice: nearly empty (3 or fewer) is the first step of the
@@ -428,7 +433,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   top: 1px;
 }
 .gs-zone-empty .gs-zone-key {
-  left: 3px;
   bottom: 2px;
   white-space: normal;
   color: var(--c-red-90);
