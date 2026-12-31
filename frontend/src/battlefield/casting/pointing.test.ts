@@ -421,6 +421,7 @@ describe("one placement for every pointing window", () => {
     expect(windowSrc).toMatch(/placeWindow\(ask, \{ w: place\.width, h: height \}/);
     expect(windowSrc).toMatch(/place=\{\{ anchor, geometry, width, sized: true \}\}/);
     expect(screenSrc).toMatch(/place=\{\{ anchor, geometry, width: POPUP_W \}\}/);
+    const files = gameFiles();
     for (const old of [
       "anchorByCard",
       "bubbleBox",
@@ -428,7 +429,7 @@ describe("one placement for every pointing window", () => {
       "askingCardAnchor",
       "bubbleSpot",
     ]) {
-      for (const { name, text } of gameFiles()) expect(text, `${name}: ${old}`).not.toContain(old);
+      for (const { name, text } of files) expect(text, `${name}: ${old}`).not.toContain(old);
     }
   });
 });

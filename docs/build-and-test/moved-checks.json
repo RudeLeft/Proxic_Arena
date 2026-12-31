@@ -42,5 +42,9 @@
   {
     "was": "expect(card, \"the click selects it\").toHaveAttribute(\"data-selected\", \"true\")",
     "now": "the same click opens the card's close look, which Esc puts away: the owner's choice for a click on a card with nothing to do"
+  },
+  {
+    "was": "expect(selected, \"a creature was clicked with nothing asked\").toBe(true)",
+    "now": "expect(shown, \"a creature was clicked with nothing asked\").toBe(true) in the same test: the click shows the card instead of selecting it, the owner's choice"
   }
 ]
