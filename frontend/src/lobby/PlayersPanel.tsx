@@ -25,7 +25,7 @@ export function PlayersPanel({
   lobby: LobbyState;
   me: string;
   onInvite: (row: PlayerRow) => void;
-  onWithdraw: () => void;
+  onWithdraw: (userId: string) => void;
   /** The player an invitation waits for a room for: asked under their row. */
   needRoomFor: string | null;
   onOpenRoomAndInvite: () => void;
@@ -54,16 +54,19 @@ export function PlayersPanel({
   const offline = rows.filter((row) => !row.online);
   // The account list always holds you, so an empty one has not come yet.
   const loaded = lobby.players.length > 0;
-  const outgoingTo = lobby.outgoing?.to.userId ?? null;
+  const outgoingTo = lobby.outgoing.map((sent) => sent.to.userId).join();
 
   // Straight after Invite the pointer is still on the button, so
   // offering to undo it at once reads as a mistake: it settles first.
-  const [settled, setSettled] = useState<string | null>(null);
+  const [settled, setSettled] = useState("");
   useEffect(() => {
-    if (!outgoingTo) {
-      setSettled(null);
-      return undefined;
-    }
+    // One taken back or answered leaves the others settled.
+    setSettled((was) =>
+      was
+        .split(",")
+        .filter((id) => outgoingTo.includes(id))
+        .join(),
+    );
     const timer = window.setTimeout(() => setSettled(outgoingTo), SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [outgoingTo]);
@@ -98,7 +101,7 @@ export function PlayersPanel({
         </span>
         <InviteButton
           row={row}
-          settled={settled === row.user.userId}
+          settled={settled.includes(row.user.userId)}
           onInvite={() => onInvite(row)}
           onWithdraw={onWithdraw}
         />
@@ -163,7 +166,7 @@ function InviteButton({
   row: PlayerRow;
   settled: boolean;
   onInvite: () => void;
-  onWithdraw: () => void;
+  onWithdraw: (userId: string) => void;
 }) {
   switch (row.control.kind) {
     case "none":
@@ -186,7 +189,7 @@ function InviteButton({
           type="button"
           className={`pa-btn pa-btn-sm pa-btn-second pa-invite pa-invite-out${settled ? " pa-invite-withdraw" : ""}`}
           onClick={() => {
-            if (settled) onWithdraw();
+            if (settled) onWithdraw(row.user.userId);
           }}
         >
           <span className="pa-at-rest">Invited</span>

@@ -192,18 +192,19 @@ export function RoomCard({
             </span>
           </span>
         ))}
-        {open.map((_, index) =>
-          index === 0 && room.held ? (
-            <span key="held" className="pa-room-seat pa-room-seat-held">
-              <Avatar avatar={avatarOf(lobby, room.held.userId)} size={ICON} />
+        {open.map((_, index) => {
+          const held = room.held[index];
+          return held ? (
+            <span key={held.userId} className="pa-room-seat pa-room-seat-held">
+              <Avatar avatar={avatarOf(lobby, held.userId)} size={ICON} />
               <span className="pa-room-seat-name">
-                {room.held.displayName}
+                {held.displayName}
                 <small>
-                  {room.held.asked
+                  {held.asked
                     ? "Asked to join"
-                    : room.held.userId === me
+                    : held.userId === me
                       ? "Held for you"
-                      : `Held for ${room.held.displayName}`}
+                      : `Held for ${held.displayName}`}
                 </small>
               </span>
             </span>
@@ -212,8 +213,8 @@ export function RoomCard({
               <span className="pa-room-seat-empty">+</span>
               <span className="pa-room-seat-name">Open seat</span>
             </span>
-          ),
-        )}
+          );
+        })}
       </div>
     </article>
   );

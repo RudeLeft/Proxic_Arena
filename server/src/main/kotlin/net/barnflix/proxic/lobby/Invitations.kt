@@ -44,8 +44,8 @@ enum class InvitationEnd {
 /**
  * One held seat. [fromUserId] is always the host and [toUserId] the
  * player; [asked] says who began it. A player asking to
- * join is the same record the other way round, so "one at a time, both
- * ways" and every ending hold for requests exactly as for invitations.
+ * join is the same record the other way round, so "one for each open seat"
+ * and every ending hold for requests exactly as for invitations.
  */
 data class Invitation(
     val roomId: UUID,
@@ -61,7 +61,7 @@ sealed interface OfferResult {
         val invitation: Invitation,
     ) : OfferResult
 
-    /** The host already has one out (one at a time). */
+    /** Every open seat is already held for somebody. */
     data object HostHasOne : OfferResult
 
     /** The player already holds one, from somebody else. */
@@ -71,19 +71,21 @@ sealed interface OfferResult {
 class Invitations {
     // Guarded by `this`: an offer checks both directions and must not
     // interleave with another offer doing the same.
-    private val byRecipient = HashMap<UUID, Invitation>()
+    private val byRecipient = LinkedHashMap<UUID, Invitation>()
 
     /** Those whose player is being seated now: the very ones, not others like them. */
     private val beingAnswered = Collections.newSetFromMap(IdentityHashMap<Invitation, Boolean>())
 
+    /** Holds one of the room's [openSeats]. */
     @Synchronized
     fun offer(
         fromUserId: UUID,
         roomId: UUID,
         toUserId: UUID,
         asked: Boolean = false,
+        openSeats: Int = 1,
     ): OfferResult {
-        if (byRecipient.values.any { it.fromUserId == fromUserId }) return OfferResult.HostHasOne
+        if (outgoingFrom(fromUserId).size >= openSeats) return OfferResult.HostHasOne
         if (byRecipient.containsKey(toUserId)) return OfferResult.PlayerHasOne
         val invitation = Invitation(roomId, fromUserId, toUserId, asked)
         byRecipient[toUserId] = invitation
@@ -130,24 +132,29 @@ class Invitations {
         asked: Boolean = false,
     ): Invitation? = byRecipient[userId]?.takeIf { it.asked == asked }?.also { byRecipient.remove(userId) }
 
-    /** The host ends theirs: takes back an invitation, or declines the request [askedBy] made. */
+    /** The host ends theirs: takes back the invitation [toUserId] has (null: the first), or declines a request. */
     @Synchronized
     fun withdraw(
         fromUserId: UUID,
-        askedBy: UUID? = null,
+        toUserId: UUID? = null,
+        asked: Boolean = false,
     ): Invitation? {
         val invitation =
-            byRecipient.values.firstOrNull {
-                it.fromUserId == fromUserId && it.asked == (askedBy != null) &&
-                    (askedBy == null || it.toUserId == askedBy)
-            } ?: return null
+            outgoingFrom(fromUserId).firstOrNull { it.asked == asked && it.toUserId == (toUserId ?: it.toUserId) }
+                ?: return null
         byRecipient.remove(invitation.toUserId)
         return invitation
     }
 
-    /** A room that closed or filled is no longer inviting anybody. */
+    /** A room holds no more seats than are open: those kept waiting longest stay. A closed room has none. */
     @Synchronized
-    fun forgetRoom(roomId: UUID): List<Invitation> = removeWhere { it.roomId == roomId }
+    fun forgetRoom(
+        roomId: UUID,
+        openSeats: Int = 0,
+    ): List<Invitation> {
+        val over = byRecipient.values.filter { it.roomId == roomId }.drop(openSeats)
+        return removeWhere { held -> over.any { it === held } }
+    }
 
     /** Everything to or from a user who has gone. */
     @Synchronized
@@ -159,7 +166,7 @@ class Invitations {
 
     /** What this host has out, so a reload shows it again. */
     @Synchronized
-    fun outgoingFrom(userId: UUID): Invitation? = byRecipient.values.firstOrNull { it.fromUserId == userId }
+    fun outgoingFrom(userId: UUID): List<Invitation> = byRecipient.values.filter { it.fromUserId == userId }
 
     private fun removeWhere(predicate: (Invitation) -> Boolean): List<Invitation> {
         val gone = byRecipient.values.filter(predicate)

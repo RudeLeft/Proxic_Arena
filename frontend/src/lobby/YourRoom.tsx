@@ -3,6 +3,7 @@
 
 import { Sign } from "../ui/Sign";
 import { useState, useRef } from "react";
+import { allWord, andList, counted } from "../base/words";
 import { Ask } from "../ui/Ask";
 import { DropArrow } from "../ui/DropArrow";
 import { Link } from "react-router";
@@ -48,7 +49,7 @@ export function asListed(room: RoomView): DirectoryRoom {
       isHost: m.isHost,
     })),
     clearsAt: null,
-    held: null,
+    held: [],
   };
 }
 
@@ -68,6 +69,7 @@ export function YourRoom({
   busy,
   starting,
   onFormat,
+  onPlayers,
   onSelectDeck,
   onReady,
   onStart,
@@ -91,21 +93,25 @@ export function YourRoom({
   starting: boolean;
   /** The host changes what the room plays. */
   onFormat: (presetId: string) => void;
+  /** The host chooses how many play. */
+  onPlayers: (count: number) => void;
   onSelectDeck: (deckId: string | null) => void;
   onReady: (ready: boolean) => void;
   onStart: () => void;
   onCancelStart: () => void;
-  onAnswerAsk: (yes: boolean) => void;
-  /** The host seats the computer (null: as last time), or changes how it plays. */
-  onComputer: (setup: { level: ComputerLevel; deckId: string | null } | null) => void;
+  onAnswerAsk: (userId: string, yes: boolean) => void;
+  /** The host seats a computer (null: as last time), or changes how one plays. */
+  onComputer: (
+    setup: { userId: string; level: ComputerLevel; deckId: string | null } | null,
+  ) => void;
   onRemove: (userId: string) => void;
   onClose: () => void;
   onLeave: () => void;
   /** Keep it open, from the warning. */
   onKeepOpen: () => void;
 }) {
-  // Close room asks about the guest who would be sent away; the
-  // guest leaving puts the question away.
+  // Close room asks about the guests who would be sent away; one of
+  // them leaving puts the question away.
   const [closing, setClosing] = useState<string | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
   // The owner's choice: removing a player asks first -- a misclick otherwise throws a
@@ -118,10 +124,11 @@ export function YourRoom({
   const iHost = room.hostUserId === me;
   const preparing = room.status === "READY_FOR_MATCH";
   const playing = room.status === "IN_MATCH";
-  const guest = room.members.find((m) => !m.isHost) ?? null;
-  // Somebody to ask about before the room closes; the computer goes without a word.
-  const person = guest && !guest.computer ? guest : null;
-  const other = room.members.find((m) => m.userId !== me) ?? null;
+  const guests = room.members.filter((m) => !m.isHost);
+  // Somebody to ask about before the room closes; a computer goes without a word.
+  const people = guests.filter((m) => !m.computer);
+  const sentAway = people.map((m) => m.userId).join();
+  const leaver = guests.find((m) => m.userId === removing) ?? null;
   // Not while an update waits: the room says why. A room left
   // prepared but not started (a tab that died between the two steps) offers
   // Cancel, which opens it again.
@@ -156,18 +163,29 @@ export function YourRoom({
       </option>
     ));
   const chosen = decks.find(({ deck }) => deck.deckId === myMember?.selectedDeckId)?.deck ?? null;
-  const invited = lobby.outgoing?.roomId === room.roomId ? lobby.outgoing.to : null;
-  const askedBy = iHost && lobby.askedBy?.roomId === room.roomId ? lobby.askedBy.from : null;
+  // Who the open seats are held for, in the order they take them.
+  const holds = [
+    ...lobby.outgoing
+      .filter((sent) => sent.roomId === room.roomId)
+      .map(({ to }) => ({ ...to, asked: false })),
+    ...lobby.askedBy
+      .filter((asked) => iHost && asked.roomId === room.roomId)
+      .map(({ from }) => ({ ...from, asked: true })),
+  ];
   // Minutes left once the warning time has come; null before.
   const warning =
     !playing && listed.warnsAt && listed.clearsAt && now >= Date.parse(listed.warnsAt)
       ? closesIn(listed.clearsAt, now)
       : null;
-  const full = room.members.length >= room.desiredPlayerCount;
+  const openSeats = Math.max(0, room.desiredPlayerCount - room.members.length);
   // Against the computer nobody waits for you to say you are ready.
-  const alone = full && room.members.every((m) => m === myMember || m.computer);
+  const alone = openSeats === 0 && room.members.every((m) => m === myMember || m.computer);
   const deckDone = !!myMember?.selectedDeckId;
   const readyDone = !!myMember?.ready;
+  // Players before computers: a computer's deck is the host's own to choose.
+  const unready = room.members
+    .filter((m) => m.userId !== me && !m.ready)
+    .sort((a, b) => Number(!!a.computer) - Number(!!b.computer));
   // The room's status from the room the server sent YOU (always the
   // freshest), in the list's shape.
   const status = roomStatus({ ...asListed(room), clearsAt: listed.clearsAt });
@@ -176,17 +194,21 @@ export function YourRoom({
   // What you can do yourself comes first.
   const waitingFor = updating
     ? "Waiting for the update"
-    : !full
-      ? "Waiting for a second player"
+    : openSeats > 0
+      ? room.desiredPlayerCount === 2
+        ? "Waiting for a second player"
+        : `Waiting for ${counted(openSeats, "more player", "more players")}`
       : !readyDone
         ? alone
           ? "Waiting for your deck"
           : "Waiting for you to be ready"
-        : other && !other.ready
-          ? other.computer
-            ? "Waiting for the computer's deck"
-            : `Waiting for ${other.displayName} to be ready`
-          : "Waiting for the host";
+        : unready.length > 1 && unready.every((m) => !m.computer)
+          ? `Waiting for ${unready.length} players to be ready`
+          : unready[0]
+            ? unready[0].computer
+              ? "Waiting for the computer's deck"
+              : `Waiting for ${unready[0].displayName} to be ready`
+            : "Waiting for the host";
   // The other player sees the check too, from the moment Start is pressed.
   const checking = preparing || starting || lobby.checking === room.roomId;
   // One closing time, the first to come: the update's, said with its
@@ -282,59 +304,55 @@ export function YourRoom({
             </span>
           </div>
         ))}
-        {!full && (
-          <div className="pa-seat pa-seat-open">
-            <Avatar
-              avatar={
-                invited
-                  ? avatarOf(lobby, invited.userId)
-                  : askedBy
-                    ? avatarOf(lobby, askedBy.userId)
-                    : null
-              }
-              size={SEAT_AVATAR}
-            />
-            <span className="pa-seat-text">
-              <span className="pa-seat-name">
-                {invited ? invited.displayName : askedBy ? askedBy.displayName : "Open seat"}
+        {Array.from({ length: openSeats }, (_, index) => {
+          const held = holds[index];
+          return (
+            <div key={held?.userId ?? `open-${index}`} className="pa-seat pa-seat-open">
+              <Avatar avatar={held ? avatarOf(lobby, held.userId) : null} size={SEAT_AVATAR} />
+              <span className="pa-seat-text">
+                <span className="pa-seat-name">{held?.displayName ?? "Open seat"}</span>
+                <span className="pa-seat-deck">
+                  {!held
+                    ? "Invite someone from Players"
+                    : held.asked
+                      ? "Asked to join"
+                      : "Invited, waiting for an answer"}
+                </span>
               </span>
-              <span className="pa-seat-deck">
-                {invited
-                  ? "Invited, waiting for an answer"
-                  : askedBy
-                    ? "Asked to join"
-                    : "Invite someone from Players"}
-              </span>
-            </span>
-            {iHost && !invited && !askedBy && room.status === "OPEN" && (
-              <span className="pa-seat-answer">
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-second"
-                  disabled={busy}
-                  onClick={() => onComputer(null)}
-                >
-                  Play the Computer
-                </button>
-              </span>
-            )}
-            {askedBy && (
-              // Answered right on the seat as well as in the pop-up.
-              <span className="pa-seat-answer">
-                <button type="button" className="pa-btn" onClick={() => onAnswerAsk(false)}>
-                  Decline
-                </button>
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-main"
-                  onClick={() => onAnswerAsk(true)}
-                >
-                  Accept
-                </button>
-              </span>
-            )}
-          </div>
-        )}
+              {iHost && !held && room.status === "OPEN" && (
+                <span className="pa-seat-answer">
+                  <button
+                    type="button"
+                    className="pa-btn pa-btn-second"
+                    disabled={busy}
+                    onClick={() => onComputer(null)}
+                  >
+                    Play the Computer
+                  </button>
+                </span>
+              )}
+              {held?.asked && (
+                // Answered right on the seat as well as in the pop-up.
+                <span className="pa-seat-answer">
+                  <button
+                    type="button"
+                    className="pa-btn"
+                    onClick={() => onAnswerAsk(held.userId, false)}
+                  >
+                    Decline
+                  </button>
+                  <button
+                    type="button"
+                    className="pa-btn pa-btn-main"
+                    onClick={() => onAnswerAsk(held.userId, true)}
+                  >
+                    Accept
+                  </button>
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className="pa-room-format">
@@ -352,19 +370,44 @@ export function YourRoom({
             </button>
           ))
         ) : (
-          <strong>{commander ? "Commander" : "Open Format"}</strong>
+          <strong>
+            {commander ? "Commander" : "Open Format"}
+            {room.desiredPlayerCount > 2 && ` for ${room.desiredPlayerCount} players`}
+          </strong>
+        )}
+        {commander && iHost && room.status === "OPEN" && !starting && (
+          <>
+            <span className="pa-step-key">Players</span>
+            {[2, 3, 4].map((count) => (
+              <button
+                key={count}
+                type="button"
+                className={`pa-choice${count === room.desiredPlayerCount ? " pa-choice-on" : ""}`}
+                // Nobody's seat is taken from under them.
+                disabled={busy || count < room.members.length}
+                onClick={() => count !== room.desiredPlayerCount && onPlayers(count)}
+              >
+                {count}
+              </button>
+            ))}
+          </>
         )}
       </div>
 
-      {iHost && !playing && isComputer(guest) && (
-        <ComputerSeat
-          seat={guest}
-          options={optionsFor(guest)}
-          none={noDeck}
-          disabled={busy || preparing || starting}
-          onSet={(level, deckId) => onComputer({ level, deckId })}
-        />
-      )}
+      {iHost &&
+        !playing &&
+        guests
+          .filter(isComputer)
+          .map((seat) => (
+            <ComputerSeat
+              key={seat.userId}
+              seat={seat}
+              options={optionsFor(seat)}
+              none={noDeck}
+              disabled={busy || preparing || starting}
+              onSet={(level, deckId) => onComputer({ userId: seat.userId, level, deckId })}
+            />
+          ))}
 
       {playing ? (
         <p className="pa-your-room-note">
@@ -434,7 +477,7 @@ export function YourRoom({
                 <span className="pa-start-row">
                   <span className="pa-start-box pa-start-loading">
                     <span className="pa-start-spin" />
-                    Checking both decks…
+                    Checking {allWord(room.desiredPlayerCount)} decks…
                   </span>
                   {iHost && preparing && !starting && (
                     <button type="button" className="pa-btn" onClick={onCancelStart}>
@@ -458,9 +501,9 @@ export function YourRoom({
             </li>
           </ol>
 
-          {guest && removing === guest.userId ? (
+          {leaver ? (
             <Ask
-              ask={`Remove ${guest.displayName} from the Room?`}
+              ask={`Remove ${leaver.displayName} from the Room?`}
               why="They go back to the lobby and their seat opens. You can invite them again."
               no="Keep Them"
               yes="Remove"
@@ -469,13 +512,13 @@ export function YourRoom({
               onNo={() => setRemoving(null)}
               onYes={() => {
                 setRemoving(null);
-                onRemove(guest.userId);
+                onRemove(leaver.userId);
               }}
             />
-          ) : guest && closing === guest.userId ? (
+          ) : closing !== null && closing === sentAway ? (
             <Ask
               ask={`Close ${room.name}?`}
-              why={`${guest.displayName} is sent back to the lobby.`}
+              why={`${andList(people.map((m) => m.displayName))} ${people.length === 1 ? "is" : "are"} sent back to the lobby.`}
               no="Keep It Open"
               yes="Close Room"
               busy={busy}
@@ -492,24 +535,30 @@ export function YourRoom({
                 <>
                   {/* With the other host actions (the owner's choice): it had sat at the
                     end of the help sentence, where it read as part of the note. */}
-                  {guest && !preparing && !starting && (
-                    <button
-                      type="button"
-                      ref={removeButton}
-                      className="pa-btn"
-                      disabled={busy}
-                      onClick={() => (person ? setRemoving(guest.userId) : onRemove(guest.userId))}
-                    >
-                      Remove {guest.displayName}
-                    </button>
-                  )}
+                  {!preparing &&
+                    !starting &&
+                    guests.map((guest) => (
+                      <button
+                        key={guest.userId}
+                        type="button"
+                        className="pa-btn"
+                        disabled={busy}
+                        onClick={(event) => {
+                          removeButton.current = event.currentTarget;
+                          if (guest.computer) onRemove(guest.userId);
+                          else setRemoving(guest.userId);
+                        }}
+                      >
+                        Remove {guest.displayName}
+                      </button>
+                    ))}
                   <button
                     type="button"
                     ref={closeButton}
                     className="pa-btn pa-btn-danger"
                     disabled={busy}
                     // Asked first only when somebody else would be sent away.
-                    onClick={() => (person ? setClosing(person.userId) : onClose())}
+                    onClick={() => (people.length > 0 ? setClosing(sentAway) : onClose())}
                   >
                     Close Room
                   </button>

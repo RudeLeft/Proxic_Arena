@@ -373,6 +373,26 @@ class RoomServiceTest {
 
     /** A configuration change resets everyone's readiness. */
     @Test
+    fun `only a Commander room seats 3 or 4, never fewer than are sitting there`() {
+        val room = roomWithBoth()
+        val configured = { result: RoomResult -> assertIs<RoomError.InvalidConfiguration>(refusal(result)).detail }
+        assertEquals("Open Format is for 2 players.", configured(rooms.setPlayerCount(room.roomId, host, 3)))
+        ok(rooms.setFormat(room.roomId, host, RoomFormat.COMMANDER))
+        assertEquals("Commander is for 2, 3 or 4 players.", configured(rooms.setPlayerCount(room.roomId, host, 5)))
+        ok(rooms.setPlayerCount(room.roomId, host, 4))
+        ok(rooms.join(room.roomId, stranger))
+        assertEquals(listOf(1, 2, 3), rooms.find(room.roomId)!!.members.map { it.seatNumber })
+        configured(rooms.setPlayerCount(room.roomId, host, 2))
+        configured(rooms.setFormat(room.roomId, host, RoomFormat.OPEN_FORMAT))
+
+        // With the middle one gone, the last one moves up as the table shrinks.
+        ok(rooms.leave(room.roomId, guest))
+        val back = ok(rooms.setFormat(room.roomId, host, RoomFormat.OPEN_FORMAT))
+        assertEquals(2, back.desiredPlayerCount)
+        assertEquals(listOf(host to 1, stranger to 2), back.members.map { it.userId to it.seatNumber })
+    }
+
+    @Test
     fun `a configuration change clears readiness for everyone`() {
         val room = roomWithBoth()
         ok(rooms.selectDeck(room.roomId, host, hostDeck))

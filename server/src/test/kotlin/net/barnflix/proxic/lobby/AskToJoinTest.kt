@@ -10,7 +10,6 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -107,7 +106,11 @@ class AskToJoinTest {
     ): JsonObject? {
         val all = rooms["rooms"]!!.jsonArray.map { it.jsonObject }
         val room = all.firstOrNull { it["roomId"]?.jsonPrimitive?.content == "$roomId" }
-        return room?.get("held")?.takeIf { it !is JsonNull }?.jsonObject
+        return room
+            ?.get("held")
+            ?.jsonArray
+            ?.singleOrNull()
+            ?.jsonObject
     }
 
     private fun JsonObject.text(key: String) = this[key]!!.jsonPrimitive.content

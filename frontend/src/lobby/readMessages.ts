@@ -242,7 +242,9 @@ export function asDirectory(value: unknown): DirectoryRoom[] {
       seats: seats.sort((a, b) => a.seatNumber - b.seatNumber),
       clearsAt: asFilled(v["clearsAt"]),
       warnsAt: asFilled(v["warnsAt"]),
-      held: asHold(v["held"]),
+      held: Array.isArray(v["held"])
+        ? (v["held"] as unknown[]).map(asHold).filter((hold) => hold !== null)
+        : [],
       spectatable: v["spectatable"] === true,
       updateClosesAt: asFilled(v["updateClosesAt"]),
     });

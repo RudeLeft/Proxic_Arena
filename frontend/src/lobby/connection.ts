@@ -6,6 +6,7 @@ import { otherProtocol } from "../base/protocol";
 import { serverIsNewer } from "../shell/updateReload";
 import { matchAnswer } from "./gameRequests";
 import { reduceLobby, adoptRoom } from "./reduce";
+import { asNamed } from "./readMessages";
 import { currentRoomAnswer } from "./roomRequests";
 import type { LobbyState, RoomView } from "./state";
 
@@ -57,19 +58,18 @@ const ASLEEP_MS = 90_000;
 /** The server's close for "not signed in": reconnecting cannot fix it. */
 const POLICY_CLOSE = 1008;
 
-/** What waits for an answer, and the message the server says each again with on every connection. */
-const WAITING = [
-  ["INVITED", "invitation"],
-  ["INVITATION_SENT", "outgoing"],
-  ["JOIN_ASK_SENT", "asking"],
-  ["JOIN_ASKED", "askedBy"],
-] as const;
-
-/** After a reconnect: what was not said again ([said], by message) ended while this page was away. */
-function onlyStanding(state: LobbyState, said: ReadonlySet<unknown>): LobbyState {
-  const next = { ...state };
-  for (const [type, key] of WAITING) if (!said.has(type)) next[key] = null;
-  return next;
+/** After a reconnect, what waits for an answer is said again: what was not ([said]) ended while this page was away. */
+function onlyStanding(state: LobbyState, said: readonly Record<string, unknown>[]): LobbyState {
+  const again = (type: string) => said.filter((message) => message["type"] === type);
+  const has = (type: string, who: string, userId: string) =>
+    again(type).some((message) => asNamed(message[who])?.userId === userId);
+  return {
+    ...state,
+    invitation: again("INVITED").length > 0 ? state.invitation : null,
+    asking: again("JOIN_ASK_SENT").length > 0 ? state.asking : null,
+    outgoing: state.outgoing.filter((sent) => has("INVITATION_SENT", "to", sent.to.userId)),
+    askedBy: state.askedBy.filter((asked) => has("JOIN_ASKED", "from", asked.from.userId)),
+  };
 }
 
 /**
@@ -126,7 +126,7 @@ export function connectLobby(
     // On a reconnect, until the server has said all it says on connecting: the
     // messages heard so far. It reads what this page sends only after that, so
     // the answer to a PING sent at once marks the end of it.
-    let said: Set<unknown> | null = null;
+    let said: Record<string, unknown>[] | null = null;
 
     // Silence: lost, and the connection let go.
     const silent = () => {
@@ -167,7 +167,7 @@ export function connectLobby(
       beatAt = heard;
       onState((previous) => ({ ...previous, connection: "open" }));
       if (again) {
-        said = new Set();
+        said = [];
         socket.send(PING);
         options.onReopen?.();
       }
@@ -221,7 +221,7 @@ export function connectLobby(
       onState((previous) => reduceLobby(previous, message));
       if (said === null) return;
       if (message["type"] !== "PONG") {
-        said.add(message["type"]);
+        said.push(message);
         return;
       }
       const standing = said;

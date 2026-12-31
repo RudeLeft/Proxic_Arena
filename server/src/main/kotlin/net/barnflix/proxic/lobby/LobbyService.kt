@@ -241,11 +241,11 @@ class LobbyService(
     // response reaches one client; this reaches the rest of them.
 
     override suspend fun roomChanged(room: Room) {
-        // A room that just filled is no longer inviting anybody:
-        // leaving its invitations live would let somebody
+        // A room holds no more seats than are still open:
+        // leaving the other invitations live would let somebody
         // accept into a room with no seat, and be refused for a
         // reason they could not have known about.
-        if (room.isFull()) desk.endAll(invitations.forgetRoom(room.roomId), InvitationEnd.SEAT_FILLED)
+        desk.endAll(invitations.forgetRoom(room.roomId, room.openSeats), InvitationEnd.SEAT_FILLED)
         // One message PER MEMBER, not one message to all of them:
         // The room is a personalized snapshot: each player's copy names
         // only their own deck.
@@ -488,7 +488,7 @@ class LobbyService(
 
                 "INVITE_DECLINE" -> desk.decline(connection.user, asked = false)
 
-                "INVITE_WITHDRAW" -> desk.withdraw(connection.user)
+                "INVITE_WITHDRAW" -> desk.withdraw(connection.user, message.uuid("userId"))
 
                 // Ask to join, and the host's answer.
                 "JOIN_ASK" -> ask(message)
@@ -497,7 +497,7 @@ class LobbyService(
 
                 "JOIN_ACCEPT" -> desk.admit(connection.user, message.uuid("userId"), ::reply, ::roomChanged)
 
-                "JOIN_DECLINE" -> message.uuid("userId")?.let { desk.withdraw(connection.user, askedBy = it) }
+                "JOIN_DECLINE" -> message.uuid("userId")?.let { desk.withdraw(connection.user, it, asked = true) }
 
                 // CHAT, REACT, CHAT_EDIT, CHAT_DELETE.
                 in ChatDesk.TYPES -> chatDesk.handle(type, connection.user, message, ::reply)

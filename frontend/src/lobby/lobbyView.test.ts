@@ -20,7 +20,7 @@ function listed(overrides: Partial<DirectoryRoom> = {}): DirectoryRoom {
     desiredPlayerCount: 2,
     seats: [{ seatNumber: 1, userId: me.userId, displayName: "Me", ready: false, isHost: true }],
     clearsAt: "2026-10-22T12:00:00Z",
-    held: null,
+    held: [],
     ...overrides,
   };
 }
@@ -86,7 +86,7 @@ describe("the players list", () => {
     const state = lobby({
       room: myRoom(),
       rooms: [listed()],
-      outgoing: { roomId: "r-me", to: pat },
+      outgoing: [{ roomId: "r-me", to: pat }],
     });
     expect(row(state, pat.userId)).toMatchObject({
       control: { kind: "invited" },
@@ -208,7 +208,7 @@ describe("the lobby's new messages", () => {
       roomId: "r-me",
       to: pat,
     });
-    expect(state.outgoing).toEqual({ roomId: "r-me", to: pat });
+    expect(state.outgoing).toEqual([{ roomId: "r-me", to: pat }]);
     expect(state.declinedBy).toBeNull();
     state = reduceLobby(state, {
       type: "INVITATION_ENDED",
@@ -217,7 +217,7 @@ describe("the lobby's new messages", () => {
       roomId: "r-me",
       other: { userId: pat.userId, displayName: "Pat" },
     });
-    expect(state.outgoing).toBeNull();
+    expect(state.outgoing).toEqual([]);
     expect(state.declinedBy).toBe(pat.userId);
   });
 

@@ -224,14 +224,16 @@ export function updateNoticeFor(updateWaiting: boolean): Notice | null {
   return updateWaiting ? updateWaitingNotice() : null;
 }
 
-/** The questions waiting, as a key: an invitation's room, a request's asker. */
-export function questionKey(inviteRoom: string | null, askedBy: string | null): string {
-  return `${inviteRoom ?? ""}|${askedBy ?? ""}`;
+/** The questions waiting, as a key: an invitation's room, the requests' askers. */
+export function questionKey(inviteRoom: string | null, askedBy: readonly string[]): string {
+  return `${inviteRoom ?? ""}|${askedBy.join()}`;
 }
 
 /** A question arrived that was not there before: chime. */
 export function questionArrived(before: string, now: string): boolean {
   const [inviteNow, askNow] = now.split("|");
   const [inviteBefore, askBefore] = before.split("|");
-  return Boolean((inviteNow && inviteNow !== inviteBefore) || (askNow && askNow !== askBefore));
+  const asked = askBefore?.split(",") ?? [];
+  const freshAsk = askNow?.split(",").some((id) => id !== "" && !asked.includes(id));
+  return Boolean((inviteNow && inviteNow !== inviteBefore) || freshAsk);
 }

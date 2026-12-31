@@ -28,14 +28,14 @@ fun roomsMessage(rooms: List<DirectoryRoom>): JsonObject =
         put("rooms", directoryJson.encodeToJsonElement(ListSerializer(DirectoryRoom.serializer()), rooms))
     }
 
-/** Who [room]'s open seat is held for, invited or asking; null when nobody. */
+/** Who [room]'s open seats are held for, invited or asking, first come first. */
 fun Invitations.holdIn(
     room: Room,
     nameOf: (UUID) -> String?,
-): DirectoryHold? {
-    val held = outgoingFrom(room.hostUserId)?.takeIf { it.roomId == room.roomId } ?: return null
-    return DirectoryHold(held.toUserId.toString(), nameOf(held.toUserId) ?: "A player", held.asked)
-}
+): List<DirectoryHold> =
+    outgoingFrom(room.hostUserId).filter { it.roomId == room.roomId }.map {
+        DirectoryHold(it.toUserId.toString(), nameOf(it.toUserId) ?: "A player", it.asked)
+    }
 
 /**
  * Every active account, online or not (the Players list

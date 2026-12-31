@@ -70,7 +70,7 @@ const room = (over: Partial<DirectoryRoom>): DirectoryRoom => ({
   desiredPlayerCount: 2,
   seats: [],
   clearsAt: null,
-  held: null,
+  held: [],
   ...over,
 });
 
@@ -81,7 +81,7 @@ const friday = room({
   seats: [
     { seatNumber: 1, userId: rude.userId, displayName: "RudeLeft", ready: false, isHost: true },
   ],
-  held: { userId: me.userId, displayName: "Pat", asked: false },
+  held: [{ userId: me.userId, displayName: "Pat", asked: false }],
 });
 const ashRoom = room({
   roomId: "r-ash",

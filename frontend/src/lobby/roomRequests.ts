@@ -95,11 +95,29 @@ export function selectDeck(
   );
 }
 
-/** The host seats the computer, or changes its deck or how well it plays. */
+/** The host chooses how many play. */
+export function setPlayerCount(
+  roomId: string,
+  playerCount: number,
+  revision: number,
+  fetchFn: typeof fetch = fetch,
+): Promise<RoomResult> {
+  return roomCall(
+    `/api/rooms/${roomId}/player-count`,
+    {
+      method: "PUT",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ playerCount, expectedRoomRevision: revision }),
+    },
+    fetchFn,
+  );
+}
+
+/** The host seats a computer, or changes its deck or how well it plays. */
 export function setComputer(
   roomId: string,
-  level: ComputerLevel,
-  deckId: string | null,
+  /** [userId]: which computer to change; none seats another. */
+  setup: { level: ComputerLevel; deckId: string | null; userId?: string },
   revision: number,
   fetchFn: typeof fetch = fetch,
 ): Promise<RoomResult> {
@@ -108,7 +126,7 @@ export function setComputer(
     {
       method: "PUT",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ level, deckId, expectedRoomRevision: revision }),
+      body: JSON.stringify({ ...setup, expectedRoomRevision: revision }),
     },
     fetchFn,
   );

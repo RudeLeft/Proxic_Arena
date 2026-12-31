@@ -43,7 +43,7 @@ const listed = (over: Partial<DirectoryRoom> = {}): DirectoryRoom => ({
   desiredPlayerCount: 2,
   seats: [{ seatNumber: 1, userId: "u-pat", displayName: "Pat", ready: false, isHost: true }],
   clearsAt: null,
-  held: null,
+  held: [],
   ...over,
 });
 
@@ -170,7 +170,7 @@ describe("the lobby's lists", () => {
       why: "Only the room's host can invite players",
     });
     expect(
-      row({ ...base, room: room(me.userId), outgoing: { roomId: "r-me", to: pat } }, sam.userId)
+      row({ ...base, room: room(me.userId), outgoing: [{ roomId: "r-me", to: pat }] }, sam.userId)
         .control,
     ).toEqual({ kind: "blocked", why: "You can send one invitation at a time" });
     const playing = listed({
@@ -259,10 +259,12 @@ describe("the lobby's notices", () => {
   it("the host is told the player took back their request, not to ask again", () => {
     const asked = {
       ...EMPTY_LOBBY,
-      askedBy: {
-        roomId: "r-1",
-        from: { userId: "u-pat", displayName: "Pat" },
-      },
+      askedBy: [
+        {
+          roomId: "r-1",
+          from: { userId: "u-pat", displayName: "Pat" },
+        },
+      ],
     };
     const state = reduceLobby(asked, {
       type: "ERROR",

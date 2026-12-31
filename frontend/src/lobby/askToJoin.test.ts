@@ -24,7 +24,7 @@ function room(overrides: Partial<DirectoryRoom> = {}): DirectoryRoom {
     desiredPlayerCount: 2,
     seats: [host],
     clearsAt: "2026-10-27T12:00:00Z",
-    held: null,
+    held: [],
     ...overrides,
   };
 }
@@ -37,12 +37,12 @@ const lobby = (overrides: Partial<LobbyState> = {}): LobbyState => ({
 describe("roomLine", () => {
   it("says where a room stands, held seats included", () => {
     expect(roomLine(room())).toEqual({ text: "One seat open", tone: "open" });
-    expect(roomLine(room({ held: { userId: "u-pat", displayName: "Pat", asked: false } }))).toEqual(
-      { text: "Waiting on Pat's answer", tone: "held" },
-    );
+    expect(
+      roomLine(room({ held: [{ userId: "u-pat", displayName: "Pat", asked: false }] })),
+    ).toEqual({ text: "Waiting on Pat's answer", tone: "held" });
     // A request waits on the host, not on the asker.
     expect(
-      roomLine(room({ held: { userId: "u-pat", displayName: "Pat", asked: true } })).text,
+      roomLine(room({ held: [{ userId: "u-pat", displayName: "Pat", asked: true }] })).text,
     ).toBe("Waiting on RudeLeft's answer");
     expect(roomLine(room({ seats: [host, sam] })).text).toBe("Choosing decks");
     expect(roomLine(room({ seats: [host, { ...sam, ready: true }] })).text).toBe("Ready to start");
@@ -63,7 +63,7 @@ describe("roomAction", () => {
     expect(roomAction(room(), lobby(), host.userId).kind).toBe("none");
     expect(
       roomAction(
-        room({ held: { userId: "u-sam", displayName: "Sam", asked: true } }),
+        room({ held: [{ userId: "u-sam", displayName: "Sam", asked: true }] }),
         lobby(),
         "u-pat",
       ).kind,
@@ -169,7 +169,9 @@ describe("Ask to join messages", () => {
       roomId: "r-1",
       from: { userId: "u-pat", displayName: "Pat" },
     });
-    expect(state.askedBy).toEqual({ roomId: "r-1", from: { userId: "u-pat", displayName: "Pat" } });
+    expect(state.askedBy).toEqual([
+      { roomId: "r-1", from: { userId: "u-pat", displayName: "Pat" } },
+    ]);
     state = reduceLobby(state, {
       type: "INVITATION_ENDED",
       roomId: "r-1",
@@ -178,7 +180,7 @@ describe("Ask to join messages", () => {
       asked: true,
       other: { userId: "u-pat", displayName: "Pat" },
     });
-    expect(state.askedBy).toBeNull();
+    expect(state.askedBy).toEqual([]);
   });
 
   it("tells the host when the invited player declines", () => {
@@ -220,10 +222,10 @@ describe("Ask to join messages", () => {
           desiredPlayerCount: 2,
           seats: [host],
           clearsAt: null,
-          held: { userId: "u-pat", displayName: "Pat", asked: true },
+          held: [{ userId: "u-pat", displayName: "Pat", asked: true }],
         },
       ],
     });
-    expect(state.rooms[0]?.held).toEqual({ userId: "u-pat", displayName: "Pat", asked: true });
+    expect(state.rooms[0]?.held).toEqual([{ userId: "u-pat", displayName: "Pat", asked: true }]);
   });
 });

@@ -74,7 +74,7 @@ const ROOM = {
     desiredPlayerCount: 2,
     seats: [{ userId: "u-pat", displayName: "Pat", ready: false }],
     clearsAt: null,
-    held: null,
+    held: [],
   },
   lastActivityAt: new Date().toISOString(),
 };

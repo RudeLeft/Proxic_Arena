@@ -147,14 +147,16 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const to = asPresenceUser(message["to"]);
       const roomId = asFilled(message["roomId"]);
       if (!to || !roomId) return state;
-      return { ...state, outgoing: { roomId, to }, declinedBy: null };
+      const others = state.outgoing.filter((sent) => sent.to.userId !== to.userId);
+      return { ...state, outgoing: [...others, { roomId, to }], declinedBy: null };
     }
 
     case "JOIN_ASKED": {
       const roomId = asFilled(message["roomId"]);
       const from = asNamed(message["from"]);
       if (!roomId || !from) return state;
-      return { ...state, askedBy: { roomId, from } };
+      const others = state.askedBy.filter((asked) => asked.from.userId !== from.userId);
+      return { ...state, askedBy: [...others, { roomId, from }] };
     }
 
     case "JOIN_ASK_SENT": {
@@ -171,6 +173,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const other = message["other"] as Record<string, unknown> | undefined;
       if (!reason || !direction) return state;
       const otherName = asFilled(other?.["displayName"]);
+      const otherId = asFilled(other?.["userId"]);
       // A request to join, from either side.
       if (message["asked"] === true) {
         if (direction === "FROM_YOU") {
@@ -181,13 +184,13 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
             news: ended ? [...state.news, { kind: "requestEnded", text: ended }] : state.news,
           };
         }
-        return { ...state, askedBy: null };
+        return { ...state, askedBy: state.askedBy.filter((a) => a.from.userId !== otherId) };
       }
       if (direction === "FROM_YOU") {
         return {
           ...state,
-          outgoing: null,
-          declinedBy: reason === "DECLINED" ? asFilled(other?.["userId"]) : state.declinedBy,
+          outgoing: state.outgoing.filter((sent) => sent.to.userId !== otherId),
+          declinedBy: reason === "DECLINED" ? otherId : state.declinedBy,
           // The host hears a decline, not just a note on the row.
           news:
             reason === "DECLINED"
@@ -377,10 +380,11 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       // Answering a request that has just ended.
       // The host did not ask, so the server's "That
       // request is no longer open." is the wrong reader's sentence.
-      if (errorCode === "INVITATION_GONE" && state.askedBy && !state.invitation) {
+      if (errorCode === "INVITATION_GONE" && state.askedBy.length > 0 && !state.invitation) {
         return {
           ...state,
-          askedBy: null,
+          // Of several, the one that ended is taken off by its own message.
+          askedBy: state.askedBy.length > 1 ? state.askedBy : [],
           news: [...state.news, { kind: "takenBack", text: REQUEST_TAKEN_BACK }],
         };
       }

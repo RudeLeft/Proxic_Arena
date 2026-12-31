@@ -45,10 +45,10 @@ data class DirectoryRoom(
     /** From when the page warns "This room closes in 5 minutes". */
     val warnsAt: String? = null,
     /**
-     * The open seat, held for somebody: invited by the
-     * host, or asking to join ([DirectoryHold.asked]). Null when no one.
+     * The open seats held for somebody: invited by the
+     * host, or asking to join ([DirectoryHold.asked]).
      */
-    val held: DirectoryHold? = null,
+    val held: List<DirectoryHold> = emptyList(),
     /**
      * Its game can be spectated now: the match is running here
      * (past the opening hands) with its worker alive, as the match socket

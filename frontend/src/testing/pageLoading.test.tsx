@@ -282,7 +282,7 @@ const lobby = (
         desiredPlayerCount: 2,
         seats: [{ ...seat, seatNumber: 1, ready: false, isHost: true }],
         clearsAt: null,
-        held: null,
+        held: [],
         ...over,
       },
     ],

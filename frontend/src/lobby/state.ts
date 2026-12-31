@@ -48,8 +48,10 @@ export interface ChatLine {
   old?: boolean;
 }
 
-/** The account every seat the computer plays names (the server's `TheComputer.userId`). */
-export const THE_COMPUTER = "00000000-0000-4000-8000-000000000311";
+/** The accounts the computer's seats name, one for each it can take (the server's `TheComputer`). */
+export const THE_COMPUTERS: readonly string[] = [1, 2, 3].map(
+  (n) => `00000000-0000-4000-8000-00000000031${n}`,
+);
 
 /** How well the computer plays. */
 export type ComputerLevel = "EASY" | "HARD";
@@ -128,8 +130,8 @@ export interface DirectoryRoom {
   clearsAt: string | null;
   /** From when its members are warned "This room closes in 5 minutes". */
   warnsAt?: string | null;
-  /** Who the open seat is held for; null when nobody. */
-  held: RoomHold | null;
+  /** Who its open seats are held for, first come first. */
+  held: RoomHold[];
   /**
    * Its game can be spectated now (running, past the opening
    * hands). An IN_MATCH room without it is still starting ("Starting...").
@@ -163,7 +165,7 @@ interface JoinAsked {
   from: { userId: string; displayName: string };
 }
 
-/** The invitation this host has out. */
+/** An invitation this host has out. */
 interface OutgoingInvitation {
   roomId: string;
   to: PresenceUser;
@@ -360,8 +362,8 @@ export interface LobbyState {
   rooms: DirectoryRoom[];
   /** Every active account, online or not. */
   players: PresenceUser[];
-  /** The one invitation this player has out, as host. */
-  outgoing: OutgoingInvitation | null;
+  /** The invitations this player has out, as host: at most one for each open seat. */
+  outgoing: OutgoingInvitation[];
   /**
    * Who last declined this host's invitation. It stays on their row
    * until the host invites somebody, rather than flashing past.
@@ -374,8 +376,8 @@ export interface LobbyState {
   invitationGone: InvitationGone[];
   /** Your request to join a room, until the host answers. */
   asking: JoinAsk | null;
-  /** A request to join your room, until you answer. */
-  askedBy: JoinAsked | null;
+  /** The requests to join your room, until you answer. */
+  askedBy: JoinAsked[];
   /**
    * News: "Pat declined your invitation", "RudeLeft declined
    * your request to join". Queued oldest first, never replaced;
@@ -423,11 +425,11 @@ export const EMPTY_LOBBY: LobbyState = {
   invitation: null,
   rooms: [],
   players: [],
-  outgoing: null,
+  outgoing: [],
   declinedBy: null,
   invitationGone: [],
   asking: null,
-  askedBy: null,
+  askedBy: [],
   news: [],
   setupProblem: null,
   left: null,

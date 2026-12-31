@@ -308,12 +308,8 @@ class RoomService(
     // --- configuration --------------------------------------------------
 
     /**
-     * The host changes the player count.
-     *
-     * Every game type is two players, so today this can only ever be asked for
-     * as 2. The path exists because its rule — never shrink below the
-     * occupied seats — is the kind of check that is much easier to write
-     * now than to remember when a preset with a range arrives.
+     * The host changes the player count, within what the room's game type
+     * allows and never below the occupied seats.
      */
     fun setPlayerCount(
         roomId: UUID,
@@ -342,10 +338,10 @@ class RoomService(
                     RoomResult.Refused(RoomError.NotOpen)
                 }
 
-                count != PLAYERS -> {
+                count !in PLAYERS..(room.format?.mostPlayers ?: PLAYERS) -> {
                     RoomResult.Refused(
                         RoomError.InvalidConfiguration(
-                            "A game has 2 players.",
+                            room.format?.wrongCount ?: "A game has 2 players.",
                         ),
                     )
                 }
@@ -361,14 +357,7 @@ class RoomService(
                 }
 
                 else -> {
-                    connection
-                        .prepareStatement(
-                            "UPDATE room SET desired_player_count = ? WHERE room_id = ?",
-                        ).use {
-                            it.setInt(1, count)
-                            it.setObject(2, roomId)
-                            it.executeUpdate()
-                        }
+                    store.resize(connection, room, count)
                     // A material configuration change
                     // invalidates readiness. Everyone agreed to the
                     // old shape, not this one.

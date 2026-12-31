@@ -14,7 +14,7 @@ import { knownAvatar } from "../ui/knownAvatars";
 import type { Names } from "../base/people";
 import { PICTURE_XS } from "../ui/pictureSizes";
 import { COMPUTER_FACE } from "../ui/avatars";
-import { THE_COMPUTER } from "./state";
+import { THE_COMPUTERS } from "./state";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./state";
 import { capital, countWords, lowerFirst, shortTime } from "../base/words";
 
@@ -24,7 +24,7 @@ type InviteControl =
   | { kind: "none" }
   /** Live: sends an invitation, or offers to open a room first. */
   | { kind: "invite"; needsRoom: boolean }
-  /** Your one invitation is out to this player. */
+  /** An invitation of yours is out to this player. */
   | { kind: "invited" }
   /**
    * Not now, with the reason for anybody who asks. A
@@ -61,7 +61,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
 
   const mine = lobby.room;
   const iHost = mine !== null && mine.hostUserId === me;
-  const openSeat = mine !== null && mine.members.length < mine.desiredPlayerCount;
+  const openSeats = mine ? mine.desiredPlayerCount - mine.members.length : 0;
   const roomOpen = mine?.status === "OPEN";
 
   const rows: PlayerRow[] = [];
@@ -71,7 +71,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
     const status = statusOf(lobby, user.userId, now);
     const seatedIn = roomOf(lobby.rooms, user.userId);
     const inMyRoom = mine !== null && seatedIn?.roomId === mine.roomId;
-    const invited = lobby.outgoing?.to.userId === user.userId;
+    const invited = lobby.outgoing.some((sent) => sent.to.userId === user.userId);
     const declined = !invited && lobby.declinedBy === user.userId;
 
     let where: string;
@@ -94,10 +94,16 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
       };
     else if (mine === null) control = { kind: "invite", needsRoom: true };
     else if (!iHost) control = { kind: "blocked", why: "Only the room's host can invite players" };
-    else if (!roomOpen || !openSeat)
+    else if (!roomOpen || openSeats <= 0)
       control = { kind: "blocked", why: "Your room has no free seat" };
-    else if (lobby.outgoing)
-      control = { kind: "blocked", why: "You can send one invitation at a time" };
+    else if (lobby.outgoing.length >= openSeats)
+      control = {
+        kind: "blocked",
+        why:
+          openSeats === 1
+            ? "You can send one invitation at a time"
+            : "Every open seat has an invitation out",
+      };
     else control = { kind: "invite", needsRoom: false };
 
     // Away, and where: "Away for 7 minutes · in the lobby".
@@ -174,13 +180,15 @@ export function roomLine(room: DirectoryRoom): RoomLine {
     const ready = room.seats.every((seat) => seat.ready);
     return { text: ready ? "Ready to start" : "Choosing decks", tone: "busy" };
   }
-  if (room.held) {
+  const free = open - room.held.length;
+  if (free <= 0) {
     // An invitation waits on the player; a request waits on the host.
     const host = room.seats.find((seat) => seat.isHost)?.displayName ?? "the host";
-    const who = room.held.asked ? host : room.held.displayName;
-    return { text: `Waiting on ${who}'s answer`, tone: "held" };
+    const who = new Set(room.held.map((held) => (held.asked ? host : held.displayName)));
+    const whose = who.size === 1 ? `${[...who][0]}'s answer` : countWords(who.size, "answer");
+    return { text: `Waiting on ${whose}`, tone: "held" };
   }
-  return { text: `${capital(countWords(open, "seat"))} open`, tone: "open" };
+  return { text: `${capital(countWords(free, "seat"))} open`, tone: "open" };
 }
 
 /** What the viewer can do about somebody else's room. */
@@ -198,7 +206,7 @@ export function roomAction(room: DirectoryRoom, lobby: LobbyState, me: string): 
   if (lobby.invitation?.roomId === room.roomId) return { kind: "invited" };
   if (lobby.asking?.roomId === room.roomId) return { kind: "asked" };
   const seatFree =
-    room.status === "OPEN" && room.seats.length < room.desiredPlayerCount && room.held === null;
+    room.status === "OPEN" && room.seats.length + room.held.length < room.desiredPlayerCount;
   const iAmFree = !lobby.room && !lobby.invitation && !lobby.asking && room.hostUserId !== me;
   return seatFree && iAmFree ? { kind: "ask" } : { kind: "none" };
 }
@@ -361,7 +369,7 @@ export function holdsBelt(lobby: LobbyState, userId: string | null | undefined):
  * moment the row is drawn. Once the socket's lists name them, they win.
  */
 export function avatarOf(lobby: LobbyState, userId: string): string | null {
-  if (userId === THE_COMPUTER) return COMPUTER_FACE;
+  if (THE_COMPUTERS.includes(userId)) return COMPUTER_FACE;
   const player = lobby.players.find((p) => p.userId === userId);
   const present = lobby.presence.find((p) => p.userId === userId);
   if (player || present) return player?.avatar ?? present?.avatar ?? null;

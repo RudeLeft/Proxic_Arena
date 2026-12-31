@@ -84,7 +84,7 @@ data class Room(
         return name ?: "${host.displayName}'s room"
     }
 
-    private val format: RoomFormat? get() = RoomFormat.of(presetId)
+    val format: RoomFormat? get() = RoomFormat.of(presetId)
 
     /** Whether a deck may be played here; never, in a game type this server no longer offers. */
     fun takes(
@@ -106,8 +106,10 @@ data class Room(
     /** The people in it: the computer is no company. */
     val people: Int get() = members.count { it.computer == null }
 
+    val openSeats: Int get() = maxOf(0, desiredPlayerCount - members.size)
+
     /** Every configured seat is taken. */
-    fun isFull(): Boolean = members.size >= desiredPlayerCount
+    fun isFull(): Boolean = openSeats == 0
 
     /**
      * Everyone seated, everyone ready, every seat filled.

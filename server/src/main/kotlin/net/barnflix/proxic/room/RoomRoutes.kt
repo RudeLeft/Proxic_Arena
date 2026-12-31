@@ -85,6 +85,8 @@ data class ComputerRequest(
     val level: String = "",
     val deckId: String? = null,
     val expectedRoomRevision: Long? = null,
+    /** Which computer to change; null seats another. */
+    val userId: String? = null,
 )
 
 fun Route.roomRoutes(
@@ -97,7 +99,35 @@ fun Route.roomRoutes(
         readRoutes(rooms)
         lifecycleRoutes(rooms, announcer)
         memberRoutes(rooms, announcer)
+        computerRoute(rooms, announcer)
         idle?.let { keepOpenRoute(it, rooms, announcer) }
+    }
+}
+
+private fun Route.computerRoute(
+    rooms: RoomService,
+    announcer: RoomAnnouncer,
+) {
+    // The host seats the computer, or changes what it plays and how well.
+    put("/{$ROOM_ID}/computer") {
+        val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
+        val body = bodyOrNull<ComputerRequest>()
+        val level =
+            ComputerLevel.entries.firstOrNull { it.name == body?.level }
+                ?: return@put respondBadBody("Choose Easy or Hard.")
+        val deckId = body?.deckId?.let(::uuidOrNull)
+        if (body?.deckId != null && deckId == null) {
+            return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
+        }
+        val seated = body?.userId?.let(::uuidOrNull)
+        if (body?.userId != null && seated == null) {
+            return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_USER_ID", ErrorWords.NO_PLAYER)
+        }
+        respondRoom(
+            rooms,
+            rooms.setComputer(roomId, callerId(), level, deckId, body?.expectedRoomRevision, seated),
+            announcer,
+        )
     }
 }
 
@@ -236,14 +266,7 @@ private fun Route.lifecycleRoutes(
         respondRoom(rooms, rooms.setFormat(roomId, callerId(), format, body.expectedRoomRevision), announcer)
     }
 
-    // The host chooses the player count.
-    //
-    // Every game type is two players (FMT-001), so the only accepted value
-    // today is 2 and this endpoint cannot change anything. It exists
-    // because its rule — never shrink below the seats already taken — is
-    // far easier to write now than to remember when a preset with a range
-    // arrives. For a later format; no page reads it yet (the owner's
-    // choice).
+    // The host chooses how many play, within what the room's game type allows.
     put("/{$ROOM_ID}/player-count") {
         val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
         val body =
@@ -311,24 +334,6 @@ private fun Route.memberRoutes(
         respondRoom(
             rooms,
             rooms.selectDeck(roomId, callerId(), deckId, body.expectedRoomRevision),
-            announcer,
-        )
-    }
-
-    // The host seats the computer, or changes what it plays and how well.
-    put("/{$ROOM_ID}/computer") {
-        val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
-        val body = bodyOrNull<ComputerRequest>()
-        val level =
-            ComputerLevel.entries.firstOrNull { it.name == body?.level }
-                ?: return@put respondBadBody("Choose Easy or Hard.")
-        val deckId = body?.deckId?.let(::uuidOrNull)
-        if (body?.deckId != null && deckId == null) {
-            return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
-        }
-        respondRoom(
-            rooms,
-            rooms.setComputer(roomId, callerId(), level, deckId, body?.expectedRoomRevision),
             announcer,
         )
     }

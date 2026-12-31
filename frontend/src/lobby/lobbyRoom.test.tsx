@@ -174,7 +174,13 @@ it("the same player invited again: Withdraw waits again", async () => {
   says(invited);
   void act(() => vi.advanceTimersByTime(3_000));
   expect(withdraws()).toBe(true);
-  says({ type: "INVITATION_ENDED", roomId: "r-1", reason: "WITHDRAWN", direction: "FROM_YOU" });
+  says({
+    type: "INVITATION_ENDED",
+    roomId: "r-1",
+    reason: "WITHDRAWN",
+    direction: "FROM_YOU",
+    other: pat,
+  });
   says(invited);
   expect(withdraws()).toBe(false);
   void act(() => vi.advanceTimersByTime(3_000));

@@ -76,7 +76,7 @@ const ROUTES: Record<string, () => Promise<Response>> = {
               { userId: "u-ash", displayName: "Ash", ready: true },
             ],
             clearsAt: new Date(NOW - 5_000).toISOString(),
-            held: null,
+            held: [],
           },
           lastActivityAt: new Date(NOW - 3 * 3_600_000).toISOString(),
         },

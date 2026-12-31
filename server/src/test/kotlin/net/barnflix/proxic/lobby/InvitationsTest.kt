@@ -33,4 +33,17 @@ class InvitationsTest {
         assertTrue(invitations.answered(seated, seated = true))
         assertNull(invitations.incomingFor(player))
     }
+
+    @Test
+    fun `each open seat is held once, and the last held are let go when seats go`() {
+        val (sam, lee, max) = List(3) { UUID.randomUUID() }
+        invitations.offer(host, room, sam, asked = true, openSeats = 3)
+        invitations.offer(host, room, lee, openSeats = 3)
+        assertEquals(OfferResult.HostHasOne, invitations.offer(host, room, max, openSeats = 3))
+        assertNull(invitations.withdraw(host, sam), "asking is not an invitation")
+        assertEquals(lee, invitations.withdraw(host, lee)?.toUserId)
+        invitations.offer(host, room, max, openSeats = 3)
+        assertEquals(listOf(sam, max), invitations.forgetRoom(room, openSeats = 1).map { it.toUserId })
+        assertEquals(listOf(player), invitations.outgoingFrom(host).map { it.toUserId })
+    }
 }

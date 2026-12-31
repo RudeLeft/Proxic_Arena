@@ -29,7 +29,7 @@ export function ComputerSeat({
   return (
     <>
       <div className="pa-room-format pa-room-computer">
-        <span className="pa-step-key">The computer plays</span>
+        <span className="pa-step-key">{seat.displayName} plays</span>
         <span className="pa-select-wrap">
           <select
             className="pa-select"

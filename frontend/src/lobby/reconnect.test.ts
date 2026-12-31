@@ -335,9 +335,17 @@ describe("an invitation or a request, after the connection was lost", () => {
   const invited = { type: "INVITED", ...place, from: pat };
   const waiting: [string, Record<string, unknown>, (state: LobbyState) => unknown][] = [
     ["an invitation to you", invited, (s) => s.invitation],
-    ["your invitation", { type: "INVITATION_SENT", roomId: "r-1", to: pat }, (s) => s.outgoing],
+    [
+      "your invitation",
+      { type: "INVITATION_SENT", roomId: "r-1", to: pat },
+      (s) => s.outgoing[0] ?? null,
+    ],
     ["your request to join", { type: "JOIN_ASK_SENT", ...place, host: pat }, (s) => s.asking],
-    ["a request to join your room", { type: "JOIN_ASKED", ...place, from: pat }, (s) => s.askedBy],
+    [
+      "a request to join your room",
+      { type: "JOIN_ASKED", ...place, from: pat },
+      (s) => s.askedBy[0] ?? null,
+    ],
   ];
   const back = (message: Record<string, unknown>) => {
     const { now } = lobby();

@@ -13,29 +13,39 @@ enum class ComputerLevel {
 }
 
 object TheComputer {
-    /** The account every computer seat names. Its status, COMPUTER, keeps it out of sign-in and every list. */
-    val userId: UUID = UUID.fromString("00000000-0000-4000-8000-000000000311")
+    /**
+     * The accounts computer seats name: one for each it can take in a room, since a seat is a user's.
+     * Their status, COMPUTER, keeps them out of sign-in and every list.
+     */
+    val userIds: List<UUID> = (1..3).map { UUID.fromString("00000000-0000-4000-8000-00000000031$it") }
     const val NAME = "The Computer"
     const val STATUS = "COMPUTER"
 
     /** Made when it first sits down, so a server nobody has set up yet still has no account. */
-    fun account(connection: Connection) {
+    fun account(
+        connection: Connection,
+        userId: UUID,
+    ) {
+        val number = userIds.indexOf(userId) + 1
+        val name = if (number == 1) NAME else "$NAME $number"
         connection
             .prepareStatement(
                 """
                 INSERT INTO app_user (user_id, email, display_name, password_hash, role, status)
-                SELECT ?, 'the-computer',
+                SELECT ?, ?,
                        -- Somebody may have taken the name before the computer had it; the other is longer than theirs can be.
                        CASE WHEN EXISTS (SELECT 1 FROM app_user WHERE lower(trim(display_name)) = lower(?))
-                            THEN 'Arena''s Computer' ELSE ? END,
+                            THEN ? ELSE ? END,
                        '', 'PLAYER', '$STATUS'
                 -- Any conflict: two rooms may seat it for the first time at once.
                 ON CONFLICT DO NOTHING
                 """.trimIndent(),
             ).use {
                 it.setObject(1, userId)
-                it.setString(2, NAME)
-                it.setString(3, NAME)
+                it.setString(2, name.lowercase().replace(' ', '-'))
+                it.setString(3, name)
+                it.setString(4, name.replace("The", "Arena's"))
+                it.setString(5, name)
                 it.executeUpdate()
             }
     }
@@ -45,7 +55,7 @@ object TheComputer {
 internal fun Room.deckUserOf(member: RoomMember): UUID = if (member.computer == null) member.userId else hostUserId
 
 /**
- * The host seats the computer in the free seat, or changes the deck or the level of the one that sits there.
+ * The host seats a computer in a free seat, or changes the deck or the level of [seated], one that sits there.
  * A null [deckId] seats it with no deck yet. It leaves as anybody does: the host removes it.
  */
 fun RoomService.setComputer(
@@ -54,27 +64,27 @@ fun RoomService.setComputer(
     level: ComputerLevel,
     deckId: UUID?,
     expectedRevision: Long? = null,
+    seated: UUID? = null,
 ): RoomResult =
     store.inTransaction { connection ->
         val room =
             store.lockedRoomFor(connection, roomId, hostUserId)
                 ?: return@inTransaction RoomResult.Refused(RoomError.NotFound)
         stale(room, expectedRevision)?.let { return@inTransaction it }
-        val seated = room.members.firstOrNull { it.computer != null }
+        val changed = seated?.let { room.member(it) }
+        val computer = seated ?: TheComputer.userIds.firstOrNull { !room.isMember(it) }
         val refused =
             when {
                 !room.isHost(hostUserId) -> RoomError.HostRequired
                 room.status == RoomStatus.IN_MATCH -> RoomError.MatchInProgress
                 room.status != RoomStatus.OPEN -> RoomError.NotOpen
-                seated == null && room.isFull() -> RoomError.Full
-                deckId == null -> null
-                !deckAuthorization.canUseDeck(connection, hostUserId, deckId) -> RoomError.DeckNotUsable
-                !room.takes(connection, deckId) -> RoomError.WrongFormat(room.wrongDeck)
-                else -> null
+                seated != null && changed?.computer == null -> RoomError.NotFound
+                changed == null && room.isFull() -> RoomError.Full
+                else -> deckId?.let { hostsDeckRefused(connection, room, it) }
             }
-        if (refused != null) return@inTransaction RoomResult.Refused(refused)
+        if (refused != null || computer == null) return@inTransaction RoomResult.Refused(refused ?: RoomError.Full)
 
-        TheComputer.account(connection)
+        TheComputer.account(connection, computer)
         connection
             .prepareStatement(
                 """
@@ -84,12 +94,23 @@ fun RoomService.setComputer(
                 """.trimIndent(),
             ).use {
                 it.setObject(1, roomId)
-                it.setObject(2, TheComputer.userId)
-                it.setInt(3, seated?.seatNumber ?: room.freeSeat())
+                it.setObject(2, computer)
+                it.setInt(3, changed?.seatNumber ?: room.freeSeat())
                 it.setObject(4, deckId)
                 it.setString(5, level.name)
                 it.executeUpdate()
             }
         store.touch(connection, roomId)
         RoomResult.Ok(store.load(connection, roomId)!!)
+    }
+
+private fun RoomService.hostsDeckRefused(
+    connection: Connection,
+    room: Room,
+    deckId: UUID,
+): RoomError? =
+    when {
+        !deckAuthorization.canUseDeck(connection, room.hostUserId, deckId) -> RoomError.DeckNotUsable
+        !room.takes(connection, deckId) -> RoomError.WrongFormat(room.wrongDeck)
+        else -> null
     }

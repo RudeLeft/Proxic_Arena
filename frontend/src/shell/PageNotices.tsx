@@ -146,7 +146,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   const reconnecting = useSettled(lobby.connection === "reconnecting", 1500);
   // Questions put aside with ×: still answerable from the Lobby.
   const [asideInvite, setAsideInvite] = useState<string | null>(null);
-  const [asideAsk, setAsideAsk] = useState<string | null>(null);
+  const [asideAsks, setAsideAsks] = useState<readonly string[]>([]);
   const [news, setNews] = useState<(NewsItem & { key: string })[]>([]);
   const newsCount = useRef(0);
   const order = useRef(new Map<string, number>());
@@ -255,9 +255,9 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
         close: () => setAsideInvite(invitation.roomId),
       });
     }
-    const askedBy = lobby.askedBy;
-    const askKey = askedBy ? `${askedBy.roomId}:${askedBy.from.userId}` : null;
-    if (askedBy && asideAsk !== askKey) {
+    for (const askedBy of lobby.askedBy) {
+      const askKey = `${askedBy.roomId}:${askedBy.from.userId}`;
+      if (asideAsks.includes(askKey)) continue;
       list.push({
         key: `asked-${askKey}`,
         tone: "gold",
@@ -278,7 +278,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
             },
           },
         ],
-        close: () => setAsideAsk(askKey),
+        close: () => setAsideAsks((aside) => [...aside, askKey]),
       });
     }
     if (lobby.setupProblem) {
@@ -359,7 +359,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     lobby.updateWaiting,
     reconnecting,
     asideInvite,
-    asideAsk,
+    asideAsks,
     news,
     stale,
     newer,
@@ -374,9 +374,12 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   ]);
 
   // A question waiting chimes once and counts in the tab's title.
-  const questions = (lobby.invitation ? 1 : 0) + (lobby.askedBy ? 1 : 0);
-  const waiting = questionKey(lobby.invitation?.roomId ?? null, lobby.askedBy?.from.userId ?? null);
-  const heard = useRef(questionKey(null, null));
+  const questions = (lobby.invitation ? 1 : 0) + lobby.askedBy.length;
+  const waiting = questionKey(
+    lobby.invitation?.roomId ?? null,
+    lobby.askedBy.map((asked) => asked.from.userId),
+  );
+  const heard = useRef(questionKey(null, []));
   useEffect(() => {
     const fresh = questionArrived(heard.current, waiting);
     heard.current = waiting;

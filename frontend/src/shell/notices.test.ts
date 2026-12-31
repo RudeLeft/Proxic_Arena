@@ -138,12 +138,16 @@ describe("a new version, and the chime", () => {
   });
 
   it("chimes when a question arrives, not when one goes or stays", () => {
-    const none = questionKey(null, null);
-    const invited = questionKey("room-1", null);
+    const none = questionKey(null, []);
+    const invited = questionKey("room-1", []);
     expect(questionArrived(none, invited)).toBe(true);
     expect(questionArrived(invited, invited)).toBe(false);
     expect(questionArrived(invited, none)).toBe(false);
-    expect(questionArrived(invited, questionKey("room-1", "pat"))).toBe(true);
-    expect(questionArrived(invited, questionKey("room-2", null))).toBe(true);
+    expect(questionArrived(invited, questionKey("room-1", ["pat"]))).toBe(true);
+    expect(questionArrived(invited, questionKey("room-2", []))).toBe(true);
+    // Two ask for two seats: the second chimes too, and one of them leaving does not.
+    const both = questionKey(null, ["pat", "sam"]);
+    expect(questionArrived(questionKey(null, ["pat"]), both)).toBe(true);
+    expect(questionArrived(both, questionKey(null, ["sam"]))).toBe(false);
   });
 });

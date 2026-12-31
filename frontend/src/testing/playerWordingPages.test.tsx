@@ -254,10 +254,10 @@ const lobbyWithRoom = (over: Partial<LobbyState> = {}): LobbyState => ({
       seats: [{ seatNumber: 1, userId: me.userId, displayName: "Me", ready: false, isHost: true }],
       clearsAt: new Date(NOW + 4.8 * 60_000).toISOString(),
       warnsAt: new Date(NOW - 30_000).toISOString(),
-      held: { ...pat, asked: false },
+      held: [{ ...pat, asked: false }],
     },
   ],
-  outgoing: { roomId: "r-me", to: pat },
+  outgoing: [{ roomId: "r-me", to: pat }],
   ...over,
 });
 
@@ -284,7 +284,7 @@ describe("the lobby", () => {
   });
 
   it("nobody else online", async () => {
-    held.lobby = lobbyWithRoom({ presence: [me], outgoing: null });
+    held.lobby = lobbyWithRoom({ presence: [me], outgoing: [] });
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);
     await settle();
@@ -328,7 +328,7 @@ describe("the lobby", () => {
     const room = myRoom();
     held.lobby = lobbyWithRoom({
       room: { ...room, members: [...room.members, guest] },
-      outgoing: null,
+      outgoing: [],
     });
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);

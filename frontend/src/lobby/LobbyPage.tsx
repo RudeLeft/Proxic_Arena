@@ -33,6 +33,7 @@ import {
   selectDeck,
   setComputer,
   setFormat,
+  setPlayerCount,
   setReady,
 } from "./roomRequests";
 import { keepComputer, seatComputer } from "./computer";
@@ -171,7 +172,7 @@ export default function LobbyPage() {
             lobby={lobby}
             me={me.userId}
             onInvite={invite}
-            onWithdraw={() => send({ type: "INVITE_WITHDRAW" })}
+            onWithdraw={(userId) => send({ type: "INVITE_WITHDRAW", userId })}
             needRoomFor={needRoomFor?.user.userId ?? null}
             onOpenRoomAndInvite={() => void openRoomAndInvite()}
             onNoRoom={() => setNeedRoomFor(null)}
@@ -188,14 +189,14 @@ export default function LobbyPage() {
             onDecline={() => send({ type: "INVITE_DECLINE" })}
             onAsk={(roomId) => send({ type: "JOIN_ASK", roomId })}
             onCancelAsk={() => send({ type: "JOIN_CANCEL" })}
-            onAnswerAsk={(yes) =>
-              send({
-                type: yes ? "JOIN_ACCEPT" : "JOIN_DECLINE",
-                userId: lobby.askedBy?.from.userId,
-              })
+            onAnswerAsk={(userId, yes) =>
+              send({ type: yes ? "JOIN_ACCEPT" : "JOIN_DECLINE", userId })
             }
             onFormat={(presetId) => {
               if (room) void run(() => setFormat(room.roomId, presetId, room.revision));
+            }}
+            onPlayers={(count) => {
+              if (room) void run(() => setPlayerCount(room.roomId, count, room.revision));
             }}
             onSelectDeck={(deckId) => {
               if (room) void run(() => selectDeck(room.roomId, deckId, room.revision));
@@ -211,9 +212,7 @@ export default function LobbyPage() {
               if (!room) return;
               if (setup) keepComputer(setup);
               void run(() =>
-                setup
-                  ? setComputer(room.roomId, setup.level, setup.deckId, room.revision)
-                  : seatComputer(room),
+                setup ? setComputer(room.roomId, setup, room.revision) : seatComputer(room),
               );
             }}
             onRemove={(userId) => {

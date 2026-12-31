@@ -11,7 +11,7 @@ import { endEarly } from "../early/early";
 import { forgetKept } from "../early/kept";
 import { useTestDeck } from "./computer";
 import { reduceLobby } from "./reduce";
-import { EMPTY_LOBBY, THE_COMPUTER, type LobbyState } from "./state";
+import { EMPTY_LOBBY, THE_COMPUTERS, type LobbyState } from "./state";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));
 vi.mock("../account/AuthContext", () => ({
@@ -45,7 +45,7 @@ const seat = (over: object) => ({ isHost: false, ready: false, deckSelected: fal
 const mine = (over: object = {}) => seat({ ...me, seatNumber: 1, isHost: true, ...over });
 const computer = (deckId: string | null, level = "HARD", avoids: string[] = []) =>
   seat({
-    userId: THE_COMPUTER,
+    userId: THE_COMPUTERS[0]!,
     displayName: "The Computer",
     seatNumber: 2,
     computer: level,
@@ -145,7 +145,7 @@ describe("the computer's seat", () => {
 
     // Gone at once: nobody is sent away.
     await press("Remove The Computer");
-    expect(asked.at(-1)!.path).toBe(`/members/${THE_COMPUTER}`);
+    expect(asked.at(-1)!.path).toBe(`/members/${THE_COMPUTERS[0]}`);
     await press("Play the Computer");
     expect(asked.at(-1)).toMatchObject({ body: { level: "EASY", deckId: "d-2" } });
   });

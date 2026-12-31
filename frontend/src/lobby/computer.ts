@@ -41,14 +41,26 @@ export function keepComputer(setup: ComputerSetup): void {
   }
 }
 
-/** Seats it with the deck it played last, or with none when this room can't take that one. */
-export async function seatComputer(room: RoomView): Promise<RoomResult> {
+/**
+ * Seats one more with the deck it played last, or with none when this room can't take that one.
+ * With [userId], the computer that sits there gets that deck.
+ */
+export async function seatComputer(room: RoomView, userId?: string): Promise<RoomResult> {
   const { level, deckId } = lastComputer();
-  if (deckId) {
-    const seated = await setComputer(room.roomId, level, deckId, room.revision);
-    if (seated.ok) return seated;
-  }
-  return setComputer(room.roomId, level, null, room.revision);
+  const seat = (deck: string | null) =>
+    setComputer(room.roomId, { level, deckId: deck, ...(userId ? { userId } : {}) }, room.revision);
+  const seated = deckId ? await seat(deckId) : null;
+  return seated?.ok ? seated : seat(null);
+}
+
+/** A computer with a deck in every seat nobody has. */
+async function fillSeats(room: RoomView): Promise<RoomResult> {
+  let result: RoomResult = { ok: true, room };
+  for (const { userId } of room.members.filter((m) => m.computer && !m.selectedDeckId))
+    if (result.ok) result = await seatComputer(result.room, userId);
+  for (let open = room.desiredPlayerCount - room.members.length; open > 0; open--)
+    if (result.ok) result = await seatComputer(result.room);
+  return result;
 }
 
 /** Your room with [deckId] chosen and the computer seated, or why not. */
@@ -64,15 +76,14 @@ async function roomToTest(deckId: string, commander: boolean): Promise<RoomResul
   if (now.room?.members.some((m) => !m.isHost && !m.computer))
     return no("You are in a room with another player. Leave it first.");
   let result: RoomResult = now.room ? { ok: true, room: now.room } : await createRoom();
-  const steps: ((room: RoomView) => Promise<RoomResult> | null)[] = [
+  const steps: ((room: RoomView) => Promise<RoomResult>)[] = [
     (room) => setFormat(room.roomId, commander ? COMMANDER_ROOM : OPEN_FORMAT_ROOM, room.revision),
     (room) => selectDeck(room.roomId, deckId, room.revision),
-    (room) =>
-      room.members.some((m) => m.computer && m.selectedDeckId) ? null : seatComputer(room),
+    fillSeats,
   ];
   for (const step of steps) {
     if (!result.ok) return result;
-    result = (await step(result.room)) ?? result;
+    result = await step(result.room);
   }
   return result;
 }

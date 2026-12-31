@@ -76,7 +76,8 @@ class ComputerSeatTest {
     private fun seated(
         level: ComputerLevel = ComputerLevel.EASY,
         deck: UUID? = decks[1],
-    ): Room = assertIs<RoomResult.Ok>(rooms.setComputer(room, pat, level, deck)).room
+        changing: UUID? = null,
+    ): Room = assertIs<RoomResult.Ok>(rooms.setComputer(room, pat, level, deck, seated = changing)).room
 
     private fun refusal(result: RoomResult) = assertIs<RoomResult.Refused>(result).error
 
@@ -104,7 +105,7 @@ class ComputerSeatTest {
         val empty = seated(deck = null).members.single { it.computer != null }
         assertFalse(empty.ready, "no deck yet")
 
-        val computer = seated(ComputerLevel.HARD).members.single { it.computer != null }
+        val computer = seated(ComputerLevel.HARD, changing = empty.userId).members.single { it.computer != null }
         assertEquals(2 to true, computer.seatNumber to computer.ready)
         assertEquals("The Computer" to ComputerLevel.HARD, computer.displayName to computer.computer)
 
@@ -135,8 +136,28 @@ class ComputerSeatTest {
 
         seated()
         assertEquals(RoomError.Full, refusal(rooms.join(room, ash)))
-        check(rooms.remove(room, pat, TheComputer.userId) is RoomResult.Ok)
+        check(rooms.remove(room, pat, TheComputer.userIds.first()) is RoomResult.Ok)
         assertIs<RoomResult.Ok>(rooms.join(room, ash))
+    }
+
+    @Test
+    fun `it takes every open seat of a Commander room, each with its own deck and level`() {
+        check(rooms.setFormat(room, pat, RoomFormat.COMMANDER) is RoomResult.Ok)
+        check(rooms.setPlayerCount(room, pat, 4) is RoomResult.Ok)
+        repeat(3) { seated(deck = null) }
+        assertEquals(RoomError.Full, refusal(rooms.setComputer(room, pat, ComputerLevel.EASY, null)))
+
+        val second = TheComputer.userIds[1]
+        val now = rooms.setComputer(room, pat, ComputerLevel.HARD, null, seated = second)
+        val computers = assertIs<RoomResult.Ok>(now).room.members.filter { it.computer != null }
+        assertEquals(listOf("The Computer", "The Computer 2", "The Computer 3"), computers.map { it.displayName })
+        assertEquals(listOf(ComputerLevel.EASY, ComputerLevel.HARD, ComputerLevel.EASY), computers.map { it.computer })
+        assertEquals(listOf(2, 3, 4), computers.map { it.seatNumber })
+        assertEquals(RoomError.NotFound, refusal(rooms.setComputer(room, pat, ComputerLevel.EASY, null, seated = pat)))
+
+        // The seat it leaves is taken by the one that is not there.
+        check(rooms.remove(room, pat, second) is RoomResult.Ok)
+        assertEquals(second, seated(deck = null).members.single { it.seatNumber == 3 }.userId)
     }
 
     @Test
@@ -148,7 +169,15 @@ class ComputerSeatTest {
 
         val long = Instant.now().minus(Duration.ofDays(1))
         val steps =
-            idleSteps(first, first.lastActivityAt, { if (it == TheComputer.userId) long else null }, RoomTimeouts())
+            idleSteps(first, first.lastActivityAt, {
+                if (it ==
+                    TheComputer.userIds.first()
+                ) {
+                    long
+                } else {
+                    null
+                }
+            }, RoomTimeouts())
         assertEquals(emptyList(), steps)
 
         // The computer is no company: the room closes as one with only its host in it.
@@ -230,10 +259,10 @@ class ComputerSeatTest {
         val admin = AdminAccounts(source(), Accounts(source()), Sessions(source()))
         assertEquals(listOf("Ash", "Pat"), admin.list().map { it.displayName }.sorted())
         assertIs<net.barnflix.proxic.admin.AdminChange.NotFound>(
-            admin.setStatus(TheComputer.userId, AccountStatus.ACTIVE),
+            admin.setStatus(TheComputer.userIds.first(), AccountStatus.ACTIVE),
         )
         assertEquals(listOf("Ash", "Pat"), AccountNames(source()).active().map { it.displayName })
-        assertFalse(TheComputer.userId in HallGameSource(source()).activeUsers())
+        assertFalse(TheComputer.userIds.first() in HallGameSource(source()).activeUsers())
     }
 
     private companion object {
