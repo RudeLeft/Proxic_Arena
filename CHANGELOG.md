@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.157.0 — 2026-12-31
+
+- **Against the computer, your spells no longer keep you waiting.** A spell rests on the stack for about 3 seconds, not 6, and a click on the button at the right goes on at once.
+- **Click a creature and it attacks** when there is 1 thing to attack. Click it again to take it back. With a planeswalker or a battle to attack as well, you still choose.
+- **1 click pays.** When every land that could pay is the same card, 1 click on the pile pays the whole cost.
+- **"Pass Until My Turn"** passes for you through your opponent's turn. It stops when you can block, when something is aimed at you, or when you click it again.
+- **You're asked once, not twice.** Rebound, a mulligan and starting a game against the computer now take 1 answer each.
+- **Point at a card on the battlefield to read it.** It shows in full beside the card. A click on a card with nothing to do opens its close look.
+- **Windows and notes no longer cover** your lands, your hand or the words on a card.
+- **Clearer words.** Dredge says what it does, a spell that costs more for each target says how many you can pay for, and attacking tells you what a click does.
+- **A double click no longer opens 2 windows** for the same card.
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.156.1 — 2026-12-30
 
 - **The computer guesses fairly.** When a card has it name a card, a creature type or a color, it goes by the cards it has seen, or by its own deck. Before, it could count the cards in your hand and library.
