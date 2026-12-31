@@ -36,6 +36,7 @@ export type Side = "viewer" | "opponent";
 export type Wing = "left" | "right";
 /** Where a player sits, as you see the table. */
 export type Place = Side | Wing;
+export const PLACES: readonly Place[] = ["opponent", "left", "right", "viewer"];
 export type Kind = "creature" | "land" | "other";
 /** A line: its side, its kind, and its place among that kind's lines
  * (1 = nearest the middle for creatures, at the edge for lands; the rest's 1 is the land row's end, at the edge, and 2 on are nearer the

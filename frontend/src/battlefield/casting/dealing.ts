@@ -8,6 +8,7 @@
 // asking if it refuses). Pure, so the rules can be tested without a board;
 // the answers are the trays' own (cardPlans.ts damageSteps / divideSteps).
 
+import { attackedSeat } from "./attackedSeat";
 import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { DAMAGE_TO_PLAYER, damageSteps, divideSteps, type PlanStep } from "./cardPlans";
@@ -62,7 +63,9 @@ export function dealingOf(decision: Decision | null | undefined, board: Snapshot
     const total = fight.damage - given.reduce((a, b) => a + b, 0) - givenPlayer;
     // The attacker's opponent, whoever divides (Defensive Formation: the defender does).
     const attackerSeat = board.battlefield.find((c) => c.id === fight.attacker)?.seat ?? board.seat;
-    const defender = board.players.find((p) => p.seat !== attackerSeat);
+    const defender =
+      attackedSeat(board, fight.attacker) ??
+      board.players.find((p) => p.seat !== attackerSeat)?.seat;
     // What is past the blockers goes to what it attacks: a
     // planeswalker or battle, not its player (CR 702.19b). One that tramples over
     // planeswalkers has it among its targets, and the player after it.
@@ -83,7 +86,7 @@ export function dealingOf(decision: Decision | null | undefined, board: Snapshot
       })),
       player: !(fight.trample || fight.divides)
         ? null
-        : (walker?.id ?? (defender ? `player:${defender.seat}` : null)),
+        : (walker?.id ?? (defender === undefined ? null : `player:${defender}`)),
       ...(walker ? { past: walker.name } : {}),
       trample: fight.trample,
       divides: fight.divides,

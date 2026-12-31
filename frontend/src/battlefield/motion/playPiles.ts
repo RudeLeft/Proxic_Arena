@@ -1,7 +1,7 @@
 // What this board moves between the piles: discards, mills, cards out of a grave.
 
 import type { TileMove, TileZone } from "../board/boardData";
-import type { Place, Side } from "../board/sizes";
+import { PLACES, type Place } from "../board/sizes";
 import {
   DISCARD_BEAT_MS,
   DISCARD_MS,
@@ -175,7 +175,7 @@ export function playIntoPiles(
   // C · Stream: milled, one after another; past ten, the rest as one bundle.
   // Cards exiled straight from a library (cascade, Karn)
   // stream the same way, to the exile pile.
-  for (const side of ["viewer", "opponent"] as const) {
+  for (const side of PLACES) {
     for (const pileZone of ["graveyard", "exile"] as const) {
       const milled = tm.filter(
         (m) => m.from.zone === "library" && m.to.zone === pileZone && m.to.side === side,
@@ -187,7 +187,7 @@ export function playIntoPiles(
       const shown = milled.slice(0, MILL_SHOWN);
       const rest = milled.slice(MILL_SHOWN);
       const one = (m: TileMove, i: number, n: number, top: boolean) => {
-        const o = millOut(i, g.rail.x, g.height, side === "opponent");
+        const o = millOut(i, g.rail.x, g.height, side !== "viewer");
         const out: Pose = { ...o, r: 0, s: MILL_SCALE, o: 1 };
         const delay = closeTime + i * MILL_BEAT_MS;
         const frames = (half: "before" | "after" | null) =>
@@ -310,15 +310,15 @@ export function playOutOfPiles(
   }
   for (const [key, list] of sweeps) if (list.length < 2) sweeps.delete(key);
   for (const [side, list] of sweeps) {
-    const from = tileAt(side as Side, "graveyard");
-    const to = tileAt(side as Side, "exile");
+    const from = tileAt(side as Place, "graveyard");
+    const to = tileAt(side as Place, "exile");
     list.forEach((m, i) => {
-      const held = sweptAt(i, list.length, g.rail.x, g.height, side === "opponent");
+      const held = sweptAt(i, list.length, g.rail.x, g.height, side !== "viewer");
       graveGhosts.push(
         ghostAt(
           faceLook(m),
           m.card,
-          tileBox(side as Side, "graveyard"),
+          tileBox(side as Place, "graveyard"),
           sweptFrames(from, held, to, g.cardW, g.cardH, centred),
           SWEPT_MS,
           closeTime,
@@ -348,7 +348,7 @@ export function playOutOfPiles(
       (m.from.zone === "exile" && freedNow.has(m.card) ? FREED_WAIT_MS : 0);
     freedGlow(m, start);
     const fromPose = outPose(m);
-    const show = showAt(g.rail.x, g.height, m.from.side === "opponent");
+    const show = showAt(g.rail.x, g.height, m.from.side !== "viewer");
     const stood = fanStood(m);
     const fromTile = stood ? { box: stood, origin: centred } : tileBox(m.from.side, m.from.zone);
     tick(`${m.from.side}:${m.from.zone}`, start, -1);

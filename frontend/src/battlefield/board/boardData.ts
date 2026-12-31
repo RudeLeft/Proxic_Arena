@@ -77,10 +77,10 @@ export interface BoardData {
  */
 export interface RestartSweep {
   key: string;
-  owners: Map<string, "viewer" | "opponent">;
+  owners: Map<string, Place>;
   tokens: Set<string>;
-  landing: Map<"viewer" | "opponent", number>;
-  piles: { side: "viewer" | "opponent"; zone: "graveyard" | "exile"; n: number; ids: string[] }[];
+  landing: Map<Place, number>;
+  piles: { side: Place; zone: "graveyard" | "exile"; n: number; ids: string[] }[];
 }
 
 /**

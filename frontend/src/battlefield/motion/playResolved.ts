@@ -17,7 +17,7 @@ import { COUNTER_MS, counterFrames, type Pose, poseOf, type TileChange } from ".
 import { LEVEL } from "../look/layers";
 import { stackBeam, studAtOf } from "../casting/stackBeam";
 import { centreOf, pathOf, routeAt, TIP_GAP } from "./arcs";
-import { effectSizes } from "./effects";
+import { effectSizes, playerPoint } from "./effects";
 import { drawnWhole, seenBox } from "./stackPlaces";
 import { STACK_KIND } from "../card/CardFace";
 import { closeUpOf } from "../../cards/closeUp";
@@ -378,7 +378,7 @@ export function playResolved(
       for (const t of s.targets) {
         const at =
           "player" in t
-            ? where[`${t.player === viewerSeat ? "viewer" : "opponent"}:life`]
+            ? playerPoint(t.player, viewerSeat, where, g.around)
             : (() => {
                 const p = before.at.get(t.object);
                 return p ? centreOf(p.box, p.origin) : null;
@@ -422,7 +422,7 @@ export function playResolved(
     for (const t of ret ? [] : s.targets) {
       const at =
         "player" in t
-          ? where[`${t.player === viewerSeat ? "viewer" : "opponent"}:life`]
+          ? playerPoint(t.player, viewerSeat, where, g.around)
           : (() => {
               const p = before.at.get(t.object);
               return p ? centreOf(p.box, p.origin) : null;

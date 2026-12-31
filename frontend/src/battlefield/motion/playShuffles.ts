@@ -48,7 +48,7 @@ export function playShuffles(update: TableUpdate, { hold }: { hold: number }) {
           key: `riffle:shuffle:${moments.key}:${side}:${i}`,
           kind: "riffle",
           style: { left: pile.x, top: pile.y, width: w, height: h },
-          frames: riffleFrames(i, h / 56, side === "opponent"),
+          frames: riffleFrames(i, h / 56, side !== "viewer"),
           duration: RIFFLE_MS,
           delay: start + i * RIFFLE_BEAT_MS,
           of: `library:${side}`,

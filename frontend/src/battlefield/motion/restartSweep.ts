@@ -1,6 +1,6 @@
 // A restarted game sweeps the table clean.
 
-import type { Place } from "../board/sizes";
+import { PLACES, type Place } from "../board/sizes";
 import type { Box, Geometry } from "../board/layoutTypes";
 import {
   type AnchorId,
@@ -179,7 +179,7 @@ export function restartSweep({
   const marks: ReturnMark[] = [];
   const w = g.cardW * AT_ZONE_SCALE;
   const h = g.cardH * AT_ZONE_SCALE;
-  for (const side of ["opponent", "viewer"] as const) {
+  for (const side of PLACES) {
     if ((restart.landing.get(side) ?? 0) === 0 && !legs.some((leg) => leg.side === side)) continue;
     const pile = where[`${side}:library`];
     for (let i = 0; i < RIFFLE_CARDS; i++)
@@ -187,7 +187,7 @@ export function restartSweep({
         key: `riffle:${restart.key}:${side}:${i}`,
         kind: "riffle",
         style: { left: pile.x, top: pile.y, width: w, height: h },
-        frames: riffleFrames(i, h / 56, side === "opponent"),
+        frames: riffleFrames(i, h / 56, side !== "viewer"),
         duration: RIFFLE_MS,
         delay: end + i * RIFFLE_BEAT_MS,
         of: `library:${side}`,

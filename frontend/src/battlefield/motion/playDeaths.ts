@@ -4,7 +4,8 @@ import { coinFrames, type FightMark, type Ghost, type Tab } from "./ghosts";
 import { boxAt, COIN_MS, paced, SWEEP_MS, WIPE_AT } from "./motion";
 import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "./umbra";
 import { RESOLVE_MS } from "./boardTimes";
-import { type Side, TAB_W, tabAt } from "../board/sizes";
+import { placeOf } from "../board/around";
+import { TAB_W, tabAt } from "../board/sizes";
 import type { Box } from "../board/layoutTypes";
 import { INSIDE } from "../look/layers";
 import { SLOT_CARD } from "./drawn";
@@ -141,7 +142,7 @@ export function playHeldFlights(
   update: TableUpdate,
   { leaving, tm }: { leaving: Ghost[]; tm: readonly TileMove[] },
 ) {
-  const { before, viewerSeat, where, artUrl, setMarks } = update;
+  const { g, before, viewerSeat, where, artUrl, setMarks } = update;
 
   // A holder leaving: each held card's tab flies from
   // its edge to that card's exile pile as the holder's fate starts; a
@@ -160,7 +161,7 @@ export function playHeldFlights(
     holding.forEach((held, j) => {
       const fromX = ghost.box.x + ghost.box.w + (tabAt(attachedN + j, total) + TAB_W / 2) * h;
       const fromY = ghost.box.y + h / 2;
-      const side: Side = held.seat === viewerSeat ? "viewer" : "opponent";
+      const side = placeOf(held.seat, viewerSeat, g.around);
       const pile = where[`${side}:exile`];
       const stays = !tm.some((m) => m.card === held.id && m.from.zone === "exile");
       const tw = TAB_W * h;

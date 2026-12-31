@@ -4,6 +4,7 @@ import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { askedTitle, headingFor, shortAsk } from "../../match/questionWords";
 import { cancelLine, cancelWords } from "../../match/cancelWords";
+import { acrossPlayer } from "../board/around";
 import type { Question } from "../board/interaction";
 import { cancelsCast } from "./choosing";
 import { type ActWords, owned, totalPower, unblockedPower } from "../plate/stops";
@@ -167,12 +168,14 @@ export function combatWords(
             word: "No Attacks",
             sub: "Choose attackers",
             note: oneTarget
-              ? "Choose a creature and it attacks."
+              ? board.around
+                ? `Choose a creature and it attacks ${acrossPlayer(board)?.name}. Turn the table to attack someone else.`
+                : "Choose a creature and it attacks."
               : "Choose attackers, then what they attack.",
           };
   }
   const n = board.battlefield.filter((c) => c.blocking && c.seat === mySeat).length;
-  const through = unblockedPower(board);
+  const through = unblockedPower(board, mySeat);
   const change = "Choose more, or click a blocker to take it back.";
   return n > 0
     ? through === null

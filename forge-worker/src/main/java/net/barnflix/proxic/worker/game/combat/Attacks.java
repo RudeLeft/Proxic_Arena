@@ -360,7 +360,9 @@ public final class Attacks {
         }
         // One legal defender is not a choice. In a two-player
         // game with no planeswalkers or battles that is every attack.
-        if (legal.size() == 1) {
+        // With more players it is asked: the creature may not be able to attack
+        // the player it was sent at, and must not go for another by itself.
+        if (legal.size() == 1 && attacker.getGame().getPlayers().size() == 2) {
             return legal.get(0);
         }
 

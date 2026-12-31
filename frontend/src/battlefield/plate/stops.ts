@@ -6,10 +6,12 @@
 // says what the Pass button will do.
 
 import type { MatchOutcome } from "../../lobby/state";
-import type { Snapshot } from "../../match/board";
+import type { Snapshot, SnapshotPlayer } from "../../match/board";
 import { andList, capital, numberWord, timesWord } from "../../base/words";
 import { FAILED_WORDS, winWords } from "../../match/resultWords";
 import { fitted } from "./actFit";
+import { othersOf } from "../board/around";
+import { attackingSeat } from "../casting/attackedSeat";
 import { targetName } from "../windows/windowParts";
 
 type BoardCard = Snapshot["battlefield"][number];
@@ -38,12 +40,13 @@ export function totalPower(cards: readonly BoardCard[]): number {
   return cards.reduce((sum, c) => sum + Math.max(0, c.power ?? 0), 0);
 }
 
-/** The power of the attackers nobody blocks, from Forge's record of combat. */
-export function unblockedPower(board: Snapshot): number | null {
+/** The power coming at [mySeat] that nobody blocks, from Forge's record of combat. */
+export function unblockedPower(board: Snapshot, mySeat: number): number | null {
   if (!board.combat) return null;
   const blocked = new Set(board.combat.blocks.map((b) => b.attacker));
+  const coming = attackingSeat(board, mySeat);
   const attackers = board.combat.attackers
-    .filter((a) => !blocked.has(a.id))
+    .filter((a) => !blocked.has(a.id) && coming(a.id))
     .map((a) => board.battlefield.find((c) => c.id === a.id))
     .filter((c): c is BoardCard => c !== undefined);
   return totalPower(attackers);
@@ -109,8 +112,11 @@ function stackWhose(board: Snapshot, mySeat: number): string {
   if (!top) return "";
   const what = top.kind === "spell" ? "spell" : "ability";
   if (top.controller === mySeat) return `Your ${what}`;
-  // A spectator (mySeat -1) reads whose by name.
-  const name = mySeat < 0 ? board.players.find((p) => p.seat === top.controller)?.name : undefined;
+  // By name where "their" could be anyone's: to a spectator, and in a game for 3 or 4.
+  const name =
+    mySeat < 0 || board.around
+      ? board.players.find((p) => p.seat === top.controller)?.name
+      : undefined;
   return fitted("line", name ? `${name}'s ${what}` : `Their ${what}`, `Their ${what}`);
 }
 
@@ -122,6 +128,22 @@ function againTurn(board: Snapshot, seat: number): boolean {
     );
   if (has("extraTurn", false)) return false;
   return has("extraTurn", true) || (has("skipTurn", false) && !has("skipTurn", true));
+}
+
+/** In a game for 3 or 4, "Sam's turn next": who plays after [seat]; null in a game for 2. */
+function turnNext(board: Snapshot, mySeat: number, seat: number): ActWords | null {
+  if (!board.around) return null;
+  const has = (p: SnapshotPlayer, kind: string) => p.states?.some((s) => s.kind === kind) ?? false;
+  const order = [...othersOf({ seat, players: board.players })].filter((p) => !p.out);
+  const next =
+    board.players.find((p) => has(p, "extraTurn")) ?? order.find((p) => !has(p, "skipTurn"));
+  const mine = !next || next.seat === mySeat;
+  const whole = mine ? "Your turn next" : `${nameWhose(next.name)}turn next`;
+  return {
+    word: seat === mySeat ? "End Turn" : "Pass",
+    sub: mine ? whole : fitted("line", whole, "Their turn next"),
+    note: whole,
+  };
 }
 
 /**
@@ -142,18 +164,19 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
     const them = active?.name ?? other;
     const attacking =
       board.battlefield?.filter((c) => c.attacking && c.seat === board.activeSeat) ?? [];
-    if (board.phase === "COMBAT_DECLARE_ATTACKERS" && attacking.length > 0) {
-      const n = attacking.length;
+    const coming = attacking.filter((c) => attackingSeat(board, mySeat)(c.id));
+    if (board.phase === "COMBAT_DECLARE_ATTACKERS" && coming.length > 0) {
+      const n = coming.length;
       const attackers = `${numberWord(n)} ${n === 1 ? "attacker" : "attackers"}`;
-      const power = totalPower(attacking);
+      const power = totalPower(coming);
       return {
         word: "To Blocks",
         sub: fitted("line", `${capital(attackers)}, ${power} power`, capital(attackers)),
         note: `${capital(attackers)} with ${power} power coming`,
       };
     }
-    if (board.phase === "COMBAT_DECLARE_BLOCKERS" && attacking.length > 0) {
-      const through = unblockedPower(board);
+    if (board.phase === "COMBAT_DECLARE_BLOCKERS" && coming.length > 0) {
+      const through = unblockedPower(board, mySeat);
       return through === null
         ? { word: "To Damage", sub: "Combat damage next", note: "Combat damage is dealt next" }
         : {
@@ -169,9 +192,10 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
         : NEXT_STEP[board.phase];
     return next
       ? { word: "Pass", sub: `On to ${next}`, note: `${them} goes on to ${next}` }
-      : againTurn(board, board.activeSeat)
-        ? { word: "Pass", sub: "Their turn next", note: "Their turn next" }
-        : { word: "Pass", sub: "Your turn next", note: "Your turn next" };
+      : (turnNext(board, mySeat, board.activeSeat) ??
+          (againTurn(board, board.activeSeat)
+            ? { word: "Pass", sub: "Their turn next", note: "Their turn next" }
+            : { word: "Pass", sub: "Your turn next", note: "Your turn next" }));
   }
   const next = (sub: string, note = sub) => ({ word: "Next", sub, note });
   switch (board.phase) {
@@ -195,9 +219,12 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
     case "MAIN2":
     case "END_OF_TURN":
     case "CLEANUP":
-      return againTurn(board, mySeat)
-        ? { word: "End Turn", sub: "Your turn next", note: "Your turn next" }
-        : { word: "End Turn", sub: "Their turn next", note: `Over to ${other}` };
+      return (
+        turnNext(board, mySeat, mySeat) ??
+        (againTurn(board, mySeat)
+          ? { word: "End Turn", sub: "Your turn next", note: "Your turn next" }
+          : { word: "End Turn", sub: "Their turn next", note: `Over to ${other}` })
+      );
     default:
       return next("To Main 2");
   }
@@ -399,9 +426,9 @@ function stepLine(board: Snapshot, mySeat: number): Said {
   const step = STEPS.find((s) => s.phases.includes(board.phase))?.label;
   if (!step) return said("");
   if (board.activeSeat === mySeat) return said(`${step}, your turn`);
-  // A spectator (mySeat -1) reads whose turn by name.
+  // By name to a spectator (mySeat -1), and in a game for 3 or 4.
   const active = board.players.find((p) => p.seat === board.activeSeat)?.name;
-  const whole = `${step}, ${mySeat < 0 && active ? `${active}'s` : "their"} turn`;
+  const whole = `${step}, ${(mySeat < 0 || board.around) && active ? `${active}'s` : "their"} turn`;
   return said(fitted("line", whole, step), whole);
 }
 
@@ -428,6 +455,8 @@ function whatTheyDo(board: Snapshot, mySeat: number, seat: number): Said | null 
   if (
     board.phase === "COMBAT_DECLARE_BLOCKERS" &&
     seat !== board.activeSeat &&
+    (!board.around ||
+      board.battlefield.some((c) => c.attacking && attackingSeat(board, seat)(c.id))) &&
     !theirs.some((c) => c.blocking)
   ) {
     return said("Choosing blockers");

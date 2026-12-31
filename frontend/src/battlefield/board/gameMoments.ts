@@ -5,13 +5,13 @@ import { isBetweenGames } from "../windows/restart";
 import { isWing, placeOf } from "./around";
 import { commandSpot, type CommandSpot } from "./companion";
 import type { Opening, OpeningSide, RestartSweep, TileFace, TileMove, TileZone } from "./boardData";
-import type { Place, Side } from "./sizes";
+import type { Place } from "./sizes";
 
 /** The restart's sweep, from [previous] (game 1's last board) to [snapshot] (the empty table). */
 export function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep {
   const viewer = snapshot.seat;
-  const side = (seat: number): Side => (seat === viewer ? "viewer" : "opponent");
-  const owners = new Map<string, "viewer" | "opponent">();
+  const side = (seat: number): Place => placeOf(seat, viewer, snapshot.around);
+  const owners = new Map<string, Place>();
   const tokens = new Set<string>();
   for (const card of previous.battlefield) {
     owners.set(card.id, side(card.owner ?? card.seat));
@@ -19,7 +19,7 @@ export function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep 
   }
   for (const card of previous.hand) owners.set(card.id, side(card.owner ?? card.seat));
   for (const card of previous.otherHands) owners.set(card.id, side(card.owner ?? card.seat));
-  const landing = new Map<"viewer" | "opponent", number>();
+  const landing = new Map<Place, number>();
   const piles: RestartSweep["piles"] = [];
   for (const now of snapshot.players) {
     const was = previous.players.find((p) => p.seat === now.seat);
@@ -81,7 +81,7 @@ export function openingOf(snapshot: Snapshot, previous: Snapshot | null): Openin
   const viewer = snapshot.seat;
   const sides = new Map<Place, OpeningSide>();
   const of = (seat: number) => {
-    const key = seat === viewer ? "viewer" : "opponent";
+    const key = placeOf(seat, viewer, snapshot.around);
     const now = sides.get(key) ?? { out: 0, where: null, dealt: 0, ids: [] };
     sides.set(key, now);
     return now;

@@ -10,6 +10,7 @@
 
 import type { Snapshot } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
+import { attackingSeat } from "./attackedSeat";
 
 /** The two declarations a selection belongs to. */
 export const DECLARE_KINDS = new Set(["declareAttackers", "declareBlockers"]);
@@ -92,19 +93,30 @@ export function combatTargets(
     const block = decision.arrange?.block;
     const can = (id: string) =>
       !block || chosen.length === 0 || chosen.some((b) => block[b]?.includes(id));
+    const coming = attackingSeat(board, board.seat);
     for (const c of board.battlefield)
-      if (c.seat !== board.seat && c.attacking && can(c.id)) out.add(c.id);
+      if (c.seat !== board.seat && c.attacking && coming(c.id) && can(c.id)) out.add(c.id);
   }
   return out;
 }
 
 /**
  * The owner's choice: the 1 thing there is to attack, so a clicked creature
- * attacks it at once. Null while there is a choice, and for blocks.
+ * attacks it at once; in a game for 3 or 4, the player across from you, unless something
+ * else on the 2 facing sides can be attacked too. Null while there is a choice, and for blocks.
  */
-export function onlyTarget(decision: Decision): string | null {
+export function onlyTarget(
+  decision: Decision,
+  board: Pick<Snapshot, "around" | "battlefield" | "seat"> | null,
+): string | null {
   const attack = decision.kind === "declareAttackers" ? (decision.arrange?.attack ?? []) : [];
-  return attack.length === 1 ? attack[0]! : null;
+  if (attack.length === 1 || !board?.around) return attack.length === 1 ? attack[0]! : null;
+  const { across } = board.around;
+  const facing = board.battlefield.some(
+    (c) => (c.seat === across || c.seat === board.seat) && attack.includes(c.id),
+  );
+  const them = `player:${across}`;
+  return !facing && attack.includes(them) ? them : null;
 }
 
 /**

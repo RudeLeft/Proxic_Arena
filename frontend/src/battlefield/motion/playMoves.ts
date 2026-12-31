@@ -181,7 +181,7 @@ export function playMoves(
         flickHost,
         showFrames(
           tileAt(via, "exile"),
-          showAt(g.rail.x, g.height, via === "opponent"),
+          showAt(g.rail.x, g.height, via !== "viewer"),
           poseOf(item.box, item.origin),
           g.cardW,
           g.cardH,

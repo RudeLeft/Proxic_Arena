@@ -2201,7 +2201,7 @@ export function GameScreen({
   // With 1 thing to attack there is nothing to point at: they attack it.
   const selectAll = useCallback(() => {
     if (!decision) return;
-    const only = onlyTarget(decision);
+    const only = onlyTarget(decision, boardRef.current);
     if (!only) return setMarked(joinable(decision));
     if (refusedWhilePaused()) return;
     const move = planAnswer(decision, planFor(decision, joinable(decision), [only]));
@@ -3072,7 +3072,7 @@ export function GameScreen({
                                 decision.kind,
                                 board,
                                 board.seat,
-                                onlyTarget(decision) !== null,
+                                onlyTarget(decision, board) !== null,
                                 decision.arrange?.must,
                               ),
                               // "All attack" selects; you then point.

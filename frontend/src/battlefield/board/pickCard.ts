@@ -179,7 +179,7 @@ export function pickCard({
       return;
     }
     const next = toggleSelected(decision, ids, marked);
-    const only = onlyTarget(decision);
+    const only = onlyTarget(decision, board);
     if (next && only && next.length > marked.length) {
       sendThere(next, [only]);
       return;

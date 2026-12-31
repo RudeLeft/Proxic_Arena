@@ -61,13 +61,14 @@ describe("1 thing to attack", () => {
   const asked = (kind: string, ...attack: string[]) =>
     onlyTarget(
       decision({ kind, arrange: { attack } as unknown as NonNullable<Decision["arrange"]> }),
+      null,
     );
 
   it("is known without pointing; with 2, or for a block, the player points", () => {
     expect(asked("declareAttackers", "player:2")).toBe("player:2");
     expect(asked("declareAttackers", "player:2", "card:9")).toBeNull();
     expect(asked("declareBlockers", "player:2")).toBeNull();
-    expect(onlyTarget(attackers(1))).toBeNull();
+    expect(onlyTarget(attackers(1), null)).toBeNull();
   });
 });
 
