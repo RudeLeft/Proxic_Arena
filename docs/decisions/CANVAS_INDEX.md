@@ -140,8 +140,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 111 | v1 | `canvas-111-commander-hall/index.html` | Commander in the Hall: the 5 records and 2 badges that cannot be shared with Open Format | A, a group of their own; A, as far above the start. Decision 194 |
 | Canvas 112 | v1 | `canvas-112-computer/index.html` | A computer opponent: its folder, how a game starts, its decks, its levels, its pace, what its games count for (spec 0311) | A, A, A, A, the table's pace with no setting, A. Decision 195 |
 | Canvas 113 | v1 | `canvas-113-commander-table/index.html` | The table for 3 and 4 players: 4 working tables, what turns the table, what the players at the side show | A, The Turning Table; A, by itself and by a click; A, every card, small. Decision 196 |
+| Canvas 114 | v1 | `canvas-114-commander-plan/index.html` | The plan for 3 and 4 players: seats, the computer, attacking, a player who is gone, the rating, the Belt (spec 0312) | With the owner |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 114. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 115. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
