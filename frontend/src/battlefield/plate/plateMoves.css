@@ -174,7 +174,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% - 90px);
+  /* The layer it lies in has no height of its own: half the table (as .gs-over). */
+  top: calc(450px * var(--rail-scale, 1) - 90px);
   height: 180px;
   z-index: var(--layer-notices);
   pointer-events: none;

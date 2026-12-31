@@ -69,7 +69,7 @@ export function ThisTurnButton({
         style={waiting ? { visibility: "hidden" } : undefined}
       >
         Turn Details
-        <svg viewBox="0 0 24 24">
+        <svg viewBox="7.5 0 10 24">
           <path d="M9 5l7 7-7 7" />
         </svg>
       </button>

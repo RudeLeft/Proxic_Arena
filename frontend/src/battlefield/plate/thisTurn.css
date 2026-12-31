@@ -9,7 +9,8 @@
   gap: 0;
   height: 18px;
   margin: 0;
-  padding: 0 var(--space-2) 0 var(--space-6);
+  /* Its words and arrow end before the life shield. */
+  padding: 0 var(--space-2) 0 var(--space-4);
   border: var(--border-1) solid var(--c-gold-47);
   border-radius: var(--radius-8);
   background: var(--c-sand-13);
@@ -20,7 +21,8 @@
 }
 .gs-thisturn svg {
   flex: none;
-  width: 16px;
+  /* The 16 px arrow, without the empty room at its sides. */
+  width: 6px;
   height: 16px;
   fill: none;
   stroke: currentColor;
