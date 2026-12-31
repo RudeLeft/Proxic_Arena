@@ -23,9 +23,6 @@ import type { Geometry, Viewport } from "./layoutTypes";
  * rail's width follows the height too; the lines stretch
  * across whatever width is left.
  */
-/** The top of your land row, the lowest on the table. */
-export const landTop = (g: Geometry): number => g.halves.viewer.y + g.halves.viewer.h - g.lineH;
-
 export function geometry(viewport: Viewport): Geometry {
   const { width, height } = viewport;
   const railW = (1 - RAIL_X) * (16 / 9) * height;
@@ -52,6 +49,9 @@ export function geometry(viewport: Viewport): Geometry {
     handTop: HAND_BASELINE * height,
   };
 }
+
+/** The top of your land row, the lowest on the table. */
+export const landTop = (g: Geometry): number => g.halves.viewer.y + g.halves.viewer.h - g.lineH;
 
 // --- layout -------------------------------------------------------------------
 
