@@ -28,6 +28,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  PAYING,
   answerCardTray,
   boardCards,
   cardCount,
@@ -570,7 +571,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
           // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (Think Twice was cast over Village Rites there).
-          if ((await panel.locator(".gs-win").count()) === 0) continue;
+          if ((await panel.locator(`.gs-win, ${PAYING}`).count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');

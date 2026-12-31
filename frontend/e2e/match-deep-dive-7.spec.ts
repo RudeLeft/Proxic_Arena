@@ -27,6 +27,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  PAYING,
   clearEverything,
   clickNow,
   clickUnlessCombat,
@@ -286,7 +287,7 @@ test("a foretold counterspell, Brainstorm's put-back and order, the search tray 
           // While the other player's spell is still arriving the act button
           // waits to offer Resolve, and the hand's cards are choosable because they can be
           // cast: nothing is asked, so nothing is clicked (a Bolt was cast there).
-          const asked = (await panel.locator(".gs-win").count()) > 0;
+          const asked = (await panel.locator(`.gs-win, ${PAYING}`).count()) > 0;
           if (!asked && (await them.count()) === 0) continue;
           const listed = panel.locator(".gs-win li button, .gs-win button.gs-win-btn-main");
           const board = page.locator(

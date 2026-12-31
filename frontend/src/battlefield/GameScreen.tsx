@@ -2349,6 +2349,8 @@ export function GameScreen({
   // The latest answer, so a question updated mid-countdown never restarts it.
   const answerRef = useRef(answer);
   answerRef.current = answer;
+  const windowRef = useRef(windowId);
+  windowRef.current = windowId;
   useEffect(() => {
     if (!counting) {
       setCountdown(null);
@@ -2361,7 +2363,9 @@ export function GameScreen({
       if (left <= 0) {
         window.clearInterval(timer);
         setCountdown(null);
-        answerRef.current(null);
+        // The game open in 2 windows: the other one may have passed for this spell a moment
+        // ago, and this pass would then skip the player's next question.
+        if (windowRef.current === windowId) answerRef.current(null);
         return;
       }
       setCountdown(Math.ceil(left / 1000));
