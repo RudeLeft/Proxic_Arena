@@ -15,7 +15,8 @@ capitalized; notes, statuses and messages only their first word.
   terms and game values: "Scry 2", "Main 1", "deals 3 damage", "20 life", "3/3". Kept as words:
   - "a" or "an" for one thing ("Draw a card?", "an extra land"), and "one" where an article can't stand ("One more
     land each turn"); the digit 1 is only the board's own figures, progress ("1 of 2") and what you count as you choose
-    ("Choose up to 1 more target", "1 target chosen", "Attack with 1", the owner's choice);
+    ("Choose up to 1 more target", "1 target chosen", "Attack with 1", the owner's choice), and a tally ("Votes so far: Grizzly
+    Bears, 1 (Bob).", "keeping 1 on top and putting 2 on the bottom");
   - "once" and "twice", then "3 times"; "both" for two;
   - "first" to "tenth" ("first to resolve"), then "11th"; standings are "1st", "2nd";
   - zero as "no": "no cards".

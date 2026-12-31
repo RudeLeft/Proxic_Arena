@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import forge.game.Game;
 import forge.game.card.Card;
 import forge.game.player.Player;
+import forge.game.spellability.OptionalCost;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.Zone;
 import forge.game.zone.ZoneType;
@@ -201,6 +202,12 @@ public final class PileUses {
         List<SpellAbility> abilities = new ArrayList<>();
         try {
             for (SpellAbility sa : card.getSpellAbilities()) {
+                // Retrace and jump-start: a cost added in the graveyard, where the zone check says no.
+                if (card.getOwner() == player && forge.game.GameActionUtil.getOptionalCostValues(sa).stream()
+                        .anyMatch(cost -> cost.getType() == OptionalCost.Retrace
+                                || cost.getType() == OptionalCost.Jumpstart)) {
+                    return "cast";
+                }
                 abilities.add(sa);
                 abilities.addAll(forge.game.GameActionUtil.getAlternativeCosts(sa, player, false));
             }

@@ -438,4 +438,16 @@ class CardStatesTest {
         String alices = CardFacts.describeShown(pile, alice.getView(), seats).getAsJsonArray("merged").toString();
         assertTrue(alices.contains("Serra Angel"), alices);
     }
+
+    @Test
+    void jumpStartAndRetraceCardsCanBeCastFromTheirOwnersGraveyard() {
+        newGame();
+        for (String name : List.of("Radical Idea", "Raven's Crime", "Think Twice", "Lightning Bolt")) {
+            Card played = onBattlefield(alice, name);
+            game.getAction().moveTo(alice.getZone(ZoneType.Graveyard), played, null, null);
+            Card card = game.findById(played.getId());
+            assertEquals("Lightning Bolt".equals(name) ? null : "cast", PileUses.how(card, alice), name);
+            assertNull(PileUses.how(card, bob), name);
+        }
+    }
 }

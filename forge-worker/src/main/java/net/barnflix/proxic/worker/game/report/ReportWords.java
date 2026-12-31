@@ -588,7 +588,7 @@ public final class ReportWords {
     /**
      * "putting an Island into
      * their graveyard and the other card into their hand", "putting Goblin
-     * Matron into their hand and the other three on the bottom", "exiling one
+     * Matron into their hand and the other three on the bottom", "exiling 1
      * face down and putting the other three cards on the bottom of their
      * library". [rest] the cards left on the bottom without a move of their own.
      */
@@ -607,7 +607,7 @@ public final class ReportWords {
         }
         List<String> doing = new ArrayList<>();
         if (faceDown > 0) {
-            doing.add("exiling " + PlainWords.number(faceDown) + " face down");
+            doing.add("exiling " + faceDown + " face down");
         }
         boolean other = faceDown > 0 || !by.isEmpty();
         List<String> put = new ArrayList<>();
@@ -656,7 +656,7 @@ public final class ReportWords {
 
     /**
      * "Bob scried 2 and kept both on top.",
-     * "Bob scried 3, keeping one on top and putting 2 on the bottom."
+     * "Bob scried 3, keeping 1 on top and putting 2 on the bottom."
      * ("Scry 2" keeps its digit: a printed game term.)
      */
     static String scryWords(String who, int count, int top, int bottom) {
@@ -666,8 +666,8 @@ public final class ReportWords {
         if (top == 0) {
             return who + " scried " + count + " and put " + allOf(count) + " on the bottom.";
         }
-        return who + " scried " + count + ", keeping " + PlainWords.number(top) + " on top and putting "
-                + PlainWords.number(bottom) + " on the bottom.";
+        return who + " scried " + count + ", keeping " + top + " on top and putting "
+                + bottom + " on the bottom.";
     }
 
     /**

@@ -209,7 +209,7 @@ public final class ToldValues {
                         voters.add(voter.trim());
                     }
                 }
-                tallies.add(PlainWords.tidy(each.group(1).trim()) + ", " + PlainWords.number(voters.size())
+                tallies.add(PlainWords.tidy(each.group(1).trim()) + ", " + voters.size()
                         + " (" + PlainWords.and(voters) + ")");
             }
             return name + " voted for " + choice + "."

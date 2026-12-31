@@ -405,8 +405,8 @@ public final class PlayLog {
     }
 
     /**
-     * " scried 3, keeping one on top and
-     * putting two on the bottom", " surveilled 2 and kept both on top" (the
+     * " scried 3, keeping 1 on top and
+     * putting 2 on the bottom", " surveilled 2 and kept both on top" (the
      * zero half never said). [away] the cards that went to [awayPlace].
      */
     static String lookedWords(String verb, int top, int away, String awayPlace) {
@@ -418,8 +418,8 @@ public final class PlayLog {
         if (top == 0) {
             return verb + total + " and put " + all + " " + awayPlace;
         }
-        return verb + total + ", keeping " + PlainWords.number(top) + " on top and putting "
-                + PlainWords.number(away) + " " + awayPlace;
+        return verb + total + ", keeping " + top + " on top and putting "
+                + away + " " + awayPlace;
     }
 
     /** The line starts with a capital, whatever its first words are. */

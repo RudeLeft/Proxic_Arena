@@ -64,7 +64,7 @@ class ReportWordsTest {
 
     @Test
     void w1_337_aFaceDownExile() {
-        assertEquals("Alice looked at the top 4 cards of their library, exiling one face down and putting the "
+        assertEquals("Alice looked at the top 4 cards of their library, exiling 1 face down and putting the "
                 + "other 3 cards on the bottom of their library.",
                 ReportWords.topWords("Alice", "looked at", "their", 4, ReportWords.putting(List.of(
                         new ReportWords.Went(null, "into exile", true),
@@ -83,7 +83,7 @@ class ReportWordsTest {
     @Test
     void w1_144_145_scry() {
         assertEquals("Bob scried 2 and kept both on top.", ReportWords.scryWords("Bob", 2, 2, 0));
-        assertEquals("Bob scried 3, keeping one on top and putting 2 on the bottom.",
+        assertEquals("Bob scried 3, keeping 1 on top and putting 2 on the bottom.",
                 ReportWords.scryWords("Bob", 3, 1, 2));
     }
 
@@ -267,7 +267,7 @@ class ReportWordsTest {
 
     @Test
     void w1_169_170_looked() {
-        assertEquals(" scried 3, keeping one on top and putting 2 on the bottom",
+        assertEquals(" scried 3, keeping 1 on top and putting 2 on the bottom",
                 PlayLog.lookedWords(" scried ", 1, 2, "on the bottom"));
         assertEquals(" surveilled 2 and kept both on top", PlayLog.lookedWords(" surveilled ", 2, 0,
                 "into their graveyard"));
