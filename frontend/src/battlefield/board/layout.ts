@@ -13,6 +13,7 @@
 // Nothing else positions a card.
 
 import { handCornerKeep, handKeep, handRightKeep, withCompanions } from "./companion";
+import { isWing, placeOf, WINGS } from "./around";
 import { LAYER } from "../look/layers";
 import {
   FIGHT_GAP,
@@ -24,6 +25,7 @@ import {
   SLIVER,
   tabRoom,
   TAPPED_TILT,
+  type Wing,
 } from "./sizes";
 import type {
   Box,
@@ -38,7 +40,7 @@ import type {
   Slot,
   Viewport,
 } from "./layoutTypes";
-import { geometry, handFan } from "./geometry";
+import { geometry, handFan, withAround } from "./geometry";
 import {
   faceBlockers,
   keepOrder,
@@ -50,9 +52,10 @@ import {
 } from "./membership";
 import { landRow, TAPPED_SLIVER } from "./landRow";
 import { KIND_ORDER, type LineKind, sizeSide } from "./sides";
+import { wingSlots } from "./wings";
 
 export function layout(input: LayoutInput, viewport: Viewport): Layout {
-  const g = withCompanions(geometry(viewport), input.companions);
+  const g = withCompanions(withAround(geometry(viewport), input.around), input.companions);
   if (input.sideboard) g.sideboard = true;
   const boxes = new Map<string, Box>();
   const rowOf = new Map<string, RowId>();
@@ -98,11 +101,17 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   // A blocker stands facing the attacker it blocks, in its own side's front
   // line -- never on it. (An attacker's twins blocked by twins stack.)
+  // (Only between you and the player across: at the sides every card keeps its place.)
+  const small = (card: LayoutCard): Wing | null => {
+    const place = placeOf(card.seat, input.viewerSeat, input.around);
+    return isWing(place) ? place : null;
+  };
   const ridersOf = new Map<string, LayoutCard[]>();
   for (const card of [...input.battlefield].sort(arrival)) {
     const host = card.blocks ? byId.get(card.blocks) : undefined;
     if (!card.blocking || !host || !host.attacking || isAttachment(card) || isAttachment(host))
       continue;
+    if (small(card) || small(host)) continue;
     const list = ridersOf.get(host.id) ?? [];
     list.push(card);
     ridersOf.set(host.id, list);
@@ -122,8 +131,15 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     viewer: [],
     opponent: [],
   };
+  /** The free-standing permanents of the players at the sides (wings.ts). */
+  const atSides: Record<Wing, LayoutCard[]> = { left: [], right: [] };
   for (const card of [...input.battlefield].sort(arrival)) {
     if (isAttachment(card)) continue;
+    const wing = small(card);
+    if (wing) {
+      atSides[wing].push(card);
+      continue;
+    }
     const side: Side = card.seat === input.viewerSeat ? "viewer" : "opponent";
     if (riding.has(card.id)) {
       // Facing its attacker: placed there, but its own place at home is kept.
@@ -385,6 +401,22 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   spreadFights(g, slots, boxes, rowOf, lines);
 
+  const wings: NonNullable<Layout["wings"]> = {};
+  for (const wing of WINGS) {
+    const seat = input.around?.[wing];
+    if (seat === undefined) continue;
+    const leads = Object.keys(input.leads ?? {}).filter((id) => input.leads![id] === seat);
+    const out = wingSlots(g, wing, atSides[wing], attachmentsOf, leads);
+    wings[wing] = out.laid;
+    for (const slot of out.slots) {
+      slots.push(slot);
+      for (const id of [...slot.ids, ...slot.attached]) {
+        boxes.set(id, slot.box);
+        rowOf.set(id, slot.row);
+      }
+    }
+  }
+
   // The viewer's hand: a shallow arc along the baseline, centred in the
   // play area, partly below the edge (from the canvas).
   const reach = input.keepRight?.viewer;
@@ -409,7 +441,13 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   // board's middle, fanning down from the top edge into the band above
   // the opponent's back row.
   const theirs = input.opponentHand ?? [];
-  const theirFan = handFan(theirs.length, g, handKeep(g, "opponent", input.keepRight?.opponent));
+  const theirFan = handFan(
+    theirs.length,
+    g,
+    handKeep(g, "opponent", input.keepRight?.opponent),
+    undefined,
+    g.halves.opponent,
+  );
   theirs.forEach((card, i) => {
     const off = i - theirFan.mid;
     boxes.set(card.id, {
@@ -437,6 +475,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     lands,
     overflow,
     order,
+    ...(input.around ? { wings } : {}),
   };
 }
 

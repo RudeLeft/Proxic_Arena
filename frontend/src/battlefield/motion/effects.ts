@@ -2,6 +2,7 @@
 // are drawn. The lines are arcs.ts; where the
 // stack's cards stand is stackPlaces.ts.
 
+import { placeOf, type Around } from "../board/around";
 import type { Geometry } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { T } from "../look/lookValues";
@@ -12,8 +13,13 @@ import { T } from "../look/lookValues";
 export const NUMBER_MS = T[1000]; // not paced: a wait
 
 /** Where a player's life total is, for lines and hits that point at them. */
-export function playerPoint(seat: number, viewerSeat: number, where: Record<string, Point>): Point {
-  return where[`${seat === viewerSeat ? "viewer" : "opponent"}:life`]!;
+export function playerPoint(
+  seat: number,
+  viewerSeat: number,
+  where: Record<string, Point>,
+  around: Around | undefined,
+): Point {
+  return where[`${placeOf(seat, viewerSeat, around)}:life`]!;
 }
 
 /** How big a damage number and a line are, from the card. */

@@ -117,6 +117,14 @@ export function playLandings(
     if (item.id.startsWith("held:")) continue;
     // The cast card is flying onto it: it appears where that lands.
     if (item.id === flyingOnto && item.ids.length === 1) continue;
+    // The table turned: the hand of whoever sits across now is simply there.
+    if (
+      before.across !== g.around?.across &&
+      !byId.has(item.id) &&
+      !arrivals?.has(item.id) &&
+      drawn.get(item.id)?.side === "opponent"
+    )
+      continue;
     const element = elements.current.get(item.id);
     if (!element || typeof element.animate !== "function") continue;
     // The other player's new card back, taking over a card going there.

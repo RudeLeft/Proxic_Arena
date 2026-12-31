@@ -19,6 +19,7 @@ import type { AnchorId } from "../motion/motion";
 import { stackWords } from "../windows/triggers";
 import { copyKey } from "./copies";
 import { fanCards, onTheirWay } from "./pileFan";
+import type { Place } from "./sizes";
 import { isBetweenGames, isRestart } from "../windows/restart";
 import type { BoardData, Moments, ShowFrom, Survive } from "./boardData";
 import {
@@ -30,6 +31,7 @@ import {
   toCommanderBox,
 } from "./gameMoments";
 import { sameRefs, tableCards, withPartners } from "./tableCards";
+import { placeOf } from "./around";
 import { keptHandCard, opponentHandOf } from "./handCards";
 import { stackGroups, withLeavers } from "./stackGroups";
 
@@ -45,7 +47,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       restart: restartOf(snapshot, previous),
     };
   const viewer = snapshot.seat;
-  const side = (seat: number) => (seat === viewer ? "viewer" : "opponent");
+  const side = (seat: number) => placeOf(seat, viewer, snapshot.around);
   const onBoard = new Set(snapshot.battlefield.map((c) => c.id));
 
   // A stack object's line starts at its source only when that source is
@@ -378,7 +380,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
   }
 
   // Flickers (one move, by way of an exile) and survivors.
-  const flickers = new Map<string, "viewer" | "opponent">();
+  const flickers = new Map<string, Place>();
   for (const move of snapshot.moves ?? [])
     if (move.card && move.why === "flickered" && onBoard.has(move.card))
       flickers.set(move.card, side(move.via?.seat ?? move.to.seat ?? viewer));

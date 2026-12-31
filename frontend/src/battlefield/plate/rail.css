@@ -889,3 +889,86 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-choosable {
   cursor: pointer;
 }
+/* In a game of 3 or 4 every other player's plate is small (plate.ts SMALL_H and the numbers
+   after it): the picture, the name and the life, then their counts in a row with their
+   marks at its end. A click on it turns the table to them. */
+.gs-seat-small {
+  height: 105px;
+  padding: var(--space-6) var(--space-8);
+  cursor: pointer;
+}
+.gs-seat-small:hover {
+  border-color: var(--c-hover);
+}
+.gs-seat-small .gs-seat-head {
+  height: 56px;
+}
+.gs-seat-small .gs-life {
+  width: 46px;
+  height: 54px;
+  font-size: var(--pa-size-xl);
+}
+.gs-seat-small .gs-zones {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin-top: var(--space-4);
+}
+.gs-seat-small .gs-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: none;
+}
+.gs-seat-small button.gs-zone:not(:disabled):hover {
+  background: var(--c-slate-18);
+}
+.gs-seat-small .gs-zone-art {
+  position: static;
+  width: 16px;
+  height: 20px;
+}
+.gs-seat-small .gs-zone-n {
+  position: static;
+  font-size: var(--pa-size-md);
+}
+.gs-seat-small .gs-zone-key {
+  display: none;
+}
+.gs-small-marks {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 40px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-slate-96);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  cursor: pointer;
+}
+.gs-small-marks:hover {
+  filter: brightness(1.25);
+}
+.gs-small-marks .gs-mark-tile {
+  width: 24px;
+  height: 24px;
+}
+/* Out of the game: their plate stays, dark, and turns the table no more. */
+.gs-seat-out {
+  filter: brightness(0.58) saturate(0.35);
+  cursor: default;
+}
+.gs-seat-out:hover {
+  border-color: var(--c-slate-23);
+}

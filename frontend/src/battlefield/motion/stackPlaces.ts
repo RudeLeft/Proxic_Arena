@@ -66,6 +66,12 @@ export const STACK_PEEK = 0.2;
 /** The least of it that may show when a tall stack has to tighten: the name bar. */
 export const STACK_PEEK_MIN = 0.12;
 
+/** The stack's right edge: the table's, or clear of whoever sits at the right (a game of 3 or 4). */
+export function stackRight(g: Geometry): number {
+  const { x, w } = g.wings?.right ? g.halves.opponent : g.play;
+  return x + w - g.edge;
+}
+
 /**
  * Where the stack's objects are drawn while they wait: a
  * cascade at the right edge of the play area. The object that resolves
@@ -92,7 +98,7 @@ export function stackSpotBoxes(
   }
   const w = g.cardW * scale;
   const h = g.cardH * scale;
-  const right = g.play.x + g.play.w - g.edge;
+  const right = stackRight(g);
   // Between the turn track (the top tenth) and the hand, and
   // between the two players' companions, when any waits.
   const lane = stackLane(g);

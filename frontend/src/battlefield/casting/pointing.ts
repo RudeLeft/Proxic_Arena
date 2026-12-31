@@ -22,7 +22,7 @@ import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { cornerButtons } from "../plate/cornerButtons";
-import { seenBox, stackBadgeRects } from "../motion/stackPlaces";
+import { seenBox, stackBadgeRects, stackRight } from "../motion/stackPlaces";
 import { handRestBox } from "../motion/motion";
 import type { Question } from "../board/interaction";
 import { TAPPED_ORIGIN } from "../board/sizes";
@@ -197,7 +197,8 @@ export function tableFor(geometry: Geometry): Table {
   const right = geometry.play.x + geometry.play.w - edge;
   const bottom = geometry.play.y + geometry.play.h - edge;
   // The stack's column: the far spot and the middle stay left of it.
-  const stackLeft = geometry.play.x + geometry.play.w - geometry.inset * 2 - geometry.cardW * 1.5;
+  const stackLeft =
+    stackRight(geometry) + geometry.edge - geometry.inset * 2 - geometry.cardW * 1.5;
   return {
     x,
     y,

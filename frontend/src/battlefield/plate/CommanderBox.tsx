@@ -18,7 +18,7 @@ const LETHAL = 21;
 /** From here one more hit may do it: the bar turns red. */
 const DANGER = 16;
 
-const AWAY: Record<Exclude<CommanderPlace, "command">, string> = {
+export const AWAY: Record<Exclude<CommanderPlace, "command">, string> = {
   stack: "On the stack",
   battlefield: "On the battlefield",
   graveyard: "In the graveyard",

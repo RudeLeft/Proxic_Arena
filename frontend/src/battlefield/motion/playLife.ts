@@ -64,7 +64,7 @@ export function playLife({
     return;
   const g = result.geometry;
   const where = anchors(g);
-  const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where);
+  const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where, g.around);
   // A stack object that resolved in this update and targeted a player: its
   // spark is travelling to that shield now.
   const stackNow = new Set((stack ?? []).map((s) => s.id));

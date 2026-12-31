@@ -12,7 +12,7 @@ import type { Item } from "../board/tableCard";
 import type { Drawn } from "./drawn";
 import type { Box } from "../board/layoutTypes";
 import { type AnchorId, boxAt, inCommandBox, type Point, TETHER_MS } from "./motion";
-import type { Side } from "../board/sizes";
+import type { Place, Side } from "../board/sizes";
 import { COUNTER_MS, counterFrames, type Pose, poseOf, type TileChange } from "./graves";
 import { LEVEL } from "../look/layers";
 import { stackBeam, studAtOf } from "../casting/stackBeam";
@@ -67,7 +67,7 @@ export function playResolved(
       delay: number,
       extra?: Partial<Ghost>,
     ) => Ghost;
-    tileAt: (side: Side, zone: string) => Pose;
+    tileAt: (side: Place, zone: string) => Pose;
     tick: (tile: string, at: number, by: number) => Map<string, TileChange[]>;
     fizzleWards: FightMark[];
     fizzles: Fizzle[];

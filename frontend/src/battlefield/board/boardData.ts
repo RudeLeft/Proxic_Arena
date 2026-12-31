@@ -15,6 +15,7 @@ import type {
 import type { AnchorId, Fate } from "../motion/motion";
 import type { CommandSpot } from "./companion";
 import type { FanCard } from "./pileFan";
+import type { Place } from "./sizes";
 
 export interface BoardData {
   battlefield: BoardCard[];
@@ -92,7 +93,7 @@ export interface RestartSweep {
  */
 export interface Opening {
   key: string;
-  sides: Map<"viewer" | "opponent", OpeningSide>;
+  sides: Map<Place, OpeningSide>;
 }
 
 export interface OpeningSide {
@@ -114,7 +115,7 @@ export interface OpeningSide {
 export interface Moments {
   key: string;
   spent: Set<string>;
-  shuffles: ("viewer" | "opponent")[];
+  shuffles: Place[];
   crewed: Map<string, string[]>;
   /**
    * The attackers whose lone block the game refused on
@@ -133,7 +134,7 @@ export interface Moments {
  */
 export interface Survive {
   key: string;
-  flickers: Map<string, "viewer" | "opponent">;
+  flickers: Map<string, Place>;
   survived: Map<string, SurviveHow>;
   /** Each Aura destroyed instead of its creature (umbra armor): Aura -> creature. */
   umbras?: Map<string, string>;
@@ -169,8 +170,8 @@ export interface TileFace {
  */
 export interface TileMove {
   card: string;
-  from: { zone: TileZone | "hand"; side: "viewer" | "opponent" };
-  to: { zone: TileZone | "hand" | "battlefield" | CommandSpot; side: "viewer" | "opponent" };
+  from: { zone: TileZone | "hand"; side: Place };
+  to: { zone: TileZone | "hand" | "battlefield" | CommandSpot; side: Place };
   face: TileFace;
   /** It went where this viewer cannot see it (a library, the other player's hidden hand). */
   hidden: boolean;
@@ -189,7 +190,7 @@ export interface ShowFrom {
   /** The card ("card:N"), where it lies. */
   card: string;
   face: TileFace;
-  side: "viewer" | "opponent";
+  side: Place;
   zone: "graveyard" | "exile";
   came: Fate | "hand" | null;
 }

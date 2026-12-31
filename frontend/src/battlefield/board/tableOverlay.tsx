@@ -2,6 +2,7 @@
 
 import type { TrayBeside } from "../windows/GameWindow";
 import { commandCardBox } from "./companion";
+import { isWing } from "./around";
 import { ManaBalls } from "../casting/manaBalls";
 import { TurnSweep } from "../motion/turnStart";
 import { PlayerFlights } from "../motion/flights";
@@ -68,7 +69,7 @@ function placeOf(
   // stood there, as one cast from the hand does.
   // One cast from the top of a library its viewer saw
   // on the tile (Future Sight's) rises from the small card there.
-  if (origin.zone === "library" && origin.faceUp)
+  if (origin.zone === "library" && origin.faceUp && !isWing(origin.side))
     return { box: libraryTopBox(g, origin.side), origin: { x: 0, y: 0 } };
   if ((origin.zone === "graveyard" || origin.zone === "exile") && card && at) {
     const stood = at(card);

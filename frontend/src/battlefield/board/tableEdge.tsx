@@ -18,7 +18,13 @@ export function handOpening(
   n: number,
   reach?: number,
 ): { from: number; to: number } {
-  const fan = handFan(Math.max(LEAST_HAND, n), g, handKeep(g, side, reach));
+  const fan = handFan(
+    Math.max(LEAST_HAND, n),
+    g,
+    handKeep(g, side, reach),
+    undefined,
+    g.halves[side],
+  );
   // Its end cards lean out about a point under them; then the edge's carved end, and some air.
   const lean = Math.sin((fan.mid * HAND_TILT * Math.PI) / 180) * HAND_ORIGIN.y * g.cardH;
   const half = fan.mid * fan.pitch + g.cardW / 2 + lean + 2.5 * EDGE_W * g.height;

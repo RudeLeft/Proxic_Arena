@@ -117,7 +117,7 @@ export function playDamage({
     if (!box || !item || !card) return null;
     return { box, item };
   };
-  const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where);
+  const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where, g.around);
   const plan =
     still || !(damage.combat || damage.fight)
       ? null

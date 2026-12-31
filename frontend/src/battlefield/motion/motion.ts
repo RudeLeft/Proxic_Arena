@@ -9,7 +9,8 @@
 import { commandCardBox, type CommandSpot } from "../board/companion";
 import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Box, Geometry } from "../board/layoutTypes";
-import type { Side } from "../board/sizes";
+import { CARD_ASPECT, type Place, type Side, type Wing } from "../board/sizes";
+import { WING } from "../board/wings";
 import { HAND_READ_LIFT, HAND_RISE_LIFT, LAYER } from "../look/layers";
 import { COLOUR, rgbOf, tint } from "../look/colours";
 import { DROP, EASE, T } from "../look/lookValues";
@@ -23,6 +24,11 @@ import {
   PLATE_LEFT,
   PLATE_W,
   pileX,
+  SMALL_COUNTS,
+  SMALL_H,
+  smallCount,
+  smallLife,
+  smallTop,
 } from "../plate/plate";
 
 /**
@@ -829,7 +835,7 @@ export function hurry(root: Element) {
 // --- the rail's zones (from the canvas) --------------------------
 
 export type ZoneName = "library" | "graveyard" | "exile" | "hand" | "life" | CommandSpot;
-export type AnchorId = `${Side}:${ZoneName}` | "stack";
+export type AnchorId = `${Place}:${ZoneName}` | "stack";
 
 const PILE_ORDER = ["library", "graveyard", "exile"] as const;
 const STACK_Y = 424;
@@ -844,7 +850,27 @@ export const LIFE_R = 34 / 900;
 export function plateRects(g: Geometry): { x0: number; y0: number; x1: number; y1: number }[] {
   const at = (v: number) => (v / 900) * g.height;
   const x0 = g.rail.x + at(INNER_LEFT);
-  return (["viewer", "opponent"] as const).flatMap((side) => [
+  const right = g.rail.x + at(INNER_LEFT + INNER_W);
+  if (g.around)
+    return [
+      ...g.around.plates.map((_, nth) => ({
+        x0,
+        y0: at(smallTop(nth)),
+        x1: right,
+        y1: at(smallTop(nth) + SMALL_H),
+      })),
+      ...platePieces(g, "viewer"),
+    ];
+  return [...platePieces(g, "viewer"), ...platePieces(g, "opponent")];
+}
+
+function platePieces(
+  g: Geometry,
+  side: Side,
+): { x0: number; y0: number; x1: number; y1: number }[] {
+  const at = (v: number) => (v / 900) * g.height;
+  const x0 = g.rail.x + at(INNER_LEFT);
+  return [
     { x0, y0: at(HEAD[side].top), x1: g.rail.x + at(LIFE_X - 27), y1: at(HEAD[side].bottom) },
     {
       x0,
@@ -852,7 +878,7 @@ export function plateRects(g: Geometry): { x0: number; y0: number; x1: number; y
       x1: g.rail.x + at(INNER_LEFT + INNER_W),
       y1: at(PILES[side].bottom),
     },
-  ]);
+  ];
 }
 
 /** Where each zone is on the board: a card travels to or from here. */
@@ -879,11 +905,37 @@ export function anchors(g: Geometry): Record<AnchorId, Point> {
       };
     });
   }
-  // Hands: the viewer's fans along the bottom; the opponent's down from
+  // A game of 3 or 4: every other player's life and piles are on their small plate; a hand at
+  // the sides is only its count there.
+  if (g.around) {
+    const { around } = g;
+    const seated: [Place, number | undefined][] = [
+      ["opponent", around.across],
+      ["left", around.left],
+      ["right", around.right],
+    ];
+    for (const [place, seat] of seated) {
+      const nth = seat === undefined ? -1 : around.plates.indexOf(seat);
+      if (nth < 0) continue;
+      const on = (p: Point): Point => ({ x: g.rail.x + at(p.x), y: at(p.y) });
+      out[`${place}:life`] = on(smallLife(nth));
+      SMALL_COUNTS.forEach((zone, i) => (out[`${place}:${zone}`] = on(smallCount(nth, i))));
+      const wing = place === "opponent" ? undefined : g.wings?.[place as Wing];
+      if (!wing) continue;
+      const lead = {
+        x: wing.x + wing.w * 0.2,
+        y: ((WING.leadTop + WING.leadW / CARD_ASPECT / 2) / UI_BASE_HEIGHT) * g.height,
+      };
+      out[`${place}:command`] = lead;
+      out[`${place}:partner`] = lead;
+    }
+  }
+  // Hands: the viewer's fans along the bottom; the player across has theirs down from
   // the top edge, its mirror.
   const mid = g.play.x + g.play.w / 2;
   out["viewer:hand"] = { x: mid, y: g.handTop + g.cardH / 2 };
-  out["opponent:hand"] = { x: mid, y: g.height - g.handTop - g.cardH / 2 };
+  const across = g.halves.opponent;
+  out["opponent:hand"] = { x: across.x + across.w / 2, y: g.height - g.handTop - g.cardH / 2 };
   return out;
 }
 

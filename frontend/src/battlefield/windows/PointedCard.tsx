@@ -107,7 +107,15 @@ export function PointedCard({
     const avoid = [
       ...(layerEl.parentElement?.querySelectorAll(".gs-cast, .bf-stack-slot, .gs-win") ?? []),
     ].map(local);
-    const next = pointedPlace(local(el), { w: layer.width, h: layer.height }, avoid);
+    // A small card at the side of the table: beside its strip, over none of its neighbours.
+    const wing = el.dataset["zone"]?.split(":")[0];
+    const strip = layerEl.parentElement?.querySelector(`.bf-wing-${wing} .bf-wing-pane`);
+    const pointed = local(el);
+    if (strip) {
+      const { x, w } = local(strip);
+      Object.assign(pointed, { x, w });
+    }
+    const next = pointedPlace(pointed, { w: layer.width, h: layer.height }, avoid);
     setBox((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [el, board]);
   return (

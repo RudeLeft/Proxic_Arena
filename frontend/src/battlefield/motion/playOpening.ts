@@ -3,7 +3,7 @@
 import type { TileChange } from "./graves";
 import type { FightMark, Ghost } from "./ghosts";
 import { type Drawn, glide } from "./drawn";
-import type { Side } from "../board/sizes";
+import type { Place } from "../board/sizes";
 import { UI_BASE_HEIGHT } from "../board/uiScale";
 import { INSIDE } from "../look/layers";
 import { T } from "../look/lookValues";
@@ -45,7 +45,7 @@ export function playOpening(
   if (opening && opening.key !== playedOpening.current) {
     playedOpening.current = opening.key;
     const numbers: FightMark[] = [];
-    const say = (side: Side, n: number, at: number) => {
+    const say = (side: Place, n: number, at: number) => {
       const pile = where[`${side}:library`];
       const k = g.height / UI_BASE_HEIGHT;
       numbers.push({

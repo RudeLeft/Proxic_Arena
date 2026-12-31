@@ -44,6 +44,8 @@ interface LadderBoard {
   spectator: boolean;
   /** A spectator's names whose turn it is. */
   activeName: string | null;
+  /** More than 2 play: "the opponent" would not say who. */
+  many?: boolean;
   dayTime: Snapshot["dayTime"];
   /** The steps skipped this turn, by their label, with what the note shows. */
   skipped: readonly SkippedRow[];
@@ -84,6 +86,7 @@ export function ladderOf(board: Snapshot): LadderBoard {
     activeSeat: board.activeSeat,
     spectator: board.spectator === true,
     activeName: board.players.find((p) => p.seat === board.activeSeat)?.name ?? null,
+    many: board.players.length > 2,
     dayTime: board.dayTime,
     skipped: skippedRows(board),
     extraCombats: board.extraCombats ?? 0,
@@ -172,17 +175,18 @@ function TurnBarView({
   const now = board.turn === 0 ? -1 : shown.index;
   const mine = board.activeSeat === mySeat;
   // "Your turn" and "Opponent's turn", not a name --
-  // except to a spectator, whose turn it is nobody's.
+  // except to a spectator, whose turn it is nobody's, and in a game of 3 or 4.
   // "Your opponent's turn" did not fit
   // the head's line at 1920x1080 and was cut to "YOUR OPPONENT'S T" with no
   // sign; the approved words are back (the owner's choice).
-  const whose = board.spectator
-    ? board.activeName
-      ? `${board.activeName}'s turn`
-      : "Their turn"
-    : mine
-      ? "Your turn"
-      : "Opponent's turn";
+  const whose =
+    board.spectator || (!mine && board.many)
+      ? board.activeName
+        ? `${board.activeName}'s turn`
+        : "Their turn"
+      : mine
+        ? "Your turn"
+        : "Opponent's turn";
   const whoseRef = useRef<HTMLSpanElement>(null);
   // A spectator's "Longest Name's turn" is read whole beside the medal and the number.
   useFit(whoseRef, whose);

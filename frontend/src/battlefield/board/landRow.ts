@@ -1,7 +1,7 @@
 // The land row: untapped lands left, tapped ones right, one line or two.
 
 import { SHOW_MIN, SLIVER } from "./sizes";
-import type { Geometry, LandRow, LayoutCard } from "./layoutTypes";
+import type { Geometry, LandRow, LayoutCard, Rect } from "./layoutTypes";
 import { handFan } from "./geometry";
 import { type LinePlan, tiltOverhang } from "./lines";
 
@@ -88,12 +88,15 @@ function closeUp(
 }
 
 /** Where the land rows grow from (x, px): the left edge of a 7-card hand. */
-export function landAnchor(g: Geometry, size = 1): number {
-  const least = g.play.x + g.edge + g.cardW * 1.2;
+export function landAnchor(g: Geometry, size = 1, half: Pick<Rect, "x" | "w"> = g.play): number {
+  const least = half.x + g.edge + g.cardW * 1.2;
   // As far right as the gold edge takes on the left, so the row holds as many piles as without it.
-  const spot = Math.max(least, handFan(LAND_ANCHOR_HAND, g).left + g.edge - g.inset);
+  const spot = Math.max(
+    least,
+    handFan(LAND_ANCHOR_HAND, g, 0, undefined, half).left + g.edge - g.inset,
+  );
   // Bigger cards: the spot is further right, so the row holds as many piles as at Normal.
-  return g.play.x + (spot - g.play.x) * Math.max(1, size);
+  return half.x + (spot - half.x) * Math.max(1, size);
 }
 
 /** One place in a land row: a slot (by index), or a held place (null). */

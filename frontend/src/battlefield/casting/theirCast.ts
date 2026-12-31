@@ -11,14 +11,15 @@
 
 import type { Snapshot, SnapshotCard, StackEntry } from "../../match/board";
 import { commandSpot, type CommandSpot } from "../board/companion";
-import type { Side } from "../board/sizes";
+import { placeOf } from "../board/around";
+import type { Place } from "../board/sizes";
 
 type CastZone = "hand" | "graveyard" | "exile" | "library" | CommandSpot | "prepared";
 
 export interface CastOrigin {
   zone: CastZone;
   /** Whose side of the table the place is on, as this viewer sees it. */
-  side: Side;
+  side: Place;
   /** Shown the whole way (a card this viewer already saw face up there). */
   faceUp: boolean;
   /** A card in their hand this viewer was shown: that card, not a back. */
@@ -56,7 +57,7 @@ export function castOrigin(
   now: Snapshot,
   previous: Snapshot | null,
 ): CastOrigin {
-  const side: Side = card.seat === now.seat ? "viewer" : "opponent";
+  const side = placeOf(card.seat, now.seat, now.around);
   // A prepared spell rises out of the gold square on its creature.
   const on = preparedOn(card, previous ?? now);
   if (on) return { zone: "prepared", side, faceUp: true, shown: null, back: null, on };

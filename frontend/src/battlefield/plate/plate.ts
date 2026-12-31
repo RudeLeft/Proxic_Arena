@@ -46,6 +46,30 @@ export const LIFE_Y: Record<Side, number> = {
   viewer: (HEAD.viewer.top + HEAD.viewer.bottom) / 2,
 };
 
+/**
+ * In a game of 3 or 4 every other player has a small plate, in turn order from the top
+ * (rail.css `.gs-seat-small`): the picture, the name and the life, and under them a row of
+ * counts (hand, library, graveyard, exile) with their marks at its end. Three of them end
+ * above the turn.
+ */
+export const SMALL_H = 105;
+const SMALL_STEP = 112;
+const SMALL_PAD = 6;
+const SMALL_HEAD_H = 56;
+const SMALL_ROW_H = 30;
+export const SMALL_LIFE_W = 46;
+export const smallTop = (nth: number): number => PLATE_TOP + nth * SMALL_STEP;
+/** The middle of its life shield, and of a count in its row. */
+export const smallLife = (nth: number): { x: number; y: number } => ({
+  x: PLATE_LEFT + PLATE_W - SIDE - PAD - SMALL_LIFE_W / 2,
+  y: smallTop(nth) + EDGE + SMALL_PAD + SMALL_HEAD_H / 2,
+});
+export const SMALL_COUNTS = ["hand", "library", "graveyard", "exile"] as const;
+export const smallCount = (nth: number, i: number): { x: number; y: number } => ({
+  x: INNER_LEFT + (INNER_W * (i + 0.5)) / (SMALL_COUNTS.length + 1),
+  y: smallTop(nth) + SMALL_H - SIDE - SMALL_PAD - SMALL_ROW_H / 2,
+});
+
 /** Four piles across: each as wide as its name asks (game.css `.gs-zones` with your Sideboard). */
 export const FOUR_PILES = [44, 54, 35, 53] as const;
 

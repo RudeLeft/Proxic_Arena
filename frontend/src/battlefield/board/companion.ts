@@ -20,7 +20,8 @@
 import type { Snapshot } from "../../match/board";
 import { cornerButtons } from "../plate/cornerButtons";
 import type { Box, Geometry, Rect } from "./layoutTypes";
-import type { Side } from "./sizes";
+import { isWing } from "./around";
+import type { Place, Side } from "./sizes";
 import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "../plate/plate";
 
 export const COMPANION_W = 72;
@@ -78,7 +79,8 @@ export function companionRect(g: Geometry, side: Side, what: Beside = "companion
   const at = (v: number) => (v / 900) * g.height;
   const { w, h, gap, end } = BESIDE[what];
   return {
-    x: g.rail.x + at(PLATE_LEFT + 1 - gap - w),
+    // Beside the plate, or left of the player who sits at that side.
+    x: g.halves[side].x + g.halves[side].w + at(PLATE_LEFT + 1 - gap - w),
     y: at(side === "opponent" ? PLATE_TOP + 2 + end : PLATE_BOTTOM - 1 - end - h),
     w: at(w),
     h: at(h),
@@ -117,8 +119,9 @@ export function commandSpot(
 }
 
 /** A commander's picture in the box, where a cast rises from and a commander goes back to. */
-export function commandCardBox(g: Geometry, side: Side, spot: CommandSpot): Box | null {
-  const c = g.commandBoxes?.[side];
+export function commandCardBox(g: Geometry, side: Place, spot: CommandSpot): Box | null {
+  // At the sides of the table there is no box: the card stands small in its strip.
+  const c = isWing(side) ? undefined : g.commandBoxes?.[side];
   if (!c) return null;
   const k = g.height / 900;
   const w = COMMAND_CARD_W * k;
@@ -140,7 +143,7 @@ export function commandCardBox(g: Geometry, side: Side, spot: CommandSpot): Box 
  * (the table's inset) left of that side's companion.
  */
 export function rightEdge(g: Geometry, side: Side): number {
-  const edge = g.play.x + g.play.w - g.edge;
+  const edge = g.halves[side].x + g.halves[side].w - g.edge;
   const c = g.companions?.[side];
   return c ? Math.min(edge, c.x - g.inset) : edge;
 }
@@ -160,7 +163,10 @@ const HAND_LEAN = 0.4;
 /** handKeep's right side alone: the pile fan's reach and the companion. */
 export function handRightKeep(g: Geometry, side: Side, fanReach = 0): number {
   const c = g.companions?.[side];
-  return Math.max(fanReach, c ? g.play.x + g.play.w - c.x + HAND_LEAN * g.cardW : 0);
+  return Math.max(
+    fanReach,
+    c ? g.halves[side].x + g.halves[side].w - c.x + HAND_LEAN * g.cardW : 0,
+  );
 }
 
 /** handKeep's left side alone: your corner buttons. */

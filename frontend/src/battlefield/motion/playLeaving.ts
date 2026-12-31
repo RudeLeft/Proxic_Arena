@@ -16,7 +16,7 @@ import {
   TETHER_MS,
   inCommandBox,
 } from "./motion";
-import type { Side } from "../board/sizes";
+import type { Place } from "../board/sizes";
 import {
   DISCARD_BEAT_MS,
   DISCARD_MS,
@@ -75,7 +75,7 @@ export function playLeaving(
       delay: number,
       extra?: Partial<Ghost>,
     ) => Ghost;
-    tileAt: (side: Side, zone: string) => Pose;
+    tileAt: (side: Place, zone: string) => Pose;
     tick: (tile: string, at: number, by: number) => Map<string, TileChange[]>;
     landAt: Map<string, number>;
   },
@@ -278,6 +278,8 @@ export function playLeaving(
     // The back that rose to the middle is the casting card now
     // (the fan closed on it, above): no ghost of it leaves for a pile.
     if (gap !== null && isBack(id)) continue;
+    // The table turned: the hand of whoever sat across is off it, and went nowhere.
+    if (before.across !== g.around?.across && !d.table && d.side === "opponent") continue;
     // Nor do the backs their discards left (the fan closed on them).
     if (discardGap !== null && isBack(id)) continue;
     // A hand card being cast, or on the stack already (a free
@@ -292,7 +294,7 @@ export function playLeaving(
     if (nth !== undefined && !now.has(id)) {
       const m = discards[nth]!;
       const delay = closeTime + nth * DISCARD_BEAT_MS;
-      const theirs = d.side === "opponent";
+      const theirs = d.side !== "viewer";
       const from = poseOf(at.box, at.origin);
       graveGhosts.push(
         ghostAt(

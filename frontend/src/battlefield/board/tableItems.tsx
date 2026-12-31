@@ -1,5 +1,6 @@
 // Every card on the table and in the hands, where it sits and as it is drawn.
 
+import { placeOf } from "./around";
 import type { Box, Layout } from "./layoutTypes";
 import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
 import {
@@ -115,7 +116,7 @@ export function tableItems({
 }) {
   if (!result) return [];
   const g = result.geometry;
-  const sideOf = (seat: number) => (seat === viewerSeat ? "viewer" : "opponent");
+  const sideOf = (seat: number) => placeOf(seat, viewerSeat, g.around);
   const out: Item[] = [];
   const was = drawings.current;
   const now = new Map<string, Drawing>();

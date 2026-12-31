@@ -2,13 +2,15 @@
 
 import type { LifeChanges, Snapshot, SnapshotCard } from "../../match/board";
 import { isBetweenGames } from "../windows/restart";
+import { isWing, placeOf } from "./around";
 import { commandSpot, type CommandSpot } from "./companion";
 import type { Opening, OpeningSide, RestartSweep, TileFace, TileMove, TileZone } from "./boardData";
+import type { Place, Side } from "./sizes";
 
 /** The restart's sweep, from [previous] (game 1's last board) to [snapshot] (the empty table). */
 export function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep {
   const viewer = snapshot.seat;
-  const side = (seat: number): "viewer" | "opponent" => (seat === viewer ? "viewer" : "opponent");
+  const side = (seat: number): Side => (seat === viewer ? "viewer" : "opponent");
   const owners = new Map<string, "viewer" | "opponent">();
   const tokens = new Set<string>();
   for (const card of previous.battlefield) {
@@ -77,7 +79,7 @@ export function openingOf(snapshot: Snapshot, previous: Snapshot | null): Openin
     snapshot.gameEpoch === previous.gameEpoch + 1 && isBetweenGames(previous);
   if (previous.gameEpoch !== snapshot.gameEpoch && !dealtAfterRestart) return null;
   const viewer = snapshot.seat;
-  const sides = new Map<"viewer" | "opponent", OpeningSide>();
+  const sides = new Map<Place, OpeningSide>();
   const of = (seat: number) => {
     const key = seat === viewer ? "viewer" : "opponent";
     const now = sides.get(key) ?? { out: 0, where: null, dealt: 0, ids: [] };
@@ -87,6 +89,8 @@ export function openingOf(snapshot: Snapshot, previous: Snapshot | null): Openin
   for (const move of snapshot.moves ?? []) {
     const { from, to } = move;
     if (from.seat === null || to.seat === null || from.seat !== to.seat) continue;
+    // A hand at the side of the table is only its count: nothing is dealt there.
+    if (isWing(placeOf(from.seat, viewer, snapshot.around))) continue;
     if (from.zone === "hand" && to.zone === "library") {
       const side = of(from.seat);
       side.out += 1;
@@ -138,7 +142,7 @@ export function tileMovesOf(
   // No moves, nothing to pair: the table is not read.
   if (!previous || previous.gameEpoch !== snapshot.gameEpoch || moves.length === 0) return [];
   const viewer = snapshot.seat;
-  const side = (seat: number) => (seat === viewer ? "viewer" : "opponent");
+  const side = (seat: number) => placeOf(seat, viewer, snapshot.around);
   const seenNow = new Set(
     [
       ...snapshot.battlefield,

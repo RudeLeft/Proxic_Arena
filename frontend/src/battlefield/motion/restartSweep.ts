@@ -1,6 +1,6 @@
 // A restarted game sweeps the table clean.
 
-import type { Side } from "../board/sizes";
+import type { Place } from "../board/sizes";
 import type { Box, Geometry } from "../board/layoutTypes";
 import {
   type AnchorId,
@@ -62,7 +62,7 @@ export function restartSweep({
     id: string;
     look: Drawn;
     from: { box: Box; origin: { x: number; y: number } };
-    side: Side;
+    side: Place;
     n: number;
     token: boolean;
     hidden: boolean;
@@ -137,7 +137,7 @@ export function restartSweep({
   const ticks = new Map<string, TileChange[]>();
   const tick = (tile: string, at: number, by: number) =>
     ticks.set(tile, [...(ticks.get(tile) ?? []), { at, by }]);
-  const landed = new Map<Side, number>();
+  const landed = new Map<Place, number>();
   legs.forEach((leg, i) => {
     const delay = i * beat;
     if (leg.token) {

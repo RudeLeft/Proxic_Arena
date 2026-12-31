@@ -42,7 +42,10 @@ import { cancelWords } from "../match/cancelWords";
 import { targetTitle } from "../match/targetWords";
 import { Board } from "./board/Board";
 import { type PiledCard } from "./board/boardTypes";
+import { acrossPlayer, aroundOf } from "./board/around";
 import { boardFromSnapshot, keepCards } from "./board/fromSnapshot";
+import { useAcross } from "./board/useAcross";
+import { WingViews } from "./board/WingViews";
 import { exilePile } from "./board/handCards";
 import type { BoardData } from "./board/boardData";
 import { fanCards } from "./board/pileFan";
@@ -549,14 +552,28 @@ export function GameScreen({
   // The owner's choice: a picture that would not load is
   // taken off every card wearing it, so each draws its words instead.
   const pictureFailures = usePictureFailures();
+  // In a game of 3 or 4: who sits across, and who at the sides.
+  const { across, turnTo } = useAcross(
+    shownBoard,
+    askedNow && game.decision?.kind !== PRIORITY_KIND,
+  );
   const board = useMemo(() => {
     const round = turnedRound(shownBoard, watching && flipped);
-    return pictureFailures > 0 ? withoutFailed(round) : round;
-  }, [shownBoard, watching, flipped, pictureFailures]);
+    const whole = pictureFailures > 0 ? withoutFailed(round) : round;
+    const around = whole ? aroundOf(whole, across) : undefined;
+    return whole && around ? { ...whole, around } : whole;
+  }, [shownBoard, watching, flipped, pictureFailures, across]);
+  const leads = useMemo(
+    () =>
+      board?.around
+        ? Object.fromEntries((board.commanders ?? []).map((c) => [c.card.id, c.seat]))
+        : undefined,
+    [board],
+  );
   // What a report sent from here knows about this moment.
   const reportGame = useMemo<ReportGame | undefined>(() => {
     if (!board) return undefined;
-    const them = board.players.find((p) => p.seat !== board.seat);
+    const them = acrossPlayer(board);
     const names = [...board.battlefield, ...board.hand, ...board.stack]
       .map((card) => card.name)
       .filter((name) => name && name !== "Face-down");
@@ -2814,7 +2831,26 @@ export function GameScreen({
                 battlefield={data.battlefield}
                 hand={data.hand}
                 opponentHand={data.opponentHand}
-                opponentName={board.players.find((p) => p.seat !== board.seat)?.name}
+                opponentName={acrossPlayer(board)?.name}
+                names={
+                  board.around && Object.fromEntries(board.players.map((p) => [p.seat, p.name]))
+                }
+                around={board.around}
+                leads={leads}
+                seats={
+                  board.around &&
+                  ((result) => (
+                    <WingViews
+                      result={result}
+                      players={board.players}
+                      activeSeat={board.activeSeat}
+                      viewer={board.spectator ? null : board.seat}
+                      commanders={board.commanders ?? []}
+                      onTurn={turnTo}
+                      onInspect={setInspecting}
+                    />
+                  ))
+                }
                 viewerName={
                   board.spectator
                     ? (board.players.find((p) => p.seat === board.seat)?.name ?? null)
@@ -2825,17 +2861,14 @@ export function GameScreen({
                   // Or it was seen earlier: the list as it was then.
                   (board.seenHands ?? []).length > 0
                     ? () => {
-                        const them = board.players.find((p) => p.seat !== board.seat);
+                        const them = acrossPlayer(board);
                         if (them) setViewer({ seat: them.seat, zone: "hand" });
                       }
                     : undefined
                 }
                 onFanMore={(side, zone) => {
                   // A fan's "+N" opens that side's pile in the viewer.
-                  const seat =
-                    side === "viewer"
-                      ? board.seat
-                      : board.players.find((p) => p.seat !== board.seat)?.seat;
+                  const seat = side === "viewer" ? board.seat : acrossPlayer(board)?.seat;
                   if (seat !== undefined) setViewer({ seat, zone });
                 }}
                 viewerSeat={board.seat}
@@ -3019,6 +3052,7 @@ export function GameScreen({
                       }
                       actingSeat={actingSeat}
                       mySeat={board.seat}
+                      onTurnTo={turnTo}
                       sideboardPile={sideboardPile}
                       asking={
                         // Their spell still shown as its back (cast from

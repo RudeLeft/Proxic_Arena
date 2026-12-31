@@ -1,9 +1,10 @@
 // What the layout is given and what it answers.
 
+import type { Around } from "./around";
 import type { CompanionSides } from "./companion";
 import type { GivenBy } from "../../match/board";
 import type { CardStates, StatePeople } from "../../cards/cardStates";
-import type { Kind, RowId, Side } from "./sizes";
+import type { Kind, RowId, Side, Wing } from "./sizes";
 
 // --- inputs and outputs ---------------------------------------------------
 
@@ -109,6 +110,10 @@ export interface LayoutInput {
   opponentHand?: readonly { id: string }[];
   /** Whose view this is (the layout is per viewer). */
   viewerSeat: number;
+  /** Who sits where, in a game of 3 or 4; absent, everyone but the viewer is across. */
+  around?: Around | undefined;
+  /** Each commander's card and whose it is: at the sides it stands first, bigger than the rest. */
+  leads?: Readonly<Record<string, number>> | undefined;
   /**
    * Each side's card size in the layout before this one. A side
    * grows back only with room to spare (GROW_SHOW), so one card coming and
@@ -242,6 +247,9 @@ export interface Geometry {
   rail: Rect;
   /** Each side's band of lines. */
   halves: Record<Side, Rect>;
+  /** A game of 3 or 4: who sits where, and the strips of the players at the sides. */
+  around?: Around;
+  wings?: Partial<Record<Wing, Rect>>;
   /** A full-size line's height, and the step between line tops. */
   lineH: number;
   /** How far in from the table's sides everything keeps, clear of its gold edge (EDGE_ROOM). */
@@ -299,6 +307,8 @@ export interface Layout {
   overflow: Record<Side, string[]>;
   /** Each side's piles in order, for the next layout's previousOrder. */
   order: Record<Side, PilePlace[]>;
+  /** What stands in each strip at the sides, for the words beside it (Wing.tsx). */
+  wings?: Partial<Record<Wing, WingLaid>>;
 }
 
 /**
@@ -307,3 +317,10 @@ export interface Layout {
  * else "creature" when they share the creatures' last row.
  */
 export type Sharing = "land" | "creature";
+
+/** A player at the side of the table, as laid out: where their lands' pile is, and its count. */
+export interface WingLaid {
+  /** Where a commander stands that is not on the battlefield, or stood there: first, then its partner. */
+  leads: Rect[];
+  lands: { at: Rect; count: number; ready: number } | null;
+}

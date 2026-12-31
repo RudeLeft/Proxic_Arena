@@ -110,11 +110,11 @@ function planSide(
   const lineH = g.lineH * s;
   const pitch = g.linePitch * s;
   const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
-  const x0 = g.play.x + g.edge;
+  const x0 = half.x + g.edge;
   // Left of this side's companion, if one waits.
   const x1 = rightEdge(g, side);
   // The land rows grow left from here.
-  const anchor = landAnchor(g, s);
+  const anchor = landAnchor(g, s, half);
   const landPlaces =
     lands ?? (kinds.get("land") ?? []).map((_, i) => ({ slot: i, end: false, extra: 0 }));
   const own = KIND_ORDER.filter((k) => (kinds.get(k)?.length ?? 0) > 0);
@@ -306,10 +306,10 @@ function planRegionSide(
   const lineH = g.lineH * s;
   const pitch = g.linePitch * s;
   const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
-  const x0 = g.play.x + g.edge;
+  const x0 = half.x + g.edge;
   // Left of this side's companion, if one waits.
   const x1 = rightEdge(g, side);
-  const anchor = landAnchor(g, s);
+  const anchor = landAnchor(g, s, half);
   const w = g.cardW * s;
   const tilt = tiltOverhang(w, g.cardH * s);
   const gap = SHARE_GAP * g.referencePitch * s;

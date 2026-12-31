@@ -40,6 +40,8 @@ Out (and why): Two-Headed Giant, more than 4 players, and Open Format for more t
 | 6 | The Hall, the rating and the Belt | Games for 2 count exactly as before |
 | 7 | Play-through and long runs with 4 computers | The acceptance tests hold |
 
+Tasks 1, 2 and 3 are built. Task 3 waits for the owner's look; `match-commander-four` plays its turning on the real screen.
+
 ## Acceptance tests
 | ID | Test | Evidence it needs |
 |---|---|---|

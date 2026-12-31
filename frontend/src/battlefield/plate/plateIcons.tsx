@@ -1,8 +1,10 @@
 // The plate's own pictures: the companion, the pile icons and the coin.
 
 import { createContext, memo, useContext } from "react";
+import { isWing, placeOf } from "../board/around";
 import libraryArt from "../../assets/zones/library.webp";
 import graveyardArt from "../../assets/zones/graveyard.webp";
+import cardBack from "../../assets/card-back.webp";
 import exileArt from "../../assets/zones/exile.webp";
 import { noteAttrs } from "../sigils/ControlNote";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -78,13 +80,17 @@ export function CompanionCard({
  * the board keeps that side's column clear (companion.ts).
  */
 export function companionSides(
-  board: Pick<Snapshot, "seat" | "companions" | "commanders">,
+  board: Pick<Snapshot, "seat" | "companions" | "commanders" | "around">,
 ): CompanionSides {
   const out: CompanionSides = {};
-  for (const card of board.companions ?? [])
-    out[(card.owner ?? card.seat) === board.seat ? "viewer" : "opponent"] = "companion";
+  const placeAt = (seat: number) => placeOf(seat, board.seat, board.around);
+  for (const card of board.companions ?? []) {
+    const side = placeAt(card.owner ?? card.seat);
+    if (!isWing(side)) out[side] = "companion";
+  }
   for (const { seat } of board.commanders ?? []) {
-    const side = seat === board.seat ? "viewer" : "opponent";
+    const side = placeAt(seat);
+    if (isWing(side)) continue;
     const waits = out[side]?.endsWith("companion") ? " companion" : "";
     const box = out[side]?.startsWith("commander") ? "partners" : "commander";
     out[side] = `${box}${waits}` as Beside;
@@ -107,6 +113,11 @@ function ZoneIconView({ zone }: { zone: keyof typeof ZONE_ART }) {
 }
 
 export const ZoneIcon = memo(ZoneIconView);
+
+/** A hand, by its cards' backs: a player's small plate counts it (a game of 3 or 4). */
+export const HandIcon = () => (
+  <img className="gs-zone-art" src={cardBack} alt="" draggable={false} />
+);
 
 // (B2, Seal) the act button's coin: what pressing it does, as a
 // picture. The owner's choice: the owner's pictures (actPictures.tsx).

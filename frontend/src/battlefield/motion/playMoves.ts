@@ -1,7 +1,7 @@
 // Cards that were here and still are: each glides to its new place.
 
 import type { TileMove } from "../board/boardData";
-import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, type Side } from "../board/sizes";
+import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, type Place } from "../board/sizes";
 import type { Box } from "../board/layoutTypes";
 import type { Fusion, Ghost } from "./ghosts";
 import { type Drawn, glide, SLOT_CARD } from "./drawn";
@@ -55,7 +55,7 @@ export function playMoves(
     isBack: (id: string) => boolean;
     discardGap: number | null;
     hiddenDiscards: TileMove[];
-    tileBox: (side: Side, zone: string) => { box: Box; origin: { x: number; y: number } };
+    tileBox: (side: Place, zone: string) => { box: Box; origin: { x: number; y: number } };
     graveGhosts: Ghost[];
     ghostAt: (
       look: Drawn,
@@ -67,11 +67,11 @@ export function playMoves(
       extra?: Partial<Ghost>,
     ) => Ghost;
     hold: number;
-    tileAt: (side: Side, zone: string) => Pose;
+    tileAt: (side: Place, zone: string) => Pose;
     tick: (tile: string, at: number, by: number) => Map<string, TileChange[]>;
     landAt: Map<string, number>;
     stackNow: Set<string>;
-    closeAt: Map<Side, number>;
+    closeAt: Map<Place, number>;
   },
 ) {
   const {
@@ -95,6 +95,7 @@ export function playMoves(
     setFusions,
     timers,
     setTethers,
+    byId,
   } = update;
 
   const pulls: { key: string; from: Point; to: Point }[] = [];
@@ -367,9 +368,9 @@ export function playMoves(
       markReturn(item.id, goingBack, hold);
       continue;
     }
-    // A permanent that changed sides is pulled across.
-    const was_ = before.drawn.get(item.id);
-    if (item.drawn.table && was_ && was_.side !== item.drawn.side) {
+    // A permanent that changed hands is pulled across (not when only the table turned).
+    const wasWhose = before.drawn.get(item.id)?.table && before.cards.get(item.id)?.seat;
+    if (item.drawn.table && wasWhose && wasWhose !== byId.get(item.id)?.seat) {
       const taker = before.stack.find(
         (entry) =>
           !stackNow.has(entry.s.id) &&

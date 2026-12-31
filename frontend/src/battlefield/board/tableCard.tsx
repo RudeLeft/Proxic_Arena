@@ -1,5 +1,6 @@
 // One card on the table.
 
+import type { Place } from "./sizes";
 import { type CSSProperties, Fragment, memo, type ReactNode, useCallback, useEffect } from "react";
 import { COLOUR } from "../look/colours";
 import { noteAttrs } from "../sigils/ControlNote";
@@ -98,7 +99,7 @@ export interface TableCardKey {
   blocks: string | undefined;
   count: number;
   shownCount: number;
-  side: "viewer" | "opponent";
+  side: Place;
   /** The pile's members (a click picks with them all). */
   ids: readonly string[];
   act: Marks;

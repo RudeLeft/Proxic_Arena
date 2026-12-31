@@ -44,8 +44,14 @@ export function readHands(update: TableUpdate, { hold }: { hold: number }) {
   // Their land played from it leaves from the middle of the fan, as their
   // casts do (theirCast.ts) -- which hidden card it was is never known.
   const isBack = (id: string) => id.startsWith("hidden-hand:");
-  const backsBefore = [...before.mounted].filter(isBack);
-  const backsNow = items.filter((i) => isBack(i.id)).length;
+  const seatOfBack = (id: string) => id.split(":")[1];
+  const backs = items.filter((i) => isBack(i.id));
+  // The table turned (a game of 3 or 4): these are another player's, and none of them moved.
+  const seatNow = backs[0] && seatOfBack(backs[0].id);
+  const backsBefore = [...before.mounted].filter(
+    (id) => isBack(id) && (seatNow === undefined || seatOfBack(id) === seatNow),
+  );
+  const backsNow = backs.length;
   const theirLand = battlefield.filter(
     (c) => !before.cards.has(c.id) && arrivals?.get(c.id) === "opponent:hand" && now.has(c.id),
   );

@@ -8,6 +8,7 @@
    opacity, font weight, line height and border width is named in look-tokens.css. */
 @import "../look/look-tokens.css";
 @import "./table.css";
+@import "./wings.css";
 @import "../motion/leavingCards.css";
 @import "../card/cardFace.css";
 @import "../card/tabs.css";

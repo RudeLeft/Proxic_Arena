@@ -2,6 +2,7 @@
 
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { BoardHandCard, OpponentHandCard } from "./boardTypes";
+import { acrossPlayer } from "./around";
 import { preparedSpells } from "./tableCards";
 
 /** The exile pile as drawn: without the spells prepared on a creature. */
@@ -40,7 +41,7 @@ export function keptHandCard(card: SnapshotCard): BoardHandCard {
 
 /** What the viewer may see of the opponent's hand. */
 export function opponentHandOf(snapshot: Snapshot): OpponentHandCard[] {
-  const them = snapshot.players.find((p) => p.seat !== snapshot.seat);
+  const them = acrossPlayer(snapshot);
   if (!them) return [];
   const shown = snapshot.otherHands.filter((card) => card.seat === them.seat);
   const hidden = Math.max(0, them.handCount - shown.length);

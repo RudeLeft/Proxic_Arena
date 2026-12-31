@@ -19,7 +19,7 @@ import {
   TILE_PULSE_MS,
 } from "../board/FanCards";
 import type { FanCard, FanMore } from "../board/pileFan";
-import type { Side } from "../board/sizes";
+import type { Place, Side } from "../board/sizes";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { type AnchorId, AT_ZONE_SCALE, MOVE_MS, type Point } from "./motion";
 import { RESOLVE_MS } from "./boardTimes";
@@ -94,7 +94,7 @@ export function playFans({
   // When each tile's first card rises out of it (its glow waits for that).
   const firstRise = new Map<string, number>();
   // When each side's last new card has risen (a new "+N" pops in then).
-  const risen = new Map<Side, number>();
+  const risen = new Map<Place, number>();
   for (const card of fans) {
     const el = cards.querySelector<HTMLElement>(`:scope > [data-fan-card="${card.id}"]`);
     const box = boxes.get(card.id);

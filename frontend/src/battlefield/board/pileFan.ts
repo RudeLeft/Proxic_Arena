@@ -10,8 +10,9 @@
 // a card hidden from this viewer is a back with no name.
 
 import type { Snapshot, SnapshotCard } from "../../match/board";
-import { BAND_EDGE, EDGE_CORNER, EDGE_ROOM, type Side } from "./sizes";
+import { BAND_EDGE, EDGE_CORNER, EDGE_ROOM, type Place, type Side } from "./sizes";
 import { type Box, type Geometry } from "./layoutTypes";
+import { placeOf } from "./around";
 import { exilePile } from "./handCards";
 import { LAYER } from "../look/layers";
 
@@ -21,8 +22,11 @@ type FanHow = "cast" | "ability" | "suspended";
 /** One card standing in a fan. */
 export interface FanCard {
   id: string;
-  /** Whose plate it stands beside: the player whose pile holds it. */
-  side: Side;
+  /**
+   * Whose plate it stands beside: the player whose pile holds it. A player at the side of the
+   * table has no fan: their pile glows, and opening it shows the card.
+   */
+  side: Place;
   zone: FanZone;
   /** How it is used: a play ("cast"), only an ability, or counting down (suspended). */
   how: FanHow;
@@ -74,7 +78,7 @@ export function fanCards(snapshot: Snapshot): FanCard[] {
         : "suspended";
     out.push({
       id: card.id,
-      side: card.seat === near ? "viewer" : "opponent",
+      side: placeOf(card.seat, near, snapshot.around),
       zone,
       how,
       mine: viewer !== null && uses.some((u) => u.seat === viewer && u.how !== "suspended"),
@@ -126,7 +130,7 @@ export function onTheirWay(snapshot: Snapshot, previous: Snapshot | null): FanCa
 }
 
 /** Which of a side's tiles glow: a card there someone may use now (a suspended one does not). */
-export function pileGlows(cards: readonly FanCard[], side: Side): Record<FanZone, boolean> {
+export function pileGlows(cards: readonly FanCard[], side: Place): Record<FanZone, boolean> {
   const lit = (zone: FanZone) =>
     cards.some((c) => c.side === side && c.zone === zone && c.how !== "suspended");
   return { graveyard: lit("graveyard"), exile: lit("exile") };
@@ -263,7 +267,8 @@ function placeAt(side: Side, i: number, g: Geometry): Box {
   const { w, h, gap } = fanSize(g);
   // Left of this side's companion, if one waits.
   const c = g.companions?.[side];
-  const right = (c ? Math.min(g.rail.x, c.x) : g.rail.x) - FAN_RIGHT * g.height;
+  const end = g.halves[side].x + g.halves[side].w;
+  const right = (c ? Math.min(end, c.x) : end) - FAN_RIGHT * g.height;
   return {
     x: right - w - i * (w + gap),
     y: FAN_TOP[side] * g.height,
@@ -307,7 +312,7 @@ export function fanReach(counts: Record<Side, number>, g: Geometry): Record<Side
   // A side's fan stands left of its companion, if one waits.
   const reach = (n: number, side: Side) => {
     const c = g.companions?.[side];
-    const past = c ? Math.max(0, g.rail.x - c.x) : 0;
+    const past = c ? Math.max(0, g.halves[side].x + g.halves[side].w - c.x) : 0;
     return n === 0 ? 0 : fanWidth(n, g) + (FAN_RIGHT + FAN_HAND_GAP) * g.height + past;
   };
   return { viewer: reach(counts.viewer, "viewer"), opponent: reach(counts.opponent, "opponent") };

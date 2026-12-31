@@ -128,3 +128,14 @@
 .gs-command-danger .gs-command-bar i {
   background: var(--c-red-58);
 }
+/* The box of the player across, in a game of 3 or 4: where their large plate's would be,
+   clear of whoever sits at the right (geometry.ts WING_W). */
+.gs-across {
+  position: absolute;
+  left: 9.7px;
+  top: 10px;
+  width: 216px;
+}
+.gs-across-in {
+  transform: translateX(-175px);
+}

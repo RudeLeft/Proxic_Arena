@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import type { FanCard, FanZone } from "./pileFan";
 import type { CompanionSides } from "./companion";
 import type { PayPip } from "../casting/manaBalls";
-import type { Side } from "./sizes";
-import type { Box, Geometry, LayoutCard } from "./layoutTypes";
+import type { Place, Side } from "./sizes";
+import type { Around } from "./around";
+import type { Box, Geometry, Layout, LayoutCard } from "./layoutTypes";
 import type { AnchorId, MergeKind } from "../motion/motion";
 import type { TargetRef } from "../motion/arcs";
 import type { LifeChanges } from "../../match/board";
@@ -270,7 +271,7 @@ export interface Merge {
  */
 export interface Return {
   zone: "hand" | "library";
-  side: Side;
+  side: Place;
   where: "top" | "bottom" | "shuffled" | null;
   hidden: boolean;
 }
@@ -282,6 +283,14 @@ export interface BoardProps {
   opponentHand?: readonly OpponentHandCard[];
   /** Whose that hand is, for its words. */
   opponentName?: string | undefined;
+  /** Every player's name by seat, in a game of 3 or 4. */
+  names?: Readonly<Record<number, string>> | undefined;
+  /** Who sits where, in a game of 3 or 4 (around.ts). */
+  around?: Around | undefined;
+  /** Each commander's card and whose it is (layout's `leads`). */
+  leads?: Readonly<Record<string, number>> | undefined;
+  /** What stands on the table round its players, in a game of 3 or 4 (WingViews). */
+  seats?: ((result: Layout) => ReactNode) | undefined;
   /**
    * A spectator's board: the name of the player drawn at the
    * bottom, said where a player's board says "you"/"your"/"yours". Null

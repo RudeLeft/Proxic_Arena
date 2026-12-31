@@ -19,6 +19,7 @@ export interface TableUpdate {
   items: Item[];
   before: {
     viewport: Viewport;
+    across: number | undefined;
     at: Map<string, { box: Box; origin: { x: number; y: number } }>;
     drawn: Map<string, Drawn>;
     mounted: Set<string>;

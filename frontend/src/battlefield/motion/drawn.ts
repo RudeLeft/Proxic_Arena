@@ -1,5 +1,6 @@
 // What is drawn now, and one step of a glide, a badge, many cards and a tile.
 
+import type { Place } from "../board/sizes";
 import { MOVE_MS } from "./motion";
 import { type BadgeChange, badgeFrames, badgeSpells } from "../board/piles";
 import { type TileChange, tileFrames, tileSpells } from "./graves";
@@ -41,7 +42,7 @@ export interface Drawn {
   engraved?: boolean | undefined;
   /** A flipped card: its picture upside down (CardFace's `flipped`). */
   flipped?: boolean | undefined;
-  side: "viewer" | "opponent";
+  side: Place;
   /** A permanent on the table (not a hand card): it can be defeated or exiled. */
   table?: boolean;
   /** The next card covers its right side (CardFace's `covered`). */

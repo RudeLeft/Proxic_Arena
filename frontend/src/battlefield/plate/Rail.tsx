@@ -2,7 +2,8 @@
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { MessageNote, noteAttrs } from "../sigils/ControlNote";
-import type { Snapshot } from "../../match/board";
+import type { Snapshot, SnapshotPlayer } from "../../match/board";
+import { othersOf, placeOf } from "../board/around";
 import { cancelLine } from "../../match/cancelWords";
 import type { Question } from "../board/interaction";
 import type { PlateOpen } from "./PlateRows";
@@ -18,7 +19,9 @@ import { EASE } from "../look/lookValues";
 import { Titled } from "../windows/Titled";
 import { ladderOf, TurnBar } from "./TurnBar";
 import { PopOut } from "./PopOut";
+import { CommanderBox } from "./CommanderBox";
 import { plateEnd } from "./plateEnd";
+import { plateWho } from "./plateMarks";
 import { plateChoice, plateFacts, SeatBlock } from "./SeatBlock";
 import { Coin, EMBLEM_TONE, passEmblem } from "./plateIcons";
 import { othersMove, passingOf, useLastAsked, useResolving, useTurnShown } from "./steadyAct";
@@ -47,6 +50,7 @@ export function Rail({
   dealable = null,
   actingSeat = null,
   mySeat,
+  onTurnTo,
   asking,
   busy,
   onPick,
@@ -121,6 +125,8 @@ export function Rail({
   /** The seat whose action the open tray reports: it glows. */
   actingSeat?: number | null;
   mySeat: number;
+  /** Turns the table to a player, in a game of 3 or 4. */
+  onTurnTo?: ((seat: number) => void) | undefined;
   /** Who the server says is being asked; null before it says. */
   asking: { seat: number | null } | null;
   busy: boolean;
@@ -178,7 +184,11 @@ export function Rail({
   onDiscard?: () => void;
 }) {
   const me = board.players.find((p) => p.seat === mySeat);
-  const them = board.players.find((p) => p.seat !== mySeat);
+  const { around } = board;
+  const others = around
+    ? othersOf(board)
+    : board.players.filter((p) => p.seat !== mySeat).slice(0, 1);
+  const across = around && board.players.find((p) => p.seat === around.across && !p.out);
   // One thing open beside the plates at a time.
   const [opened, setOpened] = useState<{ seat: number; what: PlateOpen } | null>(null);
   const top = board.stack[0];
@@ -490,7 +500,7 @@ export function Rail({
   }, [mySeat]);
   return (
     <div className="gs-rail" ref={setRail}>
-      {them && (
+      {others.map((them, nth) => (
         <SeatBlock
           key={`seat-${them.seat}`}
           player={them}
@@ -501,12 +511,18 @@ export function Rail({
           deciding={waiting?.seat === them.seat || actingSeat === them.seat}
           {...plateChoice(board, them.seat, question, aim, dealGems, dealable)}
           busy={busy}
+          small={
+            around && onTurnTo
+              ? { nth, place: placeOf(them.seat, mySeat, around), onTurn: onTurnTo }
+              : null
+          }
           open={opened?.seat === them.seat ? opened.what : null}
           onOpen={setOpened}
           onPick={onPick}
           onView={onView}
         />
-      )}
+      ))}
+      {across && <AcrossBox board={board} player={across} busy={busy} onPick={onPick} />}
 
       <TurnBar board={ladderOf(timed)} mySeat={mySeat} watching={watching} watchers={watchers} />
 
@@ -550,6 +566,34 @@ export function Rail({
           onView={onView}
         />
       )}
+    </div>
+  );
+}
+
+/** The commander's box of the player across, in a game of 3 or 4: left of whoever sits at the right. */
+function AcrossBox({
+  board,
+  player,
+  busy,
+  onPick,
+}: {
+  board: Snapshot;
+  player: SnapshotPlayer;
+  busy: boolean;
+  onPick: (id: string) => void;
+}) {
+  const own = (board.commanders ?? []).filter((c) => c.seat === player.seat);
+  if (own.length === 0) return null;
+  return (
+    <div className={`gs-across${board.around?.right === undefined ? "" : " gs-across-in"}`}>
+      <CommanderBox
+        commanders={own}
+        who={plateWho(board, player, false)}
+        side="opponent"
+        castable=""
+        busy={busy}
+        onPick={onPick}
+      />
     </div>
   );
 }

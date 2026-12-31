@@ -32,11 +32,15 @@ export const HALF_BOTTOM = 0.3642 + 0.1333;
 export const LINE_PITCH = 0.2302 - HALF_TOP; // of board height, between line tops, at full size
 
 export type Side = "viewer" | "opponent";
+/** Beside the player across, in a game of 3 or 4: a player whose cards are small (wings.ts). */
+export type Wing = "left" | "right";
+/** Where a player sits, as you see the table. */
+export type Place = Side | Wing;
 export type Kind = "creature" | "land" | "other";
 /** A line: its side, its kind, and its place among that kind's lines
  * (1 = nearest the middle for creatures, at the edge for lands; the rest's 1 is the land row's end, at the edge, and 2 on are nearer the
  * middle). */
-export type RowId = `${Side}:${Kind}-${number}`;
+export type RowId = `${Place}:${Kind}-${number}`;
 
 /**
  * The owner's choice: a side's cards are Normal or Compact, nothing between.

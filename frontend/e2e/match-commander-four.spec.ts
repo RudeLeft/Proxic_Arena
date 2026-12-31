@@ -83,6 +83,18 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
     await settlePregame(host, guest);
     await expect(gameRunning(host)).toBeVisible({ timeout: 600_000 });
     await expect(gameRunning(guest)).toBeVisible();
+    // The Turning Table: one player across, one at each side, a small plate for all 3.
+    const plates = host.locator(".gs-seat-small");
+    await expect(plates).toHaveCount(3);
+    await expect(host.locator(".bf-wing")).toHaveCount(2);
+    const across = host.locator("[data-across]");
+    // A click on a name turns the table to them, and so does one on their plate.
+    for (const turn of [host.locator("[data-turn-to]").first(), plates.last()]) {
+      const seat =
+        (await turn.getAttribute("data-turn-to")) ?? (await turn.getAttribute("data-seat"));
+      await turn.click({ position: { x: 20, y: 20 } });
+      await expect(across).toHaveAttribute("data-across", seat!);
+    }
     await host.screenshot({ path: "test-results/seen/commander-four-table.png" });
   } finally {
     await clearEverything(host).catch(() => undefined);

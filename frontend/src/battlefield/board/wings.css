@@ -1,0 +1,115 @@
+/* The players round the table in a game of 3 or 4 (WingViews.tsx): the strips at the
+   sides, their words, and the name of the player across. Places come from wings.ts. */
+.bf-wing-pane {
+  position: absolute;
+  box-sizing: border-box;
+  border: 0 solid var(--c-slate-23);
+  background: linear-gradient(180deg, rgb(var(--c-black-rgb) / 45%), rgb(var(--c-black-rgb) / 25%));
+}
+.bf-wing-left .bf-wing-pane {
+  border-right-width: var(--border-1);
+  border-bottom-width: var(--border-1);
+  border-bottom-right-radius: var(--radius-12);
+}
+.bf-wing-right .bf-wing-pane {
+  border-left-width: var(--border-1);
+  border-bottom-width: var(--border-1);
+  border-bottom-left-radius: var(--radius-12);
+}
+.bf-wing-active .bf-wing-pane {
+  border-color: var(--c-gold-69);
+}
+.bf-seat-tag {
+  position: absolute;
+  z-index: var(--layer-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--space-8) 0 var(--space-3);
+  border: var(--border-1) solid var(--c-slate-42);
+  border-radius: var(--radius-8);
+  background: linear-gradient(180deg, var(--c-slate-12), var(--c-slate-7));
+  color: var(--c-slate-96);
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  text-align: left;
+}
+.bf-seat-tag-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: var(--lh-1-25);
+}
+.bf-seat-tag-turn {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--c-gold-86);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Whose turn it is: gold, as their plate's top edge. */
+.bf-seat-tag-active {
+  border-color: var(--c-gold-edge);
+}
+button.bf-seat-tag {
+  cursor: pointer;
+}
+button.bf-seat-tag:hover {
+  border-color: var(--c-hover);
+}
+.bf-lead {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-1) solid var(--c-gold-69);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-7);
+  cursor: pointer;
+}
+.bf-lead:hover {
+  border-color: var(--c-hover);
+}
+.bf-lead img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bf-lead .bf-lead-crown {
+  object-fit: contain;
+}
+.bf-lead-away img {
+  filter: grayscale(0.8) brightness(0.5);
+}
+.bf-lead-words,
+.bf-wing-lands {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  color: var(--c-slate-81);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-1-25);
+}
+.bf-lead-words b {
+  color: var(--c-gold-86);
+  font-weight: var(--weight-600);
+}
+.bf-lead-words .bf-lead-hit {
+  color: var(--c-orange-71);
+  font-weight: var(--weight-600);
+}

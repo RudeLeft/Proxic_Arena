@@ -2,6 +2,7 @@
 
 import type { Snapshot, SnapshotCard, StackEntry } from "../../match/board";
 import type { Decision } from "../../match/decision";
+import { placeOf } from "../board/around";
 import { stackGroups } from "../board/stackGroups";
 import { STACK_READ_SCALE } from "../motion/stackPlaces";
 import type { StackUnder } from "./stepAside";
@@ -136,6 +137,6 @@ export function castGoneTile(card: SnapshotCard, board: Snapshot, geometry: Geom
     : (move?.to.zone as "graveyard" | "exile" | undefined);
   if (!zone) return null;
   const owner = kept?.seat ?? move?.to.seat ?? card.seat;
-  const side = owner === board.seat ? "viewer" : "opponent";
+  const side = placeOf(owner, board.seat, board.around);
   return boxAt(anchors(geometry)[`${side}:${zone}`], geometry);
 }

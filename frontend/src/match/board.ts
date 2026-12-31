@@ -2,6 +2,7 @@
 // on it (cards, players, the stack, combat, reports). Types only, and the key
 // a target is kept under. The readers are in readBoard.ts and readCards.ts.
 
+import type { Around } from "../battlefield/board/around";
 import type { StickerFacts, CardStates } from "../cards/cardStates";
 
 /** A target, as the server names it: an object id, or a player's seat. */
@@ -378,6 +379,8 @@ export interface SnapshotPlayer {
    * battlefield. Public. Absent from an older worker.
    */
   thisTurn?: ThisTurn | undefined;
+  /** Out of the game, in a game of 3 or 4: how (Forge's own name for it). Absent: still playing. */
+  out?: string | undefined;
   /** Counts, because a hand's SIZE is public and its contents are not. */
   handCount: number;
   libraryCount: number;
@@ -888,6 +891,8 @@ export interface Snapshot {
    * face down. `seat` is then the side it is drawn from, not the viewer's.
    */
   spectator?: boolean;
+  /** The page's own, never sent: who sits where, in a game of 3 or 4 (around.ts). */
+  around?: Around | undefined;
 }
 
 /** Where a commander is; "hidden" when this viewer may not know. */

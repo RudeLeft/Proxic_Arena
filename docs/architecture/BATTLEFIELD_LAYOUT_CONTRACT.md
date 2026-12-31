@@ -187,3 +187,17 @@ fan, and the stack's lane, all keep clear of it. Every helper reads that one geo
 They were measured on 2026-10-14 from the layout the owner had drawn by hand at 1920×1080, 2560×1440 and 3840×2160. The three
 drawings were the same once divided by the height, and one half was the exact mirror of the other. Those proportions, turned
 back into rectangles, matched all 36 of the drawings' boxes to within 0.15 px.
+
+## 11. A game for 3 or 4: the Turning Table
+
+Canvas 113. A game for 2 has none of this and is laid out as above, unchanged.
+
+- `around.ts` says who sits where: 1 player across, the others at the left and right in turn order (whoever plays after you at
+  your left). With 3, the 1 at the side stays on their own side as the table turns. A player who is out has no place.
+- `useAcross.ts` turns it: to whoever's turn begins, never on your own turn, never while you are choosing something (it turns
+  once you have). A click on a name or a plate turns it, and it stays until the next turn begins.
+- Each strip at the side is 210 of 1080 wide and the top half high; the half across keeps what is between them. `wings.ts`
+  places its cards: the commander first and bigger, creatures, the others, then all lands on 1 pile with its count. Cards
+  shrink when the strip is full; none leaves it.
+- The stack stands left of the strip at the right (`stackRight`), and a small card pointed at is shown large beside its strip.
+- Every other player has a small plate, in turn order (`plate.ts` `SMALL_H`).

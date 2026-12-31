@@ -7,14 +7,17 @@ import { FitName, useFit } from "../../ui/FitName";
 import { TargetPointer } from "../casting/TargetPointer";
 import { countNote, noteAttrs } from "../sigils/ControlNote";
 import type { Snapshot, SnapshotCard, SnapshotCommander, SnapshotPlayer } from "../../match/board";
+import { placeOf } from "../board/around";
 import { exilePile } from "../board/handCards";
 import { fanCards, pileGlows } from "../board/pileFan";
 import { sameProps } from "../board/sameProps";
+import type { Place } from "../board/sizes";
 import type { Question } from "../board/interaction";
 import { PickGem } from "../casting/PickGem";
 import { LibraryTop } from "../windows/LibraryTop";
 import { PlateFace } from "./PlateFace";
 import {
+  MarkTile,
   PlateDungeon,
   PlateList,
   type PlateOpen,
@@ -35,7 +38,8 @@ import { COLOUR } from "../look/colours";
 import { SeatsContext } from "./seats";
 import { type PlateEnd, usePlateEnd } from "./plateEnd";
 import { CommanderBox } from "./CommanderBox";
-import { CompanionCard, ZoneIcon } from "./plateIcons";
+import { smallTop } from "./plate";
+import { CompanionCard, HandIcon, ZoneIcon } from "./plateIcons";
 import { libraryWarning, libraryWords, pileNote } from "../board/pileWords";
 import {
   LIFE_HIT_FRAMES,
@@ -123,7 +127,7 @@ export function plateFacts(
     exiled: exilePile(board).filter((card) => card.seat === seat).length,
     // A tile glows gold while it holds a card someone may still
     // use from there (a suspended card, not playable yet, does not light it).
-    glows: pileGlows(fanCards(board), mine ? "viewer" : "opponent"),
+    glows: pileGlows(fanCards(board), placeOf(seat, board.seat, board.around)),
     // This library's top card, when the game lets this
     // viewer see it (public, or theirs to look at): small on the tile.
     libTop: (board.libraryTop ?? []).find((c) => c.seat === seat) ?? null,
@@ -240,6 +244,7 @@ function SeatBlockView({
   busy,
   sideboardPile = false,
   open = null,
+  small = null,
   onOpen,
   onPick,
   onView,
@@ -268,6 +273,11 @@ function SeatBlockView({
   busy: boolean;
   /** Your Sideboard, the fourth pile in the row. */
   sideboardPile?: boolean;
+  /**
+   * In a game of 3 or 4 every other player's plate is small: how many stand above it, where
+   * its player sits, and what turns the table to them (a click anywhere on it).
+   */
+  small?: { nth: number; place: Place; onTurn: (seat: number) => void } | null;
   /** What is open beside this plate (one thing on the whole screen). */
   open?: PlateOpen | null;
   onOpen: (open: { seat: number; what: PlateOpen } | null) => void;
@@ -301,7 +311,16 @@ function SeatBlockView({
   const marks = plateMarks({ player, poison: shown.poison, prevent, ...facts.marks });
   const dungeon = marks.find((m) => m.rooms);
   const side = mine ? "viewer" : "opponent";
+  const place: Place = small?.place ?? side;
   const { seat } = player;
+  const onTurn = small?.onTurn;
+  // Anything on the plate with a click of its own keeps it.
+  const turnHere = useCallback(
+    (event: { target: EventTarget }) => {
+      if (!(event.target as Element).closest("button")) onTurn?.(seat);
+    },
+    [onTurn, seat],
+  );
   const openHere = useCallback(
     (what: PlateOpen | null) => onOpen(what && { seat, what }),
     [onOpen, seat],
@@ -359,7 +378,9 @@ function SeatBlockView({
     // side, so the rest never moves. Whose turn: the plate's top edge.
     <div
       ref={plateRef}
-      className={`gs-seat gs-seat-${mine ? "viewer" : "opponent"}${active ? " gs-seat-active" : ""}${deciding ? " gs-seat-deciding" : ""}${end ? ` gs-seat-${end.role}` : ""}${link?.grey ? " gs-seat-dropped" : ""}${link?.glow ? " gs-seat-back" : ""}`}
+      className={`gs-seat gs-seat-${mine ? "viewer" : "opponent"}${active ? " gs-seat-active" : ""}${deciding ? " gs-seat-deciding" : ""}${end ? ` gs-seat-${end.role}` : ""}${link?.grey ? " gs-seat-dropped" : ""}${link?.glow ? " gs-seat-back" : ""}${small ? " gs-seat-small" : ""}${player.out ? " gs-seat-out" : ""}`}
+      style={small ? { top: smallTop(small.nth) } : undefined}
+      onClick={small && !player.out ? turnHere : undefined}
       data-link={link ? link.word : undefined}
       data-seat={player.seat}
       data-end={end ? `${end.role}:${end.how}` : undefined}
@@ -380,7 +401,7 @@ function SeatBlockView({
           onPick={onPick}
         />
       )}
-      {facts.commanders.length > 0 && (
+      {!small && facts.commanders.length > 0 && (
         <CommanderBox
           commanders={facts.commanders}
           who={facts.marks.who}
@@ -430,7 +451,7 @@ function SeatBlockView({
           data-choosable={choosable ? "true" : undefined}
           data-chosen-target={chosenTarget ? "true" : undefined}
           disabled={busy && choosable}
-          onClick={() => onPick(id)}
+          onClick={() => (small && !choosable ? small.onTurn(seat) : onPick(id))}
         >
           {/* The shield itself (its picture), and, broken,
               its three pieces and the crack across them. */}
@@ -475,6 +496,16 @@ function SeatBlockView({
         </button>
       </div>
       <div className="gs-zones">
+        {small && (
+          <div
+            className="gs-zone"
+            {...noteAttrs(`${whosePile}hand`, `${countNote(player.handCount, "card")}.`)}
+            data-zone-tile={`${place}:hand`}
+          >
+            <HandIcon />
+            <span className="gs-zone-n">{player.handCount}</span>
+          </div>
+        )}
         {/* Gold when nearly empty, red when empty: a draw
             from an empty library loses the game (CR 704.5b). */}
         <div
@@ -490,7 +521,7 @@ function SeatBlockView({
                   `${countNote(player.libraryCount, "card")}.`,
               ))}
           data-warning={libWarn ?? undefined}
-          data-zone-tile={`${mine ? "viewer" : "opponent"}:library`}
+          data-zone-tile={`${place}:library`}
           onMouseEnter={mine && !spectator ? () => setPointingLibrary(true) : undefined}
           onMouseLeave={mine && !spectator ? () => setPointingLibrary(false) : undefined}
           tabIndex={known.length > 0 ? 0 : undefined}
@@ -516,7 +547,7 @@ function SeatBlockView({
           className={`gs-zone${glows.graveyard ? " gs-zone-playable" : ""}`}
           {...noteAttrs(`${whosePile}graveyard`, pileNote(player.graveyardCount, glows.graveyard))}
           onClick={() => onView({ seat: player.seat, zone: "graveyard" })}
-          data-zone-tile={`${mine ? "viewer" : "opponent"}:graveyard`}
+          data-zone-tile={`${place}:graveyard`}
           data-playable={glows.graveyard ? "true" : undefined}
           data-rise-from={`pile:${player.seat}:graveyard`}
         >
@@ -529,7 +560,7 @@ function SeatBlockView({
           className={`gs-zone${glows.exile ? " gs-zone-playable" : ""}`}
           {...noteAttrs(`${whosePile}exile`, pileNote(exiled, glows.exile))}
           onClick={() => onView({ seat: player.seat, zone: "exile" })}
-          data-zone-tile={`${mine ? "viewer" : "opponent"}:exile`}
+          data-zone-tile={`${place}:exile`}
           data-playable={glows.exile ? "true" : undefined}
           data-rise-from={`pile:${player.seat}:exile`}
         >
@@ -555,7 +586,23 @@ function SeatBlockView({
           </button>
         )}
       </div>
-      {!mine && rows}
+      {small && marks[0] && (
+        <button
+          type="button"
+          className="gs-small-marks"
+          data-seat={seat}
+          onClick={() => openHere(open === "list" ? null : "list")}
+          {...noteAttrs(marks.map((m) => m.name).join(", "), "See what they mean.")}
+        >
+          <MarkTile
+            mark={marks[0]}
+            side="opponent"
+            data={{ "data-seat": seat, "data-count-kind": marks[0].kind }}
+          />
+          {marks[0].n !== undefined && <b>{marks[0].n}</b>}
+        </button>
+      )}
+      {!mine && !small && rows}
       {open === "list" && marks.length > 0 && (
         <PlateList
           anchor={plateRef.current}

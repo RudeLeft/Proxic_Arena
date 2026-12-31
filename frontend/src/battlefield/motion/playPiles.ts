@@ -1,7 +1,7 @@
 // What this board moves between the piles: discards, mills, cards out of a grave.
 
 import type { TileMove, TileZone } from "../board/boardData";
-import type { Side } from "../board/sizes";
+import type { Place, Side } from "../board/sizes";
 import {
   DISCARD_BEAT_MS,
   DISCARD_MS,
@@ -56,7 +56,7 @@ export function playDiscards(
     backsNow: number;
     closeTime: number;
     gap: number | null;
-    tileAt: (side: Side, zone: string) => Pose;
+    tileAt: (side: Place, zone: string) => Pose;
     graveGhosts: Ghost[];
     ghostAt: (
       look: Drawn,
@@ -90,7 +90,7 @@ export function playDiscards(
   );
   const lostBacks = backsBefore.length - backsNow;
   /** Each hand that lost cards to a graveyard closes when they lift. */
-  const closeAt = new Map<Side, number>();
+  const closeAt = new Map<Place, number>();
   for (const m of discards) closeAt.set(m.from.side, closeTime);
   const discardGap =
     gap === null && hiddenDiscards.length > 0 && lostBacks === hiddenDiscards.length
@@ -151,8 +151,8 @@ export function playIntoPiles(
     tick,
   }: {
     tm: readonly TileMove[];
-    tileAt: (side: Side, zone: string) => Pose;
-    tileBox: (side: Side, zone: string) => { box: Box; origin: { x: number; y: number } };
+    tileAt: (side: Place, zone: string) => Pose;
+    tileBox: (side: Place, zone: string) => { box: Box; origin: { x: number; y: number } };
     closeTime: number;
     centred: { x: number; y: number };
     graveGhosts: Ghost[];
@@ -251,7 +251,7 @@ export function playOutOfPiles(
     backLook,
   }: {
     tm: readonly TileMove[];
-    tileAt: (side: Side, zone: string) => Pose;
+    tileAt: (side: Place, zone: string) => Pose;
     graveGhosts: Ghost[];
     ghostAt: (
       look: Drawn,
@@ -263,11 +263,11 @@ export function playOutOfPiles(
       extra?: Partial<Ghost>,
     ) => Ghost;
     faceLook: (m: TileMove) => Drawn;
-    tileBox: (side: Side, zone: string) => { box: Box; origin: { x: number; y: number } };
+    tileBox: (side: Place, zone: string) => { box: Box; origin: { x: number; y: number } };
     centred: { x: number; y: number };
     closeTime: number;
     tick: (tile: string, at: number, by: number) => Map<string, TileChange[]>;
-    closeAt: Map<Side, number>;
+    closeAt: Map<Place, number>;
     newBacks: Item[];
     backLook: Drawn;
   },
@@ -365,7 +365,7 @@ export function playOutOfPiles(
     if (m.to.zone === "hand") {
       // Into the other player's hidden hand: it turns face down near his
       // fan, his newest back taking over on the same path.
-      const back = newBacks.shift();
+      const back = m.to.side === "opponent" ? newBacks.shift() : undefined;
       const to = back
         ? poseOf(back.box, back.origin)
         : { ...where[`${m.to.side}:hand`], r: 0, s: 1, o: 1 };

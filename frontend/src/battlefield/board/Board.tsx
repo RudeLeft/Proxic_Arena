@@ -44,8 +44,8 @@ import { type Named, nextSaid, type Speaker } from "./stackRead";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS } from "../casting/leaving";
 import { inCombat } from "./membership";
-import { type Side } from "./sizes";
-import { geometry } from "./geometry";
+import type { Place, Side } from "./sizes";
+import { geometry, withAround } from "./geometry";
 import { grownSize } from "./grow";
 import { handOpening, TableEdge } from "./tableEdge";
 import { layout } from "./layout";
@@ -240,6 +240,7 @@ import { type TableUpdate } from "../motion/tableUpdate";
 import { cardActs } from "./cardActs";
 import { tableItems } from "./tableItems";
 import { readingOf } from "./readingOf";
+import { isWing, placeOf } from "./around";
 import { playSizes } from "../motion/playSizes";
 import { playGoneMarks } from "../motion/playGoneMarks";
 import { tethersOf, lineViews, tetherViews } from "../casting/lineViews";
@@ -261,6 +262,10 @@ export function Board({
   hand,
   opponentHand = NO_CARDS,
   opponentName = "your opponent",
+  names,
+  around,
+  leads,
+  seats,
   viewerName = null,
   onOpponentHand,
   onFanMore,
@@ -506,6 +511,8 @@ export function Board({
   );
   const previous = useRef<{
     viewport: Viewport;
+    /** Who sat across, in a game of 3 or 4. */
+    across: number | undefined;
     at: Map<string, { box: Box; origin: { x: number; y: number } }>;
     drawn: Map<string, Drawn>;
     mounted: Set<string>;
@@ -668,10 +675,10 @@ export function Board({
       viewport
         ? fanReach(
             { viewer: fanViewer, opponent: fanOpponent },
-            withCompanions(geometry(viewport), companionSides),
+            withCompanions(withAround(geometry(viewport), around), companionSides),
           )
         : undefined,
-    [fanViewer, fanOpponent, viewport, companionSides],
+    [fanViewer, fanOpponent, viewport, companionSides, around],
   );
   // Each side's land row last time, so a land that taps (or is
   // picked to pay) leaves every other pile in its place; it re-packs once at
@@ -681,7 +688,7 @@ export function Board({
   // costs no render.
   // With whose view it was, so Switch sides lays each
   // player's side from that player's own rows.
-  const laidBefore = useRef<{ seat: number; out: Layout } | null>(null);
+  const laidBefore = useRef<{ seat: number; across: number | undefined; out: Layout } | null>(null);
   // How big the cards are this turn (grow.ts): asked once as a turn begins, and again for a new
   // window size, never while you are choosing.
   const grownFor = useRef<{
@@ -696,21 +703,27 @@ export function Board({
   const turnPhase = turnNow?.phase ?? "";
   const landTurns = useMemo(() => {
     if (turnNumber <= 0 || turnPhase === "UNTAP") return undefined;
-    const side: Side = turnSeat === viewerSeat ? "viewer" : "opponent";
-    return { [side]: turnNumber };
-  }, [turnNumber, turnSeat, turnPhase, viewerSeat]);
+    const side = placeOf(turnSeat, viewerSeat, around);
+    return isWing(side) ? undefined : { [side]: turnNumber };
+  }, [turnNumber, turnSeat, turnPhase, viewerSeat, around]);
   const result = useMemo(() => {
     if (!viewport) return null;
     const was = laidBefore.current;
+    // Whoever sits across now is laid out afresh: that half was another player's.
+    const turned = !!was && was.across !== around?.across;
     const ownSides = <T,>(sides: T & Partial<Record<Side, unknown>>): T =>
       was && was.seat !== viewerSeat
         ? { ...sides, viewer: sides.opponent, opponent: sides.viewer }
-        : sides;
+        : turned
+          ? { ...sides, opponent: undefined }
+          : sides;
     const input: LayoutInput = {
       battlefield: laidOut,
       hand,
       opponentHand,
       viewerSeat,
+      around,
+      leads,
       previousScale: ownSides(sideSizes),
       keepRight,
       companions: companionSides,
@@ -734,13 +747,15 @@ export function Board({
     if (grownFor.current?.fresh) input.previousScale = {};
     input.grown = grownFor.current?.size;
     const out = layout(input, viewport);
-    laidBefore.current = { seat: viewerSeat, out };
+    laidBefore.current = { seat: viewerSeat, across: around?.across, out };
     return out;
   }, [
     laidOut,
     hand,
     opponentHand,
     viewerSeat,
+    around,
+    leads,
     viewport,
     sideSizes,
     keepRight,
@@ -1874,7 +1889,7 @@ export function Board({
             crop: card.crop ? artUrl(card.crop) : null,
             faceDown: card.faceDown,
             known: card.known,
-            side: card.seat === viewerSeat ? "viewer" : "opponent",
+            side: placeOf(card.seat, viewerSeat, around),
             table: true,
           },
         });
@@ -2156,7 +2171,7 @@ export function Board({
       const spellLeft = before.stack.some((e) => !(stack ?? []).some((s) => s.id === e.s.id));
       const closeTime = hold + (spellLeft && tm.length > 0 ? RESOLVE_MS : 0);
       const centred = { x: 0.5, y: 0.5 };
-      const tileAt = (side: Side, zone: string): Pose => ({
+      const tileAt = (side: Place, zone: string): Pose => ({
         ...where[`${side}:${zone}` as AnchorId],
         r: 0,
         s: inCommandBox(`${side}:${zone}`) ? 1 : AT_ZONE_SCALE,
@@ -2203,7 +2218,7 @@ export function Board({
         waits: true,
         ...extra,
       });
-      const tileBox = (side: Side, zone: string) => ({
+      const tileBox = (side: Place, zone: string) => ({
         box: boxAt(where[`${side}:${zone}` as AnchorId], g),
         origin: centred,
       });
@@ -2626,6 +2641,7 @@ export function Board({
       cards: new Map(battlefield.map((card) => [card.id, card])),
       roles,
       viewport: { width: g.width, height: g.height },
+      across: g.around?.across,
       at: now,
       drawn,
       mounted: new Set(items.map((item) => item.id)),
@@ -2633,6 +2649,7 @@ export function Board({
     };
   }, [
     struckLeft,
+    around,
     opening,
     openingDelay,
     restart,
@@ -2837,11 +2854,15 @@ export function Board({
     // A spell at a player: the beam onto that player's
     // life shield, one gentle arc from the stack card's best edge.
     if ("player" in to && fromCard)
-      return beamToBanner(fromCard, playerPoint(to.player, viewerSeat, where), lifeR + gap);
+      return beamToBanner(
+        fromCard,
+        playerPoint(to.player, viewerSeat, where, g.around),
+        lifeR + gap,
+      );
     if ("player" in to)
       return arcToRing(
         from,
-        playerPoint(to.player, viewerSeat, where),
+        playerPoint(to.player, viewerSeat, where, g.around),
         lifeR + gap,
         g.cardH,
         clear,
@@ -2910,7 +2931,8 @@ export function Board({
   // (never over the number); on a card, on its picture.
   const aimOf = (to: TargetRef, route: Route | null): { at: Point; r: number } | undefined => {
     if (!route) return undefined;
-    if ("player" in to) return { at: playerPoint(to.player, viewerSeat, where), r: lifeR + gap };
+    if ("player" in to)
+      return { at: playerPoint(to.player, viewerSeat, where, g.around), r: lifeR + gap };
     // On the card's picture, clear of its name and its type line.
     const p = positions.get(to.object);
     if (!p) return undefined;
@@ -2952,7 +2974,7 @@ export function Board({
     const target = "object" in group.to ? positions.get(group.to.object) : undefined;
     const end =
       "player" in group.to
-        ? { ring: playerPoint(group.to.player, viewerSeat, where), r: lifeR + gap }
+        ? { ring: playerPoint(group.to.player, viewerSeat, where, g.around), r: lifeR + gap }
         : target && { card: target, gap };
     const fire =
       end &&
@@ -3022,7 +3044,7 @@ export function Board({
   const speaker: Speaker = {
     viewerSeat,
     viewerName,
-    nameOf: (seat) => (seat === viewerSeat ? viewerName : opponentName),
+    nameOf: (seat) => (seat === viewerSeat ? viewerName : (names?.[seat] ?? opponentName)),
   };
   const nameOfTarget = (id: string): Named | null => {
     const card = byId.get(id);
@@ -3076,7 +3098,8 @@ export function Board({
             ? piled?.get(t.object)
             : undefined;
         if (!card || card.faceDown) return [];
-        const side: Side = card.seat === viewerSeat ? "viewer" : "opponent";
+        const side = placeOf(card.seat, viewerSeat, around);
+        if (isWing(side)) return [];
         return [{ card, side, theirs: s.seat !== undefined && s.seat !== viewerSeat }];
       }),
     );
@@ -3089,7 +3112,8 @@ export function Board({
   const byFront = withSpell.flatMap((id) => {
     const card = piled?.get(id);
     if (!card || !front || peeking.some((p) => p.card.id === id)) return [];
-    const side: Side = card.seat === viewerSeat ? "viewer" : "opponent";
+    const side = placeOf(card.seat, viewerSeat, around);
+    if (isWing(side)) return [];
     return [{ card, side, theirs: front.seat !== undefined && front.seat !== viewerSeat }];
   });
   const peeks = [...peeking, ...byFront].map((p) => {
@@ -3136,7 +3160,7 @@ export function Board({
     const seat = a.target.player;
     let u = underAttack.find((x) => x.seat === seat);
     if (!u) {
-      u = { seat, at: playerPoint(seat, viewerSeat, where), count: 0, hot: false };
+      u = { seat, at: playerPoint(seat, viewerSeat, where, g.around), count: 0, hot: false };
       underAttack.push(u);
     }
     u.count += 1;
@@ -3193,6 +3217,7 @@ export function Board({
           <span className="bf-wash-tint" />
         </div>
       )}
+      {seats?.(result)}
       <div className="bf-divider" style={{ top: g.height / 2, width: g.play.w }} />
       <aside
         className="bf-rail"

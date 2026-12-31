@@ -604,7 +604,11 @@ function PlateWindow({
     const away = (event: globalThis.PointerEvent) => {
       const at = event.target as Node;
       // A row's own click opens and closes it.
-      if (holder.current?.contains(at) || anchor?.querySelector(".gs-marks")?.contains(at)) return;
+      if (
+        holder.current?.contains(at) ||
+        anchor?.querySelector(".gs-marks, .gs-small-marks")?.contains(at)
+      )
+        return;
       onClose();
     };
     window.addEventListener("pointerdown", away, true);

@@ -147,10 +147,11 @@ export function OpeningHand({
   const hand = board.hand;
   const me = board.players.find((p) => p.seat === board.seat);
   const mulligans = me?.mulligans ?? 0;
-  // How many times the other player mulliganed: public.
-  const them = board.players.find((p) => p.seat !== board.seat);
-  const theirs =
-    them && (them.mulligans ?? 0) > 0 ? `${them.name} mulliganed ${times(them.mulligans!)}.` : "";
+  // How many times the other players mulliganed: public.
+  const theirs = board.players
+    .filter((p) => p.seat !== board.seat && (p.mulligans ?? 0) > 0)
+    .map((p) => `${p.name} mulliganed ${times(p.mulligans!)}.`)
+    .join(" ");
   const lands = hand.filter((c) => c.kind === "land").length;
   const option = (key: string) => decision.options.find((o) => o.actionId === key);
   const kind = decision.kind;
