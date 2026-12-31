@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 196; Canvas 113 (`docs/decisions/CANVAS_INDEX.md`); spec 0312.
+**Next free numbers:** Decision 199; Canvas 116 (`docs/decisions/CANVAS_INDEX.md`); spec 0314.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1103,3 +1103,27 @@ The owner sees the real table after step 3, before the rest is built.
 - **A player gone for 10 minutes:** the others play on without them, a loss for them, only when everyone still playing agrees.
 - **The rating:** the winner gains what a game for 2 would give, and the losers share the cost. Who went out first is no matter.
 - **The Belt:** whoever wins a game the holder played in takes it.
+
+## Decision 198 — Playing like a player: 12 improvements
+
+**Owner, 2026-12-30, by message and prompt** (Canvas 115). "play multiple games against the AI with many different decks and
+looks for ways to improve the game from the eyes of a human player". Built before Commander for 3 and 4 (owner, by prompt),
+as spec 0313, in 2 releases: 1 to 8, then 9 to 12.
+
+1. **Waiting (A):** against the computer, a spell nobody can answer no longer waits 3.4 s for another player's screen, and a
+   click on the button goes on at once. Against a person the times of spec 0105 stay.
+2. **Attacking (A):** with 1 thing to attack, a clicked creature attacks it; a second click takes it back.
+3. **Paying (A):** a click on a pile of lands pays all that is missing, only when every land that could pay is the same card.
+4. **Asked once (A):** Rebound, the mulligan's "Keep", and starting against the computer.
+5. **"Pass Until My Turn" (A)** on another player's turn. It stops when you can block, or when something aims at you or yours.
+6. **Reading a card on the table ("both a and b"):** pointing at it for half a second shows the full card beside it, and a
+   click on a card that can't do anything opens the close look.
+7. **Covering (A):** reports, question windows, the next card in the hand, notes and the countdown circle all move off what
+   they cover. A report still stays until it is closed.
+8. **Words (A):** the 6 wordings of the canvas's table.
+9. **Card size (A):** up to 40% bigger while there is room, changing only between turns.
+10. **The table (A, with a condition):** "I'm ok with option A as long as things don't collide with the edges or corner
+    graphics". The velvet stays green; a carved gold edge with corner pieces, and a pool of light.
+11. **The player box (A):** the picture at the left, the number at the right, the name below, and "Turn Details".
+12. **Start and end (A):** a banner says who goes first; the winner's picture in gold (silver for a loss); "Play Again" with
+    the same 2 decks, a person being asked first.

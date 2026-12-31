@@ -141,8 +141,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 112 | v1 | `canvas-112-computer/index.html` | A computer opponent: its folder, how a game starts, its decks, its levels, its pace, what its games count for (spec 0311) | A, A, A, A, the table's pace with no setting, A. Decision 195 |
 | Canvas 113 | v1 | `canvas-113-commander-table/index.html` | The table for 3 and 4 players: 4 working tables, what turns the table, what the players at the side show | A, The Turning Table; A, by itself and by a click; A, every card, small. Decision 196 |
 | Canvas 114 | v1 | `canvas-114-commander-plan/index.html` | The plan for 3 and 4 players: seats, the computer, attacking, a player who is gone, the rating, the Belt (spec 0312) | A to all 6, and the plan approved. Decision 197 |
+| Canvas 115 | v1 | `canvas-115-play-review/index.html` | Playing like a player: 6 games against the computer, and 12 improvements to the pace, the reading and the look (spec 0313) | A to all but 6 ("both a and b"); 10 with a condition: nothing touches the edge or corners. Decision 198 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 115. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 116. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

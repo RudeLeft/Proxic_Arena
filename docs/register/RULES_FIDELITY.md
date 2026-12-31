@@ -194,6 +194,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0310 | Commander for 2 players (Decision 193) | 903 (Commander: the deck, the command zone, the extra cost, the damage, the moves back), 702.124 (partner), 103.4 (40 life), 704.6c, 704.6d. The deck's rules are checked by Arena, everything in the game by the rules engine, unpatched | Faithful |
 | 0311 | A computer opponent (Decision 195) | None changed: the computer is the rules engine's own player, asked the engine's own questions, and the rules apply to its answers as to a person's. Playing another player's turn: 723 | Faithful |
 | 0312 | Commander for 3 and 4 players (Decision 197) | 103.5c, 103.8, 800.4, 802, 903 | Faithful |
+| 0313 | Playing like a player (Decision 198) | None changed: who may act, attack, block, pay or answer is asked as before. 117.3d (passing), 508.1b (what is attacked), 601.2h (paying), 702.88 (rebound), 103.5 (mulligans) | Faithful |
 
 ## Summary
 
