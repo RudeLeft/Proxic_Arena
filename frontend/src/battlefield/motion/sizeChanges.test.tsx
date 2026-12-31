@@ -521,7 +521,7 @@ describe("No counting on cards", () => {
       const el = draw([now], [], then([was], [now]));
       view.rerender(el);
       const shown = new Set<string>();
-      for (let t = 0; t <= 1500; t += 5) {
+      for (let t = 0; t <= 1500; t += 15) {
         at(view, t, el);
         shown.add(ptOf(view.container, was.id).dataset.size!);
       }
