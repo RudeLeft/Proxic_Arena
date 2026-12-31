@@ -4,6 +4,21 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.159.0 — 2026-12-31
+
+- **Attackers stay where they are while you choose.** Each one steps forward in place. The row arranges itself once, when you attack.
+- **Paying is quieter.** The mana circles under the card say what is left to pay. A window opens only when you have something to choose, and it shows big mana symbols.
+- **You can see what you can't afford.** A card you can't pay for is much darker, with its cost in red. Click it and it shakes and says how much mana is missing. A second click tries anyway.
+- **Your own spells resolve sooner.** They wait 2.5 seconds, not 5, and only you can pause them.
+- **A choice with only 1 answer is made for you,** and you see it: the card wears the gold gem before anything happens.
+- **"Always This Order"** keeps the order of your triggers for the rest of the game.
+- **Crewing ends by itself** as soon as there is enough power.
+- **Reports are hard to miss.** The gold border pulses 3 times and stays gold until you close the window.
+- **Windows stand beside the card that asks,** with the notch on it, and never cover that card, the stack or a card you can choose.
+- **Choosing a creature type** starts with the types in your deck and on the table.
+- **20 questions say what they do,** in plainer words, and 19 faults found while playing 100 games are fixed.
+- **The game open in 2 windows no longer skips a step.** Both windows counted down for the same spell, and the second one could pass your next move for you.
+
 ## 1.158.0 — 2026-12-31
 
 - **Bigger cards while there's room.** With few cards on the battlefield they are up to 40% bigger. They change size only as a turn begins, never while you are choosing.
