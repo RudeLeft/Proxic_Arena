@@ -745,6 +745,16 @@ describe("a required choice with 1 answer", () => {
     expect(socket.answers).toEqual(["card:62"]);
   });
 
+  it("a player's plate wears the gem, and no button says it is your move", () => {
+    const c = open();
+    field();
+    ask(army({ options: [{ actionId: "player:2", label: "Bob", objectId: "player:2" }] }));
+    expect(c.querySelectorAll(".gs-rail .bf-gem")).toHaveLength(1);
+    expect(c.querySelector(".gs-rail")!.textContent).not.toContain("Your move");
+    wait(1000);
+    expect(socket.answers).toEqual(["player:2"]);
+  });
+
   it.each([
     ["a may", army({ mandatory: false })],
     ["a spell's target", army({ kind: "chooseTargetsFor" })],

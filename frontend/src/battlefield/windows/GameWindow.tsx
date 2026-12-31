@@ -462,9 +462,9 @@ export function WindowShell({
       ref={self}
       className={`${FRAMES[frame]}${sided}${className ? ` ${className}` : ""}${faded}`}
       data-window={region ? undefined : ""}
-      {...data}
       data-side={placed?.side}
       data-step={placed?.step}
+      {...data}
       style={where || style ? { ...where, ...style } : undefined}
       onClick={backdrop ? stay : undefined}
     >
@@ -681,10 +681,12 @@ export const TRAY_EDGE = 14;
 /** A tray's least width (window.css .gs-tray). */
 const TRAY_LEAST = 460;
 
-/** The stack or casting card a tray is about, and the stack's left edge with its badges. */
+/** The card a tray is about, and the stack's left edge with its badges. */
 export interface TrayBeside {
   card: Rect;
   left: number;
+  /** A card on the table: how far right a tray at its right may reach. */
+  right?: number;
 }
 
 /**
@@ -692,13 +694,18 @@ export interface TrayBeside {
  * stack card (Demonic Tutor's search) never covers it, nor the stack with
  * its badges: its right edge stands the windows' gap (the notch and its 8
  * px) left of them, and it is never wider than the table left of there.
+ * About a card on the table, it stands on the side with more room.
  */
 export function trayBeside(
   beside: TrayBeside,
   geometry: Geometry,
-): { right: number; maxWidth: number } {
-  const right = Math.min(beside.card.x, beside.left) - WINDOW_GAP;
-  return { right, maxWidth: right - (geometry.play.x + TRAY_EDGE) };
+): { side: "left" | "right"; x: number; maxWidth: number } {
+  const edge = Math.min(beside.card.x, beside.left) - WINDOW_GAP;
+  const left = { side: "left" as const, x: edge, maxWidth: edge - (geometry.play.x + TRAY_EDGE) };
+  if (beside.right === undefined) return left;
+  const x = beside.card.x + beside.card.w + WINDOW_GAP;
+  const maxWidth = beside.right - TRAY_EDGE - x;
+  return maxWidth > left.maxWidth ? { side: "right", x, maxWidth } : left;
 }
 
 /**
@@ -766,7 +773,7 @@ export function Tray({
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;
   const maxWidth = geometry.play.w * (wide ? 0.88 : 0.82);
-  // About a stack or casting card: left of it, its notch at the card.
+  // About a card: beside it, its notch at the card.
   const beside = useContext(WindowFacts).beside ?? null;
   const room = beside ? trayBeside(beside, geometry) : null;
   const by = room && room.maxWidth >= TRAY_LEAST ? room : null;
@@ -808,15 +815,14 @@ export function Tray({
   return (
     <WindowShell
       frame="tray"
-      data={{ "data-kind": kind }}
+      data={{ "data-kind": kind, "data-side": by?.side }}
       rootRef={self}
-      className={by ? "gs-tray-beside" : undefined}
       pointer={by && notch !== null ? "" : undefined}
       // A tray that closes (List choices) closes on
       // Escape too, as the pile viewer does; at the action pop-up's place.
       escape={onClose ? { rank: ESCAPE_ORDER.actionPopup, on: onClose } : undefined}
       style={{
-        left: by ? by.right : centre,
+        left: by ? by.x : centre,
         maxWidth: by ? by.maxWidth : maxWidth,
         ...trayStands(geometry, height),
         ...(by && notch !== null ? { ["--gs-notch" as string]: `${notch}px` } : {}),

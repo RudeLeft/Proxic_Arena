@@ -45,7 +45,7 @@ describe("a window of cards stands clear of your hand", () => {
       </WindowFacts.Provider>,
     );
     const tray = container.querySelector<HTMLElement>(".gs-tray")!;
-    expect(tray.className).toContain("gs-tray-beside");
+    expect(tray.dataset["side"]).toBe("left");
     expect(parseFloat(tray.style.left)).toBeLessThan(1250);
     expect(1080 - parseFloat(tray.style.bottom)).toBeLessThan(g.handTop);
   });

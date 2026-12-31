@@ -43,6 +43,7 @@ export function Rail({
   refused = null,
   aim = null,
   dealGems = null,
+  chosenForYou = false,
   dealable = null,
   actingSeat = null,
   mySeat,
@@ -109,6 +110,8 @@ export function Rail({
   aim?: ReadonlySet<string> | null;
   /** Dealing damage: the points each life total has (orange gems). */
   dealGems?: ReadonlyMap<string, number> | null;
+  /** The question's only answer is being given for the player: nothing is theirs to press. */
+  chosenForYou?: boolean;
   /** Dealing damage: the life totals a click gives a point to. */
   dealable?: ReadonlySet<string> | null;
   /** Each seat's plate while its connection is down or just back (pill). */
@@ -199,7 +202,7 @@ export function Rail({
       : null;
   // Whose move it is, when nothing is asked of you; their corner glows.
   const waiting =
-    !over && !combat && !cancel && !myPriority && (!question || toLand) && !passing
+    !over && !combat && !cancel && !myPriority && (!question || toLand || chosenForYou) && !passing
       ? waitingLine(board, board.spectator ? -1 : mySeat, asking, lastAsked, resolving, resting)
       : null;
   // The words of the combat button waiting to be pointed, and of the countdown.

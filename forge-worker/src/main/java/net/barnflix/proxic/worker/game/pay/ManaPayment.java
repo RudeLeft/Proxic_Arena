@@ -154,7 +154,7 @@ public final class ManaPayment {
             // still due is shown on the card (sent as its own field), so the
             // buttons say only what each one does.
             floating.forEach((id, kind) -> labels.put(id, "Use {" + id.substring(POOL.length())
-                    + "} you already made (" + PlainWords.number(player.getManaPool().getAmountOfColor(kind)) + " left)"));
+                    + "} you already made (" + player.getManaPool().getAmountOfColor(kind) + " left)"));
             sources.forEach((id, card) -> labels.put(id, CardNames.effectPiece(card)
                     ? abilityLabel(card, manaAbilitiesOf(card).get(0)) : card.getName()));
             if (lifeForMana) {

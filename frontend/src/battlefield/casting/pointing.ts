@@ -494,6 +494,13 @@ export interface Subject {
   inHand: boolean;
 }
 
+/** Triggers at once that are all one card's (Hero of Bladehold attacks): that card asks. */
+function sharedSource(decision: Decision): string | null {
+  if (decision.kind !== "orderSimultaneousAbilities") return null;
+  const first = decision.options[0]?.objectId ?? null;
+  return decision.options.every((o) => o.objectId === first) ? first : null;
+}
+
 /**
  * The owner's choice: what a question is about, in order: the stack
  * entry it belongs to while that resolves (the worker's `resolving`); the
@@ -512,7 +519,7 @@ export function subjectOf(
     const box = at(resolving);
     if (box) return { id: resolving, box, inHand: false };
   }
-  const id = decision.about?.card ?? null;
+  const id = decision.about?.card ?? sharedSource(decision);
   // The hand card floating as the casting card
   // (a modal spell's mode, an optional cost): the window points at that card.
   if (id && casting && id === castingFromHand)

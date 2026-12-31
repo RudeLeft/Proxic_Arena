@@ -423,7 +423,7 @@ export function OrderTray({
       title="Which resolves first?"
       prompt={
         picked === null
-          ? "They are numbered in a sensible order: damage first, payments last. Choose Done, or Start over and choose them in your own order. Click a numbered one to take it back with the ones after it."
+          ? "These are in a sensible order. To change it, choose Start Over."
           : "Choose them in the order they should resolve: 1 resolves first. Click a numbered one to take it back with the ones after it."
       }
       actions={

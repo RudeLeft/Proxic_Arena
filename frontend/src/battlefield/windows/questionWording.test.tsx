@@ -675,7 +675,7 @@ describe("W1 TriggerWindows", () => {
     ).container;
     expect(text(c, ".gs-win-from")).toBe("3 triggers at once");
     expect(text(c, ".gs-win-prompt")).toBe(
-      "They are numbered in a sensible order: damage first, payments last. Choose Done, or Start over and choose them in your own order. Click a numbered one to take it back with the ones after it.",
+      "These are in a sensible order. To change it, choose Start Over.",
     );
   });
 });

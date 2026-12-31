@@ -154,15 +154,13 @@
   min-width: 460px;
   transform: translateX(-50%);
 }
-/* A tray about a stack card stands left of it (GameWindow
-   trayBeside: its right edge at `left`), its notch on the right edge at the card. */
-.gs-tray-beside {
+/* A tray about a card stands left of it (GameWindow trayBeside: its right edge
+   at `left`) or right of it, its notch on the edge at the card. */
+.gs-tray[data-side="left"] {
   transform: translateX(-100%);
 }
-.gs-tray-beside > .gs-bubble-pointer {
-  top: calc(var(--gs-notch) - 9px);
-  right: -9px;
-  transform: rotate(45deg);
+.gs-tray[data-side="right"] {
+  transform: none;
 }
 /* The choices list closes by its corner's cross (or a click outside). */
 .gs-tray > .gs-ztray-close {

@@ -2714,12 +2714,14 @@ export function GameScreen({
       : null;
   const traySubject = (geometry: Geometry): TrayBeside | null => {
     const subject = questionSubject(geometry);
-    if (!board || !subject || !/^(stack:|casting$)/.test(subject.id)) return null;
+    if (!board || !subject || subject.inHand) return null;
     const spots = board.stack
       .map((s) => atRef.current?.(s.id) ?? null)
       .filter((b): b is Box => b !== null);
-    const left = Math.min(subject.box.x, ...stackKeep(spots, geometry).map((r) => r.x));
-    return { card: subject.box, left };
+    const stack = Math.min(Infinity, ...stackKeep(spots, geometry).map((r) => r.x));
+    if (/^(stack:|casting$)/.test(subject.id)) return { card: subject.box, left: stack };
+    const right = Math.min(geometry.play.x + geometry.play.w, stack);
+    return { card: subject.box, left: subject.box.x, right };
   };
   const questionAsk = (geometry: Geometry): PointAsk => {
     return windowAsk({
@@ -3008,7 +3010,8 @@ export function GameScreen({
                         question?.context === "priority" ? (decision?.refused ?? null) : null
                       }
                       aim={aimAt}
-                      dealGems={dealing ? (dealGems ?? null) : null}
+                      dealGems={dealing ? (dealGems ?? null) : only ? gems : null}
+                      chosenForYou={only !== null}
                       dealable={
                         dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null
                       }

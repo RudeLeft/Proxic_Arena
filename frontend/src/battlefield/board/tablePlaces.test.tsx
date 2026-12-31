@@ -54,12 +54,23 @@ describe("the search tray stops short of the stack", () => {
         const left = Math.min(card.x, ...keep.map((r) => r.x));
         const by = trayBeside({ card, left }, g);
         // The tray's right edge, then its notch's tip: 8 px short of the stack's leftmost piece.
-        const tip = by.right + NOTCH_DEPTH;
+        const tip = by.x + NOTCH_DEPTH;
         expect(left - tip).toBeCloseTo(NOTCH_GAP, 6);
-        const tray = { x: by.right - by.maxWidth, y: 0, w: by.maxWidth, h: g.height };
+        const tray = { x: by.x - by.maxWidth, y: 0, w: by.maxWidth, h: g.height };
         for (const r of keep) expect(meets(tray, r)).toBe(false);
         expect(by.maxWidth).toBeGreaterThan(300);
       });
+
+  it("about a card on the table: at its roomier side, inside the table", () => {
+    const g = geometry(SCREENS[0]!);
+    const at = (x: number) =>
+      trayBeside({ card: { x, y: 550, w: 135, h: 190 }, left: x, right: g.play.x + g.play.w }, g);
+    expect(at(1400)).toMatchObject({ side: "left" });
+    expect(at(1400).x).toBeLessThan(1400);
+    expect(at(200)).toMatchObject({ side: "right" });
+    expect(at(200).x).toBeGreaterThan(335);
+    expect(at(200).x + at(200).maxWidth).toBeLessThan(g.play.x + g.play.w);
+  });
 
   it("the notch aims at the card's middle, never past its ends", () => {
     const card = { x: 1500, y: 300, w: 200, h: 280 };
