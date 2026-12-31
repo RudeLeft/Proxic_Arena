@@ -1,6 +1,7 @@
 package net.barnflix.proxic.worker.game.pay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import forge.card.mana.ManaAtom;
@@ -28,7 +29,7 @@ class ManaWaysTest {
         Card card = TakeBackManaTest.land(name);
         List<SpellAbility> abilities = List.copyOf(card.getManaAbilities());
         abilities.forEach(one -> one.setActivatingPlayer(card.getController()));
-        assertTrue(abilities.stream().allMatch(ManaWays::makesOne), name);
+        assertTrue(ManaWays.colorIsAll(abilities), name);
         return ManaWays.of(abilities, (byte) canUse, (byte) needed, counts).stream().map(ManaWays.Way::words).toList();
     }
 
@@ -44,6 +45,12 @@ class ManaWaysTest {
         assertEquals(5, offered("Birds of Paradise", ANY, 0, true).size());
         // Never the 1 damage for a color that is worth no more.
         assertEquals(List.of("Colorless"), offered("Shivan Reef", ANY, 0, false));
+    }
+
+    @Test
+    void manaThatHelpsTheSpellIsNeverChosenForYou() {
+        assertFalse(ManaWays.colorIsAll(List.copyOf(TakeBackManaTest.land("Cavern of Souls").getManaAbilities())));
+        assertTrue(ManaWays.colorIsAll(List.copyOf(TakeBackManaTest.land("Shivan Reef").getManaAbilities())));
     }
 
     @Test
