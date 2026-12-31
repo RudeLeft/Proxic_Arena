@@ -26,5 +26,9 @@
   {
     "was": "expect(matchPanel(host).locator('.gs-win[data-kind=\"applyManaToCost\"]')).toBeVisible()",
     "now": "The same check on the payment itself (PAYING): the act button's Cancel says it, as a payment has no window unless there is something to choose."
+  },
+  {
+    "was": "expect(h.ringTo! - h.ringFrom!, \"a whole 5 s countdown after landing\").toBeGreaterThan(4500)",
+    "now": "match-stack-hand-off: a whole 2.5 s countdown (toBeGreaterThan(2_250)): your own spell waits 2.5 seconds, the owner's choice."
   }
 ]
