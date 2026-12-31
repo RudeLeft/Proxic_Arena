@@ -195,7 +195,7 @@ public final class Attacks {
     static final String ATTACK_PROMPT = "Choose attackers, then what they attack.";
 
     /** The same with one thing to attack: the page sends a clicked creature there at once. */
-    static final String ATTACK_ONE_PROMPT = "Click a creature and it attacks.";
+    static final String ATTACK_ONE_PROMPT = "Choose a creature and it attacks.";
 
     /** Every creature still offered attacks, in one answer. */
     static final String ALL_ATTACK = "attackers:all";

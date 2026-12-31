@@ -196,6 +196,12 @@ export const ALLOW = [
         'the countdown line, "Resolves in 5 / Click to resolve now", in the owner\'s words',
     ],
     [
+        "frontend/src/battlefield/plate/stops.ts",
+        "click",
+        /^(?:Nobody can respond\. )?Click to go on(?: without waiting\.)?$/,
+        "the resting spell's act button, in the owner's words",
+    ],
+    [
         "frontend/src/shell/NoticeStack.tsx",
         "middle dot",
         /^·$/,

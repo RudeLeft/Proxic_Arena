@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "was": "expect(waiting, `${name} is selected`).toHaveCount(1, { timeout: 10000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(life, \"the other player can be pointed at\").toHaveCount(1, { timeout: 10000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(waiting, `${name} is pointed`).toHaveCount(0, { timeout: 10000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(attack).toContainText(\"Attack with\")",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(panel.locator(\"button.gs-act-combat:not([disabled])\")).toContainText(\"Attack with\", { timeout: 30000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(life, \"the other player can be pointed at\").toBeVisible({ timeout: 5000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(life, \"the host can be pointed at\").toBeVisible({ timeout: 5000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(life).toBeVisible({ timeout: 5000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(them).toBeVisible({ timeout: 5000 })",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(life, \"the other player can be pointed at\") .toBeVisible({ timeout: 5000 }) .catch(() => undefined)",
+    "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  }
+]

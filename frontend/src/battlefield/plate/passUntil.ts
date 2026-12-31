@@ -17,7 +17,7 @@ export const PASS_UNTIL = {
 };
 export const PASSING_UNTIL = {
   word: "Stop Passing",
-  note: "Passing until your turn. Click to be asked again.",
+  note: "Passing until your turn. Choose this to be asked again.",
 };
 
 export const holdFrom = (board: Snapshot): PassHold => new Set(board.stack.map((e) => e.id));

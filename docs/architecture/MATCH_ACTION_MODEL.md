@@ -55,7 +55,7 @@ Selecting or focusing an object and performing a game action are different thing
 Creature click = Attack
 ```
 
-Attacking is a **combat-context** decision Forge asks for in the declare attackers step ("Choose attackers, then what they attack."; with one thing to attack, "Click a creature and it attacks." and the click does both),
+Attacking is a **combat-context** decision Forge asks for in the declare attackers step ("Choose attackers, then what they attack."; with one thing to attack, "Choose a creature and it attacks." and the click does both),
 offering exactly the creatures that may attack, one at a time, plus "All attack" when two or more can, and a take-back for each one
 already declared (`Attacks.java`). Blocking works the same way, one creature at a time. A creature on the battlefield outside that
 context offers only what Forge says it can do there, often nothing. Agent of Kotis on the battlefield offers nothing; in the graveyard

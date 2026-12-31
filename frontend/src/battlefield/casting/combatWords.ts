@@ -157,7 +157,7 @@ export function combatWords(
           word: "No Attacks",
           sub: "Choose attackers",
           note: oneTarget
-            ? "Click a creature and it attacks."
+            ? "Choose a creature and it attacks."
             : "Choose attackers, then what they attack.",
         };
   }
