@@ -1004,9 +1004,10 @@ export const PRIORITY =
  * something to choose. A bot's payment click goes through `clickIf(card, PAYING)`, so a
  * payment that ended between its look and its click is not followed by a
  * click on the board meaning something else (CI 45050944578: Mogg Fanatic
- * activated, its sacrifice question unanswered for 120 s).
+ * activated, its sacrifice question unanswered for 120 s). The button stays a moment after the
+ * payment, greyed: that is no payment (Raging Goblin's cost was paid with a second land).
  */
-export const PAYING = ':is(.gs-win, .gs-act-cancel)[data-kind="applyManaToCost"]';
+export const PAYING = ':is(.gs-win, .gs-act-cancel:not(:disabled))[data-kind="applyManaToCost"]';
 
 /** Your move's question kind: no window shows it, the act button ([PRIORITY]) does. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
