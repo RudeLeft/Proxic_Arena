@@ -116,6 +116,15 @@ class ComputerSeatTest {
     }
 
     @Test
+    fun `alone with it, a player starts without saying ready`() {
+        check(rooms.selectDeck(room, pat, decks[0]) is RoomResult.Ok)
+        assertFalse(rooms.find(room)!!.everyoneReady, "nobody across the table")
+        assertFalse(seated(deck = null).everyoneReady, "the computer has no deck")
+        assertTrue(seated().everyoneReady)
+        assertIs<PrepareResult.Prepared>(prepare())
+    }
+
+    @Test
     fun `only the host seats it, in a free seat, with a deck the host may use`() {
         assertEquals(RoomError.NotFound, refusal(rooms.setComputer(room, ash, ComputerLevel.EASY, null)))
         assertEquals(RoomError.DeckNotUsable, refusal(rooms.setComputer(room, pat, ComputerLevel.EASY, ashDeck)))

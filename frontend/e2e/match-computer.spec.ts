@@ -12,7 +12,6 @@ import {
   expectReady,
   gameResult,
   gameRunning,
-  markReady,
   matchPanel,
   passButton,
   queueDeal,
@@ -65,7 +64,6 @@ test("Test This Deck: the computer sits down, plays, loses, and the deck counts 
     await expect(its.locator(".pa-choice-on")).toHaveText("Easy");
     await expectReady(computer);
     await page.screenshot({ path: "test-results/seen/computer-room.png" });
-    await markReady(page);
     const start = page.getByRole("button", { name: "Start Game" });
     await expect(start).toBeEnabled();
     await queueDeal(page, {

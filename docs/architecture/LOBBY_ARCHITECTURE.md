@@ -140,6 +140,7 @@ A deck deletion also has a **database backstop** (V009): a trigger clears readin
 Server-authoritative, and yours alone to change.
 
 - Ready requires a deck, enforced in the service **and** by a CHECK constraint, so "ready with no deck" cannot be stored.
+- A person alone in the room with the computer says ready by starting: `Room.isReady` counts them as ready once their deck is chosen (the owner's choice).
 - Readying asks `canUseDeck` again rather than trusting the choice made a minute ago.
 
 | Readiness is cleared by | Whose |

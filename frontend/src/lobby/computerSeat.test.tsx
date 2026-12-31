@@ -2,7 +2,7 @@
 
 // Playing the computer: its seat in your room, and "Test This Deck".
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -172,6 +172,20 @@ describe("the computer's seat", () => {
   it("waits for its deck, by that name", async () => {
     await open(mine({ ready: true, selectedDeckId: "d-1" }), computer(null));
     expect(text()).toContain("Waiting for the computer's deck");
+  });
+
+  it("starts with 1 button: nobody waits for you to be ready", async () => {
+    await open(mine({ selectedDeckId: "d-1", deckSelected: true }), computer("d-2"));
+    expect(text()).toContain("2 · Start");
+    expect(screen.queryByRole("button", { name: "I'm Ready" })).toBeNull();
+    // Against a person each still says so.
+    cleanup();
+    await open(
+      mine({ selectedDeckId: "d-1", deckSelected: true }),
+      seat({ ...pat, seatNumber: 2 }),
+    );
+    expect(text()).toContain("3 · Start");
+    expect(screen.queryByRole("button", { name: "I'm Ready" })).not.toBeNull();
   });
 
   it("is not offered to a guest", async () => {

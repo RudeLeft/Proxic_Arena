@@ -174,6 +174,8 @@ CONCEDE             (nothing)                for your own seat
 END_FOR_AWAY        (nothing)                the OTHER seat concedes, only once its player has been away long enough
 REPORTS_CLOSED      upTo                     the report window was closed; reports up to that stamp are gone for your own seat.
                                              No reply
+REST_OVER           entry                    the act button, clicked while that stack entry rested: the game goes on at once. Only at
+                                             a table with one person and the computer; anywhere else it does nothing. No reply
 MATCH_RESYNC        have? {gameEpoch,        a delta did not fit; answered as a new connection is (board, question, asking), at
                     stateRevision}           most once a second. `have` is only logged. Spectators may send it too
 CAUGHT_UP           (nothing)                the page's table is live again after a catch-up, or a fresh page's first board is
@@ -218,7 +220,8 @@ A sacrifice that makes mana counts while something is on the stack; tapping for 
 - The countdown belongs to the page alone: the server and the worker wait for an answer for as long as it takes.
 
 **The stack's rest.** When both seats are passed for and nobody was asked anything while the top of the stack was there, the pass that lets it resolve is held. The boards mark the top entry `rest: {ms, arriveMs}` and the worker waits `ms`
-(`StackRests`; `protocol/README.md`, `stack[]`). The page draws a ring on that stack card and moves on with the next board.
+(`StackRests`; `protocol/README.md`, `stack[]`). The page draws a ring beside that stack card and moves on with the next board.
+Against the computer there is nobody else to read it: a cast spell rests as an ability does, and a click on the act button ends the rest (`REST_OVER`, `GameHost.restOver`).
 
 ## Viewer snapshots
 

@@ -110,6 +110,8 @@ export function ConfirmWindow({
   const effect = decision.kind === "confirmTrigger" ? (decision.about?.effect ?? null) : null;
   const asked = splitQuestion(decision.prompt);
   const title = triggerTitle(effect, name) ?? asked?.title ?? decision.prompt ?? "Yes or no?";
+  // What it does, under a title that doesn't say (Dredge: "Mill 5 cards and return it...").
+  const says = effect ?? (act ? null : (decision.about?.effect ?? null));
   // The rest of the question, under it ("Bob's bid is 5 life."); never the title again.
   const rest = asked && title === asked.title ? asked.rest : null;
   // The owner's choice (rule 603.5): a "may" trigger's one "no", asked
@@ -223,9 +225,9 @@ export function ConfirmWindow({
           )
         : // A trigger keeps its sentence (it has no big card):
           // the prompt is the title, never said twice.
-          (effect ?? rest) && (
+          (says ?? rest) && (
             <p className="gs-win-prompt">
-              <ManaText text={effect ?? rest ?? ""} />
+              <ManaText text={says ?? rest ?? ""} />
             </p>
           )}
     </Bubble>

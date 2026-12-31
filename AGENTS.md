@@ -681,7 +681,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   a hand card (lifted), the casting card, the resolving stack card, a
   trigger's source; no card, the middle of the table with no notch. In
   order: beside the card, above or below it, over cards it isn't asking
-  about (your lands, the other player's lands, the rest), then the far
+  about (your lands, the other player's lands, the rest; never your hand,
+  the owner's choice), then the far
   spot above the action button with a gold ring on the card and a dashed
   gold line. Never over the card, a card or life total you can choose
   now, or the stack with its caption and badges; placed at its measured

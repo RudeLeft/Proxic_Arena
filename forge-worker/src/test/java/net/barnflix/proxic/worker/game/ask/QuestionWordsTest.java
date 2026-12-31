@@ -32,6 +32,13 @@ class QuestionWordsTest {
     }
 
     @Test
+    void aFreeSecondCastAndADredgeAreAskedByTheirCards() {
+        assertEquals("Cast Staggershock again for free?", YesNoWords.castAgain("Staggershock").title());
+        assertEquals("Dredge Stinkweed Imp?", YesNoWords.dredge("Stinkweed Imp").title());
+        assertEquals("Mill 5 cards and return it to your hand instead of drawing.", YesNoWords.dredgeLine("5"));
+    }
+
+    @Test
     void castingFaceDownIsSaidAsAChoice() {
         // Exalted Angel's morph, never the reminder in brackets.
         assertEquals("Cast face down · 3 mana", PlayLines.faceDownTitle(3));

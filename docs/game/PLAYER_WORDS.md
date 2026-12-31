@@ -13,8 +13,9 @@ capitalized; notes, statuses and messages only their first word.
 - **Numbers are digits in our own words:** "Draw 2 cards?", "Bob drew 7 cards", "2 more lands each turn", "3 triggers at
   once", "Choose up to 2 more targets", "Put 2 charge counters on Pentad Prism?", "12 Goblin tokens". So are printed game
   terms and game values: "Scry 2", "Main 1", "deals 3 damage", "20 life", "3/3". Kept as words:
-  - "a" or "an" for one thing ("Draw a card?", "an extra land"), and "one" where an article can't stand ("Choose up to one
-    more target", "One more land each turn"); the digit 1 is only the board's own figures and progress ("1 of 2");
+  - "a" or "an" for one thing ("Draw a card?", "an extra land"), and "one" where an article can't stand ("One more
+    land each turn"); the digit 1 is only the board's own figures, progress ("1 of 2") and what you count as you choose
+    ("Choose up to 1 more target", "1 target chosen", "Attack with 1", the owner's choice);
   - "once" and "twice", then "3 times"; "both" for two;
   - "first" to "tenth" ("first to resolve"), then "11th"; standings are "1st", "2nd";
   - zero as "no": "no cards".

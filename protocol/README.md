@@ -393,7 +393,8 @@ Per entry:
 - `rest?` — `{ms, arriveMs}`, on the TOP entry alone, while the game holds the pass that lets it resolve because nobody was
   asked about it (`StackRests`). The worker waits `ms` after this board. `arriveMs` of it is the allowance for the card to
   reach the stack on the slowest screen: 3400 for a cast spell, 700 for an ability, trigger or copy, 0 in a run. `ms` is
-  5900, 3200 or 800 to match. The same on every board; it names no card, reason or seat. Presentation only (PROTO-007): the
+  5900, 3200 or 800 to match. Against the computer a cast spell's are an ability's (700 and 3200), and the page's
+  `REST_OVER` `{entry}` ends the rest at once. The same on every board; it names no card, reason or seat. Presentation only (PROTO-007): the
   page draws its ring, and the entry leaves with the next board.
 
 What its caster chose, announced as it was cast (CR 601.2b-c) and so public. Only on a spell (copies too, in `copying`), and
@@ -825,6 +826,8 @@ Targets and names:
   - `mode?` — true when the target is for one mode of a modal spell (a charm, escalate). The page keeps that mode's line beside
     the big card.
   - `perTarget?` — what each target after the first adds to the cost (`"{1}"` for Fireball).
+  - `afford?` — with `perTarget`: how many targets the player's mana pays for. The page says so when it is fewer than the card
+    allows.
   - `damage?`, `other?` — this part's own fixed damage, and whether it must be another target (Arc Trail).
 - `name` — on `chooseCardName` (searchable): `title` ("Name a nonland card"), `says`, `objects` (the cards this player can see
   whose names are allowed). Each search result carries `cost` and `types` ("Creature — Goblin Scout").

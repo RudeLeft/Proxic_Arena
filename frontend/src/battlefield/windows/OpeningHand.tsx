@@ -119,8 +119,7 @@ export function OpeningHand({
   busy: boolean;
   artUrl: (art: string) => string;
   onAnswer: (actionId: string | null) => void;
-  /** The cards to put back, in the order clicked: the first now, the rest as asked. */
-  /** Put these back, and what the hand that is left is for: kept, or dealt again. */
+  /** Put these back, in the order clicked, and what the hand that is left is for: kept, or dealt again. */
   onPutBack: (cards: string[], then: HandAfter) => void;
   /** The cards to begin in play, in the order ticked; then no more. */
   onBegin: (cards: string[]) => void;

@@ -87,6 +87,7 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
 | `CONCEDE` `seat` | `CONCEDE_ACCEPTED` `seat`, or `ERROR CONCEDE_REFUSED` | "End the game" is a CONCEDE too. Before the first turn it is refused `NOT_STARTED` and the server ends the game with no winner. With no game: `ERROR NO_GAME` |
 | `WATCHED` `on` | none | Build the public view too, sent as `MATCH_SNAPSHOT` seat 0. Its `playLog` is the public log so far (its last 2,000 lines) |
 | `REPORTS_CLOSED` `seat`, `upTo` | none | That seat closed its report window: its reports up to the stamp `upTo` are gone from its next snapshots. Nothing in the game changes, and no snapshot is sent for it |
+| `REST_OVER` `seat`, `entry` | none | The act button was clicked while `entry` rested on the stack: the rest ends now. Only the one person at a table with computers may end it |
 | `HOLD` / `GO` | none | The game is paused (a player's connection dropped) / goes on. See below |
 | `GAME_RESULT` | `GAME_RESULT` | Diagnostics |
 | | `GAME_ENDED` | `outcome`, `winningSeat?` (a win only), `turn`, `detail?`, `reason?`, `concededSeat?`, `lossReason?`, and the question counters (`stubsReached`, `costsReached`, `asked`) |

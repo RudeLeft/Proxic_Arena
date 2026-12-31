@@ -966,7 +966,7 @@ describe("W1 the opening hand window", () => {
     card("card:6", "Giant"),
     card("card:7", "Shock", { kind: "instant", types: "Instant" }),
   ];
-  const opening = (d: Decision, mulligans: number) =>
+  const opening = (d: Decision, mulligans: number, onPutBack = vi.fn()) =>
     render(
       <OpeningHand
         area={{ x: 0, w: 1600, h: 1000 }}
@@ -982,7 +982,7 @@ describe("W1 the opening hand window", () => {
         busy={false}
         artUrl={(a) => a}
         onAnswer={vi.fn()}
-        onPutBack={vi.fn()}
+        onPutBack={onPutBack}
         onBegin={vi.fn()}
       />,
     ).container;
@@ -1026,6 +1026,19 @@ describe("W1 the opening hand window", () => {
     const button = c.querySelector(".gs-opening-button")!.textContent;
     expect(button).toContain("Keep These 5");
     expect(button).toContain("The 2 you chose go to the bottom");
+  });
+  it("the cards to put back can be dealt again instead, in 1 click", () => {
+    const d = decision({
+      kind: "tuckCardsViaMulligan",
+      prompt: "Choose cards to put on the bottom (2 to go)",
+      options: hand.map((h) => option(`tuck:${h.id}`, { objectId: h.id })),
+    });
+    const put = vi.fn();
+    const c = opening(d, 2, put);
+    const again = [...c.querySelectorAll<HTMLButtonElement>(".gs-opening-button")].at(-1)!;
+    expect(again.textContent).toContain("Draw 7 again and put 3 back");
+    fireEvent.click(again);
+    expect(put).toHaveBeenCalledWith([hand[0]!.id, hand[1]!.id], "mulligan:again");
   });
   it("begin with 2 on the battlefield", () => {
     const d = decision({
