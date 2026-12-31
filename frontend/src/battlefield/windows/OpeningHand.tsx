@@ -268,9 +268,14 @@ export function OpeningHand({
     // The owner's choice: the question in the window's line, not on the cards.
     // A Chancellor is only shown, never put onto the battlefield.
     const use = decision.arrange?.openingUse === true;
-    line = use
-      ? "Use any of these from your opening hand?"
-      : "Which cards start on the battlefield? They aren't cast, and nothing is paid.";
+    line = [
+      use
+        ? "Use any of these from your opening hand?"
+        : "Which cards start on the battlefield? They aren't cast, and nothing is paid.",
+      theirs,
+    ]
+      .filter(Boolean)
+      .join(" ");
     pickable = (card) => !!optionFor(decision, card);
     buttons = [
       {

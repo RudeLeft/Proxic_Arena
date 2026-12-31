@@ -1058,7 +1058,9 @@ describe("W1 the opening hand window", () => {
       arrange: { openingUse: true },
     });
     const c = opening(d, 0);
-    expect(text(c, ".gs-opening-line")).toBe("Use any of these from your opening hand?");
+    expect(text(c, ".gs-opening-line")).toBe(
+      "Use any of these from your opening hand? Bob mulliganed 3 times.",
+    );
     expect(text(c, ".gs-opening-button")).toBe("Use None");
     fireEvent.click(c.querySelectorAll<HTMLButtonElement>(".gs-opening-card")[0]!);
     expect(text(c, ".gs-opening-button")).toBe("Use One");
