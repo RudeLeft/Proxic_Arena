@@ -315,8 +315,10 @@ test("a Commander game: the room, the box, casting from it, its return and its d
 /** "Where does Krenko go?": to the command zone. */
 async function answerPlace(page: Page, did: { asked: string }): Promise<boolean> {
   const button = page.getByRole("button", { name: "Command Zone", exact: true });
-  if ((await button.count()) === 0) return false;
-  did.asked = await page.locator(".gs-win", { has: button }).innerText();
+  // Read at once: the window this script just answered may be closing.
+  const [asked] = await page.locator(".gs-win", { has: button }).allInnerTexts();
+  if (!asked) return false;
+  did.asked = asked;
   await page.screenshot({ path: "test-results/seen/commander-where.png" });
   await clickNow(button);
   return true;
