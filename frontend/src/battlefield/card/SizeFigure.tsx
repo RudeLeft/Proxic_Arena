@@ -81,17 +81,20 @@ const POP: Keyframe[] = [
   { offset: 1, transform: "scale(1)" },
 ];
 
+/** The number's plaque or shield. */
+const CORNER = ".bf-plaque, .bf-loyalty";
+
 /**
  * Where the rising number starts, as a fraction of the card's height from
- * its top: off the bottom bar (0.8), or off the badge when a counter came
- * (0.62) -- the canvas's -- but never over a badge: with badges on the
- * card it starts just above the highest, so it does not cover their numbers.
+ * its top: off its plaque or shield, or off the badge when a counter came
+ * (0.62). At the left it never covers a badge: it starts just above the highest.
  */
-function floatFrom(card: HTMLElement | null, fromBadge: boolean): number {
+function floatFrom(card: HTMLElement | null, fromBadge: boolean, left: boolean): number {
   let y = fromBadge ? 0.62 : 0.8;
   const box = card?.getBoundingClientRect();
   if (card && box && box.height > 0) {
-    for (const badge of card.querySelectorAll<HTMLElement>(".bf-badge, .bf-mark")) {
+    const clear = left ? `.bf-badge, .bf-mark, ${CORNER}` : CORNER;
+    for (const badge of card.querySelectorAll<HTMLElement>(clear)) {
       const top = (badge.getBoundingClientRect().top - box.top) / box.height;
       if (top > 0 && top < 1) y = Math.min(y, top - 0.135);
     }
@@ -145,7 +148,9 @@ export function runSizeLooks(span: HTMLElement, playing: Playing): void {
     float.dataset["look"] = look;
     float.textContent = change.float;
     float.style.color = colour;
-    float.style.top = `calc(var(--card-h) * ${floatFrom(card, change.fromBadge).toFixed(3)})`;
+    const left = change.fromBadge || span.closest<HTMLElement>(CORNER)?.dataset["at"] === "left";
+    if (left) float.dataset["at"] = "left";
+    float.style.top = `calc(var(--card-h) * ${floatFrom(card, change.fromBadge, left).toFixed(3)})`;
     float.style.opacity = "0";
     slot.appendChild(float);
     const run = float.animate(floatFrames(h), {

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 114" width="100" height="114">
+  <!-- A planeswalker's loyalty: a beveled gold rim round violet enamel, light at the top. -->
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fff0c2"/>
+      <stop offset="0.38" stop-color="#c9953f"/>
+      <stop offset="0.72" stop-color="#6d4715"/>
+      <stop offset="1" stop-color="#f0cb7c"/>
+    </linearGradient>
+    <radialGradient id="enamel" cx="0.45" cy="0.22" r="0.85">
+      <stop offset="0" stop-color="#7a4bb0"/>
+      <stop offset="0.55" stop-color="#3a1d63"/>
+      <stop offset="1" stop-color="#1b0b33"/>
+    </radialGradient>
+    <path id="shape" d="M50 3 C56 11 63 14 72 12 L95 7 C92 20 93 30 95 42 C97 74 78 94 50 111 C22 94 3 74 5 42 C7 30 8 20 5 7 L28 12 C37 14 44 11 50 3 Z"/>
+    <clipPath id="inside"><use href="#shape" transform="translate(9 9.5) scale(0.82)"/></clipPath>
+  </defs>
+  <use href="#shape" fill="#0b0710"/>
+  <use href="#shape" fill="url(#rim)" transform="translate(2 2.2) scale(0.96)"/>
+  <use href="#shape" fill="#0b0710" transform="translate(7.5 8) scale(0.85)"/>
+  <use href="#shape" fill="url(#enamel)" transform="translate(9 9.5) scale(0.82)"/>
+  <path d="M0 0 H100 V38 Q50 58 0 38 Z" fill="#fff" opacity="0.1" clip-path="url(#inside)"/>
+  <use href="#shape" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="1.4" transform="translate(9 9.5) scale(0.82)"/>
+</svg>

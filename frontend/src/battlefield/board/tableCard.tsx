@@ -110,6 +110,8 @@ export interface TableCardKey {
   pointedBlocker: boolean;
   /** How much of an attacker or blocker shows, from its left (its sign stands there). */
   shown: number;
+  /** The next card covers its right side. */
+  covered: boolean;
   zzStep: boolean;
   gone: readonly GoneMark[] | undefined;
   onGone: (key: string) => void;
@@ -218,6 +220,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
     look,
     type: shortType(lead.types),
     pt,
+    covered: k.covered,
     art: lead.art ? k.artUrl(lead.art) : null,
     crop: lead.crop ? k.artUrl(lead.crop) : null,
     // The owner's choice: no picture on the table: its name on its colour, never its small words

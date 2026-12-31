@@ -70,15 +70,13 @@ export function Glyph({ look, className }: { look: Look; className: string }) {
 }
 
 /**
- * The owner's choice: a card's kind in 1 word. The last of its kinds ("Legendary Artifact
- * Creature" is a Creature), or the word that tells more ("Artifact — Equipment" is Equipment).
+ * The owner's choice: a card's kind in 1 word, the last of its kinds ("Human Knight" is a Knight,
+ * a plain "Enchantment" an Enchantment), or the one that tells more ("Aura Curse" is an Aura).
  */
 export function shortType(types: string): string {
-  const [head = "", kinds = ""] = types.split(/\s+—\s+/);
-  const kind = head.trim().split(/\s+/).pop() ?? "";
-  if (/\bVehicle\b/.test(kinds)) return "Vehicle";
-  if (kind !== "Artifact" && kind !== "Enchantment") return kind;
-  return /\b(?:Equipment|Aura|Saga|Class|Case)\b/.exec(kinds)?.[0] ?? kind;
+  const [head = "", kinds = ""] = types.trim().split(/\s+[—-]\s+/);
+  const useful = /\b(?:Vehicle|Equipment|Aura|Saga|Class|Case)\b/.exec(kinds)?.[0];
+  return useful ?? (kinds || head).split(/\s+/).pop() ?? "";
 }
 
 /** The side a tall picture stands on, on cards whose words fill the other half; null: across the top. */
@@ -102,6 +100,31 @@ export function figure(card: {
   return loyalty ? String(loyalty.count) : "";
 }
 
+/**
+ * The owner's choice: power and toughness (or a battle's defense) on a dark plaque with a gold
+ * rim, a planeswalker's loyalty in a violet shield, at the right of the bottom bar and a little
+ * over the card's edge; at the left when the next card covers the right.
+ */
+function Corner({
+  pt,
+  look,
+  figure,
+  covered,
+}: {
+  pt: string;
+  look: Look;
+  figure: Figure | undefined;
+  covered: boolean;
+}) {
+  if (!pt) return null;
+  const loyal = look === "walker" && !pt.includes("/");
+  return (
+    <span className={loyal ? "bf-loyalty" : "bf-plaque"} data-at={covered ? "left" : "right"}>
+      {figure ? <SizeFigure figure={figure} /> : <span className="bf-pt">{pt}</span>}
+    </span>
+  );
+}
+
 function CardFaceView({
   name,
   look,
@@ -120,6 +143,7 @@ function CardFaceView({
   text,
   hue,
   flipped = false,
+  covered = false,
 }: {
   name: string;
   /**
@@ -148,6 +172,8 @@ function CardFaceView({
   look: Look;
   type: string;
   pt: string;
+  /** The next card covers its right side: its number stands at the left. */
+  covered?: boolean | undefined;
   /** A permanent's number, drawn so a change counts and tints. */
   figure?: Figure | undefined;
   art: string | null;
@@ -174,8 +200,8 @@ function CardFaceView({
           </span>
         )}
         <span className="bf-bar bf-bar-bottom">
-          {pt && (figure ? <SizeFigure figure={figure} /> : <span className="bf-pt">{pt}</span>)}
           <span className="bf-type">Face down</span>
+          <Corner pt={pt} look="creature" figure={figure} covered={covered} />
         </span>
       </>
     );
@@ -220,11 +246,9 @@ function CardFaceView({
           <Glyph look={look} className="bf-glyph" />
         )}
       </span>
-      {/* Power/toughness on the LEFT: a squeezed
-          row shows each card's left third, and that must include it. */}
       <span className="bf-bar bf-bar-bottom">
-        {pt && (figure ? <SizeFigure figure={figure} /> : <span className="bf-pt">{pt}</span>)}
         <span className="bf-type">{type}</span>
+        <Corner pt={pt} look={look} figure={figure} covered={covered} />
       </span>
     </>
   );

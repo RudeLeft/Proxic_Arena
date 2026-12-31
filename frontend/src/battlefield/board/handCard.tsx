@@ -49,6 +49,7 @@ export function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
     cost: now ?? card.manaCost ?? null,
     costChange: costChange(now, card.manaCost),
     costFirst: true,
+    covered: true,
   };
   const handBreathes = k.act.breathing && !k.act.pay && !k.act.still;
   const show = () => k.setPointed(card.id);
@@ -117,6 +118,7 @@ export function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: Rea
         look: lookOf(shown.kind, shown.types),
         type: shortType(shown.types),
         pt: figure(shown),
+        covered: true,
         art: shown.art ? k.artUrl(shown.art) : null,
         crop: shown.crop ? k.artUrl(shown.crop) : null,
         ...(shown.rulesText && !shown.art ? { text: shown.rulesText } : {}),

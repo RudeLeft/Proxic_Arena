@@ -72,6 +72,7 @@ export function fanViews({
             look={lookOf(card.kind, card.types)}
             type={shortType(card.types)}
             pt={card.known ? figure(card) : ""}
+            covered
             art={card.art ? artUrl(card.art) : null}
             crop={card.crop ? artUrl(card.crop) : null}
             faceDown={card.faceDown}

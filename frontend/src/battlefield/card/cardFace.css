@@ -91,15 +91,74 @@
   font-weight: var(--weight-600);
   opacity: var(--o-85);
 }
-.bf-pt {
+/* The number's plaque or shield hangs over the card's edge, so the card no
+   longer clips: its bars take its corners. */
+.bf-card:has(> .bf-bar > :is(.bf-plaque, .bf-loyalty)):not([data-phased="true"]) {
+  overflow: visible;
+}
+.bf-bar-top {
+  border-radius: calc(var(--card-h) * 0.04) calc(var(--card-h) * 0.04) 0 0;
+}
+.bf-bar-bottom {
+  border-radius: 0 0 calc(var(--card-h) * 0.04) calc(var(--card-h) * 0.04);
+}
+.bf-plaque,
+.bf-loyalty {
   flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+}
+:is(.bf-plaque, .bf-loyalty)[data-at="left"] {
+  order: -1;
+  margin-left: 0;
+}
+/* The owner's choice: power and toughness on a dark plaque with a gold rim. */
+.bf-plaque {
+  --cut: polygon(7% 0, 93% 0, 100% 28%, 100% 72%, 93% 100%, 7% 100%, 0 72%, 0 28%);
+  min-width: calc(var(--card-h) * 0.25);
+  height: calc(var(--card-h) * 0.158);
+  margin-right: calc(var(--card-h) * -0.057);
+  padding: 0 calc(var(--card-h) * 0.03);
+}
+.bf-plaque[data-at="left"] {
+  margin-inline: calc(var(--card-h) * -0.025) 0;
+}
+.bf-plaque::before,
+.bf-plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  background: linear-gradient(var(--c-gold-86b), var(--c-gold-44) 60%, var(--c-gold-75b));
+}
+.bf-plaque::after {
+  inset: calc(var(--card-h) * 0.009);
+  background: linear-gradient(var(--c-moss-20b), var(--c-moss-8));
+}
+/* The owner's choice: loyalty in a shield with a gold rim and violet enamel. */
+.bf-loyalty {
+  align-self: flex-end;
+  width: calc(var(--card-h) * 0.285);
+  height: calc(var(--card-h) * 0.325);
+  margin: 0 calc(var(--card-h) * -0.08) calc(var(--card-h) * -0.05) auto;
+  background: url("../../assets/loyalty-shield.svg") center / 100% 100% no-repeat;
+}
+.bf-loyalty[data-at="left"] {
+  margin-inline: calc(var(--card-h) * -0.03) 0;
+}
+.bf-pt {
+  position: relative;
+  z-index: var(--inside-low);
   /* "Bigger text" (the canvas's 1.25em): --bf-text-scale. */
-  font-size: calc(1em * var(--bf-text-scale, 1));
+  font-size: calc(var(--card-h) * 0.112 * var(--bf-text-scale, 1));
   font-weight: var(--weight-600);
   font-variant-numeric: tabular-nums;
-  color: var(--c-grey-92);
-  /* It pops from here (the canvas's). */
-  transform-origin: 30% 55%;
+  color: var(--c-white);
+}
+.bf-loyalty > .bf-pt {
+  font-size: calc(var(--card-h) * 0.17);
 }
 /* The owner's choice: at rest only the size it has now, not coloured against
    the printed one; the toughness damage took down, orange ("7/5"), until
@@ -120,13 +179,18 @@
    off the card's bottom bar (or its badge), in the change's colour. */
 .bf-size-float {
   position: absolute;
-  left: calc(var(--card-h) * 0.02);
-  font: var(--weight-600) calc(var(--card-h) * 0.13) / var(--lh-1) var(--pa-card);
+  right: calc(var(--card-h) * 0.02);
+  font: var(--weight-600) calc(var(--card-h) * 0.15) / var(--lh-1) var(--pa-card);
   white-space: nowrap;
   text-shadow: var(--text-shadow-size-float);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   z-index: var(--inside-float);
+  transform-origin: 80% 60%;
+}
+.bf-size-float[data-at="left"] {
+  right: auto;
+  left: calc(var(--card-h) * 0.02);
   transform-origin: 20% 60%;
 }
 

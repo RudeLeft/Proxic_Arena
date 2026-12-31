@@ -219,6 +219,7 @@ export function tableItems({
     const attacker = slot.ids.map((id) => attacks.get(id)).find((t) => t !== undefined);
     const glows = slot.ids.some((id) => attacked.has(id));
     const leadAct = act(slot.ids);
+    const share = shownShare(result.slots, lead.id);
     // Everything this card's drawing is made from; the same as
     // last update, it is the same drawing (and React skips it).
     const key: TableCardKey = {
@@ -242,7 +243,8 @@ export function tableItems({
       aimedHere: attacker !== undefined && aimed === lead.id,
       attacked: glows ? (slot.ids.some((id) => hot.has(id)) ? "hot" : "true") : undefined,
       pointedBlocker: slot.ids.some((id) => litBlockers.has(id)),
-      shown: lead.attacking || lead.blocking ? shownShare(result.slots, lead.id) : 1,
+      shown: lead.attacking || lead.blocking ? share : 1,
+      covered: share < 1,
       zzStep,
       gone: goneMarks.get(lead.id),
       onGone: dropGoneMark,

@@ -4,6 +4,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../../testing/test-css";
 import { Board } from "./Board";
+import { shortType } from "../card/CardFace";
 import { SLOT_CARD } from "../motion/drawn";
 import { type BoardCard, type Merge, type Return, type StackView } from "./boardTypes";
 import { applyChanges, combatScript, syntheticBoard } from "../dev/fixture";
@@ -127,13 +128,24 @@ describe("Board", () => {
     }
   });
 
-  it("power/toughness comes first in the bottom bar", () => {
+  it("the kind at the left, the size on its plaque at the right", () => {
     const container = draw();
-    const creature = container.querySelector('.bf-card[data-pt]:not([data-face="down"])')!;
-    const bar = creature.querySelector(".bf-bar-bottom")!;
-    expect(bar.firstElementChild!.className).toBe("bf-pt");
-    expect(bar.firstElementChild!.textContent).toBe(creature.getAttribute("data-pt"));
+    const creature = container.querySelector('.bf-card[data-pt*="/"]:not([data-face="down"])')!;
+    const [kind, plaque] = [...creature.querySelector(".bf-bar-bottom")!.children];
+    expect(kind!.className).toBe("bf-type");
+    expect(plaque!.className).toBe("bf-plaque");
+    expect(plaque!.textContent).toBe(creature.getAttribute("data-pt"));
   });
+
+  it.each([
+    ["Creature - Human Knight", "Knight"],
+    ["Creature — Human Knight", "Knight"],
+    ["Legendary Artifact Creature - Vehicle", "Vehicle"],
+    ["Enchantment - Aura Curse", "Aura"],
+    ["Enchantment", "Enchantment"],
+    ["Basic Land - Swamp", "Swamp"],
+    ["Legendary Planeswalker - Karn", "Karn"],
+  ])("%s says %s", (types, word) => expect(shortType(types)).toBe(word));
 
   it("an attacker wears the attacking sigil, a tapped card the tapped one -- no words", () => {
     const container = draw();

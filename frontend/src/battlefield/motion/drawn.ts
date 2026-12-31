@@ -42,6 +42,8 @@ export interface Drawn {
   side: "viewer" | "opponent";
   /** A permanent on the table (not a hand card): it can be defeated or exiled. */
   table?: boolean;
+  /** The next card covers its right side (CardFace's `covered`). */
+  covered?: boolean | undefined;
   /** Its number, counting and tinted (a permanent on the table). */
   figure?: Figure | undefined;
   /**
