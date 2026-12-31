@@ -153,6 +153,61 @@ public final class DecisionGate {
         interjections.add(task);
     }
 
+    /** `seat` leaves a game the others play on. */
+    private record Leaving(int seat, Runnable task) {}
+
+    private final java.util.concurrent.ConcurrentLinkedQueue<Leaving> leaving =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** Seats whose player is out of a game that goes on: nothing is asked of them. */
+    private final Set<Integer> out = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Questions a seat that is out was spared, for the loops that need a legal answer. */
+    private int sparedInARow;
+
+    /**
+     * Run `task`, which takes `seat` out of a game the others play on.
+     * At once while the question is theirs; while it is another player's,
+     * after that answer, so no table changes under an open question.
+     */
+    public void interjectLeaving(int seat, Runnable task) {
+        leaving.add(new Leaving(seat, task));
+    }
+
+    /** Nothing more is asked of `seat`; the game goes on. */
+    public void leave(int seat) {
+        out.add(seat);
+    }
+
+    public boolean isOut(int seat) {
+        return out.contains(seat);
+    }
+
+    /** Whom the question may no longer be put to: who answers it, or who it is about. */
+    private boolean spared(int actedForSeat, int authorisedSeat) {
+        return out.contains(actedForSeat) || out.contains(authorisedSeat);
+    }
+
+    /**
+     * The answer for a seat that is out: "no", or the first choice where the
+     * rules leave no "no", and where a loop goes on asking.
+     */
+    private String sparedAnswer(java.util.List<String> options, boolean mandatory) {
+        boolean stuck = ++sparedInARow > MOST_AFTER_CLOSE;
+        return (mandatory || stuck) && !options.isEmpty() ? options.get(0) : PASS;
+    }
+
+    /** Between questions (`asked` null) everybody who is leaving goes; else only those `asked` is put to. */
+    private void runLeaving(Pending asked) {
+        for (java.util.Iterator<Leaving> all = leaving.iterator(); all.hasNext();) {
+            Leaving next = all.next();
+            if (asked == null || next.seat() == asked.authorisedSeat() || next.seat() == asked.actedForSeat()) {
+                all.remove();
+                next.task().run();
+            }
+        }
+    }
+
     /** Questions asked since {@link #close}. */
     private int askedAfterClose;
 
@@ -242,6 +297,10 @@ public final class DecisionGate {
             stopAsking();
             return PASS;
         }
+        if (spared(actedForSeat, authorisedSeat)) {
+            return sparedAnswer(options, mandatory);
+        }
+        sparedInARow = 0;
         long id = nextDecisionId.getAndIncrement();
         Pending question =
                 new Pending(id, actedForSeat, authorisedSeat, kind, stateVersion.get(), options,
@@ -265,15 +324,16 @@ public final class DecisionGate {
             if (Thread.currentThread().isInterrupted()) {
                 throw new InterruptedException("decision wait interrupted");
             }
-            runInterjections();
-            if (closed) {
+            runTasks();
+            runLeaving(question);
+            if (closed || spared(actedForSeat, authorisedSeat)) {
                 // The question is withdrawn, not answered: nobody
                 // may answer it now, and Forge is told "no".
                 synchronized (this) {
                     answered.add(id);
                     pending = null;
                 }
-                return PASS;
+                return closed ? PASS : sparedAnswer(options, mandatory);
             }
         }
         synchronized (this) {
@@ -355,7 +415,13 @@ public final class DecisionGate {
         runInterjections();
     }
 
+    /** Between questions. */
     private void runInterjections() {
+        runTasks();
+        runLeaving(null);
+    }
+
+    private void runTasks() {
         Runnable task;
         while ((task = interjections.poll()) != null) {
             task.run();

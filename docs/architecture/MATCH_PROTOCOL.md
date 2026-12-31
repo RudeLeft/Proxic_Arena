@@ -344,6 +344,8 @@ The match then shows its result through the lobby (`ENDED` with the winner, or `
 - The server sends the worker `CONCEDE {seat}` for the authenticated user's own seat. The worker queues it onto Forge's game thread (`DecisionGate.interject`), where `Player.concede` and `checkGameOverCondition` run as in Forge's own client,
   and every question still open is withdrawn.
 - The game then ends like any other, `ENDED` with Forge's winner, and the lobby's `MATCH` message carries `concededSeat`.
+- **With 3 or 4 players** the others play on. The seat goes at once while the open question is its own, and after the answer while it is
+  another player's (`DecisionGate.interjectLeaving`). From then on it is asked nothing and is sent the public view from its own side.
 - It is refused with `NOT_STARTED` before the game proper (the mulligan), as Forge's client refuses it. Abandon, which has no winner, is the way out then.
 - The seat is the player's OWN, whoever is playing their turn: during a Mindslaver turn either player's concession counts for the one who pressed it (owner's choice). The worker matches seats by `getOriginalLobbyPlayer()`, as it does
   everywhere else.

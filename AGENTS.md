@@ -231,9 +231,7 @@ keeps its number and its substance.)*
   follow the document, and do not silently depart from it. _REVIEW._
 - **PHASE-004 — MUST:** Give every deferred item a **trigger** — the
   condition that makes it blocking again — and record it: in the feature
-  spec that defers it, or in `ROADMAP.md`. One stands here: voting
-  among more than two players has never been run, and must be tested
-  before any mode with more than two players is offered. A deferred
+  spec that defers it, or in `ROADMAP.md`. A deferred
   question with a trigger is engineering; without one it is a bug with a
   long fuse. _REVIEW._
 - **PHASE-005 — MUST:** Before calling a change finished, read down

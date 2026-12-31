@@ -98,14 +98,18 @@ def trace_of(script, name):
     return os.path.join(traces, f"{script}-{name}.jsonl")
 
 
+NAMES = {1: "Alice", 2: "Bob", 3: "Cara", 4: "Dan"}
+
+
 class Game:
     def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None,
-                 sideboards=None, commanders=None):
+                 sideboards=None, commanders=None, more=None):
         PLAYED.append(self)
         self.jar = jar or sys.argv[1]
         self.res = res or sys.argv[2]
         trace = trace if trace is not None else (sys.argv[3] if len(sys.argv) > 3 else None)
-        self.decks = {1: seat1, 2: seat2}
+        # `more`: {3: deck, 4: deck}, the further seats of a Commander game for 3 or 4.
+        self.decks = {1: seat1, 2: seat2, **(more or {})}
         # {seat: True}: the seat follows the one stops rule; a
         # seat without it is asked at every step, as before.
         self.stops = stops or {}
@@ -132,7 +136,7 @@ class Game:
         # sideboard, sent with section SIDEBOARD (the engine deals it to the
         # Sideboard zone and offers a companion from it).
         self.sideboards = sideboards or {}
-        # {seat: [names]}: each seat's commanders. Both seats have some, or neither: it is a Commander game then.
+        # {seat: [names]}: each seat's commanders. Every seat has some, or none: it is a Commander game then.
         self.commanders = commanders or {}
         # {seat: "EASY" or "HARD"}: the seats the computer plays (computer-player/). They are never asked.
         self.computer = {}
@@ -142,7 +146,7 @@ class Game:
         # The one errorCode this scenario means the worker to stop with (a deck it
         # must refuse): not a crash. The scenario still checks it came.
         self.expected_error = None
-        self.notices = {1: [], 2: []}
+        self.notices = {seat: [] for seat in self.decks}
         self.asked = []            # (seat, kind, prompt, labels) for every question
         self.refused = 0           # answers the worker refused (DECISION_REFUSED)
         self.turn = 0
@@ -365,7 +369,7 @@ class Game:
                     return out
                 self.send({"protocolVersion": 1, "type": "START_GAME",
                            "messageId": str(uuid.uuid4()), "matchId": str(uuid.uuid4()),
-                           "players": [seat(1, "Alice"), seat(2, "Bob")]})
+                           "players": [seat(n, NAMES[n]) for n in sorted(self.decks)]})
                 continue
             if kind == "MATCH_SNAPSHOT":
                 s = frame.get("state") or {}

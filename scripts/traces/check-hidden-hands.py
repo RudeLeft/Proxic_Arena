@@ -124,7 +124,7 @@ def check(path, totals, leaks):
             # another seat is shown it seen.
             players = {s for s, v in rounds[rev].items() if not v.get("spectator")}
             if len(players) >= 2 and (rev, "seen") not in totals["_done"] and all(
-                    len(v.get("players", [])) <= len(players) for v in rounds[rev].values()):
+                    sum(not p.get("out") for p in v.get("players", [])) <= len(players) for v in rounds[rev].values()):
                 totals["_done"].add((rev, "seen"))
                 for owner in players:
                     marked = {c["id"] for c in rounds[rev][owner].get("hand", []) if c.get("seen")}
@@ -217,9 +217,11 @@ def own_ids(view, theirs):
     made up for the viewer (1,000,001 and up), so it is paired by its name with
     a hand card no other one stands for, one with the eye first; with none
     left, it keeps its own."""
-    shown = {o["id"] for o in view.get("otherHands", [])}
+    # A game for 3 or 4 has several other hands: this owner's alone.
+    theirs_shown = [o for o in view.get("otherHands", []) if o.get("owner", theirs.get("seat")) == theirs.get("seat")]
+    shown = {o["id"] for o in theirs_shown}
     left = sorted((c for c in theirs.get("hand", []) if c["id"] not in shown), key=lambda c: not c.get("seen"))
-    for c in view.get("otherHands", []):
+    for c in theirs_shown:
         mine = next((h for h in left if h.get("name") == c.get("name")), None) \
             if int(c["id"].rsplit(":", 1)[-1]) > 1_000_000 else None
         if mine:

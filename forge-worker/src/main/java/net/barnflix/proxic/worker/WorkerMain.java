@@ -619,6 +619,17 @@ public final class WorkerMain {
                         if (result.lossReason() != null) {
                             ended.addProperty("lossReason", result.lossReason());
                         }
+                        if (!GAME.gameEnd.losses().isEmpty()) {
+                            JsonArray losses = new JsonArray();
+                            GAME.gameEnd.losses().forEach(loss -> {
+                                JsonObject one = new JsonObject();
+                                one.addProperty("seat", loss.seat());
+                                one.addProperty("reason", loss.reason());
+                                one.addProperty("turn", loss.turn());
+                                losses.add(one);
+                            });
+                            ended.add("losses", losses);
+                        }
                         send(ended);
                     });
                     GAME.start(seats, request.has("matchId")

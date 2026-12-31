@@ -206,9 +206,13 @@ public final class GameEnd {
             String reason = null;
             int concededSeat = 0;
             String lossReason = null;
+            noteLosses(finishedGame);
             for (Player each : finishedGame.getRegisteredPlayers()) {
                 // The loser's reason, Forge's own record.
-                if (each.getOutcome() != null && each.getOutcome().lossState != null) {
+                // With several, the last to go out: their going ended the game.
+                boolean last = losses.isEmpty()
+                        || losses.getLast().seat() == gameHost.seatOf(each.getOriginalLobbyPlayer());
+                if (last && each.getOutcome() != null && each.getOutcome().lossState != null) {
                     lossReason = each.getOutcome().lossState.name();
                 }
                 if (each.getOutcome() != null && each.getOutcome().hasWon()
@@ -220,7 +224,7 @@ public final class GameEnd {
                 // By the ORIGINAL lobby player: getLobbyPlayer() is the
                 // current controller's, so a concession during a Mindslaver
                 // turn was filed under the master's seat.
-                if (each.conceded()) {
+                if (last && each.conceded()) {
                     concededSeat = gameHost.seatOf(each.getOriginalLobbyPlayer());
                 }
             }
@@ -304,6 +308,29 @@ public final class GameEnd {
         return detail;
     }
 
+    /** A player who is out of a game for more than 2: Forge's reason, and the turn it was. */
+    public record Loss(int seat, String reason, int turn) {}
+
+    private final java.util.List<Loss> losses = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Who went out, in the order they did; empty in a game for 2. */
+    public java.util.List<Loss> losses() {
+        return losses;
+    }
+
+    /** Forge keeps why a player lost but not when: noted with each board. */
+    void noteLosses(Game g) {
+        if (g.getRegisteredPlayers().size() <= 2) {
+            return;
+        }
+        for (Player player : g.getRegisteredPlayers()) {
+            int seat = gameHost.seatOf(player.getOriginalLobbyPlayer());
+            if (player.hasLost() && losses.stream().noneMatch(loss -> loss.seat() == seat)) {
+                losses.add(new Loss(seat, player.getOutcome().lossState.name(), gameHost.turn()));
+            }
+        }
+    }
+
     /** Whether a concession ended this game. */
     private volatile boolean conceded;
 
@@ -348,6 +375,23 @@ public final class GameEnd {
             return "NO_SEAT";
         }
         Player conceding = player;
+        if (g.getPlayers().size() > 2) {
+            // The others play on.
+            gameHost.gate.interjectLeaving(seat, () -> {
+                if (g.isGameOver() || conceding.hasLost()) {
+                    return;
+                }
+                conceding.concede();
+                gameHost.gate.leave(seat);
+                g.getAction().checkGameOverCondition();
+                if (g.isGameOver()) {
+                    // Somebody else left meanwhile: this one ended it.
+                    conceded = true;
+                    gameHost.gate.close();
+                }
+            });
+            return null;
+        }
         // A rest on the stack runs this within 20 ms (StackRests#piece
         // runs the interjections as it waits) and then ends: the game is over.
         gameHost.gate.interject(() -> {

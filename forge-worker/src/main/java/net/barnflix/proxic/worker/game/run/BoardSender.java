@@ -222,6 +222,7 @@ public final class BoardSender {
         // card in one it cannot see (HiddenIds).
         java.util.Map<Integer, java.util.Map<String, java.util.List<Integer>>> hiddenZones =
                 HiddenIds.zonesOf(current, seatsByPlayer(current));
+        gameHost.gameEnd.noteLosses(current);
         // REGISTERED players, not getPlayers(): Forge removes a player
         // who has lost, so the final board went to the winner alone
         // and showed the winner alone.
@@ -234,6 +235,13 @@ public final class BoardSender {
             // and the controlled player got none.
             Integer seat = gameHost.seatOf.get(player.getOriginalLobbyPlayer());
             if (seat == null) {
+                continue;
+            }
+            if (player.hasLost() && !current.isGameOver()) {
+                gameHost.gate.leave(seat);
+            }
+            if (gameHost.gate.isOut(seat)) {
+                // Out, they watch as a spectator does (below).
                 continue;
             }
             long seat0 = Timing.now();
@@ -350,7 +358,8 @@ public final class BoardSender {
         }
         // The public view, for spectators, as seat 0: built
         // with no viewer, so it holds only what every player can see.
-        if (gameHost.watched) {
+        java.util.List<Integer> out = gameHost.seatOf.values().stream().filter(gameHost.gate::isOut).toList();
+        if (gameHost.watched || !out.isEmpty()) {
             long public0 = Timing.now();
             com.google.gson.JsonObject everyone = ViewerSnapshot.of(
                     current, null, seatsByPlayer(current), revision, java.util.List.of(), gameHost.epoch.get(), gameHost.causes);
@@ -391,7 +400,9 @@ public final class BoardSender {
             com.google.gson.JsonArray lines = new com.google.gson.JsonArray();
             synchronized (publicBacklog) {
                 publicBacklog.forEach(lines::add);
-                publicBacklog.clear();
+                if (gameHost.watched) {
+                    publicBacklog.clear();
+                }
             }
             if (lines.size() > 0) {
                 PlayLog.keepShownIds(lines, PlayLog.cardIds(everyone));
@@ -404,7 +415,21 @@ public final class BoardSender {
             gameHost.seenCards.wireIds.board(GameHost.PUBLIC_SEAT, everyone);
             long publicHidden = Timing.now();
             try {
-                gameHost.snapshotSink.accept(GameHost.PUBLIC_SEAT, everyone);
+                if (gameHost.watched) {
+                    gameHost.snapshotSink.accept(GameHost.PUBLIC_SEAT, everyone);
+                }
+                int fresh = publicLines == null ? 0 : publicLines.size();
+                for (int seat : out) {
+                    // From their own side of the table, as they sat; the log
+                    // up to now they have, so only this board's lines.
+                    com.google.gson.JsonObject theirs = everyone.deepCopy();
+                    com.google.gson.JsonArray told = theirs.getAsJsonArray("playLog");
+                    while (told != null && told.size() > fresh) {
+                        told.remove(0);
+                    }
+                    theirs.addProperty("viewFrom", seat);
+                    gameHost.snapshotSink.accept(seat, theirs);
+                }
             } catch (RuntimeException e) {
                 System.err.println("proxic: public snapshot not delivered: " + e);
             }

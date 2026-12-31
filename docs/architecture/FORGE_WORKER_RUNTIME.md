@@ -90,7 +90,7 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
 | `REST_OVER` `seat`, `entry` | none | The act button was clicked while `entry` rested on the stack: the rest ends now. Only the one person at a table with computers may end it |
 | `HOLD` / `GO` | none | The game is paused (a player's connection dropped) / goes on. See below |
 | `GAME_RESULT` | `GAME_RESULT` | Diagnostics |
-| | `GAME_ENDED` | `outcome`, `winningSeat?` (a win only), `turn`, `detail?`, `reason?`, `concededSeat?`, `lossReason?`, and the question counters (`stubsReached`, `costsReached`, `asked`) |
+| | `GAME_ENDED` | `outcome`, `winningSeat?` (a win only), `turn`, `detail?`, `reason?`, `concededSeat?`, `lossReason?` (with 3 or 4 players: of the last to go out), `losses?` (with 3 or 4: `[{seat, reason, turn}]`, in the order they went out), and the question counters (`stubsReached`, `costsReached`, `asked`) |
 | | `GAME_LOG` | `entries: [{type, message}]`: Forge's game log since the last question, for the game record only |
 | `SHUTDOWN` | `SHUTTING_DOWN` | |
 | | `ERROR` | `errorCode`, `detail` |

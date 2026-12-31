@@ -82,6 +82,8 @@ One per viewer, built by the worker from what Forge says that viewer may see. Th
 - `turn`, `phase` (Forge's name, empty before the game begins), `activeSeat`.
 - `prioritySeat` — who holds priority now. On your own turn it is often not `activeSeat`.
 - `seat` — the viewer's. The public view has `seat: 0`, `spectator: true` and `viewFrom`, the side it is drawn from.
+  A player who is out of a game for 3 or 4 is sent it too, from their own side.
+- `players[].out?` — in a game for 3 or 4, why this player is out (Forge's `GameLossReason`); the others play on.
 - `dayTime?` — `"day"` or `"night"`, once a daybound card has made it one.
 - `extraCombats?` — the combat phases still waiting this turn, past the one under way. Public.
 - `skipped?` — the steps a replacement skipped this turn (Eon Hub): `[{step, from?, card?}]`. `step` is Forge's phase name

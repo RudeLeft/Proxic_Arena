@@ -423,4 +423,52 @@ class DecisionGateTest {
                 gate.ask(ALICE, ALICE, "chooseSingleEntity", OPTIONS, true, published::set));
         assertNull(published.get(), "a closed gate still published a question");
     }
+
+    /** A game for 4 goes on without the player who left: their open question ends, the next ones are not asked. */
+    @Test
+    void a_player_who_leaves_is_asked_nothing_more_and_the_others_still_are() throws Exception {
+        DecisionGate gate = new DecisionGate();
+        Asker asker = new Asker(gate, ALICE);
+        asker.awaitAsked();
+
+        gate.interjectLeaving(ALICE, () -> gate.leave(ALICE));
+
+        assertTrue(asker.done.await(5, TimeUnit.SECONDS), "leaving never ended their question");
+        assertEquals(DecisionGate.PASS, asker.answer.get());
+
+        AtomicReference<DecisionGate.Pending> published = new AtomicReference<>();
+        assertEquals(DecisionGate.PASS, gate.ask(ALICE, ALICE, "chooseSingleEntity", OPTIONS, published::set));
+        assertEquals(OPTIONS.get(0),
+                gate.ask(ALICE, ALICE, "chooseSingleEntity", OPTIONS, true, published::set),
+                "a choice the rules need must still be made");
+        assertNull(published.get(), "a player who is out was still asked");
+
+        Asker other = new Asker(gate, BOB);
+        other.awaitAsked();
+        assertEquals(BOB, other.pending.authorisedSeat());
+        assertNull(gate.submit(new DecisionGate.Response(
+                other.pending.decisionId(), BOB, other.pending.stateVersion(), "action:1:card:9")));
+        assertTrue(other.done.await(5, TimeUnit.SECONDS));
+        assertEquals("action:1:card:9", other.answer.get());
+    }
+
+    /** The table must not change under the question another player is answering. */
+    @Test
+    void leaving_waits_for_the_answer_another_player_is_giving() throws Exception {
+        DecisionGate gate = new DecisionGate();
+        Asker asker = new Asker(gate, BOB);
+        asker.awaitAsked();
+        AtomicReference<Thread> ranOn = new AtomicReference<>();
+        gate.interjectLeaving(ALICE, () -> ranOn.set(Thread.currentThread()));
+
+        // Several of the wait's own 20 ms looks.
+        Thread.sleep(200);
+        assertNull(ranOn.get(), "they left in the middle of another player's question");
+
+        assertNull(gate.submit(new DecisionGate.Response(
+                asker.pending.decisionId(), BOB, asker.pending.stateVersion(), "action:0:card:7")));
+        assertTrue(asker.done.await(5, TimeUnit.SECONDS));
+        gate.interjectionsNow();
+        assertEquals(Thread.currentThread(), ranOn.get(), "they never left");
+    }
 }

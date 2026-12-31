@@ -152,6 +152,11 @@ public final class ViewerSnapshot {
             entry.addProperty("seat", seatOf.getOrDefault(player, 0));
             entry.addProperty("name", player.getName());
             entry.addProperty("life", player.getLife());
+            // Out of a game the others play on, and why (Forge's name for it).
+            // A game for 2 is over then, and says why at its end.
+            if (game.getRegisteredPlayers().size() > 2 && player.hasLost()) {
+                entry.addProperty("out", player.getOutcome().lossState.name());
+            }
             // "this turn" counts, Forge's own: spells this
             // player cast, life it gained, and whether a permanent it controlled
             // left the battlefield (revolt). Public. No mana spent:
