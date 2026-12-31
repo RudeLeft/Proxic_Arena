@@ -1,5 +1,8 @@
 package net.barnflix.proxic.match.board
 
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import java.sql.Connection
 
 /** One of Arena's own pictures of a token, or of a marker such as The Monarch or a dungeon. */
@@ -34,6 +37,16 @@ class CommonPictures(
         byName[name.lowercase()]
             ?.filterNot(::isMarker)
             ?.maxByOrNull { (if (it.colors == colors?.toSet()) 2 else 0) + (if (it.size == size) 1 else 0) }
+
+    /** The one the board's [entry] looks like, by any of [names]. */
+    fun token(
+        entry: JsonObject,
+        names: List<String>,
+    ): CommonPicture? {
+        val colors = entry["colors"]?.jsonPrimitive?.contentOrNull
+        val size = entry["basePower"]?.let { "$it/${entry["baseToughness"]}" }
+        return names.firstNotNullOfOrNull { token(it, colors, size) }
+    }
 
     /** The Monarch, The Initiative, a dungeon: never a token's or a card's namesake. */
     fun marker(name: String): CommonPicture? = byName[name.lowercase()]?.firstOrNull(::isMarker)

@@ -247,7 +247,12 @@ class MatchArt(
         val pictured = whole.takeIf { own == null } ?: name
         val asset =
             own ?: wholeIn(art, whole, printing)
-                ?: return if (token) tokenArt(entry, name, allowed) else commonArt(entry, name, allowed)
+                ?: return if (token) {
+                    tokenArt(entry, name, allowed)
+                } else {
+                    common.marker(name)?.let { wearing(entry, it.full, it.crop, allowed) }
+                        ?: entry
+                }
         // The owner's choice: a two-faced card's other face, for
         // the close-up's Turn over: its own picture when the deck carried
         // one (a back by its face name, a front as above), never a guess.
@@ -317,27 +322,11 @@ class MatchArt(
         val (art, key) =
             seats.firstNotNullOfOrNull { seat ->
                 bySeat[seat]?.let { art -> keys.firstOrNull { it in art }?.let { art to it } }
-            } ?: return commonArt(entry, name, allowed, keys.map { it.removePrefix(TOKEN) })
+            } ?: return common
+                .token(entry, keys.map { it.removePrefix(TOKEN) })
+                ?.let { wearing(entry, it.full, it.crop, allowed) } ?: entry
         // The crop the same deck brought for that token picture.
         return wearing(entry, art.getValue(key), art[CROP + key.removePrefix(TOKEN)], allowed)
-    }
-
-    /** Arena's own picture of a marker (The Monarch), or of a token with one of [tokens] for a name. */
-    private fun commonArt(
-        entry: JsonObject,
-        name: String,
-        allowed: MutableSet<String>,
-        tokens: List<String> = emptyList(),
-    ): JsonObject {
-        val colors = entry["colors"]?.jsonPrimitive?.contentOrNull
-        val size = entry["basePower"]?.let { "$it/${entry["baseToughness"]}" }
-        val found =
-            if (tokens.isEmpty()) {
-                common.marker(name)
-            } else {
-                tokens.firstNotNullOfOrNull { common.token(it, colors, size) }
-            }
-        return found?.let { wearing(entry, it.full, it.crop, allowed) } ?: entry
     }
 
     /**
@@ -363,7 +352,9 @@ class MatchArt(
         val owner = seatOf(entry, "artOwner") ?: seatOf(entry, "owner") ?: seatOf(entry, "controller") ?: return entry
         val art = bySeat[owner].orEmpty()
         val own = art[name] ?: art[FACE + name.lowercase()]
-        val asset = own ?: wholeIn(art, whole, null) ?: return commonArt(entry, name, allowed)
+        val asset =
+            own ?: wholeIn(art, whole, null)
+                ?: return common.marker(name)?.let { wearing(entry, it.full, it.crop, allowed) } ?: entry
         return wearing(entry, asset, cropIn(art, whole.takeIf { own == null } ?: name, null), allowed)
     }
 
