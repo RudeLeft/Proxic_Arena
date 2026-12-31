@@ -54,5 +54,29 @@
   {
     "was": "expect(start).toBeEnabled()",
     "now": "match-watching.spec.ts: the next game starts by Play Again on the end screen, so the room's Ready and Start are not pressed there; every other game test still presses them"
+  },
+  {
+    "was": "expect(page.locator(\".gs-companion-card\")).toBeInViewport({ ratio: 1 })",
+    "now": "match-sideboard.spec.ts, the same check with the browser's rounding allowed (0.999)"
+  },
+  {
+    "was": "expect.soft(Math.abs(peekBox.width - table.width), \"a table card's width\").toBeLessThan(1)",
+    "now": "game-screen-places.spec.ts, against a Normal card's size: the table's own cards may be bigger"
+  },
+  {
+    "was": "expect.soft(Math.abs(peekBox.height - table.height), \"a table card's height\").toBeLessThan(1)",
+    "now": "game-screen-places.spec.ts, against a Normal card's size: the table's own cards may be bigger"
+  },
+  {
+    "was": "expect(card, \"a table card to measure by\").not.toBeNull()",
+    "now": "match-spell-choices.spec.ts measures by a Normal card: the table's own cards may be bigger"
+  },
+  {
+    "was": "expect(Math.abs(peek.height - card!.height), \"a table card's size\").toBeLessThan(1)",
+    "now": "match-spell-choices.spec.ts measures by a Normal card: the table's own cards may be bigger"
+  },
+  {
+    "was": "expect(Math.hypot(sc.x - nx, sc.y - ny), `${who}: ${attacker}'s shield clear of ${id}'s words`).toBeGreaterThanOrEqual(rad - 0.5)",
+    "now": "match-states.spec.ts asks all round the shield's rim, where each leaning card is drawn"
   }
 ]

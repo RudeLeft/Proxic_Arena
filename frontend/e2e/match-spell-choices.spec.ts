@@ -30,6 +30,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { geometry } from "../src/battlefield/board/geometry";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
@@ -386,21 +387,6 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
                 peekBox: box(peeks[0] ?? null),
                 whose: peeks[0]?.querySelector(".bf-peek-whose")?.textContent ?? null,
                 spell: box(document.querySelector(`[data-zone="stack"][data-object-id="${id}"]`)),
-                tableCard: box(
-                  [
-                    ...document.querySelectorAll(
-                      '.bf-card[data-zone$=":battlefield"], .bf-card[data-zone^="viewer:"]:not([data-zone="viewer:hand"])',
-                    ),
-                  ].find((el) => {
-                    const r = el.getBoundingClientRect();
-                    // An untapped card: a tapped one is tilted, and its box is taller.
-                    return (
-                      r.height > r.width &&
-                      el.getAttribute("data-tapped") !== "true" &&
-                      !el.closest("[data-peek-of]")
-                    );
-                  }) ?? null,
-                ),
                 beams: beams.length,
               };
             },
@@ -660,7 +646,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     expect(reanimate, "the host saw the guest's Reanimate").not.toBeNull();
     expect(reanimate!["to"], "Reanimate aims at the host's Ogre").toBe(hostOgre);
     // The owner's choice: the Ogre stands with the spell, at a
-    // table card's size, saying whose graveyard; no pointer, no beam.
+    // Normal card's size, saying whose graveyard; no pointer, no beam.
     expect(reanimate!["peek"], "the Ogre stands out of the graveyard").toBe(1);
     expect(reanimate!["pointer"], "no pointer beside the spell").toEqual([]);
     expect(reanimate!["whose"], "labelled whose graveyard").toBe("Your graveyard");
@@ -668,10 +654,9 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     type Box = { x: number; y: number; width: number; height: number };
     const peek = reanimate!["peekBox"] as Box;
     const spell = reanimate!["spell"] as Box | null;
-    const card = reanimate!["tableCard"] as Box | null;
     expect(spell, "the Reanimate on the stack").not.toBeNull();
-    expect(card, "a table card to measure by").not.toBeNull();
-    expect(Math.abs(peek.height - card!.height), "a table card's size").toBeLessThan(1);
+    const normal = geometry({ width: 1920, height: 1080 }).cardH;
+    expect(Math.abs(peek.height - normal), "a Normal card's size").toBeLessThan(1);
     expect(
       Math.hypot(
         peek.x + peek.width / 2 - (spell!.x + spell!.width / 2),

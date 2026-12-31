@@ -15,6 +15,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { geometry } from "../src/battlefield/board/geometry";
 import { ciFixture } from "./game-kit";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
@@ -167,9 +168,10 @@ test("lands on a tap, the Tab order and graveyard targets, at 1920x1080", async 
     await expect(peek).toBeVisible(QUICK);
     await guest.waitForTimeout(1_200);
     const peekBox = (await peek.boundingBox())!;
-    const table = (await boxOf(guest, "card:970"))!;
-    expect.soft(Math.abs(peekBox.width - table.width), "a table card's width").toBeLessThan(1);
-    expect.soft(Math.abs(peekBox.height - table.height), "a table card's height").toBeLessThan(1);
+    // The table's own cards may be bigger than Normal while there is room; a peek is Normal.
+    const normal = geometry({ width: 1920, height: 1080 });
+    expect.soft(Math.abs(peekBox.width - normal.cardW), "a Normal card's width").toBeLessThan(1);
+    expect.soft(Math.abs(peekBox.height - normal.cardH), "a Normal card's height").toBeLessThan(1);
     await expect.soft(peek.locator(".bf-peek-whose")).toHaveText("Your graveyard");
     for (const id of [...names.map((_, i) => `card:96${i}`), "card:970", "card:971", "card:980"])
       expect.soft(meets(peekBox, (await boxOf(guest, id))!), `over ${id}`).toBe(false);

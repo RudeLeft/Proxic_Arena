@@ -221,6 +221,23 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
         },
         [x, one, other] as const,
       );
+    /** The cards whose name or bottom line lies under a circle's rim. */
+    const wordsAround = (page: Page, at: { x: number; y: number }, r: number) =>
+      page.evaluate(
+        ({ x, y, r }) => {
+          const under = new Set<string>();
+          for (let a = 0; a < 360; a += 5) {
+            const [dx, dy] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+            for (const el of document.elementsFromPoint(x + dx * r, y + dy * r)) {
+              const bar = el.closest(".bf-bar");
+              if (bar)
+                under.add(bar.closest<HTMLElement>("button.bf-card")?.dataset.objectId ?? "?");
+            }
+          }
+          return [...under];
+        },
+        { ...at, r },
+      );
     // Said again until both pages show it (a page may still be settling its
     // socket when the first one goes).
     await expect
@@ -331,17 +348,13 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
             `${who}: ${b} to ${attacker} gap`,
           ).toBeGreaterThanOrEqual(26);
         // Touching no text: every name and bottom line of the fight clear of it.
-        for (const id of [attacker, ...blockers]) {
-          for (const bar of await card(page, id).locator(".bf-bar").all()) {
-            const r = (await bar.boundingBox())!;
-            const nx = Math.max(r.x, Math.min(sc.x, r.x + r.width));
-            const ny = Math.max(r.y, Math.min(sc.y, r.y + r.height));
-            expect(
-              Math.hypot(sc.x - nx, sc.y - ny),
-              `${who}: ${attacker}'s shield clear of ${id}'s words`,
-            ).toBeGreaterThanOrEqual(rad - 0.5);
-          }
-        }
+        // Asked all round its rim, where each leaning card is drawn.
+        expect(
+          await wordsAround(page, sc, rad - 0.5),
+          `${who}: ${attacker}'s shield clear of the fight's words`,
+        ).toEqual([]);
+        // The same look a little further out does meet them.
+        expect((await wordsAround(page, sc, rad * 3)).length).toBeGreaterThan(0);
         // Each line visibly curves down to the shield (at least 10 px).
         for (const h of await page
           .locator(`[data-block-tether][data-attacker="${attacker}"] .bf-block-tether-line`)

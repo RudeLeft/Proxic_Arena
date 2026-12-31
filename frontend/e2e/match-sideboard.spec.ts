@@ -254,7 +254,8 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       for (const page of [host, guest]) await page.setViewportSize(size);
       for (const page of [host, guest]) {
         await expect(page.locator(".gs-companion")).toHaveCount(1);
-        await expect(page.locator(".gs-companion-card")).toBeInViewport({ ratio: 1 });
+        // Whole, but for the browser's rounding (it measured 0.999999).
+        await expect(page.locator(".gs-companion-card")).toBeInViewport({ ratio: 0.999 });
         // The board settles after the resize (its moves are short).
         await still(page);
         expect(await companionMeets(page), `${size.width}x${size.height}`).toEqual([]);

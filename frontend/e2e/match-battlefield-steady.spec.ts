@@ -162,6 +162,8 @@ const ringLeft = (page: Page) =>
 
 const STEPS: Record<string, StepHandler> = {
   async record({ pages }) {
+    // A turn that has just begun may still be giving the cards their new size.
+    for (const page of [pages[1], pages[2]]) await cardsAtRest(page);
     await record(pages[1]);
     await record(pages[2]);
     return true;
