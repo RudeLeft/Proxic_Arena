@@ -109,6 +109,17 @@ describe("what a selection can be pointed at", () => {
     expect([...combatTargets(asks(null), board)]).toEqual([]);
   });
 
+  it("blocking: only attackers one of the chosen creatures can block", () => {
+    const asks = {
+      kind: "declareBlockers",
+      arrange: { block: { "card:4": [], "card:5": ["card:10"] } },
+    } as unknown as Decision;
+    expect([...combatTargets(asks, board, ["card:4"])]).toEqual([]);
+    expect([...combatTargets(asks, board, ["card:4", "card:5"])]).toEqual(["card:10"]);
+    // All of them, for a click on one that does not glow: the game says why it can't be blocked.
+    expect([...combatTargets(asks, board)]).toEqual(["card:10"]);
+  });
+
   it("blocking: their attackers", () => {
     expect([...combatTargets({ kind: "declareBlockers" } as Decision, board)]).toEqual(["card:10"]);
   });

@@ -101,6 +101,22 @@ class QuestionLooksTest {
         assertNull(castWords(game, alice, "Lightning Bolt"));
     }
 
+    /** A Room is offered once a door: each says its own words, never the other door's. */
+    @Test
+    void eachDoorSaysItsOwnWords() {
+        Game game = game();
+        Player alice = game.getPlayers().get(0);
+        Card room = inHand(game, alice, "Bottomless Pool // Locker Room");
+        java.util.List<String> said = new java.util.ArrayList<>();
+        for (SpellAbility sa : room.getSpellAbilities()) {
+            said.add(PlayLines.castLine(sa, ""));
+        }
+        assertEquals(List.of(
+                "Cast Bottomless Pool. When you unlock this door, return up to one target creature to its owner's hand.",
+                "Cast Locker Room. Whenever one or more creatures you control deal combat damage to a player,"
+                        + " draw a card."), said);
+    }
+
     /** Collective Brutality's first mode, as the stack sends it to both seats. */
     @Test
     void collectiveBrutalitysFirstModeSaysAnInstant() {

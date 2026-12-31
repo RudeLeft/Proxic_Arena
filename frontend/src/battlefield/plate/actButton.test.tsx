@@ -706,6 +706,9 @@ describe("every line the button can show fits its one line", () => {
         const none = combatWords(kind, boardOf(), 1);
         fits(none.word, "heading", "no combat");
         fits(none.sub, "line", "no combat");
+        const must = combatWords(kind, boardOf(), 1, true, "Grand Marshal of the Whole Host");
+        fits(must.word, "heading", "must attack");
+        fits(must.sub, "line", "must attack");
       }
     }
   });

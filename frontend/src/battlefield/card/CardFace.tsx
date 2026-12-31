@@ -69,11 +69,22 @@ export function Glyph({ look, className }: { look: Look; className: string }) {
   );
 }
 
-/** The type line's first part, as the canvas's bottom bar shows it:
- * "Creature — Angel" reads "Creature". */
+/**
+ * The owner's choice: a card's kind in 1 word. The last of its kinds ("Legendary Artifact
+ * Creature" is a Creature), or the word that tells more ("Artifact — Equipment" is Equipment).
+ */
 export function shortType(types: string): string {
-  const head = types.split(/\s+—\s+/)[0] ?? "";
-  return head.replace(/\bBasic\s+/, "");
+  const [head = "", kinds = ""] = types.split(/\s+—\s+/);
+  const kind = head.trim().split(/\s+/).pop() ?? "";
+  if (/\bVehicle\b/.test(kinds)) return "Vehicle";
+  if (kind !== "Artifact" && kind !== "Enchantment") return kind;
+  return /\b(?:Equipment|Aura|Saga|Class|Case)\b/.exec(kinds)?.[0] ?? kind;
+}
+
+/** The side a tall picture stands on, on cards whose words fill the other half; null: across the top. */
+function artSide(type: string): "left" | "right" | null {
+  if (type === "Saga") return "right";
+  return type === "Class" || type === "Case" ? "left" : null;
 }
 
 /** Current power/toughness, or a planeswalker's loyalty, from Forge
@@ -192,7 +203,14 @@ function CardFaceView({
         ) : art ? (
           // The scan's art box, cropped (the owner's choice): the
           // whole card is for inspect, not for the table.
-          <img className="bf-art" src={art} alt="" decoding="async" draggable={false} />
+          <img
+            className="bf-art"
+            data-art-side={artSide(type) ?? undefined}
+            src={art}
+            alt=""
+            decoding="async"
+            draggable={false}
+          />
         ) : hue ? (
           <span className={`bf-window-name bf-hue-${hue}`}>{name}</span>
         ) : text ? (

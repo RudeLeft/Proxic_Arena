@@ -191,16 +191,22 @@ public final class CombatChoices {
             // Last, so the first option is still a blocker.
             offered.addAll(takeBack.keySet());
             host.questionFacts.offerUnavailable(why);
-            String choice =
-                    host.gate().ask(
-                            actedForSeat,
-                            authorisedSeat,
-                            "declareBlockers",
-                            offered,
-                            false,
-                            // (proposal 3c row 13) the blockers' line in the same shape.
-                            BLOCK_PROMPT,
-                            pending -> host.publishDecision(pending, labels));
+            com.google.gson.JsonObject before = host.questionFacts.arrange();
+            host.questionFacts.arranging(blockLayout(blockerById.values(), combat));
+            String choice;
+            try {
+                choice = host.gate().ask(
+                        actedForSeat,
+                        authorisedSeat,
+                        "declareBlockers",
+                        offered,
+                        false,
+                        // (proposal 3c row 13) the blockers' line in the same shape.
+                        BLOCK_PROMPT,
+                        pending -> host.publishDecision(pending, labels));
+            } finally {
+                host.questionFacts.arranging(before);
+            }
 
             if (DecisionGate.PASS.equals(choice)) {
                 if (host.gate().closed() || blocksAccepted(combat, defender)) {
@@ -231,6 +237,23 @@ public final class CombatChoices {
     static boolean offered(Card creature, Combat combat) {
         return CombatUtil.canBlock(creature, combat)
                 && combat.getAttackers().stream().anyMatch(a -> CombatUtil.canBlock(a, creature, combat));
+    }
+
+    /** Which attackers each creature offered can block, by the board's ids: only those glow for it. */
+    public static com.google.gson.JsonObject blockLayout(java.util.Collection<Card> blockers, Combat combat) {
+        com.google.gson.JsonObject block = new com.google.gson.JsonObject();
+        for (Card blocker : blockers) {
+            com.google.gson.JsonArray can = new com.google.gson.JsonArray();
+            for (Card attacker : combat.getAttackers()) {
+                if (CombatUtil.canBlock(attacker, blocker, combat)) {
+                    can.add("card:" + attacker.getId());
+                }
+            }
+            block.add("card:" + blocker.getId(), can);
+        }
+        com.google.gson.JsonObject layout = new com.google.gson.JsonObject();
+        layout.add("block", block);
+        return layout;
     }
 
     /**

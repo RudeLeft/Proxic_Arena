@@ -145,6 +145,8 @@ export function combatWords(
   mySeat: number,
   /** There is one thing to attack: a creature clicked attacks it. */
   oneTarget = false,
+  /** The creature that must attack, while none does. */
+  must: string | null = null,
 ): ActWords {
   if (kind === "declareAttackers") {
     const attacking = board.battlefield.filter((c) => c.attacking && c.seat === mySeat);
@@ -155,13 +157,19 @@ export function combatWords(
           sub: `${totalPower(attacking)} power`,
           note: "Choose more, or click one to take it back.",
         }
-      : {
-          word: "No Attacks",
-          sub: "Choose attackers",
-          note: oneTarget
-            ? "Choose a creature and it attacks."
-            : "Choose attackers, then what they attack.",
-        };
+      : must
+        ? {
+            word: "Must Attack",
+            sub: fitted("line", must, "Choose attackers"),
+            note: `${must} must attack this combat.`,
+          }
+        : {
+            word: "No Attacks",
+            sub: "Choose attackers",
+            note: oneTarget
+              ? "Choose a creature and it attacks."
+              : "Choose attackers, then what they attack.",
+          };
   }
   const n = board.battlefield.filter((c) => c.blocking && c.seat === mySeat).length;
   const through = unblockedPower(board);

@@ -235,6 +235,10 @@ export interface DecisionArrange {
    * own answer. Null on any other question.
    */
   attack?: string[] | null;
+  /** Nobody attacks yet, and this creature must: "No Attacks" is not offered. */
+  must?: string | null;
+  /** Blocking: per creature offered, the attackers it can block. */
+  block?: Record<string, string[]> | null;
   /** Two piles: the card's own words for what happens to them. */
   says?: string | null;
   /** Where the cards go: "top", "bottom" (of the library), "graveyard", … */

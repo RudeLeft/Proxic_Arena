@@ -36,17 +36,22 @@ export function pointedPlace(card: Box, layer: { w: number; h: number }, avoid: 
 export function PointedCard({
   board,
   artUrl,
+  over = "",
 }: {
   board: Snapshot;
   artUrl: (art: string) => string;
+  /** The fight, window or spell now on the table: a new one sends the card away until the mouse moves. */
+  over?: string;
 }) {
   const holder = useRef<HTMLDivElement | null>(null);
   const [el, setEl] = useState<HTMLElement | null>(null);
   const [box, setBox] = useState<Box | null>(null);
+  const away = useRef(() => {});
+  useEffect(() => away.current(), [over]);
   useEffect(() => {
     const scope = holder.current?.parentElement;
     if (!scope) return undefined;
-    let over: HTMLElement | null = null;
+    let on: HTMLElement | null = null;
     let timer = 0;
     const leave = () => {
       window.clearTimeout(timer);
@@ -58,23 +63,32 @@ export function PointedCard({
       const card = at.closest<HTMLElement>(".bf-card[data-object-id]");
       // A mark on the card has a note of its own.
       const next = card && !at.closest(".bf-sigil, [data-hover-note]") ? card : null;
-      if (next === over) return;
-      over = next;
+      if (next === on) return;
+      on = next;
       leave();
       if (next) timer = window.setTimeout(() => setEl(next), POINT_MS);
     };
-    const gone = (event: PointerEvent) => {
-      if (event.relatedTarget) return;
-      over = null;
+    // The same card again once the mouse really moves.
+    const moved = (event: PointerEvent) => {
+      if (on === null && (event.movementX !== 0 || event.movementY !== 0)) enter(event);
+    };
+    away.current = () => {
+      on = null;
       leave();
     };
+    const gone = (event: PointerEvent) => {
+      if (event.relatedTarget) return;
+      away.current();
+    };
     scope.addEventListener("pointerover", enter);
+    scope.addEventListener("pointermove", moved);
     scope.addEventListener("pointerout", gone);
     // Pressed: gone until the pointer comes back to a card.
     scope.addEventListener("pointerdown", leave, true);
     return () => {
       window.clearTimeout(timer);
       scope.removeEventListener("pointerover", enter);
+      scope.removeEventListener("pointermove", moved);
       scope.removeEventListener("pointerout", gone);
       scope.removeEventListener("pointerdown", leave, true);
     };

@@ -834,7 +834,9 @@ Targets and names:
 
 The rest:
 
-- `attack` — what the creatures still offered can attack: `player:2`, `card:9`.
+- `attack` — what the creatures still offered can attack: `player:2`, `card:9`. `must?` — the name of a creature that must
+  attack, while nobody attacks yet: no attack is not allowed.
+- `block` — on `declareBlockers`: per creature offered, the attackers it can block: `{"card:4": ["card:9"]}`.
 - `modes` — on `chooseModeForAbility`: `{num, min, repeat, budget?, spent?, chosen: [labels], paws: [per option], escalate?,
   cant?: [{at, text, why}]}`. `cant` has the printed modes the rules leave out now, greyed in their place with why; `at` is how
   many offered modes come before it.

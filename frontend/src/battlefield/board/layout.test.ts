@@ -1815,7 +1815,7 @@ describe("lands that stay put", () => {
     expect(Math.abs(forgot.boxes.get(island)!.x - fresh.boxes.get(island)!.x)).toBeGreaterThan(50);
   });
 
-  it("the tapped group sits at the row's far left; at that side's untap step the row re-packs once, in arrival order", () => {
+  it("the tapped group sits at the row's far left; at that side's untap step the row re-packs once, each pile keeping its place among the others", () => {
     const vp = { width: 1920, height: 1080 };
     const row = spec();
     const tappedIds = new Set([row[0]!.id, row[3]!.id]); // a Swamp and the Backwater
@@ -1842,8 +1842,8 @@ describe("lands that stay put", () => {
       vp,
     );
     expect(sameTurn.boxes.get(plains)).toEqual(fresh.boxes.get(plains));
-    // At the side's untap step (its next turn): one re-pack, every land back
-    // in arrival order, no held place left.
+    // At the side's untap step (its next turn): one re-pack, no
+    // held place left.
     const next = layout(
       {
         viewerSeat: 1,
@@ -1898,6 +1898,18 @@ describe("lands that stay put", () => {
       vp,
     );
     expect(tidied.boxes.get(plains)!.x).toBeGreaterThan(fresh.boxes.get(plains)!.x);
+    // The piles never swap places over an untap, whichever land the game names first.
+    const swapped = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield: [...untapped].reverse(),
+        previousLands: mid!.lands,
+        landTurns: { viewer: 5 },
+      },
+      vp,
+    );
+    expect(swapped.boxes.get(plains)).toEqual(fresh.boxes.get(plains));
     expect([...tidied.boxes.entries()]).toEqual([
       ...layout({ viewerSeat: 1, hand: [], battlefield: without }, vp).boxes.entries(),
     ]);

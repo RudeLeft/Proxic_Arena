@@ -28,6 +28,9 @@ export const AimLayerContext = createContext<SVGGElement | null>(null);
 /** How far short of the pointer's tip the beam stops, in card heights. */
 const SHORT = 0.04;
 
+/** How far the mouse moves before the beam follows it, in card heights: where it lay it aims at nothing. */
+const STIRS = 0.25;
+
 /** The beam's path from `from` to `to`: one gentle arc, lifted a little. */
 export function aimPath(
   from: { x: number; y: number },
@@ -62,6 +65,8 @@ export function AimPointer({
   const fy = from?.y;
   const fw = from?.w;
   const fh = from?.h;
+  // Where the mouse lay as the choice began; null once it has moved off, or onto something to choose.
+  const lay = useRef<{ x: number; y: number } | null | undefined>(undefined);
   useEffect(() => {
     const move = (e: PointerEvent) => {
       const here: Element | null = own.current ?? tab.current;
@@ -118,6 +123,12 @@ export function AimPointer({
         ripple.current.dataset.off = "true";
         delete ripple.current.dataset.on;
       }
+      lay.current = lay.current === undefined ? at : lay.current;
+      if (
+        box ||
+        (lay.current && Math.hypot(at.x - lay.current.x, at.y - lay.current.y) > cardH * STIRS)
+      )
+        lay.current = null;
       const start = rectEdge(card, end);
       const len = Math.max(0.001, Math.hypot(end.x - start.x, end.y - start.y));
       const short = box ? 0 : Math.min(len, cardH * SHORT);
@@ -129,7 +140,7 @@ export function AimPointer({
       for (const path of beam.current.querySelectorAll("path")) path.setAttribute("d", d);
       // Inside the card being cast there is nothing to point from.
       const inside = at.x > fx && at.x < fx + fw! && at.y > fy! && at.y < fy! + fh!;
-      beam.current.dataset.off = String(inside && !box);
+      beam.current.dataset.off = String(lay.current !== null || (inside && !box));
     };
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);

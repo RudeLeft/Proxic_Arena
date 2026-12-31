@@ -231,19 +231,28 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     const pres = new Map(
       [...kinds].map(([kind, list]) => [kind, list.map((members) => facingRoom(kind, members))]),
     );
-    // The land row, from the one before unless this side's untap
-    // step has come since (the tidy-up: arrival order again).
+    // The land row, from the one before: every pile keeps its place among the others. This side's
+    // untap step lets go of the places nothing stands in any more (below).
     const landSlots = kinds.get("land") ?? [];
     const turn = input.landTurns?.[side];
     const kept = input.previousLands?.[side];
-    const before = kept && (turn === undefined || kept.turn === turn) ? kept : undefined;
+    const sameTurn = !!kept && (turn === undefined || kept.turn === turn);
     const landKeys = landSlots.map((members) => {
       const own = slotKey.get(members)!;
       // A held spot takes its card's place, when that is empty now.
       const lead = members[0]!;
-      const was = lead.held ? before?.at[lead.id.replace(/^held:/, "")] : undefined;
+      const was = lead.held && sameTurn ? kept?.at[lead.id.replace(/^held:/, "")] : undefined;
       return was && !landSlots.some((m) => slotKey.get(m) === was) ? was : own;
     });
+    const before =
+      kept && !sameTurn
+        ? {
+            ...kept,
+            places: kept.places.filter((key) => landKeys.includes(key)),
+            ends: [],
+            room: 0,
+          }
+        : kept;
     const row = landRow(landSlots, landKeys, extras.get("land") ?? [], before, turn ?? kept?.turn);
     lands[side] = row.row;
     // The other permanents' order towards the land row's end

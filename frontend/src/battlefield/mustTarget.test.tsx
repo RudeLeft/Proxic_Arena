@@ -146,7 +146,7 @@ function yourMove(refused: string | null) {
 describe("a spell taken back for its targets says why, at the act button", () => {
   it("the refusal is the act button's note on the caster's next priority", () => {
     yourMove(WORDS);
-    const note = document.querySelector(".gs-act-group .gs-refusal-note");
+    const note = document.querySelector(".gs-popouts .gs-refusal-note");
     expect(note?.querySelector("b")?.textContent).toBe("Agony Warp wasn't cast");
     expect(note?.querySelector("b + span")?.textContent).toBe(
       "You must choose a Flagbearer if you can.",

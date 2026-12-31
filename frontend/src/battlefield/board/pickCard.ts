@@ -9,6 +9,7 @@ import { clickOn, type Question } from "./interaction";
 import {
   type CombatPlan,
   DECLARE_KINDS,
+  combatTargets,
   onlyTarget,
   planAnswer,
   planFor,
@@ -168,12 +169,13 @@ export function pickCard({
   }
   if (decision && DECLARE_KINDS.has(decision.kind) && !planRef.current) {
     const ids = members && members.length > 0 ? members : [objectId];
-    // Pointed at a target: the selection goes there.
-    if (aimAt && ids.some((id) => aimAt.has(id))) {
-      sendThere(
-        marked,
-        ids.filter((id) => aimAt.has(id)),
-      );
+    // Pointed at a target: the selection goes there. An attacker none of them can block does not
+    // glow; clicked anyway, the game says why.
+    const targets = aimAt && board ? combatTargets(decision, board) : null;
+    const there = ids.filter((id) => aimAt?.has(id));
+    const pointed = there.length > 0 ? there : ids.filter((id) => targets?.has(id));
+    if (pointed.length > 0) {
+      sendThere(marked, pointed);
       return;
     }
     const next = toggleSelected(decision, ids, marked);

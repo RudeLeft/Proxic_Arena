@@ -155,6 +155,19 @@
   user-select: none;
   pointer-events: none;
 }
+/* A Saga's, a Class's or a Case's picture is half the card wide: that half fills the window, or half
+   of the card's words would be in it. */
+.bf-art[data-art-side] {
+  --art-h: calc(var(--card-h) * 2.38);
+  top: calc(var(--art-h) * -0.26);
+  transform: none;
+}
+.bf-art[data-art-side="left"] {
+  left: -18.5%;
+}
+.bf-art[data-art-side="right"] {
+  left: -120%;
+}
 /* An art crop is already just the art: it fills the window,
    centred, trimmed at the sides as the window is narrower than the art. */
 .bf-crop {

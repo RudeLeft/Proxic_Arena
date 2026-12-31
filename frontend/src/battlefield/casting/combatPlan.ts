@@ -78,14 +78,22 @@ export function toggleSelected(
  * attacked, sent with its question -- never worked out here: a
  * Siege is attacked where its protector is the other player, so your own Siege
  * can be and one you protect can't (CR 310.9b, 310.12a, 508.1b). Blocking: their
- * attackers. The game still decides which one each creature may take.
+ * attackers, and with [chosen] only those one of these creatures can block, as the game says.
  */
-export function combatTargets(decision: Decision, board: Snapshot): Set<string> {
+export function combatTargets(
+  decision: Decision,
+  board: Snapshot,
+  chosen: readonly string[] = [],
+): Set<string> {
   const out = new Set<string>();
   if (decision.kind === "declareAttackers") {
     for (const id of decision.arrange?.attack ?? []) out.add(id);
   } else if (decision.kind === "declareBlockers") {
-    for (const c of board.battlefield) if (c.seat !== board.seat && c.attacking) out.add(c.id);
+    const block = decision.arrange?.block;
+    const can = (id: string) =>
+      !block || chosen.length === 0 || chosen.some((b) => block[b]?.includes(id));
+    for (const c of board.battlefield)
+      if (c.seat !== board.seat && c.attacking && can(c.id)) out.add(c.id);
   }
   return out;
 }

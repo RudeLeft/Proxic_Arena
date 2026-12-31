@@ -807,15 +807,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   max-width: 300px;
   font-size: var(--pa-size-base);
 }
-/* Just left of the column, on the board's edge, so it never
-   covers the turn ladder; its bottom lines up with "All attack". At the
-   note's own size, not the rail's. */
-.gs-refusal-note {
-  right: 248px;
-  bottom: 422px;
-  transform: scale(calc(1 / var(--rail-scale, 1)));
-  transform-origin: right bottom;
-}
 /* Every line of the act button is one line. The game's own
    words are chosen to fit (actFit.ts); only a player's long name ends in "…". */
 .gs-act-word,

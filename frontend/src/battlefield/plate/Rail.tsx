@@ -17,10 +17,11 @@ import { screenZoom } from "../board/uiScale";
 import { EASE } from "../look/lookValues";
 import { Titled } from "../windows/Titled";
 import { ladderOf, TurnBar } from "./TurnBar";
+import { PopOut } from "./PopOut";
 import { plateEnd } from "./plateEnd";
 import { plateChoice, plateFacts, SeatBlock } from "./SeatBlock";
 import { Coin, EMBLEM_TONE, passEmblem } from "./plateIcons";
-import { othersMove, passingOf, useLastAsked, useResolving } from "./steadyAct";
+import { othersMove, passingOf, useLastAsked, useResolving, useTurnShown } from "./steadyAct";
 import { CatchUpAct, DiscardAct, HeldAct, QuietAct, useSteadyAct } from "./quietActs";
 import {
   ATTACK_ALL_WORDS,
@@ -204,6 +205,15 @@ export function Rail({
   // The words of the combat button waiting to be pointed, and of the countdown.
   const chosen = markedWords(combat?.marked ?? 0, combat?.kind ?? "");
   const ticking = resolveWords(top?.name ?? null, countdown ?? 0);
+  const [rail, setRail] = useState<HTMLDivElement | null>(null);
+  // Why the game refused it: beside the column on the board's edge, over every card there, its
+  // bottom in line with the combat buttons.
+  const refusal = (text: string | null | undefined) =>
+    text && (
+      <PopOut anchor={rail} corner="bottom-right" dx={-12.6} dy={-422} ownSize>
+        <MessageNote className="gs-refusal-note" text={text} />
+      </PopOut>
+    );
   const act = over?.aside ? (
     // The banner put away to look at the board: this leaves.
     <div className="gs-act-group">
@@ -246,7 +256,7 @@ export function Rail({
     // Combat on the act button, as MTG Arena has it --
     // no bar over the table. It says what pressing it does, and counts.
     <div className="gs-combat" data-kind={combat.kind}>
-      {combat.notice && <MessageNote className="gs-refusal-note" text={combat.notice} />}
+      {refusal(combat.notice)}
       {combat.onAll && (
         <ul className="gs-combat-options">
           <li>
@@ -383,7 +393,7 @@ export function Rail({
     <div className="gs-act-group">
       {/* A spell the game took back says why, where the
               player acts (the combat button's note). */}
-      {refused && <MessageNote className="gs-refusal-note" text={refused} />}
+      {refusal(refused)}
       {/* The same pass whatever it says: the words say what happens next, as
               MTG Arena's button does. */}
       <button
@@ -439,9 +449,9 @@ export function Rail({
   // A spectator's "Switch sides": the plates swap ends with
   // the table, gliding there, each keyed by its seat so it is the
   // same plate that moves. At once with reduced motion.
-  const railRef = useRef<HTMLDivElement>(null);
+  const timed = useTurnShown(board);
   const platesNow = () =>
-    [...(railRef.current?.querySelectorAll<HTMLElement>(".gs-seat[data-seat]") ?? [])].map(
+    [...(rail?.querySelectorAll<HTMLElement>(".gs-seat[data-seat]") ?? [])].map(
       // In the screen's own units (its zoom undone).
       (plate) => ({ plate, top: plate.getBoundingClientRect().top / screenZoom(plate) }),
     );
@@ -471,12 +481,12 @@ export function Rail({
     }
   }, [mySeat]);
   return (
-    <div className="gs-rail" ref={railRef}>
+    <div className="gs-rail" ref={setRail}>
       {them && (
         <SeatBlock
           key={`seat-${them.seat}`}
           player={them}
-          facts={plateFacts(board, them, false, stackFocus, stackHidden)}
+          facts={plateFacts(timed, them, false, stackFocus, stackHidden)}
           mine={false}
           link={link(them.seat)}
           end={plateEnd(end, them.seat)}
@@ -490,7 +500,7 @@ export function Rail({
         />
       )}
 
-      <TurnBar board={ladderOf(board)} mySeat={mySeat} watching={watching} watchers={watchers} />
+      <TurnBar board={ladderOf(timed)} mySeat={mySeat} watching={watching} watchers={watchers} />
 
       {/* The act button keeps its place. The stack is drawn as cards on the
           board (the owner's choice: the column has no Stack box). Held steady
@@ -518,7 +528,7 @@ export function Rail({
         <SeatBlock
           key={`seat-${me.seat}`}
           player={me}
-          facts={plateFacts(board, me, true, stackFocus, stackHidden)}
+          facts={plateFacts(timed, me, true, stackFocus, stackHidden)}
           mine
           link={link(me.seat)}
           end={plateEnd(end, me.seat)}

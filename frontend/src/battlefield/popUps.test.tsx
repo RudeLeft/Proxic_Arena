@@ -330,7 +330,7 @@ describe("a refused attack or name is said where you acted", () => {
       options: [{ actionId: "unattack:card:31", label: "Stop attacking with Grizzly Bears" }],
       refused: ruled,
     });
-    const note = c.querySelector(".gs-combat .gs-refusal-note");
+    const note = c.querySelector(".gs-popouts .gs-refusal-note");
     // The standard note: the rule broken as its title, what to do below.
     expect(note?.querySelector("b")?.textContent).toBe("That attack breaks a rule");
     expect(note?.querySelector("b + span")?.textContent).toBe(

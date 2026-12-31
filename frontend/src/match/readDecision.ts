@@ -247,6 +247,11 @@ function asWhy(value: unknown): Record<string, string> | null {
   return Object.keys(out).length > 0 ? out : null;
 }
 
+function asBlock(value: unknown): Record<string, string[]> | null {
+  if (!value || typeof value !== "object") return null;
+  return Object.fromEntries(Object.entries(value).map(([id, can]) => [id, asTexts(can)]));
+}
+
 function asArrange(value: unknown): DecisionArrange | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
@@ -260,6 +265,8 @@ function asArrange(value: unknown): DecisionArrange | null {
     : null;
   return {
     attack: Array.isArray(v["attack"]) ? asTexts(v["attack"]) : null,
+    must: typeof v["must"] === "string" ? v["must"] : null,
+    block: asBlock(v["block"]),
     says: asText(v["says"]),
     to: asText(v["to"]),
     first: asText(v["first"]),

@@ -66,6 +66,7 @@ export function PopOut({
   dx = 0,
   dy = 0,
   className = "",
+  ownSize = false,
   holderRef,
   children,
 }: {
@@ -76,6 +77,8 @@ export function PopOut({
   dx?: number;
   dy?: number;
   className?: string;
+  /** At its own size, not the rail's. */
+  ownSize?: boolean;
   /** The holder, for "a click inside the pop-out is not a click away". */
   holderRef?: { current: HTMLElement | null };
   children: ReactNode;
@@ -100,6 +103,7 @@ export function PopOut({
         dx,
         dy,
       );
+      if (ownSize) delete next.transform;
       setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     place();
@@ -110,7 +114,7 @@ export function PopOut({
       window.removeEventListener("resize", place);
       watch?.disconnect();
     };
-  }, [anchor, holder, corner, dx, dy]);
+  }, [anchor, holder, corner, dx, dy, ownSize]);
   const node = (
     <div
       ref={(el) => {

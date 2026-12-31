@@ -109,7 +109,7 @@ public final class Attacks {
             choices.host.questionFacts.offerUnavailable(why);
 
             com.google.gson.JsonObject before = choices.host.questionFacts.arrange();
-            choices.host.questionFacts.arranging(attackLayout(attackable));
+            choices.host.questionFacts.arranging(attackLayout(attackable, mustAttack(combat)));
             String choice;
             try {
                 choice = choices.host.gate().ask(
@@ -177,8 +177,9 @@ public final class Attacks {
      * What can be attacked, by the board's ids ("player:SEAT",
      * "card:N"): the page points the attackers by these and never works them
      * out (a Siege is attacked through its protector, not its controller).
+     * [must]: the creature that must attack, while nobody attacks: "No Attacks" is not offered.
      */
-    private com.google.gson.JsonObject attackLayout(java.util.Set<GameEntity> attackable) {
+    private com.google.gson.JsonObject attackLayout(java.util.Set<GameEntity> attackable, String must) {
         com.google.gson.JsonArray ids = new com.google.gson.JsonArray();
         for (GameEntity each : attackable) {
             String id = choices.host.questionFacts.objectIdOf((each instanceof Card ? "defender:card:" : "defender:player:") + each.getId());
@@ -188,7 +189,16 @@ public final class Attacks {
         }
         com.google.gson.JsonObject layout = new com.google.gson.JsonObject();
         layout.add("attack", ids);
+        if (must != null) {
+            layout.addProperty("must", must);
+        }
         return layout;
+    }
+
+    /** Nobody attacks yet and the rules refuse that: the creature that must. Null otherwise. */
+    public static String mustAttack(Combat combat) {
+        String[] left = combat.getAttackers().isEmpty() ? mustAttackLeftOut(combat) : null;
+        return left == null || CombatUtil.validateAttackers(combat) ? null : left[0];
     }
 
     /** (proposal 3c row 13) the attack question's one line. */

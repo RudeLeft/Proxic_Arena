@@ -346,17 +346,41 @@ class CardStatesTest {
         forge.game.combat.Combat combat = new forge.game.combat.Combat(alice);
         assertNull(Attacks.mustAttackLeftOut(combat), "nothing must attack");
         bears.addGoad(game.getNextTimestamp(), bob);
+        // Forge reads who must attack as the combat begins.
+        combat = new forge.game.combat.Combat(alice);
+        game.getPhaseHandler().setCombat(combat);
         String[] left = Attacks.mustAttackLeftOut(combat);
         assertNotNull(left, "the goaded Bears were left home");
         assertEquals("Grizzly Bears", left[0]);
         assertEquals("goaded", left[1]);
+        // "No Attacks" is not offered while it stays home.
+        assertEquals("Grizzly Bears", Attacks.mustAttack(combat));
         combat.addAttacker(bears, bob);
+        assertNull(Attacks.mustAttack(combat));
         assertNull(Attacks.mustAttackLeftOut(combat), "it attacks: nothing left home");
         Card bird = onBattlefield(alice, "Akoum Firebird");
         bird.setSickness(false);
         String[] must = Attacks.mustAttackLeftOut(combat);
         assertNotNull(must, "the Firebird must attack");
         assertEquals("must", must[1]);
+    }
+
+    /** Each creature that may block is sent with the attackers it can block, and no other. */
+    @Test
+    void whoCanBlockWhat() {
+        newGame();
+        Card bears = onBattlefield(alice, "Grizzly Bears");
+        Card angel = onBattlefield(alice, "Serra Angel");
+        Card mine = onBattlefield(bob, "Grizzly Bears");
+        Card bird = onBattlefield(bob, "Storm Crow");
+        game.getPhaseHandler().devModeSet(forge.game.phase.PhaseType.COMBAT_DECLARE_BLOCKERS, alice);
+        forge.game.combat.Combat combat = new forge.game.combat.Combat(alice);
+        combat.addAttacker(bears, bob);
+        combat.addAttacker(angel, bob);
+        com.google.gson.JsonObject block = net.barnflix.proxic.worker.game.combat.CombatChoices
+                .blockLayout(java.util.List.of(mine, bird), combat).getAsJsonObject("block");
+        assertEquals("[\"card:" + bears.getId() + "\"]", block.get("card:" + mine.getId()).toString());
+        assertEquals(2, block.getAsJsonArray("card:" + bird.getId()).size());
     }
 
     /** The bytes: each state object, measured (sent only on change). */

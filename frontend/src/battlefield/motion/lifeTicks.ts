@@ -19,7 +19,7 @@
 // The plate shows the board's life less what is still to come on every
 // clock; poison works the same way on the badge.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FightPlan } from "./fights";
 import type { LifeChange } from "../../match/board";
 import { T } from "../look/lookValues";
@@ -243,6 +243,8 @@ type LifeClock = "fights" | "life";
 
 const runs = new Map<LifeClock, Run>();
 const listeners = new Set<() => void>();
+/** The fights are playing (a fight with no life change has no steps to follow, but is one). */
+let fighting = false;
 const notify = () => listeners.forEach((listener) => listener());
 
 /**
@@ -263,6 +265,7 @@ export function startLifeSteps(
   steps: LifeStep[],
   clock: LifeClock = "fights",
 ): void {
+  if (clock === "fights") fighting = true;
   if (steps.length > 0) runs.set(clock, { now, steps });
   else runs.delete(clock);
   notify();
@@ -273,11 +276,18 @@ export function startLifeSteps(
  * board's numbers. No clock named: every one.
  */
 export function endLifeSteps(clock?: LifeClock): void {
+  const fought = fighting && clock !== "life";
+  if (fought) fighting = false;
   if (clock === undefined) {
-    if (runs.size === 0) return;
+    if (runs.size === 0 && !fought) return;
     runs.clear();
-  } else if (!runs.delete(clock)) return;
+  } else if (!runs.delete(clock) && !fought) return;
   notify();
+}
+
+/** Whether a combat's fights are being shown. */
+export function useFighting(): boolean {
+  return useSyncExternalStore(onLifeClocks, () => fighting);
 }
 
 /**

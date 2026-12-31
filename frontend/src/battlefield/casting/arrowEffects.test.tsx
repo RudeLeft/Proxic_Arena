@@ -169,6 +169,10 @@ describe("choosing targets", () => {
     // Nothing until the pointer moves.
     expect(beam.dataset.off).toBe("true");
     expect(ripple.dataset.off).toBe("true");
+    // Lying where the card was clicked, or stirring there: it points at nothing yet.
+    moveTo(el(".bf-board"), 600, 1000);
+    moveTo(el(".bf-board"), 604, 1000);
+    expect(beam.dataset.off).toBe("true");
     // Over the empty table: the beam from the card's edge to just short of the pointer.
     moveTo(el(".bf-board"), 200, 900);
     expect(beam.dataset.off).toBe("false");

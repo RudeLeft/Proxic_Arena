@@ -1963,8 +1963,9 @@ export function GameScreen({
   else if (choosingAttack && !choosesAttack && (decision || attackSent.current))
     setChoosingAttack(false);
   const aimAt = useMemo(
-    () => (declaring && board && marked.length > 0 ? combatTargets(declaring, board) : null),
-    [declaring, board, marked.length],
+    () =>
+      declaring && board && marked.length > 0 ? combatTargets(declaring, board, marked) : null,
+    [declaring, board, marked],
   );
   // The cards this question may name glow; a click
   // looks the name up and answers with it.
@@ -3031,6 +3032,7 @@ export function GameScreen({
                                 board,
                                 board.seat,
                                 onlyTarget(decision) !== null,
+                                decision.arrange?.must,
                               ),
                               // "All attack" selects; you then point.
                               onAll:
@@ -3206,7 +3208,18 @@ export function GameScreen({
             {/* (Standard 1, move 2) where the plate pop-outs draw (PopOut.tsx). */}
             <div className="gs-popouts" />
             {/* The owner's choice: the one hover note (ControlNote.tsx). */}
-            {board && <PointedCard board={board} artUrl={pictureUrl} />}
+            {board && (
+              <PointedCard
+                board={board}
+                artUrl={pictureUrl}
+                over={[
+                  board.combat ? "fight" : "",
+                  windowed ? decision.decisionId : "",
+                  castingId ?? "",
+                  board.stack[0]?.id ?? "",
+                ].join("|")}
+              />
+            )}
             <ControlNotes viewerSeat={board?.seat} />
             <div className="gs-corner">
               {/* What a spectator is watching, and how

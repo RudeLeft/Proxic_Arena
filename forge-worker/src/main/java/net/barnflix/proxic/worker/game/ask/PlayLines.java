@@ -185,8 +185,11 @@ public final class PlayLines {
                 || !(what.isEmpty() || ActionWords.POWER_TOUGHNESS.matcher(what).matches())) {
             return null;
         }
-        String name = host.getName();
-        String rules = CardFacts.rulesText(host.getView(), host.getView().getCurrentState(), name);
+        // The half it is cast as: a Room's 2 doors each say their own words.
+        forge.game.card.CardState half = sa.getCardState();
+        String name = half == null ? host.getName() : half.getName();
+        String rules = CardFacts.rulesText(host.getView(),
+                half == null ? host.getView().getCurrentState() : half.getView(), name);
         StringBuilder line = new StringBuilder("Cast ").append(name).append('.');
         for (String part : rules == null ? new String[0] : rules.split("\n")) {
             String said = part.replaceAll("\\s*\\([^()]*\\)", "").trim();

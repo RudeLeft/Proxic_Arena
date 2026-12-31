@@ -35,27 +35,28 @@ describe("where the full card stands", () => {
   });
 });
 
+const goose = {
+  seat: 1,
+  players: [],
+  battlefield: [{ id: "card:4", seat: 2, name: "Gilded Goose", types: "Creature", known: true }],
+  hand: [],
+  otherHands: [],
+  graveyard: [],
+  exile: [],
+  stack: [],
+  looking: [],
+  command: [],
+} as unknown as Snapshot;
+
 describe("pointing", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  const board = {
-    seat: 1,
-    players: [],
-    battlefield: [{ id: "card:4", seat: 2, name: "Gilded Goose", types: "Creature", known: true }],
-    hand: [],
-    otherHands: [],
-    graveyard: [],
-    exile: [],
-    stack: [],
-    looking: [],
-    command: [],
-  } as unknown as Snapshot;
   it("shows it after half a second, and not once the pointer has left or pressed", () => {
     const { container } = render(
       <div>
         <button className="bf-card" data-object-id="card:4" />
         <p />
-        <PointedCard board={board} artUrl={(a) => a} />
+        <PointedCard board={goose} artUrl={(a) => a} />
       </div>,
     );
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
@@ -74,6 +75,46 @@ describe("pointing", () => {
     fireEvent.pointerDown(card);
     wait(POINT_MS);
     expect(shown()).toBeNull();
+  });
+});
+
+describe("when a fight, a window or a spell starts", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  it("goes, and comes back when the mouse moves", () => {
+    const table = (over: string) => (
+      <div>
+        <button className="bf-card" data-object-id="card:4" />
+        <PointedCard board={goose} artUrl={(a) => a} over={over} />
+      </div>
+    );
+    const { container, rerender } = render(table(""));
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.className === "bf-card"
+        ? new DOMRect(900, 400, 98, 137)
+        : new DOMRect(0, 0, 1920, 1080);
+    });
+    const card = container.querySelector(".bf-card")!;
+    const shown = () => container.querySelector("[data-pointed]");
+    const wait = () => act(() => void vi.advanceTimersByTime(POINT_MS));
+    const move = (movementX: number) => {
+      const event = new MouseEvent("pointermove", { bubbles: true });
+      Object.defineProperty(event, "movementX", { value: movementX });
+      Object.defineProperty(event, "movementY", { value: 0 });
+      fireEvent(card, event);
+      wait();
+    };
+    fireEvent.pointerOver(card);
+    wait();
+    expect(shown()).not.toBeNull();
+    rerender(table("fight"));
+    expect(shown()).toBeNull();
+    move(0);
+    expect(shown()).toBeNull();
+    move(3);
+    expect(shown()).not.toBeNull();
   });
 });
 

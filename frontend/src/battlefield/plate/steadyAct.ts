@@ -1,8 +1,9 @@
 // The act button holds still: what it says changes only once the game has settled.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Snapshot, SnapshotPassing } from "../../match/board";
 import { T } from "../look/lookValues";
+import { useFighting } from "../motion/lifeTicks";
 
 /** How long nobody must be asked before the rail says "Resolving…". */
 const RESOLVING_AFTER_MS = T[500]; // not paced: a wait
@@ -56,4 +57,17 @@ export function useLastAsked(asking: { seat: number | null } | null): number | n
     if (seat !== null) setLast(seat);
   }, [seat]);
   return seat ?? last;
+}
+
+/**
+ * [board] with the turn the table still shows: while a fight plays, whose turn and which step it is
+ * stay the fight's, though the game is already past them.
+ */
+export function useTurnShown(board: Snapshot): Snapshot {
+  const fighting = useFighting();
+  const at = useRef(board);
+  if (!fighting || at.current.gameEpoch !== board.gameEpoch) at.current = board;
+  if (at.current === board) return board;
+  const { turn, phase, activeSeat, prioritySeat, skipped, extraCombats } = at.current;
+  return { ...board, turn, phase, activeSeat, prioritySeat, skipped, extraCombats };
 }
