@@ -121,7 +121,7 @@ class ComputerSeatTest {
         check(rooms.selectDeck(room, pat, decks[0]) is RoomResult.Ok)
         assertFalse(rooms.find(room)!!.everyoneReady(), "nobody across the table")
         assertFalse(seated(deck = null).everyoneReady(), "the computer has no deck")
-        assertTrue(seated().everyoneReady())
+        assertTrue(seated(changing = TheComputer.userIds.first()).everyoneReady())
         assertIs<PrepareResult.Prepared>(prepare())
     }
 

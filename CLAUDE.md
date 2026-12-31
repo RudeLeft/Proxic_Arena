@@ -23,13 +23,11 @@ established.
 copies of a specific card, an optional sideboard of up to 15 (kept only
 when a card uses it), unrestricted card pool, 2 players.
 
-**Commander for 2 players** (owner, 2026-12-30, Decision 193), as
-`docs/features/0310-commander-two-players.md` says; 3 and 4 players come
-later, with their own canvas and spec. Two-Headed Giant is **not built and not offered**.
-AGENTS.md FMT-005 draws the
-line: a seat model that can hold four is in scope; a game that seats
-four is not. See `docs/game/OPEN_FORMAT.md`, FMT-001 and
-FMT-005.
+**Commander for 2, 3 or 4 players** (owner, 2026-12-30, Decisions 193 and
+197), as `docs/features/0310-commander-two-players.md` and
+`docs/features/0312-commander-four-players.md` say. Two-Headed Giant is
+**not built and not offered**. AGENTS.md FMT-005 draws the line. See
+`docs/game/OPEN_FORMAT.md`, FMT-001 and FMT-005.
 
 This session is scoped to `Proxic_Arena` (this folder) only.
 

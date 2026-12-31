@@ -39,7 +39,7 @@ git-ignored `local/notes/`.
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
 2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) came in
-1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; 12 improvements to how a game plays and looks are being built (spec 0313, Decision 198), then Commander for 3 and 4 (spec 0312). **Phase 14 (sound effects)** starts when the owner says so.
+1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; 12 improvements to how a game plays and looks came in 1.158.0 (spec 0313, Decision 198), and what 100 games showed in 1.159.0 and 1.160.0 (spec 0314). Commander for 3 and 4 (spec 0312) is being built. **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 
@@ -120,11 +120,13 @@ you were asked to do, stop and say so.
 - **FMT-001 — MUST NOT:** Implement or offer any play mode other than
   these two. **Open Format**: 60 to 100 cards in a deck, no more than 4
   copies of a specific card, unrestricted card pool, 2 players.
-  **Commander for 2 players** (owner, 2026-12-30, Decision 193): Magic's
-  own rules, only as `docs/features/0310-commander-two-players.md` says.
+  **Commander for 2, 3 or 4 players** (owner, 2026-12-30, Decisions 193
+  and 197): Magic's own rules, only as
+  `docs/features/0310-commander-two-players.md` and
+  `docs/features/0312-commander-four-players.md` say.
   Two-Headed Giant
   is intended for later (ROADMAP.md); nothing offers, exposes or enables
-  it. The player count is bounded at 2. _USER to change._
+  it. The player count is bounded at 2 in Open Format and 4 in Commander. _USER to change._
   The Deck Builder page's
   format filter, Commander Game Changer filter and other-format checks
   help a player build a deck to play **elsewhere**. But for Commander's own
@@ -140,7 +142,7 @@ you were asked to do, stop and say so.
   **MUST NOT**, until an approved spec owns that format: add shared life
   totals, mulligan variants, or any runtime player count above 2, except
   Commander for 3 and 4 as spec 0312 says (owner, 2026-12-30). A commander, its zone and Commander's deck rules are in scope only
-  as spec 0310 says, and never touch an Open Format deck or game.
+  as specs 0310 and 0312 say, and never touch an Open Format deck or game.
   _USER to change._
   The one-copy rule
   for Contraption and Attraction decks (FMT-002) is those Un-set side

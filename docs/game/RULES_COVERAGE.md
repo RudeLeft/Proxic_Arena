@@ -25,7 +25,7 @@ Arena's part is four things, and each has its proof:
 | 5. Turn structure, priority, combat | Forge | Attackers, blockers, damage assignment; priority stops and the response window | `check-stops`, `check-blocks`, `check-combat-choices`, `check-results` |
 | 6. Spells, abilities, effects: casting, the 40 cost kinds, targets, modes, X, trigger order, replacements | Forge | Every question in the record, answered by the player | the record; `check-you-choose`, `check-cost-kinds`, `check-costs`, `check-modes`, `check-mana-*`, `check-sacrifice`, `check-mindslaver`, `check-panglacial-wurm` |
 | 7. Keywords and special rules | Forge | Every keyword that asks a question is built; companion (CR 702.139): Forge's own question before the opening hands, asked as "Use Lurrus of the Dream-Den as your companion?", and its {3} special action from the card beside the plate | the record; `check-dice`, `check-unset`, `check-coin-flip`, `check-attachments`, `check-tracked-state`, `check-sideboard` companion |
-| 8. Multiplayer | -- | Not offered (two players); Commander for 3 and 4 and Two-Headed Giant are planned | -- |
+| 8. Multiplayer | Forge | Commander for 3 and 4 is being built (spec 0312); Two-Headed Giant is planned | spec 0312's acceptance tests |
 | 9. Casual variants (Planechase, Archenemy, Vanguard...) | -- | Not offered; the questions only they ask are proven unreachable | `check-unreachable`, `UnreachableQuestionsTest`, `check-dice planar` |
 
 ## What Forge leaves to its screen, and Arena enforces

@@ -68,10 +68,11 @@ All under `/api`. Every one requires a session.
 // PUT /rooms/{id}/format      — lets go of a chosen deck that does not fit, and nobody is ready
 { "presetId": "COMMANDER_1V1", "expectedRoomRevision": 7 }
 
-// PUT /rooms/{id}/computer    — host only: seats the computer, or changes its level or deck (EASY | HARD)
-{ "level": "HARD", "deckId": "uuid | null", "expectedRoomRevision": 7 }
+// PUT /rooms/{id}/computer    — host only: seats a computer in an open seat, or changes the level or deck
+//                               (EASY | HARD) of the one userId names
+{ "level": "HARD", "deckId": "uuid | null", "userId": "uuid | null", "expectedRoomRevision": 7 }
 
-// PUT /rooms/{id}/player-count
+// PUT /rooms/{id}/player-count — 2 in Open Format; 2, 3 or 4 in Commander; never fewer than are seated
 { "playerCount": 2, "expectedRoomRevision": 42 }
 ```
 
@@ -92,7 +93,7 @@ There is **no field for whose** deck or readiness. The host cannot assign a deck
     "name": "Kitchen Table",        // "<host>'s room" when unnamed
     "hostUserId": "…",
     "presetId": "OPEN_FORMAT_1V1",
-    "desiredPlayerCount": 2,
+    "desiredPlayerCount": 2,          // 3 or 4 too in Commander
     "status": "OPEN | READY_FOR_MATCH | IN_MATCH | CLOSED",  // EXPIRED: old rows only
     "revision": 42,
     "everyoneReady": false,
@@ -167,7 +168,7 @@ Every frame the server sends is an envelope:
 | `INVITE` | `userId` | host only, into your own room |
 | `INVITE_ACCEPT` | `roomId` | spends the invitation |
 | `INVITE_DECLINE` | — | the host is told (`INVITATION_ENDED`) |
-| `INVITE_WITHDRAW` | — | host only; the player is told |
+| `INVITE_WITHDRAW` | `userId` | host only; that player is told (none named: the one invited first) |
 | `JOIN_ASK` | `roomId` | ask for an open seat nobody holds; not while in a room |
 | `JOIN_CANCEL` | — | take your request back; the host is told |
 | `JOIN_ACCEPT` | `userId`: who asked | host only: the request becomes a seat; `INVITATION_GONE` when that player is no longer asking |
@@ -252,7 +253,7 @@ Every room that is open, starting or in a match. The same for every viewer, whic
 | `roomId`, `name`, `hostUserId`, `status`, `desiredPlayerCount` | the room; `name` is the host's, or "<host>'s room" |
 | `seats` | `seatNumber`, `userId`, `displayName`, `ready`, `isHost` |
 | `clearsAt`, `warnsAt` | when it closes for idleness, and from when its members are warned; `null` in a match |
-| `held` | who the open seat is held for (`userId`, `displayName`, `asked`), else `null`: `asked: false` invited by the host, `asked: true` asking to join. Public (owner's choice) |
+| `held` | who the open seats are held for, a list (`userId`, `displayName`, `asked`), first come first: `asked: false` invited by the host, `asked: true` asking to join. Public (owner's choice) |
 | `spectatable` | its game is running here, past the opening hands, so a spectator may come in (the room card's Spectate). An `IN_MATCH` room without it says "Starting…". `ROOMS` is sent again when the match turns running, so the card changes without a reload |
 | `updateClosesAt` | while the update hold is on, when this room (with no game) closes for it; else `null` |
 
@@ -263,7 +264,7 @@ Every active account, online or not: `userId`, `displayName`, and `avatar` and `
 
 ### Invitations and requests to join
 
-- One at a time **both ways**, with **no timer**: one per room and one per player.
+- **One for each open seat** of a room and one per player, both ways, with **no timer**. When fewer seats are open, those kept waiting longest stay.
 - A request to join is the same record as an invitation, begun by the player. It has the same endings, and only the host can accept it (`INVITE_ACCEPT` for one's own request is `INVITATION_GONE`).
 - `INVITATION_ENDED.reason` is `ACCEPTED`, `DECLINED`, `WITHDRAWN`, `ROOM_CLOSED`, `SEAT_FILLED` or `OFFLINE` (gone for a minute; a reload is back inside it).
 - `direction` is from the reader's side: `FROM_YOU` for the one who began it, `TO_YOU` for the other. `DECLINED` means the other side said no; `WITHDRAWN` that the side that began it took it back.
