@@ -15,6 +15,7 @@ import {
   clearEverything,
   discardIfAsked,
   matchPanel,
+  PAYING,
   sharedDeck,
   startAMatch,
   gameMenu,
@@ -91,7 +92,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
               .catch(() => undefined);
             acted = true;
           } else if (
-            (await matchPanel(page).locator(".gs-win, .gs-combat").count()) > 0 &&
+            (await matchPanel(page).locator(`.gs-win, .gs-combat, ${PAYING}`).count()) > 0 &&
             (await matchPanel(page).locator('.bf-cards button[data-choosable="true"]').count()) > 0
           ) {
             // A question answered on the board: click a highlighted card,

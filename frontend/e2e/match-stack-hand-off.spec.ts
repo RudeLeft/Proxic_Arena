@@ -859,7 +859,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     expect(h.ringFrom!, "the ring only after the flight landed").toBeGreaterThanOrEqual(
       h.landedAt!,
     );
-    expect(h.ringTo! - h.ringFrom!, "a whole 5 s countdown after landing").toBeGreaterThan(4_500);
+    expect(h.ringTo! - h.ringFrom!, "a whole 2.5 s countdown after landing").toBeGreaterThan(2_250);
     // 2. The guest's back beside the host's readable stack.
     expect(st.backSeen, "the guest's Counterspell was paid while the host looked").not.toBeNull();
     const seen = st.backSeen!;

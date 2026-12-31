@@ -18,6 +18,7 @@ import {
   discardIfAsked,
   lifeSettled,
   matchPanel,
+  PAYING,
   passOrAct,
   PRIORITY,
   sharedDeck,
@@ -211,7 +212,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
           // While the spell flies the act button waits to offer the window,
           // and cards stay choosable because they can be played: nothing is asked, so nothing
           // is clicked.
-          const asked = (await panel.locator(".gs-win, .gs-combat").count()) > 0;
+          const asked = (await panel.locator(`.gs-win, .gs-combat, ${PAYING}`).count()) > 0;
           if (!asked && (await face.count()) === 0) continue;
           if ((await face.count()) > 0) await click(face);
           else if ((await listed.count()) > 0) await clickUnless(listed, PRIORITY);
