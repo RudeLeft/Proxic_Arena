@@ -35,8 +35,19 @@ final class ManaWays {
                 && COUNTS.matcher(paidFor.getHostCard().getOracleText()).find();
     }
 
-    /** Whether an ability makes exactly 1 mana, so that choosing its color chooses everything. */
-    static boolean makesOne(SpellAbility ability) {
+    /** Whether choosing the color chooses everything: each makes 1 mana, and none of several does more with it. */
+    static boolean colorIsAll(List<SpellAbility> usable) {
+        return usable.stream().allMatch(ManaWays::makesOne)
+                && (usable.size() == 1 || usable.stream().noneMatch(ManaWays::helpsTheSpell));
+    }
+
+    /** Mana that does something for the spell it pays for (Cavern of Souls: it can't be countered). */
+    private static boolean helpsTheSpell(SpellAbility ability) {
+        return ability.getAllManaParts().stream().anyMatch(mana -> mana.isCannotCounterPaidWith()
+                || mana.addKeywords(null) || mana.addsCounters(null) || mana.getTriggersWhenSpent());
+    }
+
+    private static boolean makesOne(SpellAbility ability) {
         return ability.getAllManaParts().size() == 1 && ability.amountOfManaGenerated(true) == 1;
     }
 

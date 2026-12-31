@@ -428,7 +428,7 @@ public final class ManaPayment {
 
         SpellAbility chosen;
         byte only = 0;
-        List<ManaWays.Way> ways = usable.stream().allMatch(ManaWays::makesOne)
+        List<ManaWays.Way> ways = ManaWays.colorIsAll(usable)
                 ? ManaWays.of(usable, canUse, needed, ManaWays.countsColors(paidFor)) : List.of();
         if (!ways.isEmpty()) {
             ManaWays.Way way = ways.size() == 1 ? ways.get(0) : chooseWay(card, ways);
