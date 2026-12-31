@@ -307,7 +307,7 @@ describe("no blank frame: the stack card is drawn whole under the flight before 
 // --- ---------------------------------------------------------------------------------
 
 describe("the response countdown starts when the card has landed", () => {
-  it("no ring and no 'Resolves in' while the card is in the air; then a whole 5 s, and the pass only after it", () => {
+  it("no ring and no 'Resolves in' while the card is in the air; then its whole time, and the pass only after it", () => {
     const c = open("u-1");
     const flight = aliceCastsShock(c);
     // The question with its window has arrived, the card is still flying.
@@ -317,7 +317,7 @@ describe("the response countdown starts when the card has landed", () => {
     advance(4000);
     expect(socket.answered).toEqual([]);
     expect(clockRing(c)).toBeNull();
-    // Landed: the flight goes, the card settles (LANDED_FADE_MS), then the ring and the 5.
+    // Landed: the flight goes, the card settles (LANDED_FADE_MS), then the ring and the 3.
     act(() => {
       flight.animation.onfinish?.call(
         flight.animation,
@@ -328,11 +328,51 @@ describe("the response countdown starts when the card has landed", () => {
     expect(clockRing(c)).toBeNull();
     advance(LANDED_FADE_MS + 20);
     expect(clockRing(c)).not.toBeNull();
-    expect(actWords(c)).toContain("Resolves in 5");
-    // The page's pass comes a whole 5 s after the landing, not after the question.
-    advance(4800);
+    expect(actWords(c)).toContain("Resolves in 3");
+    // The page's pass comes 2.5 s after the landing, not after the question.
+    advance(2300);
     expect(socket.answered).toEqual([]);
     advance(400);
+    expect(socket.answered).toEqual([null]);
+  });
+
+  /** Shock has landed and counts down; Alice also holds Opt, which she could cast. */
+  function counting() {
+    const c = open("u-1");
+    const opt = spell("card:6", 1, "Opt");
+    const onStack = { hand: [opt], stack: [entry("stack:4", "card:5", 1, "Shock")] };
+    const cast = { actionId: "cast:6", label: "Opt", objectId: "card:6", payable: true };
+    send(state(1, onStack));
+    ask("chooseSpellAbilityToPlay", { window: true, options: [cast] });
+    advance(400);
+    expect(actWords(c)).toContain("Resolves in 3");
+    return { c, onStack };
+  }
+
+  it("a second spell while the first counts down: it counts again, and never says Paused", () => {
+    const { c, onStack } = counting();
+    advance(1500);
+    fireEvent.click(c.querySelector('[data-object-id="card:6"]')!);
+    expect(socket.answered).toEqual(["cast:6"]);
+    // Opt is cast and gone; the game asks about Shock again.
+    send(state(1, { ...onStack, hand: [] }));
+    ask("chooseSpellAbilityToPlay", { window: true });
+    advance(400);
+    expect(actWords(c)).toContain("Resolves in 3");
+    advance(2600);
+    expect(socket.answered).toEqual(["cast:6", null]);
+  });
+
+  it("reading a card holds the count; closing it starts the count again", () => {
+    const { c } = counting();
+    advance(1500);
+    fireEvent.contextMenu(c.querySelector('[data-object-id="stack:4"]')!);
+    advance(8000);
+    expect(socket.answered).toEqual([]);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    advance(300);
+    expect(actWords(c)).toContain("Resolves in 3");
+    advance(2600);
     expect(socket.answered).toEqual([null]);
   });
 });

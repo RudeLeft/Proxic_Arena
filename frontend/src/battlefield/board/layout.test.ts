@@ -3207,3 +3207,28 @@ describe("the battlefield holds still", () => {
     ]);
   });
 });
+
+describe("choosing attackers: they step forward where they stand", () => {
+  for (const vp of VIEWPORTS) {
+    it(`nobody else moves until the attack is sent (${vp.width}x${vp.height})`, () => {
+      const cards = many(5, 1, "creature");
+      const [first, , third] = cards;
+      const lay = (battlefield: LayoutCard[], previousLayout?: ReturnType<typeof layout>) =>
+        layout({ viewerSeat: 1, hand: [], battlefield, previousLayout }, vp);
+      const before = lay(cards);
+      const chosen = new Set([first!.id, third!.id]);
+      const now = lay(
+        cards.map((c) => (chosen.has(c.id) ? { ...c, attacking: true, stepped: true } : c)),
+        before,
+      );
+      for (const c of cards) {
+        const was = before.boxes.get(c.id)!;
+        const is = now.boxes.get(c.id)!;
+        expect(is.x).toBeCloseTo(was.x, 6);
+        expect(is.scale).toBe(was.scale);
+        if (chosen.has(c.id)) expect(is.y).toBeLessThan(was.y);
+        else expect(is.y).toBeCloseTo(was.y, 6);
+      }
+    });
+  }
+});

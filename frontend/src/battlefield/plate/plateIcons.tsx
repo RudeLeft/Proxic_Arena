@@ -11,8 +11,8 @@ import { ManaText } from "../card/ManaCost";
 import { T } from "../look/lookValues";
 import { type ActPicture, CoinPicture } from "./actPictures";
 
-/** The response window on your own spell or trigger (the owner's choice: 5 s). */
-export const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait
+/** The response window on your own spell or trigger (the owner's choice). */
+export const RESPONSE_WINDOW_MS = T[2500]; // not paced: a wait
 
 /**
  * The owner's choice: a chosen companion waits face up

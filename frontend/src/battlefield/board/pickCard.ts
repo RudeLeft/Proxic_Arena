@@ -54,7 +54,6 @@ export function pickCard({
   lastTarget,
   atRef,
   castFrom,
-  setPaused,
   setInspecting,
   setNothing,
   gameAsking,
@@ -90,7 +89,6 @@ export function pickCard({
   lastTarget: RefObject<string | null>;
   atRef: RefObject<((objectId: string) => Box | null) | null>;
   castFrom: RefObject<{ id: string; box: Box } | null>;
-  setPaused: Dispatch<SetStateAction<boolean>>;
   setInspecting: Dispatch<SetStateAction<string | null>>;
   setNothing: Dispatch<SetStateAction<{ objectId: string; n: number; text: string } | null>>;
   gameAsking: MatchState["asking"];
@@ -210,8 +208,6 @@ export function pickCard({
   // Where a card rose from, if this click casts it.
   const box = result.kind === "select" ? null : atRef.current?.(objectId);
   if (box) castFrom.current = { id: objectId, box };
-  // A card you could play pauses the response window.
-  if (result.kind !== "select" && decision?.window) setPaused(true);
   const reason = result.kind === "select" ? decision?.unavailable[objectId] : undefined;
   setWhy(reason ? { objectId, text: reason } : null);
   if (result.kind === "answer") {

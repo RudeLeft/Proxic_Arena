@@ -799,7 +799,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
         }
         if (st.shockAimed && !st.countered && (await stackCount(page)) > 0) {
           // The host lets its own countdown pass the Shock (never a click: the
-          // ring's whole 5 s is the evidence), then passes on Counterspell.
+          // ring's whole time is the evidence), then passes on Counterspell.
           if (isHost && st.shockLanded) await clickNow(passButton(page));
           else await page.waitForTimeout(200);
           continue;

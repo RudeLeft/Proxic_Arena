@@ -1088,6 +1088,7 @@ export function GameScreen({
       // A pause lasts until the player passes --
       // resolving the spell, or moving on.
       if (actionId === null && decision.kind === "chooseSpellAbilityToPlay") setPaused(false);
+      attackSent.current = actionId === null && decision.kind === "declareAttackers";
       // The first copy's target, however it was chosen (window or battlefield).
       if (actionId && speaksForAll(decision)) {
         const chosen = decision.options.find((o) => o.actionId === actionId);
@@ -1931,6 +1932,14 @@ export function GameScreen({
   const [combatNote, setCombatNote] = useState<string | null>(null);
   const planHandled = useRef<number | null>(null);
   const declaring = decision && DECLARE_KINDS.has(decision.kind) ? decision : null;
+  // The owner's choice: chosen attackers step forward where they stand; the row arranges itself
+  // once, when the attack is sent. Kept over the moments between the game's own questions.
+  const [choosingAttack, setChoosingAttack] = useState(false);
+  const attackSent = useRef(false);
+  const choosesAttack = decision?.kind === "declareAttackers";
+  if (choosesAttack && !choosingAttack) setChoosingAttack(true);
+  else if (choosingAttack && !choosesAttack && (decision || attackSent.current))
+    setChoosingAttack(false);
   const aimAt = useMemo(
     () => (declaring && board && marked.length > 0 ? combatTargets(declaring, board) : null),
     [declaring, board, marked.length],
@@ -2074,7 +2083,6 @@ export function GameScreen({
         lastTarget,
         atRef,
         castFrom,
-        setPaused,
         setInspecting,
         setNothing,
         gameAsking: game.asking,
@@ -2272,8 +2280,8 @@ export function GameScreen({
 
   // The response window. Your own spell or trigger is on top:
   // the act button counts down and, if you let it run out, your page passes.
-  // Anything that shows you are acting or reading
-  // pauses it for good: an ordinary question from then on.
+  // The owner's choice: only the player pauses it. While they act or read it waits, and
+  // starts again after.
   const windowId =
     decision?.window && question?.context === "priority" && game.awaiting === null
       ? decision.decisionId
@@ -2289,16 +2297,17 @@ export function GameScreen({
   const [frontArriving, setFrontArriving] = useState(false);
   // Only the tab in front counts down. A hidden tab (a
   // second one, forgotten) never resolves anything for the player; back
-  // in front, its countdown starts again from 5.
+  // in front, its countdown starts again.
   const [hidden, setHidden] = useState(() => document.hidden);
   useEffect(() => {
     const changed = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", changed);
     return () => document.removeEventListener("visibilitychange", changed);
   }, []);
-  // Paused: the countdown stops, and starts again at 5 when the game goes on.
-  const windowOpen = windowId !== null && !paused && !hidden && !gamePaused;
-  // The owner's choice: the 5 s and its ring start
+  // The game paused, a card's choices open, a card or a list being read: it starts again after.
+  const reading = !!offer || !!inspecting || !!viewer;
+  const windowOpen = windowId !== null && !paused && !hidden && !gamePaused && !reading;
+  // The owner's choice: the wait and its ring start
   // when the stack card has landed on this screen (its flight or rise over,
   // as the rest ring does), never while it is still in the air unseen: the
   // film found 2.2-2.3 s of it gone when the card first showed. Only the
@@ -2331,10 +2340,6 @@ export function GameScreen({
     }, 100);
     return () => window.clearInterval(timer);
   }, [counting, windowId]);
-  // Reading a card or a list pauses it: you are thinking.
-  useEffect(() => {
-    if (windowOpen && (inspecting || viewer)) pauseWindow();
-  }, [windowOpen, inspecting, viewer, pauseWindow]);
   // Space resolves now: before Peek, after typing (the owner's choice: keys.ts).
   useKeyOwner(
     "Space",
@@ -2889,6 +2894,7 @@ export function GameScreen({
                     : null
                 }
                 chosenTargets={chosenTargets}
+                choosingAttack={choosingAttack}
                 gems={gems}
                 shake={wrong}
                 payPicks={payPicks}

@@ -18,6 +18,7 @@ needs an approved spec (AGENTS "Current work").
 | 25, 26, 28, 57 | the other player's colour magenta; "something you lose" crimson | 64 |
 | 30 | a × on each report | 63 |
 | 33 | counts written as words | 102 |
+| 33 | your own spell waiting 5 seconds, and pausing by itself | 199 |
 | 41 D7 | no act button while a window holds the answer | 122 |
 | 46 E3 | the words and arrows on stack cards | 61, 62, 64, 126 |
 | 47 E4, 86 F-A | where the "Next" label stands | 123 |

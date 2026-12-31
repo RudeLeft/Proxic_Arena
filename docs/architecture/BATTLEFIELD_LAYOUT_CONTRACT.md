@@ -126,6 +126,8 @@ overcrowded and squeezes evenly.
 
 While there is combat, each side's **front line**, the one nearest the middle, holds its fighters.
 
+- **While you choose attackers nobody else moves**: a chosen creature steps toward the middle from its own place
+  (`STEP_FORWARD`). The row arranges itself once, when the attack is sent.
 - **Attackers step forward** onto their side's front line. The side's other creatures step back a line; a side whose every
   creature attacks needs no extra line.
 - **Each blocker stands facing the attacker it blocks** (the first, if it blocks several), across the middle and never on it.

@@ -3830,8 +3830,8 @@ const BUTTONS: EntryDef[] = [
     what: "Your own spell on top: it resolves when the ring runs out; click to resolve now.",
     file: "battlefield/plate/Rail.tsx",
     component: "<Rail> (gs-act-window)",
-    example: "Lightning Bolt, 5 seconds",
-    draw: () => <ActTable question={PRIORITY} countdown={5} stack={1} />,
+    example: "Lightning Bolt, 3 seconds",
+    draw: () => <ActTable question={PRIORITY} countdown={3} stack={1} />,
   },
   {
     id: "act-waiting",

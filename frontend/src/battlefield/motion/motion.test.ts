@@ -1104,7 +1104,7 @@ const UNPACED: [string, string, number][] = [
   ["restart.ts", "RESTART_HOLD_MS", 4000],
   ["restart.ts", "RESTART_WAIT_MS", 30_000],
   ["boardTimes.ts", "SPELL_WAIT_MS", 6500],
-  ["plateIcons.tsx", "RESPONSE_WINDOW_MS", 5000],
+  ["plateIcons.tsx", "RESPONSE_WINDOW_MS", 2500],
   ["GameScreen.tsx", "RETARGET_HOLD_MS", 1200],
   ["catchUp.ts", "CATCH_UP_LIMIT_MS", 6000],
 ];

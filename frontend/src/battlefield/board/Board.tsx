@@ -313,6 +313,7 @@ export function Board({
   marked,
   picked,
   liftHand = null,
+  choosingAttack,
   chosenTargets,
   gems,
   shake = null,
@@ -633,7 +634,10 @@ export function Board({
     setHeldTick((n) => n + 1);
   };
   const laidOut = useMemo(() => {
-    const fighting = combat ? inCombat(table, combat) : table;
+    const inFight = combat ? inCombat(table, combat) : table;
+    const fighting = choosingAttack
+      ? inFight.map((c) => (c.attacking && c.seat === viewerSeat ? { ...c, stepped: true } : c))
+      : inFight;
     // A card picked to pay stands apart from its pile, and a
     // card picked to tap leans (layout's TAPPED_TILT); paid, it is tapped.
     // A chosen target stands apart too: a click on the pile chooses another.
@@ -643,7 +647,7 @@ export function Board({
       if (!mark && !chosenTargets?.has(card.id)) return card;
       return { ...card, paying: mark?.lean ? ("lean" as const) : ("mark" as const) };
     });
-  }, [table, combat, payPicks, chosenTargets]);
+  }, [table, combat, payPicks, chosenTargets, choosingAttack, viewerSeat]);
   // Each side's card size last time, so a side grows back only
   // with room to spare. Kept in state, so layout() itself stays pure.
   const [sideSizes, setSideSizes] = useState<Partial<Record<Side, number>>>({});

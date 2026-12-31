@@ -56,6 +56,8 @@ export interface LayoutCard {
    * pile together, one card and one fire line.
    */
   attackPile?: string;
+  /** Chosen to attack, the attack not sent yet: a step forward from its own place (the owner's choice). */
+  stepped?: boolean;
   /** The attacker this blocker blocks (the first, when it
    * blocks several): it stands facing it. */
   blocks?: string;

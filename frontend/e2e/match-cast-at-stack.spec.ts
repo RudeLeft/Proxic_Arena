@@ -347,7 +347,7 @@ test("the card being cast waits big at its stack spot through target and payment
 
         // Victim of Night aimed, Disfigure not yet cast: the host never passes,
         // in either branch below. CI 51732601330 (both attempts):
-        // the host's countdown button ("Resolves in 5") came ~2.5 s after the
+        // the host's countdown button ("Resolves in 3") came ~2.5 s after the
         // payment, between the priority read below and the not-my-move branch's
         // pass, which then clicked it -- Victim resolved alone. If it resolves
         // alone anyway (its countdown ran out), say so now, not 120 s later.

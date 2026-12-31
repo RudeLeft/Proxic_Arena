@@ -646,3 +646,38 @@ describe("the arrow keys choose a tab, as a click does", () => {
     expect(document.activeElement).toBe(tab("Chat"));
   });
 });
+
+describe("choosing attackers", () => {
+  const top = (c: HTMLElement, id: string) => {
+    const slot = c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!;
+    const [, x, y] = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px/.exec(slot.style.transform)!;
+    return { x: Number(x), y: Number(y) };
+  };
+  const bears = card("card:62", 1, "Grizzly Bears");
+  const giant = card("card:63", 1, "Hill Giant");
+  const attacking = [{ ...bears, attacking: true }, giant];
+  const question = {
+    kind: "declareAttackers",
+    options: [{ actionId: "attacker:card:63", label: "Hill Giant", objectId: "card:63" }],
+  };
+  const phase = "COMBAT_DECLARE_ATTACKERS";
+
+  it("the chosen one steps up in its place; the row moves only once the attack is sent", () => {
+    const c = open();
+    send({ phase, battlefield: [bears, giant] });
+    ask(question);
+    const home = { bears: top(c, "card:62"), giant: top(c, "card:63") };
+    // The game took the first one and has not asked again yet: still in place.
+    send({ phase, battlefield: attacking });
+    ask(question);
+    const stepped = top(c, "card:62");
+    expect(stepped.x).toBeCloseTo(home.bears.x, 3);
+    expect(stepped.y).toBeLessThan(home.bears.y);
+    expect(top(c, "card:63")).toEqual(home.giant);
+    fireEvent.click(c.querySelector<HTMLElement>("button.gs-act")!);
+    send({ phase, battlefield: attacking });
+    ask({ kind: "chooseSpellAbilityToPlay" });
+    // Sent: Hill Giant, which stays home, is out of the attackers' line.
+    expect(top(c, "card:63")).not.toEqual(home.giant);
+  });
+});

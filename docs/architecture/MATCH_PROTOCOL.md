@@ -213,10 +213,10 @@ A sacrifice that makes mana counts while something is on the stack; tapping for 
   moments are accepted, and players get no setting for them (owner's choice).
 - A pause tells the other player that you hold something you could play. That is accepted; do not hide it with false pauses (owner's choice).
 
-**The response window.** The opponent's spell or trigger is asked plainly. Your OWN is asked with `window: true`: the page counts down 5 seconds and passes for you if you let it run out.
+**The response window.** The opponent's spell or trigger is asked plainly. Your OWN is asked with `window: true`: the page counts down 2.5 seconds and passes for you if you let it run out.
 
-- Clicking the countdown's words passes at once. The pause in its circle, clicking a card you could play, the close look or a list pauses it until you pass.
-- A tab not in front never counts down. The countdown starts again from 5 when the tab comes back to the front or a paused game goes on.
+- Clicking the countdown's words passes at once. The pause in its circle pauses it until you pass; nothing else does (owner's choice). While a card's choices, the close look or a list is open it waits, and it starts again after that, as it does after a second spell or ability.
+- A tab not in front never counts down. The countdown starts again when the tab comes back to the front or a paused game goes on.
 - The countdown belongs to the page alone: the server and the worker wait for an answer for as long as it takes.
 
 **The stack's rest.** When both seats are passed for and nobody was asked anything while the top of the stack was there, the pass that lets it resolve is held. The boards mark the top entry `rest: {ms, arriveMs}` and the worker waits `ms`

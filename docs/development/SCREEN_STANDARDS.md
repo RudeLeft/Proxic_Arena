@@ -294,7 +294,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
      yes/no is a sentence, and missed moves go to the play log.
 7. **Game over for a failed game:** "Something went wrong, so this game has no winner. The admins have the details." The
    failure record names the card, the engine question, turn, step and stack, and the Admin page shows it.
-8. **Kept:** "Resolves in 5". When you are passed over, the act button says "Passing" with "Nothing to play" under it, and
+8. **Kept:** "Resolves in 3", which counts 2.5 seconds, and only the player pauses it. When you are passed over, the act button says "Passing" with "Nothing to play" under it, and
    its note gives the reason after "Nothing to play:". No explaining window for the one who did it, with the exceptions
    below. Mulligans are shown before turn one only.
 9. **Safe fallbacks:** the worker tells the page which answer is yes and which is no, as roles, never by the words. Every

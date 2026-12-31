@@ -100,6 +100,8 @@ export const TAPPED_TILT = 5;
  * this (28 px at 1920x1080), so the blue tether's curves and shield show.
  */
 export const FIGHT_GAP = 28 / UI_BASE_HEIGHT;
+/** How far a creature chosen to attack steps toward the middle, of its height. */
+export const STEP_FORWARD = 0.12;
 /**
  * The owner's choice: an attached card is a TAB
  * on its host's right edge, the card's full height, this wide (of the card's

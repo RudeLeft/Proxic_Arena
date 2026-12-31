@@ -279,20 +279,20 @@ describe("the pause on the game screen", () => {
     expect(c.querySelector("button.gs-act")).not.toBeNull();
   });
 
-  it("the response window's countdown stops while paused and starts again at 5", () => {
+  it("the response window's countdown stops while paused and starts again", () => {
     const c = open();
     priority(true);
-    tick(2_000);
-    expect(c.textContent).toContain("Resolves in 3");
+    tick(1_000);
+    expect(c.textContent).toContain("Resolves in 2");
     pausedAt(2);
     tick(20_000);
     expect(socket.answers).toEqual([]);
     backAt(2, 20_000);
     resumed(2);
     tick(1_100);
-    expect(c.textContent).toContain("Resolves in 4");
+    expect(c.textContent).toContain("Resolves in 2");
     expect(socket.answers).toEqual([]);
-    tick(4_000);
+    tick(2_500);
     expect(socket.answers).toEqual([null]);
   });
 

@@ -485,6 +485,8 @@ export interface BoardProps {
   /** The targets already chosen for the spell
    * being cast: a TARGET tag, so the player sees what is picked. */
   chosenTargets?: ReadonlySet<string>;
+  /** You are choosing attackers: nobody else moves until the attack is sent. */
+  choosingAttack?: boolean;
   /**
    * The owner's choice: every chosen card's gold gem number, in the
    * order chosen (choosing.ts `pickGems`: targets, picks, discards). Drawn

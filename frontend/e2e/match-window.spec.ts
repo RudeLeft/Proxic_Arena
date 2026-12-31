@@ -1,8 +1,8 @@
-// The response window, in the browser (the owner's choice: 5 s, a click
-// resolves).
+// The response window, in the browser (the owner's choice: 2.5 s, a
+// click resolves).
 //
 // Your own spell on top of the stack, with something left to respond with:
-// the act button counts down "Resolves in 5" and, if you let it run out,
+// the act button counts down "Resolves in 3" and, if you let it run out,
 // your page passes and the spell resolves. Clicking the countdown resolves
 // it at once. scripts/lab/check-stops.py proves the worker half (only your own
 // spell, only when you could respond).
@@ -118,23 +118,20 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
 
         if (page === host && (await windowButton.count()) > 0) {
           if (!ranOut && ranOutFrom === null) {
-            // "Still counting after 2.5 s" is 2.5 s after the window was seen,
-            // measured: the life read, the checks
-            // and the picture before it took part of a fixed 2.5 s wait on a
-            // slow runner, and the window could run out under the test.
+            // "Still counting after 1 s" is 1 s after the window was seen, measured.
             const seenAt = Date.now();
             // Let it run out -- no click at all.
             ranOutFrom = await opponentLife(page);
-            // It starts from 5, and is still counting past 2 s.
-            await expect(windowButton).toContainText(/Resolves in [45]/);
+            // It starts from 3, and is still counting 1 s later.
+            await expect(windowButton).toContainText(/Resolves in [23]/);
             // The short line on the button, the sentence in its note.
             await expect(windowButton).toContainText("Click to resolve now");
             await expect(windowButton).toHaveAttribute(
               "data-hover-note-line",
               /Choose it to resolve it now\.$/,
             );
-            await page.waitForTimeout(Math.max(0, seenAt + 2_500 - Date.now()));
-            await expect(windowButton, "still counting after 2.5 s").toHaveCount(1);
+            await page.waitForTimeout(Math.max(0, seenAt + 1_000 - Date.now()));
+            await expect(windowButton, "still counting after 1 s").toHaveCount(1);
             await host.screenshot({ path: "test-results/seen/window-counting.png" });
             await expect(windowButton, "the countdown ends by itself").toHaveCount(0, {
               timeout: 6_000,
@@ -144,18 +141,22 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             clickedFrom = await opponentLife(page);
             // The time it had left, read off the window itself: "in
             // N" is more than N - 1 seconds, so going within N - 1 s of the
-            // click is before it would have run out. Was a fixed 3.5 s.
+            // click is before it would have run out. Caught too late: the next one.
             const left = Number(
               /Resolves in (\d)/.exec(
                 (await windowButton.textContent(SOON).catch(() => "")) ?? "",
-              )?.[1] ?? 5,
+              )?.[1] ?? 0,
             );
+            if (left < 3) {
+              clickedFrom = null;
+              await expect(windowButton).toHaveCount(0, { timeout: 8_000 });
+              continue;
+            }
             const before = Date.now();
             await click(windowButton);
             await expect(windowButton, "a click resolves at once").toHaveCount(0, {
               timeout: 3_000,
             });
-            expect(left, "clicked with time left on the countdown").toBeGreaterThanOrEqual(2);
             expect(Date.now() - before, "well before the countdown ran out").toBeLessThan(
               (left - 1) * 1_000,
             );
@@ -167,7 +168,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             await expect(windowButton).toContainText("Paused");
             await host.screenshot({ path: "test-results/seen/window-paused.png" });
             await page.waitForTimeout(6_000);
-            await expect(windowButton, "still paused after the countdown's 5 s").toContainText(
+            await expect(windowButton, "still paused after the countdown's time").toContainText(
               "Paused",
             );
             await click(windowButton);
@@ -175,8 +176,8 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             paused = true;
           } else if (ranOut && clicked && paused && !hiddenTab) {
             // The owner's choice: a tab that is not in front never resolves
-            // anything; back in front, it counts again from 5.
-            await expect(windowButton).toContainText(/Resolves in [45]/);
+            // anything; back in front, it counts again.
+            await expect(windowButton).toContainText(/Resolves in [123]/);
             await setHidden(page, true);
             await page.waitForTimeout(6_000);
             await expect(
@@ -184,8 +185,8 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
               "still on the stack after 6 s in a hidden tab",
             ).toBeAttached();
             await setHidden(page, false);
-            await expect(windowButton, "back in front, it counts from 5 again").toContainText(
-              /Resolves in [45]/,
+            await expect(windowButton, "back in front, it counts from 3 again").toContainText(
+              /Resolves in [23]/,
             );
             await click(windowButton);
             await expect(windowButton, "resolved when asked").toHaveCount(0, { timeout: 3_000 });

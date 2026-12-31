@@ -16,6 +16,7 @@ import { handCornerKeep, handKeep, handRightKeep, withCompanions } from "./compa
 import { LAYER } from "../look/layers";
 import {
   FIGHT_GAP,
+  STEP_FORWARD,
   HAND_DIP,
   HAND_TILT,
   type RowId,
@@ -129,7 +130,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       ordered[side].push({ key: `id:${card.id}`, ids: [card.id], members: [card] });
       continue;
     }
-    const kind: LineKind = card.attacking && !isAttachment(card) ? "front" : kindOf(card);
+    const kind: LineKind =
+      card.attacking && !card.stepped && !isAttachment(card) ? "front" : kindOf(card);
     const groupKey = `${side}:${kind}`;
     let group = groups.get(groupKey);
     if (!group) {
@@ -332,7 +334,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
         // Attackers are the front line, nearest the middle.
         const box: Box = {
           x: xs[i]!,
-          y: top,
+          y: lead.stepped ? top + (side === "viewer" ? -1 : 1) * h * STEP_FORWARD : top,
           w,
           h,
           scale: plan.scale,

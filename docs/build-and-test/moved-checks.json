@@ -78,5 +78,29 @@
   {
     "was": "expect(Math.hypot(sc.x - nx, sc.y - ny), `${who}: ${attacker}'s shield clear of ${id}'s words`).toBeGreaterThanOrEqual(rad - 0.5)",
     "now": "match-states.spec.ts asks all round the shield's rim, where each leaning card is drawn"
+  },
+  {
+    "was": "expect(windowButton).toContainText(/Resolves in [45]/)",
+    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
+  },
+  {
+    "was": "expect(windowButton).toContainText(/Resolves in [45]/)",
+    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
+  },
+  {
+    "was": "expect(windowButton, \"still counting after 2.5 s\").toHaveCount(1)",
+    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
+  },
+  {
+    "was": "expect(windowButton, \"still paused after the countdown's 5 s\").toContainText(\"Paused\")",
+    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
+  },
+  {
+    "was": "expect(windowButton, \"back in front, it counts from 5 again\").toContainText(/Resolves in [45]/)",
+    "now": "match-window.spec.ts, the same check with the 2.5 second wait"
+  },
+  {
+    "was": "expect(left, \"clicked with time left on the countdown\").toBeGreaterThanOrEqual(2)",
+    "now": "match-window.spec.ts clicks only a countdown that still says 3"
   }
 ]
