@@ -1007,8 +1007,7 @@ export const PRIORITY =
  * activated, its sacrifice question unanswered for 120 s). The button stays a moment after the
  * payment, greyed: that is no payment (Raging Goblin's cost was paid with a second land).
  */
-export const PAYING =
-  ':is(.gs-win, .gs-act-cancel:not(:disabled))[data-kind="applyManaToCost"]';
+export const PAYING = ':is(.gs-win, .gs-act-cancel:not(:disabled))[data-kind="applyManaToCost"]';
 
 /** Your move's question kind: no window shows it, the act button ([PRIORITY]) does. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
