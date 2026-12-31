@@ -198,11 +198,12 @@ export function pickCard({
     if (other) objectId = other;
   }
   if (decision?.kind === "chooseTargetsFor") lastTarget.current = objectId;
-  // The second click of a double click on a card just played: the game is already asking about it.
+  // The second click of a double click on a card just played: the game is already asking about it,
+  // and its modes are chosen in their own window.
   if (
     decision?.kind !== "chooseSpellAbilityToPlay" &&
     objectId === castFrom.current?.id &&
-    !question?.onBoard.has(objectId)
+    (decision?.kind === "chooseModeForAbility" || !question?.onBoard.has(objectId))
   )
     return;
   const result = clickOn(question, objectId, decision?.notNow?.[objectId]?.length ?? 0);

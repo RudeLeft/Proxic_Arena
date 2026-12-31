@@ -2619,10 +2619,6 @@
      "pick": "first"
     },
     {
-     "custom": "answer-any",
-     "pick": "first"
-    },
-    {
      "target": "opponent"
     },
     {
