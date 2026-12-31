@@ -34,6 +34,8 @@ class CostAsOneMoveTest {
                 CostWords.title(List.of("pay 1 life"), CostWords.which("Sacrifice another creature.")));
         assertEquals("Sacrifice Swamp and which Forest?",
                 CostWords.title(List.of("sacrifice Swamp"), "sacrifice which Forest"));
+        assertEquals("Exile Shock and all 4 cards named Shock from your graveyard?", CostWords.title(
+                List.of("exile all 4 cards named Shock from your graveyard", "exile Shock"), null));
         assertEquals("Pay both", CostWords.payAll(2));
         assertEquals("Pay all", CostWords.payAll(3));
     }
