@@ -19,6 +19,7 @@
 // window that draws its own frame fails `ci/look/check-windows.mjs` (AGENTS
 // UI-016).
 
+import { landTop } from "../board/geometry";
 import {
   createContext,
   useContext,
@@ -78,7 +79,12 @@ const watchPeek = (watcher: () => void) => {
  * around the window; the frame (Bubble, Tray, the opening hand) draws it,
  * so a window built later can't leave it out.
  */
-export const WindowFacts = createContext<{ notice: string | null; actingFor: string | null }>({
+export const WindowFacts = createContext<{
+  notice: string | null;
+  actingFor: string | null;
+  /** The stack or casting card asked about: a window of cards stands beside it. */
+  beside?: TrayBeside | null;
+}>({
   notice: null,
   actingFor: null,
 });
@@ -645,7 +651,10 @@ export function Bubble({
 /** The tray's gap to the table's top and bottom edges (game.css .gs-tray). */
 export const TRAY_EDGE = 12;
 
-/** The stack card a tray is about, and the stack's left edge with its badges. */
+/** A tray's least width (window.css .gs-tray). */
+const TRAY_LEAST = 460;
+
+/** The stack or casting card a tray is about, and the stack's left edge with its badges. */
 export interface TrayBeside {
   card: Rect;
   left: number;
@@ -677,27 +686,16 @@ export function trayNotch(card: Rect, top: number, height: number): number | nul
 }
 
 /**
- * A tray's lift: how far above the table's bottom it must sit to
- * clear the corner buttons (`dock`), or null when it doesn't reach under
- * them. Sideways only: lifted, it no longer overlaps upwards, and must stay
- * lifted.
+ * The owner's choice: a tray of [height] stands above your lands, or above your hand when it is
+ * too tall for that, never over the hand; the tallest it may be keeps its top on the table.
  */
-export function trayLift(
-  tray: Pick<DOMRect, "left">,
-  frame: Pick<DOMRect, "bottom">,
-  dock: Pick<DOMRect, "top" | "right">,
-): number | null {
-  return tray.left < dock.right ? Math.round(frame.bottom - dock.top + 8) : null;
-}
-
-/**
- * A lifted tray's place: raised by the lift,
- * and its tallest made shorter by the same amount, so its top stays
- * TRAY_EDGE inside the table. It once kept its full height and a long list
- * ("Choose a type", 382 types) pushed its title off the screen.
- */
-export function liftedStyle(lift: number | null): { bottom?: number; maxHeight?: string } {
-  return lift === null ? {} : { bottom: lift, maxHeight: `calc(100% - ${lift + TRAY_EDGE}px)` };
+export function trayStands(g: Geometry, height: number): { bottom: number; maxHeight: number } {
+  const above = (y: number) => Math.round(g.height - y + TRAY_EDGE);
+  const lands = landTop(g);
+  return {
+    bottom: above(height <= lands - 2 * TRAY_EDGE ? lands : g.handTop),
+    maxHeight: Math.round(g.handTop - 2 * TRAY_EDGE),
+  };
 }
 
 export function Tray({
@@ -710,7 +708,6 @@ export function Tray({
   children,
   actions,
   wide,
-  beside,
   asked,
   onClose,
 }: {
@@ -729,12 +726,6 @@ export function Tray({
    */
   wide?: boolean;
   /**
-   * The resolving stack card the tray is about (Demonic
-   * Tutor's search), and the stack's left edge with its badges: the tray
-   * stands left of them, its notch at the card (trayBeside).
-   */
-  beside?: TrayBeside | null;
-  /**
    * What the act button's line is made from, when not the
    * title: another player's hand shown for a discard says the game's question
    * ("Discard a card from Pat's hand."), not "Look at Pat's hand".
@@ -748,13 +739,13 @@ export function Tray({
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;
   const maxWidth = geometry.play.w * (wide ? 0.88 : 0.82);
-  const by = beside ? trayBeside(beside, geometry) : null;
+  // About a stack or casting card: left of it, its notch at the card.
+  const beside = useContext(WindowFacts).beside ?? null;
+  const room = beside ? trayBeside(beside, geometry) : null;
+  const by = room && room.maxWidth >= TRAY_LEAST ? room : null;
   const [notch, setNotch] = useState<number | null>(null);
-  // A wide tray reached under the corner buttons (gear,
-  // Report, List choices), which stay on top (rule 5): it then rises
-  // just above them instead.
   const self = useRef<HTMLDivElement | null>(null);
-  const [lift, setLift] = useState<number | null>(null);
+  const [height, setHeight] = useState(0);
   const body = useRef<HTMLDivElement | null>(null);
   // Too tall for the table: its scrollbar's width is kept on both sides.
   const [scrolls, setScrolls] = useState(false);
@@ -762,21 +753,19 @@ export function Tray({
     setScrolls(body.current!.scrollHeight > body.current!.clientHeight);
     const tray = self.current?.getBoundingClientRect();
     const frame = (self.current?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
-    const dock = document.querySelector(".gs-dock-anchor")?.getBoundingClientRect();
-    if (!tray || !frame || !dock || dock.width === 0) return;
+    if (!tray || !frame) return;
     // In the screen's own units (its zoom undone).
     const z = screenZoom(self.current);
     const box = unzoomRect(tray, z);
     const parent = unzoomRect(frame, z);
-    const to = trayLift(box, parent, unzoomRect(dock, z));
-    setLift((now) => (now === to ? now : to));
+    setHeight(box.height);
     if (beside) {
       const at = trayNotch(beside.card, box.top - parent.top, box.height);
       setNotch((now) => (now === at ? now : at));
     }
     // Again whenever the table's size or the tray's contents change; the
     // equality above stops a loop.
-  }, [geometry, children, lift, beside]);
+  }, [geometry, children, height, beside]);
   // The click outside only closes it: it never also plays the card under it.
   useEffect(() => {
     if (!onClose) return undefined;
@@ -802,7 +791,7 @@ export function Tray({
       style={{
         left: by ? by.right : centre,
         maxWidth: by ? by.maxWidth : maxWidth,
-        ...liftedStyle(lift),
+        ...trayStands(geometry, height),
         ...(by && notch !== null ? { ["--gs-notch" as string]: `${notch}px` } : {}),
       }}
     >

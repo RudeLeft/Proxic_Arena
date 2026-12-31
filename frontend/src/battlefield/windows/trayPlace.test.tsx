@@ -1,142 +1,53 @@
 // @vitest-environment jsdom
 
-// A lifted tray never runs off the screen,
-// and "Choose a type" lists its types A to Z.
-//
-// Every tray (each is GameWindow's Tray), lifted above the corner
-//           buttons at 1920x1080, keeps its top TRAY_EDGE inside the table
-//           however tall its contents: its tallest is cut by the lift.
-// the real Tray, rendered under the corner buttons, takes that
-//           place (the measure it runs, not a value handed to it).
+// A window of cards (each is GameWindow's Tray) never covers your hand and never runs off the
+// screen however tall its contents, and "Choose a type" lists its types A to Z.
 // "Choose a type" sorts its types A to Z, every option kept;
 //           every other question keeps the game's order.
 
 import { render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { DecisionOption } from "../../match/decision";
-import { TRAY_EDGE, Tray, liftedStyle, trayLift } from "./GameWindow";
-import { geometry as layoutGeometry } from "../board/geometry";
+import { TRAY_EDGE, Tray, WindowFacts, trayStands } from "./GameWindow";
+import { geometry as layoutGeometry, landTop } from "../board/geometry";
 import { sortedChoices } from "./questionWords";
-import { gameFiles, gameText } from "../../testing/gameFiles";
+import { gameText } from "../../testing/gameFiles";
 
-const HEIGHT = 1080;
-const frame = { top: 0, bottom: HEIGHT };
-
-/** The tray's top edge in the table, for contents [content] px tall, from its style. */
-function topOf(style: { bottom?: number; maxHeight?: string }, content: number): number {
-  const bottom = style.bottom ?? TRAY_EDGE;
-  // game.css .gs-tray: max-height calc(100% - 24px) unless the style says otherwise.
-  const cut = style.maxHeight ? /calc\(100% - (\d+)px\)/.exec(style.maxHeight) : null;
-  const max = HEIGHT - (cut ? Number(cut[1]) : 2 * TRAY_EDGE);
-  return HEIGHT - bottom - Math.min(content, max);
-}
-
-describe("a lifted tray stays on the screen at 1920x1080", () => {
-  it("its top stays inside the table for every lift and every height", () => {
-    // The corner buttons' top anywhere from the table's middle to its foot.
-    for (let dockTop = 540; dockTop <= HEIGHT - 20; dockTop += 10) {
-      const lift = trayLift({ left: 600 }, frame, { top: dockTop, right: 1900 });
-      expect(lift).not.toBeNull();
-      for (const content of [100, 400, 800, 1000, 1080, 5000]) {
-        const top = topOf(liftedStyle(lift), content);
-        expect(top, `dock at ${dockTop}, contents ${content}px`).toBeGreaterThanOrEqual(TRAY_EDGE);
+describe("a window of cards stands clear of your hand", () => {
+  for (const [width, height] of [
+    [1920, 1080],
+    [2560, 1440],
+  ] as const) {
+    const g = layoutGeometry({ width, height });
+    const place = (tall: number) => {
+      const { bottom, maxHeight } = trayStands(g, tall);
+      const h = Math.min(tall, maxHeight);
+      return { top: height - bottom - h, foot: height - bottom };
+    };
+    it(`at ${width}x${height}: above your lands while it fits there, else above your hand`, () => {
+      expect(place(400).foot).toBeLessThan(landTop(g));
+      for (const tall of [100, 400, 700, 900, 1080, 5000]) {
+        const { top, foot } = place(Math.min(tall, trayStands(g, tall).maxHeight));
+        expect(foot, `${tall}px`).toBeLessThan(g.handTop);
+        expect(top, `${tall}px`).toBeGreaterThanOrEqual(TRAY_EDGE - 1);
       }
-    }
-  });
-
-  it("the old style (raised, full height) did run off it -- the test bites", () => {
-    const lift = trayLift({ left: 600 }, frame, { top: 1010, right: 1900 })!;
-    expect(topOf({ bottom: lift }, 5000)).toBeLessThan(0);
-  });
-
-  it("a tray clear of the corner buttons is not lifted", () => {
-    expect(trayLift({ left: 1950 }, frame, { top: 1010, right: 1900 })).toBeNull();
-    expect(liftedStyle(null)).toEqual({});
-  });
-
-  it("every lifted window is the one Tray: nothing else rises above the corner buttons", () => {
-    const lifting = gameFiles()
-      .filter(({ text }) => text.includes("gs-dock-anchor"))
-      .map(({ name }) => name)
-      .filter((f) => f !== "GameScreen.tsx"); // the corner buttons themselves
-    expect(lifting).toEqual(["GameWindow.tsx"]);
-  });
-});
-
-describe("the real Tray under the corner buttons", () => {
-  const added: HTMLElement[] = [];
-  afterEach(() => {
-    added.forEach((el) => el.remove());
-    added.length = 0;
-  });
-
-  it("is raised by the lift and its tallest cut by the same, measured as it renders", () => {
-    const rect = (r: Partial<DOMRect>) => (): DOMRect => ({
-      x: 0,
-      y: 0,
-      width: 0,
-      height: 0,
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      toJSON: () => ({}),
-      ...r,
     });
-    const table = document.createElement("div");
-    table.getBoundingClientRect = rect({
-      top: 0,
-      bottom: HEIGHT,
-      height: HEIGHT,
-      width: 1920,
-      right: 1920,
-    });
-    const dock = document.createElement("div");
-    dock.className = "gs-dock-anchor";
-    dock.getBoundingClientRect = rect({
-      top: 1010,
-      bottom: 1070,
-      left: 1700,
-      right: 1900,
-      width: 200,
-      height: 60,
-    });
-    document.body.append(table, dock);
-    added.push(table, dock);
-    const geometry = layoutGeometry({ width: 1920, height: HEIGHT });
-    const proto = HTMLElement.prototype;
-    const before = Object.getOwnPropertyDescriptor(proto, "offsetParent");
-    Object.defineProperty(proto, "offsetParent", { configurable: true, get: () => table });
-    const box = vi.spyOn(proto, "getBoundingClientRect").mockImplementation(
-      rect({
-        left: 600,
-        right: 1300,
-        top: 100,
-        bottom: 1060,
-        width: 700,
-        height: 960,
-      }),
+  }
+
+  it("the real window takes that place, left of the card that asks", () => {
+    const g = layoutGeometry({ width: 1920, height: 1080 });
+    const card = { x: 1350, y: 340, w: 280, h: 400 };
+    const { container } = render(
+      <WindowFacts.Provider value={{ notice: null, actingFor: null, beside: { card, left: 1250 } }}>
+        <Tray geometry={g} from="Staggershock" title="Choose a card" actions={null}>
+          <p>One</p>
+        </Tray>
+      </WindowFacts.Provider>,
     );
-    try {
-      const { container } = render(
-        <Tray geometry={geometry} from="Adaptive Automaton" title="Choose a type" actions={null}>
-          <ul>
-            {Array.from({ length: 382 }, (_, i) => (
-              <li key={i}>Type {i}</li>
-            ))}
-          </ul>
-        </Tray>,
-        { container: table },
-      );
-      const tray = container.querySelector<HTMLElement>(".gs-tray")!;
-      const lift = HEIGHT - 1010 + 8;
-      expect(tray.style.bottom).toBe(`${lift}px`);
-      expect(tray.style.maxHeight).toBe(`calc(100% - ${lift + TRAY_EDGE}px)`);
-    } finally {
-      box.mockRestore();
-      if (before) Object.defineProperty(proto, "offsetParent", before);
-      else delete (proto as { offsetParent?: unknown }).offsetParent;
-    }
+    const tray = container.querySelector<HTMLElement>(".gs-tray")!;
+    expect(tray.className).toContain("gs-tray-beside");
+    expect(parseFloat(tray.style.left)).toBeLessThan(1250);
+    expect(1080 - parseFloat(tray.style.bottom)).toBeLessThan(g.handTop);
   });
 });
 

@@ -12,6 +12,7 @@ import type { BoardHandCard, OpponentHandCard } from "./boardTypes";
 import { CardFace, figure, lookOf, shortType } from "../card/CardFace";
 import { seenClear } from "../card/ReadingCard";
 import type { Drawn } from "../motion/drawn";
+import { enteredByMoving, reallyMoved } from "./stillPointer";
 import type { Marks } from "./tableCard";
 
 type SetPointed = (next: string | null | ((now: string | null) => string | null)) => void;
@@ -68,7 +69,9 @@ export function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
           data-controller="viewer"
           data-face="up"
           data-zoomed={zoomed ? "true" : undefined}
-          onPointerEnter={show}
+          // The owner's choice: the next card sliding under a still mouse stays small.
+          onPointerEnter={(event) => enteredByMoving(event) && show()}
+          onPointerMove={() => reallyMoved() && show()}
           onPointerLeave={hide}
           onFocus={show}
           onBlur={hide}

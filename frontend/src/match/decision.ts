@@ -396,6 +396,8 @@ export interface TargetsLayout {
    * card raises its cost per extra target (Fireball, strive). From the game.
    */
   perTarget?: string;
+  /** How many targets the player's mana pays for, when each more costs more. */
+  afford?: number;
   /**
    * The target is for one mode of a modal spell (a
    * charm, escalate): the short window beside the big card keeps that

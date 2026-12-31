@@ -5,7 +5,7 @@ import type { Decision, DecisionEarlier, DecisionOption, NotNowRow } from "../..
 import { entryCard } from "../casting/theirCast";
 import { hintFor } from "../../match/questionWords";
 import { targetWords } from "../../match/targetWords";
-import { andList, article, capital, colourLetter, numberWord, timesWord } from "../../base/words";
+import { andList, article, colourLetter, numberWord, timesWord } from "../../base/words";
 import { cardOf } from "./windowParts";
 import { labelOf } from "./noLabel";
 import { type Named, type Speaker, targetSaid, targetText } from "../board/stackRead";
@@ -227,11 +227,11 @@ export function targetsTitle(decision: Decision, heading: string): string {
   if (t.more <= 0) {
     if (!t.enough) return heading;
     const n = t.chosen.length;
-    return `${capital(numberWord(n))} target${n === 1 ? "" : "s"} chosen`;
+    return `${n} target${n === 1 ? "" : "s"} chosen`;
   }
   // "Up to" only when the game allows fewer: a card that needs exactly 2 says so.
   const exact = t.least !== undefined && t.least === t.most;
-  return `Choose ${exact ? "" : "up to "}${numberWord(t.more)} more target${t.more === 1 ? "" : "s"}`;
+  return `Choose ${exact ? "" : "up to "}${t.more} more target${t.more === 1 ? "" : "s"}`;
 }
 
 /**
@@ -279,6 +279,13 @@ export function perTargetLine(decision: Decision): string | null {
   return plain
     ? `Each target after the first costs ${plain[1]} more mana.`
     : `Each target after the first costs ${cost} more.`;
+}
+
+/** How many targets your mana pays for, when that is fewer than the card allows (Fireball). */
+export function affordLine(decision: Decision): string | null {
+  const t = decision.kind === "chooseTargetsFor" ? decision.arrange?.targets : null;
+  if (t?.afford === undefined || t.afford >= t.chosen.length + t.more) return null;
+  return `You have mana for ${t.afford} target${t.afford === 1 ? "" : "s"}.`;
 }
 
 /**
@@ -340,7 +347,7 @@ export function headingSays(words: { noun: string | null } | null, heading: stri
  * one at a time." was for a step already done).
  */
 export function costHint(decision: Decision): string {
-  return decision.about?.title || allPicked(decision)
+  return decision.about?.title || allPicked(decision) || decision.kind === "declareAttackers"
     ? ""
     : plainHint(decision.kind, decision.options.length, mustChoose(decision));
 }

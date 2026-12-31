@@ -3,6 +3,7 @@
 // The owner's fixes of 7 November: costs, the blue ring, the
 // act button, the pips, mutate (D, E, F, G, H).
 
+import { geometry as tableSizes } from "../board/geometry";
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -18,12 +19,13 @@ import { OrderTray } from "../windows/TriggerWindows";
 /** Where the card being cast is drawn (its place is not what these tests check). */
 const castAt = { x: 800, y: 300, w: 240, h: 336, scale: 2.5, rotation: 0, z: 0 };
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
   cardW: 100,
   cardH: 140,
-} as unknown as Geometry;
+};
 
 const box: Box = { x: 300, y: 400, w: 100, h: 140, scale: 1, rotation: 0, z: 0 };
 

@@ -22,6 +22,7 @@
 // the game's (the question's `arrange.targets`, `picking`, options); the page
 // only draws them.
 
+import { paysMana } from "./payPicks";
 import { overlaps, type Rect } from "../windows/chatPlace";
 import type { Snapshot } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
@@ -313,6 +314,8 @@ export function nothingWords(
  * something, so always your own move.
  */
 export function wrongWords(decision: Decision | null | undefined, objectId: string): string {
+  if (paysMana(decision) && decision?.about?.name && !decision.unavailable[objectId])
+    return `This card can't pay for ${decision.about.name}`;
   return nothingWords(decision, objectId, false);
 }
 

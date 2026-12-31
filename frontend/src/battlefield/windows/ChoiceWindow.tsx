@@ -1,5 +1,6 @@
 // A question answered by picking from cards or a list.
 
+import type { Snapshot } from "../../match/board";
 import { useMemo, useState } from "react";
 import type { SnapshotCard } from "../../match/board";
 import type { DecisionOption } from "../../match/decision";
@@ -293,6 +294,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       })
     : withPicked(shown, (o) => o.objectId, [...marks.keys()], boardOrder);
   const gems = pickGems(decision);
+  // The owner's choice: whose graveyard each card lies in, unless they are all in yours.
+  const whose = tiles.some((t) => {
+    const id = t.option?.objectId ?? t.shut ?? t.picked;
+    return board.graveyard.some((c) => c.id === id && c.seat !== board.seat);
+  });
   // Many cards (Escape's graveyard of eleven): smaller cards, as the search
   // tray's, and they scroll under the title and question, which stay put.
   const smallTiles = tiles.length > 4;
@@ -363,6 +369,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
                   {...cardNote(card)}
                 >
                   <BigCard card={card} artUrl={artUrl} small={smallTiles} named />
+                  {whose && card && (
+                    <span className="gs-win-tile-caption">
+                      {card.seat === board.seat ? "Yours" : ownerSaid(board, card.seat)}
+                    </span>
+                  )}
                 </button>
               </li>
             );
@@ -395,6 +406,12 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       )}
     </Tray>
   );
+}
+
+/** "The Computer's", "Bob's". */
+function ownerSaid(board: Snapshot, seat: number): string {
+  const name = board.players.find((p) => p.seat === seat)?.name;
+  return name ? `${name}'s` : "Theirs";
 }
 
 /**

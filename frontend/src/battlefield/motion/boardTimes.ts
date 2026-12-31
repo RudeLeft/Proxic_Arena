@@ -68,17 +68,6 @@ export const STACK_IN_MS = paced(T[260]);
  */
 export const LANDED_FADE_MS = paced(T[176]);
 /**
- * The resting ring: 54 px on the
- * canvas's 293 x 410 stack card; as fractions of the card. Its
- * centre 40 px in from the right edge and 40 px up from the bottom (the
- * canvas had 36 and 29): its dark edge (3 px on the card, scaled with it,
- * about 9 px at the canvas's size) ran past the card's bottom and over its
- * rounded corner. Now ring and edge sit inside the card's corner.
- */
-export const REST_RING = 54 / 293;
-export const REST_RING_X = (293 - 40) / 293;
-export const REST_RING_Y = (410 - 40) / 410;
-/**
  * After a pause a resting spell rests again for this long
  * (the worker's StackRests.REST_MS: the card is on the stack already, so no
  * arrival allowance), or its own shorter rest in a run (StackRests#again).

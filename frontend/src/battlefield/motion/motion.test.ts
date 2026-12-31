@@ -661,6 +661,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     FLAP_MS: "limit",
     DROPPED_WORD_MS: "limit",
   },
+  "PointedCard.tsx": { POINT_MS: "wait" },
   "motion.ts": {
     MOVE_MS: "move",
     SETTLE_MS: "move",

@@ -3,6 +3,7 @@
 // Ordering by clicking (the owner's choice), damage dealt by clicking
 // (the owner's choice), the wrong-click note's place and the "targets chosen" title.
 
+import { geometry as tableSizes } from "../board/geometry";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -24,10 +25,11 @@ import type { Geometry } from "../board/layoutTypes";
 import { OrderTray } from "../windows/TriggerWindows";
 
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
-} as unknown as Geometry;
+};
 
 function card(id: string, name: string): SnapshotCard {
   return {

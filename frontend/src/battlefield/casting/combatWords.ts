@@ -1,6 +1,5 @@
 // The words of combat's buttons, and of the pass.
 
-import { capitalNumber, numberWord } from "../../base/words";
 import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { headingFor, shortAsk } from "../../match/questionWords";
@@ -100,7 +99,7 @@ export const ATTACK_ALL_WORDS = "Attack with everything";
 export function markedWords(marked: number, kind: string): ActWords {
   const verb = kind === "declareAttackers" ? "attack" : "block";
   return {
-    word: `${capitalNumber(marked)} chosen`,
+    word: `${marked} chosen`,
     sub: `Choose what to ${verb}`,
     note: `Choose what they ${verb}. Esc takes them back.`,
   };
@@ -138,20 +137,28 @@ export function resolveWords(name: string | null, countdown: number): ActWords {
  * pressing it does, and how many are in -- "No attacks", then "Attack (2)"
  * as creatures are clicked; the same for blocks.
  */
-export function combatWords(kind: string, board: Snapshot, mySeat: number): ActWords {
+export function combatWords(
+  kind: string,
+  board: Snapshot,
+  mySeat: number,
+  /** There is one thing to attack: a creature clicked attacks it. */
+  oneTarget = false,
+): ActWords {
   if (kind === "declareAttackers") {
     const attacking = board.battlefield.filter((c) => c.attacking && c.seat === mySeat);
     // And their total power. How to change it, in the note.
     return attacking.length > 0
       ? {
-          word: `Attack with ${numberWord(attacking.length)}`,
+          word: `Attack with ${attacking.length}`,
           sub: `${totalPower(attacking)} power`,
           note: "Choose more, or click one to take it back.",
         }
       : {
           word: "No Attacks",
           sub: "Choose attackers",
-          note: "Choose attackers, then what they attack.",
+          note: oneTarget
+            ? "Click a creature and it attacks."
+            : "Choose attackers, then what they attack.",
         };
   }
   const n = board.battlefield.filter((c) => c.blocking && c.seat === mySeat).length;
@@ -159,9 +166,9 @@ export function combatWords(kind: string, board: Snapshot, mySeat: number): ActW
   const change = "Choose more, or click a blocker to take it back.";
   return n > 0
     ? through === null
-      ? { word: `Block with ${numberWord(n)}`, sub: "Choose more", note: change }
+      ? { word: `Block with ${n}`, sub: "Choose more", note: change }
       : {
-          word: `Block with ${numberWord(n)}`,
+          word: `Block with ${n}`,
           sub: fitted("line", `${through} power gets through`, `${through} power`),
           note: `${through} power still gets through. ${change}`,
         }

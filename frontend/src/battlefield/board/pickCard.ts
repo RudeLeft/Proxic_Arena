@@ -198,10 +198,17 @@ export function pickCard({
     if (other) objectId = other;
   }
   if (decision?.kind === "chooseTargetsFor") lastTarget.current = objectId;
-  // Where a card rose from, if this click casts it.
-  const box = atRef.current?.(objectId);
-  if (box) castFrom.current = { id: objectId, box };
+  // The second click of a double click on a card just played: the game is already asking about it.
+  if (
+    decision?.kind !== "chooseSpellAbilityToPlay" &&
+    objectId === castFrom.current?.id &&
+    !question?.onBoard.has(objectId)
+  )
+    return;
   const result = clickOn(question, objectId, decision?.notNow?.[objectId]?.length ?? 0);
+  // Where a card rose from, if this click casts it.
+  const box = result.kind === "select" ? null : atRef.current?.(objectId);
+  if (box) castFrom.current = { id: objectId, box };
   // A card you could play pauses the response window.
   if (result.kind !== "select" && decision?.window) setPaused(true);
   const reason = result.kind === "select" ? decision?.unavailable[objectId] : undefined;
@@ -214,8 +221,17 @@ export function pickCard({
       setHeldPicks(withPick(payPicks, decision.picking, pickedId, paysMana(decision)));
     return;
   }
-  // A stack card with nothing to do opens its close-up.
-  if (result.kind === "select" && objectId.startsWith("stack:")) {
+  // The owner's choice: a card on the stack or on the battlefield with nothing to do, and no reason
+  // or greyed ability to show, opens its close look.
+  if (
+    result.kind === "select" &&
+    (objectId.startsWith("stack:") ||
+      (!reason &&
+        !decision?.notNow?.[objectId]?.length &&
+        !isWrongClick(decision, question?.onBoard, objectId) &&
+        board?.battlefield.some((c) => c.id === objectId)))
+  ) {
+    setSelected(null);
     setInspecting(objectId);
     return;
   }

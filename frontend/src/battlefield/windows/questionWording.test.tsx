@@ -4,6 +4,7 @@
 // Pure word builders are called directly; words that only exist in a
 // rendered window are read from the rendered window.
 
+import { geometry as tableSizes } from "../board/geometry";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { MatchOutcome, MatchView } from "../../lobby/state";
@@ -40,10 +41,11 @@ import { RESTING_WORDS, gameOverWords, passWords, waitingLine } from "../plate/s
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
-} as unknown as Geometry;
+};
 const anchor = { x: 1200, y: 300, w: 120, h: 168, scale: 1, rotation: 0, z: 0 };
 
 function card(id: string, name: string, over: Partial<SnapshotCard> = {}): SnapshotCard {
@@ -388,7 +390,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
   const table = board({ battlefield: [card("card:7", "Hill Giant")] });
   it("how many more, in words", () => {
     expect(targetsTitle(asked(["card:7"], 1), "Choose a target")).toBe(
-      "Choose up to one more target",
+      "Choose up to 1 more target",
     );
     expect(targetsTitle(asked(["card:7"], 2), "Choose a target")).toBe(
       "Choose up to 2 more targets",

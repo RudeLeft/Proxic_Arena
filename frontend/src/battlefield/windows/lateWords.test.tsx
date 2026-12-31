@@ -6,6 +6,7 @@
 // missed moves in the play log (the page half; the
 // worker half is RefusalWordsTest).
 
+import { geometry as tableSizes } from "../board/geometry";
 import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../match/board";
@@ -22,12 +23,13 @@ import { cardMarks } from "../sigils/marks";
 import type { SnapshotCard } from "../../match/board";
 
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
   cardW: 100,
   cardH: 140,
-} as unknown as Geometry;
+};
 
 const box = (x: number, y: number, w = 100, h = 140): Box => ({
   x,

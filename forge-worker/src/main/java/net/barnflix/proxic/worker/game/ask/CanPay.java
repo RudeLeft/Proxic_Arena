@@ -168,6 +168,38 @@ public final class CanPay {
         }
     }
 
+    /**
+     * How many targets, of at most [most], [payer]'s mana pays for when each after the first adds
+     * [perTarget]: the engine's cost for the [chosen] so far, and its test payment with more added.
+     */
+    static int targetsPaidFor(SpellAbility ability, Player payer, String perTarget, int chosen, int most) {
+        SpellAbility root = ability.getRootAbility();
+        forge.card.mana.ManaCost each = new forge.card.mana.ManaCost(
+                new forge.card.mana.ManaCostParser(perTarget.replace("}{", " ").replaceAll("[{}]", "")));
+        boolean wasChecking = CHECKING.get();
+        CHECKING.set(true);
+        try {
+            int paid = 0;
+            for (int n = Math.max(1, chosen); n <= most; n++) {
+                forge.game.mana.ManaCostBeingPaid cost = forge.ai.ComputerUtilMana.calculateManaCost(
+                        root.getPayCosts(), root, payer, true, 0, false);
+                for (int more = Math.max(1, chosen); more < n; more++) {
+                    cost.addManaCost(each);
+                }
+                if (!cost.isPaid() && !forge.ai.ComputerUtilMana.canPayManaCost(cost, root, payer, false)) {
+                    break;
+                }
+                paid = n;
+            }
+            return paid;
+        } catch (RuntimeException e) {
+            System.err.println("proxic: target payment check failed for " + ability + ": " + e);
+            return most;
+        } finally {
+            CHECKING.set(wasChecking);
+        }
+    }
+
     /** The cards whose cost changes Forge applies to [sa], in table order. */
     private static java.util.List<String> costChangers(SpellAbility sa, Player player, boolean reducing) {
         java.util.List<String> names = new java.util.ArrayList<>();

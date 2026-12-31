@@ -67,6 +67,13 @@ export function plateNotePlace(
   return { ...place, top };
 }
 
+/** A note's box moved left of every one of [avoid] it would stand on (the card being cast, the stack). */
+export function leftOf(box: NoteRect, avoid: readonly NoteRect[], gap: number): NoteRect {
+  return [...avoid]
+    .sort((a, b) => b.x - a.x)
+    .reduce((at, a) => (overlaps(at, a) ? { ...at, x: a.x - gap - at.w } : at), box);
+}
+
 /** What a note says: a title, and where it helps one line. */
 interface ControlNoteText {
   title: string;
@@ -304,12 +311,32 @@ export function ControlNote({
     const plate = anchor.closest(".gs-seat, .gs-win-group");
     // In the screen's own units (its zoom undone).
     const z = screenZoom(holder);
+    const layer = unzoomRect(holder.getBoundingClientRect(), z);
     const next = plateNotePlace(
       unzoomRect(anchor.getBoundingClientRect(), z),
       plate ? unzoomRect(plate.getBoundingClientRect(), z) : null,
-      unzoomRect(holder.getBoundingClientRect(), z),
+      layer,
       self.current?.offsetHeight ?? 0,
     );
+    // Never over the card being cast or the stack: its words are what is being read.
+    if (next.right !== undefined && !anchor.closest(".bf-stack-slot, .gs-cast")) {
+      const scale = uiScaleFor(layer.height);
+      const w = (self.current?.offsetWidth ?? 0) * scale;
+      const h = (self.current?.offsetHeight ?? 0) * scale;
+      const x = layer.width - Number(next.right) - w;
+      const clear = leftOf(
+        { x, y: Number(next.top) - h / 2, w, h },
+        [
+          ...(holder.parentElement?.querySelectorAll(".gs-cast, .bf-stack-slot, .bf-stack-tag") ??
+            []),
+        ].map((el) => {
+          const r = rectOf(unzoomRect(el.getBoundingClientRect(), z));
+          return { ...r, x: r.x - layer.left, y: r.y - layer.top };
+        }),
+        NOTE_GAP * scale,
+      );
+      next.right = Number(next.right) + x - clear.x;
+    }
     setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [anchor, holder, text, style]);
   return createPortal(
@@ -440,6 +467,12 @@ export function CardNote({
               w: card.x + card.w - Math.min(badges.x, card.x),
             }
           : card,
+    );
+    // The card being cast may stand where the note would: left of that too.
+    next.box = leftOf(
+      next.box,
+      [...scope.querySelectorAll(".gs-cast")].map(local),
+      NOTE_GAP * next.scale,
     );
     setPlace((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [anchor, holder, text, place]);

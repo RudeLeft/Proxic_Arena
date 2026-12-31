@@ -152,7 +152,6 @@
   align-items: stretch;
   width: max-content;
   min-width: 460px;
-  max-height: calc(100% - 24px);
   transform: translateX(-50%);
 }
 /* A tray about a stack card stands left of it (GameWindow

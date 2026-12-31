@@ -9,6 +9,7 @@
 // click becomes an answer only through interaction.ts's rules over the
 // options Forge sent; what a viewer may not see was never sent.
 
+import type { TrayBeside } from "./windows/GameWindow";
 import { useFocusBy, useKeyOwner } from "./windows/keys";
 import { useGoneAfter } from "./motion/goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
@@ -22,6 +23,7 @@ import { avatarOf, rankOf, roomOf } from "../lobby/lobbyView";
 import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
 import { ownVoice } from "../lobby/voice";
 import { ControlNotes } from "./sigils/ControlNote";
+import { PointedCard } from "./windows/PointedCard";
 import { mainWords } from "../base/words";
 import { type Snapshot, type SnapshotCard, type SnapshotReveal, targetKey } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
@@ -111,7 +113,7 @@ import { droppedWord, PauseAct, PauseWindow, type PlateLink, usePauseLook } from
 import { CATCH_UP_RATE, quicken, useCatchUp } from "./board/catchUp";
 import { binaryTitle, ROLL_LINGER_MS } from "./windows/DiceWindows";
 import { AskedTitle } from "./windows/GameWindow";
-import { handSubjectId, type PointAsk, subjectOf, windowAsk } from "./casting/pointing";
+import { stackKeep, handSubjectId, type PointAsk, subjectOf, windowAsk } from "./casting/pointing";
 import { type PlanStep, stepAnswer, trayOf } from "./casting/cardPlans";
 import { afterAuto, autoAnswer, type Copies, endsCopies, speaksForAll } from "./windows/triggers";
 import { holdActive } from "../lobby/activity";
@@ -2648,6 +2650,15 @@ export function GameScreen({
     decision && board
       ? subjectOf(decision, board, atRef.current, castingAt(geometry), castFromHand)
       : null;
+  const traySubject = (geometry: Geometry): TrayBeside | null => {
+    const subject = questionSubject(geometry);
+    if (!board || !subject || !/^(stack:|casting$)/.test(subject.id)) return null;
+    const spots = board.stack
+      .map((s) => atRef.current?.(s.id) ?? null)
+      .filter((b): b is Box => b !== null);
+    const left = Math.min(subject.box.x, ...stackKeep(spots, geometry).map((r) => r.x));
+    return { card: subject.box, left };
+  };
   const questionAsk = (geometry: Geometry): PointAsk => {
     return windowAsk({
       subject: questionSubject(geometry),
@@ -2952,7 +2963,12 @@ export function GameScreen({
                         decision && question && DECLARE_KINDS.has(decision.kind)
                           ? {
                               kind: decision.kind,
-                              ...combatWords(decision.kind, board, board.seat),
+                              ...combatWords(
+                                decision.kind,
+                                board,
+                                board.seat,
+                                onlyTarget(decision) !== null,
+                              ),
                               // "All attack" selects; you then point.
                               onAll:
                                 decision.options.some((o) => o.actionId === ALL_ATTACK) &&
@@ -3073,6 +3089,7 @@ export function GameScreen({
                     game,
                     mine,
                     gameWindow,
+                    traySubject,
                     awayLong,
                     abandon,
                     matchId: match.matchId,
@@ -3126,6 +3143,7 @@ export function GameScreen({
             {/* (Standard 1, move 2) where the plate pop-outs draw (PopOut.tsx). */}
             <div className="gs-popouts" />
             {/* The owner's choice: the one hover note (ControlNote.tsx). */}
+            {board && <PointedCard board={board} artUrl={pictureUrl} />}
             <ControlNotes viewerSeat={board?.seat} />
             <div className="gs-corner">
               {/* What a spectator is watching, and how

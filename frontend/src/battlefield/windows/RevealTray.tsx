@@ -7,6 +7,7 @@
 // clear it at the next turn). Only what Forge revealed, to whom it revealed
 // it: the worker fills this from the reveal Forge makes to each player.
 
+import { landTop } from "../board/geometry";
 import { UI_BASE_HEIGHT } from "../board/uiScale";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ReportMark, SnapshotCard, SnapshotReveal } from "../../match/board";
@@ -381,10 +382,12 @@ export function RevealTray({
       data={{ "data-by": full.by || undefined, "data-gathered": all.length - 1 || undefined }}
       rootRef={trayRef}
       style={{
-        // The owner's choice: docked at the top left of the
-        // battlefield (the chat opens over it).
+        // The owner's choice: at the left edge, between the two land rows
+        // (the chat opens over it): it covers neither player's lands.
         left: COLUMN_LEFT,
-        top: geometry.play.y + COLUMN_TOP * scale,
+        top: geometry.halves.opponent.y + geometry.lineH + COLUMN_GAP * scale,
+        maxHeight:
+          landTop(geometry) - geometry.halves.opponent.y - geometry.lineH - 2 * COLUMN_GAP * scale,
         width: Math.min(COLUMN_W * Math.max(scale, 0.75), geometry.play.w * 0.4),
       }}
     >
@@ -460,7 +463,7 @@ export function RevealTray({
 /** The column's left edge, at 1080. */
 export const COLUMN_LEFT = 44;
 /** The column's top, below the battlefield's top edge, at 1080. */
-const COLUMN_TOP = 12;
+const COLUMN_GAP = 12;
 
 /** One report in full: who, the sentence, the cards as pictures. */
 function ReportBody({

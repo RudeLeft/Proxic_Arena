@@ -1,5 +1,6 @@
 // What the game screen draws over the table: the card being cast, mana, rolls and the windows.
 
+import type { TrayBeside } from "../windows/GameWindow";
 import { commandCardBox } from "./companion";
 import { ManaBalls } from "../casting/manaBalls";
 import { TurnSweep } from "../motion/turnStart";
@@ -209,6 +210,7 @@ export function tableOverlay({
   game,
   mine,
   gameWindow,
+  traySubject,
   awayLong,
   abandon,
   matchId,
@@ -320,6 +322,8 @@ export function tableOverlay({
   game: MatchState;
   mine: MatchSeatView | undefined;
   gameWindow: (geometry: Geometry) => JSX.Element;
+  /** The stack or casting card asked about (GameWindow WindowFacts). */
+  traySubject: (geometry: Geometry) => TrayBeside | null;
   awayLong: boolean;
   abandon: ReturnType<typeof useAbandonShown>;
   matchId: string;
@@ -618,6 +622,7 @@ export function tableOverlay({
               : decision
                 ? voteLine(decision, board)
                 : null,
+          beside: traySubject(geometry),
         }}
       >
         {gameWindow(geometry)}

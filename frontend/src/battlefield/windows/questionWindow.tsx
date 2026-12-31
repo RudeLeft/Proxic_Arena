@@ -4,7 +4,7 @@ import type { Decision } from "../../match/decision";
 import type { Question } from "../board/interaction";
 import type { Snapshot } from "../../match/board";
 import type { Box, Geometry } from "../board/layoutTypes";
-import { type PointAsk, stackKeep, type Subject, windowAsk } from "../casting/pointing";
+import { type PointAsk, type Subject, windowAsk } from "../casting/pointing";
 import type { MatchState } from "../../match/state";
 import type { PictureSize } from "../../ui/pictureSizes";
 import type { Dispatch, JSX, RefObject, SetStateAction } from "react";
@@ -260,16 +260,6 @@ export function questionWindowAt({
       onPlan: (steps: PlanStep[]) => {
         if (!refusedWhilePaused()) setPlan(steps);
       },
-      // The resolving stack card, and the stack's left edge with its badges.
-      beside: (() => {
-        const subject = questionSubject(geometry);
-        if (!subject?.id.startsWith("stack:")) return null;
-        const spots = board.stack
-          .map((s) => atRef.current?.(s.id) ?? null)
-          .filter((b): b is Box => b !== null);
-        const left = Math.min(subject.box.x, ...stackKeep(spots, geometry).map((r) => r.x));
-        return { card: subject.box, left };
-      })(),
     };
     if (tray === "order") return <OrderCardsTray key={decision.decisionId} {...trayProps} />;
     if (tray === "rows") return <RowsTray key={decision.decisionId} {...trayProps} />;

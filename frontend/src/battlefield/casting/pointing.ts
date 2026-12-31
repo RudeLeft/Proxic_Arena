@@ -518,7 +518,7 @@ const isLand = (card: SnapshotCard) => card.kind === "land";
 
 /**
  * The request for a question's window: the subject, what it
- * must leave clear (the corner buttons, the subject, every object the question lets you click,
+ * must leave clear (the corner buttons, the subject, your hand, every object the question lets you click,
  * the stack with its badges, the casting card when it is not
  * the subject) and the step-3 lists.
  */
@@ -580,7 +580,7 @@ export function windowAsk({
   for (const card of board.hand) {
     if (card.id === not) continue;
     const b = where(card.id);
-    if (b) rest.push(b);
+    if (b) keep.push(b);
   }
   rest.push(...extra);
   return {

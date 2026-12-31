@@ -7,6 +7,7 @@
 // own words. The real games are e2e match-card-words (A, B), match-sideboard
 // (C) and match-loyalty (D).
 
+import { geometry as tableSizes } from "./geometry";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -186,10 +187,11 @@ describe("a picture-less card's words end in … when cut (S5 A)", () => {
 // --- the trays ---------------------------------------------------------------------------------------
 
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
-} as unknown as Geometry;
+};
 
 const board = {
   seat: 1,

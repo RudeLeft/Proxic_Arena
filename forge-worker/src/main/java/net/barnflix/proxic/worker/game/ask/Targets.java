@@ -825,6 +825,9 @@ public final class Targets {
         String perTarget = perTargetCost(ability);
         if (perTarget != null) {
             targets.addProperty("perTarget", perTarget);
+            // The owner's choice: how many of them the player's mana pays for.
+            targets.addProperty("afford", CanPay.targetsPaidFor(
+                    ability, player, perTarget, ability.getTargets().size(), most));
         }
         // The owner's choice: the cancel answer only where backing out is
         // legal, and "may" for a trigger the player may decline (its one "no").

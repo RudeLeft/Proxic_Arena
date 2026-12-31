@@ -232,7 +232,7 @@ describe("the words when a clicked card can't do anything", () => {
     expect(nothingWords(reason, "card:75", false)).toBe("Shroud: nothing can target it.");
   });
 
-  it("Bob clicks his own Grizzly Bears while Alice's spell is on the stack: wait for your turn", () => {
+  it("Bob clicks his own Grizzly Bears while Alice's spell is on the stack: its close look", () => {
     const c = open("u-2");
     frame(snap(ROUND.barter.seat2, 139));
     act(
@@ -241,10 +241,11 @@ describe("the words when a clicked card can't do anything", () => {
           c.querySelector<HTMLElement>('.bf-cards button.bf-card[data-object-id="card:75"]')!,
         ),
     );
-    expect(c.querySelector(".gs-nothing-note")?.textContent).toBe("Wait for your turn to act");
+    expect(c.querySelector(".gs-nothing-note")).toBeNull();
+    expect(c.querySelector(".gs-inspect")?.textContent).toContain("Grizzly Bears");
   });
 
-  it("on his own move (a question to play), the same click: this card can't", () => {
+  it("on his own move (a question to play), the same click: its close look", () => {
     const B = ROUND.barter.seat2;
     const c = open("u-2");
     frame(snap(B, 139));
@@ -256,9 +257,8 @@ describe("the words when a clicked card can't do anything", () => {
           c.querySelector<HTMLElement>('.bf-cards button.bf-card[data-object-id="card:75"]')!,
         ),
     );
-    expect(c.querySelector(".gs-nothing-note")?.textContent).toBe(
-      "This card can't do anything right now",
-    );
+    expect(c.querySelector(".gs-nothing-note")).toBeNull();
+    expect(c.querySelector(".gs-inspect")?.textContent).toContain("Grizzly Bears");
   });
 });
 

@@ -172,9 +172,13 @@
    answer: the act button's "Resolves in" coin (game.css .gs-coin-timer) on
    the stack card's corner, no words, nothing to click. Its gold ring empties
    over the rest (the duration is set on the circle); it fades in as the card
-   lands. Sized and placed by Board.tsx (REST_RING). */
+   lands. Left of the number and the caster (`.bf-stack-tag`). */
 .bf-stack-rest {
-  position: absolute;
+  position: relative;
+  flex: none;
+  order: -2;
+  width: calc(var(--card-h) * 0.17);
+  height: calc(var(--card-h) * 0.17);
   border-radius: var(--radius-round);
   background: var(--c-gold-6);
   box-shadow: var(--shadow-stack-rest);

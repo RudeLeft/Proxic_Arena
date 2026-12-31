@@ -134,7 +134,9 @@ export function ConfirmWindow({
       geometry={geometry}
       // The owner's choice: WHO · CARD: "BOGGART SHENANIGANS · 2 TRIGGERS".
       from={
-        many ? `${name} · ${copies} ${paying ? "payments" : "triggers"}` : name || "Your answer"
+        many
+          ? `${name} · ${copies} ${paying ? "payments" : "triggers"}`
+          : name || board.stack[0]?.name || "Your answer"
       }
       title={title}
       picture={

@@ -3,6 +3,7 @@
 // Windows by the card asking, plainer words, Peek footers
 // (C, D, E, F, H).
 
+import { geometry as tableSizes } from "../board/geometry";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { styled } from "../../testing/test-css";
@@ -23,12 +24,13 @@ import { TestPlate, plainPlayer } from "../plate/testPlate";
 import { ConfirmWindow } from "./TriggerWindows";
 
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
   cardW: 100,
   cardH: 140,
-} as unknown as Geometry;
+};
 
 const box = (x: number, y: number, w = 100, h = 140): Box => ({
   x,

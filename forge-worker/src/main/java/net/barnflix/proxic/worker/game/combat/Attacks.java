@@ -119,7 +119,7 @@ public final class Attacks {
                         offered,
                         false,
                         // (proposal 3c row 13) one line everywhere.
-                        ATTACK_PROMPT,
+                        attackable.size() == 1 ? ATTACK_ONE_PROMPT : ATTACK_PROMPT,
                         pending -> choices.host.publishDecision(pending, labels));
             } finally {
                 choices.host.questionFacts.arranging(before);
@@ -193,6 +193,9 @@ public final class Attacks {
 
     /** (proposal 3c row 13) the attack question's one line. */
     static final String ATTACK_PROMPT = "Choose attackers, then what they attack.";
+
+    /** The same with one thing to attack: the page sends a clicked creature there at once. */
+    static final String ATTACK_ONE_PROMPT = "Click a creature and it attacks.";
 
     /** Every creature still offered attacks, in one answer. */
     static final String ALL_ATTACK = "attackers:all";

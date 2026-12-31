@@ -6,6 +6,7 @@
 // Sideboard band. The games themselves are the Lab's check-sideboard.py and
 // e2e/match-sideboard.spec.ts.
 
+import { geometry as tableSizes } from "../board/geometry";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -17,10 +18,11 @@ import type { Geometry } from "../board/layoutTypes";
 import { symbolUrl } from "../card/ManaCost";
 
 const geometry = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1600, h: 1000 },
   inset: 12,
   height: 1080,
-} as unknown as Geometry;
+};
 
 function card(id: string, name: string, over: Partial<SnapshotCard> = {}): SnapshotCard {
   return {

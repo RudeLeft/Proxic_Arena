@@ -26,7 +26,7 @@
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
-import { Tray, WindowButton, type TrayBeside } from "./GameWindow";
+import { Tray, WindowButton } from "./GameWindow";
 import { capital, countWords, numberWord } from "../../base/words";
 import type { Geometry } from "../board/layoutTypes";
 import { BigCard } from "./windowParts";
@@ -56,8 +56,6 @@ interface TrayProps {
   onAnswer: (actionId: string | null) => void;
   /** Answers for this question and the ones that follow from it. */
   onPlan: (steps: PlanStep[]) => void;
-  /** The resolving stack card the question is about, when it is one. */
-  beside?: TrayBeside | null;
 }
 
 /** The cards a question shows, in its order, and which of them are still open. */
@@ -520,8 +518,6 @@ export function HiddenZoneTray(props: TrayProps) {
       kind={decision.kind}
       prompt={companionWords ?? (asked ? asked.rest : said)}
       wide={zone === "hand"}
-      // A library search stands left of its stack card (Demonic Tutor).
-      beside={zone === "library" ? (props.beside ?? null) : null}
       // Another player's hand: the act button says the game's question.
       asked={zone === "hand" && said && shortAsk(said) ? said : null}
       actions={

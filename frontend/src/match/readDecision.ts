@@ -215,6 +215,7 @@ function asTargets(value: unknown): TargetsLayout | null {
     cancel: asText(v["cancel"]),
     ...(asNumber(v["least"]) !== null ? { least: asNumber(v["least"])! } : {}),
     ...(asNumber(v["most"]) !== null ? { most: asNumber(v["most"])! } : {}),
+    ...(typeof v["afford"] === "number" ? { afford: v["afford"] } : {}),
     ...(asText(v["perTarget"]) ? { perTarget: asText(v["perTarget"])! } : {}),
     ...(v["mode"] === true ? { mode: true } : {}),
     ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),

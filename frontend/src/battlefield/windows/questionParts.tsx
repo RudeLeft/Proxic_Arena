@@ -23,7 +23,13 @@ import type { Geometry } from "../board/layoutTypes";
 import { ManaText } from "../card/ManaCost";
 import { BigCard, cardNote, cardOf } from "./windowParts";
 import { countLine, doneOf, doneWords, noTargetCast, pickCount } from "../casting/choosing";
-import { chosenTargets, earlierWords, optionWords, perTargetLine } from "./questionWords";
+import {
+  chosenTargets,
+  affordLine,
+  earlierWords,
+  optionWords,
+  perTargetLine,
+} from "./questionWords";
 
 /**
  * The owner's choice: a mode the rules leave out now, in its
@@ -275,6 +281,7 @@ export function CostLine({ decision }: { decision: Decision }) {
   const line = decision.kind === "chooseTargetsFor" ? costLine(decision.prompt) : null;
   // And what each target after the first costs.
   const each = perTargetLine(decision);
+  const afford = affordLine(decision);
   return (
     <>
       {line && (
@@ -282,6 +289,7 @@ export function CostLine({ decision }: { decision: Decision }) {
           <ManaText text={line} />
         </p>
       )}
+      {afford && <p className="gs-win-prompt gs-cost-each">{afford}</p>}
       {each && (
         <p className="gs-win-prompt gs-cost-each">
           <ManaText text={each} />

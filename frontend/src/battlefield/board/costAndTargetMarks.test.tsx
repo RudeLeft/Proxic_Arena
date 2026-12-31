@@ -11,6 +11,7 @@
 // The ring round the band and the hovered gold are browser checks:
 // e2e/button-hover.spec.ts and the real game (e2e/match-deep-dive-8.spec.ts).
 
+import { geometry as tableSizes } from "./geometry";
 import { fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "./Board";
@@ -298,7 +299,12 @@ describe("Fireball's target window", () => {
         }
         board={table}
         geometry={
-          { play: { x: 0, y: 0, w: 1600, h: 1000 }, inset: 12, height: 1080 } as unknown as Geometry
+          {
+            ...tableSizes({ width: 1920, height: 1080 }),
+            play: { x: 0, y: 0, w: 1600, h: 1000 },
+            inset: 12,
+            height: 1080,
+          }
         }
         anchor={{ x: 1200, y: 300, w: 120, h: 168, scale: 1, rotation: 0, z: 0 }}
         busy={false}
@@ -385,10 +391,11 @@ const windowProps = (d: Decision, b: Snapshot) => ({
   } as unknown as Question,
   board: b,
   geometry: {
+    ...tableSizes({ width: 1920, height: 1080 }),
     play: { x: 0, y: 0, w: 1600, h: 1000 },
     inset: 12,
     height: 1080,
-  } as unknown as Geometry,
+  },
   anchor: { x: 1200, y: 300, w: 120, h: 168, scale: 1, rotation: 0, z: 0 },
   busy: false,
   notice: null,

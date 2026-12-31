@@ -10,7 +10,7 @@ import { type Named, nextSaid, type Speaker } from "./stackRead";
 import type { PayPip } from "../casting/manaBalls";
 import { CardFace, STACK_KIND } from "../card/CardFace";
 import { LEVEL } from "../look/layers";
-import { RESOLVE_MS, REST_RING, REST_RING_X, REST_RING_Y } from "../motion/boardTimes";
+import { RESOLVE_MS } from "../motion/boardTimes";
 import { TargetPointer } from "../casting/TargetPointer";
 import { PickGem } from "../casting/PickGem";
 import { cardNoteAttrs } from "../sigils/ControlNote";
@@ -297,36 +297,6 @@ export function stackViews({
         {/* Split second: a gold ring closes round
                   the card while it is on the stack (nobody may answer). */}
         {s.splitSecond && !waiting && <span className="bf-split-ring" data-split-ring={s.id} />}
-        {/* The owner's choice: the act button's "Resolves in" coin
-                  on the card's corner, no words and nothing to click: its gold
-                  ring empties until the game resolves it. */}
-        {ringMs !== null && (
-          <span
-            key={`rest-${restPause.epoch}`}
-            className={`bf-stack-rest gs-coin-timer${restPause.held ? " bf-stack-rest-held" : ""}`}
-            data-rest-ring={s.id}
-            data-rest-ms={Math.round(ringMs)}
-            style={{
-              width: g.cardW * REST_RING,
-              height: g.cardW * REST_RING,
-              left: g.cardW * (REST_RING_X - REST_RING / 2),
-              top: g.cardH * REST_RING_Y - (g.cardW * REST_RING) / 2,
-            }}
-          >
-            <svg className="gs-coin-dial" viewBox="0 0 46 46">
-              <circle
-                className="gs-coin-ring"
-                cx="23"
-                cy="23"
-                r="20"
-                pathLength={100}
-                style={{ animationDuration: `${Math.round(ringMs)}ms` }}
-              />
-            </svg>
-            <i className="bf-stack-rest-dot" />
-            {restPause.held && <span className="bf-stack-rest-word">Paused</span>}
-          </span>
-        )}
         {/* Paying for this one: what's still due,
                   under it, as on a card being cast (a trigger's own card). */}
         {i === 0 &&
@@ -345,6 +315,30 @@ export function stackViews({
               !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
         {/* Beside the card's name bar, so neither covers the name. */}
         <span className="bf-stack-tag">
+          {/* The owner's choice: the act button's "Resolves in" coin
+                  beside its number, over none of the card, nothing to click: its gold
+                  ring empties until the game resolves it. */}
+          {ringMs !== null && (
+            <span
+              key={`rest-${restPause.epoch}`}
+              className={`bf-stack-rest gs-coin-timer${restPause.held ? " bf-stack-rest-held" : ""}`}
+              data-rest-ring={s.id}
+              data-rest-ms={Math.round(ringMs)}
+            >
+              <svg className="gs-coin-dial" viewBox="0 0 46 46">
+                <circle
+                  className="gs-coin-ring"
+                  cx="23"
+                  cy="23"
+                  r="20"
+                  pathLength={100}
+                  style={{ animationDuration: `${Math.round(ringMs)}ms` }}
+                />
+              </svg>
+              <i className="bf-stack-rest-dot" />
+              {restPause.held && <span className="bf-stack-rest-word">Paused</span>}
+            </span>
+          )}
           {!waiting && <span className="bf-stack-n">{i + 1}</span>}
           {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
           {s.count && <span className="bf-stack-many">×{s.count}</span>}

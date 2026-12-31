@@ -1,7 +1,7 @@
 // What a target window says, read from the card's own words: the action, what
 // to choose, and how to decline.
 
-import { article, orList, lowerFirst, numberWord, capital } from "../base/words";
+import { article, orList, lowerFirst, capital } from "../base/words";
 
 /**
  * The owner's choice: a target window
@@ -113,9 +113,7 @@ function askedTarget(sentence: string, { least, most, other }: TargetCounts) {
 
 /** A target count: the card's own words, a figure in digits ("up to 2"). */
 function countWord(count: string): string {
-  return lowerFirst(count)
-    .replace(/^x$/, "X")
-    .replace(/\d+/, (n) => numberWord(Number(n)));
+  return lowerFirst(count).replace(/^x$/, "X");
 }
 
 /**

@@ -222,7 +222,7 @@ describe("the short window only while your own spell's big card shows", () => {
       arrange: arrange({ chosen: ["card:60"], enough: true, more: 1 }),
       options: targets,
     });
-    expect(title(c)).toBe("Choose Up to One More Target");
+    expect(title(c)).toBe("Choose Up to 1 More Target");
     // The owner's choice: "1 of 2" in the window, before the chosen line.
     expect(lines(c)).toEqual([
       "1 of 2",

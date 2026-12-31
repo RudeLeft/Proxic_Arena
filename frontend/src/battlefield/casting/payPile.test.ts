@@ -41,7 +41,7 @@ describe("paying with a pile of lands", () => {
   });
 
   it("stops at any other question", () => {
-    const color = { ...paying(mana("card:2")), kind: "chooseManaAbility" } as Decision;
+    const color = { ...paying(mana("card:2")), kind: "chooseManaAbility" };
     expect(nextOfPile(color, new Set(islands))).toBeNull();
     expect(nextOfPile(paying(), new Set(islands))).toBeNull();
   });

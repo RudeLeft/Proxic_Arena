@@ -10,8 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "./Board";
 import { type StackView } from "./boardTypes";
 import { combatScript } from "../dev/fixture";
-import { REST_RING, REST_RING_X, REST_RING_Y } from "../motion/boardTimes";
-import { geometry } from "./geometry";
 import { INSIDE } from "../look/layers";
 import { gameText } from "../../testing/gameFiles";
 
@@ -124,23 +122,16 @@ describe("every stack number fully seen", () => {
   });
 });
 
-describe("the resting ring inside the stack card's corner", () => {
-  it("the ring and its 3 px dark edge sit inside the card's rounded corner", () => {
-    const g = geometry(size);
-    const W = g.cardW;
-    const H = g.cardH;
-    const r = (W * REST_RING) / 2 + 3;
-    const cx = W * REST_RING_X;
-    const cy = H * REST_RING_Y;
-    expect(rule(".bf-card")).toMatch(/border-radius: calc\(var\(--card-h\) \* 0\.045\);/);
-    const R = H * 0.045;
-    expect(cx + r).toBeLessThanOrEqual(W);
-    expect(cy + r).toBeLessThanOrEqual(H);
-    // Past the corner's arc centre, the ring stays within the arc.
-    const ax = W - R;
-    const ay = H - R;
-    if (cx > ax && cy > ay) expect(Math.hypot(cx - ax, cy - ay) + r).toBeLessThanOrEqual(R);
-    // The same gap from the right and the bottom edge (40 px on the canvas's 293 x 410 card).
-    expect(Math.round((1 - REST_RING_X) * 293)).toBe(Math.round((1 - REST_RING_Y) * 410));
+describe("the resting ring", () => {
+  it("stands with the number and the caster, over no part of the card", () => {
+    const resting = { ...pile[0]!, rest: { id: "r", ms: 1500 } } as unknown as StackView;
+    const c = render(board([resting, ...pile.slice(1)])).container;
+    const ring = c.querySelector(".bf-stack-rest");
+    if (ring) expect(ring.closest(".bf-stack-tag")).not.toBeNull();
+    // The tag ends where the card begins.
+    expect(rule(".bf-stack-rest")).toMatch(/position: relative;/);
+    expect(gameText("stackViews.tsx")).toMatch(
+      /className="bf-stack-tag">\s*\{\/\*[^]*?bf-stack-rest /,
+    );
   });
 });

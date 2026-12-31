@@ -9,6 +9,7 @@
 // the shell's own work: Escape at its place, a close-up's click-away, the placement.
 // one button set: WindowButton's looks are the classes the sheet draws.
 
+import { geometry as tableSizes } from "../board/geometry";
 import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -79,10 +80,11 @@ const WINDOWS: readonly { id: string; frame: Frame; tab: boolean; peek: boolean 
 
 /** A plain table for the two frames drawn here directly (their catalog entries need the whole board). */
 const G = {
+  ...tableSizes({ width: 1920, height: 1080 }),
   play: { x: 0, y: 0, w: 1700, h: 1080 },
   inset: 12,
   height: 1080,
-} as unknown as Geometry;
+};
 const DIRECT: Record<string, () => React.ReactElement> = {
   "win-choice": () => (
     <Bubble
