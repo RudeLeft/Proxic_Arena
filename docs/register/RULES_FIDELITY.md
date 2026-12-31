@@ -195,6 +195,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0311 | A computer opponent (Decision 195) | None changed: the computer is the rules engine's own player, asked the engine's own questions, and the rules apply to its answers as to a person's. Playing another player's turn: 723 | Faithful |
 | 0312 | Commander for 3 and 4 players (Decision 197) | 103.5c, 103.8, 800.4, 802, 903 | Faithful |
 | 0313 | Playing like a player (Decision 198) | None changed: who may act, attack, block, pay or answer is asked as before. 117.3d (passing), 508.1b (what is attacked), 601.2h (paying), 702.88 (rebound), 103.5 (mulligans) | Faithful |
+| 0314 | What the 100 games change (Decisions 199 and 200) | None changed: a required choice with 1 legal answer is made and shown; every "may" and every target of a cast spell is still asked (601.2c). 603.3b (order of triggers), 702.122 (crew), 508.1 (attackers), 601.2h (paying) | Faithful |
 
 ## Summary
 

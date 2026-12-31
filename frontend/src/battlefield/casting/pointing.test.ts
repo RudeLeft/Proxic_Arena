@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { castingStackBox } from "./CastingCard";
+import { CAST_PLACE } from "./castOnItsWay";
 import { stackSpotBoxes } from "../motion/stackPlaces";
 import type { Question } from "../board/interaction";
 import { geometry as layoutGeometry } from "../board/geometry";
@@ -18,6 +19,7 @@ import {
   NOTCH_GAP,
   WINDOW_GAP,
   placeWindow,
+  stackKeep,
   subjectOf,
   tableFor,
   tipGap,
@@ -431,5 +433,46 @@ describe("one placement for every pointing window", () => {
     ]) {
       for (const { name, text } of files) expect(text, `${name}: ${old}`).not.toContain(old);
     }
+  });
+
+  it("a spell that answers another, 4 creatures at its left: the window still stands by its card", () => {
+    // Measured in a game: Cryptic Command answering Fiery Temper. The strips above and below the
+    // spell are a few px narrower than the window.
+    const geo = layoutGeometry({ width: 1920, height: 1080 });
+    const t = tableFor(geo);
+    const cast = castingStackBox(geo, 1, CAST_PLACE);
+    const front = stackSpotBoxes(geo, 1, CAST_PLACE);
+    const four = [680, 822].flatMap((x) => [340, 546].map((y) => ({ x, y, w: 136, h: 192 })));
+    for (const h of [156, 182, 240]) {
+      const keep = [...four, ...stackKeep(front, geo)];
+      const ask = { inHand: false, yourLands: [], theirLands: [], rest: [], card: cast, keep };
+      const placed = placeWindow(ask, { w: 380, h }, t);
+      expect(["above", "below"]).toContain(placed.side);
+      expect(tipGap(placed.tip!, placed.side as WindowSide, cast)).toBeCloseTo(NOTCH_GAP, 1);
+      expect(overlaps(placed, cast)).toBe(false);
+      // Only the very edge of another card.
+      const deep = keep.filter((k) =>
+        overlaps(placed, { x: k.x + 14, y: k.y + 14, w: k.w - 28, h: k.h - 28 }),
+      );
+      expect(deep).toEqual([]);
+    }
+  });
+
+  it("a packed table: the last place covers least, and never its own card", () => {
+    const geo = layoutGeometry({ width: 1920, height: 1080 });
+    const t = tableFor(geo);
+    const size = { w: 380, h: 240 };
+    // The card stands on the far spot itself.
+    const card = { x: t.farRight - 200, y: t.farBottom - 200, w: 136, h: 192 };
+    const packed: Rect[] = [];
+    for (let x = t.x; x < t.x + t.w; x += 60)
+      for (let y = t.y; y < t.y + t.h; y += 60) packed.push({ x, y, w: 58, h: 58 });
+    const placed = placeWindow(
+      { inHand: false, yourLands: [], theirLands: [], rest: [], card, keep: packed },
+      size,
+      t,
+    );
+    expect(placed.step).toBe(4);
+    expect(overlaps(placed, card)).toBe(false);
   });
 });

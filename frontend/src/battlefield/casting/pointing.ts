@@ -7,11 +7,12 @@
 // resolving, a trigger's source while choosing; no card: a fixed spot in the
 // middle of the table, with no notch. It goes, in order: 1 beside the card on
 // empty table; 2 above or below it on empty table; 3 still next to it but over
+// the very edge of another card (table.sliver), or over
 // cards it isn't asking about (your lands, then the other player's lands, then
 // the rest); 4 the fixed spot above the action button, with a gold ring on the
-// card and a thin dashed gold line. It never covers the card, a card you can
-// choose now, the stack with its badges, or a life total you can
-// choose. The notch sits on the edge facing the card, slid along it to aim at
+// card and a thin dashed gold line, moved to where it covers least. It never
+// covers the card; nor, past their very edge, a card you can choose now, the
+// stack with its badges, or a life total you can choose. The notch sits on the edge facing the card, slid along it to aim at
 // the card's middle, and its tip is NOTCH_GAP from the card on every side.
 //
 // Pure functions: no React, no DOM. The window measures itself and calls
@@ -34,6 +35,13 @@ export const NOTCH_GAP = 8;
 export const WINDOW_GAP = NOTCH_GAP + NOTCH_DEPTH;
 /** The notch keeps this far from a window's corners (its 12 px corner and the square's half). */
 export const NOTCH_END = 22;
+/**
+ * At 1080 high: how far a window may lie over the corner or edge of another card when nothing else
+ * is free, so that it still stands by its own card.
+ */
+const SLIVER_AT_1080 = 14;
+/** The mana circles' row under a casting card, of the card's height (.gs-cast-cost). */
+const CIRCLES = 0.2;
 /** How far a candidate slides along the card's edge per try. */
 const SLIDE = 12;
 /** A window's width, as the windows draw it. */
@@ -46,6 +54,8 @@ const EDGE_AT_1080 = 14;
  * (the owner's choice: "the fixed spot above the action button").
  */
 export const ACT_TOP_OF_900 = 484;
+/** The far spot's tries toward the table's top left corner, each way. */
+const FAR_TRIES = 12;
 /** The middle spot's centre, of the table's height. */
 const MIDDLE_Y = 0.5;
 
@@ -151,6 +161,8 @@ export interface Table {
   /** No card: the window's centre. */
   middleX: number;
   middleY: number;
+  /** How far a window may lie over another card's edge (SLIVER_AT_1080). */
+  sliver: number;
 }
 
 export interface Point {
@@ -194,7 +206,19 @@ export function tableFor(geometry: Geometry): Table {
     farBottom: geometry.play.y + (geometry.height * ACT_TOP_OF_900) / 900 - edge,
     middleX: (x + stackLeft) / 2,
     middleY: geometry.play.y + geometry.play.h * MIDDLE_Y,
+    sliver: SLIVER_AT_1080 * k,
   };
+}
+
+/** A card's box, smaller by [by] on every side. */
+const inset = (b: Rect, by: number): Rect =>
+  by === 0 ? b : { x: b.x + by, y: b.y + by, w: b.w - 2 * by, h: b.h - 2 * by };
+
+/** How much of [b] lies under [a]. */
+function shared(a: Rect, b: Rect): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
 }
 
 function overlapping(a: Rect, b: Rect): boolean {
@@ -321,18 +345,27 @@ function spots(
 export function placeWindow(ask: PointAsk, size: { w: number; h: number }, table: Table): Placed {
   const card = ask.card;
   const keep = card ? [card, ...ask.keep] : ask.keep;
-  const clear = (box: Rect, under: readonly (readonly Rect[])[]) =>
-    !keep.some((k) => overlapping(box, k)) &&
-    under.every((list) => !list.some((b) => overlapping(box, b)));
+  const clear = (box: Rect, under: readonly (readonly Rect[])[], over = 0) => {
+    const free = (b: Rect) => !overlapping(box, inset(b, over));
+    return (
+      (!card || !overlapping(box, card)) &&
+      keep.every(free) &&
+      under.every((list) => list.every(free))
+    );
+  };
   // What may NOT be under the window, per step: 1-2 nothing; 3a only your
   // lands; 3b only lands; 3c anything not kept.
   const none = [ask.yourLands, ask.theirLands, ask.rest];
-  const tiers: { step: 1 | 2 | 3; not: readonly (readonly Rect[])[]; beside: boolean }[] = [
-    { step: 1, not: none, beside: true },
-    { step: 2, not: none, beside: false },
-    { step: 3, not: [ask.theirLands, ask.rest], beside: true },
-    { step: 3, not: [ask.rest], beside: true },
-    { step: 3, not: [], beside: true },
+  const sliver = table.sliver;
+  const tiers: { step: 1 | 2 | 3; not: readonly (readonly Rect[])[]; over?: number }[] = [
+    { step: 1, not: none },
+    { step: 2, not: none },
+    // By a hair: 4 creatures beside a spell that answers another leave a strip 7 px too narrow.
+    { step: 3, not: none, over: sliver },
+    { step: 3, not: [ask.theirLands, ask.rest] },
+    { step: 3, not: [ask.rest] },
+    { step: 3, not: [] },
+    { step: 3, not: [], over: sliver },
   ];
   if (!card) return middle(size, table, keep, none);
   // Beside: the side with more room first. Above/below: likewise.
@@ -350,7 +383,7 @@ export function placeWindow(ask: PointAsk, size: { w: number; h: number }, table
     const sides = tier.step === 1 ? first : tier.step === 2 ? second : [...first, ...second];
     for (const side of sides) {
       for (const spot of spots(card, side, size, table)) {
-        if (!clear(spot.box, tier.not)) continue;
+        if (!clear(spot.box, tier.not, tier.over)) continue;
         return {
           ...spot.box,
           side,
@@ -379,19 +412,19 @@ function far(
     w: size.w,
     h: size.h,
   };
-  // Left or up a little when the spot would cover a kept box.
+  // Never over its own card. Else where it covers least of what is kept, nearest the spot.
   let box: Rect = base;
-  search: for (let up = 0; up <= 4; up++) {
-    for (let left = 0; left <= 4; left++) {
-      const tryBox = {
+  let least = Infinity;
+  for (let up = 0; up <= FAR_TRIES; up++) {
+    for (let left = 0; left <= FAR_TRIES; left++) {
+      const at = {
         ...base,
-        x: Math.max(table.x, base.x - left * size.w * 0.25),
-        y: Math.max(table.y, base.y - up * size.h * 0.25),
+        x: table.x + ((base.x - table.x) * (FAR_TRIES - left)) / FAR_TRIES,
+        y: table.y + ((base.y - table.y) * (FAR_TRIES - up)) / FAR_TRIES,
       };
-      if (!keep.some((k) => overlapping(tryBox, k))) {
-        box = tryBox;
-        break search;
-      }
+      const covers = keep.reduce((sum, k) => sum + shared(at, k), 0);
+      const cost = (overlapping(at, card) ? 1e12 : 0) + covers * 1e3 + left + up;
+      if (cost < least) [box, least] = [at, cost];
     }
   }
   const centre = { x: card.x + card.w / 2, y: card.y + card.h / 2 };
@@ -583,6 +616,11 @@ export function windowAsk({
     if (b) keep.push(b);
   }
   rest.push(...extra);
+  // The spell's own mana circles, under it.
+  if (casting && not === "casting") {
+    const under = { x: casting.x, y: casting.y + casting.h, w: casting.w, h: casting.h * CIRCLES };
+    rest.push(under);
+  }
   return {
     card: subject
       ? {
