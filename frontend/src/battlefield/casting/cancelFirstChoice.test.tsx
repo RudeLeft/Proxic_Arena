@@ -229,6 +229,22 @@ describe("Cancel at a spell's first Choose one", () => {
     fireEvent.click(mode!);
     expect(socket.answers).toEqual(["mode:1:card:9"]);
   });
+
+  it("a double click on the card in your hand opens 1 window, not 2", () => {
+    const c = open();
+    send(board());
+    const play = { actionId: "action:9", label: "Abrade", objectId: "card:9" };
+    ask({ kind: "chooseSpellAbilityToPlay", mandatory: false, options: [play] });
+    const inHand = c.querySelector<HTMLButtonElement>("button.bf-hand")!;
+    fireEvent.click(inHand);
+    expect(socket.answers).toEqual(["action:9"]);
+    ask(first());
+    fireEvent.click(c.querySelector<HTMLButtonElement>("button.bf-hand") ?? inHand);
+    act(() => void vi.advanceTimersByTime(2000));
+    expect(c.querySelectorAll(".gs-popup")).toHaveLength(0);
+    expect(c.querySelectorAll(".gs-bubble")).toHaveLength(1);
+    expect(socket.answers).toHaveLength(1);
+  });
 });
 
 describe("every other mode question as before", () => {
