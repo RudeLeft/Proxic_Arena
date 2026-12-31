@@ -410,6 +410,21 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const none = render(<ChoiceWindow {...common(asked([], 1), table)} />).container;
     expect(text(none, ".gs-targets-done")).toBe("Done with No Target");
   });
+  it("a land's 5 kinds of mana are 5 lines of words, never its picture 5 times", () => {
+    const forest = card("card:7", "Forest", { kind: "land", types: "Land" });
+    const d = decision({
+      kind: "applyManaToCost",
+      heading: "Choose which mana to make",
+      options: [..."WUBRG"].map((m) =>
+        option(`make:${m}`, { objectId: "card:7", label: `Forest · {T}: Add {${m}}.` }),
+      ),
+    });
+    const c = render(<ChoiceWindow {...common(d, board({ battlefield: [forest] }))} />).container;
+    const rows = [...c.querySelectorAll(".gs-option")];
+    expect(rows).toHaveLength(5);
+    expect(new Set(rows.map((r) => r.innerHTML)).size, "each says its own mana").toBe(5);
+    expect(c.querySelector(".gs-win-tile"), "no card pictures").toBeNull();
+  });
   it("the list's line", () => {
     const cave = card("card:5", "Forgotten Cave", { kind: "land", types: "Land" });
     const d = decision({

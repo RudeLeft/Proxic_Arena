@@ -276,7 +276,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
     );
   }
 
-  const cards = choices.every((o) => cardOf(board, o.objectId));
+  // Several things one card can do (a land's 5 kinds of mana): its picture again and again
+  // would not say which is which, so their words are listed.
+  const cards =
+    choices.every((o) => cardOf(board, o.objectId)) &&
+    new Set(choices.map((o) => o.objectId)).size === choices.length;
   // The picks so far stay in the window, signed.
   const marks = payMarks(decision);
   const boardOrder = [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].map(
