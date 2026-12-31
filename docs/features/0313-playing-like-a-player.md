@@ -1,6 +1,7 @@
 # 0313 — Playing like a player
 
 **Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvas 115, and "The improvements first".
+Items 1 to 8 (rows A to H and K) are out in 1.157.0, 2026-12-31. Items 9 to 12 (rows I and J) are built and wait for the owner's look.
 **Owner decision:** Decision 198 (the 12 choices).
 
 ## What the player sees
