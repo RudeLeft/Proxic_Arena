@@ -41,6 +41,8 @@ All are shares of the board's height unless it says otherwise. The names are the
 | Top of a resting hand | `HAND_BASELINE` 0.9167 |
 | Between the land line and the hand's top | `LAND_GAP` 4/1080 |
 | Where the side rail starts, across a 16:9 board | `RAIL_X` 0.8529 of the width |
+| The table's gold edge: its width, and the room every card keeps from it | `EDGE_W` 11/1080, `EDGE_ROOM` 14/1080 |
+| A corner piece of the edge | `EDGE_CORNER` 26/1080 |
 
 At 1920×1080 a card is 97.5 × 136.5. Card size follows the height only; a wider window gives longer lines.
 
@@ -51,9 +53,19 @@ middle and lands at the player's own edge.
 The land line sits 4 px above the hand's resting top at 1920×1080, so lands are easy to reach. The gap is measured from the
 line, whose height holds a tapped land's corners, so nothing of a land ever touches the hand.
 
-## 3. Two sizes, and what gives way first
+**Nothing meets the gold edge or a corner piece** (the owner's condition for having them): lines, piles beside a plate, the
+stack, the casting card, the corner buttons and a commander's box all keep `Geometry.edge` in. The edge is open where the two
+hands come in, as wide as the hand and its lean. `tableEdge.test.ts` holds this for every hand size, three screens and each
+box beside a plate.
 
-A side's cards are **Normal (100%) or Compact (75%)**, never between (`SIZE_STEPS`). The band holds three lines at Normal and
+## 3. The sizes, and what gives way first
+
+**Large while there is room.** Cards of both sides are drawn at 140%, then 120%, while each side shows every card whole and
+would still do so in a fight (`grownSize` in `grow.ts`, `GROW_STEPS`). The size is chosen as a turn begins and is the same for
+both sides. A side that runs out of room during the turn goes back to Normal and waits for the next turn; no side grows
+during one.
+
+From there a side's cards are **Normal (100%) or Compact (75%)**, never between (`SIZE_STEPS`). The band holds three lines at Normal and
 four at Compact.
 
 When a line has more cards than room:

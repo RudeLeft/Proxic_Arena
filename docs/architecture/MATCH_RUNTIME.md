@@ -91,9 +91,13 @@ an alternate win, Forge's own reason (Felidar Sovereign, Laboratory Maniac). The
 2. stops the worker (`destroyForcibly`, up to 10 s);
 3. releases the room and tells both players.
 
-Both pages show the result over the final board, which stays visible: "You won" or "Pat won" (the winner's name), why, and "Turn 9"
-(`gameOverWords` in `frontend/src/battlefield/plate/stops.ts`, `frontend/src/battlefield/windows/ResultBanner.tsx`). Only when the page
+Both pages show the result over the final board, which stays visible: the winner's picture, "Victory" or "Pat Won", and why and
+when ("Pat conceded on turn 9.") (`gameOverWords` in `frontend/src/battlefield/plate/stops.ts`, `frontend/src/battlefield/windows/ResultBanner.tsx`). Only when the page
 has no board to read the result from does a sentence stand under "Game over" instead (`endingWords`).
+
+**Play Again** on that screen is the room's own ready and start (`frontend/src/match/playAgain.ts`): the room is open again with both
+decks still chosen. Against the computer the next game starts at once. With a person each presses it, the other being told, and the
+host's page starts the game once both are ready.
 
 ## Runtime failure
 
