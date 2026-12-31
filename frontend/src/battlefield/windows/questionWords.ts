@@ -195,6 +195,8 @@ export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCar
  * due). Null for anything else: a spell's payment stays "Pay the mana".
  */
 export function payTitle(decision: Decision): string | null {
+  const about = decision.about;
+  if (decision.picking?.power && about?.keyword) return `${about.keyword} ${about.name}`;
   if (decision.kind !== "applyManaToCost") return null;
   // The owner's choice: paying for an "unless" is a question: "Pay
   // {2} for Giant Growth?" ("Pay {1}?" when it is no one card).

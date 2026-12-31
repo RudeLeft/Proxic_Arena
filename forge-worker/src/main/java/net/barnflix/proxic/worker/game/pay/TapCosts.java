@@ -109,8 +109,8 @@ final class TapCosts {
      * crew. A port of Forge's human path, three forms:
      *   a number of them      exactly that many, one click each
      *   sharing a type        one at a time, each narrowing the next
-     *   total power (crew)    until the power is enough, then Done (more
-     *                         may be tapped; Forge allows it)
+     *   total power (crew)    until the power is enough (the owner's choice:
+     *                         no Done to choose then)
      * Cancelling, where Forge allows it, cancels the spell or ability.
      */
     public PaymentDecision visit(forge.game.cost.CostTapType cost) {
@@ -147,14 +147,8 @@ final class TapCosts {
         if (power != null) {
             // Crew and its kin: any of them, until their power is enough.
             final int least = power;
-            return MatchCostDecision.paid(decision.pickUntilDone("tap which creatures with total power " + least + " or more", list,
-                    CostPicks.TAP, "CostTapType",
-                    chosen -> forge.game.card.CardLists.getTotalPower(chosen, ability) >= least,
-                    // "Crew 3: tap creatures with total power 3 or more (2 so far), or choose Done."
-                    (chosen, enough) -> (ability.isCrew() ? "Crew " + least + ": tap" : "Tap")
-                            + " creatures with total power " + least + " or more ("
-                            + forge.game.card.CardLists.getTotalPower(chosen, ability) + " so far)"
-                            + (enough ? ", or choose Done." : ".")));
+            return MatchCostDecision.paid(decision.pickPower(list, least,
+                    chosen -> forge.game.card.CardLists.getTotalPower(chosen, ability)));
         }
         if (sameType) {
             int count = needed == null ? 0 : needed;

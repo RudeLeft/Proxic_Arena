@@ -508,6 +508,20 @@
   font-family: var(--pa-card);
   font-weight: var(--weight-600);
 }
+/* Crewing: how much of the power is tapped. */
+.gs-power-bar {
+  display: block;
+  height: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-radius: 999px;
+  background: var(--pa-line);
+  overflow: hidden;
+}
+.gs-power-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--c-gold-edge);
+}
 .gs-life .bf-gem {
   --card-h: 64px;
   left: -21%;

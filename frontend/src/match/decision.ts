@@ -202,6 +202,8 @@ export interface DecisionPicking {
    */
   least?: number;
   most?: number;
+  /** Tapped for their power (crew): how much is chosen, and how much is enough. */
+  power?: { n: number; of: number };
 }
 
 /** One attacker's combat damage, to split among its blockers. */

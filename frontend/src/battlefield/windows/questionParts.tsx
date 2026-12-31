@@ -151,6 +151,11 @@ export function ChosenLine({
     <>
       {count && (
         <p className="gs-win-prompt gs-pick-count" data-pick-count={countLine(count)}>
+          {count.unit && (
+            <span className="gs-power-bar">
+              <i style={{ width: `${Math.min(1, Math.max(0, count.n / count.of)) * 100}%` }} />
+            </span>
+          )}
           {countLine(count)}
         </p>
       )}

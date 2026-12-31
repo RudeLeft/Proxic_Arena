@@ -216,6 +216,26 @@ describe('targets: the gold gem, "2 of 2", and Done at the count', () => {
     expect(socket.answers).toEqual(["picks:done"]);
   });
 
+  it("crewing: the title names it, the power is counted, and a creature answers with no Done", () => {
+    const c = open();
+    send(board());
+    ask({
+      kind: "CostTapType",
+      prompt: "Tap creatures with 3 power in all.",
+      about: { name: "Heart of Kiran", kind: "ability", keyword: "Crew" },
+      picking: { word: "TAP", tone: "tap", lean: true, picked: [], power: 1, powerNeeded: 3 },
+      options: [{ actionId: "cost:card:60", label: "Hill Giant", objectId: "card:60" }],
+    });
+    const win = c.querySelector(".gs-bubble")!;
+    expect(win.querySelector(".gs-question-title")?.textContent).toBe("Crew Heart of Kiran");
+    expect(win.textContent).toContain("Tap creatures with 3 power in all.");
+    expect(win.querySelector(".gs-pick-count")?.textContent).toBe("1 of 3 power");
+    expect(win.querySelector(".gs-targets-done")).toBeNull();
+    expect(win.textContent).not.toContain("part of paying");
+    fireEvent.click(cardOf(c, "card:60"));
+    expect(socket.answers).toEqual(["cost:card:60"]);
+  });
+
   it("one target needed (Shock): no Done, no count, and the click on the card answers", () => {
     const c = open();
     send(board());

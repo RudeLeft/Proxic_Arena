@@ -71,6 +71,8 @@ interface PickCount {
   of: number;
   /** A target window that allows fewer than the most ("up to 8"). */
   upTo?: true;
+  /** What is counted, when it is not the cards themselves ("0 of 1 power"). */
+  unit?: "power";
 }
 
 /** The game allows fewer targets than the most (its least below its most). */
@@ -87,6 +89,7 @@ export function pickCount(decision: Decision | null | undefined): PickCount | nu
     return allowsFewer(t) ? { n: t.chosen.length, of, upTo: true } : { n: t.chosen.length, of };
   }
   const picking = decision.picking;
+  if (picking?.power) return { ...picking.power, unit: "power" };
   if (picking?.most !== undefined && picking.most > 1) {
     return { n: picking.picked.length, of: picking.most };
   }
@@ -98,7 +101,7 @@ export function pickCount(decision: Decision | null | undefined): PickCount | nu
  */
 export function countLine(count: PickCount): string {
   if (count.upTo) return count.n === 0 ? "None chosen yet" : `${count.n} chosen`;
-  return `${count.n} of ${count.of}`;
+  return `${count.n} of ${count.of}${count.unit ? ` ${count.unit}` : ""}`;
 }
 
 /** The game's Done answer on this question, when it offers one. */

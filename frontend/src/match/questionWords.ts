@@ -219,10 +219,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
   }
   switch (kind) {
     case "chooseTargetsFor":
-      // The candidates are Forge's, and saying so is not
-      // decoration: it is why an option that looks wrong is not
-      // a bug in the page.
-      return "These are the legal targets. Cancel (or Esc) backs out.";
+      // They glow on the table.
+      return "";
     case "getAbilityToPlay":
       return "That card can do more than one thing. Cancel (or Esc) backs out.";
     case "applyManaToCost":
@@ -339,7 +337,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "CostExiledMoveToGrave":
     case "CostUnattach":
     case "CostExileFromStack":
-      return "This is part of paying for what you are doing. Cancel (or Esc) backs out.";
+      return "";
     case "arrangeForScry":
     case "arrangeForSurveil":
     case "willPutCardOnTop":

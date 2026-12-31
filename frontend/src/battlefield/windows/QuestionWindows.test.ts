@@ -29,8 +29,7 @@ const board = (ids: string[], names: Record<string, string> = {}): Snapshot =>
 
 describe("group 2 windows", () => {
   it("drops the Esc sentence from the hint: Cancel is a button", () => {
-    expect(plainHint("chooseTargetsFor", 2)).not.toMatch(/Esc/);
-    expect(plainHint("chooseTargetsFor", 2).length).toBeGreaterThan(0);
+    expect(plainHint("getAbilityToPlay", 2)).toBe("That card can do more than one thing.");
   });
 
   it("shows an option without its card's name in front", () => {

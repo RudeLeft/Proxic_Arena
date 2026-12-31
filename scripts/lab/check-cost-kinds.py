@@ -88,7 +88,7 @@ with options no default would take, and checks the board:
   reveal-chosen  Stalking Leonin (CostRevealChosen, nothing to ask): the
               opponent's attacking Bears is exiled
   crew        Smuggler's Copter, crew 1 (CostTapType, total power): the
-              LAST Lion offered crews it, then Done -- that Lion is tapped,
+              LAST Lion offered crews it, with no 2nd question -- that Lion is tapped,
               the others are not, and the Copter is a creature
 
 Only the paying player is asked; the cross-game checks read these traces
@@ -286,11 +286,9 @@ def crew():
         if k == "CostTapType":
             labels = [o.get("label") for o in f["options"]]
             st["asked"].append((seat, labels, f.get("prompt")))
-            if st["picked"] is None:
-                lion = [o for o in f["options"] if card_of(o["actionId"])][-1]
-                st["picked"] = card_of(lion["actionId"])
-                return lion["actionId"]
-            return "cost:done"
+            lion = [o for o in f["options"] if card_of(o["actionId"])][-1]
+            st["picked"] = st["picked"] or card_of(lion["actionId"])
+            return lion["actionId"]
         if seat == 1 and k == "chooseSpellAbilityToPlay":
             if not stack_empty(g):
                 return None
@@ -326,8 +324,8 @@ def crew():
     problems = []
     if any(seat != 1 for seat, _, _ in st["asked"]):
         problems.append("the opponent was asked to crew seat 1's Copter")
-    if len(st["asked"]) < 2 or "Done" not in st["asked"][1][1]:
-        problems.append(f"after one Lion (power 2 >= 1) the crew should offer Done: {st['asked'][:2]}")
+    if len(st["asked"]) != 1 or "Done" in st["asked"][0][1]:
+        problems.append(f"one Lion (power 2 >= 1) should crew it with no other question: {st['asked'][:2]}")
     if st["after"]["tapped"] != [st["picked"]]:
         problems.append(f"crewed with {st['picked']}, but tapped are {st['after']['tapped']}")
     if st["after"]["copter"] != "creature":

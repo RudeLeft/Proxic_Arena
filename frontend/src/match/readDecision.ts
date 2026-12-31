@@ -128,6 +128,7 @@ function asPicking(value: unknown): DecisionPicking | null {
       })
     : [];
   const most = asNumber(v["most"]);
+  const powerNeeded = asNumber(v["powerNeeded"]);
   return {
     word,
     tone: asText(v["tone"]) ?? "other",
@@ -135,6 +136,7 @@ function asPicking(value: unknown): DecisionPicking | null {
     picked,
     // The count, when the game gives it.
     ...(most !== null && most > 0 ? { least: asNumber(v["least"]) ?? 0, most } : {}),
+    ...(powerNeeded !== null ? { power: { n: asNumber(v["power"]) ?? 0, of: powerNeeded } } : {}),
   };
 }
 

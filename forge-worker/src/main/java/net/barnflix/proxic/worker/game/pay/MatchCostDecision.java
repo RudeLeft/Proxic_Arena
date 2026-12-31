@@ -893,7 +893,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
     /**
      * The owner's choice: cards of [list] one at a time until they
-     * are [enough], then more or Done (crew, collect evidence, "tap any
+     * are [enough], then more or Done (collect evidence, "tap any
      * number"). Null when the player backs out, at any point: Cancel never
      * pays. The last card left is no Done either: several picked wait for it,
      * and only the one card there ever was is answered by its click.
@@ -924,6 +924,41 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
                 return next.done() ? chosen : null;
             }
         }
+    }
+
+    /**
+     * Crew and its kin: creatures of [list] tapped one at a time until their
+     * [power] is [least]; the question carries both numbers ("2 of 3 power").
+     */
+    java.util.List<Card> pickPower(forge.game.card.CardCollectionView list, int least,
+            java.util.function.ToIntFunction<java.util.List<Card>> power) {
+        return choice("tap which creatures with total power " + least + " or more", list, 0,
+                leaves(CostPicks.TAP), () -> askPower(list, least, power),
+                chosen -> stillIn(list).test(chosen) && power.applyAsInt(chosen) >= least);
+    }
+
+    private java.util.List<Card> askPower(forge.game.card.CardCollectionView list, int least,
+            java.util.function.ToIntFunction<java.util.List<Card>> power) {
+        java.util.List<Card> chosen = new java.util.ArrayList<>();
+        while (power.applyAsInt(chosen) < least) {
+            forge.game.card.CardCollection left = notPicked(list, chosen);
+            if (left.isEmpty()) {
+                return null;
+            }
+            com.google.gson.JsonObject picking = CostPicks.picking(CostPicks.TAP, chosen, player.getView());
+            picking.addProperty("power", power.applyAsInt(chosen));
+            picking.addProperty("powerNeeded", least);
+            Pick next = pick(left, chosen, picking, "CostTapType",
+                    "Tap creatures with " + least + " power in all.", false, java.util.Map.of());
+            if (next.back() != null) {
+                chosen.remove(next.back());
+            } else if (next.card() != null) {
+                chosen.add(next.card());
+            } else {
+                return null;
+            }
+        }
+        return chosen;
     }
 
     /** [cards] less those in [chosen], in Forge's order. */
@@ -961,6 +996,16 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      */
     Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
             String kind, String prompt, boolean done, int needed, java.util.Map<String, String> why) {
+        com.google.gson.JsonObject picking = pay == null ? null
+                : needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
+                : CostPicks.picking(pay, chosen, player.getView());
+        return pick(cards, chosen, picking, kind, prompt, done, why);
+    }
+
+    /** The same, with the question's [picking] already made (null: none). */
+    private Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen,
+            com.google.gson.JsonObject picking, String kind, String prompt, boolean done,
+            java.util.Map<String, String> why) {
         java.util.LinkedHashMap<String, Card> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (Card card : cards) {
@@ -976,9 +1021,8 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         chosen.forEach(card -> picked.add("card:" + card.getId()));
         // What backing out of this cost undoes (the owner's choice).
         host.questionFacts.offerSubject(ability);
-        if (pay != null) {
-            host.questionFacts.offerPicking(needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
-                    : CostPicks.picking(pay, chosen, player.getView()));
+        if (picking != null) {
+            host.questionFacts.offerPicking(picking);
         }
         if (!why.isEmpty()) {
             host.questionFacts.offerUnavailable(why);

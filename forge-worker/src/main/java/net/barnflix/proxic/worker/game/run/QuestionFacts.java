@@ -229,6 +229,10 @@ public final class QuestionFacts {
             about.addProperty("keyword", "Equip");
         } else if (sa.isKeyword(forge.game.keyword.Keyword.FORTIFY)) {
             about.addProperty("keyword", "Fortify");
+        } else if (sa.isCrew()) {
+            about.addProperty("keyword", "Crew");
+        } else if (sa.isKeyword(forge.game.keyword.Keyword.SADDLE)) {
+            about.addProperty("keyword", "Saddle");
         } else if (sa.isForetelling()) {
             // The owner's choice: foretelling is a special
             // action, not an ability: "Foretell" on its card and its Cancel.
