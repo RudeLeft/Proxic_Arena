@@ -472,7 +472,7 @@ describe("the act button's words", () => {
   });
 
   it("the all-attack button", () => {
-    expect(ATTACK_ALL_WORDS).toBe("Attack with everything");
+    expect(ATTACK_ALL_WORDS).toBe("Attack with Everything");
   });
 
   it("the library warning", () => {

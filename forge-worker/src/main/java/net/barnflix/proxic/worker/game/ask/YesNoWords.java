@@ -66,6 +66,36 @@ final class YesNoWords {
         return new Words("Cast " + card + " again for free?", "Cast it", "Don't cast it");
     }
 
+    /** The engine's "Do you want to play Grizzly Bears?" (cascade, Panglacial Wurm, madness). */
+    static boolean asksToPlay(String message) {
+        return message != null && message.matches("Do you want to play .+(?<! transformed)\\?");
+    }
+
+    static Words play(String card, boolean land, boolean free) {
+        return land ? new Words("Play " + card + "?", "Play it", "Don't play it")
+                : new Words("Cast " + card + (free ? " for free?" : "?"), "Cast it", "Don't cast it");
+    }
+
+    /**
+     * A card that may enter as a copy (Clone): "Copy a creature? You may have Clone enter as a copy of any
+     * creature on the battlefield."; null for any other effect.
+     */
+    static Words copy(SpellAbility sa) {
+        if (sa == null || sa.getApi() != ApiType.Clone) {
+            return null;
+        }
+        String said = PlainWords.named(sa.getParamOrDefault("SpellDescription", ""), sa.getHostCard().getName());
+        java.util.regex.Matcher of = java.util.regex.Pattern
+                .compile("as a copy of (?:any|an?) ((?:[a-z]+ or )?(?:creature|artifact|enchantment|land|permanent|planeswalker))\\b")
+                .matcher(said);
+        if (!of.find()) {
+            return null;
+        }
+        String what = of.group(1);
+        return new Words("Copy " + ("aeiou".indexOf(what.charAt(0)) >= 0 ? "an " : "a ") + what + "? " + said,
+                "Copy one", "Don't copy");
+    }
+
     static Words dredge(String card) {
         return new Words("Dredge " + card + "?", "Dredge", "Draw a card");
     }

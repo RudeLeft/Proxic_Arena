@@ -4,6 +4,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
@@ -34,17 +35,32 @@ final class YesOrNo {
         // Illusion of Choice another player's that this one chooses.
         seat.host.questionFacts.voteOf(sa, seat.seatOfPlayer(forPlayer), player.getView());
         try {
-            return castVote(sa, options, optional);
+            return castVote(sa, options, optional, votesSoFar(sa, votes));
         } finally {
             seat.host.questionFacts.voteOf(null, 0, null);
         }
     }
 
-    private Object castVote(SpellAbility sa, List<Object> options, boolean optional) {
+    /** "Bob voted for Craw Wurm." for each vote cast before this one, in the order they were cast; "" for none. */
+    private String votesSoFar(SpellAbility sa, com.google.common.collect.ListMultimap<Object, Player> votes) {
+        if (votes == null || votes.isEmpty() || sa.hasParam("Secretly")) {
+            return "";
+        }
+        StringBuilder said = new StringBuilder();
+        votes.asMap().forEach((what, voters) -> said.append(" ")
+                .append(PlainWords.and(voters.stream().distinct().map(Player::getName).toList()))
+                .append(" voted for ")
+                .append(what instanceof forge.game.card.Card card ? CardNames.nameFor(card, player.getView())
+                        : PlainWords.tidy(EngineWords.forgeWords(String.valueOf(what))))
+                .append("."));
+        return said.toString().replace("..", ".");
+    }
+
+    private Object castVote(SpellAbility sa, List<Object> options, boolean optional, String before) {
         // Forge's prompt is "Council's Judgment (47) Vote:" -- its own card
         // number has no place on the page. A vote comes from a resolving
         // spell or ability, so the card's name is public.
-        String asked = sa.getHostCard().getName() + ": vote for one.";
+        String asked = before.isEmpty() ? sa.getHostCard().getName() + ": vote for one." : before.trim();
         if (sa.hasParam("Choices")) {
             List<SpellAbility> modes = new java.util.ArrayList<>();
             for (Object o : options) {
@@ -287,6 +303,9 @@ final class YesOrNo {
         // The owner's choice: our sentence for the ability's kind when there is one.
         YesNoWords.Words ours = YesNoWords.castsAgain(sa) && cardToShow != null
                 ? YesNoWords.castAgain(CardNames.nameFor(cardToShow, player.getView()))
+                : YesNoWords.asksToPlay(message) && cardToShow != null && mode == null
+                ? YesNoWords.play(CardNames.nameFor(cardToShow, player.getView()), cardToShow.isLand(),
+                        sa != null && sa.hasParam("WithoutManaCost"))
                 : YesNoWords.forAction(sa, mode);
         seat.host.questionFacts.offerSubject(sa, player.getView());
         if (ours != null) {
@@ -317,6 +336,10 @@ final class YesOrNo {
                 seat.host.questionFacts.offerEffect(YesNoWords.dredgeLine(
                         replacement.getOverridingAbility().getParam("NumCards")));
                 return askYesNo("confirmReplacementEffect", ours, false);
+            }
+            YesNoWords.Words copy = YesNoWords.copy(replacement.getOverridingAbility());
+            if (copy != null) {
+                return askYesNo("confirmReplacementEffect", copy, false);
             }
         }
         return askYesNo("confirmReplacementEffect",

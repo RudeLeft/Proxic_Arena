@@ -4,6 +4,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.pay.CostPicks;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.view.CardNames;
@@ -162,6 +163,18 @@ final class CardPicks {
             });
             return chooseEntities(inside, Math.min(min, inside.size()), max, delayedReveal, sa, title, pay);
         }
+        String said = EngineWords.wholeQuestion(title, player.getName());
+        if (said != null) {
+            return asking(optionList, min, max, delayedReveal, sa, said, pay, null);
+        }
+        return asking(optionList, min, max, delayedReveal, sa, title, pay, "or pass");
+    }
+
+    /** [stop]: what ends the picking, said after the count; null for words that need no count. */
+    private <T extends forge.game.GameEntity> java.util.List<T> asking(
+            forge.util.collect.FCollectionView<T> optionList, int min, int max,
+            forge.game.player.DelayedReveal delayedReveal, SpellAbility sa, String title, CostPicks.Pay pay,
+            String stop) {
         // Shown with the first question only. Repeating seven card
         // names above every pick is noise, and the player has
         // already read them.
@@ -194,10 +207,10 @@ final class CardPicks {
         if (how == null) {
             // Brainstorm's put-back says its count itself ("Put 2 cards ...").
             return pickSeveral("chooseEntitiesForEffect", optionList, min, max, title, context,
-                    "top".equals(to) ? null : "or pass", signed);
+                    "top".equals(to) ? null : stop, signed);
         }
         return seat.looking.shownNow(Looking.cardsAmong(list), how,
-                () -> pickSeveral("chooseEntitiesForEffect", list, min, max, title, context, "or pass", signed));
+                () -> pickSeveral("chooseEntitiesForEffect", list, min, max, title, context, stop, signed));
     }
 
     /**

@@ -392,10 +392,20 @@ final class Paying {
             java.util.List<String> texts = new java.util.ArrayList<>();
             // "Kicker {2}{R}", never Forge's en dash.
             left.forEach(v -> texts.add(ActionWords.optionalCostWords(String.valueOf(v))));
-            int picked = seat.askIndex("chooseOptionalCosts", texts, false,
-                    "Pay any optional costs for " + chosen.getHostCard().getName()
-                            + (taken.isEmpty() ? "?" : "? (" + PlainWords.capitalNumber(taken.size())
-                            + " chosen; pass when done.)"));
+            ExtraCostWords.Asked ours = left.size() == 1 ? ExtraCostWords.of(chosen, left.get(0)) : null;
+            if (ours != null) {
+                texts.set(0, ours.yes());
+                seat.host.questionFacts.costWords(ours.titleAndLine(), chosen);
+            }
+            int picked;
+            try {
+                picked = seat.askIndex("chooseOptionalCosts", texts, false,
+                        "Pay any optional costs for " + chosen.getHostCard().getName()
+                                + (taken.isEmpty() ? "?" : "? (" + PlainWords.capitalNumber(taken.size())
+                                + " chosen; pass when done.)"));
+            } finally {
+                seat.host.questionFacts.costWords(null, null);
+            }
             if (picked < 0) {
                 break;
             }

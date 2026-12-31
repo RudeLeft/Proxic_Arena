@@ -283,6 +283,10 @@ public final class QuestionFacts {
         }
         if (sa.isSpell()) {
             forge.game.zone.Zone from = card.getCastFrom();
+            // Not cast yet (Flame Jab's retrace is asked first): where it lies now.
+            if (from == null && zone != null && zone != forge.game.zone.ZoneType.Stack) {
+                from = card.getZone();
+            }
             about.addProperty("from", from == null
                     ? "hand" : from.getZoneType().name().toLowerCase(java.util.Locale.ROOT));
         }
@@ -291,6 +295,8 @@ public final class QuestionFacts {
         if (cost != null) {
             about.addProperty("title", cost[0]);
             about.addProperty("line", cost[1]);
+        } else if (viewer == null && root.isTurnFaceUp()) {
+            about.addProperty("title", "Turn " + card.getName() + " face up");
         }
         subject = about;
         subjectAbility = root;

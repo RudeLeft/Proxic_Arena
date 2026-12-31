@@ -372,6 +372,9 @@ public final class OneChoice {
         return choiceWords(own, name, sa.isAbility() || (root != null && root.isAbility()));
     }
 
+    private static final java.util.regex.Pattern FROM_THEIR_HAND = java.util.regex.Pattern.compile(
+            "(?s)[Tt]arget (?:player|opponent) (exile|reveal)s (an? [a-z ]*?card) from their hand(\\..*|)");
+
     /** [choicePrompt]'s words from [description]: "Name: effect", an ability's cost left out. */
     static String choiceWords(String description, String name, boolean ability) {
         if (description == null || description.isBlank() || name == null) {
@@ -383,6 +386,11 @@ public final class OneChoice {
             effect = effect.substring(colon + 2).trim();
         }
         effect = Targets.plainSubject(PlainWords.named(effect, name), name);
+        // Asked of the player it targets (Karn Liberated): what they are to do.
+        java.util.regex.Matcher theirs = FROM_THEIR_HAND.matcher(effect);
+        if (theirs.matches()) {
+            return PlainWords.capital(theirs.group(1)) + " " + theirs.group(2) + " from your hand" + theirs.group(3);
+        }
         if (effect.isEmpty()) {
             return null;
         }
@@ -463,8 +471,16 @@ public final class OneChoice {
             boolean isOptional,
             Player decider) {
         foundNothingOutside(sa, origin, fetchList);
-        return chooseSingleEntityForEffect(
-                fetchList, delayedReveal, sa, selectPrompt, isOptional, decider, null);
+        return chooseSingleEntityForEffect(fetchList, delayedReveal, sa,
+                "Learn a Lesson".equals(selectPrompt) ? learnWords(fetchList) : selectPrompt, isOptional, decider, null);
+    }
+
+    /** Learn, by what there is to choose from: a Lesson of the sideboard, a card to discard, or both. */
+    private static String learnWords(forge.game.card.CardCollectionView from) {
+        boolean lesson = from.anyMatch(card -> card.isInZone(forge.game.zone.ZoneType.Sideboard));
+        boolean hand = from.anyMatch(card -> card.isInZone(forge.game.zone.ZoneType.Hand));
+        return !lesson ? "Discard a card to draw one?"
+                : hand ? "Take a Lesson, or discard a card to draw one?" : "Take a Lesson?";
     }
 
     /**

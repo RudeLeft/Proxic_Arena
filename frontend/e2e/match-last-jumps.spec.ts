@@ -1,7 +1,7 @@
 // The last two jumps, in a real game (AGENTS TEST-012).
 //
 // Q1: the host cracks Evolving Wilds and, while it searches the library,
-// really clicks "Yes" to casting Panglacial Wurm from it. On the host's own
+// really clicks "Cast It" for Panglacial Wurm from it. On the host's own
 // page the casting card sets off from the host's Library tile (never fading in
 // in the middle of the table), and the Wurm reaches the stack.
 //
@@ -522,11 +522,11 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
         if (await discardIfAsked(page)) continue;
         const turn = Number((await page.locator(".gs-turn-value").allTextContents())[0]) || 0;
 
-        // Q1 -- the offer, in the middle of the search: a real click on Yes.
+        // Q1 -- the offer, in the middle of the search: a real click on Cast It.
         const offer = panel
           .locator(".gs-win")
           .filter({ hasText: WURM })
-          .getByRole("button", { name: /^Yes/ });
+          .getByRole("button", { name: /^Cast It/ });
         if (isHost && !wurmCast && (await offer.count()) > 0) {
           await castingNow(page, WURM);
           await realClick(page, offer);

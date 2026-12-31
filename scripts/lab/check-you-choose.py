@@ -1080,10 +1080,12 @@ def vote():
     for seat, offered, _ in st["votes"]:
         if len(offered) < 2:
             problems.append(f"seat {seat} had no real vote: {offered}")
-    for seat, _, prompt in st["votes"]:
-        # A full stop.
-        if prompt != "Council's Judgment: vote for one.":
-            problems.append(f"seat {seat}'s question should name the card and say vote, nothing more: {prompt!r}")
+    # The second voter reads the vote already cast.
+    first, second = (prompt for _, _, prompt in st["votes"][:2])
+    if first != "Council's Judgment: vote for one.":
+        problems.append(f"the first vote should name the card and say vote, nothing more: {first!r}")
+    if not re.fullmatch(r"(Alice|Bob) voted for Grizzly Bears\.", second or ""):
+        problems.append(f"the second vote should say how the first was cast: {second!r}")
     if st["picked"] not in st["after"]["exile"] or st["picked"] in st["after"]["bears"]:
         problems.append(f"both voted for {st['picked']}: it should be exiled: {st['after']}")
     if len(st["after"]["bears"]) < 1:

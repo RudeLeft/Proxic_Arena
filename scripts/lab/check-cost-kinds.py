@@ -1512,7 +1512,7 @@ def gift(promise):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "chooseOptionalCosts" and seat == 1:
             st["offered"].append([o.get("label") for o in f["options"]])
-            o = next((o["actionId"] for o in f["options"] if "ift" in (o.get("label") or "")), None)
+            o = next((o["actionId"] for o in f["options"] if "romise" in (o.get("label") or "")), None)
             return o if promise and len(st["offered"]) == 1 else None
         if k == "CostPromiseGift":
             st["asked_gift"].append(seat)

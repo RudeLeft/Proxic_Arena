@@ -2981,7 +2981,7 @@
     },
     {
      "custom": "answer-any",
-     "asks": "play Panglacial Wurm",
+     "asks": "Cast Panglacial Wurm",
      "pick": "first"
     },
     {

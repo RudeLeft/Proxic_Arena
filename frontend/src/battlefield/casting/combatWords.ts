@@ -2,7 +2,7 @@
 
 import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
-import { headingFor, shortAsk } from "../../match/questionWords";
+import { askedTitle, headingFor, shortAsk } from "../../match/questionWords";
 import { cancelLine, cancelWords } from "../../match/cancelWords";
 import type { Question } from "../board/interaction";
 import { cancelsCast } from "./choosing";
@@ -32,6 +32,8 @@ export function passWordFor(
   if (question.context === "priority" || !question.canPass) return null;
   // An optional cost's "no" casts the spell without it.
   if (decision.kind === "chooseOptionalCosts") return "No";
+  // "Tap a creature to pay less?" is answered No.
+  if (askedTitle(decision)?.title.endsWith("?")) return "No";
   if (!cancelKind(decision)) return "Pass";
   return inList ? cancelLine(cancelWords(decision.about)) : null;
 }
@@ -90,7 +92,7 @@ export interface CombatButton {
 }
 
 /** The button that selects every creature that can attack. */
-export const ATTACK_ALL_WORDS = "Attack with everything";
+export const ATTACK_ALL_WORDS = "Attack with Everything";
 
 /**
  * The combat button while some are selected and not

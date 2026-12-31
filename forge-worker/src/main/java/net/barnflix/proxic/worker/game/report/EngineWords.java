@@ -43,6 +43,29 @@ public final class EngineWords {
     private static final Pattern BECOMES = Pattern.compile("^(.+?) has base power and toughness (\\d+/\\d+)\\s+and "
             + "becomes an? ([a-z]+) creature ([A-Z][A-Za-z]*)\\s+and\\s+gains ([a-z ]+?) until end of turn\\.?$");
 
+    private static final Pattern LEGENDS = Pattern.compile(
+            "(?s)You have multiple legendary permanents (?:named \"(.+?)\"|with non legendary creature names) in play\\..*");
+
+    private static final Pattern STAYS_ON_TOP = Pattern.compile("Choose a card to leave on top of (.+) library");
+
+    /**
+     * Questions of the engine that need no count after them, asked of [player]: "Proliferate: choose any you
+     * want." and "Keep 1 card on top?"; null for any other.
+     */
+    public static String wholeQuestion(String text, String player) {
+        if (text == null) {
+            return null;
+        }
+        if (text.startsWith("Choose any number of permanents and/or players for proliferate")) {
+            return "Proliferate: choose any you want.";
+        }
+        Matcher top = STAYS_ON_TOP.matcher(text);
+        if (!top.matches()) {
+            return null;
+        }
+        return top.group(1).equals(player) ? "Keep 1 card on top?" : "Keep 1 card on top of " + top.group(1) + "'s library?";
+    }
+
     /**
      * The
      * questions Forge words itself (its English file's templates, read as
@@ -56,6 +79,10 @@ public final class EngineWords {
         }
         String t = brokenEnglish(text.replaceAll("[ \\t]+", " ").trim());
         Matcher m;
+        if ((m = LEGENDS.matcher(t)).matches()) {
+            return "Keep 1 " + (m.group(1) == null ? "of these legends" : m.group(1))
+                    + ". The others go to the graveyard.";
+        }
         if ((m = COIN_CALL.matcher(t)).matches()) {
             return (m.group(1) == null ? "Call" : m.group(1) + ": call") + " the coin flip.";
         }
@@ -156,6 +183,9 @@ public final class EngineWords {
         return line;
     }
 
+    private static final Pattern GIFT = Pattern.compile(
+            "\\bGift (?:a )?(a card|an? (?:tapped )?(?:Fish|Food|Treasure|Octopus|Rhystic Study)|an extra turn) to ([^.]+)(?:\\.|$)");
+
     /**
      * The English Forge's cost and mode
      * text gets wrong as it builds it ("five untapped Elfs", "creaturess", "a
@@ -165,6 +195,12 @@ public final class EngineWords {
     public static String brokenEnglish(String text) {
         if (text == null) {
             return null;
+        }
+        Matcher gift = GIFT.matcher(text);
+        if (gift.find()) {
+            return brokenEnglish(text.substring(0, gift.start())
+                    + PlainWords.gift("null".equals(gift.group(2)) ? null : gift.group(2), gift.group(1))
+                    + text.substring(gift.end()));
         }
         return text.replaceAll("\\bElfs\\b", "Elves").replaceAll("\\belfs\\b", "elves")
                 .replaceAll("\\b(creature|card|permanent|artifact|land|token|enchantment|spell)ss\\b", "$1s")

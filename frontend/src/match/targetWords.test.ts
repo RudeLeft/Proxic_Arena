@@ -62,6 +62,21 @@ describe("target window words", () => {
     ).toBe("Return target creature");
   });
 
+  it("Sting asks for the opponent, and Commit's title is not cut in the middle", () => {
+    expect(
+      targetWords(
+        "Put a hone counter on Sting for each creature target opponent controls.",
+        "Sting, Bilbo's Sword",
+      ),
+    ).toMatchObject({ title: "Choose an opponent", hint: "Choose an opponent." });
+    expect(
+      targetWords(
+        "Commit: Put target spell or nonland permanent into its owner's library second from the top.",
+        "Commit",
+      )?.title,
+    ).toBe("Put a spell or nonland permanent 2nd from the top");
+  });
+
   it("a target used as a noun keeps it: Spellskite (owner walk-through 2026-11-21)", () => {
     const w = targetWords(
       "Spellskite: Change a target of target spell or ability to Spellskite.",

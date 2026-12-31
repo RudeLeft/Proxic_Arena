@@ -208,7 +208,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
     - While a window holds the choice it reads "Your move" with what the window asks under it.
     - Its coin is dark, with a ring in the button's own colour (gold; attack orange, block blue, discard violet, cancel
       and waiting grey), holding the owner's pictures, each inside its circle.
-    - "Attack with everything" and "Let it all resolve" stand above the button and never move it.
+    - "Attack with Everything" and "Let it all resolve" stand above the button and never move it.
     - With List choices open, the combat and Cancel buttons are held (greyed); Next and Pass stay live.
     - No note that only repeats the button ("To attacks", "Your turn next"); notes that say more stay.
 23. **One small-icon scale** (AGENTS UI-008): small icons are 16, 20, 24, 28 or 40 px, and a check keeps new ones on it.

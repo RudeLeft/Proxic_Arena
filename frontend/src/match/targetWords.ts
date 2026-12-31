@@ -174,6 +174,20 @@ export function targetWords(
 
   const said = capital(sentence);
 
+  // "for each creature target opponent controls" (Sting): the player is what is chosen.
+  if (/\btarget (?:opponent|player) controls\b/i.test(sentence)) {
+    const who = /\btarget opponent\b/i.test(sentence) ? "an opponent" : "a player";
+    return { title: `Choose ${who}`, said, hint: `Choose ${who}.`, decline: null, noun: null };
+  }
+  // Commit: where it goes is said whole, or the title breaks off in the middle.
+  const second = /^Put target (.+?) into its owner's library second from the top\.?$/i.exec(
+    sentence,
+  );
+  if (second) {
+    const title = `Put ${article(second[1]!)} ${second[1]} 2nd from the top`;
+    return { title, said, hint, decline: null, noun: one };
+  }
+
   // The action: the sentence after the card's name ("may" set aside), its
   // verb made an instruction, cut before "to ..." or "until ...".
   let action = said;

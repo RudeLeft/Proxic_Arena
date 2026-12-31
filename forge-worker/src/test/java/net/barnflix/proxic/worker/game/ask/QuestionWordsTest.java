@@ -1,10 +1,14 @@
 package net.barnflix.proxic.worker.game.ask;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.game.report.CostSentences;
+import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.report.ReportReader;
 
 /** The owner's choice: the worker's words for the game screen's questions. */
@@ -36,6 +40,44 @@ class QuestionWordsTest {
         assertEquals("Cast Staggershock again for free?", YesNoWords.castAgain("Staggershock").title());
         assertEquals("Dredge Stinkweed Imp?", YesNoWords.dredge("Stinkweed Imp").title());
         assertEquals("Mill 5 cards and return it to your hand instead of drawing.", YesNoWords.dredgeLine("5"));
+    }
+
+    @Test
+    void theEnginesOwnTitlesAreSaidPlainly() {
+        assertEquals("Keep 1 Karn Liberated. The others go to the graveyard.", EngineWords.forgeWords(
+                "You have multiple legendary permanents named \"Karn Liberated\" in play.\n\nChoose the one to stay on "
+                        + "battlefield (the rest will be moved to graveyard)"));
+        assertEquals("Proliferate: choose any you want.", EngineWords.wholeQuestion(
+                "Choose any number of permanents and/or players for proliferate", "Alice"));
+        assertEquals("Keep 1 card on top?",
+                EngineWords.wholeQuestion("Choose a card to leave on top of Alice library", "Alice"));
+        assertEquals("Keep 1 card on top of Bob's library?",
+                EngineWords.wholeQuestion("Choose a card to leave on top of Bob library", "Alice"));
+        assertEquals(null, EngineWords.wholeQuestion("Choose a creature", "Alice"));
+    }
+
+    @Test
+    void aPromisedGiftIsSaidAsWhatHappens() {
+        assertEquals("Kitnap · Your opponent draws a card.",
+                EngineWords.forgeWords("Kitnap · Gift a a card to null"));
+        assertEquals("Bob gets a tapped Fish. Exile it.",
+                EngineWords.forgeWords("Gift a tapped Fish to Bob. Exile it."));
+        assertEquals("Bob takes an extra turn.", PlainWords.gift("Bob", "an extra turn"));
+    }
+
+    @Test
+    void aFreeCardIsCastAndALandIsPlayed() {
+        assertTrue(YesNoWords.asksToPlay("Do you want to play Grizzly Bears?"));
+        assertFalse(YesNoWords.asksToPlay("Do you want to play Grizzly Bears transformed?"));
+        assertEquals("Cast Grizzly Bears for free?", YesNoWords.play("Grizzly Bears", false, true).title());
+        assertEquals("Cast Fiery Temper?", YesNoWords.play("Fiery Temper", false, false).title());
+        assertEquals("Play Forest?", YesNoWords.play("Forest", true, true).title());
+    }
+
+    @Test
+    void aCardFromAHandIsAskedOfWhoeverHoldsIt() {
+        assertEquals("Exile a card from your hand.", OneChoice.choiceWords(
+                "[+4]: Target player exiles a card from their hand.", "Karn Liberated", true));
     }
 
     @Test

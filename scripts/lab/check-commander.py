@@ -119,7 +119,7 @@ def copied():
             "seat1": {"commanders": [GHALTA], "hand": ["Clone"], "fill": "Island", "battlefield": ["Island"] * 4},
             "seat2": {"commanders": [ISAMARU], "fill": "Plains", "battlefield": ["Plains"]},
             "steps": [{"pass": "turn"}, {"cast": ISAMARU, "seat": 2}, {"pass": "resolved"}, {"pass": "turn"},
-                      {"cast": "Clone"}, {"answer": "Yes"}, {"target": ISAMARU}, {"pass": "resolved"},
+                      {"cast": "Clone"}, {"answer": "Copy one"}, {"target": ISAMARU}, {"pass": "resolved"},
                       {"pass": "turn"}, {"pass": "turn"}, {"attack": [ISAMARU]}, {"pass": "turn"}, {"shoot": "after"}],
             "witness": {"move": "Command>Stack", "moved": ISAMARU}, "maxTurn": 8}
 

@@ -165,6 +165,11 @@ final class TapCosts {
         if (needed > list.size()) {
             return null;
         }
+        Card harmonized = player.getController() instanceof net.barnflix.proxic.worker.game.ask.MatchController seat
+                ? seat.harmonizeTap(ability, list) : null;
+        if (harmonized != null && needed == 1) {
+            return PaymentDecision.card(harmonized);
+        }
         java.util.List<Card> chosen = decision.pickCards(CostPicks.TAP, list, needed, "CostTapType",
                 "Tap " + PlainWords.counted(needed, what) + "."); // "tap 2 creatures"
         return chosen == null ? null : PaymentDecision.card(chosen);

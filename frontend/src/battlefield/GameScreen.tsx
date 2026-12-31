@@ -2638,7 +2638,7 @@ export function GameScreen({
       ? decision.actedForSeat !== mine?.seatNumber
         ? playingFor(board, decision.actedForSeat)
         : decision.kind === "chooseOptionalCosts"
-          ? optionalCostTitle(decision)
+          ? (decision.about?.title ?? optionalCostTitle(decision))
           : (voteTitle(decision, board) ??
             decision.about?.title ??
             payTitle(decision) ??

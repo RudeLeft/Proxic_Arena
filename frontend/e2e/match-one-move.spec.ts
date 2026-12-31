@@ -234,7 +234,7 @@ test("whose vote it is, and how many extra", async ({ browser }) => {
   try {
     const pages = [host, guest];
     const vote = async (page: Page, whose: string, name: string) => {
-      await onTo(pages, asked(page, /vote for one/));
+      await onTo(pages, asked(page, /vote for one|voted for/));
       await expect(title(page)).toHaveText(whose);
       await snap(page, name);
       // The next vote may look just the same, but its window is a new one: wait for this one to go.

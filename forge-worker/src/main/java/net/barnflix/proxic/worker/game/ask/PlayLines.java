@@ -161,7 +161,7 @@ public final class PlayLines {
         what = what.replace("Power-Up \u2014", "Power-up \u2014");
 
         StringBuilder label = new StringBuilder(name);
-        if (!cost.isEmpty()) {
+        if (!cost.isEmpty() && !(sa.isTrigger() && "{0}".equals(cost))) {
             label.append(" · ").append(cost);
         }
         if (!what.isEmpty()) {

@@ -105,7 +105,7 @@ const answerKind: StepHandler = async (ctx: Ctx, step: Step) => {
 };
 
 /**
- * A yes/no window drawn with no data-kind (the confirm bubble: "Do you want to play Lightning
+ * A yes/no window drawn with no data-kind (the confirm bubble: "Cast Lightning
  * Bolt?", "Put two +1/+1 counters on ...?", "Pay 7 life? You have 20."), named so here.
  */
 const YES_NO = "yes/no";
@@ -236,7 +236,7 @@ async function payAsked(ctx: Ctx): Promise<void> {
 }
 
 /**
- * Panglacial Wurm, in a library being searched, asks "Do you want to play Panglacial Wurm?" at
+ * Panglacial Wurm, in a library being searched, asks "Cast Panglacial Wurm?" at
  * every search (the second deck holds one): no, unless a step asked for it (KW-ONE-OFF answers
  * it itself, before any wait).
  */
@@ -244,7 +244,7 @@ async function wurmDeclined(ctx: Ctx): Promise<void> {
   const page = ctx.pages[1];
   const no = page
     .locator(".gs-win.gs-bubble:not([data-kind])")
-    .filter({ hasText: "Do You Want to Play Panglacial Wurm?" })
+    .filter({ hasText: "Cast Panglacial Wurm?" })
     .locator('button[data-key="esc"]:not(:disabled)');
   if ((await no.count()) > 0) await answer(no.first());
 }

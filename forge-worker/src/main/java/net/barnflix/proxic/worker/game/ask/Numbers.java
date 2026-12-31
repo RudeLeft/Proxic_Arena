@@ -418,7 +418,22 @@ final class Numbers {
         seat.host.questionFacts.offerSubject(sa);
         String what = prompt == null || prompt.isBlank() ? keyword.getTitle() : prompt;
         if (max == 1) {
-            return seat.yesOrNo.askYesNo("chooseNumberForKeywordCost", what, false) ? 1 : 0;
+            // The creature was already clicked (chooseNumber, Harmonize).
+            if (sa.isHarmonize()) {
+                return harmonizeTap != null ? 1 : 0;
+            }
+            ExtraCostWords.Asked ours = ExtraCostWords.once(sa, keyword, cost);
+            if (ours == null) {
+                return seat.yesOrNo.askYesNo("chooseNumberForKeywordCost", what, false) ? 1 : 0;
+            }
+            seat.host.questionFacts.costWords(ours.titleAndLine(), sa);
+            seat.host.questionFacts.offerSubject(sa);
+            try {
+                return seat.yesOrNo.askYesNo("chooseNumberForKeywordCost",
+                        new YesNoWords.Words(null, ours.yes(), "No"), false) ? 1 : 0;
+            } finally {
+                seat.host.questionFacts.costWords(null, null);
+            }
         }
         int ceiling = ceilingFor(0, max);
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -467,6 +482,9 @@ final class Numbers {
      * so neither can this one.
      */
     public int chooseNumber(SpellAbility sa, String title, int min, int max) {
+        if (sa != null && sa.isHarmonize() && "Choose power of creature to tap".equals(title)) {
+            return harmonize(sa);
+        }
         if (min >= max) {
             return min;
         }
@@ -475,6 +493,26 @@ final class Numbers {
             values.add(value);
         }
         return pickNumber(sa, title, values);
+    }
+
+    /** The creature chosen to tap for the Harmonize spell being cast; null: none. */
+    private forge.game.card.Card harmonizeTap;
+
+    /** The creature the player already chose for this Harmonize spell, when the cost can still tap it. */
+    public forge.game.card.Card harmonizeTap(SpellAbility sa, forge.game.card.CardCollectionView canTap) {
+        return sa.isHarmonize() && harmonizeTap != null && canTap.contains(harmonizeTap) ? harmonizeTap : null;
+    }
+
+    /** Which creature to tap for [sa]: its power, which the engine takes off the cost; 0 for none. */
+    private int harmonize(SpellAbility sa) {
+        forge.game.card.CardCollection able = forge.game.card.CardLists.filter(player.getCreaturesInPlay(),
+                card -> card.getNetPower() > 0 && forge.game.card.CardPredicates.CAN_TAP.test(card));
+        harmonizeTap = null;
+        if (!able.isEmpty()) {
+            seat.host.questionFacts.offerSubject(sa);
+            harmonizeTap = seat.oneChoice.chooseOne(able, null, sa, ExtraCostWords.HARMONIZE, true, false);
+        }
+        return harmonizeTap == null ? 0 : harmonizeTap.getNetPower();
     }
 
     /**

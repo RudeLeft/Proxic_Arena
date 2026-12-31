@@ -7,7 +7,7 @@ The browser half of four batch 1 recipes cannot use the main deck (`../groups-1/
   than fifteen Contraptions ("..., or none"), more than the main deck has room for; both decks
   take one copy of each card.
 - KW-ONE-OFF's Panglacial Wurm, anywhere in a library, makes every search of that library ask
-  "Do you want to play Panglacial Wurm?", which the other recipes' searches (Invasion of
+  "Cast Panglacial Wurm?", which the other recipes' searches (Invasion of
   Zendikar, Evolving Wilds...) do not expect. So the Wurm, and the Evolving Wilds that finds
   it, live here.
 - Skanos, Dragon Vassal and two Plains, for FACE-SPECIALIZE (Specialize asks its

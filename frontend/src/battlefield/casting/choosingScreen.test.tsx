@@ -360,6 +360,34 @@ describe('Esc presses every window\'s "no"', () => {
     expect(socket.answers).toEqual([null]);
   });
 
+  it("an extra cost asked by what it does", () => {
+    const c = open();
+    send(board());
+    ask({
+      ...cost,
+      about: { ...cost.about, title: "Promise a gift?", line: "Your opponent draws a card." },
+      options: [{ actionId: "cost:0", label: "Promise it" }],
+    });
+    const window = c.querySelector(".gs-win")!;
+    expect(window.textContent).toContain("Promise a Gift?");
+    expect(window.textContent).toContain("Your opponent draws a card.");
+    expect(window.textContent).not.toContain("Pay it as you cast");
+    expect(window.textContent).toMatch(/Promise it/i);
+    expect(said(c)).toContain("No");
+  });
+
+  it('a choice titled as a question is refused with "No"', () => {
+    const c = open();
+    send(board());
+    ask({
+      kind: "chooseSingleEntityForEffect",
+      prompt: "Discard a card to draw one?",
+      options: [{ actionId: "card:9", label: "Forest" }],
+    });
+    expect(said(c)).toContain("No");
+    expect(said(c)).not.toContain("Pass");
+  });
+
   it("a window's Pass", () => {
     const c = open();
     send(board());

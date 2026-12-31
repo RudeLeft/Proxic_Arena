@@ -334,6 +334,11 @@ public final class MatchController extends GeneratedControllerBase {
         return oneChoice.chooseSingleStaticAbility(possible);
     }
 
+    /** The creature chosen for a Harmonize spell (Numbers). */
+    public forge.game.card.Card harmonizeTap(SpellAbility sa, forge.game.card.CardCollectionView canTap) {
+        return numberChoices.harmonizeTap(sa, canTap);
+    }
+
     @Override
     public int chooseNumber(SpellAbility sa, String title, int min, int max) {
         return numberChoices.chooseNumber(sa, title, min, max);

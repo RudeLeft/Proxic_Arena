@@ -663,7 +663,7 @@ SURVEIL = "arrangeForSurveil"
 game("start-the-tardis", ["Start the TARDIS"], dict(hand=["Start the TARDIS"], battlefield=lands(4, "Island")), BOB,
      [("do", 1, "Start the TARDIS"), ("ask", 1, SURVEIL, 0), ("ask", 1, SURVEIL, 0), DONE, hand(1, 7),
       count(1, "Island", 2, "graveyard"), count(1, "Start the TARDIS", 1, "graveyard"),
-      ("do", 1, "Start the TARDIS"), ("ask", 1, "chooseOptionalCosts", "Jump-start"),
+      ("do", 1, "Start the TARDIS"), ("ask", 1, "chooseOptionalCosts", "Discard a card"),
       ("ask", 1, "CostDiscard", "Island"), ("ask", 1, SURVEIL, 0), ("ask", 1, SURVEIL, 0), DONE, hand(1, 7),
       count(1, "Start the TARDIS", 1, "exile"), count(1, "Island", 5, "graveyard"), *goes_on()], 3)
 # Her own planeswalk replacement has nothing to replace, even when planeswalk wins the vote.
@@ -679,7 +679,7 @@ game("tardis", ["TARDIS", "Susan Foreman"], dict(SPELLS, battlefield=["Susan For
      [("do", 1, "TARDIS"), ("ask", 1, CREW, "Susan"), ("ask", 1, CREW, "Grizzly"),
       ("declareAttackers", 1, ["TARDIS"]), MAIN2, life(2, 18), ("do", 1, "Craw Wurm"),
       # The 1 card found is not asked about twice: only whether to cast it.
-      ("ask", 1, "confirmAction", "Yes"), DONE,
+      ("ask", 1, "confirmAction", "Cast it"), DONE,
       count(1, "Llanowar Elves", 1), count(1, "Craw Wurm", 1), ("do", 1, "Grizzly Bears"), STACKED,
       is_("what waits on the stack (no second cascade)", 1, lambda g: len(g.state[1]["stack"])), DONE,
       count(1, "Grizzly Bears", 2), *goes_on()], 3)

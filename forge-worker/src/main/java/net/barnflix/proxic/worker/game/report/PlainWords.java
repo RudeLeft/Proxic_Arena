@@ -783,4 +783,10 @@ public final class PlainWords {
         String put = and(parts);
         return who + " put " + put + "; " + (over == 0 ? "none" : number(over)) + " trampled over.";
     }
+
+    /** A promised gift as what happens: "Your opponent draws a card."; [who] null: not chosen yet. */
+    public static String gift(String who, String what) {
+        String does = "a card".equals(what) ? " draws " : "an extra turn".equals(what) ? " takes " : " gets ";
+        return (who == null ? "Your opponent" : who) + does + what + ".";
+    }
 }

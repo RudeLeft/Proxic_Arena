@@ -55,7 +55,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
     const live = (await isAsked(host)) ? host : (await isAsked(guest)) ? guest : null;
     if (!live) continue;
     if (await discardIfAsked(live)) continue;
-    // A yes-or-no window ("Do you want to play Fiery Temper?", madness) has
+    // A yes-or-no window ("Cast Fiery Temper?", madness) has
     // its own buttons: no -- only lands are played here.
     const yesNo = matchPanel(live).locator(".gs-win button.gs-win-btn:not(.gs-peek-btn)");
     if ((await yesNo.count()) > 0) {
@@ -73,7 +73,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
       (/Keep this hand/i.test(heading) ? /Keep/ : /Play land/i).test(label),
     );
     if (pick < 0 && /Play first|go first/i.test(heading + labels.join(" "))) pick = 0;
-    // "Do you want to play Fiery Temper?" (madness) and the like: no, only lands here.
+    // "Cast Fiery Temper?" (madness) and the like: no, only lands here.
     if (pick < 0)
       pick = labels.findIndex((label) => /^(No(?![a-z])|Don.t|Decline|Skip)/i.test(label.trim()));
     if (pick < 0 && /discard|confirm/i.test(heading) && labels.length > 0) pick = 0;
