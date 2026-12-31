@@ -127,16 +127,16 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
 
     // FORGE's result, for each of them (worded as a concession below).
     await expect(gameResult(host)).toHaveText(`${secondUser} Won`, { timeout: 60_000 });
-    await expect(gameResult(guest)).toHaveText("You Won", { timeout: 60_000 });
+    await expect(gameResult(guest)).toHaveText("Victory", { timeout: 60_000 });
     await host.screenshot({ path: "test-results/seen/conceded-host.png", fullPage: true });
     await guest.screenshot({ path: "test-results/seen/conceded-guest.png", fullPage: true });
 
     // The banner says it once, and can be put away to look
     // at the board; the column's button then goes back to the room.
     const banner = guest.locator(".gs-over");
-    await expect(banner.getByRole("heading", { name: "You Won" })).toBeVisible();
+    await expect(banner.getByRole("heading", { name: "Victory" })).toBeVisible();
     await expect(banner.locator(".gs-over-why")).toHaveText(
-      new RegExp(`^${testUser} conceded\\. Turn \\d+\\.$`), // Whole sentences
+      new RegExp(`^${testUser} conceded on turn \\d+\\.$`), // Whole sentences
     );
     await expect(
       host.locator(".gs-over").getByRole("heading", { name: `${secondUser} Won` }),

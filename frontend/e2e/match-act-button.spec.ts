@@ -240,7 +240,7 @@ test("the act button: one box, always there, from the deal to leaving the game",
       .getByRole("button", { name: "Concede", exact: true })
       .click();
     const banner = active.locator(".gs-over");
-    await expect(banner.getByRole("heading", { name: "You Won" })).toBeVisible({
+    await expect(banner.getByRole("heading", { name: "Victory" })).toBeVisible({
       timeout: 60_000,
     });
     await shootAct(active, "game-over");

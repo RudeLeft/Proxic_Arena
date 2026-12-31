@@ -106,7 +106,7 @@ test("End the game before the first turn ends it with no winner, in front of you
       },
     );
     await expect(host.getByRole("button", { name: "Close Room" })).toBeVisible({ timeout: 60_000 });
-    await expect(host.getByText(/You won|You lost/i)).toHaveCount(0);
+    await expect(host.locator(".gs-over-title")).toHaveCount(0);
     const current = (await (await host.request.get("/api/matches/current")).json()) as {
       match: unknown;
     };

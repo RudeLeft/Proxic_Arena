@@ -2,7 +2,7 @@
 // life, through the page: the host REALLY casts Lightning Bolt and Lava Axe
 // at the guest (and Boggart Brute, attacking with it if the game asks for
 // attackers), until the guest is at 0. (On stack B, 2026-12-03: four Bolts and
-// two Axes, 22 damage, the guest at -2 on turn 14; the Brute never attacked.) The result is the game's own ("You won"), and the server saves
+// two Axes, 22 damage, the guest at -2 on turn 14; the Brute never attacked.) The result is the game's own ("Victory"), and the server saves
 // its numbers (one match_player_numbers row per player) and why the loser
 // lost (match.loss_reason "LifeReachedZero"); the rows are read from the
 // database after the run (the As built has them).
@@ -199,10 +199,10 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     }
 
     // The game's own result, on the host's page: the host won.
-    await expect(gameResult(host)).toHaveText("You Won", { timeout: 30_000 });
+    await expect(gameResult(host)).toHaveText("Victory", { timeout: 30_000 });
     // And the guest's: she lost, her opponent won.
     await expect(gameResult(guest)).toHaveText(/ Won$/, { timeout: 30_000 });
-    await expect(gameResult(guest)).not.toHaveText("You Won");
+    await expect(gameResult(guest)).not.toHaveText("Victory");
     const life = (page: Page) => page.locator(".gs-seat-viewer .gs-life-n").first().textContent();
     const guestLife = Number((await life(guest))?.replace(/[^\d-−]/g, "").replace("−", "-"));
     console.log(

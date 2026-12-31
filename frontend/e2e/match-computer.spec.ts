@@ -1,6 +1,6 @@
 // A game against the computer, by real clicks: "Test This Deck" opens your room
-// with the deck and the computer in it, the computer plays its own turns, and
-// the deck's line in Deck Depot counts the game.
+// with the deck and the computer in it, the computer plays its own turns,
+// the deck's line in Deck Depot counts the game, and Play Again starts another.
 
 import { test, expect, type Page } from "@playwright/test";
 import { deckRow, signIn, testUser, theComputer, uploadPackage } from "./helpers";
@@ -75,8 +75,13 @@ test("Test This Deck: the computer sits down, plays, loses, and the deck counts 
       },
       [theComputer]: { hand: ["Forest"] },
     });
+    // Who goes first, across the middle of the table.
+    const first = page.locator(".gs-start");
+    const banner = first.boundingBox({ timeout: 120_000 });
     await start.click();
     await settlePregame(page, page);
+    const at = (await banner)!;
+    expect(Math.abs(at.y + at.height / 2 - 540), "the banner is in the middle").toBeLessThan(4);
     await expect(gameRunning(page)).toBeVisible({ timeout: 600_000 });
 
     // It plays a land on a turn of its own; then everything attacks it.
@@ -106,8 +111,15 @@ test("Test This Deck: the computer sits down, plays, loses, and the deck counts 
         await clickUnless(passButton(page), ".gs-act-waiting");
     }
     expect(did.land, "the computer played a land").toBe(true);
-    await expect(gameResult(page)).toHaveText("You Won");
+    await expect(gameResult(page)).toHaveText("Victory");
     await page.screenshot({ path: "test-results/seen/computer-won.png" });
+
+    // Play Again: the same 2 decks, without a visit to the room.
+    await page.getByRole("button", { name: "Play Again" }).click();
+    await expect(page.locator(".gs-over")).toHaveCount(0, { timeout: 60_000 });
+    await settlePregame(page, page);
+    await expect(gameRunning(page)).toBeVisible({ timeout: 60_000 });
+    expect(page.url()).toMatch(/\/game$/);
 
     // Only the deck's own line counts it.
     await clearEverything(page);

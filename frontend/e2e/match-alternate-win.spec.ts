@@ -176,7 +176,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     // the turn.
     const banner = host.locator(".gs-over");
     await expect(
-      banner.getByRole("heading", { name: "You Won" }),
+      banner.getByRole("heading", { name: "Victory" }),
       `after ${answered} decisions; the page said: ${await said()}`,
     ).toBeVisible({ timeout: 120_000 });
     await expect(banner.locator(".gs-over-why")).toHaveText(

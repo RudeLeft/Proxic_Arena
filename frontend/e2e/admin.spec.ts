@@ -689,7 +689,7 @@ test("a finished game reads who won on which turn on the Games tab", async ({ br
       .locator(".gs-end-ask", { hasText: "Concede This Game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
-    await expect(gameResult(guest)).toHaveText("You Won", { timeout: 60_000 });
+    await expect(gameResult(guest)).toHaveText("Victory", { timeout: 60_000 });
 
     await admin.reload();
     await openTab(admin, "Games");

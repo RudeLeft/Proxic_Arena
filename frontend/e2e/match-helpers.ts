@@ -606,7 +606,7 @@ export async function askedWords(page: Page): Promise<string> {
     .catch(() => "");
 }
 
-/** The result window's word, once the game is over: "You won", "Pat won", "A draw", "Game over". */
+/** The result window's word, once the game is over: "Victory", "Pat Won", "A Draw", "Game Over". */
 export const gameResult = (page: Page) => matchPanel(page).locator(".gs-over-title");
 
 /** Whether this player is being asked something now. */
@@ -1717,7 +1717,7 @@ export function watchGame(
             const text = (selector: string) =>
               (document.querySelector(selector)?.textContent ?? "").trim().slice(0, 160);
             return {
-              // The result window: its word and why ("You won", "on turn 5 ...").
+              // The result window: its word and why ("Victory", "Pat conceded on turn 5.").
               over: `${text(".gs-over-title")} ${text(".gs-over-why")}`.trim(),
               table: [
                 `turn ${text(".gs-turn-value")}`,

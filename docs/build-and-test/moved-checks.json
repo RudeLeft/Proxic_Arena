@@ -46,5 +46,61 @@
   {
     "was": "expect(selected, \"a creature was clicked with nothing asked\").toBe(true)",
     "now": "expect(shown, \"a creature was clicked with nothing asked\").toBe(true) in the same test: the click shows the card instead of selecting it, the owner's choice"
+  },
+  {
+    "was": "expect(gameResult(guest)).toHaveText(\"You Won\", { timeout: 60000 })",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(banner.getByRole(\"heading\", { name: \"You Won\" })).toBeVisible({ timeout: 60000 })",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(banner.getByRole(\"heading\", { name: \"You Won\" }), `after ${answered} decisions; the page said: ${await said()}`).toBeVisible({ timeout: 120000 })",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(gameResult(page)).toHaveText(\"You Won\")",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(banner.getByRole(\"heading\", { name: \"You Won\" })).toBeVisible()",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(banner.locator(\".gs-over-why\")).toHaveText(new RegExp(`^${testUser} conceded\\\\. Turn \\\\d+\\\\.$`))",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(gameResult(host)).toHaveText(\"You Won\", { timeout: 30000 })",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(gameResult(guest)).not.toHaveText(\"You Won\")",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(/You won/i.test(hostLine) !== /You won/i.test(guestLine), \"both or neither won\").toBe(true)",
+    "now": "the same check with the end screen's new word, \"Victory\", or its new line, \"Pat conceded on turn 7.\": the owner's choice for the end of a game"
+  },
+  {
+    "was": "expect(host.getByText(/You won|You lost/i)).toHaveCount(0)",
+    "now": "no result banner at all (.gs-over-title), whatever its words"
+  },
+  {
+    "was": "expect.soft(looks[0]!.chat?.right ?? 999).toBeLessThanOrEqual(408)",
+    "now": "the same check at the corner buttons' new place, inside the table's edge"
+  },
+  {
+    "was": "expect.soft(looks[0]!.chat?.y ?? 0).toBeGreaterThanOrEqual(1080 - 60)",
+    "now": "the same check at the corner buttons' new place, inside the table's edge"
+  },
+  {
+    "was": "expect(page).toHaveURL(/\\/play$/, { timeout: 30000 })",
+    "now": "match-watching.spec.ts: the next game starts by Play Again on the end screen, so the room's Ready and Start are not pressed there; every other game test still presses them"
+  },
+  {
+    "was": "expect(start).toBeEnabled()",
+    "now": "match-watching.spec.ts: the next game starts by Play Again on the end screen, so the room's Ready and Start are not pressed there; every other game test still presses them"
   }
 ]

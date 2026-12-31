@@ -241,7 +241,7 @@ export async function drive(pages: Page[], ms: number, done?: () => Promise<bool
   await until(played, ms, 150);
 }
 
-/** The result window is on screen ("You won", "You lost"). */
+/** The result window is on screen ("Victory", "Pat Won"). */
 export const over = (page: Page) =>
   page
     .locator(".gs-over-title")

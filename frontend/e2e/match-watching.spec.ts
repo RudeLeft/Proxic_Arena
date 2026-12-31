@@ -30,15 +30,12 @@ import {
   clickUnlessCombat,
   deltaSwitches,
   discardIfAsked,
-  expectReady,
   gameChat,
   lifeSettled,
-  markReady,
   matchPanel,
   passButton,
   passCombat,
   PAYING,
-  seatOf,
   settlePregame,
   sharedDeck,
   SOON,
@@ -95,21 +92,17 @@ async function playOn(
   }
 }
 
-/** The players' next game in the same room: Back to the room, Ready, Start. */
+/** The players' next game with the same decks: each presses Play Again, the other being told who wants it. */
 async function rematch(host: Page, guest: Page) {
+  await guest.getByRole("button", { name: "Play Again" }).click();
+  await expect(guest.locator(".gs-over-again")).toHaveText(`Waiting for ${testUser}`);
+  await expect(host.locator(".gs-over-again")).toHaveText(`${secondUser} Wants to Play Again`);
+  await host.screenshot({ path: "test-results/seen/play-again-asked.png" });
+  await host.getByRole("button", { name: "Play Again" }).click();
   for (const page of [host, guest]) {
-    await page.getByRole("button", { name: /^Back to the room/i }).click();
-    await expect(page).toHaveURL(/\/play$/, { timeout: 30_000 });
+    await expect(page.locator(".gs-over")).toHaveCount(0, { timeout: 60_000 });
+    expect(page.url(), "the game's own page, never the lobby").toMatch(/\/game$/);
   }
-  await markReady(host);
-  await expectReady(seatOf(host, testUser));
-  await expectReady(seatOf(guest, testUser));
-  await markReady(guest);
-  await expectReady(seatOf(guest, secondUser));
-  await expectReady(seatOf(host, secondUser));
-  const start = host.getByRole("button", { name: "Start Game" });
-  await expect(start).toBeEnabled();
-  await start.click();
   await settlePregame(host, guest);
 }
 

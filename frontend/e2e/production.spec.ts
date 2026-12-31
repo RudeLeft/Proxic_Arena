@@ -418,7 +418,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
     await snap(host, "4-end-host");
     await snap(guest, "4-end-guest");
     expect(hostLine, "the game did not end in time").not.toBe("");
-    expect(/You won/i.test(hostLine) !== /You won/i.test(guestLine), "both or neither won").toBe(
+    expect((hostLine === "Victory") !== (guestLine === "Victory"), "both or neither won").toBe(
       true,
     );
     expect(reloaded, "the game ended before the reload test could run").toBe(true);
