@@ -406,6 +406,9 @@ public final class CardFacts {
             }
             entry.addProperty("attacking", view.isAttacking());
             entry.addProperty("blocking", view.isBlocking());
+        } else if (state.getType().hasSubtype("Vehicle")) {
+            // The owner's choice: a Vehicle shows the size it fights with before it is crewed.
+            entry.addProperty("idle", state.getPower() + "/" + state.getToughness());
         }
 
         // The keywords it has NOW, from Forge, after

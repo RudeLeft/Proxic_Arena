@@ -143,4 +143,19 @@ class CardHalvesTest extends RealCardsTest {
         }
         assertFalse(CardFacts.describeFor(giant, bob.getView(), seats).toString().contains("Bonecrusher"));
     }
+
+    /** A Vehicle shows the size it has once crewed; a creature has its own, and other artifacts none. */
+    @Test
+    void anUncrewedVehicleHasItsSize() {
+        newGame();
+        for (JsonObject seen : bothSeats(put(alice, "Smuggler's Copter", ZoneType.Battlefield))) {
+            assertEquals("3/3", seen.get("idle").getAsString(), seen + "");
+            assertFalse(seen.has("power"), "no creature yet: " + seen);
+        }
+        for (String other : java.util.List.of("Grizzly Bears", "Bonesplitter")) {
+            for (JsonObject seen : bothSeats(put(alice, other, ZoneType.Battlefield))) {
+                assertFalse(seen.has("idle"), seen + "");
+            }
+        }
+    }
 }

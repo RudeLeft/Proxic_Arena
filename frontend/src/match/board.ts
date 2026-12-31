@@ -246,6 +246,8 @@ export interface SnapshotCard {
   /** A creature's power and toughness before counters and effects. */
   basePower?: number | undefined;
   baseToughness?: number | undefined;
+  /** A Vehicle that is no creature now: the size it has once crewed ("3/3"). */
+  idle?: string | undefined;
   /**
    * The owner's choice: lethal damage is counted from its power,
    * which differs from its toughness (Zilortha): the damage it dies at, and

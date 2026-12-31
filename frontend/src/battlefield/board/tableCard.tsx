@@ -219,7 +219,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
     ...(nameStickers.length ? { nameStickers } : {}),
     look,
     type: shortType(lead.types),
-    pt,
+    pt: pt || (lead.idle ?? ""),
     covered: k.covered,
     art: lead.art ? k.artUrl(lead.art) : null,
     crop: lead.crop ? k.artUrl(lead.crop) : null,
@@ -232,20 +232,24 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
     side,
     table: true,
     ...(lead.doors ? { room: true } : {}),
-    figure: {
-      card: lead.id,
-      size: sizeOf(lead),
-      basePower: lead.basePower,
-      baseToughness: lead.baseToughness,
-      damage: lead.damage,
-      dies: lead.dies,
-      // What adds to its size, lit when its tab is pointed at.
-      givenBy:
-        lead.givenBy
-          ?.filter((g) => g.power || g.toughness)
-          .map((g) => g.id)
-          .join(" ") || undefined,
-    },
+    ...(pt
+      ? {
+          figure: {
+            card: lead.id,
+            size: sizeOf(lead),
+            basePower: lead.basePower,
+            baseToughness: lead.baseToughness,
+            damage: lead.damage,
+            dies: lead.dies,
+            // What adds to its size, lit when its tab is pointed at.
+            givenBy:
+              lead.givenBy
+                ?.filter((g) => g.power || g.toughness)
+                .map((g) => g.id)
+                .join(" ") || undefined,
+          },
+        }
+      : {}),
   };
   return {
     drawn,

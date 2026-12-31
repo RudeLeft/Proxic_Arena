@@ -218,6 +218,28 @@ describe("pointing lights the card that gives it", () => {
   });
 });
 
+it("an uncrewed Vehicle has its size on the plaque; a planeswalker its loyalty in the shield", () => {
+  const copter = permanent({
+    types: "Artifact - Vehicle",
+    kind: "artifact",
+    power: null,
+    toughness: null,
+    idle: "3/3",
+  });
+  const karn = permanent({
+    types: "Legendary Planeswalker - Karn",
+    kind: "planeswalker",
+    power: null,
+    toughness: null,
+    counters: [{ name: "LOYALTY", count: 6 }],
+  });
+  const c = draw([copter, karn]);
+  expect(cardOf(c, copter.id).querySelector(".bf-plaque")!.textContent).toBe("3/3");
+  expect(cardOf(c, copter.id).querySelector(".bf-type")!.textContent).toBe("Vehicle");
+  expect(cardOf(c, karn.id).querySelector(".bf-loyalty")!.textContent).toBe("6");
+  expect(cardOf(c, karn.id).querySelector(".bf-plaque")).toBeNull();
+});
+
 describe("pointing at a tab lights what it gives", () => {
   it("Rancor's tab lights the Bears' trample and their number; Bonesplitter's only the number", () => {
     const { bears, rancor, splitter } = table();

@@ -48,6 +48,8 @@ export interface BoardCard extends LayoutCard {
   /** Its power and toughness as printed. */
   basePower?: number | undefined;
   baseToughness?: number | undefined;
+  /** An uncrewed Vehicle's size. */
+  idle?: string | undefined;
   /**
    * A copy (a Clone, a token copy), public; `copyOf` the card it
    * copied, while this viewer may see it. The gold copy mark.
