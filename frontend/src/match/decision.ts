@@ -22,6 +22,8 @@ export interface DecisionOption {
   payable: boolean;
   /** How much more mana it needs, when it can't be paid and the game can count it. */
   missing?: number;
+  /** A creature type: how many of your own cards have it. */
+  yours?: number;
   /** What a spell costs right now, Forge's reckoning ("{R}"); null otherwise. */
   cost: string | null;
   /** A named card's type line ("Creature — Goblin Scout"). */

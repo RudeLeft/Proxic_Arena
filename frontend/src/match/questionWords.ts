@@ -285,10 +285,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseColors":
     case "chooseProtectionType":
     case "chooseCardName":
-      // Says where the list came from, because this is the one
-      // family of choices that is NOT about anything on the
-      // board: the list is Forge's, not the page's.
-      return "Choose one of these. None of them is a card on the battlefield.";
+      // The title and the list say it.
+      return "";
     case "chooseBinary":
       // The call is yours; the flip is not. Worth saying, because
       // a player who calls heads and loses should know the game

@@ -11,6 +11,8 @@ of the Lab's corpus) is the one card that asks it as it enters:
   asked      Alice casts Adaptive Automaton with a Raging Goblin out: she
              alone is asked `chooseSomeType`, offered Forge's whole list
              (over 200 types, "Goblin" among them and not first)
+  yours      the types of her own deck come with how many cards have them
+             (the page lists those first), and no other type does
   used       she picks Goblin, not the first offered, and the answer is
              what the game uses: on BOTH seats' boards the Automaton is a
              Goblin as well as a Construct, and the Raging Goblin is a 2/2
@@ -33,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import DEFAULT, Game, verdict  # noqa: E402
 
 AUTOMATON, GOBLIN, CHOSEN = "Adaptive Automaton", "Raging Goblin", "Goblin"
+YOURS = {"Berserker": 10, "Construct": 10, "Goblin": 10}
 # The Lab's deal (protocol/README.md "the Lab's deal"): the Goblin on turn
 # one, the Automaton on turn three.
 DEAL = {1: {"hand": ["Mountain", "Raging Goblin", "Mountain", "Adaptive Automaton", "Mountain", "Mountain",
@@ -98,13 +101,14 @@ def main():
     trace = sys.argv[3] if len(sys.argv) > 3 else ""
     g = Game([("Mountain", 40), (GOBLIN, 10), (AUTOMATON, 10)], [("Mountain", 60)],
              jar=jar, res=res, trace=trace, deal=DEAL)
-    st = {"asked": [], "picked": None}
+    st = {"asked": [], "picked": None, "yours": None}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "chooseSomeType":
             labels = g.labels(f)
             st["asked"].append((seat, labels))
+            st["yours"] = {o["label"]: o["yours"] for o in f["options"] if "yours" in o}
             pick = next((o["actionId"] for o in f["options"] if o.get("label") == CHOSEN), DEFAULT)
             st["picked"] = CHOSEN if pick is not DEFAULT else None
             return pick
@@ -132,6 +136,8 @@ def main():
     if not out(g):
         verdict(found, [], "", inconclusive="Adaptive Automaton never entered the battlefield")
     problems = problems_of(st["asked"], boards)
+    if st["yours"] != YOURS:
+        problems.append(f"her own types came as {st['yours']}, the deck has {YOURS}")
     if found["stopped"]:
         problems.append(found["stopped"])
     verdict(found, problems, f"Adaptive Automaton: {len(st['asked'][0][1])} types from Forge, {CHOSEN} picked; "

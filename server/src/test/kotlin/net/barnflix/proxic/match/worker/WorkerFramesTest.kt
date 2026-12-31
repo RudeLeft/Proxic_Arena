@@ -139,7 +139,7 @@ class WorkerFramesTest {
                      "stateVersion":"2","options":[
                        {"actionId":"action:0:card:7","label":"Mountain","objectId":"card:7"},
                        {"actionId":"action:1:card:9","label":"Bolt","objectId":"card:9","payable":false,
-                        "missing":1,"cost":"{R}"},
+                        "missing":1,"yours":4,"cost":"{R}"},
                        {"actionId":"mode:0","label":"Mode"}]}
                     """.trimIndent(),
                 ),
@@ -148,7 +148,7 @@ class WorkerFramesTest {
         val mountain = "\"actionId\":\"action:0:card:7\",\"label\":\"Mountain\",\"objectId\":\"card:7\"}"
         assertTrue(sent.contains(mountain), sent)
         // And what it costs right now, as the worker said.
-        assertTrue(sent.contains("\"objectId\":\"card:9\",\"payable\":false,\"missing\":1,\"cost\":\"{R}\"}"), sent)
+        assertTrue(sent.contains("\"objectId\":\"card:9\",\"payable\":false,\"missing\":1,\"yours\":4,\"cost\":\"{R}\"}"), sent)
         // Absent stays absent: no object invented, payable not written.
         assertTrue(sent.contains("{\"actionId\":\"mode:0\",\"label\":\"Mode\"}"), sent)
     }

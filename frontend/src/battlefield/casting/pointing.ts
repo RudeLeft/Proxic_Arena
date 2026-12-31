@@ -23,6 +23,7 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { cornerButtons } from "../plate/cornerButtons";
 import { stackBadgeRects } from "../motion/stackPlaces";
+import { handRestBox } from "../motion/motion";
 import type { Question } from "../board/interaction";
 import { TAPPED_ORIGIN } from "../board/sizes";
 import { type Box, type Geometry, type Rect } from "../board/layoutTypes";
@@ -612,8 +613,11 @@ export function windowAsk({
   }
   for (const card of board.hand) {
     if (card.id === not) continue;
-    const b = where(card.id);
-    if (b) keep.push(b);
+    const b = at?.(card.id) ?? null;
+    if (!b) continue;
+    // Where it rests: a window never moves because a hand card is pointed at.
+    const { x, y, w, h } = handRestBox(b, geometry);
+    keep.push({ x, y, w, h });
   }
   rest.push(...extra);
   // The spell's own mana circles, under it.

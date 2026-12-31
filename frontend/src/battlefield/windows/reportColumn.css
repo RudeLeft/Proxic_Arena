@@ -14,6 +14,28 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  /* The owner's choice: a gold border until you close it, so it is read. */
+  border: var(--border-2) solid var(--c-gold-edge);
+}
+.gs-report-pulse {
+  position: absolute;
+  inset: calc(-1 * var(--space-4));
+  border: var(--border-3) solid var(--c-gold);
+  border-radius: var(--radius-12);
+  box-shadow: var(--shadow-report-pulse);
+  opacity: 0;
+  pointer-events: none;
+  animation: gs-report-pulse var(--t-900) ease-in-out 3;
+}
+@keyframes gs-report-pulse {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-report-pulse {
+    animation: none;
+  }
 }
 .gs-report-column .gs-report-rows {
   margin: 0;

@@ -10,7 +10,7 @@ import { commandCardBox, type CommandSpot } from "../board/companion";
 import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Box, Geometry } from "../board/layoutTypes";
 import type { Side } from "../board/sizes";
-import { HAND_READ_LIFT, HAND_RISE_LIFT } from "../look/layers";
+import { HAND_READ_LIFT, HAND_RISE_LIFT, LAYER } from "../look/layers";
 import { COLOUR, rgbOf, tint } from "../look/colours";
 import { DROP, EASE, T } from "../look/lookValues";
 import {
@@ -932,6 +932,12 @@ function cornersOf(box: Box, origin: { x: number; y: number }): Point[] {
 export function handRiseBox(rest: Box, g: Geometry, side: Side = "viewer"): Box {
   const rise = HAND_RISE * g.cardH * (side === "viewer" ? -1 : 1);
   return { ...rest, y: rest.y + rise, z: rest.z + HAND_RISE_LIFT };
+}
+
+/** Where a card of your hand rests, pointed at now or not. */
+export function handRestBox(box: Box, g: Geometry): Box {
+  if (box.z < LAYER.hand + HAND_RISE_LIFT) return box;
+  return { ...box, y: box.y + HAND_RISE * g.cardH, z: box.z - HAND_RISE_LIFT };
 }
 
 /**

@@ -43,6 +43,17 @@ public final class QuestionFacts {
         missing = byId;
     }
 
+    /** How many cards the player has of each creature type offered. Same lifetime. */
+    volatile java.util.Map<String, Integer> yours = java.util.Map.of();
+
+    public void offerYours(java.util.Map<String, Integer> byId) {
+        yours = byId;
+    }
+
+    public Integer yours(String actionId) {
+        return yours.get(actionId);
+    }
+
     public Integer missing(String actionId) {
         return missing.get(actionId);
     }

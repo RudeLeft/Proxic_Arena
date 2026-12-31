@@ -29,6 +29,8 @@ data class DecisionOption(
     val payable: Boolean = true,
     /** How much more mana it needs, when it cannot be paid and the worker can count it. */
     val missing: Int? = null,
+    /** A creature type's count among the player's own cards; null for none and for anything else. */
+    val yours: Int? = null,
     /** What a spell costs right now, Forge's reckoning ("{R}"); null for anything else. */
     val cost: String? = null,
     /** A named card's type line ("Creature — Goblin Scout"); null otherwise. */
@@ -61,6 +63,7 @@ data class DecisionOption(
             objectId?.let { put("objectId", it) }
             if (!payable) put("payable", false)
             missing?.let { put("missing", it) }
+            yours?.let { put("yours", it) }
             cost?.let { put("cost", it) }
             types?.let { put("types", it) }
             // Play it, or discard it for something.

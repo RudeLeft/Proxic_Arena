@@ -390,6 +390,8 @@ export function RevealTray({
         width: Math.min(COLUMN_W * Math.max(scale, 0.75), geometry.play.w * 0.4),
       }}
     >
+      {/* The owner's choice: 3 pulses for each new report; drawn anew by its key. */}
+      <i key={reveal.key} className="gs-report-pulse" />
       <div ref={rowsRef} className="gs-report-rows">
         {column.map((r) =>
           r === full ? (

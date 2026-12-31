@@ -282,6 +282,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
     );
   }
 
+  // The owner's choice: the creature types you have come first, most first; all of them follow.
+  const yours = query.trim()
+    ? []
+    : choices.filter((o) => o.yours).sort((a, b) => (b.yours ?? 0) - (a.yours ?? 0));
+
   // Several things one card can do (a land's 5 kinds of mana): its picture again and again
   // would not say which is which, so their words are listed.
   const cards =
@@ -394,6 +399,26 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       ) : (
         // A long list scrolls under its title and search box.
         <div className={choices.length > SEARCH_FROM ? "gs-win-tiles-scroll" : undefined}>
+          {yours.length > 0 && (
+            <>
+              <h3 className="gs-win-part">In Your Deck or on the Battlefield</h3>
+              <ul className="gs-win-list gs-win-yours">
+                {yours.map((o) => (
+                  <li key={o.actionId}>
+                    <button
+                      type="button"
+                      className="gs-option gs-win-chip"
+                      disabled={busy}
+                      onClick={() => onAnswer(o.actionId)}
+                    >
+                      {o.label} <b>{o.yours}</b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="gs-win-part">All Types</h3>
+            </>
+          )}
           <ul className="gs-win-list gs-win-grid" style={{ maxWidth: gridWidth(shown.length) }}>
             {shown.map((o) => (
               <OptionButton

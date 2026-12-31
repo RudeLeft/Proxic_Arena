@@ -122,6 +122,7 @@ private fun readOptions(value: JsonElement?): List<DecisionOption> =
             // Only an explicit false: absent means payable.
             payable = option["payable"]?.jsonPrimitive?.contentOrNull != "false",
             missing = option["missing"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
+            yours = option["yours"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
             cost = option["cost"]?.jsonPrimitive?.contentOrNull,
             types = option["types"]?.jsonPrimitive?.contentOrNull,
             use = option["use"] as? JsonObject,

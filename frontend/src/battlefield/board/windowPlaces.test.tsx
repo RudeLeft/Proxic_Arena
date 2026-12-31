@@ -11,9 +11,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import type { Question } from "./interaction";
-import type { Geometry } from "./layoutTypes";
+import type { Box, Geometry } from "./layoutTypes";
 import { geometry as tableGeometryOf } from "./geometry";
 import { placeWindow, tableFor, windowAsk } from "../casting/pointing";
+import { LAYER } from "../look/layers";
+import { handRiseBox } from "../motion/motion";
 import { NameWindow } from "../windows/NameWindow";
 
 const tableGeometry = (width: number, height: number) => tableGeometryOf({ width, height });
@@ -155,6 +157,28 @@ describe("the damage window clear of the fight", () => {
       placed.y < b.y + b.h &&
       b.y < placed.y + placed.h;
     expect(fight.filter((id) => meets(boxes[id]!))).toEqual([]);
+  });
+});
+
+describe("a window while you point at a hand card", () => {
+  it("stays where it is: the card's small rise is not a new table", () => {
+    const g = tableGeometry(1920, 1080);
+    const hub = { x: 620, y: 790, w: 135, h: 190, scale: 1, rotation: 0, z: 1 };
+    const rest = { x: 700, y: 990, w: 100, h: 140, scale: 1, rotation: 0, z: LAYER.hand };
+    const asked = (hand: Box) =>
+      windowAsk({
+        subject: { id: "card:hub", box: hub, inHand: false },
+        question: null,
+        board: { seat: 1, battlefield: [], hand: [{ id: "card:dryad" }], stack: [] } as never,
+        geometry: g,
+        at: (id) => (id === "card:dryad" ? hand : hub),
+        casting: null,
+      });
+    const risen = handRiseBox(rest, g);
+    expect(risen.y).toBeLessThan(rest.y);
+    const [was, now] = [asked(rest).keep, asked(risen).keep].map((keep) => keep.at(-1)!);
+    expect(now!.y).toBeCloseTo(was!.y);
+    expect({ ...now, y: 0 }).toEqual({ ...was, y: 0 });
   });
 });
 

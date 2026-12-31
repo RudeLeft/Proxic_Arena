@@ -230,6 +230,8 @@
     0 0 0 2px rgb(var(--c-gold-rgb) / 95%), 0 0 10px 1px rgb(var(--c-gold-rgb) / 80%);
   --shadow-pulled-80:
     0 0 0 2px rgb(var(--c-gold-rgb) / 95%), 0 0 22px 6px rgb(var(--c-gold-rgb) / 85%);
+  --shadow-report-pulse:
+    0 0 34px 6px rgb(var(--c-gold-rgb) / 80%), inset 0 0 20px rgb(var(--c-gold-rgb) / 40%);
   --shadow-read-choosable:
     0 0 0 1.5px var(--c-gold-88c), 0 0 12px 3px rgb(var(--c-gold-85b-rgb) / 60%);
   --shadow-return-riffle: 1px 1px 3px rgb(var(--c-black-rgb) / 50%);

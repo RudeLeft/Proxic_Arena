@@ -203,6 +203,7 @@ export const SHADOW = list({
   pulled20: `0 0 0 2px ${tint(COLOUR.gold, 0.95)}, 0 0 10px 1px ${tint(COLOUR.gold, 0.8)}`,
   pulled80: `0 0 0 2px ${tint(COLOUR.gold, 0.95)}, 0 0 22px 6px ${tint(COLOUR.gold, 0.85)}`,
   readChoosable: `0 0 0 1.5px ${COLOUR.gold88c}, 0 0 12px 3px ${tint(COLOUR.gold85b, 0.6)}`,
+  reportPulse: `0 0 34px 6px ${tint(COLOUR.gold, 0.8)}, inset 0 0 20px ${tint(COLOUR.gold, 0.4)}`,
   returnRiffle: `1px 1px 3px ${tint(COLOUR.black, 0.5)}`,
   revealMarkBlack: `inset 0 0 40px ${tint(COLOUR.grey66b, 0.18)}`,
   revealMarkBlue: `inset 0 0 40px ${tint(COLOUR.blue43, 0.3)}`,

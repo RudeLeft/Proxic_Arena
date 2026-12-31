@@ -194,9 +194,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
     expect(hintFor("mulliganKeepHand", 2)).toBe(
       "A mulligan draws a new hand of 7. Each time, you put one more card back.",
     );
-    expect(hintFor("chooseColor", 2)).toBe(
-      "Choose one of these. None of them is a card on the battlefield.",
-    );
+    expect(hintFor("chooseColor", 2)).toBe("");
     expect(hintFor("orderMoveToZoneList", 2)).toBe(
       "Choose them one by one, in order. You have to put them all in order.",
     );

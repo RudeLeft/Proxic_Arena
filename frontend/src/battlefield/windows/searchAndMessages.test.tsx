@@ -68,6 +68,38 @@ describe("where the search box is", () => {
   });
 });
 
+describe("creature types", () => {
+  it("yours come first, most first, then all of them; a search is 1 list", () => {
+    const own: Record<string, number> = { Zombie: 4, Construct: 8 };
+    const d = decision({
+      kind: "chooseSomeType",
+      options: [
+        "Advisor",
+        "Construct",
+        "Elf",
+        "Zombie",
+        ...Array.from({ length: 30 }, (_, i) => `Unusual Type ${i}`),
+      ].map((label) =>
+        option(`t:${label}`, { label, ...(own[label] ? { yours: own[label] } : {}) }),
+      ),
+    });
+    const answered: (string | null)[] = [];
+    const { container } = render(
+      <ChoiceWindow
+        {...common(d, snapshot(), g, at, "Choose a type")}
+        onAnswer={(id) => answered.push(id)}
+      />,
+    );
+    const words = () => [...container.querySelectorAll("li")].map((li) => li.textContent);
+    expect(words().slice(0, 4)).toEqual(["Construct 8", "Zombie 4", "Advisor", "Construct"]);
+    expect(words()).toHaveLength(36);
+    fireEvent.click(container.querySelector("li button")!);
+    expect(answered).toEqual(["t:Construct"]);
+    fireEvent.change(container.querySelector("input")!, { target: { value: "zom" } });
+    expect(words()).toEqual(["Zombie"]);
+  });
+});
+
 describe("a message as a title and its reason: every word kept", () => {
   it.each([
     ["This card can't do anything right now", "This card can't do anything right now", undefined],

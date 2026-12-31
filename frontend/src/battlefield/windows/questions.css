@@ -185,6 +185,25 @@
   /* Filtered to fewer cards, the rows stay at the top. */
   align-content: flex-start;
 }
+/* The parts of a long list: yours, then all. */
+.gs-win-part {
+  margin: 0 0 var(--space-8);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-gold-edge);
+}
+.gs-win-yours.gs-win-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: 792px;
+  margin-bottom: var(--space-16);
+}
+.gs-win-yours b {
+  color: var(--c-gold);
+}
 /* The scrollbar's width is kept on both sides, so the cards stay centered. */
 .gs-even-scroll,
 .gs-win-tiles-scroll,

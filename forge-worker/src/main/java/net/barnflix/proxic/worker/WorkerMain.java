@@ -466,6 +466,10 @@ public final class WorkerMain {
                                     option.addProperty("missing", missing);
                                 }
                             }
+                            Integer yours = GAME.questionFacts.yours(id);
+                            if (yours != null) {
+                                option.addProperty("yours", yours);
+                            }
                             // What a spell costs right now (Forge's reckoning).
                             String cost = GAME.questionFacts.costOf(id);
                             if (cost != null) {

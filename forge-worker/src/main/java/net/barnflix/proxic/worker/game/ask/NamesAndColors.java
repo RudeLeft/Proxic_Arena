@@ -181,7 +181,37 @@ final class NamesAndColors {
                     + (second ? "choose the new " + kind + " type to put in its place."
                               : "choose the " + kind + " type to replace.");
         }
+        java.util.Map<String, Integer> yours = new java.util.HashMap<>();
+        if ("creature".equals(kind)) {
+            ownCreatureTypes().forEach((type, count) -> yours.put("value:" + type, count));
+        }
+        seat.host.questionFacts.offerYours(yours);
         return pickValue("chooseSomeType", prompt, types, isOptional, types.get(0));
+    }
+
+    /**
+     * How many cards of each creature type this player has: their deck's, and on the battlefield the
+     * tokens and other players' creatures they control. Someone who plays this turn for them (Mindslaver)
+     * may not see the deck, so then only the battlefield counts.
+     */
+    java.util.Map<String, Integer> ownCreatureTypes() {
+        java.util.Map<String, Integer> count = new java.util.TreeMap<>();
+        boolean ownTurn = !player.isControlled();
+        if (ownTurn) {
+            forge.deck.Deck deck = player.getRegisteredPlayer().getDeck();
+            for (forge.deck.DeckSection part : List.of(forge.deck.DeckSection.Main, forge.deck.DeckSection.Commander)) {
+                if (deck.has(part)) {
+                    deck.get(part).forEach(entry -> entry.getKey().getRules().getType().getCreatureTypes()
+                            .forEach(type -> count.merge(type, entry.getValue(), Integer::sum)));
+                }
+            }
+        }
+        for (forge.game.card.Card card : player.getCreaturesInPlay()) {
+            if (!ownTurn || card.isToken() || card.getOwner() != player) {
+                card.getType().getCreatureTypes().forEach(type -> count.merge(type, 1, Integer::sum));
+            }
+        }
+        return count;
     }
 
     /** The text change whose first type question has been asked. */

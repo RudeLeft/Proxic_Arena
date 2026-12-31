@@ -1016,6 +1016,7 @@ public final class GameHost {
         publisher.accept(pending, labels);
         questionFacts.unpayable = java.util.Set.of(); // only for the question it was set for
         questionFacts.missing = java.util.Map.of();
+        questionFacts.yours = java.util.Map.of();
         questionFacts.costs = java.util.Map.of();
         questionFacts.uses = java.util.Map.of();
         fights = java.util.Map.of();
