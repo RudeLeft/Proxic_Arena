@@ -513,7 +513,7 @@
   display: block;
   height: var(--space-6);
   margin-bottom: var(--space-6);
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   background: var(--pa-line);
   overflow: hidden;
 }
