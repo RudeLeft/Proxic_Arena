@@ -218,7 +218,16 @@ describe("the opening hand: no words on a card, a mark for each pick", () => {
 
   it("a Leyline picked to start on the battlefield: the gold tick gem; the line asks the question", () => {
     const c = open();
-    send({ turn: 0, phase: null, hand });
+    // The other player's mulligan is said here too: their own question may not have shown it.
+    send({
+      turn: 0,
+      phase: null,
+      hand,
+      players: [
+        { seat: 1, name: "Alice", life: 20, mulligans: 0 },
+        { seat: 2, name: "Bob", life: 20, mulligans: 1 },
+      ],
+    });
     ask({
       kind: "chooseSaToActivateFromOpeningHand",
       mandatory: false,
@@ -226,7 +235,7 @@ describe("the opening hand: no words on a card, a mark for each pick", () => {
       options: [{ actionId: "opening:card:30", objectId: "card:30", label: "card:30" }],
     });
     expect(wordsOf(c.querySelector(".gs-opening-line"))).toBe(
-      "Which cards start on the battlefield? They aren't cast, and nothing is paid.",
+      "Which cards start on the battlefield? They aren't cast, and nothing is paid. Bob mulliganed once.",
     );
     for (const li of cards(c)) expect(wordsOf(li)).toBe("");
     fireEvent.click(cards(c)[0]!.querySelector("button")!);

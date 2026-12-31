@@ -1,7 +1,8 @@
 // Take back one land tapped for mana, in a real game (the owner's choice; AGENTS
 // TEST-012).
 //
-// Dealt: the host holds Mountains and Abrade; the guest Islands, a Mountain and
+// Dealt: the host holds Mountains and Abrade, with an Island in play (so a click on the
+// Mountains pays with 1: with nothing else to pay from, it pays all); the guest Islands, a Mountain and
 // Raging Goblin.
 //
 // 1. The guest plays Raging Goblin. The host REALLY clicks Abrade. With no
@@ -132,6 +133,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
     await startAMatch(host, guest, deck, {
       deal: {
         host: {
+          battlefield: ["Island"],
           hand: ["Mountain", "Mountain", "Abrade", "Mountain", "Mountain", "Mountain", "Mountain"],
           top: of("Mountain", 10),
         },
