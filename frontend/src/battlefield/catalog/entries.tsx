@@ -92,7 +92,7 @@ import { EMPTY_LOBBY } from "../../lobby/state";
 import { PauseWindow } from "../windows/pause";
 import { OpeningHand } from "../windows/OpeningHand";
 import { Avatar } from "../../ui/avatars";
-import { PICTURE_M } from "../../ui/pictureSizes";
+import { PICTURE_M, PICTURE_XL } from "../../ui/pictureSizes";
 import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
 import { NO_LABEL } from "../windows/noLabel";
@@ -2671,10 +2671,10 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-game-over",
     name: "The game is over",
-    what: "Phase 9 W-24: the result across the table, said once; Back to the lobby and Look at the battlefield.",
+    what: "Phase 9 W-24: the result across the table, said once, with the winner's picture: Play Again, Back to the Room and Look at the Battlefield.",
     file: "battlefield/windows/ResultBanner.tsx",
     component: "<ResultBanner>",
-    example: "You won",
+    example: "Victory",
     same: true,
     draw: () => (
       <WindowTable
@@ -2684,15 +2684,17 @@ const WINDOWS: EntryDef[] = [
           <ResultBanner
             over={{
               word: "You won",
-              sub: "Pat conceded.",
+              sub: "Pat conceded",
               turn: "Turn 7",
               won: true,
               aside: false,
-              leaveWord: "Back to the lobby",
+              leaveWord: "Back to the room",
+              face: <Avatar avatar={null} size={PICTURE_XL} eager />,
               onShow: () => {},
             }}
             onLeave={() => {}}
             onAside={() => {}}
+            again={{ word: "Play Again", line: "Pat wants to play again", run: () => {} }}
           />
         )}
       />

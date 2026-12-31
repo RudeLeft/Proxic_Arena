@@ -1083,6 +1083,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SHIELD_GLOW_AT: "move",
     SHIELD_GLOW_MS: "move",
     ROLL_MS: "move",
+    START_BANNER_MS: "wait",
     SWEEP_MS: "move",
   },
 };

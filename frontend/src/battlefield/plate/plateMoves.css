@@ -169,6 +169,40 @@
     transparent
   );
 }
+/* The owner's choice: who goes first, across the table as the first turn begins. */
+.gs-start {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 90px);
+  height: 180px;
+  z-index: var(--layer-notices);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  border-block: var(--border-2) solid var(--c-gold-line);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--c-sand-5-rgb) / 94%) 22%,
+    rgb(var(--c-sand-5-rgb) / 94%) 78%,
+    transparent
+  );
+}
+.gs-start-roll {
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-text);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-gold-86);
+}
+.gs-start-first {
+  font: var(--weight-600) var(--pa-size-result) / var(--lh-1) var(--pa-card);
+  text-shadow: var(--text-shadow-over-title);
+  color: var(--c-gold-79);
+}
 /* What flies between players' marks (flights.tsx): over the board and the
    rail, under the question windows, like 0062's balls. */
 .gs-flights {

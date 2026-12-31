@@ -20,7 +20,7 @@ import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../ui/avatars";
 import { type AwayMark, GameChat } from "./windows/GameChat";
 import { avatarOf, rankOf, roomOf } from "../lobby/lobbyView";
-import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
+import { PICTURE_M, PICTURE_XL, type PictureSize } from "../ui/pictureSizes";
 import { ownVoice } from "../lobby/voice";
 import { ControlNotes } from "./sigils/ControlNote";
 import { PointedCard } from "./windows/PointedCard";
@@ -160,6 +160,8 @@ import {
   stackUnder,
 } from "./casting/castOnItsWay";
 import { cancelKind, combatWords, yourMoveWords } from "./casting/combatWords";
+import { StartBanner, useWonRoll } from "./motion/turnStart";
+import type { PlayAgain } from "../match/playAgain";
 import { endingWords, type GameOver, ResultBanner } from "./windows/ResultBanner";
 import { playingFor, voteTitle } from "./windows/playersWords";
 import { NOTHING_NOTE_MS } from "./windows/ActionPopup";
@@ -221,6 +223,7 @@ export function GameScreen({
   onLeave,
   watching = false,
   onSpectateAnother = null,
+  again = null,
 }: {
   match: MatchView;
   me: string;
@@ -230,7 +233,10 @@ export function GameScreen({
   watching?: boolean;
   /** A spectator's "Spectate another game", when one is running; null when none. */
   onSpectateAnother?: (() => void) | null;
+  /** "Play Again" on the end screen; null when there is none to press. */
+  again?: PlayAgain | null;
 }) {
+  const { lobby } = useLobbyConnection();
   const mine = match.participants.find((seat) => seat.userId === me);
   const [game, setGame] = useState<MatchState>(EMPTY_MATCH);
   const socketRef = useRef<MatchSocket | null>(null);
@@ -691,6 +697,8 @@ export function GameScreen({
   // Said once: the banner, and the column's button under it. A
   // spectator is nobody's "you"; a spectator goes back to the lobby, a
   // player to their room, which is open again with both still seated.
+  const winnerSeat = updated ? null : (result.outcome?.winningSeat ?? null);
+  const winnerId = match.participants.find((seat) => seat.seatNumber === winnerSeat)?.userId;
   const over: GameOver | null = finished
     ? {
         ...(lostTouch && !updated
@@ -702,6 +710,13 @@ export function GameScreen({
         aside: resultAside,
         leaveWord: watching ? "Back to the lobby" : "Back to the room",
         onShow: () => setResultAside(false),
+        face: winnerId ? (
+          <Avatar
+            avatar={avatarOf(lobby, winnerId)}
+            size={PICTURE_XL}
+            rank={rankOf(lobby, winnerId)}
+          />
+        ) : undefined,
       }
     : null;
 
@@ -845,6 +860,12 @@ export function GameScreen({
   // The card selected and what it offers belong to one
   // question: a new one is drawn without them from its first render.
   const asking = decision?.decisionId ?? null;
+  const wonRoll = useWonRoll(
+    match.matchId,
+    mine?.seatNumber ?? null,
+    match.participants.find((seat) => seat.userId !== me)?.seatNumber ?? null,
+    decision?.kind ?? null,
+  );
   const [selected, setSelected] = useQuestionState<string | null>(asking, null);
   const [offer, setOffer] = useQuestionState<DecisionOption[] | null>(asking, null);
   // B7: a card clicked that cannot act now says why,
@@ -884,7 +905,6 @@ export function GameScreen({
   // The chat icon flashes when somebody ELSE says something while the
   // chat is closed. By the line's id, not a count: the
   // log keeps only the latest lines, so its length stops growing.
-  const { lobby } = useLobbyConnection();
   // The owner's choice: the other player has been away as long
   // as the server's away setting (game.awayMinutes, from the greeting): the
   // one still here may keep waiting, or end the game as the other's
@@ -2891,6 +2911,7 @@ export function GameScreen({
                 // away window.
                 state={
                   <>
+                    {board && !finished && <StartBanner board={board} wonRoll={wonRoll} />}
                     {over && !over.aside && bannerDue && (
                       <EndEnter start={end?.start ?? -1}>
                         {watching ? (
@@ -2904,6 +2925,7 @@ export function GameScreen({
                             over={over}
                             onLeave={onLeave}
                             onAside={() => setResultAside(true)}
+                            again={again}
                           />
                         )}
                       </EndEnter>
@@ -3248,7 +3270,7 @@ export function GameScreen({
 
             {/* A game that ended before the table was drawn: the result alone. */}
             {over && !over.aside && !drawn && (
-              <ResultBanner over={over} onLeave={onLeave} onAside={null} />
+              <ResultBanner over={over} onLeave={onLeave} onAside={null} again={again} />
             )}
 
             {/* (checklist 5) a spectator reads the public play log,

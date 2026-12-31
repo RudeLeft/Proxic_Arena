@@ -304,6 +304,11 @@
   --shadow-win-bigcard-2:
     0 0 18px rgb(var(--c-gold-line-rgb) / 55%), 0 6px 18px rgb(var(--c-black-rgb) / 55%);
   --shadow-win-bigcard-back: inset 0 0 0 1px rgb(var(--c-gold-69-rgb) / 50%);
+  --shadow-winner-gold:
+    0 0 0 6px var(--c-gold-56), 0 0 0 9px var(--c-gold-6), 0 0 0 11px var(--c-gold-86),
+    0 0 60px 14px rgb(var(--c-gold-rgb) / 50%);
+  --shadow-winner-silver:
+    0 0 0 6px var(--c-slate-67), 0 0 0 9px var(--c-slate-4), 0 0 0 11px var(--c-slate-88);
   --shadow-zone-empty: inset 0 0 14px rgb(var(--c-lose-rgb) / 55%);
   --shadow-zone-low: inset 0 0 10px rgb(var(--c-lose-rgb) / 30%);
   --shadow-zone-zone-playable:

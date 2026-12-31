@@ -16,6 +16,7 @@ import { currentMatchAnswer } from "../lobby/gameRequests";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { everyWhileShown } from "../base/shownTimer";
 import { useSettled } from "../ui/useSettled";
+import { usePlayAgain } from "./playAgain";
 import { endEarlyGame } from "../early/gameSocket";
 
 /** How often the page asks for your game again while the server does not answer. */
@@ -27,6 +28,11 @@ export default function GamePage() {
   const navigate = useNavigate();
   const [none, setNone] = useState(false);
   const match = lobby.match;
+  const again = usePlayAgain(
+    lobby,
+    setLobby,
+    state.status === "authenticated" ? state.user.userId : null,
+  );
 
   useEffect(() => {
     if (match) return undefined;
@@ -69,8 +75,11 @@ export default function GamePage() {
   }
   return (
     <GameScreen
+      // Play Again: another game is another screen.
+      key={match.matchId}
       match={match}
       me={state.user.userId}
+      again={again}
       onLeave={() => {
         // G2 — the game's chat goes with the game.
         setLobby((previous) => ({ ...previous, match: null, gameChat: [] }));

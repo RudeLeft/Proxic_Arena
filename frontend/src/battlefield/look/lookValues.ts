@@ -250,6 +250,8 @@ export const SHADOW = list({
   waitingCatchup: `0 0 0 1px ${tint(COLOUR.gold69, 0.3)}, 0 0 18px ${tint(COLOUR.gold81b, 0.18)}, 0 3px 8px ${tint(COLOUR.black, 0.6)}, inset 0 1px 0 ${tint(COLOUR.white, 0.06)}`,
   waitingPaused: `0 0 0 1px ${tint(COLOUR.gold69, 0.25)}, 0 3px 8px ${tint(COLOUR.black, 0.6)}`,
   waitingPausedBack: `0 0 0 1px ${tint(COLOUR.green69, 0.4)}, 0 0 22px ${tint(COLOUR.green69, 0.28)}`,
+  winnerGold: `0 0 0 6px ${COLOUR.gold56}, 0 0 0 9px ${COLOUR.gold6}, 0 0 0 11px ${COLOUR.gold86}, 0 0 60px 14px ${tint(COLOUR.gold, 0.5)}`,
+  winnerSilver: `0 0 0 6px ${COLOUR.slate67}, 0 0 0 9px ${COLOUR.slate4}, 0 0 0 11px ${COLOUR.slate88}`,
   winBigcard: `0 6px 18px ${tint(COLOUR.black, 0.55)}, 0 0 0 1.5px ${COLOUR.gold88c}`,
   winBigcard2: `0 0 18px ${tint(COLOUR.goldLine, 0.55)}, 0 6px 18px ${tint(COLOUR.black, 0.55)}`,
   winBigcardBack: `inset 0 0 0 1px ${tint(COLOUR.gold69, 0.5)}`,

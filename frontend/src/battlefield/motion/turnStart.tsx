@@ -14,7 +14,7 @@
 // nothing runs, rolls or sweeps -- the edge, the number and the words simply
 // change.
 
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Snapshot } from "../../match/board";
 import type { Geometry } from "../board/layoutTypes";
 import { useHurry } from "../plate/playerMarks";
@@ -189,5 +189,124 @@ export function TurnSweep({ board, geometry }: { board: YoursOf; geometry: Geome
       data-sweep={sweeping}
       style={{ left: play.x, width: play.w, height: Math.max(80, play.h * 0.13) }}
     />
+  );
+}
+
+/** How long the start's banner stands; a click hurries it. */
+export const START_BANNER_MS = T[1800]; // not paced: read
+
+function kept(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The seat that won the roll: the one asked who starts. Kept for the tab, so a
+ * page refreshed before the first turn still knows. Asked to keep a hand without
+ * having been asked who starts: the other player won it. Null when this page
+ * never saw it (a spectator's).
+ */
+export function useWonRoll(
+  matchId: string,
+  mine: number | null,
+  other: number | null,
+  asked: string | null,
+): number | null {
+  const key = `proxic:roll:${matchId}`;
+  const known = kept(key);
+  const seat =
+    known !== null
+      ? Number(known)
+      : asked === "chooseStartingPlayer"
+        ? mine
+        : asked === "mulliganKeepHand"
+          ? other
+          : null;
+  useEffect(() => {
+    if (seat === null) return;
+    try {
+      sessionStorage.setItem(key, String(seat));
+    } catch {
+      // No storage (a private window): known until the page is refreshed.
+    }
+  }, [key, seat]);
+  return seat;
+}
+
+/** What the start of a game says: who goes first, and who won the roll when this page knows it. */
+export interface StartWords {
+  first: string;
+  roll: string | null;
+}
+
+/**
+ * The first turn begins on [now]: its words, or null. A page opened later says
+ * nothing. `wonRoll`: the seat asked who starts, null when this page never saw it.
+ */
+export function startWords(
+  was: Pick<Snapshot, "gameEpoch" | "turn"> | null,
+  now: Snapshot,
+  wonRoll: number | null,
+): StartWords | null {
+  if (!was || was.gameEpoch !== now.gameEpoch || was.turn !== 0 || now.turn !== 1) return null;
+  const who = (seat: number) =>
+    !now.spectator && seat === now.seat
+      ? "You"
+      : (now.players.find((p) => p.seat === seat)?.name ?? null);
+  const first = who(now.activeSeat);
+  if (!first) return null;
+  // A game a card started again (Karn) has no roll.
+  const roll = wonRoll === null || now.gameEpoch !== 1 ? null : who(wonRoll);
+  return {
+    first: `${first} ${first === "You" ? "Go" : "Goes"} First`,
+    roll: roll && `${roll} Won the Roll`,
+  };
+}
+
+/**
+ * The owner's choice: as the first turn begins, a band across the table says who
+ * goes first. Nothing to click, and nothing waits for it.
+ */
+export function StartBanner({ board, wonRoll }: { board: Snapshot; wonRoll: number | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const was = useRef<Snapshot | null>(null);
+  const [words, setWords] = useState<StartWords | null>(null);
+  useLayoutEffect(() => {
+    const said = startWords(was.current, board, wonRoll);
+    was.current = board;
+    if (said) setWords(said);
+  }, [board, wonRoll]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!words || !el) return undefined;
+    if (typeof el.animate !== "function") return undefined;
+    const still = reducedMotion();
+    const show = el.animate(
+      [
+        { opacity: 0, transform: still ? "none" : "scaleY(0.4)" },
+        { offset: 0.12, opacity: 1, transform: "none" },
+        { offset: 0.85, opacity: 1, transform: "none" },
+        { opacity: 0, transform: "none" },
+      ],
+      { duration: START_BANNER_MS, easing: EASE.cubicOut, fill: "both" },
+    );
+    const done = () => setWords(null);
+    show.onfinish = done;
+    show.oncancel = done;
+    return () => {
+      show.onfinish = null;
+      show.oncancel = null;
+    };
+  }, [words]);
+  useHurry(ref, words !== null);
+  if (!words) return null;
+  return (
+    <div ref={ref} className="gs-start">
+      {words.roll && <span className="gs-start-roll">{words.roll}</span>}
+      <span className="gs-start-first">{words.first}</span>
+    </div>
   );
 }
