@@ -22,6 +22,7 @@ import {
 } from "../motion/stackPlaces";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
+import { overlaps } from "../windows/chatPlace";
 import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { curveOf, paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "../motion/motion";
@@ -32,6 +33,15 @@ import { EASE, O, T } from "../look/lookValues";
 const TRACK = 0.1;
 /** The line under the card -- the cost pips (yours; theirs has no caption). */
 export const UNDER = 66;
+/**
+ * Whether the mana circles under a card in [box] would lie on one of [cards] (a planeswalker at
+ * the right edge): they stand left of its foot then.
+ */
+export function circlesCover(box: Box, cards: Iterable<Box>): boolean {
+  const under = { x: box.x, y: box.y + box.h, w: box.w, h: UNDER };
+  for (const card of cards) if (overlaps(under, card)) return true;
+  return false;
+}
 
 /**
  * The owner's choice: where the card being cast is drawn, for every question of

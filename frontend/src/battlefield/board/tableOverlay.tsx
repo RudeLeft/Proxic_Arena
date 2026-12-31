@@ -15,7 +15,7 @@ import { memo } from "react";
 import type { Dispatch, JSX, RefObject, SetStateAction } from "react";
 import type { Box, Geometry } from "./layoutTypes";
 import type { Snapshot, SnapshotCard, SnapshotReveal, StackEntry } from "../../match/board";
-import type { AsideRun, Offset } from "../casting/stepAside";
+import { circlesCover, type AsideRun, type Offset } from "../casting/stepAside";
 import type { BoardData } from "./boardData";
 import type { CastOrigin } from "../casting/theirCast";
 import type { TheirGlide } from "../casting/castingTimes";
@@ -501,6 +501,10 @@ export function tableOverlay({
             owing={castOwing}
             cost={castCost}
             paid={castPaid?.mana ?? null}
+            costBeside={circlesCover(
+              castBox(geometry, casting),
+              (board?.battlefield ?? []).flatMap((c) => at(c.id) ?? []),
+            )}
             artUrl={artUrl}
             hiddenBy={castingHiddenBy}
             asking={decision?.decisionId ?? null}

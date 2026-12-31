@@ -49,6 +49,15 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* A card of the table lies under it: left of the card's foot instead. */
+.bf-board[data-circles="beside"] .bf-stack-slot .bf-owe-pips {
+  left: auto;
+  right: calc(100% + 16px / var(--stack-scale, 1));
+  top: auto;
+  bottom: 0;
+  transform: scale(calc(1 / var(--stack-scale, 1)));
+  transform-origin: 100% 100%;
+}
 /* The owner's choice: an activated ability paid like a spell: its
    own card at the stack's next spot (ABILITY_PAY_SCALE), swaying with sparks
    (CastingCard's sway and embers), its cost pips under it, no words. */

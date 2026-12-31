@@ -107,6 +107,14 @@
   border-radius: var(--radius-999);
   background: rgb(var(--c-slate-4-rgb) / 85%);
 }
+/* A card of the table lies under it: left of the card's foot instead. */
+.gs-cast-cost-beside {
+  left: auto;
+  right: calc(100% + 16px);
+  top: auto;
+  bottom: 0;
+  transform: none;
+}
 .gs-cast-pip {
   width: 30px;
   height: 30px;

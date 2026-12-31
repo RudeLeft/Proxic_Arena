@@ -68,6 +68,7 @@ export function CastingCard({
   owing,
   cost = null,
   paid = null,
+  costBeside = false,
   artUrl,
   hiddenBy = null,
   asking = null,
@@ -125,6 +126,8 @@ export function CastingCard({
    * lights in its colour, and its ball (manaBalls) flies to it.
    */
   paid?: readonly PaidStep[] | null;
+  /** Its circles stand left of its foot: a card of the table lies under it (circlesCover). */
+  costBeside?: boolean;
   artUrl: (art: string) => string;
   /** The opponent's spell, still being paid for -- its back, and their name. */
   hiddenBy?: string | null;
@@ -471,7 +474,7 @@ export function CastingCard({
         )}
       </div>
       {pips.length > 0 && (
-        <div className="gs-cast-cost">
+        <div className={`gs-cast-cost${costBeside ? " gs-cast-cost-beside" : ""}`}>
           {pips.map((pip, i) => {
             // Lit in the colour of the mana that paid it; its
             // ball finds it by `data-ball`.

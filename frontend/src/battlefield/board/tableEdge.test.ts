@@ -8,7 +8,7 @@ import { fanBoxes, fanReach, type FanCard } from "./pileFan";
 import { cornerButtons } from "../plate/cornerButtons";
 import { EDGE_CORNER, EDGE_W, HAND_ORIGIN, OPPONENT_HAND_ORIGIN } from "./sizes";
 import { stackSpotBoxes, STACK_READ_SCALE } from "../motion/stackPlaces";
-import { castingStackBox } from "../casting/stepAside";
+import { castingStackBox, circlesCover } from "../casting/stepAside";
 import { handOpening } from "./tableEdge";
 
 const SCREENS = [
@@ -127,4 +127,15 @@ describe("nothing on the table meets its gold edge or a corner piece", () => {
               }
             }
       });
+});
+
+describe("the mana circles of a card on the stack", () => {
+  it("lie under it, or left of its foot when a planeswalker of yours stands there", () => {
+    const g = geometry({ width: 1920, height: 1080 });
+    const cast = castingStackBox(g, 0);
+    const card = (x: number) => ({ ...cast, x, y: cast.y + cast.h + 8, w: g.cardW, h: g.cardH });
+    expect(circlesCover(cast, [])).toBe(false);
+    expect(circlesCover(cast, [card(cast.x - 2 * g.cardW)])).toBe(false);
+    expect(circlesCover(cast, [card(cast.x + 20)])).toBe(true);
+  });
 });

@@ -69,7 +69,10 @@ function watch() {
     const tops: number[] = [];
     for (const p of els)
       if (!tops.some((t) => Math.abs(t - p.offsetTop) < 4)) tops.push(p.offsetTop);
-    const below = (pill as HTMLElement).offsetTop >= cardOf.offsetTop + cardOf.offsetHeight - 1;
+    const row = pill as HTMLElement;
+    const below =
+      row.offsetTop >= cardOf.offsetTop + cardOf.offsetHeight - 1 ||
+      row.offsetLeft + row.offsetWidth <= cardOf.offsetLeft + 1;
     w.__pipsSeen!.push({
       kind,
       pips: els.length,

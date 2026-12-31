@@ -39,7 +39,7 @@ import { fanBoxes, type FanCard, fanMore, fanReach, peekBox } from "./pileFan";
 import { type CompanionSides, withCompanions } from "./companion";
 import { NextLabel } from "./NextLabel";
 import type { PayPip } from "../casting/manaBalls";
-import { abilityPayBox, chooseUnderStack } from "../casting/stepAside";
+import { abilityPayBox, chooseUnderStack, circlesCover } from "../casting/stepAside";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS } from "../casting/leaving";
@@ -3129,6 +3129,15 @@ export function Board({
       // A split-second spell on the stack: the other
       // player's hand dims (battlefield.css) until it resolves.
       data-split-second={splitLock ?? undefined}
+      data-circles={
+        stackPay &&
+        circlesCover(
+          spot[0] ?? stackSpotBoxes(g, 1, stackScale, stackHigh)[0]!,
+          battlefield.flatMap((c) => result.boxes.get(c.id) ?? []),
+        )
+          ? "beside"
+          : undefined
+      }
       // The wheel anywhere over the stack (its cards, their
       // badges, the marks); and the click that ends a drag chooses nothing.
       onWheel={(event) => {
