@@ -42,7 +42,7 @@ const opponentLife = async (page: Page) => {
 
 // The step the game is in (data-step), not the highlight walking towards it.
 
-test("a click with nothing asked selects and does not attack; a cancelled target casts nothing", async ({
+test("a click with nothing asked shows the card and does not attack; a cancelled target casts nothing", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no interaction deck package (CI builds it)");
@@ -63,11 +63,11 @@ test("a click with nothing asked selects and does not attack; a cancelled target
       deal: { host: { battlefield: ["Mountain", "Mountain", "Gray Ogre"], hand: ["Shock"] } },
     });
 
-    let selected = false;
+    let shown = false;
     let cancelled = false;
     const deadline = Date.now() + 480_000;
-    const watch = watchGame([host, guest], () => ({ selected, cancelled }));
-    while (!(selected && cancelled) && Date.now() < deadline) {
+    const watch = watchGame([host, guest], () => ({ shown, cancelled }));
+    while (!(shown && cancelled) && Date.now() < deadline) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
@@ -91,7 +91,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
             .count()) > 0;
         const hand = page.locator('[data-zone="viewer:hand"][data-choosable="true"]');
 
-        if (page === host && priority && !selected) {
+        if (page === host && priority && !shown) {
           // A creature of ours that nothing is asked about.
           const idle = panel
             .locator(
@@ -104,7 +104,11 @@ test("a click with nothing asked selects and does not attack; a cancelled target
             const id = (await idle.first().getAttribute("data-object-id"))!;
             await click(idle);
             const card = panel.locator(`.bf-cards button[data-object-id="${id}"]`);
-            await expect(card, "the click selects it").toHaveAttribute("data-selected", "true");
+            // With nothing to do, the click opens its close look (the owner's choice).
+            const look = page.locator(".gs-inspect");
+            await expect(look, "the click shows the card").toBeVisible();
+            await page.keyboard.press("Escape");
+            await expect(look, "and Esc puts it away").toHaveCount(0);
             // Attacking is a sigil and data-attacking, not a word on the card.
             await expect(card, "and it does not attack").not.toHaveAttribute(
               "data-attacking",
@@ -116,7 +120,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
               ),
               "and the question is still open",
             ).toHaveCount(1);
-            selected = true;
+            shown = true;
             continue;
           }
         }
@@ -129,7 +133,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
         if (
           page === host &&
           priority &&
-          selected &&
+          shown &&
           !cancelled &&
           /^Main [12]$/.test(await stepOf(page))
         ) {
@@ -204,7 +208,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
           await click(land);
           continue;
         }
-        if (page === host && !selected) {
+        if (page === host && !shown) {
           const creature = hand
             .filter({ hasNotText: BURN })
             .filter({ hasNotText: "Mountain" })
@@ -218,7 +222,7 @@ test("a click with nothing asked selects and does not attack; a cancelled target
       }
       await host.waitForTimeout(100);
     }
-    expect(selected, "a creature was clicked with nothing asked").toBe(true);
+    expect(shown, "a creature was clicked with nothing asked").toBe(true);
     expect(cancelled, "a targeted spell was started and cancelled").toBe(true);
 
     await clearEverything(host);

@@ -38,5 +38,9 @@
   {
     "was": "expect(life, \"the other player can be pointed at\") .toBeVisible({ timeout: 5000 }) .catch(() => undefined)",
     "now": "aimAtThem (match-helpers.ts, speed-kit.ts): with 1 thing to attack a clicked creature attacks at once, so nothing waits to be pointed; it waits for \"Attack with\", and clicks the life total only when there is more to attack"
+  },
+  {
+    "was": "expect(card, \"the click selects it\").toHaveAttribute(\"data-selected\", \"true\")",
+    "now": "the same click opens the card's close look, which Esc puts away: the owner's choice for a click on a card with nothing to do"
   }
 ]
