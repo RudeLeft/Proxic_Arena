@@ -17,7 +17,14 @@ import { existsSync } from "node:fs";
 import { choosableOn, deckZip, lit, onBoard, stackCount, still } from "./game-kit";
 import { groupPregame } from "./groups-driver";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, matchPanel, realClick, sharedDeck, startAMatch } from "./match-helpers";
+import {
+  clearEverything,
+  matchPanel,
+  PAYING,
+  realClick,
+  sharedDeck,
+  startAMatch,
+} from "./match-helpers";
 
 const pkg = deckZip("stack-hand-off-deck.zip");
 
@@ -197,7 +204,7 @@ for (const height of [1080, 1440])
       await still(host);
       await watch(host, "Raging Goblin");
       expect(await realClick(host, lit(host, /^Raging Goblin/))).toBe(true);
-      await expect(matchPanel(host).locator('.gs-win[data-kind="applyManaToCost"]')).toBeVisible();
+      await expect(matchPanel(host).locator(PAYING).first()).toBeVisible();
       await still(host);
       const land = await centreOf(mountain.first());
       await host.mouse.click(land.x, land.y);

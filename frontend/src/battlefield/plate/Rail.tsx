@@ -136,6 +136,8 @@ export function Rail({
     of?: string;
     sub: string;
     act: { word: string; sub: string };
+    /** The question it backs out of. */
+    kind: string;
     answer: string | null;
   } | null;
   onAnswer: (actionId: string | null) => void;
@@ -314,6 +316,7 @@ export function Rail({
     <button
       type="button"
       className="gs-act gs-act-cancel"
+      data-kind={cancel.kind}
       disabled={busy}
       onClick={() => onAnswer(cancel.answer)}
       {...noteAttrs(cancelLine(cancel), `${cancel.sub} (Esc)`)}

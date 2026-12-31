@@ -22,5 +22,9 @@
   {
     "was": "expect(left, \"clicked with time left on the countdown\").toBeGreaterThanOrEqual(2)",
     "now": "match-window.spec.ts clicks only a countdown that still says 3"
+  },
+  {
+    "was": "expect(matchPanel(host).locator('.gs-win[data-kind=\"applyManaToCost\"]')).toBeVisible()",
+    "now": "The same check on the payment itself (PAYING): the act button's Cancel says it, as a payment has no window unless there is something to choose."
   }
 ]

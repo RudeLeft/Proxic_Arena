@@ -3058,7 +3058,11 @@ export function GameScreen({
                         question &&
                         // The owner's choice: one "no", and Cancel only where legal.
                         actCancel(decision, cancelKind(decision) && question.canPass)
-                          ? { ...cancelWords(decision.about), answer: question.cancel }
+                          ? {
+                              ...cancelWords(decision.about),
+                              kind: decision.kind,
+                              answer: question.cancel,
+                            }
                           : null
                       }
                       ask={
