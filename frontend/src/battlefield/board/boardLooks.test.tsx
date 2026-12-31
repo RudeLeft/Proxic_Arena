@@ -194,6 +194,30 @@ describe("a table card with no picture: its name on its colour, its marks, no sm
       (m) => m.dataset.sigil,
     );
 
+  it("a token with no picture is an engraved plate of its color, with its kind's emblem or a crest", () => {
+    const token = (id: string, name: string, colors: string) => ({
+      ...bears,
+      id,
+      name,
+      token: true,
+      colors,
+      manaCost: null,
+    });
+    const tokens = [
+      token("card:41", "Zombie Army Token", "B"),
+      token("card:42", "Kraken", "U"),
+      token("card:43", "Clue", ""),
+    ];
+    const c = render(draw(boardOf({ battlefield: tokens }, 1), 1)).container;
+    const plate = (id: string) => {
+      const at = faceOf(c, id).querySelector(".bf-token-plate")!;
+      return [at.className, at.querySelector("svg")!.getAttribute("data-emblem")];
+    };
+    expect(plate("card:41")).toEqual(["bf-token-plate bf-plate-black", "Zombie"]);
+    expect(plate("card:42")).toEqual(["bf-token-plate bf-plate-blue", "crest"]);
+    expect(plate("card:43")).toEqual(["bf-token-plate bf-plate-none", "Clue"]);
+  });
+
   for (const seat of [1, 2]) {
     it(`seen by ${seat === 1 ? "Alice" : "Bob"}: Grizzly Bears on green, Serra Angel on white with its marks`, () => {
       const c = render(draw(boardOf({ battlefield: [bears, angel(null)] }, seat), seat)).container;

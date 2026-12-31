@@ -299,6 +299,54 @@
   background: var(--c-green-36);
   color: var(--c-green-94);
 }
+/* The owner's choice: a token with no picture: a carved plate of its colour, a gold line
+   round it and its kind's emblem in it. */
+.bf-token-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--plate-lit), var(--plate-deep));
+}
+.bf-token-plate::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--card-h) * 0.025);
+  border: var(--border-1) solid var(--c-gold-56);
+  border-radius: var(--radius-4);
+}
+.bf-token-plate svg {
+  width: 62%;
+  fill: none;
+  stroke: var(--c-gold-86b);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bf-plate-white {
+  --plate-lit: var(--c-sand-46);
+  --plate-deep: var(--c-sand-21);
+}
+.bf-plate-blue {
+  --plate-lit: var(--c-blue-45);
+  --plate-deep: var(--c-blue-20);
+}
+.bf-plate-black {
+  --plate-lit: var(--c-mauve-28);
+  --plate-deep: var(--c-mauve-7);
+}
+.bf-plate-red {
+  --plate-lit: var(--c-red-45b);
+  --plate-deep: var(--c-red-12);
+}
+.bf-plate-green {
+  --plate-lit: var(--c-green-42);
+  --plate-deep: var(--c-moss-13);
+}
+.bf-plate-none {
+  --plate-lit: var(--c-slate-42);
+  --plate-deep: var(--c-slate-18);
+}
 /* The owner's choice: a card with no picture: its
    rules text in the picture's window, mana as symbols, from the top, cut at
    the window's foot. The sigil column stands over its left edge as over a

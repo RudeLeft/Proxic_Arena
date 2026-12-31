@@ -286,6 +286,7 @@ function toBoardCard(
     ...(card.rulesText ? { rulesText: card.rulesText } : {}),
     // Its printed cost: the colour of its face when it has no picture.
     ...(card.manaCost ? { manaCost: card.manaCost } : {}),
+    ...(card.token && card.colors !== undefined ? { tokenColors: card.colors } : {}),
     // The owner's choice: a flipped card wears its picture upside down.
     ...(card.flipped ? { flipped: true } : {}),
   };

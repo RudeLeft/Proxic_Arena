@@ -152,7 +152,7 @@ export function CastingCard({
   /** Turns the card itself as it travels, between standing and lying. */
   const turnTo = (from: boolean, to: boolean, options: KeyframeAnimationOptions) => {
     const el = turnRef.current;
-    if (!el || from === to || typeof el.animate !== "function") return undefined;
+    if (!el || from === to || reducedMotion() || typeof el.animate !== "function") return undefined;
     const at = (lying: boolean) => ({ transform: `rotate(${lying ? 90 : 0}deg)` });
     return el.animate([at(from), at(to)], options);
   };

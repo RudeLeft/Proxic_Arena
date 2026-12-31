@@ -15,6 +15,8 @@ import type { SizeChanges } from "../motion/sizeTicks";
 
 /** A permanent as the board needs it: layout's fields plus its picture. */
 export interface BoardCard extends LayoutCard {
+  /** A token's colors, as letters: with no picture it is an engraved plate of its color. */
+  tokenColors?: string;
   /** An imported picture's reference, or null (tokens, hidden cards,
    * back faces without a picture). */
   art: string | null;

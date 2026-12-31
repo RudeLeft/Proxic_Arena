@@ -203,6 +203,8 @@ export interface SnapshotCard {
    * its own card's picture turned upside down, as in paper (CR 710.2). Public.
    */
   flipped?: boolean | undefined;
+  /** A token's colors, as letters ("WB"; "" for none): the face it has with no picture. */
+  colors?: string | undefined;
   /** Printed lying down (a Room, a split card, a battle): turned to be read while it is cast. */
   lying?: boolean | undefined;
   damage: number;

@@ -225,7 +225,11 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
     crop: lead.crop ? k.artUrl(lead.crop) : null,
     // The owner's choice: no picture on the table: its name on its colour, never its small words
     // (the close-up has them).
-    ...(!lead.art && !lead.crop ? { hue: hueOf(lead.manaCost) } : {}),
+    ...(!lead.art && !lead.crop
+      ? lead.tokenColors !== undefined
+        ? { hue: hueOf(`{${[...lead.tokenColors].join("}{")}}`), engraved: true }
+        : { hue: hueOf(lead.manaCost) }
+      : {}),
     ...(lead.flipped ? { flipped: true } : {}),
     faceDown: lead.faceDown,
     known: lead.known,

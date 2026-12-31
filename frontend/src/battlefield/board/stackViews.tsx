@@ -300,7 +300,8 @@ export function stackViews({
               known={false}
               cost={s.manaCost ?? null}
               // The owner's choice: a spell whose picture is missing or failed: its words.
-              text={s.art ? null : (s.rulesText ?? null)}
+              // One of The Initiative's or a token's with no picture: what it does.
+              text={s.art ? null : (s.rulesText ?? s.does ?? null)}
               flipped={s.flipped}
               fit
             />

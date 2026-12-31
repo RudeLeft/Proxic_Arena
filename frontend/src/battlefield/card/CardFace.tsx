@@ -6,6 +6,7 @@ import { useFit } from "../../ui/FitName";
 import { ManaCost, manaSymbols } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { orList, pictureSymbol, symbolWords } from "../../base/words";
+import { TokenPlate } from "./TokenPlate";
 import { type Figure, SizeFigure } from "./SizeFigure";
 import type { StackView } from "../board/boardTypes";
 
@@ -142,6 +143,7 @@ function CardFaceView({
   nameStickers,
   text,
   hue,
+  engraved = false,
   flipped = false,
   covered = false,
 }: {
@@ -153,6 +155,8 @@ function CardFaceView({
    * replaces `text` and the look's mark.
    */
   hue?: Hue | undefined;
+  /** A token with no picture: an engraved plate of its colour in the window. */
+  engraved?: boolean | undefined;
   /**
    * The owner's choice: a flipped Kamigawa card: the
    * picture's window turned upside down, as the printed card is (CR 710.2).
@@ -237,6 +241,8 @@ function CardFaceView({
             decoding="async"
             draggable={false}
           />
+        ) : hue && engraved ? (
+          <TokenPlate name={name} hue={hue} />
         ) : hue ? (
           <span className={`bf-window-name bf-hue-${hue}`}>{name}</span>
         ) : text ? (

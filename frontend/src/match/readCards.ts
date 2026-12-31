@@ -136,6 +136,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     basePower: asNumber(row["basePower"]) ?? undefined,
     baseToughness: asNumber(row["baseToughness"]) ?? undefined,
     idle: asText(row["idle"]) ?? undefined,
+    ...(typeof row["colors"] === "string" ? { colors: row["colors"] } : {}),
     dies: asDies(row["dies"]),
     exiledBy: asText(row["exiledBy"]) ?? undefined,
     playable: row["playable"] === true ? true : undefined,

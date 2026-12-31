@@ -37,6 +37,8 @@ export interface Drawn {
   text?: string | null | undefined;
   /** A table card with no picture: its name on its colour (CardFace's `hue`). */
   hue?: Hue | undefined;
+  /** A token: an engraved plate in place of its name on its colour (CardFace's `engraved`). */
+  engraved?: boolean | undefined;
   /** A flipped card: its picture upside down (CardFace's `flipped`). */
   flipped?: boolean | undefined;
   side: "viewer" | "opponent";
