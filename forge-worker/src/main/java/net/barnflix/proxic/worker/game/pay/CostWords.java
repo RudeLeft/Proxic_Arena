@@ -64,6 +64,8 @@ final class CostWords {
         if (last != null) {
             all.add(last);
         }
+        // "Exile Ox and all 8 cards from your graveyard?": the long part last, or it swallows the other.
+        all.sort(java.util.Comparator.comparing(part -> part.matches("(?i)\\w+ all \\d.*")));
         // "Sacrifice Swamp and which creature?": one verb for parts that share it.
         for (int i = all.size() - 1; i > 0; i--) {
             String verb = all.get(i).split(" ", 2)[0];

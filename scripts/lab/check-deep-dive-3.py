@@ -197,8 +197,7 @@ def e4_nivmagus_cancel():
 
 @scenario
 def e4_dragons_approach_decline():
-    """Backing out of Dragon's Approach's exile with all four chosen. Its own exile, from the
-    stack, is no question: it is named in the title with the four."""
+    """Saying no to Dragon's Approach's exile: all four there are, and itself, in 1 question."""
     d = "Dragon's Approach"
     s = Sc("e4_dragons_approach_decline", {"battlefield": lands(M, 15), "hand": [d] * 5}, fill1=M)
     for _ in range(5):
@@ -206,25 +205,23 @@ def e4_dragons_approach_decline():
     routine = (PLAY, "applyManaToCost", "declareAttackers", "mulliganKeepHand", "chooseCardsToDiscardToMaximumHandSize")
 
     def seen(g, f):
-        if f["kind"] != "CostExile":
+        if f["kind"] != "confirmPayment":
             return f["options"][0]["actionId"] if f["options"] else None
-        s.st.setdefault("qs", []).append((f.get("about") or {}).get("title"))
-        chosen = any(o["actionId"] == "cost:done" for o in f["options"])
-        s.st["backed"] = s.st.get("backed") or chosen
-        return None if chosen else f["options"][0]["actionId"]
+        s.st.setdefault("qs", []).append(f.get("prompt"))
+        return None
     s.any.append((1, lambda g, f: f["kind"] not in routine, seen))
     g = s.run(until=lambda g: g.turn >= 2, max_turn=3)
     exiled, left = names(g, 1, "exile"), names(g, 1, "graveyard")
     EVID["e4_dragons_approach_decline"] = {"questions": s.st.get("qs"), "exile": exiled, "graveyard": left, "ended": g.ended, "error": g.error}
     if g.stopped_badly():
         return "WRONG", g.stopped_badly()
-    if not s.st.get("backed"):
-        return "INCONCLUSIVE", "never had four chosen: " + str(s.st.get("qs"))
+    if not s.st.get("qs"):
+        return "INCONCLUSIVE", "never asked"
     if exiled or left.count(d) != 5:
         return "WRONG", f"backed out, yet exile {exiled}, graveyard {left}"
-    if s.st["qs"][0] != "Exile Dragon's Approach and which 4 cards named Dragon's Approach from your graveyard?":
+    if s.st["qs"][0] != "Exile Dragon's Approach and all 4 cards named Dragon's Approach from your graveyard?":
         return "WRONG", f"asked {s.st['qs'][0]!r}"
-    return "OK", "backed out with four chosen: all five in the graveyard"
+    return "OK", "said no: all five in the graveyard"
 
 
 # --- "you must pay" costs (CR 118.12) --------------------------------------------------
@@ -342,8 +339,8 @@ def picks_one_then(s, kind, then):
 
 @scenario
 def e7_crew_cancel():
-    s = Sc("e7_crew_cancel", {"battlefield": ["Smuggler's Copter", "Grizzly Bears", "Grizzly Bears"]})
-    s.cast(1, "Smuggler's Copter", zone="battlefield", contains="rew")
+    s = Sc("e7_crew_cancel", {"battlefield": ["Heart of Kiran", "Grizzly Bears", "Grizzly Bears"]})
+    s.cast(1, "Heart of Kiran", zone="battlefield", contains="rew")
     picks_one_then(s, "CostTapType", None)
 
     def until(g):
@@ -360,9 +357,9 @@ def e7_crew_cancel():
 
 @scenario
 def e7_crew_last_candidate():
-    """The owner's choice: with every creature picked, the last one too, it still waits for Done."""
-    s = Sc("e7_crew_last_candidate", {"battlefield": ["Smuggler's Copter", "Grizzly Bears", "Grizzly Bears"]})
-    s.cast(1, "Smuggler's Copter", zone="battlefield", contains="rew")
+    """The owner's choice: the click that makes the power enough ends the choice, with no Done."""
+    s = Sc("e7_crew_last_candidate", {"battlefield": ["Heart of Kiran", "Grizzly Bears", "Grizzly Bears"]})
+    s.cast(1, "Heart of Kiran", zone="battlefield", contains="rew")
     asked = s.st["asked"] = []
 
     def pick(g, f):
@@ -372,11 +369,9 @@ def e7_crew_last_candidate():
     g = s.run(until=lambda g: g.turn >= 2, max_turn=2)
     tapped = [c["name"] for c in g.mine(1) if c.get("tapped")]
     EVID["e7_crew_last_candidate"] = {"asked": asked, "tapped": tapped, "error": g.error}
-    if len(asked) < 2:
-        return "INCONCLUSIVE", f"the last creature was never picked: {s.tail()}"
-    if asked[2:] != [["cost:done"]] or tapped:
-        return "WRONG", f"both Bears picked, Done is asked and Cancel there pays nothing: asked {asked}, tapped {tapped}"
-    return "OK", "both Bears picked: waited for Done, and Cancel there paid nothing"
+    if tapped.count("Grizzly Bears") != 2 or len(asked) != 2 or "cost:done" in sum(asked, []):
+        return "WRONG", f"2 Bears crew 3 in 2 questions and no Done: asked {asked}, tapped {tapped}"
+    return "OK", "the second Bear made the power enough: crewed, with no Done"
 
 
 @scenario

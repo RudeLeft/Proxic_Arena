@@ -3870,6 +3870,7 @@ const BUTTONS: EntryDef[] = [
           of: "Lightning Bolt",
           sub: "It goes back to your hand. Nothing is spent.",
           act: { word: "Cancel", sub: "Back to your hand (Esc)" },
+          kind: "applyManaToCost",
           answer: null,
         }}
       />

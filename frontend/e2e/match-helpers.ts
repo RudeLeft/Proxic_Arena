@@ -582,7 +582,7 @@ export async function question(page: Page): Promise<{ heading: string; prompt: s
  * decide its move: the window's title ("Choose a target", "Pay the mana"),
  * the opening window's ("Keep this hand?", "Put one card back", "Your
  * opening hand", "Play first or draw first?"); with no window, the button
- * that asks, by name -- "Declare attackers" or "Declare blockers" (the
+ * that asks, by name -- "Pay the mana" (Cancel), "Declare attackers" or "Declare blockers" (the
  * combat button), "Discard a card" (the discard button), "Your move" (the
  * act button on your move). "" when nothing is asked.
  */
@@ -598,6 +598,8 @@ export async function askedWords(page: Page): Promise<string> {
         if (combat === "declareAttackers") return "Declare Attackers";
         if (combat === "declareBlockers") return "Declare blockers";
         if (screen.querySelector(".gs-discard")) return "Discard a card";
+        if (screen.querySelector('.gs-act-cancel[data-kind="applyManaToCost"]'))
+          return "Pay the mana";
         return screen.querySelector(priority) ? "Your move" : "";
       },
       PRIORITY,
@@ -618,7 +620,9 @@ export async function isAsked(page: Page): Promise<boolean> {
   // Discarding to hand size is the act button (.gs-discard), no
   // window; "List choices" still lists the cards.
   return (
-    (await page.locator(`${PRIORITY}, .gs-combat, .gs-win, .gs-opening, .gs-discard`).count()) > 0
+    (await page
+      .locator(`${PRIORITY}, ${PAYING}, .gs-combat, .gs-win, .gs-opening, .gs-discard`)
+      .count()) > 0
   );
 }
 
@@ -995,13 +999,14 @@ export const PRIORITY =
   "button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)";
 
 /**
- * "Pay the mana" on screen: the one question a board card is clicked for
- * as mana. A bot's payment click goes through `clickIf(card, PAYING)`, so a
+ * A payment on screen, the one question a board card is clicked for
+ * as mana: the act button's Cancel says it, and a window only where there is
+ * something to choose. A bot's payment click goes through `clickIf(card, PAYING)`, so a
  * payment that ended between its look and its click is not followed by a
  * click on the board meaning something else (CI 45050944578: Mogg Fanatic
  * activated, its sacrifice question unanswered for 120 s).
  */
-export const PAYING = '.gs-win[data-kind="applyManaToCost"]';
+export const PAYING = ':is(.gs-win, .gs-act-cancel)[data-kind="applyManaToCost"]';
 
 /** Your move's question kind: no window shows it, the act button ([PRIORITY]) does. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
@@ -1014,7 +1019,7 @@ export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
  */
 export async function askedKinds(
   page: Page,
-  shown = ".gs-win[data-kind], .gs-combat[data-kind]",
+  shown = `.gs-win[data-kind], .gs-combat[data-kind], ${PAYING}`,
 ): Promise<string[]> {
   return page
     .locator(`${shown}, ${PRIORITY}`)
