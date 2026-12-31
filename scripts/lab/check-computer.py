@@ -36,6 +36,8 @@ ISAMARU = "Isamaru, Hound of Konda"
 SLAVER = "Mindslaver"
 # A little under the second it waits: the clock here is this script's, not the worker's.
 BEAT_S = 0.9
+# A concession that waits for the computer's moves takes 6 s; one that doesn't, half a second on a slow machine.
+AT_ONCE_S = 2
 
 
 class Seen(Watch):
@@ -128,7 +130,7 @@ def taxed():
         problems.append(f"{coins} coins shown against {cost}")
     if said and (not g.ended or g.ended.get("concededSeat") != 1):
         problems.append("the concession did not end the game")
-    if said and took > BEAT_S / 2:
+    if said and took > AT_ONCE_S:
         problems.append(f"the concession waited {took} s")
     return settle(problems, f"{cost} paid with {coins} coins; conceded in {took} s", found,
                   None if said else "it never cast a spell")
