@@ -1192,14 +1192,15 @@ export const passButton = (page: Page) =>
 /**
  * Every Pass on screen: the act button on your move, in combat or on a
  * countdown -- its words say what passing does ("End turn", "No attacks",
- * "Resolves in 3") -- and a window's own Pass.
+ * "Resolves in 3") -- and a window's own Pass. Never "Pass Until My Turn", which is
+ * there all through the other player's turn, asked or not.
  */
 export const passes = (page: Page) =>
   matchPanel(page)
     .locator(
       "button.gs-act:not(.gs-act-discard):not(.gs-act-cancel):not(.gs-act-leave):not(.gs-act-waiting)",
     )
-    .or(matchPanel(page).getByRole("button", { name: "Pass" }));
+    .or(matchPanel(page).getByRole("button", { name: /\bPass\b(?! Until)/i }));
 
 /**
  * Discarding down to hand size is pick, then confirm: a

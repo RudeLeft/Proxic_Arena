@@ -174,7 +174,7 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   // No pass on the bid: no Pass or Cancel, in the window or on the act button.
   const pass = matchPanel(page)
     .locator("button.gs-act:not(.gs-act-discard)")
-    .or(matchPanel(page).getByRole("button", { name: /^(Pass|Cancel)\b/ }));
+    .or(matchPanel(page).getByRole("button", { name: /^(Pass(?! Until)|Cancel)\b/ }));
   if ((await pass.count()) > 0) return "a Pass or Cancel is offered on the bid";
   const more = win.getByRole("button", { name: "+", exact: true });
   for (let i = 0; i < n; i++) await realClick(page, more);
