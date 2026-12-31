@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 200; Canvas 117 (`docs/decisions/CANVAS_INDEX.md`); spec 0314.
+**Next free numbers:** Decision 201; Canvas 118 (`docs/decisions/CANVAS_INDEX.md`); spec 0315.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1158,3 +1158,12 @@ look of the cards, after a canvas of its own.
 17. **Cards printed lying down (A)** are turned to be read while they are cast.
 18. **Words (A):** the 20 wordings of the canvas's table.
 19. **Faults (A):** the 19 of the canvas's list.
+
+## Decision 200 — loyalty, and the line under a card
+
+**Owner, 2026-12-31, by prompt** (Canvas 117). It settles choices 15 and 16 of Decision 199.
+
+1. **Loyalty (A):** a shield with a beveled gold rim and violet inside, at the bottom right corner of the card.
+2. **The line (A):** the kind at the left ("Snake"), power and toughness on a dark plaque with a gold rim at the right. Damage stays orange.
+3. **A creature of 2 kinds (A):** the last one ("Knight") when both don't fit. Pointing at the card shows every kind.
+4. **Other cards (A):** just the useful word: Equipment, Vehicle, Aura, Saga. A Vehicle has the plaque too. A plain enchantment says Enchantment.
