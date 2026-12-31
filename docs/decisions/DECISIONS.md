@@ -1038,7 +1038,7 @@ second for as long as they were on the page.
 and Phase 14 waits for the owner's word.
 
 - **Players:** 2 first, on today's table, then 3 and 4 in a second release. With 4, yours is along the bottom as today and
-  the others are across the top, a third each; that table gets its own canvas before it is built.
+  the others are across the top, a third each; that table gets its own canvas before it is built (Decision 196 replaced it).
 - **Life:** "whatever the magic rules say": 40, for any number of players.
 - **Decks:** "commander decks need strict rules following magics rules. if it cannot be played it cannot be allowed to be in a
   commander deck": exactly 100 cards with the commander, one copy of each but basic lands and cards that say otherwise, the
@@ -1078,3 +1078,16 @@ allowed or not part of the roadmap it is now".
 - **It guesses fairly** (owner, by prompt, 2026-12-30: "Make it guess fairly"): a card that has it name a card, or choose the
   most common type, must not make it read the other player's library. Built without a patch, in our own
   `SeenCards`: the engine asks its controller for each of these, and ours answers.
+
+## Decision 196 — The table for 3 and 4 players turns
+
+**Owner, 2026-12-30, by message and prompt** (Canvas 113). It replaces "across the top, a third each" of Decision 193. "can we
+try to think of creative solutions to the battlefield so we dont have to cramp 4 people on a single page. maybe it rotates".
+
+- **The Turning Table:** one opponent sits across from you with full-size cards, as in a game for 2. The others wait at the
+  sides with small cards. Your half and the right column stay as they are; the column always shows everyone's life.
+- **What turns it:** it turns by itself to whoever's turn begins. A click on a player turns it to them, and it stays there
+  until the next turn begins. On your own turn only a click turns it. It never turns while you are choosing something.
+- **The sides show every card, small,** each one a target you can click without turning. Lands are one pile with a count.
+- **Drawn with it:** an attack on 2 players, a choice from every board, 3 players, and a player who is out (their side closes).
+- **"Dont build it yet":** nothing is built before the owner approves its spec.
