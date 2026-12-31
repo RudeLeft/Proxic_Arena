@@ -218,7 +218,13 @@ describe("Bob's window opens with what Alice sacrificed", () => {
     const B = ROUND.barter.seat2;
     const c = open("u-2");
     frame(snap(B, 142));
-    frame(question(B, 118));
+    // 1 creature left would be chosen for him; with 2 he is asked.
+    const second = question(B, 118);
+    const options = second["options"] as Rec[];
+    frame({
+      ...second,
+      options: [...options, { ...options[0]!, actionId: "card:9", objectId: "card:9" }],
+    });
     expect(sacrificeWindow(c)!.querySelector(".gs-earlier-said")!.textContent).toBe(
       "Sacrificed Walking Corpse and Walking Corpse.",
     );

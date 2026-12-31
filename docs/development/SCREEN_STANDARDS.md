@@ -361,7 +361,9 @@ Binding on every battlefield question, window and choice, now and in future.
      one question each, and the last pays everything. Cancel at any point has paid nothing.
 3. **Confirming:** one pick = the click answers. Several or "up to" = Done with the count, never automatic. One decline,
    named for the effect, only for a "may". Cancel only where legal, saying what comes back; no Cancel on a mandatory
-   trigger. A "may" is asked once. Never auto-choose (the countdown and auto-pass stay). A "you may" trigger with a target
+   trigger. A "may" is asked once. Never auto-choose (the countdown and auto-pass stay), with 2 exceptions of
+   the owner's: a required choice with 1 answer you can see is made for you, its card in the gold gem first; crewing ends at
+   enough power. "Always This Order" repeats your own order for the rest of that game. A "you may" trigger with a target
    keeps the rules' order: the target when it goes on the stack, the one "no" when it resolves.
    - **A starting bid:** the caster must open (0 is allowed); only topping the bid is optional. The question has no Pass
      while the spell resolves, reads "Your starting bid", opens at 0 and confirms "Bid N life".

@@ -31,6 +31,11 @@ public final class CostSentences {
         if (top.find()) {
             return "Exile " + top.group(1);
         }
+        // "Exile all 8 other cards from your graveyard?": "Exile all 8".
+        Matcher all = Pattern.compile("^Exile all \\d+").matcher(q);
+        if (all.find()) {
+            return all.group();
+        }
         Matcher damage = Pattern.compile("^Have .+ deal (\\d+|X) damage to you\\?").matcher(q);
         if (damage.find()) {
             return "Take " + damage.group(1) + " damage";

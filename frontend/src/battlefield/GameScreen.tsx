@@ -9,6 +9,8 @@
 // click becomes an answer only through interaction.ts's rules over the
 // options Forge sent; what a viewer may not see was never sent.
 
+import { orderKept, ordersKey } from "./windows/keptOrders";
+import { ONE_ANSWER_MS, oneAnswer } from "./casting/oneAnswer";
 import type { TrayBeside } from "./windows/GameWindow";
 import { useFocusBy, useKeyOwner } from "./windows/keys";
 import { useGoneAfter } from "./motion/goneAfter";
@@ -1117,6 +1119,11 @@ export function GameScreen({
   // target again, yes again, the rest of an order they clicked. Once per
   // question; a question of another card ends them.
   const [orderQueue, setOrderQueue] = useState<string[]>([]);
+  const orders = ordersKey(match.matchId, board?.gameEpoch ?? 1);
+  const alwaysOrder =
+    decision?.kind === "orderSimultaneousAbilities" && orderQueue.length === 0
+      ? orderKept(orders, decision.options)
+      : null;
   // The modes ticked in one window, still to give
   // the game's one-mode-at-a-time questions; [] then means "no more".
   // Kept across the other questions casting asks between them (a cost);
@@ -1816,9 +1823,10 @@ export function GameScreen({
       return;
     }
     if (decision.kind === "chooseSpellAbilityToPlay" && modeQueue !== null) setModeQueue(null);
-    if (decision.kind === "orderSimultaneousAbilities" && orderQueue.length > 0) {
-      const next = decision.options.find((o) => o.label === orderQueue[0]);
-      setOrderQueue(next ? orderQueue.slice(1) : []);
+    const inOrder = alwaysOrder ?? orderQueue;
+    if (decision.kind === "orderSimultaneousAbilities" && inOrder.length > 0) {
+      const next = decision.options.find((o) => o.label === inOrder[0]);
+      setOrderQueue(next ? inOrder.slice(1) : []);
       if (next) answer(next.actionId);
       return;
     }
@@ -1834,6 +1842,7 @@ export function GameScreen({
     copies,
     board?.stack,
     orderQueue,
+    alwaysOrder,
     modeQueue,
     openingQueue,
     handAfter,
@@ -1841,6 +1850,17 @@ export function GameScreen({
     answer,
     gamePaused,
   ]);
+  const only = useMemo(
+    () => (board?.spectator ? null : oneAnswer(decision, board)),
+    [decision, board],
+  );
+  useEffect(() => {
+    if (!only || gamePaused) return undefined;
+    const t = window.setTimeout(() => answer(only.actionId), ONE_ANSWER_MS);
+    return () => window.clearTimeout(t);
+    // The question, not the board under it: a new board does not start the wait again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [only?.decisionId, gamePaused]);
   // The plan the page is answering combat from (below).
   const planRef = useRef<CombatPlan | null>(null);
   const pileRef = useRef<ReadonlySet<string> | null>(null);
@@ -1851,8 +1871,10 @@ export function GameScreen({
       decision.kind === "chooseSpellAbilityToPlay" &&
       !holdEnds(passHold, board, decision)) ||
       autoAnswer(decision, copies, board?.stack) !== null ||
+      only !== null ||
       (copyAnswered === decision.decisionId && game.awaiting === decision.decisionId) ||
-      (decision.kind === "orderSimultaneousAbilities" && orderQueue.length > 0) ||
+      (decision.kind === "orderSimultaneousAbilities" &&
+        (orderQueue.length > 0 || alwaysOrder !== null)) ||
       (decision.kind === "chooseModeForAbility" &&
         modeQueue !== null &&
         (modeQueue.length === 0
@@ -2023,8 +2045,9 @@ export function GameScreen({
         ...[...payPicks].filter(([, mark]) => !mark.mana).map(([id]) => id),
         ...discardPick,
         ...marked,
+        ...(only ? [only.objectId] : []),
       ]),
-    [dealGems, chosenTargets, payPicks, discardPick, marked],
+    [dealGems, chosenTargets, payPicks, discardPick, marked, only],
   );
   const discardButton =
     discarding && board && !answeredForYou
@@ -2735,6 +2758,7 @@ export function GameScreen({
       eachCopy,
       setEachCopy,
       setOrderQueue,
+      orders,
       noWindow,
       targetCards,
     });

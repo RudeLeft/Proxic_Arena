@@ -217,6 +217,11 @@ final class CardCosts {
         if (cost.from.size() == 1 && !said.contains(" from ")) {
             said += " from " + PlainWords.yourZone(ReportWords.zoneWords(cost.from.get(0)));
         }
+        // The owner's choice: every card there is, in one click.
+        if (needed > 1 && list.size() == needed) {
+            return decision.confirm("Exile all" + said.substring("Exile".length()) + "?")
+                    ? PaymentDecision.card(list) : null;
+        }
         // Picked as every cost is: Cancel stays through Done (the
         // window for an effect's picks takes a pass there as "that's all").
         return MatchCostDecision.paid(decision.pickCards(CostPicks.EXILE, list, needed, "CostExile", said + "."));

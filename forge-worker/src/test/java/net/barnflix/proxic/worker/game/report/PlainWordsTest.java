@@ -60,6 +60,7 @@ class PlainWordsTest {
         assertEquals("Exile three black cards from your graveyard instead of paying {4}{B}{B}",
                 PlainWords.tidy("Exile three black FromTopGrave cards from your graveyard instead of paying {4}{B}{B}"));
         assertEquals("Sacrifice three artifact tokens", PlainWords.tidy("Sacrifice three artifact tokens"));
+        assertEquals("Exile all 8", CostSentences.costAct("Exile all 8 other cards from your graveyard?"));
         assertEquals("Discard", CostSentences.costAct("Discard your hand (3 cards)?"));
         assertEquals("Pay 2 life", CostSentences.costAct("Pay 2 life? You have 20."));
         assertEquals("Pay 3 energy", CostSentences.costAct("Pay 3 energy? You have 4."));

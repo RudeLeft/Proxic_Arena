@@ -29,6 +29,7 @@ import {
 } from "./DiceWindows";
 import { StickerNameWindow, StickerWindow } from "./StickerWindows";
 import { DealWindow } from "./DealWindow";
+import { keepOrder } from "./keptOrders";
 import { nameOf } from "../plate/seats";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
 import { NUMBER_KINDS } from "./questionWords";
@@ -76,6 +77,7 @@ export function questionWindowAt({
   eachCopy,
   setEachCopy,
   setOrderQueue,
+  orders,
   noWindow,
   targetCards,
 }: {
@@ -119,6 +121,8 @@ export function questionWindowAt({
   eachCopy: boolean;
   setEachCopy: (next: SetStateAction<boolean>) => void;
   setOrderQueue: Dispatch<SetStateAction<string[]>>;
+  /** Where this game's "Always This Order" is kept. */
+  orders: string;
   noWindow: boolean;
   targetCards: RefObject<TargetTray>;
 }) {
@@ -345,7 +349,8 @@ export function questionWindowAt({
         geometry={geometry}
         busy={busy}
         artUrl={artUrl}
-        onDone={(order) => {
+        onDone={(order, always) => {
+          if (always) keepOrder(orders, order);
           if (answer(order[0]!.actionId)) setOrderQueue(order.slice(1).map((o) => o.label ?? ""));
         }}
       />

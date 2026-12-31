@@ -120,9 +120,12 @@ bolt_on_top = st["drawn"].get("name") == "Lightning Bolt"
 # picked (the last, placed for her) ends highest: the next one drawn.
 if not window_bottom:
     problems.append(f"the first pick should go to the very bottom, as Forge has it: the tray says {arrange}")
+# (The Mountains left are copies: nobody is asked their order.)
 last = [x for x in (st["offered"] or []) if x not in st["pickedIds"]]
-if window_bottom and last and st["drawn"].get("id") != last[0]:
-    problems.append(f"the card placed last ({last[0]}) should end highest and be drawn next: drew {st['drawn']}")
+if window_bottom and last and st["drawn"].get("id") not in last:
+    problems.append(f"a card placed last ({last}) should end highest and be drawn next: drew {st['drawn']}")
+if len(st["picked"]) != 1:
+    problems.append(f"the order of the Mountains, all the same, was asked: {st['picked']}")
 if window_bottom and bolt_on_top:
     problems.append("the window said the first pick (Lightning Bolt) goes to the very bottom, "
                     "and it was the next card drawn")

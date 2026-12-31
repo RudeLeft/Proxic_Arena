@@ -359,7 +359,8 @@ final class Ordering {
             how.addProperty("shuffle", true);
         }
 
-        while (remaining.size() > 1) {
+        // The owner's choice: copies of one card have no order to choose.
+        while (remaining.size() > 1 && !allTheSame(remaining)) {
             java.util.LinkedHashMap<String, forge.game.card.Card> byId =
                     new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -401,7 +402,7 @@ final class Ordering {
             remaining.remove(picked);
             ordered.add(picked);
         }
-        boolean answered = remaining.size() <= 1;
+        boolean answered = allTheSame(remaining);
         ordered.addAll(remaining);
         // The player's own order for the top of its own
         // library (Brainstorm's put back, a look-and-reorder), top first.
@@ -417,6 +418,12 @@ final class Ordering {
             java.util.Collections.reverse(ordered);
         }
         return ordered;
+    }
+
+    /** One card, or copies of it that nothing tells apart (a card changed for good is told apart). */
+    static boolean allTheSame(java.util.List<forge.game.card.Card> cards) {
+        return cards.stream().map(forge.game.card.Card::getName).distinct().count() <= 1
+                && (cards.size() <= 1 || cards.stream().noneMatch(forge.game.card.Card::hasPerpetual));
     }
 
     /**

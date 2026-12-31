@@ -59,13 +59,18 @@ class LandKeeper(Game):
         return super().default(frame)
 
 
+MIXED = [("Plains", 3), ("Swamp", 3), ("Mountain", 3), ("Forest", 3)]
+
+
 def game(name, seat1, seat2=BEARS):
     # The Lab's deal (protocol/README.md): every deck here is a land and the
     # spell; four lands and three of the spell in hand, lands drawn after,
     # so the spell is cast on time. Seat 2 holds nonland cards (Thoughtseize
     # needs one to take).
-    (land, _), (spell, _) = seat1
-    deal = {1: {"hand": [land] * 4 + [spell] * 3, "top": [land] * 4},
+    # Extra kinds (MIXED) are drawn in turn: copies of one card have no order
+    # to ask about.
+    (land, _), (spell, _), *more = seat1
+    deal = {1: {"hand": [land] * 4 + [spell] * 3, "top": [name for name, _ in more] * 2 or [land] * 4},
             2: {"hand": ["Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears",
                          "Grizzly Bears"]}}
     return LandKeeper(seat1, seat2, jar=JAR, res=RES, trace=trace_of("card-trays", name), deal=deal)
@@ -131,7 +136,7 @@ def play(name, deck, spell, kinds, answer=lambda g, f: f["options"][-1]["actionI
 
 
 def ponder():
-    asked, g = play("ponder", [("Island", 30), ("Ponder", 30)], "Ponder",
+    asked, g = play("ponder", [("Island", 24), ("Ponder", 24)] + MIXED, "Ponder",
                     {"orderMoveToZoneList", "confirmAction"},
                     answer=lambda g, f: (f["options"][-1]["actionId"]),
                     enough=lambda a: any(f["kind"] != "orderMoveToZoneList" for f in a))
@@ -159,7 +164,7 @@ def ponder():
 
 
 def impulse():
-    asked, g = play("impulse", [("Island", 30), ("Impulse", 30)], "Impulse",
+    asked, g = play("impulse", [("Island", 24), ("Impulse", 24)] + MIXED, "Impulse",
                     {"chooseEntitiesForEffect", "chooseSingleEntityForEffect", "orderMoveToZoneList"},
                     enough=lambda a: any(f["kind"] == "orderMoveToZoneList" for f in a))
     found = {"asked": [(f["kind"], f.get("prompt"), f.get("arrange"), shown(f)[0], Game.labels(f)) for f in asked],
@@ -188,7 +193,7 @@ def impulse():
 
 
 def brainstorm():
-    asked, g = play("brainstorm", [("Island", 30), ("Brainstorm", 30)], "Brainstorm",
+    asked, g = play("brainstorm", [("Island", 24), ("Brainstorm", 24)] + MIXED, "Brainstorm",
                     {"chooseEntitiesForEffect", "orderMoveToZoneList"},
                     enough=lambda a: any(f["kind"] == "orderMoveToZoneList" for f in a))
     found = {"asked": [(f["kind"], f.get("prompt"), f.get("arrange"), shown(f)[0]) for f in asked],

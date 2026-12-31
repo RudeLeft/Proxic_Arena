@@ -727,6 +727,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     FAN_GONE_MS: "limit",
     FAN_AFTER_LAND_MS: "wait",
   },
+  "oneAnswer.ts": {
+    ONE_ANSWER_MS: "wait",
+  },
   "plateIcons.tsx": {
     RESPONSE_WINDOW_MS: "wait",
   },

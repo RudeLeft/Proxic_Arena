@@ -681,3 +681,91 @@ describe("choosing attackers", () => {
     expect(top(c, "card:63")).not.toEqual(home.giant);
   });
 });
+
+describe('"Always This Order"', () => {
+  const [token, swell] = ["Hero of Bladehold: make 2 Soldiers", "Hero of Bladehold: battle cry"];
+  const both = (...labels: string[]) =>
+    ask({
+      kind: "orderSimultaneousAbilities",
+      mandatory: true,
+      options: labels.map((label, i) => ({ actionId: `trigger:${i}`, label, objectId: "card:62" })),
+    });
+  const windowOf = (c: HTMLElement) => c.querySelector(".gs-tray");
+  const button = (c: HTMLElement, word: string) =>
+    [...windowOf(c)!.querySelectorAll("button")].find((b) => wordsOf(b) === word)!;
+
+  it("the same abilities go in that order without asking; a different mix is asked", () => {
+    window.sessionStorage.clear();
+    const c = open();
+    send({ battlefield: [card("card:62", 1, "Hero of Bladehold")] });
+    both(token, swell);
+    // Their own order: the other one first.
+    fireEvent.click(button(c, "Start Over"));
+    for (const label of ["battle cry", "2 Soldiers"])
+      fireEvent.click(
+        [...windowOf(c)!.querySelectorAll(".gs-win-tile")].find((t) => wordsOf(t).includes(label))!,
+      );
+    fireEvent.click(button(c, "Always This Order"));
+    expect(socket.answers).toEqual(["trigger:1"]);
+    ask({ kind: "chooseSpellAbilityToPlay" });
+    // The next attack, the abilities the other way round: answered, no window.
+    both(swell, token);
+    expect(windowOf(c)).toBeNull();
+    expect(socket.answers).toEqual(["trigger:1", "trigger:0"]);
+    ask({ kind: "chooseSpellAbilityToPlay" });
+    both(token, swell, "Soul Warden: gain 1 life");
+    expect(windowOf(c)).not.toBeNull();
+    expect(socket.answers).toHaveLength(2);
+  });
+});
+
+describe("a required choice with 1 answer", () => {
+  const army = (more: object = {}) => ({
+    kind: "chooseSingleEntityForEffect",
+    mandatory: true,
+    prompt: "Choose an Army to put counters on.",
+    options: [{ actionId: "card:62", label: "Zombie Army", objectId: "card:62" }],
+    ...more,
+  });
+  const field = () => send({ battlefield: [card("card:62", 1, "Zombie Army")] });
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+
+  it("the card wears the gem with no window, then the game goes on", () => {
+    const c = open();
+    field();
+    ask(army());
+    expect(c.querySelector(".gs-bubble, .gs-tray")).toBeNull();
+    const slot = c.querySelector('[data-object-id="card:62"]')!.closest(".bf-slot")!;
+    expect(slot.querySelector(".bf-gem")).not.toBeNull();
+    expect(socket.answers).toEqual([]);
+    wait(1000);
+    expect(socket.answers).toEqual(["card:62"]);
+  });
+
+  it.each([
+    ["a may", army({ mandatory: false })],
+    ["a spell's target", army({ kind: "chooseTargetsFor" })],
+    [
+      "2 to choose from",
+      army({
+        options: [
+          { actionId: "card:62", label: "Zombie Army", objectId: "card:62" },
+          { actionId: "player:1", label: "Alice", objectId: "player:1" },
+        ],
+      }),
+    ],
+    [
+      "a card not on the table",
+      army({ options: [{ actionId: "card:9", label: "Bear", objectId: "card:9" }] }),
+    ],
+  ])("%s is asked", (_, question) => {
+    open();
+    field();
+    ask(question);
+    wait(5000);
+    expect(socket.answers).toEqual([]);
+  });
+});

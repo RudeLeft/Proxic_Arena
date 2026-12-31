@@ -10,7 +10,7 @@ the computer reports something, the window's gold border pulses 3 times and then
 
 ## Rules
 - **A choice the game makes for you is always shown** (owner: "I dont want things just happening and confusing the player"): the chosen
-  card gets the gold gem for a moment before anything moves, and the play log says "only 1 choice". Never for a "may", never for a target of a spell you cast,
+  card gets the gold gem for a moment before anything moves. Never for a "may", never for a target of a spell you cast,
   and never where the 1 answer would tell something about a hidden card.
 - **Windows** keep Standard 4 item 1: beside the asking card, notch on it. The last-resort spot may never cover the asking card, the
   stack or a card that can be chosen. This is checked for every question window, not only targeting.

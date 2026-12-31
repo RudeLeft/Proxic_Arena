@@ -395,7 +395,8 @@ export function OrderTray({
   geometry: Geometry;
   busy: boolean;
   artUrl: (art: string) => string;
-  onDone: (order: DecisionOption[]) => void;
+  /** [always]: the same for the rest of this game. */
+  onDone: (order: DecisionOption[], always?: boolean) => void;
 }) {
   // Null is the suggested order, numbered from the start, so
   // Done is one click; the first tile clicked starts the player's own.
@@ -434,6 +435,13 @@ export function OrderTray({
             onClick={() => setPicked([])}
           >
             Start over
+          </WindowButton>
+          <WindowButton
+            look="second"
+            disabled={busy || !done}
+            onClick={() => onDone(orderOf(groups, order), true)}
+          >
+            Always this order
           </WindowButton>
           <WindowButton
             look="main"
