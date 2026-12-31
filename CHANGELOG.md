@@ -4,6 +4,15 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.160.0 — 2026-12-31
+
+- **Power and toughness on a plaque.** The numbers sit on a dark plaque with a gold rim at the card's lower right, and damage shows in orange. A Vehicle shows its size before it is crewed.
+- **Loyalty in a violet shield.** A planeswalker's loyalty is easy to tell from power and toughness.
+- **The useful word under each card.** It says the card's last kind, such as Knight or Wall, or Equipment, Vehicle, Aura or Saga.
+- **Tokens with real art.** A token, The Monarch, The Initiative or a dungeon with no picture in either deck now wears Arena's own picture. A token with no picture anywhere is an engraved plate in its color.
+- **A drawn dungeon map.** See the whole dungeon, where you are and where you can go, beside your player box and when you choose the next room.
+- **Sideways cards are turned so you can read them** while they are cast and on the stack: Rooms, split cards and battles.
+
 ## 1.159.0 — 2026-12-31
 
 - **Attackers stay where they are while you choose.** Each one steps forward in place. The row arranges itself once, when you attack.
