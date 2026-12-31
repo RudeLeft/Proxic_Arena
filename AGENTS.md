@@ -39,7 +39,7 @@ git-ignored `local/notes/`.
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
 2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) came in
-1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; next is Commander for 3 and 4 on a table that turns (Decision 196), once its spec is approved. **Phase 14 (sound effects)** starts when the owner says so.
+1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; Commander for 3 and 4 is being built (spec 0312, Decisions 196 and 197). **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 
@@ -138,9 +138,8 @@ you were asked to do, stop and say so.
   preset catalogue a server-side list rather than a constant; keep
   player-count bounds configuration rather than an assumption.
   **MUST NOT**, until an approved spec owns that format: add shared life
-  totals, mulligan variants, or any runtime player count above 2. A seat
-  model that can hold four is in scope; a game that seats four is
-  not. A commander, its zone and Commander's deck rules are in scope only
+  totals, mulligan variants, or any runtime player count above 2, except
+  Commander for 3 and 4 as spec 0312 says (owner, 2026-12-30). A commander, its zone and Commander's deck rules are in scope only
   as spec 0310 says, and never touch an Open Format deck or game.
   _USER to change._
   The one-copy rule

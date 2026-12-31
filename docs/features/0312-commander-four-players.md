@@ -1,7 +1,7 @@
 # 0312 — Commander for 3 and 4 players
 
-**Status:** Draft: the 6 choices of Canvas 114 are with the owner. Nothing is built before they are answered and this is approved.
-**Owner decisions:** Decision 196 (the table turns, Canvas 113).
+**Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvas 114, A to all 6 choices, "Approve, build it".
+**Owner decisions:** Decision 196 (the table turns, Canvas 113) and 197 (the 6 choices, Canvas 114).
 
 ## What the player sees
 You open a room, choose Commander and 4 players. Pat and Sam sit down, and the computer takes the last seat. The game starts
@@ -54,5 +54,4 @@ Out (and why): Two-Headed Giant, more than 4 players, and Open Format for more t
 | F-0312-I | The owner plays a full game for 3 or 4 on the live site | Owner |
 
 ## Decisions for the owner
-The 6 choices of Canvas 114: how a room gets its number of players, how many seats the computer takes, how you attack, who
-decides to go on without a player who is gone, how the rating counts, and whether the Belt is at stake.
+None open.

@@ -1091,3 +1091,15 @@ try to think of creative solutions to the battlefield so we dont have to cramp 4
 - **The sides show every card, small,** each one a target you can click without turning. Lands are one pile with a count.
 - **Drawn with it:** an attack on 2 players, a choice from every board, 3 players, and a player who is out (their side closes).
 - **"Dont build it yet":** nothing is built before the owner approves its spec.
+
+## Decision 197 — Commander for 3 and 4 players: the plan
+
+**Owner, 2026-12-30, by prompt** (Canvas 114). All 6 answers A, then "Approve, build it": spec 0312, in 7 steps and 1 release.
+The owner sees the real table after step 3, before the rest is built.
+
+- **Seats:** the host of a Commander room chooses 2, 3 or 4 players. The game starts when every seat is filled and ready.
+- **The computer** may take any open seat, each with its own deck and level.
+- **Attacking:** a creature you click attacks the player across from you. To attack someone else, turn the table to them.
+- **A player gone for 10 minutes:** the others play on without them, a loss for them, only when everyone still playing agrees.
+- **The rating:** the winner gains what a game for 2 would give, and the losers share the cost. Who went out first is no matter.
+- **The Belt:** whoever wins a game the holder played in takes it.
