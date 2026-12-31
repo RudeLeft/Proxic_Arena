@@ -87,7 +87,7 @@ data class TestDealRequest(
     val players: List<TestDealSeat> = emptyList(),
 )
 
-/** The deals queued for the next match between two accounts; one each pair, taken once. */
+/** The deals queued for the next match between these accounts; one each group, taken once. */
 class TestDeals(
     private val clock: () -> Instant = Instant::now,
     /** A deal nobody's match took (a test that failed before Start) is forgotten. */
@@ -130,7 +130,7 @@ class TestDeals(
         const val MAX_DICE = 20
         val DIE = Regex("d([0-9]{1,3}):([0-9]{1,3})")
         const val MAX_NAME = 200
-        const val SEATS = 2
+        val SEATS = 2..4
     }
 }
 
@@ -138,12 +138,12 @@ class TestDeals(
 internal fun testDealProblem(request: TestDealRequest): String? {
     val names = request.players.map { it.email.trim().lowercase(java.util.Locale.ROOT) }
     return when {
-        request.players.size != TestDeals.SEATS -> {
-            "A test deal names the 2 players of one game."
+        request.players.size !in TestDeals.SEATS -> {
+            "A test deal names the 2, 3 or 4 players of one game."
         }
 
         names.toSet().size != names.size || names.any { it.isEmpty() } -> {
-            "2 different accounts."
+            "Different accounts."
         }
 
         request.players.any { it.hand.size > TestDeals.MAX_HAND } -> {

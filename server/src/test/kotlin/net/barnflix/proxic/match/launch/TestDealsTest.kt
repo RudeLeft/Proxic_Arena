@@ -55,10 +55,13 @@ class TestDealsTest {
     }
 
     @Test
-    fun `a deal must name two players and at most seven for a hand`() {
+    fun `a deal must name 2 to 4 players and at most seven for a hand`() {
         val two = listOf(TestDealSeat("RudeLeft"), TestDealSeat("Pat"))
         assertNull(testDealProblem(TestDealRequest(two)))
         assertNotNull(testDealProblem(TestDealRequest(two.take(1))))
+        val four = two + TestDealSeat("the-computer") + TestDealSeat("the-computer-2")
+        assertNull(testDealProblem(TestDealRequest(four)))
+        assertNotNull(testDealProblem(TestDealRequest(four + TestDealSeat("the-computer-3"))))
         assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("Pat"), TestDealSeat("pat")))))
         val eight = TestDealSeat("RudeLeft", hand = List(8) { "Plains" })
         assertNotNull(testDealProblem(TestDealRequest(listOf(eight, two[1]))))
