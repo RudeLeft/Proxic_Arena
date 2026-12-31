@@ -207,6 +207,8 @@ brought one, and no `art` rather than the front's when it did not.
 
 - `power`, `toughness`; `basePower`, `baseToughness` (before counters and effects); `damage`; `sick`; `attacking`;
   `blocking`.
+- `colors?` — on a token this viewer may identify: its colors' letters (`"WB"`, `""` colorless), which the server
+  chooses its picture by.
 - `idle?` — on a Vehicle that is no creature now: the size it has once crewed (`"3/3"`).
 - `dies?` — `{at, left?}` on a creature whose lethal damage is counted from its power (Zilortha, Strength Incarnate) and
   whose power and toughness differ: the damage it dies at, and what is left to deal (absent when it can't be destroyed).

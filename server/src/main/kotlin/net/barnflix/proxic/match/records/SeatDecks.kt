@@ -3,7 +3,9 @@ package net.barnflix.proxic.match.records
 import net.barnflix.proxic.deck.frontFaceOf
 import net.barnflix.proxic.deck.linesAsPlayed
 import net.barnflix.proxic.deck.pictures.printingKey
+import net.barnflix.proxic.match.board.CommonPictures
 import net.barnflix.proxic.match.board.MatchArt
+import net.barnflix.proxic.match.board.commonPictures
 import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.worker.WorkerSeat
 import java.sql.Connection
@@ -56,6 +58,9 @@ internal fun MatchRecords.artFor(match: Match): Map<Int, Map<String, String>> =
                 participant.seatNumber to artOf(connection, deckId)
             }.toMap()
     }
+
+/** Arena's own pictures of tokens and markers, for what neither deck has a picture of. */
+internal fun MatchRecords.commonPictures(): CommonPictures = dataSource.connection.use { it.commonPictures() }
 
 /**
  * The art rows of one deck, keyed by the name Forge will use.

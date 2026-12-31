@@ -101,8 +101,12 @@ token picture is used, never a card's or a face's of that name.
 The exceptions: a token that is a **copy** of a card (Cackling Counterpart's Serra Angel) wears that card's picture first, and a prepared
 spell's token copy wears its creature's; each falls back to a token picture of its name.
 
-A token is on the table for everyone, so its picture reveals nothing hidden. With no match there is no `art`, and the board shows the token
-as a named chip. No picture is looked up outside the match's decks.
+When no deck brought one, a token wears Arena's own copy of that token's picture (owner's choice): of the tokens with its name, the one with
+its color, then its size (`match/board/CommonPictures.kt`). So do the things that are not cards of anyone's deck: The Monarch, The Initiative
+and the dungeons, on the stack and in the play log. The list is read once, as the match starts; a running game looks nothing up.
+
+A token or a marker is on the table for everyone, so its picture reveals nothing hidden, and sending it is the grant as for any other. Where
+Arena has no picture either there is no `art`, and the board shows its name.
 
 ## Cache and access
 

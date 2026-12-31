@@ -9,6 +9,7 @@ import net.barnflix.proxic.match.launch.TestDeals
 import net.barnflix.proxic.match.launch.dealTo
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.records.artFor
+import net.barnflix.proxic.match.records.commonPictures
 import net.barnflix.proxic.match.records.seatsFor
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
@@ -74,6 +75,7 @@ internal class MatchStarting(
         // mid-match (the printing was frozen at setup), so there is nothing
         // to re-read.
         val art = records.artFor(match)
+        val common = records.commonPictures()
         // Worth a line: artwork silently not appearing looks like a
         // rendering problem and is usually a deck that carried none.
         log.info("match ${match.matchId}: art for ${art.map { it.key to it.value.size }}")
@@ -104,7 +106,7 @@ internal class MatchStarting(
                     else -> routing.handle(running, event)
                 }
             }
-        running = LiveMatch(match, worker, MatchArt(art))
+        running = LiveMatch(match, worker, MatchArt(art, common))
         return running
     }
 

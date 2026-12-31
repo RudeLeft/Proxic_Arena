@@ -368,6 +368,10 @@ public final class CardFacts {
         // away from creatures instead of showing one long row.
         entry.addProperty("kind", kindOf(state));
         entry.addProperty("types", String.valueOf(state.getType()));
+        if (card.isToken()) {
+            // Which of the tokens with its name it is, for its picture.
+            entry.addProperty("colors", state.getColors().getSymbolsString().replaceAll("[^WUBRG]", ""));
+        }
         // The printed mana cost of the face that is up, Forge's notation
         // ("{1}{R}"), for a card this viewer may identify (owner
         // Costs on cards in hand, on the stack, close up).
