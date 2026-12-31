@@ -14,6 +14,8 @@ export const POINT_MS = T[500]; // not paced: a wait
 /** Its height, of the screen's; a card is 5 wide to 7 tall. */
 const TALL = 0.4;
 const GAP = 16;
+/** Clear of the table's gold edge, on every side. */
+const EDGE = 20;
 
 interface Box {
   x: number;
@@ -26,10 +28,10 @@ interface Box {
 export function pointedPlace(card: Box, layer: { w: number; h: number }, avoid: readonly Box[]) {
   const h = layer.h * TALL;
   const w = (h * 5) / 7;
-  const y = Math.min(Math.max(card.y + card.h / 2 - h / 2, GAP), layer.h - h - GAP);
+  const y = Math.min(Math.max(card.y + card.h / 2 - h / 2, EDGE), layer.h - h - EDGE);
   const sides = [card.x + card.w + GAP, card.x - GAP - w]
     .map((x) => ({ x, y, w, h }))
-    .filter((box) => box.x >= GAP && box.x + w <= layer.w - GAP);
+    .filter((box) => box.x >= EDGE && box.x + w <= layer.w - EDGE);
   return sides.find((box) => !avoid.some((a) => overlaps(box, a))) ?? sides[0] ?? null;
 }
 

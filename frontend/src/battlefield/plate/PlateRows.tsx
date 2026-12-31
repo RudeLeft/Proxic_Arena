@@ -56,6 +56,7 @@ import {
 } from "./playerMarks";
 import { heldPool, poolKey, usePoolHeld } from "../board/poolHeld";
 import { PLATE_LEFT } from "./plate";
+import { useClearOfEdge } from "../board/useClearOfEdge";
 import { PopOut, popOutHolder } from "./PopOut";
 import { DungeonChart } from "./DungeonChart";
 import { pictureUrl } from "../../cards/closeUp";
@@ -547,6 +548,7 @@ export function PlateNote({
 }) {
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const self = useRef<HTMLDivElement | null>(null);
+  useClearOfEdge(self);
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
     if (!holder) return;

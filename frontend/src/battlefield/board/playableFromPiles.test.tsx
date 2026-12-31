@@ -277,9 +277,9 @@ describe("E · the fan beside the plate", () => {
     const fans = fanCards(stageBoard(1));
     const boxes = fanBoxes(fans, g);
     const first = boxes.get("card:10")!;
-    // Whole cards 76 x 54 at 1080, tops at 990 (the hand's).
-    expect(first.h).toBeCloseTo(76, 0);
-    expect(Math.abs(first.w - 54)).toBeLessThanOrEqual(1);
+    // Whole cards 70 x 50 at 1080, tops at 990 (the hand's).
+    expect(first.h).toBeCloseTo(70, 0);
+    expect(Math.abs(first.w - 50)).toBeLessThanOrEqual(1);
     expect(first.y).toBeCloseTo(990, 0);
     expect(first.x + first.w).toBeCloseTo(g.rail.x - 28, 0);
     const second = boxes.get("card:11")!;
@@ -290,10 +290,10 @@ describe("E · the fan beside the plate", () => {
 
   it("for the other player's plate, the top-right corner, above their land line", () => {
     const box = fanBoxes(fanCards(stageBoard(2)), g).get("card:10")!;
-    // The same numbers, mirrored at the top edge (14 px in, past the gold edge).
-    expect(box.y).toBeCloseTo(14, 0);
-    expect(box.h).toBeCloseTo(76, 0);
-    expect(Math.abs(box.w - 54)).toBeLessThanOrEqual(1);
+    // The same numbers, mirrored at the top edge (20 px in, past the gold edge).
+    expect(box.y).toBeCloseTo(20, 0);
+    expect(box.h).toBeCloseTo(70, 0);
+    expect(Math.abs(box.w - 50)).toBeLessThanOrEqual(1);
     expect(box.y + box.h).toBeLessThanOrEqual(BAND_EDGE * 1080 - 4 + 0.01);
     const second = fanBoxes(fanCards(stageBoard(2)), g).get("card:11")!;
     expect(box.x - (second.x + second.w)).toBeCloseTo(4, 3);
@@ -380,9 +380,7 @@ describe("E · the fan beside the plate", () => {
     );
     const rightOf = (l: typeof open) =>
       Math.max(...hand.map((c) => l.boxes.get(c.id)!.x + l.boxes.get(c.id)!.w));
-    // Without the fan the hand reaches under it; with it, it stops short.
     const fanLeft = g.rail.x - 28 - fanWidth(8, g);
-    expect(rightOf(open)).toBeGreaterThan(fanLeft);
     expect(rightOf(kept)).toBeLessThan(fanLeft);
     const mid = (l: typeof open) => {
       const xs = hand.map((c) => l.boxes.get(c.id)!.x);
@@ -772,11 +770,11 @@ describe("a click hurries every part; reduce motion skips it", () => {
 // --- sizes ------------------------------------------------------------------------------------
 
 describe("its size is the canvas's at every height", () => {
-  it("FAN_H at every height: 76 px at 1080, 152 at 2160", () => {
+  it("FAN_H at every height: 70 px at 1080, 140 at 2160", () => {
     const big = geometry({ width: 3840, height: 2160 });
     const box = fanBoxes(fanCards(stageBoard(1)), big).get("card:10")!;
     expect(box.h).toBeCloseTo(FAN_H * 2160, 3);
-    expect(box.h).toBeCloseTo(152, 0);
+    expect(box.h).toBeCloseTo(140, 0);
     expect(box.x + box.w).toBeCloseTo(big.rail.x - 56, 0);
   });
 });

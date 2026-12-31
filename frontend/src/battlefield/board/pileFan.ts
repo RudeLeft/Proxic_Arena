@@ -143,7 +143,7 @@ const CANVAS_H = 1080;
 // stands in the strip between a side's band (where its land line ends,
 // layout's BAND_EDGE: 94 px at 1080) and the screen's edge, never over a
 // table line.
-// The owner's choice: whole cards, 76 x 54 at 1080, the
+// The owner's choice: whole cards, 70 x 50 at 1080, the
 // whole strip inside the gold edge: the corner sign sits inside the card's top-right corner (it
 // no longer stands out above it), the cards stand 4 px apart and never
 // overlap, and at most seven places: past that, six cards and a "+N".
@@ -153,7 +153,7 @@ export const FAN_SIGN = 0.2;
 const FAN_LAND_GAP = 4 / CANVAS_H;
 /** And this far inside the screen's edge: clear of the table's gold edge. */
 const FAN_EDGE = EDGE_ROOM;
-/** A fan card's height: the strip, less its two gaps (76 px at 1080). */
+/** A fan card's height: the strip, less its two gaps (70 px at 1080). */
 export const FAN_H = BAND_EDGE - FAN_LAND_GAP - FAN_EDGE;
 /** Between one fan card and the next (4 px at 1080): no overlap. */
 const FAN_GAP = 4 / CANVAS_H;

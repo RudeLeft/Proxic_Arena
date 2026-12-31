@@ -9,11 +9,12 @@ import { CARD_ASPECT, TAPPED_TILT, tabRoom, type Kind, type RowId, type Wing } f
 import { UI_BASE_HEIGHT } from "./uiScale";
 import type { Box, Geometry, LayoutCard, Rect, Slot, WingLaid } from "./layoutTypes";
 
-/** All at 1080 high, from the strip's top: the name tag, the commander's card, the rows. */
+/** All at 1080 high, from the table's top: the pane, the name tag, the commander's card, the rows. */
 export const WING = {
-  tagTop: 16,
+  paneTop: 30,
+  tagTop: 37,
   tagH: 34,
-  leadTop: 58,
+  leadTop: 78,
   leadW: 62,
   /** Between a commander's card and the words beside it, or its partner's card. */
   leadGap: 8,
@@ -30,11 +31,40 @@ export const WING = {
   pad: 7,
 } as const;
 
+/** The strip's pane as drawn: inside the table's gold edge, and clear of its corner piece. */
+export function wingPane(g: Geometry, wing: Wing): Rect {
+  const strip = g.wings![wing]!;
+  const y = (WING.paneTop * g.height) / UI_BASE_HEIGHT;
+  return {
+    x: strip.x + (wing === "left" ? g.edge : 0),
+    y,
+    w: strip.w - g.edge,
+    h: strip.h - y,
+  };
+}
+
+/** The name tag of the player at a side, and of the one across. */
+export function wingTag(g: Geometry, wing: Wing): Rect {
+  const k = g.height / UI_BASE_HEIGHT;
+  const { x, w } = wingInner(g, wing);
+  return { x, y: WING.tagTop * k, w, h: WING.tagH * k };
+}
+export function acrossTag(g: Geometry): Rect {
+  const k = g.height / UI_BASE_HEIGHT;
+  const outer = g.wings?.left ? 0 : g.edge;
+  return {
+    x: g.halves.opponent.x + outer + WING.pad * k,
+    y: WING.tagTop * k,
+    w: 200 * k,
+    h: WING.tagH * k,
+  };
+}
+
 /** A strip's stretch for cards, clear of the table's gold edge on its outer side. */
 export function wingInner(g: Geometry, wing: Wing): Rect {
   const strip = g.wings![wing]!;
   const pad = (WING.pad * g.height) / UI_BASE_HEIGHT;
-  const outer = g.edge + pad / 3;
+  const outer = g.edge + pad;
   return {
     x: strip.x + (wing === "left" ? outer : pad),
     y: 0,

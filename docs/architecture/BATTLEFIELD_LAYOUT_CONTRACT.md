@@ -41,7 +41,7 @@ All are shares of the board's height unless it says otherwise. The names are the
 | Top of a resting hand | `HAND_BASELINE` 0.9167 |
 | Between the land line and the hand's top | `LAND_GAP` 4/1080 |
 | Where the side rail starts, across a 16:9 board | `RAIL_X` 0.8529 of the width |
-| The table's gold edge: its width, and the room every card keeps from it | `EDGE_W` 11/1080, `EDGE_ROOM` 14/1080 |
+| The table's gold edge: its width, and the room every card keeps from it | `EDGE_W` 11/1080, `EDGE_ROOM` 20/1080 |
 | A corner piece of the edge | `EDGE_CORNER` 26/1080 |
 
 At 1920×1080 a card is 97.5 × 136.5. Card size follows the height only; a wider window gives longer lines.
@@ -54,9 +54,11 @@ The land line sits 4 px above the hand's resting top at 1920×1080, so lands are
 line, whose height holds a tapped land's corners, so nothing of a land ever touches the hand.
 
 **Nothing meets the gold edge or a corner piece** (the owner's condition for having them): lines, piles beside a plate, the
-stack, the casting card, the corner buttons and a commander's box all keep `Geometry.edge` in. The edge is open where the two
-hands come in, as wide as the hand and its lean. `tableEdge.test.ts` holds this for every hand size, three screens and each
-box beside a plate.
+stack, the casting card, the corner buttons, a commander's box, the strips of a game for 3 or 4, the chat and every window
+keep `Geometry.edge` in: 9 px of clear velvet at 1080. A note or a list that opens from the side column is slid clear once it
+is placed (`useClearOfEdge.ts`). The edge is open where the two
+hands come in, as wide as the hand and its lean. `tableEdge.test.ts` holds this for every hand size, three screens, each
+box beside a plate and 2 to 4 players; `clearOfGoldEdge` (`e2e/goldEdge.ts`) measures it on the real screen.
 
 ## 3. The sizes, and what gives way first
 
@@ -196,7 +198,7 @@ Canvas 113. A game for 2 has none of this and is laid out as above, unchanged.
   your left). With 3, the 1 at the side stays on their own side as the table turns. A player who is out has no place.
 - `useAcross.ts` turns it: to whoever's turn begins, never on your own turn, never while you are choosing something (it turns
   once you have). A click on a name or a plate turns it, and it stays until the next turn begins.
-- Each strip at the side is 210 of 1080 wide and the top half high; the half across keeps what is between them. `wings.ts`
+- Each strip at the side is 222 of 1080 wide and the top half high, its pane inside the gold edge; the half across keeps what is between them. `wings.ts`
   places its cards: the commander first and bigger, creatures, the others, then all lands on 1 pile with its count. Cards
   shrink when the strip is full; none leaves it.
 - The stack stands left of the strip at the right (`stackRight`), and a small card pointed at is shown large beside its strip.

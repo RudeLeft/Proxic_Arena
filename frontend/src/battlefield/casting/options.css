@@ -3,8 +3,8 @@
 /* Top left (no logo). */
 .gs-corner {
   position: absolute;
-  left: 28px;
-  top: 28px;
+  left: 36px;
+  top: 36px;
   z-index: var(--layer-prompts);
   display: flex;
   flex-direction: column;

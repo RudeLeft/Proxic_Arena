@@ -3,13 +3,15 @@ import { type Beside, companionRect, withCompanions } from "./companion";
 import { geometry } from "./geometry";
 import { grownSize } from "./grow";
 import { layout } from "./layout";
-import type { Box, LayoutCard, LayoutInput, Rect } from "./layoutTypes";
+import type { Box, Geometry, LayoutCard, LayoutInput, Rect } from "./layoutTypes";
 import { fanBoxes, fanReach, type FanCard } from "./pileFan";
 import { cornerButtons } from "../plate/cornerButtons";
 import { EDGE_CORNER, EDGE_W, HAND_ORIGIN, OPPONENT_HAND_ORIGIN } from "./sizes";
 import { stackSpotBoxes, STACK_READ_SCALE } from "../motion/stackPlaces";
 import { castingStackBox, circlesCover } from "../casting/stepAside";
 import { handOpening } from "./tableEdge";
+import { acrossTag, wingPane, wingTag } from "./wings";
+import { WINGS } from "./around";
 
 const SCREENS = [
   { width: 1920, height: 1080 },
@@ -47,6 +49,22 @@ function points(box: Box, origin: { x: number; y: number }): { x: number; y: num
   }));
 }
 
+/** Clear velvet between the edge and whatever stands nearest it, and round a corner piece, at 1080 high. */
+const AIR = 7.9 / 1080;
+const CORNER_AIR = 1.9 / 1080;
+/** Fails when [r] comes too near the gold edge or a corner piece of [g]'s table. */
+function clear(g: Geometry, r: Rect, what: string): void {
+  const w = (EDGE_W + AIR) * g.height;
+  const c = (EDGE_CORNER + CORNER_AIR) * g.height;
+  expect(r.x, `${what}: left`).toBeGreaterThanOrEqual(w);
+  expect(r.x + r.w, `${what}: right`).toBeLessThanOrEqual(g.play.w - w);
+  expect(r.y, `${what}: top`).toBeGreaterThanOrEqual(w);
+  expect(r.y + r.h, `${what}: bottom`).toBeLessThanOrEqual(g.height - w);
+  const beyondX = r.x < c || r.x + r.w > g.play.w - c;
+  const beyondY = r.y < c || r.y + r.h > g.height - c;
+  expect(beyondX && beyondY, `${what}: in a corner`).toBe(false);
+}
+
 describe("nothing on the table meets its gold edge or a corner piece", () => {
   const besides: (Beside | undefined)[] = [undefined, "companion", "commander", "partners"];
   for (const vp of SCREENS)
@@ -55,26 +73,17 @@ describe("nothing on the table meets its gold edge or a corner piece", () => {
         const sides = beside ? { viewer: beside, opponent: beside } : undefined;
         const g = withCompanions(geometry(vp), sides);
         const w = EDGE_W * g.height;
-        const c = EDGE_CORNER * g.height;
-        const clear = (r: Rect, what: string) => {
-          expect(r.x, `${what}: left`).toBeGreaterThanOrEqual(w);
-          expect(r.x + r.w, `${what}: right`).toBeLessThanOrEqual(g.play.w - w);
-          expect(r.y, `${what}: top`).toBeGreaterThanOrEqual(w);
-          expect(r.y + r.h, `${what}: bottom`).toBeLessThanOrEqual(g.height - w);
-          const beyondX = r.x < c || r.x + r.w > g.play.w - c;
-          const beyondY = r.y < c || r.y + r.h > g.height - c;
-          expect(beyondX && beyondY, `${what}: in a corner`).toBe(false);
-        };
         for (const side of ["viewer", "opponent"] as const) {
-          if (beside) clear(companionRect(g, side, beside), `${side}'s ${beside}`);
+          if (beside) clear(g, companionRect(g, side, beside), `${side}'s ${beside}`);
         }
         const buttons = cornerButtons(g);
         clear(
+          g,
           {
-            x: (28 / 1080) * g.height,
+            x: (32 / 1080) * g.height,
             y: buttons.y,
             w: 100,
-            h: buttons.h - (18 / 1080) * g.height,
+            h: buttons.h - (22 / 1080) * g.height,
           },
           "the corner buttons",
         );
@@ -86,10 +95,10 @@ describe("nothing on the table meets its gold edge or a corner piece", () => {
             at: i,
           })),
         ) as unknown as FanCard[];
-        for (const [id, box] of fanBoxes(fans, g)) clear(box, id);
+        for (const [id, box] of fanBoxes(fans, g)) clear(g, box, id);
         for (const n of [1, 4, 12]) {
-          for (const box of stackSpotBoxes(g, n, STACK_READ_SCALE)) clear(box, `stack of ${n}`);
-          clear(castingStackBox(g, n), `the card being cast over ${n}`);
+          for (const box of stackSpotBoxes(g, n, STACK_READ_SCALE)) clear(g, box, `stack of ${n}`);
+          clear(g, castingStackBox(g, n), `the card being cast over ${n}`);
         }
         const reaches = [undefined, fanReach({ viewer: 5, opponent: 5 }, g)];
         for (const [creatures, lands, others] of [
@@ -112,7 +121,7 @@ describe("nothing on the table meets its gold edge or a corner piece", () => {
                 keepRight,
               };
               const out = layout({ ...input, grown: grownSize(input, vp) }, vp);
-              for (const slot of out.slots) clear(slot.box, `${slot.ids[0]} of ${creatures}`);
+              for (const slot of out.slots) clear(g, slot.box, `${slot.ids[0]} of ${creatures}`);
               for (const [side, who, origin] of [
                 ["viewer", "mine", HAND_ORIGIN],
                 ["opponent", "theirs", OPPONENT_HAND_ORIGIN],
@@ -126,6 +135,42 @@ describe("nothing on the table meets its gold edge or a corner piece", () => {
                   }
               }
             }
+      });
+});
+
+describe("nor in a game for 3 or 4", () => {
+  for (const vp of SCREENS)
+    for (const around of [
+      { across: 3, left: 2, right: 4, plates: [2, 3, 4] },
+      { across: 2, right: 3, plates: [2, 3] },
+      { across: 3, left: 2, plates: [2, 3] },
+    ])
+      it(`${vp.width}x${vp.height}, ${around.plates.length} others, ${around.left ?? "nobody"} at the left`, () => {
+        for (const many of [1, 9, 40]) {
+          const out = layout(
+            {
+              battlefield: [1, ...around.plates].flatMap((seat) => [
+                ...cards(many, seat, "Creature"),
+                ...cards(8, seat, "Land"),
+              ]),
+              hand: [],
+              opponentHand: [],
+              viewerSeat: 1,
+              around,
+              companions: { viewer: "commander", opponent: "commander" },
+            },
+            vp,
+          );
+          const g = out.geometry;
+          for (const slot of out.slots) clear(g, slot.box, `${slot.ids[0]} of ${many}`);
+          for (const box of stackSpotBoxes(g, 4, STACK_READ_SCALE)) clear(g, box, "the stack");
+          clear(g, acrossTag(g), "the name across");
+          for (const wing of WINGS) {
+            if (!g.wings?.[wing]) continue;
+            clear(g, wingPane(g, wing), `the ${wing} strip`);
+            clear(g, wingTag(g, wing), `the ${wing} name`);
+          }
+        }
       });
 });
 

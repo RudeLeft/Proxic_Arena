@@ -1915,10 +1915,10 @@ describe("lands that stay put", () => {
     ]);
   });
 
-  it("the row grows left from a 7-card hand's left edge, past the gold edge -- x 552 at 1080, 736 at 1440 -- and the opponent's mirrors it", () => {
+  it("the row grows left from a 7-card hand's left edge, past the gold edge -- x 558 at 1080, 744 at 1440 -- and the opponent's mirrors it", () => {
     for (const [vp, x] of [
-      [{ width: 1920, height: 1080 }, 552],
-      [{ width: 2560, height: 1440 }, 736.6],
+      [{ width: 1920, height: 1080 }, 558],
+      [{ width: 2560, height: 1440 }, 744.6],
     ] as const) {
       const g = geometry(vp);
       expect(landAnchor(g)).toBeCloseTo(
@@ -2484,8 +2484,8 @@ describe("placement regions", () => {
         ys: [542.7, 687.2, 842.07],
         lands: [
           // The right stretch, squeezed a little more by the edge at both ends.
-          896.26, 429.97, 997.73, 317.2, 1099.2, 204.43, 1200.67, 91.65, 1302.14, 546.47, 1403.61,
-          659.24, 1505.08, 772.01,
+          894.22, 429.97, 994.03, 317.2, 1093.84, 204.43, 1193.65, 91.65, 1293.46, 546.47, 1393.27,
+          659.24, 1493.08, 772.01,
         ],
       },
       {

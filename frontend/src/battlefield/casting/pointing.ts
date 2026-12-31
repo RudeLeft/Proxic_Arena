@@ -47,8 +47,6 @@ const CIRCLES = 0.2;
 const SLIDE = 12;
 /** A window's width, as the windows draw it. */
 const WINDOW_W = 380;
-/** At 1080 high: the margin windows keep from the table's edges. */
-const EDGE_AT_1080 = 14;
 /**
  * The action button's top, in the rail's 900-unit height (`.gs-act` in game.css; the rail is scaled
  * to the screen's height). The fixed far spot sits just above it, against the stack's column
@@ -191,7 +189,7 @@ export function windowWidth(geometry: Geometry): number {
 /** Where windows may go on this table. */
 export function tableFor(geometry: Geometry): Table {
   const k = geometry.height / UI_BASE_HEIGHT;
-  const edge = Math.max(geometry.edge, EDGE_AT_1080 * k);
+  const edge = geometry.edge;
   const x = geometry.play.x + edge;
   const y = geometry.play.y + edge;
   const right = geometry.play.x + geometry.play.w - edge;

@@ -55,7 +55,7 @@ export function geometry(viewport: Viewport): Geometry {
 }
 
 /** How wide a player's cards stand at the side of the table, and how far they reach down: to the middle. */
-const WING_W = 210 / UI_BASE_HEIGHT;
+const WING_W = 222 / UI_BASE_HEIGHT;
 
 /**
  * The geometry in a game of 3 or 4: a strip at each side for a player there, and the half of

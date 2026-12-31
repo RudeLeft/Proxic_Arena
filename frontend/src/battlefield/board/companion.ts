@@ -32,9 +32,9 @@ export const COMPANION_H = COMPANION_CARD_H + 4 + 2 * COMPANION_LINE_H;
 export const COMPANION_GAP = 10;
 export const COMPANION_TOP = 8;
 /** How far left of the plate the first block beside it stands: clear of the table's edge and corner. */
-export const EDGE_GAP = 33;
+export const EDGE_GAP = 38;
 /** And a commander's box, in from its plate's end. */
-const COMMAND_END = 4;
+const COMMAND_END = 8;
 
 /**
  * What stands beside a plate. The commander's box (the owner's choice: a red

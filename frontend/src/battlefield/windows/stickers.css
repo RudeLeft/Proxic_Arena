@@ -7,7 +7,7 @@
   /* On the board side of the plate (the rail is the screen's right edge).
      Its box is companion.ts's companionRect (72 x 120 here, 8
      from the plate): the board keeps that column clear. Change one, change both (companion.test.ts). */
-  right: calc(100% + 33px);
+  right: calc(100% + 38px);
   top: 8px;
   z-index: var(--inside-top);
   display: flex;
@@ -25,10 +25,10 @@
 }
 /* Left of the commander's box, when its deck has one. */
 .gs-companion:has(~ .gs-command) {
-  right: calc(100% + 190px);
+  right: calc(100% + 195px);
 }
 .gs-companion:has(~ .gs-command-two) {
-  right: calc(100% + 273px);
+  right: calc(100% + 278px);
 }
 .gs-companion-card {
   position: relative;

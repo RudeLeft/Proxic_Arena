@@ -1,6 +1,10 @@
 [
   {
-    "was": "expect.soft(picture.locator(\".bf-bar-bottom\")).toHaveText(\"1/1\")",
-    "now": "match-looks: expect.soft(picture.locator(\".bf-pt\")).toHaveText(\"1/1\"): the size is on the plaque at the end of the bar."
+    "was": "expect(box?.x ?? 99, \"the chat should open on the left\").toBeLessThan(10)",
+    "now": "match-concede: the same check allows 40: the chat stands inside the gold edge, and clearOfGoldEdge measures it."
+  },
+  {
+    "was": "expect.soft(looks[0]!.chat?.y ?? 0).toBeGreaterThanOrEqual(1080 - 62)",
+    "now": "match-next-label: the same check with 66: the corner buttons stand 4 px higher, clear of the gold edge."
   }
 ]

@@ -36,6 +36,7 @@ import { ManaText } from "../card/ManaCost";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "../casting/pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
 import { bandOf } from "../board/tabOrder";
+import { useClearOfEdge } from "../board/useClearOfEdge";
 import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "../board/uiScale";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
@@ -305,6 +306,7 @@ export function ControlNote({
 }) {
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const self = useRef<HTMLDivElement | null>(null);
+  useClearOfEdge(self);
   useLayoutEffect(() => {
     // A List choices row's piece too: beside the whole row, never over its
     // choices' words.
@@ -453,6 +455,7 @@ export function CardNote({
 }) {
   const [place, setPlace] = useState<CardNotePlace | null>(null);
   const self = useRef<HTMLDivElement | null>(null);
+  useClearOfEdge(self);
   useLayoutEffect(() => {
     const z = screenZoom(holder);
     const layer = unzoomRect(holder.getBoundingClientRect(), z);

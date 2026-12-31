@@ -10,7 +10,7 @@ import type { Geometry, Rect } from "../board/layoutTypes";
 
 /** The row's right end, with a two-digit count on Chat & Log, and its top, up from the bottom edge. */
 const RIGHT = 416;
-const TOP = 62;
+const TOP = 66;
 
 /**
  * Where the corner buttons stand, from the screen's corner.

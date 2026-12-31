@@ -18,7 +18,7 @@ import { noteAttrs } from "../sigils/ControlNote";
 import { WINGS } from "./around";
 import type { Layout, Rect } from "./layoutTypes";
 import { UI_BASE_HEIGHT } from "./uiScale";
-import { WING, wingInner } from "./wings";
+import { WING, acrossTag, wingInner, wingPane, wingTag } from "./wings";
 
 const at = ({ x, y, w, h }: Rect) => ({ left: x, top: y, width: w, height: h });
 
@@ -118,20 +118,10 @@ export function WingViews({
   const k = g.height / UI_BASE_HEIGHT;
   const by = (seat: number | undefined) => players.find((p) => p.seat === seat);
   const across = by(around.across);
-  const half = g.halves.opponent;
   return (
     <>
       {across && !across.out && (
-        <NameTag
-          player={across}
-          active={activeSeat === across.seat}
-          box={{
-            x: half.x + g.edge + WING.pad * k,
-            y: WING.tagTop * k,
-            w: 200 * k,
-            h: WING.tagH * k,
-          }}
-        />
+        <NameTag player={across} active={activeSeat === across.seat} box={acrossTag(g)} />
       )}
       {WINGS.map((wing) => {
         const player = by(around[wing]);
@@ -150,11 +140,11 @@ export function WingViews({
             data-wing={wing}
             data-wing-seat={player.seat}
           >
-            <span className="bf-wing-pane" style={at(strip)} />
+            <span className="bf-wing-pane" style={at(wingPane(g, wing))} />
             <NameTag
               player={player}
               active={active}
-              box={{ x: inner.x, y: WING.tagTop * k, w: inner.w, h: WING.tagH * k }}
+              box={wingTag(g, wing)}
               onTurn={() => onTurn(player.seat)}
             />
             {own.map((c, i) => {

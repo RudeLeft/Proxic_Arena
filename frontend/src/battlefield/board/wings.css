@@ -3,18 +3,9 @@
 .bf-wing-pane {
   position: absolute;
   box-sizing: border-box;
-  border: 0 solid var(--c-slate-23);
+  border: var(--border-1) solid var(--c-slate-23);
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, rgb(var(--c-black-rgb) / 45%), rgb(var(--c-black-rgb) / 25%));
-}
-.bf-wing-left .bf-wing-pane {
-  border-right-width: var(--border-1);
-  border-bottom-width: var(--border-1);
-  border-bottom-right-radius: var(--radius-12);
-}
-.bf-wing-right .bf-wing-pane {
-  border-left-width: var(--border-1);
-  border-bottom-width: var(--border-1);
-  border-bottom-left-radius: var(--radius-12);
 }
 .bf-wing-active .bf-wing-pane {
   border-color: var(--c-gold-69);

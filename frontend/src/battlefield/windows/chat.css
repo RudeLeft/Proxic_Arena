@@ -7,12 +7,13 @@
    0256 item 3). */
 .gs-chat {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
+  /* Inside the table's gold edge, and clear of its corner pieces. */
+  left: 28px;
+  top: 20px;
+  bottom: 20px;
   z-index: var(--layer-chat);
   width: min(360px, calc(86vw / var(--ui-scale, 1)));
-  transform: translateX(-100%);
+  transform: translateX(calc(-100% - 28px));
   transition: transform var(--t-200) ease;
 }
 .gs-chat-open {
@@ -78,7 +79,8 @@
   overflow: hidden;
   background: var(--c-slate-4);
   color: var(--c-slate-92);
-  border-right: var(--border-1) solid var(--c-slate-28);
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-12);
 }
 .gs-cw-floating {
   position: absolute;
@@ -91,6 +93,7 @@
   position: fixed;
   inset: 0;
   border: 0;
+  border-radius: 0;
 }
 .gs-cw-head {
   flex: none;

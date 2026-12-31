@@ -12,6 +12,7 @@ import {
   THRASIOS,
   TYMNA,
 } from "./commander-kit";
+import { clearOfGoldEdge } from "./goldEdge";
 import { secondPassword, secondUser, signIn, signInAs, testUser, theComputer } from "./helpers";
 import {
   chooseDeck,
@@ -95,7 +96,10 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
       await turn.click({ position: { x: 20, y: 20 } });
       await expect(across).toHaveAttribute("data-across", seat!);
     }
+    await expect(async () => clearOfGoldEdge(host, "the table")).toPass({ timeout: 20_000 });
     await host.screenshot({ path: "test-results/seen/commander-four-table.png" });
+    await host.getByRole("button", { name: /^Chat & Log/ }).click();
+    await expect(async () => clearOfGoldEdge(host, "the chat")).toPass({ timeout: 20_000 });
   } finally {
     await clearEverything(host).catch(() => undefined);
     await host.context().close();

@@ -16,8 +16,10 @@ export interface Rect {
 /** The smallest and largest the window may be. */
 export const CHAT_MIN = { w: 300, h: 260 } as const;
 export const CHAT_MAX = { w: 900, h: 1400 } as const;
-/** Room left between the window and what it keeps clear of, and the screen's edge. */
+/** Room left between the window and what it keeps clear of. */
 export const CLEAR_GAP = 8;
+/** And inside the screen: clear of the table's gold edge and its corner pieces. */
+const EDGE_GAP = 28;
 
 export function overlaps(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -25,10 +27,10 @@ export function overlaps(a: Rect, b: Rect): boolean {
 
 /** [r] sized within the limits and the screen, and moved onto it. */
 export function clampTo(r: Rect, bounds: Rect): Rect {
-  const w = Math.max(CHAT_MIN.w, Math.min(r.w, CHAT_MAX.w, bounds.w - 2 * CLEAR_GAP));
-  const h = Math.max(CHAT_MIN.h, Math.min(r.h, CHAT_MAX.h, bounds.h - 2 * CLEAR_GAP));
-  const x = Math.min(Math.max(r.x, bounds.x + CLEAR_GAP), bounds.x + bounds.w - w - CLEAR_GAP);
-  const y = Math.min(Math.max(r.y, bounds.y + CLEAR_GAP), bounds.y + bounds.h - h - CLEAR_GAP);
+  const w = Math.max(CHAT_MIN.w, Math.min(r.w, CHAT_MAX.w, bounds.w - 2 * EDGE_GAP));
+  const h = Math.max(CHAT_MIN.h, Math.min(r.h, CHAT_MAX.h, bounds.h - 2 * EDGE_GAP));
+  const x = Math.min(Math.max(r.x, bounds.x + EDGE_GAP), bounds.x + bounds.w - w - EDGE_GAP);
+  const y = Math.min(Math.max(r.y, bounds.y + EDGE_GAP), bounds.y + bounds.h - h - EDGE_GAP);
   return { x, y, w, h };
 }
 
@@ -65,7 +67,7 @@ export function clearOf(r: Rect, keepClear: Rect[], bounds: Rect): Rect {
   // Too tall to fit beside them: shorter, down to the smallest it may be.
   for (const x of xs) {
     for (const o of keepClear) {
-      for (const y of [base.y, bounds.y + CLEAR_GAP]) {
+      for (const y of [base.y, bounds.y + EDGE_GAP]) {
         const h = o.y - CLEAR_GAP - y;
         if (h >= CHAT_MIN.h && h < base.h) consider({ x, y, w: base.w, h }, 2 * (base.h - h));
       }
@@ -78,7 +80,7 @@ export function clearOf(r: Rect, keepClear: Rect[], bounds: Rect): Rect {
 export function firstPlace(bounds: Rect, keepClear: Rect[]): Rect {
   const y = bounds.y + 64;
   return clearOf(
-    { x: bounds.x + 16, y, w: 380, h: Math.min(620, bounds.h - y - 16) },
+    { x: bounds.x + EDGE_GAP, y, w: 380, h: Math.min(620, bounds.h - y - EDGE_GAP) },
     keepClear,
     bounds,
   );

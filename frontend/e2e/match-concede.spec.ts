@@ -6,6 +6,7 @@
 // against Forge (on your move, while the other player is asked, mid-cast,
 // refused in the mulligan); this proves what both players are shown.
 
+import { clearOfGoldEdge } from "./goldEdge";
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import {
@@ -84,6 +85,14 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
 
     // Chat opens from Chat & Log beside List choices. The guest
     // says something, and the host's button counts it until the host opens it.
+    // Nothing on the table touches its gold edge: the table, a plate's list, the chat.
+    await expect(async () => clearOfGoldEdge(host, "the table")).toPass({ timeout: 20_000 });
+    for (const details of await host.locator("button.gs-thisturn").all()) {
+      await details.click();
+      await expect(host.locator(".gs-thisturn-list")).toBeVisible();
+      await expect(async () => clearOfGoldEdge(host, "Turn Details")).toPass({ timeout: 20_000 });
+      await host.keyboard.press("Escape");
+    }
     await expect(chatButton(host)).toHaveText("Chat & Log");
     const guestChat = await openChatOn(guest, /^Chat/);
     // The game's own chat, not the lobby's.
@@ -94,8 +103,9 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await chatButton(host).click();
     const chat = gameChat(host);
     await expect(chat).toContainText("good game");
+    await expect(async () => clearOfGoldEdge(host, "the chat")).toPass({ timeout: 20_000 });
     const box = await chat.boundingBox();
-    expect(box?.x ?? 99, "the chat should open on the left").toBeLessThan(10);
+    expect(box?.x ?? 99, "the chat should open on the left").toBeLessThan(40);
     // The cross says what it does in the note a player sees on it.
     const closeChat = chat.locator('[data-hover-note="Close the chat"]');
     expect(await noteOf(host, closeChat)).toEqual({

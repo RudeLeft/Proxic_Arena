@@ -68,11 +68,11 @@ export const CARD_ASPECT = 0.7143; // w / h, 5:7
 export const INSET = 0.00347; // of board height: the minimum gap and the line inset
 /**
  * The table's carved gold edge (tableEdge.tsx), at 1080 high: how thick it is, how far in
- * everything on the table keeps (a little air past it), and the square each corner piece takes.
+ * everything on the table keeps (clear air past it, that anyone can see), and the square each corner piece takes.
  * Nothing on the table may touch either (the owner's choice; tableEdge.test.tsx).
  */
 export const EDGE_W = 11 / UI_BASE_HEIGHT;
-export const EDGE_ROOM = 14 / UI_BASE_HEIGHT;
+export const EDGE_ROOM = 20 / UI_BASE_HEIGHT;
 export const EDGE_CORNER = 26 / UI_BASE_HEIGHT;
 export const REFERENCE_PITCH = 0.09375; // of board height; = card width + minimum gap
 export const SLIVER = 0.33; // of card width (the owner's choice): the least ever showing

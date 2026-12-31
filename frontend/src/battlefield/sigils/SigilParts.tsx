@@ -25,6 +25,7 @@ import {
   memo,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type PointerEvent,
@@ -37,6 +38,7 @@ import { sameProps } from "../board/sameProps";
 import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "../plate/PopOut";
+import { useClearOfEdge } from "../board/useClearOfEdge";
 import { screenZoom, uiScaleFor, unzoomRect } from "../board/uiScale";
 import { andList } from "../../base/words";
 
@@ -359,6 +361,8 @@ export function notePlace(anchor: DOMRect, layer: DOMRect): CSSProperties {
 /** The note itself, through the pop-out layer's portal (nothing without a game screen's layer). */
 export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteText }) {
   const [style, setStyle] = useState<CSSProperties | null>(null);
+  const self = useRef<HTMLDivElement | null>(null);
+  useClearOfEdge(self);
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
     if (!holder) return undefined;
@@ -382,7 +386,12 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
   }, [anchor, holder, note]);
   if (!holder || !style) return null;
   return createPortal(
-    <div className="bf-sigil-note" data-sigil-note={note.mark?.sigil ?? "more"} style={style}>
+    <div
+      ref={self}
+      className="bf-sigil-note"
+      data-sigil-note={note.mark?.sigil ?? "more"}
+      style={style}
+    >
       {note.mark && (
         <span className={`${sigilClass(note.mark)} bf-sigil-big`}>
           {/* Drawn large: the full tile, bevel and rim light. */}

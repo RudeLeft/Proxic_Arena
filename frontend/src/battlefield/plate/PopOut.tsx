@@ -12,6 +12,7 @@
 // rail's units by scaling as the rail does (nothing moves).
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useClearOfEdge } from "../board/useClearOfEdge";
 import { screenZoom, unzoomRect } from "../board/uiScale";
 
 type PopOutCorner = "top-right" | "bottom-right" | "top-left";
@@ -84,6 +85,7 @@ export function PopOut({
   children: ReactNode;
 }) {
   const own = useRef<HTMLDivElement | null>(null);
+  useClearOfEdge(own);
   const [style, setStyle] = useState<CSSProperties>({});
   const [holder, setHolder] = useState<HTMLElement | null>(() => popOutHolder(anchor));
   useLayoutEffect(() => {

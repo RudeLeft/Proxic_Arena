@@ -66,7 +66,7 @@ describe("past 7 places: the newest 6 and a +N", () => {
     const leftmost = boxes.reduce((a, b) => (b.x < a.x ? b : a));
     expect(leftmost.x - (more.x + more.w)).toBeCloseTo(4, 3);
     expect(more.w).toBeCloseTo(leftmost.w, 6);
-    expect(more.h).toBeCloseTo(76, 0);
+    expect(more.h).toBeCloseTo(70, 0);
     expect(more.y).toBeCloseTo(990, 0);
   });
 

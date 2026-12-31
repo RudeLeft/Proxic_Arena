@@ -393,7 +393,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     expect.soft(new Set(looks.map((seen) => seen.listChoices)).size, "with and without").toBe(2);
     // The room the hand and the windows leave it (cornerButtons.ts).
     expect.soft(looks[0]!.chat?.right ?? 999).toBeLessThanOrEqual(416);
-    expect.soft(looks[0]!.chat?.y ?? 0).toBeGreaterThanOrEqual(1080 - 62);
+    expect.soft(looks[0]!.chat?.y ?? 0).toBeGreaterThanOrEqual(1080 - 66);
     await expect(chatButton(host)).toHaveText("Chat & Log");
     const said = await openChatOn(guest, /^Chat/);
     for (const line of ["good luck", "have fun"]) {

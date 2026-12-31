@@ -4,8 +4,8 @@
    (companion.test.ts). */
 .gs-command {
   position: absolute;
-  right: calc(100% + 33px);
-  top: 4px;
+  right: calc(100% + 38px);
+  top: 8px;
   z-index: var(--inside-top);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -21,7 +21,7 @@
 }
 .gs-seat-viewer .gs-command {
   top: auto;
-  bottom: 4px;
+  bottom: 8px;
 }
 .gs-command-lit {
   border-color: var(--c-gold);
@@ -137,5 +137,5 @@
   width: 216px;
 }
 .gs-across-in {
-  transform: translateX(-175px);
+  transform: translateX(-185px);
 }
