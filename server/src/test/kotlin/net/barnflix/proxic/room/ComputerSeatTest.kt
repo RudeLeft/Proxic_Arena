@@ -118,9 +118,9 @@ class ComputerSeatTest {
     @Test
     fun `alone with it, a player starts without saying ready`() {
         check(rooms.selectDeck(room, pat, decks[0]) is RoomResult.Ok)
-        assertFalse(rooms.find(room)!!.everyoneReady, "nobody across the table")
-        assertFalse(seated(deck = null).everyoneReady, "the computer has no deck")
-        assertTrue(seated().everyoneReady)
+        assertFalse(rooms.find(room)!!.everyoneReady(), "nobody across the table")
+        assertFalse(seated(deck = null).everyoneReady(), "the computer has no deck")
+        assertTrue(seated().everyoneReady())
         assertIs<PrepareResult.Prepared>(prepare())
     }
 
