@@ -399,6 +399,12 @@ export function placeWindow(ask: PointAsk, size: { w: number; h: number }, table
   return far(card, size, table, keep);
 }
 
+/** Whether a window standing at [was] lies over more of what is kept clear than at [fresh]. */
+export function coversMore(was: Rect, fresh: Rect, keep: readonly Rect[]): boolean {
+  const over = (box: Rect) => keep.reduce((sum, k) => sum + shared(box, k), 0);
+  return over(was) > over(fresh) + 0.5;
+}
+
 /** Step 4: above the action button, left of the stack; the ring and the dashed line. */
 function far(
   card: Rect,

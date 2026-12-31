@@ -572,6 +572,19 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: -9px;
   transform: rotate(-135deg);
 }
+/* Above or below its card, in a row of them: on the bottom or the top edge. */
+.gs-card-note:is([data-side="above"], [data-side="below"]) > .gs-card-note-notch {
+  top: auto;
+  left: calc(var(--gs-card-note-notch, 26px) - 8px);
+}
+.gs-card-note[data-side="above"] > .gs-card-note-notch {
+  bottom: -9px;
+  transform: rotate(135deg);
+}
+.gs-card-note[data-side="below"] > .gs-card-note-notch {
+  top: -9px;
+  transform: rotate(-45deg);
+}
 /* The owner's choice: a modal spell's chosen modes, in the
    card's words, each after the mode gem; a long one ends after two lines with
    "…" (NextLabel.tsx then names it whole on pointing). */

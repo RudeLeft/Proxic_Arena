@@ -206,6 +206,8 @@ export function Rail({
   const chosen = markedWords(combat?.marked ?? 0, combat?.kind ?? "");
   const ticking = resolveWords(top?.name ?? null, countdown ?? 0);
   const [rail, setRail] = useState<HTMLDivElement | null>(null);
+  const railRef = useRef(rail);
+  railRef.current = rail;
   // Why the game refused it: beside the column on the board's edge, over every card there, its
   // bottom in line with the combat buttons.
   const refusal = (text: string | null | undefined) =>
@@ -451,7 +453,7 @@ export function Rail({
   // same plate that moves. At once with reduced motion.
   const timed = useTurnShown(board);
   const platesNow = () =>
-    [...(rail?.querySelectorAll<HTMLElement>(".gs-seat[data-seat]") ?? [])].map(
+    [...(railRef.current?.querySelectorAll<HTMLElement>(".gs-seat[data-seat]") ?? [])].map(
       // In the screen's own units (its zoom undone).
       (plate) => ({ plate, top: plate.getBoundingClientRect().top / screenZoom(plate) }),
     );

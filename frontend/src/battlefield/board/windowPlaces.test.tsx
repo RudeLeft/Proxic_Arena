@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import type { Question } from "./interaction";
-import type { Box, Geometry } from "./layoutTypes";
+import type { Box } from "./layoutTypes";
 import { geometry as tableGeometryOf } from "./geometry";
 import { placeWindow, tableFor, windowAsk } from "../casting/pointing";
 import { LAYER } from "../look/layers";
@@ -20,13 +20,7 @@ import { NameWindow } from "../windows/NameWindow";
 
 const tableGeometry = (width: number, height: number) => tableGeometryOf({ width, height });
 
-const geometry = {
-  play: { x: 0, y: 0, w: 1600, h: 1000 },
-  inset: 12,
-  height: 1080,
-  cardW: 100,
-  cardH: 140,
-} as unknown as Geometry;
+const geometry = tableGeometry(1920, 1080);
 /** Pithing Needle, on your row low on the table. */
 const anchor = { x: 700, y: 520, w: 120, h: 168, scale: 1, rotation: 0, z: 0 };
 const board = {
@@ -103,6 +97,7 @@ describe("the name window stays put while you type", () => {
     const win = () => view.container.querySelector<HTMLElement>(".gs-win")!;
     const corner = () => [win().style.left, win().style.top];
     const before = corner();
+    expect(before[0]).toMatch(/px$/);
     fireEvent.change(view.container.querySelector("input")!, { target: { value: "Ll" } });
     act(() => {
       vi.advanceTimersByTime(300);
@@ -118,6 +113,34 @@ describe("the name window stays put while you type", () => {
     view.rerender(<NameWindow {...props(ask({ query: "Ll", total: 8, options }))} />);
     expect(view.container.querySelectorAll(".gs-name-result")).toHaveLength(8);
     expect(corner()).toEqual(before);
+  });
+});
+
+describe("crewing: a window for each creature, all in one place", () => {
+  const beside = (rest: object[], keep: object[] = []) => ({
+    card: anchor,
+    inHand: false,
+    keep,
+    yourLands: [],
+    theirLands: [],
+    rest,
+  });
+  const open = (id: number, at: object) => {
+    const decision = { ...ask(), decisionId: id };
+    const view = render(<NameWindow {...props(decision)} anchor={at as typeof anchor} />);
+    const { left, top } = view.container.querySelector<HTMLElement>(".gs-win")!.style;
+    view.unmount();
+    return [left, top];
+  };
+  it("the next one opens where the last stood, though a creature leaned over beside it", () => {
+    const first = open(1, beside([]));
+    const side = { x: parseFloat(first[0]!) + 40, y: parseFloat(first[1]!) + 40, w: 100, h: 140 };
+    expect(open(2, beside([side]))).toEqual(first);
+    // But never over a card you can choose.
+    expect(open(3, beside([], [side]))).not.toEqual(first);
+    // A window of a while ago holds no place.
+    vi.advanceTimersByTime(5000);
+    expect(open(4, beside([side]))).not.toEqual(first);
   });
 });
 

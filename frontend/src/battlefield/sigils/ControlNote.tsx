@@ -368,10 +368,10 @@ interface CardNotePlace {
   /** Its box on the screen (scaled). */
   box: NoteRect;
   /** The side of the card it stands on. */
-  side: "left" | "right";
+  side: "left" | "right" | "above" | "below";
   /** Its scale: the side column's (the Next box is drawn at the screen's height over 900). */
   scale: number;
-  /** The pointer's middle, down the box's edge, before scaling. */
+  /** The pointer's middle, along the box's edge, before scaling. */
   notch: number;
 }
 
@@ -383,7 +383,8 @@ interface CardNotePlace {
  * from the card. Never over the card or [avoid] (the side column, the Next
  * label): when its side has no room it takes the other side. [beside] is the
  * edge it stands off (the whole plate for a card on a plate), [card] what it
- * aims at. [h] is its height before scaling.
+ * aims at. [h] is its height before scaling. In a [row] of cards, where either
+ * side would cover the next one, it stands above its card, or below it.
  */
 export function cardNotePlace(
   card: NoteRect,
@@ -391,6 +392,7 @@ export function cardNotePlace(
   h: number,
   avoid: readonly NoteRect[] = [],
   beside: NoteRect = card,
+  row: readonly NoteRect[] = [],
 ): CardNotePlace {
   const scale = layer.h / 900;
   const w = CARD_NOTE_W * scale;
@@ -406,9 +408,23 @@ export function cardNotePlace(
     h: tall,
   });
   const fits = (box: NoteRect) =>
-    box.x >= layer.x && box.x + box.w <= layer.x + layer.w && !avoid.some((a) => overlaps(box, a));
+    box.x >= layer.x &&
+    box.x + box.w <= layer.x + layer.w &&
+    ![...avoid, ...row].some((a) => overlaps(box, a));
   const first = card.x + card.w / 2 - layer.x > layer.w * 0.62 ? "left" : "right";
   const other = first === "left" ? "right" : "left";
+  if (row.length > 0 && !fits(at(first)) && !fits(at(other))) {
+    const middle = card.x + card.w / 2;
+    const x = Math.min(Math.max(middle - w / 2, layer.x + edge), layer.x + layer.w - edge - w);
+    const above = card.y - gap - tall;
+    const up = above >= layer.y + edge;
+    return {
+      box: { x, y: up ? above : card.y + card.h + gap, w, h: tall },
+      side: up ? "above" : "below",
+      scale,
+      notch: Math.min(Math.max((middle - x) / scale, NOTCH_END), CARD_NOTE_W - NOTCH_END),
+    };
+  }
   const side = fits(at(first)) || !fits(at(other)) ? first : other;
   const notch = Math.min(
     Math.max((aim - y) / scale, NOTCH_END),
@@ -453,6 +469,9 @@ export function CardNote({
     const card = { ...whole, h: whole.h * bandOf(anchor) };
     const tag = anchor.closest(".bf-stack-slot")?.querySelector(".bf-stack-tag");
     const badges = tag ? local(tag) : null;
+    const row = [
+      ...(anchor.closest("[data-window]")?.querySelectorAll("[data-hover-note-card]") ?? []),
+    ].filter((el) => el !== anchor);
     const next = cardNotePlace(
       card,
       { x: 0, y: 0, w: layer.width, h: layer.height },
@@ -467,6 +486,7 @@ export function CardNote({
               w: card.x + card.w - Math.min(badges.x, card.x),
             }
           : card,
+      row.map(local),
     );
     // The card being cast may stand where the note would: left of that too.
     next.box = leftOf(

@@ -8,7 +8,7 @@
 // it: the worker fills this from the reveal Forge makes to each player.
 
 import { landBottom, landTop } from "../board/geometry";
-import { UI_BASE_HEIGHT } from "../board/uiScale";
+import { screenZoom, UI_BASE_HEIGHT } from "../board/uiScale";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ReportMark, SnapshotCard, SnapshotReveal } from "../../match/board";
 import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "../board/reports";
@@ -370,6 +370,14 @@ export function RevealTray({
         easing: EASE.decelerate,
       });
   }, [full.key]);
+  // Too much for the column: it ends under a whole row, never through one; the rest scrolls.
+  useLayoutEffect(() => {
+    const rows = rowsRef.current;
+    if (!rows) return;
+    rows.style.maxHeight = "";
+    const end = wholeRows(rows);
+    if (end !== null) rows.style.maxHeight = `${end}px`;
+  });
   const scale = geometry.height / UI_BASE_HEIGHT;
   const earlier = reveal.earlierCards ?? [];
   return (
@@ -459,6 +467,16 @@ export function RevealTray({
       )}
     </WindowShell>
   );
+}
+
+/** Where the last row wholly in view of [rows] ends; null when all of them are. */
+function wholeRows(rows: HTMLElement): number | null {
+  if (rows.scrollHeight <= rows.clientHeight + 1) return null;
+  const top = rows.getBoundingClientRect().top - rows.scrollTop * screenZoom(rows);
+  const ends = [...rows.querySelectorAll(".gs-reveal-card, .gs-report-row")]
+    .map((el) => (el.getBoundingClientRect().bottom - top) / screenZoom(rows))
+    .filter((end) => end <= rows.clientHeight + 1);
+  return ends.length > 0 ? Math.ceil(Math.max(...ends)) : null;
 }
 
 /** The column's left edge, at 1080. */

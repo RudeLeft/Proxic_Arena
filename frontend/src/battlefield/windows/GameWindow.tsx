@@ -39,6 +39,7 @@ import type { Box, Geometry, Rect } from "../board/layoutTypes";
 import {
   NOTCH_END,
   WINDOW_GAP,
+  coversMore,
   placeWindow,
   tableFor,
   windowWidth,
@@ -343,6 +344,16 @@ interface Placement {
 }
 
 const NOTHING = () => {};
+/** Where a window stands, and for what; `closed`: when it went. */
+interface Kept {
+  key: string;
+  placed: Placed;
+  closed: number | null;
+}
+/** The last window's: the next question about the same card (the next creature to crew) opens there. */
+let lastKept: Kept | null = null;
+export const SAME_WINDOW_MS = 1000; // not paced: a limit
+
 const stay = (event: ReactMouseEvent) => event.stopPropagation();
 
 /**
@@ -408,17 +419,33 @@ export function WindowShell({
   // The owner's choice: placed once its height is measured,
   // a window keeps its place while its words change its height (a name typed,
   // its results coming); it moves up only as far as keeps it on the table.
-  // Placed again when what it points at, or the table, changes.
-  const placeKey = place && ask ? JSON.stringify([ask, place.width, table]) : "";
-  const [kept, setKept] = useState<{ key: string; placed: Placed } | null>(null);
-  if (fresh && measured && kept?.key !== placeKey) setKept({ key: placeKey, placed: fresh });
-  const placed =
-    fresh && table && kept?.key === placeKey
+  // Placed again when what it points at, or the table, changes, or when it would now lie over a
+  // card you can choose: not because a creature beside it was tapped (crewing).
+  const placeKey = place && ask ? JSON.stringify([ask.card, ask.inHand, place.width, table]) : "";
+  const [kept, setKept] = useState<Kept | null>(() =>
+    lastKept && (lastKept.closed === null || Date.now() - lastKept.closed < SAME_WINDOW_MS)
+      ? lastKept
+      : null,
+  );
+  useEffect(() => {
+    if (!kept) return undefined;
+    const mine = { ...kept, closed: null as number | null };
+    lastKept = mine;
+    return () => {
+      mine.closed = Date.now();
+    };
+  }, [kept]);
+  const was =
+    kept?.key === placeKey && table
       ? {
           ...kept.placed,
+          h: height,
           y: Math.max(table.y, Math.min(kept.placed.y, table.y + table.h - height)),
         }
-      : fresh;
+      : null;
+  const stays = was && ask && fresh && !coversMore(was, fresh, ask.keep);
+  if (fresh && measured && !stays) setKept({ key: placeKey, placed: fresh, closed: null });
+  const placed = stays ? was : fresh;
   const sided = placed && SIDED[frame] ? ` ${SIDED[frame]}${placed.side}` : "";
   const faded = peek && !backdrop ? " gs-win-peek" : "";
   const where =

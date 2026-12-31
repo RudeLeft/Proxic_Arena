@@ -662,6 +662,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     DROPPED_WORD_MS: "limit",
   },
   "PointedCard.tsx": { POINT_MS: "wait" },
+  "GameWindow.tsx": { SAME_WINDOW_MS: "limit" },
   "motion.ts": {
     MOVE_MS: "move",
     SETTLE_MS: "move",

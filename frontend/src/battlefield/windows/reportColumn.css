@@ -76,6 +76,11 @@
   width: 84px;
   height: 117px;
 }
+/* 5 cards or more make a second row: a little smaller, so both rows show. */
+.gs-report-column .gs-reveal-cards:has(> :nth-child(5)) :is(.gs-win-bigcard, .gs-reveal-mark) {
+  width: 72px;
+  height: 100px;
+}
 .gs-report-column .gs-reveal-mark img,
 .gs-report-column .gs-reveal-mark svg {
   width: 58px;
@@ -125,7 +130,7 @@
 .gs-report-column .gs-report-row-open {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  min-height: 44px;
   border-bottom: 0;
 }
 .gs-report-earlier {

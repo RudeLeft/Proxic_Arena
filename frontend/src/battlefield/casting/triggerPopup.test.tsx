@@ -409,6 +409,29 @@ describe("pointing at a trigger or an ability opens its popup", () => {
 });
 
 describe("where the popup stands (cardNotePlace)", () => {
+  it("in a row of cards: above its card, or below it, never over the next one", () => {
+    const card = (i: number, y: number) => ({ x: 700 + i * 130, y, w: 120, h: 168 });
+    const over = (a: NoteRect, b: NoteRect) =>
+      a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    for (const [y, side] of [
+      [500, "above"],
+      [20, "below"],
+    ] as const) {
+      const row = [card(0, y), card(2, y)];
+      const at = cardNotePlace(
+        card(1, y),
+        { x: 0, y: 0, w: 1920, h: 1080 },
+        40,
+        [],
+        undefined,
+        row,
+      );
+      expect(at.side).toBe(side);
+      for (const c of [...row, card(1, y)]) expect(over(at.box, c)).toBe(false);
+      // Its pointer over the card's middle.
+      expect(at.box.x + at.notch * at.scale).toBeCloseTo(890);
+    }
+  });
   const overlaps = (a: NoteRect, b: NoteRect) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   for (const [w, h] of [
