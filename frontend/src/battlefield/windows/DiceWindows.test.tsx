@@ -13,6 +13,8 @@ import {
   CrankWindow,
   DiceWindow,
   DungeonWindow,
+  nextRooms,
+  RoomWindow,
   ModesWindow,
   modesTitle,
   dungeonDepth,
@@ -446,6 +448,33 @@ describe("dungeons", () => {
     expect(dungeonWords(lostMine)).toBe(
       "7 rooms, 4 deep: Cave Entrance (scry 1) to Temple of Dumathoin (draw a card)",
     );
+  });
+
+  it("which room is next: a click on a lit room of the map enters it", () => {
+    const onAnswer = vi.fn();
+    const d = decision({
+      kind: "chooseSingleSpellForEffect",
+      mandatory: true,
+      options: [
+        { actionId: "room:0", label: "Goblin Lair: Create a 1/1 red Goblin creature token." },
+        { actionId: "room:1", label: "Mine Tunnels: Create a Treasure token." },
+      ],
+    });
+    const rooms = lostMine.rooms.map((r, i) => ({ ...r, here: i === 0 }));
+    const b = board({
+      players: [{ commandWords: [{ name: lostMine.name, rooms }] }] as never,
+      stack: [{ id: "stack:1", name: "Nadaar, Selfless Paladin" }] as never,
+    });
+    const next = nextRooms(d, b)!;
+    const c = render(<RoomWindow {...common(d, b, onAnswer)} next={next} />).container;
+    expect(c.textContent).toContain("Venture Into Which Room?");
+    const lit = [...c.querySelectorAll("button.gs-chart-room")];
+    expect(lit.map((r) => r.textContent)).toEqual(["Goblin Lair", "Mine Tunnels"]);
+    fireEvent.click(lit[1]!);
+    expect(onAnswer).toHaveBeenCalledWith("room:1");
+    // Any other choice of abilities keeps its own window.
+    const other = [{ actionId: "x", label: "Draw a card." }];
+    expect(nextRooms({ ...d, options: other } as never, b)).toBeNull();
   });
 
   it("shows each dungeon with its rooms, naming the card asking", () => {

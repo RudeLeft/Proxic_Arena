@@ -23,6 +23,7 @@ import { allPicked, pickGems } from "../casting/choosing";
 import { payMarks } from "../casting/payPicks";
 import { PickedTile } from "./ChoiceWindow";
 import { Die3D } from "./Die3D";
+import { DungeonChart } from "../plate/DungeonChart";
 import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "../card/ManaCost";
 import { labelOf } from "./noLabel";
@@ -574,6 +575,9 @@ export function RollsOverlay({
   );
 }
 
+/** The map's window, as wide as it is at the plate. */
+const ROOM_WINDOW_W = 552;
+
 type Dungeon = NonNullable<NonNullable<Decision["arrange"]>["dungeons"]>[number];
 
 /** How many rooms deep a dungeon is, along its longest way through. */
@@ -646,6 +650,48 @@ export function DungeonWindow(props: Common) {
           );
         })}
       </ul>
+    </Bubble>
+  );
+}
+
+/**
+ * The dungeon [decision] asks the next room of, and what each room on offer
+ * answers: the game asks it as a choice of abilities, each "Lost Well: Scry 2."
+ */
+export function nextRooms(decision: Decision, board: Snapshot) {
+  if (decision.kind !== "chooseSingleSpellForEffect") return null;
+  for (const player of board.players)
+    for (const { rooms } of player.commandWords ?? []) {
+      const here = rooms?.find((r) => r.here);
+      if (!rooms || !here) continue;
+      const ways = decision.options.map((option) => ({
+        id: option.actionId,
+        room: here.next.find((name) => option.label?.startsWith(`${name}:`)),
+      }));
+      if (ways.length > 0 && ways.every((w) => w.room)) return { rooms, ways };
+    }
+  return null;
+}
+
+/** Which room is next: the dungeon's map, its lit rooms to click. */
+export function RoomWindow(props: Common & { next: NonNullable<ReturnType<typeof nextRooms>> }) {
+  const { decision, board, next, onAnswer } = props;
+  return (
+    <Bubble
+      anchor={props.anchor}
+      geometry={props.geometry}
+      from={board.stack[0]?.name ?? decision.about?.name ?? "Venture"}
+      title="Venture into which room?"
+      titleClass="gs-question-title"
+      kind={decision.kind}
+      width={ROOM_WINDOW_W}
+      actions={null}
+    >
+      <DungeonChart
+        rooms={next.rooms}
+        busy={props.busy}
+        onEnter={Object.fromEntries(next.ways.map((w) => [w.room!, () => onAnswer(w.id)]))}
+      />
     </Bubble>
   );
 }

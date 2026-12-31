@@ -2800,6 +2800,18 @@
       "spec": "specs 0172, 0263"
     },
     {
+      "id": "win-dungeon-room",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-31",
+      "tests": [
+        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
+      ],
+      "standard": "Standard 3",
+      "decisions": "Decision 199",
+      "spec": "spec 0314"
+    },
+    {
       "id": "win-sticker",
       "family": "windows",
       "meets": "yes",
@@ -3135,6 +3147,18 @@
       "standard": "Standard 2 items 1-3, 16; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9, 105 S6, 115",
       "spec": "specs 0038, 0185, 0222, 0231, 0242, 0250"
+    },
+    {
+      "id": "win-plate-dungeon",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-31",
+      "tests": [
+        "frontend/src/battlefield/plate/plateRows.test.tsx"
+      ],
+      "standard": "Standard 6",
+      "decisions": "Decision 199",
+      "spec": "spec 0314"
     },
     {
       "id": "win-plate-sheets",

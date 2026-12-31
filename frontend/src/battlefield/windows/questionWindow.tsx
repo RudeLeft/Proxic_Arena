@@ -24,6 +24,8 @@ import {
   DiceWindow,
   DungeonWindow,
   ModesWindow,
+  nextRooms,
+  RoomWindow,
   SectorWindow,
   SprocketWindow,
 } from "./DiceWindows";
@@ -208,6 +210,8 @@ export function questionWindowAt({
   if (decision.kind === "chooseSingleCardFace" && decision.arrange?.dungeons) {
     return <DungeonWindow key={decision.decisionId} {...common} />;
   }
+  const next = nextRooms(decision, board);
+  if (next) return <RoomWindow key={decision.decisionId} {...common} next={next} />;
   if (decision.kind === "chooseContraptionsToCrank") {
     return <CrankWindow key={decision.decisionId} {...common} />;
   }

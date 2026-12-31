@@ -71,6 +71,8 @@ const RELATIVE = new Set([
   "calc(1em * var(--bf-text-scale, 1))",
   "0.6em",
   "calc(var(--card-h) * 0.098 * var(--bf-text-scale, 1))",
+  // The size on a card's plaque.
+  "calc(var(--card-h) * 0.112 * var(--bf-text-scale, 1))",
 ]);
 
 describe("the type scale", () => {

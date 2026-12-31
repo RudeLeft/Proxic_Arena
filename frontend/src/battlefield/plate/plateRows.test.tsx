@@ -626,9 +626,28 @@ describe("the list: every mark explained, in the plate's order", () => {
     expect(said("dungeon").textContent).toContain("Undercity, in Forge.");
     expect(said("dungeon").textContent).toContain("Next: Trap! (Target player loses 5 life).");
     expect(said("dungeon").textContent).toContain("RudeLeft completed Tomb of Annihilation.");
-    expect(said("dungeon").querySelector("[data-room-here]")!.textContent).toContain("Forge");
     expect(said("emblem").textContent).toContain("Whenever a creature dies, return it.");
     fireEvent.keyDown(document.body, { key: "Escape" });
+  });
+
+  it("the dungeon's map: where they are, what is next, and the words of the room pointed at", () => {
+    const c = render(<TestPlate player={EVERYTHING} side="opponent" />).container;
+    fireEvent.click(c.querySelector(".gs-mark-more")!);
+    fireEvent.click(
+      [...list()!.querySelectorAll("button")].find((b) => /look at the map/i.test(b.textContent))!,
+    );
+    const map = document.querySelector(".gs-status-chart")!;
+    expect(map.querySelector(".gs-status-title")!.textContent).toBe("Undercity");
+    expect(map.querySelector(".gs-chart-here")!.textContent).toBe("Forge");
+    expect(map.querySelector(".gs-chart-next")!.textContent).toBe("Trap!");
+    // Only to look at.
+    expect(map.querySelector("button.gs-chart-room")).toBeNull();
+    const read = () => map.querySelector('[data-read="true"]')!.textContent;
+    expect(read()).toBe("ForgePut two +1/+1 counters.");
+    fireEvent.pointerEnter(map.querySelector(".gs-chart-next")!);
+    expect(read()).toBe("Trap!Target player loses 5 life.");
+    fireEvent.click([...map.querySelectorAll("button")].find((b) => b.textContent === "Close")!);
+    expect(document.querySelector(".gs-status-chart")).toBeNull();
   });
 
   it("pointing at the Ring shows its four lines too", () => {

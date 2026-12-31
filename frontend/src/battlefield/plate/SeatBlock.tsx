@@ -14,7 +14,14 @@ import type { Question } from "../board/interaction";
 import { PickGem } from "../casting/PickGem";
 import { LibraryTop } from "../windows/LibraryTop";
 import { PlateFace } from "./PlateFace";
-import { PlateList, type PlateOpen, PlateRows, PlateSheets, useShownPrevent } from "./PlateRows";
+import {
+  PlateDungeon,
+  PlateList,
+  type PlateOpen,
+  PlateRows,
+  PlateSheets,
+  useShownPrevent,
+} from "./PlateRows";
 import { reducedMotion } from "../motion/reducedMotion";
 import { manaLines, type MarkFacts, plateMarks, plateWho, poisonOf } from "./plateMarks";
 import { usePlateLight } from "../motion/turnStart";
@@ -292,6 +299,7 @@ function SeatBlockView({
   // Every mark this player has, one list for the rows and the list window.
   const prevent = useShownPrevent(player.seat, player.preventNext ?? 0, facts.preventSoaked);
   const marks = plateMarks({ player, poison: shown.poison, prevent, ...facts.marks });
+  const dungeon = marks.find((m) => m.rooms);
   const side = mine ? "viewer" : "opponent";
   const { seat } = player;
   const openHere = useCallback(
@@ -301,7 +309,9 @@ function SeatBlockView({
   const closeHere = useCallback(() => onOpen(null), [onOpen]);
   // What was open has gone: closed, so it never comes back by itself.
   const emptied =
-    (open === "list" && marks.length === 0) || (open === "sheets" && !player.stickerSheets);
+    (open === "list" && marks.length === 0) ||
+    (open === "sheets" && !player.stickerSheets) ||
+    (open === "dungeon" && !dungeon);
   useEffect(() => {
     if (emptied) closeHere();
   }, [emptied, closeHere]);
@@ -554,8 +564,12 @@ function SeatBlockView({
           marks={marks}
           ringTempted={player.ringTempted}
           onSheets={() => openHere("sheets")}
+          onDungeon={() => openHere("dungeon")}
           onClose={closeHere}
         />
+      )}
+      {open === "dungeon" && dungeon && (
+        <PlateDungeon anchor={plateRef.current} side={side} mark={dungeon} onClose={closeHere} />
       )}
       {open === "sheets" && player.stickerSheets && (
         <PlateSheets

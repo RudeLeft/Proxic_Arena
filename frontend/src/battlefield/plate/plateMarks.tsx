@@ -166,6 +166,8 @@ export interface PlateMark {
   hot?: boolean | undefined;
   /** The dungeon's rooms, while they are in one. */
   rooms?: CommandWords["rooms"];
+  /** That dungeon's name. */
+  dungeon?: string | undefined;
 }
 
 // --- the pictures ---------------------------------------------------------------
@@ -674,16 +676,18 @@ export function plateMarks(facts: MarkFacts): PlateMark[] {
     const hot = card !== undefined && triggers.some((s) => s.source === card);
     if (said?.rooms && said.rooms.length > 0) {
       inDungeon = true;
+      const dungeon = ROOM.exec(thing)?.[1] ?? thing;
       marks.push({
         kind: "dungeon",
         key: "dungeon",
         name: "Dungeon",
         n: completed.length > 0 ? String(completed.length) : undefined,
         lines: [
-          ...dungeonLines(ROOM.exec(thing)?.[1] ?? thing, said.rooms),
+          ...dungeonLines(dungeon, said.rooms),
           ...(completed.length > 0 ? [completedLine(completed, who)] : []),
         ],
         rooms: said.rooms,
+        dungeon,
         card,
         hot,
       });

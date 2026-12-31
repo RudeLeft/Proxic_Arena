@@ -48,6 +48,7 @@ import {
   CrankWindow,
   DiceWindow,
   DungeonWindow,
+  RoomWindow,
   ModesWindow,
   SectorWindow,
   SprocketWindow,
@@ -65,7 +66,7 @@ import { StickerNameWindow, StickerWindow } from "../windows/StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../windows/TriggerWindows";
 import { Bubble, PeekButton } from "../windows/GameWindow";
 import { RevealTray } from "../windows/RevealTray";
-import { PlateList, PlateNote, PlateSheets, MarkTile } from "../plate/PlateRows";
+import { PlateDungeon, PlateList, PlateNote, PlateSheets, MarkTile } from "../plate/PlateRows";
 import { plateMarks, plateWho } from "../plate/plateMarks";
 import { ABILITY_PAY_SCALE } from "../casting/leaving";
 import { AbilityPaying } from "../casting/AbilityPaying";
@@ -1528,6 +1529,8 @@ const DUNGEONS = [
     ],
   },
 ];
+/** The first of them, its first room entered. */
+const IN_CAVE = DUNGEONS[0]!.rooms.map((r, i) => ({ ...r, here: i === 0 }));
 
 const WINDOWS: EntryDef[] = [
   {
@@ -2106,6 +2109,39 @@ const WINDOWS: EntryDef[] = [
               a,
               "Venture into which dungeon?",
             )}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-dungeon-room",
+    name: "Venture into which room?",
+    what: "Venturing on where the way parts: the dungeon's map, and a click on a lit room enters it.",
+    file: "battlefield/windows/DiceWindows.tsx",
+    component: "<RoomWindow>",
+    example: "Nadaar, Selfless Paladin, from the Cave Entrance",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <RoomWindow
+            {...common(
+              decision({
+                kind: "chooseSingleSpellForEffect",
+                mandatory: true,
+                about: { name: "Nadaar, Selfless Paladin", kind: "ability" },
+              }),
+              snapshot(),
+              ctx.g,
+              a,
+              "Venture into which room?",
+            )}
+            next={{
+              rooms: IN_CAVE,
+              ways: IN_CAVE[0]!.next.map((room) => ({ id: room, room })),
+            }}
           />
         )}
       />
@@ -2964,6 +3000,29 @@ const WINDOWS: EntryDef[] = [
             marks={marksOf(EVERY_MARK)}
             ringTempted={2}
             onSheets={() => {}}
+            onDungeon={() => {}}
+            onClose={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-plate-dungeon",
+    name: "The dungeon a player is in, as its map",
+    what: "A click on the Dungeon row: the room they are in is gold, the ones that can be next are lit, and the room pointed at is read below.",
+    file: "battlefield/plate/PlateRows.tsx",
+    component: "<PlateDungeon>",
+    example: "Lost Mine, in Goblin Lair",
+    same: true,
+    draw: () => (
+      <WindowBesidePlate
+        height={560}
+        render={(el) => (
+          <PlateDungeon
+            anchor={el}
+            side="opponent"
+            mark={marksOf(EVERY_MARK).find((m) => m.rooms)!}
             onClose={() => {}}
           />
         )}

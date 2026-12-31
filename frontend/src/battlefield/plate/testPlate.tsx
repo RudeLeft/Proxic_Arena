@@ -9,7 +9,14 @@ import type {
   StackEntry,
   ThisTurn,
 } from "../../match/board";
-import { PlateList, PlateRows, PlateSheets, type PlateOpen, type PlateSide } from "./PlateRows";
+import {
+  PlateDungeon,
+  PlateList,
+  PlateRows,
+  PlateSheets,
+  type PlateOpen,
+  type PlateSide,
+} from "./PlateRows";
 import { plateMarks, poisonOf, type Who } from "./plateMarks";
 
 export function TestPlate({
@@ -57,8 +64,10 @@ export function TestPlate({
           marks={marks}
           ringTempted={player.ringTempted}
           onSheets={() => setOpen("sheets")}
+          onDungeon={() => setOpen("dungeon")}
         />
       )}
+      {open === "dungeon" && <PlateDungeon {...beside} mark={marks.find((m) => m.rooms)!} />}
       {open === "sheets" && <PlateSheets {...beside} player={player} />}
     </div>
   );

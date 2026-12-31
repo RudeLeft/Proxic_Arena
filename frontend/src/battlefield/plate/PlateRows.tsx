@@ -57,6 +57,7 @@ import {
 import { heldPool, poolKey, usePoolHeld } from "../board/poolHeld";
 import { PLATE_LEFT } from "./plate";
 import { PopOut, popOutHolder } from "./PopOut";
+import { DungeonChart } from "./DungeonChart";
 import { pictureUrl } from "../../cards/closeUp";
 import { paced } from "../motion/motion";
 import { useGoneAfter } from "../motion/goneAfter";
@@ -67,8 +68,8 @@ import { screenZoom, unzoomRect } from "../board/uiScale";
 import { Titled } from "../windows/Titled";
 
 export type PlateSide = "viewer" | "opponent";
-/** What a plate has open beside it: the player's list, or their sticker sheets. */
-export type PlateOpen = "list" | "sheets";
+/** What a plate has open beside it: the player's list, their sticker sheets, or their dungeon's map. */
+export type PlateOpen = "list" | "sheets" | "dungeon";
 
 // --- a mark ---------------------------------------------------------------------
 
@@ -442,7 +443,7 @@ export function PlateRows({
     >
       {side === "viewer" && manaLine}
       {rows.map((mark) => {
-        const what = mark.kind === "stickers" ? "sheets" : "list";
+        const what = mark.kind === "stickers" ? "sheets" : mark.rooms ? "dungeon" : "list";
         return (
           <MarkRow
             key={mark.key}
@@ -586,15 +587,15 @@ function PlateWindow({
   anchor,
   side,
   title,
-  sheets = false,
+  look = "",
   onClose,
   children,
 }: {
   anchor: HTMLElement | null;
   side: PlateSide;
   title: string;
-  /** The sticker sheets: three sheets wide. */
-  sheets?: boolean;
+  /** Its width's class, for what the list's is too narrow for. */
+  look?: "" | "gs-status-sheets" | "gs-status-chart";
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -618,7 +619,7 @@ function PlateWindow({
     >
       <WindowShell
         frame="status"
-        className={`gs-status-list-${side}${sheets ? " gs-status-sheets" : ""}`}
+        className={`gs-status-list-${side} ${look}`}
         escape={{ rank: ESCAPE_ORDER.popOut, on: onClose }}
       >
         <span className="gs-status-pointer" />
@@ -648,6 +649,7 @@ export function PlateList({
   marks,
   ringTempted,
   onSheets,
+  onDungeon,
   onClose,
 }: {
   anchor: HTMLElement | null;
@@ -656,6 +658,7 @@ export function PlateList({
   marks: readonly PlateMark[];
   ringTempted: number;
   onSheets: () => void;
+  onDungeon: () => void;
   onClose: () => void;
 }) {
   const on = who.you ? "you" : who.name;
@@ -696,18 +699,9 @@ export function PlateList({
                   ))}
                   {mark.kind === "ring" && <RingSteps tempted={ringTempted} />}
                   {mark.rooms && (
-                    <ul className="gs-status-steps">
-                      {mark.rooms.map((room) => (
-                        <li
-                          key={room.name}
-                          className={room.here ? "gs-status-lit" : "gs-status-off"}
-                          data-room-here={room.here ? "true" : undefined}
-                        >
-                          <span>{room.here ? "◆ " : "◇ "}</span>
-                          {room.name}: <ManaText text={room.says} />
-                        </li>
-                      ))}
-                    </ul>
+                    <WindowButton look="second" onClick={onDungeon}>
+                      Look at the map
+                    </WindowButton>
                   )}
                   {mark.kind === "stickers" && (
                     <WindowButton look="second" onClick={onSheets}>
@@ -720,6 +714,31 @@ export function PlateList({
           </section>
         );
       })}
+    </PlateWindow>
+  );
+}
+
+/** The dungeon a player is in, as its map: nothing to choose. */
+export function PlateDungeon({
+  anchor,
+  side,
+  mark,
+  onClose,
+}: {
+  anchor: HTMLElement | null;
+  side: PlateSide;
+  mark: PlateMark;
+  onClose: () => void;
+}) {
+  return (
+    <PlateWindow
+      anchor={anchor}
+      side={side}
+      title={mark.dungeon!}
+      look="gs-status-chart"
+      onClose={onClose}
+    >
+      <DungeonChart rooms={mark.rooms!} />
     </PlateWindow>
   );
 }
@@ -746,7 +765,7 @@ export function PlateSheets({
       anchor={anchor}
       side={side}
       title={`${who.you ? "Your" : `${who.name}'s`} sticker sheets`}
-      sheets
+      look="gs-status-sheets"
       onClose={onClose}
     >
       <p>

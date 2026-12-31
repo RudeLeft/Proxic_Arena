@@ -21,6 +21,7 @@
 @import "./windows/dice.css";
 @import "./windows/modes.css";
 @import "./plate/plateMoves.css";
+@import "./plate/dungeonChart.css";
 @import "./windows/restart.css";
 @import "./plate/thisTurn.css";
 @import "./windows/replay.css";
