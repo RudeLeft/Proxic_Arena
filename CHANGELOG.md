@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.156.0 — 2026-12-30
+
+- **Play against the computer.** In your room, click Play the Computer on the empty seat, then choose its deck and Easy or Hard. It can play any deck you can: your own and the ones shared with you.
+- **Test a deck right away.** "Test This Deck" in Deck Depot and in the Deck Builder opens a room with that deck chosen for you and the computer in the other seat.
+- **It works in both formats,** Open Format and Commander, by the same rules as a player.
+- **It plays at a pace you can follow:** 1 move at a time, with the same arrows, fights and windows as a game against a friend.
+- **Your deck keeps a line of its own** for games against the computer. They never count for your rating, the Belt, the Hall or your badges.
+- **Some cards are beyond it.** The room names the cards in its deck that it can't use well. It can still draw them, but it will rarely play them.
+- **If you leave for 30 minutes,** a game against the computer ends by itself with no winner.
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.155.0 — 2026-12-30
 
 - **Commander, for 2 players.** In your room, the host chooses Commander under "This room plays". You both start at 40 life with your commander in a red box beside your name.
