@@ -5,6 +5,7 @@ import {
   BAND_EDGE,
   CARD_ASPECT,
   CARD_H_OF_ZONE,
+  EDGE_ROOM,
   HALF_BOTTOM,
   HAND_BASELINE,
   HAND_PITCH,
@@ -45,6 +46,7 @@ export function geometry(viewport: Viewport): Geometry {
       viewer: { x: 0, y: (1 - HALF_BOTTOM) * height, w: playW, h: half },
     },
     lineH: zoneH,
+    edge: EDGE_ROOM * height,
     linePitch: LINE_PITCH * height,
     handTop: HAND_BASELINE * height,
   };
@@ -74,7 +76,7 @@ export function handFan(
 ): { left: number; pitch: number; mid: number } {
   // Centred as ever; a fan beside the plate narrows it on both
   // sides alike, so the hand never moves over, it only closes up.
-  const room = g.play.w - 2 * Math.max(g.inset, keep) - g.cardW;
+  const room = g.play.w - 2 * Math.max(g.edge, keep) - g.cardW;
   if (room < 0 && between) {
     // A table too narrow to keep it centred clear of the
     // corner buttons (1280x720 at 150%): centred in the stretch right of them.

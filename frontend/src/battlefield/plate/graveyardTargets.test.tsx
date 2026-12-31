@@ -244,7 +244,7 @@ describe("the corner buttons", () => {
     const [width, height] = [853, 480];
     const corner = cornerButtons(geometry({ width, height }));
     // The row as game.css draws it: 1080's size below 1080 tall.
-    expect(corner.w).toBe(408);
+    expect(corner.w).toBe(416);
     for (const n of [3, 7, 11]) {
       const hand = Array.from({ length: n }, (_, i) => ({ id: `card:${i}` }));
       const out = layout({ battlefield: [], hand, viewerSeat: 1 }, { width, height });

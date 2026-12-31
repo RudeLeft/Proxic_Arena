@@ -961,8 +961,8 @@ export function handReadBox(
   // The middle of the card's own edge toward the reading card.
   const centre = side === "viewer" ? (top.x + topRight.x) / 2 : (corners[2]!.x + corners[3]!.x) / 2;
   const left = Math.min(
-    Math.max(centre - w / 2, g.play.x + g.inset),
-    g.play.x + g.play.w - Math.max(g.inset, keep) - w,
+    Math.max(centre - w / 2, g.play.x + g.edge),
+    g.play.x + g.play.w - Math.max(g.edge, keep) - w,
   );
   const y =
     side === "viewer"

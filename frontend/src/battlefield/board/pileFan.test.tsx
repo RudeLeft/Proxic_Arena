@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the pile fan: whole 88 x 63
+// The owner's choice: the pile fan: whole 76 x 54
 // cards, 4 px apart, up to seven places; past that, the newest six and a
 // "+N" in the last place ('s "+N" half; the geometry is
 // playableFromPiles.test.tsx's, rewritten for 0106).
@@ -66,7 +66,7 @@ describe("past 7 places: the newest 6 and a +N", () => {
     const leftmost = boxes.reduce((a, b) => (b.x < a.x ? b : a));
     expect(leftmost.x - (more.x + more.w)).toBeCloseTo(4, 3);
     expect(more.w).toBeCloseTo(leftmost.w, 6);
-    expect(more.h).toBeCloseTo(88, 0);
+    expect(more.h).toBeCloseTo(76, 0);
     expect(more.y).toBeCloseTo(990, 0);
   });
 
@@ -112,7 +112,7 @@ describe("past 7 places: the newest 6 and a +N", () => {
       fanReach({ viewer: 7, opponent: 0 }, g).viewer,
       6,
     );
-    // 7 x 63 + 6 x 4 = 465 px at 1080 (research B).
+    // 7 x 54 + 6 x 4 = 404 px at 1080 (research B).
     expect(fanWidth(7, g)).toBeCloseTo(7 * fanBoxes([card("a", 0)], g).get("a")!.w + 6 * 4, 3);
   });
 

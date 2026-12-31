@@ -110,7 +110,7 @@ function planSide(
   const lineH = g.lineH * s;
   const pitch = g.linePitch * s;
   const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
-  const x0 = g.play.x + g.inset;
+  const x0 = g.play.x + g.edge;
   // Left of this side's companion, if one waits.
   const x1 = rightEdge(g, side);
   // The land rows grow left from here.
@@ -306,7 +306,7 @@ function planRegionSide(
   const lineH = g.lineH * s;
   const pitch = g.linePitch * s;
   const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
-  const x0 = g.play.x + g.inset;
+  const x0 = g.play.x + g.edge;
   // Left of this side's companion, if one waits.
   const x1 = rightEdge(g, side);
   const anchor = landAnchor(g, s);

@@ -293,11 +293,11 @@ describe("the row grows left from a 7-card hand's edge, and stays there", () => 
     board({ battlefield: [...[ROW[0]!, ROW[1]!, ROW[3]!], ...theirs] });
     const p = places(c);
     const first = p.get(ROW[0]!.id)!;
-    // Few cards, so each is 40% bigger about its middle, and the spot is 40% further right (542
+    // Few cards, so each is 40% bigger about its middle, and the spot is 40% further right (552
     // px at Normal). The card ends a lean's room and a gap short of it.
     const right = first.x + (97.5 / 2) * (1 + 1.4);
-    expect(right).toBeGreaterThan(542 * 1.4 - 32);
-    expect(right).toBeLessThan(542 * 1.4);
+    expect(right).toBeGreaterThan(552 * 1.4 - 32);
+    expect(right).toBeLessThan(552 * 1.4);
     const mine = [ROW[0]!, ROW[1]!, ROW[3]!];
     expect(p.get(mine[1]!.id)!.x).toBeLessThan(first.x);
     expect(p.get(mine[2]!.id)!.x).toBeLessThan(p.get(mine[1]!.id)!.x);

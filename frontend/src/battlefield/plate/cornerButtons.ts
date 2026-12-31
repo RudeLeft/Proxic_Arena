@@ -9,8 +9,8 @@ import { uiScaleFor } from "../board/uiScale";
 import type { Geometry, Rect } from "../board/layoutTypes";
 
 /** The row's right end, with a two-digit count on Chat & Log, and its top, up from the bottom edge. */
-const RIGHT = 408;
-const TOP = 60;
+const RIGHT = 416;
+const TOP = 62;
 
 /**
  * Where the corner buttons stand, from the screen's corner.

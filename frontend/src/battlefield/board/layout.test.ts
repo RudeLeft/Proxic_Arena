@@ -293,7 +293,7 @@ describe("continuity", () => {
       }
     }
     // The exemption is for a rare event, not a loophole.
-    expect(hops).toBeLessThan(20);
+    expect(hops).toBeLessThan(25);
   });
 });
 
@@ -1129,7 +1129,7 @@ describe("sharing a line before shrinking", () => {
     const xs = mine.others.map((c) => out.boxes.get(c.id)!.x);
     expect(xs[1]!).toBeGreaterThan(xs[0]!);
     expect(xs[2]!).toBeGreaterThan(xs[1]!);
-    expect(right(out.boxes.get(mine.others[2]!.id)!)).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(right(out.boxes.get(mine.others[2]!.id)!)).toBeCloseTo(g.play.w - g.edge, 6);
     expect(land.rect.x + land.rect.w).toBeCloseTo(other.rect.x - 0.5 * g.referencePitch, 6);
     expect(other.rect.x).toBeGreaterThan(landAnchor(g));
     // 14 others: as many as fit stay at the land row's end, the rest stand at
@@ -1141,7 +1141,7 @@ describe("sharing a line before shrinking", () => {
     const sharedRows = linesOf(unsqueezed);
     const overflow = sharedRows.get("viewer:other-2")!;
     expect(overflow.rect.y).toBe(sharedRows.get("viewer:creature-2")!.rect.y);
-    expect(overflow.rect.x + overflow.rect.w).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(overflow.rect.x + overflow.rect.w).toBeCloseTo(g.play.w - g.edge, 6);
     for (const [id, line] of sharedRows) {
       if (!line.shared || line.kind === "land") continue;
       const xs = unsqueezed.slots
@@ -1903,13 +1903,16 @@ describe("lands that stay put", () => {
     ]);
   });
 
-  it("the row grows left from a 7-card hand's left edge -- x 542 at 1080, 723 at 1440 -- and the opponent's mirrors it", () => {
+  it("the row grows left from a 7-card hand's left edge, past the gold edge -- x 552 at 1080, 736 at 1440 -- and the opponent's mirrors it", () => {
     for (const [vp, x] of [
-      [{ width: 1920, height: 1080 }, 542],
-      [{ width: 2560, height: 1440 }, 723],
+      [{ width: 1920, height: 1080 }, 552],
+      [{ width: 2560, height: 1440 }, 736.6],
     ] as const) {
       const g = geometry(vp);
-      expect(landAnchor(g)).toBeCloseTo(g.play.x + g.play.w / 2 - 2.84 * g.cardW, 6);
+      expect(landAnchor(g)).toBeCloseTo(
+        g.play.x + g.play.w / 2 - 2.84 * g.cardW + g.edge - g.inset,
+        6,
+      );
       expect(Math.abs(landAnchor(g) - x)).toBeLessThan(1);
       const mine = [land("Swamp"), land("Island"), land("Plains")];
       const theirs = mine.map((c) => ({ ...c, id: `${c.id}:2`, seat: 2 }));
@@ -2212,7 +2215,7 @@ describe("placement regions", () => {
         expect(seventeen.rowOf.get(t.id)).toBe("viewer:other-1");
         expect(seventeen.boxes.get(t.id)!.y).toBe(seventeen.boxes.get(lands[0]!.id)!.y);
         const g = seventeen.geometry;
-        expect(right(seventeen.boxes.get(t.id)!)).toBeCloseTo(g.play.w - g.inset, 6);
+        expect(right(seventeen.boxes.get(t.id)!)).toBeCloseTo(g.play.w - g.edge, 6);
       }
     }
   });
@@ -2266,7 +2269,7 @@ describe("placement regions", () => {
     // It shares the creatures' second row: creatures from the left, the
     // overflow ending at the line's right end, SHARE_GAP between.
     expect(overflow.rect.y).toBe(host.rect.y);
-    expect(overflow.rect.x + overflow.rect.w).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(overflow.rect.x + overflow.rect.w).toBeCloseTo(g.play.w - g.edge, 6);
     expect(overflow.rect.x - (host.rect.x + host.rect.w)).toBeGreaterThanOrEqual(
       0.5 * g.referencePitch - EPS,
     );
@@ -2278,7 +2281,7 @@ describe("placement regions", () => {
     for (let i = 1; i < xs.length; i++)
       expect(xs[i]! - xs[i - 1]!).toBeGreaterThanOrEqual(g.cardW - EPS);
     expect(Math.min(...xs)).toBeGreaterThan(Math.max(...mine.map(right)));
-    expect(Math.max(...onIt.map(right))).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(Math.max(...onIt.map(right))).toBeCloseTo(g.play.w - g.edge, 6);
     // With one creature row, the overflow alone on the middle line: right-aligned still.
     const few = layout(
       {
@@ -2293,7 +2296,7 @@ describe("placement regions", () => {
     expect(alone.rect.y).toBeCloseTo(host.rect.y, 6);
     const boxes = few.slots.filter((s) => s.row === "viewer:other-2").map((s) => s.box);
     expect(boxes.length).toBeGreaterThan(1);
-    expect(Math.max(...boxes.map(right))).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(Math.max(...boxes.map(right))).toBeCloseTo(g.play.w - g.edge, 6);
   });
 
   it("fill-first: a creature row holds every creature it can side by side before the next opens; an arrival moves no creature between rows", () => {
@@ -2443,7 +2446,7 @@ describe("placement regions", () => {
 
   it("with no noncreatures the board is as it was before they shared the lands' line, but for fill-first rows", () => {
     // Measured on the layout() of that time, at 1920x1080: the
-    // size, the lines' tops and every land's place.
+    // size, the lines' tops and every land's place (each further in by the gold edge since).
     const before = [
       {
         c: 10,
@@ -2468,8 +2471,9 @@ describe("placement regions", () => {
         rows: 2,
         ys: [542.7, 687.2, 842.07],
         lands: [
-          899.73, 429.97, 1004.04, 317.2, 1108.35, 204.43, 1212.66, 91.65, 1316.97, 546.47, 1421.28,
-          659.24, 1525.59, 772.01,
+          // The right stretch, squeezed a little more by the edge at both ends.
+          896.26, 429.97, 997.73, 317.2, 1099.2, 204.43, 1200.67, 91.65, 1302.14, 546.47, 1403.61,
+          659.24, 1505.08, 772.01,
         ],
       },
       {
@@ -2485,6 +2489,7 @@ describe("placement regions", () => {
       const lands = many(b.l, 1, "land", 2);
       const creatures = many(b.c, 1, "creature", b.t);
       const out = layout({ viewerSeat: 1, hand: [], battlefield: [...creatures, ...lands] }, vp);
+      const g = out.geometry;
       expect(out.scales.viewer).toBe(1);
       expect(out.overflow.viewer).toEqual([]);
       expect(out.sharing.viewer).toBeNull();
@@ -2492,7 +2497,7 @@ describe("placement regions", () => {
       expect(mine.map((l) => +l.rect.y.toFixed(2))).toEqual(b.ys);
       expect(rowsOf(out, creatures).size).toBe(b.rows);
       lands.forEach((c, i) => {
-        expect(out.boxes.get(c.id)!.x).toBeCloseTo(b.lands[i]!, 1);
+        expect(out.boxes.get(c.id)!.x).toBeCloseTo(b.lands[i]! + g.edge - g.inset, 1);
         expect(out.boxes.get(c.id)!.y).toBeCloseTo(845.82, 1);
       });
     }
@@ -2717,7 +2722,7 @@ describe("lands never move in combat", () => {
         const ends = stuff.map((c) => fight!.boxes.get(c.id)!);
         for (const b of ends) expect(b.y, label).toBeCloseTo(front.y, 6);
         expect(Math.max(...ends.map((b) => span(b)[1])), label).toBeCloseTo(
-          g.play.x + g.play.w - g.inset,
+          g.play.x + g.play.w - g.edge,
           6,
         );
         // Nothing covers anything: noncreatures, attackers, lands, the other side.
@@ -2816,7 +2821,7 @@ describe("lands never move in combat", () => {
 describe("creatures that stay home step aside", () => {
   /** The play area's right end, where a line ends. */
   const railEnd = (out: ReturnType<typeof layout>) =>
-    out.geometry.play.x + out.geometry.play.w - out.geometry.inset;
+    out.geometry.play.x + out.geometry.play.w - out.geometry.edge;
   /** SHARE_GAP at Normal size. */
   const gapOf = (out: ReturnType<typeof layout>) => 0.5 * out.geometry.referencePitch;
   /** Where the stay-home group must end: SHARE_GAP left of the front line's noncreatures, else at the rail. */

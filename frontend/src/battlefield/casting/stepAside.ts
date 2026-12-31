@@ -70,7 +70,7 @@ export function castingStackBox(
     // there too ("12 more"): left of them, and of a "×N" that pushes one out.
     const mark = STACK_MARK_W * g.cardH + stackManyW(g, many);
     const left = n > spots.length ? badges - mark : badges;
-    const x = Math.max(g.play.x + g.inset, left - BESIDE_GAP - w);
+    const x = Math.max(g.play.x + g.edge, left - BESIDE_GAP - w);
     const y = Math.min(Math.max(front.y + front.h / 2 - h / 2, top), bottom - h);
     return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
   }
@@ -88,7 +88,7 @@ export function castingStackBox(
     const mark = n > spots.length ? STACK_MARK_W * g.cardH + stackManyW(g, many) : 0;
     right = Math.min(right, badges - mark - BESIDE_GAP);
   }
-  const x = Math.max(g.play.x + g.inset, right - w);
+  const x = Math.max(g.play.x + g.edge, right - w);
   return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
 }
 
@@ -224,8 +224,8 @@ export function asideOffset(g: Geometry, card: Box, acting: readonly Acting[]): 
   // rail, with the act panel): it steps the other way instead, and never
   // off the play area.
   const step = card.w * SIDEWAYS;
-  const roomRight = g.play.x + g.play.w - g.inset - (card.x + card.w);
-  const roomLeft = card.x - (g.play.x + g.inset);
+  const roomRight = g.play.x + g.play.w - g.edge - (card.x + card.w);
+  const roomLeft = card.x - (g.play.x + g.edge);
   const side = (away > 0 ? roomRight : roomLeft) >= step ? away : -away;
   const dx = Math.min(Math.max(side * step, -Math.max(0, roomLeft)), Math.max(0, roomRight));
   return { dx, dy };

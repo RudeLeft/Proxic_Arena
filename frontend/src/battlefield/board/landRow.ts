@@ -89,8 +89,9 @@ function closeUp(
 
 /** Where the land rows grow from (x, px): the left edge of a 7-card hand. */
 export function landAnchor(g: Geometry, size = 1): number {
-  const least = g.play.x + g.inset + g.cardW * 1.2;
-  const spot = Math.max(least, handFan(LAND_ANCHOR_HAND, g).left);
+  const least = g.play.x + g.edge + g.cardW * 1.2;
+  // As far right as the gold edge takes on the left, so the row holds as many piles as without it.
+  const spot = Math.max(least, handFan(LAND_ANCHOR_HAND, g).left + g.edge - g.inset);
   // Bigger cards: the spot is further right, so the row holds as many piles as at Normal.
   return g.play.x + (spot - g.play.x) * Math.max(1, size);
 }

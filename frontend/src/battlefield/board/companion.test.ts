@@ -24,6 +24,7 @@ import {
   COMPANION_CARD_H,
   COMPANION_CARD_W,
   COMPANION_GAP,
+  EDGE_GAP,
   COMPANION_H,
   COMPANION_LINE_H,
   COMPANION_TOP,
@@ -295,7 +296,7 @@ describe("game.css draws the block companion.ts measures", () => {
     const block = rule(".gs-companion");
     expect(block).toContain(`width: ${COMPANION_W}px;`);
     expect(block).toContain(`height: ${COMPANION_H}px;`);
-    expect(block).toContain(`right: calc(100% + ${COMPANION_GAP}px);`);
+    expect(block).toContain(`right: calc(100% + ${EDGE_GAP}px);`);
     expect(block).toContain(`top: ${COMPANION_TOP}px;`);
     expect(block).toContain("gap: 4px;");
     // Yours stands from your plate's bottom, which never moves.

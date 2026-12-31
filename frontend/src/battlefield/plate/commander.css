@@ -4,7 +4,7 @@
    (companion.test.ts). */
 .gs-command {
   position: absolute;
-  right: calc(100% + 18px);
+  right: calc(100% + 33px);
   top: 4px;
   z-index: var(--inside-top);
   display: grid;

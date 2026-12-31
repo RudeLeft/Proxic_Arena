@@ -33,7 +33,53 @@
   left: 0;
   height: 100%;
   pointer-events: none;
+  /* A pool of light on the middle of the table. */
+  background: radial-gradient(
+    ellipse 62% 66% at 50% 50%,
+    rgb(var(--c-moss-67-rgb) / 27%),
+    rgb(var(--c-moss-67-rgb) / 10%) 55%,
+    transparent
+  );
   box-shadow: var(--shadow-felt-edge);
+}
+/* The carved gold edge (tableEdge.tsx): under every card, and nothing on the table touches it. */
+.bf-gold-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.bf-edge-leaf {
+  fill: var(--c-gold-79);
+  stroke: var(--c-gold-6);
+  stroke-width: 0.8;
+}
+.bf-edge-line {
+  stroke: rgb(var(--c-gold-86-rgb) / 70%);
+  stroke-width: 0.8;
+}
+.bf-edge-rim {
+  stroke: rgb(var(--c-black-rgb) / 70%);
+  stroke-width: 1.5;
+}
+.bf-edge-cut {
+  stroke: var(--c-gold-6);
+  stroke-width: 1;
+}
+.bf-edge-groove {
+  fill: none;
+  stroke: rgb(var(--c-gold-6-rgb) / 70%);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.bf-edge-ruby {
+  fill: var(--c-velvet-top);
+  stroke: var(--c-gold-6);
+  stroke-width: 1.4;
+}
+.bf-edge-shine {
+  fill: rgb(var(--c-white-rgb) / 55%);
 }
 
 .bf-divider {

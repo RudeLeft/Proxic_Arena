@@ -71,7 +71,7 @@ export function stackSpotBoxes(
   }
   const w = g.cardW * scale;
   const h = g.cardH * scale;
-  const right = g.play.x + g.play.w - g.inset * 2;
+  const right = g.play.x + g.play.w - g.edge;
   // Between the turn track (the top tenth) and the hand, and
   // between the two players' companions, when any waits.
   const lane = stackLane(g);

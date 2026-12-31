@@ -379,7 +379,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   const reach = input.keepRight?.viewer;
   const fan = handFan(input.hand.length, g, handKeep(g, "viewer", reach), {
     left: g.play.x + handCornerKeep(g, "viewer"),
-    right: g.play.x + g.play.w - Math.max(g.inset, handRightKeep(g, "viewer", reach)),
+    right: g.play.x + g.play.w - Math.max(g.edge, handRightKeep(g, "viewer", reach)),
   });
   input.hand.forEach((card, i) => {
     const off = i - fan.mid;

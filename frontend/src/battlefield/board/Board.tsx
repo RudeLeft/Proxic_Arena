@@ -47,6 +47,7 @@ import { inCombat } from "./membership";
 import { type Side } from "./sizes";
 import { geometry } from "./geometry";
 import { grownSize } from "./grow";
+import { handOpening, TableEdge } from "./tableEdge";
 import { layout } from "./layout";
 import type { Box, Geometry, Layout, LayoutInput, Viewport } from "./layoutTypes";
 import {
@@ -3138,6 +3139,11 @@ export function Board({
       }}
     >
       <div className="bf-felt-edge" style={{ width: g.play.w }} />
+      <TableEdge
+        g={g}
+        mine={handOpening(g, "viewer", hand.length, keepRight?.viewer)}
+        theirs={handOpening(g, "opponent", opponentHand.length, keepRight?.opponent)}
+      />
       {wash && (
         // The dusk or dawn wash, across the table.
         <div

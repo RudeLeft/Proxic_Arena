@@ -649,7 +649,7 @@ export function Bubble({
 }
 
 /** The tray's gap to the table's top and bottom edges (game.css .gs-tray). */
-export const TRAY_EDGE = 12;
+export const TRAY_EDGE = 14;
 
 /** A tray's least width (window.css .gs-tray). */
 const TRAY_LEAST = 460;

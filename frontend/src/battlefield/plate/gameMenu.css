@@ -5,8 +5,9 @@
  * The menu and its panels open upwards from the icons. */
 .gs-dock-anchor {
   position: absolute;
-  left: 20px;
-  bottom: 16px;
+  /* Clear of the table's gold edge and its corner piece. */
+  left: 28px;
+  bottom: 18px;
   /* Above the windows (.gs-win, 30000): a wide tray must never cover the
      gear, Report or "List choices". */
   z-index: var(--layer-gear);

@@ -11,7 +11,7 @@
 // As built (game.css `.gs-companion`), in the rail's 900-pixel units, like
 // motion.ts's plates: the block is COMPANION_W wide and COMPANION_H tall
 // (the 64 x 88 card, 4 apart, then two 14-unit lines: "Companion" and, on
-// your own, "Pay {3}"), its right edge COMPANION_GAP left of the plate's
+// your own, "Pay {3}"), its right edge EDGE_GAP left of the plate's
 // padding box; the other player's hangs 8 below their plate's top border,
 // yours stands 8 above your plate's bottom one (the edges that
 // never move). Change one, change both
@@ -30,6 +30,10 @@ export const COMPANION_LINE_H = 14;
 export const COMPANION_H = COMPANION_CARD_H + 4 + 2 * COMPANION_LINE_H;
 export const COMPANION_GAP = 10;
 export const COMPANION_TOP = 8;
+/** How far left of the plate the first block beside it stands: clear of the table's edge and corner. */
+export const EDGE_GAP = 33;
+/** And a commander's box, in from its plate's end. */
+const COMMAND_END = 4;
 
 /**
  * What stands beside a plate. The commander's box (the owner's choice: a red
@@ -45,11 +49,21 @@ export const COMMAND_CARD_H = 113;
 export const COMMAND_CARD_TOP = 27;
 /** Each block: its size, how far left of the plate it stands, and how far in from the plate's end. */
 export const BESIDE: Record<Beside, { w: number; h: number; gap: number; end: number }> = {
-  companion: { w: COMPANION_W, h: COMPANION_H, gap: COMPANION_GAP, end: COMPANION_TOP },
-  commander: { w: 147, h: 223, gap: 18, end: 4 },
-  partners: { w: 230, h: 223, gap: 18, end: 4 },
-  "commander companion": { w: 147 + COMPANION_GAP + COMPANION_W, h: 223, gap: 18, end: 4 },
-  "partners companion": { w: 230 + COMPANION_GAP + COMPANION_W, h: 223, gap: 18, end: 4 },
+  companion: { w: COMPANION_W, h: COMPANION_H, gap: EDGE_GAP, end: COMPANION_TOP },
+  commander: { w: 147, h: 223, gap: EDGE_GAP, end: COMMAND_END },
+  partners: { w: 230, h: 223, gap: EDGE_GAP, end: COMMAND_END },
+  "commander companion": {
+    w: 147 + COMPANION_GAP + COMPANION_W,
+    h: 223,
+    gap: EDGE_GAP,
+    end: COMMAND_END,
+  },
+  "partners companion": {
+    w: 230 + COMPANION_GAP + COMPANION_W,
+    h: 223,
+    gap: EDGE_GAP,
+    end: COMMAND_END,
+  },
 };
 
 interface CompanionRect {
@@ -126,7 +140,7 @@ export function commandCardBox(g: Geometry, side: Side, spot: CommandSpot): Box 
  * (the table's inset) left of that side's companion.
  */
 export function rightEdge(g: Geometry, side: Side): number {
-  const edge = g.play.x + g.play.w - g.inset;
+  const edge = g.play.x + g.play.w - g.edge;
   const c = g.companions?.[side];
   return c ? Math.min(edge, c.x - g.inset) : edge;
 }

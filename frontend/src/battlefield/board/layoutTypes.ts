@@ -242,6 +242,8 @@ export interface Geometry {
   halves: Record<Side, Rect>;
   /** A full-size line's height, and the step between line tops. */
   lineH: number;
+  /** How far in from the table's sides everything keeps, clear of its gold edge (EDGE_ROOM). */
+  edge: number;
   /** Each side's card size, once laid out: what stands above or below its lands asks (landTop). */
   sizes?: Record<Side, number>;
   linePitch: number;
