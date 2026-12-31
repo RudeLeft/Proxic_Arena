@@ -24,6 +24,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
+  aimAtThem,
   boardCards,
   clearEverything,
   clickIf,
@@ -201,11 +202,9 @@ test("trample: Change split keeps it all on the blocker and the defender is told
             (await ready.count()) > 0 &&
             (await elves.count()) > 0
           ) {
-            // A real click on the Companion, then on the guest's life: the attack.
+            // A real click on the Companion: the attack.
             await realClick(page, companion);
-            const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-            await expect(life).toBeVisible({ timeout: 5_000 });
-            await realClick(page, life);
+            await aimAtThem(page);
             attacking = true;
           }
           await clickNow(panel.locator("button.gs-act-combat:not([disabled])"));

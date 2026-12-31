@@ -23,6 +23,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   clearEverything,
   clickNow,
   discardIfAsked,
@@ -195,7 +196,7 @@ test("the tap mark comes and turns with its land; the attack strip comes with th
           continue;
         }
 
-        // 2. The attack: real clicks on the Bears, the guest's life and Attack.
+        // 2. The attack: real clicks on the Bears and Attack.
         const kind = await kindOf(page);
         if (kind === "declareAttackers") {
           if (isHost && st.tapped) {
@@ -206,8 +207,7 @@ test("the tap mark comes and turns with its land; the attack strip comes with th
             await watchCard(host, id);
             await watchCard(guest, id);
             await realClick(host, bears.first());
-            const life = host.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-            if ((await life.count()) > 0) await realClick(host, life);
+            await aimAtThem(host);
             const act = panel.locator("button.gs-act-combat:not([disabled])");
             await expect(act).toBeVisible({ timeout: 10_000 });
             await realClick(host, act);

@@ -30,6 +30,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   answerCardTray,
   attackWithAll,
   clearEverything,
@@ -451,16 +452,10 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
               await clickNow(panel.locator("button.gs-act-combat"));
               continue;
             }
-            // One creature able to attack: no "All attack"; click it, then the host's life.
+            // One creature able to attack: no "All attack"; click it.
             const bear = choosableOn(page, "viewer", /^Grizzly Bears/);
             if ((await bear.count()) > 0 && (await realClick(page, bear.first()))) {
-              const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-              await expect(life, "the host can be pointed at").toBeVisible({ timeout: 5_000 });
-              await realClick(page, life);
-              await expect(panel.locator("button.gs-act-combat:not([disabled])")).toContainText(
-                "Attack with",
-                { timeout: 30_000 },
-              );
+              await aimAtThem(page);
               st.guestAttacked = true;
               await clickNow(panel.locator("button.gs-act-combat"));
               continue;

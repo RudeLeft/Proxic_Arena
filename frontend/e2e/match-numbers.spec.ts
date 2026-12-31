@@ -12,7 +12,7 @@
 //              (dealt by REAL clicks on the targets, an orange gem
 //              each), Done -- and no share asked again
 //   two targets Arc Lightning, Rolling Thunder:
-//              with two chosen, "Choose up to one more target", "Chosen so far:
+//              with two chosen, "Choose up to 1 more target", "Chosen so far:
 //              ...", a TARGET tag on each; the first time the act button's
 //              "Cancel ..." backs out (the card is back in hand), after that
 //              the bubble's "Done with two targets" goes on to the split

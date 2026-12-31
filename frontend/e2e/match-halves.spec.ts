@@ -40,6 +40,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   answerCardTray,
   clearEverything,
   clickNow,
@@ -423,12 +424,7 @@ test("a card half wears its whole card's picture, a flipped card is upside down,
           if (isHost && !st.attacked && st.iceOnStack.host) {
             const akki = choosableOn(host, "viewer", /^Akki Lavarunner/);
             if ((await akki.count()) > 0 && (await realClick(host, akki.first()))) {
-              const life = host.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-              if ((await life.count()) > 0) await realClick(host, life);
-              await expect(panel.locator("button.gs-act-combat:not([disabled])")).toContainText(
-                "Attack with",
-                { timeout: 30_000 },
-              );
+              await aimAtThem(host);
               st.attacked = true;
               await clickNow(panel.locator("button.gs-act-combat"));
               continue;

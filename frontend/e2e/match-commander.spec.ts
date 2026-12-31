@@ -27,6 +27,7 @@ import {
   testUser,
 } from "./helpers";
 import {
+  aimAtThem,
   answerCardTray,
   chooseDeck,
   clearEverything,
@@ -254,16 +255,15 @@ test("a Commander game: the room, the box, casting from it, its return and its d
         continue;
       }
       if ((await matchPanel(host).locator("button.gs-act-combat").count()) > 0) {
-        // Krenko at Pat's life total, then the attack; no attack while it can't.
+        // Krenko at Pat, then the attack; no attack while it can't.
         const able = choosableOn(host, "viewer", krenko);
         if (did.casts < 2 || (await able.count()) === 0) {
           await passCombat(host);
           continue;
         }
         await realClick(host, able.first());
-        await realClick(host, host.locator('.gs-seat-opponent .gs-life[data-choosable="true"]'));
+        await aimAtThem(host);
         const attack = matchPanel(host).locator("button.gs-act-combat:not([disabled])");
-        await expect(attack).toContainText("Attack with");
         await clickNow(attack);
         continue;
       }

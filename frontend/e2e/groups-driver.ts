@@ -25,6 +25,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
+  aimAtThem,
   answer,
   answerCardTray,
   askedKinds,
@@ -449,7 +450,7 @@ async function trayMore(page: Page): Promise<boolean> {
 /**
  * The combat button was once clicked before the page had counted the attackers
  * ("No attacks" still on it), and the attack went through empty. It is clicked once it
- * says "Attack with one" / "Block with one" and is not waiting for a target.
+ * says "Attack with 1" / "Block with 1" and is not waiting for a target.
  */
 async function counted(combat: Locator, words: RegExp) {
   await expect(combat.first()).toHaveText(words, { timeout: 10_000 });
@@ -521,9 +522,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     const combat = matchPanel(page).locator("button.gs-act-combat");
     if ((await combat.count()) === 0) return false;
     for (const name of step.attack) await realClick(page, tableCard(page, name));
-    const life = page.locator(".gs-seat-opponent .gs-life.gs-choosable");
-    if ((await life.count()) > 0) await realClick(page, life.first());
-    await counted(combat, /Attack with/i);
+    await aimAtThem(page);
     await clickNow(combat);
     return true;
   }

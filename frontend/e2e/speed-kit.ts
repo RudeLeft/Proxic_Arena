@@ -152,14 +152,20 @@ export async function passCombat(page: Page): Promise<void> {
   await clickNow(panel.locator("button.gs-act-combat"));
 }
 
+/** With one thing to attack a clicked creature already does; with more, their life total is clicked. */
+async function aimAtThem(page: Page): Promise<void> {
+  const unaimed = matchPanel(page).locator("button.gs-act-combat.gs-act-waiting");
+  await present(unaimed.or(attackReady(page)), 5_000, "attackers chosen");
+  if ((await unaimed.count()) > 0)
+    await clickNow(page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]'));
+}
+
 export async function attackWithAll(page: Page): Promise<boolean> {
   const panel = matchPanel(page);
   const all = panel.locator("button.gs-act-all");
   if ((await all.count()) === 0) return false;
   await clickNow(all);
-  const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-  await present(life, 5_000, "the other player can be pointed at");
-  await clickNow(life);
+  await aimAtThem(page);
   await present(attackReady(page), 30_000, "the attack can be declared");
   return true;
 }
@@ -307,9 +313,7 @@ export async function attackLeavingThemAlive(host: Page, life: number): Promise<
     picked++;
   }
   if (picked === 0) return false;
-  const target = host.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-  await present(target, 5_000, "the other player can be pointed at");
-  await clickNow(target);
+  await aimAtThem(host);
   await present(attackReady(host), 30_000, "the attack can be declared");
   return true;
 }

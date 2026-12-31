@@ -16,6 +16,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   answer,
   choices,
   clearEverything,
@@ -340,15 +341,13 @@ test("the ante window, Bob's move over Passing, and Passing re-checked after a m
         const combat = panel.locator("button.gs-act-combat");
         if ((await combat.count()) > 0) {
           // The host attacks with its Scroll Thief, once, the first turn it can:
-          // a real click on the Thief, then on the guest's life.
+          // a real click on the Thief.
           const thief = page
             .locator('.bf-cards button[data-controller="viewer"][data-choosable="true"]')
             .filter({ hasText: /^Scroll Thief/ });
           if (who === "host" && attackTurn === null && (await thief.count()) > 0) {
             await realClick(page, thief);
-            const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-            await expect(life).toBeVisible({ timeout: 5_000 });
-            await realClick(page, life);
+            await aimAtThem(page);
             attackTurn = await turnOf(page);
             before = lastPassing;
           }

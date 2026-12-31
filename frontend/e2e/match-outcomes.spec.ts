@@ -26,6 +26,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   answerCardTray,
   boardCards,
   cardCount,
@@ -287,11 +288,9 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
             boardCards(page, "opponent").filter({ hasText: /^Youthful Knight/ }),
           );
           if (isHost && !attacked && knights > 0 && (await rats.count()) > 0) {
-            // A real click on the Rats, then on the guest's life: the attack.
+            // A real click on the Rats: the attack.
             await realClick(page, rats);
-            const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-            await expect(life).toBeVisible({ timeout: 5_000 });
-            await realClick(page, life);
+            await aimAtThem(page);
             attacked = true;
           }
           await clickNow(panel.locator("button.gs-act-combat:not([disabled])"));
@@ -886,9 +885,7 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
           );
           if (isHost && !attacked && bears > 0 && (await brute.count()) > 0) {
             await realClick(page, brute);
-            const them = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-            await expect(them).toBeVisible({ timeout: 5_000 });
-            await realClick(page, them);
+            await aimAtThem(page);
             attacked = true;
           }
           await clickNow(panel.locator("button.gs-act-combat:not([disabled])"));

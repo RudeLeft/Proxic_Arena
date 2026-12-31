@@ -1154,22 +1154,28 @@ export async function passCombat(page: Page): Promise<void> {
 }
 
 /**
- * Attack with everything at the other player: "All attack"
- * selects every creature, a click on their life total points them all
- * there, and the page answers the game for each. Waits until the attack
- * is made (the combat button is pressable again).
+ * The creatures just clicked attack the other player. With one thing to attack
+ * they already do; with more, a click on that player's life total points them.
+ */
+export async function aimAtThem(page: Page): Promise<void> {
+  const act = matchPanel(page).locator("button.gs-act-combat");
+  const unaimed = act.and(page.locator(".gs-act-waiting"));
+  const attacking = act.and(page.locator(":not([disabled])")).filter({ hasText: /Attack with/i });
+  await expect(unaimed.or(attacking)).toBeVisible({ timeout: 10_000 });
+  if ((await unaimed.count()) > 0)
+    await realClick(page, page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]'));
+  await expect(attacking).toBeVisible({ timeout: 30_000 });
+}
+
+/**
+ * Attack with everything at the other player: "All attack", then `aimAtThem`.
  */
 export async function attackWithAll(page: Page): Promise<boolean> {
   const panel = matchPanel(page);
   const all = panel.locator("button.gs-act-all");
   if ((await all.count()) === 0) return false;
   await clickNow(all);
-  const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-  await expect(life, "the other player can be pointed at").toBeVisible({ timeout: 5_000 });
-  await clickNow(life);
-  await expect(panel.locator("button.gs-act-combat:not([disabled])")).toContainText("Attack with", {
-    timeout: 30_000,
-  });
+  await aimAtThem(page);
   return true;
 }
 

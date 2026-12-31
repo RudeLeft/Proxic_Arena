@@ -46,6 +46,7 @@
 import { click } from "./groups-steps-4";
 import { expect, type Page } from "@playwright/test";
 import {
+  aimAtThem,
   answer,
   choices,
   clickNow,
@@ -334,13 +335,7 @@ const declare =
     if (kind === "declareAttackers") {
       for (const name of cards) {
         await realClick(page, tableCard(page, name));
-        await expect(waiting, `${name} is selected`).toHaveCount(1, { timeout: 10_000 });
-        const life = page.locator(".gs-seat-opponent .gs-life.gs-choosable");
-        await expect(life, "the other player can be pointed at").toHaveCount(1, {
-          timeout: 10_000,
-        });
-        await realClick(page, life.first());
-        await expect(waiting, `${name} is pointed`).toHaveCount(0, { timeout: 10_000 });
+        await aimAtThem(page);
       }
     } else {
       for (let i = 0; i + 1 < cards.length; i += 2) {
@@ -350,7 +345,7 @@ const declare =
         await expect(waiting, `${cards[i]} blocks`).toHaveCount(0, { timeout: 10_000 });
       }
     }
-    // The button counts them ("Attack with one") once the page holds them all; "No attacks"
+    // The button counts them ("Attack with 1") once the page holds them all; "No attacks"
     // pressed a moment early declares none.
     const go = panel.locator("button.gs-act-combat:not([disabled])");
     const word = kind === "declareAttackers" ? "Attack with" : "Block with";

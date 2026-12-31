@@ -19,6 +19,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   clearEverything,
   clickIf,
   clickNow,
@@ -142,13 +143,11 @@ test("the attacker chosen and not yet sent is not on the other player's board", 
             const theirs = guest.locator(`.bf-cards button[data-object-id="${id}"]`);
             // Where the guest sees it standing before the host chooses.
             const resting = await theirs.boundingBox();
-            // REAL clicks: the Elves, then the guest's life -- the attack is sent to the game.
-            await realClick(page, elf.first());
-            const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-            await expect(life).toBeVisible({ timeout: 5_000 });
+            // A REAL click on the Elves: the attack is sent to the game.
             const before = g.boards.length;
             const answered = h.answers.length;
-            await realClick(page, life);
+            await realClick(page, elf.first());
+            await aimAtThem(page);
             await expect
               .poll(() => h.answers.slice(answered).some((a) => a === `attacker:${id}`), {
                 timeout: 10_000,

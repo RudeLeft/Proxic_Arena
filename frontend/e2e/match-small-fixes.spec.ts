@@ -39,6 +39,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  aimAtThem,
   answerCardTray,
   boardCards,
   clearEverything,
@@ -148,15 +149,11 @@ async function tabPlace(page: Page, cardId: string, tabId: string) {
   };
 }
 
-/** The guest's attack, really clicked: the creature, the host's life, then the act button. */
+/** The guest's attack, really clicked: the creature, then the act button. */
 async function attackWith(page: Page, creature: Locator): Promise<boolean> {
   const panel = matchPanel(page);
   if (!(await realClick(page, creature))) return false;
-  const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
-  await expect(life, "the other player can be pointed at")
-    .toBeVisible({ timeout: 5_000 })
-    .catch(() => undefined);
-  if (!(await realClick(page, life))) return false;
+  await aimAtThem(page);
   const go = panel
     .locator("button.gs-act-combat:not([disabled])")
     .filter({ hasText: /Attack with/i });
