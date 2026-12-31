@@ -32,6 +32,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  PAYING,
   answerCardTray,
   boardCards,
   clearEverything,
@@ -659,7 +660,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           // While a spell is still arriving on the stack the act button waits
           // to offer Resolve, and cards stay choosable because they can be played: nothing is
           // asked, so nothing is clicked (Pat's Opt was cast over Brainstorm there).
-          if ((await panel.locator(".gs-win").count()) === 0) continue;
+          if ((await panel.locator(`.gs-win, ${PAYING}`).count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const listed = panel.locator(".gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');

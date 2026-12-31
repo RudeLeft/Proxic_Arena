@@ -28,6 +28,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  PAYING,
+  clickIf,
   openChatOn,
   answerCardTray,
   boardCards,
@@ -416,7 +418,9 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
           const asked = '.gs-win:not([data-kind="chooseTargetsFor"])';
           const listed = panel.locator(`${asked} li button`);
           const main = panel.locator(`${asked} button.gs-win-btn-main:not(:disabled)`);
-          if ((await listed.count()) > 0) await clickUnlessCombat(listed);
+          const mana = page.locator('.bf-cards button[data-choosable="true"]');
+          if ((await panel.locator(PAYING).count()) > 0) await clickIf(mana, PAYING);
+          else if ((await listed.count()) > 0) await clickUnlessCombat(listed);
           else if ((await main.count()) > 0) await clickUnlessCombat(main);
           else await clickNow(pass(page));
           continue;
