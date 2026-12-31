@@ -22,7 +22,7 @@ import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { cornerButtons } from "../plate/cornerButtons";
-import { stackBadgeRects } from "../motion/stackPlaces";
+import { seenBox, stackBadgeRects } from "../motion/stackPlaces";
 import { handRestBox } from "../motion/motion";
 import type { Question } from "../board/interaction";
 import { TAPPED_ORIGIN } from "../board/sizes";
@@ -554,7 +554,7 @@ export function handSubjectId(
 export function stackKeep(spots: readonly Box[], geometry: Geometry): Rect[] {
   const front = spots[0];
   if (!front) return [];
-  const out: Rect[] = spots.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
+  const out: Rect[] = spots.map(seenBox).map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
   for (const r of stackBadgeRects(spots, geometry.cardH)) {
     out.push({ x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 });
   }

@@ -40,6 +40,27 @@ export function drawnWhole<T extends { art?: string | null | undefined; name: st
 export function stackScaleSeen(chooseUnder: boolean, paying: boolean): number {
   return chooseUnder || paying ? STACK_SCALE : STACK_READ_SCALE;
 }
+/**
+ * The owner's choice: a card printed lying down (a Room, a split card, a
+ * battle) is turned to be read: a stack card's place a quarter round, its right
+ * edge and its middle kept. Turned about its first corner, as every stack box is.
+ */
+export function lieDown(box: Box): Box {
+  return { ...box, x: box.x + box.w, y: box.y + (box.h - box.w) / 2, rotation: 90 };
+}
+
+/** That place as it stood before it was turned. */
+export function standUp(box: Box): Box {
+  if (box.rotation !== 90) return box;
+  return { ...box, x: box.x - box.w, y: box.y - (box.h - box.w) / 2, rotation: 0 };
+}
+
+/** The outline a stack card's place has on the screen: a turned one is wider than tall. */
+export function seenBox(box: Box): Box {
+  if (box.rotation !== 90) return box;
+  return { ...box, x: box.x - box.h, w: box.h, h: box.w, rotation: 0 };
+}
+
 /** How much of each card behind the front one shows: its name bar and a little art. */
 export const STACK_PEEK = 0.2;
 /** The least of it that may show when a tall stack has to tighten: the name bar. */
@@ -182,13 +203,17 @@ export function stackPlaces(
   scale = STACK_SCALE,
   roll = 0,
   high = false,
+  /** The front card is printed lying down: turned to be read, where it is drawn whole. */
+  lies = false,
 ): StackPlaces {
   const spots = stackSpotBoxes(g, count, scale, high);
   const last = spots.length - 1;
   const at = Array.from({ length: count }, (_, i) => (i === 0 ? 0 : i - roll));
   const place = at.map((p) => Math.max(0, Math.min(last, p)));
   return {
-    boxes: place.map((p) => spots[p]!),
+    boxes: place.map((p, i) =>
+      i === 0 && lies && scale >= STACK_READ_SCALE ? lieDown(spots[p]!) : spots[p]!,
+    ),
     place,
     covered: at.map((p, i) => i > 0 && (p < 1 || p > last)),
     above: at.filter((p, i) => i > 0 && p > last).length,
@@ -246,7 +271,7 @@ export function castCardH(g: Geometry): number {
  * at its top; a little room for a "×N" chip).
  */
 export function stackBadgeRects(spots: readonly Box[], cardH: number): Rect[] {
-  return spots.map((b) => {
+  return spots.map(seenBox).map((b) => {
     const right = b.x - 4 * b.scale;
     const y0 = b.y + b.h * 0.01;
     return {

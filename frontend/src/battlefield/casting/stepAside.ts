@@ -19,6 +19,9 @@ import {
   stackBadgeRects,
   stackManyW,
   stackSpotBoxes,
+  lieDown,
+  seenBox,
+  stackPlaces,
 } from "../motion/stackPlaces";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
@@ -27,6 +30,7 @@ import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { curveOf, paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "../motion/motion";
 import { PEEL_MS } from "../board/piles";
+import { CAST_PLACE } from "./castOnItsWay";
 import { EASE, O, T } from "../look/lookValues";
 
 /** The turn track's band at the top of the play area (effects.ts stackSpotBoxes keeps under it too). */
@@ -60,6 +64,8 @@ export function castingStackBox(
   stack: number,
   seen: number = STACK_SCALE,
   many: number = 0,
+  /** The front stack card is turned to be read. */
+  lies: boolean = false,
 ): Box {
   const h = castCardH(g);
   const w = (h * g.cardW) / g.cardH;
@@ -74,7 +80,8 @@ export function castingStackBox(
     // beside it, never over the card it answers. Left of the front card and
     // its number badges, by one gap, its middle on the front card's.
     const spots = stackSpotBoxes(g, n, seen);
-    const front = spots[0]!;
+    if (lies) spots[0] = lieDown(spots[0]!);
+    const front = seenBox(spots[0]!);
     const badges = Math.min(front.x, ...stackBadgeRects(spots, g.cardH).map((b) => b.x0));
     // The owner's choice: a stack longer than fits has its arrow marks
     // there too ("12 more"): left of them, and of a "×N" that pushes one out.
@@ -102,6 +109,24 @@ export function castingStackBox(
   return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
 }
 
+/** What the card being cast waits over: castingStackBox's `stack`, `many` and `lies`. */
+export interface StackUnder {
+  count: number;
+  many: number;
+  lies: boolean;
+}
+
+/** Where the spell being cast waits, over what this viewer sees of the stack. */
+export const castPlace = (g: Geometry, under: StackUnder): Box =>
+  castingStackBox(g, under.count, CAST_PLACE, under.many, under.lies);
+
+/** A card printed lying down keeps its place's right edge and middle as it is turned: its place, still upright. */
+export const lyingPlace = (box: Box): Box => ({ ...box, x: box.x - (box.h - box.w) / 2 });
+
+/** The outline [card] has there on the screen. */
+export const castOutline = (box: Box, card: { lying?: boolean | undefined }): Box =>
+  card.lying ? seenBox(lieDown(box)) : box;
+
 /**
  * The owner's choice: where the activated ability being paid for is
  * drawn, at ABILITY_PAY_SCALE: onto an empty stack, the stack's next spot; over
@@ -110,9 +135,9 @@ export function castingStackBox(
  * side nearest the stack and its middle, so it never covers another stack card
  * and its pips have the casting card's room under it.
  */
-export function abilityPayBox(g: Geometry, stack: number, many: number): Box {
-  if (stack <= 0) return stackSpotBoxes(g, 1, ABILITY_PAY_SCALE)[0]!;
-  const cast = castingStackBox(g, stack, STACK_READ_SCALE, many);
+export function abilityPayBox(g: Geometry, under: StackUnder): Box {
+  if (under.count <= 0) return stackSpotBoxes(g, 1, ABILITY_PAY_SCALE)[0]!;
+  const cast = castPlace(g, under);
   const w = g.cardW * ABILITY_PAY_SCALE;
   const h = g.cardH * ABILITY_PAY_SCALE;
   const x = cast.x + cast.w - w;
@@ -168,9 +193,11 @@ export function chooseUnderStack(
   boxes: ReadonlyMap<string, Box>,
   choosable: Iterable<string>,
   count: number,
+  /** The front stack card is turned to be read. */
+  lies = false,
 ): boolean {
   if (count <= 0) return false;
-  const column = stackSpotBoxes(g, count, STACK_READ_SCALE);
+  const column = stackPlaces(g, count, STACK_READ_SCALE, 0, false, lies).boxes.map(seenBox);
   for (const id of choosable) {
     const box = boxes.get(id);
     if (box && column.some((spot) => covers(spot, box))) return true;

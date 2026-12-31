@@ -723,6 +723,7 @@ function asStack(value: unknown): StackEntry[] {
       // The owner's choice: a spell's words (none for a face-down one: the worker sends none).
       rulesText: asText(row["rulesText"]) ?? undefined,
       flipped: row["flipped"] === true ? true : undefined,
+      lying: row["lying"] === true ? true : undefined,
       why: asText(row["why"]),
       copy: row["copy"] === true ? true : undefined,
       copyOf: asText(row["copyOf"]) ?? undefined,

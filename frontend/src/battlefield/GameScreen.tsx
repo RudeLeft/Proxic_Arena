@@ -82,7 +82,7 @@ import {
 } from "./casting/castingTimes";
 import { cardOf } from "./windows/windowParts";
 import { type AsideRun, type Offset } from "./casting/stepAside";
-import { castingStackBox } from "./casting/CastingCard";
+import { castOutline, castPlace } from "./casting/stepAside";
 import { costPips, keepPaying, owingSymbols, type Paying } from "./casting/costPips";
 import {
   assignBalls,
@@ -155,7 +155,6 @@ import { Rail } from "./plate/Rail";
 import {
   afterPaint,
   announcedFromHand,
-  CAST_PLACE,
   castGoneTile,
   castOnItsWay,
   RISE_CAP_MS,
@@ -1476,11 +1475,12 @@ export function GameScreen({
   // Counterspell at Pat's Shock) waits beside it, never over the spell it
   // answers; onto an empty stack it waits at the next slot, where it will land.
   const castBox = (geometry: Geometry, card: SnapshotCard): Box => {
-    const under = stackUnder(board, card.id);
-    return castingStackBox(geometry, under.count, CAST_PLACE, under.many);
+    return castPlace(geometry, stackUnder(board, card.id));
   };
+  const castShown = (geometry: Geometry, card: SnapshotCard): Box =>
+    castOutline(castBox(geometry, card), card);
   const castingAt = (geometry: Geometry): Box | null =>
-    casting ? castBox(geometry, casting) : null;
+    casting ? castShown(geometry, casting) : null;
   // The other player's spell (to a spectator, either
   // player's): where it was cast from, read once, on the board where it
   // first appears being cast (theirCast.ts). A card that was face up there
@@ -2858,9 +2858,7 @@ export function GameScreen({
                     (!!openingHeld && (board.turn === 0 || openingHeld.mode === "closing")))
                 }
                 moments={data.moments}
-                castCover={casting ? stackUnder(board, casting.id).count : null}
-                castCoverMany={casting ? stackUnder(board, casting.id).many : 0}
-                castCoverSeen={CAST_PLACE}
+                castCover={casting ? (g) => castShown(g, casting) : null}
                 landingOnStack={
                   asideCut.current?.board === board
                     ? { id: asideCut.current.stackId, ms: asideCut.current.ms }
@@ -3124,6 +3122,7 @@ export function GameScreen({
                     aimCopy,
                     aimCard,
                     castBox,
+                    castShown,
                     aimSource,
                     aimAttach,
                     flight,

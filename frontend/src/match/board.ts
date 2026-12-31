@@ -203,6 +203,8 @@ export interface SnapshotCard {
    * its own card's picture turned upside down, as in paper (CR 710.2). Public.
    */
   flipped?: boolean | undefined;
+  /** Printed lying down (a Room, a split card, a battle): turned to be read while it is cast. */
+  lying?: boolean | undefined;
   damage: number;
   sick: boolean;
   attacking: boolean;
@@ -576,6 +578,8 @@ export interface StackEntry {
   rulesText?: string | undefined;
   /** Its source is a flipped card: the picture upside down. */
   flipped?: boolean | undefined;
+  /** Its card is printed lying down. */
+  lying?: boolean | undefined;
   /** Why a trigger triggered ("Ajani's Pridemate entered the battlefield"). */
   why?: string | null;
   /** A copy of a spell (Fork's, storm's), and the entry it copies ("stack:N") while that is there. */

@@ -171,6 +171,7 @@ export function tableOverlay({
   aimCopy,
   aimCard,
   castBox,
+  castShown,
   aimSource,
   aimAttach,
   flight,
@@ -264,6 +265,8 @@ export function tableOverlay({
   aimCopy: StackEntry | null;
   aimCard: SnapshotCard | null;
   castBox: (geometry: Geometry, card: SnapshotCard) => Box;
+  /** Its outline there: a card printed lying down is turned to be read. */
+  castShown: (geometry: Geometry, card: SnapshotCard) => Box;
   aimSource: SnapshotCard | null;
   aimAttach: string | null;
   flight: {
@@ -428,7 +431,7 @@ export function tableOverlay({
             aimCopy && at(aimCopy.id)
               ? at(aimCopy.id)
               : aimCard
-                ? castBox(geometry, aimCard)
+                ? castShown(geometry, aimCard)
                 : aimSource
                   ? at(aimSource.id)
                   : board?.stack[0]
@@ -502,7 +505,7 @@ export function tableOverlay({
             cost={castCost}
             paid={castPaid?.mana ?? null}
             costBeside={circlesCover(
-              castBox(geometry, casting),
+              castShown(geometry, casting),
               (board?.battlefield ?? []).flatMap((c) => at(c.id) ?? []),
             )}
             artUrl={artUrl}

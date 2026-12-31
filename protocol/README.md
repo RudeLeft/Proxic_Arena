@@ -194,6 +194,8 @@ brought one, and no `art` rather than the front's when it did not.
 - `flipped?` — true on a flipped card (Akki Lavarunner as Tok-Tok, Volcano Born; CR 710). Its name is the flipped name. It
   wears its own card's picture, which the page draws turned 180 degrees on the table, the stack and the close-up. Public,
   but never on a face-down card.
+- `lying?` — true on a card printed lying down, that this viewer may identify: a Room, another split card (not one with
+  aftermath) or a battle. The page turns its picture while it is cast and at the front of the stack.
 - `whole?` — **worker to server only**: the whole printed card a card half is part of. An adventure ("Stomp":
   "Bonecrusher Giant"), a split card's half ("Ice": "Fire // Ice"), an omen, a prepared spell's copy ("Seething Song":
   "Blazing Firesinger"), a flipped card ("Tok-Tok, Volcano Born": "Akki Lavarunner"). The server's `MatchArt` uses that
@@ -378,7 +380,7 @@ Per entry:
   `ability` or `trigger`), `art?`, `crop?`.
 - `description` is "Face-down spell" when its source is a face-down card this viewer may not identify, since Forge's words
   begin with the card's name.
-- `manaCost?`, `rulesText?`, `rebalanced?`, `flipped?`, `whole?` — as on a card. `rulesText` is a spell's only, never on an
+- `manaCost?`, `rulesText?`, `rebalanced?`, `flipped?`, `lying?`, `whole?` — as on a card. `rulesText` is a spell's only, never on an
   ability, a trigger or a hidden spell.
 - `targets` — `[{object: "card:N"} | {object: "stack:N"} | {player: seat}]`, through every part of the spell. A spell
   targeted on the stack is named as its stack entry.

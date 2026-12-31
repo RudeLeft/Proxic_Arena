@@ -147,6 +147,8 @@ export interface StackView {
   rulesText?: string | undefined;
   /** From a flipped card: its picture upside down. */
   flipped?: boolean;
+  /** Its card is printed lying down: turned to be read at the front of the stack. */
+  lying?: boolean;
   /** "spell" | "ability" | "trigger" */
   kind?: string;
   /** Who cast or controls it, as the players read it (the Next label). */
@@ -366,15 +368,10 @@ export interface BoardProps {
   moments?: Moments | null;
   /**
    * The casting card is up: a spent card under it waits
-   * ASIDE_MS, while it steps aside, before it folds and goes. It
-   * is up at the stack's next slot; this is how many stack cards it waits
-   * over (GameScreen.tsx stackUnder), or null when nothing is being cast.
+   * ASIDE_MS, while it steps aside, before it folds and goes. Its
+   * outline on this table, or null when nothing is being cast.
    */
-  castCover?: number | null;
-  /** The stack size the casting card is placed for (castingStackBox's `seen`). */
-  castCoverSeen?: number;
-  /** The digits of the biggest "×N" among them (castingStackBox's `many`). */
-  castCoverMany?: number;
+  castCover?: ((g: Geometry) => Box) | null;
   /**
    * The card just cast, held aside, flies to this
    * stack entry's spot as its spell leaves the stack: the stack card waits,

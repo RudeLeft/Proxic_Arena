@@ -10,6 +10,8 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  lieDown,
+  seenBox,
   STACK_READ_SCALE,
   STACK_SCALE,
   stackBadgeRects,
@@ -28,6 +30,8 @@ import {
   asideOffset,
   castCoverBox,
   castingStackBox,
+  castOutline,
+  castPlace,
   nextRun,
 } from "./stepAside";
 
@@ -112,6 +116,27 @@ describe("the casting card waits at the stack's next slot", () => {
       expect(box.y + box.h + 66).toBeLessThanOrEqual(g.handTop);
       expect(box.y).toBeGreaterThanOrEqual(height * 0.1 - 0.001);
     }
+  });
+});
+
+describe("a card printed lying down, turned to be read", () => {
+  const g = geometry({ width: 1920, height: 1080 });
+  const one = { count: 1, many: 0 };
+
+  it("keeps its place's right edge and middle, as wide as it was tall", () => {
+    const place = castPlace(g, { count: 0, many: 0, lies: false });
+    const seen = castOutline(place, { lying: true });
+    expect([seen.w, seen.h]).toEqual([place.h, place.w]);
+    expect(seen.x + seen.w).toBeCloseTo(place.x + place.w, 6);
+    expect(seen.y + seen.h / 2).toBeCloseTo(place.y + place.h / 2, 6);
+    expect(castOutline(place, {})).toEqual(place);
+  });
+
+  it("an answer waits clear of it", () => {
+    const front = seenBox(lieDown(stackSpotBoxes(g, 1, STACK_READ_SCALE)[0]!));
+    const answer = castPlace(g, { ...one, lies: true });
+    expect(answer.x + answer.w).toBeLessThan(front.x);
+    expect(answer.x).toBeLessThan(castPlace(g, { ...one, lies: false }).x);
   });
 });
 

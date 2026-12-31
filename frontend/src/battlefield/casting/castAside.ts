@@ -14,9 +14,9 @@ import {
   offsetAt,
 } from "./stepAside";
 import type { CastOrigin } from "./theirCast";
-import { CAST_PLACE, spellOf, stackUnder } from "./castOnItsWay";
+import { spellOf, stackUnder } from "./castOnItsWay";
 import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "./castingTimes";
-import { castingStackBox } from "./CastingCard";
+import { castOutline, castPlace } from "./stepAside";
 import { reducedMotion } from "../motion/reducedMotion";
 
 /** A new board while a card is held aside. */
@@ -102,13 +102,7 @@ export function castAside({
       }
       const to = asideOffset(
         g,
-        castingStackBox(
-          g,
-          stackUnder(board, shown.id).count,
-          // Where it is drawn: beside the readable stack (CAST_PLACE).
-          CAST_PLACE,
-          stackUnder(board, shown.id).many,
-        ),
+        castOutline(castPlace(g, stackUnder(board, shown.id)), shown),
         acting,
       );
       if (to) {

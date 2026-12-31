@@ -144,6 +144,23 @@ class CardHalvesTest extends RealCardsTest {
         assertFalse(CardFacts.describeFor(giant, bob.getView(), seats).toString().contains("Bonecrusher"));
     }
 
+    /** Printed lying down: a split card, a Room and a battle; not one whose second half alone lies. */
+    @Test
+    void aCardPrintedLyingDownSaysSo() {
+        newGameWithControllers();
+        for (String lying : java.util.List.of("Fire // Ice", "Bottomless Pool // Locker Room", "Invasion of Zendikar")) {
+            for (JsonObject seen : bothSeats(put(alice, lying, ZoneType.Graveyard))) {
+                assertTrue(seen.get("lying").getAsBoolean(), lying);
+            }
+        }
+        assertTrue(castOntoStack("Fire // Ice", CardStateName.RightSplit, bob).get("lying").getAsBoolean());
+        for (String standing : java.util.List.of("Grizzly Bears", "Commit // Memory", "Bonecrusher Giant")) {
+            for (JsonObject seen : bothSeats(put(alice, standing, ZoneType.Graveyard))) {
+                assertFalse(seen.has("lying"), standing);
+            }
+        }
+    }
+
     /** A Vehicle shows the size it has once crewed; a creature has its own, and other artifacts none. */
     @Test
     void anUncrewedVehicleHasItsSize() {

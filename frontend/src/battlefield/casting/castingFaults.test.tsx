@@ -91,6 +91,18 @@ describe("the casting card obeys reduced motion", () => {
     expect(animated).toBe(0);
   });
 
+  it("one printed lying down is turned to be read; the other player's hidden one stands", () => {
+    const lying = { ...bolt, lying: true };
+    const at = (c: Element) => c.querySelector<HTMLElement>(".gs-cast")!;
+    const mine = at(draw({ card: lying }));
+    expect(mine.classList).toContain("gs-cast-lying");
+    // Its right edge kept: half of what it is wider goes to the left.
+    expect(mine.style.left).toBe("860px");
+    const theirs = at(draw({ card: lying, hiddenBy: "Bob" }));
+    expect(theirs.classList).not.toContain("gs-cast-lying");
+    expect(theirs.style.left).toBe("900px");
+  });
+
   it("goes to the stack with motion on, is there at once with it off", () => {
     const done = vi.fn();
     draw({ leave: leave(false, done) });

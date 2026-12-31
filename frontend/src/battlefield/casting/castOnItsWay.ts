@@ -4,6 +4,7 @@ import type { Snapshot, SnapshotCard, StackEntry } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { stackGroups } from "../board/stackGroups";
 import { STACK_READ_SCALE } from "../motion/stackPlaces";
+import type { StackUnder } from "./stepAside";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { anchors, boxAt } from "../motion/motion";
 
@@ -20,15 +21,21 @@ export const RISE_CAP_MS = 1_800; // not paced: a limit
  * over: everything on the stack but its own spell (which is there already
  * once it is cast, while it lingers or settles), so its place stays the same
  * slot from the hand to the stack. As they are drawn (nine of one
- * trigger are one card), and the digits of the biggest "×N" among them.
+ * trigger are one card), the digits of the biggest "×N" among them, and
+ * whether the front one is turned to be read (stackPlaces.ts `lieDown`).
  */
 export function stackUnder(
   board: { stack: readonly StackEntry[] } | null | undefined,
   card: string,
-): { count: number; many: number } {
+): StackUnder {
   const groups = stackGroups((board?.stack ?? []).filter((entry) => !spellOf(entry, card)));
   const most = Math.max(1, ...groups.map((g) => g.ids.length));
-  return { count: groups.length, many: most > 1 ? String(most).length : 0 };
+  const front = board?.stack.find((entry) => groups[0]?.ids.includes(entry.id));
+  return {
+    count: groups.length,
+    many: most > 1 ? String(most).length : 0,
+    lies: !!front?.lying && !!front.art,
+  };
 }
 
 /**

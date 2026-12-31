@@ -4,7 +4,7 @@ import type { StackView } from "./boardTypes";
 import type { Box, Geometry } from "./layoutTypes";
 import type { PayMark } from "../casting/payPicks";
 import { drawnWhole, type StackPlaces } from "../motion/stackPlaces";
-import type { Dispatch, RefObject, SetStateAction } from "react";
+import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
 import type { StackRoll } from "./stackRoll";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
 import type { PayPip } from "../casting/manaBalls";
@@ -145,6 +145,23 @@ export function stackViews({
     // The whole card, readable, when it has a picture this
     // viewer may see; a trigger or ability with its own words on it.
     const whole = drawnWhole(s, box.scale);
+    // Turned to be read: what stands on the card and beside it stays upright.
+    const lies = box.rotation === 90;
+    const upright = (on: ReactNode) =>
+      lies ? (
+        <span
+          className="bf-stack-upright"
+          style={{
+            width: g.cardH,
+            height: g.cardW,
+            transform: `translateY(${g.cardH}px) rotate(-90deg)`,
+          }}
+        >
+          {on}
+        </span>
+      ) : (
+        on
+      );
     const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
     // Resting, nobody able to answer: how long its ring runs here.
     const ringMs = restRing(s, i);
@@ -167,7 +184,8 @@ export function stackViews({
           waiting
             ? undefined
             : (event) => {
-                const size = event.currentTarget.getBoundingClientRect().height / box.h;
+                const size =
+                  event.currentTarget.getBoundingClientRect().height / (lies ? box.w : box.h);
                 rolled.press(event, s.id, places.place[i]!, strip * size);
               }
         }
@@ -176,7 +194,7 @@ export function stackViews({
           width: g.cardW,
           height: g.cardH,
           transformOrigin: "0 0",
-          transform: `translate3d(${box.x}px, ${box.y}px, 0) scale(${box.scale})`,
+          transform: `translate3d(${box.x}px, ${box.y}px, 0)${lies ? " rotate(90deg)" : ""} scale(${box.scale})`,
           // The owner's choice: pointing
           // brings nothing forward: each card keeps its place in the
           // pile (a pointed card lower in the stack used to jump to the
@@ -208,20 +226,24 @@ export function stackViews({
             : {}),
         }}
       >
-        {/* A spell a spell targets (Counterspell's) wears the pointer too, above it,
+        {upright(
+          <>
+            {/* A spell a spell targets (Counterspell's) wears the pointer too, above it,
                   not inside it as a table card does. */}
-        {a.targeted && (
-          <TargetPointer
-            theirs={a.theirs}
-            share={a.share}
-            scale={box.scale}
-            inside={false}
-            // Under the card in front: its strip in sight.
-            shown={i > 0 && !covered && box.h > 0 ? strip / box.h : undefined}
-          />
+            {a.targeted && (
+              <TargetPointer
+                theirs={a.theirs}
+                share={a.share}
+                scale={box.scale}
+                inside={false}
+                // Under the card in front: its strip in sight.
+                shown={i > 0 && !covered && box.h > 0 ? strip / box.h : undefined}
+              />
+            )}
+            {/* The owner's choice: a spell chosen as a target: its gold gem. */}
+            {a.gem !== undefined && <PickGem n={a.gem} />}
+          </>,
         )}
-        {/* The owner's choice: a spell chosen as a target: its gold gem. */}
-        {a.gem !== undefined && <PickGem n={a.gem} />}
         <button
           type="button"
           className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
@@ -283,66 +305,74 @@ export function stackViews({
               fit
             />
           )}
-          {s.copy && <CopyMark onPicture={whole} />}
-          {/* What the spell is: split second's
+          {upright(
+            <>
+              {s.copy && <CopyMark onPicture={whole} />}
+              {/* What the spell is: split second's
                     stopwatch, can't be countered's seal. */}
-          {(s.splitSecond || s.cantBeCountered) && (
-            <SpellMark splitSecond={!!s.splitSecond} above={!!s.copy} />
+              {(s.splitSecond || s.cantBeCountered) && (
+                <SpellMark splitSecond={!!s.splitSecond} above={!!s.copy} />
+              )}
+            </>,
           )}
         </button>
         {a.breathing && !a.pay && !a.still && <Breath />}
-        {/* The X its caster paid, a gold
-                  medallion on the card's top-right corner while it is on the stack. */}
-        {s.x !== undefined && <XMedallion x={s.x} right={xmedRight(g, box)} />}
         {/* Split second: a gold ring closes round
                   the card while it is on the stack (nobody may answer). */}
         {s.splitSecond && !waiting && <span className="bf-split-ring" data-split-ring={s.id} />}
-        {/* Paying for this one: what's still due,
+        {upright(
+          <>
+            {/* The X its caster paid, a gold
+                  medallion on the card's top-right corner while it is on the stack. */}
+            {s.x !== undefined && <XMedallion x={s.x} right={xmedRight(g, box)} />}
+            {/* Paying for this one: what's still due,
                   under it, as on a card being cast (a trigger's own card). */}
-        {i === 0 &&
-          stackPay &&
-          stackPay.length > 0 &&
-          // A tax's circles are at its creature's foot only.
-          !stackPayAt &&
-          // The ability its own card was paid for:
-          // its pips stay under it, as they were while it was paid.
-          // Never under another card (the ability being paid
-          // for has its own card at the stack's next spot).
-          (!payCard ||
-            (payLanded &&
-              s.kind === "ability" &&
-              (s.source ?? s.leftFrom) === payCard.id &&
-              !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
-        {/* Beside the card's name bar, so neither covers the name. */}
-        <span className="bf-stack-tag">
-          {/* The owner's choice: the act button's "Resolves in" coin
+            {i === 0 &&
+              stackPay &&
+              stackPay.length > 0 &&
+              // A tax's circles are at its creature's foot only.
+              !stackPayAt &&
+              // The ability its own card was paid for:
+              // its pips stay under it, as they were while it was paid.
+              // Never under another card (the ability being paid
+              // for has its own card at the stack's next spot).
+              (!payCard ||
+                (payLanded &&
+                  s.kind === "ability" &&
+                  (s.source ?? s.leftFrom) === payCard.id &&
+                  !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
+            {/* Beside the card's name bar, so neither covers the name. */}
+            <span className="bf-stack-tag">
+              {/* The owner's choice: the act button's "Resolves in" coin
                   beside its number, over none of the card, nothing to click: its gold
                   ring empties until the game resolves it. */}
-          {ringMs !== null && (
-            <span
-              key={`rest-${restPause.epoch}`}
-              className={`bf-stack-rest gs-coin-timer${restPause.held ? " bf-stack-rest-held" : ""}`}
-              data-rest-ring={s.id}
-              data-rest-ms={Math.round(ringMs)}
-            >
-              <svg className="gs-coin-dial" viewBox="0 0 46 46">
-                <circle
-                  className="gs-coin-ring"
-                  cx="23"
-                  cy="23"
-                  r="20"
-                  pathLength={100}
-                  style={{ animationDuration: `${Math.round(ringMs)}ms` }}
-                />
-              </svg>
-              <i className="bf-stack-rest-dot" />
-              {restPause.held && <span className="bf-stack-rest-word">Paused</span>}
+              {ringMs !== null && (
+                <span
+                  key={`rest-${restPause.epoch}`}
+                  className={`bf-stack-rest gs-coin-timer${restPause.held ? " bf-stack-rest-held" : ""}`}
+                  data-rest-ring={s.id}
+                  data-rest-ms={Math.round(ringMs)}
+                >
+                  <svg className="gs-coin-dial" viewBox="0 0 46 46">
+                    <circle
+                      className="gs-coin-ring"
+                      cx="23"
+                      cy="23"
+                      r="20"
+                      pathLength={100}
+                      style={{ animationDuration: `${Math.round(ringMs)}ms` }}
+                    />
+                  </svg>
+                  <i className="bf-stack-rest-dot" />
+                  {restPause.held && <span className="bf-stack-rest-word">Paused</span>}
+                </span>
+              )}
+              {!waiting && <span className="bf-stack-n">{i + 1}</span>}
+              {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
+              {s.count && <span className="bf-stack-many">×{s.count}</span>}
             </span>
-          )}
-          {!waiting && <span className="bf-stack-n">{i + 1}</span>}
-          {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
-          {s.count && <span className="bf-stack-many">×{s.count}</span>}
-        </span>
+          </>,
+        )}
       </div>
     );
   });

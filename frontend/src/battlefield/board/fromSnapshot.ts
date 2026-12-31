@@ -162,6 +162,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     // The owner's choice: a spell's words, for a picture that fails; a flipped source.
     ...(entry.rulesText ? { rulesText: entry.rulesText } : {}),
     ...(entry.flipped ? { flipped: true } : {}),
+    ...(entry.lying ? { lying: true } : {}),
     kind: entry.kind,
     by: snapshot.players.find((p) => p.seat === entry.controller)?.name ?? null,
     source: entry.source && onBoard.has(entry.source) ? entry.source : null,

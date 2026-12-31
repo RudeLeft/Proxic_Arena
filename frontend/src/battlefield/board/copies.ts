@@ -23,6 +23,7 @@
 //         name faint inside; nothing slides into it until every spell aimed
 //         at it is done. Then the gap closes with the Glide.
 
+import { standUp } from "../motion/stackPlaces";
 import type { BoardCard, StackView } from "./boardTypes";
 import { glideAt, poseOf, track, type Pose } from "../motion/graves";
 import type { Box } from "./layoutTypes";
@@ -484,7 +485,7 @@ export function waitingBoxes(
     if (!of) continue;
     const k = nth.get(at) ?? 0;
     nth.set(at, k + 1);
-    out.set(w.id, besideBox(of, k));
+    out.set(w.id, besideBox(standUp(of), k));
   }
   return out;
 }

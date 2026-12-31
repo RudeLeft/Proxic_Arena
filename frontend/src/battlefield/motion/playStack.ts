@@ -6,7 +6,7 @@ import { type Drawn, SLOT_CARD, tickMany } from "./drawn";
 import type { BoardCard, StackView } from "../board/boardTypes";
 import type { Ghost, Tab } from "./ghosts";
 import type { StackRoll } from "../board/stackRoll";
-import { drawnWhole, stackPlaces } from "./stackPlaces";
+import { drawnWhole, seenBox, stackPlaces } from "./stackPlaces";
 import {
   glowFrames,
   MARK_GROW_MS,
@@ -53,6 +53,7 @@ export function playStack({
   stackScale,
   rolled,
   stackHigh,
+  frontLies,
   copying,
   keyOf,
   stackEls,
@@ -94,6 +95,7 @@ export function playStack({
   stackScale: number;
   rolled: StackRoll;
   stackHigh: boolean;
+  frontLies: boolean;
   copying: readonly StackView[];
   keyOf: (s: StackView) => string;
   stackEls: RefObject<Map<string, HTMLDivElement>>;
@@ -120,7 +122,7 @@ export function playStack({
   const then = copyCards.current;
   const g = result?.geometry;
   const spotsNow = g
-    ? stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh).boxes
+    ? stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh, frontLies).boxes
     : [];
   const waitAt = waitingBoxes(copying, stack ?? [], spotsNow);
   // What each card of copies is drawn as now, for the next update.
@@ -311,7 +313,7 @@ export function playStack({
     const at = (f: number) =>
       `translate3d(${from.x + (to.x - from.x) * f}px, ${
         from.y + (to.y - from.y) * f - Math.sin(Math.PI * f) * lift
-      }px, 0) scale(${k0 + (to.scale - k0) * f})`;
+      }px, 0)${to.rotation ? ` rotate(${to.rotation * f}deg)` : ""} scale(${k0 + (to.scale - k0) * f})`;
     const rise = el.animate(
       [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((f) => ({
         offset: f,
@@ -587,7 +589,8 @@ export function playStack({
       : undefined;
     // Out of the spell's own card: from its middle, small (the canvas: a
     // box 0.42 of a table card at the spell's centre), growing to its place.
-    const outOf = (spell: Box): Box => {
+    const outOf = (place: Box): Box => {
+      const spell = seenBox(place);
       const w = g.cardW * CASCADE_FROM;
       const h = g.cardH * CASCADE_FROM;
       return {

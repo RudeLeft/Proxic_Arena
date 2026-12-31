@@ -36,8 +36,8 @@ import type { SnapshotCard } from "../../match/board";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { symbolUrl } from "../card/ManaCost";
 import { assignBalls, litShadow, type PaidStep, type PayPip } from "./manaBalls";
-import { glideFramesAs, MOVE_MS } from "../motion/motion";
-import { type AsideRun, castingStackBox, runFrames, runMs } from "./stepAside";
+import { glideFramesAs, MOVE_EASING, MOVE_MS } from "../motion/motion";
+import { type AsideRun, castingStackBox, lyingPlace, runFrames, runMs } from "./stepAside";
 import { EASE, O, SPACE, T } from "../look/lookValues";
 import { reducedMotion } from "../motion/reducedMotion";
 import {
@@ -63,7 +63,7 @@ export { castingStackBox };
 export function CastingCard({
   card,
   geometry,
-  box,
+  box: slot,
   from,
   owing,
   cost = null,
@@ -107,7 +107,7 @@ export function CastingCard({
   onRisen?: (() => void) | undefined;
   card: SnapshotCard;
   geometry: Geometry;
-  /** Where it waits: castingStackBox (the stack's next slot, big). */
+  /** Where it waits, upright: castingStackBox (the stack's next slot, big). */
   box: Box;
   /** Where it rose from (the card clicked in hand), when known. */
   from: Box | null;
@@ -145,6 +145,17 @@ export function CastingCard({
   const hidden = hiddenName !== null;
   // Your own card fades off what you point at under
   // it; the other player's never needs to (nothing of yours waits on it).
+  // Printed lying down, it is turned to be read; the other player's once it is face up.
+  const [lies] = useState(!!card.lying && !hidden);
+  const box = lies ? lyingPlace(slot) : slot;
+  const turnRef = useRef<HTMLDivElement>(null);
+  /** Turns the card itself as it travels, between standing and lying. */
+  const turnTo = (from: boolean, to: boolean, options: KeyframeAnimationOptions) => {
+    const el = turnRef.current;
+    if (!el || from === to || typeof el.animate !== "function") return undefined;
+    const at = (lying: boolean) => ({ transform: `rotate(${lying ? 90 : 0}deg)` });
+    return el.animate([at(from), at(to)], options);
+  };
   const see = useSeeThrough(ref, !hidden && !theirs && !held, asking);
   const [gliding] = useState(() => !!theirs && !reducedMotion());
   const colour = emberColour(hidden ? null : card.manaCost);
@@ -170,6 +181,7 @@ export function CastingCard({
         onRisen?.();
         return;
       }
+      turnTo(false, lies, { duration: MOVE_MS, easing: MOVE_EASING });
       tell(
         el.animate(
           glideFramesAs(box, theirs.box, box, geometry.cardW, geometry.cardH, theirs.origin),
@@ -185,6 +197,7 @@ export function CastingCard({
     }
     const dx = from.x + from.w / 2 - (box.x + box.w / 2);
     const dy = from.y + from.h / 2 - (box.y + box.h / 2);
+    turnTo(false, lies, { duration: FLY_MS, easing: EASE.cast });
     // The owner's choice: out of the hand, or out of its
     // graveyard or exile tile (ownPileRise), solid the whole way (it started
     // at 0.6 and went solid on the way).
@@ -341,7 +354,7 @@ export function CastingCard({
     const oy = now.fromOffset?.dy ?? 0;
     let glide: Animation | null = null;
     const toward = (there: Box) => ({
-      transform: `translate(${there.x + there.w / 2 - (box.x + box.w / 2)}px, ${there.y + there.h / 2 - (box.y + box.h / 2)}px) scale(${there.h / box.h}) rotate(${there.rotation}deg)`,
+      transform: `translate(${there.x + there.w / 2 - (box.x + box.w / 2)}px, ${there.y + there.h / 2 - (box.y + box.h / 2)}px) scale(${Math.max(there.w, there.h) / box.h}) rotate(${there.rotation}deg)`,
       // At full strength the whole way.
       opacity: FLIGHT_END_OPACITY,
     });
@@ -365,6 +378,12 @@ export function CastingCard({
       const landing = latest.to ? latest.landing : false;
       const start = { transform: `translate(${ox}px, ${oy}px) scale(1) rotate(0deg)`, opacity: 1 };
       const end = toward(there);
+      const turn = turnTo(lies, there.w > there.h, {
+        duration: FLY_MS,
+        easing: JOURNEY_EASING,
+        fill: "forwards",
+      });
+      if (turn) moves.push(turn);
       const dx = there.x + there.w / 2 - (box.x + box.w / 2);
       const dy = there.y + there.h / 2 - (box.y + box.h / 2);
       glide = el.animate(
@@ -433,7 +452,7 @@ export function CastingCard({
   return (
     <div
       ref={ref}
-      className={`gs-cast gs-cast-${edge}${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
+      className={`gs-cast gs-cast-${edge}${lies ? " gs-cast-lying" : ""}${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
       data-from={theirs ? "theirs" : undefined}
       data-see-through={see ? "true" : undefined}
       data-object-id={card.id}
@@ -455,23 +474,25 @@ export function CastingCard({
     >
       <Embers colour={colour} />
       <div ref={swayRef} className="gs-cast-sway">
-        {hidden ? (
-          // The back on a turning leaf, so the same back
-          // turns over in place; the face behind it only once it is revealed.
-          <>
-            {turning && (
-              <div ref={faceRef} className="gs-cast-turn" style={{ transform: "scaleX(0)" }}>
-                <Face card={card} artUrl={artUrl} />
+        <div ref={turnRef} className="gs-cast-way">
+          {hidden ? (
+            // The back on a turning leaf, so the same back
+            // turns over in place; the face behind it only once it is revealed.
+            <>
+              {turning && (
+                <div ref={faceRef} className="gs-cast-turn" style={{ transform: "scaleX(0)" }}>
+                  <Face card={card} artUrl={artUrl} />
+                </div>
+              )}
+              <div ref={backRef} className="gs-cast-turn">
+                <Back />
               </div>
-            )}
-            <div ref={backRef} className="gs-cast-turn">
-              <Back />
-            </div>
-            {turning && <span ref={flashRef} className="gs-cast-flash" />}
-          </>
-        ) : (
-          <Face card={card} artUrl={artUrl} />
-        )}
+              {turning && <span ref={flashRef} className="gs-cast-flash" />}
+            </>
+          ) : (
+            <Face card={card} artUrl={artUrl} />
+          )}
+        </div>
       </div>
       {pips.length > 0 && (
         <div className={`gs-cast-cost${costBeside ? " gs-cast-cost-beside" : ""}`}>

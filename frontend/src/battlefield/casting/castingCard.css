@@ -206,9 +206,25 @@
     0 0 22px 4px color-mix(in srgb, var(--gs-cast-glow) 55%, transparent),
     0 14px 28px rgb(var(--c-black-rgb) / 60%);
 }
-.gs-cast-turn {
+.gs-cast-turn,
+.gs-cast-way {
   position: absolute;
   inset: 0;
+}
+/* Printed lying down, turned to be read; its circles follow its nearer foot. */
+.gs-cast-lying .gs-cast-way {
+  transform: rotate(90deg);
+}
+.gs-cast-lying .gs-cast-cost:not(.gs-cast-cost-beside) {
+  top: calc(86% + 16px);
+}
+.gs-cast-lying .gs-cast-cost-beside {
+  right: calc(120% + 16px);
+  bottom: 14%;
+}
+.gs-cast-lying .gs-cast-xmed {
+  top: 10%;
+  right: -28%;
 }
 .gs-cast-flash {
   position: absolute;

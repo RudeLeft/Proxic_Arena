@@ -99,6 +99,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
       ? { rulesText: asText(row["rulesText"])! }
       : {}),
     ...(row["known"] === true && row["flipped"] === true ? { flipped: true } : {}),
+    ...(row["known"] === true && row["lying"] === true ? { lying: true } : {}),
     power: asNumber(row["power"]),
     toughness: asNumber(row["toughness"]),
     damage: asNumber(row["damage"]) ?? 0,

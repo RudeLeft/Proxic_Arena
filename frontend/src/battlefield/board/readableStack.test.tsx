@@ -112,6 +112,28 @@ describe("theirs red", () => {
   });
 });
 
+describe("a card printed lying down", () => {
+  const room: StackView = {
+    ...theirShock,
+    id: "stack:20",
+    name: "Bottomless Pool",
+    art: "pool.jpg",
+  };
+  const turned = (c: Element) => slotOf(c, "stack:20").style.transform.includes("rotate(90deg)");
+
+  it("is turned to be read at the front of the stack, its number upright; behind another it stands", () => {
+    const c = render(board([{ ...room, lying: true }, myShock])).container;
+    expect(turned(c)).toBe(true);
+    const number = slotOf(c, "stack:20").querySelector(".bf-stack-n")!;
+    expect(number.closest<HTMLElement>(".bf-stack-upright")!.style.transform).toContain(
+      "rotate(-90deg)",
+    );
+    expect(slotOf(c, "stack:13").style.transform).not.toContain("rotate");
+    expect(turned(render(board([myShock, { ...room, lying: true }])).container)).toBe(false);
+    expect(turned(render(board([room])).container)).toBe(false);
+  });
+});
+
 // The owner's choice: no stack card draws a beam or a stud; the focused
 // item's targets wear the
 // pointer (targetPointer.test.tsx). Pointing still moves nothing.

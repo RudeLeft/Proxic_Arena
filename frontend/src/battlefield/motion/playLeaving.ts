@@ -30,7 +30,7 @@ import { reducedMotion } from "./reducedMotion";
 import { signed } from "../../base/words";
 import { RESOLVE_MS } from "./boardTimes";
 import type { Return } from "../board/boardTypes";
-import { ASIDE_MS, castCoverBox, castingStackBox, covers } from "../casting/stepAside";
+import { ASIDE_MS, castCoverBox, covers } from "../casting/stepAside";
 import { peelOffset } from "../board/piles";
 import { LEVEL } from "../look/layers";
 import type { TableUpdate } from "./tableUpdate";
@@ -91,8 +91,6 @@ export function playLeaving(
     where,
     markReturn,
     castCoverRef,
-    castCoverSeenRef,
-    castCoverManyRef,
     now,
     returns,
     departures,
@@ -208,14 +206,7 @@ export function playLeaving(
   // The casting card covers it: it waits for the step aside.
   const cover =
     castCoverRef.current !== null && !reducedMotion()
-      ? castCoverBox(
-          castingStackBox(
-            g,
-            castCoverRef.current,
-            castCoverSeenRef.current,
-            castCoverManyRef.current,
-          ),
-        )
+      ? castCoverBox(castCoverRef.current(g))
       : null;
   const asideWait = (box: Box) => (cover && covers(cover, box) ? ASIDE_MS : 0);
   for (const [lead, ids] of before.piles) {

@@ -4,14 +4,14 @@ import type { PointerEvent } from "react";
 import type { Box } from "../board/layoutTypes";
 import type { Point } from "../motion/motion";
 import { ringEdge, type Route, type TargetRef } from "../motion/arcs";
-import { stackBadgeRects, studY } from "../motion/stackPlaces";
+import { seenBox, stackBadgeRects, studY } from "../motion/stackPlaces";
 import { lightGiven } from "../sigils/SigilParts";
 
 export const refKey = (ref: TargetRef) => ("player" in ref ? `player:${ref.player}` : ref.object);
 
 /** Where a stack card's arrows leave: its stud, on its left edge. */
 export function studAtOf(spot: readonly Box[], index: number, cardH: number): Point | null {
-  const box = spot[index];
+  const box = spot[index] && seenBox(spot[index]);
   return box ? { x: box.x - box.h * 0.02, y: studY(spot, index, cardH) } : null;
 }
 

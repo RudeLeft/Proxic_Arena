@@ -18,7 +18,7 @@ import { LEVEL } from "../look/layers";
 import { stackBeam, studAtOf } from "../casting/stackBeam";
 import { centreOf, pathOf, routeAt, TIP_GAP } from "./arcs";
 import { effectSizes } from "./effects";
-import { drawnWhole } from "./stackPlaces";
+import { drawnWhole, seenBox } from "./stackPlaces";
 import { STACK_KIND } from "../card/CardFace";
 import { closeUpOf } from "../../cards/closeUp";
 import {
@@ -125,7 +125,8 @@ export function playResolved(
     }
     if (s.card && now.has(s.card)) continue;
     const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-    const centreBox = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+    const outline = seenBox(box);
+    const centreBox = { x: outline.x + outline.w / 2, y: outline.y + outline.h / 2 };
     // A spell sent back -- onto a library (Memory Lapse), into the
     // other player's hidden hand -- did not resolve: no spark, no glow
     // first; it lifts off the stack and glides there, turning face down.

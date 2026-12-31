@@ -63,9 +63,7 @@ export interface TableUpdate {
   setTethers: Dispatch<SetStateAction<{ key: string; from: Point; to: Point }[]>>;
   sizes0078: SizeChanges | null | undefined;
   leftFrom: RefObject<Map<string, Placed>>;
-  castCoverRef: RefObject<number | null>;
-  castCoverSeenRef: RefObject<number | undefined>;
-  castCoverManyRef: RefObject<number | undefined>;
+  castCoverRef: RefObject<((g: Geometry) => Box) | null>;
   departures: ReadonlyMap<string, AnchorId> | undefined;
   moments: Moments | null;
   fightEnds: RefObject<Map<string, number>>;

@@ -103,6 +103,7 @@ import {
   stackPlaces,
   stackScaleSeen,
   stackSpotBoxes,
+  seenBox,
   stripStep,
   withSpellBoxes,
 } from "../motion/stackPlaces";
@@ -332,8 +333,6 @@ export function Board({
   state,
   overlay,
   castCover = null,
-  castCoverSeen,
-  castCoverMany,
   landingOnStack = null,
 }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -785,13 +784,14 @@ export function Board({
   // while "Still to pay" is shown, held a moment after the payment question
   // for its last ball: it keeps its size till it goes.
   const stackCount = (stack ?? []).length;
+  const frontLies = !!stack?.[0]?.lying && !!stack[0].art;
   const choosableUnderStack = useMemo(
     () =>
       !!asking &&
       !!result &&
       !!choosable &&
-      chooseUnderStack(result.geometry, result.boxes, choosable, stackCount),
-    [asking, result, choosable, stackCount],
+      chooseUnderStack(result.geometry, result.boxes, choosable, stackCount, frontLies),
+    [asking, result, choosable, stackCount, frontLies],
   );
   // Paying for an ability no longer shrinks
   // the stack: the ability's card pays at ABILITY_PAY_SCALE and lands on the
@@ -1432,6 +1432,7 @@ export function Board({
       stackScale,
       rolled,
       stackHigh,
+      frontLies,
       copying,
       keyOf,
       stackEls,
@@ -1842,10 +1843,6 @@ export function Board({
   // Read as each update's movements start.
   const castCoverRef = useRef(castCover);
   castCoverRef.current = castCover;
-  const castCoverSeenRef = useRef(castCoverSeen);
-  castCoverSeenRef.current = castCoverSeen;
-  const castCoverManyRef = useRef(castCoverMany);
-  castCoverManyRef.current = castCoverMany;
   const landingRef = useRef(landingOnStack);
   landingRef.current = landingOnStack;
   // After each commit, before paint: start what should move.
@@ -2102,8 +2099,6 @@ export function Board({
         sizes0078,
         leftFrom,
         castCoverRef,
-        castCoverSeenRef,
-        castCoverManyRef,
         departures,
         moments,
         fightEnds,
@@ -2609,7 +2604,14 @@ export function Board({
       };
     }
     leftFrom.current.clear();
-    const spots = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh).boxes;
+    const spots = stackPlaces(
+      g,
+      (stack ?? []).length,
+      stackScale,
+      rolled.roll,
+      stackHigh,
+      frontLies,
+    ).boxes;
     playedMerges.current = merges;
     playedTiles.current = tileMoves;
     if (survive) playedFlickers.current = survive.key;
@@ -2663,6 +2665,7 @@ export function Board({
     handLeft,
     stackScale,
     stackHigh,
+    frontLies,
     rolled.roll,
     pointed,
     battlefield,
@@ -2766,8 +2769,9 @@ export function Board({
       stackScale,
       rolled.roll,
       stackHigh,
+      frontLies,
     ).boxes;
-    const spotAt = new Map((stack ?? []).map((s, i) => [s.id, spots[i]!]));
+    const spotAt = new Map((stack ?? []).map((s, i) => [s.id, seenBox(spots[i]!)]));
     const waitingAt = waitingBoxes(copying, stack ?? [], spots);
     const waitAt = new Map<string, Box>();
     for (const w of copying) {
@@ -2786,7 +2790,18 @@ export function Board({
       fanWas.current.boxes.get(id) ??
       fanWas.current.gone.get(id)?.box ??
       null;
-  }, [result, stack, copying, stackScale, stackHigh, rolled.roll, reading, positions, fanBoxesNow]);
+  }, [
+    result,
+    stack,
+    copying,
+    stackScale,
+    stackHigh,
+    frontLies,
+    rolled.roll,
+    reading,
+    positions,
+    fanBoxesNow,
+  ]);
 
   if (!result) return <div ref={ref} className="bf-board" data-testid="battlefield" />;
   const g = result.geometry;
@@ -2845,7 +2860,14 @@ export function Board({
     return boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
   };
   // Every entry has its box; past what fits the strips roll.
-  const places = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh);
+  const places = stackPlaces(
+    g,
+    (stack ?? []).length,
+    stackScale,
+    rolled.roll,
+    stackHigh,
+    frontLies,
+  );
   const spot = places.boxes;
   // The copies on their way, each card beside the entry it
   // copies; every copy on it (and the card) answers to "where is it".
@@ -3132,7 +3154,7 @@ export function Board({
       data-circles={
         stackPay &&
         circlesCover(
-          spot[0] ?? stackSpotBoxes(g, 1, stackScale, stackHigh)[0]!,
+          spot[0] ? seenBox(spot[0]) : stackSpotBoxes(g, 1, stackScale, stackHigh)[0]!,
           battlefield.flatMap((c) => result.boxes.get(c.id) ?? []),
         )
           ? "beside"
@@ -3306,11 +3328,14 @@ export function Board({
             // being cast waits (castingStackBox), never on another card.
             const paying = payCard;
             const box = paying
-              ? abilityPayBox(
-                  g,
-                  stackCount,
-                  Math.max(0, ...(stack ?? []).map((s) => (s.count ? String(s.count).length : 0))),
-                )
+              ? abilityPayBox(g, {
+                  count: stackCount,
+                  many: Math.max(
+                    0,
+                    ...(stack ?? []).map((s) => (s.count ? String(s.count).length : 0)),
+                  ),
+                  lies: frontLies,
+                })
               : stackSpotBoxes(g, 1, stackScale, stackHigh)[0]!;
             if (paying) payRise.current = { source: paying.id, box, at: performance.now() };
             const source = paying ? byId.get(paying.id) : undefined;

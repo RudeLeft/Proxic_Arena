@@ -101,6 +101,15 @@
   transform: scale(calc(1.5 / var(--stack-scale, 1.5)));
   transform-origin: right top;
 }
+/* On a card turned to be read, what stands on it and beside it, upright. */
+.bf-stack-upright {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--inside-high);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
 /* The cascade. Whose it is: a gold edge for yours, red for
    theirs. Its place: a numbered badge (1 resolves next). Its caster: a
    small picture on the other corner. Pointing at one lights its source and

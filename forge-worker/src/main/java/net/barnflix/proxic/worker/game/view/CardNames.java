@@ -89,7 +89,18 @@ public final class CardNames {
         return whole == null || whole.isEmpty() || whole.equals(card.getName()) ? null : whole;
     }
 
-    /** `whole` and `flipped` on [entry] for [card], when they apply. */
+    /**
+     * Whether [card] is printed lying down: a Room, another split card (never one with
+     * aftermath, whose first half stands) or a battle.
+     */
+    private static boolean lies(Card card) {
+        return card.isBattle() || card.isRoom()
+                || card.isSplitCard() && !card.hasKeyword(forge.game.keyword.Keyword.AFTERMATH)
+                        && !card.getState(forge.card.CardStateName.RightSplit)
+                                .hasKeyword(forge.game.keyword.Keyword.AFTERMATH);
+    }
+
+    /** `whole`, `flipped` and `lying` on [entry] for [card], when they apply. */
     static void halfOf(JsonObject entry, Card card) {
         String whole = wholeName(card);
         if (whole != null) {
@@ -97,6 +108,9 @@ public final class CardNames {
         }
         if (!card.isFaceDown() && card.getCurrentStateName() == forge.card.CardStateName.Flipped) {
             entry.addProperty("flipped", true);
+        }
+        if (!card.isFaceDown() && lies(card)) {
+            entry.addProperty("lying", true);
         }
     }
 
