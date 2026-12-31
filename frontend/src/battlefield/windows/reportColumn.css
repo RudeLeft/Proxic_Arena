@@ -156,6 +156,7 @@
 /* The owner's choice: a window's small picture opens the close-up. */
 .gs-win-picture-open {
   display: block;
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
