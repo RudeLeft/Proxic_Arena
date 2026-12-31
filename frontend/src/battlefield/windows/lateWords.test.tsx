@@ -212,12 +212,12 @@ describe("the few-cards tray asks the game's question (S7, F-WIN-06)", () => {
 });
 
 describe("a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
-  const ask = (over: Record<string, unknown>) => {
+  const ask = (over: Record<string, unknown>, table: Partial<Snapshot> = {}) => {
     const onAnswer = vi.fn();
     const c = render(
       <ConfirmWindow
         decision={decision(over)}
-        board={board()}
+        board={{ ...board(), ...table }}
         anchor={box(400, 500)}
         geometry={geometry}
         busy={false}
@@ -247,6 +247,22 @@ describe("a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
     expect(c.textContent.split("Draw 2 Cards?").length - 1).toBe(1);
     fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't Draw")!);
     expect(onAnswer).toHaveBeenCalledWith("confirm:no");
+  });
+
+  it("a card asked about in your graveyard (Dredge) shows its picture", () => {
+    const imp = { id: "card:4", name: "Stinkweed Imp", art: "the-imp.webp", kind: "creature" };
+    const { c } = ask(
+      {
+        prompt: "Dredge Stinkweed Imp?",
+        about: { name: "Stinkweed Imp", kind: "card", effect: "Mill 5 cards." },
+        options: [
+          { actionId: "confirm:yes", role: "yes", label: "Dredge" },
+          { actionId: "confirm:no", role: "no", label: "Draw a card" },
+        ],
+      },
+      { graveyard: [imp as unknown as SnapshotCard] },
+    );
+    expect(c.querySelector(".gs-win-picture")!.innerHTML).toContain("the-imp.webp");
   });
 
   it("never builds the title from the yes button's words", () => {
