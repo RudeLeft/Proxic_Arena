@@ -297,7 +297,7 @@ test("the card being cast waits big at its stack spot through target and payment
             if (st.first && !st.second && st.gryffAimed) {
               const now = await placeOf(host, NAMES);
               if (now) st.first.paid.push(now);
-              if (st.first.paid.length === 2) {
+              if (st.first.paid.length === 1) {
                 await host.screenshot({ path: join(SHOTS, "0110-1-victim-paying-host.png") });
                 await guest.screenshot({ path: join(SHOTS, "0110-1-victim-paying-guest.png") });
               }
@@ -469,9 +469,8 @@ test("the card being cast waits big at its stack spot through target and payment
     expect(second.guest, "the guest saw the second cast").not.toBeNull();
     atStackColumn(second.guest!, "Disfigure (guest's view)");
     // 3. Resolved.
-    // Victim of Night is {B}{B} in Forge (the spec's "three Swamps" read
-    // {1}{B}{B}): two Swamps for it, one for Disfigure.
-    expect(st.swampsClicked, "two Swamps and one more really clicked").toBeGreaterThanOrEqual(3);
+    // Victim of Night costs {B}{B}: 1 click on the pile of Swamps pays both, and 1 more pays Disfigure.
+    expect(st.swampsClicked, "the Swamps really clicked for each spell").toBeGreaterThanOrEqual(2);
     expect(st.resolved, "both resolved: Gryff and Elite Vanguard in the graveyard").toBe(true);
   } finally {
     await host.screenshot({ path: join(SHOTS, "0110-last-host.png") }).catch(() => undefined);

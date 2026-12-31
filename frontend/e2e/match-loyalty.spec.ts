@@ -197,7 +197,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           await expect(panel.getByText(/Choose a kind of counter to put on/i)).toBeVisible();
 
           // Mandatory: there is no "neither", so no Pass.
-          await expect(panel.getByRole("button", { name: "Pass" })).toHaveCount(0);
+          await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toHaveCount(0);
         },
       },
       {
@@ -216,7 +216,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           expect(offered.some((label) => /owner's hand/i.test(label))).toBe(true);
 
           // "Choose one" is exactly one, so no Pass.
-          await expect(panel.getByRole("button", { name: "Pass" })).toHaveCount(0);
+          await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toHaveCount(0);
         },
       },
       {
@@ -262,7 +262,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           await expect(panel.getByText(/or pass/)).toBeVisible();
 
           // "You MAY put" — declining is a real answer.
-          await expect(panel.getByRole("button", { name: "Pass" })).toBeVisible();
+          await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toBeVisible();
           // The tray has no list; "List choices" (choices()) answers it below.
         },
       },
@@ -283,7 +283,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
 
           // They are all going back, in SOME order; the only
           // question is which, so there is nothing to decline.
-          await expect(panel.getByRole("button", { name: "Pass" })).toHaveCount(0);
+          await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toHaveCount(0);
         },
       },
       {
@@ -328,7 +328,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // Unlike the counter, mode and ordering questions, this one CAN be declined: a
           // player part-way into casting something may change
           // their mind, and Forge unwinds the cast.
-          await expect(panel.getByRole("button", { name: "Pass" })).toBeVisible();
+          await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toBeVisible();
         },
       },
     ];

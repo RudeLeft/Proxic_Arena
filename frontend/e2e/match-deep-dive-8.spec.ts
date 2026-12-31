@@ -111,9 +111,10 @@ test("Fireball's chosen targets and what each extra one costs, by real clicks", 
           await clickNow(fresh.first());
           continue;
         }
-        await expect(targets.locator(".gs-cost-each")).toHaveText(
+        await expect(targets.locator(".gs-cost-each")).toHaveText([
+          /^You have mana for \d+ targets?\.$/,
           "Each target after the first costs 1 more mana.",
-        );
+        ]);
         await expect(targets.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/i);
         const lines = (await chosen.allTextContents()).map((t) => t.trim()).sort();
         expect(lines).toHaveLength(2);
@@ -468,7 +469,7 @@ test("the stack strips, the gold button, one count, whole names and the rows, sa
     });
     await expect(guest.getByRole("button", { name: "Done with 2 Cards" })).toBeVisible(SOON);
     await expect.soft(guest.getByText("Choose them one at a time.")).toHaveCount(0);
-    await expect.soft(guest.getByRole("button", { name: /^Pass/ })).toHaveCount(0);
+    await expect.soft(guest.getByRole("button", { name: /^Pass(?! Until)/ })).toHaveCount(0);
     await still(guest);
     await pic(guest, "19-brainstorm-done");
     clear();

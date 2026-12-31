@@ -420,7 +420,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     shockLanded: null as null | { host: HandOff; guest: HandOff },
     counterClicked: false,
     counterAimed: false,
-    islandsPaid: 0,
+    counterPaid: false,
     backSeen: null as null | { back: Box | null; stack: Box[] },
     countered: false,
     abradeClicked: false,
@@ -663,14 +663,15 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
               await record(guest);
               st.recording = true;
             }
-            if (!isHost && st.counterAimed && st.islandsPaid === 1 && !st.backSeen) {
+            if (!isHost && st.counterAimed && !st.backSeen) {
               await host.waitForTimeout(600);
               st.backSeen = await backAndStack(host);
               await host.screenshot({ path: join(SHOTS, "0174-2-their-back-beside-host.png") });
               await guest.screenshot({ path: join(SHOTS, "0174-2-their-back-beside-guest.png") });
             }
             if (await realClickIf(page, land.first(), PAYING)) {
-              if (!isHost && st.counterAimed) st.islandsPaid += 1;
+              // 1 click on the pile of Islands pays both.
+              if (!isHost && st.counterAimed) st.counterPaid = true;
               // The frame strip (PROXIC_STRIP only).
               if (isHost && st.shockAimed && !st.shockStrip) {
                 st.shockStrip = true;
@@ -683,7 +684,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
                   4_000,
                 );
               }
-              if (!isHost && st.islandsPaid === 2 && !st.counterStrip) {
+              if (!isHost && st.counterPaid && !st.counterStrip) {
                 st.counterStrip = true;
                 await strip(
                   [
