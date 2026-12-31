@@ -469,7 +469,7 @@ test("the stack strips, the gold button, one count, whole names and the rows, sa
     });
     await expect(guest.getByRole("button", { name: "Done with 2 Cards" })).toBeVisible(SOON);
     await expect.soft(guest.getByText("Choose them one at a time.")).toHaveCount(0);
-    await expect.soft(guest.getByRole("button", { name: /^Pass/ })).toHaveCount(0);
+    await expect.soft(guest.getByRole("button", { name: /^Pass(?! Until)/ })).toHaveCount(0);
     await still(guest);
     await pic(guest, "19-brainstorm-done");
     clear();

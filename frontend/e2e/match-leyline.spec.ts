@@ -80,7 +80,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
               labels.every((label) => /begin the game with it on the battlefield/i.test(label)),
             ).toBe(true);
             // A "may": declining is an answer, so Pass is offered.
-            await expect(panel.getByRole("button", { name: "Pass" })).toBeVisible();
+            await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toBeVisible();
             // And the page says it is not a spell.
             await expect(panel.getByText(/They aren't cast and cost nothing/i)).toBeVisible();
             await page.screenshot({ path: "test-results/seen/leyline-offer.png", fullPage: true });
@@ -100,7 +100,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
           } else {
             // One is enough: "no more" is the other answer to test.
             await panel
-              .getByRole("button", { name: "Pass" })
+              .getByRole("button", { name: /^Pass(?! Until)/ })
               .click(SOON)
               .catch(() => undefined);
           }

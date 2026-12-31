@@ -98,5 +98,17 @@
   {
     "was": "expect(firstGame.length, \"the first game downloads the pictures\").toBeGreaterThan(0)",
     "now": "said by the check for a close-up in the same list"
+  },
+  {
+    "was": "expect(panel.getByRole(\"button\", { name: \"Pass\" })).toHaveCount(0)",
+    "now": "the same check, for the pass button itself: \"Pass Until My Turn\" stands beside it now and is another button"
+  },
+  {
+    "was": "expect.soft(guest.getByRole(\"button\", { name: /^Pass/ })).toHaveCount(0)",
+    "now": "the same check, for the pass button itself: \"Pass Until My Turn\" stands beside it now and is another button"
+  },
+  {
+    "was": "expect(panel.getByRole(\"button\", { name: \"Pass\" })).toBeVisible()",
+    "now": "the same check, for the pass button itself: \"Pass Until My Turn\" stands beside it now and is another button"
   }
 ]

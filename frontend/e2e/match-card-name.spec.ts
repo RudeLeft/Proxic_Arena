@@ -96,7 +96,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       await expect(box).toBeVisible();
       await expect(panel.locator(".gs-name-results")).toHaveCount(0);
       // Mandatory: Forge's chooser has no cancel, so no Pass.
-      await expect(panel.getByRole("button", { name: "Pass" })).toHaveCount(0);
+      await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toHaveCount(0);
 
       await box.fill("mountain");
       const results = panel.locator(".gs-name-results").getByRole("button");
